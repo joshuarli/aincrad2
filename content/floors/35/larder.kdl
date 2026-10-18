@@ -1,0 +1,427 @@
+world {
+
+    item "Farbank Fry Oil" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 190
+        sell-price 47
+    }
+
+    ingredient "Farbank Fry Oil" {
+        group "spice"
+        from how="shop" id="mishe-grocer"
+    }
+
+    item "Strung Table Cap" {
+        rarity "uncommon"
+        kind "ingredient"
+        buy-price 1500
+        sell-price 375
+    }
+
+    ingredient "Strung Table Cap" {
+        group "mushroom"
+        from how="shop" id="mishe-grocer"
+        raw-risk "food-poisoned"
+    }
+
+    item "Roast Grounds" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 520
+        sell-price 130
+    }
+
+    ingredient "Roast Grounds" {
+        group "spice"
+        from how="shop" id="mishe-grocer"
+    }
+
+    item "Camellia Seed Oil" {
+        rarity "uncommon"
+        kind "ingredient"
+        buy-price 400
+        sell-price 100
+    }
+
+    ingredient "Camellia Seed Oil" {
+        group "spice"
+        from how="quest" id="oil-for-the-still-yard"
+    }
+
+    item "Cone Grub Bait" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 540
+        sell-price 135
+    }
+
+    ingredient "Cone Grub Bait" {
+        group "bait"
+        from how="shop" id="mishe-general"
+    }
+
+    item "Glade Moth Bait" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 540
+        sell-price 135
+    }
+
+    ingredient "Glade Moth Bait" {
+        group "bait"
+        from how="forage" id="Uncounted Glades"
+        raw-risk "food-poisoned"
+    }
+
+    recipe "yam-on-the-granite" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Yam on the Granite" qty=1
+        difficulty 470
+        minutes 80
+        ingredient "Slab Yam" 2
+        ingredient "Farbank Fry Oil" 1
+        ingredient "Salt" 1
+        servings 4
+        in-book "The Hearing Board"
+    }
+
+    recipe "roe-on-a-splint" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Roe on a Splint" qty=1
+        difficulty 468
+        minutes 90
+        ingredient "Venison" 2
+        ingredient "Glade Sorrel" 1
+        ingredient "Salt" 1
+        servings 4
+        in-book "The Hearing Board"
+    }
+
+    item "Sorrel and Cap Broth" {
+        rarity "common"
+        kind "food"
+        buy-price 7300
+        sell-price 1825
+    }
+
+    dish "Sorrel and Cap Broth" {
+        savour "greens"
+        price 7300
+    }
+
+    recipe "sorrel-and-cap-broth" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Sorrel and Cap Broth" qty=1
+        difficulty 466
+        minutes 60
+        ingredient "Glade Sorrel" 2
+        ingredient "Strung Table Cap" 1
+        ingredient "Salt" 1
+        servings 4
+        in-book "The Hearing Board"
+    }
+
+    item "Char on a Camellia Splint" {
+        rarity "common"
+        kind "food"
+        buy-price 7700
+        sell-price 1925
+    }
+
+    dish "Char on a Camellia Splint" {
+        savour "fish"
+        price 7700
+    }
+
+    recipe "char-on-a-camellia-splint" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Char on a Camellia Splint" qty=1
+        difficulty 468
+        minutes 60
+        ingredient "Hall Char" 2
+        ingredient "Farbank Fry Oil" 1
+        ingredient "Salt" 1
+        servings 3
+        in-book "The Hearing Board"
+    }
+
+    item "Pigeon in Bamboo" {
+        rarity "common"
+        kind "food"
+        buy-price 7600
+        sell-price 1900
+    }
+
+    dish "Pigeon in Bamboo" {
+        savour "red-meat"
+        price 7600
+    }
+
+    recipe "pigeon-in-bamboo" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Pigeon in Bamboo" qty=1
+        difficulty 470
+        minutes 100
+        ingredient "Game Bird" 2
+        ingredient "Slope Bamboo Leaf" 2
+        ingredient "Salt" 1
+        servings 3
+        in-book "The Hearing Board"
+    }
+
+    item "Hare with Grated Yam" {
+        rarity "common"
+        kind "food"
+        buy-price 7500
+        sell-price 1875
+    }
+
+    dish "Hare with Grated Yam" {
+        savour "red-meat"
+        price 7500
+    }
+
+    recipe "hare-with-grated-yam" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Hare with Grated Yam" qty=1
+        difficulty 470
+        minutes 80
+        ingredient "Field Hare" 2
+        ingredient "Slab Yam" 2
+        ingredient "Farbank Fry Oil" 1
+        ingredient "Salt" 1
+        servings 3
+        in-book "The Hearing Board"
+    }
+
+    item "Fried Bitterling" {
+        rarity "common"
+        kind "food"
+        buy-price 7200
+        sell-price 1800
+    }
+
+    dish "Fried Bitterling" {
+        savour "fish"
+        price 7200
+    }
+
+    recipe "fried-bitterling" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Fried Bitterling" qty=1
+        difficulty 462
+        minutes 40
+        ingredient "Glade Bitterling" 3
+        ingredient "Farbank Fry Oil" 1
+        ingredient "Salt" 1
+        servings 3
+        in-book "The Hearing Board"
+    }
+
+    item "Bilberry Flat Cakes" {
+        rarity "common"
+        kind "food"
+        buy-price 7150
+        sell-price 1787
+    }
+
+    dish "Bilberry Flat Cakes" {
+        savour "grain"
+        price 7150
+        keeps #true
+    }
+
+    recipe "bilberry-flat-cakes" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Bilberry Flat Cakes" qty=1
+        difficulty 462
+        minutes 70
+        ingredient "Shoulder Bilberry" 2
+        ingredient "Flour" 2
+        ingredient "Salt" 1
+        servings 4
+        in-book "The Hearing Board"
+    }
+
+    item "Camellia Seed Gruel" {
+        rarity "common"
+        kind "food"
+        buy-price 7050
+        sell-price 1762
+    }
+
+    dish "Camellia Seed Gruel" {
+        savour "grain"
+        price 7050
+        keeps #true
+    }
+
+    recipe "camellia-seed-gruel" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Camellia Seed Gruel" qty=1
+        difficulty 466
+        minutes 90
+        ingredient "Rim Camellia Seed" 2
+        ingredient "Flour" 1
+        ingredient "Salt" 1
+        step "boil"
+        servings 4
+        in-book "The Hearing Board"
+    }
+
+    item "Dressed Minnow in Fry Oil" {
+        rarity "common"
+        kind "food"
+        buy-price 7350
+        sell-price 1837
+    }
+
+    dish "Dressed Minnow in Fry Oil" {
+        savour "fish"
+        price 7350
+    }
+
+    recipe "dressed-minnow-in-fry-oil" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Dressed Minnow in Fry Oil" qty=1
+        difficulty 468
+        minutes 60
+        ingredient "Rim Minnow" 3
+        ingredient "Farbank Fry Oil" 1
+        ingredient "Salt" 1
+        step "dress"
+        servings 3
+        in-book "The Hearing Board"
+    }
+
+    item "Eel in Sorrel" {
+        rarity "uncommon"
+        kind "food"
+        buy-price 23200
+        sell-price 5800
+    }
+
+    dish "Eel in Sorrel" {
+        savour "fish"
+        price 23200
+    }
+
+    recipe "eel-in-sorrel" {
+        craft "cooking"
+        station "kitchen"
+        tier "uncommon"
+        makes "Eel in Sorrel" qty=1
+        difficulty 650
+        minutes 70
+        ingredient "Glade Eel" 2
+        ingredient "Glade Sorrel" 2
+        ingredient "Farbank Fry Oil" 1
+        ingredient "Salt" 1
+        servings 3
+        in-book "The Hearing Board"
+    }
+
+    item "Pool and Spring Pot" {
+        rarity "rare"
+        kind "food"
+        buy-price 38850
+        sell-price 9712
+    }
+
+    dish "Pool and Spring Pot" {
+        savour "fish"
+        price 38850
+    }
+
+    recipe "pool-and-spring-pot" {
+        craft "cooking"
+        station "kitchen"
+        tier "rare"
+        makes "Pool and Spring Pot" qty=1
+        difficulty 838
+        minutes 90
+        ingredient "Hall Char" 2
+        ingredient "Glade Eel" 1
+        ingredient "Slab Yam" 1
+        ingredient "Glade Sorrel" 1
+        servings 4
+        in-book "The Hearing Board"
+    }
+
+    item "The Marking Table" {
+        rarity "epic"
+        kind "food"
+        buy-price 38850
+        sell-price 9712
+    }
+
+    dish "The Marking Table" {
+        savour "fish"
+        price 38850
+    }
+
+    recipe "the-marking-table" {
+        craft "cooking"
+        station "kitchen"
+        tier "epic"
+        makes "The Marking Table" qty=1
+        difficulty 950
+        minutes 120
+        ingredient "The Basin Char" 1
+        ingredient "The Lost-Tarn Eel" 1
+        ingredient "Venison" 3
+        ingredient "Slab Yam" 2
+        ingredient "Glade Sorrel" 2
+        ingredient "Shoulder Bilberry" 2
+        servings 12
+        in-book "The Hearing Board"
+    }
+
+    recipe "hearing-roast" {
+        craft "mixing"
+        station "kitchen"
+        tier "common"
+        makes "Hearing Roast" qty=1
+        difficulty 452
+        minutes 25
+        ingredient "Roast Grounds" 2
+        in-book "Roast and Cordial"
+    }
+
+    recipe "bilberry-cordial" {
+        craft "mixing"
+        station "cellar"
+        tier "uncommon"
+        makes "Bilberry Cordial" qty=1
+        difficulty 640
+        minutes 60
+        ingredient "Shoulder Bilberry" 6
+        ingredient "Sugar" 1
+        batch-days 10
+        ages #true
+        needs-cask #true
+        in-book "Roast and Cordial"
+    }
+
+}

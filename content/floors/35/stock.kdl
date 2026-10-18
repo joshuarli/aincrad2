@@ -1,0 +1,29 @@
+pack "world"
+
+// Imported from content cards.
+// What the shops of floor 35 sell of the weapons, armor, remedies and field tools the cards bring.
+
+shelf "mishe-apothecary" {
+    stock "Cedar Beard Pad" price=12900
+    stock "Warm Cedar Balm" price=16800
+    stock "Bilberry Rim Antidote" price=22600
+    stock "Count-Off Cordial" price=27200
+    stock "Still Yard Chip Smudge" price=12600
+    stock "Tie-Cord Net" price=14900
+}
+
+shelf "mishe-armorer" {
+    stock "Lacquered Splint Vambraces" price=125000
+    stock "Bark-Hung Bast Leggings" price=150000
+}
+
+shelf "mishe-smith" {
+    stock "Shod Guide's Staff" price=34902
+    stock "Blaze Hatchet" price=36356
+    stock "Carver's Maul" price=37810
+    stock "Tie-Lifting Hook-Knife" price=39264
+    stock "Camellia-Shafted Spear" price=40718
+    stock "Camellia Stave Bow" price=42172
+    stock "Hall Spring Gaff" price=43626
+}
+

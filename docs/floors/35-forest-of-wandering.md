@@ -186,26 +186,28 @@ Rim Pools** are rainwater caught in hollows of the granite at the Last Glade, bi
 the Rim Minnow lives in them on what the drifts drop, and nobody eats it who has not been told.
 
 **The Hall of Trunks** is the tower, a stone hall as long as a barn roofed on whole cedar trunks
-laid side by side from wall to wall, and it is three halls alike, one above another. Each is a long
-room with a floor of granite flags, an arcade of four arches at its far end and a stair in the
-corner. Three of the four arches open on a short passage that bends back and brings the walker into
-the same hall by its near end; one opens on the stair. The halls are so alike that a walker who has
-taken the wrong arch twice cannot say which hall he is in. Each keeps its way on behind a small
-tell, one for each of the three things a guide trusts: touch, hearing and draught. In the **Tie
-Hall** each arch has an iron staple at hand height, put in for the first guides' cords; the true
-arch's staple is worn bright on its inner face where cords were drawn through it, and the other
-three are rusted dull. In the **Drip Hall** the roof trunks weep, and under each arch is a cup cut
-in the flag to catch the drip; the true arch's cup is stone and rings at every drop, and the others
-are grown over with moss and are dumb. In the **Hanging Hall**, the top hall, where the floor boss
-hangs, a strip of bark cloth is hung from every lintel, and the strip over the true arch stirs,
-since the stair behind it breathes the air of the floor above, and the others hang still.
+laid side by side from wall to wall, and it is three halls alike and a stair between, one above
+another. Each hall is a long room with a floor of granite flags, an arcade of four arches at its far
+end and a stair in the corner. Three of the four arches open on a short passage that bends back and
+brings the walker into the same hall by its near end; one opens on the stair. The halls are so alike
+that a walker who has taken the wrong arch twice cannot say which hall he is in. Each keeps its way
+on behind a small tell, one for each of the three things a guide trusts: touch, hearing and draught.
+In the **Tie Hall** each arch has an iron staple at hand height, put in for the first guides' cords;
+the true arch's staple is worn bright on its inner face where cords were drawn through it, and the
+other three are rusted dull. In the **Drip Hall** the roof trunks weep, and under each arch is a cup
+cut in the flag to catch the drip; the true arch's cup is stone and rings at every drop, and the
+others are grown over with moss and are dumb. The **Hanging Hall**, the top hall, where the floor
+boss hangs, keeps the third, and is the room the stair out of the tower rises from: a strip of bark
+cloth is hung from every lintel, and the strip over the true arch stirs, since the stair behind it
+breathes the air of the floor above, and the others hang still.
 
-**What the tower gives away.** Leaves. Between the halls the stairs are choked with rhododendron
-leaves drawn down by the draught from the stair above, and where they bank to the stairwell's roof
-they leave a low tunnel with a single way through. A sheet spider has strung the turns of it and a
-green adder lies flat on the leaf along the walls. The true thing a scout learns is that the floor
-above is leaf, with tunnels in it and things that wait in them. The half-true thing is the tunnel:
-here it is straight and has an end, a stair's, and above it the tunnels turn.
+**What the tower gives away.** Leaves. Between the Drip Hall and the top hall the stair, the **Leaf
+Stair**, is choked with rhododendron leaves drawn down by the draught from the stair above, and
+where they bank to the stairwell's roof they leave a low tunnel with a single way through. A sheet
+spider has strung the turns of it and a green adder lies flat on the leaf along the walls. The true
+thing a scout learns is that the floor above is leaf, with tunnels in it and things that wait in
+them. The half-true thing is the tunnel: here it is straight and has an end, a stair's, and above it
+the tunnels turn.
 
 ## Who eats whom
 
@@ -258,19 +260,19 @@ that keeps a map, and everything else here has learned to use what a person trus
 **Apes: the map.** A veteran of floor 8's branch ape waits for the ape to swing in. The **Cedar
 Ape** does not. It keeps in a fork of its bough a heap of what it can lift in one hand, cones,
 rotten limb-ends and strips of wet bark, and throws from the far side of the trunk, coming round it
-to throw and going back behind it. It closes only when the ape beside it falls, and then it drops to
-the moss and comes with hands and teeth. Look under the bough: a white fan of cone scales and chewed
-bark on the moss, wet where the troop is at home, and a dark heap in the fork above. The **Lookout
-Ape** is the troop's sentry, a male at the top of the glade's tallest cedar, and it does not fight.
-Its bark brings the troop in, and every ape in hearing hits harder for it; struck, it screams and
-the troop comes anyway; and it flees from anyone who climbs. The call tells: given whole it is a
-troop at ease, given in half it is a troop that has seen strangers, and the second half does not
-come. A guide who hears a half-call stops, and the party goes back along its ties to the last glade
-it counted. The **Elder Ape** is the old male of a troop, who stands apart and is fed by it. He sits
-on a boulder in the glade that nobody else sits on and fights with one slow limb-club that sweeps a
-row, and he does not follow a party that leaves the glade. Read his ground: the only bare earth in a
-glade, a ring round the stone, with the troop's offering of cones heaped at its edge at first light.
-A heap still whole at noon says he is not there to eat it.
+to throw and going back behind it. It comes down to the moss with hands and teeth only when its
+troop is winning. Look under the bough: a white fan of cone scales and chewed bark on the moss, wet
+where the troop is at home, and a dark heap in the fork above. The **Lookout Ape** is the troop's
+sentry, a male at the top of the glade's tallest cedar, and it does not fight. Its call brings an
+ape of the troop in from the next bough; struck, it screams, and the scream takes the heart out of
+the line of fighters; and it holds its cedar and does not come down. The call tells: given whole it
+is a troop at ease, given in half it is a troop that has seen strangers, and the second half does
+not come. A guide who hears a half-call stops, and the party goes back along its ties to the last
+glade it counted. The **Elder Ape** is the old male of a troop, who stands apart and is fed by it.
+He sits on a boulder in the glade that nobody else sits on and fights with one slow limb-club that
+sweeps a row, and he does not follow a party that leaves the glade. Read his ground: the only bare
+earth in a glade, a ring round the stone, with the troop's offering of cones heaped at its edge at
+first light. A heap still whole at noon says he is not there to eat it.
 
 **Wolves and hounds: the ring and the tail.** Floor 34's Windfall Wolf holds the trunk top and floor
 28's Cull Wolf follows a herd for its weakest leg. The **Glade Wolf** holds a glade's rim, the one
@@ -281,9 +283,9 @@ every ring. The noise gives them away to the last: it stops, all at once, a brea
 close, and a row of scratches at one height on each trunk of the ring, bright in the red, says the
 rim is held. The **Tail Wolf** is one wolf and of no glade: it lies at the edge of the court and
 follows a party out of Mishe by day and night, and eats what it leaves. It never comes with the
-party in order. It takes the last in the file when the party stops, and falls back at the first turn
-the party makes. Behind the party, a silence stops a breath after the party does, which is why the
-count goes from the front and the last man's number is the one a guide waits for.
+party in order. It comes up behind the file, takes one bite at the weakest it can reach and falls
+back before the party has turned. Behind the party, a silence stops a breath after the party does,
+which is why the count goes from the front and the last man's number is the one a guide waits for.
 
 **Spiders: the web as a glade.** Floor 32's Dew Spider hides behind its web. The **Glade Weaver**
 strings an orb web as wide as the glade at head height from cedar to cedar of the ring and hangs in
@@ -307,8 +309,8 @@ one's are all one height and it lies in a trough of torn moss its own length.
 
 **Things that pass for something else.** The **Crier** is a tall pale carrion bird with a bare neck
 that stands at the foot of a cedar, and it has learned one phrase, in a man's voice, because the
-lost walk toward it: *Over here. Help me.* It understands none of it. Its cry draws one fighter out
-of the party, who then fights it alone while the rest come to him. Listen for the phrase: a man
+lost walk toward it: *Over here. Help me.* It understands none of it. Its cry unnerves the fighter
+who hears it, and the rest come after him to the foot of the tree. Listen for the phrase: a man
 calling for help calls again louder, and again hoarse, and the Crier's second call is the first
 again, in the same breath at the same pitch. It never calls from two trees running. The **Tie Worm**
 is a grub as long as a forearm, pale as cloth, that hangs from a thread beneath a blaze at the
@@ -336,8 +338,7 @@ from the boughs and the roof's edge, lookouts barking from the crown, an elder c
 roof. In **The Far Call** she calls a third time and nothing comes, and is quiet for as long as the
 first two took to answer; then a troop answers from across the court, behind the party, and the roof
 is open on that side. The tell is a long breath before each call, with her fists together. Breaking
-the Call Limb takes the drum out of her call, so that it carries a glade and no more and the far
-troops do not come, and the limb comes away whole, a hollow log that rings.
+the arm that drums brings the Call Limb away whole, a hollow log that rings.
 
 *The false story.* **The Third Call**: that after her third call no more troops come, for no one has
 seen a fourth. After the third, a troop answers from the far side, behind the party.
@@ -385,36 +386,35 @@ Nobody has landed either.
 Design reasons the content does not state:
 
 - The floor's trade is guiding, cedar oil and carved cedar. Guiding is sold by the route and is the
-  one thing every party that comes up the stair must buy. Oil goes down three stairs to Skyless on
-  32, where it keeps moth and rot out of stored bark cloth and moss felt, and four to Farbank on 31,
-  where it proofs the skins of the bowl-boats when the tar runs short, and up one to Blindpath on
-  36, where every keeper rubs a sleeve with it against the moths. Carved cedar, bowls, combs and
-  boxes, goes down one stair to Sunless on 34, which knows its smell, and up four to Nolfret on 39,
-  the one table in the Deep Woods that pays for a made thing.
-- What Mishe buys it buys from somewhere named. Flour comes up nineteen stairs from Kemble on floor
-  16 and salt seventeen from Garrard's Wich on 18, both dear. Hard steel comes up twelve from
-  Holdweir on 23, in bars, for adze-irons, blaze hatchets and spearheads, and is marked with its
-  owner's sign the day it arrives. Sinew comes up five from Sledgemark on 30, for bowstrings.
-  Whitefish oil and cured fish come up four from Farbank, the roast and the bark cloth for ties
-  three from Skyless, fern-pith starch two from Underfern, and tinder, jars of foxfire and dried
-  table cap one from Sunless. Poles of red thicket wood come down one stair from Blindpath. Salt and
-  iron are the dear things.
-- Wood is plentiful and soft. The scarce wood is rim camellia, which grows only on the bright rim
-  and is cut by the guides who go out past Midway; every haft, stave and spear-shaft sold on the
-  floor is cut from it, and its seed is pressed for the oil that keeps iron from rusting in the wet,
-  which a household keeps and does not sell. The guide's staff is the one thing not of the floor's
-  wood: camellia is a crooked tree, and a staff must be straight, so it is a Blindpath pole shod in
-  hard steel. The shop's weapons are the country: the staff; the blaze hatchet, the carver's
-  hand-axe; the hooked knife that lifts a tie; a camellia spear; and a camellia stave bow, strung
-  with Sledgemark sinew, for the roe. Leather is roe and hare skin tanned in cedar-bark water;
-  nobody skins an ape. Armour is a splint coat of cedar splints lashed on roe hide and lacquered in
-  resin, and a rain cape of bast hung with strips of bark to shed the drip.
-- The cooks have slab yam grated and fried in whitefish oil on a granite slab, sorrel and dried
-  table cap in a broth, a char grilled on a camellia splint, and pigeon baked in a wrap of slope
-  bamboo. The drink is the roast. The medicine is cedar balm, oil warmed with resin, and a pad of
-  cedar beard bound on a bleed. The keys that finish good gear come from fights read rightly: the
-  Great Lookout's Call Limb, Ouran's throat bone, an Elder Ape's club-limb, a Glade Wolf's
-  ring-claw, a Nurse Log's seedling root, a Glade Weaver's drop-line, and the two fish of legend.
+one thing every party that comes up the stair must buy. Oil goes down three stairs to Skyless on 32,
+where it keeps moth and rot out of stored bark cloth and moss felt, and four to Farbank on 31, where
+it proofs the skins of the bowl-boats when the tar runs short, and up one to Blindpath on 36, where
+every keeper rubs a sleeve with it against the moths. Carved cedar, bowls, combs and boxes, goes
+down one stair to Sunless on 34, which knows its smell, and up four to Nolfret on 39, the one table
+in the Deep Woods that pays for a made thing. - What Mishe buys it buys from somewhere named. Flour
+comes up nineteen stairs from Kemble on floor 16 and salt seventeen from Garrard's Wich on 18, both
+dear. Hard steel comes up twelve from Holdweir on 23, in bars, for adze-irons, blaze hatchets and
+spearheads, and is marked with its owner's sign the day it arrives. Sinew comes up five from
+Sledgemark on 30, for bowstrings. Whitefish oil and cured fish come up four from Farbank, the roast
+and the bark cloth for ties three from Skyless, fern-pith starch two from Underfern, and tinder,
+jars of foxfire and dried table cap one from Sunless. Poles of red thicket wood come down one stair
+from Blindpath. Salt and iron are the dear things. - Wood is plentiful and soft. The scarce wood is
+rim camellia, which grows only on the bright rim and is cut by the guides who go out past Midway;
+every haft, stave and spear-shaft sold on the floor is cut from it, and its seed is pressed for the
+oil that keeps iron from rusting in the wet, which a household keeps and does not sell. The guide's
+staff is the one thing not of the floor's wood: camellia is a crooked tree, and a staff must be
+straight, so it is a Blindpath pole shod in hard steel. The shop's weapons are the country: the
+staff; the blaze hatchet; the carver's maul; the hooked knife that lifts a tie; a camellia spear; a
+camellia stave bow, strung with Sledgemark sinew, for the roe; and a short gaff for the char of the
+basin. Leather is roe and hare skin tanned in cedar-bark water; nobody skins an ape. Armour is cedar
+splints lashed on roe hide and lacquered in resin, as vambraces for the shop and as a jerkin for the
+benches, and leggings of bast hung with strips of bark to shed the drip. - The cooks have slab yam
+grated and fried in whitefish oil on a granite slab, sorrel and dried table cap in a broth, a char
+grilled on a camellia splint, and pigeon baked in a wrap of slope bamboo. The drink is the roast.
+The medicine is cedar balm, oil warmed with resin, and a pad of cedar beard bound on a bleed. The
+keys that finish good gear come from fights read rightly: the Great Lookout's Call Limb, Ouran's
+throat bone, an Elder Ape's club-limb, a Glade Wolf's ring-claw, a Nurse Log's seedling root, a
+Glade Weaver's drop-line, and the two fish of legend.
 
 **What the content is committed to.** Game, three, each stalked in an unsafe field near a town or
 village: the **Moss Hare** (Field Hare), about all day and all year, on the granite shoulders and
@@ -475,3 +475,11 @@ cords' wear and took them for a craft, and what Mishe calls a tie was a rope.
   should read down. Its Cone Ape is a cast-out young male that found the well, and the strings on
   the Crown Stair are the apprentices'. Floor 33's pith, floor 32's bark cloth and floor 34's
   tinder, jars and dried cap come up as their books say.
+- **Against the cards.** The tower has three levels and a top: the Tie Hall, the Drip Hall and the Leaf
+  Stair, and then the Hanging Hall, which is the boss room and holds the third tell. The importer
+  cannot make a creature pull a fighter out of a party, withdraw, or act on being watched, so the
+  Crier's cry unnerves, the Tail Wolf bites the weakest it can reach and breaks off, the Cedar Ape
+  comes down when its troop is winning, the Lookout Ape's call brings one ape and its scream drains
+  nerve, and the Standing Cedar's pace is what its tell looks like. Breaking the Great Lookout's
+  drumming arm gives the Call Limb and nothing more; breaking Ouran's head stops its moves, because
+  the beak rides the head.

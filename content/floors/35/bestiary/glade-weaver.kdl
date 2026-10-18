@@ -1,0 +1,98 @@
+// Imported from content cards.
+// Glade Weaver. A spider as big as a shield that strings an orb web at head height from cedar to cedar of a ring and hangs in the crown of one. The web is the whole crossing, and a party that walks the moss walks into it.
+
+world {
+    monster "Glade Weaver" {
+        level 41
+        col-min 60600
+        col-max 62000
+        drop "Weaver Orb Silk" chance=600 quantity=1
+        drop "Glade Weaver Fang" chance=230 quantity=1
+    }
+}
+
+battle {
+    cue "glade-weaver-dead-leaf-hanging-in-the-air"
+    cue "glade-weaver-thread-paying-out-from-the-crown"
+    cue "glade-weaver-body-dropping-on-its-rope"
+    cue "glade-weaver-rope-swaying-over-the-moss"
+    cue "glade-weaver-fangs-lowering-on-the-rope"
+
+    // The weaver lets go from the crown on a rope of silk and comes down on the fighter who has walked into the web, wrapping him as he falls.
+    ability "glade-weaver-silk-rope-drop" tags="melee heavy pointed natural" {
+        intent "damage" "control" "single"
+        phases startup=30 resolve=2 recovery=40
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=2700 accuracy=2 channel="pierce" {
+            on-hit {
+                effect "apply-status" "netted" ticks=96
+            }
+        }
+        telegraph at=0 cue="glade-weaver-dead-leaf-hanging-in-the-air" specificity=1
+        telegraph at=14 cue="glade-weaver-thread-paying-out-from-the-crown" specificity=2
+        telegraph at=24 cue="glade-weaver-body-dropping-on-its-rope" specificity=3
+        interrupt by="stagger"
+        cooldown 300
+    }
+
+    // Hanging head down on the same rope, the spider bites the netted fighter once and draws up again.
+    ability "glade-weaver-bite-down-the-rope" tags="melee skill pointed natural" {
+        intent "damage" "single"
+        phases startup=12 resolve=1 recovery=24
+        cost stamina=9
+        selector "enemy"
+        effect "damage" scale=1500 accuracy=4 channel="pierce" {
+            on-hit {
+                effect "apply-status" "poisoned" ticks=72
+            }
+        }
+        telegraph at=0 cue="glade-weaver-rope-swaying-over-the-moss" specificity=2
+        telegraph at=8 cue="glade-weaver-fangs-lowering-on-the-rope" specificity=3
+        interrupt by="stagger"
+        cooldown 100
+    }
+
+    equipment "glade-weaver-fangs" slot="jaws" natural=#true {
+        weapon family="spider-fangs" power=5 channel="pierce" penetration=120 hands=0
+        modifier stat="accuracy" kind="flat" amount=-46
+        grants "glade-weaver-silk-rope-drop"
+        grants "glade-weaver-bite-down-the-rope"
+    }
+
+    equipment "glade-weaver-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 3
+            protection "pierce" 3
+            protection "blunt" 2
+        }
+    }
+
+    // The moss of a glade where a weaver hangs is clean of everything that falls, no cone scale, no leaf, no moth wing, and one dead leaf hangs in the air at head height on a thread nobody sees. The drop comes first and nets whoever is under it, and the bite follows down the rope, so cut the net off the fighter it fell on before the bite lands.
+    species "glade-weaver" body="spider" doctrine="lurk" bulk=900 tags="spider ambusher" mirrors-monster="Glade Weaver" {
+        attribute "might" 13
+        attribute "agility" 15
+        attribute "endurance" 12
+        attribute "perception" 15
+        attribute "experience" 20
+        attribute "will" 13
+        gauges "blood" "stamina" "shock" "poise"
+        natural "glade-weaver-fangs"
+        natural "glade-weaver-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "glade-weaver-dead-leaf-hanging-in-the-air" "one dead leaf hanging in the air at head height"
+    term "cue" "glade-weaver-thread-paying-out-from-the-crown" "a thread paying out from the crown of a cedar"
+    term "cue" "glade-weaver-body-dropping-on-its-rope" "the spider's body dropping on its rope"
+    term "cue" "glade-weaver-rope-swaying-over-the-moss" "the rope swaying over the moss"
+    term "cue" "glade-weaver-fangs-lowering-on-the-rope" "the fangs lowering on the rope"
+    term "ability" "glade-weaver-silk-rope-drop" "silk-rope drop"
+    term "ability" "glade-weaver-bite-down-the-rope" "bite down the rope"
+    term "equipment" "glade-weaver-fangs" "fangs"
+    term "species" "glade-weaver" "glade weaver" plural="glade weavers"
+}

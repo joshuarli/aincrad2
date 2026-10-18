@@ -1092,3 +1092,22 @@ Run Bullhead	fish	34	safe-raw				Safe raw; no species-specific raw hazard beyond
 Cistern Roach	fish	34	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
 The Seat Carp	fish	34	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
 The Lamp Bream	fish	34	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Farbank Fry Oil	spice	35	safe-raw				Safe raw; analogue: fish oil
+Strung Table Cap	mushroom	35	dangerous-unless-prepared	food-poisoned		cook-through	Dried table cap keeps the gut irritant of the raw mushroom and is cooked through before it is eaten.
+Roast Grounds	spice	35	safe-raw				Safe raw; analogue: ground roasted beans
+Camellia Seed Oil	spice	35	safe-raw				Safe raw; analogue: camellia oil
+Cone Grub Bait	bait	35	safe-raw				Safe raw; analogue: weevil grub bait
+Glade Moth Bait	bait	35	dangerous-unless-prepared	food-poisoned		cook-through	Raw moth bodies carry gut germs and the dust of the bark and are not eaten uncooked.
+Glade Sorrel	greens	35	safe-raw				Safe raw; analogue: wood sorrel
+Slab Yam	greens	35	safe-raw				Safe raw; analogue: yam
+Bitter Yam	greens	35	poisonous-raw	violent-sickness		none	Bitter yam holds an alkaloid in the root that no cooking breaks down, and a mouthful raw or cooked brings violent sickness.
+Shoulder Bilberry	fruit	35	safe-raw				Safe raw; analogue: bilberry
+Shoulder Inkberry	fruit	35	poisonous-raw	food-poisoned		none	Shoulder inkberry is a shining look-alike of the bilberry whose flesh poisons the gut, whether it is eaten raw or cooked.
+Rim Camellia Seed	spice	35	dangerous-unless-prepared	food-poisoned		boil	Raw camellia seed is full of saponin, which foams in the gut and poisons it, and the seed is boiled before it is eaten.
+Slope Bamboo Leaf	greens	35	safe-raw				Safe raw; analogue: bamboo leaf
+Glade Bitterling	fish	35	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Hall Char	fish	35	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Rim Minnow	fish	35	dangerous-unless-prepared	poisoning	400	dress	The minnow grazes the rhododendron leaf and carries its poison in the gut, which is cut out and thrown away when the fish is dressed.
+Glade Eel	fish	35	dangerous-unless-prepared	food-poisoned	400	cook-through	Raw eel blood holds a toxin that cooking destroys, so the eel is always cooked right through.
+The Basin Char	fish	35	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+The Lost-Tarn Eel	fish	35	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)

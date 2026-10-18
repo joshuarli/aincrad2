@@ -1,0 +1,158 @@
+pack "world"
+
+// Imported from content cards.
+// More rooms, houses and shops of floor 35 that can be lived in, for a world twice the
+// size the floor's first dwellings were written for.
+
+dwelling "Well-Lip Room" {
+    location "Mishe"
+    rung "let-room"
+    rent-weekly 35800
+    beds 2
+    comfort 2
+    furnish-slots 3
+    describe "A room of single slabs on four granite shoes against the round stone well where the stair from the floor below comes up, with a lip of cedar root at the well's mouth that the lodger steps over to reach the door."
+    drawback "The red strings on the landings of the top flight are changed on the marking day, and the room is swept out of old ones for a week."
+}
+
+dwelling "Spring Run Room" {
+    location "Mishe"
+    rung "let-room"
+    rent-weekly 43700
+    beds 2
+    comfort 3
+    feature "bath"
+    furnish-slots 4
+    describe "A room at the foot of the Hall where the spring runs off, with a tub of cut granite let into the floor that the run fills, so that the lodger bathes in the first clean water in a day's walk."
+    drawback "The water is cold as it comes from the rock, and the carvers' sheds on both sides of the run begin their work with the light."
+}
+
+dwelling "Gable Knock Room" {
+    location "Mishe"
+    rung "let-room"
+    rent-weekly 56900
+    beds 3
+    comfort 3
+    feature "bench"
+    furnish-slots 4
+    describe "A long room under the gable of the Hall where the hollow log hangs, with a bench of split slab along the wall under the lodger's window and a cord strung over the bed at the height of a pillow for the door-tie."
+    drawback "Three blows are struck on the log at dusk, and the room rings with each of them like the inside of a drum."
+}
+
+dwelling "Cord Row Room" {
+    location "Mishe"
+    rung "let-room"
+    rent-weekly 69400
+    beds 3
+    comfort 4
+    feature "view"
+    furnish-slots 5
+    describe "A room in the row of houses whose doors face the Hall, with a window cut toward the court and the household's bundles of old ties threaded on a cord under the eaves outside, a route's age being the length of its cord."
+    drawback "The window looks on the court and the court is never empty, so there is nobody who crosses it unseen from this room."
+}
+
+dwelling "Still Yard House" {
+    location "Mishe"
+    rung "lease"
+    rent-weekly 311000
+    beds 6
+    comfort 3
+    feature "kitchen"
+    feature "cellar"
+    feature "bench"
+    furnish-slots 7
+    describe "The house beside the Still Yard at the Hall's back, framed in slab on granite shoes, with a kitchen that cooks on the same fire as the iron pots, a cellar cut into the rock where the jars of cedar oil stand and a bench along the wall that smells of resin."
+    drawback "The pots in the Yard are steamed from first light to dusk, and the whole house smells of hot cedar."
+}
+
+dwelling "Dresser's House" {
+    location "Mishe"
+    rung "lease"
+    rent-weekly 358000
+    beds 5
+    comfort 3
+    feature "kitchen"
+    feature "larder"
+    feature "shopfront"
+    feature "bench"
+    furnish-slots 7
+    describe "The house of the dresser who re-edges iron and never forges it, with a window opened onto the court for the trade, a bench worn by the whetstone and a larder dug into the granite under the floor."
+    drawback "The whetstone is turned from the first light of the day, and every blade in Mishe is brought here in the end."
+}
+
+dwelling "Pool Edge Room" {
+    location "Midway"
+    rung "let-room"
+    rent-weekly 35100
+    beds 2
+    comfort 2
+    furnish-slots 3
+    describe "A room at the edge of the flat pool, a lean-to of cedar slab on the long roof's north post, from which the lodger can hear the water neither bitter nor clean lap at the stones."
+    drawback "The camp's hearth is never out, and a party that comes in at midnight calls its numbers all down the roof."
+}
+
+dwelling "Call Post Room" {
+    location "Midway"
+    rung "let-room"
+    rent-weekly 42300
+    beds 2
+    comfort 3
+    feature "bench"
+    furnish-slots 4
+    describe "A room built round one of the four standing butts that carry the roof, with the post cut with the names of the calls the guides sing, the Cough and the Two Falling and the Rattle, and a bench along the wall."
+    drawback "Every guide that stops at the post puts a hand on the cut of his own call, and the post is always warm."
+}
+
+dwelling "Route Song Room" {
+    location "Midway"
+    rung "let-room"
+    rent-weekly 51600
+    beds 3
+    comfort 3
+    feature "view"
+    furnish-slots 4
+    describe "A room with a slit of window cut toward the way back, from which nothing can be seen but moss and trunk, and a cord along the wall on which a guide hangs the list of calls he has walked."
+    drawback "The guides sing the routes aloud over their first cup, and the wall between is a slab."
+}
+
+dwelling "Hearth Bench Room" {
+    location "Midway"
+    rung "let-room"
+    rent-weekly 62300
+    beds 3
+    comfort 4
+    feature "bench"
+    feature "kitchen"
+    furnish-slots 5
+    describe "A room against the hearth of stacked stone with a bench along the wall and a pot hook of green camellia over a hearth of its own, warm through the stone to the bed."
+    drawback "The camp's fire is fed all night for the sake of any party still out, and the stone never cools enough to sleep cold."
+}
+
+dwelling "Seed Hall House" {
+    location "Midway"
+    rung "lease"
+    rent-weekly 295000
+    beds 6
+    comfort 3
+    feature "kitchen"
+    feature "larder"
+    feature "curing-rack"
+    furnish-slots 7
+    describe "The house of the family who gather the cones of the Cone Stand, a long room of slab with a rack across the beams on which the cones are hung to open, a larder dug into the rock and a kitchen that cooks on the long roof's fire."
+    drawback "In the autumn weeks the cones open on the rack all at once, and the whole house crackles through the night."
+}
+
+dwelling "Camellia Lodge" {
+    location "Midway"
+    rung "lease"
+    rent-weekly 331000
+    beds 5
+    comfort 3
+    feature "kitchen"
+    feature "cellar"
+    feature "bench"
+    furnish-slots 6
+    describe "The house of the guides who go out past the camp to cut the rim camellia, with a cellar for the green wood to season in, a bench along the wall under racks of hafts and staves and a kitchen where the seed is pressed."
+    drawback "The hard wood is brought in green and cracks in the dry of the house, and the cracks go off in the night like a snapping twig."
+}
+

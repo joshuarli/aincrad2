@@ -1,0 +1,179 @@
+pack "world"
+
+trap "roof-trunk-gap" {
+    location "Hall Roof"
+    kind "pit"
+    difficulty 450
+    describe "Where two of the roof trunks have shrunk apart a hand's breadth, a seam of the stone-laid roof lies under a skin of blown needles and green moss that bears a boot and takes a leg to the thigh, with the dark of the Hall below it."
+}
+
+trap "knee-deep-moss-crack" {
+    location "First Glade"
+    kind "pit"
+    difficulty 500
+    describe "The moss lies as even as a lawn over a crack in the granite that a root has opened, deep enough to take a leg to the knee and wide enough to keep it, and the root beside it is the only thing a hand can hold."
+}
+
+trap "web-line-at-head-height" {
+    location "Uncounted Glades"
+    kind "snare"
+    difficulty 500
+    describe "A single strand of a weaver's silk strung from cedar to cedar at the height of a man's eyes, with one dead leaf hanging on it, so fine that a face finds it before an eye does, and it holds the fighter who walks into it while the rest of the web comes down."
+}
+
+trap "cone-scale-slide" {
+    location "Cone Stand"
+    kind "pit"
+    difficulty 550
+    describe "A bank of fallen cone scales a hand deep over a hollow under a dead cedar's roots, dry on the top and slipping on the under, which gives under a boot like a drift of chaff and lets the leg go down to the hip."
+}
+
+trap "bark-strip-cord" {
+    location "Roe Rims"
+    kind "alarm"
+    difficulty 550
+    describe "A cord of dry bark strips run low between two cedars of a rim, at the height of a wolf's chest, that rattles at a touch and tells every wolf on the rim that someone has crossed the lawn at the wrong hour."
+}
+
+trap "turf-shelf-over-the-lip" {
+    location "The Last Glade"
+    kind "pit"
+    difficulty 600
+    describe "A shelf of slope-bamboo turf that the wind has undercut at the lip, firm to the eye and ringing nothing underfoot, which breaks off in a slab and goes over the edge with whatever stands on it."
+}
+
+trap "dull-staple-cord" {
+    location "Tie Hall"
+    kind "snare"
+    difficulty 650
+    describe "A cord left drawn through one of the rusted staples of a false arch, taut across the passage at the height of a shin, which the walker finds by trying to go through the arch the cord leads to."
+}
+
+trap "dumb-cup-flag" {
+    location "Drip Hall"
+    kind "pit"
+    difficulty 700
+    describe "A flag grown over with moss under a false arch, where the cup cut to catch the drip has rotted the stone beneath, so that the slab tilts under a foot and drops the walker into the dark of the floor below the hall."
+}
+
+trap "banked-leaf-slide" {
+    location "Leaf Stair"
+    kind "pit"
+    difficulty 750
+    describe "A drift of rhododendron leaves banked against a turn of the stair and lying on nothing, rolled and dry on the top, which takes the weight of a stride and slides, sending the walker down the flight below on his back."
+}
+
+hidden-room "troopless" {
+    location "Uncounted Glades"
+    difficulty 1250
+    describe "A glade whose ring was struck, every crown broken at one height in one night, so that it has no bough high enough for a lookout and none to string a web from; no troop calls over it and no weaver hangs in it, and a guide brings a party here to sleep out a bad night by the way he has not made plain. Six can lie in a row on the moss."
+    rest
+}
+
+hidden-room "standless" {
+    location "Roe Rims"
+    difficulty 1300
+    describe "A windfall half a day from Midway where a hundred cedars fell one way in one night and lie in a row, none standing, red and sound under a skin of moss; the carvers cut their wood here, from the logs with no row of seedlings on them, and a little col lies among the chips where a cutter dropped his purse."
+    cache col=4160
+}
+
+hidden-room "cry-hollow" {
+    location "Cone Stand"
+    difficulty 1400
+    describe "A hollow between three cedar boles where the cry of a man calling for help comes from, over and over in the same breath, and where two pale birds stand at the foot of the trunks with their bare necks stretched toward the way in."
+    lair "Crier" count=2
+}
+
+hidden-room "string-hollow" {
+    location "The Last Glade"
+    difficulty 1200
+    describe "A pocket of the granite in the lee of the last cedar where the red strings of bark and the rhododendron leaf pile together out of the wind, and the afternoon sun comes in low and warm; no sound reaches it from the floor, and the drift of strings muffles every footfall."
+    quiet
+}
+
+chance-at "Hall Roof" {
+    happens "wounded-stranger" odds=40
+    happens "cache" odds=25
+}
+
+chance-at "First Glade" {
+    happens "spring" odds=40
+    happens "cache" odds=25
+}
+
+chance-at "Uncounted Glades" {
+    happens "met-in-the-dark" odds=40
+    happens "wounded-stranger" odds=25
+}
+
+chance-at "Cone Stand" {
+    happens "spring" odds=40
+    happens "cache" odds=25
+}
+
+chance-at "Roe Rims" {
+    happens "wounded-stranger" odds=40
+    happens "spring" odds=30
+}
+
+chance-at "The Last Glade" {
+    happens "collapsed-passage" odds=40
+    happens "cache" odds=30
+}
+
+chance-at "Tie Hall" {
+    happens "met-in-the-dark" odds=60
+    happens "collapsed-passage" odds=30
+}
+
+chance-at "Drip Hall" {
+    happens "met-in-the-dark" odds=60
+    happens "wounded-stranger" odds=30
+    happens "collapsed-passage" odds=40
+}
+
+chance-at "Leaf Stair" {
+    happens "met-in-the-dark" odds=60
+    happens "cache" odds=30
+    happens "spring" odds=30
+}
+
+chest "uncounted-glades-counting-cairn-cache" {
+    location "Uncounted Glades"
+    describe "A heap of fallen cone scales against the foot of a ring cedar, built by a guide to be found by touch, covers a hollow in the roots; inside it a cedar box sealed with resin holds a bound book wrapped in bark cloth, left where a party had counted the ring at midnight and found it one too many."
+    searching-min 700
+    book "Under the Call Limb"
+    col 12000
+}
+
+chest "last-glade-last-tie-hollow" {
+    location "The Last Glade"
+    describe "In the root-flare of the last cedar, below the blaze and the strip of cloth knotted under it, a hollow no larger than a hat is stopped with a plug of bamboo turf; behind it a roll of hide holds a book stitched with root fibre, put there by the guide who tied the last tie of some year."
+    searching-min 820
+    book "The Root and the Weave"
+    col 22800
+}
+
+chest "tie-hall-cord-box" {
+    location "Tie Hall"
+    describe "Behind the pier of the false arch whose staple is dullest, a slab box lies on the flags under a heap of dust and old cord, with a staple of bright iron laid in it that was drawn out of the true arch's pier and never put back."
+    searching-min 900
+    key "Drawn-Cord Staple"
+    col 33700
+}
+
+chest "drip-hall-cup-cache" {
+    location "Drip Hall"
+    describe "In the cup under the dumb arch, grown over with moss to the lip, a stone cup lies turned over on its side, as if set aside when the dumb cups were filled, and a handful of col is wedged in the moss round it."
+    searching-min 1000
+    key "Ringing Drip-Cup"
+    col 43100
+}
+
+chest "roe-rims-rim-hatchet-cache" {
+    location "Roe Rims"
+    describe "At the foot of the nearest rim cedar a cache is covered by a slab of bark, where a guide on his way out past Midway left what he did not want to carry up the slope, with his blaze hatchet's mark struck into the corner of the lid."
+    searching-min 1100
+    gear "Splint-Plate Cap"
+    col 52600
+}

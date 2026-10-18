@@ -1,0 +1,95 @@
+// Imported from content cards.
+// Standing Cedar. A cedar that stands where there was none the day before, among the cedars of a ring, in bark as pale and clean as a peeled stick. It feeds on the husk, dung and bone a troop leaves at the foot of its lookout cedar and on nothing else.
+
+world {
+    monster "Standing Cedar" {
+        level 40
+        col-min 59800
+        col-max 61100
+        drop "Peeled Pale Bark" chance=600 quantity=1
+        drop "Standing Cedar Knot" chance=230 quantity=1
+    }
+}
+
+battle {
+    cue "standing-cedar-trunk-a-pace-nearer"
+    cue "standing-cedar-lowest-bough-swinging-out"
+    cue "standing-cedar-lowest-bough-dipping"
+    cue "standing-cedar-bark-peeling-from-the-bough"
+
+    // The pale cedar is a pace nearer, and the bough comes round once onto the fighter who looked away.
+    ability "standing-cedar-pace-and-blow" tags="melee heavy blunt natural" {
+        intent "damage" "single"
+        phases startup=32 resolve=3 recovery=44
+        cost stamina=16
+        selector "enemy"
+        effect "damage" scale=3100 channel="blunt" {
+            on-hit {
+                effect "apply-status" "armor-cracked" ticks=48
+            }
+        }
+        telegraph at=0 cue="standing-cedar-trunk-a-pace-nearer" specificity=2
+        telegraph at=18 cue="standing-cedar-lowest-bough-swinging-out" specificity=3
+        interrupt by="stagger"
+        cooldown 320
+    }
+
+    // A dead bough as thick as a thigh drops from the trunk onto the nearest fighter's head and shoulders.
+    ability "standing-cedar-bough-fall" tags="melee skill blunt natural" {
+        intent "damage" "single"
+        phases startup=14 resolve=2 recovery=26
+        cost stamina=9
+        selector "enemy"
+        effect "damage" scale=1500 channel="blunt" {
+            on-hit {
+                effect "apply-status" "dazed" ticks=27
+            }
+        }
+        telegraph at=0 cue="standing-cedar-lowest-bough-dipping" specificity=2
+        telegraph at=8 cue="standing-cedar-bark-peeling-from-the-bough" specificity=3
+        interrupt by="stagger"
+        cooldown 110
+    }
+
+    equipment "standing-cedar-limbs" slot="jaws" natural=#true {
+        weapon family="treant-limbs" power=6 channel="blunt" penetration=80 hands=0
+        modifier stat="accuracy" kind="flat" amount=-52
+        grants "standing-cedar-pace-and-blow"
+        grants "standing-cedar-bough-fall"
+    }
+
+    equipment "standing-cedar-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 4
+            protection "pierce" 3
+            protection "blunt" 4
+        }
+    }
+
+    // Every real cedar's root-flare breaks the moss into ridges; this one stands on an unbroken lawn with no strings on it and no beard. Its blow comes slowly and lands on whoever is in reach, so keep out of its reach rather than trusting your eye to hold on it, and count the ring aloud at dusk and at dawn.
+    species "standing-cedar" body="plant" doctrine="warden" bulk=3500 tags="plant guardian" mirrors-monster="Standing Cedar" {
+        attribute "might" 17
+        attribute "agility" 6
+        attribute "endurance" 18
+        attribute "perception" 11
+        attribute "experience" 20
+        attribute "will" 14
+        gauges "blood" "stamina" "shock" "poise"
+        natural "standing-cedar-limbs"
+        natural "standing-cedar-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "standing-cedar-trunk-a-pace-nearer" "the pale trunk standing a pace nearer than it did"
+    term "cue" "standing-cedar-lowest-bough-swinging-out" "the lowest bough swinging out from the trunk"
+    term "cue" "standing-cedar-lowest-bough-dipping" "the lowest bough dipping toward the moss"
+    term "cue" "standing-cedar-bark-peeling-from-the-bough" "a strip of pale bark peeling from the bough"
+    term "ability" "standing-cedar-pace-and-blow" "pace and blow"
+    term "ability" "standing-cedar-bough-fall" "bough fall"
+    term "equipment" "standing-cedar-limbs" "limbs"
+    term "species" "standing-cedar" "standing cedar" plural="standing cedars"
+}
