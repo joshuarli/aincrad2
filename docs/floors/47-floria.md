@@ -459,3 +459,13 @@ Nepent is that seed grown. Floria does not say so. Nobody has dug the oldest bed
   floor 46 arriving at Floria. The sketch's seed "the first floor could not have held" is read as a
   seed of floor 1's flowering nepent grown past that floor's room.
 - **Against the spine.** None.
+- **Against the cards' checks (floor 47's data).** The tower's third level is Stem Crown and the
+  boss room is the Petal Bowl, because floor 27 already holds a place called The Crown; the book's
+  Crown is the two together. Bluefall and the Sample Ground are open zones, since a floor holds two
+  settlements and six open zones; Verdigris Hole and Bat Cut are to be hidden rooms of the Copper
+  Hill. The flowering-plant body has a left and a right vine, so Mother Nepent's four vines are
+  two parts, a pair a side. A boss's reinforcements must be a creature of the floor, so Seed Fall
+  sprouts Pitcher Blooms and not the first floor's nepents, and the Pool Pitcher's second phase
+  calls two more. An ordinary creature has no role of support, so the Bloom Bat is a skirmisher.
+  The engine has no second-blow trigger and no sun: the Snap Lily and the Midday Flower are
+  slow wind-ups with tells, which a stagger or a step out of reach answers.
