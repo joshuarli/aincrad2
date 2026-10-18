@@ -137,10 +137,9 @@ encounter-table "The Dunes" {
 }
 
 encounter-table "The Fields" {
-    group "Net Gecko" count=2 weight=30
-    group "Net Gecko" count=3 weight=15
-    group "Dune Scorpion" count=1 weight=30
-    group "Sidewinder" count=1 weight=25
+    group "Net Gecko" count=2 weight=36
+    group "Net Gecko" count=3 weight=18
+    group "Dune Scorpion" count=1 weight=45
 }
 
 encounter-table "The Net Floor" {

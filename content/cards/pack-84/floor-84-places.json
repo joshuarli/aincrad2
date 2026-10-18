@@ -38,7 +38,9 @@
         }
       ],
       "encounters_per_hour": 2,
-      "chests": [],
+      "chests": [
+        "net-floor-hem-box"
+      ],
       "holds": "The way on is the one aisle whose nets are dark and limp at the hem, down which the damp draught of the stair comes from above."
     },
     {
@@ -77,7 +79,9 @@
         }
       ],
       "encounters_per_hour": 2,
-      "chests": [],
+      "chests": [
+        "pink-stair-tread-box"
+      ],
       "holds": "The way on is the one flight whose treads are scuffed pink, where coral grit comes down on the soles and the draught and a hand drawn along a tread comes away with a fine pink dust."
     },
     {
@@ -117,7 +121,9 @@
         }
       ],
       "encounters_per_hour": 2,
-      "chests": [],
+      "chests": [
+        "sand-gallery-groove-box"
+      ],
       "holds": "The way on is where the single groove a shell wide goes across the sand, from the stair head to the landing at the far end, where the stair to the Loft rises beside the tortoise."
     },
     {

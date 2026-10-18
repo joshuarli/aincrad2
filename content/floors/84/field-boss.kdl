@@ -132,7 +132,7 @@ battle {
         }
     }
 
-    // The two knobs at the crest are the end of its tail, not its eyes, and the head is six paces down the body from them: a raid that stands off from the knobs stands over the head. A pale seam of loose sand runs down the face from the knobs to the head, and the first strike comes up under whoever stands where the seam ends. Hurt, it comes out whole and loops round the flank, and a loop that closes holds a fighter pinned. The horn is taken from a broken left eye.
+    // The two knobs at the crest are the end of its tail, not its eyes, and the head is six paces down the body from them: a raid that stands off from the knobs stands over the head. A pale seam of loose sand runs down the face from the knobs to the head, and its first strikes come up from under the nearest fighter. Hurt, it comes out whole and loops round the flank, and a loop that closes holds a fighter pinned. The horn is taken from a broken left eye.
     species "the-buried-adder" body="serpent" doctrine="lurk" bulk=3000 tags="serpent boss fieldboss" {
         attribute "might" 17
         attribute "agility" 15
@@ -150,7 +150,7 @@ battle {
         ability "advance"
     }
 
-    // Lies buried in the slip face with only the knobs of its tail showing, strikes up from the head under the fighter standing where the pale seam ends, and goes back under the sand between strikes.
+    // Lies buried in the slip face with only the knobs of its tail showing, strikes up with its head from under the nearest fighter, and goes back under the sand between strikes.
     doctrine "the-buried-adder-phase-1" {
         rule do="advance" target="nearest" when="not(in-range(engaged))"
         rule do="buried-adder-strike-from-under" target="highest(threat)"

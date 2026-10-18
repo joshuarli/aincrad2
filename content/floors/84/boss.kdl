@@ -89,7 +89,7 @@ battle {
         cooldown 150
     }
 
-    // The beetle lets its back drop onto its legs, draws in about itself and rolls the length of the sand, arches to stair, over the line.
+    // The beetle lets its back drop onto its legs, draws in about itself and rolls the length of the sand, arches to stair, over everyone in the line.
     ability "standing-beetle-curls-and-rolls" tags="melee heavy blunt natural dropped" {
         intent "damage" "single"
         phases startup=36 resolve=3 recovery=44
@@ -211,7 +211,7 @@ battle {
         }
     }
 
-    // It has stood there as long as there has been a net and moves only while there is fog in the Loft. While it stands in the fog the water on its back turns blades and blunt blows, and when the stream at the groove thins it tips its back forward and lets it fall like a lid on whoever stands behind. When the fog is gone the beads fall off and it curls and rolls down the sand to the stair. The groove is the strongest ridge on it, and the soft place is the belly plate, which shows when it stands and is taken from a broken abdomen.
+    // It has stood there as long as there has been a net and moves only while there is fog in the Loft. In the first part of the fight the water on its back turns blades and blunt blows, and when the stream at the groove thins it tips its back forward and lets it fall like a lid on whoever stands behind. Hurt, the beads run off its plates and it drops its back, curls and rolls down the sand to the stair. The groove is the strongest ridge on it, and the soft place is the belly plate, which shows when it stands and is taken from a broken abdomen.
     species "the-standing-beetle" body="insect" doctrine="guard-when-low" bulk=9000 tags="insect boss fieldboss" {
         attribute "might" 19
         attribute "agility" 7
@@ -241,7 +241,7 @@ battle {
         boldness 1000
     }
 
-    // With the fog gone from the Loft the beads fall off, and it drops its back onto its legs, curls and rolls down the sand from the arches to the stair, taking whoever is in the line.
+    // The beads fall off its plates, and it drops its back onto its legs, curls and rolls down the sand from the arches to the stair, taking whoever is in the line.
     doctrine "the-standing-beetle-phase-2" {
         rule do="advance" target="nearest" when="not(in-range(engaged))"
         rule do="standing-beetle-curls-and-rolls" target="highest(threat)"
@@ -295,7 +295,7 @@ text {
     term "ability" "standing-beetle-roll-takes-the-line" "roll takes the line"
     term "ability" "standing-beetle-heavy-step" "heavy step"
     term "ability" "standing-beetle-plate-falls-back" "back falls on the line behind"
-    term "ability" "standing-beetle-forefoot-stamp" "forefoot stamp"
+    term "ability" "standing-beetle-forefoot-stamp" "forefoot comes down"
     term "ability" "standing-beetle-groove-cut-bluff" "groove stands up to the cut"
     term "equipment" "the-standing-beetle-mandibles" "mandibles"
     term "equipment" "the-standing-beetle-back" "back and forelegs"

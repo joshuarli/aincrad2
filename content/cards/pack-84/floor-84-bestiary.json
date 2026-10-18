@@ -9,7 +9,6 @@
       "floor": 84,
       "zones": [
         "the-dunes",
-        "the-fields",
         "net-floor"
       ],
       "level": 92,
@@ -268,7 +267,7 @@
         "defense": 0
       },
       "lore": "A scorpion pale as bone and as long as a boot, thin in the claws and thick in the tail, that lies under a flat stone at the foot of a slip face where the fog beads on the stone and drips onto its back. The mark of one is a crescent of swept sand on the dune side of a stone, where the claws have shoved it square.",
-      "tell": "It begins nothing, and a fighter who steps up to its stone has begun it. The tail rises over the back and stays there, a bead running to the sting, and then it falls: the heaviest blow of the floor's ordinary creatures, on the fighter in front. The tail is the part, and a tail struck off leaves it nothing to sting with. The sting is taken from a broken tail.",
+      "tell": "It begins nothing, and a fighter who steps up to its stone has begun it. The tail rises over the back and stays there, a bead running to the sting, and then it falls: the heaviest blow of the floor's ordinary creatures, on the fighter in front. The sting is taken from a broken tail.",
       "verbs": [
         "stung",
         "drove the sting into",
@@ -804,7 +803,7 @@
         "defense": 0
       },
       "lore": "A yearling tortoise no bigger than a pail, its shell the colour of the coral needles, sitting against the wall at the end of the gallery where the damp raises a film of lichen. It is a stray from the Reef above, which followed the smell of wet air down the stair.",
-      "tell": "It does not fight. A party that walks past it is never touched; struck, it draws in with a hiss and sits behind its shell, and the shell stops almost every kind of blow. It eats the film of lichen the damp raises on the gallery wall. The scute is taken from a broken shell.",
+      "tell": "It does not fight. A party that walks past it is never touched; struck, it draws in with a hiss and sits behind its shell, the hardest hide among the floor's ordinary creatures. It eats the film of lichen the damp raises on the gallery wall. The scute is taken from a broken shell.",
       "verbs": [
         "hissed and drew in against",
         "turned its shell edge on",
@@ -953,7 +952,7 @@
           "boldness": 700,
           "retreat_below": 0,
           "focus": "threat",
-          "notes": "Lies buried along the slip face of the Tall Dune and strikes from under the feet of whoever stands where the pale seam ends; hurt, it comes out whole and loops round the raid's flank."
+          "notes": "Lies buried along the slip face of the Tall Dune and strikes up from under the nearest fighter's feet; hurt, it comes out whole and loops round the raid's flank."
         },
         "group_min": 1,
         "group_max": 1,
@@ -975,7 +974,7 @@
           "defense": 0
         },
         "lore": "A horned adder as long as a boat, pale as the sand it lies in, buried along the slip face of the Tall Dune over the road to the rim, where it takes the hares that come to the dune's foot at dusk and anything that walks over its head. What shows at the surface are two dark glassy knobs set in a pale ring like a pair of eyes, and the hamlet calls them the eyes.",
-        "tell": "The two knobs at the crest are the end of its tail, not its eyes, and the head is six paces down the body from them: a raid that stands off from the knobs stands over the head. A pale seam of loose sand runs down the face from the knobs to the head, and the first strike comes up under whoever stands where the seam ends. Hurt, it comes out whole and loops round the flank, and a loop that closes holds a fighter pinned. The horn is taken from a broken left eye.",
+        "tell": "The two knobs at the crest are the end of its tail, not its eyes, and the head is six paces down the body from them: a raid that stands off from the knobs stands over the head. A pale seam of loose sand runs down the face from the knobs to the head, and its first strikes come up from under the nearest fighter. Hurt, it comes out whole and loops round the flank, and a loop that closes holds a fighter pinned. The horn is taken from a broken left eye.",
         "verbs": [
           "came up under",
           "closed a loop on",
@@ -992,7 +991,7 @@
           ],
           "adds": null,
           "status": null,
-          "behavior": "Lies buried in the slip face with only the knobs of its tail showing, strikes up from the head under the fighter standing where the pale seam ends, and goes back under the sand between strikes."
+          "behavior": "Lies buried in the slip face with only the knobs of its tail showing, strikes up with its head from under the nearest fighter, and goes back under the sand between strikes."
         },
         {
           "below": 450,
@@ -1347,7 +1346,7 @@
           "boldness": 500,
           "retreat_below": 0,
           "focus": "threat",
-          "notes": "Stands head down on the heaped sand with the beads running down its back, and moves only while there is fog in the Loft; when the fog is gone it drops its back, curls and rolls down the sand to the stair."
+          "notes": "Stands head down on the heaped sand with the beads running down its back; hurt, it drops its back, curls and rolls down the sand to the stair."
         },
         "group_min": 1,
         "group_max": 1,
@@ -1369,7 +1368,7 @@
           "defense": 0
         },
         "lore": "A beetle the size of a cart, standing head down on the sand heaped against the east wall of the Loft at the foot of the stair that goes up to the Reef, with its back to the arches and its belly to the stair. Its back is dimpled like the Fog Beetle's, each dimple the size of a cupped hand, and the beads on it are a film of water as thick as a thumb that runs down the plates to a groove along the front of its head and pours from its mouth in a thin stream.",
-        "tell": "It has stood there as long as there has been a net and moves only while there is fog in the Loft. While it stands in the fog the water on its back turns blades and blunt blows, and when the stream at the groove thins it tips its back forward and lets it fall like a lid on whoever stands behind. When the fog is gone the beads fall off and it curls and rolls down the sand to the stair. The groove is the strongest ridge on it, and the soft place is the belly plate, which shows when it stands and is taken from a broken abdomen.",
+        "tell": "It has stood there as long as there has been a net and moves only while there is fog in the Loft. In the first part of the fight the water on its back turns blades and blunt blows, and when the stream at the groove thins it tips its back forward and lets it fall like a lid on whoever stands behind. Hurt, the beads run off its plates and it drops its back, curls and rolls down the sand to the stair. The groove is the strongest ridge on it, and the soft place is the belly plate, which shows when it stands and is taken from a broken abdomen.",
         "verbs": [
           "let its back fall on",
           "rolled over",
@@ -1399,7 +1398,7 @@
           ],
           "adds": null,
           "status": null,
-          "behavior": "With the fog gone from the Loft the beads fall off, and it drops its back onto its legs, curls and rolls down the sand from the arches to the stair, taking whoever is in the line."
+          "behavior": "The beads fall off its plates, and it drops its back onto its legs, curls and rolls down the sand from the arches to the stair, taking whoever is in the line."
         },
         {
           "below": 300,
@@ -1620,7 +1619,7 @@
         "ran down with its whole weight",
         "ground under its back"
       ],
-      "description": "The beetle lets its back drop onto its legs, draws in about itself and rolls the length of the sand, arches to stair, over the line."
+      "description": "The beetle lets its back drop onto its legs, draws in about itself and rolls the length of the sand, arches to stair, over everyone in the line."
     },
     {
       "card": "move",
@@ -1763,7 +1762,7 @@
     {
       "card": "move",
       "id": "standing-beetle-forefoot-stamp",
-      "name": "forefoot stamp",
+      "name": "forefoot comes down",
       "known_as": null,
       "user": "natural",
       "kind": "skill",

@@ -57,7 +57,7 @@ battle {
         }
     }
 
-    // It does not fight. A party that walks past it is never touched; struck, it draws in with a hiss and sits behind its shell, and the shell stops almost every kind of blow. It eats the film of lichen the damp raises on the gallery wall. The scute is taken from a broken shell.
+    // It does not fight. A party that walks past it is never touched; struck, it draws in with a hiss and sits behind its shell, the hardest hide among the floor's ordinary creatures. It eats the film of lichen the damp raises on the gallery wall. The scute is taken from a broken shell.
     species "gallery-tortoise" body="turtle" doctrine="unafraid" bulk=200 tags="turtle guardian" mirrors-monster="Gallery Tortoise" {
         attribute "might" 8
         attribute "agility" 4

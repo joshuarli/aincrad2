@@ -12,6 +12,7 @@ recipe "palm-cord-binding" {
     difficulty 400
     minutes 45
     fuel "fibre" 8
+    in-book "Tea at the Hatch"
 }
 
 recipe "salt-sore-seal-oil" {
@@ -23,6 +24,7 @@ recipe "salt-sore-seal-oil" {
     minutes 80
     ingredient-of "red-meat" 1
     fuel "bone" 2
+    in-book "Tea at the Hatch"
 }
 
 recipe "net-water-sting-cloth" {
@@ -33,6 +35,7 @@ recipe "net-water-sting-cloth" {
     difficulty 460
     minutes 60
     fuel "fibre" 4
+    in-book "Tea at the Hatch"
 }
 
 recipe "throat-steep" {
@@ -44,6 +47,7 @@ recipe "throat-steep" {
     minutes 70
     ingredient-of "spice" 1
     fuel "bone" 1
+    in-book "Tea at the Hatch"
 }
 
 recipe "fog-beard-smoke-pot" {
@@ -55,6 +59,7 @@ recipe "fog-beard-smoke-pot" {
     minutes 40
     fuel "fibre" 5
     part "pot" 1
+    in-book "Tea at the Hatch"
 }
 
 recipe "cord-mesh-throw-net" {
@@ -65,5 +70,81 @@ recipe "cord-mesh-throw-net" {
     difficulty 420
     minutes 60
     fuel "fibre" 10
+    in-book "Felt and Sealskin"
+}
+
+recipe "make-shard-knife" {
+    craft "smithing"
+    station "forge"
+    tier "common"
+    makes "Shard Knife" qty=1
+    difficulty 460
+    minutes 110
+    fuel "metal" 640
+    fuel "fibre" 107
+    part "grip" 1
+    in-book "Hook and Awl"
+}
+
+recipe "make-shard-spear" {
+    craft "carpentry"
+    station "bench"
+    tier "common"
+    makes "Shard Spear" qty=1
+    difficulty 460
+    minutes 110
+    fuel "wood" 649
+    fuel "hide" 107
+    part "haft" 1
+    part "grip" 1
+    in-book "Bristlecone and Needle"
+}
+
+recipe "make-monitor-hide-gaiters" {
+    craft "tailoring"
+    station "curing-rack"
+    tier "common"
+    makes "Monitor-Hide Gaiters" qty=1
+    difficulty 460
+    minutes 110
+    fuel "fibre" 740
+    fuel "hide" 120
+    part "fittings" 1
+    in-book "Felt and Sealskin"
+}
+
+recipe "make-sealskin-net-mittens" {
+    craft "tailoring"
+    station "curing-rack"
+    tier "common"
+    makes "Sealskin Net-Mittens" qty=1
+    difficulty 460
+    minutes 110
+    fuel "fibre" 740
+    fuel "hide" 120
+    part "fittings" 1
+    in-book "Felt and Sealskin"
+}
+
+pages "Bristlecone and Needle" {
+    teaches "make-shard-spear"
+}
+
+pages "Felt and Sealskin" {
+    teaches "cord-mesh-throw-net"
+    teaches "make-monitor-hide-gaiters"
+    teaches "make-sealskin-net-mittens"
+}
+
+pages "Hook and Awl" {
+    teaches "make-shard-knife"
+}
+
+pages "Tea at the Hatch" {
+    teaches "palm-cord-binding"
+    teaches "salt-sore-seal-oil"
+    teaches "net-water-sting-cloth"
+    teaches "throat-steep"
+    teaches "fog-beard-smoke-pot"
 }
 

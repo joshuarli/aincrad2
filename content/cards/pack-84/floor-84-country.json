@@ -71,19 +71,13 @@
           "monster": "net-gecko",
           "count_min": 2,
           "count_max": 3,
-          "weight": 45
+          "weight": 55
         },
         {
           "monster": "dune-scorpion",
           "count_min": 1,
           "count_max": 1,
-          "weight": 30
-        },
-        {
-          "monster": "sidewinder",
-          "count_min": 1,
-          "count_max": 1,
-          "weight": 25
+          "weight": 45
         }
       ],
       "encounters_per_hour": 3,
