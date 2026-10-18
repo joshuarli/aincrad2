@@ -1,6 +1,6 @@
 # Ascent content: floors 11 to 100
 
-Status: **paused 2026-10-17** (preflight 2026-10-16, base commit `2d6b25b2` plus the uncommitted docs of this change). The campaign writes
+Status: **winding down 2026-10-18** (preflight 2026-10-16, base commit `2d6b25b2` plus the uncommitted docs of this change). The campaign writes
 the content of floors 11 to 100 from [CASTLE.md](CASTLE.md), by the process of [CONTENT.md §2](CONTENT.md#2-how-a-floor-is-made),
 and ends by delivering the prompts that ask for their icons and for a full album soundtrack of the whole game. The simulation does not read it: floors stay out of `pack.kdl`
 (`floors 1 … 10`).
