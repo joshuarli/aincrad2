@@ -5,7 +5,7 @@ being small, which creature fills which role, and what the stratum asks of the s
 rules before any floor is written. [SPINE.md](SPINE.md) is law for the water, what falls, the
 sound, the edge, the day of the year, the traces and the tower rows; this page repeats them only
 where a roster or a trade depends on them. A floor book that departs from either says so at its
-end. Nothing here is built, and floors 81 to 90 stay out of `content/pack.kdl`. Levels and money
+end. Only the shared pieces of section 7 are built, and floors 81 to 90 stay out of `content/pack.kdl`. Levels and money
 are those of [LADDER.md](../LADDER.md): new levels 90 to 91 on floor 81, rising to 95 to 96 on
 floor 90.
 
@@ -591,55 +591,228 @@ beside it. The towers of 87 to 90 carry it a voice thinner, as the spine's singl
 
 ## 7. Shared pieces the stratum needs
 
-**Reuse first**, by id as found in `content/`, and by the ids the sketches that came before this
-one propose, under the canonical ids the campaign log fixed (`lurk`, `tongue`, `amphibian`), which
-this page assumes are built:
+The shared pieces are written and imported, and the stratum asked for little. No card file is added:
+there is no Islands directory under `content/cards/`, because the stratum defines no held weapon type, no natural
+weapon, no status, no body plan and no creature family of its own. What it added is two doctrines
+in `content/rules/battle/doctrines.kdl` and one zone state in `content/rules/battle/rules.kdl`
+(below). A floor's cards check with the shared directories whose pieces they name:
 
-- Weapon types: spear (the fowler's bone-tipped lance and the sealer's), staff (the fowler's gaff),
-  knife (the flensing knife), mace (the sealer's club), hand-axe (the salt-cutter's axe), war-pick
-  (the salt pick), sword, curved-sword and greataxe for what is carried up. No new weapon type: the
-  hamlets make none, and iron comes up already made.
-- Natural families: bite, claw, tail, slam, beak, sting, lash, mandible (`arsenal/natural/` and
-  the per-creature families of the bestiary), `spit` (the Bloom's, floor 42: the Ledge Fulmar's
-  oil) and `rasp` (the Iron and Ice's, floor 51: the Sandstone Grub's and Grinder's grinding
-  mouth). The seals' fall and the tortoise's stamp are slam.
-- Statuses (`rules/statuses.kdl`, `rules/battle/statuses.kdl`): slipping, off-balance,
-  armor-cracked, dazed, bleeding, burning, pinned, netted, winded, surprised, taunted, downed.
-  Dust-choked is the Marches'. No status is new.
-- Zone states (`rules/battle/rules.kdl`): `oil` (the Ledge Fulmar's spit; fire meeting oil leaves
-  `burning-ground`, which is the Old Fulmar's false story told in the engine's own words),
-  `narrow` and `high` (the ledges and the stacks of 81, the river ledges of 87), `soft` (the
-  Wallow Heap's mud), `broken` (the dunes, the coral blades, the clay screes), `dim` (the cave)
-  and `mist` (the Last Charted's, floor 78: the Standing Beetle). No zone state is new.
-- Body plans: bird, lizard, serpent, turtle (the crabs and the tortoise, as on floors 4, 7 and 8),
-  insect (scorpion, centipede, beetles), spider, quadruped (cats, the stud), burrower, plant (the
-  roots); and the sketches' `seal` (floor 58), `amphibian` (the Marches') and `grub` (the Bloom's,
-  floor 45).
-- Doctrines: bold, cautious, opportunist, guard-when-low, mob; and the sketches' `lurk`, `herd`,
-  `carrion` (the Marches'), `warden` and `harry` (the Lakes' and the North's, floor 21), `stalk`
-  and `unafraid` (the Last Charted's).
+```
+a2-cards check-cards content/cards/marches content/cards/lakes content/cards/deep-woods \
+  content/cards/old-works content/cards/iron-and-ice content/cards/bloom \
+  content/cards/pack-11 ... content/cards/pack-<n> --world content --battle content
+```
 
-**New**: none. The Islands are made of the pieces the other nine strata asked for, because a
-stratum of few kinds has no habit of its own to add. Two readings ask something of a piece that
-exists in a sketch. `carrion` as proposed reads the vitality of an enemy, and the Valley Skua and
-the Valley Skua Matron read stamina (winded), so that doctrine should read either. The Salt Cat
-and the Roof Centipede take `stalk` for the way it picks its man (the one with no shadow, the one
-climbing); if the grammar has no such test they take `opportunist` and the two hunts become plain
-ambushes.
+and the import lists the same directories between `pack-05/corrected` and the floor packs. The
+stratum depends on the Marches (`dust-choked`, the stock plain families), the Lakes and the Deep
+Woods (`frog-strike`, `spider-fangs`, `plant-lash`, `treant-limbs` and the plain bird, cat and
+hoof families), the Old Works (`basking-jaws`), the Iron and Ice (`grit-mouth`, `rasp`) and the
+Bloom (`spit`, the `grub` body plan).
 
-**The doctrines, by creature.**
+**Reused, by id as found in `content/`.**
+
+- Weapon types: none held. The hamlets make none and iron comes up already made, so the spear,
+  staff, knife, mace, hand-axe, war-pick, sword, curved-sword and greataxe that the sketch names
+  for what is carried up are the types that exist.
+- Natural and creature families: the table in section 7.3. Nothing is new.
+- Statuses: slipping, off-balance, armor-cracked, dazed, bleeding, burning, pinned, netted,
+  winded, surprised, taunted, downed, and the Marches' dust-choked. Oil is a zone state and
+  slipping a stance, so the Ledge Fulmar's oil is the move that sets `oil` and a move that
+  applies `slipping`; nothing in the engine joins them.
+- Zone states (`rules/battle/rules.kdl`): `oil` (fire meeting oil leaves `burning-ground`, the Old
+  Fulmar's false story in the engine's words), `narrow` and `high` (the ledges and stacks of 81, the
+  river ledges of 87), `soft` (the Wallow Heap's mud), `broken` (the dunes, the coral blades, the
+  clay screes), `dim` (the cave).
+- Body plans: bird (every bird, the swiftlets included), lizard, serpent, turtle (the crabs and
+  the tortoise), insect, scorpion, spider, quadruped (cats, the stud), burrower, plant, seal,
+  amphibian and grub (the Sandstone Grub and the Grinder).
+- Doctrines: bold, cautious, opportunist, guard-when-low, mob, thrower, and the Marches', Lakes'
+  and Bloom's lurk, herd, carrion, warden and harry.
+
+### 7.1 Zone state (written)
+
+| State | First | Why |
+|---|---|---|
+| mist | 84 | The fog of the Fog, which the Standing Beetle stands in and the Last Charted's geckos are quick in. Plain, as `dim` is: it names no status and has no reaction, a floor's zone-grounds and its creatures' moves set and test it, and no doctrine reads a zone |
+
+### 7.2 Doctrines (2, written)
+
+| Doctrine | First | Fires, in order | Why no existing doctrine fits |
+|---|---|---|---|
+| unafraid | 83 | picks up a dropped weapon; then, only once it has taken a hit or an enemy stands in its own band, `heavy`, `area` (two or more enemies), `skill`, `basic`; otherwise waits. It has no retreat threshold, no guard and no advance | `warden` strikes whatever enters its reach at once and guards when hurt, which is a creature that begins; the Wallow Heap and the quiet floor's sleepers must not |
+| stalk | 87 | picks up a dropped weapon; leaves below half vitality; throws `heavy` at the nearest enemy until one blow has landed; then `basic` at the nearest; otherwise waits | `lurk` throws heavy, area and skill every time and never leaves; the Salt Cat opens with one leap, trades plainly after it and breaks off at half |
+
+`unafraid`, `stalk` and `mist` are the ids the Last Charted's sketch (floors 71, 78 and 79)
+proposes, and the two strata share them.
+
+What `stalk` cannot say, and the engine change each would need (none is made):
+
+- **The first enemy who has let a guard down.** The sketch wanted the Salt Cat, the Salt Puma and the
+  Roof Centipede to pick their man by a stance or by who is facing him. A doctrine reads another
+  fighter's vitality, threat and distance and nothing else of it (`status_stacks` is zero for anyone
+  but the subject), so `stalk` takes the nearest. The book says what the cat picks; the doctrine
+  does not.
+- **No other target until that one is down.** A doctrine keeps no target between decisions.
+- **A fighter with no shadow, or none climbing.** The cat's noon and the centipede's climber are
+  tests on the enemy's position and on the clock that no quantity reads. The bosses' phase
+  doctrines name their moves by id, so the Puma and the Centipede are written there; the Salt Cat's
+  noon is the book's and a move's, as the Glare Lizard's is.
+
+`unafraid` has no gap: "struck or crossed" is a hit taken or an enemy in its band, and "no pursuit
+past its ground" is the absence of an advance rule.
+
+### 7.3 Creature weapon families
+
+Nothing is added to the weapon-family budget. The battle pack numbers families with a `u8`
+(`define_id!(FamilyId(u8))`, `crates/battle/src/ids.rs`), at most 256, and the tree holds 212
+(`content/battle.ids.lock`) before this stratum and 212 after it: of the 8 families the stratum
+was given it spends none, because every creature has a plain family that exists. A creature that
+carries a heavy, area or skill move on its family has its own move of that kind outranked wherever
+its doctrine asks for the kind, so every ordinary creature takes a family whose only moves are one
+basic blow and, for a creature of the `harry` doctrine, a break-off (a `utility` technique that
+puts a dodging stance on its user for 60 ticks, with a cooldown of 90), or the stock `bite`, whose
+other move is a parting snap that no doctrine asks for. A creature of a doctrine other than harry
+that shares a family with a break-off never throws it. Only the basic blow's words are another
+animal's.
+
+Reused as they are: the stock `bite`; from the Marches `carter-shove`, `pecking-beak` and `wing-buffet`; from the Lakes `beetle-shell`,
+`cat-claws`, `crab-pincer`, `grebe-bills`, `kulan-hooves`, `loon-bill`, `raven-bill`,
+`scorpion-sting`, `skua-wings` and `worm-maw`; † from the Deep
+Woods `frog-strike`, `plant-lash` and `spider-fangs`; ‡ from the Old Works `basking-jaws`; ¶ from
+the Iron and Ice `grit-mouth`; from the Bloom `spit`.
+
+**Floor 81: the Stacks**
+
+| Creature | Role | Doctrine | Family | Basic blow |
+|---|---|---|---|---|
+| Ledge Fulmar | ledge | warden | `spit` | glob of spit |
+| Turf Puffin | burrower | mob | `pecking-beak` | peck of the beak |
+| Stack Gannet | diver | harry | `loon-bill` | dagger stab; break-off |
+| Stack Skua | wall pass | harry | `skua-wings` | skua strike; break-off |
+
+**Floor 82: the Brown**
+
+| Creature | Role | Doctrine | Family | Basic blow |
+|---|---|---|---|---|
+| Brown Monitor | biter and follower | harry | `basking-jaws` ‡ | sunlit snap; break-off |
+| Nest Mother | ring | warden | `bite` | bite |
+| Palm Hatchling | dropper | harry | `basking-jaws` ‡ | sunlit snap; break-off |
+
+**Floor 83: the Tussock**
+
+| Creature | Role | Doctrine | Family | Basic blow |
+|---|---|---|---|---|
+| Wallow Heap | sleeping pile | unafraid | `carter-shove` | shove with the shoulder |
+| Rock Penguin | line | herd | `grebe-bills` | grebe stab |
+| Tussock Skua | decoy | opportunist | `skua-wings` | skua strike |
+
+**Floor 84: the Fog**
+
+| Creature | Role | Doctrine | Family | Basic blow |
+|---|---|---|---|---|
+| Sidewinder | flanker | harry | `basking-jaws` ‡ | sunlit snap; break-off |
+| Dune Scorpion | wind-up | lurk | `scorpion-sting` | sting from the dust |
+
+**Floor 85: the Reef**
+
+| Creature | Role | Doctrine | Family | Basic blow |
+|---|---|---|---|---|
+| Coconut Crab | dragger | warden | `crab-pincer` | root-cutting pincer |
+| Reef Tropicbird | flank pair | harry | `loon-bill` | dagger stab; break-off |
+
+**Floor 86: the Grove**
+
+| Creature | Role | Doctrine | Family | Basic blow |
+|---|---|---|---|---|
+| Grike Root | crack | warden | `plant-lash` † | lash of the stem |
+| Cache Raven | cache guard | warden | `raven-bill` | stab of the heavy bill |
+| Stair Swiftlet | flock | mob | `wing-buffet` | flap of the wings |
+
+**Floor 87: the Cave**
+
+| Creature | Role | Doctrine | Family | Basic blow |
+|---|---|---|---|---|
+| Nest Swiftlet | nest wall | warden | `wing-buffet` | flap of the wings |
+| Ledge Spider | thread | lurk | `spider-fangs` † | bite from the web; break-off |
+| Hall Frog | echo | lurk | `frog-strike` † | strike from the perch; break-off |
+
+**Floor 88: the Salar**
+
+| Creature | Role | Doctrine | Family | Basic blow |
+|---|---|---|---|---|
+| Salt Cat | noon leap | stalk | `cat-claws` | claw from the ledge |
+| Vicuña Stud | ring | herd | `kulan-hooves` | single hard kick |
+
+**Floor 89: the Stones**
+
+| Creature | Role | Doctrine | Family | Basic blow |
+|---|---|---|---|---|
+| Sandstone Grub | face burst | lurk | `grit-mouth` ¶ | grind of the grazing mouth |
+| Valley Skua | striker of the winded | carrion | `skua-wings` | skua strike |
+
+**Floor 90: the Ridges**
+
+| Creature | Role | Doctrine | Family | Basic blow |
+|---|---|---|---|---|
+| Crest Glider | glide | harry | `basking-jaws` ‡ | sunlit snap; break-off |
+| Ridge Burrower | slab fall | lurk | `worm-maw` | maw from under the floor |
+| Pellet Beetle | pellet roller | thrower | `beetle-shell` | ram of the horned shell |
+
+The table departs from the sketch's doctrine column in three places, where the doctrine could not
+reach the creature's own moves (a creature's own moves are never of kind basic, and `cautious` and
+`opportunist` throw nothing but a basic blow against one enemy): the Palm Hatchling is `harry`
+and not `cautious`, because its drop and bite is a skill or a heavy and its climb to the next trunk
+is the break-off; the Reef Tropicbird is `harry` and not `opportunist`, because its stoop is a
+skill or a heavy and a hurt bird's mate leaving is `harry` leaving below its threshold; and the
+Pellet Beetle is `thrower` and not `cautious`, because the pellet is a heavy it must throw and
+`thrower` is the doctrine that waits at its band and throws one. The Tussock Skua stays
+`opportunist` for the lead-off, which is a feint and a hook of the book and not a move any doctrine
+throws. The Valley Skua is `carrion`, which goes to the lowest vitality; "the winded" is a test on
+another fighter's status, which a doctrine cannot read, so the skua's own move carries the
+condition if a card can say it and the book says the rest. Section 7.4 carries the amended column.
+
+**The bosses** are not listed by family. Each rides stock and plain families that carry heavy and
+area moves and cost its phase doctrines nothing, since a boss's phase doctrine names its moves by
+id, on the body plan below.
+
+| Boss | Floor | Body plan | Families it rides |
+|---|---|---|---|
+| Heavy Gull | 81 | bird | `beak`, `wing` |
+| Old Fulmar | 81 | bird | `beak`, `spit` |
+| Waterhole Monitor | 82 | lizard | `bite`, `tail` |
+| Tor Dam | 82 | lizard | `bite`, `tail` |
+| Tide Leopard | 83 | seal | `bite`, `slam` |
+| Beachmaster | 83 | seal | `slam`, `bite` |
+| Buried Adder | 84 | serpent | `bite` |
+| Standing Beetle | 84 | insect | `mandible`, `slam` |
+| Old Grazer | 85 | turtle | `slam` |
+| Elder Crab | 85 | turtle | `slam`, `crab-pincer` |
+| Keening Raven | 86 | bird | `beak` |
+| Taproot | 86 | plant | `treant-limbs`, `slam` |
+| Bell Frog | 87 | amphibian | `tongue`, `slam` |
+| Roof Centipede | 87 | insect | `mandible` |
+| Salt Puma | 88 | quadruped | `cat-claws`, `bite` |
+| Lip Condor | 88 | bird | `beak`, `wing` |
+| Valley Skua Matron | 89 | bird | `beak`, `wing` |
+| Grinder | 89 | grub | `rasp` |
+| Ridge Worm | 90 | burrower | `slam`, `worm-maw` |
+| Clay Wright | 90 | insect | `slam`, `mandible` |
+
+`treant-limbs` is the Deep Woods' and `rasp` the Iron and Ice's.
+
+### 7.4 Doctrines, by creature
 
 | Floor | Creature | Doctrine |
 |---|---|---|
 | 81 | Ledge Fulmar, Turf Puffin, Stack Gannet, Stack Skua | warden, mob, harry, harry |
 | 81 | Heavy Gull, Old Fulmar | bold, warden |
-| 82 | Brown Monitor, Nest Mother, Palm Hatchling | harry, warden, cautious |
+| 82 | Brown Monitor, Nest Mother, Palm Hatchling | harry, warden, harry |
 | 82 | Waterhole Monitor, Tor Dam | harry, warden |
 | 83 | Wallow Heap, Rock Penguin, Tussock Skua | unafraid, herd, opportunist |
 | 83 | Tide Leopard, Beachmaster | harry, bold |
 | 84 | Sidewinder, Dune Scorpion | harry, lurk |
 | 84 | Buried Adder, Standing Beetle | lurk, guard-when-low |
-| 85 | Coconut Crab, Reef Tropicbird | warden, opportunist |
+| 85 | Coconut Crab, Reef Tropicbird | warden, harry |
 | 85 | Old Grazer, Elder Crab | bold, warden |
 | 86 | Grike Root, Cache Raven, Stair Swiftlet | warden, warden, mob |
 | 86 | Keening Raven, Taproot | opportunist, warden |
@@ -649,7 +822,7 @@ ambushes.
 | 88 | Salt Puma, Lip Condor | stalk, bold |
 | 89 | Sandstone Grub, Valley Skua | lurk, carrion |
 | 89 | Valley Skua Matron, Grinder | carrion, lurk |
-| 90 | Crest Glider, Ridge Burrower, Pellet Beetle | harry, lurk, cautious |
+| 90 | Crest Glider, Ridge Burrower, Pellet Beetle | harry, lurk, thrower |
 | 90 | Ridge Worm, Clay Wright | lurk, bold |
 
 The cave floor (87) is lurk, warden and stalk throughout on purpose: the doctrines say what the
