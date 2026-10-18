@@ -1,0 +1,74 @@
+pack "world"
+
+// Imported from content cards.
+// The labyrinth of floor 34 as the chain of levels it is climbed by, and what the
+// ground of each of the floor's places is.
+
+labyrinth "Bracket Stair" {
+    entrance "floor-34-labyrinth-door"
+    level "Bracket Stair" stair="floor-34-level-1-stair" difficulty=540 barred-by="Great Borer" {
+        describe "A spiral of shelf-fungus brackets round the inside of the shaft of the Bole, the steps hard as horn and slick with the spray of the Rain Curtain, with two ways at each landing: a gallery into the wall that ends in a Shelf Conk with a green rot-glow low along it that looks like a lamp, and the turn that goes on."
+        holds "The way on is the turn with an iron hook let into the wood, bright where a jar's wire has run; the gallery with the green glow along it ends in a Shelf Conk and goes no farther."
+    }
+    level "Wall Rooms" stair="floor-34-level-2-stair" difficulty=580 {
+        describe "A ring of eleven round chambers in the wall of the Bole, each the size of a room, with a ledge round the wall gnawed by the borers and a round hole in the roof, and the hum of bats in the walls that never quite stops."
+        holds "The way on is the one room whose roof-hole answers a knock with the sound of a shaft above; in the other ten the knock comes back from wood a hand over the head."
+    }
+    level "Cord Rooms" stair="floor-34-level-3-stair" difficulty=625 {
+        describe "Rooms floored with a white mat over which the black cords run, thick and polished, with a clean-floored chamber or two between them, from which the stair goes up through the thickness of the wall to the top room of the Bole."
+        holds "The way on is the room the cords come down from; the clean-floored chambers, without a cord on them, lead to the shaft wall and end there."
+    }
+}
+
+ground "The Noon Lane" {
+    is "open"
+    is "overlooked"
+    note "The lane is bare of anything standing, so a fighter has no wall to put his back to, and the tops of the trunks on both sides are high ground over everything that crosses it."
+}
+
+ground "The Trunk Road" {
+    is "narrow"
+    is "heights"
+    note "The top of a trunk is the width of a cart, and the litter below it is two men deep in cords: a fighter thrown off the edge is out of the fight and into the litter."
+}
+
+ground "The Windfall" {
+    is "wooded"
+    is "loose-footing"
+    is "dark"
+    note "The loam gives to the knee between the logs, the logs lean on one another over every opening, and no shadow falls, since there is no light to cast one."
+}
+
+ground "The Cap Groves" {
+    is "wooded"
+    is "loose-footing"
+    note "The stalks are too thick to swing a long weapon between, and the caps overhead shut out everything above them, so a fight in the groves is fought in a room with a low ceiling and a floor of cords."
+}
+
+ground "The Fallen Giant" {
+    is "heights"
+    is "narrow"
+    note "The top of the trunk narrows to a plank over the cloud beyond the rim, with the stumps of broken limbs standing out along it, and a blow that moves a fighter sideways takes him off the world."
+}
+
+ground "The Door Log" {
+    is "narrow"
+    is "dark"
+    note "The tunnel of the log is a man wide and two high, lit by nothing but the glow in its wet wood, with the open end behind the party and the door of the tower in front."
+}
+
+ground "Bracket Stair" {
+    is "narrow"
+    is "heights"
+}
+
+ground "Wall Rooms" {
+    is "dark"
+    is "narrow"
+}
+
+ground "Cord Rooms" {
+    is "loose-footing"
+    is "dark"
+}
+

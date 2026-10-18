@@ -1,0 +1,29 @@
+pack "world"
+
+// Imported from content cards.
+// What the shops of floor 33 sell of the weapons, armor, remedies and field tools the cards bring.
+
+shelf "underfern-apothecary" {
+    stock "Smoke-Dust Quill" price=11656
+    stock "Currant Gruel" price=11124
+    stock "Cedar-Bark Antidote" price=21171
+    stock "Pepper-Resin Salve" price=26020
+    stock "Cedar-Chip Smudge" price=11355
+    stock "Bark-Cord Throw Net" price=13010
+}
+
+shelf "underfern-armorer" {
+    stock "Moss-Quilted Bark Sleeves" price=112000
+    stock "Pigskin Gaiters" price=124000
+}
+
+shelf "underfern-smith" {
+    stock "Stream-Pine Maul" price=31700
+    stock "Splitter's Greataxe" price=32500
+    stock "Yard Hand-Axe" price=33300
+    stock "Hooked-Point Brush Hook" price=34100
+    stock "Curved Cane Knife" price=34900
+    stock "Steel-Shod Spear" price=35700
+    stock "Dresser's Froe" price=36500
+}
+

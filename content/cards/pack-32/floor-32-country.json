@@ -1,0 +1,563 @@
+{
+  "part": "floor-32-country",
+  "cards": [
+    {
+      "card": "zone",
+      "id": "ridgeless",
+      "name": "Ridgeless",
+      "floor": 32,
+      "kind": "field",
+      "safe": false,
+      "hidden": false,
+      "level_min": 36,
+      "level_max": 37,
+      "description": "The terraces halfway up the spur, named for the ridge above them that is never seen, where the shade bean grows in steps a man wide under a pod tree at the lip of each. The walls are piled stone gone green, a gutter runs at the foot of every wall for the drip, and the bean leaves hang wet and low until the cloud sits on the steps in the middle of the morning.",
+      "connects": [
+        {
+          "to": "skyless",
+          "minutes": 45
+        },
+        {
+          "to": "the-noon-racks",
+          "minutes": 50
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "glass-frog",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 30
+        },
+        {
+          "monster": "cushion-spider",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 25
+        },
+        {
+          "monster": "cloud-bat",
+          "count_min": 3,
+          "count_max": 4,
+          "weight": 25
+        },
+        {
+          "monster": "veil-moth",
+          "count_min": 3,
+          "count_max": 4,
+          "weight": 20
+        }
+      ],
+      "encounters_per_hour": 3,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "the-noon-racks",
+      "name": "The Noon Racks",
+      "floor": 32,
+      "kind": "mountain",
+      "safe": false,
+      "hidden": false,
+      "level_min": 36,
+      "level_max": 37,
+      "description": "Forty cane racks laid out on the wind-bare gravel of the Snow Ridge, with a stone hut and a hearth held through the dry weeks by the rack-keepers and old snow lying in the hollows round them all year. The cloud drops a hundred paces below the crest at noon and for that hour the whole ridge throws shadows; the hand-line ends at a hollowed stump on the crest, and past it there is nothing to hold.",
+      "connects": [
+        {
+          "to": "ridgeless",
+          "minutes": 50
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "ridge-cat",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 35
+        },
+        {
+          "monster": "veil-moth",
+          "count_min": 3,
+          "count_max": 4,
+          "weight": 25
+        },
+        {
+          "monster": "pack-walker",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 20
+        },
+        {
+          "monster": "cloud-bat",
+          "count_min": 3,
+          "count_max": 4,
+          "weight": 20
+        }
+      ],
+      "encounters_per_hour": 3,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "the-long-line",
+      "name": "The Long Line",
+      "floor": 32,
+      "kind": "forest",
+      "safe": false,
+      "hidden": false,
+      "level_min": 36,
+      "level_max": 37,
+      "description": "The path from Skyless toward the gorge, a foot of bare root worn dark by boots, with a bark-cloth rope beside it at the height of a hand on a post every ten paces and a knot at each post. The limbs of the redpeel touch overhead and hang with beards of felt moss, and the moss on either side of the root is cushion after cushion, and some of the cushions are alive.",
+      "connects": [
+        {
+          "to": "skyless",
+          "minutes": 40
+        },
+        {
+          "to": "the-rills",
+          "minutes": 40
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "moss-frog",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 30
+        },
+        {
+          "monster": "pack-walker",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 25
+        },
+        {
+          "monster": "mossback-cat",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 25
+        },
+        {
+          "monster": "cloud-bat",
+          "count_min": 3,
+          "count_max": 4,
+          "weight": 20
+        }
+      ],
+      "encounters_per_hour": 3,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "the-rills",
+      "name": "The Rills",
+      "floor": 32,
+      "kind": "water",
+      "safe": false,
+      "hidden": false,
+      "level_min": 36,
+      "level_max": 37,
+      "description": "The channels a stride wide cut down the flanks of the spurs to carry the drip of the moss to the gorge, running quick and clear over black stone with a small bridge of two planks and a hand-rope across each. The frogs are loudest here, in the rain cups of the limbs that lean over the water, and the third bridge is the last before the camp.",
+      "connects": [
+        {
+          "to": "the-long-line",
+          "minutes": 40
+        },
+        {
+          "to": "nextbridge",
+          "minutes": 25
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "moss-frog",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 25
+        },
+        {
+          "monster": "cup-frog",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 30
+        },
+        {
+          "monster": "dew-spider",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 25
+        },
+        {
+          "monster": "glass-frog",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 20
+        }
+      ],
+      "encounters_per_hour": 3,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "the-bridge",
+      "name": "The Bridge",
+      "floor": 32,
+      "kind": "mountain",
+      "safe": false,
+      "hidden": false,
+      "level_min": 36,
+      "level_max": 37,
+      "description": "The crossing of the gorge, half a morning from the town where the black walls come nearest and the cloud is thickest: three ropes of bark cloth slung from three posts of redpeel heart at each end, each post grooved pale by ropes. From the middle neither end can be seen and the gorge is a sound, and the moss at the lip has grown out in shelves that are a mat of roots over air.",
+      "connects": [
+        {
+          "to": "nextbridge",
+          "minutes": 40
+        },
+        {
+          "to": "the-three-limbs",
+          "minutes": 45
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "pack-walker",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 30
+        },
+        {
+          "monster": "cushion-spider",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 25
+        },
+        {
+          "monster": "dew-spider",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 25
+        },
+        {
+          "monster": "veil-moth",
+          "count_min": 3,
+          "count_max": 4,
+          "weight": 20
+        }
+      ],
+      "encounters_per_hour": 3,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "the-three-limbs",
+      "name": "The Three Limbs",
+      "floor": 32,
+      "kind": "forest",
+      "safe": false,
+      "hidden": false,
+      "level_min": 36,
+      "level_max": 37,
+      "description": "The clearing at the foot of the Redpeel Stair on the far side of the gorge, which three great limbs of the oldest tree on the floor overhang, thick with beards of felt moss and rain cups. The ground between the trunk and the limbs is bare and wet, and the root of the stair stands in the middle of it as wide as a house.",
+      "connects": [
+        {
+          "to": "the-bridge",
+          "minutes": 45
+        },
+        {
+          "to": "root-curtain",
+          "minutes": 20
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "mossback-cat",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 30
+        },
+        {
+          "monster": "cup-frog",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 30
+        },
+        {
+          "monster": "dew-spider",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 20
+        },
+        {
+          "monster": "cloud-bat",
+          "count_min": 3,
+          "count_max": 4,
+          "weight": 20
+        }
+      ],
+      "encounters_per_hour": 3,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "top-hall",
+      "name": "Top Hall",
+      "floor": 32,
+      "kind": "boss-room",
+      "safe": false,
+      "hidden": false,
+      "level_min": 37,
+      "level_max": 37,
+      "description": "A round hall at the top of the Redpeel Stair, roofed with the root-woven crown of the tree itself, with a coarse fern the length of a man's arm in every crack of the landing and cloud pouring down from the roof. The stair to the floor above goes up from the far wall, and the roof is where the moth hangs.",
+      "connects": [],
+      "encounters": [],
+      "encounters_per_hour": 0,
+      "inn_price": null
+    },
+    {
+      "card": "weapon",
+      "id": "felt-pouched-gorge-sling",
+      "name": "Felt-Pouched Gorge Sling",
+      "type": "sling",
+      "floor": 32,
+      "rarity": "common",
+      "power": 11,
+      "channel": "blunt",
+      "accuracy": 3,
+      "penetration": 60,
+      "durability": 348,
+      "encumbrance": 3,
+      "upgrade_cap": 5,
+      "buy_price": 30150,
+      "sell_price": 10050,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "skyless-smith"
+        }
+      ],
+      "flavor": "A cord of plaited bark cloth with a pouch of moss felt sewn at its middle, loaded with a stone from the gorge bed and swung overhead the length of a porter's arm before it is let go. It hangs at the belt beside the knock-cane, and the stones are picked up at the Rills."
+    },
+    {
+      "card": "weapon",
+      "id": "steel-shod-fork-staff",
+      "name": "Steel-Shod Fork Staff",
+      "type": "staff",
+      "floor": 32,
+      "rarity": "common",
+      "power": 11,
+      "channel": "blunt",
+      "accuracy": 2,
+      "penetration": 40,
+      "durability": 362,
+      "encumbrance": 6,
+      "upgrade_cap": 5,
+      "buy_price": 30780,
+      "sell_price": 10260,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "skyless-smith"
+        }
+      ],
+      "flavor": "The forked staff a porter rests his load on, cut from ridge redpeel and shod in hard steel at the foot, its fork worn smooth by the pack strap. The hafter marks it with the household's sign, and after the hook it is the dearest thing in the house."
+    },
+    {
+      "card": "weapon",
+      "id": "hooked-cane-knife",
+      "name": "Hooked Cane Knife",
+      "type": "billhook",
+      "floor": 32,
+      "rarity": "common",
+      "power": 11,
+      "channel": "slash",
+      "accuracy": 1,
+      "penetration": 100,
+      "durability": 356,
+      "encumbrance": 5,
+      "upgrade_cap": 5,
+      "buy_price": 31410,
+      "sell_price": 10470,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "skyless-smith"
+        }
+      ],
+      "flavor": "A cane knife whose blade turns to a hook at the point, hafted on a stave of ridge redpeel and bound with bark cord. It cuts the gully cane for poles and racks, and the hook draws a coil of rope in toward the hand."
+    },
+    {
+      "card": "weapon",
+      "id": "ridge-redpeel-bow",
+      "name": "Ridge Redpeel Bow",
+      "type": "bow",
+      "floor": 32,
+      "rarity": "common",
+      "power": 11,
+      "channel": "pierce",
+      "accuracy": 0,
+      "penetration": 120,
+      "durability": 352,
+      "encumbrance": 6,
+      "upgrade_cap": 5,
+      "buy_price": 32040,
+      "sell_price": 10680,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "skyless-smith"
+        }
+      ],
+      "flavor": "A bow cut a stem at a time from the ridge redpeel, short because the stems are and slow to shape because the wood is dense as horn, strung with twisted bark cord. It is drawn at a brocket fawn at the forest edge, and it does not like the wet."
+    },
+    {
+      "card": "weapon",
+      "id": "steel-headed-load-pole",
+      "name": "Steel-Headed Load Pole",
+      "type": "spear",
+      "floor": 32,
+      "rarity": "common",
+      "power": 11,
+      "channel": "pierce",
+      "accuracy": 2,
+      "penetration": 140,
+      "durability": 366,
+      "encumbrance": 6,
+      "upgrade_cap": 5,
+      "buy_price": 32670,
+      "sell_price": 10890,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "skyless-smith"
+        }
+      ],
+      "flavor": "A pole of cloud cane the length a porter carries a load by on the narrow bridges, held crosswise across the shoulders, with a head of hard steel socketed on. The steel is an inch of Holdweir iron passed up the Wrack Stair, and the hafter counts it before he counts the pole."
+    },
+    {
+      "card": "weapon",
+      "id": "line-splicing-knife",
+      "name": "Line-Splicing Knife",
+      "type": "knife",
+      "floor": 32,
+      "rarity": "common",
+      "power": 11,
+      "channel": "pierce",
+      "accuracy": 4,
+      "penetration": 170,
+      "durability": 350,
+      "encumbrance": 2,
+      "upgrade_cap": 5,
+      "buy_price": 33300,
+      "sell_price": 11100,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "skyless-smith"
+        }
+      ],
+      "flavor": "A short narrow knife with a hilt of redpeel root, carried in a sheath at the belt with the coil and drawn on the red morning to cut every span of the line that has gone furred with red. It is ground so often that the blade is a sliver."
+    },
+    {
+      "card": "weapon",
+      "id": "post-driving-maul",
+      "name": "Post-Driving Maul",
+      "type": "hammer",
+      "floor": 32,
+      "rarity": "common",
+      "power": 11,
+      "channel": "blunt",
+      "accuracy": 0,
+      "penetration": 100,
+      "durability": 372,
+      "encumbrance": 8,
+      "upgrade_cap": 5,
+      "buy_price": 33930,
+      "sell_price": 11310,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "skyless-smith"
+        }
+      ],
+      "flavor": "A maul with a head of ridge redpeel bound in bark cord and faced in hard steel, that drives a post of the hand-line into the stone every ten paces and shakes the arm to the shoulder at each blow."
+    },
+    {
+      "card": "weapon",
+      "id": "answering-stave",
+      "name": "Answering Stave",
+      "type": "staff",
+      "floor": 32,
+      "rarity": "rare",
+      "power": 12,
+      "channel": "blunt",
+      "accuracy": 3,
+      "penetration": 220,
+      "durability": 376,
+      "encumbrance": 6,
+      "upgrade_cap": 5,
+      "buy_price": null,
+      "sell_price": 63000,
+      "sources": [
+        {
+          "how": "boss-reward",
+          "from": "ulmeth-the-veil-moth"
+        }
+      ],
+      "flavor": "A stave of ridge redpeel hollowed along its length the way a post is hollowed to be knocked, its head left as the heartwood, dark as iron. Struck on stone it gives a low note that carries a rank's length, and the rank behind answers it."
+    },
+    {
+      "card": "armor",
+      "id": "resin-stiffened-sleeves",
+      "name": "Resin-Stiffened Sleeves",
+      "floor": 32,
+      "rarity": "common",
+      "slot": "arms",
+      "class": "cloth",
+      "protection": {
+        "slash": 5,
+        "pierce": 4,
+        "blunt": 5,
+        "fire": 0
+      },
+      "coverage": 780,
+      "encumbrance": 4,
+      "durability": 400,
+      "buy_price": 99480,
+      "sell_price": 33160,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "skyless-armorer"
+        }
+      ],
+      "flavor": "Sleeves of bark cloth laid in three layers and stiffened with redpeel resin, lined with moss felt that takes a blow like a cushion and laced at the wrist with bark cord. They are heavy when they are wet, and they are wet."
+    },
+    {
+      "card": "armor",
+      "id": "felt-lined-gaiters",
+      "name": "Felt-Lined Gaiters",
+      "floor": 32,
+      "rarity": "common",
+      "slot": "legs",
+      "class": "cloth",
+      "protection": {
+        "slash": 5,
+        "pierce": 5,
+        "blunt": 5,
+        "fire": 1
+      },
+      "coverage": 800,
+      "encumbrance": 5,
+      "durability": 396,
+      "buy_price": 111270,
+      "sell_price": 37090,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "skyless-armorer"
+        }
+      ],
+      "flavor": "Gaiters of waxed bark cloth over a lining of moss felt, laced up the shin with bark cord and capped at the knee with a band of dressed brocket hide. They keep the root out of the boot and the leech off the leg as far as they will."
+    }
+  ]
+}

@@ -1,0 +1,7 @@
+{
+  "part": "shared",
+  "cards": [
+    {"card": "weapon-type", "id": "grit-mouth", "name": "grit mouth", "plural": "grit mouths", "hands": 1, "reach": "short", "channels": ["blunt"], "identity": "The grazing mouth of a stone-eater, a plate of grinding ridges where a jaw would be: slow, wide and blunt, it does a man little harm and a sleeve a good deal.", "basic_move": "grit-grind", "moves": ["grit-grind"], "first_floor": 51},
+    {"card": "move", "id": "grit-grind", "name": "grind of the grazing mouth", "known_as": null, "user": "grit-mouth", "kind": "basic", "channel": "blunt", "damage": 1000, "accuracy": 0, "startup": 14, "active": 2, "recovery": 24, "stamina": 7, "cooldown": 0, "aimable": false, "area": false, "min_proficiency": 0, "interruptible": false, "effects": [], "tells": [], "lookalike_of": null, "verbs": ["ground at", "scraped", "mashed"], "description": "The ridged mouth set against what is in front of it and drawn across once, as a stone-eater draws it across a rock."}
+  ]
+}

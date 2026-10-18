@@ -1,0 +1,203 @@
+pack "world"
+
+floor-life "31" {
+    weather "fog" 270
+    weather "overcast" 260
+    weather "clear" 200
+    weather "rain" 140
+    weather "wind" 130
+    weather-note "The weather is the water's. Mist lies on the channels from first light until mid-morning and lifts off them in rags, the melt climbs from noon and is highest at dusk, and the sun comes in low over the open rim, so that every willow throws its shadow along a river grey with stone dust; the wind that sets down the plain from the head combs the thicket flat, and in one week of spring it takes the willow flower off the bars by the armful."
+    scarce "wood"
+    tempering-key "Stake Bull's Iron Cap"
+    tempering-key "Hurrod's Long Claw"
+    tempering-key "Stake Hound's Tooth"
+}
+
+location "Farbank" {
+    kind "town"
+    safe #true
+    level-min 35
+    level-max 35
+    inn-price 4786
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+    tavern-session 720 780
+    tavern-session 1140 1260
+    tavern-session 1260 1380
+}
+
+location "Overbar" {
+    kind "village"
+    safe #true
+    level-min 35
+    level-max 35
+    inn-price 4786
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+    tavern-session 780 840
+    tavern-session 1200 1320
+}
+
+edge "floor-31-stair" {
+    from "White Court"
+    to "Farbank"
+    minutes 10
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-31-raft-road" {
+    from "Farbank"
+    to "Overbar"
+    minutes 240
+    hidden #false
+    encounter-rate 0
+}
+
+town "Farbank" {
+    tavern "The Last Fare"
+    describe "A long low room with a trough of willow charcoal burning down its middle and a bench along each side, where the crew that comes in last from the afternoon water is stood a cup by the rest; the tea is poured from a pot that never leaves the coals, and the clay-baked fish comes out of the ashes in its crust."
+    house-dish "Clay-Baked Grayling"
+    house-drink "Willow-Bark Tea"
+    kitchen-fee 7
+    market-day 3
+    grocer-lacks "Cream"
+    grocer-lacks "Butter"
+    grocer-lacks "Eggs"
+}
+
+town "Overbar" {
+    tavern "The Trough Room"
+    describe "The room under the loft of the Skid House, with a trough of charcoal burning on a bed of gravel in the middle of the floor and benches of split redpeel round it; nobody keeps it as a house, a salvager brings his own, and what is served is whatever the camp has set to boil in the trough."
+    house-dish "Whitefish on Hot-Stone Cakes"
+    house-drink "Cranberry Water"
+    kitchen-fee 7
+    market-day 6
+    grocer-lacks "Cream"
+    grocer-lacks "Butter"
+    grocer-lacks "Eggs"
+}
+
+vendor "farbank-tavern" {
+    location "Farbank"
+    smith #false
+    stock "Small Beer" price=9
+    stock "Table Wine" price=92
+    stock "Willow-Bark Tea" price=670
+}
+
+vendor "farbank-grocer" {
+    location "Farbank"
+    smith #false
+    stock "Flour" price=28
+    stock "Salt" price=37
+    stock "Dried Whitefish" price=1270
+    stock "Whitefish Oil" price=150
+    stock "Yard Turnip Seed" price=5
+    stock "Sorrel Crowns" price=4
+    stock "Hoops and Hinges" price=180
+    stock "Straight Seams" price=180
+    stock "The Joiner's Rule" price=220
+    stock "The Common Pot" price=150
+    stock "Small Beer and Better" price=200
+    stock "On Keeping House" price=60
+}
+
+vendor "farbank-smith" {
+    location "Farbank"
+    smith #true
+}
+
+vendor "farbank-armorer" {
+    location "Farbank"
+    smith #false
+}
+
+vendor "farbank-general" {
+    location "Farbank"
+    smith #false
+    stock "Kneeler Draught" price=14357
+    stock "Wire Snare" price=30
+    stock "Hunting Bow" price=140
+    stock "Whitefish Gut Bait" price=440
+    stock "Redpeel and Willow" price=13410
+    stock "Hook and Shoe" price=19140
+    stock "Hide and Bast" price=13410
+    stock "The Last Fare Board" price=11490
+    stock "Bark and Berry" price=13400
+    stock "The Braids and the Bars" price=7670
+}
+
+vendor "farbank-apothecary" {
+    location "Farbank"
+    smith #false
+}
+
+vendor "overbar-tavern" {
+    location "Overbar"
+    smith #false
+    stock "Small Beer" price=10
+    stock "Table Wine" price=96
+    stock "Cranberry Water" price=700
+}
+
+vendor "overbar-grocer" {
+    location "Overbar"
+    smith #false
+    stock "Flour" price=30
+    stock "Salt" price=39
+    stock "Dried Whitefish" price=1270
+    stock "Whitefish Oil" price=150
+    stock "Yard Turnip Seed" price=5
+    stock "Sorrel Crowns" price=4
+    stock "Hoops and Hinges" price=180
+    stock "Straight Seams" price=180
+    stock "The Joiner's Rule" price=220
+    stock "The Common Pot" price=150
+    stock "Small Beer and Better" price=200
+    stock "On Keeping House" price=60
+}
+
+vista "Ten Threads at First Light" {
+    location "Gravel Fans"
+    describe "On the lower fans at first light the channels spread over the fresh gravel to the lip of the sill and each goes over a notch as a thread of its own width, so that the rim is hung with a row of grey cords frayed to spray where they leave. Under them is cloud, and in a break in it the white of the frozen lake, with the spray freezing where it lands."
+    best-at "dawn"
+}
+
+vista "Six Stakes at Dusk" {
+    location "Old Willows"
+    describe "At dusk the low sun runs the length of the Old Bar and the six stakes stand in their line across the gravel, each throwing a shadow as long as the space to the next, with a groove worn round each at the height of a hand. Behind them the ravens go up into the willows."
+    best-at "dusk"
+}
+
+errand "quills-for-the-tally" {
+    title "Quills for the Tally"
+    giver "Farbank"
+    summary "The Ferry Office weighs and tallies every load bound up the Wrack Stair, because Skyless takes its toll by the load, and the tally is kept in ink on strips of bark cloth that cannot be scraped clean. The clerk pays for raven quills to write it with and for the hair of moose cows to bind into the brush that marks the weights."
+    needs "Wrack Raven Quill" 6
+    needs "Moose Dam Hair" 4
+    reward-key "Ferry Office Tally"
+    reward-col 8100
+}
+
+errand "grips-for-the-ferry-poles" {
+    title "Grips for the Ferry-Poles"
+    giver "Farbank"
+    summary "A ferry-pole is held at the loop end in wet hands for a whole day on the water, and the pole-makers wrap the grip in the hide of a thing that does not slip. They pay for glutton pelts to wrap it in and for the tines of the Braid Moose to peg the bast loop to the shaft."
+    needs "Glutton Pelt" 3
+    needs "Braid Moose Rack Tine" 2
+    reward-book "The Pole-Line Rod"
+    reward-col 9100
+}
+
+errand "pelts-for-the-pole-crews" {
+    title "Pelts for the Pole Crews"
+    giver "Overbar"
+    summary "The pole crews of Overbar stand in the braids from first light, hauling the rafts down to Farbank, and wear mitts lined with otter and collars of wolf fur against the water. The raft master pays for the pelts in coin and in a crock of the cranberries his wife puts up each autumn."
+    needs "Bar Otter Pelt" 5
+    needs "Channel Wolf Pelt" 3
+    reward-ingredient "Cranberry Crock"
+    reward-col 8300
+}

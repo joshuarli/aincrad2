@@ -1,0 +1,345 @@
+pack "world"
+
+moment "Dawn goes inward" {
+    title "Dawn goes inward"
+    describe "At first light a call comes from the rim, three notes and a fourth that falls, and the next troop answers it, and the next, and the calls cross the floor from glade to glade until the roof is ringing with them, each troop's own, in the order of the glades."
+    location "Hall Roof"
+    occasion "vista"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 5 7
+    days 0 65535
+    notice 450
+}
+
+moment "Bars over the cloud" {
+    title "Bars over the cloud"
+    describe "In the last of the afternoon the shadows of the outermost cedars lie out over the cloud below the lip in bars the length of a street, evenly spaced, as if a ladder had been laid on a floor of white."
+    location "The Last Glade"
+    occasion "vista"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 16 19
+    days 14 65535
+    notice 450
+    weather "clear"
+}
+
+moment "A column of day" {
+    title "A column of day"
+    describe "A column of daylight comes down the open middle of the ring and lies on the moss in a round patch as wide as a door, and in the course of the day it goes round the lawn like the shadow of a dial's pin; in the next glade it is in the same place at the same hour."
+    location "Uncounted Glades"
+    occasion "walk"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 9 15
+    days 28 65535
+    notice 450
+}
+
+moment "Strings over the lip" {
+    title "Strings over the lip"
+    describe "Long strings of wine-red bark, shed by the cedars, come down the outer ring on the wind and go over the lip one after another into the cloud, trailing out behind like streamers and turning once before they are gone."
+    location "The Last Glade"
+    occasion "vista"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 10 17
+    days 42 65535
+    notice 450
+    weather "wind"
+    keepsake "Red bark string"
+}
+
+item "Red bark string" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+moment "Moss that gives back nothing" {
+    title "Moss that gives back nothing"
+    describe "Every footfall goes into the moss and is not heard again; a file of six crosses the lawn in a silence so entire that each of them turns his head to see that the others are there."
+    location "Uncounted Glades"
+    occasion "walk"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 0 23
+    days 0 65535
+    notice 350
+}
+
+moment "Beard on the boughs" {
+    title "Beard on the boughs"
+    describe "Grey-green tresses of beard hang from every bough of the stand to the length of an arm, and in the fog they hang quite still with a bead of water at the tip of each, so that the whole stand stands in a hush that nothing in it breaks."
+    location "Cone Stand"
+    occasion "walk"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 6 12
+    days 14 65535
+    notice 350
+    weather "fog"
+    keepsake "Cedar beard"
+}
+
+item "Cedar beard" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+moment "Jars at the doors" {
+    title "Jars at the doors"
+    describe "At dusk beside every door hangs a jar of foxfire and under it the household's door-tie, and the court is lit green by a hundred small glows, none of them throwing a shadow, and a late guide feels along the row of knots for his own."
+    location "Mishe"
+    occasion "evening"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 19 23
+    days 28 65535
+    notice 350
+}
+
+moment "The Dusk Knock" {
+    title "The Dusk Knock"
+    describe "Three blows are struck on a hollow log under the Hall's gable at an even pace, and the knock goes out round and soft through the cedars; along the court the doors shut one after another behind it."
+    location "Mishe"
+    occasion "evening"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 18 20
+    days 42 65535
+    notice 350
+}
+
+moment "Six cuts in a trunk" {
+    title "Six cuts in a trunk"
+    describe "Six cuts at eye height run round the trunk of the oldest cedar of the ring, a hand apart, each of a different shape: a bar, a ring, a wedge point down, a hook, a double stroke, a cross. Their lips have rolled over a little as bark does over a wound, and under each is a groove as wide as a cord, worn smooth on its lower edge."
+    location "First Glade"
+    occasion "walk"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 0 23
+    days 0 65535
+    notice 350
+}
+
+moment "Counting off at the halt" {
+    title "Counting off at the halt"
+    describe "At the halt the party counts off aloud from the front, each man calling his number, and the last number comes back a breath later than the rest because the moss has taken it; the file does not move on until every number has been said."
+    location "Uncounted Glades"
+    occasion "walk"
+    flavour "resolve"
+    condition "inspired-resolve"
+    hours 0 23
+    days 0 65535
+    notice 400
+}
+
+moment "The last tie" {
+    title "The last tie"
+    describe "On the last cedar of the last glade, at the height of a hand, is a cut as long as a palm with a strip of bark cloth knotted under it, and the cloth is white; it is the one mark on the floor that a walker may be sure of, and he puts his hand flat on the bark beside it."
+    location "The Last Glade"
+    occasion "walk"
+    flavour "resolve"
+    condition "inspired-resolve"
+    hours 12 18
+    days 14 65535
+    notice 400
+    keepsake "Blaze chip"
+}
+
+item "Blaze chip" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+moment "Singing the route back" {
+    title "Singing the route back"
+    describe "A buyer sits by the hearth with the guide who sold him the route and sings it back, call by call in its order from the hearth to the first blaze and home, and the guide's hand lifts at each wrong note; the buyer begins again from the top."
+    location "Midway"
+    occasion "evening"
+    flavour "resolve"
+    condition "inspired-resolve"
+    hours 17 21
+    days 28 65535
+    notice 400
+}
+
+moment "The ring counted at midnight" {
+    title "The ring counted at midnight"
+    describe "A guide counts the ring aloud at midnight and again before first light, a cedar at a time with his hand held out to each; the number is the same as it was at dusk, and the party lies down again."
+    location "Roe Rims"
+    occasion "walk"
+    flavour "resolve"
+    condition "inspired-resolve"
+    hours 22 23
+    days 42 65535
+    notice 400
+}
+
+moment "Pigeons at the cones" {
+    title "Pigeons at the cones"
+    describe "When the cones open all at once with a sound like a field of dry sticks, the seed pigeons come down through the crowns in dozens and walk about the moss picking at the fallen seed, grey and fat and quite unafraid of the party passing among them."
+    location "Cone Stand"
+    occasion "walk"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 7 17
+    days 0 65535
+    notice 400
+}
+
+moment "A hare on the granite" {
+    title "A hare on the granite"
+    describe "A moss hare sits up on a shoulder of granite in the one patch of sun, with its ears laid back along its spine, and washes its face with both paws while the party goes by at twenty paces."
+    location "First Glade"
+    occasion "walk"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 6 18
+    days 14 65535
+    notice 400
+}
+
+moment "Roe on the lawn" {
+    title "Roe on the lawn"
+    describe "The roe come out onto the lawn in the last light, a doe and two yearlings with coats the colour of the moss, and graze across the open ground in a line, the doe lifting her head at every cone that drops in the ring."
+    location "Roe Rims"
+    occasion "vista"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 17 20
+    days 28 65535
+    notice 400
+    weather "clear"
+}
+
+moment "A string in the draught" {
+    title "A string in the draught"
+    describe "A child of Mishe has tied a red string to the root-lip of the well and leans over it to see the string stir in the air that comes up the stair, then ties a second to the first to learn whether it stirs the same."
+    location "Mishe"
+    occasion "walk"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 6 12
+    days 42 65535
+    notice 400
+}
+
+moment "An edge without width" {
+    title "An edge without width"
+    describe "The dresser draws a hatchet across the whetstone in the doorway of his house, a stroke and a turn, and holds it up to the light of the court, where the edge shows as a line with no width at all; a guide waits beside him with his hand out."
+    location "Mishe"
+    occasion "walk"
+    flavour "craft"
+    condition "inspired-craft"
+    hours 8 17
+    days 0 65535
+    notice 400
+}
+
+moment "Chips steamed in the Yard" {
+    title "Chips steamed in the Yard"
+    describe "In the Still Yard behind the Hall, chips of windfall heartwood are steamed in iron pots, and the oil drips from a cedar pipe into a jar, a drop to each breath of the man who tends the fire."
+    location "Mishe"
+    occasion "walk"
+    flavour "craft"
+    condition "inspired-craft"
+    hours 6 16
+    days 14 65535
+    notice 400
+    keepsake "Steamed cedar chip"
+}
+
+item "Steamed cedar chip" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+moment "A carver reads a log" {
+    title "A carver reads a log"
+    describe "A carver lays his flat hand on a length of windfall at the spring's run and knocks it once with a knuckle, and listens, and knocks again further along; the log rings sound for three knocks and dull at the fourth, and he marks the fourth with a thumbnail."
+    location "Mishe"
+    occasion "walk"
+    flavour "craft"
+    condition "inspired-craft"
+    hours 9 16
+    days 28 65535
+    notice 400
+}
+
+moment "A cord of old ties" {
+    title "A cord of old ties"
+    describe "Under the eaves of a house on the court hangs a cord with the ties of many years threaded on it, the oldest as grey as cobweb and the newest white, each knotted in its owner's own knot, and the cord is longer than the house."
+    location "Mishe"
+    occasion "walk"
+    flavour "craft"
+    condition "inspired-craft"
+    hours 8 18
+    days 42 65535
+    notice 400
+    keepsake "Old tie"
+}
+
+item "Old tie" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+moment "Yam on the hot slab" {
+    title "Yam on the hot slab"
+    describe "Yam is grated onto a granite slab hot from the hearth and fried in oil from the stair, and the smell of it carries across the court to every doorstep; the cook turns it with a flat of split cedar and lifts the slab off the fire with two sticks."
+    location "Mishe"
+    occasion "evening"
+    flavour "appetite"
+    condition "inspired-appetite"
+    hours 17 21
+    days 0 65535
+    notice 400
+}
+
+moment "Roast from the stone" {
+    title "Roast from the stone"
+    describe "The roast is poured at first light from a pot hollowed in one granite boulder, black and steaming, into cups that nobody lifts to his mouth until the dawn calls have reached the Hall."
+    location "Mishe"
+    occasion "walk"
+    flavour "appetite"
+    condition "inspired-appetite"
+    hours 5 10
+    days 14 65535
+    notice 400
+}
+
+moment "Pigeon in its wrap" {
+    title "Pigeon in its wrap"
+    describe "A bird baked in a wrap of slope-bamboo leaf is cut open on the long roof's hearth, and the steam that comes out of it smells of green and smoke and fat; afterwards the leaf is passed round the benches to be chewed."
+    location "Midway"
+    occasion "evening"
+    flavour "appetite"
+    condition "inspired-appetite"
+    hours 17 21
+    days 28 65535
+    notice 400
+}
+
+moment "Bilberries on the shoulders" {
+    title "Bilberries on the shoulders"
+    describe "On the granite shoulders at the foot of the rim the bilberries hang blue-black on shrubs all of one height, sweet and cool, and a hand picks without looking and the mouth is stained by the next glade."
+    location "Roe Rims"
+    occasion "forage"
+    flavour "appetite"
+    condition "inspired-appetite"
+    hours 8 17
+    days 42 65535
+    notice 400
+}

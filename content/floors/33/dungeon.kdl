@@ -1,0 +1,179 @@
+pack "world"
+
+trap "lip-rail-gap" {
+    location "The Fern Lip"
+    kind "pit"
+    difficulty 450
+    describe "A length of the lip rail where the cedar has rotted through and been propped with a branch that looks like a rail, so that a hand laid on it for a steadying leans out over the drop with the whole of the body behind it."
+}
+
+trap "litter-floor" {
+    location "The Groves"
+    kind "pit"
+    difficulty 500
+    describe "A flat of fern litter between two trunks that is not ground at all but a mat laid over a hollow the pigs have rooted under, which takes a boot to the knee and then lets the rest of the leg down after it."
+}
+
+trap "soap-bolt" {
+    location "The Long Ridge"
+    kind "pit"
+    difficulty 500
+    describe "A new bolt laid at the end of an old length of the track, still with its bark on the underside, that rolls a hand's breadth under the first weight and throws the foot off the rail toward the gully lip."
+}
+
+trap "moving-litter" {
+    location "The Long Gully"
+    kind "snare"
+    difficulty 550
+    describe "A drift of litter on a ledge below a ladder that slides after rain, so that what looks like a landing slips an arm's length down the wall with whoever stands on it, and a root across the foot of it takes the ankle."
+}
+
+trap "rotted-root-shelf" {
+    location "The Stump"
+    kind "pit"
+    difficulty 600
+    describe "A root of the great stump, green with moss and as thick as a house, that has been hollowed from the underside by rot so that the top of it bears a boot and then goes through like wet bread into the amber water of the basin."
+}
+
+trap "stump-fern-crust" {
+    location "Old Cuttings"
+    kind "pit"
+    difficulty 550
+    describe "A skin of litter over the rotted heart of a cut stump, with a fern growing from its rim to look like all the rest, that takes a boot into the hollow to the thigh and holds it there on the splintered wood."
+}
+
+trap "flag-water-slip" {
+    location "Buttress Vaults"
+    kind "pit"
+    difficulty 650
+    describe "A flag of the vault floor set under an inch of amber water, tilted where a root has lifted one edge of it, so that the foot goes out from under whoever steps where the water lies smoothest."
+}
+
+trap "round-tunnel-collapse" {
+    location "Borer Galleries"
+    kind "snare"
+    difficulty 700
+    describe "A round tunnel in the soft wood whose roof is a shell no thicker than a hand, so that the weight of a man's shoulder against it brings down a fall of punk on his head and fills the passage behind him."
+}
+
+trap "bracket-tread" {
+    location "The Bell"
+    kind "alarm"
+    difficulty 750
+    describe "A tread covered in grey-brown brackets that burst in a cloud at the first boot, so that the whole stair is filled with dust and every creature of the hollow knows by the cough where the party is."
+}
+
+hidden-room "gullyless" {
+    location "The Long Ridge"
+    difficulty 1250
+    describe "A high flat beyond the cutting front where no gully can be seen, grown with old cedar that has never been cut because every one of them rings hollow when it is sounded; six can lie in the dry between the boles, and the hens roost in the lower limbs overhead."
+    quiet
+}
+
+hidden-room "dry-hollow-under-the-lip" {
+    location "The Fern Lip"
+    difficulty 1300
+    describe "A hollow in the clay of the bank below the last post of the rope, floored with dry litter where the spray does not reach, in which someone left a leather pouch of coin and a tin box wrapped in bark cloth."
+    cache col=3680
+}
+
+hidden-room "still-bank-of-the-gully" {
+    location "The Long Gully"
+    difficulty 1200
+    describe "A bank of dry gravel on the far side of a crossing where the stream makes a bend, with the fern walls so high and so close that the light never reaches it; the brushing of the fronds is muted by the walls, and the leeches of the stream have not found it."
+    rest
+}
+
+hidden-room "hens-hollow" {
+    location "The Groves"
+    difficulty 1400
+    describe "A hollow among the trunks of the oldest stand, ringed with a drift of dead fronds, where the pale scorpions lie in a heap among the husks of crickets and strike at the foot of whoever steps in among them."
+    lair "Frond Scorpion" count=2
+}
+
+chance-at "The Fern Lip" {
+    happens "wounded-stranger" odds=40
+    happens "cache" odds=25
+}
+
+chance-at "The Groves" {
+    happens "met-in-the-dark" odds=40
+    happens "spring" odds=25
+}
+
+chance-at "The Long Ridge" {
+    happens "wounded-stranger" odds=40
+    happens "cache" odds=25
+}
+
+chance-at "The Long Gully" {
+    happens "collapsed-passage" odds=40
+    happens "spring" odds=30
+}
+
+chance-at "The Stump" {
+    happens "met-in-the-dark" odds=40
+    happens "wounded-stranger" odds=30
+}
+
+chance-at "Old Cuttings" {
+    happens "cache" odds=40
+    happens "met-in-the-dark" odds=30
+}
+
+chance-at "Buttress Vaults" {
+    happens "met-in-the-dark" odds=60
+    happens "collapsed-passage" odds=30
+}
+
+chance-at "Borer Galleries" {
+    happens "met-in-the-dark" odds=60
+    happens "wounded-stranger" odds=30
+    happens "collapsed-passage" odds=40
+}
+
+chance-at "The Bell" {
+    happens "met-in-the-dark" odds=60
+    happens "cache" odds=30
+    happens "spring" odds=30
+}
+
+chest "fern-lip-rail-box" {
+    location "The Fern Lip"
+    describe "A box of cedar plank sealed with resin is wedged under the base of the last post of the rope, in the bark-cloth wrapping of the rope's end, where a hand that is steadying itself at the rail would put a knee."
+    searching-min 700
+    book "Plate and Pad"
+    col 9400
+}
+
+chest "long-gully-ladder-cache" {
+    location "The Long Gully"
+    describe "Wedged behind a rung of a ladder two-thirds of the way down, in a split of the cedar post that holds it, a stave of stream pine as long as a forearm is tied with bark-cloth cord, left by whoever went down for pine and came up without it."
+    searching-min 900
+    key "Stream-Pine Stave"
+    col 17900
+}
+
+chest "old-cuttings-wedge-cache" {
+    location "Old Cuttings"
+    describe "In the butt of a stump at the cutting front, in a crack where a wedge once stood, an iron wedge-head rusted to a lump is bedded in the red stain it has made of the wood, with a leather pouch tucked behind it."
+    searching-min 1000
+    key "Lost Wedge"
+    col 26400
+}
+
+chest "buttress-vaults-dry-vault-box" {
+    location "Buttress Vaults"
+    describe "In the back of a vault that is dry, among the pale fern, a box of cedar slabs lashed with root fibre lies across the corner where two of the stump's roots meet, with the seep running round it in a little channel."
+    searching-min 820
+    book "The Ringed Maul"
+    col 33800
+}
+
+chest "borer-galleries-square-passage-box" {
+    location "Borer Galleries"
+    describe "At the end of the only square passage a cap lies in a niche cut into the post of a doorway, wrapped in a bark-cloth bundle with a handful of coin, where a scout set it down to climb on lighter."
+    searching-min 1100
+    gear "Collared Pigskin Cap"
+    col 41200
+}

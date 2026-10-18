@@ -1,0 +1,224 @@
+pack "world"
+
+// Imported from content cards.
+// How the remedies, field tools and plain gear that floor 32 gained are made, and the
+// pages that put each recipe in the floor's book of its craft.
+
+recipe "resin-moss-bandage" {
+    craft "tailoring"
+    station "loom"
+    tier "common"
+    makes "Resin Moss Bandage" qty=2
+    difficulty 400
+    minutes 50
+    fuel "fibre" 6
+    fuel "hide" 2
+    in-book "Bark Cloth and Felt"
+}
+
+recipe "cup-heart-broth" {
+    craft "mixing"
+    station "kitchen"
+    tier "common"
+    makes "Cup Heart Broth" qty=2
+    difficulty 440
+    minutes 90
+    ingredient-of "greens" 2
+    fuel "bone" 1
+    in-book "Roast and Cherry"
+}
+
+recipe "pod-leaf-antidote" {
+    craft "mixing"
+    station "still"
+    tier "common"
+    makes "Pod Leaf Antidote" qty=2
+    difficulty 450
+    minutes 65
+    ingredient-of "fruit" 1
+    ingredient-of "greens" 1
+    fuel "bone" 1
+    in-book "Roast and Cherry"
+}
+
+recipe "dew-eye-wash" {
+    craft "mixing"
+    station "kitchen"
+    tier "common"
+    makes "Dew Eye Wash" qty=2
+    difficulty 480
+    minutes 60
+    ingredient-of "sweet" 1
+    ingredient-of "greens" 1
+    fuel "fibre" 1
+    in-book "Roast and Cherry"
+}
+
+recipe "plaited-load-net" {
+    craft "tailoring"
+    station "loom"
+    tier "common"
+    makes "Plaited Load Net" qty=1
+    difficulty 420
+    minutes 60
+    fuel "fibre" 10
+    fuel "bone" 2
+    in-book "Bark Cloth and Felt"
+}
+
+recipe "rim-venom-phial" {
+    craft "mixing"
+    station "still"
+    tier "common"
+    makes "Rim Venom Phial" qty=2
+    difficulty 500
+    minutes 40
+    fuel "bone" 1
+    part "pot" 1
+    in-book "Roast and Cherry"
+}
+
+recipe "make-felt-pouched-gorge-sling" {
+    craft "carpentry"
+    station "bench"
+    tier "common"
+    makes "Felt-Pouched Gorge Sling" qty=1
+    difficulty 460
+    minutes 110
+    fuel "bone" 640
+    fuel "fibre" 107
+    part "grip" 1
+    in-book "The Hafter's Rule"
+}
+
+recipe "make-steel-shod-fork-staff" {
+    craft "carpentry"
+    station "bench"
+    tier "common"
+    makes "Steel-Shod Fork Staff" qty=1
+    difficulty 460
+    minutes 110
+    fuel "bone" 649
+    fuel "hide" 107
+    part "haft" 1
+    part "grip" 1
+    in-book "The Hafter's Rule"
+}
+
+recipe "make-hooked-cane-knife" {
+    craft "carpentry"
+    station "bench"
+    tier "common"
+    makes "Hooked Cane Knife" qty=1
+    difficulty 460
+    minutes 110
+    fuel "bone" 640
+    fuel "fibre" 107
+    part "grip" 1
+    in-book "The Hafter's Rule"
+}
+
+recipe "make-ridge-redpeel-bow" {
+    craft "carpentry"
+    station "bench"
+    tier "common"
+    makes "Ridge Redpeel Bow" qty=1
+    difficulty 460
+    minutes 110
+    fuel "bone" 640
+    fuel "fibre" 107
+    part "grip" 1
+    in-book "The Hafter's Rule"
+}
+
+recipe "make-steel-headed-load-pole" {
+    craft "carpentry"
+    station "bench"
+    tier "common"
+    makes "Steel-Headed Load Pole" qty=1
+    difficulty 460
+    minutes 110
+    fuel "bone" 649
+    fuel "hide" 107
+    part "haft" 1
+    part "grip" 1
+    in-book "The Hafter's Rule"
+}
+
+recipe "make-line-splicing-knife" {
+    craft "carpentry"
+    station "bench"
+    tier "common"
+    makes "Line-Splicing Knife" qty=1
+    difficulty 460
+    minutes 110
+    fuel "bone" 640
+    fuel "fibre" 107
+    part "grip" 1
+    in-book "The Hafter's Rule"
+}
+
+recipe "make-post-driving-maul" {
+    craft "carpentry"
+    station "bench"
+    tier "common"
+    makes "Post-Driving Maul" qty=1
+    difficulty 460
+    minutes 110
+    fuel "bone" 649
+    fuel "hide" 107
+    part "haft" 1
+    part "grip" 1
+    in-book "The Hafter's Rule"
+}
+
+recipe "make-resin-stiffened-sleeves" {
+    craft "tailoring"
+    station "curing-rack"
+    tier "common"
+    makes "Resin-Stiffened Sleeves" qty=1
+    difficulty 460
+    minutes 110
+    fuel "hide" 740
+    fuel "fibre" 120
+    part "fittings" 1
+    in-book "Bark Cloth and Felt"
+}
+
+recipe "make-felt-lined-gaiters" {
+    craft "tailoring"
+    station "curing-rack"
+    tier "common"
+    makes "Felt-Lined Gaiters" qty=1
+    difficulty 460
+    minutes 110
+    fuel "hide" 740
+    fuel "fibre" 120
+    part "fittings" 1
+    in-book "Bark Cloth and Felt"
+}
+
+pages "Bark Cloth and Felt" {
+    teaches "resin-moss-bandage"
+    teaches "plaited-load-net"
+    teaches "make-resin-stiffened-sleeves"
+    teaches "make-felt-lined-gaiters"
+}
+
+pages "Roast and Cherry" {
+    teaches "cup-heart-broth"
+    teaches "pod-leaf-antidote"
+    teaches "dew-eye-wash"
+    teaches "rim-venom-phial"
+}
+
+pages "The Hafter's Rule" {
+    teaches "make-felt-pouched-gorge-sling"
+    teaches "make-steel-shod-fork-staff"
+    teaches "make-hooked-cane-knife"
+    teaches "make-ridge-redpeel-bow"
+    teaches "make-steel-headed-load-pole"
+    teaches "make-line-splicing-knife"
+    teaches "make-post-driving-maul"
+}
+

@@ -1,0 +1,94 @@
+// Imported from content cards.
+// Hollow Bat. A bat of the hollow trunks, roosting inside them by the hundred so that a trunk with bats in it hums under a hand. They hunt the log gnats over the road at dusk and sleep through the day in the dark of the wood.
+
+world {
+    monster "Hollow Bat" {
+        level 38
+        col-min 55900
+        col-max 57000
+        drop "Hollow Bat Wing" chance=550 quantity=1
+        drop "Hollow Bat Claw" chance=230 quantity=1
+    }
+}
+
+battle {
+    cue "hollow-bat-hum-stopped"
+    cue "hollow-bat-wings-folding"
+    cue "hollow-bat-droppings-falling"
+    cue "hollow-bat-roost-emptying"
+
+    // A bat comes out of the far end of the trunk and down on the back of a fighter who has already passed it, one bite and away.
+    ability "hollow-bat-rear-dive" tags="melee skill pointed natural" {
+        intent "damage" "single"
+        phases startup=12 resolve=1 recovery=22
+        cost stamina=8
+        selector "enemy"
+        effect "damage" scale=1400 accuracy=2 channel="pierce" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=50
+            }
+        }
+        telegraph at=0 cue="hollow-bat-hum-stopped" specificity=1
+        telegraph at=6 cue="hollow-bat-wings-folding" specificity=2
+        interrupt by="stagger"
+        cooldown 90
+    }
+
+    // The roost leaves its trunk in a rush, and the first bats through bite the head of whoever is nearest the hole while the rest go round the party in the dark.
+    ability "hollow-bat-streaming-bite" tags="melee heavy pointed natural" {
+        intent "damage" "single"
+        phases startup=24 resolve=3 recovery=36
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=2400 channel="pierce" {
+            on-hit {
+                effect "apply-status" "dazed" ticks=64
+            }
+        }
+        telegraph at=0 cue="hollow-bat-hum-stopped" specificity=1
+        telegraph at=12 cue="hollow-bat-droppings-falling" specificity=2
+        telegraph at=20 cue="hollow-bat-roost-emptying" specificity=3
+        interrupt by="stagger"
+        cooldown 280
+    }
+
+    equipment "hollow-bat-fangs" slot="jaws" natural=#true {
+        weapon family="bat-fangs" power=2 channel="pierce" penetration=60 hands=0
+        modifier stat="accuracy" kind="flat" amount=-48
+        grants "hollow-bat-rear-dive"
+        grants "hollow-bat-streaming-bite"
+    }
+
+    equipment "hollow-bat-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "blunt" 1
+        }
+    }
+
+    // A hum under the palm and black droppings like rice at a hole mean a roost; strike the trunk and it rings, and the bats leave by the far end and come at the party from behind. Wrap the maul in bark cloth and go round.
+    species "hollow-bat" body="bat" doctrine="harry" bulk=200 tags="bat swarm" mirrors-monster="Hollow Bat" {
+        attribute "might" 6
+        attribute "agility" 17
+        attribute "endurance" 7
+        attribute "perception" 14
+        attribute "experience" 20
+        attribute "will" 6
+        gauges "blood" "stamina" "shock" "poise"
+        natural "hollow-bat-fangs"
+        natural "hollow-bat-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "hollow-bat-hum-stopped" "the hum in the trunk stopping"
+    term "cue" "hollow-bat-wings-folding" "wings folding in the dark behind the party"
+    term "cue" "hollow-bat-droppings-falling" "black droppings falling like rice from the hole"
+    term "cue" "hollow-bat-roost-emptying" "the whole roost leaving the hole in one rush"
+    term "ability" "hollow-bat-rear-dive" "rear dive"
+    term "ability" "hollow-bat-streaming-bite" "streaming bite"
+    term "equipment" "hollow-bat-fangs" "fangs"
+    term "species" "hollow-bat" "hollow bat" plural="hollow bats"
+}

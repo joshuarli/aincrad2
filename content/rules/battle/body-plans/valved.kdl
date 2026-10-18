@@ -1,0 +1,24 @@
+pack "battle"
+
+// Imported from content cards.
+
+// A soft foot under three plates and no legs: the plates are separate parts that can be struck off one at a time and the foot cannot be reached until one is gone, and a rasping mouth under the front edge carries the weapon.
+body-plan "valved" engage=2 {
+    part "foot" weight=34 integrity=90 tags="vital torso" vital-share=1000 {
+        capacity "breath" 1000
+        capacity "mobility" 1000
+        capacity "balance" 1000
+        slot "natural"
+        slot "hide"
+    }
+    part "mouth" source=0 parent="foot" weight=8 integrity=40 tags="vital head sense" vital-share=1500 {
+        capacity "vision" 1000
+        slot "jaws"
+    }
+    part "front-plate" parent="foot" weight=18 integrity=120 tags="shell" severable=#true vital-share=60 {
+    }
+    part "middle-plate" parent="foot" weight=22 integrity=130 tags="shell" severable=#true vital-share=60 {
+    }
+    part "rear-plate" parent="foot" weight=18 integrity=120 tags="shell" severable=#true vital-share=60 {
+    }
+}

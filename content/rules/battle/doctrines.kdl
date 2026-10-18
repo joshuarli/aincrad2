@@ -392,3 +392,57 @@ doctrine "thrower" {
     retreat-below 250
     boldness 400
 }
+
+// Strikes only a person who stands alone: while it faces exactly one enemy it closes on that one and uses its heaviest technique, then a skill, then a plain blow; against two or more it waits where it is. Hurt, it leaves.
+doctrine "strays" {
+    rule do="recover-weapon" target="self" when="and(has-tag(disarmed), cmp(threat-eta, gt, const(14)))"
+    rule do="flee" target="self" when="cmp(gauge-share(vitality), lt, retreat-threshold)"
+    rule do="advance" target="nearest" when="and(cmp(count(enemies), eq, const(1)), not(in-range(engaged)))"
+    rule do="tag:heavy" target="nearest" when="cmp(count(enemies), eq, const(1))"
+    rule do="tag:skill" target="nearest" when="cmp(count(enemies), eq, const(1))"
+    rule do="tag:basic" target="nearest" when="cmp(count(enemies), eq, const(1))"
+    rule do="wait"
+    utility damage=1000 escape=400 idle=100
+    retreat-below 300
+    boldness 400
+}
+
+doctrine "pile-on" {
+    rule do="flee" target="self" when="cmp(count(allies), lt, const(2))"
+    rule do="advance" target="lowest(gauge-share(vitality))" when="not(in-range(engaged))"
+    rule do="tag:basic" target="lowest(gauge-share(vitality))"
+    utility damage=1000 escape=400 mobility=500 idle=10
+    boldness 900
+}
+
+doctrine "sentinel" {
+    rule do="flee" target="self" when="or(cmp(gauge-share(vitality), lt, retreat-threshold), in-range(close))"
+    rule do="tag:utility" when="in-range(far)"
+    rule do="tag:basic" target="nearest" when="has-tag(cornered)"
+    rule do="wait"
+    utility damage=300 escape=700 speech=800 idle=100
+    retreat-below 950
+    boldness 100
+}
+
+doctrine "unafraid" {
+    rule do="recover-weapon" target="self" when="and(has-tag(disarmed), cmp(threat-eta, gt, const(14)))"
+    rule do="tag:heavy" target="highest(threat)" when="or(in-range(engaged), cmp(ticks-since(hit-taken), lt, const(100000)))"
+    rule do="tag:area" target="nearest" when="and(cmp(count(enemies), ge, const(2)), or(in-range(engaged), cmp(ticks-since(hit-taken), lt, const(100000))))"
+    rule do="tag:skill" target="highest(threat)" when="or(in-range(engaged), cmp(ticks-since(hit-taken), lt, const(100000)))"
+    rule do="tag:basic" target="highest(threat)" when="or(in-range(engaged), cmp(ticks-since(hit-taken), lt, const(100000)))"
+    rule do="wait"
+    utility damage=1000 idle=100
+    boldness 1000
+}
+
+doctrine "stalk" {
+    rule do="recover-weapon" target="self" when="and(has-tag(disarmed), cmp(threat-eta, gt, const(14)))"
+    rule do="flee" target="self" when="cmp(gauge-share(vitality), lt, retreat-threshold)"
+    rule do="tag:heavy" target="nearest" when="cmp(ticks-since(hit-dealt), gt, const(100000))"
+    rule do="tag:basic" target="nearest"
+    rule do="wait"
+    utility damage=1000 escape=500 idle=100
+    retreat-below 500
+    boldness 400
+}

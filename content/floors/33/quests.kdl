@@ -1,0 +1,8 @@
+pack "world"
+
+quest "The Smith's Ring-Bound Maul" {
+    location "Underfern"
+    needs "Great Fern Leech's Sucker Ring"
+    quantity 1
+    reward "Ring-Bound Maul"
+}

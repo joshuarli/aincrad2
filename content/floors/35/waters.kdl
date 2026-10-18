@@ -1,0 +1,263 @@
+pack "world"
+
+item "Glade Bitterling" {
+    rarity "poor"
+    kind "ingredient"
+    buy-price 232
+    sell-price 232
+}
+
+fish "Glade Bitterling" {
+}
+
+item "Hall Char" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 1870
+    sell-price 1870
+}
+
+fish "Hall Char" {
+}
+
+item "Rim Minnow" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 2330
+    sell-price 2330
+}
+
+fish "Rim Minnow" {
+    raw-risk "poisoning" chance=400
+    prepare "dress"
+}
+
+item "Glade Eel" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 7900
+    sell-price 7900
+}
+
+fish "Glade Eel" {
+    raw-risk "food-poisoned" chance=400
+}
+
+item "The Basin Char" {
+    rarity "epic"
+    kind "ingredient"
+    buy-price 221500
+    sell-price 221500
+}
+
+fish "The Basin Char" {
+    named #true
+    strength 950
+    lore "Mishe says it lies under the lip of the basin and was there before the Hall, that it takes nothing but what drops from the cones, and that it rises only in the grey hour when the first call reaches the court."
+}
+
+item "The Lost-Tarn Eel" {
+    rarity "epic"
+    kind "ingredient"
+    buy-price 221500
+    sell-price 221500
+}
+
+fish "The Lost-Tarn Eel" {
+    named #true
+    strength 950
+    lore "The guides say it is as long as a man and lies in a tarn that a party has seen and none has found twice, and that a party that has seen it was three glades from where it thought it was."
+}
+
+water "Hall Spring" {
+    location "Mishe"
+    describe "The granite basin at the foot of the Hall, as wide as a table, cold and always full, with its run going away through the town into the moss. The char lie in the clear of it with their noses to the rock the water comes out of, and the carvers' sheds line the run below."
+    stock-per-day 70
+    named-fish "The Basin Char"
+    catch "Hall Char" weight=999 min-proficiency=0
+    catch "The Basin Char" weight=1 min-proficiency=950 from-hour=4 to-hour=7 weather="overcast" bait="Cone Grub Bait"
+}
+
+water "Glade Tarns" {
+    location "Uncounted Glades"
+    describe "The pools of the middle glades, a few paces across and brown with cedar, ringed with roots and moss, each one the same as the last. A bitterling picks the film off the pool stones, and an eel crosses the wet moss at night from one tarn to the next."
+    stock-per-day 90
+    named-fish "The Lost-Tarn Eel"
+    catch "Glade Bitterling" weight=560 min-proficiency=0
+    catch "Glade Eel" weight=439 min-proficiency=520 from-hour=20 to-hour=3 bait="Glade Moth Bait"
+    catch "The Lost-Tarn Eel" weight=1 min-proficiency=950 from-hour=21 to-hour=3 weather="rain" bait="Glade Moth Bait"
+}
+
+water "Rim Pools" {
+    location "The Last Glade"
+    describe "Rainwater caught in hollows of the granite at the lip, bitter as the rhododendron leaf that lies in drifts round them, with the cedar's last shadow lying across the nearest. The minnow live on what the drifts drop and carry the leaf in their guts."
+    stock-per-day 60
+    catch "Rim Minnow" weight=1000 min-proficiency=0
+}
+
+battle {
+    cue "basin-char-ring-widening-under-the-lip"
+    status "work-the-basin-char-line-fouled" tags="work-mishap" { duration 180; lasting }
+    ability "work-the-basin-char-phase-1" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="basin-char-ring-widening-under-the-lip" specificity=1
+        telegraph at=12 cue="basin-char-ring-widening-under-the-lip" specificity=2
+        telegraph at=24 cue="basin-char-ring-widening-under-the-lip" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-give-line-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-the-basin-char-line-fouled"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+
+    cue "basin-char-wake-running-down-the-run"
+    status "work-the-basin-char-line-snagged" tags="work-mishap" { duration 180; lasting }
+    ability "work-the-basin-char-phase-2" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="basin-char-wake-running-down-the-run" specificity=1
+        telegraph at=12 cue="basin-char-wake-running-down-the-run" specificity=2
+        telegraph at=24 cue="basin-char-wake-running-down-the-run" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-turn-the-fish-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-the-basin-char-line-snagged"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+
+    cue "basin-char-flank-turning-pale-in-the-shallow"
+    status "work-the-basin-char-hook-slipped" tags="work-mishap" { duration 180; lasting }
+    ability "work-the-basin-char-phase-3" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="basin-char-flank-turning-pale-in-the-shallow" specificity=1
+        telegraph at=12 cue="basin-char-flank-turning-pale-in-the-shallow" specificity=2
+        telegraph at=24 cue="basin-char-flank-turning-pale-in-the-shallow" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-strike-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-the-basin-char-hook-slipped"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+
+    species "work-the-basin-char" body="humanoid" doctrine="idle" tags="work-challenge" {
+        attribute "agility" 10
+        attribute "endurance" 10
+        attribute "will" 10
+        attribute "perception" 10
+        gauges "work-quality" "heat" "moisture" "patience" "morale"
+        ability "work-the-basin-char-phase-1"
+        ability "work-the-basin-char-phase-2"
+        ability "work-the-basin-char-phase-3"
+    }
+    work-bout "work-the-basin-char" kind="line" title="The Basin Char" worker="work-worker" challenge="work-the-basin-char" quality="work-quality" finish-ticks=150 read-attribute="perception" read-base=8 read-skill=20 trained-at=500 fish="The Basin Char" {
+        grades 30 50 70 90
+        phase "the char taking the grub and going under the lip" ability="work-the-basin-char-phase-1" response="work-give-line" cue="basin-char-ring-widening-under-the-lip" mishap="work-the-basin-char-line-fouled"
+        phase "the char running down the spring's run toward the court" ability="work-the-basin-char-phase-2" response="work-turn-the-fish" cue="basin-char-wake-running-down-the-run" mishap="work-the-basin-char-line-snagged"
+        phase "the pale char turning in the shallow below the basin" ability="work-the-basin-char-phase-3" response="work-strike" cue="basin-char-flank-turning-pale-in-the-shallow" mishap="work-the-basin-char-hook-slipped"
+    }
+    cue "lost-tarn-eel-moth-going-under-the-brown"
+    status "work-the-lost-tarn-eel-line-fouled" tags="work-mishap" { duration 180; lasting }
+    ability "work-the-lost-tarn-eel-phase-1" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="lost-tarn-eel-moth-going-under-the-brown" specificity=1
+        telegraph at=12 cue="lost-tarn-eel-moth-going-under-the-brown" specificity=2
+        telegraph at=24 cue="lost-tarn-eel-moth-going-under-the-brown" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-give-line-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-the-lost-tarn-eel-line-fouled"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+
+    cue "lost-tarn-eel-loop-moving-under-the-moss"
+    status "work-the-lost-tarn-eel-line-snagged" tags="work-mishap" { duration 180; lasting }
+    ability "work-the-lost-tarn-eel-phase-2" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="lost-tarn-eel-loop-moving-under-the-moss" specificity=1
+        telegraph at=12 cue="lost-tarn-eel-loop-moving-under-the-moss" specificity=2
+        telegraph at=24 cue="lost-tarn-eel-loop-moving-under-the-moss" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-turn-the-fish-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-the-lost-tarn-eel-line-snagged"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+
+    cue "lost-tarn-eel-head-lifting-at-the-edge"
+    status "work-the-lost-tarn-eel-hook-slipped" tags="work-mishap" { duration 180; lasting }
+    ability "work-the-lost-tarn-eel-phase-3" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="lost-tarn-eel-head-lifting-at-the-edge" specificity=1
+        telegraph at=12 cue="lost-tarn-eel-head-lifting-at-the-edge" specificity=2
+        telegraph at=24 cue="lost-tarn-eel-head-lifting-at-the-edge" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-strike-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-the-lost-tarn-eel-hook-slipped"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+
+    species "work-the-lost-tarn-eel" body="humanoid" doctrine="idle" tags="work-challenge" {
+        attribute "agility" 10
+        attribute "endurance" 10
+        attribute "will" 10
+        attribute "perception" 10
+        gauges "work-quality" "heat" "moisture" "patience" "morale"
+        ability "work-the-lost-tarn-eel-phase-1"
+        ability "work-the-lost-tarn-eel-phase-2"
+        ability "work-the-lost-tarn-eel-phase-3"
+    }
+    work-bout "work-the-lost-tarn-eel" kind="line" title="The Lost-Tarn Eel" worker="work-worker" challenge="work-the-lost-tarn-eel" quality="work-quality" finish-ticks=150 read-attribute="perception" read-base=8 read-skill=20 trained-at=500 fish="The Lost-Tarn Eel" {
+        grades 30 50 70 90
+        phase "the eel taking the moth and going down the root" ability="work-the-lost-tarn-eel-phase-1" response="work-give-line" cue="lost-tarn-eel-moth-going-under-the-brown" mishap="work-the-lost-tarn-eel-line-fouled"
+        phase "the eel crossing the tarn in a long loop" ability="work-the-lost-tarn-eel-phase-2" response="work-turn-the-fish" cue="lost-tarn-eel-loop-moving-under-the-moss" mishap="work-the-lost-tarn-eel-line-snagged"
+        phase "the eel turning at the edge toward the wet moss" ability="work-the-lost-tarn-eel-phase-3" response="work-strike" cue="lost-tarn-eel-head-lifting-at-the-edge" mishap="work-the-lost-tarn-eel-hook-slipped"
+    }
+}

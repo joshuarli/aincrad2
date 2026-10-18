@@ -4,7 +4,7 @@ Braided gravel rivers and willow thicket under the melt of the floor above; a ro
 of them with a ferry office on it, and a drift line of wood torn from a cloud forest. Plain country,
 crossed by the day's line.
 
-Written ahead of its content: the floor has no directory in the tree yet and is not listed in
+Built in `content/floors/31/` and `content/cards/pack-31/`, and not yet listed in
 `content/pack.kdl`. Its interfaces are in [SPINE.md](SPINE.md) and its roster in
 [31-40-stratum.md](31-40-stratum.md). Words, cards and KDL follow this book, which keeps the design
 they will not state.
@@ -271,7 +271,7 @@ mist brings. Nothing hunts the Pool Bear, the Glutton or Hurrod.
 People eat creek whitefish dried in strips, which is the trade, and grayling baked in clay on a hot
 bar, goose, hare, sorrel, bar root dug in spring, cranberries and rose hips in autumn, and moose when a
 fight or a flood has left one. They eat bread of Kemble's flour and cakes of it baked on hot stones, and
-dried reindeer that comes up from Sledgemark. What kills them is the water: a wade in the afternoon rise,
+dried reindeer that comes up the tower stair from Sledgemark. What kills them is the water: a wade in the afternoon rise,
 a flat that takes a boot, a channel that was a bar. After that come the dog on the old line, the bear at
 the ford, and the moose in the thicket in the weeks of the calf. The ferrymen lose a person or two in a
 year, and say so at the Last Fare in a lowered voice.
@@ -417,7 +417,7 @@ Design reasons the content does not state:
   Kemble on 16 and salt thirteen from Garrard's Wich on 18, both dear. Birch tar comes up ten stairs from
   Pitchfall on 21, for the seams of every punt and the skin of every bowl-boat. Hard steel comes up eight
   stairs from Holdweir on 23, in bars, and the smith makes of it every hook, shoe and spearhead on the
-  floor. Dried reindeer, sinew and antler come up one stair from Sledgemark on 30: sinew for nets and
+  floor. Dried reindeer, sinew and antler come up the tower stair from Sledgemark on 30, carried past the wolverine and Whiterack by whoever will risk it: sinew for nets and
   bowstrings, antler for stake points and plates on a jacket. From 32, one stair down, come the roasted
   bean, which the Last Fare serves beside the willow tea, moss felt as packing for the punts and lining for
   the ferrymen's boots, and bark cloth for the skin of the bowl-boats. Salt and iron are the dear
@@ -506,3 +506,28 @@ plain.
   spring, the thaw weeks of 30's book. The stair from the floor below and the tower are two doors in the
   rock, the first at the foot of the shelf.
 - **Against the spine.** None.
+- **In the content, where the cards and the compiler cannot say what the book says.** The floor holds six
+  zones and the Spill Hall: the Gravel Fans, the Braids, the Thicket, the Flats, the Old Willows and the
+  Back Channel. The Old Bar is the ground of the Old Willows, the Risings are fished from Farbank and the Pools
+  at the Flats, and the Fish Bars, the pool above Underbed and the pool of the Old Bar are in the words of
+  other places and not places. Underbed is a hidden room of the Braids and the Dry Braid of the Thicket; a
+  third, the hollow in the Old Willows where the shift hangs its kneelers, is added from the book's own detail.
+  The Spill Hall is the boss room, so the third level of the Wrack Stair is the Weir Steps, the landing
+  under the seven steps with the worn one, and the book's tell for the Spill Hall's stair is the Weir
+  Steps' tell. The first level takes the labyrinth's name, the Drift Flights. Overbar has no tavern in the
+  book, and a town block in the compiler must name one: the Trough Room is the charcoal-trough room of the Skid
+  House, kept by nobody. A game has one range of hours, so the Channel Goose is a bird of first light only, and a
+  fish has one hour window and one sky: the Shift Fish takes caddis bait under an overcast between 13 and 17
+  and the Stake Pike whitefish gut bait under a clear sky between 18 and 22. The compiler has no dry months for
+  a water, so none is said. The Channel Wolf is a `wolf-pack` animal, which fires only its plain snap, so its two
+  written moves are never thrown and the pack's danger is its numbers and the soaking snap. A status cannot be
+  ended by a blow to the holder, so the Stake Hound's lock and the frog's tongue end by the clock, and the
+  Dam's calf is not a creature: she holds her ground and kicks whoever comes into it. The book gives no
+  reinforcements, but each boss must have one phase that does: two Bar Otters come up the channel with the
+  Stake Bull in the Stream, and two Wrack Ravens come in over the flood in Hurrod's last phase, called the
+  Risen River because the Flood is floor 16's. The claws of Hurrod and the rack of the Stake Bull are the
+  weapons the importer mounts on the left forepaw and the horns, so breaking either takes every one of that
+  boss's moves with it, as well as freeing the key. A shove of the Braid Moose bogs wherever it lands, not only
+  in running water. The Shed Rack and the Flood Retreat are look-alikes of the channel sweep and the flood
+  crush, with the same first cues. The stair into the floor starts from the White Court, the boss room of floor 30, and the stair to floor 32
+  starts from the Spill Hall.

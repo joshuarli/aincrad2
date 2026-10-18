@@ -1,0 +1,8 @@
+pack "world"
+
+quest "The Guide's Ringing Staff" {
+    location "Mishe"
+    needs "Great Lookout's Call Limb"
+    quantity 1
+    reward "Ringing Limb Staff"
+}

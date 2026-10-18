@@ -1,0 +1,228 @@
+world {
+    item "Willow Bear Pelt" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 5748
+    }
+
+    item "Pool Bear Hide" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 5949
+    }
+
+    item "Braid Moose Hide" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 6150
+    }
+
+    item "Moose Dam Hair" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 6351
+    }
+
+    item "Channel Wolf Pelt" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 6552
+    }
+
+    item "Stake Hound Pelt" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 6753
+    }
+
+    item "Glutton Pelt" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 6954
+    }
+
+    item "Bar Otter Pelt" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 7155
+    }
+
+    item "Fan Eagle Pinion" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 7356
+    }
+
+    item "Wrack Raven Quill" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 7557
+    }
+
+    item "Wallmoss Frog Skin" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 7758
+    }
+
+    item "Roof Bat Membrane" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 7959
+    }
+
+    item "Willow Bear Claw" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 9100
+    }
+
+    item "Pool Bear Claw" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 9434
+    }
+
+    item "Braid Moose Rack Tine" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 9768
+    }
+
+    item "Moose Dam Hoof" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 10102
+    }
+
+    item "Channel Wolf Fang" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 10436
+    }
+
+    item "Bar Otter Claw" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 10770
+    }
+
+    item "Fan Eagle Talon" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 11104
+    }
+
+    item "Stake Bull's Iron Cap" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 38470
+    }
+
+    item "Hurrod's Long Claw" {
+        rarity "epic"
+        kind "key"
+        buy-price 0
+        sell-price 71780
+    }
+
+    item "Fan Eagle's Flight Feather" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Stake Hound's Tooth" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Braid Moose's Rack Palm" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Kneeler Draught" {
+        rarity "common"
+        kind "consumable"
+        buy-price 14357
+        sell-price 4786
+    }
+    remedy "Kneeler Draught" {
+        kind "quick-draught"
+        heals 1175
+    }
+
+    item "Clay-Baked Grayling" {
+        rarity "common"
+        kind "food"
+        buy-price 6510
+        sell-price 1627
+    }
+    dish "Clay-Baked Grayling" {
+        savour "fish"
+        price 6510
+    }
+
+    item "Whitefish on Hot-Stone Cakes" {
+        rarity "common"
+        kind "food"
+        buy-price 6400
+        sell-price 1600
+    }
+    dish "Whitefish on Hot-Stone Cakes" {
+        savour "fish"
+        price 6400
+    }
+
+    item "Willow-Bark Tea" {
+        rarity "common"
+        kind "drink"
+        buy-price 670
+        sell-price 167
+    }
+    drink "Willow-Bark Tea" {
+        kind "soft"
+        strength 0
+    }
+
+    item "Cranberry Water" {
+        rarity "common"
+        kind "drink"
+        buy-price 700
+        sell-price 175
+    }
+    drink "Cranberry Water" {
+        kind "soft"
+        strength 0
+    }
+}
+
+battle {
+    item "kneeler-draught" ability="drink-draught" mirrors-item="Kneeler Draught"
+}

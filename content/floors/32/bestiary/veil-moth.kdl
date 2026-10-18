@@ -1,0 +1,86 @@
+// Imported from content cards.
+// Veil Moth. A moth with a wingspan of a hand, pale as the cloud, whose scale comes off at a touch. It wants salt, and the nearest salt on the floor is the wet of a person's eyes.
+
+world {
+    monster "Veil Moth" {
+        level 36
+        col-min 50900
+        col-max 52000
+        drop "Veil Moth Scale" chance=600 quantity=1
+    }
+}
+
+battle {
+    cue "veil-moth-pale-flicker-at-the-hood"
+    cue "veil-moth-wings-beating-before-the-face"
+    cue "veil-moth-settling-on-the-lashes"
+    cue "veil-moth-moths-clustered-on-the-strap"
+    cue "veil-moth-cluster-lifting-as-one"
+
+    // The moth settles on the corner of an eye to drink and the scale of its wings comes off in the lashes.
+    ability "veil-moth-eye-settling" tags="melee heavy blunt natural" {
+        intent "damage" "single"
+        phases startup=22 resolve=2 recovery=34
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=2400 accuracy=3 channel="blunt" {
+            on-hit {
+                effect "apply-status" "smoke-blind" ticks=200
+            }
+        }
+        telegraph at=0 cue="veil-moth-pale-flicker-at-the-hood" specificity=1
+        telegraph at=12 cue="veil-moth-wings-beating-before-the-face" specificity=2
+        telegraph at=18 cue="veil-moth-settling-on-the-lashes" specificity=3
+        interrupt by="stagger"
+        cooldown 260
+    }
+
+    // The moths that have gathered on a strap lift together and go up the arm to the face in a pale cloud that takes the breath.
+    ability "veil-moth-strap-cluster" tags="melee heavy blunt natural" {
+        intent "damage" "single"
+        phases startup=24 resolve=2 recovery=34
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=2400 accuracy=2 channel="blunt" {
+            on-hit {
+                effect "apply-status" "winded" ticks=80
+            }
+        }
+        telegraph at=0 cue="veil-moth-moths-clustered-on-the-strap" specificity=2
+        telegraph at=14 cue="veil-moth-cluster-lifting-as-one" specificity=3
+        interrupt by="stagger"
+        cooldown 300
+    }
+
+    equipment "veil-moth-wings" slot="jaws" natural=#true {
+        weapon family="moth-wing-dust" power=2 channel="blunt" hands=0
+        modifier stat="accuracy" kind="flat" amount=-48
+        grants "veil-moth-eye-settling"
+        grants "veil-moth-strap-cluster"
+    }
+
+    // A pale flicker at the edge of a hood, or moths clustered on the sweat of a strap, comes before the moth reaches a face. It is weak in itself and the dust in the eyes is the whole attack, so a veil of cloth is the answer, and a lamp put out is none.
+    species "veil-moth" body="insect" doctrine="mob" bulk=15 tags="insect swarm" mirrors-monster="Veil Moth" {
+        attribute "might" 3
+        attribute "agility" 12
+        attribute "endurance" 6
+        attribute "perception" 10
+        attribute "experience" 20
+        attribute "will" 6
+        gauges "blood" "stamina" "shock" "poise"
+        natural "veil-moth-wings"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "veil-moth-pale-flicker-at-the-hood" "a pale flicker at the edge of the hood"
+    term "cue" "veil-moth-wings-beating-before-the-face" "wings beating before the face"
+    term "cue" "veil-moth-settling-on-the-lashes" "a moth settling on the lashes"
+    term "cue" "veil-moth-moths-clustered-on-the-strap" "moths clustered on the sweat of a strap"
+    term "cue" "veil-moth-cluster-lifting-as-one" "the cluster lifting off the strap as one"
+    term "ability" "veil-moth-eye-settling" "eye settling"
+    term "ability" "veil-moth-strap-cluster" "strap cluster"
+    term "equipment" "veil-moth-wings" "wings"
+    term "species" "veil-moth" "veil moth" plural="veil moths"
+}

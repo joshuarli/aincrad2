@@ -1,0 +1,225 @@
+pack "world"
+
+// Imported from content cards.
+// How the remedies, field tools and plain gear that floor 36 gained are made, and the
+// pages that put each recipe in the floor's book of its craft.
+
+recipe "cord-and-resin-bandage" {
+    craft "tailoring"
+    station "loom"
+    tier "common"
+    makes "Cord and Resin Bandage" qty=2
+    difficulty 380
+    minutes 50
+    ingredient-of "fish" 1
+    fuel "fibre" 4
+    fuel "hide" 4
+    in-book "Waxed Cloth and Felt"
+}
+
+recipe "cress-and-bilberry-broth" {
+    craft "mixing"
+    station "kitchen"
+    tier "common"
+    makes "Cress and Bilberry Broth" qty=2
+    difficulty 420
+    minutes 90
+    ingredient-of "greens" 1
+    ingredient-of "fruit" 1
+    fuel "bone" 2
+    in-book "Cup, Cordial and Salve"
+}
+
+recipe "warmed-resin-antidote" {
+    craft "mixing"
+    station "still"
+    tier "common"
+    makes "Warmed Resin Antidote" qty=2
+    difficulty 440
+    minutes 65
+    ingredient-of "greens" 1
+    ingredient-of "sweet" 1
+    fuel "bone" 1
+    in-book "Cup, Cordial and Salve"
+}
+
+recipe "ravine-leek-tonic" {
+    craft "mixing"
+    station "kitchen"
+    tier "common"
+    makes "Ravine Leek Tonic" qty=2
+    difficulty 480
+    minutes 70
+    ingredient-of "greens" 1
+    ingredient-of "fruit" 1
+    fuel "bone" 1
+    in-book "Cup, Cordial and Salve"
+}
+
+recipe "tunnel-cord-net" {
+    craft "tailoring"
+    station "loom"
+    tier "common"
+    makes "Tunnel Cord Net" qty=1
+    difficulty 400
+    minutes 60
+    fuel "fibre" 10
+    in-book "Waxed Cloth and Felt"
+}
+
+recipe "thicket-black-phial" {
+    craft "mixing"
+    station "kitchen"
+    tier "common"
+    makes "Thicket Black Phial" qty=2
+    difficulty 420
+    minutes 45
+    fuel "fibre" 6
+    part "pot" 1
+    in-book "Cup, Cordial and Salve"
+}
+
+recipe "make-stem-cutting-billhook" {
+    craft "carpentry"
+    station "bench"
+    tier "common"
+    makes "Stem-Cutting Billhook" qty=1
+    difficulty 460
+    minutes 110
+    fuel "bone" 640
+    fuel "fibre" 107
+    part "grip" 1
+    in-book "Billhook and Haft"
+}
+
+recipe "make-keepers-hook-pole" {
+    craft "carpentry"
+    station "bench"
+    tier "common"
+    makes "Keeper's Hook-Pole" qty=1
+    difficulty 460
+    minutes 110
+    fuel "bone" 640
+    fuel "fibre" 107
+    part "grip" 1
+    in-book "Billhook and Haft"
+}
+
+recipe "make-tunnel-blade" {
+    craft "carpentry"
+    station "bench"
+    tier "common"
+    makes "Tunnel Blade" qty=1
+    difficulty 460
+    minutes 110
+    fuel "bone" 640
+    fuel "fibre" 107
+    part "grip" 1
+    in-book "Billhook and Haft"
+}
+
+recipe "make-fir-sounding-pole" {
+    craft "carpentry"
+    station "bench"
+    tier "common"
+    makes "Fir Sounding Pole" qty=1
+    difficulty 460
+    minutes 110
+    fuel "wood" 649
+    fuel "hide" 107
+    part "haft" 1
+    part "grip" 1
+    in-book "Billhook and Haft"
+}
+
+recipe "make-tunnel-short-spear" {
+    craft "carpentry"
+    station "bench"
+    tier "common"
+    makes "Tunnel Short Spear" qty=1
+    difficulty 460
+    minutes 110
+    fuel "wood" 649
+    fuel "hide" 107
+    part "haft" 1
+    part "grip" 1
+    in-book "Billhook and Haft"
+}
+
+recipe "make-burl-hilted-knife" {
+    craft "carpentry"
+    station "bench"
+    tier "common"
+    makes "Burl-Hilted Knife" qty=1
+    difficulty 460
+    minutes 110
+    fuel "bone" 640
+    fuel "fibre" 107
+    part "grip" 1
+    in-book "Billhook and Haft"
+}
+
+recipe "make-head-fir-hand-axe" {
+    craft "carpentry"
+    station "bench"
+    tier "common"
+    makes "Head-Fir Hand-Axe" qty=1
+    difficulty 460
+    minutes 110
+    fuel "wood" 649
+    fuel "hide" 107
+    part "haft" 1
+    part "grip" 1
+    in-book "Billhook and Haft"
+}
+
+recipe "make-red-wood-slat-bracers" {
+    craft "tailoring"
+    station "curing-rack"
+    tier "common"
+    makes "Red-Wood Slat Bracers" qty=1
+    difficulty 460
+    minutes 110
+    fuel "fibre" 740
+    fuel "hide" 120
+    part "fittings" 1
+    in-book "Waxed Cloth and Felt"
+}
+
+recipe "make-waxed-bark-cloth-leggings" {
+    craft "tailoring"
+    station "curing-rack"
+    tier "common"
+    makes "Waxed Bark-Cloth Leggings" qty=1
+    difficulty 460
+    minutes 110
+    fuel "fibre" 740
+    fuel "hide" 120
+    part "fittings" 1
+    in-book "Waxed Cloth and Felt"
+}
+
+pages "Billhook and Haft" {
+    teaches "make-stem-cutting-billhook"
+    teaches "make-keepers-hook-pole"
+    teaches "make-tunnel-blade"
+    teaches "make-fir-sounding-pole"
+    teaches "make-tunnel-short-spear"
+    teaches "make-burl-hilted-knife"
+    teaches "make-head-fir-hand-axe"
+}
+
+pages "Cup, Cordial and Salve" {
+    teaches "cress-and-bilberry-broth"
+    teaches "warmed-resin-antidote"
+    teaches "ravine-leek-tonic"
+    teaches "thicket-black-phial"
+}
+
+pages "Waxed Cloth and Felt" {
+    teaches "cord-and-resin-bandage"
+    teaches "tunnel-cord-net"
+    teaches "make-red-wood-slat-bracers"
+    teaches "make-waxed-bark-cloth-leggings"
+}
+

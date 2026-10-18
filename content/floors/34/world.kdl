@@ -1,0 +1,299 @@
+pack "world"
+
+// Imported from content cards.
+
+// The swath the old windthrow cleared from the rim to the clearing, a long lane where only the fallen lie and the light runs down over their tops, so that the grey trunks are lit on their upper sides and dark beneath. At noon the sun comes in level along it for an hour; at every other hour it is a corridor of logs under the dusk, with white puffballs sitting in the gaps like cart wheels.
+location "The Noon Lane" {
+    kind "field"
+    safe #false
+    level-min 38
+    level-max 39
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "The Noon Lane"
+}
+
+// The road laid along the tops of the fallen giants, trunk onto trunk, by notched steps where one crosses another and by split shakes across the gaps, kept above the litter and the cords in it. A scooped seat is cut in the top at every bend and a clay jar of glowing punk hangs at the height of a hand at every turn, and beside it the flank of a trunk goes down like a cliff with the brackets standing out of its shade.
+location "The Trunk Road" {
+    kind "field"
+    safe #false
+    level-min 38
+    level-max 39
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "The Trunk Road"
+}
+
+// The deep rot, where the giants lie every way across one another, propped on their own broken limbs and on the few that still stand, and the floor under them is a sponge of black loam that takes a boot to the knee. Logs lie split open like loaves where the tusker has been, the leaners groan somewhere always, and the cords of the litter close on an ankle.
+location "The Windfall" {
+    kind "field"
+    safe #false
+    level-min 38
+    level-max 39
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "The Windfall"
+}
+
+// The groves of the deep rot, where the table caps stand a man and a half high on stalks as thick as a thigh, caps flat as tables and pale in the dim, in thousands, so that a person walking among them walks in a room with a ceiling of caps. The litter under them is dug in neat cups, and honey-coloured stalks stand in clumps at the foot of the few logs.
+location "The Cap Groves" {
+    kind "field"
+    safe #false
+    level-min 38
+    level-max 39
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "The Cap Groves"
+}
+
+// The one big trunk of the old windthrow that fell outward, a dead oak as long as a street lying out over the rim like a pier with its root-plate upright at the inner end, dried sound by wind and sun and its silver top worn to a lane. Six seats are scooped in it where it passes the rim, a jar of foxfire hangs on an iron hook at the last bend, and the last third of it hangs out over cloud.
+location "The Fallen Giant" {
+    kind "field"
+    safe #false
+    level-min 38
+    level-max 39
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "The Fallen Giant"
+}
+
+// A hollow giant lying against the Hollow Bole on the side away from the town, with the door of the tower at its inner end, so that the way in is the length of a long dim tunnel of its own wood. The wall of the log is a finger thick in places and the floor of it gives, since the Great Borer has been through it from end to end.
+location "The Door Log" {
+    kind "field"
+    safe #false
+    level-min 38
+    level-max 39
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "The Door Log"
+}
+
+// The top room of the Hollow Bole, a round chamber whose floor is white mat over which the black cords run, thick and polished, down from every wall to the black post of the oldest stalk in the middle, with the stair to the floor above going up from its far side. The air is thick with the smell of mushroom and of the whole forest at once, and nothing in the room is quite still.
+location "The Mat" {
+    kind "boss"
+    safe #false
+    level-min 39
+    level-max 39
+    inn-price 0
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+}
+
+// A spiral of shelf-fungus brackets round the inside of the shaft of the Bole, the steps hard as horn and slick with the spray of the Rain Curtain, with two ways at each landing: a gallery into the wall that ends in a Shelf Conk with a green rot-glow low along it that looks like a lamp, and the turn that goes on.
+location "Bracket Stair" {
+    kind "labyrinth"
+    safe #false
+    level-min 38
+    level-max 39
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "Bracket Stair"
+}
+
+// A ring of eleven round chambers in the wall of the Bole, each the size of a room, with a ledge round the wall gnawed by the borers and a round hole in the roof, and the hum of bats in the walls that never quite stops.
+location "Wall Rooms" {
+    kind "labyrinth"
+    safe #false
+    level-min 38
+    level-max 39
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "Wall Rooms"
+}
+
+// Rooms floored with a white mat over which the black cords run, thick and polished, with a clean-floored chamber or two between them, from which the stair goes up through the thickness of the wall to the top room of the Bole.
+location "Cord Rooms" {
+    kind "labyrinth"
+    safe #false
+    level-min 38
+    level-max 39
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "Cord Rooms"
+}
+
+edge "floor-34-route-0" {
+    from "Sunless"
+    to "The Noon Lane"
+    minutes 25
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-34-route-1" {
+    from "The Noon Lane"
+    to "The Trunk Road"
+    minutes 35
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-34-route-2" {
+    from "The Door Log"
+    to "The Noon Lane"
+    minutes 20
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-34-route-3" {
+    from "The Trunk Road"
+    to "The Windfall"
+    minutes 40
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-34-route-4" {
+    from "The Cap Groves"
+    to "The Windfall"
+    minutes 40
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-34-route-5" {
+    from "The Fallen Giant"
+    to "The Windfall"
+    minutes 55
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-34-route-6" {
+    from "Crownless"
+    to "The Cap Groves"
+    minutes 30
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-34-labyrinth-door" {
+    from "Bracket Stair"
+    to "The Door Log"
+    minutes 25
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-34-level-1-stair" {
+    from "Bracket Stair"
+    to "Wall Rooms"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+edge "floor-34-level-2-stair" {
+    from "Cord Rooms"
+    to "Wall Rooms"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+edge "floor-34-level-3-stair" {
+    from "Cord Rooms"
+    to "The Mat"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+encounter-table "The Noon Lane" {
+    group "Giant Puffball" count=1 weight=30
+    group "Carrion Horn" count=1 weight=20
+    group "Windfall Wolf" count=1 weight=16
+    group "Windfall Wolf" count=2 weight=8
+    group "Glowrot" count=1 weight=16
+    group "Glowrot" count=2 weight=8
+}
+
+encounter-table "The Trunk Road" {
+    group "Shelf Conk" count=1 weight=25
+    group "Log Borer" count=1 weight=30
+    group "Windfall Wolf" count=1 weight=12
+    group "Windfall Wolf" count=2 weight=8
+    group "Windfall Wolf" count=3 weight=4
+    group "Hollow Bat" count=2 weight=13
+    group "Hollow Bat" count=3 weight=6
+}
+
+encounter-table "The Windfall" {
+    group "Dead-Wood Tusker" count=1 weight=30
+    group "Black Bootlace" count=1 weight=25
+    group "Glowrot" count=1 weight=13
+    group "Glowrot" count=2 weight=6
+    group "Carrion Horn" count=1 weight=25
+}
+
+encounter-table "The Cap Groves" {
+    group "Truffle Boar" count=3 weight=35
+    group "Black Bootlace" count=1 weight=20
+    group "Giant Puffball" count=1 weight=25
+    group "Hollow Bat" count=2 weight=10
+    group "Hollow Bat" count=3 weight=6
+    group "Hollow Bat" count=4 weight=3
+}
+
+encounter-table "The Fallen Giant" {
+    group "Windfall Wolf" count=2 weight=23
+    group "Windfall Wolf" count=3 weight=11
+    group "Hollow Bat" count=2 weight=12
+    group "Hollow Bat" count=3 weight=8
+    group "Hollow Bat" count=4 weight=4
+    group "Shelf Conk" count=1 weight=13
+    group "Shelf Conk" count=2 weight=6
+    group "Log Borer" count=1 weight=20
+}
+
+encounter-table "The Door Log" {
+    group "Log Borer" count=1 weight=26
+    group "Log Borer" count=2 weight=13
+    group "Hollow Bat" count=2 weight=20
+    group "Hollow Bat" count=3 weight=10
+    group "Glowrot" count=1 weight=20
+    group "Glowrot" count=2 weight=10
+}
+
+encounter-table "Bracket Stair" {
+    group "Shelf Conk" count=1 weight=35
+    group "Glowrot" count=1 weight=23
+    group "Glowrot" count=2 weight=11
+    group "Log Borer" count=1 weight=30
+}
+
+encounter-table "Wall Rooms" {
+    group "Hollow Bat" count=2 weight=22
+    group "Hollow Bat" count=3 weight=15
+    group "Hollow Bat" count=4 weight=7
+    group "Log Borer" count=1 weight=30
+    group "Glowrot" count=1 weight=16
+    group "Glowrot" count=2 weight=8
+}
+
+encounter-table "Cord Rooms" {
+    group "Black Bootlace" count=1 weight=40
+    group "Cone Ape" count=1 weight=30
+    group "Stair Wolf" count=1 weight=30
+}
+

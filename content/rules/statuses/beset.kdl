@@ -1,0 +1,12 @@
+battle {
+    status "beset" tags="crowd bite" {
+        stacking "add" max=4
+        duration 120
+        modifier stat="evasion" kind="permille" amount=-60 category="crowd" per-stack=#true
+        modifier stat="guard" kind="permille" amount=-40 category="crowd" per-stack=#true
+    }
+}
+
+text {
+    term "status" "beset" "beset by small bites"
+}

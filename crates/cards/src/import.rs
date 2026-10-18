@@ -635,13 +635,38 @@ pub(crate) mod tests {
     /// A scratch copy of the shipped content tree's source files, without the card packs and
     /// without the floors above the tenth, which the fixtures of those floors write for themselves.
     pub(crate) fn tree(name: &str) -> PathBuf {
-        let dir = std::env::temp_dir().join(format!("a2-import-{name}-{}", std::process::id())).join("content");
-        let _ = std::fs::remove_dir_all(&dir);
-        copy_sources(&root().join("content"), &dir).unwrap();
+        let dir = shipped_tree(name);
         for entry in std::fs::read_dir(dir.join("floors")).unwrap() {
             let path = entry.unwrap().path();
             if path.file_name().and_then(|name| name.to_str()).and_then(|name| name.parse::<u8>().ok()).is_some_and(|floor| floor > 10) { std::fs::remove_dir_all(path).unwrap(); }
         }
+        drop_pieces_only_upper_floors_use(&dir);
+        dir
+    }
+
+    /// The statuses, body plans and natural weapons the shared parts of the upper floors
+    /// brought, imported or written by hand beside them, go with the floors when no kept file names them.
+    fn drop_pieces_only_upper_floors_use(dir: &Path) {
+        let mut pieces: Vec<PathBuf> = ["arsenal/natural", "rules/statuses", "rules/battle/body-plans"].iter()
+            .flat_map(|place| std::fs::read_dir(dir.join(place)).into_iter().flatten().map(|entry| entry.unwrap().path()))
+            .filter(|path| path.extension().is_some_and(|extension| extension == "kdl")).collect();
+        let mut kept: Vec<String> = sources(dir).into_iter().filter(|(path, _)| !pieces.iter().any(|piece| piece.ends_with(path))).map(|(_, text)| text).collect();
+        loop {
+            let (named, unnamed): (Vec<PathBuf>, Vec<PathBuf>) = pieces.into_iter().partition(|piece| {
+                let quoted = format!("\"{}\"", piece.file_stem().unwrap().to_str().unwrap());
+                kept.iter().any(|text| text.contains(&quoted))
+            });
+            pieces = unnamed;
+            if named.is_empty() { break; }
+            kept.extend(named.iter().map(|piece| std::fs::read_to_string(piece).unwrap()));
+        }
+        for piece in pieces { std::fs::remove_file(piece).unwrap(); }
+    }
+
+    fn shipped_tree(name: &str) -> PathBuf {
+        let dir = std::env::temp_dir().join(format!("a2-import-{name}-{}", std::process::id())).join("content");
+        let _ = std::fs::remove_dir_all(&dir);
+        copy_sources(&root().join("content"), &dir).unwrap();
         dir
     }
 
@@ -718,7 +743,7 @@ pub(crate) mod tests {
         assert_eq!(crate::cards::check(&parts, &have), Vec::<String>::new());
         let imported = import(&parts, &have, &engine);
         let paths: Vec<&str> = imported.files.iter().map(|file| file.path.as_str()).collect();
-        assert_eq!(paths, ["arsenal/estoc.kdl", "arsenal/natural/antler.kdl", "floors/2/bestiary/trembling-elk.kdl", "floors/2/boss.kdl", "floors/2/items.kdl", "floors/2/quests.kdl", "floors/2/world.kdl", "rules/battle/body-plans/elk.kdl", "rules/statuses/chilled.kdl"]);
+        assert_eq!(paths, ["arsenal/estoc.kdl", "arsenal/natural/antler.kdl", "floors/2/bestiary/trembling-elk.kdl", "floors/2/boss.kdl", "floors/2/items.kdl", "floors/2/quests.kdl", "floors/2/world.kdl", "rules/battle/body-plans/elk.kdl", "rules/statuses/example-chilled.kdl"]);
         assert!(imported.files.iter().all(|file| file.text.lines().take(4).any(|line| line == MARK)));
         // Putting it in clears what the earlier import left, and its floors, and leaves a life pack's files as they were.
         assert_eq!(apply(&dir, &imported, owns).unwrap(), Vec::<String>::new());
@@ -726,7 +751,7 @@ pub(crate) mod tests {
         assert_eq!(["rules/world/scales.kdl", "rules/world/habits.kdl"].map(|path| std::fs::read_to_string(dir.join(path)).unwrap()), lives);
         builds(&dir, "1 2");
         let battle = a2_cardinal::battle::compile_battle_unlocked(&dir).unwrap().0;
-        assert!(battle.statuses.iter().any(|status| status.name == "chilled") && battle.bodies.iter().any(|body| body.name == "elk"), "the status and the body plan the pack brings are in the tree");
+        assert!(battle.statuses.iter().any(|status| status.name == "example-chilled") && battle.bodies.iter().any(|body| body.name == "elk"), "the status and the body plan the pack brings are in the tree");
         assert!(dir.join("rules/statuses.kdl").exists() && dir.join("rules/battle/body-plans.kdl").exists(), "the statuses and body plans kept by hand are left alone");
         let star = battle.abilities.iter().find(|ability| ability.name == "star-lunge").unwrap();
         assert!(battle.tag("ultimate").is_some_and(|ultimate| star.tags.contains(&ultimate)), "an ultimate card is the weapon's ultimate technique");
@@ -767,7 +792,7 @@ pub(crate) mod tests {
 
     #[test]
     fn the_shipped_arsenal_pack_goes_into_the_shipped_tree_and_changes_nothing() {
-        let dir = tree("arsenal");
+        let dir = shipped_tree("arsenal");
         let before = sources(&dir);
         // What an earlier import of a pack brought is that pack's own, to be written again,
         // and is found with the earlier import still in place: what people wrote since
@@ -796,8 +821,14 @@ pub(crate) mod tests {
         let _ = std::fs::remove_dir_all(imported_town.parent().unwrap());
         // The arsenal and both frontier rewrites are read together so every floor keeps
         // the creatures and levels its life references.
-        let crate::pack::Pack::Arsenal(parts, frontier) = crate::pack::read(&["content/cards/pack-01", "content/cards/pack-04/corrected", "content/cards/pack-05/corrected", "content/cards/marches"].map(|dir| root().join(dir))).unwrap() else { panic!("packs 01, 04 and 05 are an arsenal pack") };
-        assert_eq!((parts.len(), frontier.len()), (12, 29));
+        let life_or_superseded = ["pack-02", "pack-03", "pack-04", "pack-05", "whimsy"];
+        let mut packs = vec![root().join("content/cards/pack-04/corrected"), root().join("content/cards/pack-05/corrected")];
+        for entry in std::fs::read_dir(root().join("content/cards")).unwrap() {
+            let path = entry.unwrap().path();
+            if path.is_dir() && !life_or_superseded.contains(&path.file_name().unwrap().to_str().unwrap()) { packs.push(path); }
+        }
+        packs.sort();
+        let crate::pack::Pack::Arsenal(parts, frontier) = crate::pack::read(&packs).unwrap() else { panic!("the shipped arsenal packs are an arsenal pack") };
         let (_, kept) = into(&dir, &parts, &frontier, &[], false).unwrap_or_else(|error| panic!("the import lands: {error}"));
         assert!(kept.iter().any(|path| path == "arsenal/rapier.kdl"), "a weapon type tuned by hand is kept: {kept:?}");
         assert_eq!(sources(&dir), before);

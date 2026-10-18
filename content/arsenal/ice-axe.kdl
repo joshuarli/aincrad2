@@ -1,0 +1,259 @@
+// Imported from content cards.
+// The ice axe: the techniques it grants and how they look coming, the plain weapon of the kind, and the words for it.
+
+world {
+    weapon-type "ice-axe" {
+        title "Ice axe"
+    }
+}
+
+battle {
+    cue "axe-pick-lifted"
+    cue "axe-point-turning-in"
+    cue "axe-pick-held-steady"
+    cue "axe-adze-turning-down"
+    cue "axe-pick-lifted-high"
+    cue "axe-weight-settling"
+    cue "axe-pick-driven-at-the-feet"
+    cue "axe-adze-reaching-for-the-arm"
+    cue "axe-eyes-on-the-wall"
+    cue "axe-adze-hacking-sideways"
+    cue "axe-pick-swung-back-past-the-ear"
+    cue "axe-whole-body-behind-the-pick"
+
+    // A pick on one end and an adze on the other, made for ground that moves: it takes hold of what it is set in, cuts a step, and keeps its user upright where a sword would let him slide, but it has neither a sword's edge nor a war pick's reach through plate.
+    family "ice-axe" {
+        ability "ice-axe-pick"
+        ability "ice-axe-placed-pick"
+        ability "ice-axe-adze-hook"
+        ability "step-cut"
+        ability "set-the-pick"
+        ability "hook-and-heave"
+        ability "chip-spray"
+        ability "anchor-swing"
+        ability "iron-in-the-ice"
+    }
+
+    // The pick lifted and driven in short and hard, the way it is driven into a wall of ice to take a hold.
+    ability "ice-axe-pick" tags="melee basic pointed" {
+        intent "damage" "single"
+        phases startup=10 resolve=2 recovery=18
+        cost stamina=6
+        overdraw
+        selector "enemy"
+        effect "damage" scale=1000 accuracy=2
+        telegraph at=0 cue="axe-pick-lifted" specificity=1
+        telegraph at=6 cue="axe-point-turning-in" specificity=2
+    }
+
+    // The point set on one chosen place and driven home: slower than the plain bite, and sure where it lands.
+    ability "ice-axe-placed-pick" tags="melee aimed pointed" {
+        intent "damage" "single"
+        phases startup=13 resolve=2 recovery=20
+        cost stamina=7 focus=15
+        selector "enemy"
+        effect "damage" scale=950 accuracy=8
+        telegraph at=0 cue="axe-pick-held-steady" specificity=1
+        telegraph at=9 cue="axe-point-turning-in" specificity=2
+        aimable
+    }
+
+    // As someone closes the flat of the adze is turned out and hooked behind a knee: little edge in it, but a man who is dragged does not strike.
+    ability "ice-axe-adze-hook" tags="melee counter edged" {
+        intent "damage" "single"
+        cost stamina=4
+        selector "enemy"
+        effect "damage" scale=700 channel="slash" {
+            on-hit {
+                effect "drain" gauge="poise" amount=70
+            }
+        }
+        reaction on="leaves-reach" delay=6
+    }
+
+    // The adze brought across at the height of a step, as a cutter hews a foothold: it cracks what it crosses, and the cutters use it as often on a breastplate as on a slope.
+    ability "step-cut" tags="melee skill edged" {
+        intent "damage" "single"
+        phases startup=11 resolve=2 recovery=20
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=1150 accuracy=2 channel="slash" {
+            on-hit {
+                effect "apply-status" "armor-cracked" ticks=80
+            }
+        }
+        telegraph at=0 cue="axe-pick-lifted" specificity=1
+        telegraph at=5 cue="axe-adze-turning-down" specificity=2
+        interrupt by="stagger"
+        proficiency 220
+    }
+
+    // The point driven into the ground and the whole body hung from it: the blow is small, and the one who struck it will not be moved for a long count.
+    ability "set-the-pick" tags="melee skill pointed" {
+        intent "damage" "single"
+        phases startup=14 resolve=2 recovery=24
+        cost stamina=12
+        selector "enemy"
+        effect "damage" scale=1100 accuracy=4
+        effect "apply-status" "braced" ticks=100 who="actor"
+        telegraph at=0 cue="axe-pick-lifted-high" specificity=1
+        telegraph at=6 cue="axe-weight-settling" specificity=2
+        telegraph at=10 cue="axe-pick-driven-at-the-feet" specificity=3
+        interrupt by="stagger"
+        proficiency 400
+    }
+
+    // Begun as for a set, with the feet planted and the weight settling, and finished with the adze hooked over the sword arm and the whole body thrown back on the haft.
+    ability "hook-and-heave" tags="melee skill edged" {
+        intent "damage" "single"
+        phases startup=16 resolve=2 recovery=26
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=1250 accuracy=2 channel="slash" {
+            on-hit {
+                effect "apply-status" "off-balance" ticks=40
+                effect "drain" gauge="poise" amount=160
+            }
+        }
+        telegraph at=0 cue="axe-pick-lifted-high" specificity=1
+        telegraph at=6 cue="axe-weight-settling" specificity=2
+        telegraph at=13 cue="axe-adze-reaching-for-the-arm" specificity=3
+        interrupt by="stagger"
+        proficiency 560
+    }
+
+    // The adze hacked sideways into the wall beside the party so that a spray of chips takes the front rank in the face: small hurts, and nobody sees for a moment.
+    ability "chip-spray" tags="melee skill edged area" {
+        intent "damage" "area"
+        phases startup=14 resolve=3 recovery=26
+        cost stamina=13
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=1100 accuracy=-2 channel="slash" {
+            on-hit {
+                effect "apply-status" "dazed" ticks=20
+            }
+        }
+        telegraph at=0 cue="axe-pick-lifted" specificity=1
+        telegraph at=7 cue="axe-eyes-on-the-wall" specificity=2
+        telegraph at=11 cue="axe-adze-hacking-sideways" specificity=3
+        interrupt by="stagger"
+        proficiency 700
+    }
+
+    // The step cut's opening, and then the pick instead of the adze: swung back past the ear and driven in with the weight of a man falling on a rope.
+    ability "anchor-swing" tags="melee skill pointed" {
+        intent "damage" "single"
+        phases startup=24 resolve=2 recovery=34
+        cost stamina=19
+        selector "enemy"
+        effect "damage" scale=1900 {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=100
+                effect "apply-status" "armor-cracked" ticks=120
+            }
+        }
+        telegraph at=0 cue="axe-pick-lifted" specificity=1
+        telegraph at=5 cue="axe-adze-turning-down" specificity=2
+        telegraph at=17 cue="axe-pick-swung-back-past-the-ear" specificity=3
+        interrupt by="stagger"
+        proficiency 860
+    }
+
+    // The anchor swing carried on past the ear with the breath held: one stroke that goes through plate into what is under it and holds, and the user is open for a long moment after.
+    ability "iron-in-the-ice" tags="melee skill pointed ultimate" {
+        intent "damage" "control" "single"
+        phases startup=34 resolve=2 recovery=50
+        cost stamina=30 momentum=12
+        selector "enemy"
+        effect "damage" scale=2700 accuracy=20 {
+            on-hit {
+                effect "apply-status" "armor-cracked" ticks=150
+                effect "apply-status" "pinned" ticks=40
+            }
+        }
+        telegraph at=0 cue="axe-pick-lifted" specificity=1
+        telegraph at=14 cue="axe-pick-swung-back-past-the-ear" specificity=2
+        telegraph at=28 cue="axe-whole-body-behind-the-pick" specificity=3
+        interrupt by="stagger"
+        proficiency 900
+        charges 1
+    }
+
+    // The plain ice axe: numbers derived from the timing of its basic attack.
+    equipment "ice-axe" slot="main-hand" integrity=120 encumbrance=5 {
+        weapon family="ice-axe" power=14 channel="pierce" penetration=300 reach=0 hands=1 block=4
+    }
+}
+
+text {
+    term "family" "ice-axe" "ice axe"
+    term "equipment" "ice-axe" "ice axe"
+    term "ability" "ice-axe-pick" "bite of the pick"
+    term "ability" "ice-axe-placed-pick" "pick set on one place"
+    term "ability" "ice-axe-adze-hook" "adze hooked behind the knee"
+    term "ability" "step-cut" "adze cut across the face of a slope" known="Step Cut"
+    term "ability" "set-the-pick" "pick driven in and the weight hung on it" known="Set the Pick"
+    term "ability" "hook-and-heave" "adze hooked on the arm and pulled" known="Hook and Heave"
+    term "ability" "chip-spray" "ice hacked from the wall into the rank" known="Chip Spray"
+    term "ability" "anchor-swing" "whole weight swung on the pick" known="Anchor Swing"
+    term "ability" "iron-in-the-ice" "pick sunk to the haft" known="Iron in the Ice"
+    term "cue" "axe-pick-lifted" "the pick lifted to the shoulder"
+    term "cue" "axe-point-turning-in" "the point turning in on the mark"
+    term "cue" "axe-pick-held-steady" "the pick held steady over one place"
+    term "cue" "axe-adze-turning-down" "the axe turning to bring the adze down"
+    term "cue" "axe-pick-lifted-high" "the pick lifted high with both feet planted"
+    term "cue" "axe-weight-settling" "the weight settling onto the leading foot"
+    term "cue" "axe-pick-driven-at-the-feet" "the point driven down beside the leading foot"
+    term "cue" "axe-adze-reaching-for-the-arm" "the adze reaching out for the arm"
+    term "cue" "axe-eyes-on-the-wall" "the eyes on the wall beside the mark"
+    term "cue" "axe-adze-hacking-sideways" "the adze hacking sideways into the wall"
+    term "cue" "axe-pick-swung-back-past-the-ear" "the pick swung back past the ear"
+    term "cue" "axe-whole-body-behind-the-pick" "the whole body thrown behind the pick"
+    verbs "ice-axe" family="ice-axe" {
+        tier 0 "pricked" "grazed"
+        tier 1 "picked" "struck with the pick" "drove the point into"
+        tier 2 "picked" "struck with the pick" "drove the point into"
+        tier 3 "drove the pick through" "anchored the pick in" "tore open"
+        finisher "ran through" "felled"
+    }
+    verbs "ice-axe-placed-pick" ability="ice-axe-placed-pick" {
+        tier 1 "set the pick in" "placed the point in" "drove the pick through"
+        tier 2 "set the pick in" "placed the point in" "drove the pick through"
+        tier 3 "set the pick in" "placed the point in" "drove the pick through"
+    }
+    verbs "ice-axe-adze-hook" ability="ice-axe-adze-hook" {
+        tier 1 "hooked" "dragged at the knee of" "raked with the adze"
+        tier 2 "hooked" "dragged at the knee of" "raked with the adze"
+        tier 3 "hooked" "dragged at the knee of" "raked with the adze"
+    }
+    verbs "step-cut" ability="step-cut" {
+        tier 1 "cut a step in" "chopped at" "opened"
+        tier 2 "cut a step in" "chopped at" "opened"
+        tier 3 "cut a step in" "chopped at" "opened"
+    }
+    verbs "set-the-pick" ability="set-the-pick" {
+        tier 1 "set the pick in" "sank the pick into" "pinned down"
+        tier 2 "set the pick in" "sank the pick into" "pinned down"
+        tier 3 "set the pick in" "sank the pick into" "pinned down"
+    }
+    verbs "hook-and-heave" ability="hook-and-heave" {
+        tier 1 "hooked and heaved" "pulled off their feet" "dragged forward"
+        tier 2 "hooked and heaved" "pulled off their feet" "dragged forward"
+        tier 3 "hooked and heaved" "pulled off their feet" "dragged forward"
+    }
+    verbs "chip-spray" ability="chip-spray" {
+        tier 1 "showered" "pelted with ice" "peppered with chips"
+        tier 2 "showered" "pelted with ice" "peppered with chips"
+        tier 3 "showered" "pelted with ice" "peppered with chips"
+    }
+    verbs "anchor-swing" ability="anchor-swing" {
+        tier 1 "drove the pick through" "anchored the pick in" "tore open"
+        tier 2 "drove the pick through" "anchored the pick in" "tore open"
+        tier 3 "drove the pick through" "anchored the pick in" "tore open"
+    }
+    verbs "iron-in-the-ice" ability="iron-in-the-ice" {
+        tier 1 "sank the pick to the haft in" "pinned to the ground" "nailed"
+        tier 2 "sank the pick to the haft in" "pinned to the ground" "nailed"
+        tier 3 "sank the pick to the haft in" "pinned to the ground" "nailed"
+    }
+}

@@ -1,0 +1,8 @@
+pack "world"
+
+quest "The Hafter's Cut-Pelt Coat" {
+    location "Skyless"
+    needs "Old Mossback's Cut Pelt"
+    quantity 1
+    reward "Cut-Pelt Coat"
+}

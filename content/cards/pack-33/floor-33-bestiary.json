@@ -1,0 +1,3250 @@
+{
+  "part": "floor-33-bestiary",
+  "cards": [
+    {
+      "card": "monster",
+      "id": "drop-leech",
+      "name": "Drop Leech",
+      "plural": "Drop Leeches",
+      "floor": 33,
+      "zones": [
+        "the-groves",
+        "long-ridge",
+        "the-stump"
+      ],
+      "level": 37,
+      "role": "ambusher",
+      "body": "serpent",
+      "bulk": 120,
+      "attributes": {
+        "might": 8,
+        "agility": 10,
+        "endurance": 14,
+        "perception": 9,
+        "will": 8,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "drop-leech-sucker",
+          "name": "sucker",
+          "type": "leech-sucker",
+          "power": 4,
+          "channel": "pierce",
+          "accuracy": 3,
+          "penetration": 60
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 1,
+        "pierce": 1,
+        "blunt": 0,
+        "fire": 0
+      },
+      "moves": [
+        "drop-leech-neck-drop",
+        "drop-leech-neck-drain"
+      ],
+      "behavior": {
+        "doctrine": "skilled",
+        "boldness": 500,
+        "retreat_below": 0,
+        "focus": "nearest",
+        "notes": "Hangs from its frond until one fighter passes beneath, drops on his neck and drinks, and has no other plan."
+      },
+      "group_min": 1,
+      "group_max": 2,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [],
+      "drops": [
+        {
+          "item": "drop-leech-skin",
+          "chance": 600,
+          "quantity": 1
+        },
+        {
+          "item": "drop-leech-jaw",
+          "chance": 220,
+          "quantity": 1
+        }
+      ],
+      "col_min": 54100,
+      "col_max": 55300,
+      "world": {
+        "hp": 1776,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A brown leech a hand long with a thin orange stripe down its back, that hangs by its tail from the underside of a frond over the track and will wait a season without a meal. It drops on the neck of whoever passes beneath, fastens and drinks, and does nothing else.",
+      "tell": "One frond bowed toward the track with a bead of wet on its tip, when its neighbours stand straight, is where it hangs. Every splitter of Underfern wears a collar of stiff cedar bark worn high, and a party without collars watches the fronds.",
+      "verbs": [
+        "dropped on",
+        "fastened on",
+        "drank from"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "stream-leech",
+      "name": "Stream Leech",
+      "plural": "Stream Leeches",
+      "floor": 33,
+      "zones": [
+        "long-gully",
+        "buttress-vaults"
+      ],
+      "level": 37,
+      "role": "swarm",
+      "body": "swarm",
+      "bulk": 80,
+      "attributes": {
+        "might": 6,
+        "agility": 12,
+        "endurance": 9,
+        "perception": 10,
+        "will": 8,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "stream-leech-suckers",
+          "name": "suckers",
+          "type": "leech-sucker",
+          "power": 3,
+          "channel": "pierce",
+          "accuracy": 2,
+          "penetration": 40
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 0,
+        "pierce": 0,
+        "blunt": 0,
+        "fire": 0
+      },
+      "moves": [
+        "stream-leech-ankle-bank",
+        "stream-leech-bank-rising"
+      ],
+      "behavior": {
+        "doctrine": "mob",
+        "boldness": 800,
+        "retreat_below": 0,
+        "focus": "nearest",
+        "notes": "Lies in the water of its crossing as one bank, takes the ankles of whoever wades and fights nothing but the legs in front of it."
+      },
+      "group_min": 1,
+      "group_max": 2,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "front",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "stream-leech-skin",
+          "chance": 600,
+          "quantity": 1
+        }
+      ],
+      "col_min": 53900,
+      "col_max": 55000,
+      "world": {
+        "hp": 1776,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A bank of a dozen leeches in one pool at a stream crossing, each as long as a forearm. Each takes little from an ankle, and together they empty a fighter.",
+      "tell": "A pool whose stones are scoured grey where the rest are green, and which no eel keeps, is theirs. The twelve fight as one body, so a blow takes a few of them and the rest go on.",
+      "verbs": [
+        "fastened on",
+        "drained",
+        "swarmed over"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "fern-fly",
+      "name": "Fern Fly",
+      "plural": "Fern Flies",
+      "floor": 33,
+      "zones": [
+        "fern-lip",
+        "long-gully",
+        "buttress-vaults"
+      ],
+      "level": 37,
+      "role": "swarm",
+      "body": "swarm",
+      "bulk": 80,
+      "attributes": {
+        "might": 4,
+        "agility": 16,
+        "endurance": 6,
+        "perception": 12,
+        "will": 10,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "fern-fly-bites",
+          "name": "bites",
+          "type": "fly-bites",
+          "power": 3,
+          "channel": "pierce",
+          "accuracy": 2,
+          "penetration": 20
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 0,
+        "pierce": 0,
+        "blunt": 0,
+        "fire": 0
+      },
+      "moves": [
+        "fern-fly-neck-cloud",
+        "fern-fly-wrist-settle"
+      ],
+      "behavior": {
+        "doctrine": "mob",
+        "boldness": 800,
+        "retreat_below": 0,
+        "focus": "nearest",
+        "notes": "Hangs in a cloud at the gully mouth in the half light and comes down on whoever is nearest, a few flies falling to a blade while the rest go on biting."
+      },
+      "group_min": 1,
+      "group_max": 2,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "front",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "fern-fly-wing",
+          "chance": 650,
+          "quantity": 1
+        }
+      ],
+      "col_min": 54300,
+      "col_max": 55200,
+      "world": {
+        "hp": 1776,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A black fly bred in the moss of the gully mouths, in clouds at dawn and dusk. No single bite matters, but the bites swell and spoil the aim of whoever the cloud settles on, and the cloud wears the stamina of him.",
+      "tell": "A high steady hum under the brushing of the fronds, rising as the cloud comes down the gully, is the warning. At a gully mouth the draught carries a cloud through whatever stands in it.",
+      "verbs": [
+        "settled on",
+        "bit",
+        "swarmed over"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "gully-viper",
+      "name": "Gully Viper",
+      "plural": "Gully Vipers",
+      "floor": 33,
+      "zones": [
+        "the-groves",
+        "long-ridge",
+        "the-stump",
+        "old-cuttings"
+      ],
+      "level": 37,
+      "role": "ambusher",
+      "body": "serpent",
+      "bulk": 150,
+      "attributes": {
+        "might": 9,
+        "agility": 12,
+        "endurance": 10,
+        "perception": 13,
+        "will": 8,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "gully-viper-fangs",
+          "name": "fangs",
+          "type": "bite",
+          "power": 5,
+          "channel": "pierce",
+          "accuracy": 4,
+          "penetration": 120
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 1,
+        "pierce": 1,
+        "blunt": 1,
+        "fire": 0
+      },
+      "moves": [
+        "gully-viper-face-bite",
+        "gully-viper-litter-lash"
+      ],
+      "behavior": {
+        "doctrine": "lurk",
+        "boldness": 650,
+        "retreat_below": 0,
+        "focus": "nearest",
+        "notes": "Lies in the litter the colour of dead frond until a hand parts it; it bites once with its venom and is slow after."
+      },
+      "group_min": 1,
+      "group_max": 1,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [],
+      "drops": [
+        {
+          "item": "gully-viper-skin",
+          "chance": 600,
+          "quantity": 1
+        },
+        {
+          "item": "gully-viper-fang",
+          "chance": 210,
+          "quantity": 1
+        }
+      ],
+      "col_min": 54700,
+      "col_max": 55700,
+      "world": {
+        "hp": 1776,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A viper the colour of dead frond that lies in the litter below the fronds and bites the face of whoever bends over it. One bite carries its venom, and after it the snake is slow.",
+      "tell": "One dead frond lying dry on a wet floor, with a curve to it the others have not, is the body. Splitters part the litter with a brush hook and never with a hand.",
+      "verbs": [
+        "bit",
+        "struck at",
+        "envenomed"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "frond-constrictor",
+      "name": "Frond Constrictor",
+      "plural": "Frond Constrictors",
+      "floor": 33,
+      "zones": [
+        "the-groves",
+        "the-stump"
+      ],
+      "level": 38,
+      "role": "ambusher",
+      "body": "serpent",
+      "bulk": 300,
+      "attributes": {
+        "might": 12,
+        "agility": 11,
+        "endurance": 13,
+        "perception": 12,
+        "will": 9,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "frond-constrictor-coil",
+          "name": "coil",
+          "type": "snake-coil",
+          "power": 5,
+          "channel": "blunt",
+          "accuracy": 3,
+          "penetration": 40
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 2,
+        "pierce": 2,
+        "blunt": 2,
+        "fire": 0
+      },
+      "moves": [
+        "frond-constrictor-crown-drop",
+        "frond-constrictor-tail-anchored-squeeze"
+      ],
+      "behavior": {
+        "doctrine": "lurk",
+        "boldness": 600,
+        "retreat_below": 0,
+        "focus": "weakest",
+        "notes": "Waits in a tree-fern crown above the croziers and drops on one fighter to coil; it never bites."
+      },
+      "group_min": 1,
+      "group_max": 1,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [],
+      "drops": [
+        {
+          "item": "frond-constrictor-skin",
+          "chance": 600,
+          "quantity": 1
+        }
+      ],
+      "col_min": 55300,
+      "col_max": 56500,
+      "world": {
+        "hp": 1824,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A snake that lives in the crown of a tree fern and eats whatever comes to the croziers, and it drops on its prey from there. It coils and squeezes and never bites.",
+      "tell": "The fibre mat of the trunk it lives in is rubbed smooth in a stripe up one side, where it climbs. A crown whose croziers shiver on a still day has it in it.",
+      "verbs": [
+        "dropped on",
+        "coiled round",
+        "squeezed"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "torrent-frog",
+      "name": "Torrent Frog",
+      "plural": "Torrent Frogs",
+      "floor": 33,
+      "zones": [
+        "fern-lip",
+        "long-gully"
+      ],
+      "level": 37,
+      "role": "skirmisher",
+      "body": "amphibian",
+      "bulk": 120,
+      "attributes": {
+        "might": 9,
+        "agility": 15,
+        "endurance": 9,
+        "perception": 13,
+        "will": 8,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "torrent-frog-body",
+          "name": "body",
+          "type": "frog-strike",
+          "power": 5,
+          "channel": "blunt",
+          "accuracy": 3,
+          "penetration": 40
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 1,
+        "pierce": 1,
+        "blunt": 1,
+        "fire": 0
+      },
+      "moves": [
+        "torrent-frog-rock-weight",
+        "torrent-frog-downstream-throw"
+      ],
+      "behavior": {
+        "doctrine": "harry",
+        "boldness": 600,
+        "retreat_below": 300,
+        "focus": "weakest",
+        "notes": "Sits on the wet rock over the path, strikes once with its whole weight and throws itself downstream out of reach."
+      },
+      "group_min": 1,
+      "group_max": 2,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "forelegs",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "torrent-frog-skin",
+          "chance": 620,
+          "quantity": 1
+        }
+      ],
+      "col_min": 54000,
+      "col_max": 55000,
+      "world": {
+        "hp": 1776,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A frog of the wet rock in the gully runs, with suckers on its feet, born as a small frog in the moss of the spray because there is no still water for it to breed in. It lands once on the path from the rock above with all its weight and throws itself downstream.",
+      "tell": "Round pale sucker prints in a ring on the face of a rock above the track, where nothing else could have climbed, show where one sits. The blow comes from overhead, so be clear of the rock before the legs gather.",
+      "verbs": [
+        "dropped on",
+        "struck",
+        "threw itself at"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "splinter-centipede",
+      "name": "Splinter Centipede",
+      "plural": "Splinter Centipedes",
+      "floor": 33,
+      "zones": [
+        "long-ridge",
+        "the-stump",
+        "old-cuttings",
+        "buttress-vaults"
+      ],
+      "level": 37,
+      "role": "skirmisher",
+      "body": "insect",
+      "bulk": 160,
+      "attributes": {
+        "might": 8,
+        "agility": 17,
+        "endurance": 9,
+        "perception": 13,
+        "will": 7,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "splinter-centipede-jaws",
+          "name": "jaws",
+          "type": "centipede-jaws",
+          "power": 4,
+          "channel": "pierce",
+          "accuracy": 4,
+          "penetration": 80
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 1,
+        "pierce": 1,
+        "blunt": 0,
+        "fire": 0
+      },
+      "moves": [
+        "splinter-centipede-left-pass",
+        "splinter-centipede-right-pass"
+      ],
+      "behavior": {
+        "doctrine": "harry",
+        "boldness": 650,
+        "retreat_below": 350,
+        "focus": "weakest",
+        "notes": "Lives in the offcut heaps and bites from one side and then the other; in a straight fight it breaks off and runs."
+      },
+      "group_min": 1,
+      "group_max": 2,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [],
+      "drops": [
+        {
+          "item": "splinter-centipede-husk",
+          "chance": 600,
+          "quantity": 1
+        },
+        {
+          "item": "splinter-centipede-leg",
+          "chance": 200,
+          "quantity": 1
+        }
+      ],
+      "col_min": 53800,
+      "col_max": 55000,
+      "world": {
+        "hp": 1776,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A forearm of dull red centipede that lives in the offcut heaps of the splitting yards and in rotten butt logs. It bites twice to a pass, once from each side, and it is quick and not strong.",
+      "tell": "Inside a dry heap on a wet day it makes a patter like rain on a roof. Its bites come from the left and the right in turn, and a fighter who turns to follow the first meets the second.",
+      "verbs": [
+        "bit",
+        "raked",
+        "nipped"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "frond-scorpion",
+      "name": "Frond Scorpion",
+      "plural": "Frond Scorpions",
+      "floor": 33,
+      "zones": [
+        "fern-lip",
+        "the-groves",
+        "old-cuttings"
+      ],
+      "level": 38,
+      "role": "ambusher",
+      "body": "scorpion",
+      "bulk": 90,
+      "attributes": {
+        "might": 7,
+        "agility": 13,
+        "endurance": 8,
+        "perception": 14,
+        "will": 7,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "frond-scorpion-sting",
+          "name": "sting",
+          "type": "scorpion-sting",
+          "power": 5,
+          "channel": "pierce",
+          "accuracy": 4,
+          "penetration": 90
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 1,
+        "pierce": 1,
+        "blunt": 0,
+        "fire": 0
+      },
+      "moves": [
+        "frond-scorpion-foot-sting",
+        "frond-scorpion-low-jab"
+      ],
+      "behavior": {
+        "doctrine": "lurk",
+        "boldness": 600,
+        "retreat_below": 0,
+        "focus": "nearest",
+        "notes": "Lies under a dead frond where the litter is damp and stings the foot of whoever steps near it; its venom slows."
+      },
+      "group_min": 1,
+      "group_max": 1,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [],
+      "drops": [
+        {
+          "item": "frond-scorpion-husk",
+          "chance": 600,
+          "quantity": 1
+        },
+        {
+          "item": "frond-scorpion-sting",
+          "chance": 210,
+          "quantity": 1
+        }
+      ],
+      "col_min": 54900,
+      "col_max": 55900,
+      "world": {
+        "hp": 1824,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "The only scorpion of the Deep Woods, pale, living under the dead fronds where the litter is damp. It stings low, at the foot of whoever steps, and its venom slows a leg rather than kills.",
+      "tell": "At one edge of a dead frond lies a little heap of cricket husks, legs and wing-cases, and that frond is the one. A boot is set down on a bolt or a root and never on a leaf.",
+      "verbs": [
+        "stung",
+        "pricked",
+        "jabbed"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "timber-beetle",
+      "name": "Timber Beetle",
+      "plural": "Timber Beetles",
+      "floor": 33,
+      "zones": [
+        "long-ridge",
+        "old-cuttings",
+        "buttress-vaults"
+      ],
+      "level": 38,
+      "role": "bruiser",
+      "body": "insect",
+      "bulk": 200,
+      "attributes": {
+        "might": 11,
+        "agility": 9,
+        "endurance": 16,
+        "perception": 10,
+        "will": 8,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "timber-beetle-mandibles",
+          "name": "mandibles",
+          "type": "mandible-grind",
+          "power": 6,
+          "channel": "pierce",
+          "accuracy": 1,
+          "penetration": 140
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 6,
+        "pierce": 6,
+        "blunt": 3,
+        "fire": 0
+      },
+      "moves": [
+        "timber-beetle-haft-bite",
+        "timber-beetle-case-ram"
+      ],
+      "behavior": {
+        "doctrine": "mob",
+        "boldness": 800,
+        "retreat_below": 0,
+        "focus": "threat",
+        "notes": "Lives in a felled butt and comes out on whoever has hurt it most, with its cases shut against edge and point."
+      },
+      "group_min": 1,
+      "group_max": 2,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "left-wing",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "timber-beetle-husk",
+          "chance": 600,
+          "quantity": 1
+        },
+        {
+          "item": "timber-beetle-mandible",
+          "chance": 230,
+          "quantity": 1
+        }
+      ],
+      "col_min": 55600,
+      "col_max": 56800,
+      "world": {
+        "hp": 1824,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A wood-borer the size of a fist, its wing cases ridged like bark, that lives in felled butt logs and eats the sapwood and leaves a fine red dust. Its bite goes through a haft.",
+      "tell": "A line of fine red dust under a butt log gives it away. The cases turn an edge and a point and give to a heavy blunt blow, and a case struck off in the fight can be taken home.",
+      "verbs": [
+        "bit through",
+        "rammed",
+        "gnawed"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "catch-spider",
+      "name": "Catch Spider",
+      "plural": "Catch Spiders",
+      "floor": 33,
+      "zones": [
+        "fern-lip",
+        "long-gully"
+      ],
+      "level": 37,
+      "role": "ambusher",
+      "body": "spider",
+      "bulk": 150,
+      "attributes": {
+        "might": 9,
+        "agility": 14,
+        "endurance": 10,
+        "perception": 15,
+        "will": 9,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "catch-spider-fangs",
+          "name": "fangs",
+          "type": "spider-fangs",
+          "power": 5,
+          "channel": "pierce",
+          "accuracy": 4,
+          "penetration": 130
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 1,
+        "pierce": 2,
+        "blunt": 1,
+        "fire": 0
+      },
+      "moves": [
+        "catch-spider-thread-descent",
+        "catch-spider-ladder-cast"
+      ],
+      "behavior": {
+        "doctrine": "lurk",
+        "boldness": 550,
+        "retreat_below": 0,
+        "focus": "weakest",
+        "notes": "Strings ladder webs across the gully below the track and comes down its thread to what the web has caught."
+      },
+      "group_min": 1,
+      "group_max": 1,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "spinnerets",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "catch-spider-silk",
+          "chance": 620,
+          "quantity": 1
+        },
+        {
+          "item": "catch-spider-fang",
+          "chance": 200,
+          "quantity": 1
+        }
+      ],
+      "col_min": 54600,
+      "col_max": 55600,
+      "world": {
+        "hp": 1776,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A spider that strings ladder webs across a gully below the track to catch what falls into it. What is caught it bites and wraps.",
+      "tell": "A single silk thread is tied to the root of a fern at the lip and runs down into the leaves, bright and taut, and it hums when a boot comes near. The spinnerets are what the thread comes from, and one struck off can be taken home.",
+      "verbs": [
+        "dropped on",
+        "bit",
+        "wrapped"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "beam-conk",
+      "name": "Beam Conk",
+      "plural": "Beam Conks",
+      "floor": 33,
+      "zones": [
+        "buttress-vaults"
+      ],
+      "level": 37,
+      "role": "ambusher",
+      "body": "fungus",
+      "bulk": 400,
+      "attributes": {
+        "might": 5,
+        "agility": 6,
+        "endurance": 12,
+        "perception": 10,
+        "will": 4,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "beam-conk-cap",
+          "name": "cap",
+          "type": "fungus-puff",
+          "power": 3,
+          "channel": "blunt",
+          "accuracy": 0,
+          "penetration": 30
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 1,
+        "pierce": 1,
+        "blunt": 1,
+        "fire": 0
+      },
+      "moves": [
+        "beam-conk-struck-puff",
+        "beam-conk-dust-seep"
+      ],
+      "behavior": {
+        "doctrine": "lurk",
+        "boldness": 400,
+        "retreat_below": 0,
+        "focus": "nearest",
+        "notes": "Sits on a rotting stair beam and puffs its spores at the nearest fighter when it is struck; it is weak and has no other plan."
+      },
+      "group_min": 1,
+      "group_max": 1,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "cap",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "beam-conk-felt",
+          "chance": 600,
+          "quantity": 1
+        }
+      ],
+      "col_min": 53200,
+      "col_max": 54200,
+      "world": {
+        "hp": 1776,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A bracket fungus of the floor above, hand-wide and grey-brown, on a rotting stair beam of the stump. It puffs its spores at the nearest fighter when it is struck and leaves a dust on a sleeve.",
+      "tell": "It is weak, and the cap is the part that puffs: knock the bracket off the beam and it has nothing left to puff with.",
+      "verbs": [
+        "puffed at",
+        "dusted",
+        "fogged"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "beam-borer",
+      "name": "Beam Borer",
+      "plural": "Beam Borers",
+      "floor": 33,
+      "zones": [
+        "buttress-vaults"
+      ],
+      "level": 37,
+      "role": "ambusher",
+      "body": "insect",
+      "bulk": 180,
+      "attributes": {
+        "might": 10,
+        "agility": 8,
+        "endurance": 13,
+        "perception": 10,
+        "will": 7,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "beam-borer-mandibles",
+          "name": "mandibles",
+          "type": "mandible-grind",
+          "power": 5,
+          "channel": "pierce",
+          "accuracy": 3,
+          "penetration": 110
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 2,
+        "pierce": 2,
+        "blunt": 2,
+        "fire": 0
+      },
+      "moves": [
+        "beam-borer-tread-drop",
+        "beam-borer-fall-bite"
+      ],
+      "behavior": {
+        "doctrine": "lurk",
+        "boldness": 550,
+        "retreat_below": 0,
+        "focus": "nearest",
+        "notes": "Works the treads of the stump stair from beneath and bites at whoever comes down through one; once it is out of the beam it is slow."
+      },
+      "group_min": 1,
+      "group_max": 1,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [],
+      "drops": [
+        {
+          "item": "beam-borer-mandible",
+          "chance": 300,
+          "quantity": 1
+        }
+      ],
+      "col_min": 53500,
+      "col_max": 54500,
+      "world": {
+        "hp": 1776,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A log borer of the floor above that works the treads of the stump stair from beneath. A step gives under a boot and the borer bites as the fighter falls through.",
+      "tell": "A tread that sags with a rustle beneath it, and pale sawdust sifting down through a crack in it, is the borer's. It is slow once it is out of the beam.",
+      "verbs": [
+        "dropped",
+        "bit",
+        "gnawed"
+      ]
+    },
+    {
+      "card": "boss",
+      "id": "great-fern-leech",
+      "title": "Great Fern Leech",
+      "floor": 33,
+      "room": "the-stump",
+      "creature": {
+        "id": "great-fern-leech",
+        "name": "Great Fern Leech",
+        "plural": "Great Fern Leeches",
+        "floor": 33,
+        "zones": [
+          "the-stump"
+        ],
+        "level": 37,
+        "role": "field-boss",
+        "body": "serpent",
+        "bulk": 5000,
+        "attributes": {
+          "might": 18,
+          "agility": 11,
+          "endurance": 19,
+          "perception": 12,
+          "will": 13,
+          "experience": 20
+        },
+        "natural_weapons": [
+          {
+            "id": "great-fern-leech-sucker-ring",
+            "name": "sucker ring",
+            "type": "sucker",
+            "power": 8,
+            "channel": "pierce",
+            "accuracy": 0,
+            "penetration": 160
+          }
+        ],
+        "wears": [],
+        "hide": {
+          "slash": 4,
+          "pierce": 4,
+          "blunt": 5,
+          "fire": 0
+        },
+        "moves": [
+          "great-fern-leech-pool-latch",
+          "great-fern-leech-ring-rasp",
+          "great-fern-leech-buttress-fall",
+          "great-fern-leech-root-sweep",
+          "great-fern-leech-dry-roots-rise"
+        ],
+        "behavior": {
+          "doctrine": "bold",
+          "boldness": 800,
+          "retreat_below": 0,
+          "focus": "threat",
+          "notes": "Lies in the Pool at the foot of the Stump with her tail round the roots below and latches whoever crosses the water; hurt past half she comes up onto the buttress roots and brings her length down on the party."
+        },
+        "group_min": 1,
+        "group_max": 1,
+        "resists": [],
+        "weak_to": [],
+        "breakable": [
+          {
+            "part": "head",
+            "drop": "great-fern-leech-s-sucker-ring",
+            "disables": []
+          }
+        ],
+        "drops": [],
+        "col_min": 0,
+        "col_max": 0,
+        "world": {
+          "hp": 6040,
+          "attack": 0,
+          "defense": 0
+        },
+        "lore": "A leech the length of a canoe that lies in the amber Pool at the foot of the Stump, with the door of the stair under her water. She is fed on the dogs of the splitters' yard and on whatever drinks at the Pool, and nothing hunts her.",
+        "tell": "The skin of fern litter on the Pool drifts always with the seep, and when it lies still she is under it, holding on. Her second phase begins when the litter parts down the middle. Break the head and the ring of her mouth comes away whole, and she has nothing left to latch with.",
+        "verbs": [
+          "latched onto",
+          "drained",
+          "came down on"
+        ]
+      },
+      "phases": [
+        {
+          "below": 1000,
+          "pattern": "Pool",
+          "moves": [
+            "great-fern-leech-pool-latch",
+            "great-fern-leech-ring-rasp"
+          ],
+          "adds": {
+            "monster": "stream-leech",
+            "count": 1,
+            "per_raiders": 0
+          },
+          "status": null,
+          "behavior": "Lies in the amber with her tail round the roots below, latches whoever crosses the Pool and rasps at the leg she has found, while a bank of stream leeches that drink at the edge of the Pool takes the ankles of the rest."
+        },
+        {
+          "below": 500,
+          "pattern": "Rise",
+          "moves": [
+            "great-fern-leech-buttress-fall",
+            "great-fern-leech-root-sweep"
+          ],
+          "adds": null,
+          "status": null,
+          "behavior": "Comes up out of the Pool onto the buttress roots, her length over the root and down upon the party, and sweeps the front rank off its feet with her tail; the litter on the Pool parts down the middle first."
+        }
+      ],
+      "rumor": {
+        "phase": 2,
+        "believed": "The Dry Roots",
+        "moves": [
+          "great-fern-leech-dry-roots-rise"
+        ]
+      },
+      "reward": "great-leech-pool-hide-cloak",
+      "recommended_party": 8,
+      "recommended_level": 38
+    },
+    {
+      "card": "boss",
+      "id": "sarvan-the-timber-centipede",
+      "title": "Sarvan The Timber Centipede",
+      "floor": 33,
+      "room": "the-bore",
+      "creature": {
+        "id": "sarvan-the-timber-centipede",
+        "name": "Sarvan The Timber Centipede",
+        "plural": "Sarvans",
+        "floor": 33,
+        "zones": [
+          "the-bore"
+        ],
+        "level": 38,
+        "role": "field-boss",
+        "body": "serpent",
+        "bulk": 12000,
+        "attributes": {
+          "might": 20,
+          "agility": 14,
+          "endurance": 20,
+          "perception": 14,
+          "will": 16,
+          "experience": 20
+        },
+        "natural_weapons": [
+          {
+            "id": "sarvan-the-timber-centipede-jaws",
+            "name": "jaws",
+            "type": "mandible-grind",
+            "power": 8,
+            "channel": "pierce",
+            "accuracy": 0,
+            "penetration": 230
+          }
+        ],
+        "wears": [],
+        "hide": {
+          "slash": 6,
+          "pierce": 6,
+          "blunt": 6,
+          "fire": 1
+        },
+        "moves": [
+          "sarvan-mouth-strike",
+          "sarvan-door-snap",
+          "sarvan-coil-strike",
+          "sarvan-tail-pair-rake",
+          "sarvan-two-sided-coil",
+          "sarvan-forward-length-lunge",
+          "sarvan-free-half-rake",
+          "sarvan-both-lengths-through",
+          "sarvan-cut-half-stall"
+        ],
+        "behavior": {
+          "doctrine": "bold",
+          "boldness": 850,
+          "retreat_below": 0,
+          "focus": "threat",
+          "notes": "Lies in the spiral and strikes out of the dark at the mouth of it; hurt past a third he comes out into the Bore and coils through it, and past two thirds he lets the hindmost half of him run free."
+        },
+        "group_min": 1,
+        "group_max": 1,
+        "resists": [],
+        "weak_to": [],
+        "breakable": [
+          {
+            "part": "tail",
+            "drop": "sarvan-s-hooked-claw",
+            "disables": []
+          }
+        ],
+        "drops": [],
+        "col_min": 0,
+        "col_max": 0,
+        "world": {
+          "hp": 16416,
+          "attack": 0,
+          "defense": 0
+        },
+        "lore": "A centipede the length of a felled log that nests in the heart of the Stump, whose stair is the bore of his tunnel. He eats the borers and the beetle grubs of the heartwood and one pig of its outer hollows in a season, and nothing hunts him.",
+        "tell": "A dry rustle in the wall, like many fingers on bark, comes a breath before he moves. Every length of him has legs, and a length cut from the rest goes on; strike the hooked pair off his tail and the claw comes away whole.",
+        "verbs": [
+          "struck out of",
+          "coiled round",
+          "lunged at"
+        ]
+      },
+      "phases": [
+        {
+          "below": 1000,
+          "pattern": "Mouth",
+          "moves": [
+            "sarvan-mouth-strike",
+            "sarvan-door-snap"
+          ],
+          "adds": null,
+          "status": null,
+          "behavior": "Lies in the spiral and strikes out of the dark at the mouth of it, so that a raid fights at a door and the jaws draw back before they are answered."
+        },
+        {
+          "below": 650,
+          "pattern": "Coil",
+          "moves": [
+            "sarvan-coil-strike",
+            "sarvan-two-sided-coil",
+            "sarvan-tail-pair-rake"
+          ],
+          "adds": null,
+          "status": null,
+          "behavior": "Comes out into the Bore and coils through it, striking down from the middle of the coil and from two sides at once, the head on one and the hooked pair on the other."
+        },
+        {
+          "below": 300,
+          "pattern": "Two Lengths",
+          "moves": [
+            "sarvan-forward-length-lunge",
+            "sarvan-both-lengths-through",
+            "sarvan-free-half-rake"
+          ],
+          "adds": {
+            "monster": "splinter-centipede",
+            "count": 1,
+            "per_raiders": 0
+          },
+          "status": null,
+          "behavior": "Lets his hindmost half run free to fight as an animal of its own, so that the raid has two to deal with, the forward length rearing and the loose half raking along the flank."
+        }
+      ],
+      "rumor": {
+        "phase": 3,
+        "believed": "The Cut Segment",
+        "moves": [
+          "sarvan-cut-half-stall"
+        ]
+      },
+      "reward": "stump-heart-maul",
+      "recommended_party": 20,
+      "recommended_level": 38
+    },
+    {
+      "card": "move",
+      "id": "drop-leech-neck-drop",
+      "name": "neck drop",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1500,
+      "accuracy": 4,
+      "startup": 14,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 8,
+      "cooldown": 100,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": false,
+      "effects": [
+        {
+          "effect": "drain",
+          "gauge": "stamina",
+          "amount": 20
+        },
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 80,
+          "on_self": false,
+          "chance": 700
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "drop-leech-bead-on-the-frond-tip",
+          "looks_like": "a bead of wet gathering on the tip of a bowed frond",
+          "specificity": 1
+        },
+        {
+          "at": 8,
+          "cue": "drop-leech-tail-letting-go",
+          "looks_like": "the tail letting go of the underside of the frond",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "dropped on",
+        "latched onto",
+        "drained"
+      ],
+      "description": "The leech lets go of the frond above the track and lands on the neck of the fighter beneath, its three-jawed mouth already shut on the skin."
+    },
+    {
+      "card": "move",
+      "id": "drop-leech-neck-drain",
+      "name": "neck drain",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1300,
+      "accuracy": 2,
+      "startup": 16,
+      "active": 2,
+      "recovery": 26,
+      "stamina": 8,
+      "cooldown": 0,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": false,
+      "effects": [
+        {
+          "effect": "drain",
+          "gauge": "stamina",
+          "amount": 30
+        },
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 800
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "drop-leech-body-swelling-at-the-neck",
+          "looks_like": "the brown body swelling at the neck",
+          "specificity": 2
+        },
+        {
+          "at": 10,
+          "cue": "drop-leech-stripe-darkening",
+          "looks_like": "the orange stripe darkening along the swollen back",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "drank from",
+        "hung from",
+        "drained"
+      ],
+      "description": "Hanging from the neck by its mouth it drinks, and the fighter's wind goes out of him while the bite keeps running."
+    },
+    {
+      "card": "move",
+      "id": "stream-leech-ankle-bank",
+      "name": "ankle bank",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 2400,
+      "accuracy": 2,
+      "startup": 22,
+      "active": 3,
+      "recovery": 34,
+      "stamina": 12,
+      "cooldown": 200,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 120,
+          "on_self": false,
+          "chance": 900
+        },
+        {
+          "effect": "drain",
+          "gauge": "stamina",
+          "amount": 30
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "stream-leech-stones-scoured-grey",
+          "looks_like": "stones scoured grey in a pool where the rest are green",
+          "specificity": 1
+        },
+        {
+          "at": 12,
+          "cue": "stream-leech-water-quivering-at-the-ankles",
+          "looks_like": "the water quivering round the ankles of whoever wades",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "fastened on",
+        "drained",
+        "swarmed over"
+      ],
+      "description": "Twelve leeches take the ankles of whoever wades at one stroke, each a forearm long, each fastening where the last one did not."
+    },
+    {
+      "card": "move",
+      "id": "stream-leech-bank-rising",
+      "name": "bank rising",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 2400,
+      "accuracy": 2,
+      "startup": 20,
+      "active": 3,
+      "recovery": 32,
+      "stamina": 12,
+      "cooldown": 260,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": false,
+      "effects": [
+        {
+          "effect": "drain",
+          "gauge": "stamina",
+          "amount": 40
+        },
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 900
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "stream-leech-stones-scoured-grey",
+          "looks_like": "stones scoured grey in a pool where the rest are green",
+          "specificity": 1
+        },
+        {
+          "at": 10,
+          "cue": "stream-leech-bank-rising-up-the-shins",
+          "looks_like": "the whole bank rising up the shins at once",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "climbed",
+        "drained",
+        "fastened on"
+      ],
+      "description": "The bank climbs the legs of the fighter standing in the pool, leech over leech, and each one that fastens takes a little."
+    },
+    {
+      "card": "move",
+      "id": "fern-fly-neck-cloud",
+      "name": "neck cloud",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 2400,
+      "accuracy": 2,
+      "startup": 18,
+      "active": 3,
+      "recovery": 30,
+      "stamina": 10,
+      "cooldown": 200,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "fly-bitten",
+          "ticks": 160,
+          "on_self": false,
+          "chance": 1000
+        },
+        {
+          "effect": "drain",
+          "gauge": "stamina",
+          "amount": 40
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "fern-fly-hum-rising-under-the-brushing",
+          "looks_like": "a high steady hum rising under the brushing of the fronds",
+          "specificity": 1
+        },
+        {
+          "at": 10,
+          "cue": "fern-fly-cloud-darkening-the-gully-mouth",
+          "looks_like": "the cloud darkening the mouth of the gully",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "settled on",
+        "bit",
+        "swarmed over"
+      ],
+      "description": "The cloud comes down the gully on the draught and settles on the necks of the party, and the bites begin to swell."
+    },
+    {
+      "card": "move",
+      "id": "fern-fly-wrist-settle",
+      "name": "wrist settle",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 2400,
+      "accuracy": 3,
+      "startup": 16,
+      "active": 3,
+      "recovery": 28,
+      "stamina": 10,
+      "cooldown": 280,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": false,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "fly-bitten",
+          "ticks": 160,
+          "on_self": false,
+          "chance": 1000
+        },
+        {
+          "effect": "drain",
+          "gauge": "stamina",
+          "amount": 25
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "fern-fly-hum-rising-under-the-brushing",
+          "looks_like": "a high steady hum rising under the brushing of the fronds",
+          "specificity": 1
+        },
+        {
+          "at": 8,
+          "cue": "fern-fly-cloud-settling-on-the-hands",
+          "looks_like": "the cloud settling on the hands and wrists",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "settled on",
+        "bit",
+        "stung"
+      ],
+      "description": "The flies settle on the hands and wrists that hold a weapon, and the swelling takes the aim out of the blow."
+    },
+    {
+      "card": "move",
+      "id": "gully-viper-face-bite",
+      "name": "face bite",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 2600,
+      "accuracy": 4,
+      "startup": 20,
+      "active": 2,
+      "recovery": 44,
+      "stamina": 14,
+      "cooldown": 360,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "poisoned",
+          "ticks": 150,
+          "on_self": false,
+          "chance": 1000
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "gully-viper-dead-frond-curling",
+          "looks_like": "a dead frond lying with a curve the others have not",
+          "specificity": 1
+        },
+        {
+          "at": 12,
+          "cue": "gully-viper-litter-lifting-at-the-hand",
+          "looks_like": "the litter lifting at the hand that parts it",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "bit",
+        "struck at the face of",
+        "envenomed"
+      ],
+      "description": "The head comes up out of the litter at the face of whoever bends, one bite with the venom in it, and the snake lies slow in the fronds after."
+    },
+    {
+      "card": "move",
+      "id": "gully-viper-litter-lash",
+      "name": "litter lash",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1300,
+      "accuracy": 2,
+      "startup": 14,
+      "active": 2,
+      "recovery": 30,
+      "stamina": 8,
+      "cooldown": 0,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": false,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 60,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "gully-viper-dead-frond-curling",
+          "looks_like": "a dead frond lying with a curve the others have not",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "bit",
+        "lashed at",
+        "snapped at"
+      ],
+      "description": "A short bite out of the litter at the nearest ankle once the first has been spent."
+    },
+    {
+      "card": "move",
+      "id": "frond-constrictor-crown-drop",
+      "name": "crown drop",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 2400,
+      "accuracy": 3,
+      "startup": 24,
+      "active": 3,
+      "recovery": 38,
+      "stamina": 14,
+      "cooldown": 260,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "constricted",
+          "ticks": 120,
+          "on_self": false,
+          "chance": 1000
+        },
+        {
+          "effect": "drain",
+          "gauge": "stamina",
+          "amount": 30
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "frond-constrictor-croziers-shivering",
+          "looks_like": "the croziers of a crown shivering on a still day",
+          "specificity": 1
+        },
+        {
+          "at": 14,
+          "cue": "frond-constrictor-coil-uncurling-from-the-trunk",
+          "looks_like": "a coil uncurling from the fibre mat of the trunk",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "dropped on",
+        "coiled round",
+        "bore down on"
+      ],
+      "description": "The snake lets go of the crown and falls across one fighter's shoulders with a coil already round him."
+    },
+    {
+      "card": "move",
+      "id": "frond-constrictor-tail-anchored-squeeze",
+      "name": "anchored squeeze",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1400,
+      "accuracy": 2,
+      "startup": 14,
+      "active": 2,
+      "recovery": 28,
+      "stamina": 9,
+      "cooldown": 0,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": false,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "constricted",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 900
+        },
+        {
+          "effect": "drain",
+          "gauge": "poise",
+          "amount": 80
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "frond-constrictor-tail-tightening-in-the-crown",
+          "looks_like": "the tail tightening in the crown above",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "squeezed",
+        "wrung",
+        "bound"
+      ],
+      "description": "With the tail made fast in the crown above it draws the coil in on the fighter below and lifts his heels."
+    },
+    {
+      "card": "move",
+      "id": "torrent-frog-rock-weight",
+      "name": "rock weight",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 2500,
+      "accuracy": 3,
+      "startup": 20,
+      "active": 3,
+      "recovery": 36,
+      "stamina": 12,
+      "cooldown": 220,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 1
+        },
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 90,
+          "on_self": false,
+          "chance": 800
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "torrent-frog-sucker-prints-on-the-rock",
+          "looks_like": "round sucker prints in a ring on the face of a rock above the track",
+          "specificity": 1
+        },
+        {
+          "at": 12,
+          "cue": "torrent-frog-hind-legs-gathering",
+          "looks_like": "the hind legs gathering on the wet rock",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "dropped on",
+        "struck",
+        "knocked down"
+      ],
+      "description": "The frog comes down on the path from the wet rock with the whole of its small weight behind it and takes the legs from under whoever stands there."
+    },
+    {
+      "card": "move",
+      "id": "torrent-frog-downstream-throw",
+      "name": "downstream throw",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1300,
+      "accuracy": 2,
+      "startup": 10,
+      "active": 2,
+      "recovery": 20,
+      "stamina": 6,
+      "cooldown": 90,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": false,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "dodging",
+          "ticks": 60,
+          "on_self": true,
+          "chance": 1000
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "torrent-frog-hind-legs-gathering",
+          "looks_like": "the hind legs gathering on the wet rock",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "threw itself at",
+        "bumped",
+        "kicked off"
+      ],
+      "description": "After the first blow it throws itself off the rock and down the run, with a kick at whatever is nearest on the way."
+    },
+    {
+      "card": "move",
+      "id": "splinter-centipede-left-pass",
+      "name": "left pass",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1300,
+      "accuracy": 4,
+      "startup": 8,
+      "active": 2,
+      "recovery": 14,
+      "stamina": 5,
+      "cooldown": 60,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": false,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 60,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "splinter-centipede-patter-in-the-heap",
+          "looks_like": "a patter in a dry heap like rain on a roof",
+          "specificity": 1
+        },
+        {
+          "at": 6,
+          "cue": "splinter-centipede-body-bending-left",
+          "looks_like": "the red body bending to the left",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "bit",
+        "raked",
+        "nipped"
+      ],
+      "description": "The centipede comes out of the heap on the party's left, bites and is gone before the blow turns."
+    },
+    {
+      "card": "move",
+      "id": "splinter-centipede-right-pass",
+      "name": "right pass",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1300,
+      "accuracy": 4,
+      "startup": 8,
+      "active": 2,
+      "recovery": 14,
+      "stamina": 5,
+      "cooldown": 0,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": false,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 60,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "splinter-centipede-patter-in-the-heap",
+          "looks_like": "a patter in a dry heap like rain on a roof",
+          "specificity": 1
+        },
+        {
+          "at": 6,
+          "cue": "splinter-centipede-body-bending-right",
+          "looks_like": "the red body bending to the right",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "bit",
+        "raked",
+        "nipped"
+      ],
+      "description": "It runs round the heap and bites again from the right side, as quick and as light as the first."
+    },
+    {
+      "card": "move",
+      "id": "frond-scorpion-foot-sting",
+      "name": "foot sting",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 2400,
+      "accuracy": 4,
+      "startup": 16,
+      "active": 2,
+      "recovery": 34,
+      "stamina": 10,
+      "cooldown": 240,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "slowed",
+          "ticks": 120,
+          "on_self": false,
+          "chance": 1000
+        },
+        {
+          "effect": "apply-status",
+          "status": "hamstrung",
+          "ticks": 120,
+          "on_self": false,
+          "chance": 400
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "frond-scorpion-husk-heap-at-the-frond-edge",
+          "looks_like": "a little heap of cricket husks at the edge of a dead frond",
+          "specificity": 1
+        },
+        {
+          "at": 10,
+          "cue": "frond-scorpion-pale-tail-rising",
+          "looks_like": "a pale tail rising out of the litter",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "stung",
+        "pricked",
+        "struck at the foot of"
+      ],
+      "description": "The tail comes up from under the dead frond at the foot of whoever steps on it, and the venom goes up the leg slowly."
+    },
+    {
+      "card": "move",
+      "id": "frond-scorpion-low-jab",
+      "name": "low jab",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1300,
+      "accuracy": 3,
+      "startup": 12,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 8,
+      "cooldown": 0,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": false,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "slowed",
+          "ticks": 80,
+          "on_self": false,
+          "chance": 600
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "frond-scorpion-husk-heap-at-the-frond-edge",
+          "looks_like": "a little heap of cricket husks at the edge of a dead frond",
+          "specificity": 1
+        },
+        {
+          "at": 6,
+          "cue": "frond-scorpion-pale-tail-rising",
+          "looks_like": "a pale tail rising out of the litter",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "stung",
+        "jabbed",
+        "pricked"
+      ],
+      "description": "A second short sting at the same foot as the pale body shifts under the frond, lower than a boot is guarded."
+    },
+    {
+      "card": "move",
+      "id": "timber-beetle-haft-bite",
+      "name": "haft bite",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 2500,
+      "accuracy": 1,
+      "startup": 24,
+      "active": 3,
+      "recovery": 40,
+      "stamina": 14,
+      "cooldown": 240,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "armor-cracked",
+          "ticks": 120,
+          "on_self": false,
+          "chance": 800
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "timber-beetle-red-dust-under-the-butt",
+          "looks_like": "a line of fine red dust under a butt log",
+          "specificity": 1
+        },
+        {
+          "at": 14,
+          "cue": "timber-beetle-cases-lifting",
+          "looks_like": "the ridged wing-cases lifting off the back",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "bit through",
+        "gnawed",
+        "cracked"
+      ],
+      "description": "The jaws close on a haft or a plate as they close on sapwood, and go through."
+    },
+    {
+      "card": "move",
+      "id": "timber-beetle-case-ram",
+      "name": "case ram",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 2400,
+      "accuracy": 0,
+      "startup": 22,
+      "active": 3,
+      "recovery": 36,
+      "stamina": 12,
+      "cooldown": 200,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": false,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 1
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "timber-beetle-red-dust-under-the-butt",
+          "looks_like": "a line of fine red dust under a butt log",
+          "specificity": 1
+        },
+        {
+          "at": 10,
+          "cue": "timber-beetle-head-lowering",
+          "looks_like": "the head lowering like a driven wedge",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "rammed",
+        "butted",
+        "shouldered"
+      ],
+      "description": "The beetle lowers its head and drives its ridged body against a fighter's legs like a log rolling."
+    },
+    {
+      "card": "move",
+      "id": "catch-spider-thread-descent",
+      "name": "thread descent",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 2400,
+      "accuracy": 4,
+      "startup": 20,
+      "active": 2,
+      "recovery": 36,
+      "stamina": 12,
+      "cooldown": 240,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "poisoned",
+          "ticks": 150,
+          "on_self": false,
+          "chance": 600
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "catch-spider-thread-humming",
+          "looks_like": "a bright taut silk thread humming at the root of a fern",
+          "specificity": 1
+        },
+        {
+          "at": 12,
+          "cue": "catch-spider-body-sliding-down-the-thread",
+          "looks_like": "a pale body sliding down the thread",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "dropped on",
+        "bit",
+        "envenomed"
+      ],
+      "description": "The spider runs down its own thread to whatever has touched the web and bites it as it hangs."
+    },
+    {
+      "card": "move",
+      "id": "catch-spider-ladder-cast",
+      "name": "ladder cast",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1300,
+      "accuracy": 4,
+      "startup": 12,
+      "active": 2,
+      "recovery": 22,
+      "stamina": 8,
+      "cooldown": 0,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": false,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "netted",
+          "ticks": 60,
+          "on_self": false,
+          "chance": 800
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "catch-spider-thread-humming",
+          "looks_like": "a bright taut silk thread humming at the root of a fern",
+          "specificity": 1
+        },
+        {
+          "at": 6,
+          "cue": "catch-spider-forelegs-drawing-silk",
+          "looks_like": "the forelegs drawing silk across the gap",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "cast a web over",
+        "wrapped",
+        "bound"
+      ],
+      "description": "A web of fine rungs cast across the gap and over a fighter's legs, holding them for a moment."
+    },
+    {
+      "card": "move",
+      "id": "beam-conk-struck-puff",
+      "name": "struck puff",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 2400,
+      "accuracy": 0,
+      "startup": 18,
+      "active": 3,
+      "recovery": 30,
+      "stamina": 10,
+      "cooldown": 200,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "dust-choked",
+          "ticks": 140,
+          "on_self": false,
+          "chance": 1000
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "beam-conk-bracket-trembling",
+          "looks_like": "a hand-wide bracket trembling on a stair beam",
+          "specificity": 1
+        },
+        {
+          "at": 10,
+          "cue": "beam-conk-haze-lifting",
+          "looks_like": "a haze lifting from the underside of the bracket",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "puffed at",
+        "dusted",
+        "fogged"
+      ],
+      "description": "A struck bracket empties its spore at the face of the nearest fighter in one grey breath."
+    },
+    {
+      "card": "move",
+      "id": "beam-conk-dust-seep",
+      "name": "dust seep",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1300,
+      "accuracy": 0,
+      "startup": 12,
+      "active": 2,
+      "recovery": 22,
+      "stamina": 6,
+      "cooldown": 0,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": false,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "dust-choked",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 700
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "beam-conk-bracket-trembling",
+          "looks_like": "a hand-wide bracket trembling on a stair beam",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "dusted",
+        "fogged",
+        "puffed at"
+      ],
+      "description": "A thin grey seep of spore from the rim of the bracket, enough to catch the breath."
+    },
+    {
+      "card": "move",
+      "id": "beam-borer-tread-drop",
+      "name": "tread drop",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 2400,
+      "accuracy": 2,
+      "startup": 20,
+      "active": 3,
+      "recovery": 44,
+      "stamina": 12,
+      "cooldown": 220,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 900
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "beam-borer-tread-sagging",
+          "looks_like": "a tread sagging underfoot with a rustle beneath it",
+          "specificity": 1
+        },
+        {
+          "at": 12,
+          "cue": "beam-borer-sawdust-sifting",
+          "looks_like": "pale sawdust sifting down through a crack in the tread",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "dropped",
+        "gave way under",
+        "pitched down"
+      ],
+      "description": "The tread has been bored to a skin from beneath, and it goes under the fighter's weight."
+    },
+    {
+      "card": "move",
+      "id": "beam-borer-fall-bite",
+      "name": "fall bite",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1500,
+      "accuracy": 3,
+      "startup": 12,
+      "active": 2,
+      "recovery": 30,
+      "stamina": 8,
+      "cooldown": 0,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": false,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 80,
+          "on_self": false,
+          "chance": 600
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "beam-borer-sawdust-sifting",
+          "looks_like": "pale sawdust sifting down through a crack in the tread",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "bit",
+        "gnawed",
+        "caught"
+      ],
+      "description": "The borer bites at the fighter as he comes down through the tread."
+    },
+    {
+      "card": "move",
+      "id": "great-fern-leech-pool-latch",
+      "name": "pool latch",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 2900,
+      "accuracy": 2,
+      "startup": 26,
+      "active": 3,
+      "recovery": 40,
+      "stamina": 16,
+      "cooldown": 240,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 120,
+          "on_self": false,
+          "chance": 900
+        },
+        {
+          "effect": "drain",
+          "gauge": "stamina",
+          "amount": 40
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "great-fern-leech-litter-skin-lying-still",
+          "looks_like": "the skin of fern litter lying still on the Pool",
+          "specificity": 1
+        },
+        {
+          "at": 14,
+          "cue": "great-fern-leech-amber-bulging",
+          "looks_like": "the amber bulging over the buttress roots",
+          "specificity": 2
+        },
+        {
+          "at": 22,
+          "cue": "great-fern-leech-ring-opening-under-the-litter",
+          "looks_like": "the ring of her mouth opening under the litter",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "latched onto",
+        "fastened on",
+        "drained"
+      ],
+      "description": "She rises under whoever crosses the water and the ring of her mouth shuts on the leg, holding while the Pool darkens round them."
+    },
+    {
+      "card": "move",
+      "id": "great-fern-leech-ring-rasp",
+      "name": "ring rasp",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1500,
+      "accuracy": 2,
+      "startup": 12,
+      "active": 2,
+      "recovery": 26,
+      "stamina": 10,
+      "cooldown": 0,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": false,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 700
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "great-fern-leech-litter-skin-lying-still",
+          "looks_like": "the skin of fern litter lying still on the Pool",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "rasped",
+        "drank from",
+        "scored"
+      ],
+      "description": "The ring of teeth is worked back and forth across the place it has already found, and the bite keeps running."
+    },
+    {
+      "card": "move",
+      "id": "great-fern-leech-buttress-fall",
+      "name": "buttress fall",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 3300,
+      "accuracy": 2,
+      "startup": 30,
+      "active": 3,
+      "recovery": 44,
+      "stamina": 18,
+      "cooldown": 300,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 2
+        },
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 90,
+          "on_self": false,
+          "chance": 900
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "great-fern-leech-litter-skin-parting",
+          "looks_like": "the skin of litter parting down the middle of the Pool",
+          "specificity": 1
+        },
+        {
+          "at": 18,
+          "cue": "great-fern-leech-length-heaving-over-the-root",
+          "looks_like": "her length heaving up over a buttress root",
+          "specificity": 2
+        },
+        {
+          "at": 26,
+          "cue": "great-fern-leech-head-lifting-above-the-party",
+          "looks_like": "her head lifting over the heads of the party",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "came down on",
+        "crushed",
+        "drove back"
+      ],
+      "description": "She comes out of the Pool onto the roots and her whole length goes over the buttress and down upon the party."
+    },
+    {
+      "card": "move",
+      "id": "great-fern-leech-root-sweep",
+      "name": "root sweep",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "blunt",
+      "damage": 1500,
+      "accuracy": 0,
+      "startup": 22,
+      "active": 3,
+      "recovery": 34,
+      "stamina": 12,
+      "cooldown": 260,
+      "aimable": false,
+      "area": true,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "drain",
+          "gauge": "poise",
+          "amount": 150
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "great-fern-leech-litter-skin-parting",
+          "looks_like": "the skin of litter parting down the middle of the Pool",
+          "specificity": 1
+        },
+        {
+          "at": 12,
+          "cue": "great-fern-leech-tail-swinging-across-the-roots",
+          "looks_like": "her tail swinging across the roots",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "swept",
+        "bowled over",
+        "lashed"
+      ],
+      "description": "The tail, wound round the roots below, comes across the party in a sweep that takes the front rank off its feet."
+    },
+    {
+      "card": "move",
+      "id": "great-fern-leech-dry-roots-rise",
+      "name": "dry roots rise",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 3300,
+      "accuracy": 2,
+      "startup": 30,
+      "active": 3,
+      "recovery": 44,
+      "stamina": 18,
+      "cooldown": 300,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": false,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 1
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "great-fern-leech-litter-skin-parting",
+          "looks_like": "the skin of litter parting down the middle of the Pool",
+          "specificity": 1
+        },
+        {
+          "at": 18,
+          "cue": "great-fern-leech-length-heaving-over-the-root",
+          "looks_like": "her length heaving up over a buttress root",
+          "specificity": 2
+        },
+        {
+          "at": 24,
+          "cue": "great-fern-leech-length-dropping-back",
+          "looks_like": "her length dropping back to the water at the edge of the roots",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": "great-fern-leech-buttress-fall",
+      "verbs": [
+        "rose at",
+        "fell short of",
+        "slid back from"
+      ],
+      "description": "The rise the splitters' children are taught, in which she heaves out as far as the lip of the water and slides back, leaving the party on the roots untouched; she has never done it."
+    },
+    {
+      "card": "move",
+      "id": "sarvan-mouth-strike",
+      "name": "mouth strike",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 3100,
+      "accuracy": 0,
+      "startup": 28,
+      "active": 3,
+      "recovery": 42,
+      "stamina": 16,
+      "cooldown": 260,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 1
+        },
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 90,
+          "on_self": false,
+          "chance": 700
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "sarvan-dry-rustle-in-the-wall",
+          "looks_like": "a dry rustle in the wall like many fingers on bark",
+          "specificity": 1
+        },
+        {
+          "at": 16,
+          "cue": "sarvan-dark-of-the-spiral-shifting",
+          "looks_like": "the dark at the mouth of the spiral shifting",
+          "specificity": 2
+        },
+        {
+          "at": 24,
+          "cue": "sarvan-head-filling-the-mouth",
+          "looks_like": "the head filling the mouth of the spiral",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "struck out of",
+        "drove back",
+        "seized"
+      ],
+      "description": "He strikes out of the dark of the spiral at the mouth of it, so that the front of the raid is fighting at a door."
+    },
+    {
+      "card": "move",
+      "id": "sarvan-door-snap",
+      "name": "door snap",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "slash",
+      "damage": 1600,
+      "accuracy": 2,
+      "startup": 12,
+      "active": 2,
+      "recovery": 26,
+      "stamina": 10,
+      "cooldown": 0,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": false,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 700
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "sarvan-dry-rustle-in-the-wall",
+          "looks_like": "a dry rustle in the wall like many fingers on bark",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "snapped at",
+        "raked",
+        "bit"
+      ],
+      "description": "The jaws snap at the nearest leg in the doorway and draw back into the dark before the blow is answered."
+    },
+    {
+      "card": "move",
+      "id": "sarvan-coil-strike",
+      "name": "coil strike",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 3400,
+      "accuracy": 0,
+      "startup": 30,
+      "active": 3,
+      "recovery": 44,
+      "stamina": 18,
+      "cooldown": 320,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": false,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 2
+        },
+        {
+          "effect": "apply-status",
+          "status": "armor-cracked",
+          "ticks": 120,
+          "on_self": false,
+          "chance": 700
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "sarvan-dry-rustle-in-the-wall",
+          "looks_like": "a dry rustle in the wall like many fingers on bark",
+          "specificity": 1
+        },
+        {
+          "at": 18,
+          "cue": "sarvan-coils-tightening-round-the-bore",
+          "looks_like": "the coils tightening round the floor of the Bore",
+          "specificity": 2
+        },
+        {
+          "at": 26,
+          "cue": "sarvan-head-lifting-from-the-coil",
+          "looks_like": "the head lifting from the middle of the coil",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "struck from the coil",
+        "drove back",
+        "broke on"
+      ],
+      "description": "From the middle of his coil in the Bore he strikes down at the lead fighter with the weight of his forward length behind the jaws."
+    },
+    {
+      "card": "move",
+      "id": "sarvan-tail-pair-rake",
+      "name": "tail pair rake",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "slash",
+      "damage": 1700,
+      "accuracy": 2,
+      "startup": 12,
+      "active": 2,
+      "recovery": 26,
+      "stamina": 10,
+      "cooldown": 120,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": false,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 700
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "sarvan-hooked-pair-lifting-behind",
+          "looks_like": "the hooked pair at his tail lifting behind the party",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "raked",
+        "hooked",
+        "tore at"
+      ],
+      "description": "The hooked pair at his tail rakes across the back of whoever stands with his face to the head."
+    },
+    {
+      "card": "move",
+      "id": "sarvan-two-sided-coil",
+      "name": "two-sided coil",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "pierce",
+      "damage": 1500,
+      "accuracy": 0,
+      "startup": 22,
+      "active": 3,
+      "recovery": 34,
+      "stamina": 12,
+      "cooldown": 280,
+      "aimable": false,
+      "area": true,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "drain",
+          "gauge": "poise",
+          "amount": 160
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "sarvan-dry-rustle-in-the-wall",
+          "looks_like": "a dry rustle in the wall like many fingers on bark",
+          "specificity": 1
+        },
+        {
+          "at": 12,
+          "cue": "sarvan-head-and-tail-rising-together",
+          "looks_like": "the head and the hooked tail rising together on opposite sides",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "closed on",
+        "raked",
+        "crushed"
+      ],
+      "description": "Head and hooked tail come at the raid from opposite sides together, and the coil closes between them."
+    },
+    {
+      "card": "move",
+      "id": "sarvan-forward-length-lunge",
+      "name": "forward length lunge",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 3600,
+      "accuracy": 0,
+      "startup": 30,
+      "active": 3,
+      "recovery": 44,
+      "stamina": 18,
+      "cooldown": 340,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": false,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 2
+        },
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 90,
+          "on_self": false,
+          "chance": 800
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "sarvan-dry-rustle-in-the-wall",
+          "looks_like": "a dry rustle in the wall like many fingers on bark",
+          "specificity": 1
+        },
+        {
+          "at": 18,
+          "cue": "sarvan-body-parting-at-the-middle",
+          "looks_like": "the long body parting in two at the middle",
+          "specificity": 2
+        },
+        {
+          "at": 26,
+          "cue": "sarvan-forward-half-rearing",
+          "looks_like": "the forward half rearing over the raid",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "lunged at",
+        "drove back",
+        "struck down"
+      ],
+      "description": "With the hindmost half run free, the forward length rears and comes down on the lead fighters with all of the strength of the front legs."
+    },
+    {
+      "card": "move",
+      "id": "sarvan-free-half-rake",
+      "name": "free half rake",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "slash",
+      "damage": 1700,
+      "accuracy": 2,
+      "startup": 12,
+      "active": 2,
+      "recovery": 26,
+      "stamina": 10,
+      "cooldown": 100,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": false,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 700
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "sarvan-hind-half-scuttling-loose",
+          "looks_like": "the hindmost half scuttling loose across the Bore",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "raked",
+        "ran over",
+        "tore at"
+      ],
+      "description": "The hindmost half, running as an animal of its own, rakes across the flank of the raid with its hooked claws."
+    },
+    {
+      "card": "move",
+      "id": "sarvan-both-lengths-through",
+      "name": "both lengths through",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "pierce",
+      "damage": 1500,
+      "accuracy": 0,
+      "startup": 22,
+      "active": 3,
+      "recovery": 36,
+      "stamina": 12,
+      "cooldown": 300,
+      "aimable": false,
+      "area": true,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "drain",
+          "gauge": "poise",
+          "amount": 170
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "sarvan-dry-rustle-in-the-wall",
+          "looks_like": "a dry rustle in the wall like many fingers on bark",
+          "specificity": 1
+        },
+        {
+          "at": 12,
+          "cue": "sarvan-two-lengths-closing-on-the-raid",
+          "looks_like": "the two lengths closing on the raid from either wall",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "ran through",
+        "bowled over",
+        "closed on"
+      ],
+      "description": "Both lengths run through the Bore at once, one on either side of the raid, and everyone in the way is taken off his feet."
+    },
+    {
+      "card": "move",
+      "id": "sarvan-cut-half-stall",
+      "name": "cut half stall",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 3600,
+      "accuracy": 0,
+      "startup": 30,
+      "active": 3,
+      "recovery": 44,
+      "stamina": 18,
+      "cooldown": 340,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": false,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 1
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "sarvan-dry-rustle-in-the-wall",
+          "looks_like": "a dry rustle in the wall like many fingers on bark",
+          "specificity": 1
+        },
+        {
+          "at": 18,
+          "cue": "sarvan-body-parting-at-the-middle",
+          "looks_like": "the long body parting in two at the middle",
+          "specificity": 2
+        },
+        {
+          "at": 26,
+          "cue": "sarvan-cut-half-halting",
+          "looks_like": "the cut half halting where it stands",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": "sarvan-forward-length-lunge",
+      "verbs": [
+        "stalled before",
+        "drove back",
+        "fell short of"
+      ],
+      "description": "The cut the old story tells of, after which the severed length is said to stop where it stands and the reach of him to be halved; no length of him stops."
+    },
+    {
+      "card": "armor",
+      "id": "great-leech-pool-hide-cloak",
+      "name": "Great Leech Pool-Hide Cloak",
+      "floor": 33,
+      "rarity": "rare",
+      "slot": "cloak",
+      "class": "hide",
+      "protection": {
+        "slash": 9,
+        "pierce": 8,
+        "blunt": 10,
+        "fire": 1
+      },
+      "coverage": 840,
+      "encumbrance": 7,
+      "durability": 440,
+      "buy_price": null,
+      "sell_price": 46200,
+      "sources": [
+        {
+          "how": "boss-reward",
+          "from": "great-fern-leech"
+        }
+      ],
+      "flavor": "The black hide cut from the back of the leech that held the Pool, cured in cedar bark until it shed water like a roof and hung stiff as a shake; the leech's ring has been left off, and a collar of cedar bark is sewn at the neck."
+    }
+  ]
+}

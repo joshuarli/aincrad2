@@ -1,0 +1,95 @@
+// Imported from content cards.
+// Braid Moose. A bull moose that stands in the middle of a channel with the water to his belly and browses the willow over it without lifting his head for anyone. The rack that carries him through the thicket is as wide as a ferry is long, and he swings it where the party is thickest.
+
+world {
+    monster "Braid Moose" {
+        level 36
+        col-min 51600
+        col-max 53000
+        drop "Braid Moose Hide" chance=600 quantity=1
+        drop "Braid Moose Rack Tine" chance=210 quantity=1
+    }
+}
+
+battle {
+    cue "braid-moose-head-down-in-the-water"
+    cue "braid-moose-rack-rising-from-the-water"
+    cue "braid-moose-rack-swinging-wide"
+    cue "braid-moose-shoulder-dropping"
+
+    // The head comes up out of the channel and the rack goes round once along the whole rank, level with a man's chest, taking everyone who stands on that side of the line.
+    ability "braid-moose-rack-sweep" tags="melee heavy pointed area natural" {
+        intent "damage" "area"
+        phases startup=28 resolve=3 recovery=42
+        cost stamina=18
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=2600 channel="pierce" {
+            on-hit {
+                effect "apply-status" "off-balance" ticks=54
+            }
+        }
+        telegraph at=0 cue="braid-moose-head-down-in-the-water" specificity=1
+        telegraph at=16 cue="braid-moose-rack-rising-from-the-water" specificity=2
+        telegraph at=24 cue="braid-moose-rack-swinging-wide" specificity=3
+        interrupt by="stagger"
+        cooldown 320
+    }
+
+    // The bull leans a shoulder into whoever has waded in beside him and bears down with his weight, so that the one shoved stands to the knee in the bed with the gravel closed round his feet.
+    ability "braid-moose-channel-shove" tags="melee skill blunt natural" {
+        intent "damage" "single"
+        phases startup=16 resolve=2 recovery=34
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=1500 channel="blunt" {
+            on-hit {
+                effect "apply-status" "bogged" ticks=128
+            }
+        }
+        telegraph at=0 cue="braid-moose-shoulder-dropping" specificity=1
+        interrupt by="stagger"
+        cooldown 100
+    }
+
+    equipment "braid-moose-rack" slot="jaws" natural=#true {
+        weapon family="antler-rack" power=6 channel="pierce" penetration=150 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "braid-moose-rack-sweep"
+        grants "braid-moose-channel-shove"
+    }
+
+    equipment "braid-moose-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 2
+            protection "pierce" 2
+            protection "blunt" 3
+        }
+    }
+
+    // He sweeps once along a whole rank, so do not stand shoulder to shoulder in front of the rack. The head goes down in the water first and comes up dripping before the rack swings, and a fighter he shoves is bogged to the knee. The broken rack yields its palm whole.
+    species "braid-moose" body="ox" doctrine="herd" bulk=3600 tags="beast ox bruiser" mirrors-monster="Braid Moose" {
+        attribute "might" 18
+        attribute "agility" 10
+        attribute "endurance" 17
+        attribute "perception" 12
+        attribute "experience" 20
+        attribute "will" 11
+        gauges "blood" "stamina" "shock" "poise"
+        natural "braid-moose-rack"
+        natural "braid-moose-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "braid-moose-head-down-in-the-water" "the great head held down in the water"
+    term "cue" "braid-moose-rack-rising-from-the-water" "the rack rising dripping out of the water"
+    term "cue" "braid-moose-rack-swinging-wide" "the rack swinging wide along the line of the party"
+    term "cue" "braid-moose-shoulder-dropping" "the shoulder dropping toward the fighter nearest in the water"
+    term "ability" "braid-moose-rack-sweep" "rack sweep"
+    term "ability" "braid-moose-channel-shove" "channel shove"
+    term "equipment" "braid-moose-rack" "rack"
+    term "species" "braid-moose" "braid moose" plural="braid moose"
+}

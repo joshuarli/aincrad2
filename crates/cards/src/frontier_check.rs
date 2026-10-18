@@ -1355,9 +1355,9 @@ mod tests {
     fn a_move_may_use_a_status_by_what_it_does_and_a_kind_is_a_word_the_tree_or_the_shared_part_has() {
         let (have, shared) = (shipped(), shared_example());
         let (without, with) = (beside(&[], &have.tree), beside(&shared, &have.tree));
-        assert!(without.status_harms("chilled").is_none() && with.status_harms("chilled") == Some(true) && with.status_harms("hasted") == Some(false));
-        assert!(with.afflicts("chilled") && !with.boon("chilled") && with.boon("hasted") && !with.afflicts("hasted") && with.afflicts("poisoned"));
-        assert!(!without.afflicts("chilled") && !with.afflicts("never-defined") && !with.boon("never-defined"));
+        assert!(without.status_harms("example-chilled").is_none() && with.status_harms("example-chilled") == Some(true) && with.status_harms("hasted") == Some(false));
+        assert!(with.afflicts("example-chilled") && !with.boon("example-chilled") && with.boon("hasted") && !with.afflicts("hasted") && with.afflicts("poisoned"));
+        assert!(!without.afflicts("example-chilled") && !with.afflicts("never-defined") && !with.boon("never-defined"));
         for word in ["beast", "humanoid", "taurus"] { assert!(without.creature_kind(word), "{word}"); }
         assert!(!without.creature_kind("elk") && with.creature_kind("elk") && !with.creature_kind("dragon"));
     }

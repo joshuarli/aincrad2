@@ -1,0 +1,345 @@
+pack "world"
+
+moment "The pipe of white" {
+    title "The pipe of white"
+    describe "At noon the sun comes straight along the arch and the stone is a pipe of white with a bright disc at its end, and the disc grows with every stride until the walker steps out of it onto the shelf and has the sky above him and the cloud in front."
+    location "Tunnel's Mouth"
+    occasion "vista"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 11 13
+    days 0 65535
+    notice 450
+    weather "clear"
+}
+
+moment "Spray in the cedars" {
+    title "Spray in the cedars"
+    describe "Under the lip, so close that a boot could drop onto them, stand the crowns of the outer cedars of the floor below, and the spray of the fall hangs in them in a haze that moves with the wind and is lit from the side."
+    location "Tunnel's Mouth"
+    occasion "vista"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 9 15
+    days 14 65535
+    notice 450
+    weather "overcast"
+}
+
+moment "The brown flight over the lip" {
+    title "The brown flight over the lip"
+    describe "When the wind comes off the Clip it lifts the rolled leaves and carries them out over the lip in a long brown flight, each curled tight as a cigar and turning, and a walker on the shelf watches them all the way down until the cedars take them."
+    location "Tunnel's Mouth"
+    occasion "walk"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 8 17
+    days 28 65535
+    notice 450
+    weather "wind"
+}
+
+moment "White shells on the black mould" {
+    title "White shells on the black mould"
+    describe "Along the edge of the Clip and on the bare shelf at the lip lie empty snail shells, each as big as a fist and white as chalk, a dozen to a stride in places, bright on the black mould where nothing on the floor has ever grown a snail."
+    location "Tunnel's Mouth"
+    occasion "walk"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 7 18
+    days 42 65535
+    notice 450
+    keepsake "Clip shell"
+}
+
+item "Clip shell" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+moment "A bell behind the fall" {
+    title "A bell behind the fall"
+    describe "On the wet rock behind the roof-fall, where the spray is too cold for any leaf, a leafless white bell as long as a thumbnail hangs on a stalk the length of a finger. A cold smell reaches the nose before the flower is seen."
+    location "Spring Heads"
+    occasion "forage"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 6 18
+    days 56 65535
+    notice 500
+    keepsake "Pressed white bell"
+}
+
+item "Pressed white bell" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+moment "The hiss stops" {
+    title "The hiss stops"
+    describe "At the turn of the air the long soft hiss in the leaf hushes to the drip, and for a count of twenty the whole thicket is held in the breath between one draught and the next, until it takes up the other way with a rattle where the leaves are rolled."
+    location "Lower Tunnels"
+    occasion "walk"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 5 7
+    days 0 65535
+    notice 350
+}
+
+moment "Knock and answer" {
+    title "Knock and answer"
+    describe "At a turn of the tunnel a keeper strikes the hollow stem that stands there with the back of his billhook, once, and stands with his head to one side. Far down the reach the next stem answers once, and he goes on."
+    location "Lower Tunnels"
+    occasion "walk"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 7 17
+    days 14 65535
+    notice 350
+}
+
+moment "The thread hangs straight" {
+    title "The thread hangs straight"
+    describe "On the hook at a turn the strand of bark-cloth fibre lies quiet at the middle of the day, neither leaning toward the Heads nor toward the lip, and in the dim of the ravine it is the one thing that can be seen to hold still."
+    location "Dark Ravines"
+    occasion "walk"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 11 14
+    days 28 65535
+    notice 350
+}
+
+moment "Drip all night" {
+    title "Drip all night"
+    describe "After dark the thicket drips from every leaf tip in drops the size of a thumb-end, on the hood, on the mould, on the stones, and the sound is not rain but a great many separate small noises, none loud, and none of them ever the same twice."
+    location "Spring Heads"
+    occasion "evening"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 20 23
+    days 42 65535
+    notice 350
+}
+
+moment "Moths on the white face" {
+    title "Moths on the white face"
+    describe "On a stem cut that morning the moths sit in dozens along the cut with their wings shut and their tongues out, and the whole face is a brown and cream fur that moves slightly as they drink; a keeper blows on it and it lifts and settles."
+    location "Lower Tunnels"
+    occasion "walk"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 6 10
+    days 0 65535
+    notice 400
+}
+
+moment "A hare in the road" {
+    title "A hare in the road"
+    describe "A Run Hare sits in the middle of the tunnel on the bare mould and washes its face with both forepaws, looks at the walker without hurry, and goes into the leaf wall at a place where there is no gap that anyone can see."
+    location "Lower Tunnels"
+    occasion "walk"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 7 18
+    days 14 65535
+    notice 400
+}
+
+moment "The wren scolds a boot" {
+    title "The wren scolds a boot"
+    describe "A Tunnel Wren on a stem of the Door Reach scolds the walker's boot with a rattling flick of its tail for the length of the reach, flying ahead from stem to stem, and stops short at one place in the wall and will not go on."
+    location "Door Reach"
+    occasion "walk"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 8 17
+    days 28 65535
+    notice 400
+    keepsake "Wren feather"
+}
+
+item "Wren feather" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+moment "Pheasant in the mould" {
+    title "Pheasant in the mould"
+    describe "A Mould Pheasant scratches in the black mould at the edge of the clearing, throwing leaf behind it with both feet, and goes up with a clatter of wings and a cry when the walker is a pace away, and settles again a few strides on as if nothing had happened."
+    location "Spring Heads"
+    occasion "walk"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 7 17
+    days 42 65535
+    notice 400
+    weather "clear"
+    keepsake "Pheasant quill"
+}
+
+item "Pheasant quill" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+moment "The loaf on the hot stone" {
+    title "The loaf on the hot stone"
+    describe "At the back of the Turned Shell the keepers lay a flat dough on the stone each of them carries in his coat, set on the hearth until it is baked through, and the loaf is torn in the hand and eaten hot with the steam rising off it."
+    location "Blindpath"
+    occasion "evening"
+    flavour "appetite"
+    condition "inspired-appetite"
+    hours 18 22
+    days 0 65535
+    notice 400
+}
+
+moment "Trumpet fried in oil" {
+    title "Trumpet fried in oil"
+    describe "A handful of mould trumpets is cut up with a leek and fried in whitefish oil on a flat stone over charcoal, brown at the edges, and eaten standing at the mouth of the tunnel it was gathered from."
+    location "Lower Tunnels"
+    occasion "forage"
+    flavour "appetite"
+    condition "inspired-appetite"
+    hours 9 16
+    days 14 65535
+    notice 450
+}
+
+moment "The pot at the last shell" {
+    title "The pot at the last shell"
+    describe "The roast pot stands on the hearth of the Turned Shell until the last keeper has turned his shell to the wall, and then the cups are filled all at once and the room smells of it to the roof."
+    location "Blindpath"
+    occasion "evening"
+    flavour "appetite"
+    condition "inspired-appetite"
+    hours 18 21
+    days 28 65535
+    notice 400
+}
+
+moment "Cress from the cold basin" {
+    title "Cress from the cold basin"
+    describe "At the rim of the Plunge Pool the cress grows in the spray, peppery and so cold that it numbs the teeth, and it is pulled and eaten where it grows with the water running from the fingers."
+    location "Spring Heads"
+    occasion "forage"
+    flavour "appetite"
+    condition "inspired-appetite"
+    hours 8 16
+    days 42 65535
+    notice 450
+}
+
+moment "The billhook at the burl" {
+    title "The billhook at the burl"
+    describe "Where a root crown lies in the wall the keeper cuts round it with the point of the billhook and levers the knot out whole, a red lump the size of a head, and the grain under the bark runs through it like flame."
+    location "Blindpath"
+    occasion "walk"
+    flavour "craft"
+    condition "inspired-craft"
+    hours 8 16
+    days 0 65535
+    notice 400
+    keepsake "Burl chip"
+}
+
+item "Burl chip" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+moment "Stems bent and tied" {
+    title "Stems bent and tied"
+    describe "The roof of a tunnel is made of the thicket's own stems, bent over from either wall and tied where they meet with bark cord, a pair at a time down the reach, and a keeper does a stride of it between one knock and the next."
+    location "Lower Tunnels"
+    occasion "walk"
+    flavour "craft"
+    condition "inspired-craft"
+    hours 7 15
+    days 14 65535
+    notice 400
+}
+
+moment "Wax on the hood" {
+    title "Wax on the hood"
+    describe "At the Hood House the bark cloth is rubbed with wax on both faces and set to cure on the rack, and a waxer draws a thumbnail down a hood to see whether the drip will bead on it or go through."
+    location "Blindpath"
+    occasion "walk"
+    flavour "craft"
+    condition "inspired-craft"
+    hours 8 16
+    days 28 65535
+    notice 400
+}
+
+moment "Six hooks in the arch" {
+    title "Six hooks in the arch"
+    describe "In the roof of the arch at Tunnel's Mouth six iron hooks hang in two rows of three, a body's length apart, set in the seams of the stone. They carry no household's sign, each is bent a little down and in toward the middle of the arch, the inside of each bend is worn bright and narrow, and at dusk a green jar hangs on every one."
+    location "Tunnel's Mouth"
+    occasion "evening"
+    flavour "craft"
+    condition "inspired-craft"
+    hours 17 20
+    days 42 65535
+    notice 450
+}
+
+moment "Knuckle on the post" {
+    title "Knuckle on the post"
+    describe "At the Tally House a keeper answers his name with a knock of the knuckle on the door-post, and the post is worn pale and hollow at the height of a hand, from every knock that has been given at it."
+    location "Blindpath"
+    occasion "walk"
+    flavour "resolve"
+    condition "inspired-resolve"
+    hours 7 18
+    days 0 65535
+    notice 400
+}
+
+moment "Hand on the thread" {
+    title "Hand on the thread"
+    describe "In the dim of a ravine a keeper who has lost his turns stands at a hook with a hand on the strand and waits until it leans. Whichever way it leans is the way of the air, and the air tells him the hour and the road."
+    location "Dark Ravines"
+    occasion "walk"
+    flavour "resolve"
+    condition "inspired-resolve"
+    hours 8 18
+    days 14 65535
+    notice 400
+}
+
+moment "The board at dusk" {
+    title "The board at dusk"
+    describe "At the head of every tunnel a board hangs with a nail for each keeper, and at dusk the Counter walks them with a lamp, touching each nail with a finger, and a shell still hanging on its nail is a keeper still in the leaf."
+    location "Blindpath"
+    occasion "evening"
+    flavour "resolve"
+    condition "inspired-resolve"
+    hours 17 20
+    days 28 65535
+    notice 400
+}
+
+moment "Sounding the wall" {
+    title "Sounding the wall"
+    describe "Before a hand goes near the leaf wall of the Door Reach the keeper beats it with a pole from the end of his arm, hard and level at the height of his head, and stands back and listens to what the leaf does."
+    location "Door Reach"
+    occasion "walk"
+    flavour "resolve"
+    condition "inspired-resolve"
+    hours 8 16
+    days 42 65535
+    notice 400
+}

@@ -1,0 +1,89 @@
+// Imported from content cards.
+// Frond Scorpion. The only scorpion of the Deep Woods, pale, living under the dead fronds where the litter is damp. It stings low, at the foot of whoever steps, and its venom slows a leg rather than kills.
+
+world {
+    monster "Frond Scorpion" {
+        level 38
+        col-min 54900
+        col-max 55900
+        drop "Frond Scorpion Husk" chance=600 quantity=1
+        drop "Frond Scorpion Sting" chance=210 quantity=1
+    }
+}
+
+battle {
+    cue "frond-scorpion-husk-heap-at-the-frond-edge"
+    cue "frond-scorpion-pale-tail-rising"
+
+    // The tail comes up from under the dead frond at the foot of whoever steps on it, and the venom goes up the leg slowly.
+    ability "frond-scorpion-foot-sting" tags="melee heavy pointed natural" {
+        intent "damage" "single"
+        phases startup=16 resolve=2 recovery=34
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=2400 accuracy=4 channel="pierce" {
+            on-hit {
+                effect "apply-status" "slowed" ticks=120
+                effect "apply-status" "hamstrung" ticks=48
+            }
+        }
+        telegraph at=0 cue="frond-scorpion-husk-heap-at-the-frond-edge" specificity=1
+        telegraph at=10 cue="frond-scorpion-pale-tail-rising" specificity=3
+        interrupt by="stagger"
+        cooldown 240
+    }
+
+    // A second short sting at the same foot as the pale body shifts under the frond, lower than a boot is guarded.
+    ability "frond-scorpion-low-jab" tags="melee skill pointed natural" {
+        intent "damage" "single"
+        phases startup=12 resolve=2 recovery=24
+        cost stamina=8
+        selector "enemy"
+        effect "damage" scale=1300 accuracy=3 channel="pierce" {
+            on-hit {
+                effect "apply-status" "slowed" ticks=48
+            }
+        }
+        telegraph at=0 cue="frond-scorpion-husk-heap-at-the-frond-edge" specificity=1
+        telegraph at=6 cue="frond-scorpion-pale-tail-rising" specificity=3
+    }
+
+    equipment "frond-scorpion-sting" slot="jaws" natural=#true {
+        weapon family="scorpion-sting" power=4 channel="pierce" penetration=90 hands=0
+        modifier stat="accuracy" kind="flat" amount=-46
+        grants "frond-scorpion-foot-sting"
+        grants "frond-scorpion-low-jab"
+    }
+
+    equipment "frond-scorpion-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 1
+            protection "pierce" 1
+        }
+    }
+
+    // At one edge of a dead frond lies a little heap of cricket husks, legs and wing-cases, and that frond is the one. A boot is set down on a bolt or a root and never on a leaf.
+    species "frond-scorpion" body="scorpion" doctrine="lurk" bulk=90 tags="insect scorpion ambusher" mirrors-monster="Frond Scorpion" {
+        attribute "might" 7
+        attribute "agility" 13
+        attribute "endurance" 8
+        attribute "perception" 14
+        attribute "experience" 20
+        attribute "will" 7
+        gauges "blood" "stamina" "shock" "poise"
+        natural "frond-scorpion-sting"
+        natural "frond-scorpion-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "frond-scorpion-husk-heap-at-the-frond-edge" "a little heap of cricket husks at the edge of a dead frond"
+    term "cue" "frond-scorpion-pale-tail-rising" "a pale tail rising out of the litter"
+    term "ability" "frond-scorpion-foot-sting" "foot sting"
+    term "ability" "frond-scorpion-low-jab" "low jab"
+    term "equipment" "frond-scorpion-sting" "sting"
+    term "species" "frond-scorpion" "frond scorpion" plural="frond scorpions"
+}

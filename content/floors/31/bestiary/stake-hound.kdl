@@ -1,0 +1,91 @@
+// Imported from content cards.
+// Stake Hound. A ferryman's dog kept on the stakes to warn the crews of a rise, that stayed with its stake when the crossing moved and the crew moved with it. It lies beside a line nobody has hung for years with its head on its paws, and it has eaten the guts of every fish a crew cleaned there.
+
+world {
+    monster "Stake Hound" {
+        level 35
+        col-min 49800
+        col-max 51200
+        drop "Stake Hound Pelt" chance=600 quantity=1
+    }
+}
+
+battle {
+    cue "stake-hound-head-low-on-its-paws"
+    cue "stake-hound-lip-lifting-at-the-pack"
+    cue "stake-hound-jaws-opening-on-the-strap"
+
+    // The dog rises from beside its stake, takes the pack strap across a fighter's shoulder in its jaws and hangs on, so that the fighter is held where he stands and cannot go on.
+    ability "stake-hound-strap-lock" tags="melee heavy pointed natural" {
+        intent "damage" "control" "single"
+        phases startup=24 resolve=3 recovery=40
+        cost stamina=16
+        selector "enemy"
+        effect "damage" scale=2700 channel="pierce" {
+            on-hit {
+                effect "apply-status" "pinned" ticks=64
+            }
+        }
+        telegraph at=0 cue="stake-hound-head-low-on-its-paws" specificity=1
+        telegraph at=12 cue="stake-hound-lip-lifting-at-the-pack" specificity=2
+        telegraph at=20 cue="stake-hound-jaws-opening-on-the-strap" specificity=3
+        interrupt by="stagger"
+        cooldown 300
+    }
+
+    // A short snap at the nearest leg from a dog that has come the length of its own stake and no further.
+    ability "stake-hound-line-snap" tags="melee skill pointed natural" {
+        intent "damage" "single"
+        phases startup=10 resolve=1 recovery=22
+        cost stamina=8
+        selector "enemy"
+        effect "damage" scale=1300 channel="pierce" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=30
+            }
+        }
+        interrupt by="stagger"
+        cooldown 80
+    }
+
+    equipment "stake-hound-jaws" slot="jaws" natural=#true {
+        weapon family="bite" power=5 channel="pierce" penetration=100 hands=0
+        modifier stat="accuracy" kind="flat" amount=-49
+        grants "stake-hound-strap-lock"
+        grants "stake-hound-line-snap"
+    }
+
+    equipment "stake-hound-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 2
+            protection "pierce" 2
+            protection "blunt" 1
+        }
+    }
+
+    // A dog lies beside every old stake and none follows past the next, so a party that keeps off the old lines is never touched. Its hold is on the pack strap, and it holds a fighter where he stands for a while; take the next stake's dog separately, and expect the one at the stake after to be waiting. A tooth comes whole from the broken head.
+    species "stake-hound" body="quadruped" doctrine="warden" bulk=550 tags="beast quadruped guardian" mirrors-monster="Stake Hound" {
+        attribute "might" 14
+        attribute "agility" 13
+        attribute "endurance" 14
+        attribute "perception" 15
+        attribute "experience" 20
+        attribute "will" 13
+        gauges "blood" "stamina" "shock" "poise"
+        natural "stake-hound-jaws"
+        natural "stake-hound-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "stake-hound-head-low-on-its-paws" "the head lying low on the forepaws beside the stake"
+    term "cue" "stake-hound-lip-lifting-at-the-pack" "the lip lifting off the teeth toward the strap of a pack"
+    term "cue" "stake-hound-jaws-opening-on-the-strap" "the jaws opening on the strap across a shoulder"
+    term "ability" "stake-hound-strap-lock" "strap lock"
+    term "ability" "stake-hound-line-snap" "line snap"
+    term "equipment" "stake-hound-jaws" "jaws"
+    term "species" "stake-hound" "stake hound" plural="stake hounds"
+}

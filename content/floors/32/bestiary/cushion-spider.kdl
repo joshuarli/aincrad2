@@ -1,0 +1,91 @@
+// Imported from content cards.
+// Cushion Spider. A grey-green jumping spider as broad as a palm that hunts from the moss cushions and is the colour of the moss it sits on. Between leaps it is as still as the cushion.
+
+world {
+    monster "Cushion Spider" {
+        level 36
+        col-min 51800
+        col-max 52900
+        drop "Cushion Spider Silk" chance=600 quantity=1
+    }
+}
+
+battle {
+    cue "cushion-spider-green-points-on-the-cushion"
+    cue "cushion-spider-hind-legs-gathering"
+    cue "cushion-spider-body-swinging-to-the-flank"
+    cue "cushion-spider-fangs-opening-at-the-flank"
+
+    // A leap that lands a pace in front of the fighter, with the bite held back, and the spider is on its feet and turning.
+    ability "cushion-spider-short-leap" tags="melee skill pointed natural" {
+        intent "damage" "single"
+        phases startup=14 resolve=2 recovery=22
+        cost stamina=8
+        selector "enemy"
+        effect "damage" scale=1300 accuracy=-2 channel="pierce"
+        telegraph at=0 cue="cushion-spider-green-points-on-the-cushion" specificity=1
+        telegraph at=8 cue="cushion-spider-hind-legs-gathering" specificity=2
+        interrupt by="stagger"
+        cooldown 90
+    }
+
+    // The leap that looks like the feint comes the whole way, and the fangs go in at the side the fighter turned to.
+    ability "cushion-spider-turned-side-bite" tags="melee heavy pointed natural" {
+        intent "damage" "single"
+        phases startup=20 resolve=2 recovery=36
+        cost stamina=12
+        selector "enemy"
+        effect "damage" scale=2600 accuracy=8 channel="pierce" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=40
+            }
+        }
+        telegraph at=0 cue="cushion-spider-green-points-on-the-cushion" specificity=1
+        telegraph at=10 cue="cushion-spider-body-swinging-to-the-flank" specificity=2
+        telegraph at=16 cue="cushion-spider-fangs-opening-at-the-flank" specificity=3
+        interrupt by="stagger"
+        cooldown 280
+    }
+
+    equipment "cushion-spider-fangs" slot="jaws" natural=#true {
+        weapon family="spider-fangs" power=4 channel="pierce" penetration=70 hands=0
+        modifier stat="accuracy" kind="flat" amount=-45
+        grants "cushion-spider-short-leap"
+        grants "cushion-spider-turned-side-bite"
+    }
+
+    equipment "cushion-spider-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 1
+            protection "pierce" 1
+            protection "blunt" 1
+        }
+    }
+
+    // Two green points of light on a cushion, where a lamp swings across it, are its eyes. The first leap lands a pace short and is a feint; the bite comes from the side the fighter turned to, so do not turn toward the leap.
+    species "cushion-spider" body="spider" doctrine="harry" bulk=30 tags="spider ambusher" mirrors-monster="Cushion Spider" {
+        attribute "might" 8
+        attribute "agility" 16
+        attribute "endurance" 8
+        attribute "perception" 13
+        attribute "experience" 20
+        attribute "will" 8
+        gauges "blood" "stamina" "shock" "poise"
+        natural "cushion-spider-fangs"
+        natural "cushion-spider-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "cushion-spider-green-points-on-the-cushion" "two green points of light on a moss cushion"
+    term "cue" "cushion-spider-hind-legs-gathering" "the hind legs gathering under the grey-green body"
+    term "cue" "cushion-spider-body-swinging-to-the-flank" "the grey-green body swinging toward the fighter's turned side"
+    term "cue" "cushion-spider-fangs-opening-at-the-flank" "the fangs opening at the flank"
+    term "ability" "cushion-spider-short-leap" "short leap"
+    term "ability" "cushion-spider-turned-side-bite" "turned-side bite"
+    term "equipment" "cushion-spider-fangs" "fangs"
+    term "species" "cushion-spider" "cushion spider" plural="cushion spiders"
+}

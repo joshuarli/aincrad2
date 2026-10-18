@@ -1,0 +1,193 @@
+// Imported from content cards.
+// Great Lookout, the field boss of floor 35, whose fall opens the way into its labyrinth. The oldest female of the forest, grey to the shoulder, who sits in the crown of the cedar over the Hall's door and whose call every troop within hearing answers. She asks a party and not a raid, and she drums on a dead hollow limb with her fists so that the call carries across the floor.
+
+world {
+    pattern "The Near Call" {
+    }
+
+    pattern "The Far Call" {
+    }
+
+    pattern "The Third Call" {
+    }
+
+    boss "Great Lookout" {
+        location "Hall Roof"
+        sentinel "Cedar Ape"
+        reward "Great Lookout's Grey Drum Wraps"
+        recommended-power 4920
+        xp 77450
+        col 156020
+        raid-min-level 40
+        raid-min-size 1
+        phase 1 below-hp=1000 pattern="The Near Call" hp=1155
+        phase 2 below-hp=450 pattern="The Far Call" hp=945
+    }
+}
+
+battle {
+    cue "great-lookout-long-breath-with-the-fists-together"
+    cue "great-lookout-fists-rising-over-the-limb"
+    cue "great-lookout-fists-falling-on-the-hollow-limb"
+    cue "great-lookout-mouth-opening-on-the-near-call"
+    cue "great-lookout-crown-gone-quiet"
+    cue "great-lookout-mouth-opening-on-the-far-call"
+
+    // Both fists come down together on the dead limb over the roof, and the boom of it goes through every fighter standing on the stones beneath.
+    ability "great-lookout-limb-drum" tags="melee heavy blunt natural the-near-call" {
+        intent "damage" "single"
+        phases startup=30 resolve=3 recovery=44
+        cost stamina=18
+        selector "enemy"
+        effect "damage" scale=3000 channel="blunt" {
+            on-hit {
+                effect "apply-status" "dazed" ticks=48
+            }
+        }
+        telegraph at=0 cue="great-lookout-long-breath-with-the-fists-together" specificity=2
+        telegraph at=16 cue="great-lookout-fists-rising-over-the-limb" specificity=2
+        telegraph at=24 cue="great-lookout-fists-falling-on-the-hollow-limb" specificity=3
+        interrupt by="stagger"
+        cooldown 300
+    }
+
+    // She calls from the crown, a call that carries a glade, and a lookout of the nearest troop answers it from the boughs over the roof.
+    ability "great-lookout-near-call" tags="melee skill blunt natural the-near-call" {
+        intent "defense"
+        phases startup=36 resolve=1 recovery=30
+        cost stamina=8
+        effect "summon" species="lookout-ape" count=1
+        telegraph at=0 cue="great-lookout-long-breath-with-the-fists-together" specificity=2
+        telegraph at=26 cue="great-lookout-mouth-opening-on-the-near-call" specificity=3
+        interrupt by="stagger"
+        cooldown 600
+    }
+
+    // The drum falls harder with the troops behind it, and the stones of the roof ring under the whole width of it.
+    ability "great-lookout-far-drum" tags="melee heavy blunt natural the-far-call" {
+        intent "damage" "single"
+        phases startup=30 resolve=3 recovery=44
+        cost stamina=18
+        selector "enemy"
+        effect "damage" scale=3300 channel="blunt" {
+            on-hit {
+                effect "apply-status" "dazed" ticks=48
+                effect "push" bands=1
+            }
+        }
+        telegraph at=0 cue="great-lookout-long-breath-with-the-fists-together" specificity=2
+        telegraph at=16 cue="great-lookout-fists-rising-over-the-limb" specificity=2
+        telegraph at=24 cue="great-lookout-fists-falling-on-the-hollow-limb" specificity=3
+        interrupt by="stagger"
+        cooldown 340
+    }
+
+    // She calls a third time and is silent for as long as the first two took to be answered; then a troop answers from across the court, and comes in behind the party.
+    ability "great-lookout-far-call" tags="melee skill blunt natural the-far-call" {
+        intent "defense"
+        phases startup=36 resolve=1 recovery=44
+        cost stamina=8
+        effect "summon" species="cedar-ape" count=2
+        telegraph at=0 cue="great-lookout-long-breath-with-the-fists-together" specificity=2
+        telegraph at=16 cue="great-lookout-crown-gone-quiet" specificity=2
+        telegraph at=30 cue="great-lookout-mouth-opening-on-the-far-call" specificity=3
+        interrupt by="stagger"
+        cooldown 600
+    }
+
+    // The third call as the old story has it, after which nobody answers; it looks like the far call until the troop does not come.
+    ability "great-lookout-third-call" tags="melee skill blunt natural the-third-call" {
+        intent "defense"
+        phases startup=36 resolve=1 recovery=44
+        cost stamina=8
+        telegraph at=0 cue="great-lookout-long-breath-with-the-fists-together" specificity=2
+        telegraph at=16 cue="great-lookout-crown-gone-quiet" specificity=2
+        telegraph at=30 cue="great-lookout-mouth-opening-on-the-far-call" specificity=3
+        cooldown 600
+    }
+
+    equipment "great-lookout-fists" slot="jaws" natural=#true {
+        weapon family="ape-fists" power=6 channel="blunt" penetration=120 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "great-lookout-limb-drum"
+        grants "great-lookout-near-call"
+        grants "great-lookout-far-drum"
+        grants "great-lookout-far-call"
+        grants "great-lookout-third-call"
+    }
+
+    equipment "great-lookout-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 5
+            protection "pierce" 5
+            protection "blunt" 5
+        }
+    }
+
+    // A long breath with her fists together comes before every call and before every drum, so the breath is the warning and the blow or the call is what follows it. Her right arm is the one that drums on the Call Limb: break it and the limb comes away whole, a hollow log that rings. She does not come down, and the party fights from the roof.
+    species "great-lookout" body="giant" doctrine="bold" bulk=3600 tags="giant boss fieldboss" {
+        attribute "might" 19
+        attribute "agility" 12
+        attribute "endurance" 18
+        attribute "perception" 17
+        attribute "experience" 20
+        attribute "will" 18
+        gauges "blood" "stamina" "shock" "poise"
+        scale "vitality" 1093
+        scale "blood" 819
+        scale "shock" 546
+        scale "poise" 546
+        natural "great-lookout-fists"
+        natural "great-lookout-hide"
+        natural "fists"
+        ability "advance"
+        ability "guard"
+    }
+
+    // Calls twice from the crown, a long breath and the fists together before each, and the nearest troops come in behind the calls: cedar apes throwing from the boughs and the roof's edge, a lookout barking from the crown. Between calls she drums on the Call Limb with both fists onto the roof where the limb comes within reach.
+    doctrine "great-lookout-phase-1" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="great-lookout-limb-drum" target="highest(threat)"
+        rule do="great-lookout-near-call" target="highest(threat)"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=400 mobility=300 idle=10
+        boldness 1000
+    }
+
+    // Calls a third time, and then is quiet for as long as the first two took to answer, with the crown gone still; then a troop answers from across the court, behind the party, and the roof is open on that side. The drum on the limb goes on beneath it.
+    doctrine "great-lookout-phase-2" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="great-lookout-far-drum" target="highest(threat)"
+        rule do="great-lookout-far-call" target="highest(threat)"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=200 mobility=300 idle=10
+        boldness 1000
+    }
+
+    boss mirrors-boss="Great Lookout" species="great-lookout" sentinel="cedar-ape" {
+        phase below=1000 doctrine="great-lookout-phase-1" adds=4
+        phase below=450 doctrine="great-lookout-phase-2"
+        pattern "The Near Call" tag="the-near-call"
+        pattern "The Far Call" tag="the-far-call"
+        pattern "The Third Call" tag="the-third-call"
+        drop part="right-arm" item="Great Lookout's Call Limb"
+    }
+}
+
+text {
+    term "cue" "great-lookout-long-breath-with-the-fists-together" "a long breath drawn with the fists together"
+    term "cue" "great-lookout-fists-rising-over-the-limb" "both fists rising over the hollow limb"
+    term "cue" "great-lookout-fists-falling-on-the-hollow-limb" "the fists falling on the hollow limb"
+    term "cue" "great-lookout-mouth-opening-on-the-near-call" "the mouth opening on a call that carries a glade"
+    term "cue" "great-lookout-crown-gone-quiet" "the whole crown gone quiet after the call"
+    term "cue" "great-lookout-mouth-opening-on-the-far-call" "the mouth opening on a call that crosses the floor"
+    term "ability" "great-lookout-limb-drum" "limb drum"
+    term "ability" "great-lookout-near-call" "near call"
+    term "ability" "great-lookout-far-drum" "far drum"
+    term "ability" "great-lookout-far-call" "far call"
+    term "ability" "great-lookout-third-call" "third call"
+    term "equipment" "great-lookout-fists" "fists"
+    term "species" "great-lookout" "great lookout" plural="great lookouts"
+}

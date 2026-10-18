@@ -1,0 +1,31 @@
+// Imported from content cards.
+// The smith hammer, a weapon creatures are born with: its techniques, how they look coming, and the words for them.
+
+battle {
+    // The long hammer of a smelter, made to knock a bloom out of a furnace: it comes round slowly and lands flat, and it does not care what it lands on.
+    family "smith-hammer" {
+        ability "long-hammer-blow"
+    }
+
+    // The long head carried up over the shoulder and let fall on whatever is under it: slow, and heavy for the want of any more skill than weight.
+    ability "long-hammer-blow" tags="melee basic blunt natural" {
+        intent "damage" "single"
+        phases startup=14 resolve=2 recovery=24
+        cost stamina=9
+        overdraw
+        selector "enemy"
+        effect "damage" scale=1250 accuracy=-3 channel="blunt"
+    }
+}
+
+text {
+    term "family" "smith-hammer" "smith hammer"
+    term "ability" "long-hammer-blow" "swing of the long hammer"
+    verbs "smith-hammer" family="smith-hammer" {
+        tier 0 "clipped" "glanced off"
+        tier 1 "swung the hammer at" "hammered" "brought the hammer down on"
+        tier 2 "swung the hammer at" "hammered" "brought the hammer down on"
+        tier 3 "swung the hammer at" "hammered" "brought the hammer down on"
+        finisher "struck down" "felled"
+    }
+}

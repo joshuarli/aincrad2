@@ -1,0 +1,94 @@
+// Imported from content cards.
+// Sheet Spider. A spider that strings a dry sheet from wall to wall and roof to floor of a tunnel at a cut face, where the moths are, and sits off to one side in the leaf. The sheet is not sticky and holds nothing: it stops whoever walks into it.
+
+world {
+    monster "Sheet Spider" {
+        level 42
+        col-min 64500
+        col-max 65600
+        drop "Sheet Spider Silk" chance=600 quantity=1
+        drop "Sheet Spider Fang" chance=250 quantity=1
+    }
+}
+
+battle {
+    cue "sheet-spider-dead-moths-hung-in-nothing"
+    cue "sheet-spider-leaf-stirring-by-the-sheet"
+    cue "sheet-spider-spider-clear-of-the-leaf"
+
+    // The first fighter has walked into the dry sheet or cut it, and the spider comes out of the leaf beside him and bites; the rest of the file is behind him in a tunnel and cannot pass.
+    ability "sheet-spider-sheet-wall-bite" tags="melee heavy pointed natural" {
+        intent "damage" "control" "single"
+        phases startup=24 resolve=3 recovery=38
+        cost stamina=16
+        selector "enemy"
+        effect "damage" scale=2700 accuracy=2 channel="pierce" {
+            on-hit {
+                effect "apply-status" "netted" ticks=48
+                effect "apply-status" "bleeding" ticks=32
+            }
+        }
+        telegraph at=0 cue="sheet-spider-dead-moths-hung-in-nothing" specificity=1
+        telegraph at=14 cue="sheet-spider-leaf-stirring-by-the-sheet" specificity=2
+        telegraph at=22 cue="sheet-spider-spider-clear-of-the-leaf" specificity=3
+        interrupt by="stagger"
+        cooldown 280
+    }
+
+    // Keeping to the side of the road in the leaf, the spider bites once more at whoever stands nearest the wall and backs into it.
+    ability "sheet-spider-side-leaf-bite" tags="melee skill pointed natural" {
+        intent "damage" "single"
+        phases startup=10 resolve=1 recovery=22
+        cost stamina=8
+        selector "enemy"
+        effect "damage" scale=1400 accuracy=3 channel="pierce" {
+            on-hit {
+                effect "apply-status" "slowed" ticks=50
+            }
+        }
+        telegraph at=0 cue="sheet-spider-dead-moths-hung-in-nothing" specificity=1
+        interrupt by="stagger"
+        cooldown 100
+    }
+
+    equipment "sheet-spider-fangs" slot="jaws" natural=#true {
+        weapon family="spider-fangs" power=5 channel="pierce" penetration=100 hands=0
+        modifier stat="accuracy" kind="flat" amount=-48
+        grants "sheet-spider-sheet-wall-bite"
+        grants "sheet-spider-side-leaf-bite"
+    }
+
+    equipment "sheet-spider-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 2
+            protection "pierce" 1
+            protection "blunt" 1
+        }
+    }
+
+    // A line of dead moths hung at head height in nothing is a sheet. Whoever walks into it is netted and bitten, so send the one who can stand it first, or cut a way round through the leaf wall and take the spider from its side.
+    species "sheet-spider" body="spider" doctrine="lurk" bulk=150 tags="spider ambusher" mirrors-monster="Sheet Spider" {
+        attribute "might" 11
+        attribute "agility" 15
+        attribute "endurance" 12
+        attribute "perception" 16
+        attribute "experience" 20
+        attribute "will" 11
+        gauges "blood" "stamina" "shock" "poise"
+        natural "sheet-spider-fangs"
+        natural "sheet-spider-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "sheet-spider-dead-moths-hung-in-nothing" "a line of dead moths hung at head height in nothing"
+    term "cue" "sheet-spider-leaf-stirring-by-the-sheet" "the leaf of the wall stirring beside the sheet"
+    term "cue" "sheet-spider-spider-clear-of-the-leaf" "the spider clear of the leaf with its fangs up"
+    term "ability" "sheet-spider-sheet-wall-bite" "sheet-wall bite"
+    term "ability" "sheet-spider-side-leaf-bite" "side-leaf bite"
+    term "equipment" "sheet-spider-fangs" "fangs"
+    term "species" "sheet-spider" "sheet spider" plural="sheet spiders"
+}

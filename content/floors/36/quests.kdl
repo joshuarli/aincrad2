@@ -1,0 +1,8 @@
+pack "world"
+
+quest "The Smith's Green-Strip Hood" {
+    location "Blindpath"
+    needs "Great Wall Viper's Mantle Strip"
+    quantity 1
+    reward "Green-Strip Hood"
+}

@@ -1,0 +1,190 @@
+pack "world"
+
+item "Pool-Oak Work" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 15520
+    sell-price 3880
+}
+
+book "Pool-Oak Work" {
+    craft "carpentry"
+    teaches "shape-pool-oak-haft"
+    teaches "make-brush-handled-picking-knife"
+    teaches "make-forked-cap-pole"
+    teaches "make-pool-oak-stave-bow"
+    teaches "make-pool-oak-slab-table"
+    teaches "make-glow-jar"
+    teaches "make-pool-oak-hook-rod"
+    min-proficiency 0
+    from how="shop" id="sunless-general"
+    price 15520
+}
+
+item "Hard Steel and Hooks" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 22160
+    sell-price 5540
+}
+
+book "Hard Steel and Hooks" {
+    craft "smithing"
+    teaches "fit-jar-hook-fittings"
+    teaches "make-pool-oak-knock-maul"
+    teaches "make-lime-limb-hand-axe"
+    min-proficiency 0
+    from how="shop" id="sunless-general"
+    price 22160
+}
+
+item "Hide and Bark Cloth" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 15520
+    sell-price 3880
+}
+
+book "Hide and Bark Cloth" {
+    craft "tailoring"
+    teaches "make-boar-hide-jacket"
+    teaches "make-oiled-bark-cap"
+    teaches "make-conk-plate-bracers"
+    teaches "make-conk-plate-cap"
+    min-proficiency 0
+    from how="shop" id="sunless-general"
+    price 15520
+}
+
+item "The Tinder Hand Board" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 13300
+    sell-price 3325
+}
+
+book "The Tinder Hand Board" {
+    craft "cooking"
+    teaches "fried-caps-with-moss-garlic"
+    teaches "table-cap-soup"
+    teaches "pickled-honey-stalk"
+    teaches "soaked-acorn-loaf"
+    teaches "puffball-slices-in-oil"
+    teaches "oyster-shelf-stew"
+    teaches "grouse-with-acorn"
+    teaches "hare-with-moss-garlic"
+    teaches "carp-in-moss-garlic"
+    teaches "roach-fried-in-oil"
+    teaches "truffle-on-bread"
+    teaches "bolete-pan"
+    teaches "roe-with-raspberry"
+    teaches "run-pot"
+    teaches "the-six-seats"
+    min-proficiency 0
+    from how="shop" id="sunless-general"
+    price 13300
+}
+
+item "The Cup and the Roast" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 15510
+    sell-price 3877
+}
+
+book "The Cup and the Roast" {
+    craft "mixing"
+    teaches "gap-cordial"
+    teaches "pickers-roast"
+    teaches "make-seat-carp-salve"
+    min-proficiency 0
+    from how="shop" id="sunless-general"
+    price 15510
+}
+
+item "The Cistern and the Pools" {
+    rarity "common"
+    kind "book"
+    buy-price 8870
+    sell-price 2217
+}
+
+book "The Cistern and the Pools" {
+    fact "The Tea Pools is in Crownless and begins a fresh day with ninety catches."
+    fact "Tea carp rise in the brown water over the leaf bed, and tea loach lie in the silt below them."
+    fact "The Seat Carp takes log gnat bait in clear weather between hours 10 and 14."
+    fact "The Spring Run is in Sunless and begins a fresh day with eighty catches."
+    fact "Run bullhead takes any bait at any hour, and run minnow is taken only by an angler who knows the run."
+    fact "The Cistern is in Sunless and begins a fresh day with seventy catches."
+    fact "Cistern roach takes any bait at any hour."
+    fact "The Lamp Bream takes cap grub bait under fog between hours 21 and 3."
+    fact "Neither The Seat Carp nor The Lamp Bream can be held on any rod but the Jar-Keeper's Rod."
+    fact "Gap hare lies out on The Noon Lane all year, and log grouse keeps to The Cap Groves in autumn."
+    fact "Gap roe grazes The Windfall from dusk to dawn, all year, and only a hunting bow takes it."
+    min-proficiency 0
+    from how="shop" id="sunless-general"
+    price 8870
+}
+
+item "Tooth and Jaw" {
+    rarity "rare"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+
+book "Tooth and Jaw" {
+    craft "smithing"
+    teaches "make-tooth-pointed-turning-pole"
+    teaches "make-jaw-block-maul"
+    teaches "make-borer-jaw-billhook"
+    min-proficiency 760
+    from how="chest" id="windfall-split-basket"
+    copies 2
+}
+
+item "Bark Cloth and Bracket" {
+    rarity "rare"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+
+book "Bark Cloth and Bracket" {
+    craft "tailoring"
+    teaches "make-bracket-plate-jacket"
+    min-proficiency 760
+    from how="chest" id="fallen-giant-seat-box"
+    copies 1
+}
+
+item "The Jar and the Hook" {
+    rarity "rare"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+
+book "The Jar and the Hook" {
+    craft "carpentry"
+    teaches "make-jar-keepers-rod"
+    teaches "make-sorting-board-plank"
+    teaches "make-hook-sign-panel"
+    min-proficiency 760
+    from how="quest" id="cords-for-the-baskets"
+}
+
+item "The Cord Bow" {
+    rarity "epic"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+
+book "The Cord Bow" {
+    craft "carpentry"
+    teaches "make-cord-strung-longbow"
+    min-proficiency 890
+    from how="find" id="The Mat"
+    copies 1
+}

@@ -1,0 +1,93 @@
+// Imported from content cards.
+// Drop Leech. A brown leech a hand long with a thin orange stripe down its back, that hangs by its tail from the underside of a frond over the track and will wait a season without a meal. It drops on the neck of whoever passes beneath, fastens and drinks, and does nothing else.
+
+world {
+    monster "Drop Leech" {
+        level 37
+        col-min 54100
+        col-max 55300
+        drop "Drop Leech Skin" chance=600 quantity=1
+        drop "Drop Leech Jaw" chance=220 quantity=1
+    }
+}
+
+battle {
+    cue "drop-leech-bead-on-the-frond-tip"
+    cue "drop-leech-tail-letting-go"
+    cue "drop-leech-body-swelling-at-the-neck"
+    cue "drop-leech-stripe-darkening"
+
+    // The leech lets go of the frond above the track and lands on the neck of the fighter beneath, its three-jawed mouth already shut on the skin.
+    ability "drop-leech-neck-drop" tags="melee skill pointed natural" {
+        intent "damage" "single"
+        phases startup=14 resolve=2 recovery=24
+        cost stamina=8
+        selector "enemy"
+        effect "damage" scale=1500 accuracy=4 channel="pierce" {
+            on-hit {
+                effect "drain" gauge="stamina" amount=20
+                effect "apply-status" "bleeding" ticks=56
+            }
+        }
+        telegraph at=0 cue="drop-leech-bead-on-the-frond-tip" specificity=1
+        telegraph at=8 cue="drop-leech-tail-letting-go" specificity=3
+        cooldown 100
+    }
+
+    // Hanging from the neck by its mouth it drinks, and the fighter's wind goes out of him while the bite keeps running.
+    ability "drop-leech-neck-drain" tags="melee skill pointed natural" {
+        intent "damage" "single"
+        phases startup=16 resolve=2 recovery=26
+        cost stamina=8
+        selector "enemy"
+        effect "damage" scale=1300 accuracy=2 channel="pierce" {
+            on-hit {
+                effect "drain" gauge="stamina" amount=30
+                effect "apply-status" "bleeding" ticks=80
+            }
+        }
+        telegraph at=0 cue="drop-leech-body-swelling-at-the-neck" specificity=2
+        telegraph at=10 cue="drop-leech-stripe-darkening" specificity=2
+    }
+
+    equipment "drop-leech-sucker" slot="jaws" natural=#true {
+        weapon family="leech-sucker" power=3 channel="pierce" penetration=60 hands=0
+        modifier stat="accuracy" kind="flat" amount=-47
+        grants "drop-leech-neck-drop"
+        grants "drop-leech-neck-drain"
+    }
+
+    equipment "drop-leech-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 1
+            protection "pierce" 1
+        }
+    }
+
+    // One frond bowed toward the track with a bead of wet on its tip, when its neighbours stand straight, is where it hangs. Every splitter of Underfern wears a collar of stiff cedar bark worn high, and a party without collars watches the fronds.
+    species "drop-leech" body="serpent" doctrine="skilled" bulk=120 tags="serpent ambusher" mirrors-monster="Drop Leech" {
+        attribute "might" 8
+        attribute "agility" 10
+        attribute "endurance" 14
+        attribute "perception" 9
+        attribute "experience" 20
+        attribute "will" 8
+        gauges "blood" "stamina" "shock" "poise"
+        natural "drop-leech-sucker"
+        natural "drop-leech-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "drop-leech-bead-on-the-frond-tip" "a bead of wet gathering on the tip of a bowed frond"
+    term "cue" "drop-leech-tail-letting-go" "the tail letting go of the underside of the frond"
+    term "cue" "drop-leech-body-swelling-at-the-neck" "the brown body swelling at the neck"
+    term "cue" "drop-leech-stripe-darkening" "the orange stripe darkening along the swollen back"
+    term "ability" "drop-leech-neck-drop" "neck drop"
+    term "ability" "drop-leech-neck-drain" "neck drain"
+    term "equipment" "drop-leech-sucker" "sucker"
+    term "species" "drop-leech" "drop leech" plural="drop leeches"
+}

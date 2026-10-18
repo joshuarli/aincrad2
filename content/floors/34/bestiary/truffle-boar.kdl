@@ -1,0 +1,93 @@
+// Imported from content cards.
+// Truffle Boar. A sounder of three that digs the fungus out of the litter in the groves and under the oaks, with yellow dust on the snouts and neat cups left behind in a row with puffball skins in them. What they root up is not always food.
+
+world {
+    monster "Truffle Boar" {
+        level 38
+        col-min 56800
+        col-max 58400
+        drop "Boar Bristle" chance=550 quantity=1
+        drop "Digging Tusk" chance=230 quantity=1
+    }
+}
+
+battle {
+    cue "truffle-boar-snout-in-the-litter"
+    cue "truffle-boar-cord-lifting"
+    cue "truffle-boar-skin-on-the-tusks"
+
+    // A cord torn up by the roots with the tusks and flicked across the party's ankles, closing on whatever it lands on.
+    ability "truffle-boar-cord-flick" tags="melee heavy pointed natural" {
+        intent "damage" "control" "single"
+        phases startup=24 resolve=2 recovery=38
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=2500 channel="pierce" {
+            on-hit {
+                effect "apply-status" "netted" ticks=48
+            }
+        }
+        telegraph at=0 cue="truffle-boar-snout-in-the-litter" specificity=1
+        telegraph at=14 cue="truffle-boar-cord-lifting" specificity=3
+        interrupt by="stagger"
+        cooldown 300
+    }
+
+    // A puffball rooted up whole and thrown with the head, bursting on the first fighter it meets and fogging the breath of those beside him.
+    ability "truffle-boar-puffball-toss" tags="melee heavy blunt natural" {
+        intent "damage" "single"
+        phases startup=22 resolve=2 recovery=36
+        cost stamina=12
+        selector "enemy"
+        effect "damage" scale=2400 accuracy=-2 channel="blunt" {
+            on-hit {
+                effect "apply-status" "dust-choked" ticks=150
+            }
+        }
+        telegraph at=0 cue="truffle-boar-snout-in-the-litter" specificity=1
+        telegraph at=12 cue="truffle-boar-skin-on-the-tusks" specificity=3
+        interrupt by="stagger"
+        cooldown 200
+    }
+
+    equipment "truffle-boar-tusks" slot="jaws" natural=#true {
+        weapon family="boar-tusk" power=4 channel="pierce" penetration=40 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "truffle-boar-cord-flick"
+        grants "truffle-boar-puffball-toss"
+    }
+
+    equipment "truffle-boar-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 2
+            protection "pierce" 2
+            protection "blunt" 2
+        }
+    }
+
+    // Neat cups in the litter in a row with puffball skins in them, and yellow dust on a snout, mean a sounder is near. Watch the tusks: a cord or a puffball on them is about to be thrown, and the fight is also with the fungus they turn.
+    species "truffle-boar" body="boar" doctrine="mob" bulk=800 tags="beast boar packhunter" mirrors-monster="Truffle Boar" {
+        attribute "might" 12
+        attribute "agility" 8
+        attribute "endurance" 13
+        attribute "perception" 12
+        attribute "experience" 20
+        attribute "will" 7
+        gauges "blood" "stamina" "shock" "poise"
+        natural "truffle-boar-tusks"
+        natural "truffle-boar-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "truffle-boar-snout-in-the-litter" "the snout buried to the eyes in the litter"
+    term "cue" "truffle-boar-cord-lifting" "a black cord lifting out of the litter on a tusk"
+    term "cue" "truffle-boar-skin-on-the-tusks" "a puffball skin hanging from the tusks"
+    term "ability" "truffle-boar-cord-flick" "cord flick"
+    term "ability" "truffle-boar-puffball-toss" "puffball toss"
+    term "equipment" "truffle-boar-tusks" "tusks"
+    term "species" "truffle-boar" "truffle boar" plural="truffle boars"
+}

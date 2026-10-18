@@ -451,3 +451,12 @@ zone-state "soft"
 zone-state "broken"
 zone-state "dim"
 zone-state "high"
+zone-state "ice" status="off-balance"
+zone-state "firedamp"
+
+// Fire in firedamp leaves burning ground.
+reaction state="firedamp" channel="fire" becomes="burning-ground" {
+    effect "apply-status" "burning" ticks=60
+}
+
+zone-state "mist"

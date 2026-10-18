@@ -1,0 +1,659 @@
+pack "world"
+
+item "Table Cap" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Table Cap" {
+    group "mushroom"
+    from how="forage" id="The Cap Groves"
+    raw-risk "food-poisoned"
+    season "autumn"
+}
+
+find "Table Cap" {
+    location "The Cap Groves"
+    hours 0 23
+    after "rain"
+    rule "fills-more" amount=3
+}
+
+item "Windfall Puffball" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Windfall Puffball" {
+    group "mushroom"
+    from how="forage" id="The Fallen Giant"
+    raw-risk "food-poisoned"
+    season "autumn"
+}
+
+find "Windfall Puffball" {
+    location "The Fallen Giant"
+    hours 7 18
+    rule "sound-sleep" condition="sound-sleep"
+}
+
+item "Log Oyster" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Log Oyster" {
+    group "mushroom"
+    from how="forage" id="The Trunk Road"
+    raw-risk "food-poisoned"
+}
+
+find "Log Oyster" {
+    location "The Trunk Road"
+    hours 0 23
+    rule "settles-stomach"
+}
+
+item "Honey Stalk" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Honey Stalk" {
+    group "mushroom"
+    from how="forage" id="The Windfall"
+    raw-risk "violent-sickness" chance=500
+    prepare "boil"
+    season "autumn"
+}
+
+item "Rust Tuft" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Rust Tuft" {
+    group "mushroom"
+    from how="forage" id="The Windfall"
+    season "autumn"
+}
+
+find "Honey Stalk" {
+    location "The Windfall"
+    hours 0 23
+    after "rain"
+    rule "warms" amount=240 condition="warmed-through"
+    look-alike "Rust Tuft" cooked-as="Rust Tuft Fry" difficulty=560 chance=350 harm="poisoning" trained="Honey Stalk grows in a clump on one log with a ring on the stem and a pale spore print; Rust Tuft grows in a clump on the same logs with no ring on the stem and a print the colour of rust."
+}
+
+item "Knoll Bolete" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Knoll Bolete" {
+    group "mushroom"
+    from how="forage" id="The Cap Groves"
+    raw-risk "food-poisoned"
+    season "autumn"
+}
+
+item "Bloodpore" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Bloodpore" {
+    group "mushroom"
+    from how="forage" id="The Cap Groves"
+    season "autumn"
+}
+
+find "Knoll Bolete" {
+    location "The Cap Groves"
+    hours 0 23
+    after "rain"
+    rule "steadies-nerve" condition="steadied"
+    look-alike "Bloodpore" cooked-as="Bloodpore Fry" difficulty=580 chance=350 harm="violent-sickness" trained="Knoll Bolete has pale pores that stay pale when the flesh is cut; Bloodpore has red pores and a flesh that turns blue the moment it is cut."
+}
+
+item "Knoll Truffle" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Knoll Truffle" {
+    group "mushroom"
+    from how="forage" id="The Cap Groves"
+}
+
+item "Knoll Earthball" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Knoll Earthball" {
+    group "mushroom"
+    from how="forage" id="The Cap Groves"
+}
+
+find "Knoll Truffle" {
+    location "The Cap Groves"
+    hours 5 10
+    rule "loosens-tongue"
+    look-alike "Knoll Earthball" cooked-as="Earthball Shavings" difficulty=600 chance=350 harm="food-poisoned" trained="Knoll Truffle is warty and brown outside and marbled white inside, and smells strongly of itself; Knoll Earthball is smooth and pale outside and purple-black inside all through, and smells of nothing."
+}
+
+item "Knoll Acorn" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Knoll Acorn" {
+    group "grain"
+    from how="forage" id="The Cap Groves"
+    raw-risk "food-poisoned"
+    prepare "soak"
+    season "autumn"
+}
+
+find "Knoll Acorn" {
+    location "The Cap Groves"
+    hours 0 23
+    rule "keeps-walking" amount=240 condition="long-stride"
+}
+
+item "Moss Garlic" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Moss Garlic" {
+    group "greens"
+    from how="forage" id="The Trunk Road"
+}
+
+item "Moss Lily" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Moss Lily" {
+    group "greens"
+    from how="forage" id="The Trunk Road"
+}
+
+find "Moss Garlic" {
+    location "The Trunk Road"
+    hours 0 23
+    rule "sharpens-notice" amount=200 condition="keen-notice"
+    look-alike "Moss Lily" cooked-as="Moss Lily Salad" difficulty=540 chance=350 harm="violent-sickness" trained="Moss Garlic has flat leaves in sheets that smell of garlic when one is bruised, and a white globe of flower; Moss Lily has the same leaf with a narrow fold along its length, no smell at all, and a single nodding bell."
+}
+
+item "Gap Raspberry" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Gap Raspberry" {
+    group "fruit"
+    from how="forage" id="The Noon Lane"
+    season "summer"
+}
+
+find "Gap Raspberry" {
+    location "The Noon Lane"
+    hours 8 20
+    weather "clear"
+    rule "eases-homesick"
+}
+
+item "Garlic Moss Salad" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Garlic Moss Salad" {
+    savour "greens"
+    price 18
+}
+
+fare-rule "Garlic Moss Salad" {
+    rule "sharpens-notice" amount=200 condition="keen-notice"
+}
+
+recipe "garlic-moss-salad" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Garlic Moss Salad" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Moss Garlic" 2
+    ingredient "Cooking Oil" 1
+    servings 2
+}
+
+item "Gap Raspberry Handful" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Gap Raspberry Handful" {
+    savour "sweet"
+    price 18
+}
+
+fare-rule "Gap Raspberry Handful" {
+    rule "eases-homesick"
+}
+
+recipe "gap-raspberry-handful" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Gap Raspberry Handful" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Gap Raspberry" 2
+    servings 2
+}
+
+item "Oyster Shelf Fry" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Oyster Shelf Fry" {
+    savour "greens"
+    price 18
+}
+
+fare-rule "Oyster Shelf Fry" {
+    rule "fills-more" amount=2
+}
+
+recipe "oyster-shelf-fry" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Oyster Shelf Fry" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Log Oyster" 1
+    ingredient "Cooking Oil" 1
+    servings 2
+}
+
+item "Dried Bolete Slices" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Dried Bolete Slices" {
+    savour "greens"
+    price 18
+}
+
+fare-rule "Dried Bolete Slices" {
+    rule "keeps-walking" amount=240 condition="long-stride"
+}
+
+recipe "dried-bolete-slices" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Dried Bolete Slices" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Knoll Bolete" 1
+    ingredient "Salt" 1
+    servings 2
+}
+
+item "Acorn Porridge" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Acorn Porridge" {
+    savour "grain"
+    price 18
+}
+
+fare-rule "Acorn Porridge" {
+    rule "warms" amount=240 condition="warmed-through"
+}
+
+recipe "acorn-porridge" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Acorn Porridge" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Knoll Acorn" 1
+    ingredient "Salt" 1
+    step "soak"
+    servings 2
+}
+
+item "Shaved Truffle" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Shaved Truffle" {
+    savour "greens"
+    price 18
+}
+
+fare-rule "Shaved Truffle" {
+    rule "loosens-tongue"
+}
+
+recipe "shaved-truffle" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Shaved Truffle" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Knoll Truffle" 1
+    servings 2
+}
+
+item "Puffball Steak" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Puffball Steak" {
+    savour "greens"
+    price 18
+}
+
+fare-rule "Puffball Steak" {
+    rule "sound-sleep" condition="sound-sleep"
+}
+
+recipe "puffball-steak" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Puffball Steak" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Windfall Puffball" 1
+    ingredient "Cooking Oil" 1
+    servings 2
+}
+
+item "Table Cap Chips" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Table Cap Chips" {
+    savour "greens"
+    price 18
+}
+
+fare-rule "Table Cap Chips" {
+    rule "steadies-nerve" condition="steadied"
+}
+
+recipe "table-cap-chips" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Table Cap Chips" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Table Cap" 1
+    ingredient "Salt" 1
+    servings 2
+}
+
+item "Honey Stalk Broth" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Honey Stalk Broth" {
+    savour "greens"
+    price 18
+}
+
+fare-rule "Honey Stalk Broth" {
+    rule "warms" amount=240 condition="warmed-through"
+}
+
+recipe "honey-stalk-broth" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Honey Stalk Broth" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Honey Stalk" 1
+    ingredient "Salt" 1
+    step "boil"
+    servings 2
+}
+
+item "Moss Garlic Water" {
+    rarity "uncommon"
+    kind "drink"
+    buy-price 18
+    sell-price 3
+}
+
+drink "Moss Garlic Water" {
+    kind "soft"
+    strength 0
+}
+
+fare-rule "Moss Garlic Water" {
+    rule "settles-stomach"
+}
+
+recipe "moss-garlic-water" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Moss Garlic Water" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Moss Garlic" 1
+    servings 2
+}
+
+item "Rust Tuft Fry" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Rust Tuft Fry" {
+    savour "greens"
+    price 18
+}
+
+recipe "rust-tuft-fry" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Rust Tuft Fry" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Rust Tuft" 1
+    ingredient "Cooking Oil" 1
+    servings 2
+}
+
+item "Bloodpore Fry" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Bloodpore Fry" {
+    savour "greens"
+    price 18
+}
+
+recipe "bloodpore-fry" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Bloodpore Fry" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Bloodpore" 1
+    ingredient "Cooking Oil" 1
+    servings 2
+}
+
+item "Earthball Shavings" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Earthball Shavings" {
+    savour "greens"
+    price 18
+}
+
+recipe "earthball-shavings" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Earthball Shavings" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Knoll Earthball" 1
+    servings 2
+}
+
+item "Moss Lily Salad" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Moss Lily Salad" {
+    savour "greens"
+    price 18
+}
+
+recipe "moss-lily-salad" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Moss Lily Salad" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Moss Lily" 1
+    ingredient "Cooking Oil" 1
+    servings 2
+}
+
+creature-taste "Dead-Wood Tusker" {
+    loves "Cap Grub Bait" does="stops-to-eat"
+    hates "Black Pepper" does="driven-off"
+    note "A tusker that has worked a log all night will stop for a grub held out on the flat of a hand and grunt over it as it grunts over the ones in the wood. Pepper in the air makes it throw up its head and back out of the litter."
+}
+
+creature-taste "Truffle Boar" {
+    loves "Knoll Truffle" does="stops-to-eat"
+    hates "Vinegar" does="driven-off"
+    note "A sounder digging in the groves will leave the cups it was making for a truffle rolled in front of the first boar, and the three stand over it. The sour of vinegar on the air turns them from the ground they were working."
+}
+
+creature-taste "Windfall Wolf" {
+    loves "Venison" does="leaves-fight"
+    hates "Black Pepper" does="driven-off"
+    note "A wolf on a trunk-top will leave a fight for a haunch thrown wide along the log and go after it with the others behind. Pepper on the bark sends the pack down the far side and into the litter."
+}
+
+creature-taste "Hollow Bat" {
+    loves "Log Gnat Bait" does="stops-to-eat"
+    hates "Vinegar" does="driven-off"
+    note "A bat coming out of its trunk at dusk takes a gnat larva from a thrown pinch as it takes one on the wing, and turns for the rest. Vinegar poured at the mouth of a hollow sends the whole roost out of the far end."
+}
+
+creature-taste "Cone Ape" {
+    loves "Knoll Acorn" does="leaves-fight"
+    hates "Black Pepper" does="enraged"
+    note "A young ape at the head of a flight forgets the cone in its hand for an acorn rolled up the step and goes after it, since it has found nothing else like one on the stair. Pepper in its nose sends it wild, throwing at whatever stands."
+}
+
+creature-taste "Stair Wolf" {
+    loves "Field Hare" does="leaves-fight"
+    hates "Vinegar" does="driven-off"
+    note "A wolf waiting at the turn of a stair will leave the file for a hare dropped on the landing and carry it out of sight round the turn. The sour of vinegar on the tread makes it go back up the flight."
+}
+
+creature-taste "Log Borer" {
+    loves "Log Oyster" does="stops-to-eat"
+    hates "Black Pepper" does="driven-off"
+    note "A borer in a trunk comes to the face of the wood for an oyster shelf pushed against the bark, and eats it where it is held. Pepper dusted on the bark sends it back along its gallery, ticking."
+}
+
+gift-rule "Gap Raspberry" {
+    welcome "sociability" 0
+}
+
+gift-rule "Rust Tuft" {
+    slight "sociability" 0
+}

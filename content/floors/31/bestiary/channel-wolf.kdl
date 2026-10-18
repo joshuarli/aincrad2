@@ -1,0 +1,89 @@
+// Imported from content cards.
+// Channel Wolf. A lean grey-brown wolf that runs in fours and drives the moose herds from bar to bar, since a calf on a bar is a calf cut off by the next channel. Met on a bar, it comes along the water's edge from both sides at once.
+
+world {
+    monster "Channel Wolf" {
+        level 35
+        col-min 48900
+        col-max 50300
+        drop "Channel Wolf Pelt" chance=600 quantity=1
+        drop "Channel Wolf Fang" chance=230 quantity=1
+    }
+}
+
+battle {
+    cue "channel-wolf-grey-back-along-the-bank"
+    cue "channel-wolf-haunches-gathering-at-the-water"
+
+    // A wolf that has run the bank beside a fighter turns in at the ford and takes him at the thigh from the water's edge, and he goes into the channel with the wet to his waist.
+    ability "channel-wolf-ford-lunge" tags="melee heavy pointed natural" {
+        intent "damage" "single"
+        phases startup=22 resolve=2 recovery=38
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=2500 channel="pierce" {
+            on-hit {
+                effect "apply-status" "soaked" ticks=72
+            }
+        }
+        telegraph at=0 cue="channel-wolf-grey-back-along-the-bank" specificity=1
+        telegraph at=12 cue="channel-wolf-haunches-gathering-at-the-water" specificity=2
+        interrupt by="stagger"
+        cooldown 320
+    }
+
+    // The wolf goes by at a run along the edge of the channel and snaps at the back of a leg as it passes.
+    ability "channel-wolf-edge-run" tags="melee skill pointed natural" {
+        intent "damage" "single"
+        phases startup=10 resolve=1 recovery=22
+        cost stamina=8
+        selector "enemy"
+        effect "damage" scale=1400 channel="pierce" {
+            on-hit {
+                effect "apply-status" "hamstrung" ticks=56
+            }
+        }
+        interrupt by="stagger"
+        cooldown 70
+    }
+
+    equipment "channel-wolf-fangs" slot="jaws" natural=#true {
+        weapon family="channel-wolf-fangs" power=5 channel="pierce" penetration=110 hands=0
+        modifier stat="accuracy" kind="flat" amount=-49
+        grants "channel-wolf-ford-lunge"
+        grants "channel-wolf-edge-run"
+    }
+
+    equipment "channel-wolf-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 2
+            protection "pierce" 2
+            protection "blunt" 1
+        }
+    }
+
+    // They come in threes and fours, and the snap at the water's edge leaves a fighter soaked and slow on his feet. Fight with your back to dry gravel and not to the water, and take the wolves on the weaker side one at a time.
+    species "channel-wolf" body="quadruped" doctrine="wolf-pack" bulk=700 tags="beast quadruped packhunter" mirrors-monster="Channel Wolf" {
+        attribute "might" 13
+        attribute "agility" 16
+        attribute "endurance" 13
+        attribute "perception" 15
+        attribute "experience" 20
+        attribute "will" 12
+        gauges "blood" "stamina" "shock" "poise"
+        natural "channel-wolf-fangs"
+        natural "channel-wolf-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "channel-wolf-grey-back-along-the-bank" "a grey back running along the edge of the channel"
+    term "cue" "channel-wolf-haunches-gathering-at-the-water" "the haunches gathering at the water's edge"
+    term "ability" "channel-wolf-ford-lunge" "ford lunge"
+    term "ability" "channel-wolf-edge-run" "edge run"
+    term "equipment" "channel-wolf-fangs" "fangs"
+    term "species" "channel-wolf" "channel wolf" plural="channel wolves"
+}

@@ -609,7 +609,7 @@ mod tests {
         assert!(kept.iter().all(|path| !path.starts_with("floors/11/") && !path.starts_with("rules/")), "{kept:?}");
         let paths: Vec<&str> = imported.files.iter().map(|file| file.path.as_str()).filter(|path| path.starts_with("floors/11/")).collect();
         assert_eq!(paths, ["floors/11/bestiary/trembling-elk.kdl", "floors/11/boss.kdl", "floors/11/field-boss.kdl", "floors/11/gear.kdl", "floors/11/labyrinth.kdl", "floors/11/stock.kdl", "floors/11/world.kdl"]);
-        assert!(dir.join("floors/11/town.kdl").is_file() && dir.join("rules/statuses/chilled.kdl").is_file(), "what is written by hand stays, and the shared part is written beside it");
+        assert!(dir.join("floors/11/town.kdl").is_file() && dir.join("rules/statuses/example-chilled.kdl").is_file(), "what is written by hand stays, and the shared part is written beside it");
         crate::import::tests::builds(&dir, "1 2 3 4 5 6 7 8 9 10 11");
         let world = a2_cardinal::compile(&dir).unwrap();
         let place = |name: &str| world.locations.iter().find(|def| def.name == name).unwrap_or_else(|| panic!("the place {name}")).id;

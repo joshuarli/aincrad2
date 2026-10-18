@@ -1,0 +1,8 @@
+{
+  "part": "shared",
+  "cards": [
+    {"card": "weapon-type", "id": "langur-hands", "name": "langur hands", "plural": "langur hands", "hands": 1, "reach": "short", "channels": ["blunt"], "identity": "Long-fingered hands that grip a pole as readily as a fighter: a grab and a cuff, and then the hands are somewhere else.", "basic_move": "langur-cuff", "moves": ["langur-cuff", "langur-hands-break-off"], "first_floor": 49},
+    {"card": "move", "id": "langur-cuff", "name": "grab and cuff", "known_as": null, "user": "langur-hands", "kind": "basic", "channel": "blunt", "damage": 1000, "accuracy": 2, "startup": 9, "active": 2, "recovery": 16, "stamina": 6, "cooldown": 0, "aimable": false, "area": false, "min_proficiency": 0, "interruptible": false, "effects": [], "tells": [], "lookalike_of": null, "verbs": ["cuffed", "caught and struck", "clouted"], "description": "A hand fastened on a sleeve or a strap and the other brought round open against the side of the head."},
+    {"card": "move", "id": "langur-hands-break-off", "name": "swing clear along the pole", "known_as": null, "user": "langur-hands", "kind": "utility", "channel": null, "damage": 0, "accuracy": 0, "startup": 3, "active": 1, "recovery": 12, "stamina": 4, "cooldown": 90, "aimable": false, "area": false, "min_proficiency": 0, "interruptible": false, "effects": [{"effect": "apply-status", "status": "dodging", "ticks": 60, "on_self": true, "chance": 1000}], "tells": [], "lookalike_of": null, "verbs": [], "description": "The langur lets go and swings out along the nearest pole, wire or branch, and hangs there out of reach until it chooses to come again."}
+  ]
+}

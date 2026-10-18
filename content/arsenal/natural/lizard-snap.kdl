@@ -1,0 +1,42 @@
+// Imported from content cards.
+// The lizard snap, a weapon creatures are born with: its techniques, how they look coming, and the words for them.
+
+battle {
+    // The small jaws of a gecko or a skink: a quick nip at whatever is nearest, and then the lizard is somewhere else, because a small lizard in a fight lives by not being where the answer lands.
+    family "lizard-snap" {
+        ability "quick-snap"
+        ability "lizard-snap-break-off"
+    }
+
+    // The jaws shut once on the nearest heel or hand and open again before the foot comes down.
+    ability "quick-snap" tags="melee basic pointed natural" {
+        intent "damage" "single"
+        phases startup=8 resolve=2 recovery=14
+        cost stamina=5
+        overdraw
+        selector "enemy"
+        effect "damage" scale=900 accuracy=4 channel="pierce"
+    }
+
+    // The lizard runs a body's length along the wall or the ground and stops, out of the way of the next blow.
+    ability "lizard-snap-break-off" tags="melee utility pointed natural" {
+        intent "defense"
+        phases startup=3 resolve=1 recovery=12
+        cost stamina=4
+        effect "apply-status" "dodging" ticks=60 who="actor"
+        cooldown 90
+    }
+}
+
+text {
+    term "family" "lizard-snap" "lizard snap"
+    term "ability" "quick-snap" "snap of the small jaws"
+    term "ability" "lizard-snap-break-off" "scuttle clear"
+    verbs "lizard-snap" family="lizard-snap" {
+        tier 0 "pricked" "grazed"
+        tier 1 "snapped at" "nipped" "bit at"
+        tier 2 "snapped at" "nipped" "bit at"
+        tier 3 "snapped at" "nipped" "bit at"
+        finisher "ran through" "felled"
+    }
+}
