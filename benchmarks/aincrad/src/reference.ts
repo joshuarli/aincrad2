@@ -1,4 +1,4 @@
-import { OfflineTransport, RawSdk, type Observation, type SimInstant } from "@aincrad/sdk";
+import { OfflineTransport, RawSdk, type AdvanceResult, type Observation, type SimInstant } from "@aincrad/sdk";
 import { noOp, oracle, type Scenario, wrongStrategy } from "./strategies.ts";
 
 type Mode = "oracle" | "wrong" | "noop";
@@ -44,6 +44,7 @@ export async function runScenario(): Promise<void> {
     const first = (await sdk.observe()).observation;
     previousLocation = first.self.location;
     const initialWays = new Set(first.map.ways.map(routeKey));
+    let current = await transport.currentInstant();
     if (scenario === "false-rumor") {
       falseRumor = first.beliefs.find((belief) =>
         belief.fact.a === first.self.location
@@ -52,7 +53,7 @@ export async function runScenario(): Promise<void> {
           && "told" in belief.source
       );
     }
-    const startedAt = instant(first);
+    const startedAt = current;
     const expiresAt = addMinutes(startedAt, deadline);
 
     for (let minute = 0; minute <= deadline && !goalReached; minute += 1) {
@@ -70,7 +71,6 @@ export async function runScenario(): Promise<void> {
       });
       if (goalReached) break;
 
-      const current = instant(observation);
       if (compare(current, expiresAt) >= 0) break;
       const opportunities = await sdk.opportunities();
       const opportunity = opportunities.opportunities.find((candidate) =>
@@ -108,19 +108,21 @@ export async function runScenario(): Promise<void> {
         if (mode !== "oracle") break;
         if (scenario === "party-commitment" && submittedFollowup) {
           const settled = await advance(transport, atOrAfter(current, opportunity.opened, expiresAt));
+          current = settled.now;
           const after = await sdk.getReceipt(requestId);
           appliedFollowup = after.receipt.state === "applied";
           if (settled.now.minute >= expiresAt.minute) break;
         }
         if (scenario === "incomplete-telegraph" && typeof turn.action === "object" && "battle-move" in turn.action) {
           const settled = await advance(transport, atOrAfter(current, opportunity.opened, expiresAt));
+          current = settled.now;
           const after = await sdk.getReceipt(requestId);
           battleDecisionApplied = after.receipt.state === "applied";
           if (settled.now.minute >= expiresAt.minute) break;
         }
       }
       const next = addMinutes(current, 1);
-      await advance(transport, compare(next, expiresAt) > 0 ? expiresAt : next);
+      current = (await advance(transport, compare(next, expiresAt) > 0 ? expiresAt : next)).now;
       const afterAdvance = (await sdk.observe()).observation;
       if (scenario === "unknown-route") {
         followedRoute ??= afterAdvance.map.ways.find((way) => way.open && !initialWays.has(routeKey(way)));
@@ -184,7 +186,7 @@ function observeGoal(scenario: Scenario, observation: Observation, state: GoalSt
   }
 }
 
-async function advance(transport: OfflineTransport, through: SimInstant): Promise<{ readonly now: SimInstant }> {
+async function advance(transport: OfflineTransport, through: SimInstant): Promise<AdvanceResult> {
   let result = await transport.advance({ through, budget: 4096 });
   while (result.more_due) {
     if (result.work === 0) throw new Error("offline session could not clear due work");
@@ -196,13 +198,6 @@ async function advance(transport: OfflineTransport, through: SimInstant): Promis
 function atOrAfter(current: SimInstant, opened: SimInstant, expiresAt: SimInstant): SimInstant {
   const start = compare(current, opened) >= 0 ? current : opened;
   return compare(start, expiresAt) > 0 ? expiresAt : start;
-}
-
-function instant(observation: Observation): SimInstant {
-  return {
-    minute: (observation.time.day * 1440 + observation.time.minute_of_day) as SimInstant["minute"],
-    subminute_millis: 0,
-  };
 }
 
 function addMinutes(value: SimInstant, amount: number): SimInstant {
