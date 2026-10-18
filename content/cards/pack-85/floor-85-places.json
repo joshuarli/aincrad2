@@ -38,7 +38,9 @@
         }
       ],
       "encounters_per_hour": 2,
-      "chests": [],
+      "chests": [
+        "blowhole-foot-thudding-chamber-box"
+      ],
       "holds": "The way on is the stair in the one chamber whose wall thuds under the hand with the heave; the other five are dead."
     },
     {
@@ -78,7 +80,9 @@
         }
       ],
       "encounters_per_hour": 2,
-      "chests": [],
+      "chests": [
+        "spray-ledges-bare-grey-box"
+      ],
       "holds": "The way on is behind the one ledge whose wall is bare grey, where every other is rimed white."
     },
     {
@@ -118,7 +122,9 @@
         }
       ],
       "encounters_per_hour": 2,
-      "chests": [],
+      "chests": [
+        "the-dust-stair-amber-flue-box"
+      ],
       "holds": "The way on is up the one flue that opens upward, where kindlers lie scattered in the dust and the dust under each has gone amber."
     },
     {

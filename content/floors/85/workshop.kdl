@@ -119,7 +119,7 @@ world {
         sell-price 0
     }
 
-    item "Draw-Felt Cap" {
+    item "Slit-Shell Goggles" {
         rarity "common"
         kind "armor"
         armor-slot "head"
@@ -147,6 +147,642 @@ world {
         durability 400
         buy-price 0
         sell-price 0
+    }
+
+    key "Coconut Crab's Claw Tip" {
+        from how="drop" id="Coconut Crab"
+        harvest part="forelegs" state="broken"
+        chance 300
+    }
+
+    key "Tropicbird's Streamer" {
+        from how="drop" id="Reef Tropicbird"
+        harvest part="body" state="broken"
+        chance 300
+    }
+
+    key "Blade Snail's Spiral" {
+        from how="drop" id="Blade Snail"
+        harvest part="shell" state="broken"
+        chance 300
+    }
+
+    key "Turf Beetle's Head-Horn" {
+        from how="drop" id="Turf Beetle"
+        harvest part="head" state="broken"
+        chance 300
+    }
+
+    key "Pit Midge's Brood-Cluster" {
+        from how="drop" id="Pit Midge"
+        harvest part="front" state="broken"
+        chance 300
+    }
+
+    key "Old Grazer's Hind Plate" {
+        from how="boss-part" id="The Old Grazer"
+        harvest part="hindlegs" state="broken"
+        chance 1000
+    }
+
+    key "Elder Crab's Great Claw" {
+        from how="boss-part" id="The Elder Crab"
+        harvest part="forelegs" state="broken"
+        chance 1000
+    }
+
+    item "Black Milkfish's Scale" {
+        rarity "epic"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Black Milkfish's Scale" {
+        from how="fish" id="The Old Pits"
+        chance 1000
+    }
+
+    item "Crown Cusk's Barb" {
+        rarity "epic"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Crown Cusk's Barb" {
+        from how="fish" id="The Under-Flat"
+        chance 1000
+    }
+
+    item "Thudding Wall-Slab" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Thudding Wall-Slab" {
+        from how="chest" id="blowhole-foot-thudding-chamber-box"
+        chance 1000
+    }
+
+    item "Bare Ledge Flake" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Bare Ledge Flake" {
+        from how="chest" id="spray-ledges-bare-grey-box"
+        chance 1000
+    }
+
+    item "Amber Flue-Cake" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Amber Flue-Cake" {
+        from how="chest" id="the-dust-stair-amber-flue-box"
+        chance 1000
+    }
+
+    item "Polished Dome Scoop" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Polished Dome Scoop" {
+        from how="quest" id="shell-for-the-polishing-bench"
+        chance 1000
+    }
+
+    recipe "shape-pit-pole-haft" {
+        craft "carpentry"
+        station "bench"
+        tier "uncommon"
+        makes-part "haft" qty=1
+        difficulty 640
+        minutes 160
+        fuel "wood" 189
+        part "fittings" 1
+        in-book "Pole and Skewer"
+    }
+
+    recipe "fit-rake-fittings" {
+        craft "smithing"
+        station "forge"
+        tier "uncommon"
+        makes-part "fittings" qty=1
+        difficulty 640
+        minutes 60
+        fuel "metal" 283
+        in-book "Rake and Chisel"
+    }
+
+    recipe "make-dead-wood-pole" {
+        craft "carpentry"
+        station "bench"
+        tier "common"
+        makes "Dead-Wood Pole" qty=1
+        difficulty 460
+        minutes 110
+        fuel "wood" 649
+        fuel "hide" 107
+        part "haft" 1
+        part "grip" 1
+        in-book "Pole and Skewer"
+    }
+
+    recipe "make-chisel-head-knife" {
+        craft "smithing"
+        station "forge"
+        tier "common"
+        makes "Chisel-Head Knife" qty=1
+        difficulty 460
+        minutes 110
+        fuel "metal" 640
+        fuel "bone" 107
+        part "grip" 1
+        in-book "Rake and Chisel"
+    }
+
+    recipe "make-cone-sling" {
+        craft "carpentry"
+        station "bench"
+        tier "uncommon"
+        makes "Cone-Sling" qty=1
+        difficulty 640
+        minutes 160
+        fuel "fibre" 614
+        fuel "bone" 214
+        part "fittings" 1
+        in-book "Pole and Skewer"
+    }
+
+    recipe "make-peg-head-mace" {
+        craft "smithing"
+        station "forge"
+        tier "uncommon"
+        makes "Peg-Head Mace" qty=1
+        difficulty 640
+        minutes 160
+        fuel "metal" 760
+        fuel "bone" 214
+        part "grip" 1
+        in-book "Rake and Chisel"
+    }
+
+    recipe "make-skewer-tipped-spear" {
+        craft "carpentry"
+        station "bench"
+        tier "uncommon"
+        makes "Skewer-Tipped Spear" qty=1
+        difficulty 640
+        minutes 160
+        fuel "wood" 760
+        fuel "bone" 214
+        part "haft" 1
+        in-book "Pole and Skewer"
+    }
+
+    recipe "make-shell-faced-felt-coat" {
+        craft "tailoring"
+        station "curing-rack"
+        tier "common"
+        makes "Shell-Faced Felt Coat" qty=1
+        difficulty 460
+        minutes 110
+        fuel "fibre" 740
+        fuel "hide" 120
+        part "fittings" 1
+        in-book "Felt and Shell"
+    }
+
+    recipe "make-slit-shell-goggles" {
+        craft "tailoring"
+        station "loom"
+        tier "common"
+        makes "Slit-Shell Goggles" qty=1
+        difficulty 460
+        minutes 110
+        fuel "fibre" 440
+        fuel "hide" 120
+        in-book "Felt and Shell"
+    }
+
+    recipe "make-monitor-soled-felt-boots" {
+        craft "tailoring"
+        station "loom"
+        tier "uncommon"
+        makes "Monitor-Soled Felt Boots" qty=1
+        difficulty 640
+        minutes 160
+        fuel "hide" 700
+        fuel "fibre" 260
+        part "fittings" 1
+        in-book "Felt and Shell"
+    }
+
+    recipe "make-dome-plate-round" {
+        craft "tailoring"
+        station "loom"
+        tier "uncommon"
+        makes "Dome-Plate Round" qty=1
+        difficulty 640
+        minutes 160
+        fuel "fibre" 700
+        fuel "bone" 260
+        part "fittings" 1
+        in-book "Felt and Shell"
+    }
+
+    item "Shell-Top Trestle" {
+        rarity "uncommon"
+        kind "furnishing"
+        buy-price 0
+        sell-price 0
+    }
+
+    furnishing "Shell-Top Trestle" {
+        kind "table"
+        comfort 2
+    }
+
+    recipe "make-shell-top-trestle" {
+        craft "carpentry"
+        station "bench"
+        tier "uncommon"
+        makes "Shell-Top Trestle" qty=1
+        difficulty 640
+        minutes 160
+        fuel "wood" 823
+        fuel "fibre" 118
+        part "fittings" 1
+        in-book "Pole and Skewer"
+    }
+
+    item "Shell-Cup Lamp" {
+        rarity "uncommon"
+        kind "furnishing"
+        buy-price 0
+        sell-price 0
+    }
+
+    furnishing "Shell-Cup Lamp" {
+        kind "lamp"
+        comfort 1
+    }
+
+    recipe "make-shell-cup-lamp" {
+        craft "smithing"
+        station "forge"
+        tier "uncommon"
+        makes "Shell-Cup Lamp" qty=1
+        difficulty 640
+        minutes 160
+        fuel "metal" 823
+        fuel "bone" 118
+        part "fittings" 1
+        in-book "Rake and Chisel"
+    }
+
+    item "Slab-Face Shelf" {
+        rarity "rare"
+        kind "furnishing"
+        buy-price 0
+        sell-price 0
+    }
+
+    furnishing "Slab-Face Shelf" {
+        kind "shelf"
+        comfort 2
+    }
+
+    recipe "make-slab-face-shelf" {
+        craft "carpentry"
+        station "bench"
+        tier "rare"
+        makes "Slab-Face Shelf" qty=1
+        difficulty 840
+        minutes 270
+        fuel "wood" 972
+        fuel "fibre" 162
+        part "fittings" 1
+        key "Thudding Wall-Slab" 1
+        in-book "Streamer and Scale"
+    }
+
+    item "Flake-Shade Lamp-Stand" {
+        rarity "rare"
+        kind "furnishing"
+        buy-price 0
+        sell-price 0
+    }
+
+    furnishing "Flake-Shade Lamp-Stand" {
+        kind "lamp"
+        comfort 2
+    }
+
+    recipe "make-flake-shade-lamp-stand" {
+        craft "smithing"
+        station "forge"
+        tier "rare"
+        makes "Flake-Shade Lamp-Stand" qty=1
+        difficulty 840
+        minutes 270
+        fuel "metal" 972
+        fuel "bone" 162
+        part "fittings" 1
+        key "Bare Ledge Flake" 1
+        in-book "Claw and Plate"
+    }
+
+    item "Scoop-Rack" {
+        rarity "rare"
+        kind "furnishing"
+        buy-price 0
+        sell-price 0
+    }
+
+    furnishing "Scoop-Rack" {
+        kind "mantel-piece"
+        comfort 2
+    }
+
+    recipe "make-scoop-rack" {
+        craft "carpentry"
+        station "bench"
+        tier "rare"
+        makes "Scoop-Rack" qty=1
+        difficulty 840
+        minutes 270
+        fuel "wood" 972
+        fuel "fibre" 162
+        part "fittings" 1
+        key "Polished Dome Scoop" 1
+        in-book "Streamer and Scale"
+    }
+
+    item "Pit-Line Rod" {
+        rarity "uncommon"
+        kind "tool"
+        buy-price 0
+        sell-price 0
+    }
+
+    tool "Pit-Line Rod" {
+        kind "rod"
+        grade-shift 0
+    }
+
+    recipe "make-pit-line-rod" {
+        craft "carpentry"
+        station "bench"
+        tier "uncommon"
+        makes "Pit-Line Rod" qty=1
+        difficulty 640
+        minutes 160
+        fuel "wood" 614
+        fuel "fibre" 142
+        part "fittings" 1
+        in-book "Pole and Skewer"
+    }
+
+    item "Amber-Line Rod" {
+        rarity "rare"
+        kind "tool"
+        buy-price 0
+        sell-price 0
+    }
+
+    tool "Amber-Line Rod" {
+        kind "rod"
+        grade-shift 2
+        opens "The Black Milkfish"
+        opens "The Crown Cusk"
+    }
+
+    recipe "make-amber-line-rod" {
+        craft "carpentry"
+        station "bench"
+        tier "rare"
+        makes "Amber-Line Rod" qty=1
+        difficulty 840
+        minutes 270
+        fuel "wood" 992
+        fuel "fibre" 142
+        part "fittings" 1
+        key "Amber Flue-Cake" 1
+        in-book "Streamer and Scale"
+    }
+
+    item "Claw-Tip Pick" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "war-pick"
+        attack 110
+        per-plus 4
+        max-plus 26
+        durability 360
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-claw-tip-pick" {
+        craft "smithing"
+        station "forge"
+        tier "rare"
+        makes "Claw-Tip Pick" qty=1
+        difficulty 840
+        minutes 270
+        fuel "metal" 919
+        fuel "bone" 215
+        part "grip" 1
+        key "Coconut Crab's Claw Tip" 1
+        in-book "Claw and Plate"
+    }
+
+    item "Beetle-Horn Mace" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "mace"
+        attack 110
+        per-plus 4
+        max-plus 26
+        durability 360
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-beetle-horn-mace" {
+        craft "smithing"
+        station "forge"
+        tier "rare"
+        makes "Beetle-Horn Mace" qty=1
+        difficulty 840
+        minutes 270
+        fuel "metal" 919
+        fuel "bone" 215
+        part "grip" 1
+        key "Turf Beetle's Head-Horn" 1
+        in-book "Claw and Plate"
+    }
+
+    item "Black-Scale Knife" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "knife"
+        attack 110
+        per-plus 4
+        max-plus 26
+        durability 360
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-black-scale-knife" {
+        craft "carpentry"
+        station "bench"
+        tier "rare"
+        makes "Black-Scale Knife" qty=1
+        difficulty 840
+        minutes 270
+        fuel "bone" 919
+        fuel "fibre" 215
+        part "grip" 1
+        key "Black Milkfish's Scale" 1
+        in-book "Streamer and Scale"
+    }
+
+    item "Great-Claw Greataxe" {
+        rarity "epic"
+        kind "weapon"
+        weapon-type "greataxe"
+        attack 118
+        per-plus 4
+        max-plus 28
+        durability 380
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-great-claw-greataxe" {
+        craft "smithing"
+        station "forge"
+        tier "epic"
+        makes "Great-Claw Greataxe" qty=1
+        difficulty 950
+        minutes 480
+        fuel "metal" 1296
+        fuel "bone" 215
+        part "grip" 1
+        key "Elder Crab's Great Claw" 1
+        key "Crown Cusk's Barb" 1
+        in-book "The Heave and the Hold"
+    }
+
+    item "Streamer-Plume Cap" {
+        rarity "rare"
+        kind "armor"
+        armor-slot "head"
+        defense 30
+        durability 400
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-streamer-plume-cap" {
+        craft "tailoring"
+        station "loom"
+        tier "rare"
+        makes "Streamer-Plume Cap" qty=1
+        difficulty 840
+        minutes 270
+        fuel "fibre" 1411
+        fuel "hide" 353
+        part "fittings" 1
+        key "Tropicbird's Streamer" 1
+        in-book "Down and Dome"
+    }
+
+    item "Spiral-Whorl Round" {
+        rarity "rare"
+        kind "armor"
+        armor-slot "shield"
+        defense 30
+        durability 400
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-spiral-whorl-round" {
+        craft "tailoring"
+        station "loom"
+        tier "rare"
+        makes "Spiral-Whorl Round" qty=1
+        difficulty 840
+        minutes 270
+        fuel "hide" 1411
+        fuel "fibre" 353
+        part "fittings" 1
+        key "Blade Snail's Spiral" 1
+        in-book "Down and Dome"
+    }
+
+    item "Brood-Film Mittens" {
+        rarity "rare"
+        kind "armor"
+        armor-slot "arms"
+        defense 30
+        durability 410
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-brood-film-mittens" {
+        craft "tailoring"
+        station "loom"
+        tier "rare"
+        makes "Brood-Film Mittens" qty=1
+        difficulty 840
+        minutes 270
+        fuel "hide" 1411
+        fuel "fibre" 353
+        part "fittings" 1
+        key "Pit Midge's Brood-Cluster" 1
+        in-book "Down and Dome"
+    }
+
+    item "Hind-Plate Greaves" {
+        rarity "rare"
+        kind "armor"
+        armor-slot "legs"
+        defense 30
+        durability 420
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-hind-plate-greaves" {
+        craft "tailoring"
+        station "curing-rack"
+        tier "rare"
+        makes "Hind-Plate Greaves" qty=1
+        difficulty 840
+        minutes 270
+        fuel "hide" 1411
+        fuel "fibre" 353
+        part "fittings" 1
+        key "Old Grazer's Hind Plate" 1
+        in-book "Down and Dome"
     }
 }
 
@@ -180,7 +816,7 @@ battle {
             protection "blunt" 5
         }
     }
-    equipment "draw-felt-cap" slot="head" integrity=380 encumbrance=3 mirrors-item="Draw-Felt Cap" {
+    equipment "slit-shell-goggles" slot="head" integrity=380 encumbrance=3 mirrors-item="Slit-Shell Goggles" {
         armor layer=1 {
             covers "head" 800
             protection "slash" 4
@@ -205,6 +841,60 @@ battle {
             protection "blunt" 6
         }
     }
+
+    equipment "claw-tip-pick" slot="main-hand" integrity=360 encumbrance=8 tags="able-to-parry" mirrors-item="Claw-Tip Pick" {
+        weapon family="war-pick" power=34 channel="pierce" penetration=340 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=2
+    }
+    equipment "beetle-horn-mace" slot="main-hand" integrity=360 encumbrance=7 tags="able-to-parry" mirrors-item="Beetle-Horn Mace" {
+        weapon family="mace" power=34 channel="blunt" penetration=190 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=1
+    }
+    equipment "black-scale-knife" slot="main-hand" integrity=360 encumbrance=2 tags="able-to-parry" mirrors-item="Black-Scale Knife" {
+        weapon family="knife" power=34 channel="pierce" penetration=220 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=4
+    }
+    equipment "great-claw-greataxe" slot="main-hand" integrity=380 encumbrance=10 tags="able-to-parry" mirrors-item="Great-Claw Greataxe" {
+        weapon family="greataxe" power=37 channel="slash" penetration=340 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=1
+    }
+    equipment "streamer-plume-cap" slot="head" integrity=400 encumbrance=4 mirrors-item="Streamer-Plume Cap" {
+        armor layer=2 {
+            covers "head" 840
+            protection "slash" 8
+            protection "pierce" 7
+            protection "blunt" 8
+            protection "fire" 1
+        }
+    }
+    equipment "spiral-whorl-round" slot="off-hand" integrity=400 encumbrance=5 mirrors-item="Spiral-Whorl Round" {
+        armor layer=2 {
+            covers "arm" 400
+            covers "torso" 300
+            protection "slash" 8
+            protection "pierce" 7
+            protection "blunt" 8
+            protection "fire" 1
+        }
+    }
+    equipment "brood-film-mittens" slot="arms" integrity=410 encumbrance=5 mirrors-item="Brood-Film Mittens" {
+        armor layer=2 {
+            covers "arm" 820
+            protection "slash" 8
+            protection "pierce" 8
+            protection "blunt" 8
+            protection "fire" 1
+        }
+    }
+    equipment "hind-plate-greaves" slot="legs" integrity=420 encumbrance=6 mirrors-item="Hind-Plate Greaves" {
+        armor layer=2 {
+            covers "leg" 840
+            protection "slash" 8
+            protection "pierce" 8
+            protection "blunt" 9
+            protection "fire" 1
+        }
+    }
 }
 
 text {
@@ -214,7 +904,15 @@ text {
     term "equipment" "peg-head-mace" "Peg-Head Mace"
     term "equipment" "skewer-tipped-spear" "Skewer-Tipped Spear"
     term "equipment" "shell-faced-felt-coat" "Shell-Faced Felt Coat"
-    term "equipment" "draw-felt-cap" "Draw-Felt Cap"
+    term "equipment" "slit-shell-goggles" "Slit-Shell Goggles"
     term "equipment" "monitor-soled-felt-boots" "Monitor-Soled Felt Boots"
     term "equipment" "dome-plate-round" "Dome-Plate Round"
+    term "equipment" "claw-tip-pick" "Claw-Tip Pick"
+    term "equipment" "beetle-horn-mace" "Beetle-Horn Mace"
+    term "equipment" "black-scale-knife" "Black-Scale Knife"
+    term "equipment" "great-claw-greataxe" "Great-Claw Greataxe"
+    term "equipment" "streamer-plume-cap" "Streamer-Plume Cap"
+    term "equipment" "spiral-whorl-round" "Spiral-Whorl Round"
+    term "equipment" "brood-film-mittens" "Brood-Film Mittens"
+    term "equipment" "hind-plate-greaves" "Hind-Plate Greaves"
 }

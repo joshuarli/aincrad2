@@ -1,0 +1,8 @@
+pack "world"
+
+quest "The Bowl Bench's Hind-Plate Greaves" {
+    location "Limeburn"
+    needs "Old Grazer's Hind Plate"
+    quantity 1
+    reward "Hind-Plate Greaves"
+}

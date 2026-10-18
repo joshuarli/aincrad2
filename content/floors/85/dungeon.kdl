@@ -1,0 +1,116 @@
+pack "world"
+
+trap "undercut-pillar-cap" {
+    location "The Blades"
+    kind "pit"
+    difficulty 500
+    describe "A mushroom-capped pillar of white rock waist-high, with a cap that looks as broad and flat as every other and a stem eaten through by the drip, so that a boot put on it for a step tips the cap and the walker drops between the fins. The edge of the break is a razor."
+}
+
+trap "washed-lip-of-the-cutting" {
+    location "The Neck"
+    kind "pit"
+    difficulty 550
+    describe "The lip of an old cutting at the edge of the Road, where the soft white rock has been washed away from under a skin of powder so that the powder lies level with the Road and is not rock. It carries a boot and then does not."
+}
+
+trap "dead-chamber-crust" {
+    location "The Blowhole Foot"
+    kind "pit"
+    difficulty 650
+    describe "The floor of one of the five dead chambers off the hall, a crust of salt laid over a gap in the reef that goes down to the lens, white and dry like the floor of every other chamber. A heel breaks it, and the water below lifts when the pillar breathes."
+}
+
+trap "rimed-ledge-sill" {
+    location "The Spray Ledges"
+    kind "snare"
+    difficulty 700
+    describe "The sill of a window of the stack, rimed white with the salt of the spray and slick as glass where the rime has been wetted again, at the height of a step. A foot set on it goes out from under the walker, and the wind at the window takes the rest."
+}
+
+trap "unwalked-dust-flue" {
+    location "The Dust Stair"
+    kind "alarm"
+    difficulty 750
+    describe "A flue off the stair furred deep with white dust that nothing has walked, which a step sends up in a cloud that hangs in the still air. The thud of the pillar dies here, and the fall of the dust and the steps in it carry up the stair to the room above."
+}
+
+hidden-room "shell-field-hollow" {
+    location "The Blades"
+    difficulty 1250
+    describe "A hollow in the blades where the old tortoises go to die: a floor of domes, bleached, upturned and nested one in another, from which the hamlet takes nothing. The air in it is dry and still, and children are told that it is a pit."
+    quiet
+}
+
+hidden-room "under-flat-ledge" {
+    location "The Neck"
+    difficulty 1300
+    describe "A ledge at the foot of a rope down the deepest of the Old Pits, over a hall of open water under the Flat, dark, warm and clear, with the lens lying flat as a floor. When the Blowhole thuds the water rises the height of a hand up the wall and falls."
+    rest
+}
+
+chance-at "The Blades" {
+    happens "wounded-stranger" odds=40
+    happens "cache" odds=25
+}
+
+chance-at "The Neck" {
+    happens "spring" odds=40
+    happens "wounded-stranger" odds=25
+}
+
+chance-at "The Blowhole Foot" {
+    happens "met-in-the-dark" odds=50
+    happens "spring" odds=40
+}
+
+chance-at "The Spray Ledges" {
+    happens "met-in-the-dark" odds=60
+    happens "collapsed-passage" odds=30
+}
+
+chance-at "The Dust Stair" {
+    happens "met-in-the-dark" odds=60
+    happens "collapsed-passage" odds=30
+    happens "wounded-stranger" odds=20
+}
+
+chest "blades-lee-bush-cache" {
+    location "The Blades"
+    describe "A cairn of broken blade stacked in the lee of a pillar behind a lee bush, with a tortoise dome set over it mouth-down and a stone laid on the rim, left by a household that burned out its pit and did not come back for it."
+    searching-min 820
+    book "Claw and Plate"
+    col 60800
+}
+
+chest "neck-road-mark-box" {
+    location "The Neck"
+    describe "A box of dead bristlecone wedged in a crack of the blades a stride off the Road, below a mark scratched on the white rock that is the mark of no household now living, the lid pegged down with a peg of lee bush."
+    searching-min 700
+    book "Down and Dome"
+    col 31800
+}
+
+chest "blowhole-foot-thudding-chamber-box" {
+    location "The Blowhole Foot"
+    describe "In the one chamber off the hall whose wall thuds under the hand with the heave, at the foot of the stair, a box of fired clay with a sliding lid, cold and gritty with salt, set in the angle where the wall shakes."
+    searching-min 900
+    key "Thudding Wall-Slab"
+    col 89500
+}
+
+chest "spray-ledges-bare-grey-box" {
+    location "The Spray Ledges"
+    describe "On the one ledge whose wall is bare grey and not rimed, behind the window the spray does not reach, a box of black wood bound with a strip of felt gone stiff with salt, that nobody has moved since the rime stopped at its door."
+    searching-min 1000
+    key "Bare Ledge Flake"
+    col 114700
+}
+
+chest "the-dust-stair-amber-flue-box" {
+    location "The Dust Stair"
+    describe "At the end of the one flue that opens upward, in the dust gone amber under the kindlers lying scattered in it, a box of grey stone with a lid lipped by the groove of a hinge, swept clean where the dust has not settled on it."
+    searching-min 1100
+    key "Amber Flue-Cake"
+    col 139700
+}

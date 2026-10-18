@@ -14,6 +14,7 @@ recipe "lime-water-row-bandage" {
     ingredient-of "greens" 1
     fuel "fibre" 6
     fuel "hide" 2
+    in-book "Plum and Sweet Water"
 }
 
 recipe "warm-plum-cup" {
@@ -26,6 +27,7 @@ recipe "warm-plum-cup" {
     ingredient-of "fruit" 1
     ingredient-of "grain" 1
     fuel "bone" 2
+    in-book "Plum and Sweet Water"
 }
 
 recipe "kindler-resin-steep" {
@@ -38,6 +40,7 @@ recipe "kindler-resin-steep" {
     ingredient-of "spice" 1
     ingredient-of "greens" 1
     fuel "bone" 1
+    in-book "Plum and Sweet Water"
 }
 
 recipe "glare-cup" {
@@ -50,6 +53,7 @@ recipe "glare-cup" {
     ingredient-of "fruit" 1
     ingredient-of "greens" 1
     fuel "bone" 1
+    in-book "Plum and Sweet Water"
 }
 
 recipe "kindler-smoke-pot" {
@@ -61,6 +65,7 @@ recipe "kindler-smoke-pot" {
     minutes 40
     fuel "fibre" 5
     part "pot" 1
+    in-book "Plum and Sweet Water"
 }
 
 recipe "palm-fibre-cast-net" {
@@ -71,5 +76,81 @@ recipe "palm-fibre-cast-net" {
     difficulty 420
     minutes 60
     fuel "fibre" 10
+    in-book "Felt and Shell"
+}
+
+recipe "make-limeburners-rake" {
+    craft "carpentry"
+    station "bench"
+    tier "common"
+    makes "Limeburner's Rake" qty=1
+    difficulty 460
+    minutes 110
+    fuel "wood" 649
+    fuel "hide" 107
+    part "haft" 1
+    part "grip" 1
+    in-book "Pole and Skewer"
+}
+
+recipe "make-bristlecone-pit-hook" {
+    craft "smithing"
+    station "forge"
+    tier "common"
+    makes "Bristlecone Pit-Hook" qty=1
+    difficulty 460
+    minutes 110
+    fuel "metal" 640
+    fuel "bone" 107
+    part "grip" 1
+    in-book "Rake and Chisel"
+}
+
+recipe "make-monitor-hide-gloves" {
+    craft "tailoring"
+    station "curing-rack"
+    tier "common"
+    makes "Monitor-Hide Gloves" qty=1
+    difficulty 460
+    minutes 110
+    fuel "fibre" 740
+    fuel "hide" 120
+    part "fittings" 1
+    in-book "Felt and Shell"
+}
+
+recipe "make-monitor-hide-soles" {
+    craft "tailoring"
+    station "curing-rack"
+    tier "common"
+    makes "Monitor-Hide Soles" qty=1
+    difficulty 460
+    minutes 110
+    fuel "fibre" 740
+    fuel "hide" 120
+    part "fittings" 1
+    in-book "Felt and Shell"
+}
+
+pages "Felt and Shell" {
+    teaches "palm-fibre-cast-net"
+    teaches "make-monitor-hide-gloves"
+    teaches "make-monitor-hide-soles"
+}
+
+pages "Plum and Sweet Water" {
+    teaches "lime-water-row-bandage"
+    teaches "warm-plum-cup"
+    teaches "kindler-resin-steep"
+    teaches "glare-cup"
+    teaches "kindler-smoke-pot"
+}
+
+pages "Pole and Skewer" {
+    teaches "make-limeburners-rake"
+}
+
+pages "Rake and Chisel" {
+    teaches "make-bristlecone-pit-hook"
 }
 
