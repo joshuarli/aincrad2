@@ -1,0 +1,257 @@
+world {
+    item "Rack Climber Skin" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 13300
+    }
+
+    item "Lamp Fishman Skin" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 13631
+    }
+
+    item "Gut Knife Apron-Hide" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 13962
+    }
+
+    item "Haul-Out Bull Hide" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 14293
+    }
+
+    item "Skerry Seal Pelt" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 14624
+    }
+
+    item "Redshell Crab Shell" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 14955
+    }
+
+    item "Rack Crab Leg-Shell" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 15286
+    }
+
+    item "Spider Crab Leg-Shell" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 15617
+    }
+
+    item "Sound Gull Feather" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 15948
+    }
+
+    item "Black-Back Feather" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 16279
+    }
+
+    item "Drift Log Bark" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 16610
+    }
+
+    item "Drift Log Timber" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 21500
+    }
+
+    item "Rack Climber Hook-Iron" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 22060
+    }
+
+    item "Lamp Fishman Pole-Bone" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 22620
+    }
+
+    item "Gut Knife Cleaver-Edge" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 23180
+    }
+
+    item "Haul-Out Bull Tooth" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 23740
+    }
+
+    item "Skerry Seal Canine" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 24300
+    }
+
+    item "Redshell Crab Claw" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 24860
+    }
+
+    item "Rack Crab Pincer" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 25420
+    }
+
+    item "Spider Crab Leg-Tip" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 25980
+    }
+
+    item "Sound Gull Bill-Horn" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 26540
+    }
+
+    item "Black-Back Bill" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 27100
+    }
+
+    item "Rack Bull's Foreflipper Claw" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 95000
+    }
+
+    item "Skipper's Chain Link" {
+        rarity "epic"
+        kind "key"
+        buy-price 0
+        sell-price 178000
+    }
+
+    item "Rack Climber's Hook" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Lamp Fishman's Lantern" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Gut Knife's Cleaver" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Black-Back's Flight Feather" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Cowberry Draught" {
+        rarity "common"
+        kind "consumable"
+        buy-price 33000
+        sell-price 11000
+    }
+    remedy "Cowberry Draught" {
+        kind "quick-draught"
+        heals 2150
+    }
+
+    item "Stockfish in Cod Liver" {
+        rarity "common"
+        kind "food"
+        buy-price 14500
+        sell-price 3625
+    }
+    dish "Stockfish in Cod Liver" {
+        savour "fish"
+        price 14500
+    }
+
+    item "Salt Cod and Kale" {
+        rarity "common"
+        kind "food"
+        buy-price 14200
+        sell-price 3550
+    }
+    dish "Salt Cod and Kale" {
+        savour "fish"
+        price 14200
+        keeps #true
+    }
+
+    item "Skin Ale" {
+        rarity "common"
+        kind "drink"
+        buy-price 2150
+        sell-price 537
+    }
+    drink "Skin Ale" {
+        kind "ale"
+        strength 80
+    }
+
+    item "Sweethead Tea" {
+        rarity "common"
+        kind "drink"
+        buy-price 350
+        sell-price 87
+    }
+    drink "Sweethead Tea" {
+        kind "soft"
+        strength 0
+    }
+}
+
+battle {
+    item "cowberry-draught" ability="drink-draught" mirrors-item="Cowberry Draught"
+}

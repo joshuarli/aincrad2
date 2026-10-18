@@ -1,0 +1,55 @@
+pack "world"
+
+plot "The Lime-Washed House" {
+    dwelling "The Lime-Washed House"
+    area 3
+    soil "loam"
+}
+
+plot "The Counting House Hall" {
+    dwelling "The Counting House Hall"
+    area 3
+    soil "loam"
+}
+
+plot "Algade allotment 1" {
+    location "Algade"
+    rent 6
+    area 2
+    soil "loam"
+}
+
+plot "Algade allotment 2" {
+    location "Algade"
+    rent 9
+    area 2
+    soil "loam"
+}
+
+plot "Algade allotment 3" {
+    location "Algade"
+    rent 9
+    area 3
+    soil "loam"
+}
+
+plot "Greenwall allotment 1" {
+    location "Greenwall"
+    rent 6
+    area 2
+    soil "loam"
+}
+
+plot "Greenwall allotment 2" {
+    location "Greenwall"
+    rent 9
+    area 2
+    soil "loam"
+}
+
+plot "Greenwall allotment 3" {
+    location "Greenwall"
+    rent 9
+    area 3
+    soil "loam"
+}

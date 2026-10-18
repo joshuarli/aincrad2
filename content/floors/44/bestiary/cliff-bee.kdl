@@ -1,0 +1,87 @@
+// Imported from content cards.
+// Cliff Bee. A honeybee fed Redbell nectar in the cell and grown to a finger and a half, kept by the colony to meet whatever comes to the face alone. It is slow to turn and does not leave off.
+
+world {
+    monster "Cliff Bee" {
+        level 51
+        col-min 95800
+        col-max 98300
+        drop "Cliff Bee Sting-Husk" chance=600 quantity=1
+        drop "Cliff Bee Chitin" chance=200 quantity=1
+    }
+}
+
+battle {
+    cue "cliff-bee-leaving-the-comb-straight"
+    cue "cliff-bee-sting-drawn-forward"
+    cue "cliff-bee-body-driven-in"
+
+    // The bee drops off the face of the comb and comes at the nearest fighter in a straight line, with no turn in it.
+    ability "cliff-bee-comb-leave" tags="melee skill pointed natural" {
+        intent "damage" "single"
+        phases startup=14 resolve=1 recovery=24
+        cost stamina=12
+        selector "enemy"
+        effect "damage" scale=1500 accuracy=4 channel="pierce"
+        telegraph at=0 cue="cliff-bee-leaving-the-comb-straight" specificity=2
+        telegraph at=8 cue="cliff-bee-sting-drawn-forward" specificity=1
+        interrupt by="stagger"
+    }
+
+    // The bee puts its whole red-fed weight into one blow and does not turn aside after it.
+    ability "cliff-bee-red-fed-drive" tags="melee skill blunt natural" {
+        intent "damage" "single"
+        phases startup=16 resolve=2 recovery=28
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=1700 channel="blunt" {
+            on-hit {
+                effect "drain" gauge="stamina" amount=120
+            }
+        }
+        telegraph at=0 cue="cliff-bee-leaving-the-comb-straight" specificity=2
+        telegraph at=10 cue="cliff-bee-body-driven-in" specificity=2
+        interrupt by="stagger"
+    }
+
+    equipment "cliff-bee-sting" slot="jaws" natural=#true {
+        weapon family="barb" power=6 channel="pierce" penetration=150 hands=0
+        modifier stat="accuracy" kind="flat" amount=-46
+        grants "cliff-bee-comb-leave"
+        grants "cliff-bee-red-fed-drive"
+    }
+
+    equipment "cliff-bee-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 3
+            protection "pierce" 3
+            protection "blunt" 2
+        }
+    }
+
+    // It comes straight at the nearest fighter and puts the barbed sting in: the poison ticks for a long count and the sting leaves the bee spent, so it hits slower and is easier to hit for a while after. Kill it first and it never stings, or take the sting and finish it while it is spent. A blow that breaks the abdomen brings the sting off whole.
+    species "cliff-bee" body="insect" doctrine="mob" bulk=220 tags="insect bruiser" mirrors-monster="Cliff Bee" {
+        attribute "might" 14
+        attribute "agility" 13
+        attribute "endurance" 14
+        attribute "perception" 13
+        attribute "experience" 20
+        attribute "will" 14
+        gauges "blood" "stamina" "shock" "poise"
+        natural "cliff-bee-sting"
+        natural "cliff-bee-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "cliff-bee-leaving-the-comb-straight" "the bee dropping off the comb and coming straight on"
+    term "cue" "cliff-bee-sting-drawn-forward" "the sting drawn forward"
+    term "cue" "cliff-bee-body-driven-in" "the whole body driven in behind the head"
+    term "ability" "cliff-bee-comb-leave" "comb leave"
+    term "ability" "cliff-bee-red-fed-drive" "red-fed drive"
+    term "equipment" "cliff-bee-sting" "sting"
+    term "species" "cliff-bee" "cliff bee" plural="cliff bees"
+}

@@ -1,0 +1,87 @@
+// Imported from content cards.
+// Stair Dikdik. A small grey-brown antelope no higher than a hound, with a long mobile nose and big dark eyes, that browses the thorn litter on the upper landings of the tower. They live badly on the fallen twigs, and nobody has seen them come down.
+
+world {
+    monster "Stair Dikdik" {
+        level 48
+        col-min 82900
+        col-max 84100
+        drop "Dikdik Hide" chance=600 quantity=1
+    }
+}
+
+battle {
+    cue "stair-dikdik-forehoof-lifting"
+    cue "stair-dikdik-haunches-bunching"
+
+    // Two quick kicks with the forehoof, the second before the first has been answered.
+    ability "stair-dikdik-double-kick" tags="melee skill blunt natural" {
+        intent "damage" "single"
+        phases startup=10 resolve=1 recovery=18
+        cost stamina=8
+        selector "enemy"
+        effect "damage" scale=1400 accuracy=3 channel="blunt" {
+            on-hit {
+                effect "apply-status" "off-balance" ticks=18
+            }
+        }
+        telegraph at=0 cue="stair-dikdik-forehoof-lifting" specificity=2
+        interrupt by="stagger"
+        cooldown 80
+    }
+
+    // A kick with the whole weight of the haunches behind it, from a dikdik that has nowhere left to run.
+    ability "stair-dikdik-cornered-kick" tags="melee heavy blunt natural" {
+        intent "damage" "single"
+        phases startup=20 resolve=2 recovery=34
+        cost stamina=12
+        selector "enemy"
+        effect "damage" scale=2400 accuracy=3 channel="blunt" {
+            on-hit {
+                effect "apply-status" "staggered" ticks=30
+            }
+        }
+        telegraph at=0 cue="stair-dikdik-forehoof-lifting" specificity=1
+        telegraph at=12 cue="stair-dikdik-haunches-bunching" specificity=3
+        interrupt by="stagger"
+        cooldown 260
+    }
+
+    equipment "stair-dikdik-hooves" slot="jaws" natural=#true {
+        weapon family="cow-elk-hooves" power=2 channel="blunt" penetration=20 hands=0
+        modifier stat="accuracy" kind="flat" amount=-48
+        grants "stair-dikdik-double-kick"
+        grants "stair-dikdik-cornered-kick"
+    }
+
+    equipment "stair-dikdik-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 1
+        }
+    }
+
+    // They do not seek a fight, but the one that is struck kicks twice, and when its mate falls the other goes up the stair. A dikdik left alone with nowhere to go kicks hard.
+    species "stair-dikdik" body="quadruped" doctrine="herd" bulk=150 tags="beast quadruped fodder" mirrors-monster="Stair Dikdik" {
+        attribute "might" 6
+        attribute "agility" 16
+        attribute "endurance" 6
+        attribute "perception" 15
+        attribute "experience" 20
+        attribute "will" 5
+        gauges "blood" "stamina" "shock" "poise"
+        natural "stair-dikdik-hooves"
+        natural "stair-dikdik-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "stair-dikdik-forehoof-lifting" "a forehoof lifting, and lifting again"
+    term "cue" "stair-dikdik-haunches-bunching" "the haunches bunching to bolt"
+    term "ability" "stair-dikdik-double-kick" "double kick"
+    term "ability" "stair-dikdik-cornered-kick" "cornered kick"
+    term "equipment" "stair-dikdik-hooves" "forehooves"
+    term "species" "stair-dikdik" "stair dikdik" plural="stair dikdiks"
+}

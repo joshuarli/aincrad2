@@ -1,0 +1,92 @@
+// Imported from content cards.
+// Yew Whelp. A pup of the lower ward's kennels on the floor above, black and half-grown, in an iron collar too large for it, that came down the stair after a smell and cannot find the way back. It has no edge to strike from and no pack.
+
+world {
+    monster "Yew Whelp" {
+        level 74
+        col-min 241800
+        col-max 244500
+        drop "Whelp Hide" chance=600 quantity=1
+        drop "Whelp Fang" chance=220 quantity=1
+    }
+}
+
+battle {
+    cue "yew-whelp-thin-whimper-from-the-yew-roots"
+    cue "yew-whelp-head-low-at-the-ankle"
+    cue "yew-whelp-iron-collar-swinging-loose"
+
+    // The whelp goes for the nearest ankle in a panic, bites and hangs on.
+    ability "yew-whelp-ankle-hang" tags="melee heavy pointed natural" {
+        intent "damage" "control" "single"
+        phases startup=22 resolve=3 recovery=36
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=2500 channel="pierce" {
+            on-hit {
+                effect "apply-status" "pinned" ticks=98
+            }
+        }
+        telegraph at=0 cue="yew-whelp-thin-whimper-from-the-yew-roots" specificity=1
+        telegraph at=9 cue="yew-whelp-head-low-at-the-ankle" specificity=3
+        interrupt by="stagger"
+        cooldown 220
+    }
+
+    // The iron collar, too large for the neck, swings round with the whelp's head and strikes.
+    ability "yew-whelp-collar-swing" tags="melee heavy blunt natural" {
+        intent "damage" "single"
+        phases startup=20 resolve=3 recovery=36
+        cost stamina=12
+        selector "enemy"
+        effect "damage" scale=2400 channel="blunt" {
+            on-hit {
+                effect "apply-status" "off-balance" ticks=40
+            }
+        }
+        telegraph at=0 cue="yew-whelp-iron-collar-swinging-loose" specificity=2
+        interrupt by="stagger"
+        cooldown 260
+    }
+
+    equipment "yew-whelp-jaws" slot="jaws" natural=#true {
+        weapon family="mastiff-jaws" power=4 channel="pierce" penetration=90 hands=0
+        modifier stat="accuracy" kind="flat" amount=-48
+        grants "yew-whelp-ankle-hang"
+        grants "yew-whelp-collar-swing"
+    }
+
+    equipment "yew-whelp-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 1
+            protection "pierce" 1
+            protection "blunt" 2
+        }
+    }
+
+    // It comes off to a boot or a hand on the scruff, and struck hard it bolts up the stair. The tell is a thin whimper from the yew roots on the stair.
+    species "yew-whelp" body="quadruped" doctrine="mob" bulk=450 tags="beast quadruped bruiser" mirrors-monster="Yew Whelp" {
+        attribute "might" 11
+        attribute "agility" 16
+        attribute "endurance" 12
+        attribute "perception" 15
+        attribute "experience" 20
+        attribute "will" 9
+        gauges "blood" "stamina" "shock" "poise"
+        natural "yew-whelp-jaws"
+        natural "yew-whelp-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "yew-whelp-thin-whimper-from-the-yew-roots" "a thin whimper from the yew roots on the stair"
+    term "cue" "yew-whelp-head-low-at-the-ankle" "the head dropping to the nearest ankle"
+    term "cue" "yew-whelp-iron-collar-swinging-loose" "the iron collar swinging loose on the thin neck"
+    term "ability" "yew-whelp-ankle-hang" "ankle hang"
+    term "ability" "yew-whelp-collar-swing" "collar swing"
+    term "equipment" "yew-whelp-jaws" "jaws"
+    term "species" "yew-whelp" "yew whelp" plural="yew whelps"
+}

@@ -1,0 +1,90 @@
+// Imported from content cards.
+// Meat Ant. A black ant the length of a finger, red at the head, that nests in heaps of gravel at the foot of the Ridge and eats termites, alates, carrion and anything sweet. It comes in a stream of three or four to a wound and does its harm in small bites, many times over.
+
+world {
+    monster "Meat Ant" {
+        level 48
+        col-min 82700
+        col-max 83900
+        drop "Ant Gaster Plate" chance=600 quantity=1
+        drop "Ant Pincer" chance=240 quantity=1
+    }
+}
+
+battle {
+    cue "meat-ant-antennae-sweeping"
+    cue "meat-ant-file-closing"
+
+    // An ant that has found the wound bites into the edge of it and holds, drawing it open.
+    ability "meat-ant-blood-scent-bite" tags="melee skill pointed natural" {
+        intent "damage" "single"
+        phases startup=9 resolve=1 recovery=18
+        cost stamina=7
+        selector "enemy"
+        effect "damage" scale=1300 accuracy=4 channel="pierce" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=60
+            }
+        }
+        telegraph at=0 cue="meat-ant-antennae-sweeping" specificity=2
+        interrupt by="stagger"
+        cooldown 100
+    }
+
+    // The stream runs up the leg of the worst-hurt fighter and every ant of it bites at once.
+    ability "meat-ant-wound-swarm" tags="melee skill pointed natural" {
+        intent "damage" "single"
+        phases startup=11 resolve=1 recovery=20
+        cost stamina=8
+        selector "enemy"
+        effect "damage" scale=1400 accuracy=4 channel="pierce" {
+            on-hit {
+                effect "apply-status" "beset" ticks=84
+            }
+        }
+        telegraph at=0 cue="meat-ant-antennae-sweeping" specificity=2
+        telegraph at=6 cue="meat-ant-file-closing" specificity=3
+        interrupt by="stagger"
+        cooldown 140
+    }
+
+    equipment "meat-ant-bite" slot="jaws" natural=#true {
+        weapon family="crowd-bites" power=2 channel="pierce" penetration=60 hands=0
+        modifier stat="accuracy" kind="flat" amount=-48
+        grants "meat-ant-blood-scent-bite"
+        grants "meat-ant-wound-swarm"
+    }
+
+    equipment "meat-ant-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 2
+            protection "pierce" 2
+            protection "blunt" 1
+        }
+    }
+
+    // A stream goes for the fighter with the least left in him, each bite leaving him beset a little worse, so keep the hurt behind the line and the stream bites whoever stands nearest instead. Cut it down and the rest turn for the gravel nest.
+    species "meat-ant" body="crawler" doctrine="pile-on" bulk=70 tags="insect crawler fodder" mirrors-monster="Meat Ant" {
+        attribute "might" 6
+        attribute "agility" 14
+        attribute "endurance" 6
+        attribute "perception" 11
+        attribute "experience" 20
+        attribute "will" 5
+        gauges "blood" "stamina" "shock" "poise"
+        natural "meat-ant-bite"
+        natural "meat-ant-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "meat-ant-antennae-sweeping" "the antennae sweeping over a wound"
+    term "cue" "meat-ant-file-closing" "the file closing on the worst-hurt fighter"
+    term "ability" "meat-ant-blood-scent-bite" "blood-scent bite"
+    term "ability" "meat-ant-wound-swarm" "wound swarm"
+    term "equipment" "meat-ant-bite" "bite"
+    term "species" "meat-ant" "meat ant" plural="meat ants"
+}

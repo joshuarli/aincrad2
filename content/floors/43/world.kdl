@@ -1,0 +1,301 @@
+pack "world"
+
+// Imported from content cards.
+
+// The old bomas' ground west of the grove, where the flocks of past years dunged and the grass came up thick and green in rings, tall enough to hide a cat, round pools of grey dust where the herds have worn their tracks across. The fever trees of Yellowbark stand behind, the smoke of the dung fires goes up into the white sky, and the scrub opens ahead, cropped level to the horizon.
+location "The Lawns" {
+    kind "field"
+    safe #false
+    level-min 49
+    level-max 50
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "The Lawns"
+}
+
+// The outermost corral on the floor, a ring of thorn on a shelf of pale lime at the lip of the east rim, with the Foot dropping away below it, Veil Pool at its base and the lip and the cloud beyond. The browsers come down to drink at first light, the wasps stream out of the thorn behind the boma, and fine drip from the floor above lights up in the low sun and drifts sideways in the wind.
+location "The Last Boma" {
+    kind "field"
+    safe #false
+    level-min 49
+    level-max 50
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "The Last Boma"
+}
+
+// The thorn scrub of the middle floor, whistle thorn and parasol thorn on a spade's depth of loam over a pan that rings under the boot, every tree cropped at the height of a Longneck's reach so that the crowns lie level as a hedge cut with a blade. Dark uncropped trees stand among them and hiss, and the wind plays the empty galls of the rest in a ragged chord.
+location "The Browse Line" {
+    kind "field"
+    safe #false
+    level-min 49
+    level-max 50
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "The Browse Line"
+}
+
+// The track to Greywater, a trench of fine dust between walls of thorn, with a cairn at its head where every herder drops a spare pot to one side of the track, and at its end a hollow of grey clay where the Hooklips wallow. The track is walked by day, slowly, and nothing is said aloud on it; the forks above it are dark with stain.
+location "The Hush" {
+    kind "field"
+    safe #false
+    level-min 49
+    level-max 50
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "The Hush"
+}
+
+// The stands of hookthorn that fill the loamy rises along the Spill, shrubs whose paired hooks tear a sleeve rather than let go of it, their bark cut in long strokes and the cut weeping amber gum, their twigs crusted red with lac. Saffron Well lies at the south end of the belt, its water stained the colour of its name, and the Singing Stand rises east of it above the rest.
+location "The Hookthorn Belt" {
+    kind "field"
+    safe #false
+    level-min 49
+    level-max 50
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "The Hookthorn Belt"
+}
+
+// The bare ring round the foot of the Whistling Tree, packed dust and dead thorns three hands deep, strewn with the limbs the Thorn Tusker has torn off and trodden clean, white as bone and long as house-poles. The air is still and smells of resin and paper, nothing here has been cut, and the trunk stands above like a tower with the galls hung from it like fruit.
+location "The Stripping Ground" {
+    kind "field"
+    safe #false
+    level-min 49
+    level-max 50
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "The Stripping Ground"
+}
+
+// The hollow heart of the Whistling Tree and the open crown above it, where the trunk, as wide as a house, has closed on the castle's shaft and left a fork-ridden passage that opens at the top into white light and a view of the whole scrub. Galls the size of rooms hang in the walls, the bark is rubbed smooth along the limbs where a heavy body has lain, and the stair up begins at the crown's far side.
+location "Crown Hollow" {
+    kind "boss"
+    safe #false
+    level-min 50
+    level-max 50
+    inn-price 0
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+}
+
+// A ring of the lowest galls round the hall of the roots, each the size of a room, with one door-hole in its wall and a dry papery floor that rustles underfoot. In some the wasps hiss behind the wall and the paper is warm to the palm; in others the room is empty and the wind sings in the hole.
+location "Gall Rooms" {
+    kind "labyrinth"
+    safe #false
+    level-min 49
+    level-max 50
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "Gall Rooms"
+}
+
+// The castle's own flight of steps, glazed by the tree in amber gum like a stair under ice, clear and brown where the gum lies thick against the stone and cloudy white where it is thin. The risers ring when struck and the air smells of resin, and the old wall shows through the glaze in a dim gold.
+location "Gum Stair" {
+    kind "labyrinth"
+    safe #false
+    level-min 49
+    level-max 50
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "Gum Stair"
+}
+
+// The upper flights, with windows cut through the old wall onto the scrub, where the corners hold scraps of pale comb and lumps of wax and the whole stair smells faintly of honey. A comb the size of a basket hangs from one sill with a handful of small brown bees fanning at its face, and the draught comes down the flight above.
+location "Wax Landings" {
+    kind "labyrinth"
+    safe #false
+    level-min 49
+    level-max 50
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "Wax Landings"
+}
+
+edge "floor-43-route-0" {
+    from "The Lawns"
+    to "Yellowbark"
+    minutes 20
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-43-route-1" {
+    from "The Last Boma"
+    to "The Lawns"
+    minutes 45
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-43-route-2" {
+    from "The Browse Line"
+    to "The Lawns"
+    minutes 40
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-43-route-3" {
+    from "The Last Boma"
+    to "Yellowbark"
+    minutes 60
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-43-route-4" {
+    from "The Browse Line"
+    to "The Hush"
+    minutes 50
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-43-route-5" {
+    from "The Browse Line"
+    to "The Hookthorn Belt"
+    minutes 70
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-43-route-6" {
+    from "The Hush"
+    to "The Stripping Ground"
+    minutes 55
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-43-route-7" {
+    from "Saffron Well"
+    to "The Hookthorn Belt"
+    minutes 25
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-43-labyrinth-door" {
+    from "Gall Rooms"
+    to "The Stripping Ground"
+    minutes 20
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-43-level-1-stair" {
+    from "Gall Rooms"
+    to "Gum Stair"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+edge "floor-43-level-2-stair" {
+    from "Gum Stair"
+    to "Wax Landings"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+edge "floor-43-level-3-stair" {
+    from "Crown Hollow"
+    to "Wax Landings"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+encounter-table "The Lawns" {
+    group "Bush Serval" count=1 weight=23
+    group "Bush Serval" count=2 weight=11
+    group "Path Adder" count=1 weight=25
+    group "Spit Cobra" count=1 weight=13
+    group "Spit Cobra" count=2 weight=6
+    group "Stilt Gerenuk" count=1 weight=13
+    group "Stilt Gerenuk" count=2 weight=6
+}
+
+encounter-table "The Last Boma" {
+    group "Longneck" count=2 weight=26
+    group "Longneck" count=3 weight=13
+    group "Whistle Wasp" count=1 weight=30
+    group "Stride Hawk" count=1 weight=30
+}
+
+encounter-table "The Browse Line" {
+    group "Longneck" count=2 weight=20
+    group "Longneck" count=3 weight=10
+    group "Spiral Kudu" count=1 weight=15
+    group "Stilt Gerenuk" count=1 weight=20
+    group "Stilt Gerenuk" count=2 weight=10
+    group "Stride Hawk" count=1 weight=25
+}
+
+encounter-table "The Hush" {
+    group "Hooklip" count=1 weight=23
+    group "Hooklip" count=2 weight=11
+    group "Tree Leopard" count=1 weight=20
+    group "Spit Cobra" count=1 weight=13
+    group "Spit Cobra" count=2 weight=6
+    group "Path Adder" count=1 weight=25
+}
+
+encounter-table "The Hookthorn Belt" {
+    group "Hooklip" count=1 weight=25
+    group "Whistle Wasp" count=1 weight=25
+    group "Stilt Gerenuk" count=1 weight=16
+    group "Stilt Gerenuk" count=2 weight=8
+    group "Spit Cobra" count=1 weight=16
+    group "Spit Cobra" count=2 weight=8
+}
+
+encounter-table "The Stripping Ground" {
+    group "Tree Leopard" count=1 weight=30
+    group "Whistle Wasp" count=1 weight=25
+    group "Path Adder" count=1 weight=20
+    group "Stride Hawk" count=1 weight=25
+}
+
+encounter-table "Gall Rooms" {
+    group "Whistle Wasp" count=1 weight=40
+    group "Bush Serval" count=1 weight=20
+    group "Bush Serval" count=2 weight=10
+    group "Path Adder" count=1 weight=30
+}
+
+encounter-table "Gum Stair" {
+    group "Tree Leopard" count=1 weight=30
+    group "Spit Cobra" count=1 weight=23
+    group "Spit Cobra" count=2 weight=11
+    group "Whistle Wasp" count=1 weight=35
+}
+
+encounter-table "Wax Landings" {
+    group "Window Bee" count=1 weight=30
+    group "Window Bee" count=2 weight=15
+    group "Comb Thief" count=1 weight=35
+    group "Whistle Wasp" count=1 weight=20
+}
+

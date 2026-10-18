@@ -1,0 +1,79 @@
+// Imported from content cards.
+// Nurse Bee. The bee that chews pollen, honey and propolis into the bread that feeds the brood, and fans the comb cool in the afternoon. She keeps the bees round her whole and is the first to be missed from a comb that has lost her.
+
+world {
+    monster "Nurse Bee" {
+        level 50
+        col-min 91000
+        col-max 93000
+        drop "Nurse Bee Propolis" chance=600 quantity=1
+    }
+}
+
+battle {
+    cue "nurse-bee-wings-fanning-the-comb"
+    cue "nurse-bee-glue-worked-into-a-wound"
+
+    // The bee fans her own wings over her hurt and feeds on the bread of the comb, and is mending when she lifts her head.
+    ability "nurse-bee-fan-and-feed" tags="melee skill pointed natural" {
+        intent "defense"
+        phases startup=12 resolve=1 recovery=22
+        cost stamina=6
+        effect "heal" share=180 who="actor"
+        telegraph at=0 cue="nurse-bee-wings-fanning-the-comb" specificity=2
+        interrupt by="stagger"
+        cooldown 360
+    }
+
+    // The bee works a ball of propolis into her own hurts with her forelegs and goes on.
+    ability "nurse-bee-propolis-press" tags="melee skill pointed natural" {
+        intent "defense"
+        phases startup=14 resolve=1 recovery=24
+        cost stamina=6
+        effect "heal" share=250 who="actor"
+        telegraph at=0 cue="nurse-bee-wings-fanning-the-comb" specificity=2
+        telegraph at=8 cue="nurse-bee-glue-worked-into-a-wound" specificity=3
+        interrupt by="stagger"
+        cooldown 480
+    }
+
+    equipment "nurse-bee-sting" slot="jaws" natural=#true {
+        weapon family="turf-stings" power=2 channel="pierce" penetration=40 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "nurse-bee-fan-and-feed"
+        grants "nurse-bee-propolis-press"
+    }
+
+    equipment "nurse-bee-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 2
+            protection "pierce" 1
+            protection "blunt" 1
+        }
+    }
+
+    // She fans and presses glue into her own hurts between stings, so she stays up under blows that would settle another bee: she mends herself, not the bees beside her. Her sting is a nuisance; she is not. Kill her early or she will still be there at the end. She yields propolis.
+    species "nurse-bee" body="insect" doctrine="skilled" bulk=70 tags="insect skirmisher" mirrors-monster="Nurse Bee" {
+        attribute "might" 6
+        attribute "agility" 14
+        attribute "endurance" 10
+        attribute "perception" 16
+        attribute "experience" 20
+        attribute "will" 14
+        gauges "blood" "stamina" "shock" "poise"
+        natural "nurse-bee-sting"
+        natural "nurse-bee-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "nurse-bee-wings-fanning-the-comb" "the wings fanning at the comb"
+    term "cue" "nurse-bee-glue-worked-into-a-wound" "the glue worked into a wound with the forelegs"
+    term "ability" "nurse-bee-fan-and-feed" "fan and feed"
+    term "ability" "nurse-bee-propolis-press" "propolis press"
+    term "equipment" "nurse-bee-sting" "sting"
+    term "species" "nurse-bee" "nurse bee" plural="nurse bees"
+}

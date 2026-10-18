@@ -1,0 +1,3163 @@
+{
+  "part": "floor-46-bestiary",
+  "cards": [
+    {
+      "card": "monster",
+      "id": "leaf-bearer",
+      "name": "Leaf Bearer",
+      "plural": "Leaf Bearers",
+      "floor": 46,
+      "zones": [
+        "the-spouts",
+        "the-first-road",
+        "yellowfall",
+        "the-tower-road",
+        "the-nursery"
+      ],
+      "level": 53,
+      "role": "fodder",
+      "body": "crawler",
+      "bulk": 25,
+      "attributes": {
+        "might": 8,
+        "agility": 10,
+        "endurance": 10,
+        "perception": 9,
+        "will": 9,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "leaf-bearer-mandibles",
+          "name": "mandibles",
+          "type": "mandible-grind",
+          "power": 3,
+          "channel": "slash",
+          "accuracy": 0,
+          "penetration": 40
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 6,
+        "pierce": 6,
+        "blunt": 1,
+        "fire": 0
+      },
+      "moves": [
+        "leaf-bearer-disc-tilt",
+        "leaf-bearer-rim-clip"
+      ],
+      "behavior": {
+        "doctrine": "warden",
+        "boldness": 500,
+        "retreat_below": 0,
+        "focus": "threat",
+        "notes": "Walks down the road in file with a green disc standing up on its back and goes on to its barn without fighting; struck, it halts and the discs of the file tilt together toward the blow."
+      },
+      "group_min": 3,
+      "group_max": 4,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "thorax",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "bearer-leaf-disc",
+          "chance": 640,
+          "quantity": 1
+        },
+        {
+          "item": "bearer-mandible",
+          "chance": 200,
+          "quantity": 1
+        }
+      ],
+      "col_min": 100400,
+      "col_max": 102200,
+      "world": {
+        "hp": 2544,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A worker as long as a forearm, one of a column that comes down a road with a disc of green leaf held upright over its back and the sour ants of the column riding on the leaf. A column left alone goes on to its barn and fights nothing.",
+      "tell": "Strike one and the file halts and tilts its discs together toward the blow. The leaf turns the cut and the thrust and does little against a weight, so the hammer and the mace go in first and the light blades behind; the disc stands on the thorax, and a struck thorax is where it comes off.",
+      "verbs": [
+        "nipped",
+        "clipped",
+        "rammed with its disc"
+      ]
+    },
+    {
+      "card": "move",
+      "id": "leaf-bearer-disc-tilt",
+      "name": "disc tilt",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 2400,
+      "accuracy": 0,
+      "startup": 22,
+      "active": 2,
+      "recovery": 38,
+      "stamina": 12,
+      "cooldown": 260,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "leaf-bearer-discs-tilting-toward-the-blow",
+          "looks_like": "the discs of the file tilting together toward the blow",
+          "specificity": 2
+        },
+        {
+          "at": 12,
+          "cue": "leaf-bearer-leaf-edge-swung-forward",
+          "looks_like": "the leaf edge swinging forward off the back",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "rammed",
+        "shoved with the leaf",
+        "tipped over"
+      ],
+      "description": "The ant drops its shoulder and brings the disc round edge-first into whoever struck the file, and the weight of the leaf behind it takes a fighter's feet."
+    },
+    {
+      "card": "move",
+      "id": "leaf-bearer-rim-clip",
+      "name": "rim clip",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "slash",
+      "damage": 1300,
+      "accuracy": 2,
+      "startup": 12,
+      "active": 2,
+      "recovery": 22,
+      "stamina": 8,
+      "cooldown": 100,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "leaf-bearer-jaws-opening-under-the-disc",
+          "looks_like": "the jaws opening under the rim of the disc",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "clipped",
+        "nicked",
+        "snipped"
+      ],
+      "description": "A snip with the jaws from beneath the rim of the leaf, quick and low, at a hand or an ankle in reach."
+    },
+    {
+      "card": "monster",
+      "id": "cutter-major",
+      "name": "Cutter Major",
+      "plural": "Cutter Majors",
+      "floor": 46,
+      "zones": [
+        "the-spouts",
+        "the-first-road",
+        "yellowfall",
+        "the-nursery"
+      ],
+      "level": 54,
+      "role": "bruiser",
+      "body": "crawler",
+      "bulk": 180,
+      "attributes": {
+        "might": 18,
+        "agility": 11,
+        "endurance": 15,
+        "perception": 10,
+        "will": 12,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "cutter-major-mandibles",
+          "name": "mandibles",
+          "type": "mandible-grind",
+          "power": 8,
+          "channel": "slash",
+          "accuracy": 0,
+          "penetration": 260
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 6,
+        "pierce": 5,
+        "blunt": 3,
+        "fire": 0
+      },
+      "moves": [
+        "cutter-major-gate-spread",
+        "cutter-major-limb-shear"
+      ],
+      "behavior": {
+        "doctrine": "mob",
+        "boldness": 850,
+        "retreat_below": 0,
+        "focus": "threat",
+        "notes": "Stands at the edge of a road with its jaws held open the width of a gate, shears once at a limb and has to open the jaws again before the next."
+      },
+      "group_min": 1,
+      "group_max": 2,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "head",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "major-chitin-flake",
+          "chance": 620,
+          "quantity": 1
+        },
+        {
+          "item": "major-mandible",
+          "chance": 220,
+          "quantity": 1
+        }
+      ],
+      "col_min": 101400,
+      "col_max": 104800,
+      "world": {
+        "hp": 2592,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A soldier of the colony with a head as big as the rest of it, set at the edge of a road with its jaws held open the width of a gate. The head is plated, polished and hard, and the plate is the part of it the armourers of Algade want.",
+      "tell": "The jaws open wide and hang open before it shears, and that spread is the warning. The shear comes at a limb, a long blow with a long recovery, and the jaws must open again before the next, which is the gap to strike into. The head carries the jaws, and a head broken down takes the jaws with it; the plate of the head comes off whole only when the head has been broken.",
+      "verbs": [
+        "sheared",
+        "clipped",
+        "cut through"
+      ]
+    },
+    {
+      "card": "move",
+      "id": "cutter-major-gate-spread",
+      "name": "gate spread",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "slash",
+      "damage": 2400,
+      "accuracy": 0,
+      "startup": 30,
+      "active": 2,
+      "recovery": 30,
+      "stamina": 12,
+      "cooldown": 200,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 80,
+          "on_self": false,
+          "chance": 400
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "cutter-major-jaws-opening-to-a-gate",
+          "looks_like": "the jaws opening slowly to the width of a gate",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "snapped across",
+        "closed on",
+        "clamped"
+      ],
+      "description": "The jaws open to their whole width and close on whatever stands inside them, a plain big bite whose only subtlety is that it is announced."
+    },
+    {
+      "card": "move",
+      "id": "cutter-major-limb-shear",
+      "name": "limb shear",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "slash",
+      "damage": 3300,
+      "accuracy": 0,
+      "startup": 24,
+      "active": 3,
+      "recovery": 44,
+      "stamina": 16,
+      "cooldown": 340,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "hamstrung",
+          "ticks": 160,
+          "on_self": false,
+          "chance": 700
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "cutter-major-head-dipping-to-the-shin",
+          "looks_like": "the great head dipping toward the legs",
+          "specificity": 2
+        },
+        {
+          "at": 14,
+          "cue": "cutter-major-jaws-set-about-a-limb",
+          "looks_like": "the open jaws set about a leg or an arm",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "sheared",
+        "cut through",
+        "bit through"
+      ],
+      "description": "One shear at the lowest limb in reach; the jaws are shut hard through it and take a while to open again."
+    },
+    {
+      "card": "monster",
+      "id": "trail-scout",
+      "name": "Trail Scout",
+      "plural": "Trail Scouts",
+      "floor": 46,
+      "zones": [
+        "the-barn-plazas",
+        "yellowfall",
+        "the-tower-road",
+        "the-nursery"
+      ],
+      "level": 53,
+      "role": "skirmisher",
+      "body": "crawler",
+      "bulk": 20,
+      "attributes": {
+        "might": 5,
+        "agility": 17,
+        "endurance": 8,
+        "perception": 16,
+        "will": 10,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "trail-scout-feelers",
+          "name": "feelers",
+          "type": "mandible-grind",
+          "power": 2,
+          "channel": "slash",
+          "accuracy": 0,
+          "penetration": 20
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 1,
+        "pierce": 1,
+        "blunt": 0,
+        "fire": 0
+      },
+      "moves": [
+        "trail-scout-scent-touch",
+        "trail-scout-to-cover"
+      ],
+      "behavior": {
+        "doctrine": "sentinel",
+        "boldness": 200,
+        "retreat_below": 900,
+        "focus": "nearest",
+        "notes": "Waits where a road leaves a plaza and touches the nearest fighter once with its feelers, then goes to cover and stays there."
+      },
+      "group_min": 1,
+      "group_max": 2,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "left-legs",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "scout-feeler",
+          "chance": 620,
+          "quantity": 1
+        }
+      ],
+      "col_min": 100400,
+      "col_max": 101800,
+      "world": {
+        "hp": 2544,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A thin, long-legged ant with no jaws to speak of that waits where a road leaves a plaza. It touches the nearest fighter once with its feelers, and every ant of the group goes for that fighter after.",
+      "tell": "The touch is a scent and the scent shows as beset, a stack of it, and it fades in a few breaths; the ants go on to bite the marked fighter before any other. The Scout is not worth chasing, since it goes to cover as soon as it has touched.",
+      "verbs": [
+        "touched",
+        "brushed",
+        "marked"
+      ]
+    },
+    {
+      "card": "move",
+      "id": "trail-scout-scent-touch",
+      "name": "scent touch",
+      "known_as": null,
+      "user": "natural",
+      "kind": "utility",
+      "channel": null,
+      "damage": 0,
+      "accuracy": 6,
+      "startup": 14,
+      "active": 1,
+      "recovery": 22,
+      "stamina": 4,
+      "cooldown": 200,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "beset",
+          "ticks": 120,
+          "on_self": false,
+          "chance": 1000
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "trail-scout-feelers-lifting-together",
+          "looks_like": "both feelers lifting together toward a fighter",
+          "specificity": 2
+        },
+        {
+          "at": 8,
+          "cue": "trail-scout-feelers-reaching-out",
+          "looks_like": "the feelers reaching out to a shoulder",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "touched",
+        "marked",
+        "brushed"
+      ],
+      "description": "A single light touch of the feelers on one fighter, leaving a scent on him that the whole column follows."
+    },
+    {
+      "card": "move",
+      "id": "trail-scout-to-cover",
+      "name": "to cover",
+      "known_as": null,
+      "user": "natural",
+      "kind": "utility",
+      "channel": null,
+      "damage": 0,
+      "accuracy": 0,
+      "startup": 8,
+      "active": 1,
+      "recovery": 16,
+      "stamina": 4,
+      "cooldown": 120,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "dodging",
+          "ticks": 60,
+          "on_self": true,
+          "chance": 1000
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "trail-scout-turning-from-the-column",
+          "looks_like": "the Scout turning away from the column",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "slipped away",
+        "went to cover",
+        "ducked"
+      ],
+      "description": "The Scout turns and goes low and quick into the edge of the scrub, where nothing of the column reaches it."
+    },
+    {
+      "card": "monster",
+      "id": "garden-tender",
+      "name": "Garden Tender",
+      "plural": "Garden Tenders",
+      "floor": 46,
+      "zones": [
+        "the-barn-plazas",
+        "the-black-heaps",
+        "yellowfall",
+        "the-nursery"
+      ],
+      "level": 53,
+      "role": "guardian",
+      "body": "crawler",
+      "bulk": 30,
+      "attributes": {
+        "might": 6,
+        "agility": 9,
+        "endurance": 10,
+        "perception": 12,
+        "will": 12,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "garden-tender-jaws",
+          "name": "jaws",
+          "type": "spit",
+          "power": 4,
+          "channel": "blunt",
+          "accuracy": 0,
+          "penetration": 30
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 2,
+        "pierce": 2,
+        "blunt": 1,
+        "fire": 0
+      },
+      "moves": [
+        "garden-tender-spore-spray",
+        "garden-tender-comb-crumb-flick"
+      ],
+      "behavior": {
+        "doctrine": "thrower",
+        "boldness": 400,
+        "retreat_below": 300,
+        "focus": "threat",
+        "notes": "Stands in its rim of spent grey fungus at a garden mouth with a crumb of comb in its jaws, sprays the front rank when the party comes to its band and backs into its mouth when pressed."
+      },
+      "group_min": 1,
+      "group_max": 3,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "head",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "spent-comb-crumb",
+          "chance": 620,
+          "quantity": 1
+        },
+        {
+          "item": "tender-spore-sac",
+          "chance": 210,
+          "quantity": 1
+        }
+      ],
+      "col_min": 100600,
+      "col_max": 102400,
+      "world": {
+        "hp": 2544,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A pale, small-headed ant that stands in the rim of spent grey fungus round a garden mouth, a crumb of comb in its jaws, and never closes them. It sprays spores at the front rank.",
+      "tell": "The spray rots leather, quilting and plate alike and leaves the armour cracked, and it is thrown across a distance and not in a jaw's reach. Keep out of the spray and the Tender does little; the jaws and the spore sac are on the head.",
+      "verbs": [
+        "sprayed",
+        "spat on",
+        "spored"
+      ]
+    },
+    {
+      "card": "move",
+      "id": "garden-tender-spore-spray",
+      "name": "spore spray",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 2400,
+      "accuracy": 0,
+      "startup": 24,
+      "active": 3,
+      "recovery": 38,
+      "stamina": 12,
+      "cooldown": 280,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "armor-cracked",
+          "ticks": 240,
+          "on_self": false,
+          "chance": 900
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "garden-tender-crumb-of-comb-lifted",
+          "looks_like": "the crumb of comb lifted in the jaws",
+          "specificity": 2
+        },
+        {
+          "at": 12,
+          "cue": "garden-tender-grey-cloud-from-the-jaws",
+          "looks_like": "a grey cloud puffing from the jaws",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "sprayed",
+        "dusted",
+        "rotted"
+      ],
+      "description": "A burst of grey spore from the jaws over the front rank, that settles on the straps and the stitching and eats at them."
+    },
+    {
+      "card": "move",
+      "id": "garden-tender-comb-crumb-flick",
+      "name": "comb crumb flick",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1300,
+      "accuracy": 2,
+      "startup": 12,
+      "active": 2,
+      "recovery": 22,
+      "stamina": 8,
+      "cooldown": 100,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "dust-choked",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "garden-tender-head-snapping-forward",
+          "looks_like": "the head snapping forward over the crumb",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "flicked",
+        "spat at",
+        "dusted"
+      ],
+      "description": "A crumb of the comb flicked at the face, dry and grey, that bursts into a puff of spore."
+    },
+    {
+      "card": "monster",
+      "id": "undertaker",
+      "name": "Undertaker",
+      "plural": "Undertakers",
+      "floor": 46,
+      "zones": [
+        "the-black-heaps",
+        "the-nursery"
+      ],
+      "level": 53,
+      "role": "fodder",
+      "body": "crawler",
+      "bulk": 28,
+      "attributes": {
+        "might": 9,
+        "agility": 10,
+        "endurance": 12,
+        "perception": 11,
+        "will": 11,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "undertaker-mandibles",
+          "name": "mandibles",
+          "type": "mandible-grind",
+          "power": 4,
+          "channel": "slash",
+          "accuracy": 0,
+          "penetration": 50
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 3,
+        "pierce": 3,
+        "blunt": 2,
+        "fire": 0
+      },
+      "moves": [
+        "undertaker-bloom-smear",
+        "undertaker-carry-out"
+      ],
+      "behavior": {
+        "doctrine": "support",
+        "boldness": 300,
+        "retreat_below": 350,
+        "focus": "weakest",
+        "notes": "Works the refuse heaps, and carries a fallen ant clear and rouses it, dragging a downed ally out of the line before it fights."
+      },
+      "group_min": 1,
+      "group_max": 2,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "head",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "undertaker-head-bloom",
+          "chance": 620,
+          "quantity": 1
+        }
+      ],
+      "col_min": 100500,
+      "col_max": 102000,
+      "world": {
+        "hp": 2544,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A dark ant with a white bloom on its head from its trade, that works the refuse heaps and does not fight so much as clear. It raises a fallen ant and drags a downed ally out of the line.",
+      "tell": "Leave it standing and every ant you kill gets up again, so kill the Undertaker first; it fights little on its own and wants only to tend. Its hide is thin enough for any blow.",
+      "verbs": [
+        "nipped",
+        "pushed aside",
+        "clipped"
+      ]
+    },
+    {
+      "card": "move",
+      "id": "undertaker-bloom-smear",
+      "name": "bloom smear",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1300,
+      "accuracy": 2,
+      "startup": 12,
+      "active": 2,
+      "recovery": 22,
+      "stamina": 8,
+      "cooldown": 100,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "dust-choked",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 400
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "undertaker-white-head-lowered",
+          "looks_like": "the white-bloomed head lowered toward a fighter",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "smeared",
+        "rubbed",
+        "dusted"
+      ],
+      "description": "A rub of the white bloom of its head on a fighter's face, that takes the breath for a moment."
+    },
+    {
+      "card": "move",
+      "id": "undertaker-carry-out",
+      "name": "carry out",
+      "known_as": null,
+      "user": "natural",
+      "kind": "utility",
+      "channel": null,
+      "damage": 0,
+      "accuracy": 0,
+      "startup": 10,
+      "active": 1,
+      "recovery": 18,
+      "stamina": 4,
+      "cooldown": 160,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "dodging",
+          "ticks": 80,
+          "on_self": true,
+          "chance": 1000
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "undertaker-turning-with-a-body-in-its-jaws",
+          "looks_like": "the Undertaker turning away with a body in its jaws",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "dragged clear",
+        "carried off",
+        "hauled away"
+      ],
+      "description": "The ant takes a fallen body in its jaws and drags it backward out of the line, going low as it goes."
+    },
+    {
+      "card": "monster",
+      "id": "nuptial-queen",
+      "name": "Nuptial Queen",
+      "plural": "Nuptial Queens",
+      "floor": 46,
+      "zones": [
+        "the-barn-plazas"
+      ],
+      "level": 54,
+      "role": "elite",
+      "body": "insect",
+      "bulk": 140,
+      "attributes": {
+        "might": 10,
+        "agility": 14,
+        "endurance": 14,
+        "perception": 14,
+        "will": 9,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "nuptial-queen-mandibles",
+          "name": "mandibles",
+          "type": "mandible-grind",
+          "power": 5,
+          "channel": "slash",
+          "accuracy": 0,
+          "penetration": 60
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 2,
+        "pierce": 2,
+        "blunt": 3,
+        "fire": 0
+      },
+      "moves": [
+        "nuptial-queen-rim-run",
+        "nuptial-queen-fat-barge"
+      ],
+      "behavior": {
+        "doctrine": "sentinel",
+        "boldness": 100,
+        "retreat_below": 950,
+        "focus": "nearest",
+        "notes": "Waits in a plaza for the flight and runs for the rim and the open air at the first sign of anything near; she fights only when she is cornered and cannot run."
+      },
+      "group_min": 1,
+      "group_max": 1,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "left-wing",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "queen-wing-membrane",
+          "chance": 620,
+          "quantity": 1
+        },
+        {
+          "item": "queen-wing-vein",
+          "chance": 230,
+          "quantity": 1
+        }
+      ],
+      "col_min": 150400,
+      "col_max": 165000,
+      "world": {
+        "hp": 3888,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A winged queen, heavy with fat, that waits in a cleared plaza for the flight and runs for the rim and the open air when anything comes near. Her fat is what the stratum fries.",
+      "tell": "She does not fight; she runs for the lip and flies if she reaches it, so the party that would have her must be between her and the rim. Cornered she barges and nips. The wing that comes off whole is one broken before she has reached the air.",
+      "verbs": [
+        "barged",
+        "nipped",
+        "bumped"
+      ]
+    },
+    {
+      "card": "move",
+      "id": "nuptial-queen-rim-run",
+      "name": "rim run",
+      "known_as": null,
+      "user": "natural",
+      "kind": "utility",
+      "channel": null,
+      "damage": 0,
+      "accuracy": 0,
+      "startup": 12,
+      "active": 1,
+      "recovery": 14,
+      "stamina": 4,
+      "cooldown": 100,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "hasted",
+          "ticks": 80,
+          "on_self": true,
+          "chance": 1000
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "nuptial-queen-wings-whirring-up",
+          "looks_like": "the wings of the queen whirring up on her back",
+          "specificity": 2
+        },
+        {
+          "at": 6,
+          "cue": "nuptial-queen-turning-toward-the-lip",
+          "looks_like": "the queen turning toward the open rim",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "ran",
+        "flew a stride",
+        "broke for the rim"
+      ],
+      "description": "The queen turns away from whatever is near her and goes for the rim at a heavy run with her wings whirring, and she is quicker than she looks."
+    },
+    {
+      "card": "move",
+      "id": "nuptial-queen-fat-barge",
+      "name": "fat barge",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1300,
+      "accuracy": 0,
+      "startup": 12,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 8,
+      "cooldown": 100,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 80,
+          "on_self": false,
+          "chance": 400
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "nuptial-queen-body-swinging-round",
+          "looks_like": "the heavy body swinging round on its legs",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "barged",
+        "shouldered",
+        "knocked"
+      ],
+      "description": "A swing of the whole fat body against whoever has cut her off, a push and not a blow."
+    },
+    {
+      "card": "monster",
+      "id": "funnel-digger",
+      "name": "Funnel Digger",
+      "plural": "Funnel Diggers",
+      "floor": 46,
+      "zones": [
+        "the-barn-plazas"
+      ],
+      "level": 54,
+      "role": "ambusher",
+      "body": "grub",
+      "bulk": 90,
+      "attributes": {
+        "might": 14,
+        "agility": 8,
+        "endurance": 13,
+        "perception": 10,
+        "will": 9,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "funnel-digger-jaws",
+          "name": "jaws",
+          "type": "grub-bodies",
+          "power": 6,
+          "channel": "pierce",
+          "accuracy": 0,
+          "penetration": 140
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 4,
+        "pierce": 3,
+        "blunt": 2,
+        "fire": 0
+      },
+      "moves": [
+        "funnel-digger-slope-pull",
+        "funnel-digger-sand-spray"
+      ],
+      "behavior": {
+        "doctrine": "lurk",
+        "boldness": 700,
+        "retreat_below": 0,
+        "focus": "nearest",
+        "notes": "Stays under the sand of its funnel, drawing a fighter on the slope down toward the jaws; if the party keeps to the rim it does not come up."
+      },
+      "group_min": 1,
+      "group_max": 2,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "head",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "digger-sand-husk",
+          "chance": 620,
+          "quantity": 1
+        },
+        {
+          "item": "digger-hook-jaw",
+          "chance": 220,
+          "quantity": 1
+        }
+      ],
+      "col_min": 101200,
+      "col_max": 104400,
+      "world": {
+        "hp": 2592,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "The grub of an antlion, lying at the bottom of a funnel of white sand with nothing showing but the tips of its jaws. It never leaves the funnel.",
+      "tell": "A fighter who steps on the slope is drawn down to the jaws and pinned there, and is sprayed with sand until his lungs are dust. Cross a funnel on its rim, where the sand holds, and pull out whoever goes in before the grub has him. The jaws are on the head.",
+      "verbs": [
+        "seized",
+        "dragged down",
+        "crunched"
+      ]
+    },
+    {
+      "card": "move",
+      "id": "funnel-digger-slope-pull",
+      "name": "slope pull",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 2600,
+      "accuracy": 2,
+      "startup": 26,
+      "active": 3,
+      "recovery": 40,
+      "stamina": 14,
+      "cooldown": 300,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "pinned",
+          "ticks": 120,
+          "on_self": false,
+          "chance": 700
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "funnel-digger-sand-running-down-the-slope",
+          "looks_like": "the white sand running down the slope toward the centre",
+          "specificity": 2
+        },
+        {
+          "at": 14,
+          "cue": "funnel-digger-jaws-opening-in-the-sand",
+          "looks_like": "the tips of the jaws opening in the sand",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "dragged down",
+        "seized",
+        "closed on"
+      ],
+      "description": "The sand slides under a fighter's feet toward the centre of the funnel and the jaws come up out of it to take hold of whatever has slid."
+    },
+    {
+      "card": "move",
+      "id": "funnel-digger-sand-spray",
+      "name": "sand spray",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1300,
+      "accuracy": 0,
+      "startup": 12,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 8,
+      "cooldown": 120,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "dust-choked",
+          "ticks": 160,
+          "on_self": false,
+          "chance": 800
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "funnel-digger-head-flicking-up",
+          "looks_like": "the head flicking up out of the sand",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "sprayed",
+        "pelted",
+        "blasted"
+      ],
+      "description": "The grub flicks its head and throws a sheet of fine sand at the face of the fighter on the slope until the lungs are dust."
+    },
+    {
+      "card": "monster",
+      "id": "ant-mimic-spider",
+      "name": "Ant-Mimic Spider",
+      "plural": "Ant-Mimic Spiders",
+      "floor": 46,
+      "zones": [
+        "the-tower-road",
+        "the-nursery"
+      ],
+      "level": 54,
+      "role": "ambusher",
+      "body": "spider",
+      "bulk": 60,
+      "attributes": {
+        "might": 11,
+        "agility": 16,
+        "endurance": 10,
+        "perception": 17,
+        "will": 10,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "ant-mimic-spider-fangs",
+          "name": "fangs",
+          "type": "bite",
+          "power": 6,
+          "channel": "pierce",
+          "accuracy": 3,
+          "penetration": 150
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 2,
+        "pierce": 2,
+        "blunt": 1,
+        "fire": 0
+      },
+      "moves": [
+        "ant-mimic-spider-column-bite",
+        "ant-mimic-spider-feeler-rap"
+      ],
+      "behavior": {
+        "doctrine": "lurk",
+        "boldness": 600,
+        "retreat_below": 0,
+        "focus": "nearest",
+        "notes": "Walks in a file of ants with its front legs raised like feelers and cannot be told from one of the file until it bites; it goes on walking afterward."
+      },
+      "group_min": 1,
+      "group_max": 1,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "left-legs",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "mimic-spider-silk",
+          "chance": 620,
+          "quantity": 1
+        },
+        {
+          "item": "mimic-spider-fang",
+          "chance": 210,
+          "quantity": 1
+        }
+      ],
+      "col_min": 101000,
+      "col_max": 104000,
+      "world": {
+        "hp": 2592,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A spider that walks in the file of the Bearers, one in six, with its front legs held up like feelers. It is not an ant, and a party cannot tell it from one until it bites.",
+      "tell": "The bite comes from the middle of the column and poisons. The raised front legs are the tell, held higher than an ant carries its feelers, and they are the part to break; the venom rides in the bite and not in the raps.",
+      "verbs": [
+        "bit",
+        "rapped",
+        "stabbed"
+      ]
+    },
+    {
+      "card": "move",
+      "id": "ant-mimic-spider-column-bite",
+      "name": "column bite",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 2700,
+      "accuracy": 3,
+      "startup": 20,
+      "active": 2,
+      "recovery": 36,
+      "stamina": 12,
+      "cooldown": 300,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "poisoned",
+          "ticks": 240,
+          "on_self": false,
+          "chance": 800
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "ant-mimic-spider-front-legs-lifting-higher",
+          "looks_like": "the front legs lifting higher than an ant lifts its feelers",
+          "specificity": 2
+        },
+        {
+          "at": 10,
+          "cue": "ant-mimic-spider-file-turning-aside",
+          "looks_like": "one body in the file turning out of line",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "bit",
+        "stabbed",
+        "struck from the file"
+      ],
+      "description": "The one ant in the file that is not an ant turns out of line and drives its fangs into the nearest fighter."
+    },
+    {
+      "card": "move",
+      "id": "ant-mimic-spider-feeler-rap",
+      "name": "feeler rap",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1300,
+      "accuracy": 2,
+      "startup": 10,
+      "active": 1,
+      "recovery": 20,
+      "stamina": 6,
+      "cooldown": 100,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "ant-mimic-spider-raised-legs-tapping",
+          "looks_like": "the raised front legs tapping the air",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "rapped",
+        "jabbed",
+        "tapped"
+      ],
+      "description": "A quick tap of the raised legs, hard enough to bruise, that comes with the fangs close behind."
+    },
+    {
+      "card": "monster",
+      "id": "road-viper",
+      "name": "Road Viper",
+      "plural": "Road Vipers",
+      "floor": 46,
+      "zones": [
+        "the-spouts",
+        "the-first-road",
+        "the-tower-road"
+      ],
+      "level": 54,
+      "role": "skirmisher",
+      "body": "serpent",
+      "bulk": 300,
+      "attributes": {
+        "might": 11,
+        "agility": 16,
+        "endurance": 11,
+        "perception": 15,
+        "will": 9,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "road-viper-fangs",
+          "name": "fangs",
+          "type": "bite",
+          "power": 6,
+          "channel": "pierce",
+          "accuracy": 3,
+          "penetration": 160
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 2,
+        "pierce": 2,
+        "blunt": 2,
+        "fire": 0
+      },
+      "moves": [
+        "road-viper-heat-strike",
+        "road-viper-flat-lunge"
+      ],
+      "behavior": {
+        "doctrine": "warden",
+        "boldness": 600,
+        "retreat_below": 0,
+        "focus": "threat",
+        "notes": "Lies out on the bare clay of the road at noon, where the heat is, red and flat as the road itself, and strikes at what comes within its reach."
+      },
+      "group_min": 1,
+      "group_max": 2,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "head",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "road-viper-skin",
+          "chance": 600,
+          "quantity": 1
+        },
+        {
+          "item": "road-viper-fang",
+          "chance": 220,
+          "quantity": 1
+        }
+      ],
+      "col_min": 101300,
+      "col_max": 104600,
+      "world": {
+        "hp": 2592,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A flat ochre viper the red of the road that lies out on the bare clay in the heat of the day. It takes the verge cavies that cross the road and the chicks of the ditch hen.",
+      "tell": "It is hard to see against the clay and strikes from rest; the strike is a long lunge, with poison behind it, and the lunge is quick. The hide is thin, and the fangs are on the head.",
+      "verbs": [
+        "lunged at",
+        "bit",
+        "struck"
+      ]
+    },
+    {
+      "card": "move",
+      "id": "road-viper-heat-strike",
+      "name": "heat strike",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 2600,
+      "accuracy": 3,
+      "startup": 20,
+      "active": 2,
+      "recovery": 34,
+      "stamina": 12,
+      "cooldown": 260,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "poisoned",
+          "ticks": 240,
+          "on_self": false,
+          "chance": 700
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "road-viper-flat-head-lifting-off-the-clay",
+          "looks_like": "the flat head lifting off the red clay",
+          "specificity": 2
+        },
+        {
+          "at": 10,
+          "cue": "road-viper-neck-drawn-back-in-a-line",
+          "looks_like": "the neck drawn back in a straight line",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "struck",
+        "bit",
+        "drove its fangs into"
+      ],
+      "description": "A strike out of the stillness of the clay, the whole front of the body thrown at the nearest leg, with the poison behind the fangs."
+    },
+    {
+      "card": "move",
+      "id": "road-viper-flat-lunge",
+      "name": "flat lunge",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1400,
+      "accuracy": 3,
+      "startup": 10,
+      "active": 1,
+      "recovery": 20,
+      "stamina": 8,
+      "cooldown": 100,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 160,
+          "on_self": false,
+          "chance": 400
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "road-viper-body-sliding-flat-forward",
+          "looks_like": "the body sliding flat forward over the clay",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "lunged",
+        "slid at",
+        "nipped"
+      ],
+      "description": "A low lunge along the road at a heel, shallow and quick, that opens the skin."
+    },
+    {
+      "card": "monster",
+      "id": "ant-guest",
+      "name": "Ant Guest",
+      "plural": "Ant Guests",
+      "floor": 46,
+      "zones": [
+        "the-first-road",
+        "the-black-heaps",
+        "the-nursery"
+      ],
+      "level": 53,
+      "role": "ambusher",
+      "body": "grub",
+      "bulk": 15,
+      "attributes": {
+        "might": 9,
+        "agility": 17,
+        "endurance": 8,
+        "perception": 12,
+        "will": 7,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "ant-guest-jaws",
+          "name": "jaws",
+          "type": "grub-bodies",
+          "power": 5,
+          "channel": "pierce",
+          "accuracy": 3,
+          "penetration": 100
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 3,
+        "pierce": 3,
+        "blunt": 2,
+        "fire": 0
+      },
+      "moves": [
+        "ant-guest-dropped-rush",
+        "ant-guest-quick-bite"
+      ],
+      "behavior": {
+        "doctrine": "lurk",
+        "boldness": 800,
+        "retreat_below": 0,
+        "focus": "nearest",
+        "notes": "Is carried in a worker's jaws along the column as the true brood is carried, and drops and fights when its carrier is killed."
+      },
+      "group_min": 1,
+      "group_max": 2,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "head",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "guest-grub-shell",
+          "chance": 620,
+          "quantity": 1
+        }
+      ],
+      "col_min": 100400,
+      "col_max": 102000,
+      "world": {
+        "hp": 2544,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A beetle grub that has learned the smell of an ant's brood and is carried in a worker's jaws along the column as the real ones are. It does not know what it passes for; it has found that it works.",
+      "tell": "Kill the carrier and the grub drops and fights, small, quick and hard, until it is killed or lost in the grass. It is quick enough to be missed by a slow blow, and its jaws are on the head.",
+      "verbs": [
+        "bit",
+        "rushed",
+        "nipped"
+      ]
+    },
+    {
+      "card": "move",
+      "id": "ant-guest-dropped-rush",
+      "name": "dropped rush",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 2400,
+      "accuracy": 3,
+      "startup": 16,
+      "active": 2,
+      "recovery": 30,
+      "stamina": 10,
+      "cooldown": 240,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 80,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "ant-guest-jaws-of-the-carrier-opening",
+          "looks_like": "the carrier's jaws opening and a pale shape falling",
+          "specificity": 2
+        },
+        {
+          "at": 8,
+          "cue": "ant-guest-grub-landing-and-turning",
+          "looks_like": "the pale grub landing and turning on the road",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "dropped on",
+        "rushed",
+        "barrelled into"
+      ],
+      "description": "The grub falls from the jaws that carried it and comes up already running, with its whole weight behind a snap."
+    },
+    {
+      "card": "move",
+      "id": "ant-guest-quick-bite",
+      "name": "quick bite",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1300,
+      "accuracy": 4,
+      "startup": 6,
+      "active": 1,
+      "recovery": 16,
+      "stamina": 6,
+      "cooldown": 60,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 120,
+          "on_self": false,
+          "chance": 400
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "ant-guest-small-head-snapping-up",
+          "looks_like": "the small head snapping up out of the dust",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "bit",
+        "nipped",
+        "snapped at"
+      ],
+      "description": "A snap from low down at a heel or a hand, so quick that it is gone before the cut shows."
+    },
+    {
+      "card": "monster",
+      "id": "crack-lily",
+      "name": "Crack Lily",
+      "plural": "Crack Lilies",
+      "floor": 46,
+      "zones": [
+        "the-nursery"
+      ],
+      "level": 54,
+      "role": "ambusher",
+      "body": "flowering-plant",
+      "bulk": 40,
+      "attributes": {
+        "might": 8,
+        "agility": 6,
+        "endurance": 10,
+        "perception": 9,
+        "will": 8,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "crack-lily-leaves",
+          "name": "leaves",
+          "type": "pitcher-leaves",
+          "power": 5,
+          "channel": "pierce",
+          "accuracy": 0,
+          "penetration": 100
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 1,
+        "pierce": 1,
+        "blunt": 2,
+        "fire": 0
+      },
+      "moves": [
+        "crack-lily-second-touch-shut",
+        "crack-lily-throat-rake"
+      ],
+      "behavior": {
+        "doctrine": "lurk",
+        "boldness": 600,
+        "retreat_below": 0,
+        "focus": "nearest",
+        "notes": "Grows in a crack of the stair wall, white with a throat of red hair, and shuts on the second touch within a short count; one blow does nothing."
+      },
+      "group_min": 1,
+      "group_max": 2,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "bloom",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "crack-lily-petal",
+          "chance": 620,
+          "quantity": 1
+        },
+        {
+          "item": "crack-lily-tooth",
+          "chance": 210,
+          "quantity": 1
+        }
+      ],
+      "col_min": 101000,
+      "col_max": 103600,
+      "world": {
+        "hp": 2592,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A snap lily no bigger than a hand, white with a throat of red hair, growing in a crack of the stair wall where seep from above reaches it. It has teeth.",
+      "tell": "It shuts on the second touch within a short count, so a single blow does nothing and the second one is the one that is bitten. The bloom is the part with the teeth, and it comes off.",
+      "verbs": [
+        "shut on",
+        "snapped",
+        "raked"
+      ]
+    },
+    {
+      "card": "move",
+      "id": "crack-lily-second-touch-shut",
+      "name": "second touch shut",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 2800,
+      "accuracy": 0,
+      "startup": 28,
+      "active": 3,
+      "recovery": 40,
+      "stamina": 14,
+      "cooldown": 320,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "constricted",
+          "ticks": 140,
+          "on_self": false,
+          "chance": 800
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "crack-lily-red-throat-hairs-lifting",
+          "looks_like": "the red hairs of the throat lifting",
+          "specificity": 2
+        },
+        {
+          "at": 14,
+          "cue": "crack-lily-petals-folding-in",
+          "looks_like": "the white petals folding in over the throat",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "shut on",
+        "snapped shut on",
+        "closed over"
+      ],
+      "description": "The petals fold in on the hand that has touched them twice and the teeth of the throat close on the wrist and hold it."
+    },
+    {
+      "card": "move",
+      "id": "crack-lily-throat-rake",
+      "name": "throat rake",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "slash",
+      "damage": 1300,
+      "accuracy": 0,
+      "startup": 12,
+      "active": 2,
+      "recovery": 22,
+      "stamina": 8,
+      "cooldown": 100,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 140,
+          "on_self": false,
+          "chance": 400
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "crack-lily-throat-hairs-bristling",
+          "looks_like": "the hairs of the throat bristling",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "raked",
+        "scratched",
+        "tore at"
+      ],
+      "description": "The red hairs of the throat stiffen and rake across the back of the hand that came too near."
+    },
+    {
+      "card": "monster",
+      "id": "beam-bee",
+      "name": "Beam Bee",
+      "plural": "Beam Bees",
+      "floor": 46,
+      "zones": [
+        "the-nursery"
+      ],
+      "level": 54,
+      "role": "skirmisher",
+      "body": "insect",
+      "bulk": 30,
+      "attributes": {
+        "might": 10,
+        "agility": 15,
+        "endurance": 8,
+        "perception": 13,
+        "will": 8,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "beam-bee-jaws",
+          "name": "jaws",
+          "type": "centipede-jaws",
+          "power": 6,
+          "channel": "pierce",
+          "accuracy": 2,
+          "penetration": 120
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 2,
+        "pierce": 2,
+        "blunt": 2,
+        "fire": 0
+      },
+      "moves": [
+        "beam-bee-beam-ram",
+        "beam-bee-wing-clip"
+      ],
+      "behavior": {
+        "doctrine": "harry",
+        "boldness": 450,
+        "retreat_below": 300,
+        "focus": "weakest",
+        "notes": "Lives in a hole bored in a black beam of the stair, comes out to ram once, slow to land and heavy, and goes back to the beam."
+      },
+      "group_min": 1,
+      "group_max": 2,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "left-wing",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "beam-bee-wing",
+          "chance": 620,
+          "quantity": 1
+        },
+        {
+          "item": "beam-bee-mandible",
+          "chance": 220,
+          "quantity": 1
+        }
+      ],
+      "col_min": 101100,
+      "col_max": 104200,
+      "world": {
+        "hp": 2592,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A black-violet carpenter bee as big as a fist that lives in the row of round holes bored in a black beam of the stair. It drinks at the lily's kin in the cracks and at the petals in the draught.",
+      "tell": "It rams once, and is slow to land: it hovers a moment with its jaws forward and then comes, heavy. It goes back to the beam after, so strike it in the gap. The wing that comes off whole is its left.",
+      "verbs": [
+        "rammed",
+        "bit",
+        "bored into"
+      ]
+    },
+    {
+      "card": "move",
+      "id": "beam-bee-beam-ram",
+      "name": "beam ram",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 2800,
+      "accuracy": 0,
+      "startup": 30,
+      "active": 3,
+      "recovery": 42,
+      "stamina": 14,
+      "cooldown": 300,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "stunned",
+          "ticks": 80,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "beam-bee-hovering-with-jaws-forward",
+          "looks_like": "the bee hovering with its jaws held forward",
+          "specificity": 2
+        },
+        {
+          "at": 16,
+          "cue": "beam-bee-body-drawn-back",
+          "looks_like": "the body drawn back on its wings",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "rammed",
+        "drove into",
+        "butted"
+      ],
+      "description": "The bee backs off the beam, hangs a moment on the wing, and comes straight down the line of its jaws with all its weight."
+    },
+    {
+      "card": "move",
+      "id": "beam-bee-wing-clip",
+      "name": "wing clip",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "slash",
+      "damage": 1300,
+      "accuracy": 2,
+      "startup": 12,
+      "active": 2,
+      "recovery": 22,
+      "stamina": 8,
+      "cooldown": 100,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 80,
+          "on_self": false,
+          "chance": 400
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "beam-bee-wings-snapping-open",
+          "looks_like": "the wings snapping open",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "clipped",
+        "caught",
+        "buffeted"
+      ],
+      "description": "A sweep of the hard-edged wing past a face, quick, that unbalances a fighter and cuts a little."
+    },
+    {
+      "card": "boss",
+      "id": "ant-bridge",
+      "title": "The Ant Bridge",
+      "floor": 46,
+      "room": "the-tower-road",
+      "creature": {
+        "id": "ant-bridge",
+        "name": "The Ant Bridge",
+        "plural": "Ant Bridges",
+        "floor": 46,
+        "zones": [
+          "the-tower-road"
+        ],
+        "level": 53,
+        "role": "field-boss",
+        "body": "crawler",
+        "bulk": 5500,
+        "attributes": {
+          "might": 18,
+          "agility": 8,
+          "endurance": 20,
+          "perception": 12,
+          "will": 16,
+          "experience": 20
+        },
+        "natural_weapons": [
+          {
+            "id": "ant-bridge-jaws",
+            "name": "jaws",
+            "type": "mandible",
+            "power": 8,
+            "channel": "slash",
+            "accuracy": 0,
+            "penetration": 200
+          }
+        ],
+        "wears": [],
+        "hide": {
+          "slash": 5,
+          "pierce": 5,
+          "blunt": 4,
+          "fire": 0
+        },
+        "moves": [
+          "ant-bridge-span-buck",
+          "ant-bridge-many-bites",
+          "ant-bridge-bivouac-roll",
+          "ant-bridge-ball-haul-up",
+          "ant-bridge-cut-half-curl"
+        ],
+        "behavior": {
+          "doctrine": "warden",
+          "boldness": 800,
+          "retreat_below": 0,
+          "focus": "threat",
+          "notes": "Holds the near end of the span over the Last Ditch with soldiers locked together by the jaws, bucks the span under whoever is on it, and when it is hurt hauls itself up into a ball of soldiers and rolls along the ditch."
+        },
+        "group_min": 1,
+        "group_max": 1,
+        "resists": [],
+        "weak_to": [],
+        "breakable": [
+          {
+            "part": "head",
+            "drop": "anchor-soldier-s-jaws",
+            "disables": []
+          }
+        ],
+        "drops": [],
+        "col_min": 0,
+        "col_max": 0,
+        "world": {
+          "hp": 8712,
+          "attack": 0,
+          "defense": 0
+        },
+        "lore": "The ants' living bridge over the Last Ditch at the end of the Tower Road: soldiers holding to one another by the jaws, two bodies deep and a cart wide, over a cut deeper than three men. The soldier at the near end holds the span to the lip, and the only way to the Hill is over it.",
+        "tell": "On the span every step is on a body and the span bucks under the party's feet, and everyone on it is bitten a little by many at once. When the span is hurt the soldiers haul themselves up into a ball as big as a haystack and roll along the ditch. The head of the anchor soldier at the near end is the part to break, and it comes away with its jaws whole; cut the span anywhere else and each half curls into a ball and rolls at the raid.",
+        "verbs": [
+          "bucked",
+          "bit",
+          "rolled over"
+        ]
+      },
+      "phases": [
+        {
+          "below": 1000,
+          "pattern": "Span",
+          "moves": [
+            "ant-bridge-span-buck",
+            "ant-bridge-many-bites"
+          ],
+          "adds": null,
+          "status": null,
+          "behavior": "Holds the span over the Last Ditch with the soldiers locked together, so that every step of the raid is on a body; the span bucks under their feet and a bite comes from every side."
+        },
+        {
+          "below": 450,
+          "pattern": "Ball",
+          "moves": [
+            "ant-bridge-bivouac-roll",
+            "ant-bridge-ball-haul-up"
+          ],
+          "adds": {
+            "monster": "cutter-major",
+            "count": 1,
+            "per_raiders": 0
+          },
+          "status": null,
+          "behavior": "Hauls itself up into a round bivouac of soldiers as big as a haystack and rolls along the lip of the ditch, crushing whatever is in its path, while a Major comes up out of the ditch beside it."
+        }
+      ],
+      "rumor": {
+        "phase": 1,
+        "believed": "The Cut Bridge",
+        "moves": [
+          "ant-bridge-cut-half-curl"
+        ]
+      },
+      "reward": "anchor-plate-helm",
+      "recommended_party": 8,
+      "recommended_level": 54
+    },
+    {
+      "card": "move",
+      "id": "ant-bridge-span-buck",
+      "name": "span buck",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 3100,
+      "accuracy": 0,
+      "startup": 28,
+      "active": 3,
+      "recovery": 42,
+      "stamina": 16,
+      "cooldown": 300,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 1
+        },
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 700
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "ant-bridge-span-shivering-along-its-length",
+          "looks_like": "a shiver running along the length of the span",
+          "specificity": 2
+        },
+        {
+          "at": 14,
+          "cue": "ant-bridge-bodies-heaving-up-together",
+          "looks_like": "the bodies of the span heaving up together under the party",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "bucked",
+        "heaved",
+        "threw"
+      ],
+      "description": "The whole span heaves up and drops, soldier after soldier, and throws whoever stands on it off his feet and toward the ditch."
+    },
+    {
+      "card": "move",
+      "id": "ant-bridge-many-bites",
+      "name": "many bites",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "pierce",
+      "damage": 1300,
+      "accuracy": 0,
+      "startup": 22,
+      "active": 3,
+      "recovery": 34,
+      "stamina": 12,
+      "cooldown": 260,
+      "aimable": false,
+      "area": true,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "beset",
+          "ticks": 120,
+          "on_self": false,
+          "chance": 900
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "ant-bridge-jaws-opening-all-along-the-span",
+          "looks_like": "the jaws of the span opening all along its length",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "bit from all sides",
+        "swarmed over",
+        "bit"
+      ],
+      "description": "Every soldier under a fighter's feet bites the boot it stands on, a little each and all at once, until the fighter is beset."
+    },
+    {
+      "card": "move",
+      "id": "ant-bridge-bivouac-roll",
+      "name": "bivouac roll",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 3500,
+      "accuracy": 0,
+      "startup": 30,
+      "active": 3,
+      "recovery": 44,
+      "stamina": 18,
+      "cooldown": 340,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 2
+        },
+        {
+          "effect": "apply-status",
+          "status": "stunned",
+          "ticks": 120,
+          "on_self": false,
+          "chance": 600
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "ant-bridge-soldiers-hauling-up-into-a-heap",
+          "looks_like": "the soldiers hauling themselves up into a round heap",
+          "specificity": 2
+        },
+        {
+          "at": 16,
+          "cue": "ant-bridge-ball-tipping-forward",
+          "looks_like": "the ball of soldiers tipping forward on the lip",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "rolled over",
+        "crushed",
+        "ran down"
+      ],
+      "description": "The bivouac tips off the lip and rolls the length of the ditch's edge, taking everything in its line under the weight of the soldiers."
+    },
+    {
+      "card": "move",
+      "id": "ant-bridge-ball-haul-up",
+      "name": "ball haul up",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "blunt",
+      "damage": 1400,
+      "accuracy": 0,
+      "startup": 22,
+      "active": 3,
+      "recovery": 36,
+      "stamina": 12,
+      "cooldown": 280,
+      "aimable": false,
+      "area": true,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 80,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "ant-bridge-bodies-folding-in-on-themselves",
+          "looks_like": "the bodies of the span folding in on themselves",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "swept",
+        "hauled over",
+        "scraped"
+      ],
+      "description": "The span draws itself up into the ball and the soldiers at its edge are swept round with it, clearing the lip around them."
+    },
+    {
+      "card": "move",
+      "id": "ant-bridge-cut-half-curl",
+      "name": "cut half curl",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 3500,
+      "accuracy": 0,
+      "startup": 30,
+      "active": 3,
+      "recovery": 44,
+      "stamina": 18,
+      "cooldown": 340,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": false,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 2
+        },
+        {
+          "effect": "apply-status",
+          "status": "stunned",
+          "ticks": 120,
+          "on_self": false,
+          "chance": 600
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "ant-bridge-span-shivering-along-its-length",
+          "looks_like": "a shiver running along the length of the span",
+          "specificity": 2
+        },
+        {
+          "at": 14,
+          "cue": "ant-bridge-bodies-heaving-up-together",
+          "looks_like": "the bodies of the span heaving up together under the party",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": "ant-bridge-span-buck",
+      "verbs": [
+        "rolled at",
+        "curled over",
+        "crushed"
+      ],
+      "description": "The span heaves to the same cues as the bucking, and where the story says a cut bridge drops into the water, a half of it curls into a ball and rolls at the raid, over a ditch full of ants and not of water."
+    },
+    {
+      "card": "armor",
+      "id": "anchor-plate-helm",
+      "name": "Anchor-Plate Helm",
+      "floor": 46,
+      "rarity": "rare",
+      "slot": "head",
+      "class": "plate",
+      "protection": {
+        "slash": 9,
+        "pierce": 9,
+        "blunt": 10,
+        "fire": 1
+      },
+      "coverage": 820,
+      "encumbrance": 6,
+      "durability": 420,
+      "buy_price": null,
+      "sell_price": 79600,
+      "sources": [
+        {
+          "how": "boss-reward",
+          "from": "ant-bridge"
+        }
+      ],
+      "flavor": "A helm beaten from the polished head plate of a soldier of the Bridge, domed and a finger thick, and lined with silk quilting from Palebank, that turns an edge and a point alike and rings dull where a blow lands."
+    },
+    {
+      "card": "boss",
+      "id": "hill-mother",
+      "title": "The Hill Mother",
+      "floor": 46,
+      "room": "the-chamber",
+      "creature": {
+        "id": "hill-mother",
+        "name": "The Hill Mother",
+        "plural": "Hill Mothers",
+        "floor": 46,
+        "zones": [
+          "the-chamber"
+        ],
+        "level": 54,
+        "role": "field-boss",
+        "body": "crawler",
+        "bulk": 14000,
+        "attributes": {
+          "might": 19,
+          "agility": 4,
+          "endurance": 20,
+          "perception": 10,
+          "will": 18,
+          "experience": 20
+        },
+        "natural_weapons": [
+          {
+            "id": "hill-mother-abdomen",
+            "name": "abdomen",
+            "type": "tail",
+            "power": 9,
+            "channel": "blunt",
+            "accuracy": 0,
+            "penetration": 120
+          }
+        ],
+        "wears": [],
+        "hide": {
+          "slash": 6,
+          "pierce": 5,
+          "blunt": 7,
+          "fire": 1
+        },
+        "moves": [
+          "hill-mother-spore-bed",
+          "hill-mother-fungus-press",
+          "hill-mother-laying-heave",
+          "hill-mother-brood-gnash",
+          "hill-mother-abdomen-sweep",
+          "hill-mother-wing-cloud",
+          "hill-mother-winged-lift",
+          "hill-mother-workers-rush-out",
+          "hill-mother-queens-stillness"
+        ],
+        "behavior": {
+          "doctrine": "warden",
+          "boldness": 900,
+          "retreat_below": 0,
+          "focus": "threat",
+          "notes": "Lies on her bed of fungus in the Chamber and cannot move; the garden spore thickens round her, she lays and the workers come from the laying, and the winged ones leave her in a cloud that hides the room."
+        },
+        "group_min": 1,
+        "group_max": 1,
+        "resists": [],
+        "weak_to": [],
+        "breakable": [
+          {
+            "part": "abdomen",
+            "drop": "hill-mother-s-abdomen-plate",
+            "disables": []
+          }
+        ],
+        "drops": [],
+        "col_min": 0,
+        "col_max": 0,
+        "world": {
+          "hp": 23328,
+          "attack": 0,
+          "defense": 0
+        },
+        "lore": "The queen of the Hill, in the oldest garden hall on a bed of fungus, a body as long as a barn floor that has not stirred in her life. The workers bring her the best of the garden, and nothing on the floor hunts her.",
+        "tell": "She cannot move, so the fight is what the colony does round her. The spore thickens in the garden, the laying brings a wave of workers, and the winged queens and males leave her in a cloud that hides the chamber. The abdomen is where she lays and where her blows ride; break it and it comes away as a plate. Do not take her fall for the end of the fight: the workers of the Hill do not stop.",
+        "verbs": [
+          "pressed",
+          "gnashed at",
+          "swept"
+        ]
+      },
+      "phases": [
+        {
+          "below": 1000,
+          "pattern": "The Garden",
+          "moves": [
+            "hill-mother-spore-bed",
+            "hill-mother-fungus-press"
+          ],
+          "adds": null,
+          "status": null,
+          "behavior": "Lies in the oldest garden hall with the Tenders and the Undertakers keeping the combs about her, so that the spore thickens in the chamber and settles on whoever stands in it until the armour of the raid cracks."
+        },
+        {
+          "below": 650,
+          "pattern": "The Brood",
+          "moves": [
+            "hill-mother-laying-heave",
+            "hill-mother-brood-gnash",
+            "hill-mother-abdomen-sweep"
+          ],
+          "adds": {
+            "monster": "leaf-bearer",
+            "count": 3,
+            "per_raiders": 0
+          },
+          "status": null,
+          "behavior": "Lays, heaving the abdomen against the bed, and a wave of workers comes from her with each laying and goes for the raid."
+        },
+        {
+          "below": 300,
+          "pattern": "The Flight",
+          "moves": [
+            "hill-mother-wing-cloud",
+            "hill-mother-winged-lift",
+            "hill-mother-workers-rush-out"
+          ],
+          "adds": null,
+          "status": "berserk",
+          "behavior": "The winged queens and males leave her in a cloud that hides the chamber, and the raid fights blind; the whole colony round her goes mad as she weakens."
+        }
+      ],
+      "rumor": {
+        "phase": 3,
+        "believed": "The Dead Queen",
+        "moves": [
+          "hill-mother-queens-stillness"
+        ]
+      },
+      "reward": "ovipositor-lance",
+      "recommended_party": 20,
+      "recommended_level": 54
+    },
+    {
+      "card": "move",
+      "id": "hill-mother-spore-bed",
+      "name": "spore bed",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "blunt",
+      "damage": 1400,
+      "accuracy": 0,
+      "startup": 22,
+      "active": 3,
+      "recovery": 36,
+      "stamina": 12,
+      "cooldown": 260,
+      "aimable": false,
+      "area": true,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "armor-cracked",
+          "ticks": 240,
+          "on_self": false,
+          "chance": 800
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "hill-mother-bed-of-comb-stirring",
+          "looks_like": "the bed of comb heaving under her",
+          "specificity": 2
+        },
+        {
+          "at": 12,
+          "cue": "hill-mother-grey-spore-rising",
+          "looks_like": "grey spore rising in a sheet off the bed",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "spored",
+        "smothered",
+        "rotted"
+      ],
+      "description": "The bed of fungus under her breathes out a sheet of grey spore over the whole front of the chamber, that settles in every strap and seam and eats at it."
+    },
+    {
+      "card": "move",
+      "id": "hill-mother-fungus-press",
+      "name": "fungus press",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 3300,
+      "accuracy": 0,
+      "startup": 30,
+      "active": 3,
+      "recovery": 44,
+      "stamina": 18,
+      "cooldown": 320,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "pinned",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "hill-mother-abdomen-rising-off-the-bed",
+          "looks_like": "the great abdomen rising off the bed of fungus",
+          "specificity": 2
+        },
+        {
+          "at": 14,
+          "cue": "hill-mother-abdomen-hanging-over-the-front",
+          "looks_like": "the abdomen hanging over the front of the chamber",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "pressed",
+        "crushed",
+        "dropped on"
+      ],
+      "description": "The abdomen is lifted and let fall on the ground in front of her, with the weight of a barn floor behind it."
+    },
+    {
+      "card": "move",
+      "id": "hill-mother-laying-heave",
+      "name": "laying heave",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 3000,
+      "accuracy": 0,
+      "startup": 28,
+      "active": 3,
+      "recovery": 42,
+      "stamina": 16,
+      "cooldown": 300,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 600
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "hill-mother-abdomen-drawing-in",
+          "looks_like": "the abdomen drawing in on itself",
+          "specificity": 2
+        },
+        {
+          "at": 14,
+          "cue": "hill-mother-abdomen-pulsing-down",
+          "looks_like": "a pulse running down the abdomen",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "heaved",
+        "laid",
+        "shook"
+      ],
+      "description": "A heave of the abdomen against the bed as she lays, so hard that the chamber floor jumps and the workers come out of it."
+    },
+    {
+      "card": "move",
+      "id": "hill-mother-brood-gnash",
+      "name": "brood gnash",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "slash",
+      "damage": 1600,
+      "accuracy": 2,
+      "startup": 12,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 10,
+      "cooldown": 100,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 160,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "hill-mother-jaws-opening-over-the-front",
+          "looks_like": "the jaws opening over the front rank",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "gnashed at",
+        "bit",
+        "tore"
+      ],
+      "description": "The queen's jaws, that have never been used for anything but taking food, close on whoever is nearest the bed."
+    },
+    {
+      "card": "move",
+      "id": "hill-mother-abdomen-sweep",
+      "name": "abdomen sweep",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "blunt",
+      "damage": 1400,
+      "accuracy": 0,
+      "startup": 22,
+      "active": 3,
+      "recovery": 36,
+      "stamina": 12,
+      "cooldown": 280,
+      "aimable": false,
+      "area": true,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 80,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "hill-mother-abdomen-swinging-sideways",
+          "looks_like": "the abdomen swinging sideways along the bed",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "swept",
+        "knocked flat",
+        "raked"
+      ],
+      "description": "The end of the abdomen swings along the bed and clears the front of the chamber of anyone who has come too close."
+    },
+    {
+      "card": "move",
+      "id": "hill-mother-wing-cloud",
+      "name": "wing cloud",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "blunt",
+      "damage": 1300,
+      "accuracy": -2,
+      "startup": 22,
+      "active": 3,
+      "recovery": 36,
+      "stamina": 12,
+      "cooldown": 260,
+      "aimable": false,
+      "area": true,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "smoke-blind",
+          "ticks": 140,
+          "on_self": false,
+          "chance": 900
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "hill-mother-winged-ones-lifting-off-her",
+          "looks_like": "the winged ones lifting off her back in a mass",
+          "specificity": 2
+        },
+        {
+          "at": 12,
+          "cue": "hill-mother-cloud-filling-the-chamber",
+          "looks_like": "the cloud of wings filling the whole chamber",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "blinded",
+        "buffeted",
+        "filled the air round"
+      ],
+      "description": "Queens and males leave her in tens of thousands and fill the chamber with their wings, so that no one can see the bed from the door."
+    },
+    {
+      "card": "move",
+      "id": "hill-mother-winged-lift",
+      "name": "winged lift",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 3200,
+      "accuracy": 0,
+      "startup": 30,
+      "active": 3,
+      "recovery": 44,
+      "stamina": 16,
+      "cooldown": 320,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 1
+        },
+        {
+          "effect": "apply-status",
+          "status": "dazed",
+          "ticks": 80,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "hill-mother-wings-beating-on-her-back",
+          "looks_like": "the wings beating on her back as she rears",
+          "specificity": 2
+        },
+        {
+          "at": 14,
+          "cue": "hill-mother-forebody-lifting-clear",
+          "looks_like": "her forebody lifting clear of the bed",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "lifted",
+        "threw back",
+        "struck"
+      ],
+      "description": "She rears up on the lift of her own winged brood, and brings her forebody down across the front of the chamber."
+    },
+    {
+      "card": "move",
+      "id": "hill-mother-workers-rush-out",
+      "name": "workers rush out",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "slash",
+      "damage": 3500,
+      "accuracy": 0,
+      "startup": 26,
+      "active": 3,
+      "recovery": 44,
+      "stamina": 18,
+      "cooldown": 340,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 1
+        },
+        {
+          "effect": "apply-status",
+          "status": "beset",
+          "ticks": 120,
+          "on_self": false,
+          "chance": 900
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "hill-mother-bed-going-still-and-quiet",
+          "looks_like": "the whole bed going still",
+          "specificity": 2
+        },
+        {
+          "at": 14,
+          "cue": "hill-mother-workers-pouring-from-the-comb",
+          "looks_like": "the workers pouring out of the comb together",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "swarmed",
+        "poured over",
+        "overran"
+      ],
+      "description": "The chamber goes quiet, and every worker in the comb comes out of it at once, madder than at any time before."
+    },
+    {
+      "card": "move",
+      "id": "hill-mother-queens-stillness",
+      "name": "queen's stillness",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "slash",
+      "damage": 3500,
+      "accuracy": 0,
+      "startup": 26,
+      "active": 3,
+      "recovery": 44,
+      "stamina": 18,
+      "cooldown": 340,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": false,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 1
+        },
+        {
+          "effect": "apply-status",
+          "status": "beset",
+          "ticks": 120,
+          "on_self": false,
+          "chance": 900
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "hill-mother-bed-going-still-and-quiet",
+          "looks_like": "the whole bed going still",
+          "specificity": 2
+        },
+        {
+          "at": 14,
+          "cue": "hill-mother-workers-pouring-from-the-comb",
+          "looks_like": "the workers pouring out of the comb together",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": "hill-mother-workers-rush-out",
+      "verbs": [
+        "swarmed",
+        "poured over",
+        "overran"
+      ],
+      "description": "To the same cues as the workers rushing out, the bed goes still and the colony is said to stop; what comes instead is the rush."
+    }
+  ]
+}

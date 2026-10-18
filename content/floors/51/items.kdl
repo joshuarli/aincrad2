@@ -1,0 +1,229 @@
+world {
+    item "Limpet Shell Flake" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 15230
+    }
+
+    item "Roller Shell Chip" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 15761
+    }
+
+    item "Sieve Cloth Scrap" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 16292
+    }
+
+    item "Charcoal Creel Withy" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 16823
+    }
+
+    item "Bellows Leather" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 17354
+    }
+
+    item "Clamp Boar Bristle" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 17885
+    }
+
+    item "Coppice Boar Hide" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 18416
+    }
+
+    item "Heap Hound Pelt" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 18947
+    }
+
+    item "Tether Hound Collar Hide" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 19478
+    }
+
+    item "Glass Wool Hank" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 20009
+    }
+
+    item "Standard Spider Silk" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 20540
+    }
+
+    item "Limpet Rasp-Tooth" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 24130
+    }
+
+    item "Roller Horn Tip" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 25015
+    }
+
+    item "Kobold Tong Jaw" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 25900
+    }
+
+    item "Clamp Boar Tusk" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 26785
+    }
+
+    item "Heap Hound Fang" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 27670
+    }
+
+    item "Tether Hound Fang" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 28555
+    }
+
+    item "Slag-Wool Spider Fang" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 29440
+    }
+
+    item "Standard Spider Fang" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 30325
+    }
+
+    item "Heap Mother's Glass Lens" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 102000
+    }
+
+    item "The Tapper's Bar" {
+        rarity "epic"
+        kind "key"
+        buy-price 0
+        sell-price 190300
+    }
+
+    item "Prill Picker's Rake" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Tether Hound's Chain" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Slag-Wool Spider's Wool" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Pitstead Draught" {
+        rarity "common"
+        kind "consumable"
+        buy-price 38100
+        sell-price 12700
+    }
+    remedy "Pitstead Draught" {
+        kind "quick-draught"
+        heals 1875
+    }
+
+    item "Eel and Sorrel Pot" {
+        rarity "common"
+        kind "food"
+        buy-price 17300
+        sell-price 4325
+    }
+    dish "Eel and Sorrel Pot" {
+        savour "fish"
+        price 17300
+    }
+
+    item "Burner's Loaf" {
+        rarity "common"
+        kind "food"
+        buy-price 16800
+        sell-price 4200
+    }
+    dish "Burner's Loaf" {
+        savour "grain"
+        price 16800
+        keeps #true
+    }
+
+    item "Wild Hop Beer" {
+        rarity "common"
+        kind "drink"
+        buy-price 2530
+        sell-price 632
+    }
+    drink "Wild Hop Beer" {
+        kind "ale"
+        strength 60
+    }
+
+    item "Cold Gill Water" {
+        rarity "common"
+        kind "drink"
+        buy-price 410
+        sell-price 102
+    }
+    drink "Cold Gill Water" {
+        kind "soft"
+        strength 0
+    }
+}
+
+battle {
+    item "pitstead-draught" ability="drink-draught" mirrors-item="Pitstead Draught"
+}

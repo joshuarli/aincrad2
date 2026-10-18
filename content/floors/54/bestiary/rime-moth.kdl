@@ -1,0 +1,74 @@
+// Imported from content cards.
+// Rime Moth. A pale moth of the blue caves as big as a hand, whose wing dust is a cold that sinks into the skin; the grubs eat the lichen of the Buttress and the Bank and the grown moths fly into the caves at dusk to mate and die. It comes to the lamp in fives and sixes.
+
+world {
+    monster "Rime Moth" {
+        level 62
+        col-min 148600
+        col-max 150400
+        drop "Rime Moth Scale" chance=650 quantity=1
+    }
+}
+
+battle {
+    cue "rime-moth-wings-lifting-round-the-lamp"
+    cue "rime-moth-pale-dust-shaken-loose"
+
+    // The wings beat once over the hand that holds the weapon and shake loose their dust, and a cold goes into the skin.
+    ability "rime-moth-chill-flutter" tags="melee skill blunt natural" {
+        intent "control" "single"
+        phases startup=10 resolve=1 recovery=18
+        cost stamina=6
+        selector "enemy"
+        effect "apply-status" "chilled" ticks=200
+        telegraph at=0 cue="rime-moth-wings-lifting-round-the-lamp" specificity=1
+        telegraph at=5 cue="rime-moth-pale-dust-shaken-loose" specificity=3
+        interrupt by="stagger"
+        cooldown 100
+    }
+
+    // The moth goes round the lamp and strikes the bearer's wrist in passing, and what it leaves is cold.
+    ability "rime-moth-lamp-circle" tags="melee skill blunt natural" {
+        intent "damage" "single"
+        phases startup=12 resolve=1 recovery=20
+        cost stamina=7
+        selector "enemy"
+        effect "damage" scale=1300 channel="blunt" {
+            on-hit {
+                effect "apply-status" "chilled" ticks=80
+            }
+        }
+        telegraph at=0 cue="rime-moth-wings-lifting-round-the-lamp" specificity=1
+        interrupt by="stagger"
+        cooldown 120
+    }
+
+    equipment "rime-moth-wings" slot="jaws" natural=#true {
+        weapon family="wing-buffet" power=2 channel="blunt" hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "rime-moth-chill-flutter"
+        grants "rime-moth-lamp-circle"
+    }
+
+    // Each flutter leaves a chill in the hand that holds the sword, and a hand that has been chilled three times stops. Hands dressed in wool-fat shed the dust, and the other answer is to shutter the lamp, which means fighting in the blue dark.
+    species "rime-moth" body="insect" doctrine="skilled" bulk=20 tags="insect swarm" mirrors-monster="Rime Moth" {
+        attribute "might" 4
+        attribute "agility" 14
+        attribute "endurance" 5
+        attribute "perception" 12
+        attribute "experience" 20
+        attribute "will" 6
+        gauges "blood" "stamina" "shock" "poise"
+        natural "rime-moth-wings"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "rime-moth-wings-lifting-round-the-lamp" "the wings lifting round the lamp"
+    term "cue" "rime-moth-pale-dust-shaken-loose" "pale dust shaken from the wings"
+    term "ability" "rime-moth-chill-flutter" "chill flutter"
+    term "ability" "rime-moth-lamp-circle" "lamp circle"
+    term "equipment" "rime-moth-wings" "wings"
+    term "species" "rime-moth" "rime moth" plural="rime moths"
+}

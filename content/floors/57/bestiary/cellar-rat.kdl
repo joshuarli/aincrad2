@@ -1,0 +1,88 @@
+// Imported from content cards.
+// Cellar Rat. A grey rat as long as a forearm that lives on the cheeses and the tallow and the cords that hold them, and takes no interest in a person. It chooses a cord, bites it through and is gone.
+
+world {
+    monster "Cellar Rat" {
+        level 66
+        col-min 172000
+        col-max 175000
+        drop "Cellar Rat Pelt" chance=600 quantity=1
+    }
+}
+
+battle {
+    cue "cellar-rat-nose-along-the-cords"
+    cue "cellar-rat-up-the-line"
+
+    // It chooses the cord that carries most and parts it in a few bites, and the load comes loose.
+    ability "cellar-rat-cord-bite" tags="melee skill pointed natural" {
+        intent "damage" "single"
+        phases startup=10 resolve=2 recovery=22
+        cost stamina=8
+        selector "enemy"
+        effect "damage" scale=1400 accuracy=3 channel="pierce" {
+            on-hit {
+                effect "apply-status" "armor-cracked" ticks=72
+            }
+        }
+        telegraph at=0 cue="cellar-rat-nose-along-the-cords" specificity=2
+        interrupt by="stagger"
+        cooldown 120
+    }
+
+    // It runs the length of the party's line and bites at the one that is last, and what he carries comes down in his way.
+    ability "cellar-rat-line-run" tags="melee skill pointed natural" {
+        intent "damage" "single"
+        phases startup=9 resolve=2 recovery=20
+        cost stamina=8
+        selector "enemy"
+        effect "damage" scale=1300 accuracy=4 channel="pierce" {
+            on-hit {
+                effect "apply-status" "slowed" ticks=40
+            }
+        }
+        telegraph at=0 cue="cellar-rat-nose-along-the-cords" specificity=2
+        telegraph at=5 cue="cellar-rat-up-the-line" specificity=3
+        interrupt by="stagger"
+        cooldown 180
+    }
+
+    equipment "cellar-rat-teeth" slot="jaws" natural=#true {
+        weapon family="gnawer-teeth" power=2 channel="pierce" penetration=70 hands=0
+        modifier stat="accuracy" kind="flat" amount=-46
+        grants "cellar-rat-cord-bite"
+        grants "cellar-rat-line-run"
+    }
+
+    equipment "cellar-rat-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 1
+            protection "pierce" 1
+        }
+    }
+
+    // A grey nose working along a strap is the whole warning, and a bite is aimed at a cord, so what a rat leaves is armour or a load that has come loose. They come in twos and fours and go back into the dark after each bite, and each is weak, so take them as they come and do not chase one.
+    species "cellar-rat" body="tailed-quadruped" doctrine="harry" bulk=150 tags="beast tailed-quadruped fodder" mirrors-monster="Cellar Rat" {
+        attribute "might" 6
+        attribute "agility" 15
+        attribute "endurance" 7
+        attribute "perception" 13
+        attribute "experience" 20
+        attribute "will" 5
+        gauges "blood" "stamina" "shock" "poise"
+        natural "cellar-rat-teeth"
+        natural "cellar-rat-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "cellar-rat-nose-along-the-cords" "a grey nose working along a strap or a cord"
+    term "cue" "cellar-rat-up-the-line" "the rat running up the party's line"
+    term "ability" "cellar-rat-cord-bite" "cord bite"
+    term "ability" "cellar-rat-line-run" "line run"
+    term "equipment" "cellar-rat-teeth" "teeth"
+    term "species" "cellar-rat" "cellar rat" plural="cellar rats"
+}

@@ -1,0 +1,179 @@
+pack "world"
+
+trap "burrow-mouth-crust" {
+    location "The Grass Rim"
+    kind "pit"
+    difficulty 450
+    describe "A crust of clay over the hollow of an old burrow where the grass has grown across the mouth, that bears a dog and gives under a boot to the knee, with the clay falling down the hole after the leg."
+}
+
+trap "hidden-hole-in-the-path" {
+    location "Copper Pasture"
+    kind "pit"
+    difficulty 500
+    describe "A mouth in the clipped path with a clump of grass bent over it, a hand wider than a dog's and deep enough to take a leg to the hip, that the burners step over in the dark by counting."
+}
+
+trap "sunflower-stalk-snare" {
+    location "Gold Pasture"
+    kind "snare"
+    difficulty 500
+    describe "A loop of dry stalk laid across a pronghorn trail in the seed-heads at the height of a shin, springing from a bent bur oak sapling, that takes whatever walks the trail by one foot and holds it."
+}
+
+trap "wallow-mud-edge" {
+    location "The Great Wallow"
+    kind "pit"
+    difficulty 550
+    describe "The grey rim of the wallow, trodden smooth by the herd and glazed on top, with a soft place under the glaze that gives a boot to the thigh and holds it as the mud sets."
+}
+
+trap "warm-ash-pit" {
+    location "The Black"
+    kind "gas"
+    difficulty 600
+    describe "A hollow in the burnt ground where a root is still smouldering a hand below the surface, that fills the throat with a hot grey breath when the ash over it is trodden and stays in the low ground for a count."
+}
+
+trap "flower-crowned-burrow" {
+    location "The Empty Town"
+    kind "pit"
+    difficulty 600
+    describe "A mound crowned with a pale flower over the roof of a burrow that no animal has kept for years, so that the clay under the flower is a lid, and falls."
+}
+
+trap "rooted-run-curtain" {
+    location "The Runs"
+    kind "snare"
+    difficulty 650
+    describe "The hanging roots across a false run, drawn together like a bead curtain, that close on a head and shoulders as a climber pushes through them and are cropped nowhere."
+}
+
+trap "chaff-slide" {
+    location "The Larders"
+    kind "pit"
+    difficulty 700
+    describe "A slope of seed-heads and chaff heaped against the wall of a chamber, over a shaft, that gives under a boot and carries the climber down on its own weight with the whole heap after him."
+}
+
+trap "clay-corner-collapse" {
+    location "The Nurseries"
+    kind "alarm"
+    difficulty 750
+    describe "A corner walled in red clay and set with a thin shell, so that a hand laid on the wall knocks it, and the knock carries to the pup-rooms and the animals in them all together."
+}
+
+hidden-room "the-swallet" {
+    location "Copper Pasture"
+    difficulty 1250
+    describe "A limestone sink in a draw on the north side, a hole the width of a cart with a cold draught at its lip and the sound of running water a long way down, where one of the creeks of the floor goes under. After a flood it breathes a reddish mist, and the grass round its mouth is the greenest on the pasture."
+    quiet
+}
+
+hidden-room "wallow-chip-hollow" {
+    location "The Great Wallow"
+    difficulty 1200
+    describe "A hollow inside a stack of dry dung chips behind the rendering ground, cut by the boilers for a place to sit out of the wind, with a flat stone for a seat, a niche for a lamp and a smell of old fires; six can lie in it on the chips."
+    rest
+}
+
+hidden-room "whistle-mound" {
+    location "The Empty Town"
+    difficulty 1300
+    describe "The mound at the middle of the silent town, crowned with a drift of pale blue-grey flowers on hollow stems that give one note in the wind, and under its crown, where a sentry once stood, a pouch of clay-stained hide that somebody dropped while cutting the stems."
+    cache col=5500
+}
+
+hidden-room "ash-pit-lair" {
+    location "The Black"
+    difficulty 1400
+    describe "A pit scooped in the burnt ground below Firstburn where the ash has been turned over and over to a fine meal, with the sides worn smooth in coils; a worm lies up in it out of the sun and does not give the place up."
+    lair "Cast Worm" count=1
+}
+
+chance-at "The Grass Rim" {
+    happens "wounded-stranger" odds=40
+    happens "spring" odds=25
+}
+
+chance-at "Copper Pasture" {
+    happens "cache" odds=40
+    happens "met-in-the-dark" odds=25
+}
+
+chance-at "Gold Pasture" {
+    happens "wounded-stranger" odds=40
+    happens "cache" odds=25
+}
+
+chance-at "The Great Wallow" {
+    happens "spring" odds=40
+    happens "met-in-the-dark" odds=30
+}
+
+chance-at "The Black" {
+    happens "met-in-the-dark" odds=40
+    happens "collapsed-passage" odds=25
+}
+
+chance-at "The Empty Town" {
+    happens "cache" odds=40
+    happens "spring" odds=30
+}
+
+chance-at "The Runs" {
+    happens "met-in-the-dark" odds=60
+    happens "collapsed-passage" odds=30
+}
+
+chance-at "The Larders" {
+    happens "met-in-the-dark" odds=60
+    happens "wounded-stranger" odds=30
+    happens "collapsed-passage" odds=40
+}
+
+chance-at "The Nurseries" {
+    happens "met-in-the-dark" odds=60
+    happens "cache" odds=30
+    happens "spring" odds=30
+}
+
+chest "copper-pasture-sumac-box" {
+    location "Copper Pasture"
+    describe "A box of bur oak plank lashed into the crook of a plum thicket, under the red leaves, tied round with a cord that has a strip of brass wire twisted into it."
+    searching-min 700
+    book "Feather and Robe"
+    col 16000
+}
+
+chest "the-grass-rim-last-mound-cache" {
+    location "The Grass Rim"
+    describe "A pouch of tanned hide buried in the clay at the foot of the Last Mound, closed with a sinew knot, left by a walker who counted the barks of the town all night and did not come back for it."
+    searching-min 820
+    book "Under the Horn"
+    col 30700
+}
+
+chest "the-runs-brand-stone-box" {
+    location "The Runs"
+    describe "In the packed floor of a true run, behind a plug of clay with a ring of five finger-marks pressed in it, a flint box with a chip of black hearth stone lying on the lid, left by whoever lit the first fire of some year."
+    searching-min 900
+    key "Brand-Stone Chip"
+    col 45100
+}
+
+chest "the-larders-peg-brand-box" {
+    location "The Larders"
+    describe "At the back of the chamber that gives back nothing, under a drift of chaff, a box of hackberry wood with a branded peg tied to its lid by a thong, the household sign burnt on it worn almost flat."
+    searching-min 1000
+    key "Rack Peg Brand"
+    col 57800
+}
+
+chest "the-black-ash-cache" {
+    location "The Black"
+    describe "A flat slab set over a hollow in the burnt ground a little way from Firstburn, with a rag of brain-tanned leather knotted through a hole in it and the ash raked off its face by a hand."
+    searching-min 1100
+    gear "Horn-Ringed Cap"
+    col 70500
+}

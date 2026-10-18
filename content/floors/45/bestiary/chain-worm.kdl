@@ -1,0 +1,90 @@
+// Imported from content cards.
+// Chain Worm. The wild brood the town bred its silkworm from: six caterpillars nose to tail along a bough, each following the one in front. They still follow their leader where the silkworm no longer does, and their hairs come off at every touch.
+
+world {
+    monster "Chain Worm" {
+        level 52
+        col-min 95700
+        col-max 98200
+        drop "Chain Worm Hair" chance=560 quantity=1
+    }
+}
+
+battle {
+    cue "chain-worm-bristles-lifting-along-the-back"
+    cue "chain-worm-hairs-starting-from-the-skin"
+    cue "chain-worm-front-body-rearing"
+
+    // The chain bristles and the hairs break off in the air, so that whoever stands nearest the worm is full of them.
+    ability "chain-worm-hair-shed" tags="melee skill pointed natural" {
+        intent "damage" "single"
+        phases startup=12 resolve=2 recovery=24
+        cost stamina=9
+        selector "enemy"
+        effect "damage" scale=1400 channel="pierce" {
+            on-hit {
+                effect "apply-status" "dust-choked" ticks=90
+            }
+        }
+        telegraph at=0 cue="chain-worm-bristles-lifting-along-the-back" specificity=2
+        telegraph at=7 cue="chain-worm-hairs-starting-from-the-skin" specificity=3
+        interrupt by="stagger"
+        cooldown 180
+    }
+
+    // The worm at the front heaves its length against a fighter and the worms behind it push, so that the shove has the whole chain in it.
+    ability "chain-worm-nose-to-tail-shove" tags="melee skill blunt natural" {
+        intent "damage" "single"
+        phases startup=14 resolve=2 recovery=26
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=1500 channel="blunt" {
+            on-hit {
+                effect "apply-status" "off-balance" ticks=24
+            }
+        }
+        telegraph at=0 cue="chain-worm-front-body-rearing" specificity=1
+        interrupt by="stagger"
+    }
+
+    equipment "chain-worm-bodies" slot="jaws" natural=#true {
+        weapon family="grub-bodies" power=3 channel="blunt" penetration=30 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "chain-worm-hair-shed"
+        grants "chain-worm-nose-to-tail-shove"
+    }
+
+    equipment "chain-worm-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 2
+            protection "pierce" 3
+            protection "blunt" 4
+        }
+    }
+
+    // The bristles stand along the back before the hairs come off, and the hairs go to the fighter nearest, whoever struck. The worm in front steers the chain, so it is the one to bring down first; a cut through the middle of a chain leaves two chains. The shove at the end of a chain comes from the front worm alone.
+    species "chain-worm" body="grub" doctrine="herd" bulk=400 tags="swarm grub fodder" mirrors-monster="Chain Worm" {
+        attribute "might" 10
+        attribute "agility" 9
+        attribute "endurance" 11
+        attribute "perception" 11
+        attribute "experience" 20
+        attribute "will" 9
+        gauges "blood" "stamina" "shock" "poise"
+        natural "chain-worm-bodies"
+        natural "chain-worm-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "chain-worm-bristles-lifting-along-the-back" "the bristles lifting along the length of the back"
+    term "cue" "chain-worm-hairs-starting-from-the-skin" "a drift of fine hairs starting from the skin"
+    term "cue" "chain-worm-front-body-rearing" "the front of the body rearing up off the bough"
+    term "ability" "chain-worm-hair-shed" "hair shed"
+    term "ability" "chain-worm-nose-to-tail-shove" "nose-to-tail shove"
+    term "equipment" "chain-worm-bodies" "soft bodies"
+    term "species" "chain-worm" "chain worm" plural="chain worms"
+}

@@ -1,0 +1,81 @@
+pack "world"
+
+dwelling "The Nine-Pole House" {
+    location "Pani"
+    rung "let-room"
+    rent-weekly 126000
+    beds 2
+    comfort 2
+    feature "bench"
+    furnish-slots 3
+    describe "A house dug a body deep into the ground at the edge of the vent, walled with slab and roofed with turf on nine poles of birch, let by the room to a guest who has stopped being one. The ground under the floor is warm, and the bench is a ledge left standing in the earth."
+    drawback "The earth walls take the damp, and the lodger learns by the colour of the turf on the roof whether it rained in the night."
+}
+
+dwelling "The Warm Wall Room" {
+    location "Pani"
+    rung "let-room"
+    rent-weekly 168000
+    beds 2
+    comfort 3
+    feature "view"
+    furnish-slots 4
+    describe "A room dug against the lee of the ridge at the vent's north edge, with a slit in the turf that looks across the steaming ground to the lids of the nearest forty holes, and a wall of warm slab at the bed's head that is hot enough to dry a shirt."
+    drawback "The vent is lit and lidded at all hours, and the lodger is woken by the slabs knocked down and set back."
+}
+
+dwelling "The Twelve-Pole House" {
+    location "Pani"
+    rung "lease"
+    rent-weekly 884000
+    beds 5
+    comfort 3
+    feature "kitchen"
+    feature "curing-rack"
+    feature "bench"
+    furnish-slots 6
+    describe "A big house of the town, dug a body into the ground and roofed in turf on twelve poles of birch, with a slab-hooded kitchen that cooks nothing for itself, since a pot goes to the vent at dusk and comes back at dawn, and a rack under the poles for mutton and dried char."
+    drawback "Twelve poles are twelve years of a family's cutting, and the house is told how many are sound by the one that is not."
+}
+
+dwelling "The Vent-Keeper's Hall" {
+    location "Pani"
+    rung "deed"
+    price 76490000
+    beds 5
+    comfort 5
+    feature "kitchen"
+    feature "cellar"
+    feature "bench"
+    feature "view"
+    feature "garden"
+    furnish-slots 8
+    describe "The hall of the house that keeps the book of the holes, dug a body and a half into the warm ground at the foot of the ridge, with a cellar cut deep in the glaze of an old tube, a kitchen under a slab hood, a bench in the window above the steaming ground, and a bed of carried earth along the south wall that the household has filled a barrow at a time from Ventbake."
+    drawback "The book of the holes is kept in the hall, and a house that is not given a good hole in the autumn draw hears the keeper's pen all winter."
+}
+
+dwelling "The Beet-Rows Room" {
+    location "Ventbake"
+    rung "let-room"
+    rent-weekly 118000
+    beds 1
+    comfort 2
+    furnish-slots 3
+    describe "A cut in the bank at the head of the beet rows with a plank bed and a slit that looks along the dark earth, where the snow does not lie, to the lid of the families' own small vent."
+    drawback "The farm is up before the light, and the lodger sleeps to the sound of barrows being set down at the end of the rows."
+}
+
+dwelling "The Beet Farm House" {
+    location "Ventbake"
+    rung "lease"
+    rent-weekly 760000
+    beds 4
+    comfort 3
+    feature "kitchen"
+    feature "bench"
+    feature "cellar"
+    feature "garden"
+    furnish-slots 6
+    describe "The house of one of the eleven families of Ventbake, dug into the warm bank above the rows, with a kitchen that bakes in the families' own small vent, a cellar cut in the earth for the beet, and a bench by the door where the barrows are tipped, and a bed of the dark carried earth at the gable."
+    drawback "The house is told the season by the rows, and the lease is not let to anyone who will not be up when the barrows come."
+}

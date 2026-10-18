@@ -428,3 +428,11 @@ Greyhouse reels cocoons and has the founders the wrong way round.
   salt and iron to what it buys, with pupae to what it sells.
 - **Against the spine.** None. The empty cocoons the floor below finds are the emerging's, swept off
   the lip, and the moths at its lamps are the dawn drift across it.
+- **What the cards could not say.** A phase or a move may put on its user only a status that helps it,
+  and `waning` takes power and vitality, so neither the Week Moth nor the Moon Moth carries it: nothing in
+  the data makes waiting wear them down, and their later phases and lighter moves are what the fight has
+  of the week running out. The Chorus Frog is a `swarm` because the card has no role of support. The Horn
+  Worm's helplessness on its back is not written: its drop is a heavy move and its flail a skill.
+- **Names.** The boss room of floor 44 is read as Garnet Hall, the stair's start; the boss room of this
+  floor is Beam Hall, which floor 46's stair names. The Dry Pond and Hollowbough are hidden rooms of the
+  South Rows and Hoarbank; the Pit Pond and Old Gold are fished from Sweetmud.

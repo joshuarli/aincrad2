@@ -1,0 +1,87 @@
+// Imported from content cards.
+// Gravel Fox. A small grey fox that follows the herds of the outwash along their edge and takes the sick, the hare and the goose eggs. It is lean and quiet, and it keeps a stone's throw from whatever it follows.
+
+world {
+    monster "Gravel Fox" {
+        level 61
+        col-min 141300
+        col-max 152900
+        drop "Gravel Fox Brush" chance=600 quantity=1
+    }
+}
+
+battle {
+    cue "gravel-fox-trotting-level-along-the-edge"
+    cue "gravel-fox-head-dropping-to-weave"
+    cue "gravel-fox-ears-flattening"
+
+    // The fox weaves across the party to the one it has picked and takes him by the leg in a single bite that tears.
+    ability "gravel-fox-weaving-bite" tags="melee heavy pointed natural" {
+        intent "damage" "single"
+        phases startup=24 resolve=3 recovery=36
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=2500 channel="pierce" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=120
+            }
+        }
+        telegraph at=0 cue="gravel-fox-trotting-level-along-the-edge" specificity=1
+        telegraph at=12 cue="gravel-fox-head-dropping-to-weave" specificity=3
+        interrupt by="stagger"
+        cooldown 280
+    }
+
+    // A quick snap at the same man, thrown while the heavy bite is not yet ready.
+    ability "gravel-fox-sick-snap" tags="melee skill pointed natural" {
+        intent "damage" "single"
+        phases startup=12 resolve=2 recovery=24
+        cost stamina=8
+        selector "enemy"
+        effect "damage" scale=1400 accuracy=2 channel="pierce"
+        telegraph at=0 cue="gravel-fox-ears-flattening" specificity=2
+        interrupt by="stagger"
+        cooldown 70
+    }
+
+    equipment "gravel-fox-teeth" slot="jaws" natural=#true {
+        weapon family="bite" power=3 channel="pierce" penetration=100 hands=0
+        modifier stat="accuracy" kind="flat" amount=-49
+        grants "gravel-fox-weaving-bite"
+        grants "gravel-fox-sick-snap"
+    }
+
+    equipment "gravel-fox-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 2
+            protection "pierce" 2
+            protection "blunt" 2
+        }
+    }
+
+    // It trots level with its head up, and when the head drops and it begins to weave it has picked: the pick is the fighter with the least life in him, and it crosses the whole width of the party to reach him. It leaves when it is struck in company. A party with all its life about it is not worth its trouble.
+    species "gravel-fox" body="quadruped" doctrine="carrion" bulk=450 tags="beast quadruped skirmisher" mirrors-monster="Gravel Fox" {
+        attribute "might" 9
+        attribute "agility" 16
+        attribute "endurance" 10
+        attribute "perception" 16
+        attribute "experience" 20
+        attribute "will" 10
+        gauges "blood" "stamina" "shock" "poise"
+        natural "gravel-fox-teeth"
+        natural "gravel-fox-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "gravel-fox-trotting-level-along-the-edge" "a fox trotting level along the edge of the band"
+    term "cue" "gravel-fox-head-dropping-to-weave" "the head dropping as it begins to weave"
+    term "cue" "gravel-fox-ears-flattening" "the ears flattening to the skull"
+    term "ability" "gravel-fox-weaving-bite" "weaving bite"
+    term "ability" "gravel-fox-sick-snap" "sick snap"
+    term "equipment" "gravel-fox-teeth" "teeth"
+    term "species" "gravel-fox" "gravel fox" plural="gravel foxes"
+}

@@ -1,0 +1,90 @@
+// Imported from content cards.
+// Spider Crab. A stilt-legged crab with a thin shell and a body no bigger than a loaf, on legs as long as a man, that grazes the dulse of the wall in the far band and takes what is small. A leg-tip standing out of the water is all there is to see of it.
+
+world {
+    monster "Spider Crab" {
+        level 68
+        col-min 182200
+        col-max 184800
+        drop "Spider Crab Leg-Shell" chance=600 quantity=1
+        drop "Spider Crab Leg-Tip" chance=230 quantity=1
+    }
+}
+
+battle {
+    cue "spider-crab-leg-tip-standing-out-of-the-water"
+    cue "spider-crab-leg-drawn-back-and-locked"
+
+    // One long leg drawn back and locked at the joint and driven forward on its point, from as far off as the leg is long.
+    ability "spider-crab-leg-tip-spear" tags="melee heavy pointed natural" {
+        intent "damage" "single"
+        phases startup=26 resolve=2 recovery=40
+        cost stamina=16
+        selector "enemy"
+        effect "damage" scale=2800 accuracy=4 channel="pierce" {
+            on-hit {
+                effect "apply-status" "hamstrung" ticks=84
+            }
+        }
+        telegraph at=0 cue="spider-crab-leg-tip-standing-out-of-the-water" specificity=1
+        telegraph at=13 cue="spider-crab-leg-drawn-back-and-locked" specificity=3
+        interrupt by="stagger"
+        cooldown 300
+    }
+
+    // A quick prick with the tip of a foreleg between the long stabs.
+    ability "spider-crab-stilt-jab" tags="melee skill pointed natural" {
+        intent "damage" "single"
+        phases startup=12 resolve=2 recovery=24
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=1500 accuracy=2 channel="pierce" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=70
+            }
+        }
+        telegraph at=0 cue="spider-crab-leg-tip-standing-out-of-the-water" specificity=1
+        interrupt by="stagger"
+        cooldown 120
+    }
+
+    equipment "spider-crab-leg" slot="jaws" natural=#true {
+        weapon family="crane-bill" power=5 channel="pierce" penetration=180 hands=0
+        modifier stat="accuracy" kind="flat" amount=-46
+        grants "spider-crab-leg-tip-spear"
+        grants "spider-crab-stilt-jab"
+    }
+
+    equipment "spider-crab-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 2
+            protection "pierce" 2
+            protection "blunt" 1
+        }
+    }
+
+    // It stays at the edge of the fight and spears from there, the long stab after the leg is drawn back and locked and a quick prick between. The shell is thin and the body is small, so it dies quickly once it is reached, and it has to be gone to, since it will not come in while its side is losing. It looks the weakest thing on the shore and is the one most often left alone.
+    species "spider-crab" body="spider" doctrine="thrower" bulk=700 tags="spider skirmisher" mirrors-monster="Spider Crab" {
+        attribute "might" 14
+        attribute "agility" 15
+        attribute "endurance" 9
+        attribute "perception" 17
+        attribute "experience" 20
+        attribute "will" 10
+        gauges "blood" "stamina" "shock" "poise"
+        natural "spider-crab-leg"
+        natural "spider-crab-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "spider-crab-leg-tip-standing-out-of-the-water" "a leg-tip standing out of the water"
+    term "cue" "spider-crab-leg-drawn-back-and-locked" "the leg drawn back and locked at the joint"
+    term "ability" "spider-crab-leg-tip-spear" "leg-tip spear"
+    term "ability" "spider-crab-stilt-jab" "stilt jab"
+    term "equipment" "spider-crab-leg" "leg"
+    term "species" "spider-crab" "spider crab" plural="spider crabs"
+}

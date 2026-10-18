@@ -1,0 +1,92 @@
+// Imported from content cards.
+// Ropewalk Rat. One of the swarm of the long rope-shed, which has always stripped rope and now strips what it finds. By day it keeps to the roof and the dry rooms of the shed, and at dusk it comes down the bridges to the Stair.
+
+world {
+    monster "Ropewalk Rat" {
+        level 73
+        col-min 230900
+        col-max 232700
+        drop "Ropewalk Rat Pelt" chance=560 quantity=1
+    }
+}
+
+battle {
+    cue "ropewalk-rat-hemp-dust-lifting-over-the-planks"
+    cue "ropewalk-rat-hiss-like-fire-in-reed"
+    cue "ropewalk-rat-grey-fur-banked-at-the-belt"
+
+    // The first rats go up a fighter's boot and along the straps of his greaves, gnawing at the lacing as they climb.
+    ability "ropewalk-rat-foot-to-knee-climb" tags="melee heavy pointed natural" {
+        intent "damage" "single"
+        phases startup=18 resolve=2 recovery=32
+        cost stamina=12
+        selector "enemy"
+        effect "damage" scale=2400 channel="pierce" {
+            on-hit {
+                effect "apply-status" "armor-cracked" ticks=112
+            }
+        }
+        telegraph at=0 cue="ropewalk-rat-hemp-dust-lifting-over-the-planks" specificity=1
+        telegraph at=9 cue="ropewalk-rat-hiss-like-fire-in-reed" specificity=2
+        interrupt by="stagger"
+        cooldown 260
+    }
+
+    // By the time they reach the belt there are enough of them on one fighter to be a weight, and he is winded under it and cannot move his feet.
+    ability "ropewalk-rat-belt-weight" tags="melee heavy blunt natural" {
+        intent "damage" "control" "single"
+        phases startup=22 resolve=2 recovery=36
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=2500 channel="blunt" {
+            on-hit {
+                effect "apply-status" "winded" ticks=112
+                effect "apply-status" "pinned" ticks=50
+            }
+        }
+        telegraph at=0 cue="ropewalk-rat-hemp-dust-lifting-over-the-planks" specificity=1
+        telegraph at=12 cue="ropewalk-rat-grey-fur-banked-at-the-belt" specificity=3
+        interrupt by="stagger"
+        cooldown 300
+    }
+
+    equipment "ropewalk-rat-teeth" slot="natural" natural=#true {
+        weapon family="chisel-teeth" power=4 channel="pierce" penetration=60 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "ropewalk-rat-foot-to-knee-climb"
+        grants "ropewalk-rat-belt-weight"
+    }
+
+    equipment "ropewalk-rat-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 1
+            protection "pierce" 1
+        }
+    }
+
+    // Hemp dust stands over the planks as a low fog and a hiss like fire in reed comes before the swarm. The climb is the attack: every rat on a fighter is a weight, and the weight winds him and pins him where he stands.
+    species "ropewalk-rat" body="swarm" doctrine="mob" bulk=400 tags="beast swarm swarm" mirrors-monster="Ropewalk Rat" {
+        attribute "might" 9
+        attribute "agility" 15
+        attribute "endurance" 10
+        attribute "perception" 12
+        attribute "experience" 20
+        attribute "will" 8
+        gauges "blood" "stamina" "shock" "poise"
+        natural "ropewalk-rat-teeth"
+        natural "ropewalk-rat-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "ropewalk-rat-hemp-dust-lifting-over-the-planks" "the hemp dust lifting over the planks"
+    term "cue" "ropewalk-rat-hiss-like-fire-in-reed" "a hiss like fire in dry reed"
+    term "cue" "ropewalk-rat-grey-fur-banked-at-the-belt" "grey fur banked up to a fighter's belt"
+    term "ability" "ropewalk-rat-foot-to-knee-climb" "foot to knee climb"
+    term "ability" "ropewalk-rat-belt-weight" "belt weight"
+    term "equipment" "ropewalk-rat-teeth" "teeth"
+    term "species" "ropewalk-rat" "ropewalk rat" plural="ropewalk rats"
+}

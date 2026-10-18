@@ -1,0 +1,90 @@
+// Imported from content cards.
+// Roof Rat. A long-tailed rat of the awnings and the roof pots, that lives on the grain which falls from the sacks and the husks the spice cleaners sweep up. It comes four at a time off the cloth, and the first a party knows of it is the weight on its shoulders.
+
+world {
+    monster "Roof Rat" {
+        level 58
+        col-min 122200
+        col-max 123800
+        drop "Roof Rat Pelt" chance=620 quantity=1
+    }
+}
+
+battle {
+    cue "roof-rat-cloth-sagging-in-four-places"
+    cue "roof-rat-four-bodies-letting-go"
+    cue "roof-rat-whiskers-turned-to-a-bare-wrist"
+
+    // Four rats let go of the awning together and come down on the front rank in one handful, then scatter off the shoulders onto the roofs.
+    ability "roof-rat-awning-drop" tags="melee area pointed natural" {
+        intent "damage" "area"
+        phases startup=22 resolve=3 recovery=34
+        cost stamina=12
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=1300 accuracy=2 channel="pierce" {
+            on-hit {
+                effect "apply-status" "beset" ticks=108
+            }
+        }
+        telegraph at=0 cue="roof-rat-cloth-sagging-in-four-places" specificity=2
+        telegraph at=11 cue="roof-rat-four-bodies-letting-go" specificity=3
+        interrupt by="stagger"
+        cooldown 260
+    }
+
+    // A rat that has landed bites the first bare wrist it finds and is away along the parapet.
+    ability "roof-rat-scatter-bite" tags="melee skill pointed natural" {
+        intent "damage" "single"
+        phases startup=10 resolve=2 recovery=18
+        cost stamina=8
+        selector "enemy"
+        effect "damage" scale=1300 accuracy=4 channel="pierce" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=64
+            }
+        }
+        telegraph at=0 cue="roof-rat-whiskers-turned-to-a-bare-wrist" specificity=1
+        interrupt by="stagger"
+        cooldown 100
+    }
+
+    equipment "roof-rat-teeth" slot="jaws" natural=#true {
+        weapon family="bite" power=2 channel="pierce" penetration=60 hands=0
+        modifier stat="accuracy" kind="flat" amount=-46
+        grants "roof-rat-awning-drop"
+        grants "roof-rat-scatter-bite"
+    }
+
+    equipment "roof-rat-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 1
+            protection "pierce" 1
+        }
+    }
+
+    // Four drop together at the front rank and leave it beset; then they are loose over the shoulders and along the parapet, biting wrists. They are met on the open roofs and lanes and nowhere under the covered ones.
+    species "roof-rat" body="tailed-quadruped" doctrine="lurk" bulk=250 tags="beast tailed-quadruped fodder" mirrors-monster="Roof Rat" {
+        attribute "might" 6
+        attribute "agility" 16
+        attribute "endurance" 8
+        attribute "perception" 14
+        attribute "experience" 20
+        attribute "will" 6
+        gauges "blood" "stamina" "shock" "poise"
+        natural "roof-rat-teeth"
+        natural "roof-rat-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "roof-rat-cloth-sagging-in-four-places" "the awning cloth sagging in four places overhead"
+    term "cue" "roof-rat-four-bodies-letting-go" "four small bodies letting go of the cloth"
+    term "cue" "roof-rat-whiskers-turned-to-a-bare-wrist" "the whiskers turned toward a bare wrist"
+    term "ability" "roof-rat-awning-drop" "awning drop"
+    term "ability" "roof-rat-scatter-bite" "scatter bite"
+    term "equipment" "roof-rat-teeth" "teeth"
+    term "species" "roof-rat" "roof rat" plural="roof rats"
+}

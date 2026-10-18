@@ -1,0 +1,81 @@
+pack "world"
+
+dwelling "The Second Step Room" {
+    location "Tidewaiter's Stair"
+    rung "let-room"
+    rent-weekly 177533
+    beds 2
+    comfort 2
+    feature "bench"
+    furnish-slots 3
+    describe "A room over a boat-house on the steps, the family's rented spare, with a window on the lane and a bench under it where the lodger can sit and watch the white step. The second dry step of the door below is whitewashed every year, and the lodger is told which one it is before he is told the rent."
+    drawback "The water-gate below opens on the lane at every wake of a boat, and the room has no hour when it is not slapping."
+}
+
+dwelling "The Water-Gate Room" {
+    location "Tidewaiter's Stair"
+    rung "let-room"
+    rent-weekly 239578
+    beds 2
+    comfort 3
+    feature "view"
+    furnish-slots 4
+    describe "A room on the upper floor of a slip house with a window on the Stair's landing, so that the whole market of the steps goes by under it, a stall to a tread. The floor is oak planking pegged to the piles and cold to the foot all year."
+    drawback "The market opens at first light on the steps below, and the lodger is called to it whether he buys or no."
+}
+
+dwelling "The Riser House" {
+    location "Tidewaiter's Stair"
+    rung "lease"
+    rent-weekly 1206491
+    beds 5
+    comfort 3
+    feature "kitchen"
+    feature "curing-rack"
+    feature "bench"
+    feature "garden"
+    furnish-slots 6
+    describe "A brick house of three storeys on its piles, red above and white limestone at the footings, with a boat-house for a ground room and a water-gate on the lane. Window boxes of earth carried up from the Row are set along the sills of the upper floors, a rack for eel hangs under the eaves, and a bench runs along the wall of the kitchen."
+    drawback "The ground room takes water in a hard rain, and the family bails it before it uses the stair."
+}
+
+dwelling "The Dry-Step House" {
+    location "Tidewaiter's Stair"
+    rung "deed"
+    price 107625890
+    beds 5
+    comfort 5
+    feature "kitchen"
+    feature "cellar"
+    feature "bench"
+    feature "view"
+    feature "garden"
+    furnish-slots 8
+    describe "A house with six dry steps between its threshold and the ordinary water, the most that any house on the Stair is sold by, and the second one whitewashed to the line the silt left on the morning after the last high water. The cellar is cut in the quay-stone, the kitchen has a brick hearth under a hood, and a box of earth for the garden is set along the roof gutter, with the lagoon spread out below the bench in the window."
+    drawback "The piles settle a hand's breadth in a few years, and a household that does not watch the white step finds itself selling the house with fewer."
+}
+
+dwelling "The Ringer's Loft" {
+    location "Pilot's Roost"
+    rung "let-room"
+    rent-weekly 152654
+    beds 1
+    comfort 2
+    furnish-slots 3
+    describe "A cut under the roof of the bell tower with a plank bed and a slit that looks down the Reach at the roofs of the Stair, where the lodger is paid for nothing but being there when the dusk bell is wanted. The tower hums a little after each stroke."
+    drawback "The rope runs down the wall through the loft's floor, and the household whose turn it is wakes the lodger to take the first stroke."
+}
+
+dwelling "The Pilot's House" {
+    location "Pilot's Roost"
+    rung "lease"
+    rent-weekly 1027114
+    beds 4
+    comfort 3
+    feature "kitchen"
+    feature "bench"
+    feature "cellar"
+    furnish-slots 6
+    describe "The house of a pilot's household built over the main channel, with a kitchen on the tower side, a cellar cut cool in the footings and a bench by the door where the reed boats are tied. The water runs under the front room through a grating in the floor."
+    drawback "The household guides the reed boats at first light, and the front room is the way to them."
+}

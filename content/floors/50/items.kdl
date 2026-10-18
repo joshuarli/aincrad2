@@ -1,0 +1,235 @@
+world {
+    item "Tide Rat Fur" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 14513
+    }
+
+    item "Roof Rat Pelt" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 15020
+    }
+
+    item "Pariah Dog Pelt" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 15527
+    }
+
+    item "Chain Dog Hide" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 16034
+    }
+
+    item "Black Kite Feather" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 16541
+    }
+
+    item "House Crow Quill" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 17048
+    }
+
+    item "Awning Langur Hair" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 17555
+    }
+
+    item "Chilli Macaque Pelt" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 18062
+    }
+
+    item "Mad Dog Pelt" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 18569
+    }
+
+    item "Kite Paper Case" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 19076
+    }
+
+    item "Stair Kobold Hide" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 19583
+    }
+
+    item "Cinder Boar Bristle" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 20090
+    }
+
+    item "Pariah Dog Fang" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 22994
+    }
+
+    item "Chain Dog Fang" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 23838
+    }
+
+    item "Black Kite Talon" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 24682
+    }
+
+    item "Awning Langur Finger Bone" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 25526
+    }
+
+    item "Mad Dog Fang" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 26370
+    }
+
+    item "Fallen Kite Mandible" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 27214
+    }
+
+    item "Cinder Boar Tusk" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 28058
+    }
+
+    item "Hired Langur's Collar" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 97215
+    }
+
+    item "Long Coat's Coat" {
+        rarity "epic"
+        kind "key"
+        buy-price 0
+        sell-price 181410
+    }
+
+    item "Lead Bitch's Fang" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Chain Dog's Chain" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Black Kite's Flight Feather" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Fallen Kite's String" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Lime and Ginger Draught" {
+        rarity "common"
+        kind "consumable"
+        buy-price 36282
+        sell-price 12094
+    }
+    remedy "Lime and Ginger Draught" {
+        kind "quick-draught"
+        heals 1840
+    }
+
+    item "Pepper-Fried Squab" {
+        rarity "common"
+        kind "food"
+        buy-price 16450
+        sell-price 4112
+    }
+    dish "Pepper-Fried Squab" {
+        savour "red-meat"
+        price 16450
+    }
+
+    item "Gourd and Lotus Stew" {
+        rarity "common"
+        kind "food"
+        buy-price 16100
+        sell-price 4025
+    }
+    dish "Gourd and Lotus Stew" {
+        savour "greens"
+        price 16100
+    }
+
+    item "Pepper Tea" {
+        rarity "common"
+        kind "drink"
+        buy-price 2420
+        sell-price 605
+    }
+    drink "Pepper Tea" {
+        kind "stimulant"
+        strength 0
+    }
+
+    item "Lime Water" {
+        rarity "common"
+        kind "drink"
+        buy-price 390
+        sell-price 97
+    }
+    drink "Lime Water" {
+        kind "soft"
+        strength 0
+    }
+}
+
+battle {
+    item "lime-and-ginger-draught" ability="drink-draught" mirrors-item="Lime and Ginger Draught"
+}

@@ -1,0 +1,77 @@
+// Imported from content cards.
+// Sunward Lizard. A green lizard, one to a pier, that keeps to the sunward face and goes round the pier with the sun. It eats the flies that breed in the bats' dung and the midges off the Basin, and the sun is what it runs on.
+
+world {
+    monster "Sunward Lizard" {
+        level 72
+        col-min 224200
+        col-max 227800
+        drop "Sunward Lizard Skin" chance=600 quantity=1
+    }
+}
+
+battle {
+    cue "sunward-lizard-throat-pulsing-on-the-warm-stone"
+
+    // The lizard comes off the warm stone in a straight dart and its quickness stays with it for a short while after.
+    ability "sunward-lizard-sun-dart" tags="melee skill pointed natural" {
+        intent "damage" "single"
+        phases startup=8 resolve=2 recovery=20
+        cost stamina=12
+        selector "enemy"
+        effect "damage" scale=1500 accuracy=2 channel="pierce"
+        effect "apply-status" "hasted" ticks=120 who="actor"
+        telegraph at=0 cue="sunward-lizard-throat-pulsing-on-the-warm-stone" specificity=2
+        interrupt by="stagger"
+        cooldown 200
+    }
+
+    // A slower bite from the edge of the warm stone, once the quickness of the dart has gone out of it.
+    ability "sunward-lizard-cool-bite" tags="melee skill pointed natural" {
+        intent "damage" "single"
+        phases startup=14 resolve=2 recovery=28
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=1300 channel="pierce"
+        interrupt by="stagger"
+    }
+
+    equipment "sunward-lizard-jaws" slot="jaws" natural=#true {
+        weapon family="basking-jaws" power=4 channel="pierce" penetration=90 hands=0
+        modifier stat="accuracy" kind="flat" amount=-48
+        grants "sunward-lizard-sun-dart"
+        grants "sunward-lizard-cool-bite"
+    }
+
+    equipment "sunward-lizard-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 3
+            protection "pierce" 3
+            protection "blunt" 2
+        }
+    }
+
+    // It is quick while the sun is on it: the dart quickens it for a spell, and the bite after is slower, so the time to hit it is when the dart is spent. Its hide is thin against every kind of blow.
+    species "sunward-lizard" body="lizard" doctrine="skilled" bulk=70 tags="lizard skirmisher" mirrors-monster="Sunward Lizard" {
+        attribute "might" 9
+        attribute "agility" 18
+        attribute "endurance" 9
+        attribute "perception" 16
+        attribute "experience" 20
+        attribute "will" 8
+        gauges "blood" "stamina" "shock" "poise"
+        natural "sunward-lizard-jaws"
+        natural "sunward-lizard-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "sunward-lizard-throat-pulsing-on-the-warm-stone" "the throat pulsing on a stone warm from the sun"
+    term "ability" "sunward-lizard-sun-dart" "sun dart"
+    term "ability" "sunward-lizard-cool-bite" "cool bite"
+    term "equipment" "sunward-lizard-jaws" "jaws"
+    term "species" "sunward-lizard" "sunward lizard" plural="sunward lizards"
+}

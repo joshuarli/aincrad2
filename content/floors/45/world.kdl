@@ -1,0 +1,302 @@
+pack "world"
+
+// Imported from content cards.
+
+// The rim, where the last rows of ponds and mulberries run out to the lip in the wind. The trees are low and thick-leaved and flush first, the pond edges are reed, and the last dyke ends in the Lip Sluice, two black posts of mulberry heartwood with a slot between them for four boards and a bench of white stone beside.
+location "The Dyke End" {
+    kind "field"
+    safe #false
+    level-min 52
+    level-max 53
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "The Dyke End"
+}
+
+// The last twelve ponds of the chain, below the boiling rooms of Palebank, white-green with gum and warm to the hand. Pupa waste goes into them and the households keep ducks on them; the last lies under the Dyke End, and the largest fish lie under the outfalls.
+location "The Milk Ponds" {
+    kind "field"
+    safe #false
+    level-min 52
+    level-max 53
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "The Milk Ponds"
+}
+
+// The six head ponds on the outer belt where the threads from the floor above fall, and the rows that run in from them: wide rust-brown water over grey-blue clay, the dyke clay stained red under each fall and leaf discs lying thick on the skins. Few households work the groves round them, because the water is cold and runs and the ground is soft.
+location "The Rustwater" {
+    kind "field"
+    safe #false
+    level-min 52
+    level-max 53
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "The Rustwater"
+}
+
+// The pond rows in the south behind Sweetmud, with reed in their dry corners and a broken sill that nobody has put back. The ground between the ponds is soft clay that takes a boot to the knee, and the deer lie in the reed.
+location "The South Rows" {
+    kind "field"
+    safe #false
+    level-min 52
+    level-max 53
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "The South Rows"
+}
+
+// A mile and a half of dyke from the inner end of Palebank into the core, as straight as the pond rows allow, with black cold ponds on both sides and no house on it. The trees along it grow tall and thin and carry leaves as big as a face and as thin as paper, and at night the webs are strung across it at the height of the face.
+location "The Long Dyke" {
+    kind "field"
+    safe #false
+    level-min 52
+    level-max 53
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "The Long Dyke"
+}
+
+// The oldest bank on the floor at the end of the Long Dyke, a double row of mulberries never cut back and bigger round than a barrel, grey with lichen, their leaf pale and thin as paper and their boughs too high to reach. Behind the bank on a swell of marl that stays dry stands the Reeling House, and the sound of rain is the feeding of whatever is in the trees.
+location "Hoarbank" {
+    kind "field"
+    safe #false
+    level-min 52
+    level-max 53
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "Hoarbank"
+}
+
+// The open top of the Reeling House: a walk round the head of the boiling shaft, a drop to the vats on the inside, the great tie-beam across and wing scale lying on the flags like flour. Six split cocoons hang in the roof beams behind the beam, and the stair out climbs inside the wall.
+location "Beam Hall" {
+    kind "boss"
+    safe #false
+    level-min 53
+    level-max 53
+    inn-price 0
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+}
+
+// A wide cold hall of racks and straw mounts, white with moth dust, where the cocoons were stifled before they went to the kettle. The boiling room's wall is the one wall in it that is warm to the hand, and the stair runs along it.
+location "Stifling Floor" {
+    kind "labyrinth"
+    safe #false
+    level-min 52
+    level-max 53
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "Stifling Floor"
+}
+
+// Long rows of reels with a basin at each, all dry and rimed with scale but for the one nearest the stair hatch, which holds a hand of water from a drip. The hall is the shape of the shaft that the stair goes round, and the silence in it is so complete that it is loud.
+location "Reeling Floor" {
+    kind "labyrinth"
+    safe #false
+    level-min 52
+    level-max 53
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "Reeling Floor"
+}
+
+// A loft under the roof knee-deep in empty cocoons, with a ladder going up through the beams and, against the foot of the ladder, a drift of round green discs cut clean with a scalloped bite. A column of ants goes over the discs in file along a path of bare red earth worn through the white dust.
+location "Cocoon Loft" {
+    kind "labyrinth"
+    safe #false
+    level-min 52
+    level-max 53
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "Cocoon Loft"
+}
+
+edge "floor-45-route-0" {
+    from "The Dyke End"
+    to "The Milk Ponds"
+    minutes 35
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-45-route-1" {
+    from "Palebank"
+    to "The Milk Ponds"
+    minutes 20
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-45-route-2" {
+    from "Palebank"
+    to "The Rustwater"
+    minutes 45
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-45-route-3" {
+    from "The Rustwater"
+    to "The South Rows"
+    minutes 40
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-45-route-4" {
+    from "Sweetmud"
+    to "The South Rows"
+    minutes 20
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-45-route-5" {
+    from "Palebank"
+    to "The Long Dyke"
+    minutes 25
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-45-route-6" {
+    from "Hoarbank"
+    to "The Long Dyke"
+    minutes 60
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-45-labyrinth-door" {
+    from "Hoarbank"
+    to "Stifling Floor"
+    minutes 20
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-45-level-1-stair" {
+    from "Reeling Floor"
+    to "Stifling Floor"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+edge "floor-45-level-2-stair" {
+    from "Cocoon Loft"
+    to "Reeling Floor"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+edge "floor-45-level-3-stair" {
+    from "Beam Hall"
+    to "Cocoon Loft"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+encounter-table "The Dyke End" {
+    group "Week Moth" count=1 weight=20
+    group "Week Moth" count=2 weight=10
+    group "Bolas Spider" count=1 weight=20
+    group "Bolas Spider" count=2 weight=10
+    group "Egg Moth" count=1 weight=20
+    group "Dyke Toad" count=1 weight=20
+}
+
+encounter-table "The Milk Ponds" {
+    group "Chorus Frog" count=2 weight=23
+    group "Chorus Frog" count=3 weight=11
+    group "Silver Spider" count=1 weight=23
+    group "Silver Spider" count=2 weight=11
+    group "Dyke Toad" count=1 weight=20
+    group "Dyke Toad" count=2 weight=10
+}
+
+encounter-table "The Rustwater" {
+    group "Silkworm" count=3 weight=23
+    group "Silkworm" count=4 weight=11
+    group "Chain Worm" count=2 weight=12
+    group "Chain Worm" count=3 weight=8
+    group "Chain Worm" count=4 weight=4
+    group "Silver Spider" count=1 weight=13
+    group "Silver Spider" count=2 weight=6
+    group "Egg Moth" count=1 weight=20
+}
+
+encounter-table "The South Rows" {
+    group "Silkworm" count=3 weight=20
+    group "Silkworm" count=4 weight=10
+    group "Chain Worm" count=2 weight=13
+    group "Chain Worm" count=3 weight=6
+    group "Bolas Spider" count=1 weight=16
+    group "Bolas Spider" count=2 weight=8
+    group "Dyke Orb" count=1 weight=25
+}
+
+encounter-table "The Long Dyke" {
+    group "Horn Worm" count=1 weight=20
+    group "Horn Worm" count=2 weight=10
+    group "Dyke Orb" count=1 weight=30
+    group "Week Moth" count=1 weight=13
+    group "Week Moth" count=2 weight=6
+    group "Dyke Toad" count=1 weight=13
+    group "Dyke Toad" count=2 weight=6
+}
+
+encounter-table "Hoarbank" {
+    group "Horn Worm" count=1 weight=26
+    group "Horn Worm" count=2 weight=13
+    group "Egg Moth" count=1 weight=30
+    group "Chain Worm" count=2 weight=20
+    group "Chain Worm" count=3 weight=10
+}
+
+encounter-table "Stifling Floor" {
+    group "Stair Bearer" count=3 weight=26
+    group "Stair Bearer" count=4 weight=13
+    group "Week Moth" count=1 weight=20
+    group "Week Moth" count=2 weight=10
+    group "Silkworm" count=3 weight=20
+    group "Silkworm" count=4 weight=10
+}
+
+encounter-table "Reeling Floor" {
+    group "Stair Bearer" count=3 weight=23
+    group "Stair Bearer" count=4 weight=11
+    group "Column Spider" count=1 weight=30
+    group "Chain Worm" count=2 weight=23
+    group "Chain Worm" count=3 weight=11
+}
+
+encounter-table "Cocoon Loft" {
+    group "Stair Bearer" count=3 weight=23
+    group "Stair Bearer" count=4 weight=11
+    group "Column Spider" count=1 weight=35
+    group "Egg Moth" count=1 weight=30
+}
+

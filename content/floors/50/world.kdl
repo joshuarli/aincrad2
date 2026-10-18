@@ -1,0 +1,336 @@
+pack "world"
+
+// Imported from content cards.
+
+// The flat roof of the highest house on the Ridge's head, a kite-maker's, with a bamboo parapet and a rope round it, reached by an outside stair and open to anyone who will climb it. Behind it the city lies white and grey and every colour of the awnings, and in front there is the sky, the cloud below and the castle's own flank going down.
+location "Kite Roof" {
+    kind "field"
+    safe #false
+    level-min 58
+    level-max 59
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "Kite Roof"
+}
+
+// Tall narrow warehouses along the crest of the Ridge half a mile in from the Stair Gate, with a loft on every roof and courtyards between them where the spice is cleaned: pepper winnowed, chilli stripped of its stalks, ginger scraped. The air is a red and yellow dust that makes a stranger sneeze for a day, and the roofs are joined by planks.
+location "Pepper Row" {
+    kind "field"
+    safe #false
+    level-min 58
+    level-max 59
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "Pepper Row"
+}
+
+// The Row on the Right Cut nearest the Red Steps, where the vats are sunk in rows in the courtyards and the cloth goes from the vat to bamboo racks across the lanes. The water that runs in is warm and the colour of the day's dye, the awnings above the lanes are the vats' rejected cloth, and a courtyard gate is kept by a dog on a chain.
+location "Indigo Row" {
+    kind "field"
+    safe #false
+    level-min 58
+    level-max 59
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "Indigo Row"
+}
+
+// The Row on the Left Cut, where stick-lac is washed in running warm water and melted over charcoal braziers to be drawn to bangles and sealing wax. It stinks of hot resin and sweet smoke, its roofs are matted with wet reed against the braziers, and the Left Cut was dug wider the last time the Row burned.
+location "Lac Row" {
+    kind "field"
+    safe #false
+    level-min 58
+    level-max 59
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "Lac Row"
+}
+
+// The embankment of brick-faced earth that closes the low ground to the north and west, terraced and vine-grown on its inner face above the market gardens, and boggy where the drains of the city come out at its foot. The Sluice Yard's five gates stand over the marsh at its north end, and the pepper vines run up the face in the sun.
+location "The Bund" {
+    kind "field"
+    safe #false
+    level-min 58
+    level-max 59
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "The Bund"
+}
+
+// The oldest quarter, at the core, where the Ridge ends: courtyard houses with walls a body thick, whose roofs rise and lean together and are roofed over in turn with awnings till the lanes run in a dim tunnel of cloth. Lenders' Gate stands where the Long Street enters it, and beyond the gate the Weigh Lane runs between shut houses to the door of the Counting Tower.
+location "Cold Court" {
+    kind "field"
+    safe #false
+    level-min 58
+    level-max 59
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "Cold Court"
+}
+
+// The far end of the Weighing Room behind the counter, a bay under the old cote with a hundred balances hanging from the beams over it, every beam tilted by the damp. The weighman's coat hangs on its peg at the counter, and the stair to the floor above begins at the back of the bay.
+location "Counter Bay" {
+    kind "boss"
+    safe #false
+    level-min 59
+    level-max 59
+    inn-price 0
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+}
+
+// The cellar and ground floor of the Counting Tower, a ring of strong cells with iron doors, every one banded and numbered in the same hand, and the damp of the drains coming in at the grates in the floor. The doors stand open on empty rooms or are rusted shut, and the lamp of anyone who comes in shows the cell numbers running round the wall.
+location "Vault" {
+    kind "labyrinth"
+    safe #false
+    level-min 58
+    level-max 59
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "Vault"
+}
+
+// A hall of shelves of rotted ledgers in bays the height of the room, every bay gnawed to ribbons and the floor deep in the paper of them, and a lamp shows a track worn through the shreds by many small feet. The rats have not left one bay unspoiled but one, and the draught that comes through the shelving smells of old ink.
+location "Ledger Floor" {
+    kind "labyrinth"
+    safe #false
+    level-min 58
+    level-max 59
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "Ledger Floor"
+}
+
+// The hall at the top of the Tower under the old cote, a long room with a counter across the far end of it and a hundred balances hanging from the beams, every beam tilted by the damp, and the treads of the last flight patched with lumps of green-black slag. A crow sits on a beam, a kobold's basket stands on a landing, and the crane beam goes out through the wall over the lane.
+location "Weighing Room" {
+    kind "labyrinth"
+    safe #false
+    level-min 58
+    level-max 59
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "Weighing Room"
+}
+
+edge "floor-50-route-0" {
+    from "Algade"
+    to "Kite Roof"
+    minutes 20
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-50-route-1" {
+    from "Kite Roof"
+    to "Pepper Row"
+    minutes 35
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-50-route-2" {
+    from "Algade"
+    to "Pepper Row"
+    minutes 25
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-50-route-3" {
+    from "Indigo Row"
+    to "Pepper Row"
+    minutes 30
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-50-route-4" {
+    from "Lac Row"
+    to "Pepper Row"
+    minutes 35
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-50-route-5" {
+    from "Cold Court"
+    to "Pepper Row"
+    minutes 55
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-50-route-6" {
+    from "Indigo Row"
+    to "The Bund"
+    minutes 40
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-50-route-7" {
+    from "Cold Court"
+    to "Indigo Row"
+    minutes 45
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-50-route-8" {
+    from "Greenwall"
+    to "Lac Row"
+    minutes 40
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-50-route-9" {
+    from "Cold Court"
+    to "Lac Row"
+    minutes 40
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-50-route-10" {
+    from "Greenwall"
+    to "The Bund"
+    minutes 25
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-50-labyrinth-door" {
+    from "Cold Court"
+    to "Vault"
+    minutes 15
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-50-level-1-stair" {
+    from "Ledger Floor"
+    to "Vault"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+edge "floor-50-level-2-stair" {
+    from "Ledger Floor"
+    to "Weighing Room"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+edge "floor-50-level-3-stair" {
+    from "Counter Bay"
+    to "Weighing Room"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+encounter-table "Kite Roof" {
+    group "Black Kite" count=1 weight=20
+    group "Black Kite" count=2 weight=10
+    group "House Crow" count=3 weight=16
+    group "House Crow" count=4 weight=8
+    group "Awning Langur" count=1 weight=13
+    group "Awning Langur" count=2 weight=6
+    group "Chilli Macaque" count=1 weight=16
+    group "Chilli Macaque" count=2 weight=8
+}
+
+encounter-table "Pepper Row" {
+    group "Roof Rat" count=4 weight=30
+    group "House Crow" count=3 weight=13
+    group "House Crow" count=4 weight=6
+    group "Chilli Macaque" count=1 weight=16
+    group "Chilli Macaque" count=2 weight=8
+    group "Black Kite" count=1 weight=16
+    group "Black Kite" count=2 weight=8
+}
+
+encounter-table "Indigo Row" {
+    group "Roof Rat" count=4 weight=25
+    group "Awning Langur" count=1 weight=16
+    group "Awning Langur" count=2 weight=8
+    group "Chain Dog" count=1 weight=16
+    group "Chain Dog" count=2 weight=8
+    group "Drain Tide" count=1 weight=16
+    group "Drain Tide" count=2 weight=8
+}
+
+encounter-table "Lac Row" {
+    group "Chain Dog" count=1 weight=16
+    group "Chain Dog" count=2 weight=8
+    group "Pariah Dog" count=4 weight=25
+    group "Fallen Kite" count=1 weight=16
+    group "Fallen Kite" count=2 weight=8
+    group "Drain Tide" count=1 weight=16
+    group "Drain Tide" count=2 weight=8
+}
+
+encounter-table "The Bund" {
+    group "Pariah Dog" count=4 weight=30
+    group "Mad Dog" count=1 weight=20
+    group "Drain Tide" count=1 weight=16
+    group "Drain Tide" count=2 weight=8
+    group "House Crow" count=3 weight=16
+    group "House Crow" count=4 weight=8
+}
+
+encounter-table "Cold Court" {
+    group "Awning Langur" count=1 weight=16
+    group "Awning Langur" count=2 weight=8
+    group "Pariah Dog" count=4 weight=25
+    group "Mad Dog" count=1 weight=20
+    group "Fallen Kite" count=1 weight=20
+    group "Fallen Kite" count=2 weight=10
+}
+
+encounter-table "Vault" {
+    group "Drain Tide" count=1 weight=26
+    group "Drain Tide" count=2 weight=13
+    group "Roof Rat" count=4 weight=30
+    group "House Crow" count=3 weight=20
+    group "House Crow" count=4 weight=10
+}
+
+encounter-table "Ledger Floor" {
+    group "Roof Rat" count=4 weight=35
+    group "Drain Tide" count=1 weight=20
+    group "Drain Tide" count=2 weight=10
+    group "Stair Kobold" count=1 weight=23
+    group "Stair Kobold" count=2 weight=11
+}
+
+encounter-table "Weighing Room" {
+    group "House Crow" count=3 weight=23
+    group "House Crow" count=4 weight=11
+    group "Stair Kobold" count=1 weight=20
+    group "Stair Kobold" count=2 weight=10
+    group "Cinder Boar" count=1 weight=35
+}
+

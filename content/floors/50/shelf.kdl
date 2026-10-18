@@ -1,0 +1,83 @@
+// Imported from content cards.
+// The shelf of floor 50: its remedies and its field tools, each one thing in the
+// world and one thing in a fight.
+
+world {
+    item "Neem-Wax Plaster" {
+        rarity "common"
+        kind "consumable"
+        buy-price 25400
+        sell-price 6350
+    }
+
+    remedy "Neem-Wax Plaster" {
+        kind "bandage"
+        condition "dressed"
+    }
+
+    item "Lotus-Seed Gruel" {
+        rarity "common"
+        kind "consumable"
+        buy-price 29200
+        sell-price 7300
+    }
+
+    remedy "Lotus-Seed Gruel" {
+        kind "slow-draught"
+        heals 3680
+    }
+
+    item "Salt-Lime Antidote" {
+        rarity "common"
+        kind "consumable"
+        buy-price 43000
+        sell-price 10750
+    }
+
+    remedy "Salt-Lime Antidote" {
+        kind "antidote"
+    }
+
+    item "Ginger Breath Tonic" {
+        rarity "common"
+        kind "consumable"
+        buy-price 36300
+        sell-price 9075
+    }
+
+    remedy "Ginger Breath Tonic" {
+        kind "tonic"
+    }
+
+    item "Lac-Oil Flask" {
+        rarity "common"
+        kind "consumable"
+        buy-price 29000
+        sell-price 7250
+    }
+
+    remedy "Lac-Oil Flask" {
+        kind "fire-flask"
+    }
+
+    item "Loft Throw Net" {
+        rarity "common"
+        kind "consumable"
+        buy-price 30000
+        sell-price 7500
+    }
+
+    remedy "Loft Throw Net" {
+        kind "net"
+    }
+
+}
+
+battle {
+    item "neem-wax-plaster" ability="bind-wound" mirrors-item="Neem-Wax Plaster"
+    item "lotus-seed-gruel" ability="drink-slow-draught" mirrors-item="Lotus-Seed Gruel"
+    item "salt-lime-antidote" ability="drink-antidote" mirrors-item="Salt-Lime Antidote"
+    item "ginger-breath-tonic" ability="drink-tonic" mirrors-item="Ginger Breath Tonic"
+    item "lac-oil-flask" ability="throw-flask" mirrors-item="Lac-Oil Flask"
+    item "loft-throw-net" ability="throw-net" mirrors-item="Loft Throw Net"
+}

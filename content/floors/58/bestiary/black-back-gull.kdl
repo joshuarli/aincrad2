@@ -1,0 +1,90 @@
+// Imported from content cards.
+// Black-Back Gull. A big gull with a back like slate that nests on the Gull Ledges, a crowd to a shelf, and eats other gulls' eggs and young and the pups of the seals. It circles once at the height of a head before it strikes.
+
+world {
+    monster "Black-Back Gull" {
+        level 68
+        col-min 182000
+        col-max 184600
+        drop "Black-Back Feather" chance=600 quantity=1
+        drop "Black-Back Bill" chance=220 quantity=1
+    }
+}
+
+battle {
+    cue "black-back-gull-circling-once-at-head-height"
+    cue "black-back-gull-bill-levelled-at-the-face"
+
+    // One slow circle at the height of a head and then the stoop, the dagger bill driven straight at the face of the fighter it has circled.
+    ability "black-back-gull-face-stoop" tags="melee heavy pointed natural" {
+        intent "damage" "single"
+        phases startup=24 resolve=2 recovery=38
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=2700 accuracy=2 channel="pierce" {
+            on-hit {
+                effect "apply-status" "dazed" ticks=48
+            }
+        }
+        telegraph at=0 cue="black-back-gull-circling-once-at-head-height" specificity=1
+        telegraph at=12 cue="black-back-gull-bill-levelled-at-the-face" specificity=3
+        interrupt by="stagger"
+        cooldown 300
+    }
+
+    // The feet let down as it passes, to rake across the scalp of the fighter it has circled.
+    ability "black-back-gull-hooked-rake" tags="melee skill edged natural" {
+        intent "damage" "single"
+        phases startup=10 resolve=2 recovery=22
+        cost stamina=8
+        selector "enemy"
+        effect "damage" scale=1400 accuracy=2 channel="slash" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=70
+            }
+        }
+        telegraph at=0 cue="black-back-gull-circling-once-at-head-height" specificity=1
+        interrupt by="stagger"
+        cooldown 120
+    }
+
+    equipment "black-back-gull-bill" slot="jaws" natural=#true {
+        weapon family="loon-bill" power=5 channel="pierce" penetration=160 hands=0
+        modifier stat="accuracy" kind="flat" amount=-47
+        grants "black-back-gull-face-stoop"
+        grants "black-back-gull-hooked-rake"
+    }
+
+    equipment "black-back-gull-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 2
+            protection "pierce" 2
+            protection "blunt" 1
+        }
+    }
+
+    // It circles once, and the stoop that follows is the heavy blow; the rake between is light. It breaks off after each blow it lands and comes again when the stoop is ready, so the gap between is the time to strike back. A broken wing may yield the flight feather.
+    species "black-back-gull" body="bird" doctrine="harry" bulk=200 tags="bird skirmisher" mirrors-monster="Black-Back Gull" {
+        attribute "might" 13
+        attribute "agility" 17
+        attribute "endurance" 9
+        attribute "perception" 16
+        attribute "experience" 20
+        attribute "will" 9
+        gauges "blood" "stamina" "shock" "poise"
+        natural "black-back-gull-bill"
+        natural "black-back-gull-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "black-back-gull-circling-once-at-head-height" "the gull circling once at head height"
+    term "cue" "black-back-gull-bill-levelled-at-the-face" "the bill levelled at the face"
+    term "ability" "black-back-gull-face-stoop" "face stoop"
+    term "ability" "black-back-gull-hooked-rake" "hooked rake"
+    term "equipment" "black-back-gull-bill" "bill"
+    term "species" "black-back-gull" "black-back gull" plural="black-back gulls"
+}

@@ -1,0 +1,93 @@
+// Imported from content cards.
+// Fallen Kite. The grub of a bagworm moth in a case of dead kites' paper, spun through with the string of a hundred kite fights and so threaded with flint and lac, that lies on a roof or in a lane with its string trailing. The children of Algade know to leave a fallen kite where it lies.
+
+world {
+    monster "Fallen Kite" {
+        level 59
+        col-min 129400
+        col-max 131600
+        drop "Kite Paper Case" chance=620 quantity=1
+        drop "Fallen Kite Mandible" chance=240 quantity=1
+    }
+}
+
+battle {
+    cue "fallen-kite-string-lifting-off-the-lime"
+    cue "fallen-kite-string-whipping-round-a-wrist"
+    cue "fallen-kite-paper-case-stirring-on-the-roof"
+
+    // The string of the kite that was picked up goes round the hand that lifted it and draws tight.
+    ability "fallen-kite-string-wrap" tags="melee heavy edged natural" {
+        intent "damage" "control" "single"
+        phases startup=24 resolve=3 recovery=38
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=2600 accuracy=4 channel="slash" {
+            on-hit {
+                effect "apply-status" "netted" ticks=144
+                effect "apply-status" "bleeding" ticks=80
+            }
+        }
+        telegraph at=0 cue="fallen-kite-string-lifting-off-the-lime" specificity=2
+        telegraph at=13 cue="fallen-kite-string-whipping-round-a-wrist" specificity=3
+        interrupt by="stagger"
+        cooldown 320
+    }
+
+    // The string already round the hand is drawn back through it like a wire through cheese.
+    ability "fallen-kite-drawn-cut" tags="melee skill edged natural" {
+        intent "damage" "single"
+        phases startup=11 resolve=2 recovery=22
+        cost stamina=9
+        selector "enemy"
+        effect "damage" scale=1500 accuracy=4 channel="slash" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=140
+            }
+        }
+        telegraph at=0 cue="fallen-kite-paper-case-stirring-on-the-roof" specificity=1
+        interrupt by="stagger"
+        cooldown 140
+    }
+
+    equipment "fallen-kite-string" slot="jaws" natural=#true {
+        weapon family="weighted-cord" power=4 channel="blunt" hands=0
+        modifier stat="accuracy" kind="flat" amount=-47
+        grants "fallen-kite-string-wrap"
+        grants "fallen-kite-drawn-cut"
+    }
+
+    equipment "fallen-kite-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 1
+            protection "pierce" 1
+            protection "blunt" 1
+        }
+    }
+
+    // The case looks like a kite that has come down, and the string is alive: it wraps the hand that lifts it and cuts, and leaves it netted and bleeding. Leave it lying and it does nothing.
+    species "fallen-kite" body="grub" doctrine="lurk" bulk=150 tags="insect grub ambusher" mirrors-monster="Fallen Kite" {
+        attribute "might" 8
+        attribute "agility" 10
+        attribute "endurance" 10
+        attribute "perception" 16
+        attribute "experience" 20
+        attribute "will" 12
+        gauges "blood" "stamina" "shock" "poise"
+        natural "fallen-kite-string"
+        natural "fallen-kite-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "fallen-kite-string-lifting-off-the-lime" "the trailing string lifting off the lime"
+    term "cue" "fallen-kite-string-whipping-round-a-wrist" "the string whipping round a wrist"
+    term "cue" "fallen-kite-paper-case-stirring-on-the-roof" "the paper case stirring on the roof"
+    term "ability" "fallen-kite-string-wrap" "string wrap"
+    term "ability" "fallen-kite-drawn-cut" "drawn cut"
+    term "equipment" "fallen-kite-string" "string"
+    term "species" "fallen-kite" "fallen kite" plural="fallen kites"
+}

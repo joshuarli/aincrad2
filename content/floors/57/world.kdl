@@ -1,0 +1,288 @@
+pack "world"
+
+// Imported from content cards.
+
+// The cut meadows round the pass, fenced against the herds from spring to the second cut: close sweet turf thick with the small flowers that scent the hay, on loam so black and fine that a boot print in it looks cut. The barns of the town's households stand in them like boxes on a floor, and the beck of the Long Meadow runs through the middle on its way to the channels of the houses.
+location "The Mowings" {
+    kind "field"
+    safe #false
+    level-min 66
+    level-max 66
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "The Mowings"
+}
+
+// The two flanks of the Long Meadow, steep and dark with Wall Juniper, a bush on the slope and a tree only on the ledges of the Wall. The marmots' burrows are under the roots, each with dry grass heaped at its mouth, and a hush lies over a den; bilberry grows under the bushes, and the hares sit out at the edge of the turf.
+location "Juniper Slopes" {
+    kind "field"
+    safe #false
+    level-min 66
+    level-max 67
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "Juniper Slopes"
+}
+
+// The herds' country above the fence line, a drystone wall across the Long Meadow: short-turfed high pasture tilted to the light, with the Runs braided over black grit and five summer huts along them, each with its fold. The Top Dairy stands on the lip, and the Pail comes over the rim a half mile along as a white fall into the Churn; a cow is calling somewhere on the Alp at every hour, one long low note and an answer a little lower.
+location "The Alp" {
+    kind "field"
+    safe #false
+    level-min 66
+    level-max 67
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "The Alp"
+}
+
+// The faces of the two Spurs, pale sandstone that sweats, where the goats have worn a path a goat wide across every face and the cheese caves open onto the Rap Walk below. Wall Juniper grows as a tree on the ledges, the only wood on the floor, and the droppings on the paths lead out to air as often as to anywhere.
+location "The Ledges" {
+    kind "field"
+    safe #false
+    level-min 66
+    level-max 67
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "The Ledges"
+}
+
+// The yard at the end of the Rap Walk, a ring of drystone wall round trodden cobbles where the cattle were once parted by household, given up to the feral herd in a hard winter. Two gateways open in the wall, the green of the Low Meadow runs out behind it to the foot of the Wall, and the door of the Old Cellar is cut in the foot of the Wall beyond.
+location "The Sorting Yard" {
+    kind "field"
+    safe #false
+    level-min 66
+    level-max 67
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "The Sorting Yard"
+}
+
+// The Horn: a ledge as long as a barn at the top of the Wall, with the ceiling a stone's throw over it and its outer side open to the air, strewn along the lip with droppings and loose stone. The stair to the floor above rises out of its back wall.
+location "Horn Ledge" {
+    kind "boss"
+    safe #false
+    level-min 67
+    level-max 67
+    inn-price 0
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+}
+
+// A long vault of seven aisles cut in the foot of the Wall, with shelves in the rock tier on tier where the first dairy's wheels still lie, black as coal and hard as the rock beneath. In the still aisles the rinds are furred white; in one the air draws upward and the rinds are bare, black and dry.
+location "Old Cellar" {
+    kind "labyrinth"
+    safe #false
+    level-min 66
+    level-max 67
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "Old Cellar"
+}
+
+// A loft cut along the face of the Wall above the cave mouths, where the first dairy stored its hay, hoisted from the Rap Walk through six doors, each with a beam over it to carry a rope. Five of the beams carry a rusted hook, and the sixth does not.
+location "Hay Gallery" {
+    kind "labyrinth"
+    safe #false
+    level-min 66
+    level-max 67
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "Hay Gallery"
+}
+
+// The top of the tower, where the stair goes out of the Wall onto its open face by a path cut a body wide, with the goats' ledges forking from it at every turn, trodden bare and hung with droppings. A rock pool lies at the turn of the path, and the Horn is at its end.
+location "Wall Walk" {
+    kind "labyrinth"
+    safe #false
+    level-min 66
+    level-max 67
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "Wall Walk"
+}
+
+edge "floor-57-route-0" {
+    from "Marten"
+    to "The Mowings"
+    minutes 20
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-57-route-1" {
+    from "Juniper Slopes"
+    to "The Mowings"
+    minutes 35
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-57-route-2" {
+    from "The Alp"
+    to "The Mowings"
+    minutes 80
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-57-route-3" {
+    from "Juniper Slopes"
+    to "The Alp"
+    minutes 60
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-57-route-4" {
+    from "Juniper Slopes"
+    to "The Ledges"
+    minutes 40
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-57-route-5" {
+    from "Marten"
+    to "The Ledges"
+    minutes 30
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-57-route-6" {
+    from "The Ledges"
+    to "The Sorting Yard"
+    minutes 35
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-57-route-7" {
+    from "Cellarside"
+    to "The Sorting Yard"
+    minutes 25
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-57-labyrinth-door" {
+    from "Old Cellar"
+    to "The Sorting Yard"
+    minutes 20
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-57-level-1-stair" {
+    from "Hay Gallery"
+    to "Old Cellar"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+edge "floor-57-level-2-stair" {
+    from "Hay Gallery"
+    to "Wall Walk"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+edge "floor-57-level-3-stair" {
+    from "Horn Ledge"
+    to "Wall Walk"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+encounter-table "The Mowings" {
+    group "Barn Marten" count=1 weight=23
+    group "Barn Marten" count=2 weight=11
+    group "Cellar Rat" count=2 weight=17
+    group "Cellar Rat" count=3 weight=11
+    group "Cellar Rat" count=4 weight=5
+    group "Outcast Cow" count=1 weight=30
+}
+
+encounter-table "Juniper Slopes" {
+    group "Den Marmot" count=1 weight=35
+    group "Alp Wolf" count=2 weight=30
+    group "Outcast Cow" count=1 weight=20
+    group "Barn Marten" count=1 weight=10
+    group "Barn Marten" count=2 weight=5
+}
+
+encounter-table "The Alp" {
+    group "Outcast Cow" count=1 weight=20
+    group "Outcast Cow" count=2 weight=10
+    group "Dairy Bull" count=1 weight=30
+    group "Alp Wolf" count=2 weight=25
+    group "Den Marmot" count=1 weight=15
+}
+
+encounter-table "The Ledges" {
+    group "High Goat" count=2 weight=26
+    group "High Goat" count=3 weight=13
+    group "Cave Marten" count=1 weight=16
+    group "Cave Marten" count=2 weight=8
+    group "Barn Marten" count=1 weight=13
+    group "Barn Marten" count=2 weight=6
+    group "Alp Wolf" count=2 weight=15
+}
+
+encounter-table "The Sorting Yard" {
+    group "Dairy Bull" count=1 weight=30
+    group "Outcast Cow" count=1 weight=20
+    group "Outcast Cow" count=2 weight=10
+    group "Cave Marten" count=1 weight=13
+    group "Cave Marten" count=2 weight=6
+    group "High Goat" count=2 weight=20
+}
+
+encounter-table "Old Cellar" {
+    group "Rind Mite" count=1 weight=35
+    group "Cellar Rat" count=2 weight=17
+    group "Cellar Rat" count=3 weight=11
+    group "Cellar Rat" count=4 weight=5
+    group "Cave Marten" count=1 weight=20
+    group "Cave Marten" count=2 weight=10
+}
+
+encounter-table "Hay Gallery" {
+    group "Rind Gull" count=2 weight=23
+    group "Rind Gull" count=3 weight=11
+    group "Cellar Rat" count=2 weight=16
+    group "Cellar Rat" count=3 weight=8
+    group "Barn Marten" count=1 weight=13
+    group "Barn Marten" count=2 weight=6
+    group "Rind Mite" count=1 weight=20
+}
+
+encounter-table "Wall Walk" {
+    group "High Goat" count=2 weight=20
+    group "High Goat" count=3 weight=10
+    group "Alp Wolf" count=2 weight=25
+    group "Pool Seal" count=1 weight=25
+    group "Rind Gull" count=2 weight=13
+    group "Rind Gull" count=3 weight=6
+}
+

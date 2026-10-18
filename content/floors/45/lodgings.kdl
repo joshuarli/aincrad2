@@ -1,0 +1,156 @@
+pack "world"
+
+// Imported from content cards.
+// More rooms, houses and shops of floor 45 that can be lived in, for a world twice the
+// size the floor's first dwellings were written for.
+
+dwelling "Cocoon Row Room" {
+    location "Palebank"
+    rung "let-room"
+    rent-weekly 58700
+    beds 2
+    comfort 2
+    furnish-slots 3
+    describe "A narrow room behind the weighing stalls of Cocoon Row, with a plank bed and a shelf for the tally bowl, rented by the week to someone who will be out of it before the early scales are set."
+    drawback "The scales are set and the cocoons weighed in before dawn, and the lodger wakes to a hundred dropped discs in the bowls beside the bed."
+}
+
+dwelling "Mat Frame Room" {
+    location "Palebank"
+    rung "let-room"
+    rent-weekly 69300
+    beds 2
+    comfort 3
+    furnish-slots 4
+    describe "A bay of slatted frames in the long house of the inn, with mats laid on the slats like a tray and a shutter of its own, taken by the week by a stranger who has stopped being a guest."
+    drawback "The house keeps the rearing rooms' hours, and the shutters are knocked along the tiers at every dusk by whoever is shutting the lamps."
+}
+
+dwelling "Whitebark Loft" {
+    location "Palebank"
+    rung "let-room"
+    rent-weekly 90900
+    beds 3
+    comfort 3
+    feature "view"
+    furnish-slots 5
+    describe "A loft over the lime pits at the outer end of the Broad Dyke where the bark is steeped for paper, with a window on the stair shed's roof and the pond rows going away behind it in a grid of bright water."
+    drawback "The lime in the pits sours the air in the wet weeks, and the lodger learns to sleep with the shutter shut and the smell outside."
+}
+
+dwelling "Sluice Bank Room" {
+    location "Palebank"
+    rung "let-room"
+    rent-weekly 112800
+    beds 3
+    comfort 4
+    feature "bench"
+    furnish-slots 5
+    describe "A room against the stone of a sluice in the Broad Dyke's side, with a bench along the wall for the mending of nets and the sound of water going over a sill under the floor from the first light."
+    drawback "The boards of the sluice are lifted and set from the other side of the wall, and the lodger learns the working of the water by the clatter."
+}
+
+dwelling "Whitebark Drying House" {
+    location "Palebank"
+    rung "lease"
+    rent-weekly 377800
+    beds 6
+    comfort 3
+    feature "kitchen"
+    feature "cellar"
+    feature "bench"
+    feature "loom"
+    furnish-slots 7
+    describe "A long house of marl and mulberry pole at the outer end of the dyke, with a drying shed where the bark hangs after the lime, a kitchen at the pond side, a cellar of pond brick and a loom on the loft floor for the waste silk."
+    drawback "The bark hangs in the shed for weeks, and the house smells of lime and wet fibre whatever the wind is doing."
+}
+
+dwelling "Greyhouse Lane House" {
+    location "Palebank"
+    rung "lease"
+    rent-weekly 423100
+    beds 5
+    comfort 3
+    feature "kitchen"
+    feature "larder"
+    feature "curing-rack"
+    feature "shopfront"
+    furnish-slots 7
+    describe "A house on the lane that runs down from the Greyhouse, with a hatch at the front for the sale of reeled hanks and dried pupae, a rack under the beams for the curing and a larder dug into the dyke behind."
+    drawback "The hatch is knocked at all hours by pickers wanting to weigh, and nobody who rents it has ever had a night with the shutter closed."
+}
+
+dwelling "Basket Peg Room" {
+    location "Sweetmud"
+    rung "let-room"
+    rent-weekly 57600
+    beds 2
+    comfort 2
+    furnish-slots 3
+    describe "A room at the head of a dyke where the mud baskets are hung on pegs when the day's digging is done, with a bed against the wall and a trough for washing the clay from the hands."
+    drawback "The baskets go out at first light, and the lodger is woken by the diggers lifting them from their pegs one by one."
+}
+
+dwelling "Lime Store Room" {
+    location "Sweetmud"
+    rung "let-room"
+    rent-weekly 68200
+    beds 2
+    comfort 3
+    furnish-slots 4
+    describe "A dry room built against the lime store of the pond keepers, white to the beams, where the lime that sweetens the pond bottoms after the mud is dug is weighed out in the cool months."
+    drawback "The lime dust gets into the bedding and the lodger's eyes, and everything that is touched leaves a white mark for a month."
+}
+
+dwelling "Sill Stone Loft" {
+    location "Sweetmud"
+    rung "let-room"
+    rent-weekly 88700
+    beds 3
+    comfort 3
+    feature "view"
+    furnish-slots 5
+    describe "A loft over the yard where the broken sills are dressed, with a window on the Pit Pond and the south rows beyond it and the sound of a mallet on stone through the floor in the morning."
+    drawback "The diggers keep the sills as well as the mud, and a sill broken in the night is dressed at dawn under the lodger's bed."
+}
+
+dwelling "Pit Bank Room" {
+    location "Sweetmud"
+    rung "let-room"
+    rent-weekly 109500
+    beds 3
+    comfort 4
+    feature "bench"
+    furnish-slots 5
+    describe "A room on the bank of the Pit Pond with a bench by the door for the washing of baskets, warm in the cool months from the pot-fire of the next house and sweet in the morning with the smell of the mud."
+    drawback "In the cool months the pond is drawn down and the mud carried up the bank past the door all day, and the lodger sleeps on the smell."
+}
+
+dwelling "Mud Diggers' Long House" {
+    location "Sweetmud"
+    rung "lease"
+    rent-weekly 368200
+    beds 6
+    comfort 3
+    feature "kitchen"
+    feature "cellar"
+    feature "bench"
+    furnish-slots 7
+    describe "The long house of a gang of diggers on the Pit Pond bank, with one big kitchen that cooks over reed, a cellar dug into the clay for the winter's beans and a bench the length of the front wall where the baskets are filled."
+    drawback "The gang is up before the light on the days the pond is drawn, and the house is awake with it, whoever has the bed."
+}
+
+dwelling "Reed Cutters' House" {
+    location "Sweetmud"
+    rung "lease"
+    rent-weekly 395900
+    beds 5
+    comfort 3
+    feature "kitchen"
+    feature "larder"
+    feature "curing-rack"
+    furnish-slots 6
+    describe "A house of reed thatch and marl on the edge of the south rows, with a kitchen for the household that cuts the reed beds, a larder cut into the dry dyke and a rack under the roof where the hares and deer are hung."
+    drawback "The reed is cut when the south rows are dry, and the house is full of its dust and of the smell of what hangs from the rack."
+}
+

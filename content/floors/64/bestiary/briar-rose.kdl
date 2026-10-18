@@ -1,0 +1,91 @@
+// Imported from content cards.
+// Briar Rose. A rose gone to briar as wide as a cart, in bloom in every month and still carrying the garden's old attar scent, that stands in the middle of the knot beds. A wild rose turns its flowers to the light; every flower on this one faces the path.
+
+world {
+    monster "Briar Rose" {
+        level 75
+        col-min 257000
+        col-max 261000
+        drop "Briar Thorn" chance=600 quantity=1
+    }
+}
+
+battle {
+    cue "briar-rose-every-bloom-turned-to-the-path"
+    cue "briar-rose-cane-lifting-over-the-back-rank"
+    cue "briar-rose-canes-drawing-back"
+
+    // One long cane as thick as a wrist arches over the back rank and roots its tip behind the party, and a hoop of thorn closes the way back.
+    ability "briar-rose-cane-hoop" tags="melee area blunt natural" {
+        intent "damage" "control" "single"
+        phases startup=22 resolve=3 recovery=34
+        cost stamina=12
+        selector "enemy"
+        effect "damage" scale=1300 channel="blunt" {
+            on-hit {
+                effect "apply-status" "pinned" ticks=128
+            }
+        }
+        telegraph at=0 cue="briar-rose-every-bloom-turned-to-the-path" specificity=1
+        telegraph at=11 cue="briar-rose-cane-lifting-over-the-back-rank" specificity=3
+        interrupt by="stagger"
+        cooldown 300
+    }
+
+    // A cane drawn back and let go across a fighter's legs, the thorns dragging through cloth and skin.
+    ability "briar-rose-thorn-lash" tags="melee skill pointed natural" {
+        intent "damage" "single"
+        phases startup=12 resolve=2 recovery=24
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=1500 accuracy=2 channel="pierce" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=80
+            }
+        }
+        telegraph at=0 cue="briar-rose-canes-drawing-back" specificity=2
+        interrupt by="stagger"
+        cooldown 100
+    }
+
+    equipment "briar-rose-canes" slot="jaws" natural=#true {
+        weapon family="plant-lash" power=5 channel="blunt" penetration=60 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "briar-rose-cane-hoop"
+        grants "briar-rose-thorn-lash"
+    }
+
+    equipment "briar-rose-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 3
+            protection "pierce" 4
+            protection "blunt" 3
+        }
+    }
+
+    // A fighter who goes to smell the rose is already under it: one long cane arches over the back rank and roots its tip behind the party, and a hoop of thorn closes the way back. A party that keeps out of the bed is not touched. Fire burns the rose and the hoop together with the dry thicket under them, and the cane, if the vine is broken, comes away whole.
+    species "briar-rose" body="flowering-plant" doctrine="lurk" bulk=1800 tags="plant flowering-plant ambusher" mirrors-monster="Briar Rose" {
+        attribute "might" 15
+        attribute "agility" 9
+        attribute "endurance" 16
+        attribute "perception" 12
+        attribute "experience" 20
+        attribute "will" 13
+        gauges "blood" "stamina" "shock" "poise"
+        natural "briar-rose-canes"
+        natural "briar-rose-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "briar-rose-every-bloom-turned-to-the-path" "every flower on the rose turned to face the path"
+    term "cue" "briar-rose-cane-lifting-over-the-back-rank" "one long cane lifting over the back rank"
+    term "cue" "briar-rose-canes-drawing-back" "the nearer canes drawing back through the thicket"
+    term "ability" "briar-rose-cane-hoop" "cane hoop"
+    term "ability" "briar-rose-thorn-lash" "thorn lash"
+    term "equipment" "briar-rose-canes" "canes"
+    term "species" "briar-rose" "briar rose" plural="briar roses"
+}

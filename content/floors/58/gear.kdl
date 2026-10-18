@@ -1,0 +1,226 @@
+// Imported from content cards.
+// The weapons and armor of floor 58: the world's items, and for what is carried into a
+// fight, the piece it is there and what it is called.
+
+world {
+    // A long pole of Cliff Birch, one stick to a household in a year, with an iron hook at the head for fending a hull off a skerry and a thrusting point behind it, that a boatman keeps in the boat and a fisher in a fog keeps in his hands.
+    item "Birch-Shafted Boat-Hook" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "halberd"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 364
+        buy-price 108000
+        sell-price 36000
+    }
+
+    // A birch stick the length of an arm with a cap of iron riveted on the end, that a sealer carries on the Strand and has never been allowed to use on a pup, and that a man who has lost his sword to the water is glad of.
+    item "Sealer's Iron-Capped Club" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "mace"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 370
+        buy-price 111000
+        sell-price 37000
+    }
+
+    // The broad cleaver of the Cull House, ground thin on one edge for splitting a cod from throat to tail and heavy at the back for a head, with a haft of Cliff Birch worn pale and greasy by the hands of cullers who have worked it for a generation.
+    item "Gutting Cleaver" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "hand-axe"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 360
+        buy-price 114000
+        sell-price 38000
+    }
+
+    // A narrow blade the length of a hand in a sheath of oiled sealskin, that opens a cod along the belly, takes out the liver and cuts the three notches of the Cull House, and that every boatman and racker on the Head wears on the left hip.
+    item "Fish Knife" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "knife"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 352
+        buy-price 117000
+        sell-price 39000
+    }
+
+    // The mallet chained to its slab on the Beating Floor, a block of birch bound with an iron hoop on a short haft, with which a stockfish soaked three days in Skin water is beaten to flakes and a good deal else is beaten flat.
+    item "Beating Mallet" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "maul"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 378
+        buy-price 120000
+        sell-price 40000
+    }
+
+    // A barbed iron head on a birch shaft with a line of goat-hair rope that tightens when wet, thrown from the skerry edge at a seal in the water, and kept by the sealers of the Strand on a rack of its own in the Try-Works.
+    item "Seal Harpoon" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "harpoon"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 356
+        buy-price 126000
+        sell-price 42000
+    }
+
+    // An iron hook on a short birch shaft, the racker's tool for lifting a cod pair by the tails from the bar and for hauling a boat's gunwale in, and a fisher's weapon at the boarding of a hulk.
+    item "Racker's Gaff" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "billhook"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 366
+        buy-price 132000
+        sell-price 44000
+    }
+
+    // A small anchor of black iron, one fluke bent, shackled to a yard of the hulk's own chain and hung on a haft of strakes from the lost boats of the sound, each with a different nail still in it, that swings as the Skipper swung it and drags what it catches.
+    item "Skipper's Anchor Flail" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "flail"
+        attack 110
+        per-plus 4
+        max-plus 5
+        durability 372
+        buy-price 0
+        sell-price 150000
+    }
+
+    // A hood cut from the scarred neck-hide of the Rack Bull, thick as a boot sole where the rivals' teeth have healed and oiled in cod liver until it turns water, laced under the chin with seal-gut and lined with oiled wool, that shrugs off a blow the way the bull shrugged off the rivals.
+    item "Bull Seal Cowl" {
+        rarity "rare"
+        kind "armor"
+        armor-slot "head"
+        defense 30
+        durability 440
+        buy-price 0
+        sell-price 112000
+    }
+
+    // Sleeves of wool from Danac laid over sealskin and oiled in cod liver until the whole turns water, laced from wrist to elbow with strips of sealskin, that the boatmen of the Head wear against the cold of the line and that a hook skids off.
+    item "Oiled Wool Sleeves" {
+        rarity "common"
+        kind "armor"
+        armor-slot "arms"
+        defense 18
+        durability 410
+        buy-price 366000
+        sell-price 122000
+    }
+
+    // Leggings of the dark sealskin of the Strand, oiled each year and weighted at the hem with a seam of stones, that a sealer wears on the skerries and a racker wears on the Shingle, and that shed the Skin and the spray like a seal's own back.
+    item "Sealskin Leggings" {
+        rarity "common"
+        kind "armor"
+        armor-slot "legs"
+        defense 18
+        durability 404
+        buy-price 417000
+        sell-price 139000
+    }
+
+}
+
+battle {
+    equipment "birch-shafted-boat-hook" slot="main-hand" integrity=364 encumbrance=7 tags="able-to-parry" mirrors-item="Birch-Shafted Boat-Hook" {
+        weapon family="halberd" power=32 channel="slash" penetration=120 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=1
+    }
+
+    equipment "sealers-iron-capped-club" slot="main-hand" integrity=370 encumbrance=6 tags="able-to-parry" mirrors-item="Sealer's Iron-Capped Club" {
+        weapon family="mace" power=31 channel="blunt" penetration=140 reach=0 hands=1 block=4
+    }
+
+    equipment "gutting-cleaver" slot="main-hand" integrity=360 encumbrance=4 tags="able-to-parry" mirrors-item="Gutting Cleaver" {
+        weapon family="hand-axe" power=31 channel="slash" penetration=130 reach=0 hands=1 block=4
+        modifier stat="accuracy" kind="flat" amount=1
+    }
+
+    equipment "fish-knife" slot="main-hand" integrity=352 encumbrance=2 tags="able-to-parry" mirrors-item="Fish Knife" {
+        weapon family="knife" power=31 channel="pierce" penetration=190 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=4
+    }
+
+    equipment "beating-mallet" slot="main-hand" integrity=378 encumbrance=8 mirrors-item="Beating Mallet" {
+        weapon family="maul" power=33 channel="blunt" penetration=110 reach=0 hands=2 block=4
+        modifier stat="accuracy" kind="flat" amount=-1
+    }
+
+    equipment "seal-harpoon" slot="main-hand" integrity=356 encumbrance=6 tags="able-to-parry" mirrors-item="Seal Harpoon" {
+        weapon family="harpoon" power=32 channel="pierce" penetration=250 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=2
+    }
+
+    equipment "racker-gaff" slot="main-hand" integrity=366 encumbrance=5 tags="able-to-parry" mirrors-item="Racker's Gaff" {
+        weapon family="billhook" power=30 channel="slash" penetration=100 reach=0 hands=1 block=4
+        modifier stat="accuracy" kind="flat" amount=2
+    }
+
+    equipment "skippers-anchor-flail" slot="main-hand" integrity=372 encumbrance=8 tags="able-to-parry" mirrors-item="Skipper's Anchor Flail" {
+        weapon family="flail" power=35 channel="blunt" penetration=280 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=1
+    }
+
+    equipment "bull-seal-cowl" slot="head" integrity=440 encumbrance=5 mirrors-item="Bull Seal Cowl" {
+        armor layer=1 {
+            covers "head" 820
+            protection "slash" 8
+            protection "pierce" 9
+            protection "blunt" 10
+        }
+    }
+
+    equipment "oiled-wool-sleeves" slot="arms" integrity=410 encumbrance=4 mirrors-item="Oiled Wool Sleeves" {
+        armor layer=1 {
+            covers "arm" 780
+            protection "slash" 6
+            protection "pierce" 5
+            protection "blunt" 6
+        }
+    }
+
+    equipment "sealskin-leggings" slot="legs" integrity=404 encumbrance=5 mirrors-item="Sealskin Leggings" {
+        armor layer=1 {
+            covers "leg" 810
+            protection "slash" 6
+            protection "pierce" 6
+            protection "blunt" 6
+            protection "fire" 1
+        }
+    }
+}
+
+text {
+    term "equipment" "birch-shafted-boat-hook" "Birch-Shafted Boat-Hook"
+    term "equipment" "sealers-iron-capped-club" "Sealer's Iron-Capped Club"
+    term "equipment" "gutting-cleaver" "Gutting Cleaver"
+    term "equipment" "fish-knife" "Fish Knife"
+    term "equipment" "beating-mallet" "Beating Mallet"
+    term "equipment" "seal-harpoon" "Seal Harpoon"
+    term "equipment" "racker-gaff" "Racker's Gaff"
+    term "equipment" "skippers-anchor-flail" "Skipper's Anchor Flail"
+    term "equipment" "bull-seal-cowl" "Bull Seal Cowl"
+    term "equipment" "oiled-wool-sleeves" "Oiled Wool Sleeves"
+    term "equipment" "sealskin-leggings" "Sealskin Leggings"
+}

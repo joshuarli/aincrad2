@@ -1,0 +1,143 @@
+pack "world"
+
+floor-life "45" {
+    weather "overcast" 330
+    weather "clear" 250
+    weather "rain" 200
+    weather "fog" 150
+    weather "wind" 70
+    weather-note "The ponds breathe a mist at every dawn that lies on the dyke tops until the sun has dried the leaf, thin in the dry weeks and thick enough in the wet to hide the next pond; in the weeks after the wet, when the new flush opens, the wind turns the groves pale from end to end in a breath, and the town reads from the underside of the leaf which way the weather is coming."
+    scarce "wood"
+}
+
+location "Palebank" {
+    kind "town"
+    safe #true
+    level-min 52
+    level-max 52
+    inn-price 9476
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+    tavern-session 660 780
+    tavern-session 1110 1230
+    tavern-session 1230 1350
+}
+
+location "Sweetmud" {
+    kind "village"
+    safe #true
+    level-min 52
+    level-max 52
+    inn-price 9476
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+    tavern-session 690 780
+    tavern-session 1080 1230
+}
+
+edge "floor-45-stair" {
+    from "Garnet Hall"
+    to "Palebank"
+    minutes 10
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-45-pit-road" {
+    from "Palebank"
+    to "Sweetmud"
+    minutes 55
+    hidden #false
+    encounter-rate 0
+}
+
+town "Palebank" {
+    tavern "The Egg Cellar"
+    describe "The old cold cellar under the Greyhouse, a barrel vault of pond brick that is cool in every month, where the egg cards were kept through the cold weeks; the regulars sit on the long stone shelves where the cards lay, and the house pours mulberry wine and leaf tea against a board of carp boiled in pupa oil."
+    house-dish "Carp in Pupa Oil"
+    house-drink "Mulberry Wine"
+    kitchen-fee 10
+    market-day 2
+    grocer-lacks "Cream"
+    grocer-lacks "Butter"
+    grocer-lacks "Milk"
+}
+
+town "Sweetmud" {
+    tavern "The Sill Bench"
+    describe "A low room of marl brick on the bank of the Pit Pond, built round a bench of laid sill-stone where the diggers sit with their baskets stacked by the door and the day's mud washed off at a trough before anybody takes a cup; the board is soybeans in mustard greens and a pot of leaf tea that is never let go cold."
+    house-dish "Soybeans in Mustard"
+    house-drink "Mulberry-Leaf Tea"
+    kitchen-fee 10
+    market-day 5
+    grocer-lacks "Cream"
+    grocer-lacks "Butter"
+    grocer-lacks "Milk"
+}
+
+vendor "palebank-tavern" {
+    location "Palebank"
+    smith #false
+    stock "Small Beer" price=14
+    stock "Table Wine" price=166
+    stock "Mulberry Wine" price=1890
+}
+
+vendor "palebank-grocer" {
+    location "Palebank"
+    smith #false
+    stock "Flour" price=59
+    stock "Salt" price=123
+    stock "Hoops and Hinges" price=180
+    stock "Straight Seams" price=180
+    stock "The Joiner's Rule" price=220
+    stock "The Common Pot" price=150
+    stock "Small Beer and Better" price=200
+    stock "On Keeping House" price=60
+}
+
+vendor "palebank-smith" {
+    location "Palebank"
+    smith #true
+}
+
+vendor "palebank-armorer" {
+    location "Palebank"
+    smith #false
+}
+
+vendor "palebank-general" {
+    location "Palebank"
+    smith #false
+    stock "Mulberry Draught" price=28428
+    stock "Wire Snare" price=30
+    stock "Hunting Bow" price=140
+}
+
+vendor "palebank-apothecary" {
+    location "Palebank"
+    smith #false
+}
+
+vendor "sweetmud-tavern" {
+    location "Sweetmud"
+    smith #false
+    stock "Small Beer" price=15
+    stock "Table Wine" price=173
+    stock "Mulberry-Leaf Tea" price=306
+}
+
+vendor "sweetmud-grocer" {
+    location "Sweetmud"
+    smith #false
+    stock "Flour" price=61
+    stock "Salt" price=128
+    stock "Hoops and Hinges" price=180
+    stock "Straight Seams" price=180
+    stock "The Joiner's Rule" price=220
+    stock "The Common Pot" price=150
+    stock "Small Beer and Better" price=200
+    stock "On Keeping House" price=60
+}

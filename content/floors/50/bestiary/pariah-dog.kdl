@@ -1,0 +1,96 @@
+// Imported from content cards.
+// Pariah Dog. A lean tan dog of the lanes that is nobody's, that sleeps under the stairs by day and has the lanes at dusk. They go in a pack of four behind a bitch who is the second-largest of them and never the nearest, and the others fight because she does.
+
+world {
+    monster "Pariah Dog" {
+        level 58
+        col-min 122800
+        col-max 125200
+        drop "Pariah Dog Pelt" chance=600 quantity=1
+        drop "Pariah Dog Fang" chance=220 quantity=1
+    }
+}
+
+battle {
+    cue "pariah-dog-head-low-behind-a-heel"
+    cue "pariah-dog-lip-lifting-at-the-ankle"
+    cue "pariah-dog-four-bodies-closing-from-both-ends"
+    cue "pariah-dog-second-largest-bitch-going-in"
+
+    // A dog slips in behind a walking fighter and takes the back of the ankle in its teeth.
+    ability "pariah-dog-heel-snap" tags="melee skill pointed natural" {
+        intent "damage" "single"
+        phases startup=11 resolve=2 recovery=22
+        cost stamina=9
+        selector "enemy"
+        effect "damage" scale=1500 accuracy=4 channel="pierce" {
+            on-hit {
+                effect "apply-status" "hamstrung" ticks=60
+            }
+        }
+        telegraph at=0 cue="pariah-dog-head-low-behind-a-heel" specificity=2
+        telegraph at=6 cue="pariah-dog-lip-lifting-at-the-ankle" specificity=3
+        interrupt by="stagger"
+        cooldown 140
+    }
+
+    // The pack goes in together at the one it has picked, the big bitch first and the rest into the gap she opens.
+    ability "pariah-dog-pack-pull-down" tags="melee heavy pointed natural" {
+        intent "damage" "single"
+        phases startup=22 resolve=3 recovery=38
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=2600 accuracy=2 channel="pierce" {
+            on-hit {
+                effect "apply-status" "off-balance" ticks=60
+                effect "apply-status" "bleeding" ticks=64
+            }
+        }
+        telegraph at=0 cue="pariah-dog-four-bodies-closing-from-both-ends" specificity=1
+        telegraph at=13 cue="pariah-dog-second-largest-bitch-going-in" specificity=3
+        interrupt by="stagger"
+        cooldown 300
+    }
+
+    equipment "pariah-dog-teeth" slot="jaws" natural=#true {
+        weapon family="fold-dog-teeth" power=4 channel="pierce" penetration=90 hands=0
+        modifier stat="accuracy" kind="flat" amount=-46
+        grants "pariah-dog-heel-snap"
+        grants "pariah-dog-pack-pull-down"
+    }
+
+    equipment "pariah-dog-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 1
+            protection "pierce" 1
+            protection "blunt" 1
+        }
+    }
+
+    // The pack of four fights as one, each at the one the others have bitten, and the biggest bitch of them is not the one in front: she is the second in size and comes in over the others. A dog hurt past a third of its strength breaks off.
+    species "pariah-dog" body="quadruped" doctrine="wolf-pack" bulk=650 tags="beast quadruped skirmisher" mirrors-monster="Pariah Dog" {
+        attribute "might" 14
+        attribute "agility" 15
+        attribute "endurance" 12
+        attribute "perception" 16
+        attribute "experience" 20
+        attribute "will" 10
+        gauges "blood" "stamina" "shock" "poise"
+        natural "pariah-dog-teeth"
+        natural "pariah-dog-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "pariah-dog-head-low-behind-a-heel" "the head dropped low behind a heel"
+    term "cue" "pariah-dog-lip-lifting-at-the-ankle" "the lip lifting at an ankle"
+    term "cue" "pariah-dog-four-bodies-closing-from-both-ends" "four bodies closing on the lane from both ends"
+    term "cue" "pariah-dog-second-largest-bitch-going-in" "the second-largest bitch going in over the others"
+    term "ability" "pariah-dog-heel-snap" "heel snap"
+    term "ability" "pariah-dog-pack-pull-down" "pack pull-down"
+    term "equipment" "pariah-dog-teeth" "teeth"
+    term "species" "pariah-dog" "pariah dog" plural="pariah dogs"
+}

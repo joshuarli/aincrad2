@@ -1,0 +1,226 @@
+// Imported from content cards.
+// The weapons and armor of floor 46: the world's items, and for what is carried into a
+// fight, the piece it is there and what it is called.
+
+world {
+    // A pole of Myujen bamboo as long as the man who carries it, shod at the foot with an iron shoe from Holdweir, that a Redwalk guide knocks against the ground at every pace and swings at what comes along the road; the sound it gives is the whole of his trade.
+    item "Iron-Shod Guide's Pole" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "staff"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 350
+        buy-price 59700
+        sell-price 19900
+    }
+
+    // A stave of Nolfret ash capped at the head in iron, of the kind that stands in the rack at the Road Gate for the apprentices on the night walk, heavy at one end and a tool before it is a weapon.
+    item "Road Gate Stave" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "mace"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 366
+        buy-price 61900
+        sell-price 20633
+    }
+
+    // A short spear on an ash haft with a leaf head of Kemble iron, light enough to be swung one-handed with a pole in the other, kept by the guides for the vipers that lie out on the clay.
+    item "Short Road Spear" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "spear"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 358
+        buy-price 64400
+        sell-price 21466
+    }
+
+    // A square-faced hammer with an elbowwood shaft no longer than an arm, with which the guides drive the iron pegs of a causeway home; the shaft is crooked at the grip, as elbowwood is, and sits in the hand.
+    item "Peg-Driving Hammer" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "hammer"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 360
+        buy-price 66900
+        sell-price 22300
+    }
+
+    // A narrow blade in a sheath at the head of a guide's pole, whetted to trim the red clay pegs of the Peg Stone and to cut the thong of a pole shoe, and sharp enough to be drawn in a hurry.
+    item "Peg Knife" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "knife"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 350
+        buy-price 69300
+        sell-price 23100
+    }
+
+    // The pick of the gangs that dig the old face of the Black Heaps under a guide, with a head of Holdweir steel and an elbowwood haft, that goes into the black soil like a hand and into a shell like a nail.
+    item "Heap Digger's Pick" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "war-pick"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 372
+        buy-price 71800
+        sell-price 23933
+    }
+
+    // A hand-axe with a head ground flat and a helve of crooked elbowwood the length of an arm, for lopping the crooked lengths the scrub gives and for whatever else is in reach, balanced at the bend of the helve.
+    item "Elbowwood Hand-Axe" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "hand-axe"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 364
+        buy-price 74600
+        sell-price 24866
+    }
+
+    // A lance whose long head is cut from the shed ovipositor of the Hill Mother, a hollow black spine of chitin as long as a forearm, bound to an ash haft in silk and coated against the damp, that goes through plate and plank alike and rings faintly of the chamber.
+    item "Ovipositor Lance" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "spear"
+        attack 110
+        per-plus 4
+        max-plus 5
+        durability 372
+        buy-price 0
+        sell-price 104000
+    }
+
+    // A helm beaten from the polished head plate of a soldier of the Bridge, domed and a finger thick, and lined with silk quilting from Palebank, that turns an edge and a point alike and rings dull where a blow lands.
+    item "Anchor-Plate Helm" {
+        rarity "rare"
+        kind "armor"
+        armor-slot "head"
+        defense 30
+        durability 420
+        buy-price 0
+        sell-price 79600
+    }
+
+    // Bracers of the dun leather of the floor, cured in the sap of the milkbark that the ants will not cut, and quilted along the forearm over silk hanks from Palebank; they are stiff, bitter-smelling and cool, and the stitching does not rot.
+    item "Dun Milkbark Bracers" {
+        rarity "common"
+        kind "armor"
+        armor-slot "arms"
+        defense 15
+        durability 400
+        buy-price 205000
+        sell-price 68333
+    }
+
+    // Gaiters of overlapping chitin plates from the legs of the Cutter Majors, stitched in rows to a quilted silk liner and laced at the back, that a guide wears for the sake of the verge and a viper's reach, hard as horn and light enough to walk the round in.
+    item "Chitin Plate Gaiters" {
+        rarity "common"
+        kind "armor"
+        armor-slot "legs"
+        defense 18
+        durability 396
+        buy-price 218500
+        sell-price 72833
+    }
+
+}
+
+battle {
+    equipment "iron-shod-guides-pole" slot="main-hand" integrity=350 encumbrance=6 tags="able-to-parry" mirrors-item="Iron-Shod Guide's Pole" {
+        weapon family="staff" power=31 channel="blunt" penetration=70 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=3
+    }
+
+    equipment "road-gate-stave" slot="main-hand" integrity=366 encumbrance=7 tags="able-to-parry" mirrors-item="Road Gate Stave" {
+        weapon family="mace" power=31 channel="blunt" penetration=140 reach=0 hands=1 block=4
+    }
+
+    equipment "short-road-spear" slot="main-hand" integrity=358 encumbrance=5 tags="able-to-parry" mirrors-item="Short Road Spear" {
+        weapon family="spear" power=31 channel="pierce" penetration=130 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=1
+    }
+
+    equipment "peg-driving-hammer" slot="main-hand" integrity=360 encumbrance=6 tags="able-to-parry" mirrors-item="Peg-Driving Hammer" {
+        weapon family="hammer" power=31 channel="blunt" penetration=110 reach=0 hands=1 block=7
+    }
+
+    equipment "peg-knife" slot="main-hand" integrity=350 encumbrance=2 tags="able-to-parry" mirrors-item="Peg Knife" {
+        weapon family="knife" power=31 channel="pierce" penetration=170 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=4
+    }
+
+    equipment "heap-diggers-pick" slot="main-hand" integrity=372 encumbrance=6 tags="able-to-parry" mirrors-item="Heap Digger's Pick" {
+        weapon family="war-pick" power=31 channel="pierce" penetration=250 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=2
+    }
+
+    equipment "elbowwood-hand-axe" slot="main-hand" integrity=364 encumbrance=4 tags="able-to-parry" mirrors-item="Elbowwood Hand-Axe" {
+        weapon family="hand-axe" power=31 channel="slash" penetration=120 reach=0 hands=1 block=4
+        modifier stat="accuracy" kind="flat" amount=1
+    }
+
+    equipment "ovipositor-lance" slot="main-hand" integrity=372 encumbrance=6 tags="able-to-parry" mirrors-item="Ovipositor Lance" {
+        weapon family="spear" power=33 channel="pierce" penetration=260 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=2
+    }
+
+    equipment "anchor-plate-helm" slot="head" integrity=420 encumbrance=6 mirrors-item="Anchor-Plate Helm" {
+        armor layer=3 {
+            covers "head" 820
+            protection "slash" 9
+            protection "pierce" 9
+            protection "blunt" 10
+            protection "fire" 1
+        }
+    }
+
+    equipment "dun-milkbark-bracers" slot="arms" integrity=400 encumbrance=4 mirrors-item="Dun Milkbark Bracers" {
+        armor layer=1 {
+            covers "arm" 780
+            protection "slash" 5
+            protection "pierce" 4
+            protection "blunt" 5
+        }
+    }
+
+    equipment "chitin-plate-gaiters" slot="legs" integrity=396 encumbrance=5 mirrors-item="Chitin Plate Gaiters" {
+        armor layer=1 {
+            covers "leg" 800
+            protection "slash" 6
+            protection "pierce" 6
+            protection "blunt" 5
+            protection "fire" 1
+        }
+    }
+}
+
+text {
+    term "equipment" "iron-shod-guides-pole" "Iron-Shod Guide's Pole"
+    term "equipment" "road-gate-stave" "Road Gate Stave"
+    term "equipment" "short-road-spear" "Short Road Spear"
+    term "equipment" "peg-driving-hammer" "Peg-Driving Hammer"
+    term "equipment" "peg-knife" "Peg Knife"
+    term "equipment" "heap-diggers-pick" "Heap Digger's Pick"
+    term "equipment" "elbowwood-hand-axe" "Elbowwood Hand-Axe"
+    term "equipment" "ovipositor-lance" "Ovipositor Lance"
+    term "equipment" "anchor-plate-helm" "Anchor-Plate Helm"
+    term "equipment" "dun-milkbark-bracers" "Dun Milkbark Bracers"
+    term "equipment" "chitin-plate-gaiters" "Chitin Plate Gaiters"
+}

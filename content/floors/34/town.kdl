@@ -162,7 +162,7 @@ vendor "crownless-grocer" {
 
 vista "Last Jar at the Rim" {
     location "The Fallen Giant"
-    describe "At dusk the sun comes in low along the rim and the shadow of the trunk lies out over the cloud like a plank laid on a floor, with the stumps of its limbs standing along it like ribs. The jar on its iron hook at the last bend is the only light on the trunk, and below it the flank of the castle goes down into its own shadow."
+    describe "Late in the day the sun comes in low along the rim, and the trunk throws its shadow out over the cloud like a plank laid on a floor, the stumps of its limbs standing along it as ribs. The jar on its iron hook at the last bend is the only light on the trunk, and below it the flank of the castle goes down into its own shadow."
     best-at "dusk"
 }
 
