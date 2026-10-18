@@ -1,0 +1,81 @@
+// Imported from content cards.
+// Gall Cluster. Six gall wasps in the grey gall that hangs from one bough of the thorn tree at the top of the tower, living as grubs in the gall and as wasps on the tree's nectar. They fly out together at a knock on the gall and sting as one body.
+
+world {
+    monster "Gall Cluster" {
+        level 49
+        col-min 84200
+        col-max 85300
+        drop "Gall Wasp Wing" chance=600 quantity=1
+    }
+}
+
+battle {
+    cue "gall-cluster-gall-humming"
+    cue "gall-cluster-six-bodies-streaming"
+    cue "gall-cluster-stings-bending"
+
+    // All six come out of the gall together and sting the front fighter at once, each leaving him a little worse for it.
+    ability "gall-cluster-six-stings" tags="melee heavy pointed natural" {
+        intent "damage" "single"
+        phases startup=16 resolve=3 recovery=30
+        cost stamina=12
+        selector "enemy"
+        effect "damage" scale=2500 accuracy=4 channel="pierce" {
+            on-hit {
+                effect "apply-status" "beset" ticks=133
+            }
+        }
+        telegraph at=0 cue="gall-cluster-gall-humming" specificity=1
+        telegraph at=10 cue="gall-cluster-six-bodies-streaming" specificity=3
+        interrupt by="stagger"
+        cooldown 240
+    }
+
+    // The six come in low with their stings bent down and drive them home together, with the venom they make out of the tree's nectar.
+    ability "gall-cluster-nectar-sting" tags="melee heavy pointed natural" {
+        intent "damage" "single"
+        phases startup=18 resolve=3 recovery=32
+        cost stamina=12
+        selector "enemy"
+        effect "damage" scale=2400 accuracy=2 channel="pierce" {
+            on-hit {
+                effect "apply-status" "wasp-venom" ticks=120
+            }
+        }
+        telegraph at=0 cue="gall-cluster-gall-humming" specificity=1
+        telegraph at=12 cue="gall-cluster-stings-bending" specificity=3
+        interrupt by="stagger"
+        cooldown 320
+    }
+
+    equipment "gall-cluster-stings" slot="natural" natural=#true {
+        weapon family="crowd-bites" power=2 channel="pierce" penetration=60 hands=0
+        modifier stat="accuracy" kind="flat" amount=-46
+        grants "gall-cluster-six-stings"
+        grants "gall-cluster-nectar-sting"
+    }
+
+    // A hum rises from the gall before they come, and then all six are on one fighter at once. A smoke pot thrown among them blinds them like anything else that breathes it.
+    species "gall-cluster" body="swarm" doctrine="mob" bulk=200 tags="insect swarm swarm" mirrors-monster="Gall Cluster" {
+        attribute "might" 7
+        attribute "agility" 16
+        attribute "endurance" 8
+        attribute "perception" 12
+        attribute "experience" 20
+        attribute "will" 6
+        gauges "blood" "stamina" "shock" "poise"
+        natural "gall-cluster-stings"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "gall-cluster-gall-humming" "a thin hum rising from the gall"
+    term "cue" "gall-cluster-six-bodies-streaming" "six bodies streaming out of the gall holes"
+    term "cue" "gall-cluster-stings-bending" "the stings bending down together"
+    term "ability" "gall-cluster-six-stings" "six stings"
+    term "ability" "gall-cluster-nectar-sting" "nectar sting"
+    term "equipment" "gall-cluster-stings" "stings"
+    term "species" "gall-cluster" "gall cluster" plural="gall clusters"
+}
