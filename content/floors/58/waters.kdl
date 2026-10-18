@@ -1,0 +1,316 @@
+pack "world"
+
+item "Sweet Smelt" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 5800
+    sell-price 5800
+}
+
+fish "Sweet Smelt" {
+}
+
+item "Skin Char" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 6300
+    sell-price 6300
+}
+
+fish "Skin Char" {
+}
+
+item "Thread Trout" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 25100
+    sell-price 25100
+}
+
+fish "Thread Trout" {
+}
+
+item "Line Herring" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 6000
+    sell-price 6000
+}
+
+fish "Line Herring" {
+}
+
+item "Line Pollack" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 6600
+    sell-price 6600
+}
+
+fish "Line Pollack" {
+}
+
+item "Line Cod" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 25500
+    sell-price 25500
+}
+
+fish "Line Cod" {
+}
+
+item "Lantern Fish" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 6900
+    sell-price 6900
+}
+
+fish "Lantern Fish" {
+}
+
+item "Brine Skate" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 6700
+    sell-price 6700
+}
+
+fish "Brine Skate" {
+    raw-risk "food-poisoned"
+    prepare "soak"
+}
+
+item "Deep Ling" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 26000
+    sell-price 26000
+}
+
+fish "Deep Ling" {
+}
+
+item "The Ringed Cod" {
+    rarity "epic"
+    kind "ingredient"
+    buy-price 714598
+    sell-price 714598
+}
+
+fish "The Ringed Cod" {
+    named #true
+    strength 950
+    lore "Said at the Head to carry an iron ring in its jaw, hooked at the first run and let go by the first racker, and seen at the Line at every run since and never landed."
+}
+
+item "The Deep Lamp" {
+    rarity "epic"
+    kind "ingredient"
+    buy-price 714598
+    sell-price 714598
+}
+
+fish "The Deep Lamp" {
+    named #true
+    strength 950
+    lore "Said off the Dark Arm to be a Lantern Fish as large as the hulk, a light seen once in a few years far down in the black, moving slowly from the north wall to the south."
+}
+
+water "The Sweet Skin" {
+    location "Stockfish"
+    describe "The layer of sweet water that floats on the sound, fished from the Quay with a bent pin and a crumb, and in the plunge pools under the threads where the trout lie. It is cold and clear to the Line, a fathom and a half down, and the smelt school along the walls where the midges fall."
+    stock-per-day 110
+    catch "Sweet Smelt" weight=500 min-proficiency=0
+    catch "Skin Char" weight=380 min-proficiency=350
+    catch "Thread Trout" weight=120 min-proficiency=600
+}
+
+water "The Line" {
+    location "Stockfish"
+    describe "The shimmer a fathom under the keel where sweet water lies on salt, fished with a jig from a boat anchored over the Sift and with herring on a line at the run. The herring shoal on the drift of small dead things that settles on it, and the pollack and the cod come up after them."
+    stock-per-day 90
+    named-fish "The Ringed Cod"
+    catch "Line Herring" weight=520 min-proficiency=0
+    catch "Line Pollack" weight=310 min-proficiency=450
+    catch "Line Cod" weight=169 min-proficiency=650
+    catch "The Ringed Cod" weight=1 min-proficiency=950 from-hour=5 to-hour=9 weather="overcast" bait="Herring Strip Bait"
+}
+
+water "The Deep" {
+    location "Salters' Strand"
+    describe "The cold black salt water under the Line, fished from a boat anchored off the Mouth Sill with a long line weighted to the bottom, and what comes up is long, slow and strange. The lantern fish hang in the black, the skate lie on the bottom, and the Head does not fish it alone."
+    stock-per-day 70
+    named-fish "The Deep Lamp"
+    catch "Lantern Fish" weight=520 min-proficiency=0
+    catch "Brine Skate" weight=310 min-proficiency=450
+    catch "Deep Ling" weight=169 min-proficiency=650
+    catch "The Deep Lamp" weight=1 min-proficiency=950 from-hour=20 to-hour=23 weather="fog" bait="Blubber Bait"
+}
+
+battle {
+
+    cue "ringed-cod-takes-the-herring-down-the-line"
+    status "work-the-ringed-cod-line-fouled" tags="work-mishap" { duration 180; lasting }
+    ability "work-the-ringed-cod-phase-1" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="ringed-cod-takes-the-herring-down-the-line" specificity=1
+        telegraph at=12 cue="ringed-cod-takes-the-herring-down-the-line" specificity=2
+        telegraph at=24 cue="ringed-cod-takes-the-herring-down-the-line" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-give-line-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-the-ringed-cod-line-fouled"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+    cue "ringed-cod-runs-for-the-mouth-sill"
+    status "work-the-ringed-cod-line-snagged" tags="work-mishap" { duration 180; lasting }
+    ability "work-the-ringed-cod-phase-2" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="ringed-cod-runs-for-the-mouth-sill" specificity=1
+        telegraph at=12 cue="ringed-cod-runs-for-the-mouth-sill" specificity=2
+        telegraph at=24 cue="ringed-cod-runs-for-the-mouth-sill" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-turn-the-fish-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-the-ringed-cod-line-snagged"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+    cue "ringed-cod-rolls-with-the-iron-in-its-jaw"
+    status "work-the-ringed-cod-hook-slipped" tags="work-mishap" { duration 180; lasting }
+    ability "work-the-ringed-cod-phase-3" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="ringed-cod-rolls-with-the-iron-in-its-jaw" specificity=1
+        telegraph at=12 cue="ringed-cod-rolls-with-the-iron-in-its-jaw" specificity=2
+        telegraph at=24 cue="ringed-cod-rolls-with-the-iron-in-its-jaw" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-strike-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-the-ringed-cod-hook-slipped"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+    species "work-the-ringed-cod" body="humanoid" doctrine="idle" tags="work-challenge" {
+        attribute "agility" 10
+        attribute "endurance" 10
+        attribute "will" 10
+        attribute "perception" 10
+        gauges "work-quality" "heat" "moisture" "patience" "morale"
+        ability "work-the-ringed-cod-phase-1"
+        ability "work-the-ringed-cod-phase-2"
+        ability "work-the-ringed-cod-phase-3"
+    }
+    work-bout "work-the-ringed-cod" kind="line" title="The Ringed Cod" worker="work-worker" challenge="work-the-ringed-cod" quality="work-quality" finish-ticks=150 read-attribute="perception" read-base=8 read-skill=20 trained-at=500 fish="The Ringed Cod" {
+        grades 30 50 70 90
+        phase "the cod taking the herring down the Line" ability="work-the-ringed-cod-phase-1" response="work-give-line" cue="ringed-cod-takes-the-herring-down-the-line" mishap="work-the-ringed-cod-line-fouled"
+        phase "the cod running for the Mouth Sill" ability="work-the-ringed-cod-phase-2" response="work-turn-the-fish" cue="ringed-cod-runs-for-the-mouth-sill" mishap="work-the-ringed-cod-line-snagged"
+        phase "the cod rolling with the iron in its jaw" ability="work-the-ringed-cod-phase-3" response="work-strike" cue="ringed-cod-rolls-with-the-iron-in-its-jaw" mishap="work-the-ringed-cod-hook-slipped"
+    }
+
+
+    cue "deep-lamp-comes-up-green-under-the-keel"
+    status "work-the-deep-lamp-line-fouled" tags="work-mishap" { duration 180; lasting }
+    ability "work-the-deep-lamp-phase-1" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="deep-lamp-comes-up-green-under-the-keel" specificity=1
+        telegraph at=12 cue="deep-lamp-comes-up-green-under-the-keel" specificity=2
+        telegraph at=24 cue="deep-lamp-comes-up-green-under-the-keel" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-give-line-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-the-deep-lamp-line-fouled"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+    cue "deep-lamp-sounds-for-the-black"
+    status "work-the-deep-lamp-line-snagged" tags="work-mishap" { duration 180; lasting }
+    ability "work-the-deep-lamp-phase-2" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="deep-lamp-sounds-for-the-black" specificity=1
+        telegraph at=12 cue="deep-lamp-sounds-for-the-black" specificity=2
+        telegraph at=24 cue="deep-lamp-sounds-for-the-black" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-turn-the-fish-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-the-deep-lamp-line-snagged"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+    cue "deep-lamp-hangs-at-the-top-of-the-pull"
+    status "work-the-deep-lamp-hook-slipped" tags="work-mishap" { duration 180; lasting }
+    ability "work-the-deep-lamp-phase-3" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="deep-lamp-hangs-at-the-top-of-the-pull" specificity=1
+        telegraph at=12 cue="deep-lamp-hangs-at-the-top-of-the-pull" specificity=2
+        telegraph at=24 cue="deep-lamp-hangs-at-the-top-of-the-pull" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-strike-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-the-deep-lamp-hook-slipped"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+    species "work-the-deep-lamp" body="humanoid" doctrine="idle" tags="work-challenge" {
+        attribute "agility" 10
+        attribute "endurance" 10
+        attribute "will" 10
+        attribute "perception" 10
+        gauges "work-quality" "heat" "moisture" "patience" "morale"
+        ability "work-the-deep-lamp-phase-1"
+        ability "work-the-deep-lamp-phase-2"
+        ability "work-the-deep-lamp-phase-3"
+    }
+    work-bout "work-the-deep-lamp" kind="line" title="The Deep Lamp" worker="work-worker" challenge="work-the-deep-lamp" quality="work-quality" finish-ticks=150 read-attribute="perception" read-base=8 read-skill=20 trained-at=500 fish="The Deep Lamp" {
+        grades 30 50 70 90
+        phase "the lamp coming up green under the keel" ability="work-the-deep-lamp-phase-1" response="work-give-line" cue="deep-lamp-comes-up-green-under-the-keel" mishap="work-the-deep-lamp-line-fouled"
+        phase "the lamp sounding for the black" ability="work-the-deep-lamp-phase-2" response="work-turn-the-fish" cue="deep-lamp-sounds-for-the-black" mishap="work-the-deep-lamp-line-snagged"
+        phase "the lamp hanging at the top of the pull" ability="work-the-deep-lamp-phase-3" response="work-strike" cue="deep-lamp-hangs-at-the-top-of-the-pull" mishap="work-the-deep-lamp-hook-slipped"
+    }
+
+
+}

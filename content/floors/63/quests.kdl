@@ -1,0 +1,8 @@
+pack "world"
+
+quest "The Smith's Shed-Skin Coat" {
+    location "Tidewaiter's Stair"
+    needs "Roof Serpent's Shed Skin"
+    quantity 1
+    reward "Shed-Skin Coat"
+}

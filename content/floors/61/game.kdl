@@ -1,0 +1,31 @@
+pack "world"
+
+game "Spoil Hare" {
+    location "Landing Shore"
+    meat "Field Hare"
+    stock 12
+    regrow 3
+    wariness 140
+    hide 1
+}
+
+game "Reed Teal" {
+    location "Landing Shore"
+    meat "Game Bird"
+    stock 9
+    regrow 2
+    wariness 200
+    season "winter"
+}
+
+game "Terrace Roe" {
+    location "Castle Hill"
+    meat "Venison"
+    stock 6
+    regrow 1
+    wariness 420
+    from-hour 5
+    to-hour 9
+    hide 3
+    bone 2
+}

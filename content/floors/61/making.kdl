@@ -14,6 +14,7 @@ recipe "walnut-leaf-wash" {
     ingredient-of "greens" 1
     fuel "fibre" 6
     fuel "hide" 2
+    in-book "Brocade and Gilt"
 }
 
 recipe "white-marl-poultice" {
@@ -26,6 +27,7 @@ recipe "white-marl-poultice" {
     ingredient-of "grain" 1
     ingredient-of "greens" 1
     fuel "bone" 2
+    in-book "Lime and Marl"
 }
 
 recipe "goat-milk-antidote" {
@@ -37,6 +39,7 @@ recipe "goat-milk-antidote" {
     minutes 60
     ingredient-of "dairy" 1
     fuel "bone" 1
+    in-book "Lime and Marl"
 }
 
 recipe "lime-flower-infusion" {
@@ -49,6 +52,7 @@ recipe "lime-flower-infusion" {
     ingredient-of "spice" 1
     ingredient-of "greens" 1
     fuel "bone" 1
+    in-book "Lime and Marl"
 }
 
 recipe "walnut-oil-smoke-jar" {
@@ -60,6 +64,7 @@ recipe "walnut-oil-smoke-jar" {
     minutes 40
     fuel "fibre" 5
     part "pot" 1
+    in-book "Lime and Marl"
 }
 
 recipe "marl-shelf-bag-net" {
@@ -70,5 +75,140 @@ recipe "marl-shelf-bag-net" {
     difficulty 420
     minutes 60
     fuel "fibre" 10
+    in-book "Brocade and Gilt"
+}
+
+recipe "make-alder-partisan" {
+    craft "carpentry"
+    station "bench"
+    tier "common"
+    makes "Alder Partisan" qty=1
+    difficulty 460
+    minutes 110
+    fuel "wood" 649
+    fuel "hide" 107
+    part "haft" 1
+    part "grip" 1
+    in-book "Alder and Brass"
+}
+
+recipe "make-gate-wing-halberd" {
+    craft "carpentry"
+    station "bench"
+    tier "common"
+    makes "Gate-Wing Halberd" qty=1
+    difficulty 460
+    minutes 110
+    fuel "wood" 649
+    fuel "hide" 107
+    part "haft" 1
+    part "grip" 1
+    in-book "Alder and Brass"
+}
+
+recipe "make-iron-shod-lamp-pole" {
+    craft "carpentry"
+    station "bench"
+    tier "common"
+    makes "Iron-Shod Lamp-Pole" qty=1
+    difficulty 460
+    minutes 110
+    fuel "wood" 649
+    fuel "hide" 107
+    part "haft" 1
+    part "grip" 1
+    in-book "Alder and Brass"
+}
+
+recipe "make-hooked-ferry-pole" {
+    craft "smithing"
+    station "forge"
+    tier "common"
+    makes "Hooked Ferry Pole" qty=1
+    difficulty 460
+    minutes 110
+    fuel "metal" 560
+    fuel "wood" 160
+    part "grip" 1
+    in-book "Salvage and Leaf"
+}
+
+recipe "make-three-pronged-char-spear" {
+    craft "smithing"
+    station "forge"
+    tier "common"
+    makes "Three-Pronged Char Spear" qty=1
+    difficulty 460
+    minutes 110
+    fuel "metal" 560
+    fuel "wood" 160
+    part "grip" 1
+    in-book "Salvage and Leaf"
+}
+
+recipe "make-assayers-hammer" {
+    craft "carpentry"
+    station "bench"
+    tier "common"
+    makes "Assayer's Hammer" qty=1
+    difficulty 460
+    minutes 110
+    fuel "wood" 649
+    fuel "hide" 107
+    part "haft" 1
+    part "grip" 1
+    in-book "Alder and Brass"
+}
+
+recipe "make-gilded-kid-bracers" {
+    craft "tailoring"
+    station "loom"
+    tier "common"
+    makes "Gilded Kid Bracers" qty=1
+    difficulty 460
+    minutes 110
+    fuel "fibre" 740
+    fuel "hide" 120
+    part "fittings" 1
+    in-book "Brocade and Gilt"
+}
+
+recipe "make-brocade-gaiters" {
+    craft "tailoring"
+    station "loom"
+    tier "common"
+    makes "Brocade Gaiters" qty=1
+    difficulty 460
+    minutes 110
+    fuel "fibre" 740
+    fuel "hide" 120
+    part "fittings" 1
+    in-book "Brocade and Gilt"
+}
+
+pages "Alder and Brass" {
+    teaches "make-alder-partisan"
+    teaches "make-gate-wing-halberd"
+    teaches "make-iron-shod-lamp-pole"
+    teaches "make-assayers-hammer"
+}
+
+pages "Brocade and Gilt" {
+    teaches "walnut-leaf-wash"
+    teaches "marl-shelf-bag-net"
+    teaches "make-gilded-kid-bracers"
+    teaches "make-brocade-gaiters"
+}
+
+pages "Lime and Marl" {
+    teaches "white-marl-poultice"
+    teaches "goat-milk-antidote"
+    teaches "lime-flower-infusion"
+    teaches "walnut-oil-smoke-jar"
+}
+
+pages "Salvage and Leaf" {
+    teaches "make-hooked-ferry-pole"
+    teaches "make-three-pronged-char-spear"
 }
 

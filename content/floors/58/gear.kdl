@@ -162,7 +162,7 @@ battle {
         modifier stat="accuracy" kind="flat" amount=4
     }
 
-    equipment "beating-mallet" slot="main-hand" integrity=378 encumbrance=8 mirrors-item="Beating Mallet" {
+    equipment "beating-mallet" slot="main-hand" integrity=378 encumbrance=8 tags="able-to-parry" mirrors-item="Beating Mallet" {
         weapon family="maul" power=33 channel="blunt" penetration=110 reach=0 hands=2 block=4
         modifier stat="accuracy" kind="flat" amount=-1
     }

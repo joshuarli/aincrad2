@@ -53,3 +53,45 @@ plot "Pilot's Roost allotment 3" {
     area 3
     soil "clay"
 }
+
+item "Roof Beet Seed" {
+    rarity "common"
+    kind "seed"
+    buy-price 5
+    sell-price 1
+}
+
+item "Soda Wort Seed" {
+    rarity "common"
+    kind "seed"
+    buy-price 4
+    sell-price 1
+}
+
+crop "Roof Beet" {
+    seed "Roof Beet Seed"
+    days 55
+    yield 3
+    season "spring" yield=900
+    season "summer" yield=1000
+    season "autumn" yield=900
+    season "winter" yield=300
+    hardy #true
+    thirst 2
+    blight 3
+    stray "Quay Pokeweed" chance=120
+}
+
+crop "Soda Wort" {
+    seed "Soda Wort Seed"
+    days 60
+    yield 3
+    season "spring" yield=900
+    season "summer" yield=1000
+    season "autumn" yield=800
+    season "winter" yield=500
+    hardy #true
+    thirst 1
+    blight 3
+    stray "Pan Horsetail" chance=120
+}

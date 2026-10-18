@@ -38,7 +38,9 @@
         }
       ],
       "encounters_per_hour": 2,
-      "chests": [],
+      "chests": [
+        "the-vat-cellars-sill-stone-box"
+      ],
       "holds": "The way on is the worn aisle, trodden bare of salt, since every other rim is white and unbroken."
     },
     {
@@ -78,7 +80,9 @@
         }
       ],
       "encounters_per_hour": 2,
-      "chests": [],
+      "chests": [
+        "the-float-lofts-brand-box"
+      ],
       "holds": "The way on is found by sound: a clap comes back late and singly from the aisle that goes on, and at once and doubled from every dead end."
     },
     {
@@ -124,7 +128,9 @@
         }
       ],
       "encounters_per_hour": 2,
-      "chests": [],
+      "chests": [
+        "the-spray-gallerys-wet-arch-box"
+      ],
       "holds": "The way on is the arch whose floor is wet through to bare rock by the feet that pass through the spray; the dry arches lead to nothing."
     },
     {

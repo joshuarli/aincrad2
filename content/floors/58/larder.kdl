@@ -1,0 +1,528 @@
+world {
+
+    item "Hung Stockfish" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 3810
+        sell-price 952
+    }
+
+    ingredient "Hung Stockfish" {
+        group "fish"
+        from how="shop" id="stockfish-grocer"
+    }
+
+    item "Cod Tongue" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 2620
+        sell-price 655
+    }
+
+    ingredient "Cod Tongue" {
+        group "fish"
+        from how="shop" id="stockfish-grocer"
+    }
+
+    item "Cod Liver" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 560
+        sell-price 140
+    }
+
+    ingredient "Cod Liver" {
+        group "spice"
+        from how="shop" id="stockfish-grocer"
+    }
+
+    item "Salt Cod" {
+        rarity "uncommon"
+        kind "ingredient"
+        buy-price 4780
+        sell-price 1195
+    }
+
+    ingredient "Salt Cod" {
+        group "fish"
+        from how="shop" id="salters-strand-grocer"
+    }
+
+    item "Seal Oil" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 570
+        sell-price 142
+    }
+
+    ingredient "Seal Oil" {
+        group "spice"
+        from how="shop" id="salters-strand-grocer"
+    }
+
+    item "Seal Meat" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 3740
+        sell-price 935
+    }
+
+    ingredient "Seal Meat" {
+        group "red-meat"
+        from how="drop" id="Skerry Seal"
+        raw-risk "violent-sickness" chance=400
+    }
+
+    item "Crab Meat" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 3200
+        sell-price 800
+    }
+
+    ingredient "Crab Meat" {
+        group "fish"
+        from how="drop" id="Redshell Crab"
+        raw-risk "food-poisoned" chance=400
+    }
+
+    item "Herring Strip Bait" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 1760
+        sell-price 440
+    }
+
+    ingredient "Herring Strip Bait" {
+        group "bait"
+        from how="shop" id="stockfish-general"
+    }
+
+    item "Blubber Bait" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 1760
+        sell-price 440
+    }
+
+    ingredient "Blubber Bait" {
+        group "bait"
+        from how="drop" id="Haul-Out Bull"
+        raw-risk "food-poisoned"
+    }
+
+    item "Dried Cod Cheek" {
+        rarity "uncommon"
+        kind "ingredient"
+        buy-price 4900
+        sell-price 1225
+    }
+
+    ingredient "Dried Cod Cheek" {
+        group "fish"
+        from how="quest" id="shells-for-the-strand"
+    }
+
+    recipe "stockfish-in-cod-liver" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Stockfish in Cod Liver" qty=1
+        difficulty 470
+        minutes 80
+        ingredient "Hung Stockfish" 2
+        ingredient "Barley" 1
+        ingredient "Cod Liver" 1
+        servings 3
+        in-book "The Rack Row Board"
+    }
+
+    recipe "salt-cod-and-kale" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Salt Cod and Kale" qty=1
+        difficulty 466
+        minutes 70
+        ingredient "Salt Cod" 2
+        ingredient "Shingle Kale" 2
+        ingredient "Salt" 1
+        servings 3
+        in-book "The Rack Row Board"
+    }
+
+    item "Cod Tongues in Seal Oil" {
+        rarity "common"
+        kind "food"
+        buy-price 24300
+        sell-price 6075
+    }
+
+    dish "Cod Tongues in Seal Oil" {
+        savour "fish"
+        price 24300
+    }
+
+    recipe "cod-tongues-in-seal-oil" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Cod Tongues in Seal Oil" qty=1
+        difficulty 468
+        minutes 40
+        ingredient "Cod Tongue" 2
+        ingredient "Seal Oil" 1
+        ingredient "Salt" 1
+        servings 3
+        in-book "The Rack Row Board"
+    }
+
+    item "Dried Smelt" {
+        rarity "common"
+        kind "food"
+        buy-price 23700
+        sell-price 5925
+    }
+
+    dish "Dried Smelt" {
+        savour "fish"
+        price 23700
+        keeps #true
+    }
+
+    recipe "dried-smelt" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Dried Smelt" qty=1
+        difficulty 462
+        minutes 50
+        ingredient "Sweet Smelt" 3
+        ingredient "Salt" 1
+        servings 3
+        in-book "The Rack Row Board"
+    }
+
+    item "Barrel Herring" {
+        rarity "common"
+        kind "food"
+        buy-price 23900
+        sell-price 5975
+    }
+
+    dish "Barrel Herring" {
+        savour "fish"
+        price 23900
+        keeps #true
+    }
+
+    recipe "barrel-herring" {
+        craft "cooking"
+        station "cellar"
+        tier "common"
+        makes "Barrel Herring" qty=1
+        difficulty 464
+        minutes 60
+        ingredient "Line Herring" 3
+        ingredient "Salt" 2
+        servings 3
+        in-book "The Rack Row Board"
+    }
+
+    item "Char and Trout Fry" {
+        rarity "common"
+        kind "food"
+        buy-price 24900
+        sell-price 6225
+    }
+
+    dish "Char and Trout Fry" {
+        savour "fish"
+        price 24900
+    }
+
+    recipe "char-and-trout-fry" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Char and Trout Fry" qty=1
+        difficulty 464
+        minutes 40
+        ingredient "Skin Char" 1
+        ingredient "Thread Trout" 1
+        ingredient "Seal Oil" 1
+        ingredient "Salt" 1
+        servings 3
+        in-book "The Rack Row Board"
+    }
+
+    item "Pollack with Kale" {
+        rarity "common"
+        kind "food"
+        buy-price 24100
+        sell-price 6025
+    }
+
+    dish "Pollack with Kale" {
+        savour "fish"
+        price 24100
+    }
+
+    recipe "pollack-with-kale" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Pollack with Kale" qty=1
+        difficulty 466
+        minutes 60
+        ingredient "Line Pollack" 2
+        ingredient "Shingle Kale" 1
+        ingredient "Cod Liver" 1
+        servings 3
+        in-book "The Rack Row Board"
+    }
+
+    item "Barley Bread" {
+        rarity "common"
+        kind "food"
+        buy-price 23400
+        sell-price 5850
+    }
+
+    dish "Barley Bread" {
+        savour "grain"
+        price 23400
+        keeps #true
+    }
+
+    recipe "barley-bread" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Barley Bread" qty=1
+        difficulty 462
+        minutes 90
+        ingredient "Barley" 2
+        ingredient "Flour" 1
+        ingredient "Salt" 1
+        servings 4
+        in-book "The Rack Row Board"
+    }
+
+    item "Hare with Cowberry" {
+        rarity "uncommon"
+        kind "food"
+        buy-price 74200
+        sell-price 18550
+    }
+
+    dish "Hare with Cowberry" {
+        savour "red-meat"
+        price 74200
+    }
+
+    recipe "hare-with-cowberry" {
+        craft "cooking"
+        station "kitchen"
+        tier "uncommon"
+        makes "Hare with Cowberry" qty=1
+        difficulty 650
+        minutes 80
+        ingredient "Field Hare" 2
+        ingredient "Ledge Cowberry" 2
+        ingredient "Cod Liver" 1
+        ingredient "Salt" 1
+        servings 3
+        in-book "The Rack Row Board"
+    }
+
+    item "Ptarmigan with Cowberry" {
+        rarity "uncommon"
+        kind "food"
+        buy-price 76400
+        sell-price 19100
+    }
+
+    dish "Ptarmigan with Cowberry" {
+        savour "red-meat"
+        price 76400
+    }
+
+    recipe "ptarmigan-with-cowberry" {
+        craft "cooking"
+        station "campfire"
+        tier "uncommon"
+        makes "Ptarmigan with Cowberry" qty=1
+        difficulty 652
+        minutes 50
+        ingredient "Game Bird" 2
+        ingredient "Ledge Cowberry" 2
+        ingredient "Cod Liver" 1
+        ingredient "Salt" 1
+        servings 3
+        in-book "The Rack Row Board"
+    }
+
+    item "Mussel and Crab Pot" {
+        rarity "uncommon"
+        kind "food"
+        buy-price 72800
+        sell-price 18200
+    }
+
+    dish "Mussel and Crab Pot" {
+        savour "fish"
+        price 72800
+    }
+
+    recipe "mussel-and-crab-pot" {
+        craft "cooking"
+        station "kitchen"
+        tier "uncommon"
+        makes "Mussel and Crab Pot" qty=1
+        difficulty 648
+        minutes 70
+        ingredient "Skerry Mussel" 2
+        ingredient "Crab Meat" 1
+        ingredient "Salt" 1
+        step "boil"
+        servings 4
+        in-book "The Rack Row Board"
+    }
+
+    item "Dulse in a Broth" {
+        rarity "uncommon"
+        kind "food"
+        buy-price 71200
+        sell-price 17800
+    }
+
+    dish "Dulse in a Broth" {
+        savour "greens"
+        price 71200
+    }
+
+    recipe "dulse-in-a-broth" {
+        craft "cooking"
+        station "kitchen"
+        tier "uncommon"
+        makes "Dulse in a Broth" qty=1
+        difficulty 646
+        minutes 60
+        ingredient "Wall Dulse" 2
+        ingredient "Cod Liver" 1
+        ingredient "Salt" 1
+        servings 4
+        in-book "The Rack Row Board"
+    }
+
+    item "Soaked Skate and Kale" {
+        rarity "uncommon"
+        kind "food"
+        buy-price 75800
+        sell-price 18950
+    }
+
+    dish "Soaked Skate and Kale" {
+        savour "fish"
+        price 75800
+    }
+
+    recipe "soaked-skate-and-kale" {
+        craft "cooking"
+        station "kitchen"
+        tier "uncommon"
+        makes "Soaked Skate and Kale" qty=1
+        difficulty 654
+        minutes 120
+        ingredient "Brine Skate" 2
+        ingredient "Shingle Kale" 1
+        ingredient "Cod Liver" 1
+        step "soak"
+        servings 4
+        in-book "The Rack Row Board"
+    }
+
+    item "Ling Boiled in Its Liver" {
+        rarity "rare"
+        kind "food"
+        buy-price 120400
+        sell-price 30100
+    }
+
+    dish "Ling Boiled in Its Liver" {
+        savour "fish"
+        price 120400
+    }
+
+    recipe "ling-boiled-in-its-liver" {
+        craft "cooking"
+        station "kitchen"
+        tier "rare"
+        makes "Ling Boiled in Its Liver" qty=1
+        difficulty 838
+        minutes 90
+        ingredient "Deep Ling" 2
+        ingredient "Cod Liver" 2
+        ingredient "Shingle Kale" 1
+        ingredient "Barley" 1
+        servings 4
+        in-book "The Rack Row Board"
+    }
+
+    item "The Run Supper" {
+        rarity "epic"
+        kind "food"
+        buy-price 125330
+        sell-price 31332
+    }
+
+    dish "The Run Supper" {
+        savour "fish"
+        price 125330
+    }
+
+    recipe "the-run-supper" {
+        craft "cooking"
+        station "kitchen"
+        tier "epic"
+        makes "The Run Supper" qty=1
+        difficulty 950
+        minutes 100
+        ingredient "The Ringed Cod" 1
+        ingredient "The Deep Lamp" 1
+        ingredient "Line Cod" 3
+        ingredient "Cod Liver" 2
+        ingredient "Barley" 2
+        ingredient "Shingle Kale" 2
+        servings 12
+        in-book "The Rack Row Board"
+    }
+
+    recipe "sweethead-tea" {
+        craft "mixing"
+        station "kitchen"
+        tier "common"
+        makes "Sweethead Tea" qty=1
+        difficulty 440
+        minutes 20
+        ingredient "Sweethead" 2
+        in-book "Steeps and Skin Ale"
+    }
+
+    recipe "skin-ale" {
+        craft "mixing"
+        station "cellar"
+        tier "uncommon"
+        makes "Skin Ale" qty=1
+        difficulty 640
+        minutes 40
+        ingredient "Barley" 3
+        ingredient "Leaven" 1
+        batch-days 4
+        ages #true
+        needs-cask #true
+        in-book "Steeps and Skin Ale"
+    }
+
+}
