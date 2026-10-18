@@ -7,11 +7,8 @@ place "The Low Hall" "The lowest level of the First Stack, a round hall at the f
 place "The Bridge Gallery" "The second level, a gallery cut round the hollow of the pillar at the height of the Wall's lip, grey with the light of the Bridge Door, where the fowlers' bridge is made fast to a stump of dead wood. Four of its stair-mouths end in ledges on the face of the pillar, and over the fifth a skin the length of an arm hangs by its toe-caps from a peg in the niche and turns in the draught; the stair goes up behind it."
 place "The Chimney Stair" "The third level, where the last stair forks at its foot. One flight breathes the bowl's wet air and ends at a ledge over the drop; the other is warm and dry as an oven, its steps drifted with fine grey scale-dust, and the Cry falls away behind a party on it. It comes out on the Landing."
 fodder "Brine Shrimp" "The shrimp of the salt lagoon below, which the Storm Petrel takes off the water in the dark and the Ledge Fulmar eats."
-fodder "Lava Crabs" "The crabs that live along the lagoon below, which the Ledge Fulmar brings up to its ledge."
 fodder "Dead Lambs" "The lambs of the island sheep that die on the ledges, which the Ledge Fulmar and the Stack Skua eat."
 fodder "Bird Offal" "The offal of any bird killed on the Wall, and the oil the other fulmars give up, which a Ledge Fulmar eats."
-fodder "Lagoon Killifish" "The small fish of the lagoon below, which the Turf Puffin carries home by the dozen crosswise in its bill and the Wall Guillemot feeds on."
-fodder "Lagoon Mullet" "The mullet of the salt lagoon below, which the Stack Gannet dives for and brings home in its crop."
 fodder "Gannets' Catch" "The fish a Stack Gannet has caught and is carrying home, which the Stack Skua robs it of in the air."
 fodder "Storm Petrels" "The small dark birds that come in from the Notch at dusk and nest in the puffins' burrows; the Stack Skua hunts them at the burrow mouth."
 fodder "Guillemot Eggs" "The pear-shaped eggs laid on bare stone on the lower faces of the Wall, which the Stack Skua takes."
@@ -110,7 +107,7 @@ item "Wall Chive Sets" "The small bulbs of the Wall Chive, set in the boxes behi
 creature "Ledge Fulmar" {
     says "The grey, tube-nosed bird of the nest ledges, the size of a gull and twice as heavy, sitting one egg on a shelf of white rock that is yellow with oil below. A party that steps onto a ledge meets three or four, and the one nearest throws back its head, cackles and spits at the front fighter when the spit is ready; every spit leaves its fighter off balance, and the next bird takes up the cackle. A fulmar does not advance, and the ledge is as far as the colony goes; hurt, it guards. Its key is the gland, cut from a broken body."
     sign "The smell of oil on the wind, a cackle going along a ledge from bird to bird, and the white rock yellow beneath."
-    eats "Brine Shrimp" "Lava Crabs" "Dead Lambs" "Bird Offal"
+    eats "Brine Shrimp" "Lava Crab" "Dead Lambs" "Bird Offal"
 }
 creature "Turf Puffin" {
     says "A pied burrower, black above and white below, with a deep bill banded red and grey, and orange feet, whose holes have undercut the lower Turf until it rings hollow. A party on the turf has three or four come up together round its feet and go for the greatest threat among them: a bill shut on the ankle pins the fighter, and a burrow roof giving way under a heel leaves him off balance, with a plain peck between. The bill sheath is its key, and comes off a broken head."
