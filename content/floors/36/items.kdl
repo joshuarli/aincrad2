@@ -1,0 +1,235 @@
+world {
+    item "Thicket Moth Wing Scale" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 7336
+    }
+
+    item "Leaf Roller Silk" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 7592
+    }
+
+    item "Tunnel Bat Wing Skin" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 7848
+    }
+
+    item "Shriek Moth Down" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 8104
+    }
+
+    item "Sheet Spider Silk" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 8360
+    }
+
+    item "Path Spider Leg" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 8616
+    }
+
+    item "Sunpatch Viper Skin" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 8872
+    }
+
+    item "Wall Viper Hide" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 9128
+    }
+
+    item "Heat Viper Skin" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 9384
+    }
+
+    item "Thicket Coil Hide" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 9640
+    }
+
+    item "Landing Snail Shell Chip" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 9896
+    }
+
+    item "Draught Bat Wing Skin" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 10152
+    }
+
+    item "Wall Viper Fang" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 11613
+    }
+
+    item "Sunpatch Viper Fang" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 12039
+    }
+
+    item "Heat Viper Fang" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 12465
+    }
+
+    item "Sheet Spider Fang" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 12891
+    }
+
+    item "Path Spider Fang" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 13317
+    }
+
+    item "Landing Snail Shell Plate" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 13743
+    }
+
+    item "Thicket Coil Rib" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 14169
+    }
+
+    item "Great Wall Viper's Mantle Strip" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 49100
+    }
+
+    item "Iskel's Silk Skein" {
+        rarity "epic"
+        kind "key"
+        buy-price 0
+        sell-price 91620
+    }
+
+    item "Sheet Spider's Spinneret" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Tunnel Bat's Wing-Hook" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Heat Viper's Pit Scale" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Thicket Coil's Tail Ring" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Fir Resin Draught" {
+        rarity "common"
+        kind "consumable"
+        buy-price 18324
+        sell-price 6108
+    }
+    remedy "Fir Resin Draught" {
+        kind "quick-draught"
+        heals 1527
+    }
+
+    item "Trumpet and Leek in Oil" {
+        rarity "common"
+        kind "food"
+        buy-price 8300
+        sell-price 2075
+    }
+    dish "Trumpet and Leek in Oil" {
+        savour "greens"
+        price 8300
+    }
+
+    item "Hare Stewed with Pith" {
+        rarity "common"
+        kind "food"
+        buy-price 8150
+        sell-price 2037
+    }
+    dish "Hare Stewed with Pith" {
+        savour "red-meat"
+        price 8150
+    }
+
+    item "Turned-Shell Roast" {
+        rarity "common"
+        kind "drink"
+        buy-price 860
+        sell-price 215
+    }
+    drink "Turned-Shell Roast" {
+        kind "stimulant"
+        strength 0
+    }
+
+    item "Plunge Pool Water" {
+        rarity "common"
+        kind "drink"
+        buy-price 90
+        sell-price 22
+    }
+    drink "Plunge Pool Water" {
+        kind "soft"
+        strength 0
+    }
+}
+
+battle {
+    item "fir-resin-draught" ability="drink-draught" mirrors-item="Fir Resin Draught"
+}

@@ -1,0 +1,131 @@
+pack "world"
+
+floor-life "36" {
+    weather "overcast" 330
+    weather "rain" 290
+    weather "fog" 150
+    weather "clear" 130
+    weather "wind" 100
+    weather-note "The thicket drips in every weather: whatever the sky above the roof does, the leaf gathers it and lets it go from every tip in drops the size of a thumb-end, so that the rain is a constant of the place and the days differ by the dim, which is grey in the cold when the leaves roll and show their felted undersides and black-green in warmth when they lie flat, and by the breath of the tunnels, which draws up toward the Heads by day, hushes for a count of twenty at the turn of the air and drains down toward the lip by night."
+    scarce "wood"
+}
+
+location "Blindpath" {
+    kind "town"
+    safe #true
+    level-min 41
+    level-max 41
+    inn-price 6108
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+    tavern-session 720 780
+    tavern-session 1080 1200
+    tavern-session 1200 1320
+}
+
+location "Afterturn" {
+    kind "village"
+    safe #true
+    level-min 41
+    level-max 41
+    inn-price 6108
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+    tavern-session 720 780
+    tavern-session 1140 1260
+}
+
+edge "floor-36-stair" {
+    from "Hanging Hall"
+    to "Blindpath"
+    minutes 10
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-36-first-tunnel" {
+    from "Blindpath"
+    to "Afterturn"
+    minutes 480
+    hidden #false
+    encounter-rate 0
+}
+
+town "Blindpath" {
+    tavern "The Turned Shell"
+    describe "A long house built across the head of the First Tunnel with the First Board on its front wall, where every keeper's white shell hangs on its nail by day and at dusk is turned to face the wall by the keeper who has come out; the cups are filled from a roast pot kept on the hearth until the last shell is turned, and nobody drinks before it is."
+    house-dish "Trumpet and Leek in Oil"
+    house-drink "Turned-Shell Roast"
+    kitchen-fee 9
+    market-day 3
+    grocer-lacks "Cream"
+    grocer-lacks "Butter"
+    grocer-lacks "Eggs"
+}
+
+town "Afterturn" {
+    tavern "The Plunge Rail"
+    describe "There is no house, only the basin of the fall fenced with a rail of red wood that the first keepers set round it, and the pot is the pool itself: the keepers stand along the rail with their cups in the spray and shout, because nothing else in the thicket can be heard here over the roar."
+    house-dish "Hare Stewed with Pith"
+    house-drink "Plunge Pool Water"
+    kitchen-fee 9
+    market-day 6
+    grocer-lacks "Cream"
+    grocer-lacks "Butter"
+    grocer-lacks "Eggs"
+}
+
+vendor "blindpath-tavern" {
+    location "Blindpath"
+    smith #false
+    stock "Small Beer" price=10
+    stock "Table Wine" price=104
+    stock "Turned-Shell Roast" price=860
+}
+
+vendor "blindpath-grocer" {
+    location "Blindpath"
+    smith #false
+    stock "Flour" price=32
+    stock "Salt" price=42
+}
+
+vendor "blindpath-smith" {
+    location "Blindpath"
+    smith #true
+}
+
+vendor "blindpath-armorer" {
+    location "Blindpath"
+    smith #false
+}
+
+vendor "blindpath-general" {
+    location "Blindpath"
+    smith #false
+    stock "Fir Resin Draught" price=18324
+    stock "Wire Snare" price=30
+    stock "Hunting Bow" price=140
+}
+
+vendor "blindpath-apothecary" {
+    location "Blindpath"
+    smith #false
+}
+
+vendor "afterturn-tavern" {
+    location "Afterturn"
+    smith #false
+    stock "Small Beer" price=11
+    stock "Table Wine" price=108
+    stock "Plunge Pool Water" price=90
+}
+
+vendor "afterturn-grocer" {
+    location "Afterturn"
+    smith #false
+    stock "Flour" price=34
+    stock "Salt" price=44
+}
