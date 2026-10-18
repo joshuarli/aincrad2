@@ -1,0 +1,78 @@
+// Imported from content cards.
+// Shriek Moth. A moth as broad as a hand, fat, with a pale mark on its back like a skull, that sits on the wall at a cut face at dusk, drinking the sap. It never comes at a party and does nothing until it is touched, and then it shrieks.
+
+world {
+    monster "Shriek Moth" {
+        level 41
+        col-min 62300
+        col-max 63300
+        drop "Shriek Moth Down" chance=600 quantity=1
+    }
+}
+
+battle {
+    cue "shriek-moth-wings-lifting-off-the-wall"
+    cue "shriek-moth-throat-swelling"
+
+    // Touched, the moth throws up its wings and shrieks, and the sound fills the length of the tunnel until everyone in it is dazed at once.
+    ability "shriek-moth-skull-shriek" tags="melee area blunt natural" {
+        intent "damage" "area"
+        phases startup=14 resolve=3 recovery=30
+        cost stamina=10
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=900 accuracy=6 channel="blunt" {
+            on-hit {
+                effect "apply-status" "dazed" ticks=72
+            }
+        }
+        telegraph at=0 cue="shriek-moth-wings-lifting-off-the-wall" specificity=2
+        telegraph at=8 cue="shriek-moth-throat-swelling" specificity=3
+        interrupt by="stagger"
+        cooldown 280
+    }
+
+    // When the shriek is spent the moth beats once at the face of whoever touched it, and settles again on the wall.
+    ability "shriek-moth-wing-whip" tags="melee skill blunt natural" {
+        intent "damage" "single"
+        phases startup=10 resolve=1 recovery=20
+        cost stamina=6
+        selector "enemy"
+        effect "damage" scale=1300 accuracy=2 channel="blunt" {
+            on-hit {
+                effect "apply-status" "reeling" ticks=32
+            }
+        }
+        telegraph at=0 cue="shriek-moth-wings-lifting-off-the-wall" specificity=2
+        interrupt by="stagger"
+        cooldown 120
+    }
+
+    equipment "shriek-moth-wings" slot="jaws" natural=#true {
+        weapon family="wing-buffet" power=2 channel="blunt" hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "shriek-moth-skull-shriek"
+        grants "shriek-moth-wing-whip"
+    }
+
+    // Of all the moths at a cut face it is the one that does not flutter. The shriek dazes everyone close at once, so a quiet fighter who strikes it first ends it; left alone, or touched by someone who does not mean to fight, it does nothing else.
+    species "shriek-moth" body="insect" doctrine="lurk" bulk=40 tags="insect ambusher" mirrors-monster="Shriek Moth" {
+        attribute "might" 5
+        attribute "agility" 12
+        attribute "endurance" 8
+        attribute "perception" 14
+        attribute "experience" 20
+        attribute "will" 10
+        gauges "blood" "stamina" "shock" "poise"
+        natural "shriek-moth-wings"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "shriek-moth-wings-lifting-off-the-wall" "the wings lifting off the wall and the pale mark on the back showing"
+    term "cue" "shriek-moth-throat-swelling" "the fat body swelling at the throat"
+    term "ability" "shriek-moth-skull-shriek" "skull shriek"
+    term "ability" "shriek-moth-wing-whip" "wing whip"
+    term "equipment" "shriek-moth-wings" "wings"
+    term "species" "shriek-moth" "shriek moth" plural="shriek moths"
+}

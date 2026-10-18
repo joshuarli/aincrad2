@@ -1,0 +1,93 @@
+// Imported from content cards.
+// Thicket Coil. A brown coiler thick as a leg that lies across a tunnel as a plug in the lower tunnels, where the air is warmest, and eats what walks along it, the Run Hare and the Mould Pheasant most. Its anchor is the tunnel itself, the wall on both sides, and it does not leave it.
+
+world {
+    monster "Thicket Coil" {
+        level 42
+        col-min 66900
+        col-max 67941
+        drop "Thicket Coil Hide" chance=600 quantity=1
+        drop "Thicket Coil Rib" chance=250 quantity=1
+    }
+}
+
+battle {
+    cue "thicket-coil-hare-tracks-running-in"
+    cue "thicket-coil-plug-shifting-across-the-road"
+    cue "thicket-coil-neck-drawing-back"
+
+    // The coil that lies across the tunnel from wall to wall closes on the first fighter in the file and wraps him, and the file behind him is blocked and cannot help.
+    ability "thicket-coil-first-fighter-wrap" tags="melee heavy blunt natural" {
+        intent "damage" "single"
+        phases startup=26 resolve=3 recovery=40
+        cost stamina=16
+        selector "enemy"
+        effect "damage" scale=2700 accuracy=2 channel="blunt" {
+            on-hit {
+                effect "apply-status" "constricted" ticks=108
+            }
+        }
+        telegraph at=0 cue="thicket-coil-hare-tracks-running-in" specificity=1
+        telegraph at=14 cue="thicket-coil-plug-shifting-across-the-road" specificity=2
+        telegraph at=22 cue="thicket-coil-neck-drawing-back" specificity=3
+        interrupt by="stagger"
+        cooldown 300
+    }
+
+    // With the file crowded against the plug, the whole length of the coil swings along the road and takes everyone in reach.
+    ability "thicket-coil-plug-sweep" tags="melee area blunt natural" {
+        intent "damage" "area"
+        phases startup=20 resolve=3 recovery=34
+        cost stamina=12
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=1300 channel="blunt" {
+            on-hit {
+                effect "drain" gauge="poise" amount=140
+            }
+        }
+        telegraph at=0 cue="thicket-coil-plug-shifting-across-the-road" specificity=2
+        interrupt by="stagger"
+        cooldown 240
+    }
+
+    equipment "thicket-coil-coils" slot="jaws" natural=#true {
+        weapon family="snake-coil" power=5 channel="blunt" hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "thicket-coil-first-fighter-wrap"
+        grants "thicket-coil-plug-sweep"
+    }
+
+    equipment "thicket-coil-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 3
+            protection "pierce" 3
+            protection "blunt" 2
+        }
+    }
+
+    // In the mould, the tracks of a hare running in and none running out. Head on, the first fighter is wrapped and the file behind cannot reach him; a keeper cuts a way round through the wall and strikes it from two sides at once.
+    species "thicket-coil" body="serpent" doctrine="warden" bulk=900 tags="serpent guardian" mirrors-monster="Thicket Coil" {
+        attribute "might" 16
+        attribute "agility" 7
+        attribute "endurance" 16
+        attribute "perception" 9
+        attribute "experience" 20
+        attribute "will" 11
+        gauges "blood" "stamina" "shock" "poise"
+        natural "thicket-coil-coils"
+        natural "thicket-coil-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "thicket-coil-hare-tracks-running-in" "the tracks of a hare running in and none running out"
+    term "cue" "thicket-coil-plug-shifting-across-the-road" "the brown plug across the tunnel shifting from wall to wall"
+    term "cue" "thicket-coil-neck-drawing-back" "the neck drawing back over the coils"
+    term "ability" "thicket-coil-first-fighter-wrap" "first-fighter wrap"
+    term "ability" "thicket-coil-plug-sweep" "plug sweep"
+    term "equipment" "thicket-coil-coils" "coils"
+    term "species" "thicket-coil" "thicket coil" plural="thicket coils"
+}
