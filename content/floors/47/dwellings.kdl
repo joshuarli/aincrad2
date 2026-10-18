@@ -1,0 +1,81 @@
+pack "world"
+
+dwelling "The Press Loft" {
+    location "Floria"
+    rung "let-room"
+    rent-weekly 81300
+    beds 2
+    comfort 2
+    feature "bench"
+    furnish-slots 3
+    describe "A loft over a presser's stall in the market street, floored with cane laid close, where the weighted boards of the pressing lie stacked against the wall with their sheets of mulberry-bark paper between, and a rack for flowers runs the length of the ridge."
+    drawback "The presser opens the boards at first light to turn the flowers, and the lodger is stepped round on the way to the stair."
+}
+
+dwelling "The Vat Row Room" {
+    location "Floria"
+    rung "let-room"
+    rent-weekly 109700
+    beds 2
+    comfort 3
+    feature "view"
+    furnish-slots 4
+    describe "A room over a dyer's door with a window onto the row of banded doorsteps, daisy yellow, thistle red, fig-mat purple, verdigris and the black of bluefall, and the stain of each of them running up the wall to the sill."
+    drawback "The vats are lit before dawn and the steam comes up through the cane floor, so that the bedding is the colour of the vat of the week."
+}
+
+dwelling "The Stillmaster's House" {
+    location "Floria"
+    rung "lease"
+    rent-weekly 552700
+    beds 5
+    comfort 3
+    feature "kitchen"
+    feature "bench"
+    feature "curing-rack"
+    feature "garden"
+    furnish-slots 6
+    describe "A house of the hill's green-stained stone on Still Street with a yard behind it where a copper still stands on a brick hearth, a bench along the yard wall where the flower water is strained, a rack across the kitchen beams for the petals, and a bed of sand at the back door where the stock is grown in rows."
+    drawback "The still is lit at dusk for the night flowers and is not let out, and the whole house sleeps in the smell of whichever flower is on the fire."
+}
+
+dwelling "The First House" {
+    location "Floria"
+    rung "deed"
+    price 49301000
+    beds 5
+    comfort 5
+    feature "kitchen"
+    feature "cellar"
+    feature "bench"
+    feature "view"
+    feature "garden"
+    furnish-slots 8
+    describe "One of the first houses of Floria, built against the wall of the stair-house at the foot of the lowest street, with a flat roof of cane and clay and a rack on it from which the whole slope of coloured shelves can be seen, a kitchen under a copper hood, a cellar cut in the green stone, a bench in the south window and a bed of sand along the roof wall where the stock is grown."
+    drawback "The stair-house door is opened to every arrival from below, and the house hears each of them come up."
+}
+
+dwelling "The Shift Shed" {
+    location "Copperbed"
+    rung "let-room"
+    rent-weekly 85600
+    beds 1
+    comfort 2
+    furnish-slots 3
+    describe "A cane-and-clay shed on the hill's shoulder, one of the sheds that are moved when a working is given up, with a plank bed, a peg for a wet coat and the green seam of the vein showing in the ground a pace from the door."
+    drawback "The bell for the change of shift is rung at the door, and the bed is not the lodger's for the length of the shift after his own."
+}
+
+dwelling "The Smelter's House" {
+    location "Copperbed"
+    rung "lease"
+    rent-weekly 470500
+    beds 4
+    comfort 3
+    feature "kitchen"
+    feature "bench"
+    feature "cellar"
+    furnish-slots 6
+    describe "The house at the edge of the smelting yard, of green-stained stone with a flat roof, where the clay linings of the furnaces are mixed on a bench in the lee of the wall, with a kitchen that cooks on the furnace charcoal and a cellar dug into the hill for the water that comes in below a certain depth."
+    drawback "The yard is cast on at the change of shift, and the glassy black slag rings in the barrow under the window all the way down to the paving."
+}

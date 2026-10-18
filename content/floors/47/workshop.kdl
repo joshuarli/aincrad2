@@ -1,0 +1,265 @@
+world {
+    material "Pitcher Lid Leaf" {
+        stock "fibre"
+        worth 96
+    }
+
+    material "Snap Lily Throat Hair" {
+        stock "fibre"
+        worth 98
+    }
+
+    material "Carrion Petal" {
+        stock "hide"
+        worth 100
+    }
+
+    material "Blade Petal" {
+        stock "fibre"
+        worth 102
+    }
+
+    material "Pod Husk" {
+        stock "fibre"
+        worth 104
+    }
+
+    material "Mantis Forelimb Chitin" {
+        stock "bone"
+        worth 106
+    }
+
+    material "Violet Bee Fuzz" {
+        stock "fibre"
+        worth 108
+    }
+
+    material "Orange Wasp Wing" {
+        stock "fibre"
+        worth 110
+    }
+
+    material "Bloom Bat Wing-Skin" {
+        stock "hide"
+        worth 112
+    }
+
+    material "Ring Lizard Scute" {
+        stock "hide"
+        worth 114
+    }
+
+    material "Seep Vole Pelt" {
+        stock "hide"
+        worth 116
+    }
+
+    material "Stair Crayfish Shell" {
+        stock "bone"
+        worth 118
+    }
+
+    material "Pitcher Lid Rib" {
+        stock "bone"
+        worth 170
+    }
+
+    material "Corpse Bloom Carpel" {
+        stock "bone"
+        worth 186
+    }
+
+    material "Mantis Blade Spur" {
+        stock "bone"
+        worth 202
+    }
+
+    material "Violet Bee Mandible" {
+        stock "bone"
+        worth 218
+    }
+
+    material "Spider Wasp Sting" {
+        stock "bone"
+        worth 234
+    }
+
+    material "Ring Lizard Spine" {
+        stock "bone"
+        worth 250
+    }
+
+    material "Stair Crayfish Claw" {
+        stock "bone"
+        worth 266
+    }
+
+    item "Pool Cane Pole" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "staff"
+        attack 102
+        per-plus 4
+        max-plus 6
+        durability 358
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Chitin Pruning Knife" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "knife"
+        attack 102
+        per-plus 4
+        max-plus 6
+        durability 352
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Petal-Cord Sling" {
+        rarity "uncommon"
+        kind "weapon"
+        weapon-type "sling"
+        attack 106
+        per-plus 4
+        max-plus 9
+        durability 372
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Copper Bar Maul" {
+        rarity "uncommon"
+        kind "weapon"
+        weapon-type "hammer"
+        attack 106
+        per-plus 4
+        max-plus 9
+        durability 372
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Cane Corpse-Hook" {
+        rarity "uncommon"
+        kind "weapon"
+        weapon-type "billhook"
+        attack 106
+        per-plus 4
+        max-plus 9
+        durability 372
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Vat-Dyed Hide Jerkin" {
+        rarity "common"
+        kind "armor"
+        armor-slot "torso"
+        defense 22
+        durability 420
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Buck-Hide Hood" {
+        rarity "common"
+        kind "armor"
+        armor-slot "head"
+        defense 12
+        durability 380
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Dyed Cord Mitts" {
+        rarity "uncommon"
+        kind "armor"
+        armor-slot "arms"
+        defense 20
+        durability 410
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Chitin-Plated Hood" {
+        rarity "uncommon"
+        kind "armor"
+        armor-slot "head"
+        defense 20
+        durability 400
+        buy-price 0
+        sell-price 0
+    }
+}
+
+battle {
+    equipment "pool-cane-pole" slot="main-hand" integrity=358 encumbrance=6 tags="able-to-parry" mirrors-item="Pool Cane Pole" {
+        weapon family="staff" power=31 channel="blunt" penetration=60 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=2
+    }
+    equipment "chitin-pruning-knife" slot="main-hand" integrity=352 encumbrance=2 tags="able-to-parry" mirrors-item="Chitin Pruning Knife" {
+        weapon family="knife" power=31 channel="pierce" penetration=170 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=4
+    }
+    equipment "petal-cord-sling" slot="main-hand" integrity=372 encumbrance=2 tags="able-to-parry" mirrors-item="Petal-Cord Sling" {
+        weapon family="sling" power=31 channel="blunt" penetration=110 reach=1 hands=1 block=5
+        modifier stat="accuracy" kind="flat" amount=3
+    }
+    equipment "copper-bar-maul" slot="main-hand" integrity=372 encumbrance=6 tags="able-to-parry" mirrors-item="Copper Bar Maul" {
+        weapon family="hammer" power=32 channel="blunt" penetration=120 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=0
+    }
+    equipment "cane-corpse-hook" slot="main-hand" integrity=372 encumbrance=5 tags="able-to-parry" mirrors-item="Cane Corpse-Hook" {
+        weapon family="billhook" power=33 channel="slash" penetration=150 reach=0 hands=1 block=4
+        modifier stat="accuracy" kind="flat" amount=1
+    }
+    equipment "vat-dyed-hide-jerkin" slot="torso" integrity=420 encumbrance=6 mirrors-item="Vat-Dyed Hide Jerkin" {
+        armor layer=1 {
+            covers "torso" 640
+            covers "arm" 300
+            protection "slash" 6
+            protection "pierce" 5
+            protection "blunt" 5
+        }
+    }
+    equipment "buck-hide-hood" slot="head" integrity=380 encumbrance=3 mirrors-item="Buck-Hide Hood" {
+        armor layer=1 {
+            covers "head" 800
+            protection "slash" 4
+            protection "pierce" 3
+            protection "blunt" 5
+        }
+    }
+    equipment "dyed-cord-mitts" slot="arms" integrity=410 encumbrance=4 mirrors-item="Dyed Cord Mitts" {
+        armor layer=1 {
+            covers "arm" 780
+            protection "slash" 6
+            protection "pierce" 5
+            protection "blunt" 6
+        }
+    }
+    equipment "chitin-plated-hood" slot="head" integrity=400 encumbrance=4 mirrors-item="Chitin-Plated Hood" {
+        armor layer=2 {
+            covers "head" 820
+            protection "slash" 8
+            protection "pierce" 6
+            protection "blunt" 6
+            protection "fire" 1
+        }
+    }
+}
+
+text {
+    term "equipment" "pool-cane-pole" "Pool Cane Pole"
+    term "equipment" "chitin-pruning-knife" "Chitin Pruning Knife"
+    term "equipment" "petal-cord-sling" "Petal-Cord Sling"
+    term "equipment" "copper-bar-maul" "Copper Bar Maul"
+    term "equipment" "cane-corpse-hook" "Cane Corpse-Hook"
+    term "equipment" "vat-dyed-hide-jerkin" "Vat-Dyed Hide Jerkin"
+    term "equipment" "buck-hide-hood" "Buck-Hide Hood"
+    term "equipment" "dyed-cord-mitts" "Dyed Cord Mitts"
+    term "equipment" "chitin-plated-hood" "Chitin-Plated Hood"
+}
