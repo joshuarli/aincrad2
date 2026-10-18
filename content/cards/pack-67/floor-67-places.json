@@ -38,7 +38,9 @@
         }
       ],
       "encounters_per_hour": 2,
-      "chests": [],
+      "chests": [
+        "root-stair-bare-root-box"
+      ],
       "holds": "The way on is the one bare root, its bark worn off and the wood polished the colour of a saddle, where the others are grey and ridged."
     },
     {
@@ -78,7 +80,9 @@
         }
       ],
       "encounters_per_hour": 2,
-      "chests": [],
+      "chests": [
+        "muniment-rooms-fifth-door-box"
+      ],
       "holds": "The way on is the fifth door, which rings hollow when it is knocked with a knuckle where the other four ring dull."
     },
     {
@@ -118,7 +122,9 @@
         }
       ],
       "encounters_per_hour": 2,
-      "chests": [],
+      "chests": [
+        "waiting-stair-seat-box"
+      ],
       "holds": "The way on is the flight whose signs run in the order of the stele, the Steward's at the top; the others were lifted by the roots and put back wrong."
     },
     {
