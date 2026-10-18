@@ -125,14 +125,14 @@ book "The Sound and the Line" {
     price 30070
 }
 
-item "Under the Claw" {
+item "Under the Skerry Claw" {
     rarity "rare"
     kind "book"
     buy-price 0
     sell-price 0
 }
 
-book "Under the Claw" {
+book "Under the Skerry Claw" {
     craft "smithing"
     teaches "make-foreflipper-claw-maul"
     teaches "make-climbers-hook-pick"

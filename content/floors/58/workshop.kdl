@@ -543,7 +543,7 @@ world {
         fuel "bone" 215
         part "grip" 1
         key "Rack Bull's Foreflipper Claw" 1
-        in-book "Under the Claw"
+        in-book "Under the Skerry Claw"
     }
 
     item "Climber's Hook-Pick" {
@@ -569,7 +569,7 @@ world {
         fuel "bone" 215
         part "grip" 1
         key "Rack Climber's Hook" 1
-        in-book "Under the Claw"
+        in-book "Under the Skerry Claw"
     }
 
     item "Cod-Splitter's Knife" {
@@ -595,7 +595,7 @@ world {
         fuel "bone" 215
         part "grip" 1
         key "Gut Knife's Cleaver" 1
-        in-book "Under the Claw"
+        in-book "Under the Skerry Claw"
     }
 
     item "Fish-Lantern Lamp" {
@@ -621,7 +621,7 @@ world {
         fuel "bone" 162
         part "fittings" 1
         key "Lamp Fishman's Lantern" 1
-        in-book "Under the Claw"
+        in-book "Under the Skerry Claw"
     }
 
     item "Slate-Feather Cloak" {

@@ -116,7 +116,7 @@ chest "the-gull-ledges-nest-cache" {
     location "Gull Ledges"
     describe "A pouch of sealskin wedged into the back of a nest-shelf, packed round with eggshell and old guano so that it looks like part of the nest, tied with a thong that has been pulled through a hook-iron."
     searching-min 700
-    book "Under the Claw"
+    book "Under the Skerry Claw"
     col 38700
 }
 
