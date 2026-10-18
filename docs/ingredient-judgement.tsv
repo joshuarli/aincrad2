@@ -1442,6 +1442,26 @@ Conduit Dace	fish	69	safe-raw				Safe raw; no species-specific raw hazard beyond
 Well Catfish	fish	69	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
 The Weighed Carp	fish	69	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
 The Heavy Catfish	fish	69	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Merlon Rocket	greens	66	safe-raw				Safe raw; analogue: wall rocket
+Merlon Groundsel	greens	66	poisonous-raw	poisoning		none	Groundsel holds alkaloids that poison the liver, and no cooking spoils them.
+Gutter Cress	greens	66	safe-raw				Safe raw; analogue: watercress
+Roof Houseleek	greens	66	safe-raw				Safe raw; analogue: houseleek
+Beam Oyster	mushroom	66	dangerous-unless-prepared	food-poisoned		cook-through	Raw shelf fungus upsets the gut, and only cooking right through makes it good.
+Beam Tuft	mushroom	66	poisonous-raw	violent-sickness		none	Beam Tuft is a look-alike of the Beam Oyster that sickens violently whether it is eaten raw or cooked, and no heat spoils the sickness.
+Fosse Blackberry	fruit	66	safe-raw				Safe raw; analogue: blackberry
+Walk Fig	fruit	66	safe-raw				Safe raw; analogue: fig
+Solar Leek	greens	66	safe-raw				Safe raw; analogue: leek
+Solar Lentil	grain	66	dangerous-unless-prepared	food-poisoned		boil	Raw lentils hold a lectin that upsets the gut, and a lentil wants a long boil.
+Stank Midge Bait	bait	66	safe-raw				Safe raw; analogue: bloodworm
+Well Shrimp Bait	bait	66	safe-raw				Safe raw; analogue: freshwater shrimp
+Stank Rudd	fish	66	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Stank Carp	fish	66	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Yard Minnow	fish	66	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Yard Loach	fish	66	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Well Shrimp	fish	66	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+The Horn Carp	fish	66	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+The Well Pike	fish	66	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Well Eel	fish	66	dangerous-unless-prepared	violent-sickness	400	cook-through	Raw eel blood holds a toxin that sickens, which cooking breaks down, so an eel is never eaten raw.
 Wall Pepper	spice	50	safe-raw				Safe raw; analogue: pepper vine
 Wall Bryony	fruit	50	poisonous-raw	poisoning		none	Wall bryony climbs beside the wall pepper and is taken for it before the berries colour, and its berries hold a purging poison that drying does not take out, so that it poisons whoever eats it, raw or cooked.
 Roof Chilli	spice	50	safe-raw				Safe raw; analogue: chilli pepper

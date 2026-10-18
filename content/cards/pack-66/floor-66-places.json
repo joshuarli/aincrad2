@@ -12,7 +12,9 @@
       "level_max": 78,
       "stair_difficulty": 540,
       "barred_by": "the-wall-rider",
-      "chests": [],
+      "chests": [
+        "mural-stair-cell-box"
+      ],
       "ground": [
         "narrow",
         "dark"
@@ -46,7 +48,9 @@
       "level_max": 78,
       "stair_difficulty": 580,
       "barred_by": null,
-      "chests": [],
+      "chests": [
+        "muster-floor-pike-rack-box"
+      ],
       "ground": [
         "open",
         "overlooked"
@@ -80,7 +84,9 @@
       "level_max": 78,
       "stair_difficulty": 620,
       "barred_by": null,
-      "chests": [],
+      "chests": [
+        "colour-stair-red-flight-box"
+      ],
       "ground": [
         "narrow",
         "loose-footing"

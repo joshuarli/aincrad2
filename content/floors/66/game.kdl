@@ -1,0 +1,31 @@
+pack "world"
+
+game "Tilt Hare" {
+    location "Armoury Court"
+    meat "Field Hare"
+    stock 12
+    regrow 3
+    wariness 150
+    hide 1
+}
+
+game "Mews Pigeon" {
+    location "Armoury Court"
+    meat "Game Bird"
+    stock 10
+    regrow 2
+    wariness 200
+    from-hour 4
+    to-hour 9
+}
+
+game "Rampart Partridge" {
+    location "The Walk"
+    meat "Game Bird"
+    stock 8
+    regrow 2
+    wariness 260
+    season "winter"
+    from-hour 5
+    to-hour 9
+}
