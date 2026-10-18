@@ -1,0 +1,95 @@
+// Imported from content cards.
+// Spiral Kudu. The old bull that stands apart on a rise upwind of the herd, ash-grey, with horns that make a turn and a half and a mane gone white along the neck. The children of Yellowbark find the distance he allows by throwing a stone, and keep beyond it.
+
+world {
+    monster "Spiral Kudu" {
+        level 50
+        col-min 100800
+        col-max 104500
+        drop "Spiral Kudu Mane" chance=600 quantity=1
+        drop "Spiral Kudu Horn" chance=250 quantity=1
+    }
+}
+
+battle {
+    cue "spiral-kudu-head-laid-back-on-the-shoulders"
+    cue "spiral-kudu-horns-lying-along-the-spine"
+    cue "spiral-kudu-forefeet-set-square-on-the-rise"
+    cue "spiral-kudu-neck-bowed-to-the-nearest"
+
+    // The head goes back until the horns lie along the spine, and comes forward and round in one sweep that rakes the whole front rank.
+    ability "spiral-kudu-horn-rake" tags="melee area pointed natural" {
+        intent "damage" "single"
+        phases startup=20 resolve=3 recovery=34
+        cost stamina=12
+        selector "enemy"
+        effect "damage" scale=1300 accuracy=1 channel="pierce" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=96
+            }
+        }
+        telegraph at=0 cue="spiral-kudu-head-laid-back-on-the-shoulders" specificity=2
+        telegraph at=10 cue="spiral-kudu-horns-lying-along-the-spine" specificity=3
+        interrupt by="stagger"
+        cooldown 200
+    }
+
+    // He bows his neck to the fighter nearest him and drives the whole length of the horn in, the turn and a half behind it adding the weight of the head.
+    ability "spiral-kudu-turn-and-a-half-gore" tags="melee heavy pointed natural" {
+        intent "damage" "single"
+        phases startup=30 resolve=3 recovery=44
+        cost stamina=16
+        selector "enemy"
+        effect "damage" scale=3000 channel="pierce" {
+            on-hit {
+                effect "apply-status" "off-balance" ticks=70
+            }
+        }
+        telegraph at=0 cue="spiral-kudu-forefeet-set-square-on-the-rise" specificity=2
+        telegraph at=15 cue="spiral-kudu-neck-bowed-to-the-nearest" specificity=3
+        interrupt by="stagger"
+        cooldown 320
+    }
+
+    equipment "spiral-kudu-horns" slot="jaws" natural=#true {
+        weapon family="ibex-horns" power=6 channel="pierce" penetration=170 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "spiral-kudu-horn-rake"
+        grants "spiral-kudu-turn-and-a-half-gore"
+    }
+
+    equipment "spiral-kudu-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 3
+            protection "pierce" 3
+            protection "blunt" 2
+        }
+    }
+
+    // He holds his ground and never follows: a party that keeps off the rise is let alone, and the fight is only what happens within reach of the horns. The head laid back so that the horns lie along the spine is the rake across the front rank, so spread the front; the horns are the part to break.
+    species "spiral-kudu" body="ox" doctrine="warden" bulk=2600 tags="beast ox elite" mirrors-monster="Spiral Kudu" {
+        attribute "might" 17
+        attribute "agility" 13
+        attribute "endurance" 16
+        attribute "perception" 14
+        attribute "experience" 20
+        attribute "will" 13
+        gauges "blood" "stamina" "shock" "poise"
+        natural "spiral-kudu-horns"
+        natural "spiral-kudu-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "spiral-kudu-head-laid-back-on-the-shoulders" "the head laid back on the shoulders"
+    term "cue" "spiral-kudu-horns-lying-along-the-spine" "the horns lying along the spine"
+    term "cue" "spiral-kudu-forefeet-set-square-on-the-rise" "the forefeet set square on the rise"
+    term "cue" "spiral-kudu-neck-bowed-to-the-nearest" "the neck bowed to the nearest fighter"
+    term "ability" "spiral-kudu-horn-rake" "horn rake"
+    term "ability" "spiral-kudu-turn-and-a-half-gore" "turn-and-a-half gore"
+    term "equipment" "spiral-kudu-horns" "spiral horns"
+    term "species" "spiral-kudu" "spiral kudu" plural="spiral kudus"
+}

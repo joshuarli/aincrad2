@@ -1,0 +1,95 @@
+// Imported from content cards.
+// Path Adder. A thick, short, sand-coloured adder that lies across the herd tracks in the dust and takes hares, gerbils and guineafowl chicks as they cross. A herder never steps over a thing on a track, and pushes it with his stick first.
+
+world {
+    monster "Path Adder" {
+        level 49
+        col-min 87100
+        col-max 89500
+        drop "Path Adder Skin" chance=600 quantity=1
+        drop "Path Adder Fang" chance=180 quantity=1
+    }
+}
+
+battle {
+    cue "path-adder-smooth-band-of-dust-across-the-track"
+    cue "path-adder-thick-body-bending-sideways"
+    cue "path-adder-tail-lifting-from-the-dust"
+    cue "path-adder-dust-puffing-along-the-track"
+
+    // The thick body bends sideways from its place across the track and the head comes in low from the flank, and the fangs go in to the full length.
+    ability "path-adder-side-strike" tags="melee heavy pointed natural" {
+        intent "damage" "single"
+        phases startup=26 resolve=2 recovery=44
+        cost stamina=15
+        selector "enemy"
+        effect "damage" scale=3300 accuracy=3 channel="pierce" {
+            on-hit {
+                effect "apply-status" "poisoned" ticks=192
+            }
+        }
+        telegraph at=0 cue="path-adder-smooth-band-of-dust-across-the-track" specificity=2
+        telegraph at=13 cue="path-adder-thick-body-bending-sideways" specificity=3
+        interrupt by="stagger"
+        cooldown 380
+    }
+
+    // The tail comes out of the dust and across the track at the height of a shin, a flick slow and thick as a rope.
+    ability "path-adder-tail-flick" tags="melee skill blunt natural" {
+        intent "damage" "single"
+        phases startup=18 resolve=2 recovery=36
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=1300 accuracy=1 channel="blunt" {
+            on-hit {
+                effect "apply-status" "off-balance" ticks=50
+            }
+        }
+        telegraph at=0 cue="path-adder-tail-lifting-from-the-dust" specificity=2
+        telegraph at=9 cue="path-adder-dust-puffing-along-the-track" specificity=3
+        interrupt by="stagger"
+        cooldown 170
+    }
+
+    equipment "path-adder-fangs" slot="jaws" natural=#true {
+        weapon family="bite" power=6 channel="pierce" penetration=160 hands=0
+        modifier stat="accuracy" kind="flat" amount=-48
+        grants "path-adder-side-strike"
+        grants "path-adder-tail-flick"
+    }
+
+    equipment "path-adder-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 2
+            protection "pierce" 1
+            protection "blunt" 1
+        }
+    }
+
+    // A band of smooth dust across a track is where something thick has lain, and it strikes from the side of the track, not from the front. It is slow to bring the head back, which is the moment to answer; the bite is poison and heavy, and it is the one thing on the floor that goes unseen until the dust shows it.
+    species "path-adder" body="serpent" doctrine="lurk" bulk=350 tags="serpent ambusher" mirrors-monster="Path Adder" {
+        attribute "might" 12
+        attribute "agility" 9
+        attribute "endurance" 14
+        attribute "perception" 13
+        attribute "experience" 20
+        attribute "will" 9
+        gauges "blood" "stamina" "shock" "poise"
+        natural "path-adder-fangs"
+        natural "path-adder-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "path-adder-smooth-band-of-dust-across-the-track" "a band of smooth dust across the track"
+    term "cue" "path-adder-thick-body-bending-sideways" "the thick body bending sideways at the track's edge"
+    term "cue" "path-adder-tail-lifting-from-the-dust" "the tail lifting out of the dust"
+    term "cue" "path-adder-dust-puffing-along-the-track" "a puff of dust along the track"
+    term "ability" "path-adder-side-strike" "side strike"
+    term "ability" "path-adder-tail-flick" "tail flick"
+    term "equipment" "path-adder-fangs" "fangs"
+    term "species" "path-adder" "path adder" plural="path adders"
+}

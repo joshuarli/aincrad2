@@ -1,0 +1,96 @@
+// Imported from content cards.
+// Hooklip. The floor's rhino, grey-brown and near-blind, with a hooked upper lip made for the hookthorn and a pair of oxpeckers always on its back. It wallows at Greywater at night and in the day goes from thorn to thorn on its own track, and everything on the Hush gives way to it.
+
+world {
+    monster "Hooklip" {
+        level 49
+        col-min 91800
+        col-max 94300
+        drop "Hooklip Hide" chance=650 quantity=1
+        drop "Hooklip Horn" chance=200 quantity=1
+    }
+}
+
+battle {
+    cue "hooklip-oxpeckers-lifting-from-its-back"
+    cue "hooklip-head-swung-to-the-loudest-fighter"
+    cue "hooklip-prehensile-lip-curled-back"
+    cue "hooklip-front-horn-dipping-to-the-ground"
+
+    // The birds on its back rise all at once, the head goes down toward whoever is making the most noise, and the whole weight of the animal follows it in a straight run.
+    ability "hooklip-oxpecker-charge" tags="melee heavy blunt natural" {
+        intent "damage" "control" "single"
+        phases startup=32 resolve=3 recovery=44
+        cost stamina=18
+        selector "enemy"
+        effect "damage" scale=3300 accuracy=-1 channel="blunt" {
+            on-hit {
+                effect "push" bands=2
+                effect "apply-status" "stunned" ticks=40
+            }
+        }
+        telegraph at=0 cue="hooklip-oxpeckers-lifting-from-its-back" specificity=3
+        telegraph at=16 cue="hooklip-head-swung-to-the-loudest-fighter" specificity=2
+        interrupt by="stagger"
+        cooldown 340
+    }
+
+    // The head dips until the front horn is in the dust and comes up under whatever stands before it, the lip curled out of the way of the horn.
+    ability "hooklip-horn-toss" tags="melee heavy blunt natural" {
+        intent "damage" "single"
+        phases startup=22 resolve=3 recovery=38
+        cost stamina=15
+        selector "enemy"
+        effect "damage" scale=2600 channel="blunt" {
+            on-hit {
+                effect "apply-status" "off-balance" ticks=60
+            }
+        }
+        telegraph at=0 cue="hooklip-prehensile-lip-curled-back" specificity=2
+        telegraph at=11 cue="hooklip-front-horn-dipping-to-the-ground" specificity=3
+        interrupt by="stagger"
+        cooldown 280
+    }
+
+    equipment "hooklip-horns" slot="jaws" natural=#true {
+        weapon family="ram-horns" power=6 channel="blunt" penetration=110 hands=0
+        modifier stat="accuracy" kind="flat" amount=-52
+        grants "hooklip-oxpecker-charge"
+        grants "hooklip-horn-toss"
+    }
+
+    equipment "hooklip-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 5
+            protection "pierce" 5
+            protection "blunt" 4
+        }
+    }
+
+    // It cannot see you: it charges the noise, and in a fight the noise is whoever is hitting it hardest. The oxpeckers rise off its back in a body a breath before the charge, which is the moment to be off the line; the front horn is the part to break, and it comes away whole.
+    species "hooklip" body="ox" doctrine="mob" bulk=7000 tags="beast ox bruiser" mirrors-monster="Hooklip" {
+        attribute "might" 19
+        attribute "agility" 7
+        attribute "endurance" 18
+        attribute "perception" 6
+        attribute "experience" 20
+        attribute "will" 10
+        gauges "blood" "stamina" "shock" "poise"
+        natural "hooklip-horns"
+        natural "hooklip-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "hooklip-oxpeckers-lifting-from-its-back" "the oxpeckers lifting from its back in a body"
+    term "cue" "hooklip-head-swung-to-the-loudest-fighter" "the head swung and lowered toward the loudest fighter"
+    term "cue" "hooklip-prehensile-lip-curled-back" "the hooked lip curled back off the horn"
+    term "cue" "hooklip-front-horn-dipping-to-the-ground" "the front horn dipping to the ground"
+    term "ability" "hooklip-oxpecker-charge" "oxpecker charge"
+    term "ability" "hooklip-horn-toss" "horn toss"
+    term "equipment" "hooklip-horns" "curled horns"
+    term "species" "hooklip" "hooklip" plural="hooklips"
+}
