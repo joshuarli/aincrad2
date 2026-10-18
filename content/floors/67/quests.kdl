@@ -1,0 +1,8 @@
+pack "world"
+
+quest "The Sawyer's Chain-Disc Flail" {
+    location "Bailiff's Hall"
+    needs "Troop King's Chain Disc"
+    quantity 1
+    reward "Chain-Disc Flail"
+}

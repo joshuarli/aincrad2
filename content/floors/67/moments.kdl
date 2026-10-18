@@ -1,0 +1,308 @@
+pack "world"
+
+moment "The axis at first light" {
+    title "The axis at first light"
+    describe "When the sun comes up out of the cloud level with the paving, it runs the whole length of the nave, and every column on the way turns gold along its rim side. The parakeets go up from their roosts in one green sheet, and the broken lip at the end of the hall has the cloud behind it."
+    location "The Open Hall"
+    occasion "vista"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 5 8
+    days 0 65535
+    notice 500
+}
+
+moment "The rope into the crown" {
+    title "The rope into the crown"
+    describe "From the garth under the gallery trees the Great Fig stands dark at the core of the floor with a white rope of water going down into its crown out of the roof. The rope breaks to rain before it reaches the leaves, and the drumming of it comes across the garth."
+    location "The Remembrancer's Gallery"
+    occasion "vista"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 8 16
+    days 14 65535
+    notice 500
+    weather "overcast"
+}
+
+moment "Laurel over the lip" {
+    title "Laurel over the lip"
+    describe "A few glossy leaves come over the rim on the wind, pointed at both ends and a hand long, and catch in the crowns and lie along the lip in a crackling mat. A picker bends and cuts a number into one with a thorn, cleanly, and puts it in his basket."
+    location "The Open Hall"
+    occasion "walk"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 7 17
+    days 28 65535
+    notice 450
+    weather "wind"
+    keepsake "Laurel tally"
+}
+
+moment "Two figures in the door-post" {
+    title "Two figures in the door-post"
+    describe "On the inner face of the left-hand teak post of the great door, at the height of a seated man's eyes, two figures are cut shallow side by side, a hooded one with a staff and a bareheaded one with a pack, turned a little toward each other. The roots have eaten both faces to a soft hollow, and the pack is polished by the hands of the carriers going out."
+    location "Bailiff's Hall"
+    occasion "walk"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 7 17
+    days 42 65535
+    notice 500
+}
+
+moment "The hall under the roots" {
+    title "The hall under the roots"
+    describe "In the dark between the stone of the hall and the roots that hold it, dry and still, nothing moves. The parakeets come through the cage as distant rain, and the lamp on the shelf of a niche burns without a flicker."
+    location "Bailiff's Hall"
+    occasion "evening"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 20 23
+    days 0 65535
+    notice 350
+}
+
+moment "The stacks asleep" {
+    title "The stacks asleep"
+    describe "At dusk the langurs of the jar courts climb into the high forks and sleep in rows with their arms round the branch, and the courts below lie empty of anything but shards. Nothing throws, and the paste in the aisles stops shining."
+    location "The Store Courts"
+    occasion "evening"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 18 21
+    days 14 65535
+    notice 350
+}
+
+moment "The roost mutters" {
+    title "The roost mutters"
+    describe "As the light goes the parakeets go up to the roofs, and their shriek drops to a mutter that runs across the halls and does not end. The Hall bars its doors one after another along the axis."
+    location "Bailiff's Hall"
+    occasion "evening"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 18 21
+    days 28 65535
+    notice 350
+}
+
+moment "A stone settles in the dark" {
+    title "A stone settles in the dark"
+    describe "Somewhere in the gallery a stone settles with a crack like a knuckle, and the leaf round the arches rustles and stops. Nobody comes to look, and the quiet closes up behind it."
+    location "The Remembrancer's Gallery"
+    occasion "evening"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 21 23
+    days 42 65535
+    notice 350
+}
+
+moment "The roll said in a row" {
+    title "The roll said in a row"
+    describe "The first of the forty to wake sets the copper bowl floating in the stone jar, and it fills, sinks and rings once on the stone. While it sinks the pointer goes down the column an office at a time, and the Hall stands in a row a pace off the slab and says the number the pointer is on, children in front."
+    location "Bailiff's Hall"
+    occasion "walk"
+    flavour "resolve"
+    condition "inspired-resolve"
+    hours 6 9
+    days 0 65535
+    notice 450
+}
+
+moment "The rule of the figs" {
+    title "The rule of the figs"
+    describe "A picker on a root-ladder reaches a cluster on the trunk with the long hook and cuts the cluster, not the limb, and comes down with it in the crook of his arm. He tells the child holding the ladder that no fig is felled and no root cut, as he was told, and lets the ladder be moved."
+    location "Bailiff's Hall"
+    occasion "walk"
+    flavour "resolve"
+    condition "inspired-resolve"
+    hours 7 17
+    days 14 65535
+    notice 400
+}
+
+moment "A stone for the wall" {
+    title "A stone for the wall"
+    describe "At the end of the evening a baker carries a stone from the edge of the heap to the low wall across the north end of Pantler's Court and sets it on the course, kneeling to fit it. The wall grows by a stone or two a month, and no one is asked to build it."
+    location "Pantler's Court"
+    occasion "walk"
+    flavour "resolve"
+    condition "inspired-resolve"
+    hours 16 19
+    days 28 65535
+    notice 400
+}
+
+moment "The apron, with a basket" {
+    title "The apron, with a basket"
+    describe "The carriers go out along the stone apron at the foot of the Causeway's bank with their baskets of figs on their heads, a pace from the green water, and none steps up onto the paving. They have crossed that way since they came up the stair."
+    location "The Bridgeward's Causeway"
+    occasion "walk"
+    flavour "resolve"
+    condition "inspired-resolve"
+    hours 6 18
+    days 42 65535
+    notice 400
+}
+
+moment "Pigs in the windfall" {
+    title "Pigs in the windfall"
+    describe "The pigs come out of the root hollows at the north-west corner at first light, grunting, and follow the windfall under the crowns of Doorward's Court with their snouts in the leaf. The keeper walks behind them with the goad across his shoulders and does not use it."
+    location "Bailiff's Hall"
+    occasion "walk"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 6 10
+    days 0 65535
+    notice 400
+}
+
+moment "Deer in the garth" {
+    title "Deer in the garth"
+    describe "At dusk the Court Deer come out under the gallery trees, no bigger than hares, and stand with their ears forward in the leaf. One of them noses a fallen fig and eats it, and the others stand and watch."
+    location "The Remembrancer's Gallery"
+    occasion "evening"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 17 20
+    days 14 65535
+    notice 400
+}
+
+moment "Pigeons in the rim figs" {
+    title "Pigeons in the rim figs"
+    describe "The grey-green fig pigeons fill the rim trees, hanging from the twigs to reach the fruit, and drop the half-eaten figs over the lip to be lost in the cloud. They eat nothing else while the figs last."
+    location "The Open Hall"
+    occasion "walk"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 5 10
+    days 28 65535
+    notice 400
+    weather "clear"
+}
+
+moment "A curtain crossed slowly" {
+    title "A curtain crossed slowly"
+    describe "A child of the Hall crosses a curtain of aerial roots in a gallery arch with her arms down at her sides, one slow step and then another, and the threads part round her and close behind. At the lit arch she turns and waits for the child behind."
+    location "The Remembrancer's Gallery"
+    occasion "walk"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 8 16
+    days 42 65535
+    notice 400
+}
+
+moment "Figs on the oven floor" {
+    title "Figs on the oven floor"
+    describe "In the bakehouse of Pantler's Court the ovenmen rake red figs across the floor of a cooling dome in a single layer, turn them with a paddle and press the dried ones into a paste in a trough. The court smells of honey and smoke."
+    location "Pantler's Court"
+    occasion "walk"
+    flavour "craft"
+    condition "inspired-craft"
+    hours 8 16
+    days 0 65535
+    notice 400
+}
+
+moment "Bast off the root" {
+    title "Bast off the root"
+    describe "A twister takes a hanging root from the rope-walk's drying rack and strips the bast from it in a long ribbon with the awl, then walks backward down the walk, twisting two strands into one and letting the rope go out behind her. A child holds the far end."
+    location "Bailiff's Hall"
+    occasion "walk"
+    flavour "craft"
+    condition "inspired-craft"
+    hours 8 16
+    days 14 65535
+    notice 400
+    keepsake "Bast strand"
+}
+
+moment "A beam in the pit" {
+    title "A beam in the pit"
+    describe "Over the saw-pit a fallen teak beam lies on two trestles, and one sawyer stands on it and one in the pit under it, drawing the long saw up and down in time. The pit-sawyer's face is grey with dust, and a stint of plank comes off the beam at the end of the day."
+    location "Bailiff's Hall"
+    occasion "walk"
+    flavour "craft"
+    condition "inspired-craft"
+    hours 8 16
+    days 28 65535
+    notice 400
+}
+
+moment "Gum on the jack" {
+    title "Gum on the jack"
+    describe "A jack of silk-cotton floss lies on a bench in the sheds, quilted in rows a finger apart, and a woman brushes it with fig gum from a pot and hangs it to take the drip off. The next jack is already on the bench."
+    location "Bailiff's Hall"
+    occasion "walk"
+    flavour "craft"
+    condition "inspired-craft"
+    hours 8 15
+    days 42 65535
+    notice 400
+}
+
+moment "Pork opened from its leaf" {
+    title "Pork opened from its leaf"
+    describe "A cook lifts the fig-leaf bundle out of the embers at the Cellarer's Hatch and opens it on the teak counter, and the steam comes up smelling of laurel and fig paste. The Hall stands in a row to be served, as it stands to the roll."
+    location "Bailiff's Hall"
+    occasion "evening"
+    flavour "appetite"
+    condition "inspired-appetite"
+    hours 17 21
+    days 0 65535
+    notice 400
+}
+
+moment "Flat bread through the oven mouth" {
+    title "Flat bread through the oven mouth"
+    describe "At the Ninth Oven a baker reaches in through the mouth of the next dome and passes the flat loaves across hot enough to be broken with the sleeve. The folk on the bench inside the cold dome tear the loaves and pass them on."
+    location "Pantler's Court"
+    occasion "walk"
+    flavour "appetite"
+    condition "inspired-appetite"
+    hours 6 10
+    days 14 65535
+    notice 400
+}
+
+moment "Straw caps on the leaf" {
+    title "Straw caps on the leaf"
+    describe "In the garth a forager breaks the straw mushrooms off at the stem in the rotting leaf, looking at the foot of each and turning it to see the gills. She leaves the white-gilled ones with a skirt on the stem where they stand."
+    location "The Remembrancer's Gallery"
+    occasion "forage"
+    flavour "appetite"
+    condition "inspired-appetite"
+    hours 8 16
+    days 28 65535
+    notice 400
+}
+
+moment "Only what she pulled" {
+    title "Only what she pulled"
+    describe "A picker at the margin of the Moat takes a stem of the greens in her fingers and snaps it to hear it break clean and hollow, and eats the leaf of the ones she has pulled herself. The ones she has not pulled she lets float."
+    location "The Bridgeward's Causeway"
+    occasion "forage"
+    flavour "appetite"
+    condition "inspired-appetite"
+    hours 8 16
+    days 42 65535
+    notice 400
+}
+
+item "Bast strand" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+item "Laurel tally" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}

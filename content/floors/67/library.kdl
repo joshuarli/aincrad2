@@ -1,0 +1,189 @@
+pack "world"
+
+item "Teak Offcuts" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 87900
+    sell-price 21975
+}
+
+book "Teak Offcuts" {
+    craft "carpentry"
+    teaches "shape-teak-haft"
+    teaches "make-teak-haft-pole"
+    teaches "make-bast-cord-sling"
+    teaches "make-teak-trestle-table"
+    teaches "make-moat-line-rod"
+    min-proficiency 0
+    from how="shop" id="bailiffs-hall-general"
+    price 87900
+}
+
+item "Hook and Hinge" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 125300
+    sell-price 31325
+}
+
+book "Hook and Hinge" {
+    craft "smithing"
+    teaches "fit-hook-fittings"
+    teaches "make-bast-twisters-awl"
+    teaches "make-teak-peg-maul"
+    teaches "make-gum-handled-pole-hook"
+    teaches "make-oven-hood-lamp"
+    min-proficiency 0
+    from how="shop" id="bailiffs-hall-general"
+    price 125300
+}
+
+item "Floss and Gum" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 87900
+    sell-price 21975
+}
+
+book "Floss and Gum" {
+    craft "tailoring"
+    teaches "make-floss-jack"
+    teaches "make-bast-cloth-hood"
+    teaches "make-root-tea-pigskin-mitts"
+    teaches "make-gum-varnished-floss-hood"
+    min-proficiency 0
+    from how="shop" id="bailiffs-hall-general"
+    price 87900
+}
+
+item "The Hatch Table" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 75200
+    sell-price 18800
+}
+
+book "The Hatch Table" {
+    craft "cooking"
+    teaches "pork-in-fig-and-laurel"
+    teaches "fig-paste-flatbread"
+    teaches "fowl-on-coals"
+    teaches "oven-flatbread"
+    teaches "yam-mash"
+    teaches "fig-cake"
+    teaches "carp-steamed-in-a-leaf"
+    teaches "lotus-and-pork-soup"
+    teaches "fried-snakehead"
+    min-proficiency 0
+    from how="shop" id="bailiffs-hall-general"
+    price 75200
+}
+
+item "Fig and Laurel" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 87900
+    sell-price 21975
+}
+
+book "Fig and Laurel" {
+    craft "mixing"
+    teaches "fig-wine"
+    teaches "laurel-water"
+    teaches "hall-fig-draught"
+    teaches "make-catfish-whisker-salve"
+    min-proficiency 0
+    from how="shop" id="bailiffs-hall-general"
+    price 87900
+}
+
+item "Pins and Pivots" {
+    rarity "rare"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+
+book "Pins and Pivots" {
+    craft "smithing"
+    teaches "make-cobra-fang-dirk"
+    teaches "make-heart-root-maul"
+    teaches "make-naga-crowned-helm"
+    teaches "make-stone-pivot-lamp"
+    min-proficiency 760
+    from how="chest" id="store-courts-lowest-jar"
+    copies 2
+}
+
+item "Bark and Thread" {
+    rarity "rare"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+
+book "Bark and Thread" {
+    craft "tailoring"
+    teaches "make-shed-skin-jack"
+    teaches "make-hank-wound-mitts"
+    min-proficiency 760
+    from how="chest" id="open-hall-column-foot-box"
+    copies 1
+}
+
+item "Pointer and Pole" {
+    rarity "rare"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+
+book "Pointer and Pole" {
+    craft "carpentry"
+    teaches "make-reader-pointer-staff"
+    teaches "make-jar-neck-sling"
+    teaches "make-chain-disc-flail"
+    teaches "make-seat-sign-shelf"
+    teaches "make-root-line-rod"
+    teaches "make-stele-rubbing-frame"
+    min-proficiency 760
+    from how="quest" id="pelts-for-the-sawyers-stint"
+}
+
+item "The Steward's Roll" {
+    rarity "epic"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+
+book "The Steward's Roll" {
+    craft "smithing"
+    teaches "make-red-heart-greatsword"
+    min-proficiency 890
+    from how="find" id="The Hall of Offices"
+    copies 1
+}
+
+item "Moat, Pool and Well" {
+    rarity "common"
+    kind "book"
+    buy-price 50300
+    sell-price 12575
+}
+
+book "Moat, Pool and Well" {
+    fact "The Moat is at the Bridgeward's Causeway and begins a fresh day with one hundred catches."
+    fact "Moat catfish lies at the mud margin, and moat snakehead in the green water beyond it, and the snakehead must be cooked through."
+    fact "The Bridgeward's Catfish takes moat snail bait in rain between hours 4 and 7."
+    fact "The Fishwarden's Pool is in the Store Courts and begins a fresh day with ninety catches."
+    fact "Pool carp roots the silt, pool gourami rises to the surface and pool prawn comes up in the basket."
+    fact "The Steward's Carp takes pool paste bait under an overcast sky between hours 5 and 8."
+    fact "The Pantler's Well is in Pantler's Court and begins a fresh day with sixty catches, of well minnow and well prawn."
+    fact "Neither The Bridgeward's Catfish nor The Steward's Carp can be held on any rod but the Root-Line Rod."
+    fact "Court fowl is stalked in the Store Courts all day and all year, and court deer in the garth of the Remembrancer's Gallery between hours 17 and 22."
+    fact "Fig pigeon keeps to the rim trees of the Open Hall in summer and is taken between hours 5 and 10."
+    min-proficiency 0
+    from how="shop" id="bailiffs-hall-general"
+    price 50300
+}
