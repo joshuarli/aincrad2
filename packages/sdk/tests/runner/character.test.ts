@@ -12,13 +12,13 @@ function identity(generation: number, position: string) {
   return { release, actor: 4, generation, position };
 }
 
-function opportunity(id: number, generation: number, minute: number): SessionOpportunity {
+function opportunity(id: number, generation: number, minute: number, cutoffMinute = minute + 1): SessionOpportunity {
   return {
     id: id as never,
     actor: 4 as never,
     generation: generation as never,
     opened: { minute: minute as never, subminute_millis: 0 },
-    cutoff: { minute: (minute + 1) as never, subminute_millis: 0 },
+    cutoff: { minute: cutoffMinute as never, subminute_millis: 0 },
     revision: 1,
     category: null,
     encounter: null,
@@ -35,14 +35,14 @@ function observation(minute: number): Observation {
   } as unknown as Observation;
 }
 
-function completedEvent(order: number, opportunityId: number) {
+function completedEvent(order: number, opportunityId: number, minute = 4) {
   return validateLifecycleEventWire({
     sequence: order,
     normalized_order: order,
     actor: 4,
     generation: 3,
     opportunity: opportunityId,
-    at: { minute: 4, subminute_millis: 0 },
+    at: { minute, subminute_millis: 0 },
     outcome: { completed: {
       episode: 2,
       participants: [4],
@@ -168,6 +168,61 @@ class PositionRaceTransport implements SdkTransport {
   }
 }
 
+class FutureCutoffTransport implements SdkTransport {
+  readonly requests: BridgeOperation[] = [];
+  readonly commands: Command[] = [];
+  closed = false;
+  ready = false;
+  submittedBeforeReady = false;
+  #receiptReads = 0;
+
+  async request(operation: BridgeOperation): Promise<BridgePayload> {
+    this.requests.push(operation);
+    if ("observe" in operation) {
+      if (this.#receiptReads > 0) this.ready = true;
+      const minute = this.ready ? 42 : 7;
+      return payload<BridgePayload>({ observation: {
+        identity: identity(3, this.ready ? "2" : "1"),
+        observation: observation(minute),
+        opportunities: this.ready ? [] : [opportunity(31, 3, 7, 42)],
+      } });
+    }
+    if ("submit-turn" in operation) {
+      this.commands.push(operation["submit-turn"].command);
+      this.submittedBeforeReady = !this.ready;
+      return payload<BridgePayload>({ receipt: {
+        identity: identity(3, "1"),
+        receipt: { request_id: operation["submit-turn"].request_id, state: "received", normalized_order: null, position: null, reason: null, result: null },
+      } });
+    }
+    if ("get-receipt" in operation) {
+      this.#receiptReads += 1;
+      const applied = this.#receiptReads > 1;
+      return payload<BridgePayload>({ receipt: {
+        identity: identity(3, applied ? "2" : "1"),
+        receipt: {
+          request_id: operation["get-receipt"].request_id,
+          state: applied ? "applied" : "received",
+          normalized_order: applied ? 32 : null,
+          position: applied ? "3" : null,
+          reason: null,
+          result: null,
+        },
+      } });
+    }
+    if ("events" in operation) return payload<BridgePayload>({ events: {
+      identity: identity(3, "3"),
+      events: [{ id: "harbor:3:0", payload: { lifecycle: completedEvent(32, 31, 42) } }],
+      cursor: "future-cutoff-complete",
+    } });
+    throw new Error("unexpected operation");
+  }
+
+  async close(): Promise<void> {
+    this.closed = true;
+  }
+}
+
 class AdmittedPastDeadlineTransport implements SdkTransport {
   readonly requests: BridgeOperation[] = [];
   closed = false;
@@ -262,6 +317,36 @@ describe("character_runner", () => {
     expect((transport.commands[0]!.intent as { act: { opportunity: number } }).act.opportunity).toBe(10);
     expect(transport.requests.filter((request) => "observe" in request)).toHaveLength(1);
     expect(transport.requests.filter((request) => "opportunities" in request)).toHaveLength(0);
+    expect(transport.closed).toBe(true);
+  });
+
+  test("submits at the current opening while the opportunity cutoff is still in the future", async () => {
+    const transport = new FutureCutoffTransport();
+    const decisions: Array<{ minute: number; opened: number; cutoff: number }> = [];
+    const result = await runCharacter({
+      sdk: new RawSdk({ transport, profile: "alice" }),
+      maxSteps: 1,
+      expiresAt: TEST_EXPIRY,
+      createRequestId: () => "turn-before-ready",
+      decide: ({ observation: view, opportunity: slot }) => {
+        decisions.push({ minute: view.time.minute_of_day, opened: slot.opened.minute, cutoff: slot.cutoff.minute });
+        return { acts: [], action: { wait: { minutes: 1 } } } as unknown as Turn;
+      },
+      clock: { sleep: async () => {} },
+    });
+
+    expect(result.status).toBe("max-steps");
+    expect(decisions).toEqual([{ minute: 7, opened: 7, cutoff: 42 }]);
+    expect(transport.submittedBeforeReady).toBe(true);
+    expect(transport.commands).toHaveLength(1);
+    expect(transport.commands[0]!.not_before).toEqual(validateSimInstantWire({ minute: 7, subminute_millis: 0 }));
+    expect(transport.commands[0]!.intent).toEqual({ act: { opportunity: 31, turn: { acts: [], action: { wait: { minutes: 1 } } } } });
+    const step = result.steps[0]!;
+    expect(step.receipt.normalized_order).toBe(32);
+    expect(step.completion.status).toBe("completed");
+    if (step.completion.status !== "completed") throw new Error("expected completed lifecycle evidence");
+    expect(step.completion.event.normalized_order).toBe(32);
+    expect(step.completion.event.at).toEqual(validateSimInstantWire({ minute: 42, subminute_millis: 0 }));
     expect(transport.closed).toBe(true);
   });
 
