@@ -12,6 +12,15 @@ world {
 }
 
 battle {
+    status "drawn" tags="lure" {
+        duration 60
+        modifier stat="fleet" kind="permille" amount=-400 category="lure"
+        modifier stat="guard" kind="permille" amount=-200 category="lure"
+        modifier stat="evasion" kind="permille" amount=-150 category="lure"
+        bias "compel" "mobility"
+        control immunity=120
+    }
+
     cue "death-adder-tail-tip-twitching"
     cue "death-adder-litter-stirring"
 
@@ -76,6 +85,7 @@ battle {
 }
 
 text {
+    term "status" "drawn" "drawn on toward the bait"
     term "cue" "death-adder-tail-tip-twitching" "the tip of a tail twitching in the litter like a grub"
     term "cue" "death-adder-litter-stirring" "the litter stirring under the twitching tip"
     term "ability" "death-adder-grub-twitch" "grub twitch"
