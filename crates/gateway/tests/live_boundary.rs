@@ -369,6 +369,7 @@ fn two_profiles_restart_without_duplicate_effects() {
             request_id,
             alice.actor.0,
             alice.generation.0,
+            None,
         )
     });
     let (bob_opportunity_status, bob_opportunity_response) = get_json(
@@ -772,6 +773,179 @@ fn two_profiles_restart_without_duplicate_effects() {
     restarted_writer.stop_now();
 }
 
+#[test]
+#[ignore = "requires A2_SERVER_TEST_DATABASE, A2_SERVER_TEST_RELEASE, A2_SERVER_TEST_SERVER_BINARY, A2_SERVER_TEST_BATTLE_CHECKPOINT and A2_SERVER_TEST_SDK_BUN"]
+fn live_battle_uses_current_offered_move_through_http_gateway() {
+    let database_url = std::env::var("A2_SERVER_TEST_DATABASE").expect("set A2_SERVER_TEST_DATABASE");
+    let release_path = PathBuf::from(std::env::var_os("A2_SERVER_TEST_RELEASE").expect("set A2_SERVER_TEST_RELEASE"));
+    let server_binary = PathBuf::from(std::env::var_os("A2_SERVER_TEST_SERVER_BINARY").expect("set A2_SERVER_TEST_SERVER_BINARY"));
+    let checkpoint_path = PathBuf::from(
+        std::env::var_os("A2_SERVER_TEST_BATTLE_CHECKPOINT").expect("set A2_SERVER_TEST_BATTLE_CHECKPOINT"),
+    );
+    let bun = PathBuf::from(std::env::var_os("A2_SERVER_TEST_SDK_BUN").expect("set A2_SERVER_TEST_SDK_BUN"));
+    let gateway_binary = PathBuf::from(env!("CARGO_BIN_EXE_a2-gateway"));
+    let nonce = SystemTime::now().duration_since(UNIX_EPOCH).unwrap().as_nanos();
+    let realm = format!("gateway-battle-{}-{nonce}", std::process::id());
+    let scratch = TemporaryDirectory::new();
+    let socket_path = scratch.path().join("writer.sock");
+    assert!(socket_path.as_os_str().as_bytes().len() < 100);
+
+    let release = a2_release::load(&release_path, &a2_release::EngineDescriptor::current()).unwrap();
+    let checkpoint = fs::read(&checkpoint_path).unwrap_or_else(|error| {
+        panic!("cannot read battle fixture checkpoint {}: {error}", checkpoint_path.display())
+    });
+    let session = a2_runtime::GameSession::restore(
+        release.packs().content(),
+        release.packs().battle(),
+        &checkpoint,
+    )
+    .unwrap_or_else(|error| panic!("cannot restore battle fixture checkpoint: {error}"));
+    assert_eq!(session.now(), a2_runtime::SimInstant::ZERO);
+    assert_eq!(session.position(), 0);
+    let actor = session.world.players.first().expect("checkpoint has its actor population").id;
+    assert_eq!(actor.0, 0);
+    let initial_observation = session.observe(actor).unwrap();
+    let initial_battle = initial_observation.battle.expect("checkpoint exposes an active battle decision");
+    assert!(initial_battle.intents.iter().any(|intent| intent.ability.is_none() || intent.lands_in.is_none()));
+
+    let mut store = Store::connect_nominated_build(&database_url, &server_binary).unwrap();
+    store.migrate().unwrap();
+    store.initialize(&realm, &release_path, 17).unwrap();
+    let initialized = store.health(&realm).unwrap();
+    assert_eq!(initialized.position, "0");
+    assert_eq!(initialized.horizon, session.now());
+    let mut database = a2_server::pg::Client::connect(
+        &database_url,
+        Duration::from_millis(a2_server::MAX_DATABASE_WAIT_MILLIS),
+        Duration::from_millis(a2_server::MAX_DATABASE_SILENCE_MILLIS),
+    )
+    .unwrap();
+    let initialized_checkpoint = database
+        .query_one(
+            "SELECT checkpoint FROM realm_head WHERE realm=$1 AND position=0 AND next_order=1",
+            &[&realm],
+        )
+        .unwrap()
+        .get::<Option<i64>>(0)
+        .expect("initialized realm has its position-zero checkpoint");
+    let snapshot_digest = a2_release::Digest::of(&checkpoint).bytes().to_vec();
+    let execution_digest = session.digest().to_vec();
+    let mut transaction = database.transaction().unwrap();
+    assert_eq!(
+        transaction
+            .execute(
+                "UPDATE checkpoints SET snapshot=$3,snapshot_digest=$4,execution_digest=$5 WHERE realm=$1 AND id=$2 AND position=0",
+                &[&realm, &initialized_checkpoint, &checkpoint, &snapshot_digest, &execution_digest],
+            )
+            .unwrap(),
+        1,
+        "test fixture replaces exactly the fresh realm checkpoint",
+    );
+    assert_eq!(
+        transaction
+            .execute(
+                "UPDATE realm_head SET execution_digest=$2 WHERE realm=$1 AND checkpoint=$3 AND position=0 AND next_order=1",
+                &[&realm, &execution_digest, &initialized_checkpoint],
+            )
+            .unwrap(),
+        1,
+        "test fixture keeps the realm head and checkpoint digest aligned",
+    );
+    transaction.commit().unwrap();
+
+    let mut writer = RealmWriter::take_over(
+        Store::connect_nominated_build(&database_url, &server_binary).unwrap(),
+        &realm,
+    )
+    .unwrap();
+    assert_eq!(writer.now().unwrap(), session.now());
+    assert_eq!(writer.position(), 0);
+    let generation = writer.claim_profile("alice", actor).unwrap();
+    let claimed_observation = writer.observe("alice", actor, generation).unwrap();
+    assert!(claimed_observation.battle.is_some(), "checkpoint recovery retains its offered battle decision");
+    drop(writer);
+
+    let mut writer_process = start_writer(&server_binary, &database_url, &realm, &socket_path);
+    let mut gateway_process = start_gateway(&gateway_binary, &socket_path);
+    let profile_path = format!("/v1/realms/{realm}/profiles/alice");
+    let (profile_status, profile_response) = get_json(gateway_process.address, &profile_path);
+    assert_eq!(profile_status, 200);
+    let identity = profile_identity(profile_response);
+    assert_eq!(identity.actor, actor);
+    assert_eq!(identity.generation.0, generation.0);
+    assert_eq!(identity.release, release.id().hex());
+    let (observation_status, observation_response) =
+        get_json(gateway_process.address, &format!("{profile_path}/observation"));
+    assert_eq!(observation_status, 200);
+    let offered_observation = match observation_response.result {
+        HttpResult::Ok(BridgePayload::Observation { identity: observed, observation }) => {
+            assert_same_control_identity(&observed, &identity);
+            observation
+        }
+        HttpResult::Ok(payload) => panic!("expected battle observation, got {payload:?}"),
+        HttpResult::Err(error) => panic!("battle observation failed: {:?}: {}", error.category, error.message),
+    };
+    let offered_battle = offered_observation.battle.as_ref().expect("gateway observation includes battle options");
+    assert!(offered_battle.intents.iter().any(|intent| intent.ability.is_none() || intent.lands_in.is_none()));
+
+    let request_id = "live-battle-response";
+    let output = run_sdk_driver(
+        &bun,
+        gateway_process.address,
+        &realm,
+        "alice",
+        request_id,
+        actor.0,
+        generation.0,
+        Some("battle"),
+    );
+    assert_battle_command_was_offered(&output.gateway_command, &offered_observation);
+    assert!(matches!(
+        &output.lifecycle_event.outcome,
+        a2_protocol::LifecycleOutcome::Immediate { report, .. }
+            if report.action_failure.is_none() && report.act_failures.is_empty()
+    ));
+
+    let receipt = Store::connect_nominated_build(&database_url, &server_binary)
+        .and_then(|mut store| store.receipt(&realm, "alice", request_id))
+        .unwrap();
+    assert_eq!(receipt.state, ReceiptState::Applied);
+    let normalized_order = output.receipt.normalized_order.expect("battle command has a normalized order");
+    assert_eq!(receipt.normalized_order, Some(normalized_order));
+    let report = receipt.result.expect("applied battle command retains its turn report");
+    assert_eq!(report.action_failure, None);
+    assert!(report.act_failures.is_empty());
+    let causal_order = i64::from(normalized_order);
+    assert_eq!(
+        database
+            .query_one(
+                "SELECT count(*) FROM command_requests WHERE realm=$1 AND principal=$2 AND normalized_order=$3 AND state='applied'",
+                &[&realm, &"alice", &causal_order],
+            )
+            .unwrap()
+            .get::<i64>(0),
+        1,
+        "live battle response has one durable applied command",
+    );
+    let (events_status, events_response) = get_json(gateway_process.address, &format!("{profile_path}/events"));
+    assert_eq!(events_status, 200);
+    let events = events_snapshot(events_response);
+    let correlated_events: Vec<_> = events
+        .events
+        .iter()
+        .filter_map(|event| match &event.payload {
+            PublicationPayload::Lifecycle(lifecycle) if lifecycle.normalized_order == normalized_order => {
+                Some(lifecycle)
+            }
+            _ => None,
+        })
+        .collect();
+    assert_eq!(correlated_events, vec![&output.lifecycle_event]);
+
+    gateway_process.process.stop_with_sigterm();
+    writer_process.stop_now();
+}
+
 struct GatewayProcess {
     process: ChildProcess,
     address: SocketAddr,
@@ -827,6 +1001,7 @@ fn run_sdk_driver(
     request_id: &str,
     actor: u32,
     generation: u32,
+    mode: Option<&str>,
 ) -> SdkDriverOutput {
     let workspace = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
     let driver = workspace.join("packages/sdk/tests/transport/live-gateway.driver.ts");
@@ -837,6 +1012,7 @@ fn run_sdk_driver(
         .arg(realm)
         .arg(profile)
         .arg(request_id)
+        .args(mode)
         .current_dir(workspace)
         .stdin(Stdio::null())
         .stdout(Stdio::piped())
@@ -859,8 +1035,46 @@ fn run_sdk_driver(
     assert_eq!(output.lifecycle_event.actor.0, actor);
     assert_eq!(output.lifecycle_event.generation.0, generation);
     assert_eq!(output.lifecycle_event.normalized_order, normalized_order);
-    assert!(matches!(&output.lifecycle_event.outcome, a2_protocol::LifecycleOutcome::Completed { .. }));
+    match mode {
+        Some("battle") => assert!(matches!(
+            &output.lifecycle_event.outcome,
+            a2_protocol::LifecycleOutcome::Immediate { .. }
+        )),
+        Some(value) => panic!("unknown SDK driver mode {value}"),
+        None => assert!(matches!(
+            &output.lifecycle_event.outcome,
+            a2_protocol::LifecycleOutcome::Completed { .. }
+        )),
+    }
     output
+}
+
+fn assert_battle_command_was_offered(command: &GatewayCommand, observation: &a2_protocol::Observation) {
+    let battle = observation.battle.as_ref().expect("battle command was chosen from an observed battle");
+    let turn = match &command.command.intent {
+        a2_server::Intent::Act { turn, .. } => turn,
+        a2_server::Intent::SetPlan { .. } => panic!("battle SDK emitted a plan instead of a turn"),
+    };
+    let (option_index, instance, target_actor, aim) = match &turn.action {
+        a2_protocol::Action::BattleMove { option, instance, target, aim } => (*option, *instance, *target, aim.as_deref()),
+        action => panic!("battle SDK emitted a non-battle action: {action:?}"),
+    };
+    let option = battle
+        .options
+        .get(usize::try_from(option_index).unwrap())
+        .expect("SDK battle option index is present in the offer");
+    assert!(option.sources.iter().any(|source| source.instance == instance));
+    let targets = battle
+        .target_groups
+        .get(usize::try_from(option.target_group).unwrap())
+        .expect("offered battle target group exists");
+    let offered_target = targets
+        .iter()
+        .find(|target_option| target_option.actor == target_actor)
+        .expect("SDK battle target is in the offered group");
+    if let Some(aim) = aim {
+        assert!(offered_target.aims.iter().any(|offered_aim| offered_aim == aim));
+    }
 }
 
 fn profile_identity(response: HttpEnvelope) -> BridgeIdentity {
