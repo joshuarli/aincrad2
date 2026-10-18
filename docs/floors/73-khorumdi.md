@@ -449,3 +449,24 @@ theirs. The count is one.
   comes ahead of the give; and the finger-gap of the walks. The sketch's tin collar is read as a collar of beaten steel scoured
   bright, since no floor below sells tin. Old Saltback is as long as the longest skiff, not a war canoe.
 - **Against the spine.** None. The fir cones, the water in and out and the post at the Landing are as the spine has them.
+- **Against this book, in the build.** The labyrinth is three levels and the boss room, as the ladder asks, so the book's three halls
+  are cut as follows: the Ebb Hall and the Rise Hall are levels one and two; the stone flights of the core between them and the top
+  are a third level, the **Boot Stair**, whose way on (a landing whose latch is bright where hands have worn it, with the dust
+  unbroken on the others) is the build's own; and the **Chair Hall** is the boss room, the floor boss's, to which floor 74's stair
+  is written from. The Stilt Landing is a platform of Senumdi, and the four open zones the ladder asks for are the Mouth Flat, the
+  Bank Walk, the Back Creeks and the Returning Pool, the field boss's. The Apron Pool is a water fished from Khorthal, the Honey
+  Landing a place of the Back Creeks, and the stair of floor 73 comes up from floor 72's boss room, the **Tapping Hole**.
+- **What the engine cannot say.** The cards say only what the fight does. The Creek Crocodile bites the nearest and is not a thing of
+  the rise; the Creek Tiger springs once on the nearest, not on the one whose back is turned, and the painted hood is an armor item
+  with no effect on her; the Net Fisher and the Lord's Drummer are on the `support` doctrine, so each lashes or raps the weakest of
+  the party with the family's one blow and neither throws the net or beats the haste drum; the Upland Hound is a `carrion` hound that
+  takes the weakest and not the bleeding; the Tide Snake bites the nearest from under the planks and the beam and the collar do not
+  keep it off; and no lizard-man is quicker by night. The false stories are the two bosses' look-alike moves, as the checker asks.
+- **Additions the book does not name.** Khorthal's tavern, the Head Drum Shed, which the keeper's household keeps beside the Head
+  Drum; the Boot Stair; Rice at the Senumdi grocer, dear because it comes up sixty-three stairs; and the two Lord's Drummers
+  and the two crocodiles that the two bosses call as their reinforcements.
+- **Parts the card or the tree cannot hold.** The Drum Tiger's drum-skin comes from her left forepaw, where the High Drum's torn skin
+  is caught on the claws, since no part of hers is a drum. Whistling Teal and Creek Deer are stalked from dusk to dawn, the one
+  window the game block can say for dawn and dusk both. The chamber behind the Throat, the standing pool of the Back Creeks, the
+  Apron's flower and the builders of the Drum House stay unnamed, and no hidden room or find is made of them. Creek Prawn is judged
+  dangerous unless cooked through, as the table's row for the prawn says, though the book's list of safe fish omits it.

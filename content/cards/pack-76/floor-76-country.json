@@ -1,0 +1,413 @@
+{
+  "part": "floor-76-country",
+  "cards": [
+    {
+      "card": "zone",
+      "id": "gate-slots",
+      "name": "The Gate Slots",
+      "floor": 76,
+      "kind": "field",
+      "safe": false,
+      "hidden": false,
+      "level_min": 88,
+      "level_max": 89,
+      "description": "The first eight forks of the way across, passages wide enough for four to walk abreast between blocks of dark rock the size of barns, floored with packed white sand that keeps a print only a little while. Chive and slot-beetles live in the damp of the north walls and cavies in the sedge, a cairn waist-high stands at the mouth of the first slot, and every slot looks the same from both ends.",
+      "connects": [
+        {
+          "to": "kamarai",
+          "minutes": 25
+        },
+        {
+          "to": "dry-shelves",
+          "minutes": 45
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "maze-spider",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 40
+        },
+        {
+          "monster": "cairn-thing",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 30
+        },
+        {
+          "monster": "lure-pitcher",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 30
+        }
+      ],
+      "encounters_per_hour": 3,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "dry-shelves",
+      "name": "The Dry Shelves",
+      "floor": 76,
+      "kind": "field",
+      "safe": false,
+      "hidden": false,
+      "level_min": 88,
+      "level_max": 89,
+      "description": "High benches of bare rock between the blocks, red-brown where dry and black where algae have taken the wet, with a pool in every hollow and heath in the cracks: the one open ground the table has, where the cloud lifts a head higher and a person sees thirty paces. A ledge of Roll Frogs hangs over the far side of the first pool, and a waist-high cairn stands at the upwind end of the bench where the guides sleep one rest.",
+      "connects": [
+        {
+          "to": "gate-slots",
+          "minutes": 45
+        },
+        {
+          "to": "black-pools",
+          "minutes": 55
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "maze-spider",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 25
+        },
+        {
+          "monster": "water-spider",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 25
+        },
+        {
+          "monster": "roll-frog",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 30
+        },
+        {
+          "monster": "tarn-skin",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 20
+        }
+      ],
+      "encounters_per_hour": 3,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "black-pools",
+      "name": "The Black Pools",
+      "floor": 76,
+      "kind": "swamp",
+      "safe": false,
+      "hidden": false,
+      "level_min": 88,
+      "level_max": 89,
+      "description": "Pool after pool in the hollows of the benches, from a pace across to forty, black and exact as a mirror, with a ledge over each and the sedge bog of the necks between them. The way across is a line of stepping stones set where no pool lies within three paces of it, and the peeping of the frogs on the ledges is the only sound.",
+      "connects": [
+        {
+          "to": "dry-shelves",
+          "minutes": 55
+        },
+        {
+          "to": "needle-slots",
+          "minutes": 50
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "water-spider",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 30
+        },
+        {
+          "monster": "roll-frog",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 25
+        },
+        {
+          "monster": "tarn-skin",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 25
+        },
+        {
+          "monster": "cairn-thing",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 20
+        }
+      ],
+      "encounters_per_hour": 3,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "needle-slots",
+      "name": "The Needle Slots",
+      "floor": 76,
+      "kind": "field",
+      "safe": false,
+      "hidden": false,
+      "level_min": 88,
+      "level_max": 89,
+      "description": "The last seven forks, the narrowest slots on the floor, tall and dark, with the cloud lying on the walls like wool and a crack in the floor of nearly every one. The path ends at a waist-high guide's cairn eighty paces short of the Needle's foot, where a second heap, a good deal larger, stands against the rock beside the door of the stair.",
+      "connects": [
+        {
+          "to": "black-pools",
+          "minutes": 50
+        },
+        {
+          "to": "weeping-flight",
+          "minutes": 20
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "corkscrew-weed",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 30
+        },
+        {
+          "monster": "lure-pitcher",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 25
+        },
+        {
+          "monster": "maze-spider",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 25
+        },
+        {
+          "monster": "cairn-thing",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 20
+        }
+      ],
+      "encounters_per_hour": 3,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "the-round",
+      "name": "The Round",
+      "floor": 76,
+      "kind": "boss-room",
+      "safe": false,
+      "hidden": false,
+      "level_min": 89,
+      "level_max": 89,
+      "description": "The round chamber at the head of the Cloud Stair, open to the sky at its top, where the cloud pours in over the rim and a black pool fills the floor, with the dripping wall rising round it to a ceiling lost in the grey. A bell of silk hangs under the surface like a lamp, and the stair beyond climbs from the far side of the pool to the roof stone.",
+      "connects": [],
+      "encounters": [],
+      "encounters_per_hour": 0,
+      "inn_price": null
+    },
+    {
+      "card": "weapon",
+      "id": "hooked-staff",
+      "name": "Hooked Staff",
+      "type": "staff",
+      "floor": 76,
+      "rarity": "common",
+      "power": 11,
+      "channel": "blunt",
+      "accuracy": 2,
+      "penetration": 60,
+      "durability": 346,
+      "encumbrance": 6,
+      "upgrade_cap": 5,
+      "buy_price": 261000,
+      "sell_price": 87000,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "kamarai-smith"
+        }
+      ],
+      "flavor": "A long staff of Cleft Heath with a hook below the head and a steel shoe at the foot, that probes the sand ahead and lifts a sealed pitcher out of its crack, and swings at a thing that comes along the slot."
+    },
+    {
+      "card": "weapon",
+      "id": "cairn-mace",
+      "name": "Cairn Mace",
+      "type": "mace",
+      "floor": 76,
+      "rarity": "common",
+      "power": 11,
+      "channel": "blunt",
+      "accuracy": 1,
+      "penetration": 190,
+      "durability": 360,
+      "encumbrance": 7,
+      "upgrade_cap": 5,
+      "buy_price": 270000,
+      "sell_price": 90000,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "kamarai-smith"
+        }
+      ],
+      "flavor": "A short mace with a head of black-sand steel on a haft of Cleft Heath, kept by the guides for the stones of a Cairn Thing, whose cement shatters under it and turns a blade."
+    },
+    {
+      "card": "weapon",
+      "id": "glass-knife",
+      "name": "Glass Knife",
+      "type": "knife",
+      "floor": 76,
+      "rarity": "common",
+      "power": 11,
+      "channel": "pierce",
+      "accuracy": 4,
+      "penetration": 170,
+      "durability": 350,
+      "encumbrance": 2,
+      "upgrade_cap": 5,
+      "buy_price": 279000,
+      "sell_price": 93000,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "kamarai-smith"
+        }
+      ],
+      "flavor": "A narrow blade of volcanic glass flaked from the lava of the floors below, set in a handle of heath wood and bound with black cord, that cuts a spider's sheet and the rim of a Tarn Skin and is lost when it breaks."
+    },
+    {
+      "card": "weapon",
+      "id": "guides-sling",
+      "name": "Guide's Sling",
+      "type": "sling",
+      "floor": 76,
+      "rarity": "common",
+      "power": 11,
+      "channel": "blunt",
+      "accuracy": 3,
+      "penetration": 70,
+      "durability": 352,
+      "encumbrance": 2,
+      "upgrade_cap": 5,
+      "buy_price": 288000,
+      "sell_price": 96000,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "kamarai-smith"
+        }
+      ],
+      "flavor": "A sling plaited of black cord with a pouch of hide tanned in the Steep, carried with the pouch of white quartz pebbles every guide takes into the maze, to throw at a hollow or a cairn and to hear what comes back."
+    },
+    {
+      "card": "weapon",
+      "id": "pitcher-hook",
+      "name": "Pitcher Hook",
+      "type": "billhook",
+      "floor": 76,
+      "rarity": "common",
+      "power": 11,
+      "channel": "slash",
+      "accuracy": 1,
+      "penetration": 150,
+      "durability": 362,
+      "encumbrance": 5,
+      "upgrade_cap": 5,
+      "buy_price": 297000,
+      "sell_price": 99000,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "kamarai-smith"
+        }
+      ],
+      "flavor": "A hook of black-sand steel ground to a wire edge on the inside curve, on a haft of Cleft Heath, that the guides take out in the weeks before the opening to cut the green sealed pitchers at the stem."
+    },
+    {
+      "card": "weapon",
+      "id": "matrons-fang-spear",
+      "name": "Matron's Fang Spear",
+      "type": "spear",
+      "floor": 76,
+      "rarity": "rare",
+      "power": 12,
+      "channel": "pierce",
+      "accuracy": 3,
+      "penetration": 280,
+      "durability": 372,
+      "encumbrance": 5,
+      "upgrade_cap": 5,
+      "buy_price": null,
+      "sell_price": 579000,
+      "sources": [
+        {
+          "how": "boss-reward",
+          "from": "the-diving-matron"
+        }
+      ],
+      "flavor": "A spear whose head is one of the Diving Matron's own fangs, black and as long as a forearm, bound to a shaft of grey thorn-wood with silk from her bell, that goes into a hide the way it went into the water."
+    },
+    {
+      "card": "armor",
+      "id": "feather-faced-sleeves",
+      "name": "Feather-Faced Sleeves",
+      "floor": 76,
+      "rarity": "common",
+      "slot": "arms",
+      "class": "hide",
+      "protection": {
+        "slash": 5,
+        "pierce": 4,
+        "blunt": 5,
+        "fire": 1
+      },
+      "coverage": 780,
+      "encumbrance": 4,
+      "durability": 400,
+      "buy_price": 948000,
+      "sell_price": 316000,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "kamarai-armorer"
+        }
+      ],
+      "flavor": "Sleeves quilted of flax cloth and faced on the outer arm with the feathers of the birds above, laid like tiles, the only warm thing that stays dry in a cloud, and bound at the wrist with black cord."
+    },
+    {
+      "card": "armor",
+      "id": "steep-hide-gaiters",
+      "name": "Steep-Hide Gaiters",
+      "floor": 76,
+      "rarity": "common",
+      "slot": "legs",
+      "class": "hide",
+      "protection": {
+        "slash": 5,
+        "pierce": 5,
+        "blunt": 5,
+        "fire": 1
+      },
+      "coverage": 800,
+      "encumbrance": 5,
+      "durability": 396,
+      "buy_price": 1017000,
+      "sell_price": 339000,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "kamarai-armorer"
+        }
+      ],
+      "flavor": "Gaiters of goat hide limed and tanned in the Steep, black and stiff and long-lasting, wrapped at the shin over a quilting of flax and strapped under the knee against the wet of the sand and the bite of the slots."
+    }
+  ]
+}

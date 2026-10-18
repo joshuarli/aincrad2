@@ -1,0 +1,253 @@
+pack "world"
+
+item "Well Rainbowfish" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 15000
+    sell-price 15000
+}
+
+fish "Well Rainbowfish" {
+}
+
+item "Shaft Goby" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 61300
+    sell-price 61300
+}
+
+fish "Shaft Goby" {
+}
+
+item "Bark Gudgeon" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 14700
+    sell-price 14700
+}
+
+fish "Bark Gudgeon" {
+}
+
+item "The Drawn Goby" {
+    rarity "epic"
+    kind "ingredient"
+    buy-price 1719000
+    sell-price 1719000
+}
+
+fish "The Drawn Goby" {
+    named #true
+    strength 950
+    lore "Said to have come up in a bucket in the first dry year and been put back by the child on the rope, and to be the reason the Great Well has never failed; nobody has landed it."
+}
+
+item "The Tank Elder" {
+    rarity "epic"
+    kind "ingredient"
+    buy-price 1719000
+    sell-price 1719000
+}
+
+fish "The Tank Elder" {
+    named #true
+    strength 950
+    lore "Said to be older than the oldest tally on the oldest tank and to lie under the first plug; nobody has landed it."
+}
+
+water "The Great Well" {
+    location "Umivo"
+    describe "The flask of the biggest sinkhole, fished through the hatch of its lid at dawn with a line let down beside the bucket, past the sweeps. The grey light that comes down the throat past the lid lies on the black water at its foot, and the rainbowfish shoals at the surface in it."
+    stock-per-day 80
+    named-fish "The Drawn Goby"
+    catch "Well Rainbowfish" weight=999 min-proficiency=0
+    catch "The Drawn Goby" weight=1 min-proficiency=950 from-hour=4 to-hour=6 weather="overcast" bait="Flask Midge Bait"
+}
+
+water "The Nine" {
+    location "The Nine"
+    describe "The shafts of the ring, fished from a pace back from the lip with a line let over it and never leaning, down into the dark. The water at the foot of each is cold and black, and the goby that lives in it is white and blind and takes what falls."
+    stock-per-day 60
+    catch "Shaft Goby" weight=1000 min-proficiency=300
+}
+
+water "The Tank Trees" {
+    location "The Bed"
+    describe "The hollow baobabs along the Laying Ground, plugged at the foot with thorn-wood, fished in the late dry when the water in them is low and brown with bark. The gudgeon came in with a flood and has lived on the mosquito larvae since."
+    stock-per-day 90
+    named-fish "The Tank Elder"
+    catch "Bark Gudgeon" weight=999 min-proficiency=0
+    catch "The Tank Elder" weight=1 min-proficiency=950 from-hour=14 to-hour=18 weather="overcast" bait="Tank Larva Bait"
+}
+
+battle {
+
+    cue "drawn-goby-white-at-the-lip-of-the-flask"
+    status "work-the-drawn-goby-line-fouled" tags="work-mishap" { duration 180; lasting }
+    ability "work-the-drawn-goby-phase-1" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="drawn-goby-white-at-the-lip-of-the-flask" specificity=1
+        telegraph at=12 cue="drawn-goby-white-at-the-lip-of-the-flask" specificity=2
+        telegraph at=24 cue="drawn-goby-white-at-the-lip-of-the-flask" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-give-line-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-the-drawn-goby-line-fouled"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+
+    cue "drawn-goby-turning-in-the-grey-column"
+    status "work-the-drawn-goby-line-snagged" tags="work-mishap" { duration 180; lasting }
+    ability "work-the-drawn-goby-phase-2" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="drawn-goby-turning-in-the-grey-column" specificity=1
+        telegraph at=12 cue="drawn-goby-turning-in-the-grey-column" specificity=2
+        telegraph at=24 cue="drawn-goby-turning-in-the-grey-column" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-turn-the-fish-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-the-drawn-goby-line-snagged"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+
+    cue "drawn-goby-rising-pale-under-the-bucket"
+    status "work-the-drawn-goby-hook-slipped" tags="work-mishap" { duration 180; lasting }
+    ability "work-the-drawn-goby-phase-3" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="drawn-goby-rising-pale-under-the-bucket" specificity=1
+        telegraph at=12 cue="drawn-goby-rising-pale-under-the-bucket" specificity=2
+        telegraph at=24 cue="drawn-goby-rising-pale-under-the-bucket" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-strike-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-the-drawn-goby-hook-slipped"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+
+    species "work-the-drawn-goby" body="humanoid" doctrine="idle" tags="work-challenge" {
+        attribute "agility" 10
+        attribute "endurance" 10
+        attribute "will" 10
+        attribute "perception" 10
+        gauges "work-quality" "heat" "moisture" "patience" "morale"
+        ability "work-the-drawn-goby-phase-1"
+        ability "work-the-drawn-goby-phase-2"
+        ability "work-the-drawn-goby-phase-3"
+    }
+    work-bout "work-the-drawn-goby" kind="line" title="The Drawn Goby" worker="work-worker" challenge="work-the-drawn-goby" quality="work-quality" finish-ticks=150 read-attribute="perception" read-base=8 read-skill=20 trained-at=500 fish="The Drawn Goby" {
+        grades 30 50 70 90
+        phase "the goby showing white at the lip of the flask" ability="work-the-drawn-goby-phase-1" response="work-give-line" cue="drawn-goby-white-at-the-lip-of-the-flask" mishap="work-the-drawn-goby-line-fouled"
+        phase "the goby turning in the column of grey light" ability="work-the-drawn-goby-phase-2" response="work-turn-the-fish" cue="drawn-goby-turning-in-the-grey-column" mishap="work-the-drawn-goby-line-snagged"
+        phase "the pale flank rising under the bucket" ability="work-the-drawn-goby-phase-3" response="work-strike" cue="drawn-goby-rising-pale-under-the-bucket" mishap="work-the-drawn-goby-hook-slipped"
+    }
+
+
+    cue "tank-elder-lipping-the-larva-under-the-first-plug"
+    status "work-the-tank-elder-line-fouled" tags="work-mishap" { duration 180; lasting }
+    ability "work-the-tank-elder-phase-1" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="tank-elder-lipping-the-larva-under-the-first-plug" specificity=1
+        telegraph at=12 cue="tank-elder-lipping-the-larva-under-the-first-plug" specificity=2
+        telegraph at=24 cue="tank-elder-lipping-the-larva-under-the-first-plug" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-give-line-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-the-tank-elder-line-fouled"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+
+    cue "tank-elder-rolling-the-bark-brown-water"
+    status "work-the-tank-elder-line-snagged" tags="work-mishap" { duration 180; lasting }
+    ability "work-the-tank-elder-phase-2" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="tank-elder-rolling-the-bark-brown-water" specificity=1
+        telegraph at=12 cue="tank-elder-rolling-the-bark-brown-water" specificity=2
+        telegraph at=24 cue="tank-elder-rolling-the-bark-brown-water" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-turn-the-fish-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-the-tank-elder-line-snagged"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+
+    cue "tank-elder-breaking-the-skin-of-the-tank"
+    status "work-the-tank-elder-hook-slipped" tags="work-mishap" { duration 180; lasting }
+    ability "work-the-tank-elder-phase-3" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="tank-elder-breaking-the-skin-of-the-tank" specificity=1
+        telegraph at=12 cue="tank-elder-breaking-the-skin-of-the-tank" specificity=2
+        telegraph at=24 cue="tank-elder-breaking-the-skin-of-the-tank" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-strike-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-the-tank-elder-hook-slipped"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+
+    species "work-the-tank-elder" body="humanoid" doctrine="idle" tags="work-challenge" {
+        attribute "agility" 10
+        attribute "endurance" 10
+        attribute "will" 10
+        attribute "perception" 10
+        gauges "work-quality" "heat" "moisture" "patience" "morale"
+        ability "work-the-tank-elder-phase-1"
+        ability "work-the-tank-elder-phase-2"
+        ability "work-the-tank-elder-phase-3"
+    }
+    work-bout "work-the-tank-elder" kind="line" title="The Tank Elder" worker="work-worker" challenge="work-the-tank-elder" quality="work-quality" finish-ticks=150 read-attribute="perception" read-base=8 read-skill=20 trained-at=500 fish="The Tank Elder" {
+        grades 30 50 70 90
+        phase "the elder lipping the larva under the first plug" ability="work-the-tank-elder-phase-1" response="work-give-line" cue="tank-elder-lipping-the-larva-under-the-first-plug" mishap="work-the-tank-elder-line-fouled"
+        phase "the elder rolling the bark-brown water" ability="work-the-tank-elder-phase-2" response="work-turn-the-fish" cue="tank-elder-rolling-the-bark-brown-water" mishap="work-the-tank-elder-line-snagged"
+        phase "the broad back breaking the skin of the tank" ability="work-the-tank-elder-phase-3" response="work-strike" cue="tank-elder-breaking-the-skin-of-the-tank" mishap="work-the-tank-elder-hook-slipped"
+    }
+
+}

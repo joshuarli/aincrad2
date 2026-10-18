@@ -1,0 +1,691 @@
+{
+  "part": "floor-78-places",
+  "cards": [
+    {
+      "card": "level",
+      "id": "foot-basin",
+      "name": "The Foot Basin",
+      "floor": 78,
+      "labyrinth": "foot-basin",
+      "order": 1,
+      "level_min": 89,
+      "level_max": 90,
+      "stair_difficulty": 540,
+      "barred_by": "red-billy",
+      "describe": "The lowest basin of the Basin Tower, a ring of black water under a green wall with a walk round its lip, entered from the courtyard of the Door Grove. Every bay of the wall streaks green below its slats, one drip to a slat, except one bay that sweats in separate beads like a cold jug.",
+      "ground": [
+        "dark",
+        "narrow"
+      ],
+      "encounters": [
+        {
+          "monster": "fog-gecko",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 40
+        },
+        {
+          "monster": "litter-skink",
+          "count_min": 3,
+          "count_max": 4,
+          "weight": 30
+        },
+        {
+          "monster": "tear-beetle",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 30
+        }
+      ],
+      "encounters_per_hour": 2,
+      "chests": [
+        "foot-basin-sweating-bay-box"
+      ],
+      "holds": "The way on is the stair behind the one bay that sweats in separate beads, where the cold of its well sweats the stone."
+    },
+    {
+      "card": "level",
+      "id": "middle-basin",
+      "name": "The Middle Basin",
+      "floor": 78,
+      "labyrinth": "foot-basin",
+      "order": 2,
+      "level_min": 89,
+      "level_max": 90,
+      "stair_difficulty": 580,
+      "barred_by": null,
+      "describe": "The second basin, a ring of still water with a walk round its lip, reached by the stair from the Foot Basin, where mist beads on the slats of the shutters and runs down into the water of its level. A feather as long as a forearm lies at the foot of the flight that goes on.",
+      "ground": [
+        "narrow",
+        "dark"
+      ],
+      "encounters": [
+        {
+          "monster": "fog-gecko",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 35
+        },
+        {
+          "monster": "cut-scorpion",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 35
+        },
+        {
+          "monster": "litter-skink",
+          "count_min": 3,
+          "count_max": 4,
+          "weight": 30
+        }
+      ],
+      "encounters_per_hour": 2,
+      "chests": [
+        "middle-basin-feather-box"
+      ],
+      "holds": "The way on is the flight at whose foot the long feather lies, which the bird on the landing above has shed."
+    },
+    {
+      "card": "level",
+      "id": "feather-landing",
+      "name": "The Feather Landing",
+      "floor": 78,
+      "labyrinth": "foot-basin",
+      "order": 3,
+      "level_min": 89,
+      "level_max": 90,
+      "stair_difficulty": 620,
+      "barred_by": null,
+      "describe": "The landing above the Middle Basin where the flight turns, in the middle of the tower's hollow, which returns every sound: a shout comes back as three and a boom comes back as a wall. Dust lies on the stone and a bird the size of a goose stands in the dark with a feather as long as a forearm at its feet.",
+      "ground": [
+        "narrow",
+        "overlooked"
+      ],
+      "encounters": [
+        {
+          "monster": "stair-boomer",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 45
+        },
+        {
+          "monster": "fog-gecko",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 30
+        },
+        {
+          "monster": "gap-hawk",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 25
+        }
+      ],
+      "encounters_per_hour": 2,
+      "chests": [
+        "feather-landing-wet-flight-box"
+      ],
+      "holds": "The way on is the flight to the Crown Basin that is wet down its middle, where the mist from the shutters above beads and runs down the treads."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "the-rim-groves",
+      "ground": [
+        "wooded",
+        "overlooked"
+      ],
+      "note": "The crowns close overhead into one dark ribbed roof and the trunks stand bare for the height of two men, so that a fighter in the file is seen from the whole grove and from the crown over him; the mist lies on the ground and thins in gaps."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "the-old-groves",
+      "ground": [
+        "wooded",
+        "loose-footing"
+      ],
+      "note": "The ground is a litter of dead leaf and dropped resin that sticks to a boot and rolls underfoot, with a basin cut in the rock round every root and a spiral-scarred trunk at the end of every line of sight."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "the-goat-slopes",
+      "ground": [
+        "open",
+        "loose-footing"
+      ],
+      "note": "The slopes are stony fans of grey limestone with Cushion Thorn grazed to a knot and nothing to stand behind, dry underfoot, with the Scarp rising pale at the back and the gaps of the mist overhead."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "the-door-grove",
+      "ground": [
+        "wooded",
+        "dark"
+      ],
+      "note": "Seven trunks gummed to the height of a goat's shoulder stand round a courtyard of bare rock, in still dim air, and the stone is wet where the tower's spill runs out of its door."
+    },
+    {
+      "card": "creature-kinds",
+      "floor": 78,
+      "of": [
+        {
+          "creature": "gum-goat",
+          "kinds": [
+            "beast"
+          ]
+        },
+        {
+          "creature": "crown-goat",
+          "kinds": [
+            "beast"
+          ]
+        },
+        {
+          "creature": "fog-gecko",
+          "kinds": [
+            "lizard"
+          ]
+        },
+        {
+          "creature": "litter-skink",
+          "kinds": [
+            "lizard"
+          ]
+        },
+        {
+          "creature": "cut-scorpion",
+          "kinds": [
+            "scorpion"
+          ]
+        },
+        {
+          "creature": "tear-beetle",
+          "kinds": [
+            "insect"
+          ]
+        },
+        {
+          "creature": "gap-hawk",
+          "kinds": [
+            "bird"
+          ]
+        },
+        {
+          "creature": "stair-boomer",
+          "kinds": [
+            "bird"
+          ]
+        },
+        {
+          "creature": "red-billy",
+          "kinds": [
+            "beast"
+          ]
+        },
+        {
+          "creature": "the-basin-gecko",
+          "kinds": [
+            "lizard"
+          ]
+        }
+      ]
+    },
+    {
+      "card": "remedy",
+      "id": "red-tear-ghee-dressing",
+      "name": "Red Tear Ghee Dressing",
+      "floor": 78,
+      "rarity": "common",
+      "kind": "bandage",
+      "describe": "A strip of flax laid with red tear ground into ghee, pressed over a cut and bound with a thread of goat hair, whose resin seals the edges of the wound as it seals the cut of a tree. It stops a bleeding, and does nothing for venom or for a break.",
+      "heals": null,
+      "over_ticks": null,
+      "treats": "bleeding",
+      "gives": null,
+      "lasts_ticks": null,
+      "price": 101250,
+      "sold_by": [
+        "rahtala-apothecary"
+      ],
+      "making": {
+        "craft": "mixing",
+        "station": "kitchen",
+        "difficulty": 400,
+        "minutes": 45,
+        "makes_qty": 2,
+        "ingredients": [
+          {
+            "id": null,
+            "group": "dairy",
+            "qty": 1
+          }
+        ],
+        "fuel": [
+          {
+            "stock": "fibre",
+            "amount": 6
+          },
+          {
+            "stock": "hide",
+            "amount": 2
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "remedy",
+      "id": "whey-aloe-posset",
+      "name": "Whey Aloe Posset",
+      "floor": 78,
+      "rarity": "common",
+      "kind": "slow-draught",
+      "describe": "Hot whey with the peeled gel of the rock aloe stirred through it, drunk slowly out of a clay cup, that eases a burn from the inside and mends a little at a time.",
+      "heals": 5640,
+      "over_ticks": 2400,
+      "treats": null,
+      "gives": null,
+      "lasts_ticks": null,
+      "price": 118400,
+      "sold_by": [
+        "rahtala-apothecary"
+      ],
+      "making": {
+        "craft": "mixing",
+        "station": "kitchen",
+        "difficulty": 440,
+        "minutes": 80,
+        "makes_qty": 2,
+        "ingredients": [
+          {
+            "id": null,
+            "group": "dairy",
+            "qty": 1
+          },
+          {
+            "id": null,
+            "group": "greens",
+            "qty": 1
+          }
+        ],
+        "fuel": [
+          {
+            "stock": "bone",
+            "amount": 2
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "remedy",
+      "id": "pale-tear-steep",
+      "name": "Pale Tear Steep",
+      "floor": 78,
+      "rarity": "common",
+      "kind": "antidote",
+      "describe": "Pale incense tears steeped in hot water with a sour leaf until the cup smells of a sickroom, drunk against a sting. It treats a poisoning and keeps the next from taking hold for a while.",
+      "heals": null,
+      "over_ticks": null,
+      "treats": "poisoned",
+      "gives": null,
+      "lasts_ticks": 600,
+      "price": 156300,
+      "sold_by": [
+        "rahtala-apothecary"
+      ],
+      "making": {
+        "craft": "mixing",
+        "station": "still",
+        "difficulty": 460,
+        "minutes": 60,
+        "makes_qty": 2,
+        "ingredients": [
+          {
+            "id": null,
+            "group": "spice",
+            "qty": 1
+          },
+          {
+            "id": null,
+            "group": "greens",
+            "qty": 1
+          }
+        ],
+        "fuel": [
+          {
+            "stock": "bone",
+            "amount": 1
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "remedy",
+      "id": "sorrel-windfall-tonic",
+      "name": "Sorrel Windfall Tonic",
+      "floor": 78,
+      "rarity": "common",
+      "kind": "tonic",
+      "describe": "The sour leaf of the basin lips pounded with a sweet soft windfall and strained, cold and sharp, that gives back the breath of a fighter who has run the slopes and braces him for a while after.",
+      "heals": null,
+      "over_ticks": null,
+      "treats": "winded",
+      "gives": "braced",
+      "lasts_ticks": 700,
+      "price": 133200,
+      "sold_by": [
+        "rahtala-apothecary"
+      ],
+      "making": {
+        "craft": "mixing",
+        "station": "kitchen",
+        "difficulty": 500,
+        "minutes": 70,
+        "makes_qty": 2,
+        "ingredients": [
+          {
+            "id": null,
+            "group": "fruit",
+            "qty": 1
+          },
+          {
+            "id": null,
+            "group": "greens",
+            "qty": 1
+          }
+        ],
+        "fuel": [
+          {
+            "stock": "bone",
+            "amount": 1
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "field-tool",
+      "id": "pale-tear-smoke-pot",
+      "name": "Pale Tear Smoke Pot",
+      "floor": 78,
+      "rarity": "common",
+      "kind": "smoke-pot",
+      "describe": "Pale incense tears and a pinch of dung ash packed about a live coal, stopped in a small clay pot. Thrown, it breaks, and the tears smoulder into a thick sweet smoke that blinds whatever stands in it.",
+      "puts": "smoke-blind",
+      "lasts_ticks": 450,
+      "price": 107900,
+      "sold_by": [
+        "rahtala-apothecary"
+      ],
+      "making": {
+        "craft": "mixing",
+        "station": "kitchen",
+        "difficulty": 400,
+        "minutes": 40,
+        "makes_qty": 2,
+        "ingredients": [],
+        "fuel": [
+          {
+            "stock": "fibre",
+            "amount": 5
+          }
+        ],
+        "parts": [
+          {
+            "id": "pot",
+            "qty": 1
+          }
+        ]
+      }
+    },
+    {
+      "card": "field-tool",
+      "id": "baobab-bark-throw-net",
+      "name": "Baobab-Bark Throw Net",
+      "floor": 78,
+      "rarity": "common",
+      "kind": "net",
+      "describe": "A net of goat-hair cord knotted in a hand-wide mesh and weighted at the rim with bits of limestone, thrown over a fighter so that the cord wraps the limbs and holds him a few moments.",
+      "puts": "netted",
+      "lasts_ticks": 220,
+      "price": 117500,
+      "sold_by": [
+        "rahtala-apothecary"
+      ],
+      "making": {
+        "craft": "tailoring",
+        "station": "loom",
+        "difficulty": 420,
+        "minutes": 60,
+        "makes_qty": 1,
+        "ingredients": [],
+        "fuel": [
+          {
+            "stock": "fibre",
+            "amount": 10
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "dwelling",
+      "id": "rahtala-parapet-cell",
+      "name": "Parapet Cell",
+      "floor": 78,
+      "zone": "rahtala",
+      "rung": "let-room",
+      "rent_weekly": 292000,
+      "price": null,
+      "beds": 2,
+      "comfort": 2,
+      "features": [],
+      "furnish_slots": 3,
+      "describe": "A cell built into the corner of a parapet on the Mist Line, with a bed-shelf, a window the width of a hand and the smell of drying resin through the lime of the wall.",
+      "drawback": "The household above spreads its tears on the roof floor at first light and the lodger hears the cloth drawn out over his head."
+    },
+    {
+      "card": "dwelling",
+      "id": "rahtala-basket-loft",
+      "name": "Basket-Row Loft",
+      "floor": 78,
+      "zone": "rahtala",
+      "rung": "let-room",
+      "rent_weekly": 316000,
+      "price": null,
+      "beds": 2,
+      "comfort": 2,
+      "features": [],
+      "furnish_slots": 3,
+      "describe": "A loft over the basket-store of a tapper's house at the Yards' wall, with a floor of dead umbrella wood on goat-hair cord and a rack of empty baskets standing in rows along one wall.",
+      "drawback": "The baskets come in from the groves at dusk and go out at dawn, and the stair to the loft is the stair they use."
+    },
+    {
+      "card": "dwelling",
+      "id": "rahtala-terrace-back-room",
+      "name": "Terrace Back Room",
+      "floor": 78,
+      "zone": "rahtala",
+      "rung": "let-room",
+      "rent_weekly": 366000,
+      "price": null,
+      "beds": 3,
+      "comfort": 3,
+      "features": [
+        "view"
+      ],
+      "furnish_slots": 4,
+      "describe": "A room behind the Sorting Terrace with a window of lattice that looks down on the Sorters spreading the tears by colour under their roof of goat-hair, and on the pale line of the Scarp beyond.",
+      "drawback": "The Sorters begin at first light and talk grades over the lodger's window until the last tear is graded."
+    },
+    {
+      "card": "dwelling",
+      "id": "rahtala-cut-shop-attic",
+      "name": "Cut Shop Attic",
+      "floor": 78,
+      "zone": "rahtala",
+      "rung": "let-room",
+      "rent_weekly": 426000,
+      "price": null,
+      "beds": 3,
+      "comfort": 3,
+      "features": [
+        "bench"
+      ],
+      "furnish_slots": 4,
+      "describe": "An attic over the Cut Shop with a bench along its one wall, where billhooks, bowls and pegs hang from the rafters and the smell of ghee rises through the boards.",
+      "drawback": "The shop opens early for the tappers who go out before the mist lifts, and the stair below rings with their boots."
+    },
+    {
+      "card": "dwelling",
+      "id": "rahtala-sorters-row-house",
+      "name": "Sorters' Row House",
+      "floor": 78,
+      "zone": "rahtala",
+      "rung": "lease",
+      "rent_weekly": 1800000,
+      "price": null,
+      "beds": 6,
+      "comfort": 3,
+      "features": [
+        "kitchen",
+        "cellar",
+        "bench"
+      ],
+      "furnish_slots": 7,
+      "describe": "A two-storey limestone house in the row of the Sorters, with a kitchen under a clay hood, a cellar cut into the foot of the Scarp where the tears keep hard, and a bench along the roof-floor parapet.",
+      "drawback": "The row is judged by its neighbours on the whiteness of its pale tears, and a household that sorts badly is told so across the street."
+    },
+    {
+      "card": "dwelling",
+      "id": "rahtala-west-side-water-house",
+      "name": "West Side Water House",
+      "floor": 78,
+      "zone": "rahtala",
+      "rung": "lease",
+      "rent_weekly": 2010000,
+      "price": null,
+      "beds": 5,
+      "comfort": 3,
+      "features": [
+        "kitchen",
+        "larder",
+        "curing-rack",
+        "shopfront"
+      ],
+      "furnish_slots": 7,
+      "describe": "A house at the west end of the Yards where the water is sold jar by jar from the porters' stack, with a shopfront on the paving, a larder in the rock, a kitchen and a rack for curing hides.",
+      "drawback": "The jars are broken open in front of the buyers on the paving under the shop's window, and the clay seals crack all day long."
+    },
+    {
+      "card": "dwelling",
+      "id": "mashkama-porters-side-hall",
+      "name": "Porters' Side Hall",
+      "floor": 78,
+      "zone": "mashkama",
+      "rung": "let-room",
+      "rent_weekly": 298000,
+      "price": null,
+      "beds": 2,
+      "comfort": 2,
+      "features": [],
+      "furnish_slots": 3,
+      "describe": "A bay of one of the cellar's side halls, red to the height of a man from the baskets, with a bed-shelf cut in the rock, a mat and a felted blanket.",
+      "drawback": "The side halls are the porters' families' homes, and the stair at the far end of the cellar is climbed at every hour with a load."
+    },
+    {
+      "card": "dwelling",
+      "id": "mashkama-weighing-alcove",
+      "name": "Weighing Alcove",
+      "floor": 78,
+      "zone": "mashkama",
+      "rung": "let-room",
+      "rent_weekly": 324000,
+      "price": null,
+      "beds": 2,
+      "comfort": 2,
+      "features": [],
+      "furnish_slots": 3,
+      "describe": "An alcove cut beside the long hall where the Beam hangs, so near the great scale that its chains can be seen from the bed.",
+      "drawback": "Every consignment is weighed in the hall, and the whole cellar learns the weight by the ring of the Beam."
+    },
+    {
+      "card": "dwelling",
+      "id": "mashkama-cistern-side-bay",
+      "name": "Cistern-Side Bay",
+      "floor": 78,
+      "zone": "mashkama",
+      "rung": "let-room",
+      "rent_weekly": 372000,
+      "price": null,
+      "beds": 3,
+      "comfort": 3,
+      "features": [
+        "view"
+      ],
+      "furnish_slots": 4,
+      "describe": "A bay at the far end of the hall beside the stone tank under its lid, cold and still, with a bed-shelf and a niche that looks along the length of the cellar to the daylight at the door.",
+      "drawback": "The cistern is opened for the Beam-Holders' table, and the lodger is woken by the lifting of the lid."
+    },
+    {
+      "card": "dwelling",
+      "id": "mashkama-stair-foot-niche",
+      "name": "Stair-Foot Niche",
+      "floor": 78,
+      "zone": "mashkama",
+      "rung": "let-room",
+      "rent_weekly": 432000,
+      "price": null,
+      "beds": 3,
+      "comfort": 3,
+      "features": [
+        "bench"
+      ],
+      "furnish_slots": 4,
+      "describe": "A niche in the rock at the foot of the stair that comes up from the Fat Tree of the floor below, with a bench cut along its wall where the porters set their loads down.",
+      "drawback": "Everything that comes up the stair stops at the niche to be counted, and the lodger hears the tally of the day."
+    },
+    {
+      "card": "dwelling",
+      "id": "mashkama-long-hall-store-house",
+      "name": "Long Hall Store House",
+      "floor": 78,
+      "zone": "mashkama",
+      "rung": "lease",
+      "rent_weekly": 1830000,
+      "price": null,
+      "beds": 6,
+      "comfort": 3,
+      "features": [
+        "kitchen",
+        "cellar",
+        "bench"
+      ],
+      "furnish_slots": 7,
+      "describe": "A store cut into the rock off the long hall and made over into a house: a hearth in a niche under a hood, a pit below the floor where the tears keep hard, and a stone bench along the wall.",
+      "drawback": "The hall's cold comes into the rooms at all hours, and nothing in the house is ever warm."
+    },
+    {
+      "card": "dwelling",
+      "id": "mashkama-whorl-post-house",
+      "name": "Whorl Post House",
+      "floor": 78,
+      "zone": "mashkama",
+      "rung": "lease",
+      "rent_weekly": 2040000,
+      "price": null,
+      "beds": 5,
+      "comfort": 3,
+      "features": [
+        "kitchen",
+        "larder",
+        "curing-rack",
+        "shopfront"
+      ],
+      "furnish_slots": 7,
+      "describe": "A house by the cellar door with the two Whorl Posts at its step, a shopfront on the paving, a larder in the rock, a kitchen and a curing-rack, where buyers come to read the tiles.",
+      "drawback": "The buyers who come to read the whorls stand on the step at all hours, and the house is never alone."
+    }
+  ]
+}

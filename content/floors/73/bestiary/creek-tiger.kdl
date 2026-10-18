@@ -1,0 +1,96 @@
+// Imported from content cards.
+// Creek Tiger. The tiger of the stand, gold and black as light on leaves, that swims from root to root and walks the banks at dusk and dawn when the ebb has left them bare. The villages paint a face on the back of every hood against her.
+
+world {
+    monster "Creek Tiger" {
+        level 86
+        col-min 397000
+        col-max 404000
+        drop "Creek Tiger Pelt" chance=560 quantity=1
+        drop "Tiger Dew-Claw" chance=220 quantity=1
+    }
+}
+
+battle {
+    cue "creek-tiger-snapping-stopped-along-the-bank"
+    cue "creek-tiger-gold-between-the-roots"
+    cue "creek-tiger-haunches-gathering-on-a-root"
+    cue "creek-tiger-tail-low-over-the-water"
+
+    // She comes off a root in one spring and lands on the nearest fighter with all four feet, and the claws are drawn down his back as she goes over him.
+    ability "creek-tiger-back-spring" tags="melee heavy edged natural" {
+        intent "damage" "single"
+        phases startup=26 resolve=3 recovery=38
+        cost stamina=16
+        selector "enemy"
+        effect "damage" scale=3200 accuracy=3 channel="slash" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=128
+            }
+        }
+        telegraph at=0 cue="creek-tiger-snapping-stopped-along-the-bank" specificity=1
+        telegraph at=16 cue="creek-tiger-gold-between-the-roots" specificity=2
+        telegraph at=24 cue="creek-tiger-haunches-gathering-on-a-root" specificity=3
+        interrupt by="stagger"
+        cooldown 320
+    }
+
+    // A shorter spring from the bank's edge, the weight of the body thrown at a fighter's shoulders to put him on his knees.
+    ability "creek-tiger-bank-pounce" tags="melee heavy edged natural" {
+        intent "damage" "single"
+        phases startup=22 resolve=3 recovery=36
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=2700 accuracy=2 channel="slash" {
+            on-hit {
+                effect "apply-status" "off-balance" ticks=60
+            }
+        }
+        telegraph at=0 cue="creek-tiger-snapping-stopped-along-the-bank" specificity=1
+        telegraph at=12 cue="creek-tiger-tail-low-over-the-water" specificity=2
+        interrupt by="stagger"
+        cooldown 360
+    }
+
+    equipment "creek-tiger-claws" slot="jaws" natural=#true {
+        weapon family="great-cat-claws" power=6 channel="slash" penetration=160 hands=0
+        modifier stat="accuracy" kind="flat" amount=-48
+        grants "creek-tiger-back-spring"
+        grants "creek-tiger-bank-pounce"
+    }
+
+    equipment "creek-tiger-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 3
+            protection "pierce" 2
+            protection "blunt" 2
+        }
+    }
+
+    // The snapping of the shrimp stops along a bank she has crossed. She springs once on the nearest fighter, hard, and after that claws plainly; she is gone if she is badly hurt. A broken foreleg gives up a claw whole.
+    species "creek-tiger" body="quadruped" doctrine="stalk" bulk=1500 tags="beast quadruped ambusher" mirrors-monster="Creek Tiger" {
+        attribute "might" 19
+        attribute "agility" 17
+        attribute "endurance" 14
+        attribute "perception" 15
+        attribute "experience" 20
+        attribute "will" 10
+        gauges "blood" "stamina" "shock" "poise"
+        natural "creek-tiger-claws"
+        natural "creek-tiger-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "creek-tiger-snapping-stopped-along-the-bank" "the snapping of the shrimp stopping along the bank"
+    term "cue" "creek-tiger-gold-between-the-roots" "a flash of gold and black between two roots behind the file"
+    term "cue" "creek-tiger-haunches-gathering-on-a-root" "the haunches gathering low on a root"
+    term "cue" "creek-tiger-tail-low-over-the-water" "the tail held low over the water behind a root"
+    term "ability" "creek-tiger-back-spring" "back spring"
+    term "ability" "creek-tiger-bank-pounce" "bank pounce"
+    term "equipment" "creek-tiger-claws" "claws"
+    term "species" "creek-tiger" "creek tiger" plural="creek tigers"
+}

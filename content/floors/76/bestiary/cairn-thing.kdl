@@ -1,0 +1,91 @@
+// Imported from content cards.
+// Cairn Thing. A heap of pale stones to a man's waist, laid in neat courses and bound with a grey cement of its own, that sits where a guide's cairn is expected at the mouth of a dead branch. What is inside is a pale soft grub the size of a dog.
+
+world {
+    monster "Cairn Thing" {
+        level 88
+        col-min 458000
+        col-max 470000
+        drop "Pale Cairn Stone" chance=600 quantity=1
+        drop "Cement Cake" chance=240 quantity=1
+    }
+}
+
+battle {
+    cue "cairn-thing-grey-cement-between-the-courses"
+    cue "cairn-thing-top-courses-lifting"
+
+    // The heap stands up behind the fighter who has passed it and comes down on him in one slam.
+    ability "cairn-thing-stones-rise" tags="melee heavy blunt natural" {
+        intent "damage" "control" "single"
+        phases startup=30 resolve=3 recovery=44
+        cost stamina=18
+        selector "enemy"
+        effect "damage" scale=3200 channel="blunt" {
+            on-hit {
+                effect "apply-status" "stunned" ticks=80
+            }
+        }
+        telegraph at=0 cue="cairn-thing-grey-cement-between-the-courses" specificity=2
+        telegraph at=15 cue="cairn-thing-top-courses-lifting" specificity=3
+        interrupt by="stagger"
+        cooldown 340
+    }
+
+    // A slab of the heap is shoved into the nearest fighter.
+    ability "cairn-thing-slab-shove" tags="melee skill blunt natural" {
+        intent "damage" "single"
+        phases startup=12 resolve=2 recovery=24
+        cost stamina=9
+        selector "enemy"
+        effect "damage" scale=1500 channel="blunt" {
+            on-hit {
+                effect "apply-status" "off-balance" ticks=40
+            }
+        }
+        telegraph at=0 cue="cairn-thing-grey-cement-between-the-courses" specificity=1
+        interrupt by="stagger"
+        cooldown 110
+    }
+
+    equipment "cairn-thing-stones" slot="jaws" natural=#true {
+        weapon family="wall-slab" power=6 channel="blunt" penetration=100 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "cairn-thing-stones-rise"
+        grants "cairn-thing-slab-shove"
+    }
+
+    equipment "cairn-thing-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 7
+            protection "pierce" 6
+            protection "blunt" 1
+            protection "fire" 1
+        }
+    }
+
+    // A guide's cairn is dry cobbles that clatter when a pebble is thrown on them; a Cairn Thing rings like a pot. It stands up behind a party that has walked past it and slams once, heavily, with a long wind-up that stuns; its stones turn a blade, so only a blunt blow opens it.
+    species "cairn-thing" body="valved" doctrine="lurk" bulk=1800 tags="statue valved guardian" mirrors-monster="Cairn Thing" {
+        attribute "might" 18
+        attribute "agility" 5
+        attribute "endurance" 19
+        attribute "perception" 9
+        attribute "experience" 20
+        attribute "will" 12
+        gauges "blood" "stamina" "shock" "poise"
+        natural "cairn-thing-stones"
+        natural "cairn-thing-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "cairn-thing-grey-cement-between-the-courses" "grey cement between the courses of a heap that rings like a pot"
+    term "cue" "cairn-thing-top-courses-lifting" "the top courses of the heap lifting"
+    term "ability" "cairn-thing-stones-rise" "stones rise"
+    term "ability" "cairn-thing-slab-shove" "slab shove"
+    term "equipment" "cairn-thing-stones" "stones"
+    term "species" "cairn-thing" "cairn thing" plural="cairn things"
+}

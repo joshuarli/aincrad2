@@ -1,0 +1,140 @@
+pack "world"
+
+trap "soft-pocket" {
+    location "Mouth Flat"
+    kind "pit"
+    difficulty 450
+    describe "A stretch of the Flat with the same grey sheen and the same pegs as the rest, laid over a pocket of soft mud the last flood left, that takes a boot to the knee and then to the thigh. The firm ground beside it is rough with dried silt and the pegs stand closer."
+}
+
+trap "let-go-plank" {
+    location "Bank Walk"
+    kind "pit"
+    difficulty 500
+    describe "A plank in a stretch of the walk whose household has let it go, gone soft at its pin, that gives under a heel and drops a fighter between the stringers to the mud below. The planks either side of it are sound and a different colour."
+}
+
+trap "litter-loop" {
+    location "Back Creeks"
+    kind "snare"
+    difficulty 550
+    describe "A drift of leaf litter laid over the arch of a stilt root, where the fine roots grow down into the mud in a net, that takes a boot as a boot goes through and holds it. The litter on the firm side of the arch lies flat, and over the net it is heaped."
+}
+
+trap "emptied-pool-floor" {
+    location "Returning Pool"
+    kind "pit"
+    difficulty 600
+    describe "The floor of the pool at the ebb, soft mud with a channel cut in it that shows as a skin of water, so that a fighter crossing it in the dusk steps off the firm bar into a hole to the waist. The bars hold a footprint for a day."
+}
+
+trap "silt-line-board" {
+    location "Ebb Hall"
+    kind "pit"
+    difficulty 650
+    describe "A board of the hall's floor below the line of silt, rotted through along its edge by the rises, that looks like the boards beside it under the grey skin and gives under a boot into the water between the stilts."
+}
+
+trap "slack-drum-skin" {
+    location "Rise Hall"
+    kind "alarm"
+    difficulty 700
+    describe "One of the small drums set in a niche at the height of a knee, its skin slack from the wet, that booms flat and loud under a boot and carries through the whole hall. The skins on the drums set higher in the wall are kept tight and give nothing under a hand."
+}
+
+trap "worn-tread" {
+    location "Boot Stair"
+    kind "pit"
+    difficulty 750
+    describe "A tread of the stone flights worn so deep in the middle by boots that a crack has run across the hollow, and the stone breaks away under a heel and drops the climber to the tread below. The treads on either side are worn as deep and are sound."
+}
+
+hidden-room "last-cell-above-the-silt" {
+    location "Ebb Hall"
+    difficulty 1250
+    describe "The last of the cells on the stone side of the hall, its sill a step higher than the rest, where the silt stops and the boards are dry. Spare skins and mallets lie in it on a shelf, and the water of the rises has never reached them."
+    rest
+}
+
+hidden-room "toll-ring-store" {
+    location "Bank Walk"
+    difficulty 1300
+    describe "A platform at the end of a household's stretch, behind the post that carries the drum-ring and the toll basket, closed with a mat of palm. The basket's fish are kept under it out of the sun, and the platform is dry at the highest rise."
+    quiet
+}
+
+chance-at "Mouth Flat" {
+    happens "wounded-stranger" odds=40
+    happens "cache" odds=25
+}
+
+chance-at "Bank Walk" {
+    happens "cache" odds=40
+    happens "wounded-stranger" odds=25
+}
+
+chance-at "Back Creeks" {
+    happens "spring" odds=40
+    happens "met-in-the-dark" odds=30
+}
+
+chance-at "Returning Pool" {
+    happens "wounded-stranger" odds=40
+    happens "collapsed-passage" odds=25
+}
+
+chance-at "Ebb Hall" {
+    happens "met-in-the-dark" odds=50
+    happens "spring" odds=40
+}
+
+chance-at "Rise Hall" {
+    happens "met-in-the-dark" odds=60
+    happens "collapsed-passage" odds=30
+}
+
+chance-at "Boot Stair" {
+    happens "met-in-the-dark" odds=60
+    happens "collapsed-passage" odds=30
+    happens "wounded-stranger" odds=20
+}
+
+chest "bank-walk-toll-basket-cache" {
+    location "Bank Walk"
+    describe "A pouch of tanned monitor hide hung under the rail of a stretch from the hook where the toll basket hangs, closed with a cord that has a knot of red bark in it, left behind by a household's smith who could not carry what he had made any farther."
+    searching-min 820
+    book "Scute and Claw"
+    col 35500
+}
+
+chest "back-creeks-honey-landing-box" {
+    location "Back Creeks"
+    describe "A box of Creek Mangrove wood lashed to a stilt root under the Honey Landing, closed with a loop of palm cord and sealed at the lid with dark wax, put where a cutter's skiff comes in with its smoke pots lit and its hood down."
+    searching-min 700
+    book "Hide and Hood"
+    col 18600
+}
+
+chest "ebb-hall-cell-box" {
+    location "Ebb Hall"
+    describe "In the last cell above the silt, behind a shelf of spare skins, a box of pale stone with a lid that slides, left by whoever kept the mallets of the hall."
+    searching-min 900
+    key "Cell Mallet Head"
+    col 52300
+}
+
+chest "rise-hall-tight-skin-box" {
+    location "Rise Hall"
+    describe "Under the one drum in the wall whose skin is kept tight, in a recess behind its frame, a box of black mangrove wood with a lid held by a peg, set where the drum's keeper could reach it without rising."
+    searching-min 1000
+    key "Tight Drum Peg"
+    col 67000
+}
+
+chest "boot-stair-latch-box" {
+    location "Boot Stair"
+    describe "Wedged between the stone of a landing and the frame of its small square drum, a box of teak with a bright brass latch, hung where only a climber on the stair below it could reach."
+    searching-min 1100
+    key "Bright Latch"
+    col 81600
+}

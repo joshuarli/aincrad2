@@ -1,0 +1,20 @@
+pack "world"
+
+game "Thorn Tenrec" {
+    location "The Stands"
+    meat "Field Hare"
+    stock 12
+    regrow 3
+    wariness 200
+    hide 1
+}
+
+game "Pillar Hen" {
+    location "The Bed"
+    meat "Game Bird"
+    stock 9
+    regrow 2
+    wariness 240
+    from-hour 4
+    to-hour 8
+}

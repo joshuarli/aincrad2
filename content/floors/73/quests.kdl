@@ -1,0 +1,8 @@
+pack "world"
+
+quest "The Setters' Scute Coat" {
+    location "Senumdi"
+    needs "Old Saltback's Tail Scute"
+    quantity 1
+    reward "Tail-Scute Cuirass"
+}

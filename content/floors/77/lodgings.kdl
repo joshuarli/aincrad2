@@ -1,0 +1,154 @@
+pack "world"
+
+// Imported from content cards.
+// More rooms, houses and shops of floor 77 that can be lived in, for a world twice the
+// size the floor's first dwellings were written for.
+
+dwelling "Gate-Side Loft" {
+    location "Umivo"
+    rung "let-room"
+    rent-weekly 276000
+    beds 2
+    comfort 1
+    furnish-slots 3
+    describe "A loft over a low house beside the Gate, with the hurdle of packed thorn that shuts it stacked against the outer wall. The hammocks hang from thorn-wood poles under bed-grass and sacking."
+    drawback "The hurdle is dragged shut at dusk by two people, and the lodger hears it scrape on the slab."
+}
+
+dwelling "Plot-Wall Loft" {
+    location "Umivo"
+    rung "let-room"
+    rent-weekly 283000
+    beds 2
+    comfort 2
+    furnish-slots 3
+    describe "A loft above the small walled beds inside the Hedge where the millet and the bean climb their poles, reached by a ladder from the yard. The sacking of the roof smells of damp earth after the spill from the sweeps."
+    drawback "The spill from the sweeps runs past the wall at the hour of the draw, and the lodger is woken by it."
+}
+
+dwelling "Court-Edge Room" {
+    location "Umivo"
+    rung "let-room"
+    rent-weekly 352000
+    beds 2
+    comfort 2
+    feature "bench"
+    furnish-slots 3
+    describe "A low room on the edge of the flagged Court, with a bench along the wall where the household waits for the draw to be handed out. The village's fire burns at the middle of the Court, and the room is warm at dusk."
+    drawback "Everyone who crosses the Court crosses under the window, and the lodger hears the whole village go by."
+}
+
+dwelling "Pole-Rack Room" {
+    location "Umivo"
+    rung "let-room"
+    rent-weekly 361000
+    beds 2
+    comfort 2
+    feature "bench"
+    furnish-slots 3
+    describe "A room beside the Carry Shed where the poles and head-pads of the carriers hang on pegs along the wall, with a bench worn smooth by the weighing of loads. The beam of the shed shows through the planks."
+    drawback "The carriers come in at all hours to hang or to take a pole, and the lodger is never alone in the room."
+}
+
+dwelling "Buttress Back Room" {
+    location "Umivo"
+    rung "let-room"
+    rent-weekly 447000
+    beds 3
+    comfort 3
+    feature "view"
+    furnish-slots 4
+    describe "A room built against the back of the Buttress between the roots of the Fat Tree, where the crack in the slab breathes a cool thread at dusk. A slit in the wall looks across the Court to the covered mouth of the Great Well."
+    drawback "The tavern keeps late hours, and the talk of the carry comes through the wall until the jars are put away."
+}
+
+dwelling "Thorn-Wall Loft" {
+    location "Umivo"
+    rung "let-room"
+    rent-weekly 463000
+    beds 3
+    comfort 3
+    feature "bench"
+    furnish-slots 4
+    describe "A loft in the wind-side wall of a house on the Hedge, windowless, with a bench under the eaves and the cut thorn of the Hedge pressed up against the outside of the planks. It is dark all day and cool at noon."
+    drawback "The Hedge is relaid every dry season and the lodger sleeps to the sound of thorn being carried and stacked."
+}
+
+dwelling "Tree-Shade Room" {
+    location "Umivo"
+    rung "let-room"
+    rent-weekly 571000
+    beds 3
+    comfort 4
+    feature "view"
+    furnish-slots 5
+    describe "A room on the slab beneath the Fat Tree, the one shade a village can sit in at noon, with a window of baobab-cord lattice that the shifting shade crosses all day. The air in it smells of wet stone."
+    drawback "Anyone who wants the shade of the tree comes to the door, and the room is seldom empty at noon."
+}
+
+dwelling "Hatch-Side Loft" {
+    location "Umivo"
+    rung "let-room"
+    rent-weekly 583000
+    beds 3
+    comfort 4
+    feature "bench"
+    furnish-slots 5
+    describe "A loft with a ladder through the floor, the nearest house to the covered hatch of the Great Well, with a bench under the window where the household watches the sweeps. The thorn-wood beams of the lid show above the neighbouring roofs."
+    drawback "The hatch is opened once a day at dawn and the sweeps creak, and the lodger rises with the household that draws."
+}
+
+dwelling "Carry Shed House" {
+    location "Umivo"
+    rung "lease"
+    rent-weekly 1850000
+    beds 6
+    comfort 3
+    feature "kitchen"
+    feature "cellar"
+    feature "bench"
+    furnish-slots 7
+    describe "A house beside the Carry Shed with a hearth of flat stones, a cellar that is a crack in the slab under the floor, and a bench for the head-pads. The loft takes six hammocks of baobab cord."
+    drawback "The loads of the carry are weighed at the door, and the house smells of rope and of the sweat of carriers from first light."
+}
+
+dwelling "Tank-Tree House" {
+    location "Umivo"
+    rung "lease"
+    rent-weekly 1910000
+    beds 5
+    comfort 3
+    feature "kitchen"
+    feature "larder"
+    furnish-slots 7
+    describe "A house on the south side of the village with a kitchen on a hearth of flat stones and a larder cut into the slab, and a loft from which the five Tank Trees can be seen along the Laying Ground."
+    drawback "The wind from the open rim ticks the spines of the Hedge all night, and the lodger hears it through the south wall."
+}
+
+dwelling "Court-Side House" {
+    location "Umivo"
+    rung "lease"
+    rent-weekly 1980000
+    beds 5
+    comfort 3
+    feature "kitchen"
+    feature "bench"
+    furnish-slots 7
+    describe "A house on the Court itself, with a kitchen that opens on the flags and a bench along the front under a sacking awning. The loft takes five hammocks and looks across the Court to the jar of stamped tears on its shelf."
+    drawback "The Court is where the draw is handed out, and the house is the first at the door every morning."
+}
+
+dwelling "Gate Hurdle House" {
+    location "Umivo"
+    rung "lease"
+    rent-weekly 2050000
+    beds 6
+    comfort 3
+    feature "kitchen"
+    feature "cellar"
+    feature "view"
+    furnish-slots 8
+    describe "The house nearest the Gate, with a kitchen, a cellar sunk in the slab and a window in the south wall that looks along the Laying Ground to the first reach of the Bed. The thorn-wood hurdle that shuts the Gate is stored against its wall."
+    drawback "The Gate is shut at dusk, and the lodger hears the hurdle dragged across the slab."
+}
+

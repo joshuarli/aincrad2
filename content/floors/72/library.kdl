@@ -1,0 +1,189 @@
+pack "world"
+
+item "Casuarina and Cord" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 99100
+    sell-price 24775
+}
+
+book "Casuarina and Cord" {
+    craft "carpentry"
+    teaches "shape-casuarina-haft"
+    teaches "make-casuarina-wall-pole"
+    teaches "make-glass-flake-knife"
+    teaches "make-casuarina-trestle-table"
+    teaches "make-race-line-rod"
+    min-proficiency 0
+    from how="shop" id="dukhmalt-general"
+    price 99100
+}
+
+item "Steel and Slag" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 141400
+    sell-price 35350
+}
+
+book "Steel and Slag" {
+    craft "smithing"
+    teaches "fit-black-steel-fittings"
+    teaches "make-stack-mallet"
+    teaches "make-wall-top-hook"
+    teaches "make-sleeping-steps-lamp-stand"
+    min-proficiency 0
+    from how="shop" id="dukhmalt-general"
+    price 141400
+}
+
+item "Quilt and Hide" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 99100
+    sell-price 24775
+}
+
+book "Quilt and Hide" {
+    craft "tailoring"
+    teaches "make-wash-bar-sling"
+    teaches "make-ash-quilted-coat"
+    teaches "make-quilted-ash-cap"
+    teaches "make-steel-rimmed-cuffs"
+    teaches "make-rattan-plait-cap"
+    min-proficiency 0
+    from how="shop" id="dukhmalt-general"
+    price 99100
+}
+
+item "The Cooling Shed Board" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 84900
+    sell-price 21225
+}
+
+book "The Cooling Shed Board" {
+    craft "cooking"
+    teaches "pit-buried-fowl"
+    teaches "taro-cakes-in-leaf"
+    teaches "taro-leaf-stew"
+    teaches "leaf-jacket-eel"
+    teaches "fowl-fat-plantain"
+    teaches "mouse-deer-over-casuarina"
+    teaches "warm-pool-pot"
+    teaches "the-terrace-table"
+    min-proficiency 0
+    from how="shop" id="dukhmalt-general"
+    price 84900
+}
+
+item "Ginger and Mud" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 99100
+    sell-price 24775
+}
+
+book "Ginger and Mud" {
+    craft "mixing"
+    teaches "sour-taro-beer"
+    teaches "hot-ginger-water"
+    min-proficiency 0
+    from how="shop" id="dukhmalt-general"
+    price 99100
+}
+
+item "Tong and Tusk" {
+    rarity "rare"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+
+book "Tong and Tusk" {
+    craft "smithing"
+    teaches "make-fang-hooked-dirk"
+    teaches "make-wall-hook-spear"
+    teaches "make-journeymans-bloom-maul"
+    teaches "make-pit-claw-billhook"
+    teaches "make-tusk-headed-pick"
+    min-proficiency 760
+    from how="chest" id="the-old-steps-wall-case"
+    copies 2
+}
+
+item "Hide and Plate" {
+    rarity "rare"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+
+book "Hide and Plate" {
+    craft "tailoring"
+    teaches "make-troop-tuft-sling"
+    teaches "make-boar-plate-brigandine"
+    teaches "make-skink-tail-leg-wraps"
+    teaches "make-mirror-scale-jerkin"
+    min-proficiency 760
+    from how="chest" id="the-hill-s-foot-crack-box"
+    copies 1
+}
+
+item "Line and Whisker" {
+    rarity "rare"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+
+book "Line and Whisker" {
+    craft "carpentry"
+    teaches "make-tooth-barbed-line-rod"
+    teaches "make-whisker-strung-bow"
+    teaches "make-keepers-turning-staff"
+    teaches "make-lintel-chip-shelf"
+    teaches "make-ramp-board-table"
+    min-proficiency 760
+    from how="quest" id="hides-for-the-bellows"
+}
+
+item "The Bloom Draw" {
+    rarity "epic"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+
+book "The Bloom Draw" {
+    craft "smithing"
+    teaches "make-masters-tong-halberd"
+    min-proficiency 890
+    from how="find" id="Tapping Hole"
+    copies 1
+}
+
+item "Terrace, Race and Wash" {
+    rarity "common"
+    kind "book"
+    buy-price 56800
+    sell-price 14200
+}
+
+book "Terrace, Race and Wash" {
+    fact "The Head-Race is in Ozumdi and begins a fresh day with one hundred and ten catches."
+    fact "Fall catfish comes to the line from the lip, and race barb is taken only by an angler who knows the water."
+    fact "The Wash is in The Wash and begins a fresh day with ninety catches."
+    fact "Wash loach comes to the hand-net behind the bars, and wash eel is taken only by an angler who knows the water."
+    fact "The Spout Catfish takes bed snail bait in rain between hours 18 and 23."
+    fact "The Warm Pool is in The Hill's Foot and begins a fresh day with seventy catches."
+    fact "Pool tilapia rises to the thread at once."
+    fact "The Pool Mahseer takes taro crumb bait under an overcast sky between hours 1 and 5."
+    fact "Neither The Pool Mahseer nor The Spout Catfish can be held on any rod but the Tooth-Barbed Line Rod."
+    fact "Thatch junglefowl lies out in the thatch of The Warm Steps all year, and fig dove keeps to The Hill's Foot in autumn."
+    fact "Hill mouse-deer is taken only between hours 5 and 8 on The Old Steps."
+    min-proficiency 0
+    from how="shop" id="dukhmalt-general"
+    price 56800
+}

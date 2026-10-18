@@ -1,0 +1,133 @@
+pack "world"
+
+trap "milk-thorn-sap" {
+    location "The Stands"
+    kind "gas"
+    difficulty 450
+    describe "A Milk Thorn forked like a candlestick across the path, its stem scored by something that passed, with the white sap standing on the cut in beads. A sleeve brushing it flings the sap, and it burns the eyes."
+}
+
+trap "split-pod-spines" {
+    location "The Bed"
+    kind "dart"
+    difficulty 500
+    describe "A husk of a pillar's pod the size of a fist lying in the cobbles where the dry has cracked it, packed with pale spines each with a seed at its root. A boot on it splits it and throws the spines up the leg."
+}
+
+trap "kept-well-lip" {
+    location "The Nine"
+    kind "pit"
+    difficulty 550
+    describe "The lip of one of the shafts, scoured bare of leaf and dust by a scorpion's tail, so that the white stone shines like a stair-tread and gives a heel nothing. A walker who stoops at it for a look is a pace from the dark."
+}
+
+trap "slick-ledge-edge" {
+    location "The Ledge"
+    kind "pit"
+    difficulty 600
+    describe "A stretch of the Ledge where the wet rises through the pores of the rock and lies on the stone in a film, with the black water of the well a hand below its rim. A foot set on it slides to the edge."
+}
+
+trap "last-dry-tread" {
+    location "Root Cistern"
+    kind "pit"
+    difficulty 650
+    describe "The topmost tread of one of the stairs that begin dry, whole and dusty on the front, with nothing under its back edge but the pool. The stair above it has never been climbed, and the tread gives like a lid."
+}
+
+trap "knothole-drop" {
+    location "Trunk Stair"
+    kind "pit"
+    difficulty 700
+    describe "One of the strands of the spiral that ends at a knothole the width of a man's shoulders, with a coin of light on the tread and the long drop to the Root Cistern behind it. The wood at the end is worn smooth as if it had been walked."
+}
+
+trap "limb-walk-over-air" {
+    location "Nest Bowl"
+    kind "pit"
+    difficulty 750
+    describe "A limb-walk going out of the rim of the bowl, as broad as a plank and rubbed clean of bark along its crown, that ends after a dozen paces in the air. The wind off the open side tilts the whole limb."
+}
+
+hidden-room "the-empty-well" {
+    location "The Nine"
+    difficulty 1250
+    describe "One of the shafts of the ring, the lip of it dusty and strewn with dead leaf, where nothing has come to the ledge since its scorpion died in a dry year. The bottom is a hand's depth of black water under a ledge nobody has swept."
+    rest
+}
+
+chance-at "The Stands" {
+    happens "wounded-stranger" odds=40
+    happens "cache" odds=25
+}
+
+chance-at "The Bed" {
+    happens "spring" odds=40
+    happens "wounded-stranger" odds=25
+}
+
+chance-at "The Nine" {
+    happens "met-in-the-dark" odds=40
+    happens "collapsed-passage" odds=25
+}
+
+chance-at "The Ledge" {
+    happens "met-in-the-dark" odds=40
+    happens "spring" odds=30
+}
+
+chance-at "Root Cistern" {
+    happens "met-in-the-dark" odds=50
+    happens "spring" odds=40
+}
+
+chance-at "Trunk Stair" {
+    happens "met-in-the-dark" odds=60
+    happens "collapsed-passage" odds=30
+}
+
+chance-at "Nest Bowl" {
+    happens "met-in-the-dark" odds=60
+    happens "collapsed-passage" odds=30
+    happens "wounded-stranger" odds=20
+}
+
+chest "tenrec-pile-thorn-box" {
+    location "The Stands"
+    describe "A box of thorn-wood lashed under a pile of cut thorn that a tenrec has made its bed in, tied with baobab cord that has been knotted twice and cut, and dusted with the droppings of locust wing."
+    searching-min 820
+    book "Sting and Spine"
+    col 41000
+}
+
+chest "laying-ground-bark-bundle-cache" {
+    location "The Bed"
+    describe "A bundle of bark strips from a baobab's shaded side, stripped and soaked and left unbeaten at the foot of a post of the Laying Ground, with a flat pouch of sacking pushed inside the roll."
+    searching-min 700
+    book "Plate and Scale"
+    col 21500
+}
+
+chest "root-cistern-drowned-tread-box" {
+    location "Root Cistern"
+    describe "On the third of the drowned treads, under a skin of brown slime, a small box of thorn-wood pegged shut, the only thing in the pool that the yearly rise has not moved."
+    searching-min 900
+    key "Scoured Tread Chip"
+    col 60500
+}
+
+chest "trunk-stair-knothole-box" {
+    location "Trunk Stair"
+    describe "Behind the plug of a knothole on the strand that is smeared red, in a hollow in the wall of the trunk where the heartwood has rotted away, a box of baobab bark sewn shut with cord and rank with goat."
+    searching-min 1000
+    key "Knothole Plug"
+    col 77500
+}
+
+chest "nest-bowl-limb-box" {
+    location "Nest Bowl"
+    describe "In the fork of the limb that breathes cool, wedged where the wood has grown round it, an iron-hasped chest the length of a forearm that smells of burnt gum, as a coal does on a hearth."
+    searching-min 1100
+    key "Censer Hasp"
+    col 94400
+}

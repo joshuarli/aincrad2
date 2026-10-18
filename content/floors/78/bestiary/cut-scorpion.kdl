@@ -1,0 +1,90 @@
+// Imported from content cards.
+// Cut Scorpion. A bark-coloured scorpion the length of a hand that lies at the lip of a fresh cut with its tail curled flat to the trunk and its claws stuck in the gum, drinking the weeping resin. The tappers wear leather sleeves to the shoulder for it.
+
+world {
+    monster "Cut Scorpion" {
+        level 89
+        col-min 482000
+        col-max 490000
+        drop "Cut Scorpion Husk" chance=600 quantity=1
+        drop "Scorpion Pincer-Tip" chance=250 quantity=1
+    }
+}
+
+battle {
+    cue "cut-scorpion-dark-curl-on-the-lip-of-the-cut"
+    cue "cut-scorpion-red-tipped-tail-lifting"
+
+    // The tail uncurls from the lip of the cut and strikes the hand that is reaching, and the venom goes in with it.
+    ability "cut-scorpion-cut-sting" tags="melee heavy pointed natural" {
+        intent "damage" "single"
+        phases startup=24 resolve=2 recovery=38
+        cost stamina=16
+        selector "enemy"
+        effect "damage" scale=2600 accuracy=3 channel="pierce" {
+            on-hit {
+                effect "apply-status" "poisoned" ticks=128
+            }
+        }
+        telegraph at=0 cue="cut-scorpion-dark-curl-on-the-lip-of-the-cut" specificity=2
+        telegraph at=12 cue="cut-scorpion-red-tipped-tail-lifting" specificity=3
+        interrupt by="stagger"
+        cooldown 360
+    }
+
+    // A short jab with the claws stuck in the gum, from the same dark curl on the lip of the cut.
+    ability "cut-scorpion-lip-jab" tags="melee skill pointed natural" {
+        intent "damage" "single"
+        phases startup=10 resolve=2 recovery=22
+        cost stamina=8
+        selector "enemy"
+        effect "damage" scale=1300 accuracy=3 channel="pierce" {
+            on-hit {
+                effect "apply-status" "poisoned" ticks=24
+            }
+        }
+        telegraph at=0 cue="cut-scorpion-dark-curl-on-the-lip-of-the-cut" specificity=1
+        interrupt by="stagger"
+        cooldown 120
+    }
+
+    equipment "cut-scorpion-sting" slot="jaws" natural=#true {
+        weapon family="scorpion-sting" power=5 channel="pierce" penetration=160 hands=0
+        modifier stat="accuracy" kind="flat" amount=-48
+        grants "cut-scorpion-cut-sting"
+        grants "cut-scorpion-lip-jab"
+    }
+
+    equipment "cut-scorpion-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 3
+            protection "pierce" 3
+            protection "blunt" 2
+        }
+    }
+
+    // A dark curl on the lip of a cut that is not resin is the tail, red-tipped with it. The heavy sting poisons and comes first, the jab is the same curl with a lighter hand, and the plain sting comes last. The sting is taken from a broken tail.
+    species "cut-scorpion" body="scorpion" doctrine="lurk" bulk=15 tags="scorpion ambusher" mirrors-monster="Cut Scorpion" {
+        attribute "might" 12
+        attribute "agility" 12
+        attribute "endurance" 14
+        attribute "perception" 16
+        attribute "experience" 20
+        attribute "will" 9
+        gauges "blood" "stamina" "shock" "poise"
+        natural "cut-scorpion-sting"
+        natural "cut-scorpion-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "cut-scorpion-dark-curl-on-the-lip-of-the-cut" "a dark curl on the lip of a cut that is not resin"
+    term "cue" "cut-scorpion-red-tipped-tail-lifting" "the red-tipped tail lifting from the trunk"
+    term "ability" "cut-scorpion-cut-sting" "cut sting"
+    term "ability" "cut-scorpion-lip-jab" "lip jab"
+    term "equipment" "cut-scorpion-sting" "sting"
+    term "species" "cut-scorpion" "cut scorpion" plural="cut scorpions"
+}

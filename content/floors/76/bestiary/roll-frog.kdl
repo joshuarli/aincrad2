@@ -1,0 +1,91 @@
+// Imported from content cards.
+// Roll Frog. A thumb-sized black frog with a bitter skin that cannot hop and rolls, in thousands on the ledges over every pool. A cluster over a party is one body, and its peeping is the one sound of the floor.
+
+world {
+    monster "Roll Frog" {
+        level 88
+        col-min 436000
+        col-max 444000
+        drop "Roll Frog Bladder" chance=600 quantity=1
+        drop "Frog Rolling-Bone" chance=250 quantity=1
+    }
+}
+
+battle {
+    cue "roll-frog-black-sheen-on-the-ledge-lip"
+    cue "roll-frog-ledge-tipping-over-the-party"
+    cue "roll-frog-stream-running-off-the-ledge"
+
+    // The whole cluster rolls off its ledge in one black stream, and each frog is a small bruise on whoever is under it.
+    ability "roll-frog-ledge-roll" tags="melee heavy blunt natural" {
+        intent "damage" "single"
+        phases startup=26 resolve=3 recovery=40
+        cost stamina=16
+        selector "enemy"
+        effect "damage" scale=2600 channel="blunt" {
+            on-hit {
+                effect "apply-status" "dazed" ticks=80
+            }
+        }
+        telegraph at=0 cue="roll-frog-black-sheen-on-the-ledge-lip" specificity=2
+        telegraph at=13 cue="roll-frog-ledge-tipping-over-the-party" specificity=3
+        interrupt by="stagger"
+        cooldown 300
+    }
+
+    // What is left of the cluster runs off the ledge in a thinner stream and bruises the fighter it lands on.
+    ability "roll-frog-black-stream" tags="melee heavy blunt natural" {
+        intent "damage" "single"
+        phases startup=26 resolve=3 recovery=40
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=2400 channel="blunt" {
+            on-hit {
+                effect "apply-status" "dazed" ticks=48
+            }
+        }
+        telegraph at=0 cue="roll-frog-black-sheen-on-the-ledge-lip" specificity=2
+        telegraph at=13 cue="roll-frog-stream-running-off-the-ledge" specificity=3
+        interrupt by="stagger"
+        cooldown 220
+    }
+
+    equipment "roll-frog-bodies" slot="natural" natural=#true {
+        weapon family="toad-bodies" power=4 channel="blunt" hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "roll-frog-ledge-roll"
+        grants "roll-frog-black-stream"
+    }
+
+    equipment "roll-frog-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "blunt" 1
+        }
+    }
+
+    // A black sheen on the lip of a ledge, wet when the rock about it is dry, is a cluster hanging over you. Struck, it rolls off in a black stream and each frog is a small bruise that dazes whoever is under it; a party that passes under quietly is not touched.
+    species "roll-frog" body="swarm" doctrine="mob" bulk=200 tags="amphibian swarm swarm" mirrors-monster="Roll Frog" {
+        attribute "might" 9
+        attribute "agility" 9
+        attribute "endurance" 14
+        attribute "perception" 10
+        attribute "experience" 20
+        attribute "will" 8
+        gauges "blood" "stamina" "shock" "poise"
+        natural "roll-frog-bodies"
+        natural "roll-frog-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "roll-frog-black-sheen-on-the-ledge-lip" "a black sheen on the lip of the ledge, wet when the rock about it is dry"
+    term "cue" "roll-frog-ledge-tipping-over-the-party" "the cluster tipping off the ledge over the party"
+    term "cue" "roll-frog-stream-running-off-the-ledge" "the black stream running off the ledge"
+    term "ability" "roll-frog-ledge-roll" "ledge roll"
+    term "ability" "roll-frog-black-stream" "black stream"
+    term "equipment" "roll-frog-bodies" "rolling bodies"
+    term "species" "roll-frog" "roll frog" plural="roll frogs"
+}

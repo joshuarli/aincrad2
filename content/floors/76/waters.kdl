@@ -1,0 +1,284 @@
+pack "world"
+
+item "Pool Tetra" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 13330
+    sell-price 13330
+}
+
+fish "Pool Tetra" {
+}
+
+item "Pool Darter" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 13990
+    sell-price 13990
+}
+
+fish "Pool Darter" {
+}
+
+item "Slot Loach" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 15290
+    sell-price 15290
+}
+
+fish "Slot Loach" {
+}
+
+item "Slot Eel" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 58400
+    sell-price 58400
+}
+
+fish "Slot Eel" {
+    raw-risk "violent-sickness" chance=400
+}
+
+item "Brink Chub" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 14300
+    sell-price 14300
+}
+
+fish "Brink Chub" {
+}
+
+item "Brink Sucker" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 14930
+    sell-price 14930
+}
+
+fish "Brink Sucker" {
+}
+
+item "The Cord Eel" {
+    rarity "epic"
+    kind "ingredient"
+    buy-price 1637000
+    sell-price 1637000
+}
+
+fish "The Cord Eel" {
+    named #true
+    strength 950
+    lore "Said to lie in a joint that runs under the whole path from the Gate Slots to the Needle, as long as the Long Cord and tied in a knot at every fork; the guides hear the joint knock under the sand when the cloud is thick, and nobody has landed it."
+}
+
+item "The Climbing Chub" {
+    rarity "epic"
+    kind "ingredient"
+    buy-price 1637000
+    sell-price 1637000
+}
+
+fish "The Climbing Chub" {
+    named #true
+    strength 950
+    lore "Said to come up the wet rock beside the falls from the plateau of the floor below in the first week of the rains; the children watch the rock by the Fall Head for it, and nobody has landed it."
+}
+
+water "The Black Pools" {
+    location "The Black Pools"
+    describe "Pool after pool in the hollows of the benches, fished from a stone standing back from the lip with a line of black cord and a thorn-wood hook. The tetra shoals at the surface under the ledges where the frogs sing, the darter lies on the bottom, and the guides do not fish a pool that has gone quiet."
+    stock-per-day 110
+    catch "Pool Tetra" weight=550 min-proficiency=0
+    catch "Pool Darter" weight=450 min-proficiency=350
+}
+
+water "The Joints" {
+    location "The Gate Slots"
+    describe "The flooded cracks that run under the north walls of the Gate Slots, a hand wide and dark, fished with a thread line and a bit of beetle let down through the sand. The loach picks over the drowned beetles and larvae the drip carries in, and the eel lies behind it."
+    stock-per-day 70
+    named-fish "The Cord Eel"
+    catch "Slot Loach" weight=600 min-proficiency=0
+    catch "Slot Eel" weight=399 min-proficiency=450
+    catch "The Cord Eel" weight=1 min-proficiency=950 from-hour=1 to-hour=5 weather="fog" bait="Slot Beetle Bait"
+}
+
+water "The Brink Pool" {
+    location "Net Line"
+    describe "The pool of the Fall Head where the drains of the pools meet before they go over the brink in four threads, fished from a ledge of dry rock. The chub hangs in the current at the lip and the sucker holds the wet rock below it."
+    stock-per-day 90
+    named-fish "The Climbing Chub"
+    catch "Brink Chub" weight=520 min-proficiency=0
+    catch "Brink Sucker" weight=479 min-proficiency=400
+    catch "The Climbing Chub" weight=1 min-proficiency=950 from-hour=5 to-hour=8 weather="rain" bait="Pool Midge Bait"
+}
+
+battle {
+    cue "cord-eel-noses-the-beetle-in-the-joint"
+    status "work-the-cord-eel-line-fouled" tags="work-mishap" { duration 180; lasting }
+    ability "work-the-cord-eel-phase-1" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="cord-eel-noses-the-beetle-in-the-joint" specificity=1
+        telegraph at=12 cue="cord-eel-noses-the-beetle-in-the-joint" specificity=2
+        telegraph at=24 cue="cord-eel-noses-the-beetle-in-the-joint" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-give-line-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-the-cord-eel-line-fouled"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+
+    cue "cord-eel-turns-a-knot-in-the-dark"
+    status "work-the-cord-eel-line-snagged" tags="work-mishap" { duration 180; lasting }
+    ability "work-the-cord-eel-phase-2" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="cord-eel-turns-a-knot-in-the-dark" specificity=1
+        telegraph at=12 cue="cord-eel-turns-a-knot-in-the-dark" specificity=2
+        telegraph at=24 cue="cord-eel-turns-a-knot-in-the-dark" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-turn-the-fish-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-the-cord-eel-line-snagged"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+
+    cue "cord-eel-slides-out-of-the-joint"
+    status "work-the-cord-eel-hook-slipped" tags="work-mishap" { duration 180; lasting }
+    ability "work-the-cord-eel-phase-3" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="cord-eel-slides-out-of-the-joint" specificity=1
+        telegraph at=12 cue="cord-eel-slides-out-of-the-joint" specificity=2
+        telegraph at=24 cue="cord-eel-slides-out-of-the-joint" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-strike-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-the-cord-eel-hook-slipped"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+
+    species "work-the-cord-eel" body="humanoid" doctrine="idle" tags="work-challenge" {
+        attribute "agility" 10
+        attribute "endurance" 10
+        attribute "will" 10
+        attribute "perception" 10
+        gauges "work-quality" "heat" "moisture" "patience" "morale"
+        ability "work-the-cord-eel-phase-1"
+        ability "work-the-cord-eel-phase-2"
+        ability "work-the-cord-eel-phase-3"
+    }
+    work-bout "work-the-cord-eel" kind="line" title="The Cord Eel" worker="work-worker" challenge="work-the-cord-eel" quality="work-quality" finish-ticks=150 read-attribute="perception" read-base=8 read-skill=20 trained-at=500 fish="The Cord Eel" {
+        grades 30 50 70 90
+        phase "the eel nosing the beetle at the mouth of a joint" ability="work-the-cord-eel-phase-1" response="work-give-line" cue="cord-eel-noses-the-beetle-in-the-joint" mishap="work-the-cord-eel-line-fouled"
+        phase "the eel turning in the dark of the joint" ability="work-the-cord-eel-phase-2" response="work-turn-the-fish" cue="cord-eel-turns-a-knot-in-the-dark" mishap="work-the-cord-eel-line-snagged"
+        phase "the eel sliding out of the joint, long and black" ability="work-the-cord-eel-phase-3" response="work-strike" cue="cord-eel-slides-out-of-the-joint" mishap="work-the-cord-eel-hook-slipped"
+    }
+
+    cue "climbing-chub-noses-the-midge-at-the-lip"
+    status "work-the-climbing-chub-line-fouled" tags="work-mishap" { duration 180; lasting }
+    ability "work-the-climbing-chub-phase-1" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="climbing-chub-noses-the-midge-at-the-lip" specificity=1
+        telegraph at=12 cue="climbing-chub-noses-the-midge-at-the-lip" specificity=2
+        telegraph at=24 cue="climbing-chub-noses-the-midge-at-the-lip" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-give-line-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-the-climbing-chub-line-fouled"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+
+    cue "climbing-chub-flicks-up-the-wet-rock"
+    status "work-the-climbing-chub-line-snagged" tags="work-mishap" { duration 180; lasting }
+    ability "work-the-climbing-chub-phase-2" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="climbing-chub-flicks-up-the-wet-rock" specificity=1
+        telegraph at=12 cue="climbing-chub-flicks-up-the-wet-rock" specificity=2
+        telegraph at=24 cue="climbing-chub-flicks-up-the-wet-rock" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-turn-the-fish-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-the-climbing-chub-line-snagged"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+
+    cue "climbing-chub-turns-in-the-spray"
+    status "work-the-climbing-chub-hook-slipped" tags="work-mishap" { duration 180; lasting }
+    ability "work-the-climbing-chub-phase-3" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="climbing-chub-turns-in-the-spray" specificity=1
+        telegraph at=12 cue="climbing-chub-turns-in-the-spray" specificity=2
+        telegraph at=24 cue="climbing-chub-turns-in-the-spray" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-strike-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-the-climbing-chub-hook-slipped"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+
+    species "work-the-climbing-chub" body="humanoid" doctrine="idle" tags="work-challenge" {
+        attribute "agility" 10
+        attribute "endurance" 10
+        attribute "will" 10
+        attribute "perception" 10
+        gauges "work-quality" "heat" "moisture" "patience" "morale"
+        ability "work-the-climbing-chub-phase-1"
+        ability "work-the-climbing-chub-phase-2"
+        ability "work-the-climbing-chub-phase-3"
+    }
+    work-bout "work-the-climbing-chub" kind="line" title="The Climbing Chub" worker="work-worker" challenge="work-the-climbing-chub" quality="work-quality" finish-ticks=150 read-attribute="perception" read-base=8 read-skill=20 trained-at=500 fish="The Climbing Chub" {
+        grades 30 50 70 90
+        phase "the chub nosing the midge at the lip of the pool" ability="work-the-climbing-chub-phase-1" response="work-give-line" cue="climbing-chub-noses-the-midge-at-the-lip" mishap="work-the-climbing-chub-line-fouled"
+        phase "the chub flicking up the wet rock beside the falls" ability="work-the-climbing-chub-phase-2" response="work-turn-the-fish" cue="climbing-chub-flicks-up-the-wet-rock" mishap="work-the-climbing-chub-line-snagged"
+        phase "the pale flank turning silver in the spray" ability="work-the-climbing-chub-phase-3" response="work-strike" cue="climbing-chub-turns-in-the-spray" mishap="work-the-climbing-chub-hook-slipped"
+    }
+}

@@ -1,0 +1,261 @@
+pack "world"
+
+// Imported from content cards.
+
+// The dry flights above Dukhmalt, shelves of black sand ten paces deep with a wall of piled stone as high as a man holding up each, and tufts of Thatch Grass standing tall on the treads. The sand squeaks and holds a print over grey ash that gives to the ankle, pumice lies in drifts along the wall tops, and the ground keeps the day's heat all night; the sweepers rake the lower treads flat at dusk and read the first mark written in the rake.
+location "The Warm Steps" {
+    kind "field"
+    safe #false
+    level-min 84
+    level-max 85
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "The Warm Steps"
+}
+
+// Nine flights of the oldest terraces on the floor, climbing from the Foot Road toward the Hill, cut for the stone houses of the clans before anyone slept in rows. A spear stands on the wall top of every flight and the road runs under them, and macaques sit along the copings in the figs' shade, watching the road.
+location "The Old Steps" {
+    kind "field"
+    safe #false
+    level-min 84
+    level-max 85
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "The Old Steps"
+}
+
+// The ground round the Hill from the black slab on the Offering Ground's wall above Ozumdi to the Vent Field on the south side, a flat of cinder crust crossed by dark threads where the heat comes up through cracks. The crust rings hollow and is warm through a sole, the cracks sigh in the dry hours, the light is the colour of weak tea, and on a calm night the sulphur lies in the hollows.
+location "The Hill's Foot" {
+    kind "field"
+    safe #false
+    level-min 84
+    level-max 85
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "The Hill's Foot"
+}
+
+// A mile of stone-lined channels below the Bloom Stack, barred across every few strides, grey and warm, with the black sand left on the bars and the ash gone down with the water. The hill road climbs out of the head of it past the High Bloomeries, six older stacks each with its anvil stone, to the yard before the Stack's door, where the Stack's quench water runs down the channels and the boars wallow in the banks.
+location "The Wash" {
+    kind "field"
+    safe #false
+    level-min 84
+    level-max 85
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "The Wash"
+}
+
+// The cut behind the hearth at the top of the Bloom Stack, a stone-lined room the width of the tapping hole's mouth where the slag was drawn off into the channels of the gallery, with a platform above the hole and the stair door beyond it. The floor is glazed green along the way the last slag ran, and the wall behind the platform is the Hill's own stone, warm to the hand.
+location "Tapping Hole" {
+    kind "boss"
+    safe #false
+    level-min 85
+    level-max 85
+    inn-price 0
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+}
+
+// The foot of the Bloom Stack, a round brick hall fifteen paces across with a stepped, lined pit in the middle where the glowing bloom was quenched. A grey crust of lime stands on the pit wall at the highest the water has been, eight low doors open into the old hearth bays, and the flume of clay that runs down the wall carries a thread of water that swells and thins twice in a day.
+location "Quench Hall" {
+    kind "labyrinth"
+    safe #false
+    level-min 84
+    level-max 85
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "Quench Hall"
+}
+
+// A ring round the Stack's bore from which three ramps climb, where the baskets of sand and charcoal were carried to the top. Grey mud lies in a skin on the landings and the shells of crabs wide as a hand lie in the corners, and the ramps' feet are lost in the dark of the ring.
+location "Charging Gallery" {
+    kind "labyrinth"
+    safe #false
+    level-min 84
+    level-max 85
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "Charging Gallery"
+}
+
+// The top of the Stack, a round chamber with the hearth at its middle, a pair of hide bellows to either side, the anvil by the wall and the tapping hole opposite the door. Slag channels run across its floor to the hole, and three posts of a red-brown wood furred with a grey crust stand in the stairwell of the flight below.
+location "Tapping Gallery" {
+    kind "labyrinth"
+    safe #false
+    level-min 84
+    level-max 85
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "Tapping Gallery"
+}
+
+edge "floor-72-route-0" {
+    from "Dukhmalt"
+    to "The Warm Steps"
+    minutes 10
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-72-route-1" {
+    from "The Warm Steps"
+    to "The Wash"
+    minutes 20
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-72-route-2" {
+    from "The Old Steps"
+    to "The Warm Steps"
+    minutes 25
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-72-route-3" {
+    from "Ozumdi"
+    to "The Old Steps"
+    minutes 15
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-72-route-4" {
+    from "The Hill's Foot"
+    to "The Old Steps"
+    minutes 30
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-72-route-5" {
+    from "Ozumdi"
+    to "The Hill's Foot"
+    minutes 10
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-72-route-6" {
+    from "The Hill's Foot"
+    to "The Wash"
+    minutes 35
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-72-route-7" {
+    from "Dukhmalt"
+    to "The Wash"
+    minutes 15
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-72-labyrinth-door" {
+    from "Quench Hall"
+    to "The Wash"
+    minutes 10
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-72-level-1-stair" {
+    from "Charging Gallery"
+    to "Quench Hall"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+edge "floor-72-level-2-stair" {
+    from "Charging Gallery"
+    to "Tapping Gallery"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+edge "floor-72-level-3-stair" {
+    from "Tapping Gallery"
+    to "Tapping Hole"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+encounter-table "The Warm Steps" {
+    group "Sand Viper" count=1 weight=20
+    group "Sand Viper" count=2 weight=10
+    group "Ash Boar" count=1 weight=16
+    group "Ash Boar" count=2 weight=8
+    group "Offering Macaque" count=2 weight=16
+    group "Offering Macaque" count=3 weight=8
+    group "Vent Skink" count=1 weight=13
+    group "Vent Skink" count=2 weight=6
+}
+
+encounter-table "The Old Steps" {
+    group "Terrace Spearman" count=1 weight=23
+    group "Terrace Spearman" count=2 weight=11
+    group "Offering Macaque" count=2 weight=15
+    group "Offering Macaque" count=3 weight=10
+    group "Offering Macaque" count=4 weight=5
+    group "Sand Viper" count=1 weight=20
+    group "Ash Boar" count=1 weight=15
+}
+
+encounter-table "The Hill's Foot" {
+    group "Vent Skink" count=1 weight=23
+    group "Vent Skink" count=2 weight=11
+    group "Offering Macaque" count=3 weight=16
+    group "Offering Macaque" count=4 weight=8
+    group "Sand Viper" count=1 weight=20
+    group "Ash Boar" count=1 weight=20
+}
+
+encounter-table "The Wash" {
+    group "Ash Boar" count=1 weight=23
+    group "Ash Boar" count=2 weight=11
+    group "Bloom Hammerer" count=1 weight=30
+    group "Vent Skink" count=1 weight=13
+    group "Vent Skink" count=2 weight=6
+    group "Sand Viper" count=1 weight=15
+}
+
+encounter-table "Quench Hall" {
+    group "Pit Crab" count=1 weight=26
+    group "Pit Crab" count=2 weight=13
+    group "Pit Monitor" count=1 weight=30
+    group "Bloom Hammerer" count=1 weight=30
+}
+
+encounter-table "Charging Gallery" {
+    group "Bloom Hammerer" count=1 weight=40
+    group "Pit Monitor" count=1 weight=30
+    group "Pit Crab" count=1 weight=30
+}
+
+encounter-table "Tapping Gallery" {
+    group "Bloom Hammerer" count=1 weight=40
+    group "Pit Monitor" count=1 weight=30
+    group "Pit Crab" count=2 weight=30
+}
+

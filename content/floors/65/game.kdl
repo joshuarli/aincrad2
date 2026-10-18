@@ -1,0 +1,29 @@
+pack "world"
+
+game "Warren Rabbit" {
+    location "The Outer Ward"
+    meat "Field Hare"
+    stock 12
+    regrow 3
+    wariness 140
+    hide 1
+}
+
+game "Cote Dove" {
+    location "The Outer Ward"
+    meat "Game Bird"
+    stock 9
+    regrow 2
+    wariness 220
+    season "spring"
+}
+
+game "Yew Roe" {
+    location "The Yew Walk"
+    meat "Venison"
+    stock 6
+    regrow 1
+    wariness 420
+    hide 3
+    bone 2
+}

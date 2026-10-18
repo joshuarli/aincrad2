@@ -1,0 +1,23 @@
+pack "world"
+
+game "Cliff Partridge" {
+    location "The Goat Slopes"
+    meat "Game Bird"
+    stock 9
+    regrow 2
+    wariness 220
+}
+
+game "Slope Goat" {
+    location "The Goat Slopes"
+    meat "Venison"
+    stock 8
+    regrow 2
+    wariness 340
+    hide 3
+    bone 2
+    season "autumn"
+    season "winter"
+    from-hour 4
+    to-hour 9
+}

@@ -1,0 +1,307 @@
+// Imported from content cards.
+// The Diving Matron, lord of floor 76. The oldest Water Spider of the floor, big as an ox, in the round chamber at the head of the Cloud Stair where the cloud pours in over the open top and a black pool fills the floor. Her bell hangs under the surface like a lamp, the one bell on the table that shows.
+
+world {
+    pattern "In the Pool" {
+    }
+
+    pattern "On the Wall" {
+    }
+
+    pattern "Dry and Fast" {
+    }
+
+    pattern "The Held Breath (The Diving Matron)" {
+    }
+
+    boss "The Diving Matron" {
+        location "The Round"
+        sentinel "Water Spider"
+        reward "Matron's Fang Spear"
+        recommended-power 35600
+        xp 63469750
+        col 2883620
+        raid-min-level 89
+        raid-min-size 3
+        phase 1 below-hp=1000 pattern="In the Pool" hp=7689
+        phase 2 below-hp=600 pattern="On the Wall" hp=6151
+        phase 3 below-hp=280 pattern="Dry and Fast" hp=5382
+    }
+}
+
+battle {
+    cue "matron-peeping-gone-quiet-and-bell-rising"
+    cue "matron-black-water-humping-at-the-edge"
+    cue "matron-great-legs-spread-on-the-dripping-wall"
+    cue "matron-body-letting-go-of-the-wall"
+    cue "matron-silk-paying-out-from-the-roof-stone"
+    cue "matron-lines-dropping-across-the-raid"
+    cue "matron-legs-gathering-on-the-dry-floor"
+    cue "matron-body-low-and-coming-across-the-floor"
+    cue "matron-hind-legs-drawing-silk"
+    cue "matron-sheet-sweeping-the-whole-floor"
+    cue "matron-great-body-turning-toward-the-pool"
+
+    // The Matron rushes the edge of her pool and takes the nearest fighter under.
+    ability "matron-edge-rush" tags="melee heavy pointed natural in-the-pool" {
+        intent "damage" "control" "single"
+        phases startup=30 resolve=3 recovery=44
+        cost stamina=18
+        selector "enemy"
+        effect "damage" scale=3400 channel="pierce" {
+            on-hit {
+                effect "apply-status" "held-under" ticks=144
+            }
+        }
+        telegraph at=0 cue="matron-peeping-gone-quiet-and-bell-rising" specificity=2
+        telegraph at=15 cue="matron-black-water-humping-at-the-edge" specificity=3
+        interrupt by="stagger"
+        cooldown 340
+    }
+
+    // A quick snap of the fangs at the fighter standing nearest the water, from under the lip of the pool.
+    ability "matron-bell-nip" tags="melee skill pointed natural in-the-pool" {
+        intent "damage" "single"
+        phases startup=12 resolve=2 recovery=24
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=1500 accuracy=2 channel="pierce" {
+            on-hit {
+                effect "apply-status" "poisoned" ticks=35
+            }
+        }
+        telegraph at=0 cue="matron-peeping-gone-quiet-and-bell-rising" specificity=1
+        interrupt by="stagger"
+        cooldown 100
+    }
+
+    // She lets go of the wall and comes down on a fighter of the raid with all her weight.
+    ability "matron-wall-drop" tags="melee heavy pointed natural on-the-wall" {
+        intent "damage" "single"
+        phases startup=30 resolve=3 recovery=44
+        cost stamina=18
+        selector "enemy"
+        effect "damage" scale=3300 channel="pierce" {
+            on-hit {
+                effect "apply-status" "downed" ticks=80
+                effect "apply-status" "bleeding" ticks=40
+            }
+        }
+        telegraph at=0 cue="matron-great-legs-spread-on-the-dripping-wall" specificity=2
+        telegraph at=15 cue="matron-body-letting-go-of-the-wall" specificity=3
+        interrupt by="stagger"
+        cooldown 340
+    }
+
+    // Silk lines drop from the ceiling across the whole raid.
+    ability "matron-ceiling-line" tags="melee area pointed natural on-the-wall" {
+        intent "damage" "control" "area"
+        phases startup=22 resolve=3 recovery=36
+        cost stamina=14
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=1400 channel="pierce" {
+            on-hit {
+                effect "apply-status" "netted" ticks=60
+            }
+        }
+        telegraph at=0 cue="matron-silk-paying-out-from-the-roof-stone" specificity=2
+        telegraph at=11 cue="matron-lines-dropping-across-the-raid" specificity=3
+        interrupt by="stagger"
+        cooldown 300
+    }
+
+    // Hanging by a leg from the dripping wall, she reaches down and sinks her fangs in whoever is under her.
+    ability "matron-wall-bite" tags="melee skill pointed natural on-the-wall" {
+        intent "damage" "single"
+        phases startup=12 resolve=2 recovery=24
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=1600 accuracy=2 channel="pierce" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=60
+            }
+        }
+        telegraph at=0 cue="matron-great-legs-spread-on-the-dripping-wall" specificity=1
+        interrupt by="stagger"
+        cooldown 100
+    }
+
+    // She runs along the floor of the Round at the nearest fighter and bears him down.
+    ability "matron-dry-rush" tags="melee heavy pointed natural dry-and-fast" {
+        intent "damage" "single"
+        phases startup=28 resolve=3 recovery=42
+        cost stamina=18
+        selector "enemy"
+        effect "damage" scale=3600 channel="pierce" {
+            on-hit {
+                effect "push" bands=1
+                effect "apply-status" "downed" ticks=80
+            }
+        }
+        telegraph at=0 cue="matron-legs-gathering-on-the-dry-floor" specificity=2
+        telegraph at=14 cue="matron-body-low-and-coming-across-the-floor" specificity=3
+        interrupt by="stagger"
+        cooldown 320
+    }
+
+    // She sweeps a sheet of silk across the whole floor of the Round.
+    ability "matron-sheet-sweep" tags="melee area pointed natural dry-and-fast" {
+        intent "damage" "control" "area"
+        phases startup=22 resolve=3 recovery=36
+        cost stamina=14
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=1500 channel="pierce" {
+            on-hit {
+                effect "apply-status" "netted" ticks=84
+            }
+        }
+        telegraph at=0 cue="matron-hind-legs-drawing-silk" specificity=2
+        telegraph at=11 cue="matron-sheet-sweeping-the-whole-floor" specificity=3
+        interrupt by="stagger"
+        cooldown 300
+    }
+
+    // A bite that goes deep into the nearest fighter.
+    ability "matron-last-bite" tags="melee skill pointed natural dry-and-fast" {
+        intent "damage" "single"
+        phases startup=12 resolve=2 recovery=24
+        cost stamina=12
+        selector "enemy"
+        effect "damage" scale=1800 accuracy=2 channel="pierce" {
+            on-hit {
+                effect "apply-status" "poisoned" ticks=96
+                effect "apply-status" "bleeding" ticks=48
+            }
+        }
+        telegraph at=0 cue="matron-legs-gathering-on-the-dry-floor" specificity=1
+        interrupt by="stagger"
+        cooldown 100
+    }
+
+    // The rush the raid expects when she must get back to her bell, with the same lift as the rush from the pool.
+    ability "matron-bell-return" tags="melee heavy pointed natural the-held-breath-the-diving-matron" {
+        intent "damage" "control" "single"
+        phases startup=30 resolve=3 recovery=44
+        cost stamina=18
+        selector "enemy"
+        effect "damage" scale=3500 channel="pierce" {
+            on-hit {
+                effect "apply-status" "held-under" ticks=144
+            }
+        }
+        telegraph at=0 cue="matron-legs-gathering-on-the-dry-floor" specificity=2
+        telegraph at=15 cue="matron-great-body-turning-toward-the-pool" specificity=3
+        cooldown 340
+    }
+
+    equipment "the-diving-matron-fangs" slot="jaws" natural=#true {
+        weapon family="spider-fangs" power=7 channel="pierce" penetration=250 hands=0
+        modifier stat="accuracy" kind="flat" amount=-48
+        grants "matron-edge-rush"
+        grants "matron-bell-nip"
+        grants "matron-wall-drop"
+        grants "matron-ceiling-line"
+        grants "matron-wall-bite"
+        grants "matron-dry-rush"
+        grants "matron-sheet-sweep"
+        grants "matron-last-bite"
+        grants "matron-bell-return"
+    }
+
+    equipment "the-diving-matron-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 6
+            protection "pierce" 6
+            protection "blunt" 3
+            protection "fire" 1
+        }
+    }
+
+    // The peeping stops and the bell rises under the water before she rushes the edge; the rush is a heavy drag that holds a fighter under, and the nip between holds him there. She leaves the water as her life falls, and from the wall and ceiling she drops on the raid and throws her silk over it. The bell is her abdomen.
+    species "the-diving-matron" body="spider" doctrine="lurk" bulk=9500 tags="spider boss fieldboss" {
+        attribute "might" 20
+        attribute "agility" 14
+        attribute "endurance" 19
+        attribute "perception" 17
+        attribute "experience" 20
+        attribute "will" 17
+        gauges "blood" "stamina" "shock" "poise"
+        scale "vitality" 4500
+        scale "blood" 3375
+        scale "shock" 2250
+        scale "poise" 2250
+        natural "the-diving-matron-fangs"
+        natural "the-diving-matron-hide"
+        ability "advance"
+    }
+
+    // Lies under the black water with her bell showing like a lamp and rushes the edge at the nearest fighter, dragging him under, with a nip of the fangs between rushes.
+    doctrine "the-diving-matron-phase-1" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="matron-edge-rush" target="highest(threat)"
+        rule do="matron-bell-nip" target="highest(threat)"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=400 mobility=300 idle=10
+        boldness 1000
+    }
+
+    // Leaves the pool and fights from the dripping wall and ceiling, dropping on the raid and throwing silk down over it between bites, while two of the small water spiders of the pools come up the wall behind her.
+    doctrine "the-diving-matron-phase-2" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="matron-wall-drop" target="highest(threat)"
+        rule do="matron-wall-bite" target="highest(threat)"
+        rule do="matron-ceiling-line"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=200 mobility=300 idle=10
+        boldness 1000
+    }
+
+    // Fights on the floor of the Round with the pool at her back, harder and faster than in the water: a rush along the floor, a sweep of silk across the whole raid and a last bite that goes deep.
+    doctrine "the-diving-matron-phase-3" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="matron-dry-rush" target="highest(threat)"
+        rule do="matron-last-bite" target="highest(threat)"
+        rule do="matron-sheet-sweep"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=200 mobility=300 idle=10
+        boldness 1000
+    }
+
+    boss mirrors-boss="The Diving Matron" species="the-diving-matron" sentinel="water-spider" {
+        phase below=1000 doctrine="the-diving-matron-phase-1"
+        phase below=600 doctrine="the-diving-matron-phase-2" adds=2
+        phase below=280 doctrine="the-diving-matron-phase-3"
+        pattern "In the Pool" tag="in-the-pool"
+        pattern "On the Wall" tag="on-the-wall"
+        pattern "Dry and Fast" tag="dry-and-fast"
+        pattern "The Held Breath (The Diving Matron)" tag="the-held-breath-the-diving-matron"
+        drop part="abdomen" item="Diving Matron's Lamp Bell"
+    }
+}
+
+text {
+    term "cue" "matron-peeping-gone-quiet-and-bell-rising" "the peeping gone quiet and the bell rising under the black water like a lamp"
+    term "cue" "matron-black-water-humping-at-the-edge" "the black water humping at the edge of the pool"
+    term "cue" "matron-great-legs-spread-on-the-dripping-wall" "the great legs spread on the dripping wall over the raid"
+    term "cue" "matron-body-letting-go-of-the-wall" "the body letting go of the wall"
+    term "cue" "matron-silk-paying-out-from-the-roof-stone" "silk paying out from the roof stone"
+    term "cue" "matron-lines-dropping-across-the-raid" "the lines dropping across the raid"
+    term "cue" "matron-legs-gathering-on-the-dry-floor" "the great legs gathering on the dry floor of the Round"
+    term "cue" "matron-body-low-and-coming-across-the-floor" "the body low and coming across the floor"
+    term "cue" "matron-hind-legs-drawing-silk" "the hind legs drawing silk off the spinnerets"
+    term "cue" "matron-sheet-sweeping-the-whole-floor" "the sheet sweeping the whole floor of the Round"
+    term "cue" "matron-great-body-turning-toward-the-pool" "the great body turning toward the pool"
+    term "ability" "matron-edge-rush" "edge rush"
+    term "ability" "matron-bell-nip" "bell nip"
+    term "ability" "matron-wall-drop" "wall drop"
+    term "ability" "matron-ceiling-line" "ceiling line"
+    term "ability" "matron-wall-bite" "wall bite"
+    term "ability" "matron-dry-rush" "dry rush"
+    term "ability" "matron-sheet-sweep" "sheet sweep"
+    term "ability" "matron-last-bite" "last bite"
+    term "ability" "matron-bell-return" "bell return"
+    term "equipment" "the-diving-matron-fangs" "great fangs"
+    term "species" "the-diving-matron" "the diving matron" plural="diving matrons"
+}

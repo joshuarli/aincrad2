@@ -1,0 +1,228 @@
+world {
+    item "Offering Macaque Pelt" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 42456
+    }
+
+    item "Sand Viper Skin" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 43938
+    }
+
+    item "Ash Boar Hide" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 45420
+    }
+
+    item "Casuarina Spear-Shaft" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 46902
+    }
+
+    item "Vent Skink Skin" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 48384
+    }
+
+    item "Hammerer's Apron Cloth" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 49866
+    }
+
+    item "Pit Crab Shell" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 51348
+    }
+
+    item "Pit Monitor Hide" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 52830
+    }
+
+    item "Sand Viper Keeled Scale" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 67267
+    }
+
+    item "Ash Boar Plate Flake" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 69733
+    }
+
+    item "Spearman's Hook-Iron" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 72199
+    }
+
+    item "Slag Hammer-Face" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 74665
+    }
+
+    item "Pit Crab Leg-Joint" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 77131
+    }
+
+    item "Pit Monitor Scute" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 79597
+    }
+
+    item "Offering Macaque's Tail-Tuft" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Sand Viper's Fang" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Ash Boar's Plate" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Terrace Spearman's Spear-Head" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Vent Skink's Tail" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Bloom Hammerer's Hammer-Head" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Pit Crab's Claw" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Pit Monitor's Tooth" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Cinder Tusker's Tusk" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 284390
+    }
+
+    item "Bloom Master's Tongs" {
+        rarity "epic"
+        kind "key"
+        buy-price 0
+        sell-price 530700
+    }
+
+    item "Head-Race Draught" {
+        rarity "common"
+        kind "consumable"
+        buy-price 106140
+        sell-price 35380
+    }
+    remedy "Head-Race Draught" {
+        kind "quick-draught"
+        heals 2580
+    }
+
+    item "Pit-Buried Fowl" {
+        rarity "common"
+        kind "food"
+        buy-price 48100
+        sell-price 12025
+    }
+    dish "Pit-Buried Fowl" {
+        savour "red-meat"
+        price 48100
+    }
+
+    item "Taro Cakes in Leaf" {
+        rarity "common"
+        kind "food"
+        buy-price 47000
+        sell-price 11750
+    }
+    dish "Taro Cakes in Leaf" {
+        savour "grain"
+        price 47000
+    }
+
+    item "Sour Taro Beer" {
+        rarity "common"
+        kind "drink"
+        buy-price 1710
+        sell-price 427
+    }
+    drink "Sour Taro Beer" {
+        kind "ale"
+        strength 70
+    }
+
+    item "Hot Ginger Water" {
+        rarity "common"
+        kind "drink"
+        buy-price 1590
+        sell-price 397
+    }
+    drink "Hot Ginger Water" {
+        kind "soft"
+        strength 0
+    }
+}
+
+battle {
+    item "head-race-draught" ability="drink-draught" mirrors-item="Head-Race Draught"
+}

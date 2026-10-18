@@ -1,0 +1,27 @@
+pack "world"
+
+// Imported from content cards.
+// What the shops of floor 76 sell of the weapons, armor, remedies and field tools the cards bring.
+
+shelf "kamarai-apothecary" {
+    stock "Pitcher Wash Dressing" price=90300
+    stock "Rosette Heart Posset" price=103700
+    stock "Heath Leaf Decoction" price=152900
+    stock "Honeyed Heath Cordial" price=129200
+    stock "Peat-Smoke Jar" price=97900
+    stock "Black-Cord Throw Net" price=106600
+}
+
+shelf "kamarai-armorer" {
+    stock "Feather-Faced Sleeves" price=948000
+    stock "Steep-Hide Gaiters" price=1017000
+}
+
+shelf "kamarai-smith" {
+    stock "Hooked Staff" price=261000
+    stock "Cairn Mace" price=270000
+    stock "Glass Knife" price=279000
+    stock "Guide's Sling" price=288000
+    stock "Pitcher Hook" price=297000
+}
+

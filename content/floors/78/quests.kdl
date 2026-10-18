@@ -1,0 +1,8 @@
+pack "world"
+
+quest "The Cut Shop's Billy-Horn Pick" {
+    location "Rahtala"
+    needs "Red Billy's Horn"
+    quantity 1
+    reward "Billy-Horn Pick"
+}
