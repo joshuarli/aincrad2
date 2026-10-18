@@ -1,0 +1,478 @@
+pack "world"
+
+item "Hill Pear" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+item "Hill Walnut" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+item "Terrace Onion" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+item "Terrace Narcissus" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+item "Terrace Pea" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+item "Terrace Sweetpea" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+item "Terrace Cardoon" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+item "Landing Cap" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+item "Pale Angel" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+item "Walk Lime Flower" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Hill Pear" {
+    group "fruit"
+    from how="forage" id="Castle Hill"
+    season "autumn"
+}
+
+ingredient "Hill Walnut" {
+    group "grain"
+    from how="forage" id="Landing Shore"
+    season "autumn"
+}
+
+ingredient "Terrace Onion" {
+    group "greens"
+    from how="forage" id="Castle Hill"
+}
+
+ingredient "Terrace Narcissus" {
+    group "greens"
+    from how="forage" id="Castle Hill"
+}
+
+ingredient "Terrace Pea" {
+    group "greens"
+    from how="forage" id="Landing Shore"
+    season "spring"
+    season "summer"
+}
+
+ingredient "Terrace Sweetpea" {
+    group "greens"
+    from how="forage" id="Landing Shore"
+    season "spring"
+    season "summer"
+}
+
+ingredient "Terrace Cardoon" {
+    group "greens"
+    from how="forage" id="Castle Hill"
+    season "autumn"
+    season "winter"
+}
+
+ingredient "Landing Cap" {
+    group "mushroom"
+    from how="forage" id="Landing Shore"
+    raw-risk "food-poisoned"
+}
+
+ingredient "Pale Angel" {
+    group "mushroom"
+    from how="forage" id="Landing Shore"
+}
+
+ingredient "Walk Lime Flower" {
+    group "spice"
+    from how="forage" id="Provost's Walk"
+    season "summer"
+}
+
+find "Hill Pear" {
+    location "Castle Hill"
+    hours 7 19
+    rule "eases-homesick"
+}
+
+find "Hill Walnut" {
+    location "Landing Shore"
+    hours 7 19
+    rule "keeps-walking" amount=240 condition="long-stride"
+}
+
+find "Terrace Onion" {
+    location "Castle Hill"
+    hours 0 23
+    rule "warms" amount=240 condition="warmed-through"
+    look-alike "Terrace Narcissus" cooked-as="Narcissus Bulb Roast" difficulty=560 chance=350 harm="violent-sickness" trained="Terrace Onion is a brown-skinned bulb that gives off a sharp onion smell where a thumbnail breaks it and has a green shoot flat as a blade; Terrace Narcissus is a pale bulb of the same size in the same bed, smells of nothing when it is broken and sends up a hollow round stem."
+}
+
+find "Terrace Pea" {
+    location "Landing Shore"
+    hours 0 23
+    rule "fills-more" amount=2
+    look-alike "Terrace Sweetpea" cooked-as="Sweetpea Pod Boil" difficulty=540 chance=350 harm="poisoning" trained="Terrace Pea is a smooth green pod that splits down one seam on a row of round sweet peas and hangs from a tendril of the trellis; Terrace Sweetpea climbs the same strings with a pod that is downy and held flat, and its seeds are hard and speckled."
+}
+
+find "Terrace Cardoon" {
+    location "Castle Hill"
+    hours 0 23
+    rule "settles-stomach"
+}
+
+find "Landing Cap" {
+    location "Landing Shore"
+    hours 0 23
+    after "rain"
+    rule "steadies-nerve" condition="steadied"
+    look-alike "Pale Angel" cooked-as="Angel Cap Fry" difficulty=560 chance=350 harm="poisoning" trained="Landing Cap has a pink-gilled cap that pinks deeper where it is cut and smells of the meadow; Pale Angel grows in the same goat meadow with a cap as white as the quay and white gills under it, and a ring on the stem."
+}
+
+find "Walk Lime Flower" {
+    location "Provost's Walk"
+    hours 6 20
+    rule "sound-sleep" condition="sound-sleep"
+}
+
+item "Stewed Hill Pear" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Stewed Hill Pear" {
+    savour "sweet"
+    price 18
+}
+
+fare-rule "Stewed Hill Pear" {
+    rule "eases-homesick"
+}
+
+recipe "stewed-hill-pear" {
+    craft "cooking"
+    station "campfire"
+    tier "common"
+    makes "Stewed Hill Pear" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Hill Pear" 3
+    servings 2
+}
+
+item "Walnut Paste" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Walnut Paste" {
+    savour "grain"
+    price 18
+}
+
+fare-rule "Walnut Paste" {
+    rule "keeps-walking" amount=240 condition="long-stride"
+}
+
+recipe "walnut-paste" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Walnut Paste" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Hill Walnut" 3
+    servings 2
+}
+
+item "Roast Terrace Onion" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Roast Terrace Onion" {
+    savour "greens"
+    price 18
+}
+
+fare-rule "Roast Terrace Onion" {
+    rule "warms" amount=240 condition="warmed-through"
+}
+
+recipe "roast-terrace-onion" {
+    craft "cooking"
+    station "campfire"
+    tier "common"
+    makes "Roast Terrace Onion" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Terrace Onion" 2
+    ingredient "Salt" 1
+    servings 2
+}
+
+item "Boiled Terrace Pea" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Boiled Terrace Pea" {
+    savour "greens"
+    price 18
+}
+
+fare-rule "Boiled Terrace Pea" {
+    rule "fills-more" amount=2
+}
+
+recipe "boiled-terrace-pea" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Boiled Terrace Pea" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Terrace Pea" 2
+    ingredient "Salt" 1
+    servings 2
+}
+
+item "Blanched Cardoon" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Blanched Cardoon" {
+    savour "greens"
+    price 18
+}
+
+fare-rule "Blanched Cardoon" {
+    rule "settles-stomach"
+}
+
+recipe "blanched-cardoon" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Blanched Cardoon" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Terrace Cardoon" 2
+    ingredient "Salt" 1
+    servings 2
+}
+
+item "Landing Cap in Butter" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Landing Cap in Butter" {
+    savour "greens"
+    price 18
+}
+
+fare-rule "Landing Cap in Butter" {
+    rule "steadies-nerve" condition="steadied"
+}
+
+recipe "landing-cap-in-butter" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Landing Cap in Butter" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Landing Cap" 1
+    ingredient "Butter" 1
+    servings 2
+}
+
+item "Candied Lime Flower" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Candied Lime Flower" {
+    savour "sweet"
+    price 18
+}
+
+fare-rule "Candied Lime Flower" {
+    rule "sound-sleep" condition="sound-sleep"
+}
+
+recipe "candied-lime-flower" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Candied Lime Flower" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Walk Lime Flower" 2
+    servings 2
+}
+
+item "Narcissus Bulb Roast" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Narcissus Bulb Roast" {
+    savour "greens"
+    price 18
+}
+
+recipe "narcissus-bulb-roast" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Narcissus Bulb Roast" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Terrace Narcissus" 2
+    ingredient "Salt" 1
+    servings 2
+}
+
+item "Sweetpea Pod Boil" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Sweetpea Pod Boil" {
+    savour "greens"
+    price 18
+}
+
+recipe "sweetpea-pod-boil" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Sweetpea Pod Boil" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Terrace Sweetpea" 2
+    ingredient "Salt" 1
+    servings 2
+}
+
+item "Angel Cap Fry" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Angel Cap Fry" {
+    savour "greens"
+    price 18
+}
+
+recipe "angel-cap-fry" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Angel Cap Fry" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Pale Angel" 1
+    ingredient "Butter" 1
+    servings 2
+}
+
+creature-taste "Quay Otter" {
+    loves "Deep Char" does="leaves-fight"
+    hates "Vinegar" does="driven-off"
+    note "An otter will leave the flurry for a char thrown down on dry stone and eat it where it lands, rolling after. Vinegar on the quay flags sends it back into its holt."
+}
+
+creature-taste "Quay Egret" {
+    loves "Canal Roach" does="stops-to-eat"
+    hates "Black Pepper" does="driven-off"
+    note "An egret on its plinth will take a roach tossed to its feet, bending its neck to it in one move. Pepper in the air sends it up the quay with the wind."
+}
+
+creature-taste "Tower Peregrine" {
+    loves "Game Bird" does="stops-to-eat"
+    hates "Vinegar" does="driven-off"
+    note "A peregrine breaks off a stoop for a bird laid out on a bare slab and mantles over it. Vinegar on the slabs of the roof turns it out over the lake."
+}
+
+creature-taste "Channel Bat" {
+    loves "Lamp Midge Bait" does="stops-to-eat"
+    hates "Black Pepper" does="driven-off"
+    note "A bat hanging over a stair door stops for a pinch of midges thrown up under the arch and snaps them out of the air. Pepper in the arch sends it back into the channel."
+}
+
+creature-taste "Landing Lizard" {
+    loves "Marl Snail Bait" does="stops-to-eat"
+    hates "Vinegar" does="driven-off"
+    note "A lizard in its window lowers its head for a marl snail set on the sill and eats it in the light. Vinegar on the sill sends it up the wall."
+}
+
+creature-taste "Lake Tollman" {
+    loves "Marl Whitefish" does="leaves-fight"
+    hates "Black Pepper" does="driven-off"
+    note "A Tollman will lay his stick down for a whitefish held out and eat it on his step. Pepper blown across the water turns him back to his boat."
+}
