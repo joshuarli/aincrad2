@@ -51,6 +51,7 @@ aincrad2 is a persistent shared JRPG realm simulation and a Rust monorepo of nat
 | `crates/sim/` | World, scheduler, resolvers and battle bridge |
 | `crates/runtime/` | Deterministic sessions, plans, inputs and checkpoints |
 | `crates/server/` | Wall pacing, PostgreSQL durability and publication |
+| `crates/gateway/` | Trusted local HTTP over the existing realm writer |
 | `crates/analysis/` | Chronicle queries, biographies and metrics |
 | `crates/story/` | Bounded recognition over typed events |
 | `crates/battle/` | Battle engine, pack types and doctrine AI |
