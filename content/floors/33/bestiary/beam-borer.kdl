@@ -1,0 +1,87 @@
+// Imported from content cards.
+// Beam Borer. A log borer of the floor above that works the treads of the stump stair from beneath. A step gives under a boot and the borer bites as the fighter falls through.
+
+world {
+    monster "Beam Borer" {
+        level 37
+        col-min 53500
+        col-max 54500
+        drop "Beam Borer Mandible" chance=300 quantity=1
+    }
+}
+
+battle {
+    cue "beam-borer-tread-sagging"
+    cue "beam-borer-sawdust-sifting"
+
+    // The tread has been bored to a skin from beneath, and it goes under the fighter's weight.
+    ability "beam-borer-tread-drop" tags="melee heavy blunt natural" {
+        intent "damage" "single"
+        phases startup=20 resolve=3 recovery=44
+        cost stamina=12
+        selector "enemy"
+        effect "damage" scale=2400 accuracy=2 channel="blunt" {
+            on-hit {
+                effect "apply-status" "off-balance" ticks=90
+            }
+        }
+        telegraph at=0 cue="beam-borer-tread-sagging" specificity=1
+        telegraph at=12 cue="beam-borer-sawdust-sifting" specificity=3
+        interrupt by="stagger"
+        cooldown 220
+    }
+
+    // The borer bites at the fighter as he comes down through the tread.
+    ability "beam-borer-fall-bite" tags="melee skill pointed natural" {
+        intent "damage" "single"
+        phases startup=12 resolve=2 recovery=30
+        cost stamina=8
+        selector "enemy"
+        effect "damage" scale=1500 accuracy=3 channel="pierce" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=48
+            }
+        }
+        telegraph at=0 cue="beam-borer-sawdust-sifting" specificity=3
+    }
+
+    equipment "beam-borer-mandibles" slot="jaws" natural=#true {
+        weapon family="mandible-grind" power=4 channel="pierce" penetration=110 hands=0
+        modifier stat="accuracy" kind="flat" amount=-47
+        grants "beam-borer-tread-drop"
+        grants "beam-borer-fall-bite"
+    }
+
+    equipment "beam-borer-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 2
+            protection "pierce" 2
+            protection "blunt" 2
+        }
+    }
+
+    // A tread that sags with a rustle beneath it, and pale sawdust sifting down through a crack in it, is the borer's. It is slow once it is out of the beam.
+    species "beam-borer" body="insect" doctrine="lurk" bulk=180 tags="insect ambusher" mirrors-monster="Beam Borer" {
+        attribute "might" 10
+        attribute "agility" 8
+        attribute "endurance" 13
+        attribute "perception" 10
+        attribute "experience" 20
+        attribute "will" 7
+        gauges "blood" "stamina" "shock" "poise"
+        natural "beam-borer-mandibles"
+        natural "beam-borer-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "beam-borer-tread-sagging" "a tread sagging underfoot with a rustle beneath it"
+    term "cue" "beam-borer-sawdust-sifting" "pale sawdust sifting down through a crack in the tread"
+    term "ability" "beam-borer-tread-drop" "tread drop"
+    term "ability" "beam-borer-fall-bite" "fall bite"
+    term "equipment" "beam-borer-mandibles" "mandibles"
+    term "species" "beam-borer" "beam borer" plural="beam borers"
+}

@@ -1,0 +1,82 @@
+// Imported from content cards.
+// Fern Fly. A black fly bred in the moss of the gully mouths, in clouds at dawn and dusk. No single bite matters, but the bites swell and spoil the aim of whoever the cloud settles on, and the cloud wears the stamina of him.
+
+world {
+    monster "Fern Fly" {
+        level 37
+        col-min 54300
+        col-max 55200
+        drop "Fern Fly Wing" chance=650 quantity=1
+    }
+}
+
+battle {
+    cue "fern-fly-hum-rising-under-the-brushing"
+    cue "fern-fly-cloud-darkening-the-gully-mouth"
+    cue "fern-fly-cloud-settling-on-the-hands"
+
+    // The cloud comes down the gully on the draught and settles on the necks of the party, and the bites begin to swell.
+    ability "fern-fly-neck-cloud" tags="melee heavy pointed natural" {
+        intent "damage" "single"
+        phases startup=18 resolve=3 recovery=30
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=2400 accuracy=2 channel="pierce" {
+            on-hit {
+                effect "apply-status" "fly-bitten" ticks=160
+                effect "drain" gauge="stamina" amount=40
+            }
+        }
+        telegraph at=0 cue="fern-fly-hum-rising-under-the-brushing" specificity=1
+        telegraph at=10 cue="fern-fly-cloud-darkening-the-gully-mouth" specificity=3
+        interrupt by="stagger"
+        cooldown 200
+    }
+
+    // The flies settle on the hands and wrists that hold a weapon, and the swelling takes the aim out of the blow.
+    ability "fern-fly-wrist-settle" tags="melee heavy pointed natural" {
+        intent "damage" "single"
+        phases startup=16 resolve=3 recovery=28
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=2400 accuracy=3 channel="pierce" {
+            on-hit {
+                effect "apply-status" "fly-bitten" ticks=160
+                effect "drain" gauge="stamina" amount=25
+            }
+        }
+        telegraph at=0 cue="fern-fly-hum-rising-under-the-brushing" specificity=1
+        telegraph at=8 cue="fern-fly-cloud-settling-on-the-hands" specificity=2
+        cooldown 280
+    }
+
+    equipment "fern-fly-bites" slot="natural" natural=#true {
+        weapon family="fly-bites" power=2 channel="pierce" penetration=20 hands=0
+        modifier stat="accuracy" kind="flat" amount=-48
+        grants "fern-fly-neck-cloud"
+        grants "fern-fly-wrist-settle"
+    }
+
+    // A high steady hum under the brushing of the fronds, rising as the cloud comes down the gully, is the warning. At a gully mouth the draught carries a cloud through whatever stands in it.
+    species "fern-fly" body="swarm" doctrine="mob" bulk=80 tags="swarm swarm" mirrors-monster="Fern Fly" {
+        attribute "might" 4
+        attribute "agility" 16
+        attribute "endurance" 6
+        attribute "perception" 12
+        attribute "experience" 20
+        attribute "will" 10
+        gauges "blood" "stamina" "shock" "poise"
+        natural "fern-fly-bites"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "fern-fly-hum-rising-under-the-brushing" "a high steady hum rising under the brushing of the fronds"
+    term "cue" "fern-fly-cloud-darkening-the-gully-mouth" "the cloud darkening the mouth of the gully"
+    term "cue" "fern-fly-cloud-settling-on-the-hands" "the cloud settling on the hands and wrists"
+    term "ability" "fern-fly-neck-cloud" "neck cloud"
+    term "ability" "fern-fly-wrist-settle" "wrist settle"
+    term "equipment" "fern-fly-bites" "bites"
+    term "species" "fern-fly" "fern fly" plural="fern flies"
+}

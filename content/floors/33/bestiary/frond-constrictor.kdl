@@ -1,0 +1,91 @@
+// Imported from content cards.
+// Frond Constrictor. A snake that lives in the crown of a tree fern and eats whatever comes to the croziers, and it drops on its prey from there. It coils and squeezes and never bites.
+
+world {
+    monster "Frond Constrictor" {
+        level 38
+        col-min 55300
+        col-max 56500
+        drop "Frond Constrictor Skin" chance=600 quantity=1
+    }
+}
+
+battle {
+    cue "frond-constrictor-croziers-shivering"
+    cue "frond-constrictor-coil-uncurling-from-the-trunk"
+    cue "frond-constrictor-tail-tightening-in-the-crown"
+
+    // The snake lets go of the crown and falls across one fighter's shoulders with a coil already round him.
+    ability "frond-constrictor-crown-drop" tags="melee heavy blunt natural" {
+        intent "damage" "single"
+        phases startup=24 resolve=3 recovery=38
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=2400 accuracy=3 channel="blunt" {
+            on-hit {
+                effect "apply-status" "constricted" ticks=120
+                effect "drain" gauge="stamina" amount=30
+            }
+        }
+        telegraph at=0 cue="frond-constrictor-croziers-shivering" specificity=1
+        telegraph at=14 cue="frond-constrictor-coil-uncurling-from-the-trunk" specificity=3
+        interrupt by="stagger"
+        cooldown 260
+    }
+
+    // With the tail made fast in the crown above it draws the coil in on the fighter below and lifts his heels.
+    ability "frond-constrictor-tail-anchored-squeeze" tags="melee skill blunt natural" {
+        intent "damage" "single"
+        phases startup=14 resolve=2 recovery=28
+        cost stamina=9
+        selector "enemy"
+        effect "damage" scale=1400 accuracy=2 channel="blunt" {
+            on-hit {
+                effect "apply-status" "constricted" ticks=90
+                effect "drain" gauge="poise" amount=80
+            }
+        }
+        telegraph at=0 cue="frond-constrictor-tail-tightening-in-the-crown" specificity=2
+    }
+
+    equipment "frond-constrictor-coil" slot="jaws" natural=#true {
+        weapon family="snake-coil" power=4 channel="blunt" penetration=40 hands=0
+        modifier stat="accuracy" kind="flat" amount=-47
+        grants "frond-constrictor-crown-drop"
+        grants "frond-constrictor-tail-anchored-squeeze"
+    }
+
+    equipment "frond-constrictor-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 2
+            protection "pierce" 2
+            protection "blunt" 2
+        }
+    }
+
+    // The fibre mat of the trunk it lives in is rubbed smooth in a stripe up one side, where it climbs. A crown whose croziers shiver on a still day has it in it.
+    species "frond-constrictor" body="serpent" doctrine="lurk" bulk=300 tags="serpent ambusher" mirrors-monster="Frond Constrictor" {
+        attribute "might" 12
+        attribute "agility" 11
+        attribute "endurance" 13
+        attribute "perception" 12
+        attribute "experience" 20
+        attribute "will" 9
+        gauges "blood" "stamina" "shock" "poise"
+        natural "frond-constrictor-coil"
+        natural "frond-constrictor-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "frond-constrictor-croziers-shivering" "the croziers of a crown shivering on a still day"
+    term "cue" "frond-constrictor-coil-uncurling-from-the-trunk" "a coil uncurling from the fibre mat of the trunk"
+    term "cue" "frond-constrictor-tail-tightening-in-the-crown" "the tail tightening in the crown above"
+    term "ability" "frond-constrictor-crown-drop" "crown drop"
+    term "ability" "frond-constrictor-tail-anchored-squeeze" "anchored squeeze"
+    term "equipment" "frond-constrictor-coil" "coil"
+    term "species" "frond-constrictor" "frond constrictor" plural="frond constrictors"
+}

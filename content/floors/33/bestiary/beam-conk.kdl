@@ -1,0 +1,87 @@
+// Imported from content cards.
+// Beam Conk. A bracket fungus of the floor above, hand-wide and grey-brown, on a rotting stair beam of the stump. It puffs its spores at the nearest fighter when it is struck and leaves a dust on a sleeve.
+
+world {
+    monster "Beam Conk" {
+        level 37
+        col-min 53200
+        col-max 54200
+        drop "Beam Conk Felt" chance=600 quantity=1
+    }
+}
+
+battle {
+    cue "beam-conk-bracket-trembling"
+    cue "beam-conk-haze-lifting"
+
+    // A struck bracket empties its spore at the face of the nearest fighter in one grey breath.
+    ability "beam-conk-struck-puff" tags="melee heavy blunt natural" {
+        intent "damage" "single"
+        phases startup=18 resolve=3 recovery=30
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=2400 channel="blunt" {
+            on-hit {
+                effect "apply-status" "dust-choked" ticks=140
+            }
+        }
+        telegraph at=0 cue="beam-conk-bracket-trembling" specificity=1
+        telegraph at=10 cue="beam-conk-haze-lifting" specificity=3
+        interrupt by="stagger"
+        cooldown 200
+    }
+
+    // A thin grey seep of spore from the rim of the bracket, enough to catch the breath.
+    ability "beam-conk-dust-seep" tags="melee skill blunt natural" {
+        intent "damage" "single"
+        phases startup=12 resolve=2 recovery=22
+        cost stamina=6
+        selector "enemy"
+        effect "damage" scale=1300 channel="blunt" {
+            on-hit {
+                effect "apply-status" "dust-choked" ticks=70
+            }
+        }
+        telegraph at=0 cue="beam-conk-bracket-trembling" specificity=1
+    }
+
+    equipment "beam-conk-cap" slot="jaws" natural=#true {
+        weapon family="fungus-puff" power=2 channel="blunt" penetration=30 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "beam-conk-struck-puff"
+        grants "beam-conk-dust-seep"
+    }
+
+    equipment "beam-conk-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 1
+            protection "pierce" 1
+            protection "blunt" 1
+        }
+    }
+
+    // It is weak, and the cap is the part that puffs: knock the bracket off the beam and it has nothing left to puff with.
+    species "beam-conk" body="fungus" doctrine="lurk" bulk=400 tags="plant fungus ambusher" mirrors-monster="Beam Conk" {
+        attribute "might" 5
+        attribute "agility" 6
+        attribute "endurance" 12
+        attribute "perception" 10
+        attribute "experience" 20
+        attribute "will" 4
+        gauges "blood" "stamina" "shock" "poise"
+        natural "beam-conk-cap"
+        natural "beam-conk-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "beam-conk-bracket-trembling" "a hand-wide bracket trembling on a stair beam"
+    term "cue" "beam-conk-haze-lifting" "a haze lifting from the underside of the bracket"
+    term "ability" "beam-conk-struck-puff" "struck puff"
+    term "ability" "beam-conk-dust-seep" "dust seep"
+    term "equipment" "beam-conk-cap" "cap"
+    term "species" "beam-conk" "beam conk" plural="beam conks"
+}

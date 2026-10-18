@@ -1,0 +1,88 @@
+// Imported from content cards.
+// Gully Viper. A viper the colour of dead frond that lies in the litter below the fronds and bites the face of whoever bends over it. One bite carries its venom, and after it the snake is slow.
+
+world {
+    monster "Gully Viper" {
+        level 37
+        col-min 54700
+        col-max 55700
+        drop "Gully Viper Skin" chance=600 quantity=1
+        drop "Gully Viper Fang" chance=210 quantity=1
+    }
+}
+
+battle {
+    cue "gully-viper-dead-frond-curling"
+    cue "gully-viper-litter-lifting-at-the-hand"
+
+    // The head comes up out of the litter at the face of whoever bends, one bite with the venom in it, and the snake lies slow in the fronds after.
+    ability "gully-viper-face-bite" tags="melee heavy pointed natural" {
+        intent "damage" "single"
+        phases startup=20 resolve=2 recovery=44
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=2600 accuracy=4 channel="pierce" {
+            on-hit {
+                effect "apply-status" "poisoned" ticks=150
+            }
+        }
+        telegraph at=0 cue="gully-viper-dead-frond-curling" specificity=1
+        telegraph at=12 cue="gully-viper-litter-lifting-at-the-hand" specificity=3
+        interrupt by="stagger"
+        cooldown 360
+    }
+
+    // A short bite out of the litter at the nearest ankle once the first has been spent.
+    ability "gully-viper-litter-lash" tags="melee skill pointed natural" {
+        intent "damage" "single"
+        phases startup=14 resolve=2 recovery=30
+        cost stamina=8
+        selector "enemy"
+        effect "damage" scale=1300 accuracy=2 channel="pierce" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=30
+            }
+        }
+        telegraph at=0 cue="gully-viper-dead-frond-curling" specificity=1
+    }
+
+    equipment "gully-viper-fangs" slot="jaws" natural=#true {
+        weapon family="bite" power=4 channel="pierce" penetration=120 hands=0
+        modifier stat="accuracy" kind="flat" amount=-46
+        grants "gully-viper-face-bite"
+        grants "gully-viper-litter-lash"
+    }
+
+    equipment "gully-viper-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 1
+            protection "pierce" 1
+            protection "blunt" 1
+        }
+    }
+
+    // One dead frond lying dry on a wet floor, with a curve to it the others have not, is the body. Splitters part the litter with a brush hook and never with a hand.
+    species "gully-viper" body="serpent" doctrine="lurk" bulk=150 tags="serpent ambusher" mirrors-monster="Gully Viper" {
+        attribute "might" 9
+        attribute "agility" 12
+        attribute "endurance" 10
+        attribute "perception" 13
+        attribute "experience" 20
+        attribute "will" 8
+        gauges "blood" "stamina" "shock" "poise"
+        natural "gully-viper-fangs"
+        natural "gully-viper-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "gully-viper-dead-frond-curling" "a dead frond lying with a curve the others have not"
+    term "cue" "gully-viper-litter-lifting-at-the-hand" "the litter lifting at the hand that parts it"
+    term "ability" "gully-viper-face-bite" "face bite"
+    term "ability" "gully-viper-litter-lash" "litter lash"
+    term "equipment" "gully-viper-fangs" "fangs"
+    term "species" "gully-viper" "gully viper" plural="gully vipers"
+}

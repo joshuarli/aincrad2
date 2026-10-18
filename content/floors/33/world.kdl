@@ -1,0 +1,310 @@
+pack "world"
+
+// Imported from content cards.
+
+// The rim where the Long Gully's stream slides to the brink in a brown tongue, goes white and falls into nothing, with the lip woods thinned to bleached, wind-torn tree ferns and a ledge of cedar rails worn dark at the height of a leaning chest. The pegged rope ends at a cedar stump with its top worn smooth by hands, and below the fall is a white floor of cloud.
+location "The Fern Lip" {
+    kind "field"
+    safe #false
+    level-min 37
+    level-max 38
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "The Fern Lip"
+}
+
+// The old stands of tree fern on the shelves between a gully and its ridge, trunk after trunk of black fibre as thick as a barrel, standing like a colonnade with nothing over them but their own fronds. The litter lies knee-deep and soft between the trunks, and the brushing of the crowns is loud overhead and the same from every side.
+location "The Groves" {
+    kind "field"
+    safe #false
+    level-min 37
+    level-max 38
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "The Groves"
+}
+
+// The track and the cutting front along the north side of the Long Gully, cedar bolts laid in pairs like rails under boles that rise a hundred feet without a branch, with a bark-cloth rope pegged along the gully lip beside them and the offcut heaps of the splitting yards stacked at every landing. A length of the bolts is replaced each season, and no stretch of the track is the age of the next.
+location "The Long Ridge" {
+    kind "field"
+    safe #false
+    level-min 37
+    level-max 38
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "The Long Ridge"
+}
+
+// The floor's main gully, a trench as deep as a cedar is tall and so full of tree fern that from its lip nothing in it can be seen but fern. Its stream falls in runs and clay steps over wet rock, loud, and crosses the way in pools whose stones are scoured grey where leeches lie, with a ladder going down at every knot of the rope.
+location "The Long Gully" {
+    kind "field"
+    safe #false
+    level-min 37
+    level-max 38
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "The Long Gully"
+}
+
+// The stump of the largest tree ever felled in Underfern, wider across than the street is long, with its roots standing round it in buttresses as high as houses and the six amber heads dripping beside it under cedars so close overhead that the roof is never seen. Between the buttresses the taproot has rotted out and the seep has filled the basin: the Pool, amber at the edge and black at the middle, with a skin of fern litter that drifts, and the door of the stair under its water.
+location "The Stump" {
+    kind "field"
+    safe #false
+    level-min 37
+    level-max 38
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "The Stump"
+}
+
+// The ridges beyond the cutting front, from which the yards have gone, where a fern grows out of every stump and the offcut heaps left behind have rotted to red. A cedar cut here is not replaced in any life, and the clay between the stumps is slick under a skin of litter.
+location "Old Cuttings" {
+    kind "field"
+    safe #false
+    level-min 37
+    level-max 38
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "Old Cuttings"
+}
+
+// A round chamber at the top of a spiral tunnel as wide as a cart, the tunnel walls polished smooth by a body, with brown dust hanging in the air above a floor of fine borings; the stair to the floor above leaves by the far end of the bore.
+location "The Bore" {
+    kind "boss"
+    safe #false
+    level-min 38
+    level-max 38
+    inn-price 0
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+}
+
+// A ring of alcoves between the roots of the Stump, each floored with an inch of amber water and hung with pale fern, and every one a dead end but the one the way goes on from; the roots overhead are as thick as a house and drip, and the cold of the rot breathes out of the dry vaults.
+location "Buttress Vaults" {
+    kind "labyrinth"
+    safe #false
+    level-min 37
+    level-max 38
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "Buttress Vaults"
+}
+
+// The outer wood of the Stump, honeycombed with round tunnels that end in punk and soft beams that crumble under a thumb, with pale sawdust drifted along every floor; the rot is not the stump's own, and a Beam Conk grows on every third beam.
+location "Borer Galleries" {
+    kind "labyrinth"
+    safe #false
+    level-min 37
+    level-max 38
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "Borer Galleries"
+}
+
+// A great hollow where the heart of the Stump rotted, shaped like a bell and as high, with a door on every side of it; along the walls of one stair grey-brown brackets a hand wide stand out in rows, and brown dust lies on its treads and hangs in the air above them.
+location "The Bell" {
+    kind "labyrinth"
+    safe #false
+    level-min 37
+    level-max 38
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "The Bell"
+}
+
+edge "floor-33-route-0" {
+    from "The Fern Lip"
+    to "The Groves"
+    minutes 50
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-33-route-1" {
+    from "The Long Gully"
+    to "The Groves"
+    minutes 45
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-33-route-2" {
+    from "Floorless"
+    to "The Groves"
+    minutes 40
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-33-route-3" {
+    from "The Long Ridge"
+    to "Underfern"
+    minutes 35
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-33-route-4" {
+    from "The Long Ridge"
+    to "Old Cuttings"
+    minutes 40
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-33-route-5" {
+    from "The Long Gully"
+    to "The Stump"
+    minutes 40
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-33-route-6" {
+    from "The Stump"
+    to "Underfern"
+    minutes 20
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-33-labyrinth-door" {
+    from "Buttress Vaults"
+    to "The Stump"
+    minutes 15
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-33-route-7" {
+    from "Floorless"
+    to "Old Cuttings"
+    minutes 35
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-33-level-1-stair" {
+    from "Borer Galleries"
+    to "Buttress Vaults"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+edge "floor-33-level-2-stair" {
+    from "Borer Galleries"
+    to "The Bell"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+edge "floor-33-level-3-stair" {
+    from "The Bell"
+    to "The Bore"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+encounter-table "The Fern Lip" {
+    group "Catch Spider" count=1 weight=30
+    group "Fern Fly" count=1 weight=16
+    group "Fern Fly" count=2 weight=8
+    group "Torrent Frog" count=1 weight=16
+    group "Torrent Frog" count=2 weight=8
+    group "Frond Scorpion" count=1 weight=20
+}
+
+encounter-table "The Groves" {
+    group "Frond Constrictor" count=1 weight=30
+    group "Gully Viper" count=1 weight=25
+    group "Drop Leech" count=1 weight=16
+    group "Drop Leech" count=2 weight=8
+    group "Frond Scorpion" count=1 weight=20
+}
+
+encounter-table "The Long Ridge" {
+    group "Drop Leech" count=1 weight=20
+    group "Drop Leech" count=2 weight=10
+    group "Splinter Centipede" count=1 weight=16
+    group "Splinter Centipede" count=2 weight=8
+    group "Timber Beetle" count=1 weight=16
+    group "Timber Beetle" count=2 weight=8
+    group "Gully Viper" count=1 weight=20
+}
+
+encounter-table "The Long Gully" {
+    group "Stream Leech" count=1 weight=20
+    group "Stream Leech" count=2 weight=10
+    group "Torrent Frog" count=1 weight=20
+    group "Torrent Frog" count=2 weight=10
+    group "Catch Spider" count=1 weight=20
+    group "Fern Fly" count=1 weight=13
+    group "Fern Fly" count=2 weight=6
+}
+
+encounter-table "The Stump" {
+    group "Gully Viper" count=1 weight=25
+    group "Drop Leech" count=1 weight=16
+    group "Drop Leech" count=2 weight=8
+    group "Frond Constrictor" count=1 weight=25
+    group "Splinter Centipede" count=1 weight=16
+    group "Splinter Centipede" count=2 weight=8
+}
+
+encounter-table "Old Cuttings" {
+    group "Timber Beetle" count=1 weight=20
+    group "Timber Beetle" count=2 weight=10
+    group "Splinter Centipede" count=1 weight=20
+    group "Splinter Centipede" count=2 weight=10
+    group "Frond Scorpion" count=1 weight=20
+    group "Gully Viper" count=1 weight=20
+}
+
+encounter-table "Buttress Vaults" {
+    group "Stream Leech" count=1 weight=20
+    group "Stream Leech" count=2 weight=10
+    group "Splinter Centipede" count=1 weight=23
+    group "Splinter Centipede" count=2 weight=11
+    group "Fern Fly" count=1 weight=23
+    group "Fern Fly" count=2 weight=11
+}
+
+encounter-table "Borer Galleries" {
+    group "Timber Beetle" count=1 weight=23
+    group "Timber Beetle" count=2 weight=11
+    group "Beam Borer" count=1 weight=30
+    group "Beam Conk" count=1 weight=20
+    group "Splinter Centipede" count=1 weight=10
+    group "Splinter Centipede" count=2 weight=5
+}
+
+encounter-table "The Bell" {
+    group "Beam Conk" count=1 weight=26
+    group "Beam Conk" count=2 weight=13
+    group "Beam Borer" count=1 weight=30
+    group "Timber Beetle" count=1 weight=20
+    group "Timber Beetle" count=2 weight=10
+}
+
