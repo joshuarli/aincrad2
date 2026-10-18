@@ -1,0 +1,495 @@
+pack "world"
+
+item "Crag Laurel" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+item "Cleft Oleander" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+item "Kermes Acorn" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+item "Scrub Cap" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+item "Scrub Death Cap" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+item "Step Chicory" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+item "Step Oregano" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+item "Crag Tea" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+item "Crag Asphodel" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+item "Step Cherry" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+item "Step Nightshade" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Crag Laurel" {
+    group "spice"
+    from how="forage" id="Stage Cleft"
+}
+
+ingredient "Cleft Oleander" {
+    group "greens"
+    from how="forage" id="Stage Cleft"
+}
+
+find "Crag Laurel" {
+    location "Stage Cleft"
+    hours 0 23
+    rule "sharpens-notice" amount=200 condition="keen-notice"
+    look-alike "Cleft Oleander" cooked-as="Oleander Leaf Broth" difficulty=560 chance=350 harm="poisoning" trained="Crag Laurel has a broad glossy leaf that gives up the smell of bay the moment it is crushed in the fingers; Cleft Oleander has a narrow leaf in whorls of three on the dry gravel bars of the Leat and smells of nothing at all, and in the warm months carries a pink flower."
+}
+
+ingredient "Kermes Acorn" {
+    group "grain"
+    from how="forage" id="The Sacred Way"
+    raw-risk "food-poisoned" chance=400
+    prepare "soak"
+    season "autumn"
+}
+
+find "Kermes Acorn" {
+    location "The Sacred Way"
+    hours 0 23
+    rule "fills-more" amount=3
+}
+
+ingredient "Scrub Cap" {
+    group "mushroom"
+    from how="forage" id="The Sacred Way"
+    raw-risk "food-poisoned"
+    season "autumn"
+}
+
+ingredient "Scrub Death Cap" {
+    group "mushroom"
+    from how="forage" id="The Sacred Way"
+    season "autumn"
+}
+
+find "Scrub Cap" {
+    location "The Sacred Way"
+    hours 0 23
+    after "rain"
+    rule "steadies-nerve" condition="steadied"
+    look-alike "Scrub Death Cap" cooked-as="Death Cap Fry" difficulty=580 chance=350 harm="poisoning" trained="Scrub Cap is orange across the whole of its cap and opens out flat with gills the colour of cream; Scrub Death Cap stands beside it white-gilled and pale, and while it is young and still closed it is the same size and the same shape, with a skin at the foot of its stem that Scrub Cap does not have."
+}
+
+ingredient "Step Chicory" {
+    group "greens"
+    from how="forage" id="The Foldmaster's Steps"
+}
+
+find "Step Chicory" {
+    location "The Foldmaster's Steps"
+    hours 0 23
+    rule "wakes" amount=150 condition="alert"
+}
+
+ingredient "Step Oregano" {
+    group "spice"
+    from how="forage" id="The Sacred Way"
+}
+
+find "Step Oregano" {
+    location "The Sacred Way"
+    hours 7 18
+    rule "warms" amount=240 condition="warmed-through"
+}
+
+ingredient "Crag Tea" {
+    group "greens"
+    from how="forage" id="The Foldmaster's Steps"
+}
+
+find "Crag Tea" {
+    location "The Foldmaster's Steps"
+    hours 0 23
+    rule "keeps-walking" amount=240 condition="long-stride"
+}
+
+ingredient "Crag Asphodel" {
+    group "greens"
+    from how="forage" id="The Sacred Way"
+    raw-risk "food-poisoned"
+}
+
+find "Crag Asphodel" {
+    location "The Sacred Way"
+    hours 0 23
+    rule "fills-more" amount=3
+}
+
+ingredient "Step Cherry" {
+    group "fruit"
+    from how="forage" id="The Foldmaster's Steps"
+    season "summer"
+}
+
+ingredient "Step Nightshade" {
+    group "fruit"
+    from how="forage" id="The Foldmaster's Steps"
+    season "summer"
+}
+
+find "Step Cherry" {
+    location "The Foldmaster's Steps"
+    hours 6 19
+    rule "lifts-table" condition="in-good-spirits"
+    look-alike "Step Nightshade" cooked-as="Nightshade Compote" difficulty=540 chance=350 harm="poisoning" trained="Step Cherry hangs in loose clusters on a stalk the colour of rust, black and dull, each with a stone in it; Step Nightshade is a shiny black berry set singly on a ragged bush in the same shade, with a green cap of calyx fastened under every berry."
+}
+
+item "Laurel Leaf Broth" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Laurel Leaf Broth" {
+    savour "greens"
+    price 18
+}
+
+fare-rule "Laurel Leaf Broth" {
+    rule "sharpens-notice" amount=200 condition="keen-notice"
+}
+
+recipe "laurel-leaf-broth" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Laurel Leaf Broth" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Crag Laurel" 2
+    ingredient "Salt" 1
+    servings 2
+}
+
+item "Soaked Acorn Mash" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Soaked Acorn Mash" {
+    savour "grain"
+    price 18
+}
+
+fare-rule "Soaked Acorn Mash" {
+    rule "fills-more" amount=3
+}
+
+recipe "soaked-acorn-mash" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Soaked Acorn Mash" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Kermes Acorn" 3
+    ingredient "Salt" 1
+    step "soak"
+    servings 2
+}
+
+item "Scrub Cap Fry" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Scrub Cap Fry" {
+    savour "greens"
+    price 18
+}
+
+fare-rule "Scrub Cap Fry" {
+    rule "steadies-nerve" condition="steadied"
+}
+
+recipe "scrub-cap-fry" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Scrub Cap Fry" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Scrub Cap" 1
+    ingredient "Kid Fat" 1
+    servings 2
+}
+
+item "Chicory in Whey" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Chicory in Whey" {
+    savour "greens"
+    price 18
+}
+
+fare-rule "Chicory in Whey" {
+    rule "wakes" amount=150 condition="alert"
+}
+
+recipe "chicory-in-whey" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Chicory in Whey" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Step Chicory" 2
+    ingredient "Jar Whey" 1
+    servings 2
+}
+
+item "Oregano Broth" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Oregano Broth" {
+    savour "greens"
+    price 18
+}
+
+fare-rule "Oregano Broth" {
+    rule "warms" amount=240 condition="warmed-through"
+}
+
+recipe "oregano-broth" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Oregano Broth" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Step Oregano" 2
+    ingredient "Salt" 1
+    servings 2
+}
+
+item "Roast Asphodel Root" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Roast Asphodel Root" {
+    savour "greens"
+    price 18
+}
+
+fare-rule "Roast Asphodel Root" {
+    rule "fills-more" amount=3
+}
+
+recipe "roast-asphodel-root" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Roast Asphodel Root" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Crag Asphodel" 2
+    ingredient "Salt" 1
+    servings 2
+}
+
+item "Wall Cherry Pot" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Wall Cherry Pot" {
+    savour "sweet"
+    price 18
+}
+
+fare-rule "Wall Cherry Pot" {
+    rule "lifts-table" condition="in-good-spirits"
+}
+
+recipe "wall-cherry-pot" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Wall Cherry Pot" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Step Cherry" 3
+    ingredient "Kid Fat" 1
+    servings 2
+}
+
+item "Oleander Leaf Broth" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Oleander Leaf Broth" {
+    savour "greens"
+    price 18
+}
+
+recipe "oleander-leaf-broth" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Oleander Leaf Broth" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Cleft Oleander" 2
+    ingredient "Salt" 1
+    servings 2
+}
+
+item "Death Cap Fry" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Death Cap Fry" {
+    savour "greens"
+    price 18
+}
+
+recipe "death-cap-fry" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Death Cap Fry" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Scrub Death Cap" 1
+    ingredient "Kid Fat" 1
+    servings 2
+}
+
+item "Nightshade Compote" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Nightshade Compote" {
+    savour "sweet"
+    price 18
+}
+
+recipe "nightshade-compote" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Nightshade Compote" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Step Nightshade" 3
+    ingredient "Kid Fat" 1
+    servings 2
+}
+
+creature-taste "Stage Buck" {
+    loves "Step Chicory" does="stops-to-eat"
+    hates "Black Pepper" does="driven-off"
+    note "An old he-goat in the joints of the orchestra stops to crop a tuft of chicory held out to him and will eat it where he stands, with his horns still lowered. Pepper blown across the flags sends him back to the middle of the round with his head high."
+}
+
+creature-taste "Fold Goat" {
+    loves "Step Lentil" does="stops-to-eat"
+    hates "Black Pepper" does="driven-off"
+    note "A belled goat of the herd stops for a lentil plant pulled with its roots and eats the whole of it, bell ringing, though it has scrub in reach on every side. Pepper on the wind makes the herd turn away up the wall."
+}
+
+creature-taste "Crag Eagles" {
+    loves "Field Hare" does="leaves-fight"
+    hates "Vinegar" does="driven-off"
+    note "The pair on the crags come down off their stooping station for a hare laid on the flags of the orchestra and take it away to a ledge between them. Vinegar splashed along the rail turns them from the line they were flying."
+}
+
+creature-taste "Cleft Viper" {
+    loves "Game Bird" does="stops-to-eat"
+    hates "Black Pepper" does="driven-off"
+    note "A viper on the warm lip lowers its forebody to a bird laid down within its throw and eats where it lies, in no hurry. Pepper dusted on the stone sends it back into the crack."
+}
+
+gift-rule "Crag Tea" {
+    welcome "sociability" 0
+}
+
+gift-rule "Step Cherry" {
+    welcome "longing" 0
+}

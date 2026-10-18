@@ -1,0 +1,178 @@
+world {
+    item "Buck Musk Felt" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 34930
+    }
+
+    item "Crag Eagle Down" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 36149
+    }
+
+    item "Viper Horn-Scale" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 37368
+    }
+
+    item "Cue Bronze Flake" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 38587
+    }
+
+    item "Mask-Stick Bronze" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 39806
+    }
+
+    item "Wheel Iron Rim" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 41025
+    }
+
+    item "Hand-Link Bronze" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 42244
+    }
+
+    item "Drift Chitin" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 43463
+    }
+
+    item "Agama Blue Skin" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 44682
+    }
+
+    item "Fold Goat Hair" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 45901
+    }
+
+    item "Buck Gore-Tip" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 55346
+    }
+
+    item "Eagle Hooked Talon" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 57377
+    }
+
+    item "Viper Venom Tooth" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 59408
+    }
+
+    item "Dancer Foot-Plate" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 61439
+    }
+
+    item "Car Axle Bronze" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 63470
+    }
+
+    item "Mask Stick Laurel" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 65501
+    }
+
+    item "Cast Goat Bell" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 67532
+    }
+
+    item "Cleft Billy's Horn" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 234010
+    }
+
+    item "Choragus's Staff-Head" {
+        rarity "epic"
+        kind "key"
+        buy-price 0
+        sell-price 436600
+    }
+
+    item "Bronze-Pot Lentils" {
+        rarity "common"
+        kind "food"
+        buy-price 39600
+        sell-price 9900
+    }
+    dish "Bronze-Pot Lentils" {
+        savour "grain"
+        price 39600
+    }
+
+    item "Laurel-Spit Hare" {
+        rarity "common"
+        kind "food"
+        buy-price 38600
+        sell-price 9650
+    }
+    dish "Laurel-Spit Hare" {
+        savour "red-meat"
+        price 38600
+    }
+
+    item "Hollow Tea" {
+        rarity "common"
+        kind "drink"
+        buy-price 940
+        sell-price 235
+    }
+    drink "Hollow Tea" {
+        kind "soft"
+        strength 0
+    }
+
+    item "Row Whey" {
+        rarity "common"
+        kind "drink"
+        buy-price 900
+        sell-price 225
+    }
+    drink "Row Whey" {
+        kind "soft"
+        strength 0
+    }
+}

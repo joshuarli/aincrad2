@@ -1,0 +1,93 @@
+// Imported from content cards.
+// Chorus Dancers. Five bronze dancers hand in hand on the outer circle of the orchestra, who keep the step of a dance nobody remembers. They eat nothing, are held together by one pin at the nape of each, and walk the circle by day and in the dark alike.
+
+world {
+    monster "Chorus Dancers" {
+        level 80
+        col-min 302000
+        col-max 312000
+        drop "Hand-Link Bronze" chance=600 quantity=1
+        drop "Dancer Foot-Plate" chance=220 quantity=1
+    }
+}
+
+battle {
+    cue "chorus-dancers-ring-turning-hand-in-hand"
+    cue "chorus-dancers-heel-ringing-on-the-flag"
+    cue "chorus-dancers-clasped-hands-swinging-out"
+
+    // The ring walks the circle round the party and each dancer strikes as it passes the same fighter, the last heel to ring being the one that lands.
+    ability "chorus-dancers-ring-pass" tags="melee heavy blunt natural" {
+        intent "damage" "single"
+        phases startup=30 resolve=3 recovery=40
+        cost stamina=16
+        selector "enemy"
+        effect "damage" scale=2800 channel="blunt" {
+            on-hit {
+                effect "apply-status" "staggered" ticks=80
+            }
+        }
+        telegraph at=0 cue="chorus-dancers-ring-turning-hand-in-hand" specificity=2
+        telegraph at=18 cue="chorus-dancers-heel-ringing-on-the-flag" specificity=3
+        interrupt by="stagger"
+        cooldown 340
+    }
+
+    // The ring turns a half-circle and swings out on its clasped hands, and a fighter at the edge of the party is carried off his feet.
+    ability "chorus-dancers-ring-step" tags="melee heavy blunt natural" {
+        intent "damage" "single"
+        phases startup=22 resolve=2 recovery=36
+        cost stamina=12
+        selector "enemy"
+        effect "damage" scale=2400 channel="blunt" {
+            on-hit {
+                effect "apply-status" "off-balance" ticks=50
+            }
+        }
+        telegraph at=0 cue="chorus-dancers-ring-turning-hand-in-hand" specificity=2
+        telegraph at=10 cue="chorus-dancers-clasped-hands-swinging-out" specificity=3
+        interrupt by="stagger"
+        cooldown 200
+    }
+
+    equipment "chorus-dancers-clasped-hands" slot="jaws" natural=#true {
+        weapon family="dead-clutch" power=6 channel="blunt" penetration=120 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "chorus-dancers-ring-pass"
+        grants "chorus-dancers-ring-step"
+    }
+
+    equipment "chorus-dancers-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 6
+            protection "pierce" 6
+            protection "blunt" 2
+        }
+    }
+
+    // The ring turns round the party hand in hand and the heel of the last dancer to pass rings on the flag before the blow lands. The bronze dents under a hammer, and the ring is the weaker for a leg broken off. A sandal comes away from a broken leg.
+    species "chorus-dancers" body="statue" doctrine="mob" bulk=4200 tags="statue bruiser" mirrors-monster="Chorus Dancers" {
+        attribute "might" 17
+        attribute "agility" 11
+        attribute "endurance" 18
+        attribute "perception" 13
+        attribute "experience" 20
+        attribute "will" 14
+        gauges "blood" "stamina" "shock" "poise"
+        natural "chorus-dancers-clasped-hands"
+        natural "chorus-dancers-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "chorus-dancers-ring-turning-hand-in-hand" "the ring turning round the party hand in hand"
+    term "cue" "chorus-dancers-heel-ringing-on-the-flag" "a bronze heel ringing on the white flags"
+    term "cue" "chorus-dancers-clasped-hands-swinging-out" "the clasped hands swinging out from the circle"
+    term "ability" "chorus-dancers-ring-pass" "ring pass"
+    term "ability" "chorus-dancers-ring-step" "ring step"
+    term "equipment" "chorus-dancers-clasped-hands" "clasped hands"
+    term "species" "chorus-dancers" "chorus dancers" plural="rings of chorus dancers"
+}
