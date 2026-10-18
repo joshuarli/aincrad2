@@ -301,6 +301,46 @@ class AdmittedPastDeadlineTransport implements SdkTransport {
   }
 }
 
+class AcceptedPastDeadlineTransport implements SdkTransport {
+  readonly requests: BridgeOperation[] = [];
+  closed = false;
+  #observations = 0;
+  #receiptReads = 0;
+
+  async request(operation: BridgeOperation): Promise<BridgePayload> {
+    this.requests.push(operation);
+    if ("observe" in operation) {
+      this.#observations += 1;
+      return payload<BridgePayload>({ observation: {
+        identity: identity(3, String(this.#observations)),
+        now: now(this.#observations === 1 ? 0 : 2),
+        observation: observation(this.#observations === 1 ? 0 : 2),
+        opportunities: this.#observations === 1 ? [opportunity(12, 3, 0, 60)] : [],
+      } });
+    }
+    if ("submit-turn" in operation) return payload<BridgePayload>({ receipt: {
+      identity: identity(3, "2"),
+      receipt: { request_id: operation["submit-turn"].request_id, state: "accepted", normalized_order: 2, position: "2", reason: null, result: null },
+    } });
+    if ("get-receipt" in operation) {
+      this.#receiptReads += 1;
+      return payload<BridgePayload>({ receipt: {
+        identity: identity(3, "2"),
+        receipt: { request_id: operation["get-receipt"].request_id, state: "accepted", normalized_order: 2, position: "2", reason: null, result: null },
+      } });
+    }
+    throw new Error("unexpected operation");
+  }
+
+  receiptReads(): number {
+    return this.#receiptReads;
+  }
+
+  async close(): Promise<void> {
+    this.closed = true;
+  }
+}
+
 describe("character_runner", () => {
   test("resume_never_replays_stale_choice", async () => {
     const transport = new JourneyTransport();
@@ -400,6 +440,36 @@ describe("character_runner", () => {
     expect(transport.requests.filter((request) => "submit-turn" in request)).toHaveLength(1);
     expect(transport.requests.filter((request) => "events" in request)).toHaveLength(1);
     expect(transport.requests.filter((request) => "observe" in request)).toHaveLength(2);
+    expect(transport.closed).toBe(true);
+  });
+
+  test("runner expiry stops polling an accepted future-cutoff command and retains its request id", async () => {
+    const transport = new AcceptedPastDeadlineTransport();
+    const abort = new AbortController();
+    let sleeps = 0;
+    const result = await runCharacter({
+      sdk: new RawSdk({ transport, profile: "alice" }),
+      maxSteps: 1,
+      expiresAt: now(1),
+      signal: abort.signal,
+      createRequestId: () => "turn-accepted-before-cutoff",
+      decide: () => ({ acts: [], action: { wait: { minutes: 1 } } } as unknown as Turn),
+      clock: {
+        sleep: async () => {
+          sleeps += 1;
+          if (sleeps === 3) {
+            abort.abort("runner budget exhausted");
+            throw new SdkError("aborted", "runner budget exhausted");
+          }
+        },
+      },
+    });
+
+    expect(result.status).toBe("expired");
+    expect(result.steps).toHaveLength(0);
+    expect(result.pendingRequestId).toBe("turn-accepted-before-cutoff");
+    expect(transport.receiptReads()).toBe(1);
+    expect(sleeps).toBe(0);
     expect(transport.closed).toBe(true);
   });
 

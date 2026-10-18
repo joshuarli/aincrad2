@@ -202,9 +202,11 @@ async function waitForReceipt(
       const observed = await options.sdk.observe({ signal: options.signal });
       if (observed.observation.run_end !== null) return { status: "run-ended" };
       if (!observed.observation["self"].alive) return { status: "actor-dead" };
-      if (receipt.state === "received" && expiredAtObservation(observed, options.expiresAt)) {
-        receipt = (await options.sdk.getReceipt(requestId, { signal: options.signal })).receipt;
-        if (receipt.state === "received") return { status: "expired" };
+      if (expiredAtObservation(observed, options.expiresAt)) {
+        if (receipt.state === "received") {
+          receipt = (await options.sdk.getReceipt(requestId, { signal: options.signal })).receipt;
+        }
+        if (receipt.state === "received" || receipt.state === "accepted") return { status: "expired" };
       }
       if (!isTerminal(receipt.state)) await clock.sleep(EVENT_POLL_MILLIS, options.signal);
     } catch (error) {
