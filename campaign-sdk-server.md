@@ -491,6 +491,18 @@ is `/home/josh/d/aincrad2`. Each lane has its corresponding `campaign/sdk-server
 2026-10-18: engine and service independent slices started in `.work/wt/sdk-server-engine` and
 `.work/wt/sdk-server-service`, on corresponding `campaign/sdk-server-<lane>` branches. The already
 passing protocol/runtime baseline permits implementation while G0's disposable PG build completes.
+2026-10-18: G0 passed six exact protocol/runtime checks, a matching iteration server/cardinal build,
+and the existing durable dedupe/recovery PG test (warm 1.36 seconds). The reusable fixture uses shared
+`.work/tmp/sdk-server/baseline`; its container is `sdk-server-baseline` on loopback port 32769.
+2026-10-18: integrated bridge/profile seam passed two frame/wire tests and the new real PG
+`committed_reads_survive_takeover` test (0.33 seconds warm). Fixture relocation exposed its stored
+release path; that disposable metadata was corrected before the passing run. Review added fencing
+for all bridge operations, shared strict ingress, and replay of receipt IDs across control changes.
+2026-10-18: generated protocol validators passed six Bun tests with 72 assertions and TypeScript
+checking. Full observation, import alias, HTTP, and lifecycle parity remain open. Verification tree
+is `.work/wt/sdk-server-verify`, detached at each checked revision, with its own scratch target.
+2026-10-18: gateway uses local h12tiny and futures-lite sources; the normal dependency graph contains
+no Tokio. Its five focused unit tests passed in the lane. Real TCP-to-writer restart tests are next.
 
 ## For the owner afterwards
 
