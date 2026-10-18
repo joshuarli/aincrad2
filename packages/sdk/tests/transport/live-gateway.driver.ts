@@ -3,8 +3,7 @@ import {
   RawSdk,
   runCharacter,
   validateGatewayCommandWire,
-  wireLimits,
-  type Command,
+  type GatewayCommand,
   type Turn,
 } from "../../src/index";
 
@@ -16,10 +15,30 @@ async function main(): Promise<void> {
     throw new Error("usage: live-gateway.driver.ts <baseUrl> <realm> <profile> <requestId>");
   }
 
-  const transport = new HttpTransport({ baseUrl, realm, profile });
+  let submittedGatewayCommandWire: string | undefined;
+  let submittedRequestKey: string | null | undefined;
+  const transport = new HttpTransport({
+    baseUrl,
+    realm,
+    profile,
+    fetch: async (input, init) => {
+      if (new URL(input.toString()).pathname.endsWith("/commands")) {
+        if (typeof init.body !== "string") throw new Error("SDK command request has no JSON body");
+        if (submittedGatewayCommandWire !== undefined && submittedGatewayCommandWire !== init.body) {
+          throw new Error("SDK command retry changed the serialized request body");
+        }
+        const requestKey = new Headers(init.headers).get("Idempotency-Key");
+        if (submittedRequestKey !== undefined && submittedRequestKey !== requestKey) {
+          throw new Error("SDK command retry changed the idempotency key");
+        }
+        submittedGatewayCommandWire = init.body;
+        submittedRequestKey = requestKey;
+      }
+      return await globalThis.fetch(input, init);
+    },
+  });
   const sdk = new RawSdk({ transport, profile });
   const signal = AbortSignal.timeout(LIVE_STEP_DEADLINE_MILLIS);
-  let submittedCommand: Command | undefined;
   const result = await runCharacter({
     sdk,
     maxSteps: 1,
@@ -29,13 +48,7 @@ async function main(): Promise<void> {
       const route = observation.here.routes.find((candidate) => candidate.minutes === 0 && candidate.fee <= observation.self.col);
       if (route === undefined) throw new Error("profile has no affordable visible zero-minute travel route");
       const turn: Turn = { acts: [], action: { travel: { to: route.to } } };
-      submittedCommand = {
-        actor: opportunity.actor,
-        generation: opportunity.generation,
-        not_before: opportunity.opened,
-        expires: opportunity.cutoff,
-        intent: { act: { opportunity: opportunity.id, turn } },
-      };
+      if (opportunity.actor !== observation.self.id) throw new Error("opportunity actor differs from the observed profile");
       return turn;
     },
   });
@@ -53,9 +66,15 @@ async function main(): Promise<void> {
   if (step.completion.event.normalized_order !== step.receipt.normalized_order) {
     throw new Error("lifecycle completion does not correlate to the applied receipt");
   }
-  if (submittedCommand === undefined) throw new Error("runner completed without recording its submitted command");
+  if (submittedGatewayCommandWire === undefined) throw new Error("runner completed without sending a command request");
+  if (submittedRequestKey !== requestId) throw new Error("SDK command request did not use the requested idempotency key");
 
-  const gatewayCommand = validateGatewayCommandWire({ protocol: wireLimits.PROTOCOL_VERSION, command: submittedCommand });
+  let gatewayCommand: GatewayCommand;
+  try {
+    gatewayCommand = validateGatewayCommandWire(JSON.parse(submittedGatewayCommandWire));
+  } catch (cause) {
+    throw new Error("captured SDK command body does not match the Rust GatewayCommand wire contract", { cause });
+  }
   process.stdout.write(`${JSON.stringify({
     request_id: requestId,
     gateway_command: gatewayCommand,
