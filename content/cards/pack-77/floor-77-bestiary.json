@@ -403,8 +403,8 @@
     },
     {
       "card": "move",
-      "id": "spiny-chameleon-tongue-take",
-      "name": "tongue take",
+      "id": "spiny-chameleon-tongue-lash",
+      "name": "tongue lash",
       "known_as": null,
       "user": "natural",
       "kind": "heavy",
@@ -1888,7 +1888,7 @@
         "fire": 0
       },
       "moves": [
-        "spiny-chameleon-tongue-take",
+        "spiny-chameleon-tongue-lash",
         "spiny-chameleon-club-flick"
       ],
       "behavior": {
@@ -2195,7 +2195,7 @@
         "defense": 0
       },
       "lore": "An old long-haired billy of the resin groves, rank, who came down the stair after bark, with horns caked red with gum that he leaves on the stair walls where he rubs. He herds nothing and follows nobody.",
-      "tell": "A head going down and one forefoot paring the tread are the billy's. He charges a fighter who is already hurt and leaves the whole alone. A broken horn gives up the left horn whole.",
+      "tell": "A head going down and one forefoot paring the tread are the billy's. He waits apart until blood has been drawn, then charges the most hurt fighter alone. A broken horn gives up the left horn whole.",
       "verbs": [
         "hooked",
         "shoved",

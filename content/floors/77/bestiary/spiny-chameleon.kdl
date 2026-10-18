@@ -18,7 +18,7 @@ battle {
     cue "spiny-chameleon-crest-lifting-along-the-spine"
 
     // The tongue shoots out and the club at its end cracks across the hand that holds the weapon, and the whole arm goes with it.
-    ability "spiny-chameleon-tongue-take" tags="melee heavy blunt natural" {
+    ability "spiny-chameleon-tongue-lash" tags="melee heavy blunt natural" {
         intent "damage" "single"
         phases startup=24 resolve=2 recovery=36
         cost stamina=14
@@ -54,7 +54,7 @@ battle {
     equipment "spiny-chameleon-tongue" slot="jaws" natural=#true {
         weapon family="lashing-tongue" power=5 channel="blunt" penetration=60 hands=0
         modifier stat="accuracy" kind="flat" amount=-46
-        grants "spiny-chameleon-tongue-take"
+        grants "spiny-chameleon-tongue-lash"
         grants "spiny-chameleon-club-flick"
     }
 
@@ -88,7 +88,7 @@ text {
     term "cue" "spiny-chameleon-jaws-parting-on-a-club-of-tongue" "the jaws parting on a tongue as long as the body, clubbed at the end"
     term "cue" "spiny-chameleon-tongue-uncoiling-toward-the-hand" "the tongue uncoiling toward the hand that holds the weapon"
     term "cue" "spiny-chameleon-crest-lifting-along-the-spine" "the crest of paired spines lifting along its back"
-    term "ability" "spiny-chameleon-tongue-take" "tongue take"
+    term "ability" "spiny-chameleon-tongue-lash" "tongue lash"
     term "ability" "spiny-chameleon-club-flick" "club flick"
     term "equipment" "spiny-chameleon-tongue" "tongue"
     term "species" "spiny-chameleon" "spiny chameleon" plural="spiny chameleons"

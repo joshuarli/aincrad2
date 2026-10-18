@@ -38,7 +38,9 @@
         }
       ],
       "encounters_per_hour": 2,
-      "chests": [],
+      "chests": [
+        "root-cistern-drowned-tread-box"
+      ],
       "holds": "The way on begins under the water: three treads drowned and slimed, the only ones scoured by the yearly rise of the pool. A dry stair here is one that nothing has needed."
     },
     {
@@ -78,7 +80,9 @@
         }
       ],
       "encounters_per_hour": 2,
-      "chests": [],
+      "chests": [
+        "trunk-stair-knothole-box"
+      ],
       "holds": "Two strands in three end at a knothole and a drop. The way on is the strand whose wall is smeared red at the height of a goat's shoulder and smells of gum, where something came down it rubbing."
     },
     {
@@ -118,7 +122,9 @@
         }
       ],
       "encounters_per_hour": 2,
-      "chests": [],
+      "chests": [
+        "nest-bowl-limb-box"
+      ],
       "holds": "Four limb-walks end in the air. The way on is the one that breathes cool down its length from the roof stone and smells of a shut chest that held a censer; the Trunk Stair comes out on the rim beside the nest."
     },
     {
