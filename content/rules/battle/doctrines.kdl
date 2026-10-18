@@ -424,3 +424,25 @@ doctrine "sentinel" {
     retreat-below 950
     boldness 100
 }
+
+doctrine "unafraid" {
+    rule do="recover-weapon" target="self" when="and(has-tag(disarmed), cmp(threat-eta, gt, const(14)))"
+    rule do="tag:heavy" target="highest(threat)" when="or(in-range(engaged), cmp(ticks-since(hit-taken), lt, const(100000)))"
+    rule do="tag:area" target="nearest" when="and(cmp(count(enemies), ge, const(2)), or(in-range(engaged), cmp(ticks-since(hit-taken), lt, const(100000))))"
+    rule do="tag:skill" target="highest(threat)" when="or(in-range(engaged), cmp(ticks-since(hit-taken), lt, const(100000)))"
+    rule do="tag:basic" target="highest(threat)" when="or(in-range(engaged), cmp(ticks-since(hit-taken), lt, const(100000)))"
+    rule do="wait"
+    utility damage=1000 idle=100
+    boldness 1000
+}
+
+doctrine "stalk" {
+    rule do="recover-weapon" target="self" when="and(has-tag(disarmed), cmp(threat-eta, gt, const(14)))"
+    rule do="flee" target="self" when="cmp(gauge-share(vitality), lt, retreat-threshold)"
+    rule do="tag:heavy" target="nearest" when="cmp(ticks-since(hit-dealt), gt, const(100000))"
+    rule do="tag:basic" target="nearest"
+    rule do="wait"
+    utility damage=1000 escape=500 idle=100
+    retreat-below 500
+    boldness 400
+}

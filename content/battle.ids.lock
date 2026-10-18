@@ -3117,6 +3117,8 @@ doctrine "thrower" 75
 doctrine "strays" 76
 doctrine "pile-on" 77
 doctrine "sentinel" 78
+doctrine "unafraid" 79
+doctrine "stalk" 80
 status "guild-shield-wall" 3
 status "guild-switch-drill" 4
 status "guild-no-one-left-behind" 5
@@ -3134,7 +3136,7 @@ spec "knack-guard" 5
 spec "knack-dodge" 6
 spec "knack-first-strike" 7
 spec "first-aid" 8
-doctrine "adventurer" 79
+doctrine "adventurer" 81
 species "human" 148
 status "inspired-resolve" 11
 attribute "might" 0
@@ -3196,6 +3198,7 @@ zone-state "dim" 6
 zone-state "high" 7
 zone-state "ice" 8
 zone-state "firedamp" 9
+zone-state "mist" 10
 body-plan "two-headed-drake" 32
 species "two-headed-drake" 149
 body-plan "cyclops" 33
