@@ -188,6 +188,534 @@ world {
         buy-price 0
         sell-price 0
     }
+
+    key "Great Fern Leech's Sucker Ring" {
+        from how="boss-part" id="Great Fern Leech"
+        harvest part="head" state="broken"
+        chance 1000
+    }
+
+    key "Sarvan's Hooked Claw" {
+        from how="boss-part" id="Sarvan The Timber Centipede"
+        harvest part="tail" state="broken"
+        chance 1000
+    }
+
+    key "Timber Beetle's Cracked Plate" {
+        from how="drop" id="Timber Beetle"
+        harvest part="left-wing" state="broken"
+        chance 300
+    }
+
+    key "Catch Spider's Thread" {
+        from how="drop" id="Catch Spider"
+        harvest part="spinnerets" state="broken"
+        chance 300
+    }
+
+    key "Torrent Frog's Sucker Pad" {
+        from how="drop" id="Torrent Frog"
+        harvest part="forelegs" state="broken"
+        chance 300
+    }
+
+    item "Deep Eel Skin" {
+        rarity "epic"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+    key "Deep Eel Skin" {
+        from how="fish" id="The Heads"
+        chance 1000
+    }
+
+    item "Lip Leaper Fin-Ray" {
+        rarity "epic"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+    key "Lip Leaper Fin-Ray" {
+        from how="fish" id="The Lip Pool"
+        chance 1000
+    }
+
+    item "Stream-Pine Stave" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+    key "Stream-Pine Stave" {
+        from how="chest" id="long-gully-ladder-cache"
+        chance 1000
+    }
+
+    item "Lost Wedge" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+    key "Lost Wedge" {
+        from how="chest" id="old-cuttings-wedge-cache"
+        chance 1000
+    }
+
+    item "Ear Billet" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+    key "Ear Billet" {
+        from how="quest" id="billets-for-the-ear"
+        chance 1000
+    }
+
+    recipe "shape-stream-pine-haft" {
+        craft "carpentry"
+        station "bench"
+        tier "uncommon"
+        makes-part "haft" qty=1
+        difficulty 640
+        minutes 50
+        fuel "wood" 189
+        part "fittings" 1
+        in-book "Pine and Cedar Work"
+    }
+
+    recipe "fit-steel-fittings" {
+        craft "smithing"
+        station "forge"
+        tier "uncommon"
+        makes-part "fittings" qty=1
+        difficulty 640
+        minutes 60
+        fuel "metal" 283
+        in-book "Wedge and Froe"
+    }
+
+    recipe "make-pine-hafted-spear" {
+        craft "carpentry"
+        station "bench"
+        tier "common"
+        makes "Pine-Hafted Spear" qty=1
+        difficulty 460
+        minutes 110
+        fuel "wood" 649
+        fuel "hide" 107
+        part "haft" 1
+        part "grip" 1
+        in-book "Pine and Cedar Work"
+    }
+
+    recipe "make-bark-handled-cane-knife" {
+        craft "carpentry"
+        station "bench"
+        tier "common"
+        makes "Bark-Handled Cane Knife" qty=1
+        difficulty 460
+        minutes 110
+        fuel "wood" 640
+        fuel "fibre" 107
+        part "grip" 1
+        in-book "Pine and Cedar Work"
+    }
+
+    recipe "make-cedar-backed-bow" {
+        craft "carpentry"
+        station "bench"
+        tier "uncommon"
+        makes "Cedar-Backed Bow" qty=1
+        difficulty 640
+        minutes 160
+        fuel "wood" 614
+        fuel "fibre" 214
+        part "fittings" 1
+        in-book "Pine and Cedar Work"
+    }
+
+    recipe "make-cedar-bolt-maul" {
+        craft "smithing"
+        station "forge"
+        tier "uncommon"
+        makes "Cedar-Bolt Maul" qty=1
+        difficulty 640
+        minutes 160
+        fuel "metal" 760
+        fuel "wood" 214
+        part "grip" 1
+        in-book "Wedge and Froe"
+    }
+
+    recipe "make-wedge-backed-hand-axe" {
+        craft "smithing"
+        station "forge"
+        tier "uncommon"
+        makes "Wedge-Backed Hand-Axe" qty=1
+        difficulty 640
+        minutes 160
+        fuel "metal" 760
+        fuel "wood" 214
+        part "grip" 1
+        in-book "Wedge and Froe"
+    }
+
+    recipe "make-bark-cloth-jerkin" {
+        craft "tailoring"
+        station "curing-rack"
+        tier "common"
+        makes "Bark-Cloth Jerkin" qty=1
+        difficulty 460
+        minutes 110
+        fuel "hide" 740
+        fuel "fibre" 120
+        part "fittings" 1
+        in-book "Bark Cloth and Moss Felt"
+    }
+
+    recipe "make-moss-felt-cap" {
+        craft "tailoring"
+        station "loom"
+        tier "common"
+        makes "Moss-Felt Cap" qty=1
+        difficulty 460
+        minutes 110
+        fuel "hide" 440
+        fuel "fibre" 120
+        in-book "Bark Cloth and Moss Felt"
+    }
+
+    recipe "make-pigskin-gloves" {
+        craft "tailoring"
+        station "loom"
+        tier "uncommon"
+        makes "Pigskin Gloves" qty=1
+        difficulty 640
+        minutes 160
+        fuel "hide" 700
+        fuel "bone" 260
+        part "fittings" 1
+        in-book "Bark Cloth and Moss Felt"
+    }
+
+    recipe "make-collared-pigskin-cap" {
+        craft "tailoring"
+        station "loom"
+        tier "uncommon"
+        makes "Collared Pigskin Cap" qty=1
+        difficulty 640
+        minutes 160
+        fuel "fibre" 700
+        fuel "bone" 260
+        part "fittings" 1
+        in-book "Bark Cloth and Moss Felt"
+    }
+
+    item "Cedar Slab Table" {
+        rarity "uncommon"
+        kind "furnishing"
+        buy-price 0
+        sell-price 0
+    }
+    furnishing "Cedar Slab Table" {
+        kind "table"
+        comfort 2
+    }
+
+    recipe "make-cedar-slab-table" {
+        craft "carpentry"
+        station "bench"
+        tier "uncommon"
+        makes "Cedar Slab Table" qty=1
+        difficulty 640
+        minutes 160
+        fuel "wood" 823
+        fuel "fibre" 118
+        part "fittings" 1
+        in-book "Pine and Cedar Work"
+    }
+
+    item "Resin Cup Lamp" {
+        rarity "uncommon"
+        kind "furnishing"
+        buy-price 0
+        sell-price 0
+    }
+    furnishing "Resin Cup Lamp" {
+        kind "lamp"
+        comfort 1
+    }
+
+    recipe "make-resin-cup-lamp" {
+        craft "smithing"
+        station "forge"
+        tier "uncommon"
+        makes "Resin Cup Lamp" qty=1
+        difficulty 640
+        minutes 160
+        fuel "wood" 823
+        fuel "metal" 118
+        part "fittings" 1
+        in-book "Wedge and Froe"
+    }
+
+    item "Pine Hook Rod" {
+        rarity "uncommon"
+        kind "tool"
+        buy-price 0
+        sell-price 0
+    }
+    tool "Pine Hook Rod" {
+        kind "rod"
+        grade-shift 0
+    }
+
+    recipe "make-pine-hook-rod" {
+        craft "carpentry"
+        station "bench"
+        tier "uncommon"
+        makes "Pine Hook Rod" qty=1
+        difficulty 640
+        minutes 160
+        fuel "wood" 614
+        fuel "fibre" 142
+        part "fittings" 1
+        in-book "Pine and Cedar Work"
+    }
+
+    item "Ring-Bound Maul" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "hammer"
+        attack 110
+        per-plus 4
+        max-plus 26
+        durability 360
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-ring-bound-maul" {
+        craft "smithing"
+        station "forge"
+        tier "rare"
+        makes "Ring-Bound Maul" qty=1
+        difficulty 840
+        minutes 270
+        fuel "metal" 919
+        fuel "wood" 215
+        part "haft" 1
+        part "grip" 1
+        key "Great Fern Leech's Sucker Ring" 1
+        in-book "The Ringed Maul"
+    }
+
+    item "Thread-Strung Bow" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "bow"
+        attack 110
+        per-plus 4
+        max-plus 26
+        durability 360
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-thread-strung-bow" {
+        craft "carpentry"
+        station "bench"
+        tier "rare"
+        makes "Thread-Strung Bow" qty=1
+        difficulty 840
+        minutes 270
+        fuel "wood" 919
+        fuel "fibre" 215
+        part "fittings" 1
+        key "Catch Spider's Thread" 1
+        in-book "Thread and Stave"
+    }
+
+    item "Case-Plated Jerkin" {
+        rarity "rare"
+        kind "armor"
+        armor-slot "torso"
+        defense 34
+        durability 440
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-case-plated-jerkin" {
+        craft "tailoring"
+        station "curing-rack"
+        tier "rare"
+        makes "Case-Plated Jerkin" qty=1
+        difficulty 840
+        minutes 270
+        fuel "hide" 1411
+        fuel "fibre" 353
+        part "fittings" 1
+        key "Timber Beetle's Cracked Plate" 1
+        in-book "Plate and Pad"
+    }
+
+    item "Pad-Soled Gaiters" {
+        rarity "rare"
+        kind "armor"
+        armor-slot "legs"
+        defense 28
+        durability 410
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-pad-soled-gaiters" {
+        craft "tailoring"
+        station "loom"
+        tier "rare"
+        makes "Pad-Soled Gaiters" qty=1
+        difficulty 840
+        minutes 270
+        fuel "hide" 1411
+        fuel "fibre" 353
+        part "fittings" 1
+        key "Torrent Frog's Sucker Pad" 1
+        in-book "Plate and Pad"
+    }
+
+    item "Stream-Pine Rod" {
+        rarity "rare"
+        kind "tool"
+        buy-price 0
+        sell-price 0
+    }
+    tool "Stream-Pine Rod" {
+        kind "rod"
+        grade-shift 2
+        opens "The Deep Eel"
+        opens "The Lip Leaper"
+    }
+
+    recipe "make-stream-pine-rod" {
+        craft "carpentry"
+        station "bench"
+        tier "rare"
+        makes "Stream-Pine Rod" qty=1
+        difficulty 840
+        minutes 270
+        fuel "wood" 992
+        fuel "fibre" 142
+        part "fittings" 1
+        key "Stream-Pine Stave" 1
+        in-book "Thread and Stave"
+    }
+
+    item "Wedge Rack" {
+        rarity "rare"
+        kind "furnishing"
+        buy-price 0
+        sell-price 0
+    }
+    furnishing "Wedge Rack" {
+        kind "shelf"
+        comfort 2
+    }
+
+    recipe "make-wedge-rack" {
+        craft "carpentry"
+        station "bench"
+        tier "rare"
+        makes "Wedge Rack" qty=1
+        difficulty 840
+        minutes 270
+        fuel "wood" 972
+        fuel "fibre" 162
+        part "fittings" 1
+        key "Lost Wedge" 1
+        in-book "Thread and Stave"
+    }
+
+    item "Billet Frame" {
+        rarity "rare"
+        kind "furnishing"
+        buy-price 0
+        sell-price 0
+    }
+    furnishing "Billet Frame" {
+        kind "mantel-piece"
+        comfort 2
+    }
+
+    recipe "make-billet-frame" {
+        craft "carpentry"
+        station "bench"
+        tier "rare"
+        makes "Billet Frame" qty=1
+        difficulty 840
+        minutes 270
+        fuel "wood" 972
+        fuel "fibre" 162
+        part "fittings" 1
+        key "Ear Billet" 1
+        in-book "Thread and Stave"
+    }
+
+    item "Leaper Spray Salve" {
+        rarity "rare"
+        kind "consumable"
+        buy-price 0
+        sell-price 0
+    }
+    remedy "Leaper Spray Salve" {
+        kind "salve"
+        condition "salved"
+        potency 1500
+    }
+
+    recipe "make-leaper-spray-salve" {
+        craft "mixing"
+        station "kitchen"
+        tier "rare"
+        makes "Leaper Spray Salve" qty=3
+        difficulty 840
+        minutes 90
+        ingredient "Gully Pepper" 2
+        ingredient-of "greens" 3
+        key "Lip Leaper Fin-Ray" 1
+        in-book "Pith and Pepper"
+    }
+
+    item "Claw-Hooked Brush Hook" {
+        rarity "epic"
+        kind "weapon"
+        weapon-type "billhook"
+        attack 118
+        per-plus 4
+        max-plus 28
+        durability 380
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-claw-hooked-brush-hook" {
+        craft "smithing"
+        station "forge"
+        tier "epic"
+        makes "Claw-Hooked Brush Hook" qty=1
+        difficulty 950
+        minutes 480
+        fuel "metal" 1296
+        fuel "wood" 215
+        part "haft" 1
+        part "grip" 1
+        key "Sarvan's Hooked Claw" 1
+        key "Deep Eel Skin" 1
+        in-book "The Hooked Claw"
+    }
 }
 
 battle {
@@ -245,6 +773,37 @@ battle {
             protection "fire" 1
         }
     }
+    equipment "ring-bound-maul" slot="main-hand" integrity=360 encumbrance=7 tags="able-to-parry" mirrors-item="Ring-Bound Maul" {
+        weapon family="hammer" power=34 channel="blunt" penetration=180 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=1
+    }
+    equipment "thread-strung-bow" slot="main-hand" integrity=360 encumbrance=6 tags="able-to-parry" mirrors-item="Thread-Strung Bow" {
+        weapon family="bow" power=34 channel="pierce" penetration=260 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=2
+    }
+    equipment "case-plated-jerkin" slot="torso" integrity=440 encumbrance=8 mirrors-item="Case-Plated Jerkin" {
+        armor layer=1 {
+            covers "torso" 574
+            covers "arm" 328
+            protection "slash" 9
+            protection "pierce" 8
+            protection "blunt" 10
+            protection "fire" 1
+        }
+    }
+    equipment "pad-soled-gaiters" slot="legs" integrity=410 encumbrance=4 mirrors-item="Pad-Soled Gaiters" {
+        armor layer=2 {
+            covers "leg" 840
+            protection "slash" 8
+            protection "pierce" 7
+            protection "blunt" 8
+            protection "fire" 2
+        }
+    }
+    equipment "claw-hooked-brush-hook" slot="main-hand" integrity=380 encumbrance=6 tags="able-to-parry" mirrors-item="Claw-Hooked Brush Hook" {
+        weapon family="billhook" power=37 channel="slash" penetration=230 reach=0 hands=1 block=4
+        modifier stat="accuracy" kind="flat" amount=4
+    }
 }
 
 text {
@@ -257,4 +816,9 @@ text {
     term "equipment" "moss-felt-cap" "Moss-Felt Cap"
     term "equipment" "pigskin-gloves" "Pigskin Gloves"
     term "equipment" "collared-pigskin-cap" "Collared Pigskin Cap"
+    term "equipment" "ring-bound-maul" "Ring-Bound Maul"
+    term "equipment" "thread-strung-bow" "Thread-Strung Bow"
+    term "equipment" "case-plated-jerkin" "Case-Plated Jerkin"
+    term "equipment" "pad-soled-gaiters" "Pad-Soled Gaiters"
+    term "equipment" "claw-hooked-brush-hook" "Claw-Hooked Brush Hook"
 }

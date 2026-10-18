@@ -15,7 +15,7 @@
       "connects": [
         {
           "to": "the-groves",
-          "minutes": 50
+          "minutes": 70
         }
       ],
       "encounters": [
@@ -61,15 +61,15 @@
       "connects": [
         {
           "to": "fern-lip",
-          "minutes": 50
+          "minutes": 70
         },
         {
           "to": "long-gully",
-          "minutes": 45
+          "minutes": 60
         },
         {
           "to": "floorless",
-          "minutes": 40
+          "minutes": 70
         }
       ],
       "encounters": [
@@ -115,11 +115,11 @@
       "connects": [
         {
           "to": "underfern",
-          "minutes": 35
+          "minutes": 80
         },
         {
           "to": "old-cuttings",
-          "minutes": 40
+          "minutes": 90
         }
       ],
       "encounters": [
@@ -169,7 +169,7 @@
         },
         {
           "to": "the-groves",
-          "minutes": 45
+          "minutes": 60
         }
       ],
       "encounters": [
@@ -269,11 +269,11 @@
       "connects": [
         {
           "to": "long-ridge",
-          "minutes": 40
+          "minutes": 90
         },
         {
           "to": "floorless",
-          "minutes": 35
+          "minutes": 80
         }
       ],
       "encounters": [

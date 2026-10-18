@@ -1,0 +1,362 @@
+world {
+
+    item "Fern Pith" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 160
+        sell-price 40
+    }
+
+    ingredient "Fern Pith" {
+        group "grain"
+        from how="shop" id="underfern-grocer"
+        raw-risk "food-poisoned"
+    }
+
+    item "Pig Lard" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 140
+        sell-price 35
+    }
+
+    ingredient "Pig Lard" {
+        group "spice"
+        from how="quest" id="resin-cups-for-the-yards"
+    }
+
+    item "Butt Grub Bait" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 486
+        sell-price 121
+    }
+
+    ingredient "Butt Grub Bait" {
+        group "bait"
+        from how="shop" id="underfern-general"
+    }
+
+    item "Spray Midge Bait" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 486
+        sell-price 121
+    }
+
+    ingredient "Spray Midge Bait" {
+        group "bait"
+        from how="forage" id="The Fern Lip"
+        raw-risk "food-poisoned"
+    }
+
+    item "Stream Leech Bait" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 486
+        sell-price 121
+    }
+
+    ingredient "Stream Leech Bait" {
+        group "bait"
+        from how="drop" id="Stream Leech"
+        raw-risk "food-poisoned"
+    }
+
+    recipe "pith-cake-in-bark" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Pith Cake in Bark" qty=1
+        difficulty 470
+        minutes 70
+        ingredient "Fern Pith" 3
+        ingredient "Pig Lard" 1
+        ingredient "Salt" 1
+        servings 4
+        in-book "The Ear Board"
+    }
+
+    recipe "cedar-smoked-eel" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Cedar-Smoked Eel" qty=1
+        difficulty 468
+        minutes 60
+        ingredient "Amber Eel" 2
+        ingredient "Salt" 1
+        servings 3
+        in-book "The Ear Board"
+    }
+
+    item "Pith Broth" {
+        rarity "common"
+        kind "food"
+        buy-price 6700
+        sell-price 1675
+    }
+
+    dish "Pith Broth" {
+        savour "grain"
+        price 6700
+    }
+
+    recipe "pith-broth" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Pith Broth" qty=1
+        difficulty 462
+        minutes 60
+        ingredient "Fern Pith" 2
+        ingredient "Gully Pepper" 1
+        ingredient "Salt" 1
+        servings 4
+        in-book "The Ear Board"
+    }
+
+    item "Croziers with Pepper Leaf" {
+        rarity "common"
+        kind "food"
+        buy-price 6600
+        sell-price 1650
+    }
+
+    dish "Croziers with Pepper Leaf" {
+        savour "greens"
+        price 6600
+    }
+
+    recipe "croziers-with-pepper-leaf" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Croziers with Pepper Leaf" qty=1
+        difficulty 466
+        minutes 80
+        ingredient "Gully Crozier" 3
+        ingredient "Gully Pepper" 1
+        ingredient "Salt" 1
+        step "boil"
+        servings 3
+        in-book "The Ear Board"
+    }
+
+    item "Hare in Bark" {
+        rarity "common"
+        kind "food"
+        buy-price 6970
+        sell-price 1742
+    }
+
+    dish "Hare in Bark" {
+        savour "red-meat"
+        price 6970
+    }
+
+    recipe "hare-in-bark" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Hare in Bark" qty=1
+        difficulty 470
+        minutes 80
+        ingredient "Field Hare" 2
+        ingredient "Pig Lard" 1
+        ingredient "Turnips" 2
+        ingredient "Salt" 1
+        servings 3
+        in-book "The Ear Board"
+    }
+
+    item "Whitebait in Pith Crumb" {
+        rarity "common"
+        kind "food"
+        buy-price 6830
+        sell-price 1707
+    }
+
+    dish "Whitebait in Pith Crumb" {
+        savour "fish"
+        price 6830
+    }
+
+    recipe "whitebait-in-pith-crumb" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Whitebait in Pith Crumb" qty=1
+        difficulty 468
+        minutes 40
+        ingredient "Lip Whitebait" 3
+        ingredient "Fern Pith" 1
+        ingredient "Pig Lard" 1
+        ingredient "Salt" 1
+        servings 3
+        in-book "The Ear Board"
+    }
+
+    item "Climbers Fried in Lard" {
+        rarity "common"
+        kind "food"
+        buy-price 6700
+        sell-price 1675
+    }
+
+    dish "Climbers Fried in Lard" {
+        savour "fish"
+        price 6700
+    }
+
+    recipe "climbers-fried-in-lard" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Climbers Fried in Lard" qty=1
+        difficulty 462
+        minutes 40
+        ingredient "Spray Climber" 3
+        ingredient "Pig Lard" 1
+        ingredient "Salt" 1
+        servings 3
+        in-book "The Ear Board"
+    }
+
+    item "Blackfish in Bark" {
+        rarity "common"
+        kind "food"
+        buy-price 7060
+        sell-price 1765
+    }
+
+    dish "Blackfish in Bark" {
+        savour "fish"
+        price 7060
+    }
+
+    recipe "blackfish-in-bark" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Blackfish in Bark" qty=1
+        difficulty 468
+        minutes 70
+        ingredient "Gully Blackfish" 2
+        ingredient "Gully Pepper" 1
+        ingredient "Salt" 1
+        servings 3
+        in-book "The Ear Board"
+    }
+
+    item "Hen in Bark" {
+        rarity "uncommon"
+        kind "food"
+        buy-price 22155
+        sell-price 5538
+    }
+
+    dish "Hen in Bark" {
+        savour "red-meat"
+        price 22155
+    }
+
+    recipe "hen-in-bark" {
+        craft "cooking"
+        station "campfire"
+        tier "uncommon"
+        makes "Hen in Bark" qty=1
+        difficulty 650
+        minutes 50
+        ingredient "Game Bird" 2
+        ingredient "Gully Currant" 1
+        ingredient "Pig Lard" 1
+        ingredient "Salt" 1
+        servings 3
+        in-book "The Ear Board"
+    }
+
+    item "Pig on the Spit" {
+        rarity "rare"
+        kind "food"
+        buy-price 35247
+        sell-price 8811
+    }
+
+    dish "Pig on the Spit" {
+        savour "red-meat"
+        price 35247
+    }
+
+    recipe "pig-on-the-spit" {
+        craft "cooking"
+        station "campfire"
+        tier "rare"
+        makes "Pig on the Spit" qty=1
+        difficulty 838
+        minutes 90
+        ingredient "Wild Pork" 3
+        ingredient "Gully Pepper" 1
+        ingredient "Pig Lard" 1
+        ingredient "Salt" 1
+        servings 8
+        in-book "The Ear Board"
+    }
+
+    item "The Sweeper's Table" {
+        rarity "epic"
+        kind "food"
+        buy-price 35247
+        sell-price 8811
+    }
+
+    dish "The Sweeper's Table" {
+        savour "fish"
+        price 35247
+    }
+
+    recipe "the-sweepers-table" {
+        craft "cooking"
+        station "kitchen"
+        tier "epic"
+        makes "The Sweeper's Table" qty=1
+        difficulty 950
+        minutes 100
+        ingredient "The Deep Eel" 1
+        ingredient "The Lip Leaper" 1
+        ingredient "Wild Pork" 3
+        ingredient "Gully Crozier" 2
+        ingredient "Fern Pith" 3
+        ingredient "Gully Pepper" 2
+        step "boil"
+        servings 12
+        in-book "The Ear Board"
+    }
+
+    recipe "sour-pith-beer" {
+        craft "mixing"
+        station "cellar"
+        tier "uncommon"
+        makes "Sour Pith Beer" qty=1
+        difficulty 640
+        minutes 60
+        ingredient "Fern Pith" 4
+        ingredient "Gully Currant" 2
+        batch-days 8
+        ages #true
+        needs-cask #true
+        in-book "Pith and Pepper"
+    }
+
+    recipe "boiled-seep" {
+        craft "mixing"
+        station "kitchen"
+        tier "common"
+        makes "Boiled Seep" qty=1
+        difficulty 452
+        minutes 25
+        ingredient "Gully Pepper" 1
+        in-book "Pith and Pepper"
+    }
+
+}

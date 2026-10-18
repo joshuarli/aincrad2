@@ -32,6 +32,7 @@ dwelling "The Paling House" {
     comfort 3
     feature "kitchen"
     feature "bench"
+    feature "garden"
     furnish-slots 6
     describe "A house of split slabs on stump piers at the end of the street, its roof a double course of cedar shakes weighted with poles, with a hearth of clay and a long bench under the eaves where the owner's wedges are laid out to be pointed."
     drawback "The piers are re-set each wet spell because the clay drowns a sill, and the floor is levelled again with wedges every time."
@@ -47,6 +48,7 @@ dwelling "The Landing Yard House" {
     feature "cellar"
     feature "bench"
     feature "view"
+    feature "garden"
     furnish-slots 8
     describe "The oldest house on the Landing, its slab walls two courses thick and its piers of whole cedar butts, with a cellar dug into the clay bank, a kitchen on a hearth of clay bricks, a bench in the window that looks down the street to the great stump, and a yard behind it for the owner's riving."
     drawback "The yard backs on the stump of the first cedar felled on the Landing, and on one morning of the year the whole street crowds into it to hear a wedge struck."

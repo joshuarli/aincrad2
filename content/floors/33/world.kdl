@@ -134,7 +134,7 @@ location "The Bell" {
 edge "floor-33-route-0" {
     from "The Fern Lip"
     to "The Groves"
-    minutes 50
+    minutes 70
     hidden #false
     encounter-rate 0
 }
@@ -142,7 +142,7 @@ edge "floor-33-route-0" {
 edge "floor-33-route-1" {
     from "The Long Gully"
     to "The Groves"
-    minutes 45
+    minutes 60
     hidden #false
     encounter-rate 0
 }
@@ -150,7 +150,7 @@ edge "floor-33-route-1" {
 edge "floor-33-route-2" {
     from "Floorless"
     to "The Groves"
-    minutes 40
+    minutes 70
     hidden #false
     encounter-rate 0
 }
@@ -158,7 +158,7 @@ edge "floor-33-route-2" {
 edge "floor-33-route-3" {
     from "The Long Ridge"
     to "Underfern"
-    minutes 35
+    minutes 80
     hidden #false
     encounter-rate 0
 }
@@ -166,7 +166,7 @@ edge "floor-33-route-3" {
 edge "floor-33-route-4" {
     from "The Long Ridge"
     to "Old Cuttings"
-    minutes 40
+    minutes 90
     hidden #false
     encounter-rate 0
 }
@@ -198,7 +198,7 @@ edge "floor-33-labyrinth-door" {
 edge "floor-33-route-7" {
     from "Floorless"
     to "Old Cuttings"
-    minutes 35
+    minutes 80
     hidden #false
     encounter-rate 0
 }

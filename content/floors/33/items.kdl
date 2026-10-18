@@ -191,6 +191,7 @@ world {
     dish "Cedar-Smoked Eel" {
         savour "fish"
         price 7003
+        keeps #true
     }
 
     item "Sour Pith Beer" {

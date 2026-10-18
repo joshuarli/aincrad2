@@ -1002,3 +1002,20 @@ Fell Char	fish	30	safe-raw				Safe raw; no species-specific raw hazard beyond th
 The Sail Fin	fish	30	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
 The Blind Char	fish	30	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
 Winter Burbot	fish	30	dangerous-unless-prepared	violent-sickness	400	dress	Burbot liver and roe sicken violently and are cut out and thrown away before the fish is cooked.
+Fern Pith	grain	33	dangerous-unless-prepared	food-poisoned		cook-through	Raw fern pith gripes the gut and is baked through before it is eaten.
+Pig Lard	spice	33	safe-raw				Safe raw; analogue: rendered lard
+Butt Grub Bait	bait	33	safe-raw				Safe raw; analogue: grub bait
+Spray Midge Bait	bait	33	dangerous-unless-prepared	food-poisoned		cook-through	Midge larvae scooped from the spray moss carry gut germs raw, and the bait is not eaten before it is cooked.
+Stream Leech Bait	bait	33	dangerous-unless-prepared	food-poisoned		cook-through	Stream leech flesh is thick with the blood it drank and carries the germs of whatever it drank from, and it is cooked before it is eaten.
+Gully Crozier	greens	33	dangerous-unless-prepared	food-poisoned		boil	A raw crozier carries a bitter poison that the first water of the pot takes out, so it is boiled twice with the first water poured off.
+Yard Bracken	greens	33	poisonous-raw	violent-sickness		none	Yard bracken is the look-alike of the crozier, with a poison that survives the pot, and it sickens violently whoever swallows it, raw or boiled.
+Gully Pepper	spice	33	safe-raw				Safe raw; analogue: pepper leaf
+Mock Pepper	spice	33	poisonous-raw	poisoning		none	Mock pepper has the pepper's leaf and berry and a poison no cooking spoils, and it poisons whoever eats it, raw or cooked.
+Pepper Berry	spice	33	safe-raw				Safe raw; analogue: pepper berry
+Gully Currant	fruit	33	safe-raw				Safe raw; analogue: currant
+Spray Climber	fish	33	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Lip Whitebait	fish	33	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+The Deep Eel	fish	33	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+The Lip Leaper	fish	33	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Gully Blackfish	fish	33	dangerous-unless-prepared	food-poisoned	450	cook-through	A raw blackfish carries a gut parasite from the stones of the runs and is cooked through.
+Amber Eel	fish	33	dangerous-unless-prepared	violent-sickness	400	cook-through	Raw eel blood sickens violently, and the eel is cooked through.

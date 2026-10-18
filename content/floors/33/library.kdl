@@ -1,0 +1,177 @@
+pack "world"
+
+item "Pine and Cedar Work" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 14780
+    sell-price 3695
+}
+book "Pine and Cedar Work" {
+    craft "carpentry"
+    teaches "shape-stream-pine-haft"
+    teaches "make-pine-hafted-spear"
+    teaches "make-bark-handled-cane-knife"
+    teaches "make-cedar-backed-bow"
+    teaches "make-cedar-slab-table"
+    teaches "make-pine-hook-rod"
+    min-proficiency 0
+    from how="shop" id="underfern-general"
+    price 14780
+}
+
+item "Wedge and Froe" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 21100
+    sell-price 5275
+}
+book "Wedge and Froe" {
+    craft "smithing"
+    teaches "fit-steel-fittings"
+    teaches "make-cedar-bolt-maul"
+    teaches "make-wedge-backed-hand-axe"
+    teaches "make-resin-cup-lamp"
+    min-proficiency 0
+    from how="shop" id="underfern-general"
+    price 21100
+}
+
+item "Bark Cloth and Moss Felt" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 14780
+    sell-price 3695
+}
+book "Bark Cloth and Moss Felt" {
+    craft "tailoring"
+    teaches "make-bark-cloth-jerkin"
+    teaches "make-moss-felt-cap"
+    teaches "make-pigskin-gloves"
+    teaches "make-collared-pigskin-cap"
+    min-proficiency 0
+    from how="shop" id="underfern-general"
+    price 14780
+}
+
+item "The Ear Board" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 12663
+    sell-price 3165
+}
+book "The Ear Board" {
+    craft "cooking"
+    teaches "pith-cake-in-bark"
+    teaches "cedar-smoked-eel"
+    teaches "pith-broth"
+    teaches "croziers-with-pepper-leaf"
+    teaches "hare-in-bark"
+    teaches "whitebait-in-pith-crumb"
+    teaches "climbers-fried-in-lard"
+    teaches "blackfish-in-bark"
+    teaches "hen-in-bark"
+    teaches "pig-on-the-spit"
+    teaches "the-sweepers-table"
+    min-proficiency 0
+    from how="shop" id="underfern-general"
+    price 12663
+}
+
+item "Pith and Pepper" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 14770
+    sell-price 3692
+}
+book "Pith and Pepper" {
+    craft "mixing"
+    teaches "sour-pith-beer"
+    teaches "boiled-seep"
+    teaches "make-leaper-spray-salve"
+    min-proficiency 0
+    from how="shop" id="underfern-general"
+    price 14770
+}
+
+item "The Heads and the Lip" {
+    rarity "common"
+    kind "book"
+    buy-price 8450
+    sell-price 2112
+}
+book "The Heads and the Lip" {
+    fact "The Heads is in The Stump and begins a fresh day with eighty catches."
+    fact "Amber eel takes butt grub bait between hours 19 and 5, and gully blackfish is taken only by an angler who knows the pools."
+    fact "The Deep Eel takes stream leech bait in the rain between hours 21 and 3."
+    fact "The Long Water is in The Long Gully and begins a fresh day with one hundred catches."
+    fact "Spray climber takes any bait at any hour, and gully blackfish is taken only by an angler who knows the stones."
+    fact "The Lip Pool is in The Fern Lip and begins a fresh day with ninety catches."
+    fact "Lip whitebait takes any bait between hours 5 and 9, and spray climber is taken only by an angler who knows the pool."
+    fact "The Lip Leaper takes spray midge bait under a clear sky between hours 5 and 7."
+    fact "Neither The Deep Eel nor The Lip Leaper can be held on any rod but the Stream-Pine Rod."
+    fact "Yard hare lies out on The Long Ridge all year, and fern hen keeps to The Groves in autumn at first light."
+    fact "Gully pig roots on The Long Ridge at dusk, all year, and only a boar spear takes it."
+    min-proficiency 0
+    from how="shop" id="underfern-general"
+    price 8450
+}
+
+item "The Ringed Maul" {
+    rarity "rare"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+book "The Ringed Maul" {
+    craft "smithing"
+    teaches "make-ring-bound-maul"
+    min-proficiency 760
+    from how="chest" id="buttress-vaults-dry-vault-box"
+    copies 2
+}
+
+item "Plate and Pad" {
+    rarity "rare"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+book "Plate and Pad" {
+    craft "tailoring"
+    teaches "make-case-plated-jerkin"
+    teaches "make-pad-soled-gaiters"
+    min-proficiency 760
+    from how="chest" id="fern-lip-rail-box"
+    copies 1
+}
+
+item "Thread and Stave" {
+    rarity "rare"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+book "Thread and Stave" {
+    craft "carpentry"
+    teaches "make-thread-strung-bow"
+    teaches "make-stream-pine-rod"
+    teaches "make-wedge-rack"
+    teaches "make-billet-frame"
+    min-proficiency 760
+    from how="quest" id="salt-for-the-grooves"
+}
+
+item "The Hooked Claw" {
+    rarity "epic"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+book "The Hooked Claw" {
+    craft "smithing"
+    teaches "make-claw-hooked-brush-hook"
+    min-proficiency 890
+    from how="find" id="The Bore"
+    copies 1
+}
+

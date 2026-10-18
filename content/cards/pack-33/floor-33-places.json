@@ -38,7 +38,9 @@
         }
       ],
       "encounters_per_hour": 2,
-      "chests": [],
+      "chests": [
+        "buttress-vaults-dry-vault-box"
+      ],
       "holds": "The way on is the one vault from which a thread of water runs out across the flags, since the stair above is wet and the rest are dry."
     },
     {
@@ -84,7 +86,9 @@
         }
       ],
       "encounters_per_hour": 2,
-      "chests": [],
+      "chests": [
+        "borer-galleries-square-passage-box"
+      ],
       "holds": "The way on is the one passage that is square, since a borer bores round and a stair is cut."
     },
     {

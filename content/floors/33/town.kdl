@@ -8,6 +8,9 @@ floor-life "33" {
     weather "wind" 110
     weather-note "Wet is not weather under this roof, which drips at the core all year; the weather is the draught in the gullies. It lifts a fog out of every gully mouth by midday, it turns the litter to a moving floor after rain and every bolt of a track to soap, and on the still days of the warm weeks, when the brushing of the fronds stops, a brown dust comes down on the lip woods."
     scarce "wood"
+    tempering-key "Great Fern Leech's Sucker Ring"
+    tempering-key "Sarvan's Hooked Claw"
+    tempering-key "Torrent Frog's Sucker Pad"
 }
 
 location "Underfern" {
@@ -90,6 +93,10 @@ vendor "underfern-grocer" {
     smith #false
     stock "Flour" price=30
     stock "Salt" price=39
+    stock "Fern Pith" price=160
+    stock "Gully Pepper" price=18
+    stock "Gully Pepper Cuttings" price=6
+    stock "Gully Currant Cuttings" price=5
     stock "Hoops and Hinges" price=180
     stock "Straight Seams" price=180
     stock "The Joiner's Rule" price=220
@@ -115,6 +122,13 @@ vendor "underfern-general" {
     stock "Wire Snare" price=30
     stock "Hunting Bow" price=140
     stock "Boar Spear" price=160
+    stock "Butt Grub Bait" price=486
+    stock "Pine and Cedar Work" price=14780
+    stock "Wedge and Froe" price=21100
+    stock "Bark Cloth and Moss Felt" price=14780
+    stock "The Ear Board" price=12663
+    stock "Pith and Pepper" price=14770
+    stock "The Heads and the Lip" price=8450
 }
 
 vendor "underfern-apothecary" {
@@ -135,10 +149,56 @@ vendor "floorless-grocer" {
     smith #false
     stock "Flour" price=32
     stock "Salt" price=42
+    stock "Fern Pith" price=160
+    stock "Gully Pepper" price=18
+    stock "Gully Pepper Cuttings" price=6
+    stock "Gully Currant Cuttings" price=5
     stock "Hoops and Hinges" price=180
     stock "Straight Seams" price=180
     stock "The Joiner's Rule" price=220
     stock "The Common Pot" price=150
     stock "Small Beer and Better" price=200
     stock "On Keeping House" price=60
+}
+
+vista "Gold Along the Lip" {
+    location "The Fern Lip"
+    describe "At first light the sun comes level along the rim and takes the spray off the fall, and the mist climbs past the rail and carries the light up with it, so that whoever stands at the worn stump is wet through and gold at once. Below the brink there is a white floor of cloud with nothing in it to the edge of sight."
+    best-at "dawn"
+}
+
+vista "Fires at Both Ends" {
+    location "Old Cuttings"
+    describe "At dusk the two fly-fires of Floorless are lit, one at each end of the camp, and from the stumps of the cut-over ridge the whole row of log platforms shows between them as a line of dark rounds over the green roof of the crowns, with the smoke of each fire leaning down the gully and out of sight."
+    best-at "dusk"
+}
+
+errand "billets-for-the-ear" {
+    title "Billets for the Ear"
+    giver "Underfern"
+    summary "The billets of the frame in the Ear hang on cords, and the cords wear through at the knots and drop a note; the keeper twists his own from spider silk, which holds a wet knot, and pads the head of the glut with the skin of a coiler so that it does not crack a billet. He pays in coin and in a billet from the frame's first set, cut by a splitter who could hear it."
+    needs "Catch Spider Silk" 6
+    needs "Frond Constrictor Skin" 3
+    reward-key "Ear Billet"
+    reward-col 8500
+}
+
+errand "salt-for-the-grooves" {
+    title "Salt for the Grooves"
+    giver "Floorless"
+    summary "The groove at the foot of every rail and post of the camp is salt, and the salt is the dearest on the floor, bought with hides carried down the stair; the keeper of the jar pays for the skins of vipers and of the frogs of the runs, which go down to Skyless in the next load, and with the coin comes a book that nobody on the platforms can read to the end."
+    needs "Gully Viper Skin" 6
+    needs "Torrent Frog Skin" 4
+    reward-book "Thread and Stave"
+    reward-col 9300
+}
+
+errand "resin-cups-for-the-yards" {
+    title "Resin Cups for the Yards"
+    giver "Underfern"
+    summary "Every yard lights its resin cups at dusk, and the cup-maker burns cut resin with lard in a clay cup on a wick of felt from the stair beams, with husks ground into the clay to keep it from cracking in the heat. He pays for the felt and the husks in coin and in a crock of lard."
+    needs "Beam Conk Felt" 6
+    needs "Splinter Centipede Husk" 5
+    reward-ingredient "Pig Lard"
+    reward-col 7900
 }
