@@ -54,18 +54,6 @@ item "Crook Fern Crowns" {
     sell-price 1
 }
 
-item "Bank Currant" {
-    rarity "common"
-    kind "ingredient"
-    buy-price 7
-    sell-price 1
-}
-
-ingredient "Bank Currant" {
-    group "fruit"
-    from how="garden"
-}
-
 item "Bank Pepper" {
     rarity "common"
     kind "ingredient"
@@ -88,6 +76,8 @@ item "Crook Fern" {
 ingredient "Crook Fern" {
     group "greens"
     from how="garden"
+    raw-risk "food-poisoned"
+    prepare "boil"
 }
 
 crop "Bank Currant" {
@@ -100,6 +90,7 @@ crop "Bank Currant" {
     season "winter" yield=200
     thirst 5
     blight 4
+    stray "Bank Tutu" chance=120
 }
 
 crop "Bank Pepper" {

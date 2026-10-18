@@ -1,0 +1,121 @@
+pack "world"
+
+item "Bank Currant" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+item "Bank Tutu" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Bank Currant" {
+    group "fruit"
+    from how="forage" id="The Berry Belt"
+}
+
+ingredient "Bank Tutu" {
+    group "fruit"
+    from how="forage" id="The Berry Belt"
+    raw-risk "poisoning"
+}
+
+find "Bank Currant" {
+    location "The Berry Belt"
+    hours 6 18
+    rule "lifts-table" condition="in-good-spirits"
+    look-alike "Bank Tutu" cooked-as="Tutu Stewed in Fat" difficulty=580 chance=350 harm="poisoning" trained="Bank Currant hangs its black berries in loose sprays from a shrub with a leaf like a hand; Bank Tutu bears black berries in sprays just as loose, from a shrub whose leaf is longer and glossier, and every berry holds a seed that is not to be bitten."
+}
+
+find "Cliff Berry" {
+    location "The Berry Belt"
+    hours 5 17
+    rule "eases-homesick"
+}
+
+find "Stalk Fruit" {
+    location "The Fern Flats"
+    hours 6 18
+    rule "fills-more" amount=3
+}
+
+find "Stalk Tip" {
+    location "The Fern Flats"
+    hours 0 23
+    rule "wakes" amount=180 condition="alert"
+}
+
+item "Tutu Stewed in Fat" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Tutu Stewed in Fat" {
+    savour "sweet"
+    price 18
+}
+
+recipe "tutu-stewed-in-fat" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Tutu Stewed in Fat" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Bank Tutu" 3
+    ingredient "Bird Fat" 1
+    servings 2
+}
+
+fare-rule "Root Cake" {
+    rule "fills-more" amount=3
+}
+
+fare-rule "Pigeon in the Hot Stones" {
+    rule "warms" amount=240 condition="warmed-through"
+}
+
+creature-taste "Fern Runner" {
+    loves "Stalk Fruit" does="stops-to-eat"
+    hates "Vinegar" does="driven-off"
+    note "A flock of runners will stop in the open for stalk fruit rolled ahead of them and put their heads down to it, and the party can go by. Vinegar poured on the track turns the flock off it and into the fern."
+}
+
+creature-taste "Boom Bird" {
+    loves "Fern Root" does="stops-to-eat"
+    hates "Black Pepper" does="driven-off"
+    note "A bird in its bowl will let go of a watch for a boiled root laid on the rim, and dig at it with the bowl's edge between itself and the party. Pepper in the air of the bowl sends it out of the Old Ground."
+}
+
+creature-taste "Gaunt Strider" {
+    loves "Runner Meat" does="leaves-fight"
+    hates "Vinegar" does="driven-off"
+    note "A pair of striders will leave the party they are following for runner meat thrown down the track, and take it off between them. Vinegar on the ground turns the pair away along their own line of prints."
+}
+
+creature-taste "Floor Bat" {
+    loves "Cliff Berry" does="leaves-fight"
+    hates "Black Pepper" does="driven-off"
+    note "The bats of the litter go after a soft Cliff Berry split on the ground and leave the ankles they were at. Pepper in the air of the litter sends them under the leaves."
+}
+
+creature-taste "Glow Spider" {
+    loves "Midge Grub Bait" does="stops-to-eat"
+    hates "Vinegar" does="driven-off"
+    note "A spider in its mouth will come down a thread for a grub of midge bait held out on a stick, and the lights stop their beat while she takes it. Vinegar splashed along the roof of the opening sends her up among her threads."
+}
+
+gift-rule "Cliff Berry" {
+    welcome "longing" 0
+}
+
+gift-rule "Bank Tutu" {
+    slight "sociability" 0
+}

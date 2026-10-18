@@ -1,0 +1,185 @@
+pack "world"
+
+item "Pine and Frond" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 109000
+    sell-price 27250
+}
+
+book "Pine and Frond" {
+    craft "carpentry"
+    teaches "shape-fern-haft"
+    teaches "make-fern-trunk-staff"
+    teaches "make-hen-pluckers-knife"
+    teaches "make-pine-slab-table"
+    teaches "make-run-line-rod"
+    min-proficiency 0
+    from how="shop" id="ruhtara-general"
+    price 109000
+}
+
+item "Steel Up the Stair" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 155000
+    sell-price 38750
+}
+
+book "Steel Up the Stair" {
+    craft "smithing"
+    teaches "fit-stair-steel-fittings"
+    teaches "make-pine-shaft-spear"
+    teaches "make-stalk-pine-mallet"
+    teaches "make-flax-bound-hatchet"
+    teaches "make-bird-fat-lamp"
+    min-proficiency 0
+    from how="shop" id="ruhtara-general"
+    price 155000
+}
+
+item "Flax and Plume" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 109000
+    sell-price 27250
+}
+
+book "Flax and Plume" {
+    craft "tailoring"
+    teaches "make-fat-greased-flax-coat"
+    teaches "make-quilted-fern-fibre-cap"
+    teaches "make-shank-scale-bracers"
+    teaches "make-woven-stalk-bark-round"
+    min-proficiency 0
+    from how="shop" id="ruhtara-general"
+    price 109000
+}
+
+item "The Trough Board" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 93000
+    sell-price 23250
+}
+
+book "The Trough Board" {
+    craft "cooking"
+    teaches "potted-hen"
+    teaches "root-cake"
+    teaches "crook-fern-with-a-bone"
+    teaches "fern-heart-with-pepper-leaf"
+    teaches "pigeon-in-the-hot-stones"
+    teaches "currants-stewed-in-fat"
+    min-proficiency 0
+    from how="shop" id="ruhtara-general"
+    price 93000
+}
+
+item "Pine Tea and Currant" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 109000
+    sell-price 27250
+}
+
+book "Pine Tea and Currant" {
+    craft "mixing"
+    teaches "pine-tip-tea"
+    teaches "currant-wine"
+    teaches "make-gill-thread-salve"
+    min-proficiency 0
+    from how="shop" id="ruhtara-general"
+    price 109000
+}
+
+item "Shank and Claw" {
+    rarity "rare"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+
+book "Shank and Claw" {
+    craft "smithing"
+    teaches "make-strider-claw-hatchet"
+    teaches "make-falcon-talon-skinner"
+    teaches "make-boom-sac-mace"
+    teaches "make-pale-bead-lamp"
+    min-proficiency 760
+    from how="chest" id="the-fern-flats-fallen-pine-cache"
+    copies 2
+}
+
+item "Scale and Wing" {
+    rarity "rare"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+
+book "Scale and Wing" {
+    craft "tailoring"
+    teaches "make-shank-scale-jerkin"
+    teaches "make-wing-skin-bracers"
+    teaches "make-crested-hide-cap"
+    teaches "make-salt-glass-scale-round"
+    min-proficiency 760
+    from how="chest" id="the-berry-belt-roots-cache"
+    copies 1
+}
+
+item "Pole and Noose" {
+    rarity "rare"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+
+book "Pole and Noose" {
+    craft "carpentry"
+    teaches "make-quill-banded-bird-pole"
+    teaches "make-legend-line-rod"
+    teaches "make-warm-root-table"
+    teaches "make-tread-board-counter"
+    teaches "make-cloak-pole-rack"
+    min-proficiency 760
+    from how="quest" id="skins-for-the-render-house"
+}
+
+item "The Spool and the Light" {
+    rarity "epic"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+
+book "The Spool and the Light" {
+    craft "carpentry"
+    teaches "make-lamp-thread-staff"
+    min-proficiency 890
+    from how="find" id="The Lamp Dome"
+    copies 1
+}
+
+item "Run, Pool and Hall" {
+    rarity "common"
+    kind "book"
+    buy-price 61500
+    sell-price 15375
+}
+
+book "Run, Pool and Hall" {
+    fact "The Fall Run is in Ruhtara and begins a fresh day with one hundred and ten catches."
+    fact "Run smelt shoals at the surface where the midges come down, and run bully lies under the stones for an angler who knows the water."
+    fact "The Gold Smelt takes cooked root bait in windy weather between hours 5 and 8."
+    fact "The Welling Pool is in The Star Mouths and begins a fresh day with seventy catches."
+    fact "Mouth minnow feeds on the midges that come down from the cave, and mouth eel is taken on midge grub bait."
+    fact "The Hall Water is in The Root Colonnade and begins a fresh day with sixty catches."
+    fact "The Lamp Whitefin takes midge grub bait under an overcast sky between hours 21 and 23."
+    fact "Neither The Gold Smelt nor The Lamp Whitefin can be held on any rod but the Legend-Line Rod."
+    fact "Moss hen and bush pigeon are stalked on The Fern Flats, the pigeon in the stalk weeks only."
+    min-proficiency 0
+    from how="shop" id="ruhtara-general"
+    price 61500
+}

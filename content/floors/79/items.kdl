@@ -146,6 +146,7 @@ world {
     dish "Potted Hen" {
         savour "fish"
         price 63400
+        keeps #true
     }
 
     item "Pine-Tip Tea" {

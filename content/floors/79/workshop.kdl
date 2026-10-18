@@ -177,6 +177,794 @@ world {
         buy-price 0
         sell-price 0
     }
+
+    item "Fern Runner's Shank-Scale" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Fern Runner's Shank-Scale" {
+        from how="drop" id="Fern Runner"
+        harvest part="right-leg" state="broken"
+        chance 300
+    }
+
+    item "Boom Bird's Quill" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Boom Bird's Quill" {
+        from how="drop" id="Boom Bird"
+        harvest part="neck" state="broken"
+        chance 300
+    }
+
+    item "Gaunt Strider's Claw" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Gaunt Strider's Claw" {
+        from how="drop" id="Gaunt Strider"
+        harvest part="left-leg" state="broken"
+        chance 300
+    }
+
+    item "Fern Falcon's Talon" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Fern Falcon's Talon" {
+        from how="drop" id="Fern Falcon"
+        harvest part="legs" state="broken"
+        chance 300
+    }
+
+    item "Floor Bat's Wing-Skin" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Floor Bat's Wing-Skin" {
+        from how="drop" id="Floor Bat"
+        harvest part="left-wing" state="broken"
+        chance 300
+    }
+
+    item "Glow Spider's Bead" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Glow Spider's Bead" {
+        from how="drop" id="Glow Spider"
+        harvest part="abdomen" state="broken"
+        chance 300
+    }
+
+    item "Fern Tuatara's Crest" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Fern Tuatara's Crest" {
+        from how="drop" id="Fern Tuatara"
+        harvest part="body" state="broken"
+        chance 300
+    }
+
+    item "Stair Iguana's Salt-Glass Scale" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Stair Iguana's Salt-Glass Scale" {
+        from how="drop" id="Stair Iguana"
+        harvest part="tail" state="broken"
+        chance 300
+    }
+
+    key "Old Boomer's Sac" {
+        from how="boss-part" id="Old Boomer"
+        harvest part="neck" state="broken"
+        chance 1000
+    }
+
+    key "The Lamp Mother's Spool" {
+        from how="boss-part" id="The Lamp Mother"
+        harvest part="spinnerets" state="broken"
+        chance 1000
+    }
+
+    item "Gold Smelt's Gill-Thread" {
+        rarity "epic"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Gold Smelt's Gill-Thread" {
+        from how="fish" id="The Fall Run"
+        chance 1000
+    }
+
+    item "Lamp Whitefin's Mouth-Light" {
+        rarity "epic"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Lamp Whitefin's Mouth-Light" {
+        from how="fish" id="The Hall Water"
+        chance 1000
+    }
+
+    item "Ringing Rail Pin" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Ringing Rail Pin" {
+        from how="chest" id="the-root-colonnade-ringing-rail-box"
+        chance 1000
+    }
+
+    item "Warm Rail Splinter" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Warm Rail Splinter" {
+        from how="chest" id="the-warm-flight-rail-box"
+        chance 1000
+    }
+
+    item "Green Tread Chip" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Green Tread Chip" {
+        from how="chest" id="the-lamp-stair-green-tread-box"
+        chance 1000
+    }
+
+    item "Loft Cloak Pole" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Loft Cloak Pole" {
+        from how="quest" id="feathers-for-the-cloak-loft"
+        chance 1000
+    }
+
+    recipe "shape-fern-haft" {
+        craft "carpentry"
+        station "bench"
+        tier "uncommon"
+        makes-part "haft" qty=1
+        difficulty 640
+        minutes 50
+        fuel "wood" 189
+        part "fittings" 1
+        in-book "Pine and Frond"
+    }
+
+    recipe "fit-stair-steel-fittings" {
+        craft "smithing"
+        station "forge"
+        tier "uncommon"
+        makes-part "fittings" qty=1
+        difficulty 640
+        minutes 60
+        fuel "metal" 283
+        in-book "Steel Up the Stair"
+    }
+
+    recipe "make-fern-trunk-staff" {
+        craft "carpentry"
+        station "bench"
+        tier "common"
+        makes "Fern-Trunk Staff" qty=1
+        difficulty 460
+        minutes 110
+        fuel "wood" 649
+        fuel "hide" 107
+        part "haft" 1
+        part "grip" 1
+        in-book "Pine and Frond"
+    }
+
+    recipe "make-hen-pluckers-knife" {
+        craft "carpentry"
+        station "bench"
+        tier "common"
+        makes "Hen-Plucker's Knife" qty=1
+        difficulty 460
+        minutes 110
+        fuel "bone" 640
+        fuel "fibre" 107
+        part "grip" 1
+        in-book "Pine and Frond"
+    }
+
+    recipe "make-pine-shaft-spear" {
+        craft "smithing"
+        station "forge"
+        tier "uncommon"
+        makes "Pine-Shaft Spear" qty=1
+        difficulty 640
+        minutes 160
+        fuel "metal" 760
+        fuel "bone" 214
+        part "grip" 1
+        in-book "Steel Up the Stair"
+    }
+
+    recipe "make-stalk-pine-mallet" {
+        craft "smithing"
+        station "forge"
+        tier "uncommon"
+        makes "Stalk-Pine Mallet" qty=1
+        difficulty 640
+        minutes 160
+        fuel "metal" 760
+        fuel "bone" 214
+        part "grip" 1
+        in-book "Steel Up the Stair"
+    }
+
+    recipe "make-flax-bound-hatchet" {
+        craft "smithing"
+        station "forge"
+        tier "uncommon"
+        makes "Flax-Bound Hatchet" qty=1
+        difficulty 640
+        minutes 160
+        fuel "metal" 760
+        fuel "bone" 214
+        part "grip" 1
+        in-book "Steel Up the Stair"
+    }
+
+    recipe "make-fat-greased-flax-coat" {
+        craft "tailoring"
+        station "curing-rack"
+        tier "common"
+        makes "Fat-Greased Flax Coat" qty=1
+        difficulty 460
+        minutes 110
+        fuel "fibre" 740
+        fuel "hide" 120
+        part "fittings" 1
+        in-book "Flax and Plume"
+    }
+
+    recipe "make-quilted-fern-fibre-cap" {
+        craft "tailoring"
+        station "loom"
+        tier "common"
+        makes "Quilted Fern-Fibre Cap" qty=1
+        difficulty 460
+        minutes 110
+        fuel "fibre" 440
+        fuel "hide" 120
+        in-book "Flax and Plume"
+    }
+
+    recipe "make-shank-scale-bracers" {
+        craft "tailoring"
+        station "loom"
+        tier "uncommon"
+        makes "Shank-Scale Bracers" qty=1
+        difficulty 640
+        minutes 160
+        fuel "hide" 700
+        fuel "fibre" 260
+        part "fittings" 1
+        in-book "Flax and Plume"
+    }
+
+    recipe "make-woven-stalk-bark-round" {
+        craft "tailoring"
+        station "loom"
+        tier "uncommon"
+        makes "Woven Stalk-Bark Round" qty=1
+        difficulty 640
+        minutes 160
+        fuel "fibre" 700
+        fuel "bone" 260
+        part "fittings" 1
+        in-book "Flax and Plume"
+    }
+
+    item "Pine-Slab Table" {
+        rarity "uncommon"
+        kind "furnishing"
+        buy-price 0
+        sell-price 0
+    }
+
+    furnishing "Pine-Slab Table" {
+        kind "table"
+        comfort 2
+    }
+
+    recipe "make-pine-slab-table" {
+        craft "carpentry"
+        station "bench"
+        tier "uncommon"
+        makes "Pine-Slab Table" qty=1
+        difficulty 640
+        minutes 160
+        fuel "wood" 823
+        fuel "fibre" 118
+        part "fittings" 1
+        in-book "Pine and Frond"
+    }
+
+    item "Bird-Fat Lamp" {
+        rarity "uncommon"
+        kind "furnishing"
+        buy-price 0
+        sell-price 0
+    }
+
+    furnishing "Bird-Fat Lamp" {
+        kind "lamp"
+        comfort 1
+    }
+
+    recipe "make-bird-fat-lamp" {
+        craft "smithing"
+        station "forge"
+        tier "uncommon"
+        makes "Bird-Fat Lamp" qty=1
+        difficulty 640
+        minutes 160
+        fuel "metal" 823
+        fuel "bone" 118
+        part "fittings" 1
+        in-book "Steel Up the Stair"
+    }
+
+    item "Run Line Rod" {
+        rarity "uncommon"
+        kind "tool"
+        buy-price 0
+        sell-price 0
+    }
+
+    tool "Run Line Rod" {
+        kind "rod"
+        grade-shift 0
+    }
+
+    recipe "make-run-line-rod" {
+        craft "carpentry"
+        station "bench"
+        tier "uncommon"
+        makes "Run Line Rod" qty=1
+        difficulty 640
+        minutes 160
+        fuel "wood" 614
+        fuel "fibre" 142
+        part "fittings" 1
+        in-book "Pine and Frond"
+    }
+
+    item "Strider-Claw Hatchet" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "hand-axe"
+        attack 110
+        per-plus 4
+        max-plus 26
+        durability 360
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-strider-claw-hatchet" {
+        craft "smithing"
+        station "forge"
+        tier "rare"
+        makes "Strider-Claw Hatchet" qty=1
+        difficulty 840
+        minutes 270
+        fuel "metal" 919
+        fuel "bone" 215
+        part "grip" 1
+        key "Gaunt Strider's Claw" 1
+        in-book "Shank and Claw"
+    }
+
+    item "Falcon-Talon Skinner" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "knife"
+        attack 110
+        per-plus 4
+        max-plus 26
+        durability 360
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-falcon-talon-skinner" {
+        craft "smithing"
+        station "forge"
+        tier "rare"
+        makes "Falcon-Talon Skinner" qty=1
+        difficulty 840
+        minutes 270
+        fuel "metal" 919
+        fuel "bone" 215
+        part "grip" 1
+        key "Fern Falcon's Talon" 1
+        in-book "Shank and Claw"
+    }
+
+    item "Boom-Sac Mace" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "mace"
+        attack 110
+        per-plus 4
+        max-plus 26
+        durability 360
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-boom-sac-mace" {
+        craft "smithing"
+        station "forge"
+        tier "rare"
+        makes "Boom-Sac Mace" qty=1
+        difficulty 840
+        minutes 270
+        fuel "metal" 919
+        fuel "bone" 215
+        part "grip" 1
+        key "Old Boomer's Sac" 1
+        in-book "Shank and Claw"
+    }
+
+    item "Pale-Bead Lamp" {
+        rarity "rare"
+        kind "furnishing"
+        buy-price 0
+        sell-price 0
+    }
+
+    furnishing "Pale-Bead Lamp" {
+        kind "lamp"
+        comfort 2
+    }
+
+    recipe "make-pale-bead-lamp" {
+        craft "smithing"
+        station "forge"
+        tier "rare"
+        makes "Pale-Bead Lamp" qty=1
+        difficulty 840
+        minutes 270
+        fuel "metal" 972
+        fuel "bone" 162
+        part "fittings" 1
+        key "Glow Spider's Bead" 1
+        in-book "Shank and Claw"
+    }
+
+    item "Shank-Scale Jerkin" {
+        rarity "rare"
+        kind "armor"
+        armor-slot "torso"
+        defense 34
+        durability 440
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-shank-scale-jerkin" {
+        craft "tailoring"
+        station "curing-rack"
+        tier "rare"
+        makes "Shank-Scale Jerkin" qty=1
+        difficulty 840
+        minutes 270
+        fuel "hide" 1411
+        fuel "fibre" 353
+        part "fittings" 1
+        key "Fern Runner's Shank-Scale" 1
+        in-book "Scale and Wing"
+    }
+
+    item "Wing-Skin Bracers" {
+        rarity "rare"
+        kind "armor"
+        armor-slot "arms"
+        defense 30
+        durability 410
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-wing-skin-bracers" {
+        craft "tailoring"
+        station "loom"
+        tier "rare"
+        makes "Wing-Skin Bracers" qty=1
+        difficulty 840
+        minutes 270
+        fuel "hide" 1411
+        fuel "fibre" 353
+        part "fittings" 1
+        key "Floor Bat's Wing-Skin" 1
+        in-book "Scale and Wing"
+    }
+
+    item "Crested Hide Cap" {
+        rarity "rare"
+        kind "armor"
+        armor-slot "head"
+        defense 28
+        durability 410
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-crested-hide-cap" {
+        craft "tailoring"
+        station "loom"
+        tier "rare"
+        makes "Crested Hide Cap" qty=1
+        difficulty 840
+        minutes 270
+        fuel "hide" 1411
+        fuel "fibre" 353
+        part "fittings" 1
+        key "Fern Tuatara's Crest" 1
+        in-book "Scale and Wing"
+    }
+
+    item "Salt-Glass Scale Round" {
+        rarity "rare"
+        kind "armor"
+        armor-slot "shield"
+        defense 32
+        durability 420
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-salt-glass-scale-round" {
+        craft "tailoring"
+        station "loom"
+        tier "rare"
+        makes "Salt-Glass Scale Round" qty=1
+        difficulty 840
+        minutes 270
+        fuel "hide" 1411
+        fuel "fibre" 353
+        part "fittings" 1
+        key "Stair Iguana's Salt-Glass Scale" 1
+        in-book "Scale and Wing"
+    }
+
+    item "Quill-Banded Bird-Pole" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "staff"
+        attack 110
+        per-plus 4
+        max-plus 26
+        durability 380
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-quill-banded-bird-pole" {
+        craft "carpentry"
+        station "bench"
+        tier "rare"
+        makes "Quill-Banded Bird-Pole" qty=1
+        difficulty 840
+        minutes 270
+        fuel "wood" 992
+        fuel "fibre" 142
+        part "fittings" 1
+        key "Boom Bird's Quill" 1
+        in-book "Pole and Noose"
+    }
+
+    item "Legend-Line Rod" {
+        rarity "rare"
+        kind "tool"
+        buy-price 0
+        sell-price 0
+    }
+
+    tool "Legend-Line Rod" {
+        kind "rod"
+        grade-shift 2
+        opens "The Gold Smelt"
+        opens "The Lamp Whitefin"
+    }
+
+    recipe "make-legend-line-rod" {
+        craft "carpentry"
+        station "bench"
+        tier "rare"
+        makes "Legend-Line Rod" qty=1
+        difficulty 840
+        minutes 270
+        fuel "wood" 992
+        fuel "fibre" 142
+        part "fittings" 1
+        key "Ringing Rail Pin" 1
+        in-book "Pole and Noose"
+    }
+
+    item "Warm-Root Table" {
+        rarity "rare"
+        kind "furnishing"
+        buy-price 0
+        sell-price 0
+    }
+
+    furnishing "Warm-Root Table" {
+        kind "table"
+        comfort 3
+    }
+
+    recipe "make-warm-root-table" {
+        craft "carpentry"
+        station "bench"
+        tier "rare"
+        makes "Warm-Root Table" qty=1
+        difficulty 840
+        minutes 270
+        fuel "wood" 972
+        fuel "fibre" 162
+        part "fittings" 1
+        key "Warm Rail Splinter" 1
+        in-book "Pole and Noose"
+    }
+
+    item "Tread-Board Counter" {
+        rarity "rare"
+        kind "furnishing"
+        buy-price 0
+        sell-price 0
+    }
+
+    furnishing "Tread-Board Counter" {
+        kind "mantel-piece"
+        comfort 2
+    }
+
+    recipe "make-tread-board-counter" {
+        craft "carpentry"
+        station "bench"
+        tier "rare"
+        makes "Tread-Board Counter" qty=1
+        difficulty 840
+        minutes 270
+        fuel "wood" 972
+        fuel "fibre" 162
+        part "fittings" 1
+        key "Green Tread Chip" 1
+        in-book "Pole and Noose"
+    }
+
+    item "Cloak-Pole Rack" {
+        rarity "rare"
+        kind "furnishing"
+        buy-price 0
+        sell-price 0
+    }
+
+    furnishing "Cloak-Pole Rack" {
+        kind "shelf"
+        comfort 2
+    }
+
+    recipe "make-cloak-pole-rack" {
+        craft "carpentry"
+        station "bench"
+        tier "rare"
+        makes "Cloak-Pole Rack" qty=1
+        difficulty 840
+        minutes 270
+        fuel "wood" 972
+        fuel "fibre" 162
+        part "fittings" 1
+        key "Loft Cloak Pole" 1
+        in-book "Pole and Noose"
+    }
+
+    item "Lamp-Thread Staff" {
+        rarity "epic"
+        kind "weapon"
+        weapon-type "staff"
+        attack 118
+        per-plus 4
+        max-plus 28
+        durability 380
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-lamp-thread-staff" {
+        craft "carpentry"
+        station "bench"
+        tier "epic"
+        makes "Lamp-Thread Staff" qty=1
+        difficulty 950
+        minutes 480
+        fuel "wood" 1296
+        fuel "bone" 215
+        part "grip" 1
+        key "The Lamp Mother's Spool" 1
+        key "Lamp Whitefin's Mouth-Light" 1
+        in-book "The Spool and the Light"
+    }
+
+    item "Gill-Thread Salve" {
+        rarity "rare"
+        kind "consumable"
+        buy-price 0
+        sell-price 0
+    }
+
+    remedy "Gill-Thread Salve" {
+        kind "salve"
+        condition "salved"
+        potency 1500
+    }
+
+    recipe "make-gill-thread-salve" {
+        craft "mixing"
+        station "kitchen"
+        tier "rare"
+        makes "Gill-Thread Salve" qty=3
+        difficulty 840
+        minutes 90
+        ingredient "Bird Fat" 2
+        ingredient-of "greens" 3
+        key "Gold Smelt's Gill-Thread" 1
+        in-book "Pine Tea and Currant"
+    }
 }
 
 battle {
@@ -234,6 +1022,64 @@ battle {
             protection "blunt" 6
         }
     }
+    equipment "strider-claw-hatchet" slot="main-hand" integrity=360 encumbrance=5 tags="able-to-parry" mirrors-item="Strider-Claw Hatchet" {
+        weapon family="hand-axe" power=34 channel="slash" penetration=170 reach=0 hands=1 block=4
+        modifier stat="accuracy" kind="flat" amount=2
+    }
+    equipment "falcon-talon-skinner" slot="main-hand" integrity=360 encumbrance=2 tags="able-to-parry" mirrors-item="Falcon-Talon Skinner" {
+        weapon family="knife" power=34 channel="pierce" penetration=230 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=4
+    }
+    equipment "boom-sac-mace" slot="main-hand" integrity=360 encumbrance=6 tags="able-to-parry" mirrors-item="Boom-Sac Mace" {
+        weapon family="mace" power=34 channel="blunt" penetration=190 reach=0 hands=1 block=6
+        modifier stat="accuracy" kind="flat" amount=1
+    }
+    equipment "quill-banded-bird-pole" slot="main-hand" integrity=380 encumbrance=7 tags="able-to-parry" mirrors-item="Quill-Banded Bird-Pole" {
+        weapon family="staff" power=34 channel="blunt" penetration=120 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=3
+    }
+    equipment "lamp-thread-staff" slot="main-hand" integrity=380 encumbrance=7 tags="able-to-parry" mirrors-item="Lamp-Thread Staff" {
+        weapon family="staff" power=37 channel="blunt" penetration=140 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=3
+    }
+    equipment "shank-scale-jerkin" slot="torso" integrity=440 encumbrance=8 mirrors-item="Shank-Scale Jerkin" {
+        armor layer=1 {
+            covers "torso" 574
+            covers "arm" 328
+            protection "slash" 9
+            protection "pierce" 8
+            protection "blunt" 10
+            protection "fire" 1
+        }
+    }
+    equipment "wing-skin-bracers" slot="arms" integrity=410 encumbrance=5 mirrors-item="Wing-Skin Bracers" {
+        armor layer=2 {
+            covers "arm" 820
+            protection "slash" 8
+            protection "pierce" 8
+            protection "blunt" 8
+            protection "fire" 1
+        }
+    }
+    equipment "crested-hide-cap" slot="head" integrity=410 encumbrance=5 mirrors-item="Crested Hide Cap" {
+        armor layer=2 {
+            covers "head" 840
+            protection "slash" 8
+            protection "pierce" 7
+            protection "blunt" 8
+            protection "fire" 1
+        }
+    }
+    equipment "salt-glass-scale-round" slot="off-hand" integrity=420 encumbrance=6 mirrors-item="Salt-Glass Scale Round" {
+        armor layer=2 {
+            covers "arm" 420
+            covers "torso" 320
+            protection "slash" 8
+            protection "pierce" 8
+            protection "blunt" 9
+            protection "fire" 1
+        }
+    }
 }
 
 text {
@@ -246,4 +1092,13 @@ text {
     term "equipment" "quilted-fern-fibre-cap" "Quilted Fern-Fibre Cap"
     term "equipment" "shank-scale-bracers" "Shank-Scale Bracers"
     term "equipment" "woven-stalk-bark-round" "Woven Stalk-Bark Round"
+    term "equipment" "strider-claw-hatchet" "Strider-Claw Hatchet"
+    term "equipment" "falcon-talon-skinner" "Falcon-Talon Skinner"
+    term "equipment" "boom-sac-mace" "Boom-Sac Mace"
+    term "equipment" "quill-banded-bird-pole" "Quill-Banded Bird-Pole"
+    term "equipment" "lamp-thread-staff" "Lamp-Thread Staff"
+    term "equipment" "shank-scale-jerkin" "Shank-Scale Jerkin"
+    term "equipment" "wing-skin-bracers" "Wing-Skin Bracers"
+    term "equipment" "crested-hide-cap" "Crested Hide Cap"
+    term "equipment" "salt-glass-scale-round" "Salt-Glass Scale Round"
 }
