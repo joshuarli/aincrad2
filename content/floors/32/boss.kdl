@@ -228,7 +228,7 @@ battle {
         }
     }
 
-    // The beat of her wing is a slow soft knock like a hand on a hollow log, and the front rank asks with a stave on the stone and the rear rank answers; a rank that does not answer has been taken. Break the forewing, the beating one, and the plate of scale comes off whole, though it takes no move from her: her wings are not the weapon she fights with.
+    // The beat of her wing is a slow soft knock like a hand on a hollow log, and the front rank asks with a stave on the stone and the rear rank answers; a rank that does not answer has been taken. Break the forewing, the beating one, and the plate of scale comes off whole; the break takes no move from her and the fight goes on as it was.
     species "ulmeth-the-veil-moth" body="insect" doctrine="lurk" bulk=11000 tags="insect boss fieldboss" {
         attribute "might" 13
         attribute "agility" 17
