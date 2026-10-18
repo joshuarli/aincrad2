@@ -33,7 +33,7 @@ battle {
         cooldown 400
     }
 
-    // A heavy leg thrown forward from a standing start in the bowl, slow to come and hard where it lands.
+    // The bird plants itself on the rim of the bowl and drives one leg out at the fighter in front of it, a slow stroke that lands hard.
     ability "boom-bird-standing-kick" tags="melee skill blunt natural" {
         intent "damage" "single"
         phases startup=26 resolve=3 recovery=40
