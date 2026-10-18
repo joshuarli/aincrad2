@@ -3,8 +3,7 @@
 Formal gardens gone to thicket: box knots, clipped yew, fountains that still play, and a hedge maze round a pump tower. Plain
 country, open to the eye and kept by nobody, with its danger in the beds, the hedge walls and the dead ends.
 
-This book comes before the floor's content: there is no directory for floor 64 in the tree and `content/pack.kdl` does not
-list it. Its interfaces are fixed in [SPINE.md](SPINE.md) and its roster in [61-70-stratum.md](61-70-stratum.md); the words,
+The floor's interfaces are fixed in [SPINE.md](SPINE.md) and its roster in [61-70-stratum.md](61-70-stratum.md); the words,
 cards and KDL are written from here, and this page keeps the design reasons they will not state.
 
 ## The country
@@ -457,8 +456,7 @@ book. The hedge was clipped round the niche when the pair was set.
   goes up and its brass as brass fittings that go down to Selmburg. The game are a hare and a pheasant, with no deer.
 - **Against the spine.** None. The water that rises is the head of fall of the crypt drains, the box that falls over the rim
   is the rim hedges' clippings and the shaping's, and the yew in the cracks of the tower came down the stair.
-- **As built so far** (the cards and the hand files that must build first; the words, larder, waters, game, library,
-  dungeon and moments are not yet written). The volume table asks of floor 64 five open zones, not six, so the
+- **As built** (the cards and the hand files, then the words, larder, waters, game, library, dungeon and moments). The volume table asks of floor 64 five open zones, not six, so the
   zones are the Great Avenue (with the Fruiterer's Walls at the gate and the Wilderness rides running off it,
   where the pheasant is stalked), the Knot-Gardener's Parterre, the Head Court (with the Dialist's Court opening
   off it), the Statuary (whose last terrace is the Belvedere) and the Maze, with the Roof Garden as the boss room;
@@ -468,5 +466,24 @@ book. The hedge was clipped round the niche when the pair was set.
   because `cornered` and `disarmed` are not statuses a move may put on its target.
 - **Shared names.** The tea of the Seed Loft is the item Avenue Lime Tea, since floor 61 holds Lime-Flower Tea. The
   Yew Aril is defined here as a forage at the Statuary (floor 65's lane must not define it again).
-- **The stair.** The stair's `from` is the Tide Room, the boss room of floor 63 as its book names it; floor 63 is
-  not in the tree yet, so the floor builds only with a scratch location of that name.
+- **The stair.** The stair's `from` is the Tide Room, the boss room of floor 63 as its book names it.
+- **As finished (FLB).** The six shop books are on the Lodge's general counter; the three tempering keys are the Gate's
+  Plait, the Green Peacock's Stump and the Dial Keeper's Gnomon, and every key of the book's list has a rare piece made
+  from it, with the Stump and the Old Mirror's Plate together for the one epic bow. The Rills are `The Parterre Rills`
+  because floor 32 holds `The Rills`; they are fished from the Parterre, the Mirror from the Head Court and the Cascade
+  from the Statuary. The dishes beyond the book's cooks (gudgeon and bullhead fry, tench and rudd pot, crayfish boil,
+  the Walks Table) are plain dishes of the floor's own fish, and the two names that other lanes held first are `Carp
+  Stewed in Sorrel` and `Throat Stone Salve`.
+- **Game.** Both are stalked on the Great Avenue, which holds the lawns and the Wilderness rides; the pheasant is
+  autumn and winter, and the compiler cannot say the hours of its day, so none is given.
+- **Judgement.** The Yew Aril's `chance=400` is dropped from `whimsy-larder.kdl` so the forage agrees with the shared
+  row, which gives no chance.
+- **Moments.** Twelve, two to a flavour, as floors 41 and 59 have. The pair in the niche is the one trace of the First
+  Company and the rimberry cup the one trace of what falls over the rim; none names the shaping.
+- **Dungeon.** The Grotto and the Apothecary's Close are the book's two hidden places; the cache at the end of a red cord
+  and the whelp's hollow on the stair are the lane's own, drawn from the twine and the whelp. The five chests carry the
+  two books of the chests, two pieces of plain gear and coin.
+- **Tells.** The creature cards' tells say what the moves do and no more: the claims that a soaked fighter cannot be
+  burnt, that the ivy takes the weapon, that a fighter between the dial's lines is not struck and that a party out of the
+  bed is not touched are gone. The two boss cards are as the first lane wrote them, with the Close Cut's regrowth and the
+  Trained Bough's rumour; a reviewer should weigh them against the engine.
