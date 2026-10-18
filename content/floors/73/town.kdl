@@ -1,0 +1,198 @@
+pack "world"
+
+floor-life "73" {
+    weather "clear" 340
+    weather "overcast" 260
+    weather "fog" 230
+    weather "heat" 110
+    weather "rain" 60
+    weather-note "The light comes low and white along the Mouth Flat and green through the leaves of the stand, and a second time from below, off the water, so that the underside of every leaf shakes with a net of bright lines at the rise and hangs dull at the ebb. The air of the night is cold and the water is warm, so a fog stands on the creeks in the small hours and goes with the first sun. Rain falls only at the core, where the roof round the Throat glistens and drips on the Apron and the Returning Pool, and the one sound of the floor, the dry crackle of snapping shrimp in the mud of every bank, does not stop by day or night."
+    scarce "wood"
+    tempering-key "Old Saltback's Tail Scute"
+    tempering-key "The Drum Tiger's Drum-Skin"
+    tempering-key "Creek Tiger's Claw"
+}
+
+location "Senumdi" {
+    kind "town"
+    safe #true
+    level-min 85
+    level-max 85
+    inn-price 37149
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+    tavern-session 660 780
+    tavern-session 1080 1200
+    tavern-session 1200 1320
+}
+
+location "Khorthal" {
+    kind "village"
+    safe #true
+    level-min 85
+    level-max 85
+    inn-price 37149
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+    tavern-session 720 780
+    tavern-session 1110 1260
+}
+
+edge "floor-73-stair" {
+    from "Tapping Hole"
+    to "Senumdi"
+    minutes 10
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-73-bank-road" {
+    from "Senumdi"
+    to "Khorthal"
+    minutes 200
+    hidden #false
+    encounter-rate 0
+}
+
+town "Senumdi" {
+    tavern "The Toddy Landing"
+    describe "A platform at the head of the Smoke Row where the sap boats come in at dusk, roofed in thatch and open on the creek side, with a clay hearth at one end and a row of gourds along the rail. It serves palm toddy, thin honey beer and hot fish broth, and the first cup a stranger drinks there is paid for by whoever came in before him."
+    house-dish "Prawns in Arrowhead Leaf"
+    house-drink "Palm Toddy"
+    kitchen-fee 8
+    market-day 3
+    grocer-lacks "Cream"
+    grocer-lacks "Butter"
+    grocer-lacks "Milk"
+}
+
+town "Khorthal" {
+    tavern "The Head Drum Shed"
+    describe "A thatched shed at the Apron's edge beside the Head Drum, with a clay hearth at the back where the drummer's household keeps a pot of fish broth hot, and a bench along the stone lip that is dry when everything else is wet. It is the nearest roof to the holes of the Apron, and the first to hear them blow."
+    house-dish "Shrimp Paste on Pod Bread"
+    house-drink "Hot Fish Broth"
+    kitchen-fee 8
+    market-day 6
+    grocer-lacks "Cream"
+    grocer-lacks "Butter"
+    grocer-lacks "Milk"
+}
+
+vendor "senumdi-tavern" {
+    location "Senumdi"
+    smith #false
+    stock "Palm Toddy" price=6300
+    stock "Thin Honey Beer" price=6600
+    stock "Hot Fish Broth" price=1160
+}
+
+vendor "senumdi-grocer" {
+    location "Senumdi"
+    smith #false
+    stock "Flour" price=104
+    stock "Salt" price=208
+    stock "Rice" price=60
+    stock "Creek Honey" price=2300
+    stock "Thatch Sap" price=1100
+    stock "Terrapin Cut" price=2600
+    stock "Paste Shrimp" price=1900
+    stock "Raft Spinach Seed" price=5
+    stock "Raft Bean Seed" price=5
+    stock "Arrowhead Tuber Sets" price=7
+    stock "Hoops and Hinges" price=180
+    stock "Straight Seams" price=180
+    stock "The Joiner's Rule" price=220
+    stock "The Common Pot" price=150
+    stock "Small Beer and Better" price=200
+    stock "On Keeping House" price=60
+}
+
+vendor "senumdi-smith" {
+    location "Senumdi"
+    smith #true
+}
+
+vendor "senumdi-armorer" {
+    location "Senumdi"
+    smith #false
+}
+
+vendor "senumdi-general" {
+    location "Senumdi"
+    smith #false
+    stock "Creek Honey Draught" price=111450
+    stock "Wire Snare" price=30
+    stock "Hunting Bow" price=140
+    stock "Mud Worm Bait" price=3400
+    stock "Stilt and Rail" price=104000
+    stock "Hooks and Collars" price=148500
+    stock "Bark and Scute" price=104000
+    stock "The Smoke Row Board" price=89100
+    stock "Toddy and Beer" price=104000
+    stock "Creek, Ebb Pool and Apron" price=59600
+}
+
+vendor "senumdi-apothecary" {
+    location "Senumdi"
+    smith #false
+}
+
+vendor "khorthal-tavern" {
+    location "Khorthal"
+    smith #false
+    stock "Hot Fish Broth" price=1200
+    stock "Thin Honey Beer" price=6800
+}
+
+vendor "khorthal-grocer" {
+    location "Khorthal"
+    smith #false
+    stock "Flour" price=108
+    stock "Salt" price=216
+    stock "Creek Honey" price=2380
+    stock "Thatch Sap" price=1140
+    stock "Beech Husk Bait" price=3200
+    stock "Raft Spinach Seed" price=5
+    stock "Raft Bean Seed" price=5
+    stock "Arrowhead Tuber Sets" price=7
+    stock "Hoops and Hinges" price=180
+    stock "Straight Seams" price=180
+    stock "The Joiner's Rule" price=220
+    stock "The Common Pot" price=150
+    stock "Small Beer and Better" price=200
+    stock "On Keeping House" price=60
+}
+
+vista "The Stilt Landing at Dawn" {
+    location "Mouth Flat"
+    describe "By dawn the ebb is over and the Flat shines wet to the edge of the stand, every peg throwing a shadow a stride long. At the Landing's end a rail of mangrove poles stands over a drip of warm grey water and a long fall of air to the cloud, lit from underneath, and the fishers of the night lie belly down along the boards with their hoods drawn up, a row of painted faces turned up to the roof."
+    best-at "dawn"
+}
+
+vista "The Give on the Apron" {
+    location "Returning Pool"
+    describe "In the middle of the morning the holes of the Apron blow a cold wind that smells of fir and wet stone, and then the Throat gives: a rope of water that becomes a column as tall as the floor, white at the heart, roaring on the stone for about an hour. When the last of it is down the Throat draws one long breath back in, a sound like a very large animal drinking."
+    best-at "noon"
+}
+
+errand "planks-and-barbs-for-the-walk" {
+    title "Planks and Barbs for the Walk"
+    giver "Senumdi"
+    summary "A household that lets its stretch of the Bank Walk go leaves a gap in the road, and the Hook Forge has no steel to spare for the pins that hold a new plank. Its smith wants frond-stalks for the rail-posts and the barbed heads of broken fish-spears to work into pins, and pays with the plank that began the relaying."
+    needs "Palm-Stalk Shaft" 10
+    needs "Barbed Spear-Head" 4
+    reward-key "Notched Walk-Plank"
+    reward-col 74400
+}
+
+errand "skins-for-the-head-drum" {
+    title "Skins for the Head Drum"
+    giver "Khorthal"
+    summary "The Head Drum is skinned with monitor hide, and a skin that has been struck at every give wears thin at the middle. The Tide Drummer's household wants scraps of the lords' small drums to patch it and the bone pegs that tighten them, and gives the book of the line that is let down at the Apron in return."
+    needs "Drum-Skin Scrap" 6
+    needs "Bone Drum-Peg" 3
+    reward-book "Rod and Peg"
+    reward-col 78800
+}

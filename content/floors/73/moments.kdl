@@ -1,0 +1,227 @@
+pack "world"
+
+moment "The Landing at first sun" {
+    title "The Landing at first sun"
+    describe "The fishers of the night come in with the ebb, and as the first sun reaches the planks they lie down on them belly to the boards, backs to the light and hoods drawn up over their heads, a row of them the length of the Landing. Every hood has a face painted on the back, and in that low light a hundred faces look up at the roof."
+    location "Mouth Flat"
+    occasion "vista"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 5 8
+    days 0 65535
+    notice 450
+    weather "clear"
+}
+
+moment "Fireflies of the tide apples" {
+    title "Fireflies of the tide apples"
+    describe "In the dark of the moon the fireflies of the Tide Apples along the Reach flash together, tree by tree, so that a whole stand goes light and dark in time. The leaning trunks are lit green from the inside and the water under them takes the beat."
+    location "Bank Walk"
+    occasion "evening"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 20 23
+    days 28 65535
+    notice 500
+}
+
+moment "Fir cones on the Flat" {
+    title "Fir cones on the Flat"
+    describe "Whole cones lie scattered over the grey mud of the Flat, dark brown, a hand long, tight-scaled and sticky with pitch, come over the rim from a forest nobody here has seen, a few at a time and in a drift after a night of wind. The children of Senumdi gather them at the ebb in baskets."
+    location "Mouth Flat"
+    occasion "walk"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 5 9
+    days 14 65535
+    notice 400
+    keepsake "Smoke-cone"
+}
+
+item "Smoke-cone" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+moment "The Throat draws breath" {
+    title "The Throat draws breath"
+    describe "When the last of the water is down, the Throat in the roof draws one long breath back in, a sound like a very large animal drinking, and drips. The mist on the Apron lies still for the length of it, and the children of Khorthal stop what they are gathering to listen."
+    location "Khorthal"
+    occasion "walk"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 10 12
+    days 14 65535
+    notice 350
+}
+
+moment "Lamps on the midnight rise" {
+    title "Lamps on the midnight rise"
+    describe "From the Landing to the weirs the water is full of lamps on poles and the splash of cast nets, and the creeks are warm as a bath while the planks have gone cold. The fishers are quick in it, and the lamps go down the Reach with the ebb in the small hours."
+    location "Senumdi"
+    occasion "evening"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 0 2
+    days 28 65535
+    notice 350
+}
+
+moment "Mist on the warm creeks" {
+    title "Mist on the warm creeks"
+    describe "In the small hours the night air is cold and the creek water is warm, and a mist stands on the lanes between the roots to the height of a man's knee. The snapping of the shrimp comes up through it dry and steady, and it goes with the first sun."
+    location "Back Creeks"
+    occasion "walk"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 4 7
+    days 42 65535
+    notice 350
+    weather "fog"
+}
+
+moment "The oldest post" {
+    title "The oldest post"
+    describe "At the end of the Landing's outermost row stands a post slighter than the stilts either side of it, of a wood the colour of dry honey that has never greyed and is sound where every mangrove post is lifted rotten at the water line. It is cut with one level mark a hand long at about a man's height above the mud, and small V-shaped notches stand beside the mark, some above it and some below, one to a year."
+    location "Senumdi"
+    occasion "walk"
+    flavour "resolve"
+    condition "inspired-resolve"
+    hours 6 18
+    days 0 65535
+    notice 400
+}
+
+moment "The stroke comes down the Reach" {
+    title "The stroke comes down the Reach"
+    describe "The Head Drum is struck at Khorthal, and the stroke goes from drum to drum down the Reach faster than the water, each village taking it from the one above, until the Mouth Drum on the Landing has it. A breath after the last stroke the creeks begin to rise."
+    location "Senumdi"
+    occasion "walk"
+    flavour "resolve"
+    condition "inspired-resolve"
+    hours 10 12
+    days 14 65535
+    notice 400
+}
+
+moment "A walk relaid" {
+    title "A walk relaid"
+    describe "A household draws the old planks of its stretch from their pins, stacks them on the platform and lays new ones with a finger's gap between each, so that the rise will pass up through the walk and not lift it. The stilts of the stretch are collared in beaten steel, scoured bright with creek sand, that passed from the house before."
+    location "Bank Walk"
+    occasion "walk"
+    flavour "resolve"
+    condition "inspired-resolve"
+    hours 8 16
+    days 28 65535
+    notice 400
+}
+
+moment "Gobies walking" {
+    title "Gobies walking"
+    describe "On the mud of the Flat at the ebb the gobies walk on their fins, pausing at the mouths of the shrimp burrows they share and watching the sky with raised eyes. When a shadow crosses they are in the burrows in a breath, and the snapping goes on underneath."
+    location "Mouth Flat"
+    occasion "walk"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 6 10
+    days 0 65535
+    notice 400
+}
+
+moment "A hood turned round" {
+    title "A hood turned round"
+    describe "At the Hood Rail the hood-lender sets a hood on a stranger's head, turns him round to see the face on its back, and only then lends him a boat. Senumdi's face is round-eyed with the mouth drawn in one stroke."
+    location "Senumdi"
+    occasion "walk"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 7 17
+    days 14 65535
+    notice 400
+}
+
+moment "Cone baskets at the ebb" {
+    title "Cone baskets at the ebb"
+    describe "The children of the village go out over the Flat at the ebb in a line, each with a basket on the hip, picking up the fir cones from between the pegs and calling when one is large. A cone burns small, hot and sooty for the length of a meal, and the baskets are tipped out at the hearths."
+    location "Mouth Flat"
+    occasion "walk"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 7 11
+    days 28 65535
+    notice 400
+}
+
+moment "The faces repainted" {
+    title "The faces repainted"
+    describe "In the Face-Painters' Row the hoods are laid in a line on the boards and painted afresh on the back, white from burnt mussel shell, red from mangrove bark and black from cone soot, bound with the sap of the flower that grows on the Apron. A face is bright after a flood, and the brush goes round the ringed dots of Khorthal's in a single turn."
+    location "Senumdi"
+    occasion "walk"
+    flavour "craft"
+    condition "inspired-craft"
+    hours 8 15
+    days 0 65535
+    notice 400
+}
+
+moment "Bark in the pits" {
+    title "Bark in the pits"
+    describe "In the pits of the Bark Yards the bark of the Creek Mangrove steeps in red water and every hide that goes in comes out the colour of tea: crocodile, monitor and the great banded snakes. The liquor is poison to the fish, and the smell is worse than the paste's."
+    location "Bank Walk"
+    occasion "walk"
+    flavour "craft"
+    condition "inspired-craft"
+    hours 8 16
+    days 14 65535
+    notice 400
+}
+
+moment "Honey cutters in threes" {
+    title "Honey cutters in threes"
+    describe "At the Honey Landing the cutters' skiffs come out in the early morning with smoke pots lit and combs in baskets under leaves. Two cut, and one stands with his back to a trunk and his face to the roots; the hood of each carries a second, larger face."
+    location "Back Creeks"
+    occasion "walk"
+    flavour "craft"
+    condition "inspired-craft"
+    hours 5 9
+    days 42 65535
+    notice 400
+}
+
+moment "Prawns steamed in a leaf" {
+    title "Prawns steamed in a leaf"
+    describe "Prawns from the channels are laid in a leaf of the Creek Arrowhead, folded over and tied with fibre, and set above the steam of a pot on the cone fire. The leaf goes dark and gives up a smell of green and sweet water when it is untied."
+    location "Senumdi"
+    occasion "evening"
+    flavour "appetite"
+    condition "inspired-appetite"
+    hours 17 21
+    days 0 65535
+    notice 400
+}
+
+moment "The first cup at the Landing" {
+    title "The first cup at the Landing"
+    describe "The sap boats come in at dusk to the Toddy Landing, and the first cup a stranger drinks there is paid for by whoever came in before him. The toddy is thin and sour, and the gourds along the rail knock together in the wind."
+    location "Senumdi"
+    occasion "evening"
+    flavour "appetite"
+    condition "inspired-appetite"
+    hours 17 20
+    days 14 65535
+    notice 400
+}
+
+moment "Fish on the Row" {
+    title "Fish on the Row"
+    describe "Along the creek's east bank thirty smokehouses stand in a line, and in each a rack in the roof holds split fish over a cone fire, salted for three days. The smoke of the Row drifts leeward over the Paste Racks, where the mats of shrimp are spread at the ebb."
+    location "Senumdi"
+    occasion "walk"
+    flavour "appetite"
+    condition "inspired-appetite"
+    hours 9 15
+    days 28 65535
+    notice 400
+}

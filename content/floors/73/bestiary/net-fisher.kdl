@@ -1,0 +1,92 @@
+// Imported from content cards.
+// Net Fisher. A creek lizard-man with a weighted cast net coiled on his arm, who holds a weir and fishes the night rise. The water keeps the day's warmth, and he is quicker in it after dark than he is on a plank at noon.
+
+world {
+    monster "Net Fisher" {
+        level 85
+        col-min 381000
+        col-max 389000
+        drop "Cast-Net Twine" chance=560 quantity=1
+        drop "Fired Clay Weight" chance=200 quantity=1
+    }
+}
+
+battle {
+    cue "net-fisher-clay-weights-ticking"
+    cue "net-fisher-net-opening-over-the-arm"
+
+    // The net is whirled once over the head by its cord and thrown flat, and the clay weights at its rim carry it down round the legs of whoever it was thrown at.
+    ability "net-fisher-weighted-cast" tags="melee skill blunt natural" {
+        intent "damage" "control" "single"
+        phases startup=16 resolve=2 recovery=30
+        cost stamina=12
+        selector "enemy"
+        effect "damage" scale=1400 accuracy=3 channel="blunt" {
+            on-hit {
+                effect "apply-status" "netted" ticks=96
+            }
+        }
+        telegraph at=0 cue="net-fisher-clay-weights-ticking" specificity=2
+        telegraph at=10 cue="net-fisher-net-opening-over-the-arm" specificity=3
+        interrupt by="stagger"
+        cooldown 160
+    }
+
+    // The cord is taken in hand over hand, and the net that is wrapped about a fighter pulls his feet from under his weight.
+    ability "net-fisher-hauled-net" tags="melee skill blunt natural" {
+        intent "damage" "single"
+        phases startup=12 resolve=2 recovery=26
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=1300 channel="blunt" {
+            on-hit {
+                effect "apply-status" "slowed" ticks=50
+            }
+        }
+        telegraph at=0 cue="net-fisher-clay-weights-ticking" specificity=2
+        interrupt by="stagger"
+        cooldown 120
+    }
+
+    equipment "net-fisher-cord" slot="jaws" natural=#true {
+        weapon family="weighted-cord" power=4 channel="blunt" penetration=60 hands=0
+        modifier stat="accuracy" kind="flat" amount=-47
+        grants "net-fisher-weighted-cast"
+        grants "net-fisher-hauled-net"
+    }
+
+    equipment "net-fisher-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 2
+            protection "pierce" 2
+            protection "blunt" 1
+        }
+    }
+
+    // The clay weights ticking on the cord are the fisher. He lashes the weighted cord at the weakest of the party and is poor in the close. The hand that holds the cord gives up a clay weight whole when it is broken.
+    species "net-fisher" body="humanoid" doctrine="support" bulk=700 tags="humanoid skirmisher" mirrors-monster="Net Fisher" {
+        attribute "might" 12
+        attribute "agility" 16
+        attribute "endurance" 11
+        attribute "perception" 14
+        attribute "experience" 20
+        attribute "will" 11
+        gauges "blood" "stamina" "shock" "poise"
+        natural "net-fisher-cord"
+        natural "net-fisher-hide"
+        natural "fists"
+        ability "advance"
+        ability "guard"
+    }
+}
+
+text {
+    term "cue" "net-fisher-clay-weights-ticking" "the clay weights ticking on the cord"
+    term "cue" "net-fisher-net-opening-over-the-arm" "the net opening out over the throwing arm"
+    term "ability" "net-fisher-weighted-cast" "weighted cast"
+    term "ability" "net-fisher-hauled-net" "hauled net"
+    term "equipment" "net-fisher-cord" "weighted cord"
+    term "species" "net-fisher" "net fisher" plural="net fishers"
+}

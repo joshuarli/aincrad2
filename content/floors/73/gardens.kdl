@@ -1,0 +1,154 @@
+pack "world"
+
+plot "The Post-Setters' House" {
+    dwelling "The Post-Setters' House"
+    area 3
+    soil "clay"
+}
+
+plot "The Landing's End House" {
+    dwelling "The Landing's End House"
+    area 4
+    soil "clay"
+}
+
+plot "Senumdi allotment 1" {
+    location "Senumdi"
+    rent 6
+    area 2
+    soil "clay"
+}
+
+plot "Senumdi allotment 2" {
+    location "Senumdi"
+    rent 9
+    area 2
+    soil "clay"
+}
+
+plot "Senumdi allotment 3" {
+    location "Senumdi"
+    rent 9
+    area 3
+    soil "clay"
+}
+
+plot "Khorthal allotment 1" {
+    location "Khorthal"
+    rent 6
+    area 2
+    soil "clay"
+}
+
+plot "Khorthal allotment 2" {
+    location "Khorthal"
+    rent 9
+    area 2
+    soil "clay"
+}
+
+plot "Khorthal allotment 3" {
+    location "Khorthal"
+    rent 9
+    area 3
+    soil "clay"
+}
+
+item "Raft Spinach Seed" {
+    rarity "common"
+    kind "seed"
+    buy-price 5
+    sell-price 1
+}
+
+item "Raft Bean Seed" {
+    rarity "common"
+    kind "seed"
+    buy-price 5
+    sell-price 1
+}
+
+item "Arrowhead Tuber Sets" {
+    rarity "common"
+    kind "seed"
+    buy-price 7
+    sell-price 1
+}
+
+item "Raft Spinach" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 5
+    sell-price 1
+}
+
+ingredient "Raft Spinach" {
+    group "greens"
+    from how="garden"
+    raw-risk "food-poisoned"
+    prepare "boil"
+}
+
+item "Raft Bean" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 5
+    sell-price 1
+}
+
+ingredient "Raft Bean" {
+    group "greens"
+    from how="garden"
+    raw-risk "food-poisoned"
+    prepare "boil"
+}
+
+item "Creek Arrowhead" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 7
+    sell-price 1
+}
+
+ingredient "Creek Arrowhead" {
+    group "grain"
+    from how="garden"
+    raw-risk "food-poisoned"
+}
+
+crop "Raft Spinach" {
+    seed "Raft Spinach Seed"
+    days 45
+    yield 4
+    season "spring" yield=1000
+    season "summer" yield=900
+    season "autumn" yield=900
+    season "winter" yield=600
+    thirst 6
+    blight 5
+}
+
+crop "Raft Bean" {
+    seed "Raft Bean Seed"
+    days 70
+    yield 3
+    season "spring" yield=900
+    season "summer" yield=1000
+    season "autumn" yield=800
+    season "winter" yield=400
+    thirst 5
+    blight 6
+}
+
+crop "Creek Arrowhead" {
+    seed "Arrowhead Tuber Sets"
+    days 90
+    yield 4
+    season "spring" yield=800
+    season "summer" yield=1000
+    season "autumn" yield=900
+    season "winter" yield=700
+    hardy #true
+    thirst 7
+    blight 4
+}

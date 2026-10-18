@@ -1,0 +1,91 @@
+// Imported from content cards.
+// Offering Macaque. A short-tailed, red-faced macaque that lives in a troop of a score on the terrace walls above the Hill's foot, and has been fed on the day of the offering for as long as the walls have stood. It comes to a belt as it comes to a cake, and is back on the coping with a stone in its hand.
+
+world {
+    monster "Offering Macaque" {
+        level 84
+        col-min 366000
+        col-max 369700
+        drop "Offering Macaque Pelt" chance=600 quantity=1
+    }
+}
+
+battle {
+    cue "offering-macaque-nearest-ape-coming-off-the-coping"
+    cue "offering-macaque-hand-reaching-for-the-belt"
+    cue "offering-macaque-arm-drawn-back-with-pumice"
+
+    // The macaque drops from the coping onto the nearest belt, tears at the straps and the hang of the weapon, and is back on the stone before the fighter has found his feet again.
+    ability "offering-macaque-belt-snatch" tags="melee heavy blunt natural" {
+        intent "damage" "single"
+        phases startup=20 resolve=2 recovery=32
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=2400 accuracy=2 channel="blunt" {
+            on-hit {
+                effect "apply-status" "off-balance" ticks=70
+            }
+        }
+        telegraph at=0 cue="offering-macaque-nearest-ape-coming-off-the-coping" specificity=2
+        telegraph at=10 cue="offering-macaque-hand-reaching-for-the-belt" specificity=3
+        interrupt by="stagger"
+        cooldown 280
+    }
+
+    // A lump of pumice thrown overhand from the wall top, light and rough, that stings and rings the head more than it wounds.
+    ability "offering-macaque-wall-pelt" tags="melee skill blunt natural" {
+        intent "damage" "single"
+        phases startup=14 resolve=2 recovery=26
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=1300 accuracy=1 channel="blunt" {
+            on-hit {
+                effect "apply-status" "dazed" ticks=40
+            }
+        }
+        telegraph at=0 cue="offering-macaque-arm-drawn-back-with-pumice" specificity=2
+        interrupt by="stagger"
+        cooldown 100
+    }
+
+    equipment "offering-macaque-pumice" slot="jaws" natural=#true {
+        weapon family="cairn-boulders" power=4 channel="blunt" penetration=60 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "offering-macaque-belt-snatch"
+        grants "offering-macaque-wall-pelt"
+    }
+
+    equipment "offering-macaque-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 2
+            protection "pierce" 2
+            protection "blunt" 1
+        }
+    }
+
+    // The troop sits still on the wall until a fighter is within a body's reach, and then the nearest comes down. The snatch goes for the belt and throws a fighter off his footing, and from the coping the pelting dazes more than it wounds. A struck tail may yield a tuft.
+    species "offering-macaque" body="tailed-quadruped" doctrine="thrower" bulk=55 tags="beast tailed-quadruped skirmisher" mirrors-monster="Offering Macaque" {
+        attribute "might" 11
+        attribute "agility" 17
+        attribute "endurance" 10
+        attribute "perception" 14
+        attribute "experience" 20
+        attribute "will" 9
+        gauges "blood" "stamina" "shock" "poise"
+        natural "offering-macaque-pumice"
+        natural "offering-macaque-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "offering-macaque-nearest-ape-coming-off-the-coping" "the nearest macaque coming down off the coping"
+    term "cue" "offering-macaque-hand-reaching-for-the-belt" "a hand reaching for the belt"
+    term "cue" "offering-macaque-arm-drawn-back-with-pumice" "an arm drawn back with a lump of pumice"
+    term "ability" "offering-macaque-belt-snatch" "coping snatch"
+    term "ability" "offering-macaque-wall-pelt" "wall pelt"
+    term "equipment" "offering-macaque-pumice" "pumice stones"
+    term "species" "offering-macaque" "offering macaque" plural="offering macaques"
+}

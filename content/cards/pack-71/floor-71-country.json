@@ -1,0 +1,399 @@
+{
+ "part": "floor-71-country",
+ "cards": [
+  {
+   "card": "zone",
+   "id": "the-teak-rim",
+   "floor": 71,
+   "name": "The Teak Rim",
+   "kind": "forest",
+   "safe": false,
+   "hidden": false,
+   "level_min": 83,
+   "level_max": 84,
+   "description": "A low bank of red stone along the open edge of the floor, a stone's throw wide and crested with the biggest teak on it, broken on the south-west side by the Grey Fall, where the river of the terraces above comes over the lip in a grey curtain. The crowns lean in from the open side, the light is white and low, and the rattan thickets at the foot of the bank hold the combs of the hornets a hand above the water.",
+   "connects": [
+    {
+     "to": "khorsen",
+     "minutes": 45
+    },
+    {
+     "to": "the-ringed-stands",
+     "minutes": 40
+    }
+   ],
+   "encounters": [
+    {
+     "monster": "tent-bat",
+     "count_min": 1,
+     "count_max": 2,
+     "weight": 40
+    },
+    {
+     "monster": "teak-tiger",
+     "count_min": 1,
+     "count_max": 1,
+     "weight": 30
+    },
+    {
+     "monster": "rain-hornet",
+     "count_min": 2,
+     "count_max": 3,
+     "weight": 30
+    }
+   ],
+   "encounters_per_hour": 3,
+   "inn_price": null
+  },
+  {
+   "card": "zone",
+   "id": "the-ringed-stands",
+   "floor": 71,
+   "name": "The Ringed Stands",
+   "kind": "forest",
+   "safe": false,
+   "hidden": false,
+   "level_min": 83,
+   "level_max": 84,
+   "description": "The teak between the Ford and the rim that the fellers have ringed with an axe, a cut a hand wide through bark and sapwood, and left standing two rains to die and dry. The ground under the white trunks is open, bare of leaf and strewn with fallen limbs, and between the stands the living forest keeps its leaf, rough above and pale and felted beneath.",
+   "connects": [
+    {
+     "to": "khorsen",
+     "minutes": 30
+    },
+    {
+     "to": "kamthal",
+     "minutes": 55
+    },
+    {
+     "to": "the-teak-rim",
+     "minutes": 40
+    }
+   ],
+   "encounters": [
+    {
+     "monster": "girdle-langur",
+     "count_min": 2,
+     "count_max": 3,
+     "weight": 45
+    },
+    {
+     "monster": "teak-tiger",
+     "count_min": 1,
+     "count_max": 1,
+     "weight": 25
+    },
+    {
+     "monster": "tent-bat",
+     "count_min": 1,
+     "count_max": 2,
+     "weight": 30
+    }
+   ],
+   "encounters_per_hour": 3,
+   "inn_price": null
+  },
+  {
+   "card": "zone",
+   "id": "the-flood-flats",
+   "floor": 71,
+   "name": "The Flood Flats",
+   "kind": "swamp",
+   "safe": false,
+   "hidden": false,
+   "level_min": 83,
+   "level_max": 84,
+   "description": "The low ground between the Rise and the Catch, a brown sheet of warm water over grey mud for half the year and cracked plates of fresh silt for the other, with thickets of spined rattan standing in it. A boot is set down on a floor that cannot be seen; the combs of the hornets stand in stairs on the stems, each a hand above the one below.",
+   "connects": [
+    {
+     "to": "kamthal",
+     "minutes": 25
+    },
+    {
+     "to": "the-causeway",
+     "minutes": 40
+    }
+   ],
+   "encounters": [
+    {
+     "monster": "snake-raft",
+     "count_min": 1,
+     "count_max": 1,
+     "weight": 30
+    },
+    {
+     "monster": "rain-hornet",
+     "count_min": 2,
+     "count_max": 4,
+     "weight": 30
+    },
+    {
+     "monster": "rain-leech",
+     "count_min": 1,
+     "count_max": 1,
+     "weight": 40
+    }
+   ],
+   "encounters_per_hour": 3,
+   "inn_price": null
+  },
+  {
+   "card": "zone",
+   "id": "the-causeway",
+   "floor": 71,
+   "name": "The Causeway",
+   "kind": "field",
+   "safe": false,
+   "hidden": false,
+   "level_min": 83,
+   "level_max": 84,
+   "description": "A laterite bank a cart wide and a man's height above the flats that runs from the foot of the Rise to the Catch, its ends sunk under the flood and its middle mile dry in any water, with the White Stands of dead trunks standing on both sides of it like bone. By night the bark carries a pale green foxfire at the height of a hand, and the avenue is a double row of faint lamps.",
+   "connects": [
+    {
+     "to": "the-flood-flats",
+     "minutes": 40
+    },
+    {
+     "to": "gate-ring",
+     "minutes": 35
+    }
+   ],
+   "encounters": [
+    {
+     "monster": "girdle-langur",
+     "count_min": 2,
+     "count_max": 3,
+     "weight": 40
+    },
+    {
+     "monster": "tent-bat",
+     "count_min": 1,
+     "count_max": 2,
+     "weight": 30
+    },
+    {
+     "monster": "snake-raft",
+     "count_min": 1,
+     "count_max": 1,
+     "weight": 30
+    }
+   ],
+   "encounters_per_hour": 3,
+   "inn_price": null
+  },
+  {
+   "card": "zone",
+   "id": "knot-s-landing",
+   "floor": 71,
+   "name": "Knot's Landing",
+   "kind": "boss-room",
+   "safe": false,
+   "hidden": false,
+   "level_min": 84,
+   "level_max": 84,
+   "description": "The platform round the mouth of the shaft at the head of the Catch, where the warm air comes up out of the bores as steady as a held breath and the roof stone sweats above. The stair to the floor above begins here, beside the lip of the shaft, and the stone of the landing is never cold.",
+   "connects": [],
+   "encounters": [],
+   "encounters_per_hour": 0,
+   "inn_price": null
+  },
+  {
+   "card": "weapon",
+   "id": "ringing-axe",
+   "name": "Ringing Axe",
+   "type": "hand-axe",
+   "floor": 71,
+   "rarity": "common",
+   "power": 11,
+   "channel": "slash",
+   "accuracy": 2,
+   "penetration": 150,
+   "durability": 352,
+   "encumbrance": 6,
+   "upgrade_cap": 5,
+   "buy_price": 204000,
+   "sell_price": 68000,
+   "sources": [
+    {
+     "how": "shop",
+     "from": "kamthal-smith"
+    }
+   ],
+   "flavor": "A felling axe with a bar-iron body and an edge of black-sand steel welded in, of the kind the fellers take to a tree to cut the ring through bark and sapwood at chest height; it is ground to a sliver and brought back to the Edge Shop."
+  },
+  {
+   "card": "weapon",
+   "id": "cant-hook",
+   "name": "Cant-Hook",
+   "type": "halberd",
+   "floor": 71,
+   "rarity": "common",
+   "power": 11,
+   "channel": "slash",
+   "accuracy": 0,
+   "penetration": 200,
+   "durability": 366,
+   "encumbrance": 9,
+   "upgrade_cap": 5,
+   "buy_price": 211500,
+   "sell_price": 70500,
+   "sources": [
+    {
+     "how": "shop",
+     "from": "kamthal-smith"
+    }
+   ],
+   "flavor": "A teak pole taller than a man, hinged at the head to an iron hook that bites into a log and rolls it, the pole-men's tool for turning timber on the bank and whatever else comes within the hook's reach."
+  },
+  {
+   "card": "weapon",
+   "id": "iron-shod-boat-pole",
+   "name": "Iron-Shod Boat-Pole",
+   "type": "spear",
+   "floor": 71,
+   "rarity": "common",
+   "power": 11,
+   "channel": "pierce",
+   "accuracy": 3,
+   "penetration": 220,
+   "durability": 358,
+   "encumbrance": 7,
+   "upgrade_cap": 5,
+   "buy_price": 219000,
+   "sell_price": 73000,
+   "sources": [
+    {
+     "how": "shop",
+     "from": "kamthal-smith"
+    }
+   ],
+   "flavor": "A long teak pole with an iron shoe at the foot and a spear point at the head, which the households of the Slip use to push a boat off the stone and to lift a snake out of the water at the bow."
+  },
+  {
+   "card": "weapon",
+   "id": "rattan-parang",
+   "name": "Rattan Parang",
+   "type": "billhook",
+   "floor": 71,
+   "rarity": "common",
+   "power": 11,
+   "channel": "slash",
+   "accuracy": 1,
+   "penetration": 130,
+   "durability": 348,
+   "encumbrance": 5,
+   "upgrade_cap": 5,
+   "buy_price": 226500,
+   "sell_price": 75500,
+   "sources": [
+    {
+     "how": "shop",
+     "from": "kamthal-smith"
+    }
+   ],
+   "flavor": "A short broad blade with a teak grip lashed with cane, made for cutting rattan out of the flats' thickets, and heavy enough in the forward third to go through a hand-thick stem in a stroke."
+  },
+  {
+   "card": "weapon",
+   "id": "pit-splitting-maul",
+   "name": "Pit Splitting Maul",
+   "type": "maul",
+   "floor": 71,
+   "rarity": "common",
+   "power": 11,
+   "channel": "blunt",
+   "accuracy": -2,
+   "penetration": 90,
+   "durability": 376,
+   "encumbrance": 11,
+   "upgrade_cap": 5,
+   "buy_price": 234000,
+   "sell_price": 78000,
+   "sources": [
+    {
+     "how": "shop",
+     "from": "kamthal-smith"
+    }
+   ],
+   "flavor": "A head of teak root as hard as iron on a long haft, used to drive the wedges that split a log in the pits, and swung two-handed from the shoulder."
+  },
+  {
+   "card": "weapon",
+   "id": "snake-loop-pole",
+   "name": "Snake-Loop Pole",
+   "type": "loop-pole",
+   "floor": 71,
+   "rarity": "rare",
+   "power": 12,
+   "channel": "blunt",
+   "accuracy": 4,
+   "penetration": 180,
+   "durability": 372,
+   "encumbrance": 8,
+   "upgrade_cap": 5,
+   "buy_price": null,
+   "sell_price": 468000,
+   "sources": [
+    {
+     "how": "boss-reward",
+     "from": "the-knot"
+    }
+   ],
+   "flavor": "A teak pole with a rope loop of cast snake skin plaited at the end, hung with the dry skins of the snakes that wound themselves into the Knot, that takes a limb or a man out of a press and holds him, as it held the coils on the stone of the landing."
+  },
+  {
+   "card": "armor",
+   "id": "hide-faced-rattan-bracers",
+   "name": "Hide-Faced Rattan Bracers",
+   "floor": 71,
+   "rarity": "common",
+   "slot": "arms",
+   "class": "hide",
+   "protection": {
+    "slash": 5,
+    "pierce": 4,
+    "blunt": 5,
+    "fire": 0
+   },
+   "coverage": 780,
+   "encumbrance": 4,
+   "durability": 400,
+   "buy_price": 720000,
+   "sell_price": 240000,
+   "sources": [
+    {
+     "how": "shop",
+     "from": "kamthal-armorer"
+    }
+   ],
+   "flavor": "Coils of rattan pitch-stiffened into a pair of tubes for the forearms and faced with tanned hide that comes down the stair from the creeks two floors above, worn by the pole-men against the spines of the thickets and the teeth of whatever lies in them."
+  },
+  {
+   "card": "armor",
+   "id": "pitch-stiffened-leg-coils",
+   "name": "Pitch-Stiffened Leg Coils",
+   "floor": 71,
+   "rarity": "common",
+   "slot": "legs",
+   "class": "hide",
+   "protection": {
+    "slash": 5,
+    "pierce": 5,
+    "blunt": 4,
+    "fire": 0
+   },
+   "coverage": 760,
+   "encumbrance": 5,
+   "durability": 396,
+   "buy_price": 780000,
+   "sell_price": 260000,
+   "sources": [
+    {
+     "how": "shop",
+     "from": "kamthal-armorer"
+    }
+   ],
+   "flavor": "Rattan coiled round the shin and knee and stiffened with the fir pitch that seams the boats, the wader's armour of the Rise, black and a little tacky in the heat."
+  }
+ ]
+}

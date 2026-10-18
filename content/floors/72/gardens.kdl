@@ -1,0 +1,115 @@
+pack "world"
+
+plot "The Stack-Row House" {
+    dwelling "The Stack-Row House"
+    area 3
+    soil "sand"
+}
+
+plot "The Stack-Side House" {
+    dwelling "The Stack-Side House"
+    area 4
+    soil "sand"
+}
+
+plot "Dukhmalt allotment 1" {
+    location "Dukhmalt"
+    rent 6
+    area 2
+    soil "sand"
+}
+
+plot "Dukhmalt allotment 2" {
+    location "Dukhmalt"
+    rent 9
+    area 2
+    soil "sand"
+}
+
+plot "Dukhmalt allotment 3" {
+    location "Dukhmalt"
+    rent 9
+    area 3
+    soil "sand"
+}
+
+plot "Ozumdi allotment 1" {
+    location "Ozumdi"
+    rent 6
+    area 2
+    soil "loam"
+}
+
+plot "Ozumdi allotment 2" {
+    location "Ozumdi"
+    rent 9
+    area 2
+    soil "loam"
+}
+
+plot "Ozumdi allotment 3" {
+    location "Ozumdi"
+    rent 9
+    area 3
+    soil "loam"
+}
+
+item "Ash Taro Corms" {
+    rarity "common"
+    kind "seed"
+    buy-price 6
+    sell-price 1
+}
+
+item "Plantain Suckers" {
+    rarity "common"
+    kind "seed"
+    buy-price 9
+    sell-price 2
+}
+
+item "Ginger Pieces" {
+    rarity "common"
+    kind "seed"
+    buy-price 7
+    sell-price 1
+}
+
+crop "Ash Taro" {
+    seed "Ash Taro Corms"
+    days 90
+    yield 3
+    season "spring" yield=900
+    season "summer" yield=1000
+    season "autumn" yield=800
+    season "winter" yield=300
+    thirst 6
+    blight 5
+}
+
+crop "Terrace Plantain" {
+    seed "Plantain Suckers"
+    days 140
+    yield 3
+    season "spring" yield=800
+    season "summer" yield=1000
+    season "autumn" yield=900
+    season "winter" yield=200
+    hardy #true
+    thirst 4
+    blight 4
+}
+
+crop "Ash Ginger" {
+    seed "Ginger Pieces"
+    days 120
+    yield 3
+    season "spring" yield=900
+    season "summer" yield=600
+    season "autumn" yield=1000
+    season "winter" yield=400
+    hardy #true
+    thirst 3
+    blight 3
+    stray "Step Lily" chance=120
+}

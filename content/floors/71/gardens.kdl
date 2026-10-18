@@ -1,0 +1,146 @@
+pack "world"
+
+plot "The Pit-Yard House" {
+    dwelling "The Pit-Yard House"
+    area 4
+    soil "loam"
+}
+
+plot "The Boom Hut" {
+    dwelling "The Boom Hut"
+    area 3
+    soil "stony"
+}
+
+plot "Kamthal allotment 1" {
+    location "Kamthal"
+    rent 6
+    area 2
+    soil "loam"
+}
+
+plot "Kamthal allotment 2" {
+    location "Kamthal"
+    rent 9
+    area 2
+    soil "loam"
+}
+
+plot "Kamthal allotment 3" {
+    location "Kamthal"
+    rent 9
+    area 3
+    soil "loam"
+}
+
+plot "Khorsen allotment 1" {
+    location "Khorsen"
+    rent 6
+    area 2
+    soil "stony"
+}
+
+plot "Khorsen allotment 2" {
+    location "Khorsen"
+    rent 9
+    area 2
+    soil "stony"
+}
+
+plot "Khorsen allotment 3" {
+    location "Khorsen"
+    rent 9
+    area 3
+    soil "stony"
+}
+
+item "Rise Yam Sets" {
+    rarity "common"
+    kind "seed"
+    buy-price 7
+    sell-price 1
+}
+
+item "Black Pepper Cuttings" {
+    rarity "common"
+    kind "seed"
+    buy-price 19
+    sell-price 3
+}
+
+item "Flood Greens Cuttings" {
+    rarity "common"
+    kind "seed"
+    buy-price 6
+    sell-price 1
+}
+
+item "Cinnamon Cuttings" {
+    rarity "common"
+    kind "seed"
+    buy-price 17
+    sell-price 3
+}
+
+item "Jackfruit Seedlings" {
+    rarity "common"
+    kind "seed"
+    buy-price 31
+    sell-price 6
+}
+
+crop "Rise Yam" {
+    seed "Rise Yam Sets"
+    days 110
+    yield 3
+    season "spring" yield=900
+    season "summer" yield=1000
+    season "autumn" yield=800
+    thirst 4
+    blight 6
+    stray "Glory Lily" chance=120
+}
+
+crop "Black Pepper" {
+    seed "Black Pepper Cuttings"
+    days 140
+    yield 2
+    season "spring" yield=700
+    season "summer" yield=1000
+    season "autumn" yield=900
+    thirst 4
+    blight 7
+}
+
+crop "Flood Greens" {
+    seed "Flood Greens Cuttings"
+    days 40
+    yield 3
+    season "spring" yield=900
+    season "summer" yield=1000
+    season "autumn" yield=1000
+    season "winter" yield=600
+    thirst 8
+    blight 5
+}
+
+crop "Rim Cinnamon" {
+    seed "Cinnamon Cuttings"
+    days 160
+    yield 2
+    season "spring" yield=1000
+    season "autumn" yield=800
+    thirst 4
+    blight 5
+}
+
+crop "Rise Jackfruit" {
+    seed "Jackfruit Seedlings"
+    days 170
+    yield 2
+    season "summer" yield=800
+    season "autumn" yield=1000
+    hardy #true
+    thirst 3
+    blight 8
+}

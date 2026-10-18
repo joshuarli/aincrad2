@@ -1,0 +1,63 @@
+pack "world"
+
+// Imported from content cards.
+// The labyrinth of floor 73 as the chain of levels it is climbed by, and what the
+// ground of each of the floor's places is.
+
+labyrinth "Ebb Hall" {
+    entrance "floor-73-labyrinth-door"
+    level "Ebb Hall" stair="floor-73-level-1-stair" difficulty=540 barred-by="Old Saltback" {
+        describe "The open timber hall on the Drum House's stilts, awash at every rise, with the Low Drum hung from the middle beam and cells on all sides where spare skins and mallets are kept. Every wall wears the same grey line of silt at the height of a man's knee."
+        holds "The way on is the doorway to the stone core, whose sill is a step higher than the rest, and the silt stops a hand short of it, clean as a line ruled."
+    }
+    level "Rise Hall" stair="floor-73-level-2-stair" difficulty=580 {
+        describe "A dry hall with the Middle Drum hung in a frame and small drums set in niches round the walls. The wet has slackened every skin on the level but one, and the slack skins give a thud under a knuckle."
+        holds "The way on is the door beside the one drum whose skin is kept tight, set in the wall by the stone stair, which answers a knuckle with a clear note where the others only thud."
+    }
+    level "Boot Stair" stair="floor-73-level-3-stair" difficulty=620 {
+        describe "The narrow stone flights of the core between the Rise Hall and the top of the House, worn deep in the middle of every tread by feet that wear boots, with a small square-framed drum set in the wall at each landing and a door beside it. The silt of the creeks does not climb this far."
+        holds "The way on is the landing whose door has been used: its latch is bright where hands have worn it, and the dust of the others lies unbroken on theirs."
+    }
+}
+
+ground "Mouth Flat" {
+    is "open"
+    is "loose-footing"
+    note "The mud is smooth as slate and takes a boot to the ankle where it is firm and to the thigh where it is not, with grey pegs that go through a boot standing all over it; there is no cover on the flat but the pegs and the low light that throws their shadows a stride long."
+}
+
+ground "Bank Walk" {
+    is "narrow"
+    is "overlooked"
+    note "The planks are a body wide with a rail on the water side only, laid with a finger's gap between each, and the stilt roots arch over them close enough to touch; a fighter driven back from the planks goes into the creek or onto a root, and nothing on the walk is out of sight of the roofs of the arches."
+}
+
+ground "Back Creeks" {
+    is "wooded"
+    is "deep-water"
+    is "dark"
+    note "The lanes are green water between close roots, with leaf litter in drifts that hides which is mud and which is root, and the canopy lets the light down green and the water throws it back from underneath; a skiff can barely turn in them."
+}
+
+ground "Returning Pool" {
+    is "open"
+    is "deep-water"
+    is "loose-footing"
+    note "The pool is open water to the middle and soft mud at its edges, brown and warm, and at the ebb it is soft mud to the knee with a few channels cut in it; a footprint in the floor of it holds for a day."
+}
+
+ground "Ebb Hall" {
+    is "deep-water"
+    is "narrow"
+}
+
+ground "Rise Hall" {
+    is "dark"
+    is "overlooked"
+}
+
+ground "Boot Stair" {
+    is "narrow"
+    is "heights"
+}
+

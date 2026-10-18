@@ -1,0 +1,190 @@
+pack "world"
+
+item "Stilt and Rail" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 104000
+    sell-price 26000
+}
+
+book "Stilt and Rail" {
+    craft "carpentry"
+    teaches "shape-stilt-haft"
+    teaches "make-stilt-pole-staff"
+    teaches "make-fish-splitting-knife"
+    teaches "make-mangrove-trestle-table"
+    teaches "make-creek-line-rod"
+    min-proficiency 0
+    from how="shop" id="senumdi-general"
+    price 104000
+}
+
+item "Hooks and Collars" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 148500
+    sell-price 37125
+}
+
+book "Hooks and Collars" {
+    craft "smithing"
+    teaches "fit-stilt-collar-fittings"
+    teaches "make-frond-stalk-gaff"
+    teaches "make-mangrove-beating-mallet"
+    teaches "make-notch-cutters-hatchet"
+    teaches "make-cone-fire-lamp"
+    min-proficiency 0
+    from how="shop" id="senumdi-general"
+    price 148500
+}
+
+item "Bark and Scute" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 104000
+    sell-price 26000
+}
+
+book "Bark and Scute" {
+    craft "tailoring"
+    teaches "make-hide-backed-scute-coat"
+    teaches "make-painted-face-hood"
+    teaches "make-scute-banded-bracers"
+    teaches "make-crab-plate-hood"
+    min-proficiency 0
+    from how="shop" id="senumdi-general"
+    price 104000
+}
+
+item "The Smoke Row Board" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 89100
+    sell-price 22275
+}
+
+book "The Smoke Row Board" {
+    craft "cooking"
+    teaches "prawns-in-arrowhead-leaf"
+    teaches "shrimp-paste-on-pod-bread"
+    teaches "smoked-perch-with-fern"
+    teaches "arrowhead-cakes"
+    teaches "teal-with-honey"
+    teaches "deer-on-a-root-spit"
+    teaches "crab-boiled-with-tide-apple"
+    teaches "terrapin-soup"
+    teaches "dried-creek-shad"
+    min-proficiency 0
+    from how="shop" id="senumdi-general"
+    price 89100
+}
+
+item "Toddy and Beer" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 104000
+    sell-price 26000
+}
+
+book "Toddy and Beer" {
+    craft "mixing"
+    teaches "palm-toddy"
+    teaches "thin-honey-beer"
+    teaches "hot-fish-broth"
+    teaches "make-perch-spine-salve"
+    min-proficiency 0
+    from how="shop" id="senumdi-general"
+    price 104000
+}
+
+item "Scute and Claw" {
+    rarity "rare"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+
+book "Scute and Claw" {
+    craft "smithing"
+    teaches "make-claw-hilted-sabre"
+    teaches "make-bead-weighted-flail"
+    teaches "make-barbed-walk-spear"
+    teaches "make-beat-keeping-mallet"
+    teaches "make-hound-tooth-knife"
+    teaches "make-niche-drum-lamp-stand"
+    min-proficiency 760
+    from how="chest" id="bank-walk-toll-basket-cache"
+    copies 2
+}
+
+item "Hide and Hood" {
+    rarity "rare"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+
+book "Hide and Hood" {
+    craft "tailoring"
+    teaches "make-scute-faced-shield"
+    teaches "make-snakeskin-leg-wraps"
+    teaches "make-crab-claw-bracers"
+    teaches "make-tail-scute-cuirass"
+    min-proficiency 760
+    from how="chest" id="back-creeks-honey-landing-box"
+    copies 1
+}
+
+item "Rod and Peg" {
+    rarity "rare"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+
+book "Rod and Peg" {
+    craft "carpentry"
+    teaches "make-throat-line-rod"
+    teaches "make-skin-and-mallet-rack"
+    teaches "make-plank-counter"
+    min-proficiency 760
+    from how="quest" id="skins-for-the-head-drum"
+}
+
+item "The Tide Drum" {
+    rarity "epic"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+
+book "The Tide Drum" {
+    craft "carpentry"
+    teaches "make-tiger-drum-staff"
+    min-proficiency 890
+    from how="find" id="Chair Hall"
+    copies 1
+}
+
+item "Creek, Ebb Pool and Apron" {
+    rarity "common"
+    kind "book"
+    buy-price 59600
+    sell-price 14900
+}
+
+book "Creek, Ebb Pool and Apron" {
+    fact "The Creeks is in Senumdi and begins a fresh day with one hundred and ten catches."
+    fact "Creek mullet grazes the silt along the banks, creek shad runs up the Reach on the rise, and creek perch lies in the deep reaches for an angler who knows the water."
+    fact "The Mouth Perch takes mud worm bait in clear weather between hours 5 and 7."
+    fact "The Ebb Pools is in Mouth Flat and begins a fresh day with ninety catches."
+    fact "Mud goby walks the mud on its fins, peg eel lies in its burrow among the pegs, and creek prawn is taken in the channels."
+    fact "The Apron Pool is in Khorthal and begins a fresh day with seventy catches."
+    fact "Apron loach lies under the stones, and apron mahseer takes any bait let down from the Apron's edge."
+    fact "The Throat Mahseer takes beech husk bait under an overcast sky between hours 9 and 11."
+    fact "Neither The Mouth Perch nor The Throat Mahseer can be held on any rod but the Throat-Line Rod."
+    fact "Whistling teal keeps to the Back Creeks and creek deer to the banks of the Bank Walk, both between hours 17 and 7."
+    min-proficiency 0
+    from how="shop" id="senumdi-general"
+    price 59600
+}

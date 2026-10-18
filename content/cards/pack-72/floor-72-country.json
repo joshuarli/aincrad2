@@ -1,0 +1,439 @@
+{
+  "part": "floor-72-country",
+  "cards": [
+    {
+      "card": "zone",
+      "id": "the-warm-steps",
+      "name": "The Warm Steps",
+      "floor": 72,
+      "kind": "field",
+      "safe": false,
+      "hidden": false,
+      "level_min": 84,
+      "level_max": 85,
+      "description": "The dry flights above Dukhmalt, shelves of black sand ten paces deep with a wall of piled stone as high as a man holding up each, and tufts of Thatch Grass standing tall on the treads. The sand squeaks and holds a print over grey ash that gives to the ankle, pumice lies in drifts along the wall tops, and the ground keeps the day's heat all night; the sweepers rake the lower treads flat at dusk and read the first mark written in the rake.",
+      "connects": [
+        {
+          "to": "dukhmalt",
+          "minutes": 10
+        },
+        {
+          "to": "the-wash",
+          "minutes": 20
+        },
+        {
+          "to": "the-old-steps",
+          "minutes": 25
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "sand-viper",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 30
+        },
+        {
+          "monster": "ash-boar",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 25
+        },
+        {
+          "monster": "offering-macaque",
+          "count_min": 2,
+          "count_max": 3,
+          "weight": 25
+        },
+        {
+          "monster": "vent-skink",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 20
+        }
+      ],
+      "encounters_per_hour": 3,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "the-old-steps",
+      "name": "The Old Steps",
+      "floor": 72,
+      "kind": "field",
+      "safe": false,
+      "hidden": false,
+      "level_min": 84,
+      "level_max": 85,
+      "description": "Nine flights of the oldest terraces on the floor, climbing from the Foot Road toward the Hill, cut for the stone houses of the clans before anyone slept in rows. A spear stands on the wall top of every flight and the road runs under them, and macaques sit along the copings in the figs' shade, watching the road.",
+      "connects": [
+        {
+          "to": "the-warm-steps",
+          "minutes": 25
+        },
+        {
+          "to": "ozumdi",
+          "minutes": 15
+        },
+        {
+          "to": "the-hill-s-foot",
+          "minutes": 30
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "terrace-spearman",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 35
+        },
+        {
+          "monster": "offering-macaque",
+          "count_min": 2,
+          "count_max": 4,
+          "weight": 30
+        },
+        {
+          "monster": "sand-viper",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 20
+        },
+        {
+          "monster": "ash-boar",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 15
+        }
+      ],
+      "encounters_per_hour": 3,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "the-hill-s-foot",
+      "name": "The Hill's Foot",
+      "floor": 72,
+      "kind": "mountain",
+      "safe": false,
+      "hidden": false,
+      "level_min": 84,
+      "level_max": 85,
+      "description": "The ground round the Hill from the black slab on the Offering Ground's wall above Ozumdi to the Vent Field on the south side, a flat of cinder crust crossed by dark threads where the heat comes up through cracks. The crust rings hollow and is warm through a sole, the cracks sigh in the dry hours, the light is the colour of weak tea, and on a calm night the sulphur lies in the hollows.",
+      "connects": [
+        {
+          "to": "the-old-steps",
+          "minutes": 30
+        },
+        {
+          "to": "ozumdi",
+          "minutes": 10
+        },
+        {
+          "to": "the-wash",
+          "minutes": 35
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "vent-skink",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 35
+        },
+        {
+          "monster": "offering-macaque",
+          "count_min": 3,
+          "count_max": 4,
+          "weight": 25
+        },
+        {
+          "monster": "sand-viper",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 20
+        },
+        {
+          "monster": "ash-boar",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 20
+        }
+      ],
+      "encounters_per_hour": 3,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "the-wash",
+      "name": "The Wash",
+      "floor": 72,
+      "kind": "field",
+      "safe": false,
+      "hidden": false,
+      "level_min": 84,
+      "level_max": 85,
+      "description": "A mile of stone-lined channels below the Bloom Stack, barred across every few strides, grey and warm, with the black sand left on the bars and the ash gone down with the water. The hill road climbs out of the head of it past the High Bloomeries, six older stacks each with its anvil stone, to the yard before the Stack's door, where the Stack's quench water runs down the channels and the boars wallow in the banks.",
+      "connects": [
+        {
+          "to": "dukhmalt",
+          "minutes": 15
+        },
+        {
+          "to": "the-warm-steps",
+          "minutes": 20
+        },
+        {
+          "to": "the-hill-s-foot",
+          "minutes": 35
+        },
+        {
+          "to": "quench-hall",
+          "minutes": 10
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "ash-boar",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 35
+        },
+        {
+          "monster": "bloom-hammerer",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 30
+        },
+        {
+          "monster": "vent-skink",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 20
+        },
+        {
+          "monster": "sand-viper",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 15
+        }
+      ],
+      "encounters_per_hour": 3,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "tapping-hole",
+      "name": "Tapping Hole",
+      "floor": 72,
+      "kind": "boss-room",
+      "safe": false,
+      "hidden": false,
+      "level_min": 85,
+      "level_max": 85,
+      "description": "The cut behind the hearth at the top of the Bloom Stack, a stone-lined room the width of the tapping hole's mouth where the slag was drawn off into the channels of the gallery, with a platform above the hole and the stair door beyond it. The floor is glazed green along the way the last slag ran, and the wall behind the platform is the Hill's own stone, warm to the hand.",
+      "connects": [],
+      "encounters": [],
+      "encounters_per_hour": 0,
+      "inn_price": null
+    },
+    {
+      "card": "weapon",
+      "id": "terrace-spear",
+      "name": "Terrace Spear",
+      "type": "spear",
+      "floor": 72,
+      "rarity": "common",
+      "power": 11,
+      "channel": "pierce",
+      "accuracy": 2,
+      "penetration": 190,
+      "durability": 368,
+      "encumbrance": 6,
+      "upgrade_cap": 5,
+      "buy_price": 252000,
+      "sell_price": 84000,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "dukhmalt-smith"
+        }
+      ],
+      "flavor": "A long steel head on a casuarina shaft with a hook below the socket for the top of a wall, made after the spears of the Old Steps and kept by the washers for the road under them."
+    },
+    {
+      "card": "weapon",
+      "id": "bloom-hammer",
+      "name": "Bloom Hammer",
+      "type": "hammer",
+      "floor": 72,
+      "rarity": "common",
+      "power": 11,
+      "channel": "blunt",
+      "accuracy": -1,
+      "penetration": 130,
+      "durability": 372,
+      "encumbrance": 8,
+      "upgrade_cap": 5,
+      "buy_price": 238000,
+      "sell_price": 79333,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "dukhmalt-smith"
+        }
+      ],
+      "flavor": "A long-hafted sledge of black-sand steel hung on a casuarina haft, the shop's copy of the hammer that knocks a bloom out of a stack, slow in the swing and flat on the landing."
+    },
+    {
+      "card": "weapon",
+      "id": "glass-toothed-sword",
+      "name": "Glass-Toothed Sword",
+      "type": "sword",
+      "floor": 72,
+      "rarity": "common",
+      "power": 11,
+      "channel": "slash",
+      "accuracy": 1,
+      "penetration": 150,
+      "durability": 364,
+      "encumbrance": 5,
+      "upgrade_cap": 5,
+      "buy_price": 262000,
+      "sell_price": 87333,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "dukhmalt-smith"
+        }
+      ],
+      "flavor": "A straight steel blade with flakes of volcanic glass set along the edge in a groove, struck from the Glass Slope by the knappers and bedded in black pitch; it takes a fine edge and loses its teeth to a hard parry."
+    },
+    {
+      "card": "weapon",
+      "id": "taro-spade",
+      "name": "Taro Spade",
+      "type": "billhook",
+      "floor": 72,
+      "rarity": "common",
+      "power": 11,
+      "channel": "slash",
+      "accuracy": 0,
+      "penetration": 170,
+      "durability": 376,
+      "encumbrance": 6,
+      "upgrade_cap": 5,
+      "buy_price": 219000,
+      "sell_price": 73000,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "dukhmalt-smith"
+        }
+      ],
+      "flavor": "A steel-shod digging blade on a casuarina haft, the tool the households use on the flooded strips of the Taro Steps, with an edge kept for the corm and a hooked heel for a gap in a wall."
+    },
+    {
+      "card": "weapon",
+      "id": "glass-flake-dirk",
+      "name": "Glass-Flake Dirk",
+      "type": "knife",
+      "floor": 72,
+      "rarity": "common",
+      "power": 11,
+      "channel": "pierce",
+      "accuracy": 4,
+      "penetration": 210,
+      "durability": 352,
+      "encumbrance": 2,
+      "upgrade_cap": 5,
+      "buy_price": 226000,
+      "sell_price": 75333,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "dukhmalt-smith"
+        }
+      ],
+      "flavor": "A knife of one flake of clear volcanic glass struck at a fresh break on the Glass Slope, set in a casuarina grip and sold wrapped in leaf; it goes in like a needle and snaps like one."
+    },
+    {
+      "card": "weapon",
+      "id": "bloom-masters-billet-hammer",
+      "name": "Bloom Master's Billet-Hammer",
+      "type": "hammer",
+      "floor": 72,
+      "rarity": "rare",
+      "power": 12,
+      "channel": "blunt",
+      "accuracy": 0,
+      "penetration": 160,
+      "durability": 376,
+      "encumbrance": 9,
+      "upgrade_cap": 5,
+      "buy_price": null,
+      "sell_price": 480000,
+      "sources": [
+        {
+          "how": "boss-reward",
+          "from": "bloom-master"
+        }
+      ],
+      "flavor": "A short-hafted hammer with a square steel head scarred by the billets it has worked, cut after the one the Master swings on the anvil of the Tapping Gallery; the head is hot to the hand in the first hour after a fight and the haft is casuarina gone black."
+    },
+    {
+      "card": "armor",
+      "id": "tanned-hide-quilt-sleeves",
+      "name": "Tanned-Hide Quilt Sleeves",
+      "floor": 72,
+      "rarity": "common",
+      "slot": "arms",
+      "class": "leather",
+      "protection": {
+        "slash": 5,
+        "pierce": 4,
+        "blunt": 5,
+        "fire": 1
+      },
+      "coverage": 780,
+      "encumbrance": 4,
+      "durability": 400,
+      "buy_price": 880000,
+      "sell_price": 293333,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "dukhmalt-armorer"
+        }
+      ],
+      "flavor": "Sleeves of plain quilted cloth faced with reptile hide tanned in mangrove bark, tea-brown and stiff, brought down from Senumdi and stitched in Dukhmalt; the smelters wear them at the stacks, where the sparks come."
+    },
+    {
+      "card": "armor",
+      "id": "wash-walkers-leggings",
+      "name": "Wash-Walkers' Leggings",
+      "floor": 72,
+      "rarity": "common",
+      "slot": "legs",
+      "class": "cloth",
+      "protection": {
+        "slash": 5,
+        "pierce": 5,
+        "blunt": 5,
+        "fire": 1
+      },
+      "coverage": 800,
+      "encumbrance": 5,
+      "durability": 396,
+      "buy_price": 760000,
+      "sell_price": 253333,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "dukhmalt-armorer"
+        }
+      ],
+      "flavor": "Leggings of plain cloth quilted thick and waxed at the knee, laced below it, the sort the washers wear to stand all day in the warm grey slip of the channels; they are stiff when dry and soak through in a morning."
+    }
+  ]
+}
