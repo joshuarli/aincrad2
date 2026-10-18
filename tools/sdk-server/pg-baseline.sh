@@ -24,6 +24,22 @@ require_owned_container() {
   [[ "$owner" == "$container_name" ]] || fail "container $container_name is not owned by this fixture"
 }
 
+create_container() {
+  docker run --detach \
+    --name "$container_name" \
+    --label "$ownership_label=$container_name" \
+    --publish 127.0.0.1::5432 \
+    --volume "$state_dir/pgdata:/var/lib/postgresql" \
+    --env POSTGRES_USER=aincrad \
+    --env POSTGRES_HOST_AUTH_METHOD=trust \
+    --env POSTGRES_DB=aincrad \
+    postgres:18 >/dev/null
+}
+
+reset_fixture_data() {
+  find "$state_dir/pgdata" -mindepth 1 -maxdepth 1 -exec rm -rf -- {} +
+}
+
 connection_details() {
   local published port
   published="$(docker port "$container_name" 5432/tcp)"
@@ -38,19 +54,21 @@ case "$action" in
     mkdir -p "$state_dir/pgdata"
     if container_exists; then
       require_owned_container
-      if [[ "$(docker inspect --format '{{.State.Running}}' "$container_name")" != true ]]; then
+      mounted_source="$(docker inspect --format '{{range .Mounts}}{{if eq .Destination "/var/lib/postgresql"}}{{.Source}}{{end}}{{end}}' "$container_name")"
+      [[ "$mounted_source" == "$state_dir/pgdata" ]] || fail "owned container $container_name uses bind path $mounted_source, expected $state_dir/pgdata; run $script_dir/pg-baseline.sh destroy and retry"
+      has_host_cluster=false
+      if find "$state_dir/pgdata" -maxdepth 4 -type f -name PG_VERSION -print -quit | grep -q .; then
+        has_host_cluster=true
+      fi
+      if [[ "$has_host_cluster" == false ]] && docker exec "$container_name" pg_isready -U aincrad -d aincrad >/dev/null 2>&1; then
+        docker rm --force "$container_name" >/dev/null
+        reset_fixture_data
+        create_container
+      elif [[ "$(docker inspect --format '{{.State.Running}}' "$container_name")" != true ]]; then
         docker start "$container_name" >/dev/null
       fi
     else
-      docker run --detach \
-        --name "$container_name" \
-        --label "$ownership_label=$container_name" \
-        --publish 127.0.0.1::5432 \
-        --volume "$state_dir/pgdata:/var/lib/postgresql" \
-        --env POSTGRES_USER=aincrad \
-        --env POSTGRES_HOST_AUTH_METHOD=trust \
-        --env POSTGRES_DB=aincrad \
-        postgres:18 >/dev/null
+      create_container
     fi
     ready=false
     for ((attempt = 0; attempt < 60; attempt += 1)); do
@@ -64,6 +82,9 @@ case "$action" in
       docker logs "$container_name" >&2
       fail "PostgreSQL did not become ready within 60 seconds"
     }
+    if ! find "$state_dir/pgdata" -maxdepth 4 -type f -name PG_VERSION -print -quit | grep -q .; then
+      fail "PostgreSQL is ready but its owned bind path has no PG_VERSION; inspect $state_dir/pgdata, run $script_dir/pg-baseline.sh destroy, and retry"
+    fi
     connection_details
     ;;
   status)

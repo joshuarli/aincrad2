@@ -182,7 +182,7 @@ demo_database_url="postgres://aincrad@127.0.0.1:$pg_port/aincraddemo"
     --package a2-cardinal \
     --package a2-server \
     --package a2-gateway \
-    --package a2-worldlab
+    --package a2-worldlab >&2
 )
 
 cardinal="$target_root/iteration/a2-cardinal"
@@ -198,7 +198,7 @@ done
 (
   cd "$repo_root"
   cargo build --locked --manifest-path benchmarks/aincrad/fixtures/Cargo.toml \
-    --profile iteration --target-dir "$target_root"
+    --profile iteration --target-dir "$target_root" >&2
 )
 for executable in "$fixture_checker" "$fixture_prepare"; do
   [[ -x "$executable" ]] || fail "Cargo did not produce $executable"
