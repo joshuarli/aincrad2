@@ -1,0 +1,221 @@
+world {
+    item "Drop Leech Skin" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 6336
+    }
+
+    item "Stream Leech Skin" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 6557
+    }
+
+    item "Fern Fly Wing" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 6778
+    }
+
+    item "Gully Viper Skin" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 6999
+    }
+
+    item "Frond Constrictor Skin" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 7220
+    }
+
+    item "Torrent Frog Skin" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 7441
+    }
+
+    item "Splinter Centipede Husk" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 7662
+    }
+
+    item "Frond Scorpion Husk" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 7883
+    }
+
+    item "Timber Beetle Husk" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 8104
+    }
+
+    item "Catch Spider Silk" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 8325
+    }
+
+    item "Beam Conk Felt" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 8546
+    }
+
+    item "Drop Leech Jaw" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 10031
+    }
+
+    item "Gully Viper Fang" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 10399
+    }
+
+    item "Splinter Centipede Leg" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 10767
+    }
+
+    item "Frond Scorpion Sting" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 11135
+    }
+
+    item "Timber Beetle Mandible" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 11503
+    }
+
+    item "Catch Spider Fang" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 11871
+    }
+
+    item "Beam Borer Mandible" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 12239
+    }
+
+    item "Great Fern Leech's Sucker Ring" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 42412
+    }
+
+    item "Sarvan's Hooked Claw" {
+        rarity "epic"
+        kind "key"
+        buy-price 0
+        sell-price 79140
+    }
+
+    item "Timber Beetle's Cracked Plate" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Catch Spider's Thread" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Torrent Frog's Sucker Pad" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Pith Draught" {
+        rarity "common"
+        kind "consumable"
+        buy-price 15829
+        sell-price 5276
+    }
+    remedy "Pith Draught" {
+        kind "quick-draught"
+        heals 1245
+    }
+
+    item "Pith Cake in Bark" {
+        rarity "common"
+        kind "food"
+        buy-price 7177
+        sell-price 1794
+    }
+    dish "Pith Cake in Bark" {
+        savour "grain"
+        price 7177
+    }
+
+    item "Cedar-Smoked Eel" {
+        rarity "common"
+        kind "food"
+        buy-price 7003
+        sell-price 1750
+    }
+    dish "Cedar-Smoked Eel" {
+        savour "fish"
+        price 7003
+    }
+
+    item "Sour Pith Beer" {
+        rarity "common"
+        kind "drink"
+        buy-price 1331
+        sell-price 332
+    }
+    drink "Sour Pith Beer" {
+        kind "ale"
+        strength 200
+    }
+
+    item "Boiled Seep" {
+        rarity "common"
+        kind "drink"
+        buy-price 741
+        sell-price 185
+    }
+    drink "Boiled Seep" {
+        kind "soft"
+        strength 0
+    }
+}
+
+battle {
+    item "pith-draught" ability="drink-draught" mirrors-item="Pith Draught"
+}

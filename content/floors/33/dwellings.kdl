@@ -1,0 +1,79 @@
+pack "world"
+
+dwelling "The Offcut Loft" {
+    location "Underfern"
+    rung "let-room"
+    rent-weekly 41100
+    beds 2
+    comfort 2
+    feature "curing-rack"
+    furnish-slots 3
+    describe "A loft over a shake-riving shed on the Landing, with bundles of new cedar shakes stacked to the rafters on three sides and a bed planked over a heap of bolt offcuts; the floor is warm from the shed's stove below, and the cedar smell gets into the lodger's own clothes."
+    drawback "The mauls start at first light on the floor below and the whole loft rings with every blow of the froe."
+}
+
+dwelling "The Sounding Shelf Room" {
+    location "Underfern"
+    rung "let-room"
+    rent-weekly 55450
+    beds 2
+    comfort 3
+    feature "view"
+    furnish-slots 4
+    describe "A bay of palings against the back wall of the Ear, with a slit window on the Landing and the sweeper's stool in view, where a wedge is struck against a sound log in the yard at some hour of every day and the lodger learns the notes."
+    drawback "A log that rings dull is struck again and again, and the dull note comes through the paling until the yard is satisfied."
+}
+
+dwelling "The Paling House" {
+    location "Underfern"
+    rung "lease"
+    rent-weekly 279100
+    beds 5
+    comfort 3
+    feature "kitchen"
+    feature "bench"
+    furnish-slots 6
+    describe "A house of split slabs on stump piers at the end of the street, its roof a double course of cedar shakes weighted with poles, with a hearth of clay and a long bench under the eaves where the owner's wedges are laid out to be pointed."
+    drawback "The piers are re-set each wet spell because the clay drowns a sill, and the floor is levelled again with wedges every time."
+}
+
+dwelling "The Landing Yard House" {
+    location "Underfern"
+    rung "deed"
+    price 24900000
+    beds 5
+    comfort 5
+    feature "kitchen"
+    feature "cellar"
+    feature "bench"
+    feature "view"
+    furnish-slots 8
+    describe "The oldest house on the Landing, its slab walls two courses thick and its piers of whole cedar butts, with a cellar dug into the clay bank, a kitchen on a hearth of clay bricks, a bench in the window that looks down the street to the great stump, and a yard behind it for the owner's riving."
+    drawback "The yard backs on the stump of the first cedar felled on the Landing, and on one morning of the year the whole street crowds into it to hear a wedge struck."
+}
+
+dwelling "The Platform Mess Room" {
+    location "Floorless"
+    rung "let-room"
+    rent-weekly 35300
+    beds 1
+    comfort 2
+    feature "stable"
+    furnish-slots 3
+    describe "A room of rounds at the edge of a log platform, with a rail and a post ringed with salt at the foot, where a lodger shares the platform's single stove with the cutting gang's tethered pig."
+    drawback "The gang goes down the ladders in the dark, and the platform rocks with every pair that goes."
+}
+
+dwelling "The Wedge Log House" {
+    location "Floorless"
+    rung "lease"
+    rent-weekly 237700
+    beds 4
+    comfort 3
+    feature "kitchen"
+    feature "bench"
+    feature "cellar"
+    furnish-slots 6
+    describe "The house of a riving gang on the nearest platform to the fallen log, rounds laid over rounds and lashed with bark-cloth rope, with a kitchen on a stone slab, a cellar of dry cedar bolts kept for the winter fires, and a bench along the rail where the day's wedges are laid in a row."
+    drawback "The log is crossed before light by a file of splitters who do not look down, and every step of it runs through the platform."
+}
