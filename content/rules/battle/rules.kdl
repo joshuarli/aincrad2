@@ -458,3 +458,5 @@ zone-state "firedamp"
 reaction state="firedamp" channel="fire" becomes="burning-ground" {
     effect "apply-status" "burning" ticks=60
 }
+
+zone-state "mist"
