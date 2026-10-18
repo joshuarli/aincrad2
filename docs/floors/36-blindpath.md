@@ -4,7 +4,7 @@ Rhododendron thicket over the ravines of a limestone floor, every path a tunnel 
 town that pays its road by the stride. The quiet floor of the Deep Woods: nothing here follows anybody, and what
 kills waits in one place.
 
-Written ahead of its content: the floor has no directory in the tree yet and is not listed in
+Built in `content/floors/36/` and `content/cards/pack-36/`, and not yet listed in
 `content/pack.kdl`. Its interfaces are in [SPINE.md](SPINE.md) and its roster in
 [31-40-stratum.md](31-40-stratum.md). Words, cards and KDL follow this book, which keeps the design they will
 not state.
@@ -446,3 +446,25 @@ of a sheet apart.
   guides of Mishe do not drink from the outer glades and this book agrees.
 - **Against the spine.** None. The six hooks are in the arch of the tunnel that ends in the open, which is the
   spine's tunnel, and what falls from above, what the tower shows and where the water goes are the spine's.
+- **In the content, where the cards and the compiler cannot say what the book says.** The floor holds six
+  zones and the Three Stretches, and not nine tunnels: Tunnel's Mouth (with the Clip as its rim thicket and the
+  Mouth Pool beside it), the Lower Tunnels (the tunnels off the Scour, where the Coil, the Sheet Spider and the
+  Run Hare are), the Sunning Slabs, the Dark Ravines, the Spring Heads and the Door Reach are the zones. The First
+  Tunnel is the 480-minute road from Blindpath to Afterturn, about 430 by the zones, and the Mouth Tunnel is
+  the way to Tunnel's Mouth. Pathless is a hidden room of the Dark Ravines and Windless a hidden room of the
+  Spring Heads. A water has one place, so the Scour is fished from Blindpath, the Mouth Pool from Tunnel's
+  Mouth and the Plunge Pool from Afterturn; the Run Hare is stalked in the Lower Tunnels and the Mould
+  Pheasant at the Spring Heads in autumn, a game having one range of hours. The shop sells seven weapons
+  and no bow (the general dealer's hunting bow serves), and the keeper's hook is the Keeper's Hook-Pole, a
+  loop-pole. Thicket Black is a field tool, a phial of the paste for a blade, and not an item of trade. The
+  Turned-Shell Roast is made from Stair Roast Grounds, a grocer's ingredient standing for the roast of
+  Skyless, and the Plunge Pool Water at Afterturn's rail has a price although the cup the keepers carry down
+  is not for sale. No card can give a creature a reach or a withdrawal and a status only moves stats, so the
+  Wall Viper's return to the leaf, the Coil's block on the file and the sheet that stops a file are the
+  ground of a tunnel and the status a move puts on the first fighter (netted, constricted), and the Landing
+  Snail, which fights only when struck, is a warden that holds its landing and answers what comes within
+  reach. Each boss has the one reinforcement phase the check asks for, which the book does not: two Thicket
+  Moths from the cut faces in the Great Wall Viper's Wall, two Sheet Spiders of her tunnels in Iskel's Middle
+  Stretch. The serpent body has no back, so the Great Wall Viper's mantle strip comes off the tail, and the
+  spider body has spinnerets, so the skein comes off them. The stair into the floor starts from the Hanging
+  Hall, the boss room of floor 35.

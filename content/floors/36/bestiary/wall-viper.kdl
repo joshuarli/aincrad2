@@ -34,7 +34,7 @@ battle {
     }
 
     // A hand laid on the wall, or held out to cut a stem, is struck at from the leaf beside it, and the viper is gone again before the hand is drawn back.
-    ability "wall-viper-hand-strike" tags="melee skill pointed natural" {
+    ability "wall-viper-wrist-strike" tags="melee skill pointed natural" {
         intent "damage" "single"
         phases startup=8 resolve=1 recovery=18
         cost stamina=8
@@ -53,7 +53,7 @@ battle {
         weapon family="bite" power=5 channel="pierce" penetration=110 hands=0
         modifier stat="accuracy" kind="flat" amount=-45
         grants "wall-viper-leaf-head-strike"
-        grants "wall-viper-hand-strike"
+        grants "wall-viper-wrist-strike"
     }
 
     equipment "wall-viper-hide" slot="hide" natural=#true {
@@ -84,7 +84,7 @@ text {
     term "cue" "wall-viper-wren-scolding-at-the-wall" "a wren scolding at one place in the wall and not leaving it"
     term "cue" "wall-viper-green-shape-in-the-leaf" "a green shape no thicker than a stem at head height in the leaf"
     term "ability" "wall-viper-leaf-head-strike" "leaf head-strike"
-    term "ability" "wall-viper-hand-strike" "hand strike"
+    term "ability" "wall-viper-wrist-strike" "wrist strike"
     term "equipment" "wall-viper-jaws" "jaws"
     term "species" "wall-viper" "wall viper" plural="wall vipers"
 }

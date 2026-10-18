@@ -91,7 +91,7 @@ dwelling "Fall Room" {
     drawback "Nothing said in the room is heard, and a lodger wakes in the night with the roar gone silent and cannot say why."
 }
 
-dwelling "Rail Room" {
+dwelling "Plunge Rail Room" {
     location "Afterturn"
     rung "let-room"
     rent-weekly 49100

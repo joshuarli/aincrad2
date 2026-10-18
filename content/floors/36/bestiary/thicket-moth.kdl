@@ -55,7 +55,7 @@ battle {
         grants "thicket-moth-wrist-beat"
     }
 
-    // Moths sit in dozens on a face cut this morning with their wings shut and their tongues out, and on none cut last week; the cut face is where to expect them. The arm under a moth tires and a guard held under moths gives out sooner, so watch what stands beside them and keep the guard hand for it.
+    // Moths sit in dozens on a face cut this morning with their wings shut and their tongues out, and on none cut last week; the cut face is where to expect them. The arm under a moth tires and a guard held under moths gives out sooner, so watch what stands beside them and do not hold a guard up longer than the fight needs.
     species "thicket-moth" body="insect" doctrine="mob" bulk=20 tags="insect fodder" mirrors-monster="Thicket Moth" {
         attribute "might" 6
         attribute "agility" 15

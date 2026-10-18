@@ -80,7 +80,7 @@
         "defense": 0
       },
       "lore": "A brown and cream moth the size of a palm that lives on the sweet sap of the keepers' fresh cuts and on the flowers of the thicket, so that the tunnel is its table and a party meets it at every turn. It wants the salt of a sweating arm, and settles on the raised guard, the shield rim or the wrist, and beats there.",
-      "tell": "Moths sit in dozens on a face cut this morning with their wings shut and their tongues out, and on none cut last week; the cut face is where to expect them. The arm under a moth tires and a guard held under moths gives out sooner, so watch what stands beside them and keep the guard hand for it.",
+      "tell": "Moths sit in dozens on a face cut this morning with their wings shut and their tongues out, and on none cut last week; the cut face is where to expect them. The arm under a moth tires and a guard held under moths gives out sooner, so watch what stands beside them and do not hold a guard up longer than the fight needs.",
       "verbs": [
         "settled on",
         "beat at",
@@ -166,7 +166,7 @@
         "defense": 0
       },
       "lore": "A brown-green caterpillar the length of a forearm that rolls a leaf round itself, ties both ends with silk and eats the leaf from inside, so that the poison of the rhododendron is in all of it. It hangs in the leaf wall at hip height, slow, and it hits with the lash of its roll.",
-      "tell": "A leaf curled to a tube and tied at both ends, hanging in the wall at hip height with a fringe of crumbs below it, is a Roller. Its bristles come off at a touch and carry the poison, so keep the party spread where the burst cannot take everyone, and end it before the second cloud.",
+      "tell": "A leaf curled to a tube and tied at both ends, hanging in the wall at hip height with a fringe of crumbs below it, is a Roller. Its bristles come off at a touch and carry the poison, and the burst takes everyone close, so end it fast before a second cloud follows the first.",
       "verbs": [
         "lashed",
         "swung against",
@@ -425,7 +425,7 @@
         "defense": 0
       },
       "lore": "A spider that strings a dry sheet from wall to wall and roof to floor of a tunnel at a cut face, where the moths are, and sits off to one side in the leaf. The sheet is not sticky and holds nothing: it stops whoever walks into it.",
-      "tell": "A line of dead moths hung at head height in nothing is a sheet. The fight is the head of the file, because the rest are behind in a tunnel; cut a way round through the leaf wall and come at the spider from the side.",
+      "tell": "A line of dead moths hung at head height in nothing is a sheet. Whoever walks into it is netted and bitten, so send the one who can stand it first, or cut a way round through the leaf wall and take the spider from its side.",
       "verbs": [
         "bit",
         "dropped on",
@@ -659,7 +659,7 @@
       },
       "moves": [
         "wall-viper-leaf-head-strike",
-        "wall-viper-hand-strike"
+        "wall-viper-wrist-strike"
       ],
       "behavior": {
         "doctrine": "lurk",
@@ -877,7 +877,7 @@
         "defense": 0
       },
       "lore": "A brown coiler thick as a leg that lies across a tunnel as a plug in the lower tunnels, where the air is warmest, and eats what walks along it, the Run Hare and the Mould Pheasant most. Its anchor is the tunnel itself, the wall on both sides, and it does not leave it.",
-      "tell": "In the mould, the tracks of a hare running in and none running out. Head on, the first fighter is wrapped and the file behind cannot reach him; a keeper cuts a way round through the wall and strikes it from two sides at once.",
+      "tell": "In the mould, the tracks of a hare running in and none running out. Head on, the first fighter is wrapped and held slow; a keeper cuts a way round through the wall and strikes it from two sides at once.",
       "verbs": [
         "wrapped",
         "crushed",
@@ -924,7 +924,7 @@
         "fire": 1
       },
       "moves": [
-        "landing-snail-shell-shove",
+        "landing-snail-shell-lean",
         "landing-snail-slime-drag"
       ],
       "behavior": {
@@ -932,7 +932,7 @@
         "boldness": 300,
         "retreat_below": 0,
         "focus": "threat",
-        "notes": "Sits on its landing and does nothing until it is struck; then it answers the fighter who struck it, slowly, and does not leave the landing."
+        "notes": "Sits on its landing and answers the fighter within its reach, slowly, and does not leave the landing."
       },
       "group_min": 1,
       "group_max": 1,
@@ -964,8 +964,8 @@
         "attack": 0,
         "defense": 0
       },
-      "lore": "A pavement snail of the floor above, the size of a barrel, on a landing of the Well Landings where the wet is, grazing the lichen. Its shell turns most blows, and it fights only when it is struck, and slowly.",
-      "tell": "Its trail, a bright line across the landing, shows where it sits. It does nothing until it is struck and is slow when it answers, so a party can pass it, and a party that stays should strike where the shell is not.",
+      "lore": "A pavement snail of the floor above, the size of a barrel, on a landing of the Well Landings where the wet is, grazing the lichen. Its shell turns most blows, and it answers what comes within its reach, slowly.",
+      "tell": "Its trail, a bright line across the landing, shows where it sits. It is slow in all it does and its shell turns most blows, so strike at the head and not at the shell.",
       "verbs": [
         "shoved",
         "leaned on",
@@ -2056,8 +2056,8 @@
     },
     {
       "card": "move",
-      "id": "wall-viper-hand-strike",
-      "name": "hand strike",
+      "id": "wall-viper-wrist-strike",
+      "name": "wrist strike",
       "known_as": null,
       "user": "natural",
       "kind": "skill",
@@ -2246,7 +2246,7 @@
         "crushed",
         "bound"
       ],
-      "description": "The coil that lies across the tunnel from wall to wall closes on the first fighter in the file and wraps him, and the file behind him is blocked and cannot help."
+      "description": "The coil that lies across the tunnel from wall to wall closes on the first fighter in the file and wraps him; in a tunnel the file behind cannot pass the coil to reach him."
     },
     {
       "card": "move",
@@ -2292,8 +2292,8 @@
     },
     {
       "card": "move",
-      "id": "landing-snail-shell-shove",
-      "name": "shell shove",
+      "id": "landing-snail-shell-lean",
+      "name": "shell lean",
       "known_as": null,
       "user": "natural",
       "kind": "heavy",
@@ -3175,7 +3175,7 @@
         "held",
         "drew back"
       ],
-      "description": "The thread behind the raid held shut and cut, the way a raid hopes to open the tunnel again; she does not throw it, and the sheet falls shut when it is cut."
+      "description": "The move the raid believes in: a thread cut and the sheet drawn open again. She never throws it, and a cut thread lets the sheet fall shut across the way."
     },
     {
       "card": "armor",

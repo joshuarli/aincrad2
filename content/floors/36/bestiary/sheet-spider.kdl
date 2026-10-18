@@ -68,7 +68,7 @@ battle {
         }
     }
 
-    // A line of dead moths hung at head height in nothing is a sheet. The fight is the head of the file, because the rest are behind in a tunnel; cut a way round through the leaf wall and come at the spider from the side.
+    // A line of dead moths hung at head height in nothing is a sheet. Whoever walks into it is netted and bitten, so send the one who can stand it first, or cut a way round through the leaf wall and take the spider from its side.
     species "sheet-spider" body="spider" doctrine="lurk" bulk=150 tags="spider ambusher" mirrors-monster="Sheet Spider" {
         attribute "might" 11
         attribute "agility" 15

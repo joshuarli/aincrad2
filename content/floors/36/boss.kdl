@@ -177,7 +177,7 @@ battle {
         cooldown 280
     }
 
-    // The thread behind the raid held shut and cut, the way a raid hopes to open the tunnel again; she does not throw it, and the sheet falls shut when it is cut.
+    // The move the raid believes in: a thread cut and the sheet drawn open again. She never throws it, and a cut thread lets the sheet fall shut across the way.
     ability "iskel-thread-back" tags="melee heavy blunt area natural the-thread-back" {
         intent "damage" "area"
         phases startup=30 resolve=3 recovery=44

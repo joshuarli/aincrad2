@@ -65,7 +65,7 @@ battle {
         }
     }
 
-    // A leaf curled to a tube and tied at both ends, hanging in the wall at hip height with a fringe of crumbs below it, is a Roller. Its bristles come off at a touch and carry the poison, so keep the party spread where the burst cannot take everyone, and end it before the second cloud.
+    // A leaf curled to a tube and tied at both ends, hanging in the wall at hip height with a fringe of crumbs below it, is a Roller. Its bristles come off at a touch and carry the poison, and the burst takes everyone close, so end it fast before a second cloud follows the first.
     species "leaf-roller" body="insect" doctrine="warden" bulk=120 tags="insect guardian" mirrors-monster="Leaf Roller" {
         attribute "might" 10
         attribute "agility" 6
