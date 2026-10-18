@@ -1,0 +1,98 @@
+// Imported from content cards.
+// Sand Raker. A bronze figure green-black with weather and tall as a door, with a rake the length of a spear, that draws the sand of the oval into rings from the Margin to the well lids at every dawn. It does not leave its rings.
+
+world {
+    monster "Sand Raker" {
+        level 88
+        col-min 420000
+        col-max 434000
+        drop "Rake Bronze Flake" chance=600 quantity=1
+        drop "Rake Tine Stub" chance=200 quantity=1
+    }
+}
+
+battle {
+    cue "sand-raker-rake-lifting-level"
+    cue "sand-raker-tines-drawn-back-to-the-shoulder"
+    cue "sand-raker-feet-planting-wide"
+    cue "sand-raker-rake-swinging-low-and-wide"
+
+    // The rake goes back to the shoulder and comes round in a long draw, the tines dragged through whatever stands in the ring, and the grit leaves with them.
+    ability "sand-raker-spiral-draw" tags="melee heavy blunt natural" {
+        intent "damage" "single"
+        phases startup=28 resolve=3 recovery=40
+        cost stamina=16
+        selector "enemy"
+        effect "damage" scale=2800 accuracy=-1 channel="blunt" {
+            on-hit {
+                effect "apply-status" "off-balance" ticks=80
+            }
+        }
+        telegraph at=0 cue="sand-raker-rake-lifting-level" specificity=1
+        telegraph at=14 cue="sand-raker-tines-drawn-back-to-the-shoulder" specificity=2
+        telegraph at=22 cue="sand-raker-feet-planting-wide" specificity=3
+        interrupt by="stagger"
+        cooldown 360
+    }
+
+    // The rake is swung flat along the ground the whole width of the ring, and every fighter in its path loses his feet to it.
+    ability "sand-raker-ring-sweep" tags="melee area blunt natural" {
+        intent "damage" "single"
+        phases startup=26 resolve=3 recovery=38
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=1300 channel="blunt" {
+            on-hit {
+                effect "apply-status" "off-balance" ticks=60
+                effect "apply-status" "slowed" ticks=40
+            }
+        }
+        telegraph at=0 cue="sand-raker-rake-lifting-level" specificity=1
+        telegraph at=16 cue="sand-raker-rake-swinging-low-and-wide" specificity=2
+        interrupt by="stagger"
+        cooldown 300
+    }
+
+    equipment "sand-raker-rake" slot="jaws" natural=#true {
+        weapon family="door-bar" power=6 channel="blunt" penetration=120 hands=0
+        modifier stat="accuracy" kind="flat" amount=-51
+        grants "sand-raker-spiral-draw"
+        grants "sand-raker-ring-sweep"
+    }
+
+    equipment "sand-raker-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 7
+            protection "pierce" 6
+            protection "blunt" 3
+            protection "fire" 1
+        }
+    }
+
+    // The rake lifting level is the tell for both its blows, and the long draw comes a count after it. The figure does not leave its rings. Its head carries the rake, and when the head is broken the draw and the sweep go with it.
+    species "sand-raker" body="statue" doctrine="warden" bulk=2200 tags="statue guardian" mirrors-monster="Sand Raker" {
+        attribute "might" 18
+        attribute "agility" 6
+        attribute "endurance" 19
+        attribute "perception" 11
+        attribute "experience" 20
+        attribute "will" 14
+        gauges "blood" "stamina" "shock" "poise"
+        natural "sand-raker-rake"
+        natural "sand-raker-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "sand-raker-rake-lifting-level" "the rake lifting level over the sand"
+    term "cue" "sand-raker-tines-drawn-back-to-the-shoulder" "the tines drawn back to the shoulder"
+    term "cue" "sand-raker-feet-planting-wide" "the green-black feet planting wide in the grit"
+    term "cue" "sand-raker-rake-swinging-low-and-wide" "the rake swinging low and wide across the ring"
+    term "ability" "sand-raker-spiral-draw" "spiral draw"
+    term "ability" "sand-raker-ring-sweep" "ring sweep"
+    term "equipment" "sand-raker-rake" "rake"
+    term "species" "sand-raker" "sand raker" plural="sand rakers"
+}

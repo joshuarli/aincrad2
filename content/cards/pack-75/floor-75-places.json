@@ -1,0 +1,689 @@
+{
+  "part": "floor-75-places",
+  "cards": [
+    {
+      "card": "level",
+      "id": "cell-ring",
+      "name": "Cell Ring",
+      "floor": 75,
+      "labyrinth": "cell-ring",
+      "order": 1,
+      "level_min": 88,
+      "level_max": 89,
+      "stair_difficulty": 540,
+      "barred_by": "the-marshal-of-the-pits",
+      "describe": "A curved gallery under the outer band of the sand, lit by iron gratings in the roof that lay bars of light on the floor, with a cell at every few paces, each a vault with a trough and a post. Over each cell door a tally is cut, a notch for each games a beast was let up from it, and the oldest lintels are cut to the edge.",
+      "ground": [
+        "dark",
+        "narrow"
+      ],
+      "encounters": [
+        {
+          "monster": "arena-lion",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 30
+        },
+        {
+          "monster": "husk-centipede",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 40
+        },
+        {
+          "monster": "pit-hound",
+          "count_min": 2,
+          "count_max": 3,
+          "weight": 30
+        }
+      ],
+      "encounters_per_hour": 2,
+      "chests": [
+        "cell-ring-bare-lintel-box"
+      ],
+      "holds": "One lintel has no notches. It has a jar mark cut in it, a round mouth and a line, and the way on is the door behind it."
+    },
+    {
+      "card": "level",
+      "id": "cistern-galleries",
+      "name": "Cistern Galleries",
+      "floor": 75,
+      "labyrinth": "cell-ring",
+      "order": 2,
+      "level_min": 88,
+      "level_max": 89,
+      "stair_difficulty": 580,
+      "barred_by": null,
+      "describe": "The upper storeys of the wall, a gallery round the lips of the wall cisterns, arch after arch opening on black water, with the drip of the roof and the run of the channels sounding in every arch. The Water Bearer stands on the steps of the nearest, and red-veined pitchers grow in the cracks of the stone.",
+      "ground": [
+        "dark",
+        "overlooked"
+      ],
+      "encounters": [
+        {
+          "monster": "water-bearer",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 35
+        },
+        {
+          "monster": "crack-pitcher",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 25
+        },
+        {
+          "monster": "husk-centipede",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 40
+        }
+      ],
+      "encounters_per_hour": 2,
+      "chests": [
+        "cistern-galleries-silent-arch-box"
+      ],
+      "holds": "The sound is in every arch but one, where it stops as a hand stops a mouth, and the way on is the arch where the sound stops."
+    },
+    {
+      "card": "level",
+      "id": "husk-passages",
+      "name": "Husk Passages",
+      "floor": 75,
+      "labyrinth": "cell-ring",
+      "order": 3,
+      "level_min": 88,
+      "level_max": 89,
+      "stair_difficulty": 620,
+      "barred_by": null,
+      "describe": "The top level, the vaults above the cisterns and under the roof, whose floors are strewn with the pale cast skins of centipedes, each a hollow husk with its head-plate on. A cold white mist lies in the passages with no draught to carry it, and the drip stands in puddles as black as ink.",
+      "ground": [
+        "narrow",
+        "dark",
+        "heights"
+      ],
+      "encounters": [
+        {
+          "monster": "husk-centipede",
+          "count_min": 2,
+          "count_max": 3,
+          "weight": 45
+        },
+        {
+          "monster": "crack-pitcher",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 30
+        },
+        {
+          "monster": "pit-hound",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 25
+        }
+      ],
+      "encounters_per_hour": 2,
+      "chests": [
+        "husk-passages-pointing-husk-box"
+      ],
+      "holds": "The cast skins all lie with their heads toward the Crown, the way they were cast, and the way on is the passage they point along. A husk lying across a passage was not cast there."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "the-white-rim",
+      "ground": [
+        "open",
+        "loose-footing"
+      ],
+      "note": "The pavement is bright and wide open, and the cracks in it take a boot to the ankle and turn it; the esparto grows in rings that never touch, so that a fighter driven off the stone finds wire-hard grey tussock and no cover but a juniper in a cleft and the wall of the arena far off."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "the-outer-wall",
+      "ground": [
+        "overlooked",
+        "narrow"
+      ],
+      "note": "The foot of the wall is a strip of cut stone between the arches and the plateau, with the upper arches looking down on all of it and the passage of the Great Gate a narrow vault with a niche every few paces along both sides of it."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "the-sand",
+      "ground": [
+        "open",
+        "loose-footing",
+        "overlooked"
+      ],
+      "note": "The grit is a hand deep and squeaks underfoot, and it is laid in rings that give way beneath a boot; the whole oval lies open to the tiers above it, and the only firm ground is the Margin under the lowest tier."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "cistern-steps",
+      "ground": [
+        "narrow",
+        "dark"
+      ],
+      "note": "The steps are cut in white stone and black with wet, narrow enough that two fighters cannot stand abreast on them, and the lid over the water shuts out the light a flight below the top."
+    },
+    {
+      "card": "creature-kinds",
+      "floor": 75,
+      "of": [
+        {
+          "creature": "arena-lion",
+          "kinds": [
+            "beast"
+          ]
+        },
+        {
+          "creature": "pit-hound",
+          "kinds": [
+            "beast"
+          ]
+        },
+        {
+          "creature": "sand-raker",
+          "kinds": [
+            "statue"
+          ]
+        },
+        {
+          "creature": "water-bearer",
+          "kinds": [
+            "statue"
+          ]
+        },
+        {
+          "creature": "niche-champion",
+          "kinds": [
+            "statue"
+          ]
+        },
+        {
+          "creature": "sand-scorpion",
+          "kinds": [
+            "insect"
+          ]
+        },
+        {
+          "creature": "husk-centipede",
+          "kinds": [
+            "insect"
+          ]
+        },
+        {
+          "creature": "crack-pitcher",
+          "kinds": [
+            "plant"
+          ]
+        },
+        {
+          "creature": "the-marshal-of-the-pits",
+          "kinds": [
+            "statue"
+          ]
+        },
+        {
+          "creature": "the-skull-reaper",
+          "kinds": [
+            "insect"
+          ]
+        }
+      ]
+    },
+    {
+      "card": "remedy",
+      "id": "savory-belly-tea",
+      "name": "Savory Belly Tea",
+      "floor": 75,
+      "rarity": "common",
+      "kind": "slow-draught",
+      "describe": "Rim savory steeped in cold cistern water until the cup is the colour of straw and tastes of resin, the tea the wards give a child with a bad belly. It mends the body slowly after a mauling or a fall, and leaves venom and open cuts to other remedies.",
+      "heals": 5430,
+      "over_ticks": 2400,
+      "treats": null,
+      "gives": null,
+      "lasts_ticks": null,
+      "price": 118500,
+      "sold_by": [
+        "collinia-apothecary"
+      ],
+      "making": {
+        "craft": "mixing",
+        "station": "kitchen",
+        "difficulty": 440,
+        "minutes": 70,
+        "makes_qty": 2,
+        "ingredients": [
+          {
+            "id": null,
+            "group": "spice",
+            "qty": 2
+          },
+          {
+            "id": null,
+            "group": "greens",
+            "qty": 1
+          }
+        ],
+        "fuel": [
+          {
+            "stock": "bone",
+            "amount": 1
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "remedy",
+      "id": "spray-fern-binding",
+      "name": "Spray Fern Binding",
+      "floor": 75,
+      "rarity": "common",
+      "kind": "bandage",
+      "describe": "Fronds of the Spray Fern from the Fall Rim, damp and cold, laid over a hurt and bound on with a strip of esparto. It stops a bleeding, and does nothing for venom or for a break.",
+      "heals": null,
+      "over_ticks": null,
+      "treats": "bleeding",
+      "gives": null,
+      "lasts_ticks": null,
+      "price": 92500,
+      "sold_by": [
+        "collinia-apothecary"
+      ],
+      "making": {
+        "craft": "tailoring",
+        "station": "loom",
+        "difficulty": 420,
+        "minutes": 45,
+        "makes_qty": 2,
+        "ingredients": [
+          {
+            "id": null,
+            "group": "greens",
+            "qty": 2
+          }
+        ],
+        "fuel": [
+          {
+            "stock": "fibre",
+            "amount": 4
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "remedy",
+      "id": "dry-palm-leaf",
+      "name": "Dry-Palm Leaf",
+      "floor": 75,
+      "rarity": "uncommon",
+      "kind": "tonic",
+      "describe": "A grey felted leaf from the Margin, pressed in the palm until it is warm and then folded into a twist of cloth, the leaf a champion carries in each hand to the sand. It clears the breath and steadies a fighter for a long bout, and a pressed leaf holds its grip for no longer than the bout.",
+      "heals": null,
+      "over_ticks": null,
+      "treats": "winded",
+      "gives": "braced",
+      "lasts_ticks": 620,
+      "price": 151500,
+      "sold_by": [
+        "collinia-apothecary"
+      ],
+      "making": {
+        "craft": "mixing",
+        "station": "kitchen",
+        "difficulty": 610,
+        "minutes": 90,
+        "makes_qty": 2,
+        "ingredients": [
+          {
+            "id": null,
+            "group": "greens",
+            "qty": 2
+          },
+          {
+            "id": null,
+            "group": "spice",
+            "qty": 1
+          }
+        ],
+        "fuel": [
+          {
+            "stock": "bone",
+            "amount": 1
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "remedy",
+      "id": "fig-milk-salve",
+      "name": "Fig Milk Salve",
+      "floor": 75,
+      "rarity": "common",
+      "kind": "antidote",
+      "describe": "The white milk of the Tier Fig stirred with salt into a paste and spread over a sting, as the cooks of the wards put it on a wart. It draws a poison out of the blood, and does nothing for a wound.",
+      "heals": null,
+      "over_ticks": null,
+      "treats": "poisoned",
+      "gives": null,
+      "lasts_ticks": 600,
+      "price": 176500,
+      "sold_by": [
+        "collinia-apothecary"
+      ],
+      "making": {
+        "craft": "mixing",
+        "station": "still",
+        "difficulty": 500,
+        "minutes": 60,
+        "makes_qty": 2,
+        "ingredients": [
+          {
+            "id": null,
+            "group": "fruit",
+            "qty": 2
+          },
+          {
+            "id": null,
+            "group": "spice",
+            "qty": 1
+          }
+        ],
+        "fuel": [
+          {
+            "stock": "bone",
+            "amount": 1
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "field-tool",
+      "id": "esparto-smoke-jar",
+      "name": "Esparto Smoke Jar",
+      "floor": 75,
+      "rarity": "common",
+      "kind": "smoke-pot",
+      "describe": "A clay jar of the Jar Court packed with teased esparto round a live coal and stopped with a wad of wet fibre. Thrown against a wall or a fighter, it breaks and the grass smoulders into a thick grey smoke that blinds anything standing in it.",
+      "puts": "smoke-blind",
+      "lasts_ticks": 450,
+      "price": 97500,
+      "sold_by": [
+        "collinia-apothecary"
+      ],
+      "making": {
+        "craft": "mixing",
+        "station": "kitchen",
+        "difficulty": 400,
+        "minutes": 40,
+        "makes_qty": 2,
+        "ingredients": [],
+        "fuel": [
+          {
+            "stock": "fibre",
+            "amount": 5
+          }
+        ],
+        "parts": [
+          {
+            "id": "pot",
+            "qty": 1
+          }
+        ]
+      }
+    },
+    {
+      "card": "field-tool",
+      "id": "plaited-cord-net",
+      "name": "Plaited Cord Net",
+      "floor": 75,
+      "rarity": "common",
+      "kind": "net",
+      "describe": "Esparto cord plaited tight and knotted in a wide mesh, weighted at the rim with lime-burners' offcuts from Barkam. Cast over a creature, it tangles the legs and keeps them tangled for a good while.",
+      "puts": "netted",
+      "lasts_ticks": 220,
+      "price": 104500,
+      "sold_by": [
+        "collinia-apothecary"
+      ],
+      "making": {
+        "craft": "tailoring",
+        "station": "loom",
+        "difficulty": 420,
+        "minutes": 60,
+        "makes_qty": 1,
+        "ingredients": [],
+        "fuel": [
+          {
+            "stock": "fibre",
+            "amount": 10
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "dwelling",
+      "id": "collinia-gallery-lamp-room",
+      "name": "Gallery Lamp Room",
+      "floor": 75,
+      "zone": "collinia",
+      "rung": "let-room",
+      "rent_weekly": 262000,
+      "price": null,
+      "beds": 2,
+      "comfort": 2,
+      "features": [],
+      "furnish_slots": 3,
+      "describe": "A narrow arch-room on the second storey of the south side with a lamp-shelf by the door and a draught under it from the Great Gate, whose bed is a plank on stone with a sheepskin over it.",
+      "drawback": "The Great Gate's draught comes under the door at every hour, and the lamp must be trimmed before the wind in the passage puts it out."
+    },
+    {
+      "card": "dwelling",
+      "id": "collinia-tier-top-room",
+      "name": "Tier-Top Room",
+      "floor": 75,
+      "zone": "collinia",
+      "rung": "let-room",
+      "rent_weekly": 301000,
+      "price": null,
+      "beds": 2,
+      "comfort": 2,
+      "features": [
+        "view"
+      ],
+      "furnish_slots": 4,
+      "describe": "A room with a door to the gallery and a window to the tier and a stair behind it to the tier-top, where a ward sleeps in the hot weeks under an awning of esparto, and the whole oval lies below the window.",
+      "drawback": "The tier-top is sleeping ground for the ward whose wedge it is, and the lodger who goes up the stair in the hot weeks goes up among households."
+    },
+    {
+      "card": "dwelling",
+      "id": "collinia-jar-court-back-room",
+      "name": "Jar Court Back Room",
+      "floor": 75,
+      "zone": "collinia",
+      "rung": "let-room",
+      "rent_weekly": 410000,
+      "price": null,
+      "beds": 3,
+      "comfort": 3,
+      "features": [
+        "bench"
+      ],
+      "furnish_slots": 5,
+      "describe": "A back room behind the north arches where empties are stacked for the Jar Court, with a stone bench along the wall on which the jars are sorted by size, and the smell of old water in the stone.",
+      "drawback": "The empties come up from the stair at all hours and are counted aloud, and the counting carries through the wall."
+    },
+    {
+      "card": "dwelling",
+      "id": "collinia-ward-colour-room",
+      "name": "Ward Colour Room",
+      "floor": 75,
+      "zone": "collinia",
+      "rung": "let-room",
+      "rent_weekly": 560000,
+      "price": null,
+      "beds": 3,
+      "comfort": 4,
+      "features": [
+        "bench",
+        "view"
+      ],
+      "furnish_slots": 5,
+      "describe": "A room with a bench under a window onto the wedge of a coloured ward, whose sash hangs on a peg by the door as it hung before the lodger came, and whose awning is let down over the window on the morning of the games.",
+      "drawback": "The sash on the peg is not the lodger's to move, and the ward's colour comes in through the window on every day the awning is up."
+    },
+    {
+      "card": "dwelling",
+      "id": "collinia-blue-arch-house",
+      "name": "Blue Arch House",
+      "floor": 75,
+      "zone": "collinia",
+      "rung": "lease",
+      "rent_weekly": 2950000,
+      "price": null,
+      "beds": 6,
+      "comfort": 4,
+      "features": [
+        "kitchen",
+        "cellar",
+        "bench"
+      ],
+      "furnish_slots": 7,
+      "describe": "A whole arch of the Blue Ward's wedge, with two rooms behind it, a kitchen cut back into the wall and a cellar under the floor where the stone stays cold, and a bench in the arch itself looking down on the tiers.",
+      "drawback": "The household before has left its jars in the cellar, and the standpost's hour for the ward is announced under the window by the knock of jars on stone."
+    },
+    {
+      "card": "dwelling",
+      "id": "collinia-grey-arch-house",
+      "name": "Grey Arch House",
+      "floor": 75,
+      "zone": "collinia",
+      "rung": "lease",
+      "rent_weekly": 2310000,
+      "price": null,
+      "beds": 6,
+      "comfort": 3,
+      "features": [
+        "kitchen",
+        "bench"
+      ],
+      "furnish_slots": 6,
+      "describe": "An arch of the Grey Ward with a kitchen under a stone hood at the back, a bench along the front where the fleece of the ward is carded, and a lamp-niche at the head of every bed.",
+      "drawback": "The carding is done in the arch at all hours of the day and the lodger lies in a house full of grey fluff."
+    },
+    {
+      "card": "dwelling",
+      "id": "barkam-cut-face-room",
+      "name": "Cut Face Room",
+      "floor": 75,
+      "zone": "barkam",
+      "rung": "let-room",
+      "rent_weekly": 247000,
+      "price": null,
+      "beds": 2,
+      "comfort": 2,
+      "features": [],
+      "furnish_slots": 3,
+      "describe": "A room cut into the white face of the quarry itself, with a doorway of dressed stone and a floor of offcuts laid flat, whose walls ring with the picks all through the morning.",
+      "drawback": "The picks begin with the light, and white dust lies on the bed by noon."
+    },
+    {
+      "card": "dwelling",
+      "id": "barkam-kiln-mouth-loft",
+      "name": "Kiln Mouth Loft",
+      "floor": 75,
+      "zone": "barkam",
+      "rung": "let-room",
+      "rent_weekly": 287000,
+      "price": null,
+      "beds": 2,
+      "comfort": 2,
+      "features": [
+        "view"
+      ],
+      "furnish_slots": 4,
+      "describe": "A loft over the lime-burners' store, warm through the floor from the kilns, with a hatch that looks down on the kiln yard and the charcoal stacked along its wall.",
+      "drawback": "The kilns are drawn at night, and the lodger wakes to the clatter of lime-burners' barrows under the hatch."
+    },
+    {
+      "card": "dwelling",
+      "id": "barkam-cutters-bench-room",
+      "name": "Cutters' Bench Room",
+      "floor": 75,
+      "zone": "barkam",
+      "rung": "let-room",
+      "rent_weekly": 340000,
+      "price": null,
+      "beds": 2,
+      "comfort": 3,
+      "features": [
+        "bench"
+      ],
+      "furnish_slots": 4,
+      "describe": "A room behind the cutters' shed with a stone bench along the back wall on which the wedges are laid out in sets, and a window onto the Quarry Road where it leaves the village.",
+      "drawback": "The cart-drivers bargain at the bench's other side of the wall, and the stone passes every sound through."
+    },
+    {
+      "card": "dwelling",
+      "id": "barkam-offcut-cart-room",
+      "name": "Offcut Cart Room",
+      "floor": 75,
+      "zone": "barkam",
+      "rung": "let-room",
+      "rent_weekly": 395000,
+      "price": null,
+      "beds": 3,
+      "comfort": 3,
+      "features": [],
+      "furnish_slots": 5,
+      "describe": "A long room at the end of the cut-stone row where the offcut carts are kept for the Quarry Road's ruts, with three beds along one wall and the harness hung along the other.",
+      "drawback": "The carts go out before light and the harness is lifted down with a clatter, whether the lodger is up or not."
+    },
+    {
+      "card": "dwelling",
+      "id": "barkam-lime-burners-house",
+      "name": "Lime-Burner's House",
+      "floor": 75,
+      "zone": "barkam",
+      "rung": "lease",
+      "rent_weekly": 2230000,
+      "price": null,
+      "beds": 5,
+      "comfort": 3,
+      "features": [
+        "kitchen",
+        "forge",
+        "bench"
+      ],
+      "furnish_slots": 6,
+      "describe": "A cut-stone house at the edge of the kiln yard with a kitchen on one side and a forge on the other, fed from the same charcoal as the kilns, and a bench in the yard where the lime is slaked.",
+      "drawback": "The charcoal is carted to the door at dawn and the whole house is white to the sill with the dust of the slaking."
+    },
+    {
+      "card": "dwelling",
+      "id": "barkam-foot-cut-house",
+      "name": "Foot Cut House",
+      "floor": 75,
+      "zone": "barkam",
+      "rung": "lease",
+      "rent_weekly": 2870000,
+      "price": null,
+      "beds": 6,
+      "comfort": 4,
+      "features": [
+        "kitchen",
+        "cellar",
+        "bench"
+      ],
+      "furnish_slots": 7,
+      "describe": "A house at the head of the Foot Cut, where the stair comes up in the quarry floor, with a kitchen, a cellar cut down into the white stone and a bench by the door for whoever has just come up.",
+      "drawback": "Everything that arrives from below passes the door, and the household has the stair's arrivals to feed."
+    }
+  ]
+}

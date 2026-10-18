@@ -1,0 +1,98 @@
+// Imported from content cards.
+// Fir Bear. A brown, long-legged bear whose forearms are matted grey-gold with resin and cone scale that rattles when she moves. She tears the cones from the crowns of the rim firs standing to her full height, and drops what she does not crack to roll over the rim.
+
+world {
+    monster "Fir Bear" {
+        level 87
+        col-min 421000
+        col-max 430000
+        drop "Resin-Matted Bear Fur" chance=580 quantity=1
+        drop "Bear Claw Tip" chance=190 quantity=1
+    }
+}
+
+battle {
+    cue "fir-bear-cone-cracking-in-the-crown"
+    cue "fir-bear-rising-to-full-height"
+    cue "fir-bear-forepaws-raised-over-the-head"
+    cue "fir-bear-cone-scale-rattling"
+    cue "fir-bear-shoulders-dropping-to-the-turf"
+
+    // She rises against the trunk to the height of her meal, and brings both forepaws down together on the head of the man in front.
+    ability "fir-bear-height-strike" tags="melee heavy blunt natural" {
+        intent "damage" "single"
+        phases startup=34 resolve=3 recovery=42
+        cost stamina=18
+        selector "enemy"
+        effect "damage" scale=3300 accuracy=1 channel="blunt" {
+            on-hit {
+                effect "apply-status" "downed" ticks=80
+            }
+        }
+        telegraph at=0 cue="fir-bear-cone-cracking-in-the-crown" specificity=1
+        telegraph at=16 cue="fir-bear-rising-to-full-height" specificity=2
+        telegraph at=28 cue="fir-bear-forepaws-raised-over-the-head" specificity=3
+        interrupt by="stagger"
+        cooldown 340
+    }
+
+    // Down on all four feet she goes at the nearest fighter with her shoulder and rakes as she passes.
+    ability "fir-bear-all-fours-lunge" tags="melee heavy edged natural" {
+        intent "damage" "single"
+        phases startup=22 resolve=3 recovery=38
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=2600 accuracy=1 channel="slash" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=72
+            }
+        }
+        telegraph at=0 cue="fir-bear-cone-scale-rattling" specificity=2
+        telegraph at=12 cue="fir-bear-shoulders-dropping-to-the-turf" specificity=3
+        interrupt by="stagger"
+        cooldown 280
+    }
+
+    equipment "fir-bear-paws" slot="jaws" natural=#true {
+        weapon family="bear-paws" power=7 channel="slash" penetration=180 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "fir-bear-height-strike"
+        grants "fir-bear-all-fours-lunge"
+    }
+
+    equipment "fir-bear-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 4
+            protection "pierce" 3
+            protection "blunt" 4
+        }
+    }
+
+    // A cone cracking in a crown and its scale pattering down is the sound before the bear. She rises to her full height and strikes down onto the front fighter, and the rise takes a full round, so that a blow while she is up is free. On all fours she is a plain heavy bear. A broken foreleg gives up a torn cone whole.
+    species "fir-bear" body="quadruped" doctrine="mob" bulk=2200 tags="beast quadruped bruiser" mirrors-monster="Fir Bear" {
+        attribute "might" 20
+        attribute "agility" 11
+        attribute "endurance" 18
+        attribute "perception" 13
+        attribute "experience" 20
+        attribute "will" 11
+        gauges "blood" "stamina" "shock" "poise"
+        natural "fir-bear-paws"
+        natural "fir-bear-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "fir-bear-cone-cracking-in-the-crown" "a cone cracking in a crown overhead and the scale pattering down"
+    term "cue" "fir-bear-rising-to-full-height" "a long-legged bear rising to her full height against a trunk"
+    term "cue" "fir-bear-forepaws-raised-over-the-head" "both forepaws raised over the head of the front fighter"
+    term "cue" "fir-bear-cone-scale-rattling" "cone scale rattling in the matted forearms"
+    term "cue" "fir-bear-shoulders-dropping-to-the-turf" "the shoulders dropping to the turf"
+    term "ability" "fir-bear-height-strike" "height strike"
+    term "ability" "fir-bear-all-fours-lunge" "all-fours lunge"
+    term "equipment" "fir-bear-paws" "forepaws"
+    term "species" "fir-bear" "fir bear" plural="fir bears"
+}

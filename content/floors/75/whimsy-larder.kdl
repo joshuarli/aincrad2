@@ -1,0 +1,204 @@
+pack "world"
+
+item "Rim Savory" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+item "Spray Cress" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+item "Pocket Onion" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+item "Pocket Corm" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Rim Savory" {
+    group "spice"
+    from how="forage" id="The White Rim"
+}
+
+find "Rim Savory" {
+    location "The White Rim"
+    hours 0 23
+    rule "settles-stomach"
+}
+
+ingredient "Spray Cress" {
+    group "greens"
+    from how="forage" id="The White Rim"
+    raw-risk "food-poisoned"
+    prepare "boil"
+}
+
+find "Spray Cress" {
+    location "The White Rim"
+    hours 6 18
+    rule "sharpens-notice" amount=200 condition="keen-notice"
+}
+
+ingredient "Pocket Onion" {
+    group "greens"
+    from how="forage" id="The White Rim"
+}
+
+ingredient "Pocket Corm" {
+    group "greens"
+    from how="forage" id="The White Rim"
+    raw-risk "poisoning"
+}
+
+find "Pocket Onion" {
+    location "The White Rim"
+    hours 6 18
+    rule "fills-more" amount=2
+    look-alike "Pocket Corm" cooked-as="Pocket Corm Stew" difficulty=600 chance=350 harm="poisoning" trained="Pocket Onion has a spring leaf that smells of onion when it is torn and a bulb that bites the eye when it is cut; Pocket Corm is the same round bulb out of the same red earth with a leaf that has dried away and a flesh that has no smell and no taste at all."
+}
+
+item "Steeped Rim Savory" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Steeped Rim Savory" {
+    savour "greens"
+    price 18
+}
+
+fare-rule "Steeped Rim Savory" {
+    rule "settles-stomach"
+}
+
+recipe "steeped-rim-savory" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Steeped Rim Savory" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Rim Savory" 3
+    servings 2
+}
+
+item "Spray Cress Broth" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Spray Cress Broth" {
+    savour "greens"
+    price 18
+}
+
+fare-rule "Spray Cress Broth" {
+    rule "sharpens-notice" amount=200 condition="keen-notice"
+}
+
+recipe "spray-cress-broth" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Spray Cress Broth" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Spray Cress" 3
+    ingredient "Salt" 1
+    step "boil"
+    servings 2
+}
+
+item "Pocket Onion in Ashes" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Pocket Onion in Ashes" {
+    savour "greens"
+    price 18
+}
+
+fare-rule "Pocket Onion in Ashes" {
+    rule "fills-more" amount=2
+}
+
+recipe "pocket-onion-in-ashes" {
+    craft "cooking"
+    station "campfire"
+    tier "common"
+    makes "Pocket Onion in Ashes" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Pocket Onion" 3
+    servings 2
+}
+
+item "Pocket Corm Stew" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Pocket Corm Stew" {
+    savour "greens"
+    price 18
+}
+
+recipe "pocket-corm-stew" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Pocket Corm Stew" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Pocket Corm" 1
+    ingredient "Salt" 1
+    servings 2
+}
+
+creature-taste "Arena Lion" {
+    loves "Venison" does="stops-to-eat"
+    hates "Vinegar" does="driven-off"
+    note "A lion on its ramp will stop for a haunch of venison thrown down before it and drag it to its post to eat. Vinegar splashed on the stone of the ramp turns it back down into the cells."
+}
+
+creature-taste "Pit Hound" {
+    loves "Field Hare" does="leaves-fight"
+    hates "Black Pepper" does="driven-off"
+    note "A pack at a kennel gate will let go of the front rank for a hare thrown behind them and go back for it. Pepper blown into the kennel turns the whole pack out of it."
+}
+
+creature-taste "Husk Centipede" {
+    loves "Game Bird" does="leaves-fight"
+    hates "Black Pepper" does="driven-off"
+    note "A centipede in a passage will let go of its hold for a pigeon laid on the floor and take it up into the dark of the vault. Pepper in the air of the passage sends it along the wall and out of sight."
+}
+
+gift-rule "Rim Savory" {
+    welcome "sociability" 0
+}
+
+gift-rule "Pocket Corm" {
+    slight "sociability" 0
+}

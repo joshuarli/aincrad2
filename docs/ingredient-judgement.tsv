@@ -2062,6 +2062,44 @@ Shaft Goby	fish	77	safe-raw				Safe raw; no species-specific raw hazard beyond t
 Bark Gudgeon	fish	77	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
 The Drawn Goby	fish	77	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
 The Tank Elder	fish	77	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Lowland Honey	sweet	74	safe-raw				Safe raw; analogue: honey
+Stone Larva Bait	bait	74	safe-raw				Safe raw; analogue: caddis larvae
+Pool Worm Bait	bait	74	safe-raw				Safe raw; analogue: bloodworm
+Fir Tips	greens	74	safe-raw				Safe raw; analogue: young fir shoots
+Fir Bilberry	fruit	74	safe-raw				Safe raw; analogue: bilberry
+Clearing Raspberry	fruit	74	safe-raw				Safe raw; analogue: raspberry
+Clearing Turnip	greens	74	safe-raw				Safe raw; analogue: turnip
+Grove Garlic	greens	74	safe-raw				Safe raw; analogue: wild garlic
+Grove Lily	greens	74	poisonous-raw	poisoning		none	Grove Lily is a look-alike of the Grove Garlic whose leaf slows the heart however it is cooked, and no cooking takes the poison out.
+Beech Bolete	mushroom	74	dangerous-unless-prepared	food-poisoned		cook-through	Beech bolete is hard on the gut raw and is cooked through, in a pan or a pot, before it is eaten.
+Blood Bolete	mushroom	74	poisonous-raw	poisoning		none	Blood Bolete is the poisonous double of the Beech Bolete, and its poison stays in the flesh whatever the pan does to it.
+Mouth Trout	fish	74	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Mouth Bullhead	fish	74	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Mast Grayling	fish	74	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Mast Chub	fish	74	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Funnel Tench	fish	74	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Funnel Roach	fish	74	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+The Hall Trout	fish	74	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+The Funnel Pike	fish	74	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Tier Fig	fruit	75	safe-raw				Safe raw; analogue: fig
+Pocket Barley	grain	75	safe-raw				Safe raw; analogue: barley
+Pocket Bean	greens	75	dangerous-unless-prepared	food-poisoned		boil	Pocket beans are hard and gripping raw and sicken the gut until they have been boiled.
+Pocket Onion	greens	75	safe-raw				Safe raw; analogue: onion
+Pocket Corm	greens	75	poisonous-raw	poisoning		none	Pocket Corm is a look-alike of the Pocket Onion: an autumn corm with no taste when cut that gives no sickness for a week, then poisons whether it is eaten raw or cooked, and no cooking spoils it.
+Rim Savory	spice	75	safe-raw				Safe raw; analogue: savory
+Spray Cress	greens	75	dangerous-unless-prepared	food-poisoned		boil	Spray Cress carries the fluke of the sheep that drink beside it, and it is boiled before it is eaten.
+Barley Crumb Bait	bait	75	safe-raw				Safe raw; analogue: bread crumb
+Cistern Weed Bait	bait	75	safe-raw				Safe raw; analogue: pondweed
+Trough Larva Bait	bait	75	safe-raw				Safe raw; analogue: bloodworm
+Well Cavefish	fish	75	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Ward Carp	fish	75	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Cistern Bleak	fish	75	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Trough Minnow	fish	75	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Trough Loach	fish	75	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+The Drain Eel	fish	75	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+The First Carp	fish	75	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+||||||| 86eb4489
+||||||| fb75461c
 Bird Fat	spice	79	safe-raw				Safe raw; analogue: rendered poultry fat
 Runner Meat	red-meat	79	dangerous-unless-prepared	food-poisoned		cook-through	Raw runner flesh carries germs that cooking through kills.
 Cliff Berry	fruit	79	safe-raw				Safe raw; the sweet flesh after a week on the ground; fresh it is bitter, and the stone is spat

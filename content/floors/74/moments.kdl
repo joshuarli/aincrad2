@@ -1,0 +1,311 @@
+pack "world"
+
+moment "The Lords' Seat at noon" {
+    title "The Lords' Seat at noon"
+    describe "The stone of the seat is warm under the hand at noon, warm by the sun alone, the only seat on the floor that is. Seated sideways with the legs hanging there is the sky in front and a long way down a level floor of cloud, with the flank of the castle going into it and the rim lines of the floors beneath stepping away."
+    location "The Lords' Seat"
+    occasion "vista"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 11 13
+    days 0 65535
+    notice 450
+    weather "clear"
+}
+
+moment "Combed sand on the rim rocks" {
+    title "Combed sand on the rim rocks"
+    describe "Yellow-white sand, fine and dry, lies on the dark turf in the lee of every rim rock in ridges that curve round the stone like the rings of a raked bed, new over old, and the crescents of the newest lie clean and unmarked. It has come over the edge of the plateau above in the night,."
+    location "The Lords' Seat"
+    occasion "walk"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 6 10
+    days 14 65535
+    notice 450
+    keepsake "Combed sand"
+}
+
+moment "The Noon Cut from the wood" {
+    title "The Noon Cut from the wood"
+    describe "In the middle of the felled swathe at the height of the day the sun comes down on bare ground in a strip forty paces wide, with the beeches standing in a wall on either hand and the moving coins of light gone from the litter. At the far end the pale bluff stands up, and in its face the slot of the high window is dark."
+    location "The Beech Wood"
+    occasion "vista"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 11 13
+    days 28 65535
+    notice 450
+    weather "clear"
+}
+
+moment "The flower on the ash tips" {
+    title "The flower on the ash tips"
+    describe "On the long grey tips of ash below the last step of the pits a flat mat of felted grey leaves holds one pale yellow flower on a thread a finger tall, open while the sun is on it. At noon the whole slope is a field of small gold eyes, and a bearer going by with a sling on his pole stoops to a leaf of it without breaking his step."
+    location "Detmalt"
+    occasion "forage"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 10 15
+    days 42 65535
+    notice 500
+    weather "clear"
+    keepsake "Grey-felted gold flower"
+}
+
+moment "The draught of the Cold Mouths" {
+    title "The draught of the Cold Mouths"
+    describe "At the foot of the bluff behind the Moot Floor the nine low caves breathe a steady dry draught that smells of wet stone, and a hand held in the water of a spring pool is numb in a count of ten. Nothing has frozen there, and the draught does not change from the one hour to the next."
+    location "Kamdet"
+    occasion "walk"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 5 9
+    days 0 65535
+    notice 350
+}
+
+moment "The drums thinned to a few" {
+    title "The drums thinned to a few"
+    describe "After dark the strokes that went on all day in dozens fall to a few, near and far, and between them there is a red glow trotting through the beech trunks along the road with a sling smoking at every one. A drummer by his post counts the pause between a stroke and the reply."
+    location "Kamdet"
+    occasion "evening"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 21 23
+    days 14 65535
+    notice 350
+}
+
+moment "Frost lifting off a bowl" {
+    title "Frost lifting off a bowl"
+    describe "The floor of a bowl holds the frost until the middle of the morning, white on the red clay while the wood above it is already lit, and the village on the lip is warm in the sun. The frost goes from the edge inward in a ring that closes over the last patch by mid-morning."
+    location "The Sun Clearings"
+    occasion "walk"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 8 11
+    days 28 65535
+    notice 350
+    weather "clear"
+}
+
+moment "Mast under the Old Beech" {
+    title "Mast under the Old Beech"
+    describe "The husks of the mast lie a hand deep round the foot of the biggest beech in the Grove and crackle at the lightest step, and the light that reaches the ground comes in coins that do not move. The earth is trodden bare in a ring where something heavy has stood a great many autumns."
+    location "The Mast Grove"
+    occasion "walk"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 9 16
+    days 42 65535
+    notice 350
+}
+
+moment "The figure on the road" {
+    title "The figure on the road"
+    describe "Where the Retainers' Road leaves the first clearing it goes round a tongue of dark rock, and cut in its face is a figure in relief a pace tall, sitting with its knees drawn up and its arms round them. It has no face and no tail, a beech has taken one of its heels into its bark, and the knees are worn smooth and dark by the hands of bearers who touch them as they run by."
+    location "The Sun Clearings"
+    occasion "walk"
+    flavour "resolve"
+    condition "inspired-resolve"
+    hours 6 18
+    days 0 65535
+    notice 400
+}
+
+moment "A bearer on the road" {
+    title "A bearer on the road"
+    describe "A small lizard-man comes down the road at a run with a pole on his shoulder and a red plate smoking in the sling at its end, and the paving ahead of him is empty. The grooves of his feet are worn a hand deep in the slab, one for each direction, and he does not look at the people he passes."
+    location "The Sun Clearings"
+    occasion "walk"
+    flavour "resolve"
+    condition "inspired-resolve"
+    hours 5 19
+    days 14 65535
+    notice 400
+}
+
+moment "A drum answered" {
+    title "A drum answered"
+    describe "A stone leaves its pit on the lowest step and the log drum on the post by the pit is struck once. A long breath later, from a seat up the road, a second drum answers once, and the village goes on with what it was doing, for the pause between the two is the length of a run and everyone has counted it."
+    location "Detmalt"
+    occasion "walk"
+    flavour "resolve"
+    condition "inspired-resolve"
+    hours 6 18
+    days 28 65535
+    notice 400
+}
+
+moment "The Old Beech reached round" {
+    title "The Old Beech reached round"
+    describe "The Old Beech is eleven paces round, past what two lizard-men could reach, and its bark is rubbed bare in a ring at the height of a bear's back. A person who puts both arms round as much of it as they can reach has a hand's breadth of trunk and a long way still to go."
+    location "The Mast Grove"
+    occasion "walk"
+    flavour "resolve"
+    condition "inspired-resolve"
+    hours 8 17
+    days 42 65535
+    notice 400
+}
+
+moment "Hare in the bowl at dawn" {
+    title "Hare in the bowl at dawn"
+    describe "A hare crops the grass in the middle of a bowl in the first light, sitting up between mouthfuls with its ears turned to the wood, and does not leave until the sun reaches the clay. There is no wolf on the floor to trouble it, and it is the commonest game there is."
+    location "The Sun Clearings"
+    occasion "walk"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 5 8
+    days 0 65535
+    notice 400
+}
+
+moment "Roe at the wood's edge" {
+    title "Roe at the wood's edge"
+    describe "At dusk in the cold months the roe come out of the beeches to the edge of the wood and browse the low shoots, a doe and two kids side by side with their coats gone the grey of the season. They look up together at a step and stand quite still."
+    location "The Beech Wood"
+    occasion "walk"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 17 19
+    days 14 65535
+    notice 400
+    weather "clear"
+}
+
+moment "Boars in a heap" {
+    title "Boars in a heap"
+    describe "In a leaf pit off the Noon Cut a dozen Hearth Boars lie in a heap for the warmth, bristled and grey, with steam going up from the heap into the cold air. The shoulder of each is daubed with a smear of black pitch worn almost away."
+    location "The Beech Wood"
+    occasion "walk"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 7 11
+    days 28 65535
+    notice 400
+}
+
+moment "A shadow traced on the paving" {
+    title "A shadow traced on the paving"
+    describe "On the dark paving of the Moot Floor the children of the town trace the noon shadow of anyone who sits still, with a stick of charcoal, and run to see whose is longest. The lines are bold for an afternoon, and the first rain wipes them off."
+    location "Kamdet"
+    occasion "walk"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 11 13
+    days 42 65535
+    notice 400
+}
+
+moment "Plates tried at the Slab Cut" {
+    title "Plates tried at the Slab Cut"
+    describe "A plate of the dark rock cut to the size of a platter is put in a pit until it glows and then quenched in a trough, and the cutters stand back and listen. A plate that rings is carried down to the sling shed, and one that cracks is carried to the road and laid in the paving."
+    location "Detmalt"
+    occasion "walk"
+    flavour "craft"
+    condition "inspired-craft"
+    hours 8 15
+    days 0 65535
+    notice 400
+}
+
+moment "Pitch boiled down" {
+    title "Pitch boiled down"
+    describe "In the Pitch Yard the resin of the fir stands is boiled down in pits until it runs black, while beside them the felled beech of the Noon Cut is burned in clamps under turf. The smoke of the yard leans toward the bluff all day, drawn in by the shaft."
+    location "Kamdet"
+    occasion "walk"
+    flavour "craft"
+    condition "inspired-craft"
+    hours 7 15
+    days 14 65535
+    notice 400
+}
+
+moment "Black-sand steel at the lowest step" {
+    title "Black-sand steel at the lowest step"
+    describe "The smith at the lowest step draws a bar of black-sand steel out of the fire and works it on the anvil into a halberd head, with nails and pit tongs waiting on the bench behind him. Every bar came up the stair from two floors below, and he wastes none of it."
+    location "Detmalt"
+    occasion "walk"
+    flavour "craft"
+    condition "inspired-craft"
+    hours 8 16
+    days 28 65535
+    notice 400
+}
+
+moment "A ham hung in the loft" {
+    title "A ham hung in the loft"
+    describe "In the limewashed lofts over the Cold Mouths a Wood Boar rubbed with grey salt and crushed fir tips hangs by the hock from a fir pole with the breath of the caves coming up through the open floor. A ham takes a season there, and the keeper walks the poles with a hand flat on each."
+    location "Kamdet"
+    occasion "walk"
+    flavour "craft"
+    condition "inspired-craft"
+    hours 9 15
+    days 42 65535
+    notice 400
+}
+
+moment "Ham seared on the slab" {
+    title "Ham seared on the slab"
+    describe "In the Slab Room a flat stone is carried in from the pit and set on a trivet before the diner, and a slice of ham with beech nuts is laid on it and cooks while he talks. The fat runs to the edges and spits, and the stone ticks as it cools."
+    location "Kamdet"
+    occasion "evening"
+    flavour "appetite"
+    condition "inspired-appetite"
+    hours 17 21
+    days 0 65535
+    notice 400
+}
+
+moment "Roe on the tended stone" {
+    title "Roe on the tended stone"
+    describe "At the Seventh Pit a joint of roe is laid on the stone raked out of the coals and left in the fat that runs from it, turned once with the tongs. The bearers come in off the road and eat it standing."
+    location "Detmalt"
+    occasion "evening"
+    flavour "appetite"
+    condition "inspired-appetite"
+    hours 17 21
+    days 14 65535
+    notice 400
+}
+
+moment "Fir-tip ale poured" {
+    title "Fir-tip ale poured"
+    describe "The ale of the Slab Room is poured green-gold and bitter from a jug of the fir tips that went into the barrel in the spring weeks,, and the first mouthful tastes of the resin of a cut tree."
+    location "Kamdet"
+    occasion "evening"
+    flavour "appetite"
+    condition "inspired-appetite"
+    hours 18 22
+    days 28 65535
+    notice 400
+}
+
+moment "Boletes cooked through" {
+    title "Boletes cooked through"
+    describe "Under the beeches the fat brown caps stand in a ring in the litter, and a cap is cut off at the root with a knife and carried home to be cooked through in a pan. A pale pore means a good one; a yellow cap with red pores that bruise blue is left where it stands."
+    location "The Beech Wood"
+    occasion "forage"
+    flavour "appetite"
+    condition "inspired-appetite"
+    hours 8 17
+    days 42 65535
+    notice 400
+    weather "clear"
+}
+
+item "Combed sand" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+item "Grey-felted gold flower" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
