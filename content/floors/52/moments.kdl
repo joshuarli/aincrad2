@@ -1,0 +1,323 @@
+pack "world"
+
+moment "Round stones on the bar" {
+    title "Round stones on the bar"
+    describe "Along the gravel bar at the edge of the pool lie round grey stones, speckled, the size of a hen's egg, in drifts where the white water has left them. Every other stone on the floor has an edge, and a child of the Row picks one up and turns it over for a long time."
+    location "The Headpool"
+    occasion "walk"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 6 18
+    days 0 65535
+    notice 450
+    keepsake "Overfall pebble"
+}
+
+item "Overfall pebble" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+moment "The first sun clicks the bar" {
+    title "The first sun clicks the bar"
+    describe "The stones of the bar are white with frost, and when the first sun reaches them the cold rock cracks with a sound like a knuckle, one slab and then a hundred, until the whole floor clicks round the listener and goes quiet again."
+    location "The Headpool"
+    occasion "walk"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 5 8
+    days 0 65535
+    notice 450
+    weather "clear"
+}
+
+moment "The Bands go red one by one" {
+    title "The Bands go red one by one"
+    describe "The ranges stand black against the east, and as the sun reaches each in turn it goes red, one range after another, as pages turn. The milk-white pool takes the colour a breath after the stone."
+    location "The Headpool"
+    occasion "vista"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 5 8
+    days 0 65535
+    notice 400
+    weather "clear"
+}
+
+moment "Flakes on the inner ledge" {
+    title "Flakes on the inner ledge"
+    describe "Flakes of banded stone as long as a thumb lie along the inner ledge of the lip, grey with red stripes, chipped off by the first sun. The ones that stay are picked up; the rest have gone over the edge, and the clicking goes on."
+    location "The Red Lip"
+    occasion "walk"
+    flavour "craft"
+    condition "inspired-craft"
+    hours 5 9
+    days 0 65535
+    notice 450
+    keepsake "Lip flake"
+}
+
+item "Lip flake" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+moment "Stripes on white" {
+    title "Stripes on white"
+    describe "At noon the sun stands over the edge and the cloud below is so white that the eye shuts. Against it the stripes of the drop stand out red, black and blue, running down into the cloud for as far as there is any colour."
+    location "The Red Lip"
+    occasion "vista"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 11 14
+    days 0 65535
+    notice 400
+    weather "clear"
+}
+
+moment "The gullies' chord" {
+    title "The gullies' chord"
+    describe "Wind works in the dry gullies and each gully sounds a long note of its own with a catch in it, so that the Diggings hold a chord that never settles. Then the wind turns, and every note drops a tone together."
+    location "The Diggings"
+    occasion "evening"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 16 21
+    days 0 65535
+    notice 400
+}
+
+moment "Gum beading on the needles" {
+    title "Gum beading on the needles"
+    describe "The resin on the hummocks beads in the heat and runs, and the blades of every ring are tipped with drops of amber that harden by evening. Pressed with a thumb they come away as a small clear bead."
+    location "The Diggings"
+    occasion "walk"
+    flavour "craft"
+    condition "inspired-craft"
+    hours 12 18
+    days 0 65535
+    notice 450
+    weather "heat"
+}
+
+moment "Silverleaf at the gully mouth" {
+    title "Silverleaf at the gully mouth"
+    describe "At the mouth of a dry gully, where a little damp keeps, the grey scrub with leaves like coins carries a flat pod, and the plant beside it carries a pod of the same flat shape. The seed in one is roasted before it is eaten, and the other is left on the plant."
+    location "The Diggings"
+    occasion "forage"
+    flavour "appetite"
+    condition "inspired-appetite"
+    hours 6 19
+    days 0 65535
+    notice 450
+}
+
+moment "Cold wind from a hill" {
+    title "Cold wind from a hill"
+    describe "In the full heat of noon a hill of banded stone breathes out a cold wind from a drift dug into its side, and a tuft of green grass, the only green on the Bands in the dry, stands at the mouth of it. Diggers lie in the lee of the tuft."
+    location "The Diggings"
+    occasion "walk"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 11 15
+    days 0 65535
+    notice 400
+    weather "heat"
+}
+
+moment "The pigeons go to water" {
+    title "The pigeons go to water"
+    describe "Band pigeons rise off the scree in lines at dusk and fly to water, the lines dark against a sky going green, all pointing one way for a long while before they drop over a range."
+    location "The Headpool"
+    occasion "evening"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 17 20
+    days 0 65535
+    notice 400
+}
+
+moment "Four hands on the rock" {
+    title "Four hands on the rock"
+    describe "Above the Weep, at the height of a kneeling man's shoulder, four right hands in red ochre are pressed into the pale soft band, the fingers spread, a hand's breadth apart. The rock has drunk each in like cloth. The last is a little higher than the rest and smeared downward."
+    location "The Gorge Pools"
+    occasion "walk"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 8 17
+    days 0 65535
+    notice 450
+}
+
+moment "The Weep" {
+    title "The Weep"
+    describe "A seep of clear cold water runs down the left wall of the First Pool into the red, the only water below the Milk that does not stain a cup. Whoever stands under it can see the iron colour stop where the clean water enters the pool."
+    location "The Gorge Pools"
+    occasion "walk"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 7 17
+    days 0 65535
+    notice 400
+}
+
+moment "Gorge squill and onion" {
+    title "Gorge squill and onion"
+    describe "In the mud at the edge of the pools two bulbs grow together, each with a sharp green top. Cut one and it gives off the smell of onion at once; cut the other and it gives off nothing at all."
+    location "The Gorge Pools"
+    occasion "forage"
+    flavour "appetite"
+    condition "inspired-appetite"
+    hours 6 11
+    days 0 65535
+    notice 450
+}
+
+moment "The ledges go quiet" {
+    title "The ledges go quiet"
+    describe "The pigeons that keep the shelves of the gorge wall go still all together, and the white streaks of the nests stand out down the stone, and for a long count nothing on the ledges moves."
+    location "The Gorge Pools"
+    occasion "walk"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 10 16
+    days 0 65535
+    notice 400
+}
+
+moment "Slabs that ring" {
+    title "Slabs that ring"
+    describe "The stepping-stones across the Red are flat slabs of ironstone that ring under a boot like a struck pan and tilt a little with it. The water over them is cold enough to ache the ankle through the leather."
+    location "The Ford"
+    occasion "walk"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 7 18
+    days 0 65535
+    notice 400
+}
+
+moment "Bars struck down the Row" {
+    title "Bars struck down the Row"
+    describe "At the turn of the wind the pit-heads strike their bars, one after another down the Row, each bar with a note unlike its neighbour's, the last of them at the lower end of the street."
+    location "Ochre Row"
+    occasion "evening"
+    flavour "resolve"
+    condition "inspired-resolve"
+    hours 17 21
+    days 0 65535
+    notice 450
+}
+
+moment "A muller on the bar" {
+    title "A muller on the bar"
+    describe "On the bar of the Round Stone sits a muller of round grey stone, worn smooth at the face by the grinding of ochre, that nobody may take away. A digger puts a hand on it as he comes in."
+    location "Ochre Row"
+    occasion "evening"
+    flavour "craft"
+    condition "inspired-craft"
+    hours 18 22
+    days 0 65535
+    notice 350
+}
+
+moment "Baskets against round stones" {
+    title "Baskets against round stones"
+    describe "In the paved yard at the middle of the street every pit's baskets are weighed against round grey stones and tipped on one of three heaps: red, yellow, and the red that waits for the kiln. The Grader marks his slate and does not look up."
+    location "Ochre Row"
+    occasion "walk"
+    flavour "craft"
+    condition "inspired-craft"
+    hours 7 17
+    days 0 65535
+    notice 400
+}
+
+moment "Warm air through the grate" {
+    title "Warm air through the grate"
+    describe "The shaft under the floor of the house breathes warm air up through a grating, and the family lays its blankets round it. The night outside is cold enough to stiffen a hand, and in the house nobody feels it."
+    location "Ochre Row"
+    occasion "evening"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 20 23
+    days 0 65535
+    notice 350
+}
+
+moment "Pans stepped down" {
+    title "Pans stepped down"
+    describe "Below the sill the pans go down in a stair, each settling a finer ochre than the last: the coarse red in the first, and in the last a red that stains a hand for a week. The washers work them with scoops on poles three paces long."
+    location "Washers' Pool"
+    occasion "walk"
+    flavour "craft"
+    condition "inspired-craft"
+    hours 7 17
+    days 0 65535
+    notice 400
+}
+
+moment "Beams on the shingle bar" {
+    title "Beams on the shingle bar"
+    describe "At the water's edge across the pool a row of gum beams lies on the shingle with bundles of pemmican and dried figs beside them, set down by someone who has gone. The washers put down red and fired purple and iron awls, and each side waits until the other has left."
+    location "Washers' Pool"
+    occasion "evening"
+    flavour "resolve"
+    condition "inspired-resolve"
+    hours 17 20
+    days 0 65535
+    notice 450
+}
+
+moment "The wall that sweats" {
+    title "The wall that sweats"
+    describe "On the upper landing the stone is wet where everything below it is dry as bone. A thin milky seep runs down the last flight into hollows in the floor, each lined with rounded grey pebbles, and the air is cold enough to hurt."
+    location "The Cam Loft"
+    occasion "walk"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 0 23
+    days 0 65535
+    notice 350
+}
+
+moment "Dust that leans" {
+    title "Dust that leans"
+    describe "At the foot of every chute red dust is drifted in a heap, and every heap leans the same way, drawn by the draught that comes down the stair. The chute they lean to is the one with the cleanest floor."
+    location "The Bins"
+    occasion "walk"
+    flavour "craft"
+    condition "inspired-craft"
+    hours 0 23
+    days 0 65535
+    notice 450
+}
+
+moment "Plates with dots" {
+    title "Plates with dots"
+    describe "The iron plate on each stamp box is cast with dots from one to twenty, five stamps to a box, and dust lies thick on every plate. The sixteenth plate is not on its box."
+    location "The Battery"
+    occasion "walk"
+    flavour "craft"
+    condition "inspired-craft"
+    hours 0 23
+    days 0 65535
+    notice 450
+}
+
+moment "Bright band on the shaft" {
+    title "Bright band on the shaft"
+    describe "Everything in the loft is red with rust but the drive shaft nearest the drum, which is rubbed bright for the width of a man at the height of a back, and the bright band ends at a hole in the drum wall."
+    location "The Cam Loft"
+    occasion "walk"
+    flavour "craft"
+    condition "inspired-craft"
+    hours 0 23
+    days 0 65535
+    notice 400
+}
+

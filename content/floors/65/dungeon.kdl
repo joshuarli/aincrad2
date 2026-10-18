@@ -1,0 +1,177 @@
+pack "world"
+
+trap "ledge-lip-under-the-grit" {
+    location "The Outer Ward"
+    kind "pit"
+    difficulty 450
+    describe "A stretch of the rock beyond the Postern where the lip is undercut and a skin of blown mortar lies over the edge, grey and level and no different from the rock beside it, that holds a hand and gives way under a heel."
+}
+
+trap "yew-root-under-the-needles" {
+    location "The Yew Walk"
+    kind "snare"
+    difficulty 500
+    describe "A root of old yew arched under the red needles at the height of a shin, hidden by a hand's depth of them, that takes a boot at the ankle and throws the walker down among the roots beside it."
+}
+
+trap "court-slab-with-the-rotten-bearers" {
+    location "The Lower Court"
+    kind "pit"
+    difficulty 550
+    describe "A slab of the Court with an iron ring let into it, laid over a cellar whose bearers have rotted, that is raised like every other lid and tips whoever stands on it into the dark beneath."
+}
+
+trap "cowl-side-loose-in-its-frame" {
+    location "The Chapel Yard"
+    kind "alarm"
+    difficulty 600
+    describe "The slotted side of one stone cowl hanging loose in its frame over a white fan of droppings, that clatters on the flags like a dropped tray when a shoulder knocks it and carries across the whole yard."
+}
+
+trap "bone-stack-in-the-bay" {
+    location "The Long Charnel"
+    kind "charnel"
+    difficulty 650
+    describe "A stack of long bones in a bay at the height of the niches, held at the top by nothing but old lime, that comes down across the floor of the vault in a long clatter when the lowest bone is taken."
+}
+
+trap "boards-over-the-skull-bay" {
+    location "The Ossuary"
+    kind "pit"
+    difficulty 650
+    describe "Boards laid across the mouth of a bay where the dust has drifted over them, flat and grey like the floor of the passage, that break under a boot and let it through to the heaped skulls below."
+}
+
+trap "stale-breath-in-the-dead-gallery" {
+    location "The Vent Galleries"
+    kind "gas"
+    difficulty 700
+    describe "A gallery with no shaft in its roof, where the breath of the crypts lies still at the height of the knee, cold and sweet and stale, and rises round a walker's face when a step stirs it."
+}
+
+trap "sill-stone-under-the-slit" {
+    location "The Wall Stair"
+    kind "dart"
+    difficulty 750
+    describe "A sill-stone at the foot of an arrow slit, worn bright by feet, with a slot in the wall behind it where a rotted cross-bow still lies strung, that looses when the stone is stepped on."
+}
+
+hidden-room "the-butlers-vaults" {
+    location "The Lower Court"
+    difficulty 1250
+    describe "A stair behind a door that looks like wall, down to racks for casks gone to staves and a long bed along one wall laid with the straw of the fold, where white buttons come up, and at the end a vaulted tank of rain with eels in it."
+    quiet
+}
+
+hidden-room "the-empty-cote-stair" {
+    location "The Outer Ward"
+    difficulty 1300
+    describe "A turn of stair inside the round wall of the Cote, behind the holes where no dove has nested for a lifetime, with dry droppings drifted on the treads, a sack of old grain gone to dust against the newel and a pouch hung on a nail."
+    cache col=25600
+}
+
+hidden-room "the-hollow-yew" {
+    location "The Yew Walk"
+    difficulty 1350
+    describe "A yew hollow enough to stand a cart in, a doorway of red heartwood into a room of black air and soft needles, with a thin whining in the roots at the back and a smell of dog."
+    lair "Yard Hound" count=1
+}
+
+hidden-room "the-banner-niche" {
+    location "The Wall Stair"
+    difficulty 1400
+    describe "A niche in the thickness of the keep wall behind a banner rotted to a rag of black, with a slit looking inward over the yard and a stone seat worn smooth, out of the draught that sings in the stair."
+    rest
+}
+
+chance-at "The Outer Ward" {
+    happens "cache" odds=40
+    happens "wounded-stranger" odds=30
+}
+
+chance-at "The Yew Walk" {
+    happens "met-in-the-dark" odds=40
+    happens "wounded-stranger" odds=30
+}
+
+chance-at "The Lower Court" {
+    happens "met-in-the-dark" odds=40
+    happens "cache" odds=25
+}
+
+chance-at "The Chapel Yard" {
+    happens "met-in-the-dark" odds=40
+    happens "wounded-stranger" odds=30
+}
+
+chance-at "The Long Charnel" {
+    happens "met-in-the-dark" odds=60
+    happens "cache" odds=30
+    happens "collapsed-passage" odds=30
+}
+
+chance-at "The Ossuary" {
+    happens "met-in-the-dark" odds=60
+    happens "wounded-stranger" odds=30
+    happens "collapsed-passage" odds=40
+}
+
+chance-at "The Vent Galleries" {
+    happens "met-in-the-dark" odds=60
+    happens "collapsed-passage" odds=30
+    happens "spring" odds=30
+}
+
+chance-at "The Wall Stair" {
+    happens "met-in-the-dark" odds=60
+    happens "wounded-stranger" odds=30
+    happens "collapsed-passage" odds=40
+}
+
+chest "the-outer-ward-warren-bank-pouch" {
+    location "The Outer Ward"
+    describe "A pouch of tawed sheepskin pushed into the mouth of a rabbit-earth in the Warren Bank, tied with a thong and dusted with the grit of old mortar, where a shepherd would reach on his way to the fold."
+    searching-min 700
+    gear "Tawed Sheepskin Mitts"
+    col 49400
+}
+
+chest "the-lower-court-slab-ring-box" {
+    location "The Lower Court"
+    describe "Under one of the slabs with an iron ring, in a hollow cut in the bedding where no cellar lies, a flat box of limed leather with the household's grey wool folded round it against the damp."
+    searching-min 820
+    book "Lid and Collar"
+    col 94200
+}
+
+chest "the-long-charnel-hasp-niche-box" {
+    location "The Long Charnel"
+    describe "In a niche low in the wall of the vault, behind a skull that has been set back square by a hand, an iron-bound box of yew with its hasp hanging and the lime-dust of the floor unmarked before it."
+    searching-min 900
+    key "Charnel Gate Hasp"
+    col 138500
+}
+
+chest "the-ossuary-trough-ledge-box" {
+    location "The Ossuary"
+    describe "On a ledge of a skull bay beside the passage worn to a trough, a bundle of oiled cloth the size of a loaf, set where the feet running in step pass within an arm's length of it and never look at the bay."
+    searching-min 960
+    book "Pole, Hasp and Wedge"
+    col 177800
+}
+
+chest "the-vent-galleries-wick-box" {
+    location "The Vent Galleries"
+    describe "In the mouth of a gallery that never leans a flame, a tin box with a stub of black wick lying on its lid, set on the sill of a shaft where the sigh can be felt and the box stays dry."
+    searching-min 1000
+    key "Vent Gallery Wick-Stub"
+    col 215700
+}
+
+chest "the-wall-stair-banner-hook-box" {
+    location "The Wall Stair"
+    describe "Hung on a banner hook behind a rag of black that no one has brushed aside, a leather satchel stiff with age, with the white of fallen mortar on the treads below it and none on the satchel."
+    searching-min 1100
+    gear "Nail-Studded Gorget"
+    col 250000
+}

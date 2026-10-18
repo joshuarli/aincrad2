@@ -1,0 +1,8 @@
+pack "world"
+
+quest "The Smith's Tooth Maul" {
+    location "Pani"
+    needs "Tube Maker's Tooth"
+    quantity 1
+    reward "Tooth-Faced Maul"
+}

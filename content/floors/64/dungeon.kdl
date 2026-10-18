@@ -1,0 +1,166 @@
+pack "world"
+
+trap "jet-walk-flag-over-a-spent-nozzle" {
+    location "The Great Avenue"
+    kind "pit"
+    difficulty 450
+    describe "A flag of the Jet Walk set over the vault of a nozzle whose pivot has rotted, that looks as dry and white as the paving round it and tips into the vault under a boot, with the lime crust of the gravel breaking away round the edge."
+}
+
+trap "thicket-rose-cane-in-the-litter" {
+    location "Knot-Gardener's Parterre"
+    kind "snare"
+    difficulty 500
+    describe "A fallen cane of thicket rose lying across a closed path under the box litter, hooked along its length, that takes a boot by the lace and holds it while the thorns find the leg."
+}
+
+trap "rill-throat-under-the-moss" {
+    location "Head Court"
+    kind "pit"
+    difficulty 550
+    describe "The mouth of a rill's stone throat in the lip of a basin, too deep to see the bottom of, with moss grown across it from the dry flags, that bears a boot's weight for a moment and then lets it through."
+}
+
+trap "balustrade-gap-under-the-hedge" {
+    location "The Statuary"
+    kind "pit"
+    difficulty 600
+    describe "A place on the last terrace where the balustrade is broken away on the open side and the hedge has grown out over the gap, so that the gravel walk seems to run on under the leaves to a lip with no rail."
+}
+
+trap "box-root-arch" {
+    location "The Maze"
+    kind "snare"
+    difficulty 650
+    describe "A root of old box as thick as an arm, arched over a path at the height of a shin and hidden by the leaf litter, that takes a walker at the ankle and throws him against the hedge."
+}
+
+trap "stale-cock-on-the-nail" {
+    location "Valve Hall"
+    kind "gas"
+    difficulty 650
+    describe "A brass cock whose key hangs green on its nail, with water standing in the lead behind it, that breathes a grey sweet air from its spout when it is touched and fills the low ground of the hall for a count."
+}
+
+trap "tread-held-by-yew-roots" {
+    location "Gardeners' Stair"
+    kind "pit"
+    difficulty 700
+    describe "A tread of the stair cracked through and packed with yew seedlings, held together by their roots over the dark of the pump shaft, that bears a hand's weight and gives under a boot."
+}
+
+trap "loose-lead-plate" {
+    location "Reservoir Gallery"
+    kind "alarm"
+    difficulty 750
+    describe "A plate of the tank's lead lining hanging half out of its seam under a drift of root, that rings like a bell when a foot or a shoulder touches it and carries round the whole ring."
+}
+
+hidden-room "the-grotto" {
+    location "The Statuary"
+    difficulty 1250
+    describe "A shell-lined cave under the Great Terrace behind a hedge arch, with a hundred small nozzles set in the shell-work; the first bench still wets whoever sits down on it, and the Lodge's children dare each other to try it."
+    quiet
+}
+
+hidden-room "the-apothecarys-close" {
+    location "The Great Avenue"
+    difficulty 1300
+    describe "A walled square of beds in the Wilderness, grown to a wood, with a lead label stamped with the plant's name still standing at the head of every bed, half of them legible; the wall keeps off the wind and six can lie down in the lee of it."
+    rest
+}
+
+hidden-room "twine-ends-here" {
+    location "The Maze"
+    difficulty 1350
+    describe "A red cord across a path that does not end at a ball: it ends in a ball gone the colour of old brick, with a pouch tied to its end, in a dead end where nobody came to wind it home."
+    cache col=24400
+}
+
+hidden-room "under-the-turn-of-the-stair" {
+    location "Gardeners' Stair"
+    difficulty 1400
+    describe "A hollow behind the roots at a turn of the stair, floored with old leaf and tufts of black hair, with a thin whimper coming out of the roots above it; something young sleeps in it and does not give the place up."
+    lair "Yew Whelp" count=1
+}
+
+chance-at "The Great Avenue" {
+    happens "cache" odds=40
+    happens "spring" odds=30
+}
+
+chance-at "Knot-Gardener's Parterre" {
+    happens "met-in-the-dark" odds=40
+    happens "wounded-stranger" odds=30
+}
+
+chance-at "Head Court" {
+    happens "spring" odds=40
+    happens "wounded-stranger" odds=25
+}
+
+chance-at "The Statuary" {
+    happens "wounded-stranger" odds=40
+    happens "cache" odds=25
+}
+
+chance-at "The Maze" {
+    happens "met-in-the-dark" odds=40
+    happens "collapsed-passage" odds=25
+}
+
+chance-at "Valve Hall" {
+    happens "met-in-the-dark" odds=60
+    happens "cache" odds=30
+}
+
+chance-at "Gardeners' Stair" {
+    happens "met-in-the-dark" odds=60
+    happens "wounded-stranger" odds=30
+    happens "collapsed-passage" odds=40
+}
+
+chance-at "Reservoir Gallery" {
+    happens "met-in-the-dark" odds=60
+    happens "collapsed-passage" odds=30
+    happens "spring" odds=30
+}
+
+chest "the-avenue-apothecary-label-box" {
+    location "The Great Avenue"
+    describe "A box of box-wood no bigger than a loaf, grown into the ivy at the foot of a wall in the Wilderness, with a lead label stamped with a plant's name wired to its lid and the letters worn almost flat."
+    searching-min 700
+    gear "Bast-Stuffed Sleeves"
+    col 49400
+}
+
+chest "the-statuary-month-walk-cache" {
+    location "The Statuary"
+    describe "Behind the ivy at the foot of one of the twelve gardeners of the Walk of the Months, in the angle of the plinth, a flat pouch of limed hare-skin tied with a twist of coloured bast and set where the bright hand does not reach."
+    searching-min 820
+    book "Train and Stem"
+    col 94200
+}
+
+chest "the-valve-hall-nailed-key-box" {
+    location "Valve Hall"
+    describe "On a nail below one of the brass cocks, where a key should hang, a lead-sealed box on a thong that has been green with age as long as the keys have."
+    searching-min 900
+    book "Cane and Heartwood"
+    col 138500
+}
+
+chest "the-gardeners-stair-sill-box" {
+    location "Gardeners' Stair"
+    describe "On the sill of a niche, beside the pruning knife of the fountainier's man laid there, a wallet of oiled bast with a yew seedling grown up through the strap."
+    searching-min 960
+    gear "Brocade-Faced Cap"
+    col 177800
+}
+
+chest "the-reservoir-gallery-beam-strip-box" {
+    location "Reservoir Gallery"
+    describe "On the stone beam under the one strip where no root hangs, a lead box the size of a book, set there above the damp and wired to the beam."
+    searching-min 1000
+    col 215700
+}

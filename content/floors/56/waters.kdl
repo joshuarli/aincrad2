@@ -1,0 +1,280 @@
+pack "world"
+
+item "Seep Minnow" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 4920
+    sell-price 4920
+}
+
+fish "Seep Minnow" {
+}
+
+item "Seep Char" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 21600
+    sell-price 21600
+}
+
+fish "Seep Char" {
+}
+
+item "Run Stickleback" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 5170
+    sell-price 5170
+}
+
+fish "Run Stickleback" {
+}
+
+item "Run Eel" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 21700
+    sell-price 21700
+}
+
+fish "Run Eel" {
+    raw-risk "violent-sickness"
+}
+
+item "Pool Roach" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 5540
+    sell-price 5540
+}
+
+fish "Pool Roach" {
+}
+
+item "Pool Perch" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 21800
+    sell-price 21800
+}
+
+fish "Pool Perch" {
+}
+
+item "The Roof Char" {
+    rarity "epic"
+    kind "ingredient"
+    buy-price 607400
+    sell-price 607400
+}
+
+fish "The Roof Char" {
+    named #true
+    strength 950
+    lore "Said in Pani to be a char as long as an arm and white, to have come through the stone whole in a flood of the drip and to eat the others of the pools under the Wet Roof."
+}
+
+item "Old Skylight" {
+    rarity "epic"
+    kind "ingredient"
+    buy-price 607400
+    sell-price 607400
+}
+
+fish "Old Skylight" {
+    named #true
+    strength 950
+    lore "Said on the roots of the birch round the Skylight Pool to be a perch that has outlived the trees about it, and to show once in a year at the surface in the noon sun."
+}
+
+water "The Wet Roof Pools" {
+    location "The Wet Roof"
+    describe "The cold basins that the drip has filled in the lava under the white streaks of the roof, clear and tasting of hay, with moss growing down to the edge of each. Whatever lives in them came through the stone with the water as fry, and the minnow lie in the shallows of the basins while the char hold the deeper water."
+    stock-per-day 90
+    named-fish "The Roof Char"
+    catch "Seep Minnow" weight=560 min-proficiency=0
+    catch "Seep Char" weight=439 min-proficiency=450
+    catch "The Roof Char" weight=1 min-proficiency=950 from-hour=4 to-hour=8 weather="rain" bait="Seep Fly Bait"
+}
+
+water "The Warm Run" {
+    location "The Core"
+    describe "The warm stream that falls down the Long Tube from the pool of the last chamber and crosses the core in a channel of its own, open to the sky wherever a skylight has fallen across it. The stickleback take the larvae off the glaze of the channel and the eel lie under its banks."
+    stock-per-day 70
+    catch "Run Stickleback" weight=560 min-proficiency=0
+    catch "Run Eel" weight=440 min-proficiency=450
+}
+
+water "The Skylight Pool" {
+    location "The Skylights"
+    describe "The one deep place of the Run, where the stream opens into the biggest of the fallen roofs and stands warm in the sun, green with weed, and the shepherds fish it from the roots of the birch. The roach graze the weed and the perch lie under them."
+    stock-per-day 80
+    named-fish "Old Skylight"
+    catch "Pool Roach" weight=560 min-proficiency=0
+    catch "Pool Perch" weight=439 min-proficiency=450
+    catch "Old Skylight" weight=1 min-proficiency=950 from-hour=11 to-hour=13 weather="clear" bait="Birch-Root Larva Bait"
+}
+
+battle {
+
+    cue "roof-char-noses-the-fly-under-the-drip"
+    status "work-the-roof-char-line-fouled" tags="work-mishap" { duration 180; lasting }
+    ability "work-the-roof-char-phase-1" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="roof-char-noses-the-fly-under-the-drip" specificity=1
+        telegraph at=12 cue="roof-char-noses-the-fly-under-the-drip" specificity=2
+        telegraph at=24 cue="roof-char-noses-the-fly-under-the-drip" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-give-line-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-the-roof-char-line-fouled"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+    cue "roof-char-turns-white-in-the-black-basin"
+    status "work-the-roof-char-line-snagged" tags="work-mishap" { duration 180; lasting }
+    ability "work-the-roof-char-phase-2" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="roof-char-turns-white-in-the-black-basin" specificity=1
+        telegraph at=12 cue="roof-char-turns-white-in-the-black-basin" specificity=2
+        telegraph at=24 cue="roof-char-turns-white-in-the-black-basin" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-turn-the-fish-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-the-roof-char-line-snagged"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+    cue "roof-char-lifts-at-the-streaked-wall"
+    status "work-the-roof-char-hook-slipped" tags="work-mishap" { duration 180; lasting }
+    ability "work-the-roof-char-phase-3" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="roof-char-lifts-at-the-streaked-wall" specificity=1
+        telegraph at=12 cue="roof-char-lifts-at-the-streaked-wall" specificity=2
+        telegraph at=24 cue="roof-char-lifts-at-the-streaked-wall" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-strike-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-the-roof-char-hook-slipped"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+    species "work-the-roof-char" body="humanoid" doctrine="idle" tags="work-challenge" {
+        attribute "agility" 10
+        attribute "endurance" 10
+        attribute "will" 10
+        attribute "perception" 10
+        gauges "work-quality" "heat" "moisture" "patience" "morale"
+        ability "work-the-roof-char-phase-1"
+        ability "work-the-roof-char-phase-2"
+        ability "work-the-roof-char-phase-3"
+    }
+    work-bout "work-the-roof-char" kind="line" title="The Roof Char" worker="work-worker" challenge="work-the-roof-char" quality="work-quality" finish-ticks=150 read-attribute="perception" read-base=8 read-skill=20 trained-at=500 fish="The Roof Char" {
+        grades 30 50 70 90
+        phase "the char nosing the fly under the drip" ability="work-the-roof-char-phase-1" response="work-give-line" cue="roof-char-noses-the-fly-under-the-drip" mishap="work-the-roof-char-line-fouled"
+        phase "the char turning white in the black basin" ability="work-the-roof-char-phase-2" response="work-turn-the-fish" cue="roof-char-turns-white-in-the-black-basin" mishap="work-the-roof-char-line-snagged"
+        phase "the char lifting at the streaked wall" ability="work-the-roof-char-phase-3" response="work-strike" cue="roof-char-lifts-at-the-streaked-wall" mishap="work-the-roof-char-hook-slipped"
+    }
+
+    cue "old-skylight-mouths-the-larva-in-the-noon-sun"
+    status "work-old-skylight-line-fouled" tags="work-mishap" { duration 180; lasting }
+    ability "work-old-skylight-phase-1" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="old-skylight-mouths-the-larva-in-the-noon-sun" specificity=1
+        telegraph at=12 cue="old-skylight-mouths-the-larva-in-the-noon-sun" specificity=2
+        telegraph at=24 cue="old-skylight-mouths-the-larva-in-the-noon-sun" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-give-line-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-old-skylight-line-fouled"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+    cue "old-skylight-sinks-among-the-birch-roots"
+    status "work-old-skylight-line-snagged" tags="work-mishap" { duration 180; lasting }
+    ability "work-old-skylight-phase-2" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="old-skylight-sinks-among-the-birch-roots" specificity=1
+        telegraph at=12 cue="old-skylight-sinks-among-the-birch-roots" specificity=2
+        telegraph at=24 cue="old-skylight-sinks-among-the-birch-roots" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-turn-the-fish-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-old-skylight-line-snagged"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+    cue "old-skylight-breaks-the-weed-at-the-surface"
+    status "work-old-skylight-hook-slipped" tags="work-mishap" { duration 180; lasting }
+    ability "work-old-skylight-phase-3" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="old-skylight-breaks-the-weed-at-the-surface" specificity=1
+        telegraph at=12 cue="old-skylight-breaks-the-weed-at-the-surface" specificity=2
+        telegraph at=24 cue="old-skylight-breaks-the-weed-at-the-surface" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-strike-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-old-skylight-hook-slipped"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+    species "work-old-skylight" body="humanoid" doctrine="idle" tags="work-challenge" {
+        attribute "agility" 10
+        attribute "endurance" 10
+        attribute "will" 10
+        attribute "perception" 10
+        gauges "work-quality" "heat" "moisture" "patience" "morale"
+        ability "work-old-skylight-phase-1"
+        ability "work-old-skylight-phase-2"
+        ability "work-old-skylight-phase-3"
+    }
+    work-bout "work-old-skylight" kind="line" title="Old Skylight" worker="work-worker" challenge="work-old-skylight" quality="work-quality" finish-ticks=150 read-attribute="perception" read-base=8 read-skill=20 trained-at=500 fish="Old Skylight" {
+        grades 30 50 70 90
+        phase "the perch mouthing the larva in the noon sun" ability="work-old-skylight-phase-1" response="work-give-line" cue="old-skylight-mouths-the-larva-in-the-noon-sun" mishap="work-old-skylight-line-fouled"
+        phase "the perch sinking among the birch roots" ability="work-old-skylight-phase-2" response="work-turn-the-fish" cue="old-skylight-sinks-among-the-birch-roots" mishap="work-old-skylight-line-snagged"
+        phase "the perch breaking the weed at the surface" ability="work-old-skylight-phase-3" response="work-strike" cue="old-skylight-breaks-the-weed-at-the-surface" mishap="work-old-skylight-hook-slipped"
+    }
+
+}

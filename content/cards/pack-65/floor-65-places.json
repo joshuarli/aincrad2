@@ -32,7 +32,9 @@
         }
       ],
       "encounters_per_hour": 2,
-      "chests": [],
+      "chests": [
+        "the-ossuary-trough-ledge-box"
+      ],
       "holds": "The way on is the passage worn to a shallow trough down its middle by feet running in step, and every passage with a floor of dust ends blind."
     },
     {
@@ -66,7 +68,9 @@
         }
       ],
       "encounters_per_hour": 2,
-      "chests": [],
+      "chests": [
+        "the-vent-galleries-wick-box"
+      ],
       "holds": "The way on is the gallery in which a flame held at its mouth leans along it toward the Stair at the sigh; in every other it flicks up a shaft."
     },
     {
@@ -100,7 +104,9 @@
         }
       ],
       "encounters_per_hour": 2,
-      "chests": [],
+      "chests": [
+        "the-wall-stair-banner-hook-box"
+      ],
       "holds": "The way on is under the open joints of the wall, where the mortar falls and the treads of the true flights are white with it; the flights that end blind are clean."
     },
     {

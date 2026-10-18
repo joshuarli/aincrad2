@@ -64,7 +64,7 @@ battle {
         }
     }
 
-    // The train rattles as it rises, a sound like a dry pod shaken, and a fighter who shuts his eyes at the rattle loses only the count. A peacock facing away has nothing to show, and a blow from behind brings the train round too late. A train torn in the opening is a display spoiled for the rest of the fight, and the train, if the wing is broken, comes away whole.
+    // The train rattles as it rises, a sound like a dry pod shaken, and the eyes of the fan daze the fighter it faces; the scream that follows shakes the nerve of all who hear it. A broken wing may give up the train whole.
     species "parterre-peacock" body="bird" doctrine="skilled" bulk=700 tags="bird skirmisher" mirrors-monster="Parterre Peacock" {
         attribute "might" 11
         attribute "agility" 16

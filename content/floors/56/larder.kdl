@@ -1,0 +1,419 @@
+pack "world"
+
+world {
+
+    item "Moss Lamb" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 3150
+        sell-price 787
+    }
+
+    ingredient "Moss Lamb" {
+        group "red-meat"
+        from how="shop" id="pani-grocer"
+        raw-risk "food-poisoned" chance=400
+    }
+
+    item "Marten Cheese" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 4290
+        sell-price 1072
+    }
+
+    ingredient "Marten Cheese" {
+        group "dairy"
+        from how="shop" id="pani-grocer"
+    }
+
+    item "Tube Lichen" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 760
+        sell-price 190
+    }
+
+    ingredient "Tube Lichen" {
+        group "greens"
+        from how="shop" id="pani-grocer"
+        raw-risk "food-poisoned"
+        prepare "soak"
+    }
+
+    item "Seep Fly Bait" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 1460
+        sell-price 365
+    }
+
+    ingredient "Seep Fly Bait" {
+        group "bait"
+        from how="shop" id="pani-general"
+    }
+
+    item "Birch-Root Larva Bait" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 1460
+        sell-price 365
+    }
+
+    ingredient "Birch-Root Larva Bait" {
+        group "bait"
+        from how="shop" id="pani-general"
+    }
+
+    item "Boiled Birch Syrup" {
+        rarity "uncommon"
+        kind "ingredient"
+        buy-price 5300
+        sell-price 1325
+    }
+
+    ingredient "Boiled Birch Syrup" {
+        group "sweet"
+        from how="quest" id="mitts-for-the-box-lids"
+    }
+
+    item "Vent Beet Seed" {
+        rarity "common"
+        kind "seed"
+        buy-price 8
+        sell-price 2
+    }
+
+    recipe "vent-lamb-and-beet" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Vent Lamb and Beet" qty=1
+        difficulty 470
+        minutes 90
+        ingredient "Moss Lamb" 2
+        ingredient "Vent Beet" 2
+        ingredient "Salt" 1
+        servings 3
+        in-book "The Old Box Book"
+    }
+
+    recipe "hare-in-a-clay-pot" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Hare in a Clay Pot" qty=1
+        difficulty 470
+        minutes 80
+        ingredient "Field Hare" 2
+        ingredient "Vent Beet" 1
+        ingredient "Salt" 1
+        servings 3
+        in-book "The Old Box Book"
+    }
+
+    item "Lichen Jelly Soup" {
+        rarity "common"
+        kind "food"
+        buy-price 20800
+        sell-price 5200
+    }
+
+    dish "Lichen Jelly Soup" {
+        savour "greens"
+        price 20800
+    }
+
+    recipe "lichen-jelly-soup" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Lichen Jelly Soup" qty=1
+        difficulty 462
+        minutes 100
+        ingredient "Tube Lichen" 2
+        ingredient "Vent Beet" 1
+        ingredient "Salt" 1
+        step "soak"
+        servings 3
+        in-book "The Old Box Book"
+    }
+
+    item "Seethe Snipe" {
+        rarity "common"
+        kind "food"
+        buy-price 21900
+        sell-price 5475
+    }
+
+    dish "Seethe Snipe" {
+        savour "red-meat"
+        price 21900
+    }
+
+    recipe "seethe-snipe" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Seethe Snipe" qty=1
+        difficulty 466
+        minutes 50
+        ingredient "Game Bird" 2
+        ingredient "Skylight Birch Sap" 1
+        ingredient "Salt" 1
+        servings 3
+        in-book "The Old Box Book"
+    }
+
+    item "Rack-Dried Char" {
+        rarity "common"
+        kind "food"
+        buy-price 21200
+        sell-price 5300
+    }
+
+    dish "Rack-Dried Char" {
+        savour "fish"
+        price 21200
+        keeps #true
+    }
+
+    recipe "rack-dried-char" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Rack-Dried Char" qty=1
+        difficulty 464
+        minutes 70
+        ingredient "Seep Char" 2
+        ingredient "Salt" 1
+        servings 3
+        in-book "The Old Box Book"
+    }
+
+    item "Seep Minnow Fry" {
+        rarity "common"
+        kind "food"
+        buy-price 21000
+        sell-price 5250
+    }
+
+    dish "Seep Minnow Fry" {
+        savour "fish"
+        price 21000
+    }
+
+    recipe "seep-minnow-fry" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Seep Minnow Fry" qty=1
+        difficulty 462
+        minutes 40
+        ingredient "Seep Minnow" 3
+        ingredient "Flour" 1
+        ingredient "Salt" 1
+        servings 3
+        in-book "The Old Box Book"
+    }
+
+    item "Eel in Mint" {
+        rarity "common"
+        kind "food"
+        buy-price 21800
+        sell-price 5450
+    }
+
+    dish "Eel in Mint" {
+        savour "fish"
+        price 21800
+    }
+
+    recipe "eel-in-mint" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Eel in Mint" qty=1
+        difficulty 468
+        minutes 60
+        ingredient "Run Eel" 2
+        ingredient "Run Mint" 1
+        ingredient "Salt" 1
+        servings 3
+        in-book "The Old Box Book"
+    }
+
+    item "Roach and Perch Pot" {
+        rarity "common"
+        kind "food"
+        buy-price 21600
+        sell-price 5400
+    }
+
+    dish "Roach and Perch Pot" {
+        savour "fish"
+        price 21600
+    }
+
+    recipe "roach-and-perch-pot" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Roach and Perch Pot" qty=1
+        difficulty 466
+        minutes 70
+        ingredient "Pool Roach" 2
+        ingredient "Pool Perch" 1
+        ingredient "Vent Beet" 1
+        ingredient "Salt" 1
+        servings 3
+        in-book "The Old Box Book"
+    }
+
+    item "Stickleback in Vent Bread" {
+        rarity "common"
+        kind "food"
+        buy-price 21400
+        sell-price 5350
+    }
+
+    dish "Stickleback in Vent Bread" {
+        savour "fish"
+        price 21400
+    }
+
+    recipe "stickleback-in-vent-bread" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Stickleback in Vent Bread" qty=1
+        difficulty 464
+        minutes 50
+        ingredient "Run Stickleback" 3
+        ingredient "Vent Bread" 1
+        ingredient "Salt" 1
+        servings 3
+        in-book "The Old Box Book"
+    }
+
+    item "Bramble and Sap Jam" {
+        rarity "uncommon"
+        kind "food"
+        buy-price 60300
+        sell-price 15075
+    }
+
+    dish "Bramble and Sap Jam" {
+        savour "sweet"
+        price 60300
+        keeps #true
+    }
+
+    recipe "bramble-and-sap-jam" {
+        craft "cooking"
+        station "kitchen"
+        tier "uncommon"
+        makes "Bramble and Sap Jam" qty=1
+        difficulty 648
+        minutes 90
+        ingredient "Crust Bramble" 2
+        ingredient "Skylight Birch Sap" 2
+        servings 4
+        in-book "The Old Box Book"
+    }
+
+    item "Sap-Glazed Lamb" {
+        rarity "uncommon"
+        kind "food"
+        buy-price 64400
+        sell-price 16100
+    }
+
+    dish "Sap-Glazed Lamb" {
+        savour "red-meat"
+        price 64400
+    }
+
+    recipe "sap-glazed-lamb" {
+        craft "cooking"
+        station "kitchen"
+        tier "uncommon"
+        makes "Sap-Glazed Lamb" qty=1
+        difficulty 655
+        minutes 100
+        ingredient "Moss Lamb" 2
+        ingredient "Skylight Birch Sap" 1
+        ingredient "Crust Bramble" 1
+        ingredient "Salt" 1
+        servings 4
+        in-book "The Old Box Book"
+    }
+
+    item "Char and Eel Supper" {
+        rarity "rare"
+        kind "food"
+        buy-price 109000
+        sell-price 27250
+    }
+
+    dish "Char and Eel Supper" {
+        savour "fish"
+        price 109000
+    }
+
+    recipe "char-and-eel-supper" {
+        craft "cooking"
+        station "kitchen"
+        tier "rare"
+        makes "Char and Eel Supper" qty=1
+        difficulty 838
+        minutes 90
+        ingredient "Seep Char" 2
+        ingredient "Run Eel" 1
+        ingredient "Pool Perch" 1
+        ingredient "Run Mint" 1
+        ingredient "Vent Beet" 1
+        servings 4
+        in-book "The Old Box Book"
+    }
+
+    item "The Roof and Skylight Supper" {
+        rarity "epic"
+        kind "food"
+        buy-price 109100
+        sell-price 27275
+    }
+
+    dish "The Roof and Skylight Supper" {
+        savour "red-meat"
+        price 109100
+    }
+
+    recipe "roof-and-skylight-supper" {
+        craft "cooking"
+        station "kitchen"
+        tier "epic"
+        makes "The Roof and Skylight Supper" qty=1
+        difficulty 950
+        minutes 100
+        ingredient "The Roof Char" 1
+        ingredient "Old Skylight" 1
+        ingredient "Moss Lamb" 3
+        ingredient "Vent Beet" 2
+        ingredient "Crust Bramble" 2
+        ingredient "Run Mint" 2
+        servings 12
+        in-book "The Old Box Book"
+    }
+
+    recipe "sap-beer" {
+        craft "mixing"
+        station "kitchen"
+        tier "common"
+        makes "Sap Beer" qty=1
+        difficulty 430
+        minutes 90
+        ingredient "Skylight Birch Sap" 4
+        in-book "Lichen and Sap"
+    }
+}

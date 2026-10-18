@@ -1,0 +1,317 @@
+world {
+    item "Beetle Pemmican Bait" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 1140
+        sell-price 285
+    }
+    ingredient "Beetle Pemmican Bait" {
+        group "bait"
+        from how="shop" id="ochre-row-general"
+    }
+
+    item "Wind-Dried Hopper" {
+        rarity "uncommon"
+        kind "ingredient"
+        buy-price 5090
+        sell-price 1272
+    }
+    ingredient "Wind-Dried Hopper" {
+        group "red-meat"
+        from how="quest" id="hides-for-the-hopper-racks"
+    }
+
+    recipe "slab-bread" {
+        craft "cooking"
+        station "campfire"
+        tier "common"
+        makes "Slab Bread" qty=1
+        difficulty 468
+        minutes 70
+        ingredient "Needle Seed" 2
+        ingredient "Flour" 1
+        ingredient "Salt" 1
+        servings 3
+        in-book "The Turn Board"
+    }
+
+    recipe "pigeon-on-the-slab" {
+        craft "cooking"
+        station "campfire"
+        tier "common"
+        makes "Pigeon on the Slab" qty=1
+        difficulty 470
+        minutes 60
+        ingredient "Game Bird" 2
+        ingredient "Pit Tomato" 1
+        ingredient "Salt" 1
+        servings 3
+        in-book "The Turn Board"
+    }
+
+    item "Salt-Cured Milk Char" {
+        rarity "common"
+        kind "food"
+        buy-price 15500
+        sell-price 3875
+    }
+    dish "Salt-Cured Milk Char" {
+        savour "fish"
+        price 15500
+    }
+    recipe "salt-cured-milk-char" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Salt-Cured Milk Char" qty=1
+        difficulty 462
+        minutes 50
+        ingredient "Milk Char" 2
+        ingredient "Salt" 2
+        servings 3
+        in-book "The Turn Board"
+    }
+
+    item "Grunter and Gorge Onion" {
+        rarity "common"
+        kind "food"
+        buy-price 15700
+        sell-price 3925
+    }
+    dish "Grunter and Gorge Onion" {
+        savour "fish"
+        price 15700
+    }
+    recipe "grunter-and-gorge-onion" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Grunter and Gorge Onion" qty=1
+        difficulty 464
+        minutes 70
+        ingredient "Rust Grunter" 2
+        ingredient "Gorge Onion" 1
+        ingredient "Salt" 1
+        servings 3
+        in-book "The Turn Board"
+    }
+
+    item "Minnow and Dace Fry" {
+        rarity "common"
+        kind "food"
+        buy-price 15300
+        sell-price 3825
+    }
+    dish "Minnow and Dace Fry" {
+        savour "fish"
+        price 15300
+    }
+    recipe "minnow-and-dace-fry" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Minnow and Dace Fry" qty=1
+        difficulty 462
+        minutes 40
+        ingredient "Red Minnow" 1
+        ingredient "Flour Dace" 1
+        ingredient "Flour" 1
+        ingredient "Salt" 1
+        servings 3
+        in-book "The Turn Board"
+    }
+
+    item "Hare on the Slab" {
+        rarity "common"
+        kind "food"
+        buy-price 16000
+        sell-price 4000
+    }
+    dish "Hare on the Slab" {
+        savour "red-meat"
+        price 16000
+    }
+    recipe "hare-on-the-slab" {
+        craft "cooking"
+        station "campfire"
+        tier "common"
+        makes "Hare on the Slab" qty=1
+        difficulty 470
+        minutes 80
+        ingredient "Field Hare" 2
+        ingredient "Salt" 1
+        servings 3
+        in-book "The Turn Board"
+    }
+
+    item "Cold Loach Pot" {
+        rarity "common"
+        kind "food"
+        buy-price 15900
+        sell-price 3975
+    }
+    dish "Cold Loach Pot" {
+        savour "fish"
+        price 15900
+    }
+    recipe "cold-loach-pot" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Cold Loach Pot" qty=1
+        difficulty 466
+        minutes 60
+        ingredient "Cold Loach" 2
+        ingredient "Gorge Onion" 1
+        ingredient "Salt" 1
+        servings 3
+        in-book "The Turn Board"
+    }
+
+    item "Catfish with Sorrel" {
+        rarity "uncommon"
+        kind "food"
+        buy-price 49000
+        sell-price 12250
+    }
+    dish "Catfish with Sorrel" {
+        savour "fish"
+        price 49000
+    }
+    recipe "catfish-with-sorrel" {
+        craft "cooking"
+        station "kitchen"
+        tier "uncommon"
+        makes "Catfish with Sorrel" qty=1
+        difficulty 650
+        minutes 90
+        ingredient "Slab Catfish" 2
+        ingredient "Band Sorrel" 2
+        ingredient "Salt" 1
+        servings 4
+        in-book "The Turn Board"
+    }
+
+    item "Perch and Fig" {
+        rarity "uncommon"
+        kind "food"
+        buy-price 50900
+        sell-price 12725
+    }
+    dish "Perch and Fig" {
+        savour "fish"
+        price 50900
+    }
+    recipe "perch-and-fig" {
+        craft "cooking"
+        station "kitchen"
+        tier "uncommon"
+        makes "Perch and Fig" qty=1
+        difficulty 652
+        minutes 90
+        ingredient "Shade Perch" 2
+        ingredient "Gorge Fig" 2
+        ingredient "Salt" 1
+        servings 4
+        in-book "The Turn Board"
+    }
+
+    item "Dried Hopper Strips" {
+        rarity "uncommon"
+        kind "food"
+        buy-price 46600
+        sell-price 11650
+    }
+    dish "Dried Hopper Strips" {
+        savour "red-meat"
+        price 46600
+        keeps #true
+    }
+    recipe "dried-hopper-strips" {
+        craft "cooking"
+        station "campfire"
+        tier "uncommon"
+        makes "Dried Hopper Strips" qty=1
+        difficulty 648
+        minutes 100
+        ingredient "Venison" 2
+        ingredient "Salt" 2
+        servings 4
+        in-book "The Turn Board"
+    }
+
+    item "Pans Pot" {
+        rarity "rare"
+        kind "food"
+        buy-price 80900
+        sell-price 20225
+    }
+    dish "Pans Pot" {
+        savour "fish"
+        price 80900
+    }
+    recipe "pans-pot" {
+        craft "cooking"
+        station "kitchen"
+        tier "rare"
+        makes "Pans Pot" qty=1
+        difficulty 838
+        minutes 90
+        ingredient "Slab Catfish" 1
+        ingredient "Rust Grunter" 1
+        ingredient "Shade Perch" 1
+        ingredient "Band Sorrel" 1
+        servings 4
+        in-book "The Turn Board"
+    }
+
+    item "The Wash Table" {
+        rarity "epic"
+        kind "food"
+        buy-price 80900
+        sell-price 20225
+    }
+    dish "The Wash Table" {
+        savour "fish"
+        price 80900
+    }
+    recipe "the-wash-table" {
+        craft "cooking"
+        station "kitchen"
+        tier "epic"
+        makes "The Wash Table" qty=1
+        difficulty 950
+        minutes 100
+        ingredient "Old Slab" 1
+        ingredient "The Flood Char" 1
+        ingredient "Wind-Dried Hopper" 1
+        ingredient "Venison" 3
+        ingredient "Needle Seed" 2
+        ingredient "Gorge Onion" 2
+        servings 12
+        in-book "The Turn Board"
+    }
+
+    recipe "jar-tea" {
+        craft "mixing"
+        station "kitchen"
+        tier "common"
+        makes "Jar Tea" qty=1
+        difficulty 440
+        minutes 20
+        ingredient "Tea Leaf" 1
+        in-book "Jar and Slab"
+    }
+
+    recipe "slab-beer" {
+        craft "mixing"
+        station "cellar"
+        tier "common"
+        makes "Slab Beer" qty=1
+        difficulty 440
+        minutes 40
+        ingredient "Gorge Fig" 4
+        batch-days 1
+        in-book "Jar and Slab"
+    }
+}

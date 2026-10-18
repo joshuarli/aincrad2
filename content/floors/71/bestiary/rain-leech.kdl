@@ -1,0 +1,93 @@
+// Imported from content cards.
+// Rain Leech. Not a creature met at a place: the floor of every flat is alive with them for half the year, a patch of the flood several paces across that feels the water move. It climbs a wader from the knee and drinks without pain.
+
+world {
+    monster "Rain Leech" {
+        level 83
+        col-min 340000
+        col-max 350000
+        drop "Rain Leech Hide" chance=600 quantity=1
+        drop "Rain Leech Jaw" chance=230 quantity=1
+    }
+}
+
+battle {
+    cue "rain-leech-stippled-commas-bending-to-the-wader"
+    cue "rain-leech-water-stilling-round-the-knee"
+    cue "rain-leech-dark-line-climbing-the-thigh"
+
+    // The patch of the flood climbs the wader from the knee and clamps, and the bleeding starts without a pain to mark it.
+    ability "rain-leech-knee-clamp" tags="melee heavy pointed natural" {
+        intent "damage" "single"
+        phases startup=26 resolve=3 recovery=34
+        cost stamina=12
+        selector "enemy"
+        effect "damage" scale=2400 accuracy=2 channel="pierce" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=200
+            }
+        }
+        telegraph at=0 cue="rain-leech-stippled-commas-bending-to-the-wader" specificity=2
+        telegraph at=12 cue="rain-leech-water-stilling-round-the-knee" specificity=3
+        interrupt by="stagger"
+        cooldown 300
+    }
+
+    // More of the patch reaches the same fighter higher up the leg, each a new bleed on top of the last.
+    ability "rain-leech-second-drinkers" tags="melee heavy pointed natural" {
+        intent "damage" "single"
+        phases startup=20 resolve=3 recovery=32
+        cost stamina=12
+        selector "enemy"
+        effect "damage" scale=2400 accuracy=2 channel="pierce" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=216
+            }
+        }
+        telegraph at=0 cue="rain-leech-stippled-commas-bending-to-the-wader" specificity=1
+        telegraph at=10 cue="rain-leech-dark-line-climbing-the-thigh" specificity=2
+        interrupt by="stagger"
+        cooldown 260
+    }
+
+    equipment "rain-leech-suckers" slot="natural" natural=#true {
+        weapon family="leech-sucker" power=3 channel="pierce" penetration=60 hands=0
+        modifier stat="accuracy" kind="flat" amount=-48
+        grants "rain-leech-knee-clamp"
+        grants "rain-leech-second-drinkers"
+    }
+
+    equipment "rain-leech-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 1
+            protection "pierce" 1
+            protection "blunt" 1
+        }
+    }
+
+    // A still hollow stippled with short dark commas, each a leech anchored by its tail, is a patch, and a stick laid on the water brings every one bending toward it. The danger is the count: each clamp is another bleed, and a fighter who waits to feel the bite has waited too long. The sucker-ring comes off a broken flank.
+    species "rain-leech" body="swarm" doctrine="mob" bulk=80 tags="beast swarm swarm" mirrors-monster="Rain Leech" {
+        attribute "might" 7
+        attribute "agility" 9
+        attribute "endurance" 14
+        attribute "perception" 12
+        attribute "experience" 20
+        attribute "will" 7
+        gauges "blood" "stamina" "shock" "poise"
+        natural "rain-leech-suckers"
+        natural "rain-leech-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "rain-leech-stippled-commas-bending-to-the-wader" "short dark commas on the water all bending toward the wader"
+    term "cue" "rain-leech-water-stilling-round-the-knee" "the water stilling round the knee"
+    term "cue" "rain-leech-dark-line-climbing-the-thigh" "a dark line climbing the thigh"
+    term "ability" "rain-leech-knee-clamp" "knee clamp"
+    term "ability" "rain-leech-second-drinkers" "second drinkers"
+    term "equipment" "rain-leech-suckers" "suckers"
+    term "species" "rain-leech" "rain leech" plural="rain leeches"
+}

@@ -1,0 +1,167 @@
+pack "world"
+
+item "Rim Pine and Snag" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 55200
+    sell-price 13800
+}
+book "Rim Pine and Snag" {
+    craft "carpentry"
+    teaches "shape-snag-haft"
+    teaches "make-pale-snag-stake-spear"
+    teaches "make-elk-bone-skinning-knife"
+    teaches "make-rim-pine-bath-pole"
+    teaches "make-terrace-slab-table"
+    teaches "make-cut-bank-rod"
+    min-proficiency 0
+    from how="shop" id="bathers-basin-general"
+    price 55200
+}
+item "Wedge and Hook" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 78800
+    sell-price 19700
+}
+book "Wedge and Hook" {
+    craft "smithing"
+    teaches "fit-vat-hook-fittings"
+    teaches "make-sinter-headed-chip-maul"
+    teaches "make-dyers-vat-hook"
+    teaches "make-shuttered-tallow-lantern"
+    min-proficiency 0
+    from how="shop" id="bathers-basin-general"
+    price 78800
+}
+item "Felt and Alum" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 55200
+    sell-price 13800
+}
+book "Felt and Alum" {
+    craft "tailoring"
+    teaches "make-pool-felt-jerkin"
+    teaches "make-felted-wool-cap"
+    teaches "make-alum-tawed-elk-sleeves"
+    teaches "make-coil-scaled-pool-felt-coat"
+    min-proficiency 0
+    from how="shop" id="bathers-basin-general"
+    price 55200
+}
+item "Pools and Turns" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 47200
+    sell-price 11800
+}
+book "Pools and Turns" {
+    craft "cooking"
+    teaches "first-pool-egg"
+    teaches "fourth-pool-roe-joint"
+    teaches "vent-steamed-hare"
+    teaches "grouse-and-pine-nuts"
+    teaches "rudd-boiled-in-the-row"
+    teaches "pupfish-dried-on-the-sinter"
+    teaches "cut-char-and-dace"
+    teaches "soaked-tench"
+    teaches "boiled-horsetail-shoots"
+    teaches "radish-and-pine-nuts"
+    teaches "turn-pudding"
+    teaches "the-ten-pool-table"
+    min-proficiency 0
+    from how="shop" id="bathers-basin-general"
+    price 47200
+}
+item "Bilberry and Cut" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 55200
+    sell-price 13800
+}
+book "Bilberry and Cut" {
+    craft "mixing"
+    teaches "bilberry-wine"
+    teaches "make-kettle-salve"
+    min-proficiency 0
+    from how="shop" id="bathers-basin-general"
+    price 55200
+}
+item "The Cut, the Lip and the Run" {
+    rarity "common"
+    kind "book"
+    buy-price 31600
+    sell-price 7900
+}
+book "The Cut, the Lip and the Run" {
+    fact "The Tempering Cut is in Bathers' Basin and begins a fresh day with one hundred and ten catches."
+    fact "Cut dace rise to what the Lakefall sends down, and spill char is taken only by an angler who knows the water."
+    fact "The Lip Pools are in The Sinter Terraces and begin a fresh day with ninety catches."
+    fact "Pool pupfish crowd the mat in the shallows, and terrace rudd is taken only by an angler who knows the water."
+    fact "The Kettle Carp takes mat larva bait in a clear sky between hours 17 and 20."
+    fact "The Dye Run is in Dyers' Steps and begins a fresh day with seventy catches."
+    fact "Dye tench takes any bait below the pans, and The Downgoer takes scourings bait in a fog between hours 5 and 9."
+    fact "Neither The Kettle Carp nor The Downgoer can be held on any rod but the Sinter Pine Rod."
+    fact "Steam hare lies out on The Green Runs all year, and rim grouse keeps to the same banks in winter."
+    fact "Basin roe stands in the clearings of The Cold Ring all year."
+    min-proficiency 0
+    from how="shop" id="bathers-basin-general"
+    price 31600
+}
+item "Wedge and Claw" {
+    rarity "rare"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+book "Wedge and Claw" {
+    craft "smithing"
+    teaches "make-crab-claw-wedge-pick"
+    teaches "make-tine-pronged-pool-spear"
+    min-proficiency 760
+    from how="chest" id="the-cold-ring-pine-plank-box"
+    copies 2
+}
+item "Coil and Crust" {
+    rarity "rare"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+book "Coil and Crust" {
+    craft "tailoring"
+    teaches "make-crust-plated-pool-felt-vest"
+    teaches "make-coil-scale-wading-gaiters"
+    teaches "make-shell-backed-felt-bracers"
+    min-proficiency 760
+    from how="chest" id="the-green-runs-sedge-bundle"
+    copies 1
+}
+item "The Sinter Rod" {
+    rarity "rare"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+book "The Sinter Rod" {
+    craft "carpentry"
+    teaches "make-sinter-pine-rod"
+    teaches "make-turn-cup-mantel"
+    teaches "make-whitefall-shelf"
+    min-proficiency 760
+    from how="quest" id="elk-hide-for-the-double-soles"
+}
+item "The Throat Scale" {
+    rarity "epic"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+book "The Throat Scale" {
+    craft "smithing"
+    teaches "make-throat-scale-quarry-maul"
+    min-proficiency 890
+    from how="find" id="Throat Court"
+    copies 1
+}

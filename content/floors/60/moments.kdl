@@ -1,0 +1,163 @@
+pack "world"
+
+moment "The cloud at the last step" {
+    title "The cloud at the last step"
+    describe "The top step of the Rim Basin is the last thing before the sky, and a bather sitting on it with the water to the neck has the cloud under their feet. The low sun comes in beneath the roof from the rim side and lights the steam of the pool from behind, and the cloud below goes the colour of the inside of a shell."
+    location "The Rim Basin"
+    occasion "vista"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 17 19
+    days 0 65535
+    notice 450
+}
+
+moment "White and banded" {
+    title "White and banded"
+    describe "From the dry rim of the Pot Flat the Sinter Hill stands white across the grey crust, stepping down from the rim in its pools, and each pool is edged in the colour of its heat. Yellow at the vents, orange where a hand can stay for a count, green at a bath's warmth, brown on the cool rims: the hill is banded in four colours from top to foot."
+    location "The Pot Flat"
+    occasion "vista"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 11 14
+    days 14 65535
+    notice 400
+    weather "clear"
+}
+
+moment "The rope of sound" {
+    title "The rope of sound"
+    describe "Night has come to the town and the shutters are up, and the steam venting on the Plain is a rope of white noise that does not stop, a hush with a grain in it. The hundred vents are one note and the Boiler under them is another, and someone lying listening to it for the first time hears nothing, and then both."
+    location "Bathers' Basin"
+    occasion "evening"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 20 23
+    days 0 65535
+    notice 350
+}
+
+moment "Green under the snow" {
+    title "Green under the snow"
+    describe "Snow lies on the Cold Ring and on the roofs of the town, but the sedge along the warm runs is as green as in summer, and a steam goes up from the water into the snowfall. The elk stand to their knees in it with their heads down, and the white lies on their backs and does not melt."
+    location "The Green Runs"
+    occasion "walk"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 9 13
+    days 42 65535
+    notice 400
+    weather "snow"
+}
+
+moment "The bench and the three hollows" {
+    title "The bench and the three hollows"
+    describe "A bench of the white stone runs three paces along the landward edge of the Old Bath, smooth and a little polished, with one hollow worn into it the shape of a man sitting with a leg stretched out before him. In the paving beside it are three round hollows in a row, each the size and depth of a seat and rubbed the colour of bone. The turner of the Old Bath sits on the bench between the knocks and nobody else does; those waiting for their turn sit in the hollows."
+    location "Bathers' Basin"
+    occasion "walk"
+    flavour "resolve"
+    condition "inspired-resolve"
+    hours 6 18
+    days 0 65535
+    notice 500
+}
+
+moment "The morning round" {
+    title "The morning round"
+    describe "Before the town is up the wayleaders go out along the Ways, each with a pool hook on the shoulder, and look along the slab and the kerb for what has heaved in the night. What they find they call from one Way's end to the next, and nobody who cannot read the ground goes off the slab."
+    location "Bathers' Basin"
+    occasion "walk"
+    flavour "resolve"
+    condition "inspired-resolve"
+    hours 5 7
+    days 0 65535
+    notice 400
+}
+
+moment "The Whitefall" {
+    title "The Whitefall"
+    describe "For some weeks of early summer the rim is full of small turning things. Pale clusters of blossom, each hung from a long narrow bract that spins as it falls, come over the edge from somewhere very high, and the air smells of honey. The children of the Basin run out with their hands up to catch the bracts before they reach the ground, and count their catches."
+    location "The Cold Ring"
+    occasion "walk"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 8 13
+    days 60 65535
+    notice 450
+    keepsake "Whitefall bract"
+}
+
+item "Whitefall bract" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+moment "The knock of the turn-cup" {
+    title "The knock of the turn-cup"
+    describe "On the lip of every bath a stone cup fills from the Cut, and when it is full it tips into the pool with a knock. The bather in the pool climbs out at the sound as the next in line steps in, so that a pool is never left empty, and the knocks go along the terrace in turn like a slow rain."
+    location "Bathers' Basin"
+    occasion "walk"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 8 18
+    days 0 65535
+    notice 400
+}
+
+moment "A vat a day" {
+    title "A vat a day"
+    describe "Down the flight of the Steps the water is let from one vat to the next, and the wool is carried down with it: scoured in the first, held in the alum of the second, coloured in the third and fourth, rinsed in the last. A dyer stands at each vat with a paddle, and the grey crust of the alum on the sill comes away in flakes."
+    location "Dyers' Steps"
+    occasion "walk"
+    flavour "craft"
+    condition "inspired-craft"
+    hours 7 15
+    days 0 65535
+    notice 400
+    keepsake "Alum crust flake"
+}
+
+item "Alum crust flake" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+moment "Wet stone and the wedge" {
+    title "Wet stone and the wedge"
+    describe "The cutters of the Whitecut tap along the cut with a hammer before the bars go in, and the stone rings one way where it is sound and a duller way where there is water in it. Then the iron wedges are driven in along the line, one blow each, and a slab the size of a door comes away."
+    location "Bathers' Basin"
+    occasion "walk"
+    flavour "craft"
+    condition "inspired-craft"
+    hours 8 16
+    days 28 65535
+    notice 400
+}
+
+moment "The Row by its numbers" {
+    title "The Row by its numbers"
+    describe "At the town gate the ten square pools of the Boiling Row steam in a line, each at its own heat from a bath's warmth to a rolling boil, and the cooks call their dishes by pool and turns across the steam. A joint on a cord in its net is a fourth-pool joint, and an egg is a first, and the guests of the Warm Floor eat by the numbers."
+    location "Bathers' Basin"
+    occasion "walk"
+    flavour "appetite"
+    condition "inspired-appetite"
+    hours 11 14
+    days 0 65535
+    notice 400
+}
+
+moment "Feet in the cold trough" {
+    title "Feet in the cold trough"
+    describe "In the Cooling Room the bathers whose turn is over sit along the benches with their feet in the trough of cold water that runs down the middle of the floor. The jars of bilberry wine stand in the trough to keep, and the cold of the Cut comes up through the soles into the knees."
+    location "Bathers' Basin"
+    occasion "evening"
+    flavour "appetite"
+    condition "inspired-appetite"
+    hours 17 21
+    days 0 65535
+    notice 400
+}
