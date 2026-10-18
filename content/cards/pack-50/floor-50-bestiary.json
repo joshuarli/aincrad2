@@ -2786,7 +2786,7 @@
       "effects": [
         {
           "effect": "apply-status",
-          "status": "taunted",
+          "status": "drawn",
           "ticks": 60,
           "on_self": false,
           "chance": 1000
@@ -2812,7 +2812,7 @@
         "called a price at",
         "offered a coin to"
       ],
-      "description": "The coat holds a coin out over the counter in a sleeve, and the fighter who looks at it fixes on the coin and on the coat that holds it."
+      "description": "The coat holds a coin out over the counter in a sleeve, and the fighter who looks at it is drawn on toward the coin, slower and open, with his guard and evasion down."
     },
     {
       "card": "move",
