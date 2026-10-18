@@ -6,6 +6,7 @@ import { OfflineTransport } from "../../src/transport/offline";
 import type { Command, Observation } from "../../src/raw/generated";
 import { validateAuthorityGenerationWire, validateObservationWire, validateSimInstantWire, wireLimits } from "../../src/raw/generated";
 import { chooseBattleMove } from "../../src/bot/combat";
+import { runProcess } from "../support/process";
 
 const worldlab = Bun.env.A2_WORLDLAB_BIN;
 const release = Bun.env.A2_TEST_RELEASE;
@@ -272,24 +273,15 @@ if (worldlab === undefined || release === undefined) {
 }
 
 async function observeSeed(worldlab: string, release: string, seed: string, actor: number): Promise<Observation> {
-  const child = Bun.spawn({
-    cmd: [worldlab, "sdk-session", "--release", release, "--seed", seed],
-    stdin: "pipe",
-    stdout: "pipe",
-    stderr: "pipe",
+  const result = await runProcess([worldlab, "sdk-session", "--release", release, "--seed", seed], {
+    timeoutMillis: 15_000,
+    input: [
+      JSON.stringify({ protocol: wireLimits.PROTOCOL_VERSION, operation: { observe: { actor } } }),
+      JSON.stringify({ protocol: wireLimits.PROTOCOL_VERSION, operation: { close: {} } }),
+    ].join("\n") + "\n",
   });
-  child.stdin.write([
-    JSON.stringify({ protocol: wireLimits.PROTOCOL_VERSION, operation: { observe: { actor } } }),
-    JSON.stringify({ protocol: wireLimits.PROTOCOL_VERSION, operation: { close: {} } }),
-  ].join("\n") + "\n");
-  child.stdin.end();
-  const [stdout, stderr, status] = await Promise.all([
-    new Response(child.stdout).text(),
-    new Response(child.stderr).text(),
-    child.exited,
-  ]);
-  if (status !== 0) throw new Error(`worldlab baseline observation failed: ${stderr}`);
-  const firstFrame = stdout.split("\n")[0];
+  if (result.status !== 0) throw new Error(`worldlab baseline observation failed (${result.status}): ${result.stderr}`);
+  const firstFrame = result.stdout.split("\n")[0];
   if (firstFrame === undefined || firstFrame.length === 0) throw new Error("worldlab returned no baseline observation");
   const response = JSON.parse(firstFrame) as { readonly result?: { readonly observation?: unknown } };
   if (response.result?.observation === undefined) throw new Error("worldlab baseline response has no observation");
@@ -303,11 +295,6 @@ function reorderKeys(value: unknown): unknown {
 }
 
 async function verifyArchive(worldlab: string, archive: string): Promise<void> {
-  const verifier = Bun.spawn({ cmd: [worldlab, "sdk-session-verify", archive], stdout: "pipe", stderr: "pipe" });
-  const [status, stdout, stderr] = await Promise.all([
-    verifier.exited,
-    new Response(verifier.stdout).text(),
-    new Response(verifier.stderr).text(),
-  ]);
-  expect(status, stderr || stdout).toBe(0);
+  const result = await runProcess([worldlab, "sdk-session-verify", archive], { timeoutMillis: 15_000 });
+  expect(result.status, result.stderr || result.stdout).toBe(0);
 }
