@@ -1,0 +1,368 @@
+world {
+
+    item "Cut Duck Egg" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 1260
+        sell-price 315
+    }
+
+    ingredient "Cut Duck Egg" {
+        group "fowl"
+        from how="shop" id="bathers-basin-grocer"
+    }
+
+    item "Bath Radish" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 690
+        sell-price 172
+    }
+
+    ingredient "Bath Radish" {
+        group "greens"
+        from how="shop" id="dyers-steps-grocer"
+    }
+
+    item "Marten Tallow" {
+        rarity "uncommon"
+        kind "ingredient"
+        buy-price 1640
+        sell-price 410
+    }
+
+    ingredient "Marten Tallow" {
+        group "spice"
+        from how="quest" id="coil-scales-for-the-shoulders"
+    }
+
+    item "Mat Larva Bait" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 1800
+        sell-price 450
+    }
+
+    ingredient "Mat Larva Bait" {
+        group "bait"
+        from how="shop" id="bathers-basin-general"
+        raw-risk "food-poisoned"
+    }
+
+    item "Scourings Bait" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 1800
+        sell-price 450
+    }
+
+    ingredient "Scourings Bait" {
+        group "bait"
+        from how="shop" id="bathers-basin-general"
+        raw-risk "food-poisoned"
+    }
+
+    item "First-Pool Egg" {
+        rarity "common"
+        kind "food"
+        buy-price 26300
+        sell-price 6575
+    }
+
+    dish "First-Pool Egg" {
+        savour "red-meat"
+        price 26300
+    }
+
+    recipe "first-pool-egg" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "First-Pool Egg" qty=1
+        difficulty 462
+        minutes 30
+        ingredient "Cut Duck Egg" 3
+        ingredient "Salt" 1
+        servings 2
+        in-book "Pools and Turns"
+    }
+
+    item "Fourth-Pool Roe Joint" {
+        rarity "uncommon"
+        kind "food"
+        buy-price 79200
+        sell-price 19800
+    }
+
+    dish "Fourth-Pool Roe Joint" {
+        savour "red-meat"
+        price 79200
+    }
+
+    recipe "fourth-pool-roe-joint" {
+        craft "cooking"
+        station "kitchen"
+        tier "uncommon"
+        makes "Fourth-Pool Roe Joint" qty=1
+        difficulty 655
+        minutes 100
+        ingredient "Venison" 2
+        ingredient "Bath Radish" 1
+        ingredient "Salt" 1
+        servings 4
+        in-book "Pools and Turns"
+    }
+
+    item "Vent-Steamed Hare" {
+        rarity "common"
+        kind "food"
+        buy-price 26600
+        sell-price 6650
+    }
+
+    dish "Vent-Steamed Hare" {
+        savour "red-meat"
+        price 26600
+    }
+
+    recipe "vent-steamed-hare" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Vent-Steamed Hare" qty=1
+        difficulty 470
+        minutes 80
+        ingredient "Field Hare" 2
+        ingredient "Bath Radish" 1
+        ingredient "Salt" 1
+        servings 3
+        in-book "Pools and Turns"
+    }
+
+    item "Grouse and Pine Nuts" {
+        rarity "uncommon"
+        kind "food"
+        buy-price 80400
+        sell-price 20100
+    }
+
+    dish "Grouse and Pine Nuts" {
+        savour "red-meat"
+        price 80400
+    }
+
+    recipe "grouse-and-pine-nuts" {
+        craft "cooking"
+        station "kitchen"
+        tier "uncommon"
+        makes "Grouse and Pine Nuts" qty=1
+        difficulty 650
+        minutes 90
+        ingredient "Game Bird" 2
+        ingredient "Rim Pine Nut" 2
+        ingredient "Salt" 1
+        servings 3
+        in-book "Pools and Turns"
+    }
+
+    item "Rudd Boiled in the Row" {
+        rarity "common"
+        kind "food"
+        buy-price 26400
+        sell-price 6600
+    }
+
+    dish "Rudd Boiled in the Row" {
+        savour "fish"
+        price 26400
+    }
+
+    recipe "rudd-boiled-in-the-row" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Rudd Boiled in the Row" qty=1
+        difficulty 466
+        minutes 70
+        ingredient "Terrace Rudd" 2
+        ingredient "Bath Radish" 1
+        ingredient "Salt" 1
+        servings 3
+        in-book "Pools and Turns"
+    }
+
+    item "Pupfish Dried on the Sinter" {
+        rarity "common"
+        kind "food"
+        buy-price 25800
+        sell-price 6450
+    }
+
+    dish "Pupfish Dried on the Sinter" {
+        savour "fish"
+        price 25800
+        keeps #true
+    }
+
+    recipe "pupfish-dried-on-the-sinter" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Pupfish Dried on the Sinter" qty=1
+        difficulty 464
+        minutes 60
+        ingredient "Pool Pupfish" 4
+        ingredient "Salt" 1
+        servings 3
+        in-book "Pools and Turns"
+    }
+
+    item "Cut Char and Dace" {
+        rarity "common"
+        kind "food"
+        buy-price 26900
+        sell-price 6725
+    }
+
+    dish "Cut Char and Dace" {
+        savour "fish"
+        price 26900
+    }
+
+    recipe "cut-char-and-dace" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Cut Char and Dace" qty=1
+        difficulty 468
+        minutes 60
+        ingredient "Spill Char" 1
+        ingredient "Cut Dace" 1
+        ingredient "Salt" 1
+        servings 2
+        in-book "Pools and Turns"
+    }
+
+    recipe "soaked-tench" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Soaked Tench" qty=1
+        difficulty 466
+        minutes 80
+        ingredient "Dye Tench" 2
+        ingredient "Salt" 1
+        step "soak"
+        servings 3
+        in-book "Pools and Turns"
+    }
+
+    item "Boiled Horsetail Shoots" {
+        rarity "common"
+        kind "food"
+        buy-price 25500
+        sell-price 6375
+    }
+
+    dish "Boiled Horsetail Shoots" {
+        savour "greens"
+        price 25500
+    }
+
+    recipe "boiled-horsetail-shoots" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Boiled Horsetail Shoots" qty=1
+        difficulty 462
+        minutes 50
+        ingredient "Sinter Horsetail" 3
+        ingredient "Salt" 1
+        step "boil"
+        servings 3
+        in-book "Pools and Turns"
+    }
+
+    item "Radish and Pine Nuts" {
+        rarity "common"
+        kind "food"
+        buy-price 25100
+        sell-price 6275
+    }
+
+    dish "Radish and Pine Nuts" {
+        savour "greens"
+        price 25100
+    }
+
+    recipe "radish-and-pine-nuts" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Radish and Pine Nuts" qty=1
+        difficulty 460
+        minutes 40
+        ingredient "Bath Radish" 2
+        ingredient "Rim Pine Nut" 2
+        servings 3
+        in-book "Pools and Turns"
+    }
+
+    recipe "turn-pudding" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Turn Pudding" qty=1
+        difficulty 464
+        minutes 90
+        ingredient "Flour" 3
+        ingredient "Rim Pine Nut" 2
+        ingredient "Rim Bilberry" 2
+        servings 4
+        in-book "Pools and Turns"
+    }
+
+    item "The Ten-Pool Table" {
+        rarity "epic"
+        kind "food"
+        buy-price 137000
+        sell-price 34250
+    }
+
+    dish "The Ten-Pool Table" {
+        savour "fish"
+        price 137000
+    }
+
+    recipe "the-ten-pool-table" {
+        craft "cooking"
+        station "kitchen"
+        tier "epic"
+        makes "The Ten-Pool Table" qty=1
+        difficulty 950
+        minutes 110
+        ingredient "The Kettle Carp" 1
+        ingredient "The Downgoer" 1
+        ingredient "Venison" 3
+        ingredient "Bath Radish" 2
+        ingredient "Rim Pine Nut" 2
+        ingredient "Flour" 2
+        servings 12
+        in-book "Pools and Turns"
+    }
+
+    recipe "bilberry-wine" {
+        craft "mixing"
+        station "cellar"
+        tier "uncommon"
+        makes "Bilberry Wine" qty=1
+        difficulty 640
+        minutes 40
+        ingredient "Rim Bilberry" 6
+        batch-days 6
+        ages #true
+        needs-cask #true
+        in-book "Bilberry and Cut"
+    }
+
+}

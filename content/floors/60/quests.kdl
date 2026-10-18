@@ -1,0 +1,8 @@
+pack "world"
+
+quest "The Smith's Tine Spear" {
+    location "Bathers' Basin"
+    needs "Rut Bull's Tine"
+    quantity 1
+    reward "Tine-Pronged Pool Spear"
+}

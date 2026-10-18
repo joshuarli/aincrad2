@@ -1891,3 +1891,19 @@ Pool Roach	fish	56	safe-raw				Safe raw; no species-specific raw hazard beyond t
 Pool Perch	fish	56	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
 The Roof Char	fish	56	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
 Old Skylight	fish	56	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Sinter Horsetail	greens	60	dangerous-unless-prepared	food-poisoned		boil	The spring shoots of the warm banks hold a ferment that wastes the body, and boiling destroys it.
+Spring Horsetail	greens	60	poisonous-raw	violent-sickness		none	The same shoot from the cold seeps, bitter, with an alkaloid that boiling does not break.
+Rim Pine Nut	grain	60	safe-raw				Safe raw; analogue: pine nut
+Rim Bilberry	fruit	60	safe-raw				Safe raw; analogue: bilberry
+Bath Radish	greens	60	safe-raw				Safe raw; analogue: radish
+Cut Duck Egg	fowl	60	safe-raw				Safe raw; analogue: duck egg
+Marten Tallow	spice	60	safe-raw				Safe raw; analogue: rendered tallow
+Mat Larva Bait	bait	60	dangerous-unless-prepared	food-poisoned		cook-through	Raw mat larvae carry gut germs from the pools and are not eaten uncooked.
+Scourings Bait	bait	60	dangerous-unless-prepared	food-poisoned		cook-through	Raw scourings carry grease and gut germs from the vats and are never eaten raw.
+Cut Dace	fish	60	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Spill Char	fish	60	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Pool Pupfish	fish	60	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Terrace Rudd	fish	60	dangerous-unless-prepared	food-poisoned	600	cook-through	Rudd of the warm pools carry the gut germs of the film and are cooked through.
+Dye Tench	fish	60	dangerous-unless-prepared	food-poisoned	600	soak	Tench that feed on the scourings of the wool taste of the vats and must be soaked in clean water.
+The Kettle Carp	fish	60	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+The Downgoer	fish	60	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
