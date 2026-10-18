@@ -1,0 +1,711 @@
+{
+  "part": "floor-38-places",
+  "cards": [
+    {
+      "card": "level",
+      "id": "pile-rooms",
+      "name": "Pile Rooms",
+      "floor": 38,
+      "labyrinth": "pile-rooms",
+      "order": 1,
+      "level_min": 43,
+      "level_max": 44,
+      "stair_difficulty": 520,
+      "barred_by": "old-stump",
+      "describe": "Eleven rooms with plank floors laid over the black water at the feet of the drum, every door like the next, each hung with grey moss and cold from a draught that comes through the heart of the stair; the sills are wet and the water slaps under the boards with the throats' run.",
+      "ground": [
+        "narrow",
+        "deep-water"
+      ],
+      "encounters": [
+        {
+          "monster": "black-bullfrog",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 45
+        },
+        {
+          "monster": "hull-leech",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 30
+        },
+        {
+          "monster": "stump-turtle",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 25
+        }
+      ],
+      "encounters_per_hour": 2,
+      "chests": [],
+      "holds": "The way on is the door with a frog on its sill, since the Black Bullfrogs sit where the cool draught from the drum's heart comes through."
+    },
+    {
+      "card": "level",
+      "id": "draught-galleries",
+      "name": "Draught Galleries",
+      "floor": 38,
+      "labyrinth": "pile-rooms",
+      "order": 2,
+      "level_min": 43,
+      "level_max": 44,
+      "stair_difficulty": 560,
+      "barred_by": null,
+      "describe": "Galleries that circle the drum lined with cypress boards the yards put up against the wet, a pace wide and still, the draught from the heart of the stair coming and going along them, and a knuckle on the boards ringing in one place and going dull in the next.",
+      "ground": [
+        "narrow",
+        "dark"
+      ],
+      "encounters": [
+        {
+          "monster": "hull-leech",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 35
+        },
+        {
+          "monster": "black-bullfrog",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 30
+        },
+        {
+          "monster": "whitemouth",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 35
+        }
+      ],
+      "encounters_per_hour": 2,
+      "chests": [],
+      "holds": "The way on is the gallery whose wall answers a knock, for boards over solid stone say nothing and boards over the hollow of the stair ring back."
+    },
+    {
+      "card": "level",
+      "id": "antler-landings",
+      "name": "Antler Landings",
+      "floor": 38,
+      "labyrinth": "pile-rooms",
+      "order": 3,
+      "level_min": 43,
+      "level_max": 44,
+      "stair_difficulty": 600,
+      "barred_by": null,
+      "describe": "Stacked landings at the top of the drum with mud in their wet corners and the floor strewn with cast tines and the grey twigs of a lopped tree, the mud between them printed with the slots of deer; from the last of them the Long Ramp goes down inside the drum, plank-floored, wet and cold, to the Low Hall.",
+      "ground": [
+        "loose-footing",
+        "dark"
+      ],
+      "encounters": [
+        {
+          "monster": "mud-roe",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 40
+        },
+        {
+          "monster": "sapling-pollard",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 35
+        },
+        {
+          "monster": "hull-leech",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 25
+        }
+      ],
+      "encounters_per_hour": 2,
+      "chests": [],
+      "holds": "The way on is the slot trail, since the deer come down to the hall to drink and their slots go one way."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "the-slipwater",
+      "ground": [
+        "deep-water",
+        "narrow"
+      ],
+      "note": "The yards' planks run out over the water and the hulls lie moored in rows nose to tail, so a fighter on a hull has a gunwale's width to stand on and the black water an arm's length on either hand, under every keel."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "the-two-tine",
+      "ground": [
+        "deep-water",
+        "overlooked"
+      ],
+      "note": "The lane is a line of stakes through lily and reed with cypress boughs hung over it at the height of a seated man's face, so that whatever lies in a fork has the whole of a boat beneath it, and a fighter who steps off the boat is in the water to the chest."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "moss-islands",
+      "ground": [
+        "loose-footing",
+        "open"
+      ],
+      "note": "The mats are peat laid on black water, and a bare mat bears a pole and gives under a foot; a fighter driven off a plank or a hull goes to the knee in ground that is not ground, with nothing standing higher than a reed."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "drownwood",
+      "ground": [
+        "deep-water",
+        "dark"
+      ],
+      "note": "Over the sunk wood the water is deep and still and the hung moss of the stand shuts out the sky, so that the logs a hand under the surface are seen only by the white of a keel stripe, and a fighter who goes in goes down among them."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "the-five-tine",
+      "ground": [
+        "open",
+        "deep-water"
+      ],
+      "note": "The lane runs across open water with nothing taller than a stake, and the black surface gives back the whole sky, so that a boat is a dark mark against cloud for everything that lies below it, and a fighter thrown from it has no hold within reach."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "the-domes",
+      "ground": [
+        "wooded",
+        "narrow"
+      ],
+      "note": "The knees of the old cypress stand in rows so close that a boat is moved between them by hand and a fighter can set his back to a trunk, and the hung moss closes the roof, so that the lanes between the knees are a pace wide and a coil in the water is on the leg before it is seen."
+    },
+    {
+      "card": "creature-kinds",
+      "floor": 38,
+      "of": [
+        {
+          "creature": "moss-gator",
+          "kinds": [
+            "lizard"
+          ]
+        },
+        {
+          "creature": "hull-gator",
+          "kinds": [
+            "lizard"
+          ]
+        },
+        {
+          "creature": "whitemouth",
+          "kinds": [
+            "serpent"
+          ]
+        },
+        {
+          "creature": "drowner-python",
+          "kinds": [
+            "serpent"
+          ]
+        },
+        {
+          "creature": "stump-turtle",
+          "kinds": [
+            "turtle"
+          ]
+        },
+        {
+          "creature": "hull-leech",
+          "kinds": [
+            "serpent"
+          ]
+        },
+        {
+          "creature": "marsh-fly",
+          "kinds": [
+            "swarm"
+          ]
+        },
+        {
+          "creature": "black-bullfrog",
+          "kinds": [
+            "amphibian"
+          ]
+        },
+        {
+          "creature": "quake-mat",
+          "kinds": [
+            "plant"
+          ]
+        },
+        {
+          "creature": "mallet-reed",
+          "kinds": [
+            "plant"
+          ]
+        },
+        {
+          "creature": "mud-roe",
+          "kinds": [
+            "beast"
+          ]
+        },
+        {
+          "creature": "sapling-pollard",
+          "kinds": [
+            "plant"
+          ]
+        },
+        {
+          "creature": "old-stump",
+          "kinds": [
+            "turtle"
+          ]
+        },
+        {
+          "creature": "orrigan-the-blackwater-gator",
+          "kinds": [
+            "lizard"
+          ]
+        }
+      ]
+    },
+    {
+      "card": "remedy",
+      "id": "lime-dressed-bandage",
+      "name": "Lime-Dressed Bandage",
+      "floor": 38,
+      "rarity": "common",
+      "kind": "bandage",
+      "describe": "A strip of bark cloth wrung out in lime-water and bound over the bite of a hull leech with the lime side in, the dressing a pole-man puts on a latch he has pulled. It stops bleeding, and does nothing for a venom or a break.",
+      "heals": null,
+      "over_ticks": null,
+      "treats": "bleeding",
+      "gives": null,
+      "lasts_ticks": null,
+      "price": 14300,
+      "sold_by": [
+        "bottomless-apothecary"
+      ],
+      "making": {
+        "craft": "tailoring",
+        "station": "loom",
+        "difficulty": 380,
+        "minutes": 50,
+        "makes_qty": 2,
+        "ingredients": [],
+        "fuel": [
+          {
+            "stock": "fibre",
+            "amount": 6
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "remedy",
+      "id": "willow-bark-draught",
+      "name": "Willow-Bark Draught",
+      "floor": 38,
+      "rarity": "common",
+      "kind": "slow-draught",
+      "describe": "Willow bark from Farbank simmered with a handful of lily seed to a thin brown water that is drunk warm from a knee-bowl through a night, the draught given for the shaking fever and the long ache after a fall into the lane. It mends a body slowly, and leaves poison and open cuts to other remedies.",
+      "heals": 2840,
+      "over_ticks": 2400,
+      "treats": null,
+      "gives": null,
+      "lasts_ticks": null,
+      "price": 21200,
+      "sold_by": [
+        "bottomless-apothecary"
+      ],
+      "making": {
+        "craft": "mixing",
+        "station": "kitchen",
+        "difficulty": 420,
+        "minutes": 90,
+        "makes_qty": 2,
+        "ingredients": [
+          {
+            "id": null,
+            "group": "greens",
+            "qty": 1
+          }
+        ],
+        "fuel": [
+          {
+            "stock": "wood",
+            "amount": 2
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "remedy",
+      "id": "bay-leaf-antidote",
+      "name": "Bay-Leaf Antidote",
+      "floor": 38,
+      "rarity": "common",
+      "kind": "antidote",
+      "describe": "Peat bay leaf boiled down with a root of the lane greens until the water is the colour of tea and tastes of resin, the cure the pole-men drink after a bite from a bough. It draws out poison, and does nothing for a wound.",
+      "heals": null,
+      "over_ticks": null,
+      "treats": "poisoned",
+      "gives": null,
+      "lasts_ticks": 600,
+      "price": 25600,
+      "sold_by": [
+        "bottomless-apothecary"
+      ],
+      "making": {
+        "craft": "mixing",
+        "station": "still",
+        "difficulty": 440,
+        "minutes": 65,
+        "makes_qty": 2,
+        "ingredients": [
+          {
+            "id": null,
+            "group": "spice",
+            "qty": 1
+          },
+          {
+            "id": null,
+            "group": "greens",
+            "qty": 1
+          }
+        ],
+        "fuel": [
+          {
+            "stock": "wood",
+            "amount": 1
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "remedy",
+      "id": "cedar-oil-rub",
+      "name": "Cedar-Oil Rub",
+      "floor": 38,
+      "rarity": "common",
+      "kind": "tonic",
+      "describe": "Cedar oil from Mishe worked into the face and wrists with a leaf of peat bay crushed in it, the rub every boat carries against the Marsh Fly. It clears the breath, and the sharp smell holds the guard of a pole-man up through a long dusk in the lanes.",
+      "heals": null,
+      "over_ticks": null,
+      "treats": "winded",
+      "gives": "braced",
+      "lasts_ticks": 600,
+      "price": 29900,
+      "sold_by": [
+        "bottomless-apothecary"
+      ],
+      "making": {
+        "craft": "mixing",
+        "station": "kitchen",
+        "difficulty": 480,
+        "minutes": 70,
+        "makes_qty": 2,
+        "ingredients": [
+          {
+            "id": null,
+            "group": "spice",
+            "qty": 1
+          }
+        ],
+        "fuel": [
+          {
+            "stock": "fibre",
+            "amount": 3
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "field-tool",
+      "id": "peat-moss-smudge",
+      "name": "Peat-Moss Smudge",
+      "floor": 38,
+      "rarity": "common",
+      "kind": "smoke-pot",
+      "describe": "Cured black moss packed damp into a clay pot with a coal in the middle, kept in the stern of a boat to be lit upwind when the fly column rises. When it is thrown the pot breaks and the moss smoulders, filling the space round it with a thick brown smoke that lies low and blinds whatever stands in it.",
+      "puts": "smoke-blind",
+      "lasts_ticks": 450,
+      "price": 15400,
+      "sold_by": [
+        "bottomless-apothecary"
+      ],
+      "making": {
+        "craft": "mixing",
+        "station": "kitchen",
+        "difficulty": 380,
+        "minutes": 40,
+        "makes_qty": 2,
+        "ingredients": [],
+        "fuel": [
+          {
+            "stock": "fibre",
+            "amount": 5
+          }
+        ],
+        "parts": [
+          {
+            "id": "pot",
+            "qty": 1
+          }
+        ]
+      }
+    },
+    {
+      "card": "field-tool",
+      "id": "weighted-bast-net",
+      "name": "Weighted Bast Net",
+      "floor": 38,
+      "rarity": "common",
+      "kind": "net",
+      "describe": "A net twisted from tarred bast cordage and weighted along its hem with cut cypress-knee slats, the cast-net a Landless timber-getter throws over a sinker log that has rolled. It wraps whatever it is thrown on and holds it for a good while.",
+      "puts": "netted",
+      "lasts_ticks": 220,
+      "price": 18200,
+      "sold_by": [
+        "bottomless-apothecary"
+      ],
+      "making": {
+        "craft": "tailoring",
+        "station": "loom",
+        "difficulty": 400,
+        "minutes": 60,
+        "makes_qty": 1,
+        "ingredients": [],
+        "fuel": [
+          {
+            "stock": "fibre",
+            "amount": 10
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "dwelling",
+      "id": "bottomless-shingle-room",
+      "name": "Shingle Room",
+      "floor": 38,
+      "zone": "bottomless",
+      "rung": "let-room",
+      "rent_weekly": 43900,
+      "price": null,
+      "beds": 2,
+      "comfort": 2,
+      "features": [],
+      "furnish_slots": 3,
+      "describe": "A narrow room under the riven shingles of a yard's offcuts, laid in rows of a hand's breadth and each with a different grain, so that the ceiling is a map of a year's hulls; the bed is a tick of cured black moss.",
+      "drawback": "The shingles lift and tick in every change of the weather, and a lodger sleeps to the sound of a roof being counted."
+    },
+    {
+      "card": "dwelling",
+      "id": "bottomless-boom-room",
+      "name": "Boom Room",
+      "floor": 38,
+      "zone": "bottomless",
+      "rung": "let-room",
+      "rent_weekly": 54600,
+      "price": null,
+      "beds": 2,
+      "comfort": 3,
+      "features": [
+        "view"
+      ],
+      "furnish_slots": 4,
+      "describe": "A plank room at the water end of a pile house with a window cut toward the Slipwater, where the logs of the boom lie in a row at dusk and the green jar hangs on its post at the middle of them.",
+      "drawback": "The jar is lit at dusk and burns the whole night, and the shutters of the room do not close over the light."
+    },
+    {
+      "card": "dwelling",
+      "id": "bottomless-three-slow-loft",
+      "name": "Three Slow Loft",
+      "floor": 38,
+      "zone": "bottomless",
+      "rung": "let-room",
+      "rent_weekly": 63100,
+      "price": null,
+      "beds": 3,
+      "comfort": 3,
+      "features": [
+        "bench"
+      ],
+      "furnish_slots": 4,
+      "describe": "A loft over the shed of the yard that knocks Three Slow, with a bench along the water wall where the clench nails are sorted into jars and the beams still marked in chalk with the lengths of the hulls the yard has built.",
+      "drawback": "The yard knocks its dusk knock on a hull under the floor, three slow, and the whole loft knocks with it."
+    },
+    {
+      "card": "dwelling",
+      "id": "bottomless-long-short-long-room",
+      "name": "Long-Short-Long Room",
+      "floor": 38,
+      "zone": "bottomless",
+      "rung": "let-room",
+      "rent_weekly": 76400,
+      "price": null,
+      "beds": 3,
+      "comfort": 4,
+      "features": [
+        "view",
+        "bench"
+      ],
+      "furnish_slots": 5,
+      "describe": "A room at the landward end of the yard that knocks Long-Short-Long, with a bench in a window that looks down the length of the first plank to the stake at the end of the shelf, and a stove of clay set on sand in the corner.",
+      "drawback": "The yard's hitch in the knock is a long one and the lodger is woken for it at every dusk by the yard answering the next."
+    },
+    {
+      "card": "dwelling",
+      "id": "bottomless-one-long-yard-house",
+      "name": "One-Long Yard House",
+      "floor": 38,
+      "zone": "bottomless",
+      "rung": "lease",
+      "rent_weekly": 321800,
+      "price": null,
+      "beds": 6,
+      "comfort": 3,
+      "features": [
+        "kitchen",
+        "cellar",
+        "bench"
+      ],
+      "furnish_slots": 7,
+      "describe": "The house of the yard that knocks One-Long, on piles at the landward end of its slip, with a hearth-box on sand for a kitchen, a cellar sunk in the shelf's stone behind it where the cured moss and the lime are kept dry, and a long bench over the water where the keel planks are dubbed.",
+      "drawback": "The yard's work begins before light with the adze, and the keel plank on the slip is dubbed against the wall of the house through the whole of the building season."
+    },
+    {
+      "card": "dwelling",
+      "id": "bottomless-two-and-one-yard-house",
+      "name": "Two-and-One Yard House",
+      "floor": 38,
+      "zone": "bottomless",
+      "rung": "lease",
+      "rent_weekly": 288400,
+      "price": null,
+      "beds": 5,
+      "comfort": 3,
+      "features": [
+        "kitchen",
+        "larder",
+        "curing-rack"
+      ],
+      "furnish_slots": 6,
+      "describe": "The house of the yard that knocks Two-and-One, with a larder cut into the stone behind it for the bream and the pike, a rack along the beams where the fish are hung to smoke over knee charcoal, and a kitchen on a clay hearth-box with its back to the Fire Row.",
+      "drawback": "The smoke of the rack goes through the house all day and the whole of the stair smells of bream."
+    },
+    {
+      "card": "dwelling",
+      "id": "landless-raft-tier-room",
+      "name": "Raft Tier Room",
+      "floor": 38,
+      "zone": "landless",
+      "rung": "let-room",
+      "rent_weekly": 41800,
+      "price": null,
+      "beds": 2,
+      "comfort": 2,
+      "features": [],
+      "furnish_slots": 3,
+      "describe": "A room on the lower tier of a raft with a floor of lashed logs and a bed of cured moss, and a bast cable through the wall to a living cypress that creaks whenever the raft shifts on its moorings.",
+      "drawback": "The raft drifts a hand's breadth in the night and the lodger wakes to find the doorstep moved."
+    },
+    {
+      "card": "dwelling",
+      "id": "landless-windlass-room",
+      "name": "Windlass Room",
+      "floor": 38,
+      "zone": "landless",
+      "rung": "let-room",
+      "rent_weekly": 52700,
+      "price": null,
+      "beds": 2,
+      "comfort": 3,
+      "features": [
+        "view"
+      ],
+      "furnish_slots": 4,
+      "describe": "A room on the stage of a sinker-raiser, with a window cut over the black hole of the Drownwood and the windlass standing beside the door with its rope coiled on the drum.",
+      "drawback": "The windlass is wound whenever a log is hooked, and the rope groans through the wall until the trunk is up."
+    },
+    {
+      "card": "dwelling",
+      "id": "landless-moss-heap-room",
+      "name": "Moss-Heap Room",
+      "floor": 38,
+      "zone": "landless",
+      "rung": "let-room",
+      "rent_weekly": 61900,
+      "price": null,
+      "beds": 3,
+      "comfort": 3,
+      "features": [
+        "bench"
+      ],
+      "furnish_slots": 4,
+      "describe": "A room built beside a raft of curing heaps, where the grey husk is rotted off the black fibre, with a bench along the wall where the cured moss is picked over and a stove of clay at the corner.",
+      "drawback": "The heaps stink for a week at every turning and the stench is in the bedding."
+    },
+    {
+      "card": "dwelling",
+      "id": "landless-trough-shed-room",
+      "name": "Trough Shed Room",
+      "floor": 38,
+      "zone": "landless",
+      "rung": "let-room",
+      "rent_weekly": 74900,
+      "price": null,
+      "beds": 3,
+      "comfort": 4,
+      "features": [
+        "bench",
+        "view"
+      ],
+      "furnish_slots": 5,
+      "describe": "A shed on the edge of a raft where the moss-gatherers' troughs are drawn up on their sides, with a bench among them and a window that looks across the moss islands to a line of cypress where no land is seen.",
+      "drawback": "The troughs are launched at first light and hauled in at dusk, and each is dragged over the boards above the sleeper's head."
+    },
+    {
+      "card": "dwelling",
+      "id": "landless-moss-curers-raft",
+      "name": "Moss-Curer's Raft",
+      "floor": 38,
+      "zone": "landless",
+      "rung": "lease",
+      "rent_weekly": 276300,
+      "price": null,
+      "beds": 5,
+      "comfort": 3,
+      "features": [
+        "kitchen",
+        "larder",
+        "curing-rack"
+      ],
+      "furnish_slots": 6,
+      "describe": "The raft of a family of moss-curers, three tiers of logs lashed together with a hearth-box in the middle tier, a larder dug into the log stack and a rack across the beams where the cured fibre is hung to dry in lengths.",
+      "drawback": "The heaps are on the next raft and the wind brings the smell of them in at the door whenever it blows from the west."
+    },
+    {
+      "card": "dwelling",
+      "id": "landless-sinker-raft-house",
+      "name": "Sinker Raft House",
+      "floor": 38,
+      "zone": "landless",
+      "rung": "lease",
+      "rent_weekly": 338900,
+      "price": null,
+      "beds": 6,
+      "comfort": 4,
+      "features": [
+        "kitchen",
+        "cellar",
+        "bench"
+      ],
+      "furnish_slots": 7,
+      "describe": "The house of the biggest raft of sinker-raisers, tiered in black sunk cypress that rings under a knuckle, with a kitchen on a clay hearth-box, a cellar in the log stack where the cured fibre keeps dry, and a bench along the wall where the windlass rope is spliced.",
+      "drawback": "The raft is moored to three living cypress and lifts and falls with the run of the throats, so that the floors of the house are never quite level."
+    }
+  ]
+}

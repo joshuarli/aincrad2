@@ -1,0 +1,144 @@
+pack "world"
+
+floor-life "38" {
+    weather "overcast" 300
+    weather "rain" 210
+    weather "fog" 190
+    weather "clear" 180
+    weather "wind" 120
+    weather-note "The rain is the Pour: when the wind is north a grey slant drizzle comes out of a clear sky onto the Edge Landing and the first hundred paces of the lanes, cold and tasting of oak, and when it is not the Landing is dry under the same sky; out on the black water the air does not stir under the moss, so that fog stands in the lanes at dawn and a boat goes through cloud, and every pole-man reads the lean of the nearest stake to know whether the throats are running."
+    scarce "wood"
+}
+
+location "Bottomless" {
+    kind "town"
+    safe #true
+    level-min 43
+    level-max 43
+    inn-price 6734
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+    tavern-session 690 780
+    tavern-session 1140 1260
+    tavern-session 1260 1380
+}
+
+location "Landless" {
+    kind "village"
+    safe #true
+    level-min 43
+    level-max 43
+    inn-price 6734
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+    tavern-session 720 780
+    tavern-session 1140 1320
+}
+
+edge "floor-38-stair" {
+    from "Roost Hall"
+    to "Bottomless"
+    minutes 10
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-38-long-pole" {
+    from "Bottomless"
+    to "Landless"
+    minutes 240
+    hidden #false
+    encounter-rate 0
+}
+
+town "Bottomless" {
+    tavern "The Turned Hull"
+    describe "The tavern is a hull set keel-up on piles with its pale stripe along the ridge, a boat that came back from a lane upside down with nobody under it and was never claimed; the benches run under the ribs, the cups are knee-bowls of cypress, and the black tea in them is boiled with a leaf of peat bay on a clay hearth-box set on sand, the only fire a house on piles may keep."
+    house-dish "Plank Turtle Soup"
+    house-drink "Lane Tea"
+    kitchen-fee 8
+    market-day 4
+    grocer-lacks "Cream"
+    grocer-lacks "Milk"
+    grocer-lacks "Butter"
+}
+
+town "Landless" {
+    tavern "The Raft Kitchen"
+    describe "The Raft Kitchen is a log raft lashed in two tiers with a clay hearth-box on a bed of sand at its middle, where the tea is never let go cold and anyone coming in off the troughs may pour from the pot; the benches are sinkers sawn flat and black as ink, and the whole kitchen shifts a little under a heavy step."
+    house-dish "Pike in a Lily-Seed Crust"
+    house-drink "Landing Wine"
+    kitchen-fee 8
+    market-day 6
+    grocer-lacks "Cream"
+    grocer-lacks "Milk"
+    grocer-lacks "Butter"
+    grocer-lacks "Eggs"
+}
+
+vendor "bottomless-tavern" {
+    location "Bottomless"
+    smith #false
+    stock "Small Beer" price=13
+    stock "Table Wine" price=124
+    stock "Lane Tea" price=930
+}
+
+vendor "bottomless-grocer" {
+    location "Bottomless"
+    smith #false
+    stock "Flour" price=46
+    stock "Salt" price=72
+    stock "Hoops and Hinges" price=180
+    stock "Straight Seams" price=180
+    stock "The Joiner's Rule" price=220
+    stock "The Common Pot" price=150
+    stock "Small Beer and Better" price=200
+    stock "On Keeping House" price=60
+}
+
+vendor "bottomless-smith" {
+    location "Bottomless"
+    smith #true
+}
+
+vendor "bottomless-armorer" {
+    location "Bottomless"
+    smith #false
+}
+
+vendor "bottomless-general" {
+    location "Bottomless"
+    smith #false
+    stock "Lime-Water Draught" price=20202
+    stock "Wire Snare" price=30
+    stock "Hunting Bow" price=140
+}
+
+vendor "bottomless-apothecary" {
+    location "Bottomless"
+    smith #false
+}
+
+vendor "landless-tavern" {
+    location "Landless"
+    smith #false
+    stock "Small Beer" price=15
+    stock "Table Wine" price=132
+    stock "Landing Wine" price=1750
+}
+
+vendor "landless-grocer" {
+    location "Landless"
+    smith #false
+    stock "Flour" price=49
+    stock "Salt" price=77
+    stock "Hoops and Hinges" price=180
+    stock "Straight Seams" price=180
+    stock "The Joiner's Rule" price=220
+    stock "The Common Pot" price=150
+    stock "Small Beer and Better" price=200
+    stock "On Keeping House" price=60
+}
