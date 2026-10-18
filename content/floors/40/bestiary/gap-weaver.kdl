@@ -15,8 +15,8 @@ battle {
     cue "gap-weaver-thread-singing-a-tone-high"
     cue "gap-weaver-forelegs-drawing-in"
 
-    // The weaver casts a line across the gap to the fighter on the next ledge and hauls, and what comes over is wound in thread before it can stand.
-    ability "gap-weaver-thread-haul" tags="melee heavy pointed natural" {
+    // The weaver casts a line across the gap to the fighter on the next ledge, and what the line touches is wound in thread before it can stand.
+    ability "gap-weaver-thread-cast" tags="melee heavy pointed natural" {
         intent "damage" "control" "single"
         phases startup=26 resolve=3 recovery=40
         cost stamina=16
@@ -50,7 +50,7 @@ battle {
     equipment "gap-weaver-fangs" slot="jaws" natural=#true {
         weapon family="spider-fangs" power=5 channel="pierce" penetration=130 hands=0
         modifier stat="accuracy" kind="flat" amount=-46
-        grants "gap-weaver-thread-haul"
+        grants "gap-weaver-thread-cast"
         grants "gap-weaver-web-bite"
     }
 
@@ -64,7 +64,7 @@ battle {
         }
     }
 
-    // Its thread sings a tone above any rope and alone across the gap, and the keeps send the dawn basket out empty with a pole to clear it. When the forelegs draw in the thread is already cast: a fighter caught by it is netted and taken by the bite that follows. The spinneret, if the spinnerets are broken, comes away whole.
+    // Its thread sings a tone above any rope and alone across the gap, and the keeps send the dawn basket out empty with a pole to clear it. When the forelegs draw in the thread is already cast: a fighter caught by it is netted and bitten next. The spinneret, if the spinnerets are broken, comes away whole.
     species "gap-weaver" body="spider" doctrine="lurk" bulk=130 tags="spider ambusher" mirrors-monster="Gap Weaver" {
         attribute "might" 11
         attribute "agility" 14
@@ -82,7 +82,7 @@ battle {
 text {
     term "cue" "gap-weaver-thread-singing-a-tone-high" "a thread singing a tone above any rope"
     term "cue" "gap-weaver-forelegs-drawing-in" "the forelegs drawing in one over the other"
-    term "ability" "gap-weaver-thread-haul" "thread haul"
+    term "ability" "gap-weaver-thread-cast" "thread cast"
     term "ability" "gap-weaver-web-bite" "web bite"
     term "equipment" "gap-weaver-fangs" "fangs"
     term "species" "gap-weaver" "gap weaver" plural="gap weavers"

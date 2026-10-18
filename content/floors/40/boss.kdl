@@ -68,7 +68,7 @@ battle {
         interrupt by="stagger"
     }
 
-    // Having backed the length of the hall and knocked twice, he runs it end to end at the raid, and whoever is in the line goes with him to the far rim.
+    // Having backed the length of the hall and knocked twice, he runs it end to end at the raid, and whoever is in the line is driven before him toward the far rim.
     ability "ghorran-the-pillar-ram-end-to-end-run" tags="melee heavy blunt natural the-run-ghorran-the-pillar-ram" {
         intent "damage" "control" "single"
         phases startup=30 resolve=3 recovery=44

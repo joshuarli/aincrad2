@@ -64,7 +64,7 @@ battle {
         }
     }
 
-    // A goat with its forefeet abreast is going to move and may be passed; one with them set in file and its quarters to the rock has braced and will not give the ledge. Its hide turns the cut and the thrust and does little against a weight that comes down on it, so the hammer and the mace go in first and the light blades behind. A broken foreleg may yield the hoof sheath.
+    // A goat with its forefeet set in file and its quarters to the rock has braced, and its blows come from that stance. Its hide turns the cut and the thrust and does little against a weight that comes down on it, so the hammer and the mace go in first and the light blades behind. A broken foreleg may yield the hoof sheath.
     species "pillar-goat" body="quadruped" doctrine="warden" bulk=800 tags="beast quadruped guardian" mirrors-monster="Pillar Goat" {
         attribute "might" 14
         attribute "agility" 11

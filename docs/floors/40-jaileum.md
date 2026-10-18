@@ -491,7 +491,7 @@ Hoist, and nobody in Jaileum tells of a pillar that was climbed before there wer
   the Salt Goat's tongue is the cue of a butt at the shin of whoever is nearest and does not seek the pack; no
   flank can be denied, so the Pillar Goat's cliff is a hide that turns the cut and the thrust and has nothing
   against a blow that comes down. A creature cannot carry a weapon away or pull a man across a gap, so the Rope
-  Crow's snatch leaves a fighter shaken and not disarmed, and the Gap Weaver's thread nets him; a shove is a push
+  Crow's snatch leaves a fighter shaken and not disarmed, the Gap Weaver's thread nets him, and the Stone Dropper's stone finds the fighter she has picked, running or standing, since nothing in a card can aim ahead of a step; a shove is a push
   of one band with a stun, and no fall to a ledge below is made. Breaking the part a weapon rides removes every move
   of a creature, so breaking the horns of Ghorran or the talons of the Stone Dropper takes the fight from them,
   and a part that carries no weapon (the pinion's wing, the hoof's foreleg) takes none. A boss needs one phase of

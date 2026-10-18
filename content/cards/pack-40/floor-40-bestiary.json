@@ -83,7 +83,7 @@
         "defense": 0
       },
       "lore": "A grey, shaggy wild goat with horns swept flat along its neck, that lives in herds of six or seven on the ledges of the pillars, each goat to a ledge a body wide. It climbs wherever the hoists go and stays where it has climbed to.",
-      "tell": "A goat with its forefeet abreast is going to move and may be passed; one with them set in file and its quarters to the rock has braced and will not give the ledge. Its hide turns the cut and the thrust and does little against a weight that comes down on it, so the hammer and the mace go in first and the light blades behind. A broken foreleg may yield the hoof sheath.",
+      "tell": "A goat with its forefeet set in file and its quarters to the rock has braced, and its blows come from that stance. Its hide turns the cut and the thrust and does little against a weight that comes down on it, so the hammer and the mace go in first and the light blades behind. A broken foreleg may yield the hoof sheath.",
       "verbs": [
         "jabbed",
         "gored along the ledge",
@@ -743,7 +743,7 @@
         "fire": 0
       },
       "moves": [
-        "gap-weaver-thread-haul",
+        "gap-weaver-thread-cast",
         "gap-weaver-web-bite"
       ],
       "behavior": {
@@ -751,7 +751,7 @@
         "boldness": 600,
         "retreat_below": 0,
         "focus": "nearest",
-        "notes": "Sits in its crown on the far pillar and casts a thread to the nearest fighter, hauling him over into the web; it does not come out of its crown."
+        "notes": "Sits in its crown on the far pillar and casts a thread to the nearest fighter and winds him in it; it does not come out of its crown."
       },
       "group_min": 1,
       "group_max": 1,
@@ -784,11 +784,11 @@
         "defense": 0
       },
       "lore": "A grey-brown spider that strings a web across the gap between two pillar tops, so that there is a web where there is no floor, and sits in a crown on the far pillar. The web is not for holding: the weaver casts a line across to whoever stands on the next ledge.",
-      "tell": "Its thread sings a tone above any rope and alone across the gap, and the keeps send the dawn basket out empty with a pole to clear it. When the forelegs draw in the thread is already cast: a fighter caught by it is netted and taken by the bite that follows. The spinneret, if the spinnerets are broken, comes away whole.",
+      "tell": "Its thread sings a tone above any rope and alone across the gap, and the keeps send the dawn basket out empty with a pole to clear it. When the forelegs draw in the thread is already cast: a fighter caught by it is netted and bitten next. The spinneret, if the spinnerets are broken, comes away whole.",
       "verbs": [
-        "hauled",
+        "wound in thread",
         "bit",
-        "wound in thread"
+        "cast a line over"
       ]
     },
     {
@@ -1012,7 +1012,7 @@
         "boldness": 700,
         "retreat_below": 300,
         "focus": "nearest",
-        "notes": "Circles the nearest light once and dives on it, then breaks away; it takes no other part in a fight."
+        "notes": "Circles once over the party and dives on the nearest fighter, then breaks away; between dives it rakes in passing."
       },
       "group_min": 1,
       "group_max": 1,
@@ -1045,7 +1045,7 @@
         "defense": 0
       },
       "lore": "A dark falcon of the grass fires on the floor above that followed the smoke of a burn down the stair, and sits now on the upper flights of the tower with the smell of burning still in its feathers.",
-      "tell": "It circles a light once before it dives, and what it dives on is the light: a fighter carrying a torch is struck, and a fighter who has none is raked in passing. The dive can set a man burning, and a sour smell in the stair says it is near.",
+      "tell": "It circles once overhead before it dives, and the dive can set a man burning; between dives it rakes in passing. A sour smell in the stair says it is near.",
       "verbs": [
         "dived on",
         "raked",
@@ -1130,7 +1130,7 @@
           "defense": 0
         },
         "lore": "A bearded vulture as wide across the wings as a doorway, nesting on the cliff over the Door Ledge, that carries the bones of the herds' dead up from the heaps and drops them on the stone to split them, and when the bones are done, the cliff's own pebbles. The door of the tower is below her ledge.",
-        "tell": "She never lands. Her shadow slides along the cliff before each drop, and she is lowest at the moment she lets go, a spear's length over the shelf, which is the moment to strike back. The bone bursts in a fan and cuts everyone on the stone; the pebble is let go ahead of where a fighter is going, not at where he stands. Break the talons and she has nothing to drop, and the talon comes away whole.",
+        "tell": "She never lands. Her shadow slides along the cliff before each drop, and she is lowest at the moment she lets go, a spear's length over the shelf, which is the moment to strike back. The bone bursts in a fan and cuts everyone on the stone, and the pebble finds the fighter she has picked whether he runs or stands, so there is no safe way to wait for it. Break the talons and she has nothing to drop, and the talon comes away whole.",
         "verbs": [
           "dropped a stone on",
           "raked",
@@ -1162,7 +1162,7 @@
           ],
           "adds": null,
           "status": null,
-          "behavior": "Comes lower, a spear's length over the shelf at the moment she lets go, and drops the heavy pebbles of the cliff ahead of the step of whoever is moving."
+          "behavior": "Comes lower, a spear's length over the shelf at the moment she lets go, and drops the heavy pebbles of the cliff on whoever she has picked, moving or still."
         }
       ],
       "rumor": {
@@ -1496,7 +1496,7 @@
         "butted off the line",
         "drove back"
       ],
-      "description": "The ram backs three paces from where it pawed and runs, and the butt carries whoever is in front of it a long way along the ledge and leaves him reeling."
+      "description": "The ram backs three paces from where it pawed and runs, and the butt drives whoever is in front of it back and leaves him reeling."
     },
     {
       "card": "move",
@@ -2114,8 +2114,8 @@
     },
     {
       "card": "move",
-      "id": "gap-weaver-thread-haul",
-      "name": "thread haul",
+      "id": "gap-weaver-thread-cast",
+      "name": "thread cast",
       "known_as": null,
       "user": "natural",
       "kind": "heavy",
@@ -2156,11 +2156,11 @@
       ],
       "lookalike_of": null,
       "verbs": [
-        "hauled",
+        "wound in thread",
         "snared with a thread",
-        "dragged into the web"
+        "cast a line over"
       ],
-      "description": "The weaver casts a line across the gap to the fighter on the next ledge and hauls, and what comes over is wound in thread before it can stand."
+      "description": "The weaver casts a line across the gap to the fighter on the next ledge, and what the line touches is wound in thread before it can stand."
     },
     {
       "card": "move",
@@ -2417,8 +2417,8 @@
       "tells": [
         {
           "at": 0,
-          "cue": "smoke-hawk-circling-the-light-once",
-          "looks_like": "a dark bird circling the light once",
+          "cue": "smoke-hawk-circling-once-overhead",
+          "looks_like": "a dark bird circling once over the party's heads",
           "specificity": 1
         },
         {
@@ -2434,7 +2434,7 @@
         "stooped on the light of",
         "struck from the smoke"
       ],
-      "description": "The hawk folds its wings and drops on the fighter carrying the light, and it brings the flame down with it."
+      "description": "The hawk folds its wings and drops on the nearest fighter, and the singe of the fires it came from goes into the stoop."
     },
     {
       "card": "move",
@@ -2459,8 +2459,8 @@
       "tells": [
         {
           "at": 0,
-          "cue": "smoke-hawk-circling-the-light-once",
-          "looks_like": "a dark bird circling the light once",
+          "cue": "smoke-hawk-circling-once-overhead",
+          "looks_like": "a dark bird circling once over the party's heads",
           "specificity": 1
         }
       ],
@@ -2470,7 +2470,7 @@
         "swept across",
         "clawed"
       ],
-      "description": "A wide turn about the party with one foot let down, and the claws left in whatever it passes."
+      "description": "A wide turn above the party with one foot let down, and the claws left in whatever it passes."
     },
     {
       "card": "move",
@@ -2606,7 +2606,7 @@
         "let a stone fall on",
         "crushed"
       ],
-      "description": "A pebble the size of a head let go from a spear's length above the shelf, aimed ahead of the place where the fighter is going to be."
+      "description": "A pebble the size of a head let go from a spear's length above the shelf onto the fighter she has picked, whether he runs or stands."
     },
     {
       "card": "move",
@@ -2844,7 +2844,7 @@
         "drove the length of the hall over",
         "charged through"
       ],
-      "description": "Having backed the length of the hall and knocked twice, he runs it end to end at the raid, and whoever is in the line goes with him to the far rim."
+      "description": "Having backed the length of the hall and knocked twice, he runs it end to end at the raid, and whoever is in the line is driven before him toward the far rim."
     },
     {
       "card": "move",

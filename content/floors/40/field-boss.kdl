@@ -59,7 +59,7 @@ battle {
         interrupt by="stagger"
     }
 
-    // A pebble the size of a head let go from a spear's length above the shelf, aimed ahead of the place where the fighter is going to be.
+    // A pebble the size of a head let go from a spear's length above the shelf onto the fighter she has picked, whether he runs or stands.
     ability "stone-dropper-stone-ahead" tags="melee heavy blunt natural the-stones" {
         intent "damage" "control" "single"
         phases startup=30 resolve=3 recovery=44
@@ -127,7 +127,7 @@ battle {
         }
     }
 
-    // She never lands. Her shadow slides along the cliff before each drop, and she is lowest at the moment she lets go, a spear's length over the shelf, which is the moment to strike back. The bone bursts in a fan and cuts everyone on the stone; the pebble is let go ahead of where a fighter is going, not at where he stands. Break the talons and she has nothing to drop, and the talon comes away whole.
+    // She never lands. Her shadow slides along the cliff before each drop, and she is lowest at the moment she lets go, a spear's length over the shelf, which is the moment to strike back. The bone bursts in a fan and cuts everyone on the stone, and the pebble finds the fighter she has picked whether he runs or stands, so there is no safe way to wait for it. Break the talons and she has nothing to drop, and the talon comes away whole.
     species "stone-dropper" body="bird" doctrine="harry" bulk=2400 tags="bird boss fieldboss" {
         attribute "might" 16
         attribute "agility" 15
@@ -155,7 +155,7 @@ battle {
         boldness 1000
     }
 
-    // Comes lower, a spear's length over the shelf at the moment she lets go, and drops the heavy pebbles of the cliff ahead of the step of whoever is moving.
+    // Comes lower, a spear's length over the shelf at the moment she lets go, and drops the heavy pebbles of the cliff on whoever she has picked, moving or still.
     doctrine "stone-dropper-phase-2" {
         rule do="advance" target="nearest" when="not(in-range(engaged))"
         rule do="stone-dropper-stone-ahead" target="highest(threat)"

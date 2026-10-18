@@ -16,7 +16,7 @@ battle {
     cue "ledge-ram-three-paces-backward"
     cue "ledge-ram-horns-dipping-for-a-knock"
 
-    // The ram backs three paces from where it pawed and runs, and the butt carries whoever is in front of it a long way along the ledge and leaves him reeling.
+    // The ram backs three paces from where it pawed and runs, and the butt drives whoever is in front of it back and leaves him reeling.
     ability "ledge-ram-pawed-run" tags="melee heavy blunt natural" {
         intent "damage" "control" "single"
         phases startup=28 resolve=3 recovery=42

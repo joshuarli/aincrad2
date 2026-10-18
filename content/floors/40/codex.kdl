@@ -27,12 +27,12 @@ fodder "What Drifts in the Stream" "The drift of the stream under the pillars, t
 fodder "Whatever Warm Climbs a Rope" "A goat in a basket, a guest on a line, a kid hauled up a gantry: whatever is warm and hangs from a rope, which the rope spider kills and eats where it hangs."
 fodder "Whatever Is Hauled Into a Web" "What the gap weaver's thread brings over, a bird, a goat, a fighter, wound in grey silk in the web across the gap and eaten there."
 creature "Pillar Goat" {
-    says "A grey, shaggy goat with horns swept flat along its neck, one to a ledge a body wide, that holds a ledge braced with its forefeet in file and its quarters to the cliff and does nothing but jab with its horns at what comes in front. Where the Mesa Goat butts from the stone above and the Basalt Ram gores at the wall, this one never leaves its ledge; the Stair Goat on the landings of the floor below is its stray. The forefeet are the warning: a goat with them abreast is going to move, and one with them in file has settled. Its hide turns the cut and the thrust and does little against a weight that falls on it from above."
+    says "A grey, shaggy goat with horns swept flat along its neck, one to a ledge a body wide, that holds a ledge braced with its forefeet in file and its quarters to the cliff and does nothing but jab with its horns at what comes in front. Where the Mesa Goat butts from the stone above and the Basalt Ram gores at the wall, this one never leaves its ledge; the Stair Goat on the landings of the floor below is its stray. The forefeet are the warning: its blows come from the stance with them set in file. Its hide turns the cut and the thrust and does little against a weight that falls on it from above."
     sign "Pellets on a ledge in neat rows, a ledge polished to glass, and a tuft of grey hair in a crack."
     eats "Pillar Lichen" "Thorn and Fig Leaf" "Ledge Fig"
 }
 creature "Ledge Ram" {
-    says "The old male of the herds, brown-fleeced and heavy in the neck, who fights the other rams across the gaps between the pillars on every dawn of the rut, so that the knock of horn on horn runs down the ravine like a rope-keeper's mallet. He paws the rock once, always once, and backs three paces before he runs, and the run drives a fighter along the ledge and can leave him stunned. Where the Ibex Buck of the screes rakes once along a ledge, this one comes straight on from the middle of it and does not rake at all."
+    says "The old male of the herds, brown-fleeced and heavy in the neck, who fights the other rams across the gaps between the pillars on every dawn of the rut, so that the knock of horn on horn runs down the ravine like a rope-keeper's mallet. He paws the rock once, always once, and backs three paces before he runs, and the run drives a fighter back and can leave him stunned. Where the Ibex Buck of the screes rakes once along a ledge, this one comes straight on from the middle of it and does not rake at all."
     sign "A scar of pawing on the rock, a scuffed run of three paces behind it, and a tuft of brown fleece on the lip of the ledge below."
     eats "Pillar Lichen" "Thorn and Fig Leaf" "Cobble Haw"
 }
@@ -57,7 +57,7 @@ creature "Rope Crow" {
     eats "Rope-End Grubs" "Carrion and Bone Marrow" "Rope Grub Bait"
 }
 creature "Ravine Bat" {
-    says "A bat of the caves in the pillars' faces that comes up from below the ledge the party stands on, three or four in a stream, each taking a bite at the legs as it passes under the lip and going back under the rock. A fighter at the edge is hit from nowhere. The Cloud Bat of Skyless drops from above and the Hollow Bat of Sunless leaves by the far end of a trunk, so a veteran of the forest looks up, and this one is looked for under the foot. The tell is the moths: a grey dust lifting out of the cloud along a ledge's face means a bat is behind it."
+    says "A bat of the caves in the pillars' faces that comes up from below the ledge the party stands on, three or four in a stream, each taking a bite at the legs as it passes under the lip and going back under the rock. The Cloud Bat of Skyless drops from above and the Hollow Bat of Sunless leaves by the far end of a trunk, so a veteran of the forest looks up, and this one is looked for under the foot. The tell is the moths: a grey dust lifting out of the cloud along a ledge's face means a bat is behind it."
     sign "A grey dust along a ledge's face at dusk and a black crust of guano under the mouth of a cave."
     eats "Ravine Moths" "Cave Grub Bait"
 }
@@ -67,12 +67,12 @@ creature "Bast Moth" {
     eats "Bast and Bark Cloth"
 }
 creature "Gap Weaver" {
-    says "A grey-brown spider that strings a web across the gap between two pillar tops, so that there is a web where there is no floor, and sits in a crown on the far pillar. The web is not for holding but for the thread: the weaver casts a line across to whoever stands on the next ledge and hauls. The Glade Weaver of the Forest of Wandering nets a crossing and the Shaft Weaver of Farrim whirls a bead; this one reels the fighter in. Its thread sings a tone above any rope, alone across the gap, and the keeps know it by ear."
+    says "A grey-brown spider that strings a web across the gap between two pillar tops, so that there is a web where there is no floor, and sits in a crown on the far pillar. The web is not for holding but for the thread: the weaver casts a line across to whoever stands on the next ledge and winds him in it. The Glade Weaver of the Forest of Wandering nets a crossing and the Shaft Weaver of Farrim whirls a bead; this one nets the fighter across the gap. Its thread sings a tone above any rope, alone across the gap, and the keeps know it by ear."
     sign "A grey thread across the gap at the height of a head and a bundle of dry wings hung in the web."
     eats "Ravine Moths" "Whatever Is Hauled Into a Web"
 }
 creature "Rope Spider" {
-    says "A long-legged brown spider as big as a hand that lives on the hoist ropes and runs them after baskets, because a basket carries something warm. It comes down the rope onto the one in the basket or onto a fighter standing on a line, and bites. On solid ground it will not fight. The carrier drops half a note when the spider steps onto it, and the walkers feel it through the axle and stop the wheel, which saves the passenger and strands him."
+    says "A long-legged brown spider as big as a hand that lives on the hoist ropes and runs them after baskets, because a basket carries something warm. It comes down the rope onto the one in the basket or onto a fighter on a line, and bites. The carrier drops half a note when the spider steps onto it, and the walkers feel it through the axle and stop the wheel, which saves the passenger and strands him."
     sign "A thin line of web along a rope and a goat's carcass hung dry from a gantry."
     eats "Ravine Moths" "Whatever Warm Climbs a Rope"
 }
@@ -82,7 +82,7 @@ creature "Wall Gnawer" {
     eats "Grass Seed" "Barley"
 }
 creature "Smoke Hawk" {
-    says "A dark falcon of the grass fires on the floor above that followed a burn's smoke down the stair and sits on the upper flights of the tower with the smell of burning on its feathers. It circles a light once and dives on it; a torch is struck, a bare hand is raked in passing, and the dive can set a man burning. The jars of foxfire the keeps hang do not draw it. A sour smell on the stair says it is near."
+    says "A dark falcon of the grass fires on the floor above that followed a burn's smoke down the stair and sits on the upper flights of the tower with the smell of burning on its feathers. It circles once overhead and dives; the dive can set a man burning, and between dives it rakes in passing. A sour smell on the stair says it is near."
     sign "A dark feather on a step and a grey scorch on the wall by a landing."
     eats "Burrow Gnawers" "Game Bird"
 }

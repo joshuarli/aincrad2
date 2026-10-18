@@ -12,10 +12,10 @@ world {
 }
 
 battle {
-    cue "smoke-hawk-circling-the-light-once"
+    cue "smoke-hawk-circling-once-overhead"
     cue "smoke-hawk-wings-folding-on-the-flame"
 
-    // The hawk folds its wings and drops on the fighter carrying the light, and it brings the flame down with it.
+    // The hawk folds its wings and drops on the nearest fighter, and the singe of the fires it came from goes into the stoop.
     ability "smoke-hawk-lamp-dive" tags="melee heavy pointed natural" {
         intent "damage" "single"
         phases startup=24 resolve=2 recovery=38
@@ -26,20 +26,20 @@ battle {
                 effect "apply-status" "burning" ticks=72
             }
         }
-        telegraph at=0 cue="smoke-hawk-circling-the-light-once" specificity=1
+        telegraph at=0 cue="smoke-hawk-circling-once-overhead" specificity=1
         telegraph at=12 cue="smoke-hawk-wings-folding-on-the-flame" specificity=3
         interrupt by="stagger"
         cooldown 320
     }
 
-    // A wide turn about the party with one foot let down, and the claws left in whatever it passes.
+    // A wide turn above the party with one foot let down, and the claws left in whatever it passes.
     ability "smoke-hawk-circle-rake" tags="melee skill edged natural" {
         intent "damage" "single"
         phases startup=10 resolve=1 recovery=20
         cost stamina=8
         selector "enemy"
         effect "damage" scale=1400 accuracy=2 channel="slash"
-        telegraph at=0 cue="smoke-hawk-circling-the-light-once" specificity=1
+        telegraph at=0 cue="smoke-hawk-circling-once-overhead" specificity=1
         interrupt by="stagger"
         cooldown 120
     }
@@ -60,7 +60,7 @@ battle {
         }
     }
 
-    // It circles a light once before it dives, and what it dives on is the light: a fighter carrying a torch is struck, and a fighter who has none is raked in passing. The dive can set a man burning, and a sour smell in the stair says it is near.
+    // It circles once overhead before it dives, and the dive can set a man burning; between dives it rakes in passing. A sour smell in the stair says it is near.
     species "smoke-hawk" body="bird" doctrine="harry" bulk=85 tags="bird skirmisher" mirrors-monster="Smoke Hawk" {
         attribute "might" 9
         attribute "agility" 19
@@ -76,7 +76,7 @@ battle {
 }
 
 text {
-    term "cue" "smoke-hawk-circling-the-light-once" "a dark bird circling the light once"
+    term "cue" "smoke-hawk-circling-once-overhead" "a dark bird circling once over the party's heads"
     term "cue" "smoke-hawk-wings-folding-on-the-flame" "the wings folding as it drops on the flame"
     term "ability" "smoke-hawk-lamp-dive" "flame dive"
     term "ability" "smoke-hawk-circle-rake" "circle rake"
