@@ -1,0 +1,1069 @@
+use std::collections::{BTreeMap, BTreeSet};
+use std::env;
+use std::fs;
+use std::path::{Path, PathBuf};
+
+use syn::parse::Parse;
+use syn::punctuated::Punctuated;
+use syn::{Attribute, Expr, Fields, Ident, Item, LitStr, Token, Type, Visibility, braced, parenthesized};
+
+type Result<T> = std::result::Result<T, String>;
+
+#[derive(Clone, Default, PartialEq, Eq)]
+struct SerdeAttrs {
+    rename: Option<String>,
+    rename_all: Option<String>,
+    transparent: bool,
+    deny_unknown_fields: bool,
+    default: bool,
+    with: Option<String>,
+}
+
+#[derive(Clone, Default)]
+struct MacroPolicy {
+    serialize: bool,
+    deserialize: bool,
+    deny_unknown_fields: bool,
+    transparent: bool,
+    rename_all: Option<String>,
+}
+
+#[derive(Clone)]
+struct WireField {
+    name: Option<String>,
+    ty: Type,
+    attrs: SerdeAttrs,
+}
+
+#[derive(Clone)]
+struct WireVariant {
+    name: String,
+    fields: Vec<WireField>,
+    style: Style,
+    attrs: SerdeAttrs,
+}
+
+#[derive(Clone, Copy)]
+enum Style {
+    Unit,
+    Newtype,
+    Tuple,
+    Named,
+}
+
+#[derive(Clone)]
+enum DefinitionKind {
+    Struct { fields: Vec<WireField>, style: Style },
+    Enum { variants: Vec<WireVariant> },
+}
+
+#[derive(Clone)]
+struct Definition {
+    name: String,
+    attrs: SerdeAttrs,
+    kind: DefinitionKind,
+    source: String,
+}
+
+#[derive(Clone)]
+enum Schema {
+    Null,
+    Boolean,
+    String,
+    Integer { min: i64, max: u64 },
+    SignedInteger { min: i64, max: i64 },
+    Reference(String),
+    Nullable(Box<Schema>),
+    Array { item: Box<Schema>, max: Option<usize>, exact: Option<usize> },
+    Tuple(Vec<Schema>),
+    Object { fields: Vec<(String, bool, Schema)>, deny_unknown_fields: bool },
+    Enum { variants: Vec<(String, SchemaVariant)>, deny_unknown_fields: bool },
+    Digest,
+    Permille,
+    BoundedSigned,
+    SimInstant { fields: Vec<(String, bool, Schema)> },
+    OutcomeResult { success: Box<Schema>, error: Box<Schema>, lowercase: bool },
+}
+
+#[derive(Clone)]
+enum SchemaVariant {
+    Unit,
+    Newtype(Box<Schema>),
+    Tuple(Vec<Schema>),
+    Object { fields: Vec<(String, bool, Schema)>, deny_unknown_fields: bool },
+}
+
+struct IdInput {
+    name: Ident,
+    repr: Type,
+}
+
+impl Parse for IdInput {
+    fn parse(input: syn::parse::ParseStream<'_>) -> syn::Result<Self> {
+        let _attrs = input.call(Attribute::parse_outer)?;
+        let name = input.parse()?;
+        let contents;
+        parenthesized!(contents in input);
+        let repr = contents.parse()?;
+        Ok(Self { name, repr })
+    }
+}
+
+struct ChoiceInput {
+    name: Ident,
+    variants: Vec<Ident>,
+}
+
+impl Parse for ChoiceInput {
+    fn parse(input: syn::parse::ParseStream<'_>) -> syn::Result<Self> {
+        let name = input.parse()?;
+        let contents;
+        braced!(contents in input);
+        let variants = Punctuated::<Ident, Token![,]>::parse_terminated(&contents)?
+            .into_iter()
+            .collect();
+        Ok(Self { name, variants })
+    }
+}
+
+struct ListedInput {
+    name: Ident,
+    variants: Vec<(Ident, String)>,
+}
+
+impl Parse for ListedInput {
+    fn parse(input: syn::parse::ParseStream<'_>) -> syn::Result<Self> {
+        let _attrs = input.call(Attribute::parse_outer)?;
+        let name = input.parse()?;
+        let contents;
+        braced!(contents in input);
+        let mut variants = Vec::new();
+        while !contents.is_empty() {
+            let variant = contents.parse()?;
+            contents.parse::<Token![=>]>()?;
+            let wire_name: LitStr = contents.parse()?;
+            variants.push((variant, wire_name.value()));
+            if contents.is_empty() {
+                break;
+            }
+            contents.parse::<Token![,]>()?;
+        }
+        Ok(Self { name, variants })
+    }
+}
+
+fn main() {
+    if let Err(error) = run() {
+        eprintln!("protocol export failed: {error}");
+        std::process::exit(1);
+    }
+}
+
+fn run() -> Result<()> {
+    let mode = env::args().nth(1).unwrap_or_else(|| "--write".into());
+    if mode != "--write" && mode != "--check" {
+        return Err(format!("expected --write or --check, found {mode}"));
+    }
+    if env::args().nth(2).is_some() {
+        return Err("unexpected extra argument".into());
+    }
+    let root = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+        .join("../..")
+        .canonicalize()
+        .map_err(|error| error.to_string())?;
+    let output = root.join("packages/sdk/src/raw/generated.ts");
+    let rendered = generate(&root)?;
+    if mode == "--check" {
+        let existing = fs::read_to_string(&output).map_err(|error| format!("{}: {error}", output.display()))?;
+        if existing != rendered {
+            return Err(format!("{} is stale; run with --write", output.display()));
+        }
+    } else {
+        fs::create_dir_all(output.parent().ok_or("generated output has no parent directory")?)
+            .map_err(|error| format!("{}: {error}", output.display()))?;
+        fs::write(&output, rendered).map_err(|error| format!("{}: {error}", output.display()))?;
+    }
+    Ok(())
+}
+
+fn generate(root: &Path) -> Result<String> {
+    let mut definitions = BTreeMap::new();
+    let mut constants = BTreeMap::new();
+    let mut sources = Vec::new();
+    collect_rust_files(&root.join("crates/protocol/src"), &mut sources)?;
+    collect_rust_files(&root.join("crates/server/src"), &mut sources)?;
+    if root.join("crates/gateway/src").is_dir() {
+        collect_rust_files(&root.join("crates/gateway/src"), &mut sources)?;
+    }
+    for relative in [
+        "crates/base/src/ids.rs",
+        "crates/base/src/lists.rs",
+        "crates/base/src/condition.rs",
+        "crates/base/src/identity.rs",
+        "crates/base/src/fixed.rs",
+        "crates/base/src/time.rs",
+        "crates/release/src/schema.rs",
+    ] {
+        sources.push(root.join(relative));
+    }
+    sources.sort();
+    sources.dedup();
+    for path in &sources {
+        parse_source(root, path, &mut definitions, &mut constants)?;
+    }
+    if !definitions.contains_key("Observation") || !definitions.contains_key("Turn") {
+        return Err("the protocol roots Observation and Turn were not found".into());
+    }
+    let selected = select_definitions(&definitions, &constants)?;
+    let mut rendered = String::new();
+    rendered.push_str("import { validateWire, type WireSchema } from \"./decoder-runtime\";\n\n");
+    rendered.push_str("declare const wireBrand: unique symbol;\n\n");
+    for definition in selected.values() {
+        render_type(&mut rendered, definition, &selected, &constants)?;
+    }
+    rendered.push_str("export const wireLimits = {\n");
+    for name in ["PROTOCOL_VERSION", "MAX_ACTS_PER_TURN", "MAX_COMMAND_BYTES", "MAX_PENDING", "MAX_BATCH", "MAX_EVENT_PAGE", "MAX_OUTBOX_PENDING", "MAX_WORK", "MAX_DATABASE_WAIT_MILLIS", "MAX_DATABASE_SILENCE_MILLIS", "MAX_BRIDGE_QUEUE", "MAX_BRIDGE_RESPONSE_BYTES"] {
+        if let Some(expression) = constants.get(name) {
+            let value = eval_integer(expression, &constants)?;
+            rendered.push_str(&format!("  {name}: {value},\n"));
+        }
+    }
+    rendered.push_str("} as const;\n\n");
+    rendered.push_str("export const wireSchemas = {\n");
+    for definition in selected.values() {
+        let schema = schema_for_definition(definition, &selected, &constants)?;
+        rendered.push_str(&format!("  {}: {},\n", definition.name, schema_to_ts(&schema)));
+    }
+    rendered.push_str("} satisfies Readonly<Record<string, WireSchema>>;\n\n");
+    for definition in selected.values() {
+        rendered.push_str(&format!(
+            "export function validate{}Wire(value: unknown): {} {{\n  return validateWire(wireSchemas, wireSchemas.{}, value, \"{}\") as {};\n}}\n\n",
+            definition.name, definition.name, definition.name, definition.name, definition.name
+        ));
+    }
+    Ok(rendered)
+}
+
+fn collect_rust_files(directory: &Path, output: &mut Vec<PathBuf>) -> Result<()> {
+    let mut entries = fs::read_dir(directory)
+        .map_err(|error| format!("{}: {error}", directory.display()))?
+        .map(|entry| entry.map(|entry| entry.path()).map_err(|error| error.to_string()))
+        .collect::<Result<Vec<_>>>()?;
+    entries.sort();
+    for path in entries {
+        if path.is_dir() {
+            collect_rust_files(&path, output)?;
+        } else if path.extension().is_some_and(|extension| extension == "rs") {
+            output.push(path);
+        }
+    }
+    Ok(())
+}
+
+fn select_definitions(all: &BTreeMap<String, Definition>, constants: &BTreeMap<String, Expr>) -> Result<BTreeMap<String, Definition>> {
+    let mut selected = BTreeSet::new();
+    for definition in all.values() {
+        let protocol = definition.source.starts_with("crates/protocol/src/");
+        let server = definition.source.starts_with("crates/server/src/") && !definition.source.contains("/pg/") && !definition.source.ends_with("/pg.rs") && definition.name != "Health";
+        let gateway = definition.source.starts_with("crates/gateway/src/");
+        if protocol || server || gateway || definition.name == "Signed" {
+            selected.insert(definition.name.clone());
+        }
+    }
+    let mut pending = selected.iter().cloned().collect::<Vec<_>>();
+    while let Some(name) = pending.pop() {
+        let definition = all.get(&name).ok_or_else(|| format!("missing definition for {name}"))?;
+        let schema = schema_for_definition(definition, all, constants)?;
+        let mut refs = BTreeSet::new();
+        schema_references(&schema, &mut refs);
+        type_references(definition, &mut refs);
+        refs.retain(|reference| all.contains_key(reference));
+        for reference in refs {
+            if selected.insert(reference.clone()) {
+                pending.push(reference);
+            }
+        }
+    }
+    Ok(selected.into_iter().map(|name| (name.clone(), all[&name].clone())).collect())
+}
+
+fn type_references(definition: &Definition, output: &mut BTreeSet<String>) {
+    match &definition.kind {
+        DefinitionKind::Struct { fields, .. } => fields.iter().for_each(|field| type_references_from_type(&field.ty, output)),
+        DefinitionKind::Enum { variants } => variants.iter().for_each(|variant| variant.fields.iter().for_each(|field| type_references_from_type(&field.ty, output))),
+    }
+}
+
+fn type_references_from_type(ty: &Type, output: &mut BTreeSet<String>) {
+    match ty {
+        Type::Path(path) => {
+            if let Some(segment) = path.path.segments.last() {
+                if matches!(segment.ident.to_string().as_str(), "Option" | "Vec" | "FixedVec" | "Result") {
+                    if let syn::PathArguments::AngleBracketed(args) = &segment.arguments {
+                        for argument in &args.args {
+                            if let syn::GenericArgument::Type(ty) = argument { type_references_from_type(ty, output); }
+                        }
+                    }
+                } else {
+                    output.insert(segment.ident.to_string());
+                }
+            }
+        }
+        Type::Array(array) => type_references_from_type(&array.elem, output),
+        Type::Tuple(tuple) => tuple.elems.iter().for_each(|ty| type_references_from_type(ty, output)),
+        Type::Group(group) => type_references_from_type(&group.elem, output),
+        _ => {}
+    }
+}
+
+fn parse_source(
+    root: &Path,
+    path: &Path,
+    definitions: &mut BTreeMap<String, Definition>,
+    constants: &mut BTreeMap<String, Expr>,
+) -> Result<()> {
+    let source = fs::read_to_string(path).map_err(|error| format!("{}: {error}", path.display()))?;
+    let file = syn::parse_file(&source).map_err(|error| format!("{}: {error}", path.display()))?;
+    let mut macro_policies = BTreeMap::new();
+    for item in &file.items {
+        if let Item::Macro(item) = item {
+            if item.mac.path.is_ident("macro_rules") {
+                if let Some(name) = &item.ident {
+                    if matches!(name.to_string().as_str(), "contract" | "define_id" | "choices" | "listed") {
+                        macro_policies.insert(name.to_string(), parse_macro_policy(name, &item.mac.tokens.to_string())?);
+                    }
+                }
+            }
+        }
+    }
+    let relative = path.strip_prefix(root).map_err(|error| error.to_string())?.display().to_string();
+    for item in file.items {
+        if !source_item_is_selected(&relative, &item) {
+            continue;
+        }
+        parse_item(&relative, item, &macro_policies, definitions, constants)?;
+    }
+    Ok(())
+}
+
+fn source_item_is_selected(source: &str, item: &Item) -> bool {
+    if source == "crates/server/src/pg.rs" || source.starts_with("crates/server/src/pg/") {
+        return false;
+    }
+    if source == "crates/base/src/fixed.rs" {
+        return matches!(item, Item::Struct(item) if item.ident == "Permille" || item.ident == "Signed");
+    }
+    if source == "crates/release/src/schema.rs" {
+        return matches!(item, Item::Struct(item) if item.ident == "Digest");
+    }
+    true
+}
+
+fn parse_macro_policy(name: &Ident, body: &str) -> Result<MacroPolicy> {
+    let policy = match name.to_string().as_str() {
+        "contract" => MacroPolicy {
+            serialize: body.contains("Serialize"),
+            deserialize: body.contains("Deserialize"),
+            deny_unknown_fields: body.contains("deny_unknown_fields"),
+            ..MacroPolicy::default()
+        },
+        "define_id" => MacroPolicy {
+            serialize: body.contains("Serialize"),
+            deserialize: body.contains("Deserialize"),
+            transparent: body.contains("serde (transparent)"),
+            ..MacroPolicy::default()
+        },
+        "listed" | "choices" => MacroPolicy {
+            serialize: body.contains("Serialize"),
+            deserialize: body.contains("Deserialize"),
+            rename_all: Some("kebab-case".into()),
+            ..MacroPolicy::default()
+        },
+        other => return Err(format!("unrecognized source macro {other}")),
+    };
+    if !policy.serialize || !policy.deserialize {
+        return Err(format!("wire macro {name} must derive both Serialize and Deserialize"));
+    }
+    if name == "define_id" && !policy.transparent {
+        return Err("define_id must keep its transparent serde representation".into());
+    }
+    Ok(policy)
+}
+
+fn parse_item(
+    source: &str,
+    item: Item,
+    macros: &BTreeMap<String, MacroPolicy>,
+    definitions: &mut BTreeMap<String, Definition>,
+    constants: &mut BTreeMap<String, Expr>,
+) -> Result<()> {
+    match item {
+        Item::Struct(item) if matches!(item.vis, Visibility::Public(_)) => {
+            let derives = derive_flags(&item.attrs)?;
+            if !derives.0 && !derives.1 && item.ident != "Digest" {
+                return Ok(());
+            }
+            let attrs = parse_serde_attrs(&item.attrs)?;
+            if item.fields.is_empty() && attrs.transparent {
+                return Err(format!("transparent unit struct {} is unsupported in {source}", item.ident));
+            }
+            let (fields, style) = parse_fields(&item.fields)?;
+            insert_definition(definitions, Definition {
+                name: item.ident.to_string(), attrs, kind: DefinitionKind::Struct { fields, style }, source: source.into(),
+            })
+        }
+        Item::Enum(item) if matches!(item.vis, Visibility::Public(_)) => {
+            let derives = derive_flags(&item.attrs)?;
+            if !derives.0 && !derives.1 {
+                return Ok(());
+            }
+            let attrs = parse_serde_attrs(&item.attrs)?;
+            let variants = item.variants.iter().map(parse_variant).collect::<Result<Vec<_>>>()?;
+            insert_definition(definitions, Definition { name: item.ident.to_string(), attrs, kind: DefinitionKind::Enum { variants }, source: source.into() })
+        }
+        Item::Const(item) if matches!(item.vis, Visibility::Public(_)) => {
+            constants.insert(item.ident.to_string(), *item.expr);
+            Ok(())
+        }
+        Item::Macro(item) => {
+            if item.mac.path.is_ident("macro_rules") {
+                return Ok(());
+            }
+            let macro_name = item.mac.path.segments.last().map(|segment| segment.ident.to_string()).unwrap_or_default();
+            match macro_name.as_str() {
+                "contract" => {
+                    let policy = macros.get("contract").ok_or_else(|| format!("contract invocation without a source definition in {source}"))?;
+                    let expanded = syn::parse2::<syn::File>(item.mac.tokens).map_err(|error| format!("contract! in {source}: {error}"))?;
+                    for item in expanded.items {
+                        parse_contract_item(source, item, policy, definitions, constants)?;
+                    }
+                    Ok(())
+                }
+                "define_id" => {
+                    let policy = macros.get("define_id").ok_or_else(|| format!("define_id invocation without a source definition in {source}"))?;
+                    let input = syn::parse2::<IdInput>(item.mac.tokens).map_err(|error| format!("define_id! in {source}: {error}"))?;
+                    let attrs = SerdeAttrs { transparent: policy.transparent, ..SerdeAttrs::default() };
+                    insert_definition(definitions, Definition {
+                        name: input.name.to_string(), attrs,
+                        kind: DefinitionKind::Struct { fields: vec![WireField { name: None, ty: input.repr, attrs: SerdeAttrs::default() }], style: Style::Newtype },
+                        source: source.into(),
+                    })
+                }
+                "choices" => {
+                    let policy = macros.get("choices").ok_or_else(|| format!("choices invocation without a source definition in {source}"))?;
+                    let input = syn::parse2::<ChoiceInput>(item.mac.tokens).map_err(|error| format!("choices! in {source}: {error}"))?;
+                    insert_unit_enum(definitions, source, input.name, input.variants, policy.rename_all.clone())
+                }
+                "listed" => {
+                    let policy = macros.get("listed").ok_or_else(|| format!("listed invocation without a source definition in {source}"))?;
+                    let input = syn::parse2::<ListedInput>(item.mac.tokens).map_err(|error| format!("listed! in {source}: {error}"))?;
+                    let mut variants = Vec::new();
+                    for (variant, wire_name) in input.variants {
+                        let expected = rename(&variant.to_string(), policy.rename_all.as_deref()).unwrap();
+                        if wire_name != expected {
+                            return Err(format!("listed! wire spelling {wire_name} for {} differs from serde spelling {expected}", variant));
+                        }
+                        variants.push(variant);
+                    }
+                    insert_unit_enum(definitions, source, input.name, variants, policy.rename_all.clone())
+                }
+                other => Err(format!("unsupported top-level macro invocation {other}! in {source}")),
+            }
+        }
+        _ => Ok(()),
+    }
+}
+
+fn parse_contract_item(
+    source: &str,
+    item: Item,
+    policy: &MacroPolicy,
+    definitions: &mut BTreeMap<String, Definition>,
+    constants: &mut BTreeMap<String, Expr>,
+) -> Result<()> {
+    let mut definitions_with_policy = BTreeMap::new();
+    match item {
+        Item::Struct(item) if matches!(item.vis, Visibility::Public(_)) => {
+            let mut attrs = parse_serde_attrs(&item.attrs)?;
+            attrs.deny_unknown_fields |= policy.deny_unknown_fields;
+            let (fields, style) = parse_fields(&item.fields)?;
+            definitions_with_policy.insert(item.ident.to_string(), Definition { name: item.ident.to_string(), attrs, kind: DefinitionKind::Struct { fields, style }, source: source.into() });
+        }
+        Item::Enum(item) if matches!(item.vis, Visibility::Public(_)) => {
+            let mut attrs = parse_serde_attrs(&item.attrs)?;
+            attrs.deny_unknown_fields |= policy.deny_unknown_fields;
+            let variants = item.variants.iter().map(parse_variant).collect::<Result<Vec<_>>>()?;
+            definitions_with_policy.insert(item.ident.to_string(), Definition { name: item.ident.to_string(), attrs, kind: DefinitionKind::Enum { variants }, source: source.into() });
+        }
+        Item::Const(item) if matches!(item.vis, Visibility::Public(_)) => {
+            constants.insert(item.ident.to_string(), *item.expr);
+        }
+        _ => {}
+    }
+    if definitions_with_policy.is_empty() {
+        return Ok(());
+    }
+    for (_, definition) in definitions_with_policy {
+        insert_definition(definitions, definition)?;
+    }
+    Ok(())
+}
+
+fn insert_unit_enum(
+    definitions: &mut BTreeMap<String, Definition>,
+    source: &str,
+    name: Ident,
+    variants: Vec<Ident>,
+    rename_all: Option<String>,
+) -> Result<()> {
+    let variants = variants.into_iter().map(|variant| WireVariant {
+        name: variant.to_string(), fields: Vec::new(), style: Style::Unit, attrs: SerdeAttrs::default(),
+    }).collect();
+    insert_definition(definitions, Definition {
+        name: name.to_string(), attrs: SerdeAttrs { rename_all, ..SerdeAttrs::default() },
+        kind: DefinitionKind::Enum { variants }, source: source.into(),
+    })
+}
+
+fn insert_definition(definitions: &mut BTreeMap<String, Definition>, definition: Definition) -> Result<()> {
+    if let Some(previous) = definitions.get(&definition.name) {
+        return Err(format!("duplicate wire type {} in {} and {}", definition.name, previous.source, definition.source));
+    }
+    definitions.insert(definition.name.clone(), definition);
+    Ok(())
+}
+
+fn parse_variant(variant: &syn::Variant) -> Result<WireVariant> {
+    let (fields, style) = parse_fields(&variant.fields)?;
+    let attrs = parse_serde_attrs(&variant.attrs)?;
+    if attrs.transparent || attrs.default || attrs.with.is_some() {
+        return Err(format!("unsupported serde attributes on variant {}", variant.ident));
+    }
+    if attrs.rename_all.is_some() && !matches!(style, Style::Named) {
+        return Err(format!("rename_all requires named variant fields on {}", variant.ident));
+    }
+    Ok(WireVariant { name: variant.ident.to_string(), fields, style, attrs })
+}
+
+fn parse_fields(fields: &Fields) -> Result<(Vec<WireField>, Style)> {
+    match fields {
+        Fields::Unit => Ok((Vec::new(), Style::Unit)),
+        Fields::Named(fields) => Ok((fields.named.iter().map(|field| Ok(WireField {
+            name: field.ident.as_ref().map(ToString::to_string),
+            ty: field.ty.clone(), attrs: parse_serde_attrs(&field.attrs)?,
+        })).collect::<Result<Vec<_>>>()?, Style::Named)),
+        Fields::Unnamed(fields) => {
+            let style = if fields.unnamed.len() == 1 { Style::Newtype } else { Style::Tuple };
+            Ok((fields.unnamed.iter().map(|field| Ok(WireField { name: None, ty: field.ty.clone(), attrs: parse_serde_attrs(&field.attrs)? })).collect::<Result<Vec<_>>>()?, style))
+        }
+    }
+}
+
+fn derive_flags(attrs: &[Attribute]) -> Result<(bool, bool)> {
+    let mut serial = false;
+    let mut deserial = false;
+    for attr in attrs.iter().filter(|attr| attr.path().is_ident("derive")) {
+        let paths = attr.parse_args_with(Punctuated::<syn::Path, Token![,]>::parse_terminated)
+            .map_err(|error| format!("derive: {error}"))?;
+        for path in paths {
+            if path.is_ident("Serialize") || path.segments.last().is_some_and(|part| part.ident == "Serialize") { serial = true; }
+            if path.is_ident("Deserialize") || path.segments.last().is_some_and(|part| part.ident == "Deserialize") { deserial = true; }
+        }
+    }
+    Ok((serial, deserial))
+}
+
+fn parse_serde_attrs(attrs: &[Attribute]) -> Result<SerdeAttrs> {
+    let mut result = SerdeAttrs::default();
+    for attr in attrs.iter().filter(|attr| attr.path().is_ident("serde")) {
+        attr.parse_nested_meta(|meta| {
+            if meta.path.is_ident("rename") {
+                result.rename = Some(meta.value()?.parse::<LitStr>()?.value());
+                Ok(())
+            } else if meta.path.is_ident("rename_all") {
+                result.rename_all = Some(meta.value()?.parse::<LitStr>()?.value());
+                Ok(())
+            } else if meta.path.is_ident("deny_unknown_fields") {
+                result.deny_unknown_fields = true;
+                Ok(())
+            } else if meta.path.is_ident("transparent") {
+                result.transparent = true;
+                Ok(())
+            } else if meta.path.is_ident("default") {
+                result.default = true;
+                if meta.input.peek(Token![=]) {
+                    let _: LitStr = meta.value()?.parse()?;
+                }
+                Ok(())
+            } else if meta.path.is_ident("with") {
+                result.with = Some(meta.value()?.parse::<LitStr>()?.value());
+                Ok(())
+            } else {
+                Err(meta.error("unsupported serde attribute in protocol exporter"))
+            }
+        }).map_err(|error| format!("serde attribute: {error}"))?;
+    }
+    if let Some(rename_all) = &result.rename_all {
+        if rename_all != "kebab-case" {
+            return Err(format!("unsupported serde rename_all value {rename_all}"));
+        }
+    }
+    Ok(result)
+}
+
+fn schema_for_definition(definition: &Definition, definitions: &BTreeMap<String, Definition>, constants: &BTreeMap<String, Expr>) -> Result<Schema> {
+    match definition.name.as_str() {
+        "Permille" => return Ok(Schema::Permille),
+        "Signed" => return Ok(Schema::BoundedSigned),
+        "SimInstant" => {
+            let DefinitionKind::Struct { fields, .. } = &definition.kind else { return Err("SimInstant must remain a struct wire type".into()); };
+            let names = fields.iter().filter_map(|field| field.name.as_deref()).collect::<Vec<_>>();
+            if names != ["minute", "subminute_millis"] {
+                return Err("SimInstant custom decoder expects minute and subminute_millis fields".into());
+            }
+            if definition.attrs.transparent || definition.attrs.deny_unknown_fields || definition.attrs.default || fields.iter().any(|field| field.attrs != SerdeAttrs::default()) {
+                return Err("SimInstant custom decoder attributes changed".into());
+            }
+            return Ok(Schema::SimInstant { fields: fields.iter().map(|field| {
+                let name = field.name.clone().ok_or("SimInstant has an unnamed field")?;
+                Ok((name, true, schema_for_type(&field.ty, &field.attrs, definitions, constants)?))
+            }).collect::<Result<Vec<_>>>()? });
+        }
+        "Digest" => return Ok(Schema::Digest),
+        _ => {}
+    }
+    match &definition.kind {
+        DefinitionKind::Struct { fields, style } => {
+            if matches!(style, Style::Unit) {
+                return Ok(Schema::Null);
+            }
+            if definition.attrs.transparent {
+                if fields.len() != 1 { return Err(format!("transparent type {} must have one field", definition.name)); }
+                return schema_for_type(&fields[0].ty, &fields[0].attrs, definitions, constants);
+            }
+            if matches!(style, Style::Newtype) {
+                return schema_for_type(&fields[0].ty, &fields[0].attrs, definitions, constants);
+            }
+            if matches!(style, Style::Tuple) {
+                return Ok(Schema::Tuple(fields.iter().map(|field| schema_for_type(&field.ty, &field.attrs, definitions, constants)).collect::<Result<Vec<_>>>()?));
+            }
+            let mut output = Vec::new();
+            for field in fields {
+                let wire_name = wire_field_name(field, definition.attrs.rename_all.as_deref())?;
+                if field.attrs.with.is_some() {
+                    output.push((wire_name, field_required(field, &definition.attrs), custom_field_schema(field, definitions, constants)?));
+                } else {
+                    output.push((wire_name, field_required(field, &definition.attrs), schema_for_type(&field.ty, &field.attrs, definitions, constants)?));
+                }
+            }
+            Ok(Schema::Object { fields: output, deny_unknown_fields: definition.attrs.deny_unknown_fields })
+        }
+        DefinitionKind::Enum { variants } => {
+            if definition.attrs.transparent || definition.attrs.default {
+                return Err(format!("unsupported container serde attributes on enum {}", definition.name));
+            }
+            let mut output = Vec::new();
+            for variant in variants {
+                let name = variant.attrs.rename.clone().unwrap_or_else(|| rename(&variant.name, definition.attrs.rename_all.as_deref()).unwrap_or_else(|| variant.name.clone()));
+                let payload = match variant.style {
+                    Style::Unit => SchemaVariant::Unit,
+                    Style::Newtype => SchemaVariant::Newtype(Box::new(schema_for_type(&variant.fields[0].ty, &variant.fields[0].attrs, definitions, constants)?)),
+                    Style::Tuple => SchemaVariant::Tuple(variant.fields.iter().map(|field| schema_for_type(&field.ty, &field.attrs, definitions, constants)).collect::<Result<Vec<_>>>()?),
+                    Style::Named => {
+                        let fields = variant.fields.iter().map(|field| {
+                            let wire_name = wire_field_name(field, variant.attrs.rename_all.as_deref())?;
+                            Ok((wire_name, field_required(field, &SerdeAttrs::default()), custom_field_schema(field, definitions, constants)?))
+                        }).collect::<Result<Vec<_>>>()?;
+                        SchemaVariant::Object { fields, deny_unknown_fields: definition.attrs.deny_unknown_fields || variant.attrs.deny_unknown_fields }
+                    }
+                };
+                output.push((name, payload));
+            }
+            Ok(Schema::Enum { variants: output, deny_unknown_fields: definition.attrs.deny_unknown_fields })
+        }
+    }
+}
+
+fn custom_field_schema(field: &WireField, definitions: &BTreeMap<String, Definition>, constants: &BTreeMap<String, Expr>) -> Result<Schema> {
+    match field.attrs.with.as_deref() {
+        Some("outcome_result") => {
+            let (success, error) = result_arguments(&field.ty)?;
+            Ok(Schema::OutcomeResult {
+                success: Box::new(schema_for_type(success, &SerdeAttrs::default(), definitions, constants)?),
+                error: Box::new(schema_for_type(error, &SerdeAttrs::default(), definitions, constants)?),
+                lowercase: true,
+            })
+        }
+        Some(codec) => Err(format!("unsupported custom serde codec {codec}")),
+        None => schema_for_type(&field.ty, &field.attrs, definitions, constants),
+    }
+}
+
+fn result_arguments(ty: &Type) -> Result<(&Type, &Type)> {
+    let Type::Path(path) = ty else { return Err("outcome_result field must use std::result::Result".into()); };
+    let segment = path.path.segments.last().ok_or("empty Result path")?;
+    if segment.ident != "Result" { return Err("outcome_result field must use Result".into()); }
+    let syn::PathArguments::AngleBracketed(args) = &segment.arguments else { return Err("Result must have type arguments".into()); };
+    if args.args.len() != 2 { return Err("Result must have exactly two type arguments".into()); }
+    let mut types = args.args.iter().filter_map(|arg| if let syn::GenericArgument::Type(ty) = arg { Some(ty) } else { None });
+    let success = types.next().ok_or("Result success type is missing")?;
+    let error = types.next().ok_or("Result error type is missing")?;
+    if types.next().is_some() { return Err("Result has unexpected generic arguments".into()); }
+    Ok((success, error))
+}
+
+fn schema_for_type(ty: &Type, field_attrs: &SerdeAttrs, definitions: &BTreeMap<String, Definition>, constants: &BTreeMap<String, Expr>) -> Result<Schema> {
+    if field_attrs.with.is_some() {
+        return Err("custom serde field must be handled by its codec".into());
+    }
+    match ty {
+        Type::Path(path) => {
+            let segment = path.path.segments.last().ok_or("empty type path")?;
+            let name = segment.ident.to_string();
+            match name.as_str() {
+                "bool" => Ok(Schema::Boolean),
+                "String" | "str" => Ok(Schema::String),
+                "u8" => Ok(Schema::Integer { min: 0, max: u8::MAX.into() }),
+                "u16" => Ok(Schema::Integer { min: 0, max: u16::MAX.into() }),
+                "u32" => Ok(Schema::Integer { min: 0, max: u32::MAX.into() }),
+                "i8" => Ok(Schema::SignedInteger { min: i8::MIN.into(), max: i8::MAX.into() }),
+                "i16" => Ok(Schema::SignedInteger { min: i16::MIN.into(), max: i16::MAX.into() }),
+                "i32" => Ok(Schema::SignedInteger { min: i32::MIN.into(), max: i32::MAX.into() }),
+                "Option" => {
+                    let inner = one_type_argument(segment)?;
+                    Ok(Schema::Nullable(Box::new(schema_for_type(inner, &SerdeAttrs::default(), definitions, constants)?)))
+                }
+                "Vec" => {
+                    let inner = one_type_argument(segment)?;
+                    Ok(Schema::Array { item: Box::new(schema_for_type(inner, &SerdeAttrs::default(), definitions, constants)?), max: None, exact: None })
+                }
+                "FixedVec" => {
+                    let args = type_arguments(segment)?;
+                    if args.len() != 2 { return Err("FixedVec requires element type and capacity".into()); }
+                    let item = match args.first().unwrap() { syn::GenericArgument::Type(ty) => schema_for_type(ty, &SerdeAttrs::default(), definitions, constants)?, _ => return Err("FixedVec element is not a type".into()) };
+                    let capacity = match args.get(1).unwrap() { syn::GenericArgument::Const(expr) => eval_usize(expr, constants)?, _ => return Err("FixedVec capacity is not a const expression".into()) };
+                    Ok(Schema::Array { item: Box::new(item), max: Some(capacity), exact: None })
+                }
+                "Result" => {
+                    let (success, error) = result_arguments(ty)?;
+                    Ok(Schema::OutcomeResult {
+                        success: Box::new(schema_for_type(success, &SerdeAttrs::default(), definitions, constants)?),
+                        error: Box::new(schema_for_type(error, &SerdeAttrs::default(), definitions, constants)?),
+                        lowercase: false,
+                    })
+                }
+                "u64" | "i64" | "usize" | "isize" | "f32" | "f64" => Err(format!("unsupported protocol scalar {name}")),
+                _ => {
+                    if !definitions.contains_key(&name) { return Err(format!("unresolved wire type {name}")); }
+                    Ok(Schema::Reference(name))
+                }
+            }
+        }
+        Type::Array(array) => {
+            let exact = eval_usize(&array.len, constants)?;
+            Ok(Schema::Array { item: Box::new(schema_for_type(&array.elem, &SerdeAttrs::default(), definitions, constants)?), max: Some(exact), exact: Some(exact) })
+        }
+        Type::Tuple(tuple) => Ok(Schema::Tuple(tuple.elems.iter().map(|ty| schema_for_type(ty, &SerdeAttrs::default(), definitions, constants)).collect::<Result<Vec<_>>>()?)),
+        Type::Group(group) => schema_for_type(&group.elem, field_attrs, definitions, constants),
+        other => Err(format!("unsupported Rust wire type {}", other.to_token_stream_string())),
+    }
+}
+
+fn one_type_argument(segment: &syn::PathSegment) -> Result<&Type> {
+    let syn::PathArguments::AngleBracketed(args) = &segment.arguments else { return Err(format!("{} requires type arguments", segment.ident)); };
+    if args.args.len() != 1 { return Err(format!("{} requires one type argument", segment.ident)); }
+    match args.args.first().unwrap() {
+        syn::GenericArgument::Type(ty) => Ok(ty),
+        _ => Err(format!("{} argument is not a type", segment.ident)),
+    }
+}
+
+fn type_arguments(segment: &syn::PathSegment) -> Result<Vec<syn::GenericArgument>> {
+    let syn::PathArguments::AngleBracketed(args) = &segment.arguments else { return Err(format!("{} requires type arguments", segment.ident)); };
+    Ok(args.args.iter().cloned().collect())
+}
+
+trait ToTokenString {
+    fn to_token_stream_string(&self) -> String;
+}
+
+impl ToTokenString for Type {
+    fn to_token_stream_string(&self) -> String { quote_type(self) }
+}
+
+fn quote_type(ty: &Type) -> String {
+    match ty {
+        Type::Path(path) => path.path.segments.iter().map(|segment| segment.ident.to_string()).collect::<Vec<_>>().join("::"),
+        Type::Array(array) => format!("[{}; ...]", quote_type(&array.elem)),
+        Type::Tuple(tuple) => format!("({})", tuple.elems.iter().map(quote_type).collect::<Vec<_>>().join(",")),
+        _ => "unsupported type syntax".into(),
+    }
+}
+
+fn is_option(ty: &Type) -> bool {
+    matches!(ty, Type::Path(path) if path.path.segments.last().is_some_and(|segment| segment.ident == "Option"))
+}
+
+fn field_required(field: &WireField, attrs: &SerdeAttrs) -> bool {
+    !attrs.default && !field.attrs.default && !is_option(&field.ty)
+}
+
+fn wire_field_name(field: &WireField, rename_all: Option<&str>) -> Result<String> {
+    let name = field.name.as_ref().ok_or("wire field is missing its Rust name")?;
+    Ok(field.attrs.rename.clone().unwrap_or_else(|| rename(name, rename_all).unwrap_or_else(|| name.clone())))
+}
+
+fn eval_usize(expr: &Expr, constants: &BTreeMap<String, Expr>) -> Result<usize> {
+    let value = eval_integer(expr, constants)?;
+    usize::try_from(value).map_err(|_| "const expression is outside usize".into())
+}
+
+fn eval_integer(expr: &Expr, constants: &BTreeMap<String, Expr>) -> Result<i128> {
+    match expr {
+        Expr::Lit(literal) => match &literal.lit {
+            syn::Lit::Int(value) => value.base10_parse::<i128>().map_err(|error| error.to_string()),
+            _ => Err("const expression is not an integer".into()),
+        },
+        Expr::Path(path) => {
+            let name = path.path.segments.last().ok_or("empty const path")?.ident.to_string();
+            let value = constants.get(&name).ok_or_else(|| format!("unresolved integer constant {name}"))?;
+            eval_integer(value, constants)
+        }
+        Expr::Binary(binary) => {
+            let left = eval_integer(&binary.left, constants)?;
+            let right = eval_integer(&binary.right, constants)?;
+            match binary.op {
+                syn::BinOp::Add(_) => left.checked_add(right),
+                syn::BinOp::Sub(_) => left.checked_sub(right),
+                syn::BinOp::Mul(_) => left.checked_mul(right),
+                syn::BinOp::Div(_) => left.checked_div(right),
+                _ => None,
+            }.ok_or_else(|| "unsupported or overflowing const expression".into())
+        }
+        Expr::Group(group) => eval_integer(&group.expr, constants),
+        Expr::Paren(paren) => eval_integer(&paren.expr, constants),
+        _ => Err("unsupported const expression".into()),
+    }
+}
+
+fn rename(value: &str, rule: Option<&str>) -> Option<String> {
+    match rule {
+        None => Some(value.into()),
+        Some("kebab-case") => {
+            let mut output = String::new();
+            for (index, character) in value.chars().enumerate() {
+                if character == '_' {
+                    output.push('-');
+                } else {
+                    if character.is_ascii_uppercase() && index > 0 { output.push('-'); }
+                    output.extend(character.to_lowercase());
+                }
+            }
+            Some(output)
+        }
+        Some(_) => None,
+    }
+}
+
+fn render_type(output: &mut String, definition: &Definition, definitions: &BTreeMap<String, Definition>, constants: &BTreeMap<String, Expr>) -> Result<()> {
+    match &definition.kind {
+        DefinitionKind::Struct { fields, style } => {
+            if matches!(style, Style::Unit) {
+                output.push_str(&format!("export type {} = null;\n\n", definition.name));
+            } else if definition.attrs.transparent || matches!(style, Style::Newtype) {
+                if definition.name == "Digest" {
+                    output.push_str(&format!("export type {} = string & {{ readonly [wireBrand]: \"{}\" }};\n\n", definition.name, definition.name));
+                } else if definition.name == "Permille" || definition.name == "Signed" || is_id_type(&definition.name) || definition.name == "AuthorityGeneration" || definition.name == "SimTime" {
+                    output.push_str(&format!("export type {} = number & {{ readonly [wireBrand]: \"{}\" }};\n\n", definition.name, definition.name));
+                } else {
+                    if fields.len() != 1 { return Err(format!("unsupported transparent type {}", definition.name)); }
+                    let inner = type_to_ts(&fields[0].ty, definitions, constants)?;
+                    output.push_str(&format!("export type {} = {};\n\n", definition.name, inner));
+                }
+            } else if matches!(style, Style::Tuple) {
+                let items = fields.iter().map(|field| type_to_ts(&field.ty, definitions, constants)).collect::<Result<Vec<_>>>()?;
+                output.push_str(&format!("export type {} = readonly [{}];\n\n", definition.name, items.join(", ")));
+            } else {
+                output.push_str(&format!("export interface {} {{\n", definition.name));
+                for field in fields {
+                    let wire_name = wire_field_name(field, definition.attrs.rename_all.as_deref())?;
+                    let optional = !field_required(field, &definition.attrs);
+                    let value_type = field_type_to_ts(field, definitions, constants)?;
+                    let suffix = if optional { "?" } else { "" };
+                    output.push_str(&format!("  readonly {}{suffix}: {value_type};\n", ts_string(&wire_name)));
+                }
+                output.push_str("}\n\n");
+            }
+        }
+        DefinitionKind::Enum { variants } => {
+            let mut options = Vec::new();
+            for variant in variants {
+                let name = variant.attrs.rename.clone().unwrap_or_else(|| rename(&variant.name, definition.attrs.rename_all.as_deref()).unwrap_or_else(|| variant.name.clone()));
+                match variant.style {
+                    Style::Unit => options.push(ts_string(&name)),
+                    Style::Newtype => options.push(format!("{{ readonly {}: {} }}", ts_string(&name), type_to_ts(&variant.fields[0].ty, definitions, constants)?)),
+                    Style::Tuple => {
+                        let items = variant.fields.iter().map(|field| type_to_ts(&field.ty, definitions, constants)).collect::<Result<Vec<_>>>()?;
+                        options.push(format!("{{ readonly {}: readonly [{}] }}", ts_string(&name), items.join(", ")));
+                    }
+                    Style::Named => {
+                        let fields = variant.fields.iter().map(|field| {
+                            let wire_field = wire_field_name(field, variant.attrs.rename_all.as_deref())?;
+                            let optional = !field_required(field, &SerdeAttrs::default());
+                            let suffix = if optional { "?" } else { "" };
+                            Ok(format!("readonly {}{suffix}: {}", ts_string(&wire_field), field_type_to_ts(field, definitions, constants)?))
+                        }).collect::<Result<Vec<_>>>()?;
+                        options.push(format!("{{ readonly {}: {{ {} }} }}", ts_string(&name), fields.join("; ")));
+                    }
+                }
+            }
+            output.push_str(&format!("export type {} = {};\n\n", definition.name, options.join(" | ")));
+        }
+    }
+    Ok(())
+}
+
+fn type_to_ts(ty: &Type, definitions: &BTreeMap<String, Definition>, constants: &BTreeMap<String, Expr>) -> Result<String> {
+    match ty {
+        Type::Path(path) => {
+            let segment = path.path.segments.last().ok_or("empty TypeScript type path")?;
+            let name = segment.ident.to_string();
+            match name.as_str() {
+                "bool" => Ok("boolean".into()),
+                "String" | "str" => Ok("string".into()),
+                "u8" | "u16" | "u32" | "i8" | "i16" | "i32" => Ok("number".into()),
+                "Option" => Ok(format!("{} | null", type_to_ts(one_type_argument(segment)?, definitions, constants)?)),
+                "Vec" => Ok(format!("ReadonlyArray<{}>", type_to_ts(one_type_argument(segment)?, definitions, constants)?)),
+                "FixedVec" => {
+                    let args = type_arguments(segment)?;
+                    if args.len() != 2 { return Err("FixedVec requires element type and capacity".into()); }
+                    let inner = match &args[0] { syn::GenericArgument::Type(ty) => type_to_ts(ty, definitions, constants)?, _ => return Err("FixedVec element is not a type".into()) };
+                    Ok(format!("ReadonlyArray<{inner}>"))
+                }
+                "Result" => {
+                    let (success, error) = result_arguments(ty)?;
+                    Ok(format!("{{ readonly Ok: {} }} | {{ readonly Err: {} }}", type_to_ts(success, definitions, constants)?, type_to_ts(error, definitions, constants)?))
+                }
+                "u64" | "i64" | "usize" | "isize" | "f32" | "f64" => Err(format!("unsupported TypeScript scalar {name}")),
+                _ => {
+                    if !definitions.contains_key(&name) { return Err(format!("unresolved TypeScript wire type {name}")); }
+                    Ok(name)
+                }
+            }
+        }
+        Type::Array(array) => {
+            let capacity = eval_usize(&array.len, constants)?;
+            let inner = type_to_ts(&array.elem, definitions, constants)?;
+            Ok(format!("readonly [{}]", vec![inner; capacity].join(", ")))
+        }
+        Type::Tuple(tuple) => Ok(format!("readonly [{}]", tuple.elems.iter().map(|ty| type_to_ts(ty, definitions, constants)).collect::<Result<Vec<_>>>()?.join(", "))),
+        Type::Group(group) => type_to_ts(&group.elem, definitions, constants),
+        other => Err(format!("unsupported TypeScript wire type {}", other.to_token_stream_string())),
+    }
+}
+
+fn is_id_type(name: &str) -> bool {
+    name.ends_with("Id")
+}
+
+fn ts_string(value: &str) -> String {
+    let mut output = String::from("\"");
+    for character in value.chars() {
+        match character {
+            '\"' => output.push_str("\\\""),
+            '\\' => output.push_str("\\\\"),
+            '\n' => output.push_str("\\n"),
+            '\r' => output.push_str("\\r"),
+            '\t' => output.push_str("\\t"),
+            '\u{08}' => output.push_str("\\b"),
+            '\u{0c}' => output.push_str("\\f"),
+            character if character < ' ' => output.push_str(&format!("\\u{:04x}", u32::from(character))),
+            character => output.push(character),
+        }
+    }
+    output.push('\"');
+    output
+}
+
+fn field_type_to_ts(field: &WireField, definitions: &BTreeMap<String, Definition>, constants: &BTreeMap<String, Expr>) -> Result<String> {
+    if field.attrs.with.as_deref() == Some("outcome_result") {
+        let (success, error) = result_arguments(&field.ty)?;
+        Ok(format!("{{ readonly ok: {} }} | {{ readonly err: {} }}", type_to_ts(success, definitions, constants)?, type_to_ts(error, definitions, constants)?))
+    } else {
+        type_to_ts(&field.ty, definitions, constants)
+    }
+}
+
+fn schema_to_ts(schema: &Schema) -> String {
+    match schema {
+        Schema::Boolean => "{ kind: \"boolean\" }".into(),
+        Schema::Null => "{ kind: \"null\" }".into(),
+        Schema::String => "{ kind: \"string\" }".into(),
+        Schema::Integer { min, max } => format!("{{ kind: \"integer\", minimum: {min}, maximum: {max} }}"),
+        Schema::SignedInteger { min, max } => format!("{{ kind: \"integer\", minimum: {min}, maximum: {max} }}"),
+        Schema::Reference(name) => format!("{{ kind: \"reference\", name: \"{name}\" }}"),
+        Schema::Nullable(inner) => format!("{{ kind: \"nullable\", value: {} }}", schema_to_ts(inner)),
+        Schema::Array { item, max, exact } => {
+            let mut fields = vec![format!("kind: \"array\""), format!("items: {}", schema_to_ts(item))];
+            if let Some(max) = max { fields.push(format!("maximumItems: {max}")); }
+            if let Some(exact) = exact { fields.push(format!("exactItems: {exact}")); }
+            format!("{{ {} }}", fields.join(", "))
+        }
+        Schema::Tuple(items) => format!("{{ kind: \"tuple\", items: [{}] }}", items.iter().map(schema_to_ts).collect::<Vec<_>>().join(", ")),
+        Schema::Object { fields, deny_unknown_fields } => {
+            let fields = fields.iter().map(|(name, required, schema)| format!("{{ name: {}, required: {required}, schema: {} }}", ts_string(name), schema_to_ts(schema))).collect::<Vec<_>>();
+            format!("{{ kind: \"object\", fields: [{}], denyUnknownFields: {deny_unknown_fields} }}", fields.join(", "))
+        }
+        Schema::Enum { variants, deny_unknown_fields } => {
+            let variants = variants.iter().map(|(name, schema)| format!("{{ name: {}, shape: {} }}", ts_string(name), schema_variant_to_ts(schema))).collect::<Vec<_>>();
+            format!("{{ kind: \"enum\", variants: [{}], denyUnknownFields: {deny_unknown_fields} }}", variants.join(", "))
+        }
+        Schema::Digest => "{ kind: \"digest\" }".into(),
+        Schema::Permille => "{ kind: \"integer\", minimum: 0, maximum: 1000 }".into(),
+        Schema::BoundedSigned => "{ kind: \"integer\", minimum: -1000, maximum: 1000 }".into(),
+        Schema::SimInstant { fields } => {
+            let fields = fields.iter().map(|(name, required, schema)| format!("{{ name: {}, required: {required}, schema: {} }}", ts_string(name), schema_to_ts(schema))).collect::<Vec<_>>();
+            format!("{{ kind: \"simInstant\", fields: [{}] }}", fields.join(", "))
+        }
+        Schema::OutcomeResult { success, error, lowercase } => {
+            let (ok, err) = if *lowercase { ("ok", "err") } else { ("Ok", "Err") };
+            format!("{{ kind: \"enum\", variants: [{{ name: \"{ok}\", shape: {{ kind: \"newtype\", value: {} }} }}, {{ name: \"{err}\", shape: {{ kind: \"newtype\", value: {} }} }}], denyUnknownFields: true }}", schema_to_ts(success), schema_to_ts(error))
+        }
+    }
+}
+
+fn schema_references(schema: &Schema, output: &mut BTreeSet<String>) {
+    match schema {
+        Schema::Reference(name) => { output.insert(name.clone()); }
+        Schema::Nullable(inner) => schema_references(inner, output),
+        Schema::Array { item, .. } => schema_references(item, output),
+        Schema::Tuple(items) => items.iter().for_each(|item| schema_references(item, output)),
+        Schema::Object { fields, .. } => fields.iter().for_each(|(_, _, schema)| schema_references(schema, output)),
+        Schema::Enum { variants, .. } => variants.iter().for_each(|(_, variant)| match variant {
+            SchemaVariant::Unit => {}
+            SchemaVariant::Newtype(inner) => schema_references(inner, output),
+            SchemaVariant::Tuple(items) => items.iter().for_each(|item| schema_references(item, output)),
+            SchemaVariant::Object { fields, .. } => fields.iter().for_each(|(_, _, schema)| schema_references(schema, output)),
+        }),
+        Schema::OutcomeResult { success, error, .. } => {
+            schema_references(success, output);
+            schema_references(error, output);
+        }
+        Schema::SimInstant { fields } => fields.iter().for_each(|(_, _, schema)| schema_references(schema, output)),
+        Schema::Null | Schema::Boolean | Schema::String | Schema::Integer { .. } | Schema::SignedInteger { .. } |
+        Schema::Digest | Schema::Permille | Schema::BoundedSigned => {}
+    }
+}
+
+fn schema_variant_to_ts(schema: &SchemaVariant) -> String {
+    match schema {
+        SchemaVariant::Unit => "{ kind: \"unit\" }".into(),
+        SchemaVariant::Newtype(inner) => format!("{{ kind: \"newtype\", value: {} }}", schema_to_ts(inner)),
+        SchemaVariant::Tuple(items) => format!("{{ kind: \"tuple\", items: [{}] }}", items.iter().map(schema_to_ts).collect::<Vec<_>>().join(", ")),
+        SchemaVariant::Object { fields, deny_unknown_fields } => {
+            let fields = fields.iter().map(|(name, required, schema)| format!("{{ name: {}, required: {required}, schema: {} }}", ts_string(name), schema_to_ts(schema))).collect::<Vec<_>>();
+            format!("{{ kind: \"object\", fields: [{}], denyUnknownFields: {deny_unknown_fields} }}", fields.join(", "))
+        }
+    }
+}
+
