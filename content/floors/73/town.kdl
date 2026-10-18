@@ -1,0 +1,148 @@
+pack "world"
+
+floor-life "73" {
+    weather "clear" 340
+    weather "overcast" 260
+    weather "fog" 230
+    weather "heat" 110
+    weather "rain" 60
+    weather-note "The light comes low and white along the Mouth Flat and green through the leaves of the stand, and a second time from below, off the water, so that the underside of every leaf shakes with a net of bright lines at the rise and hangs dull at the ebb. The air of the night is cold and the water is warm, so a fog stands on the creeks in the small hours and goes with the first sun. Rain falls only at the core, where the roof round the Throat glistens and drips on the Apron and the Returning Pool, and the one sound of the floor, the dry crackle of snapping shrimp in the mud of every bank, does not stop by day or night."
+    scarce "wood"
+}
+
+location "Senumdi" {
+    kind "town"
+    safe #true
+    level-min 85
+    level-max 85
+    inn-price 37149
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+    tavern-session 660 780
+    tavern-session 1080 1200
+    tavern-session 1200 1320
+}
+
+location "Khorthal" {
+    kind "village"
+    safe #true
+    level-min 85
+    level-max 85
+    inn-price 37149
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+    tavern-session 720 780
+    tavern-session 1110 1260
+}
+
+edge "floor-73-stair" {
+    from "Tapping Gallery"
+    to "Senumdi"
+    minutes 10
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-73-bank-road" {
+    from "Senumdi"
+    to "Khorthal"
+    minutes 200
+    hidden #false
+    encounter-rate 0
+}
+
+town "Senumdi" {
+    tavern "The Toddy Landing"
+    describe "A platform at the head of the Smoke Row where the sap boats come in at dusk, roofed in thatch and open on the creek side, with a clay hearth at one end and a row of gourds along the rail. It serves palm toddy, thin honey beer and hot fish broth, and the first cup a stranger drinks there is paid for by whoever came in before him."
+    house-dish "Prawns in Arrowhead Leaf"
+    house-drink "Palm Toddy"
+    kitchen-fee 8
+    market-day 3
+    grocer-lacks "Cream"
+    grocer-lacks "Butter"
+    grocer-lacks "Milk"
+}
+
+town "Khorthal" {
+    tavern "The Head Drum Shed"
+    describe "A thatched shed at the Apron's edge beside the Head Drum, with a clay hearth at the back where the drummer's household keeps a pot of fish broth hot, and a bench along the stone lip that is dry when everything else is wet. It is the nearest roof to the holes of the Apron, and the first to hear them blow."
+    house-dish "Shrimp Paste on Pod Bread"
+    house-drink "Hot Fish Broth"
+    kitchen-fee 8
+    market-day 6
+    grocer-lacks "Cream"
+    grocer-lacks "Butter"
+    grocer-lacks "Milk"
+}
+
+vendor "senumdi-tavern" {
+    location "Senumdi"
+    smith #false
+    stock "Palm Toddy" price=6300
+    stock "Thin Honey Beer" price=6600
+    stock "Hot Fish Broth" price=1160
+}
+
+vendor "senumdi-grocer" {
+    location "Senumdi"
+    smith #false
+    stock "Flour" price=104
+    stock "Salt" price=208
+    stock "Raft Spinach Seed" price=5
+    stock "Raft Bean Seed" price=5
+    stock "Arrowhead Tuber Sets" price=7
+    stock "Hoops and Hinges" price=180
+    stock "Straight Seams" price=180
+    stock "The Joiner's Rule" price=220
+    stock "The Common Pot" price=150
+    stock "Small Beer and Better" price=200
+    stock "On Keeping House" price=60
+}
+
+vendor "senumdi-smith" {
+    location "Senumdi"
+    smith #true
+}
+
+vendor "senumdi-armorer" {
+    location "Senumdi"
+    smith #false
+}
+
+vendor "senumdi-general" {
+    location "Senumdi"
+    smith #false
+    stock "Creek Honey Draught" price=111450
+    stock "Wire Snare" price=30
+    stock "Hunting Bow" price=140
+}
+
+vendor "senumdi-apothecary" {
+    location "Senumdi"
+    smith #false
+}
+
+vendor "khorthal-tavern" {
+    location "Khorthal"
+    smith #false
+    stock "Hot Fish Broth" price=1200
+    stock "Thin Honey Beer" price=6800
+}
+
+vendor "khorthal-grocer" {
+    location "Khorthal"
+    smith #false
+    stock "Flour" price=108
+    stock "Salt" price=216
+    stock "Raft Spinach Seed" price=5
+    stock "Raft Bean Seed" price=5
+    stock "Arrowhead Tuber Sets" price=7
+    stock "Hoops and Hinges" price=180
+    stock "Straight Seams" price=180
+    stock "The Joiner's Rule" price=220
+    stock "The Common Pot" price=150
+    stock "Small Beer and Better" price=200
+    stock "On Keeping House" price=60
+}

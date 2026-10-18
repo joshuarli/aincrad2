@@ -1,0 +1,692 @@
+{
+  "part": "floor-73-places",
+  "cards": [
+    {
+      "card": "level",
+      "id": "ebb-hall",
+      "name": "Ebb Hall",
+      "floor": 73,
+      "labyrinth": "ebb-hall",
+      "order": 1,
+      "level_min": 85,
+      "level_max": 86,
+      "stair_difficulty": 540,
+      "barred_by": "old-saltback",
+      "describe": "The open timber hall on the Drum House's stilts, awash at every rise, with the Low Drum hung from the middle beam and cells on all sides where spare skins and mallets are kept. Every wall wears the same grey line of silt at the height of a man's knee.",
+      "ground": [
+        "deep-water",
+        "narrow"
+      ],
+      "encounters": [
+        {
+          "monster": "upland-hound",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 35
+        },
+        {
+          "monster": "mangrove-crab",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 30
+        },
+        {
+          "monster": "tide-snake",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 35
+        }
+      ],
+      "encounters_per_hour": 2,
+      "chests": [],
+      "holds": "The way on is the doorway to the stone core, whose sill is a step higher than the rest, and the silt stops a hand short of it, clean as a line ruled."
+    },
+    {
+      "card": "level",
+      "id": "rise-hall",
+      "name": "Rise Hall",
+      "floor": 73,
+      "labyrinth": "ebb-hall",
+      "order": 2,
+      "level_min": 85,
+      "level_max": 86,
+      "stair_difficulty": 580,
+      "barred_by": null,
+      "describe": "A dry hall with the Middle Drum hung in a frame and small drums set in niches round the walls. The wet has slackened every skin on the level but one, and the slack skins give a thud under a knuckle.",
+      "ground": [
+        "dark",
+        "overlooked"
+      ],
+      "encounters": [
+        {
+          "monster": "lords-drummer",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 40
+        },
+        {
+          "monster": "upland-hound",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 30
+        },
+        {
+          "monster": "mangrove-crab",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 30
+        }
+      ],
+      "encounters_per_hour": 2,
+      "chests": [],
+      "holds": "The way on is the door beside the one drum whose skin is kept tight, set in the wall by the stone stair, which answers a knuckle with a clear note where the others only thud."
+    },
+    {
+      "card": "level",
+      "id": "boot-stair",
+      "name": "Boot Stair",
+      "floor": 73,
+      "labyrinth": "ebb-hall",
+      "order": 3,
+      "level_min": 85,
+      "level_max": 86,
+      "stair_difficulty": 620,
+      "barred_by": null,
+      "describe": "The narrow stone flights of the core between the Rise Hall and the top of the House, worn deep in the middle of every tread by feet that wear boots, with a small square-framed drum set in the wall at each landing and a door beside it. The silt of the creeks does not climb this far.",
+      "ground": [
+        "narrow",
+        "heights"
+      ],
+      "encounters": [
+        {
+          "monster": "lords-drummer",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 45
+        },
+        {
+          "monster": "upland-hound",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 35
+        },
+        {
+          "monster": "creek-tiger",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 20
+        }
+      ],
+      "encounters_per_hour": 2,
+      "chests": [],
+      "holds": "The way on is the landing whose door has been used: its latch is bright where hands have worn it, and the dust of the others lies unbroken on theirs."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "mouth-flat",
+      "ground": [
+        "open",
+        "loose-footing"
+      ],
+      "note": "The mud is smooth as slate and takes a boot to the ankle where it is firm and to the thigh where it is not, with grey pegs that go through a boot standing all over it; there is no cover on the flat but the pegs and the low light that throws their shadows a stride long."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "bank-walk",
+      "ground": [
+        "narrow",
+        "overlooked"
+      ],
+      "note": "The planks are a body wide with a rail on the water side only, laid with a finger's gap between each, and the stilt roots arch over them close enough to touch; a fighter driven back from the planks goes into the creek or onto a root, and nothing on the walk is out of sight of the roofs of the arches."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "back-creeks",
+      "ground": [
+        "wooded",
+        "deep-water",
+        "dark"
+      ],
+      "note": "The lanes are green water between close roots, with leaf litter in drifts that hides which is mud and which is root, and the canopy lets the light down green and the water throws it back from underneath; a skiff can barely turn in them."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "returning-pool",
+      "ground": [
+        "open",
+        "deep-water",
+        "loose-footing"
+      ],
+      "note": "The pool is open water to the middle and soft mud at its edges, brown and warm, and at the ebb it is soft mud to the knee with a few channels cut in it; a footprint in the floor of it holds for a day."
+    },
+    {
+      "card": "creature-kinds",
+      "floor": 73,
+      "of": [
+        {
+          "creature": "creek-crocodile",
+          "kinds": [
+            "lizard"
+          ]
+        },
+        {
+          "creature": "creek-tiger",
+          "kinds": [
+            "beast"
+          ]
+        },
+        {
+          "creature": "net-fisher",
+          "kinds": [
+            "humanoid"
+          ]
+        },
+        {
+          "creature": "creek-spearman",
+          "kinds": [
+            "humanoid"
+          ]
+        },
+        {
+          "creature": "tide-snake",
+          "kinds": [
+            "serpent"
+          ]
+        },
+        {
+          "creature": "mangrove-crab",
+          "kinds": [
+            "turtle"
+          ]
+        },
+        {
+          "creature": "lords-drummer",
+          "kinds": [
+            "humanoid"
+          ]
+        },
+        {
+          "creature": "upland-hound",
+          "kinds": [
+            "beast"
+          ]
+        },
+        {
+          "creature": "old-saltback",
+          "kinds": [
+            "lizard"
+          ]
+        },
+        {
+          "creature": "the-drum-tiger",
+          "kinds": [
+            "beast"
+          ]
+        }
+      ]
+    },
+    {
+      "card": "remedy",
+      "id": "smoked-fish-broth",
+      "name": "Smoked Fish Broth",
+      "floor": 73,
+      "rarity": "common",
+      "kind": "slow-draught",
+      "describe": "Fish from the smokehouses simmered down to a hot clear broth and carried in a gourd stopped with a plug of palm fibre, sipped by someone who has been mauled or dragged and has to go on. It mends the body slowly, over a long time, and leaves venom and open cuts to other remedies.",
+      "heals": 5290,
+      "over_ticks": 2400,
+      "treats": null,
+      "gives": null,
+      "lasts_ticks": null,
+      "price": 89600,
+      "sold_by": [
+        "senumdi-apothecary"
+      ],
+      "making": {
+        "craft": "mixing",
+        "station": "kitchen",
+        "difficulty": 440,
+        "minutes": 70,
+        "makes_qty": 2,
+        "ingredients": [
+          {
+            "id": null,
+            "group": "fish",
+            "qty": 2
+          },
+          {
+            "id": null,
+            "group": "greens",
+            "qty": 1
+          }
+        ],
+        "fuel": [
+          {
+            "stock": "bone",
+            "amount": 1
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "remedy",
+      "id": "shrimp-paste-tonic",
+      "name": "Shrimp Paste Tonic",
+      "floor": 73,
+      "rarity": "common",
+      "kind": "tonic",
+      "describe": "A spoonful of the Paste Racks' dried shrimp thinned in warm creek water with a little of the Thatch Palm's sweet jelly and drunk against the cold of a plank at night. It clears the wind and sets the breath for the length of a long walk.",
+      "heals": null,
+      "over_ticks": null,
+      "treats": "winded",
+      "gives": "braced",
+      "lasts_ticks": 700,
+      "price": 111500,
+      "sold_by": [
+        "senumdi-apothecary"
+      ],
+      "making": {
+        "craft": "mixing",
+        "station": "kitchen",
+        "difficulty": 480,
+        "minutes": 80,
+        "makes_qty": 2,
+        "ingredients": [
+          {
+            "id": null,
+            "group": "fish",
+            "qty": 2
+          },
+          {
+            "id": null,
+            "group": "sweet",
+            "qty": 1
+          }
+        ],
+        "fuel": [
+          {
+            "stock": "bone",
+            "amount": 1
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "remedy",
+      "id": "creek-honey-dressing",
+      "name": "Creek Honey Dressing",
+      "floor": 73,
+      "rarity": "common",
+      "kind": "bandage",
+      "describe": "Dark honey of the Creek Mangrove blossom smeared thick on a plaited palm-fibre pad and tied down over a cut or a burn with a strip of monitor hide. Where it is laid the bleeding stops and the edges close; venom and breaks are none of its business.",
+      "heals": null,
+      "over_ticks": null,
+      "treats": "bleeding",
+      "gives": null,
+      "lasts_ticks": null,
+      "price": 78100,
+      "sold_by": [
+        "senumdi-apothecary"
+      ],
+      "making": {
+        "craft": "tailoring",
+        "station": "loom",
+        "difficulty": 420,
+        "minutes": 45,
+        "makes_qty": 2,
+        "ingredients": [
+          {
+            "id": null,
+            "group": "sweet",
+            "qty": 1
+          }
+        ],
+        "fuel": [
+          {
+            "stock": "hide",
+            "amount": 4
+          },
+          {
+            "stock": "fibre",
+            "amount": 3
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "remedy",
+      "id": "boiled-bark-antidote",
+      "name": "Boiled Bark Antidote",
+      "floor": 73,
+      "rarity": "common",
+      "kind": "antidote",
+      "describe": "The red liquor of the Bark Yards boiled down and cooled, taken by the cupful by anyone whose belly will not keep what it was given. It draws a poison out of the blood, and does nothing for a wound.",
+      "heals": null,
+      "over_ticks": null,
+      "treats": "poisoned",
+      "gives": null,
+      "lasts_ticks": 600,
+      "price": 132100,
+      "sold_by": [
+        "senumdi-apothecary"
+      ],
+      "making": {
+        "craft": "mixing",
+        "station": "still",
+        "difficulty": 500,
+        "minutes": 60,
+        "makes_qty": 2,
+        "ingredients": [
+          {
+            "id": null,
+            "group": "spice",
+            "qty": 2
+          },
+          {
+            "id": null,
+            "group": "greens",
+            "qty": 1
+          }
+        ],
+        "fuel": [
+          {
+            "stock": "bone",
+            "amount": 1
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "field-tool",
+      "id": "cone-soot-smoke-pot",
+      "name": "Cone-Soot Smoke Pot",
+      "floor": 73,
+      "rarity": "common",
+      "kind": "smoke-pot",
+      "describe": "Crushed fir cone and cone soot pressed round a live coal in a small clay pot, the stopper a plug of wet mud off the bank, such as the smokehouses use to get a fire going in a damp hut. Flung at a fighter it bursts and smoulders, and the black pitch-smoke of the cone leaves him unable to see.",
+      "puts": "smoke-blind",
+      "lasts_ticks": 450,
+      "price": 84500,
+      "sold_by": [
+        "senumdi-apothecary"
+      ],
+      "making": {
+        "craft": "mixing",
+        "station": "kitchen",
+        "difficulty": 400,
+        "minutes": 40,
+        "makes_qty": 2,
+        "ingredients": [],
+        "fuel": [
+          {
+            "stock": "fibre",
+            "amount": 5
+          }
+        ],
+        "parts": [
+          {
+            "id": "pot",
+            "qty": 1
+          }
+        ]
+      }
+    },
+    {
+      "card": "field-tool",
+      "id": "clay-weighted-cast-net",
+      "name": "Clay-Weighted Cast Net",
+      "floor": 73,
+      "rarity": "common",
+      "kind": "net",
+      "describe": "Palm-fibre twine knotted into a round net with a bead of fired clay at every point of its rim, the net a fisher spins out over the water from the end of a weir. Cast over a fighter it settles round his legs and he cannot lift them for a while.",
+      "puts": "netted",
+      "lasts_ticks": 220,
+      "price": 92000,
+      "sold_by": [
+        "senumdi-apothecary"
+      ],
+      "making": {
+        "craft": "tailoring",
+        "station": "loom",
+        "difficulty": 420,
+        "minutes": 60,
+        "makes_qty": 1,
+        "ingredients": [],
+        "fuel": [
+          {
+            "stock": "fibre",
+            "amount": 10
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "dwelling",
+      "id": "senumdi-flue-platform-room",
+      "name": "Flue Platform Room",
+      "floor": 73,
+      "zone": "senumdi",
+      "rung": "let-room",
+      "rent_weekly": 229700,
+      "price": null,
+      "beds": 2,
+      "comfort": 2,
+      "features": [],
+      "furnish_slots": 3,
+      "describe": "A sleeping platform built over the flue of one of the Smoke Row's huts, so that the boards are warm all night and the lodger sleeps in the smell of split fish and fir. The thatch comes down to the rail on the creek side.",
+      "drawback": "The flue under the boards is the Row's, and the lodger's hair and blankets smell of split fish and fir."
+    },
+    {
+      "card": "dwelling",
+      "id": "senumdi-crab-corner-room",
+      "name": "Crab Corner Room",
+      "floor": 73,
+      "zone": "senumdi",
+      "rung": "let-room",
+      "rent_weekly": 285100,
+      "price": null,
+      "beds": 2,
+      "comfort": 3,
+      "features": [
+        "view"
+      ],
+      "furnish_slots": 4,
+      "describe": "A room on the upper landing of the Stair Court, carried on the three mangrove stilts that hold the landing up, with a slit window that looks down the well of the court to the water on the steps. Crabs live in the corners of the court below.",
+      "drawback": "The lowest eight steps are under water at every rise, and the lodger hears the court fill and the crabs go up the walls."
+    },
+    {
+      "card": "dwelling",
+      "id": "senumdi-hood-rail-room",
+      "name": "Hood Rail Room",
+      "floor": 73,
+      "zone": "senumdi",
+      "rung": "let-room",
+      "rent_weekly": 363600,
+      "price": null,
+      "beds": 3,
+      "comfort": 3,
+      "features": [
+        "bench"
+      ],
+      "furnish_slots": 5,
+      "describe": "A room beside the Hood Rail with a bench along the wall where the spare hoods are brushed and re-hung, and a pole across the window with the day's hoods on it, each with its face painted on the back. The paint dries on the sill in strips.",
+      "drawback": "The room is the first the hood-lender passes with a stranger in tow, and the pole outside the window rattles at each arrival."
+    },
+    {
+      "card": "dwelling",
+      "id": "senumdi-paste-rack-loft",
+      "name": "Paste Rack Loft",
+      "floor": 73,
+      "zone": "senumdi",
+      "rung": "let-room",
+      "rent_weekly": 468000,
+      "price": null,
+      "beds": 3,
+      "comfort": 4,
+      "features": [
+        "bench",
+        "view"
+      ],
+      "furnish_slots": 5,
+      "describe": "A loft over the Paste Racks, with a long bench worn smooth where the paste shrimp are sorted and a window onto the mats of palm laid out to dry at the ebb. The whole room smells of the sun on shrimp.",
+      "drawback": "The mats are gathered in at the rise with a clatter of poles, and the loft is open to the smell and the flies from first light."
+    },
+    {
+      "card": "dwelling",
+      "id": "senumdi-six-stilt-house",
+      "name": "Six-Stilt House",
+      "floor": 73,
+      "zone": "senumdi",
+      "rung": "lease",
+      "rent_weekly": 1520000,
+      "price": null,
+      "beds": 6,
+      "comfort": 3,
+      "features": [
+        "kitchen",
+        "dock",
+        "bench"
+      ],
+      "furnish_slots": 7,
+      "describe": "A house on six stilts with a floor of split mangrove poles, walls of thatch and a clay tray on the floor for a cone fire, with a dock built out from the back for a skiff and a hood on a hook by the door. A collar of beaten steel scoured bright circles every stilt.",
+      "drawback": "The walk in front of the house is the household's to lay, and a plank that goes soft must be replaced before the next rise."
+    },
+    {
+      "card": "dwelling",
+      "id": "senumdi-smoke-row-house",
+      "name": "Smoke Row House",
+      "floor": 73,
+      "zone": "senumdi",
+      "rung": "lease",
+      "rent_weekly": 1680000,
+      "price": null,
+      "beds": 5,
+      "comfort": 3,
+      "features": [
+        "kitchen",
+        "larder",
+        "curing-rack",
+        "shopfront"
+      ],
+      "furnish_slots": 7,
+      "describe": "A smokehouse and the dwelling built against it, with a rack in the roof over a cone fire, a counter at the door for the sale of split fish and shrimp paste, and a larder at the back where the salted fish keep. The house is at the head of the Row, to leeward of the usual wind.",
+      "drawback": "The rack in the roof hangs over a cone fire, and the smoke of it does not leave the rooms below."
+    },
+    {
+      "card": "dwelling",
+      "id": "khorthal-lime-wedged-room",
+      "name": "Lime-Wedged Room",
+      "floor": 73,
+      "zone": "khorthal",
+      "rung": "let-room",
+      "rent_weekly": 226700,
+      "price": null,
+      "beds": 2,
+      "comfort": 2,
+      "features": [],
+      "furnish_slots": 3,
+      "describe": "A room on stilts wedged into the cracks of the Apron with lime, so that the floor does not move when the Throat gives. It is the nearest bed to the rock on the floor.",
+      "drawback": "The water roars on the Apron for an hour at the give, and the lodger lies and feels the stilts hum."
+    },
+    {
+      "card": "dwelling",
+      "id": "khorthal-spray-platform-room",
+      "name": "Spray Platform Room",
+      "floor": 73,
+      "zone": "khorthal",
+      "rung": "let-room",
+      "rent_weekly": 280700,
+      "price": null,
+      "beds": 2,
+      "comfort": 3,
+      "features": [
+        "view"
+      ],
+      "furnish_slots": 4,
+      "describe": "A room on a platform above the spray, with a window that looks along the Apron to the Throat and its hung teeth of pale stone. The wall is damp and the sill is cold, with the breath of the holes coming through the floor.",
+      "drawback": "The holes blow out a cold wind before every give, and the lodger is woken by it at the middle of the morning and the middle of the evening."
+    },
+    {
+      "card": "dwelling",
+      "id": "khorthal-head-drum-loft",
+      "name": "Head Drum Loft",
+      "floor": 73,
+      "zone": "khorthal",
+      "rung": "let-room",
+      "rent_weekly": 357700,
+      "price": null,
+      "beds": 3,
+      "comfort": 3,
+      "features": [
+        "bench"
+      ],
+      "furnish_slots": 5,
+      "describe": "A loft under the thatch of the Head Drum, with a bench on which the drummer's household mends skins, and the great log drum itself standing in the floor below. The skin of the drum is monitor hide.",
+      "drawback": "The Head Drum is struck at every give, and the loft takes the stroke up through its floor."
+    },
+    {
+      "card": "dwelling",
+      "id": "khorthal-drummers-row-room",
+      "name": "Drummer's Row Room",
+      "floor": 73,
+      "zone": "khorthal",
+      "rung": "let-room",
+      "rent_weekly": 458000,
+      "price": null,
+      "beds": 3,
+      "comfort": 4,
+      "features": [
+        "bench",
+        "view"
+      ],
+      "furnish_slots": 5,
+      "describe": "A room at the end of the row of the households who keep the Head Drum, with a bench along the window and a view of the Apron's edge where the Tide Drummer sits with his ear to the holes. The posts are the best seated on the floor.",
+      "drawback": "The household keeps no list of its drummers, and the stroke of the Head Drum comes down the row from the next house."
+    },
+    {
+      "card": "dwelling",
+      "id": "khorthal-pool-landing-house",
+      "name": "Pool Landing House",
+      "floor": 73,
+      "zone": "khorthal",
+      "rung": "lease",
+      "rent_weekly": 1470000,
+      "price": null,
+      "beds": 6,
+      "comfort": 3,
+      "features": [
+        "kitchen",
+        "dock",
+        "cellar"
+      ],
+      "furnish_slots": 7,
+      "describe": "A house at the landing where the weirs below Khorthal end, with a kitchen over a clay hearth, a cellar sunk into the rock of the Apron's foot and a dock out over the Returning Pool. The stilts are wedged with lime.",
+      "drawback": "The pool is the crocodiles' at the rise, and the dock stands over their water."
+    },
+    {
+      "card": "dwelling",
+      "id": "khorthal-apron-flower-house",
+      "name": "Apron Flower House",
+      "floor": 73,
+      "zone": "khorthal",
+      "rung": "lease",
+      "rent_weekly": 1530000,
+      "price": null,
+      "beds": 5,
+      "comfort": 3,
+      "features": [
+        "kitchen",
+        "larder",
+        "curing-rack"
+      ],
+      "furnish_slots": 7,
+      "describe": "A house at the Apron's lip where the face-painters' flower grows in the cracks, with a kitchen, a larder cut into the rock and a rack under the eaves where split fish hang. The sap pouches hang drying from the beam.",
+      "drawback": "The flower opens in the hour after a give and shuts at the ebb, and the damp from the Apron is in every beam of the house."
+    }
+  ]
+}
