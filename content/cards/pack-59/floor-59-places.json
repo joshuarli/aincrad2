@@ -213,6 +213,12 @@
           ]
         },
         {
+          "creature": "form-hare",
+          "kinds": [
+            "beast"
+          ]
+        },
+        {
           "creature": "warren-swarm",
           "kinds": [
             "beast",
