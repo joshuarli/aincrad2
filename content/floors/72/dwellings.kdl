@@ -1,0 +1,78 @@
+pack "world"
+
+dwelling "The Settling-Jar Room" {
+    location "Dukhmalt"
+    rung "let-room"
+    rent-weekly 275400
+    beds 2
+    comfort 2
+    furnish-slots 3
+    describe "A one-room house of piled black stone in the lowest wall of the town, roofed with Thatch Grass in bundles, with the unglazed jar at its door where the Head-Race water stands a night until the silt lies in the bottom."
+    drawback "The room is one deep and the door is the only opening, and what the porters at the Charcoal Door say in the evening is said in the bed."
+}
+
+dwelling "The Bar Court Loft" {
+    location "Dukhmalt"
+    rung "let-room"
+    rent-weekly 371600
+    beds 2
+    comfort 3
+    feature "view"
+    furnish-slots 4
+    describe "A loft of casuarina poles over a charcoal store at the edge of the market, with a window on the Bar Court where black-sand steel is weighed in bars and the washers drag a lodestone through their sand."
+    drawback "The charcoal is weighed in baskets from first light, and the dust of it comes up between the poles into the bed."
+}
+
+dwelling "The Stack-Row House" {
+    location "Dukhmalt"
+    rung "lease"
+    rent-weekly 1871500
+    beds 5
+    comfort 3
+    feature "kitchen"
+    feature "bench"
+    feature "cellar"
+    furnish-slots 6
+    describe "A house of piled black stone beside the Row of Stacks, one room deep and five rooms long under a thatch of bundled grass, with a kitchen at the warm end, a bench by the door where the lodestone and the sand baskets stand, and a cellar cut into the grey ash below."
+    drawback "The household fires its stack in its turn, whatever the hour, and the house is up and the doors open for the smoke when the turn comes."
+}
+
+dwelling "The Stack-Side House" {
+    location "Dukhmalt"
+    rung "deed"
+    price 166950000
+    beds 5
+    comfort 5
+    feature "kitchen"
+    feature "cellar"
+    feature "bench"
+    feature "view"
+    furnish-slots 8
+    describe "The house of a smelting household on the bank above the Wash, with its own clay stack built against the back wall, a kitchen that cooks on the stack's warmth, a cellar dug into the cool ash under the floor, and a bench in the window that looks up the hill road to the High Bloomeries."
+    drawback "The stack backs on the best room, and a lodger who is not used to the sound of a bloom being broken out wakes at it."
+}
+
+dwelling "The Back-Way Room" {
+    location "Ozumdi"
+    rung "let-room"
+    rent-weekly 236800
+    beds 1
+    comfort 2
+    furnish-slots 3
+    describe "A single room in a house of black stone whose blank wall faces the Hill and whose door faces away from it, with a second door cut through the rear wall and left unbarred, as every house in the village has."
+    drawback "The back door is never shut, and a draught runs through the room from the lane to the terrace all night."
+}
+
+dwelling "The Fig-Wall House" {
+    location "Ozumdi"
+    rung "lease"
+    rent-weekly 1593300
+    beds 4
+    comfort 3
+    feature "kitchen"
+    feature "bench"
+    feature "cellar"
+    furnish-slots 6
+    describe "A house of the upper village under the Offering Ground's wall, where the Offering Figs split the stone, with a kitchen that steams taro cakes in plantain leaf, a cellar cut into the wet ash for the corms, and a bench by the back door."
+    drawback "The troop lives in the figs above, and the house is never without its noise or its droppings on the thatch."
+}
