@@ -1,0 +1,73 @@
+pack "world"
+
+// Imported from content cards.
+// How the remedies, field tools and plain gear that floor 76 gained are made, and the
+// pages that put each recipe in the floor's book of its craft.
+
+recipe "pitcher-wash-dressing" {
+    craft "tailoring"
+    station "loom"
+    tier "common"
+    makes "Pitcher Wash Dressing" qty=2
+    difficulty 400
+    minutes 45
+    fuel "fibre" 6
+    fuel "hide" 2
+}
+
+recipe "rosette-heart-posset" {
+    craft "mixing"
+    station "kitchen"
+    tier "common"
+    makes "Rosette Heart Posset" qty=2
+    difficulty 440
+    minutes 80
+    ingredient-of "greens" 1
+    ingredient-of "sweet" 1
+    fuel "bone" 2
+}
+
+recipe "heath-leaf-decoction" {
+    craft "mixing"
+    station "still"
+    tier "common"
+    makes "Heath Leaf Decoction" qty=2
+    difficulty 460
+    minutes 60
+    ingredient-of "spice" 2
+    fuel "bone" 1
+}
+
+recipe "honeyed-heath-cordial" {
+    craft "mixing"
+    station "kitchen"
+    tier "common"
+    makes "Honeyed Heath Cordial" qty=2
+    difficulty 500
+    minutes 70
+    ingredient-of "spice" 1
+    ingredient-of "sweet" 1
+    fuel "bone" 1
+}
+
+recipe "peat-smoke-jar" {
+    craft "mixing"
+    station "kitchen"
+    tier "common"
+    makes "Peat-Smoke Jar" qty=2
+    difficulty 400
+    minutes 40
+    fuel "fibre" 5
+    part "pot" 1
+}
+
+recipe "black-cord-throw-net" {
+    craft "tailoring"
+    station "loom"
+    tier "common"
+    makes "Black-Cord Throw Net" qty=1
+    difficulty 420
+    minutes 60
+    fuel "fibre" 10
+}
+
