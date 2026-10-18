@@ -1,0 +1,35 @@
+pack "world"
+
+game "Clearing Hare" {
+    location "The Sun Clearings"
+    meat "Field Hare"
+    stock 12
+    regrow 3
+    wariness 150
+    hide 1
+}
+
+game "Beech Roe" {
+    location "The Lords' Seat"
+    meat "Venison"
+    stock 9
+    regrow 2
+    wariness 360
+    hide 3
+    bone 2
+    season "autumn"
+    season "winter"
+    from-hour 4
+    to-hour 8
+}
+
+game "Wood Boar" {
+    location "The Beech Wood"
+    meat "Wild Pork"
+    stock 7
+    regrow 2
+    wariness 420
+    hide 3
+    bone 2
+    season "autumn"
+}

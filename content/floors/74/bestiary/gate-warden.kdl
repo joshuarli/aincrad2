@@ -70,7 +70,7 @@ battle {
         }
     }
 
-    // A pale keeper beside a barred gate does nothing until a hand is put to the bar, and then it brings the stone sword down in one slow blow that cracks armour. A bar lifted from the seat below with a rope has no hand on it. A broken sword arm gives up the hilt whole.
+    // Grit trickling from the sword arm of a pale keeper beside a barred gate is the slow blow coming: the stone sword rises and comes down through armour, and the shield is set square against anyone close. A broken sword arm gives up the hilt whole.
     species "gate-warden" body="statue" doctrine="warden" bulk=5000 tags="statue guardian" mirrors-monster="Gate Warden" {
         attribute "might" 19
         attribute "agility" 5

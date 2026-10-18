@@ -65,7 +65,7 @@ battle {
         }
     }
 
-    // A hound standing off with its head turned the wrong way is the one that waits; its mate takes a fighter by the sleeve and holds him, and does little harm doing it. A fighter held is cut down only if something comes for him. A broken head gives up the collar stud whole.
+    // A hound standing off with its head turned the wrong way is the one that waits; its mate takes a fighter by the sleeve and holds him, and does little harm doing it. A broken head gives up the collar stud whole.
     species "seat-hound" body="quadruped" doctrine="warden" bulk=800 tags="beast quadruped packhunter" mirrors-monster="Seat Hound" {
         attribute "might" 14
         attribute "agility" 16

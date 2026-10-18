@@ -1,0 +1,283 @@
+pack "world"
+
+item "Mouth Bullhead" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 12100
+    sell-price 12100
+}
+
+fish "Mouth Bullhead" {
+}
+
+item "Mouth Trout" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 52900
+    sell-price 52900
+}
+
+fish "Mouth Trout" {
+}
+
+item "Mast Chub" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 12700
+    sell-price 12700
+}
+
+fish "Mast Chub" {
+}
+
+item "Mast Grayling" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 13900
+    sell-price 13900
+}
+
+fish "Mast Grayling" {
+}
+
+item "Funnel Roach" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 11900
+    sell-price 11900
+}
+
+fish "Funnel Roach" {
+}
+
+item "Funnel Tench" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 13300
+    sell-price 13300
+}
+
+fish "Funnel Tench" {
+}
+
+item "The Hall Trout" {
+    rarity "epic"
+    kind "ingredient"
+    buy-price 1485600
+    sell-price 1485600
+}
+
+fish "The Hall Trout" {
+    named #true
+    strength 950
+    lore "Said to lie in the deepest of the nine Cold Mouths, where the breath of the cave is warm in winter, as long as a seat's step and with a dropped hearthstone in its belly; the water of the caves gives back a sound of something turning when the stones are dry, and nobody has landed it."
+}
+
+item "The Funnel Pike" {
+    rarity "epic"
+    kind "ingredient"
+    buy-price 1485600
+    sell-price 1485600
+}
+
+fish "The Funnel Pike" {
+    named #true
+    strength 950
+    lore "Said at the Funnel to be longer than a man, and to ride the draught down through the stone to the floor below and come back with it; the white rings on the sink's wall hold a mark higher than the pool has ever risen, and nobody has landed it."
+}
+
+water "The Cold Mouths" {
+    location "Kamdet"
+    describe "The nine low caves and springs at the foot of the pale bluff behind the Moot Floor, fished by line from the spring pools, still, clear and so cold that a hand held in the water is numb in a count of ten. The bullhead lies under the stones and the trout in the tail of the pool, and the caves breathe a steady dry draught that smells of wet stone."
+    stock-per-day 90
+    named-fish "The Hall Trout"
+    catch "Mouth Bullhead" weight=520 min-proficiency=0
+    catch "Mouth Trout" weight=479 min-proficiency=480
+    catch "The Hall Trout" weight=1 min-proficiency=950 from-hour=1 to-hour=5 weather="overcast" bait="Stone Larva Bait"
+}
+
+water "The Mast Water" {
+    location "The Beech Wood"
+    describe "The shallow stream that gathers from three runs below the Cold Mouths and crosses the Grove and the wood in a bed of pale gravel, losing a little to every sink it passes and full of drifting husks in the weeks the mast falls. The grayling holds the head of each run and the chub the slack under the banks."
+    stock-per-day 110
+    catch "Mast Chub" weight=520 min-proficiency=0
+    catch "Mast Grayling" weight=480 min-proficiency=350
+}
+
+water "The Funnel" {
+    location "The Sun Clearings"
+    describe "The sink in the grey pavement of the Low Wood where the Mast Water ends, forty paces across and as deep, with a pool at its foot that rises between the two draughts of the day and is drawn down in a hundred breaths. It is fished from the lip, by hook and by spear, in the hours between draughts; the tench lies in the mud of the pool's floor and the roach shoals over the neck."
+    stock-per-day 70
+    named-fish "The Funnel Pike"
+    catch "Funnel Roach" weight=520 min-proficiency=0 from-hour=11 to-hour=19
+    catch "Funnel Tench" weight=479 min-proficiency=450 from-hour=11 to-hour=19
+    catch "The Funnel Pike" weight=1 min-proficiency=950 from-hour=11 to-hour=13 weather="clear" bait="Pool Worm Bait"
+}
+
+battle {
+    cue "hall-trout-noses-the-larva-under-the-lip"
+    status "work-the-hall-trout-line-fouled" tags="work-mishap" { duration 180; lasting }
+    ability "work-the-hall-trout-phase-1" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="hall-trout-noses-the-larva-under-the-lip" specificity=1
+        telegraph at=12 cue="hall-trout-noses-the-larva-under-the-lip" specificity=2
+        telegraph at=24 cue="hall-trout-noses-the-larva-under-the-lip" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-give-line-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-the-hall-trout-line-fouled"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+
+    cue "hall-trout-runs-for-the-warm-breath"
+    status "work-the-hall-trout-line-snagged" tags="work-mishap" { duration 180; lasting }
+    ability "work-the-hall-trout-phase-2" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="hall-trout-runs-for-the-warm-breath" specificity=1
+        telegraph at=12 cue="hall-trout-runs-for-the-warm-breath" specificity=2
+        telegraph at=24 cue="hall-trout-runs-for-the-warm-breath" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-turn-the-fish-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-the-hall-trout-line-snagged"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+
+    cue "hall-trout-turns-in-the-cave-mouth"
+    status "work-the-hall-trout-hook-slipped" tags="work-mishap" { duration 180; lasting }
+    ability "work-the-hall-trout-phase-3" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="hall-trout-turns-in-the-cave-mouth" specificity=1
+        telegraph at=12 cue="hall-trout-turns-in-the-cave-mouth" specificity=2
+        telegraph at=24 cue="hall-trout-turns-in-the-cave-mouth" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-strike-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-the-hall-trout-hook-slipped"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+
+    species "work-the-hall-trout" body="humanoid" doctrine="idle" tags="work-challenge" {
+        attribute "agility" 10
+        attribute "endurance" 10
+        attribute "will" 10
+        attribute "perception" 10
+        gauges "work-quality" "heat" "moisture" "patience" "morale"
+        ability "work-the-hall-trout-phase-1"
+        ability "work-the-hall-trout-phase-2"
+        ability "work-the-hall-trout-phase-3"
+    }
+    work-bout "work-the-hall-trout" kind="line" title="The Hall Trout" worker="work-worker" challenge="work-the-hall-trout" quality="work-quality" finish-ticks=150 read-attribute="perception" read-base=8 read-skill=20 trained-at=500 fish="The Hall Trout" {
+        grades 30 50 70 90
+        phase "the trout nosing the larva under the lip of the deepest pool" ability="work-the-hall-trout-phase-1" response="work-give-line" cue="hall-trout-noses-the-larva-under-the-lip" mishap="work-the-hall-trout-line-fouled"
+        phase "the trout running for the warm breath of the cave" ability="work-the-hall-trout-phase-2" response="work-turn-the-fish" cue="hall-trout-runs-for-the-warm-breath" mishap="work-the-hall-trout-line-snagged"
+        phase "the long flank turning in the dark of the cave mouth" ability="work-the-hall-trout-phase-3" response="work-strike" cue="hall-trout-turns-in-the-cave-mouth" mishap="work-the-hall-trout-hook-slipped"
+    }
+
+    cue "funnel-pike-lies-still-over-the-neck"
+    status "work-the-funnel-pike-line-fouled" tags="work-mishap" { duration 180; lasting }
+    ability "work-the-funnel-pike-phase-1" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="funnel-pike-lies-still-over-the-neck" specificity=1
+        telegraph at=12 cue="funnel-pike-lies-still-over-the-neck" specificity=2
+        telegraph at=24 cue="funnel-pike-lies-still-over-the-neck" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-give-line-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-the-funnel-pike-line-fouled"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+
+    cue "funnel-pike-turns-with-the-pull"
+    status "work-the-funnel-pike-line-snagged" tags="work-mishap" { duration 180; lasting }
+    ability "work-the-funnel-pike-phase-2" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="funnel-pike-turns-with-the-pull" specificity=1
+        telegraph at=12 cue="funnel-pike-turns-with-the-pull" specificity=2
+        telegraph at=24 cue="funnel-pike-turns-with-the-pull" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-turn-the-fish-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-the-funnel-pike-line-snagged"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+
+    cue "funnel-pike-comes-up-through-the-lime"
+    status "work-the-funnel-pike-hook-slipped" tags="work-mishap" { duration 180; lasting }
+    ability "work-the-funnel-pike-phase-3" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="funnel-pike-comes-up-through-the-lime" specificity=1
+        telegraph at=12 cue="funnel-pike-comes-up-through-the-lime" specificity=2
+        telegraph at=24 cue="funnel-pike-comes-up-through-the-lime" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-strike-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-the-funnel-pike-hook-slipped"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+
+    species "work-the-funnel-pike" body="humanoid" doctrine="idle" tags="work-challenge" {
+        attribute "agility" 10
+        attribute "endurance" 10
+        attribute "will" 10
+        attribute "perception" 10
+        gauges "work-quality" "heat" "moisture" "patience" "morale"
+        ability "work-the-funnel-pike-phase-1"
+        ability "work-the-funnel-pike-phase-2"
+        ability "work-the-funnel-pike-phase-3"
+    }
+    work-bout "work-the-funnel-pike" kind="line" title="The Funnel Pike" worker="work-worker" challenge="work-the-funnel-pike" quality="work-quality" finish-ticks=150 read-attribute="perception" read-base=8 read-skill=20 trained-at=500 fish="The Funnel Pike" {
+        grades 30 50 70 90
+        phase "the pike lying still over the neck of the sink" ability="work-the-funnel-pike-phase-1" response="work-give-line" cue="funnel-pike-lies-still-over-the-neck" mishap="work-the-funnel-pike-line-fouled"
+        phase "the pike turning with the pull of the draught" ability="work-the-funnel-pike-phase-2" response="work-turn-the-fish" cue="funnel-pike-turns-with-the-pull" mishap="work-the-funnel-pike-line-snagged"
+        phase "the pike coming up through the lime-white water" ability="work-the-funnel-pike-phase-3" response="work-strike" cue="funnel-pike-comes-up-through-the-lime" mishap="work-the-funnel-pike-hook-slipped"
+    }
+}

@@ -7,6 +7,9 @@ floor-life "74" {
     weather "fog" 120
     weather "rain" 100
     weather-note "The cold of every night pools in the bowls and the frost lies in them until the middle of the morning, so that the Sun Clearings are white while the wood above them is already lit. The wind is the rim's: it combs the fir stands flat and leans them in, and it is gone before it reaches the Grove. The Cold Mouths breathe a steady dry draught that smells of wet stone, and the one sound of the floor is drums answering, a log drum at every village, seat and pit shed struck once when a stone leaves its pit and once in reply when it is set, thinner by night and never still."
+    tempering-key "The Old Mast Bear's Claw"
+    tempering-key "The Seat Lord's Bed-Stone Chip"
+    tempering-key "Gate Warden's Sword-Hilt"
 }
 
 location "Kamdet" {
@@ -88,6 +91,7 @@ vendor "kamdet-grocer" {
     smith #false
     stock "Flour" price=104
     stock "Salt" price=208
+    stock "Lowland Honey" price=2400
     stock "Grove Garlic Bulbs" price=7
     stock "Clearing Raspberry Canes" price=19
     stock "Clearing Turnip Seed" price=5
@@ -116,6 +120,14 @@ vendor "kamdet-general" {
     stock "Wire Snare" price=30
     stock "Hunting Bow" price=140
     stock "Boar Spear" price=160
+    stock "Stone Larva Bait" price=3570
+    stock "Pool Worm Bait" price=3500
+    stock "Beech and Fir" price=109200
+    stock "Slab and Steel" price=155900
+    stock "Bark and Quilt" price=109200
+    stock "The Slab Room Board" price=93600
+    stock "Pitch and Tip" price=109200
+    stock "The Cold Mouths, the Mast Water and the Funnel" price=62600
 }
 
 vendor "kamdet-apothecary" {
@@ -135,6 +147,7 @@ vendor "detmalt-grocer" {
     smith #false
     stock "Flour" price=108
     stock "Salt" price=216
+    stock "Lowland Honey" price=2520
     stock "Grove Garlic Bulbs" price=7
     stock "Clearing Turnip Seed" price=5
     stock "Hoops and Hinges" price=180
@@ -143,4 +156,46 @@ vendor "detmalt-grocer" {
     stock "The Common Pot" price=150
     stock "Small Beer and Better" price=200
     stock "On Keeping House" price=60
+}
+
+vista "The Lords' Seat at Noon" {
+    location "The Lords' Seat"
+    describe "At the rim the ground heaves into a knuckle of rock and a seat is cut in it for something much larger than a man, with a stair up its flank. Seated sideways with the legs hanging there is the sky in front and a long way down level cloud, and when the sitter turns the whole wood lies below, beech gold and fir black, the thin blue lines of the pit smokes going up from every village and the Noon Cut running through it as straight as a drawn line to the pale bluff at its far end."
+    best-at "noon"
+}
+
+vista "The Noon Cut from the Wood" {
+    location "The Beech Wood"
+    describe "Standing in the middle of the felled swathe at the height of the day, with the beeches in a wall on either hand and nothing growing in the line between them, the sun comes down on the bare ground in a strip forty paces wide, and at the end of it the pale bluff stands up with the slot of the high window dark in its face."
+    best-at "noon"
+}
+
+errand "cord-for-the-hock-poles" {
+    title "Cord for the Hock Poles"
+    giver "Kamdet"
+    summary "A ham is hung by the hock from a fir pole in the limewashed lofts over the Cold Mouths, and the cord and the hooks that hold it are the first things the draught and the salt take. The keeper of the lofts wants the ruff of the Seat Hounds plaited into new cord and the rivets of the Seat Wardens' halberds drawn for hooks, and pays in honey from below."
+    needs "Seat Hound Ruff" 8
+    needs "Halberd Rivet" 3
+    reward-ingredient "Lowland Honey"
+    reward-col 70800
+}
+
+errand "skins-for-the-funnel-drum" {
+    title "Skins for the Funnel Drum"
+    giver "Detmalt"
+    summary "A log drum of hollowed beech skinned in boar hide stands on the lip of the Funnel, and its drummer strikes it at the start of every draught though nothing answers. He wants hide for a new skin and the bristle to bind it, and gives a peg of the drum's own frame in return."
+    needs "Wet Apron Hide" 6
+    needs "Pitch-Daubed Bristle" 4
+    reward-key "Funnel Drum-Peg"
+    reward-col 74600
+}
+
+errand "spear-heads-for-the-villages" {
+    title "Spear-Heads for the Villages"
+    giver "Detmalt"
+    summary "The smith at the lowest step has iron enough for the lords' halberds and the pit tongs and none for the short spears of the villages, which are headed in bone. The headman of the village on the step above wants flakes and shafts to head a rack of them, and gives the book of the long-shafted work in return."
+    needs "Spear-Head Flake" 4
+    needs "Beech Spear-Shaft" 6
+    reward-book "Cone and Rod"
+    reward-col 77900
 }

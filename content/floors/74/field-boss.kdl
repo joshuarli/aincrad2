@@ -135,7 +135,7 @@ battle {
         }
     }
 
-    // A ring of rubbed bark on the biggest beech is where she stands. At the tree she rises and strikes down; hurt, she eats the mast and mends; drawn from the tree she comes on all fours at a run. A broken foreleg has the claw whole.
+    // A ring of rubbed bark on the biggest beech is where she stands. At the tree she rises and strikes down, and eats the mast to mend; hurt past half she comes on all fours at a run, with two Hearth Boars beside her. A broken foreleg has the claw whole.
     species "the-old-mast-bear" body="quadruped" doctrine="mob" bulk=4200 tags="beast quadruped boss fieldboss" {
         attribute "might" 20
         attribute "agility" 10

@@ -85,7 +85,7 @@
         "defense": 0
       },
       "lore": "A small narrow lizard-man in a hide apron wet to the knee, who carries a flat plate of the dark rock from a pit to a lord's seat in a leather sling at the end of a pole. He is the one thing on the Retainers' Road in a hurry, and the road is cleared for him by custom.",
-      "tell": "The hiss of a wet apron and a sling smoking are the bearer with the stone still hot; he swings it at the nearest fighter, a blow that burns and throws the man off his feet. Once it has cooled he is a slow small lizard-man with a pole. The hand that holds the pole gives up the sling whole when it is broken.",
+      "tell": "The hiss of a wet apron and a sling smoking are the bearer with the stone still hot; he swings it at the nearest fighter, a blow that burns and throws the man off his feet. Between swings he fights with the plain pole. The hand that holds the pole gives up the sling whole when it is broken.",
       "verbs": [
         "swung the stone into",
         "flailed at",
@@ -355,7 +355,7 @@
         "defense": 0
       },
       "lore": "A tall grey hound the lords keep at their seats, trained from the pup to hold quarry for a lizard-man and not to kill it. They are met in pairs, one at the sleeve and one standing off with its head turned along the road toward the nearest village.",
-      "tell": "A hound standing off with its head turned the wrong way is the one that waits; its mate takes a fighter by the sleeve and holds him, and does little harm doing it. A fighter held is cut down only if something comes for him. A broken head gives up the collar stud whole.",
+      "tell": "A hound standing off with its head turned the wrong way is the one that waits; its mate takes a fighter by the sleeve and holds him, and does little harm doing it. A broken head gives up the collar stud whole.",
       "verbs": [
         "held",
         "took by the sleeve",
@@ -532,7 +532,7 @@
         "defense": 0
       },
       "lore": "A bristled grey boar the shape of a barrel, fattened so long on mast and turnip tops that it cannot charge. The lords sleep against one in the cold months as against a stove, and the retainers daub its shoulder with black pitch in the seat's sign.",
-      "tell": "Steam off a bristled back on a cold morning is a Hearth Boar. It comes at a walk and leans, and a slash slides off the fat, so that only a deep thrust reaches anything, and a thrust that does makes it bleed. A broken tusk is given up whole.",
+      "tell": "Steam off a bristled back on a cold morning is a Hearth Boar. It comes at a walk and leans, and a slash slides off the fat, so that only a deep thrust reaches anything. A broken tusk is given up whole.",
       "verbs": [
         "leaned on",
         "shouldered",
@@ -621,7 +621,7 @@
         "defense": 0
       },
       "lore": "A golden eagle on a stone perch beside a lord's seat, in a hood of boar leather with a plume of grouse feather on the crown. The lords keep it for hares and unhood it in the field, and a hooded bird is blind and sits still.",
-      "tell": "A hooded eagle on a perch does nothing, and a party can walk past it. A blow that knocks the hood off sets it on the fighter who struck, a stoop at the head. A broken head gives up the hood whole.",
+      "tell": "A grouse plume trembling on a hood is the eagle about to stoop; it stoops at the head of a fighter and stuns him, and grips with its talons when it has missed. A broken head gives up the hood whole.",
       "verbs": [
         "stooped on",
         "struck at the head of",
@@ -709,7 +709,7 @@
         "defense": 0
       },
       "lore": "A keeper of white stone pitted fine with sand, with a stone sword at its side and a stone shield on its arm, carved for a niche in a gate on the floor above and strayed down. The retainers found it at the barred gate one morning and took it for part of the gate.",
-      "tell": "A pale keeper beside a barred gate does nothing until a hand is put to the bar, and then it brings the stone sword down in one slow blow that cracks armour. A bar lifted from the seat below with a rope has no hand on it. A broken sword arm gives up the hilt whole.",
+      "tell": "Grit trickling from the sword arm of a pale keeper beside a barred gate is the slow blow coming: the stone sword rises and comes down through armour, and the shield is set square against anyone close. A broken sword arm gives up the hilt whole.",
       "verbs": [
         "cut down",
         "brought the sword down on",
@@ -794,7 +794,7 @@
           "defense": 0
         },
         "lore": "The oldest bear of the upland, grey to the shoulder and as long as a cart, who has fed under the Old Beech every autumn since the lords stopped driving her off. The bark of the tree is rubbed bare in a ring at the height of her back and the earth at its foot is trodden bare where she stands.",
-        "tell": "A ring of rubbed bark on the biggest beech is where she stands. At the tree she rises and strikes down; hurt, she eats the mast and mends; drawn from the tree she comes on all fours at a run. A broken foreleg has the claw whole.",
+        "tell": "A ring of rubbed bark on the biggest beech is where she stands. At the tree she rises and strikes down, and eats the mast to mend; hurt past half she comes on all fours at a run, with two Hearth Boars beside her. A broken foreleg has the claw whole.",
         "verbs": [
           "struck down on",
           "mauled",
@@ -922,7 +922,7 @@
           "defense": 0
         },
         "lore": "The lord of the lords, a lizard-man as big as a horse, in a seat of dark stone cut for something his size at the head of the Hall Floor. A high window throws the noon sun on his seat, and the bearers' stones keep it warm the rest of the day.",
-        "tell": "A lizard-man in the great seat reaches across its whole width with a long blade, heavy and slow; when the seat is warm he is up and quick; at the last a bearer brings him a hot stone to hold. The hand that grips the stone gives up a chip of the seat's bed-stone whole when it is broken.",
+        "tell": "A lizard-man in the great seat reaches across its whole width with a long blade, heavy and slow; hurt, he rises and is quick; hurt badly, a Stone-Bearer brings him a hot stone to hold. The hand that grips the stone gives up a chip of the seat's bed-stone whole when it is broken.",
         "verbs": [
           "reached across",
           "cut down",

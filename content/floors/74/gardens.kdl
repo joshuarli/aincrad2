@@ -75,18 +75,6 @@ item "Clearing Turnip Seed" {
     sell-price 1
 }
 
-item "Grove Garlic" {
-    rarity "common"
-    kind "ingredient"
-    buy-price 5
-    sell-price 1
-}
-
-ingredient "Grove Garlic" {
-    group "greens"
-    from how="garden"
-}
-
 item "Clearing Raspberry" {
     rarity "common"
     kind "ingredient"
@@ -121,6 +109,7 @@ crop "Grove Garlic" {
     hardy #true
     thirst 4
     blight 4
+    stray "Grove Lily" chance=120
 }
 
 crop "Clearing Raspberry" {

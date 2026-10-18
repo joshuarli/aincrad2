@@ -67,7 +67,7 @@ battle {
         }
     }
 
-    // A hooded eagle on a perch does nothing, and a party can walk past it. A blow that knocks the hood off sets it on the fighter who struck, a stoop at the head. A broken head gives up the hood whole.
+    // A grouse plume trembling on a hood is the eagle about to stoop; it stoops at the head of a fighter and stuns him, and grips with its talons when it has missed. A broken head gives up the hood whole.
     species "seat-eagle" body="bird" doctrine="warden" bulk=450 tags="bird ambusher" mirrors-monster="Seat Eagle" {
         attribute "might" 13
         attribute "agility" 19

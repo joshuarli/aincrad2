@@ -14,6 +14,7 @@ recipe "boar-pit-broth" {
     ingredient-of "red-meat" 1
     ingredient-of "greens" 1
     fuel "bone" 2
+    in-book "Pitch and Tip"
 }
 
 recipe "fir-tip-tea" {
@@ -25,6 +26,7 @@ recipe "fir-tip-tea" {
     minutes 60
     ingredient-of "greens" 2
     fuel "bone" 1
+    in-book "Pitch and Tip"
 }
 
 recipe "fir-pitch-dressing" {
@@ -36,6 +38,7 @@ recipe "fir-pitch-dressing" {
     minutes 45
     fuel "hide" 4
     fuel "fibre" 3
+    in-book "Bark and Quilt"
 }
 
 recipe "ground-charcoal-draught" {
@@ -48,6 +51,7 @@ recipe "ground-charcoal-draught" {
     fuel "wood" 4
     fuel "bone" 1
     part "pot" 1
+    in-book "Pitch and Tip"
 }
 
 recipe "pitch-fire-flask" {
@@ -59,6 +63,7 @@ recipe "pitch-fire-flask" {
     minutes 50
     fuel "fibre" 3
     part "pot" 1
+    in-book "Pitch and Tip"
 }
 
 recipe "charcoal-smoke-pot" {
@@ -70,5 +75,122 @@ recipe "charcoal-smoke-pot" {
     minutes 40
     fuel "wood" 5
     part "pot" 1
+    in-book "Pitch and Tip"
+}
+
+recipe "make-retainers-slab-halberd" {
+    craft "carpentry"
+    station "bench"
+    tier "common"
+    makes "Retainer's Slab Halberd" qty=1
+    difficulty 460
+    minutes 110
+    fuel "wood" 649
+    fuel "hide" 107
+    part "haft" 1
+    part "grip" 1
+    in-book "Beech and Fir"
+}
+
+recipe "make-bearers-sling-pole" {
+    craft "carpentry"
+    station "bench"
+    tier "common"
+    makes "Bearer's Sling Pole" qty=1
+    difficulty 460
+    minutes 110
+    fuel "bone" 640
+    fuel "fibre" 107
+    part "grip" 1
+    in-book "Beech and Fir"
+}
+
+recipe "make-skirmishers-beech-spear" {
+    craft "carpentry"
+    station "bench"
+    tier "common"
+    makes "Skirmisher's Beech Spear" qty=1
+    difficulty 460
+    minutes 110
+    fuel "wood" 649
+    fuel "hide" 107
+    part "haft" 1
+    part "grip" 1
+    in-book "Beech and Fir"
+}
+
+recipe "make-woodmans-felling-axe" {
+    craft "carpentry"
+    station "bench"
+    tier "common"
+    makes "Woodman's Felling Axe" qty=1
+    difficulty 460
+    minutes 110
+    fuel "wood" 649
+    fuel "hide" 107
+    part "haft" 1
+    part "grip" 1
+    in-book "Beech and Fir"
+}
+
+recipe "make-fir-stave-shortbow" {
+    craft "carpentry"
+    station "bench"
+    tier "common"
+    makes "Fir-Stave Shortbow" qty=1
+    difficulty 460
+    minutes 110
+    fuel "bone" 640
+    fuel "fibre" 107
+    part "grip" 1
+    in-book "Beech and Fir"
+}
+
+recipe "make-boar-hide-retainers-sleeves" {
+    craft "tailoring"
+    station "curing-rack"
+    tier "common"
+    makes "Boar-Hide Retainer's Sleeves" qty=1
+    difficulty 460
+    minutes 110
+    fuel "fibre" 740
+    fuel "hide" 120
+    part "fittings" 1
+    in-book "Bark and Quilt"
+}
+
+recipe "make-fir-bark-tanned-leggings" {
+    craft "tailoring"
+    station "curing-rack"
+    tier "common"
+    makes "Fir-Bark-Tanned Leggings" qty=1
+    difficulty 460
+    minutes 110
+    fuel "fibre" 740
+    fuel "hide" 120
+    part "fittings" 1
+    in-book "Bark and Quilt"
+}
+
+pages "Bark and Quilt" {
+    teaches "fir-pitch-dressing"
+    teaches "make-boar-hide-retainers-sleeves"
+    teaches "make-fir-bark-tanned-leggings"
+}
+
+pages "Beech and Fir" {
+    teaches "make-retainers-slab-halberd"
+    teaches "make-bearers-sling-pole"
+    teaches "make-skirmishers-beech-spear"
+    teaches "make-woodmans-felling-axe"
+    teaches "make-fir-stave-shortbow"
+}
+
+pages "Pitch and Tip" {
+    teaches "boar-pit-broth"
+    teaches "fir-tip-tea"
+    teaches "ground-charcoal-draught"
+    teaches "pitch-fire-flask"
+    teaches "charcoal-smoke-pot"
 }
 

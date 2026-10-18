@@ -219,7 +219,7 @@ battle {
         }
     }
 
-    // A lizard-man in the great seat reaches across its whole width with a long blade, heavy and slow; when the seat is warm he is up and quick; at the last a bearer brings him a hot stone to hold. The hand that grips the stone gives up a chip of the seat's bed-stone whole when it is broken.
+    // A lizard-man in the great seat reaches across its whole width with a long blade, heavy and slow; hurt, he rises and is quick; hurt badly, a Stone-Bearer brings him a hot stone to hold. The hand that grips the stone gives up a chip of the seat's bed-stone whole when it is broken.
     species "the-seat-lord" body="humanoid" doctrine="warden" bulk=11500 tags="humanoid boss fieldboss" {
         attribute "might" 20
         attribute "agility" 13

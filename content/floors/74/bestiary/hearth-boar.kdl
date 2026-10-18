@@ -68,7 +68,7 @@ battle {
         }
     }
 
-    // Steam off a bristled back on a cold morning is a Hearth Boar. It comes at a walk and leans, and a slash slides off the fat, so that only a deep thrust reaches anything, and a thrust that does makes it bleed. A broken tusk is given up whole.
+    // Steam off a bristled back on a cold morning is a Hearth Boar. It comes at a walk and leans, and a slash slides off the fat, so that only a deep thrust reaches anything. A broken tusk is given up whole.
     species "hearth-boar" body="boar" doctrine="mob" bulk=1600 tags="beast boar bruiser" mirrors-monster="Hearth Boar" {
         attribute "might" 17
         attribute "agility" 8

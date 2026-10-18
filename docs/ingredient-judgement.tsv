@@ -2008,3 +2008,22 @@ Apron Mahseer	fish	73	safe-raw				Safe raw; no species-specific raw hazard beyon
 Apron Loach	fish	73	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
 The Mouth Perch	fish	73	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
 The Throat Mahseer	fish	73	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Lowland Honey	sweet	74	safe-raw				Safe raw; analogue: honey
+Stone Larva Bait	bait	74	safe-raw				Safe raw; analogue: caddis larvae
+Pool Worm Bait	bait	74	safe-raw				Safe raw; analogue: bloodworm
+Fir Tips	greens	74	safe-raw				Safe raw; analogue: young fir shoots
+Fir Bilberry	fruit	74	safe-raw				Safe raw; analogue: bilberry
+Clearing Raspberry	fruit	74	safe-raw				Safe raw; analogue: raspberry
+Clearing Turnip	greens	74	safe-raw				Safe raw; analogue: turnip
+Grove Garlic	greens	74	safe-raw				Safe raw; analogue: wild garlic
+Grove Lily	greens	74	poisonous-raw	poisoning		none	Grove Lily is a look-alike of the Grove Garlic whose leaf slows the heart however it is cooked, and no cooking takes the poison out.
+Beech Bolete	mushroom	74	dangerous-unless-prepared	food-poisoned		cook-through	Beech bolete is hard on the gut raw and is cooked through, in a pan or a pot, before it is eaten.
+Blood Bolete	mushroom	74	poisonous-raw	poisoning		none	Blood Bolete is the poisonous double of the Beech Bolete, and its poison stays in the flesh whatever the pan does to it.
+Mouth Trout	fish	74	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Mouth Bullhead	fish	74	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Mast Grayling	fish	74	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Mast Chub	fish	74	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Funnel Tench	fish	74	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Funnel Roach	fish	74	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+The Hall Trout	fish	74	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+The Funnel Pike	fish	74	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)

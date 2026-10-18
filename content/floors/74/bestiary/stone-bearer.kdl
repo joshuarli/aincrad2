@@ -71,7 +71,7 @@ battle {
         }
     }
 
-    // The hiss of a wet apron and a sling smoking are the bearer with the stone still hot; he swings it at the nearest fighter, a blow that burns and throws the man off his feet. Once it has cooled he is a slow small lizard-man with a pole. The hand that holds the pole gives up the sling whole when it is broken.
+    // The hiss of a wet apron and a sling smoking are the bearer with the stone still hot; he swings it at the nearest fighter, a blow that burns and throws the man off his feet. Between swings he fights with the plain pole. The hand that holds the pole gives up the sling whole when it is broken.
     species "stone-bearer" body="humanoid" doctrine="warden" bulk=700 tags="humanoid skirmisher" mirrors-monster="Stone-Bearer" {
         attribute "might" 14
         attribute "agility" 15
