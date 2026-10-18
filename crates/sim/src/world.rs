@@ -41,8 +41,14 @@ fn empty_content()->Arc<Content> { Arc::new(Content::empty("snapshot")) }
 #[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
 pub struct ExternalConsent {pub expires:a2_base::SimInstant,pub activities:Vec<a2_protocol::ActivityCategory>,pub commitments:Vec<CommitmentId>,pub spending_remaining:u32}
 
+#[derive(Clone, Debug, Default)]
+pub(crate) struct BattleSnapshotCache(pub(crate) Option<a2_battle::engine::BattleSnapshots>);
+impl PartialEq for BattleSnapshotCache {fn eq(&self,_other:&Self)->bool {true}}
+impl Eq for BattleSnapshotCache {}
+
 #[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
 pub struct World {
+    #[serde(skip)] pub(crate) battle_snapshots:BattleSnapshotCache,
     pub work:crate::bridge::work::Work,
     pub active_encounters:Vec<crate::encounters::ActiveEncounter>,
     pub live_episodes:Vec<crate::encounters::EpisodeContinuation>,
@@ -156,6 +162,13 @@ const WATCHED_DECISIONS_EACH:usize=4;
 /// How many of those deciders the stop names.
 const LIVELOCK_NAMED:usize=8;
 impl World {
+    pub(crate) fn battle_snapshots(&self)->a2_battle::engine::BattleSnapshots {
+        match &self.battle_snapshots.0 {
+            Some(snapshots) if snapshots.uses(&self.battle)=>snapshots.clone(),
+            _=>a2_battle::engine::BattleSnapshots::new(self.battle.clone()),
+        }
+    }
+
     /// Saved gate counts plus reusable native working allocation, including spare
     /// capacity. Working counts are cleared before the allocation is returned here.
     pub fn instrumentation_state_bytes(&self)->u64 {self.tallies.state_bytes()+self.ledger.state_bytes()+u64::try_from(std::mem::size_of::<crate::instrumentation::DecisionScratch>()).expect("size fits")+self.decision_scratch.backing()+self.tuning_trace.as_ref().map_or(u64::try_from(std::mem::size_of::<crate::tuning_trace::TuningTrace>()).expect("size fits"),|trace|trace.state_bytes())}
@@ -190,7 +203,8 @@ impl World {
     }
     fn with_shared(content:Arc<Content>,battle:Arc<BattlePack>,seed:u64,given:&[(PlayerId,crate::sheet::Sheet)])->Self {
         validate_content_functions(&content).expect("compiled content references an unavailable function");
-        let mut world=Self {active_encounters:Vec::new(),live_episodes:Vec::new(),episode_transitions:Vec::new(),lifecycle_capture:false,live_encounters:false,battle_tick_millis:content.world_physics.battle_tick_millis,scheduler_minute:SimTime::ZERO,scheduler_decided:0,scheduler_watched:Vec::new(),wallet_debits:vec![0;usize::from(content.population.count)],external_consent:vec![None;usize::from(content.population.count)],encounter_owners:vec![None;usize::from(content.population.count)],encounter_boundaries:Vec::new(),crimes:Default::default(),violence:Default::default(), seed,content_fp:content.fingerprint(),battle_fp:battle.fingerprint(),battle:battle.clone(),telling:Arc::default(),links:crate::bridge::Links::new(&content,&battle),time:SimTime::ZERO,seq:0,
+        let battle_snapshots=a2_battle::engine::BattleSnapshots::new(battle.clone());
+        let mut world=Self {battle_snapshots:BattleSnapshotCache(Some(battle_snapshots)),active_encounters:Vec::new(),live_episodes:Vec::new(),episode_transitions:Vec::new(),lifecycle_capture:false,live_encounters:false,battle_tick_millis:content.world_physics.battle_tick_millis,scheduler_minute:SimTime::ZERO,scheduler_decided:0,scheduler_watched:Vec::new(),wallet_debits:vec![0;usize::from(content.population.count)],external_consent:vec![None;usize::from(content.population.count)],encounter_owners:vec![None;usize::from(content.population.count)],encounter_boundaries:Vec::new(),crimes:Default::default(),violence:Default::default(), seed,content_fp:content.fingerprint(),battle_fp:battle.fingerprint(),battle:battle.clone(),telling:Arc::default(),links:crate::bridge::Links::new(&content,&battle),time:SimTime::ZERO,seq:0,
             players:Vec::new(),items:Vec::new(),groups:Vec::new(),parties:Vec::new(),raids:Vec::new(),standing:CommitmentHistory::default(),marriages:Vec::new(),
             locations:content.locations.iter().map(|l|LocationState {pool:l.spawn_pool,replenished:SimTime::ZERO,discovered:!l.hidden}).collect(),
             bosses:content.bosses.iter().map(|b|BossState {life:a2_battle::LifeState::Active,blood:None,stabilized_ticks:0,contribution:Vec::new(),origins:Vec::new(),next_injury:0,injured_at:SimTime::ZERO,guards:Vec::new(),killer:None,equipment_kept:false,injuries:Vec::new(),gear:Vec::new(),extracted:Vec::new(),hp:b.phases.iter().map(|p|p.hp).sum(),phase:0,engaged_by:None,attempts:0,fallen:None}).collect(),floors:Self::first_floors(&content),
@@ -317,7 +331,7 @@ impl World {
     fn restore_bound(content:&Content,battle:&BattlePack,mut world:Self)->Result<Self,String> {
         if world.content_fp!=content.fingerprint() {return Err("snapshot content fingerprint differs".into());}
         if world.battle_fp!=battle.fingerprint() {return Err("snapshot battle pack fingerprint differs".into());}
-        let mut restored_content=content.clone();restored_content.resolve_runtime()?;world.content=Arc::new(restored_content);world.battle=Arc::new(battle.clone());world.links=crate::bridge::Links::new(&world.content,&world.battle);
+        let mut restored_content=content.clone();restored_content.resolve_runtime()?;world.content=Arc::new(restored_content);world.battle=Arc::new(battle.clone());world.battle_snapshots=BattleSnapshotCache(Some(a2_battle::engine::BattleSnapshots::new(world.battle.clone())));world.links=crate::bridge::Links::new(&world.content,&world.battle);
         if let Some(waiting)=&world.pending_battle {
             if waiting.player.index()>=world.players.len()||waiting.party.is_empty()||waiting.party.windows(2).any(|pair|pair[0]>=pair[1])||waiting.party.iter().any(|id|id.index()>=world.players.len())||waiting.party.get(usize::from(waiting.actor))!=Some(&waiting.player)||waiting.view.me.id!=a2_battle::ActorId(waiting.actor) {return Err("pending battle identity violated".into());}
             waiting.view.validate(&world.battle).map_err(|error|format!("pending battle view: {error}"))?;

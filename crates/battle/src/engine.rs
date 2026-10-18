@@ -36,6 +36,27 @@ pub enum BoundaryEvent {CarriedStatus {actor:ActorId,status:StatusId,stacks:u8},
 #[derive(Clone, PartialEq, Eq, Debug, serde::Serialize, serde::Deserialize)]
 pub struct BoundaryReceipt {pub tick:u32,pub event_watermark:u32,pub occurrence_watermark:u32,pub event:BoundaryEvent}
 
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct BattleSnapshots {
+    pack: std::sync::Arc<BattlePack>,
+    fingerprint: [u8; 32],
+}
+
+impl BattleSnapshots {
+    pub fn new(pack: std::sync::Arc<BattlePack>) -> Self {
+        let fingerprint = pack.fingerprint();
+        Self { pack, fingerprint }
+    }
+
+    pub fn uses(&self, pack: &std::sync::Arc<BattlePack>) -> bool {
+        std::sync::Arc::ptr_eq(&self.pack, pack)
+    }
+
+    pub fn try_restore(&self, bytes: &[u8]) -> Result<Battle<'_>, String> {
+        Battle::restore_identified(&self.pack, self.fingerprint, bytes)
+    }
+}
+
 pub struct Battle<'p> {
     admission:Option<Admission>,
     pub(crate) visual_audience:Option<(ObservationAudienceId,Option<u16>)>,
@@ -634,8 +655,11 @@ impl<'p> Battle<'p> {
         postcard::to_extend(&self.st,bytes).expect("battle state serializes")
     }
     pub fn try_restore(pack: &'p BattlePack, bytes: &[u8]) -> Result<Battle<'p>, String> {
+        Self::restore_identified(pack,pack.fingerprint(),bytes)
+    }
+
+    fn restore_identified(pack: &'p BattlePack,fingerprint:[u8;32],bytes:&[u8])->Result<Battle<'p>,String> {
         if bytes.get(..8)!=Some(&b"A2BS\x02\x00\x00\x00"[..]) {return Err("invalid or incompatible battle snapshot header".into());}
-        let fingerprint=pack.fingerprint();
         if bytes.get(8..40)!=Some(fingerprint.as_slice()) {return Err("battle snapshot content mismatch".into());}
         let st:State=postcard::from_bytes(&bytes[40..]).map_err(|error|error.to_string())?;
         if st.actors.iter().any(|actor|actor.species.index()>=pack.species.len()||actor.body.index()>=pack.bodies.len()) {return Err("invalid snapshot actor definition".into());}
@@ -1340,3 +1364,23 @@ mod tide_tests;
 #[cfg(test)]
 #[path="acceptance_tests.rs"]
 mod acceptance_tests;
+
+#[cfg(test)]
+mod snapshot_identity_tests {
+    use super::*;
+
+    #[test]
+    fn snapshot_decoder_retains_its_immutable_pack_identity() {
+        let mut pack=std::sync::Arc::new(BattlePack::default());
+        let snapshots=BattleSnapshots::new(pack.clone());
+        let original=pack.fingerprint();
+        assert!(snapshots.uses(&pack));
+        std::sync::Arc::make_mut(&mut pack).tags.push("changed".into());
+        assert!(!snapshots.uses(&pack));
+        assert_eq!(snapshots.fingerprint,original);
+        let mut frame=b"A2BS\x02\x00\x00\x00".to_vec();
+        frame.extend_from_slice(&pack.fingerprint());
+        assert_eq!(snapshots.try_restore(&frame).err().unwrap(),"battle snapshot content mismatch");
+        assert_eq!(snapshots.try_restore(b"bad").err().unwrap(),"invalid or incompatible battle snapshot header");
+    }
+}
