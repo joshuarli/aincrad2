@@ -239,7 +239,7 @@ mod tests {
     #[test]
     fn workspace_root_uses_each_invocation_root() {
         let first = PathBuf::from(std::env::var_os("A2_PROTOCOL_EXPORT_ROOT").expect("invocation root is set"));
-        let second = first.join(".work/tmp/sdk-server");
+        let second = first.join("packages/sdk");
         let selected_first = workspace_root_from(Some(OsString::from(first.to_string_lossy().as_ref())))
             .expect("first invocation root resolves");
         let selected_second = workspace_root_from(Some(OsString::from(second.to_string_lossy().as_ref())))
