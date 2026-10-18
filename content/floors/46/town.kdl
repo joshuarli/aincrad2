@@ -8,6 +8,9 @@ floor-life "46" {
     weather "fog" 90
     weather-note "The air over the roads shakes from the middle of the morning and the red dust stands in it, so that the Hill at the core swims on the skyline and the twelve straight roads seem to run into water; the hiss of the columns is loudest in the cool after dark, thins at noon when the crust burns the feet, and in the rains the clay glazes and the sound goes wet. A fine yellow mist hangs over Yellowfall in every weather."
     scarce "wood"
+    tempering-key "Anchor Soldier's Jaws"
+    tempering-key "Hill Mother's Abdomen Plate"
+    tempering-key "Cutter Major's Head Plate"
 }
 
 location "Redwalk" {
@@ -90,6 +93,11 @@ vendor "redwalk-grocer" {
     smith #false
     stock "Flour" price=64
     stock "Salt" price=132
+    stock "Sour Ant" price=380
+    stock "Ant Queen" price=1860
+    stock "Rendered Tallow" price=260
+    stock "Heap Gourd Seed" price=5
+    stock "Heap Bean Sets" price=6
 }
 
 vendor "redwalk-smith" {
@@ -105,6 +113,16 @@ vendor "redwalk-armorer" {
 vendor "redwalk-general" {
     location "Redwalk"
     smith #false
+    stock "Wire Snare" price=44
+    stock "Hunting Bow" price=200
+    stock "Pollen Paste Bait" price=1050
+    stock "Basin Draught" price=29800
+    stock "Pole and Stave" price=29900
+    stock "Pegs and Pole Shoes" price=42800
+    stock "Quilt and Chitin" price=29900
+    stock "The Sour Cup Board" price=25600
+    stock "Sour Water and Palm" price=29900
+    stock "Basin, Tank and Ditch" price=17100
 }
 
 vendor "redwalk-apothecary" {
@@ -125,4 +143,48 @@ vendor "sourpost-grocer" {
     smith #false
     stock "Flour" price=66
     stock "Salt" price=136
+    stock "Sour Ant" price=392
+    stock "Rendered Tallow" price=268
+}
+
+vista "The Shoulder at Dusk" {
+    location "The Spouts"
+    describe "From the crown of the Shoulder the level sun runs down every road at once, so that twelve straight red lines lie on the plain like the spokes of a wheel with a dark thread moving down each, and the hill of the Hill stands on the skyline as the back and shoulder it was named for. The hiss of the columns comes up the slope on the wind, and along the lip the nearest Spouts show as threads of water going down into the cloud."
+    best-at "dusk"
+}
+
+vista "The Stain Over the Fall" {
+    location "Yellowfall"
+    describe "The underside of the floor above is stained over the fall in long runs of rust, yellow and violet where the seep has run down it for years, like a dyer's wall, and the yellow rain that never stops hangs beneath it as a mist a quarter of a mile across with the light coming through it. Elsewhere the same ceiling is dusted rose by the red the wind lifts off the roads."
+    best-at "noon"
+}
+
+errand "cord-for-the-crossing-ledger" {
+    title "Cord for the Crossing Ledger"
+    giver "Redwalk"
+    summary "The Pole Clerks keep the ledger of crossings in the Pole House, ledger paper and silk hanks brought down from Palebank, and a ledger that is read every week wears its binding to threads. They want the silk of the spiders that walk the columns and the skins of the vipers that lie out on the road, and the senior clerk pays in coin and in the tally of a crossing struck from a retired page."
+    needs "Mimic Spider Silk" 6
+    needs "Road Viper Skin" 4
+    reward-key "Crossing Tally"
+    reward-col 118000
+}
+
+errand "jar-seals-for-the-tank-store" {
+    title "Jar Seals for the Tank Store"
+    giver "Sourpost"
+    summary "The jar store at the post-house keeps the tank water a year in stoppered jars, and every jar wants a seal that the sour does not eat. The Post Keeper buys the spent comb that the Tenders carry and the spore sacs from their heads for the sealing, and pays in coin and in the carpenter's book of the longest rod on the floor."
+    needs "Spent Comb Crumb" 6
+    needs "Tender Spore Sac" 3
+    reward-book "The Pipe-Ring Rod"
+    reward-col 124000
+}
+
+errand "discs-for-the-sour-relish" {
+    title "Discs for the Sour Relish"
+    giver "Redwalk"
+    summary "The Sour Cup serves a relish of crushed sour ants, and the ants are taken where they ride, on the discs the Bearers carry, which are brought in by the fistful and shaken out over a cloth. The keeper of the porch pays for discs by the eight and for the mandibles that clip them by the four, and for the work gives a jar of the best of the batch."
+    needs "Cutter Leaf Disc" 8
+    needs "Bearer Mandible" 4
+    reward-ingredient "Jarred Sour Ant"
+    reward-col 112000
 }

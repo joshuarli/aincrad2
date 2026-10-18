@@ -65,7 +65,7 @@ battle {
         }
     }
 
-    // Kill the carrier and the grub drops and fights, small, quick and hard, until it is killed or lost in the grass. It is quick enough to be missed by a slow blow, and its jaws are on the head.
+    // Small, quick and hard: the heavy rush leaves a fighter off balance and the bite that follows it bleeds, and both are aimed true. It waits where it is until something comes within its reach. Its jaws are on the head.
     species "ant-guest" body="grub" doctrine="lurk" bulk=15 tags="insect grub ambusher" mirrors-monster="Ant Guest" {
         attribute "might" 9
         attribute "agility" 17

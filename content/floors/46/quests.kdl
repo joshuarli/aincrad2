@@ -1,0 +1,8 @@
+pack "world"
+
+quest "The Smith's Jaw Billhook" {
+    location "Redwalk"
+    needs "Anchor Soldier's Jaws"
+    quantity 1
+    reward "Anchor-Jaw Billhook"
+}
