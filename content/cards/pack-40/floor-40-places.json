@@ -1,0 +1,728 @@
+{
+  "part": "floor-40-places",
+  "cards": [
+    {
+      "card": "level",
+      "id": "shaft-stair",
+      "name": "Shaft Stair",
+      "floor": 40,
+      "labyrinth": "shaft-stair",
+      "order": 1,
+      "level_min": 46,
+      "level_max": 47,
+      "stair_difficulty": 540,
+      "barred_by": "stone-dropper",
+      "describe": "A spiral of worn steps round a square shaft cut the height of the pillar, where the tower's stores were once hauled, with three arches opening off every landing. Two lead into dead galleries that end at a slit and a drop, with goat pellets on the sill; the third has a haul line's groove worn across its sill.",
+      "ground": [
+        "narrow",
+        "dark"
+      ],
+      "encounters": [
+        {
+          "monster": "salt-goat",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 40
+        },
+        {
+          "monster": "rope-spider",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 30
+        },
+        {
+          "monster": "ravine-bat",
+          "count_min": 2,
+          "count_max": 3,
+          "weight": 30
+        }
+      ],
+      "encounters_per_hour": 2,
+      "chests": [],
+      "holds": "The way on is the arch whose sill is grooved across by a rope, since the shaft's haul line ran over it."
+    },
+    {
+      "card": "level",
+      "id": "rope-lofts",
+      "name": "Rope Lofts",
+      "floor": 40,
+      "labyrinth": "shaft-stair",
+      "order": 2,
+      "level_min": 46,
+      "level_max": 47,
+      "stair_difficulty": 580,
+      "barred_by": null,
+      "describe": "Seven round store-rooms in a ring in the heart of the pillar. In six the old coils lie brown as meal under a skin of bast and the air is dust to the throat; in the seventh the coils are black and whole, the air is tar, and the floor is worn by the feet of those who keep it sound.",
+      "ground": [
+        "dark",
+        "loose-footing"
+      ],
+      "encounters": [
+        {
+          "monster": "bast-moth",
+          "count_min": 2,
+          "count_max": 4,
+          "weight": 45
+        },
+        {
+          "monster": "rope-spider",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 30
+        },
+        {
+          "monster": "rope-crow",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 25
+        }
+      ],
+      "encounters_per_hour": 2,
+      "chests": [],
+      "holds": "The way on is the loft that smells of tar."
+    },
+    {
+      "card": "level",
+      "id": "grass-flights",
+      "name": "Grass Flights",
+      "floor": 40,
+      "labyrinth": "shaft-stair",
+      "order": 3,
+      "level_min": 46,
+      "level_max": 47,
+      "stair_difficulty": 620,
+      "barred_by": null,
+      "describe": "Three flights of upper stair side by side from the last loft. Two end in bricked doorways and hold dust and swift lime; the third climbs on with blades of dry grass on its treads, black flakes in the corners of the steps and a thin draught of smoke coming down it, and small round holes the size of a fist at the height of a knee pierce its mortar.",
+      "ground": [
+        "narrow",
+        "overlooked"
+      ],
+      "encounters": [
+        {
+          "monster": "wall-gnawer",
+          "count_min": 3,
+          "count_max": 3,
+          "weight": 40
+        },
+        {
+          "monster": "smoke-hawk",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 30
+        },
+        {
+          "monster": "keep-swift",
+          "count_min": 2,
+          "count_max": 3,
+          "weight": 30
+        }
+      ],
+      "encounters_per_hour": 2,
+      "chests": [],
+      "holds": "The way on is the flight with black flakes in the corners of its steps and a draught of smoke on it, where the other two hold dust."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "the-cobbles",
+      "ground": [
+        "open",
+        "loose-footing"
+      ],
+      "note": "The tableland is pebble pavement, round and rolling where it is loose and polished by goats to glass on every ledge, with no cover on it but a rise and the thorn in its lee; whatever stoops from above has the whole of the party in sight."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "the-drumhead",
+      "ground": [
+        "deep-water",
+        "loose-footing"
+      ],
+      "note": "The lip of the basin is wet black stone sloping to the water, slick with spray from the Fall and with nothing to hold, so that a fighter driven back across it goes toward the water."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "goat-ledges",
+      "ground": [
+        "narrow",
+        "heights"
+      ],
+      "note": "The ledge is a body wide with the cliff on one hand and the cloud on the other, and the goats have polished it to glass; a fighter pushed off it falls to the ledge below."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "the-rope-gaps",
+      "ground": [
+        "heights",
+        "overlooked"
+      ],
+      "note": "The crowns of the pillars are a few paces of rock with a gap of nothing between each, the ropes strung taut across them and the webs spun in the space between; a fighter on a crown has a drop on every side."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "hoist-landing",
+      "ground": [
+        "narrow",
+        "overlooked"
+      ],
+      "note": "The shelf is the width of a basket and four people, with a rail on the outer edge and the cliff behind; everything that comes down the face above it or up from the ravine below arrives in sight of the whole shelf."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "door-ledge",
+      "ground": [
+        "narrow",
+        "heights",
+        "overlooked"
+      ],
+      "note": "A shelf of stone thirty paces long, scored by falling pebbles and pale with bone shards, under an overhang that stops the first few paces of it from the sky; the rest lies open to the vulture's ledge above."
+    },
+    {
+      "card": "creature-kinds",
+      "floor": 40,
+      "of": [
+        {
+          "creature": "pillar-goat",
+          "kinds": [
+            "beast"
+          ]
+        },
+        {
+          "creature": "ledge-ram",
+          "kinds": [
+            "beast"
+          ]
+        },
+        {
+          "creature": "salt-goat",
+          "kinds": [
+            "beast"
+          ]
+        },
+        {
+          "creature": "edge-eagle",
+          "kinds": [
+            "bird"
+          ]
+        },
+        {
+          "creature": "keep-swift",
+          "kinds": [
+            "bird",
+            "swarm"
+          ]
+        },
+        {
+          "creature": "rope-crow",
+          "kinds": [
+            "bird"
+          ]
+        },
+        {
+          "creature": "ravine-bat",
+          "kinds": [
+            "bat"
+          ]
+        },
+        {
+          "creature": "bast-moth",
+          "kinds": [
+            "insect"
+          ]
+        },
+        {
+          "creature": "gap-weaver",
+          "kinds": [
+            "spider"
+          ]
+        },
+        {
+          "creature": "rope-spider",
+          "kinds": [
+            "spider"
+          ]
+        },
+        {
+          "creature": "wall-gnawer",
+          "kinds": [
+            "beast"
+          ]
+        },
+        {
+          "creature": "smoke-hawk",
+          "kinds": [
+            "bird"
+          ]
+        },
+        {
+          "creature": "stone-dropper",
+          "kinds": [
+            "bird"
+          ]
+        },
+        {
+          "creature": "ghorran-the-pillar-ram",
+          "kinds": [
+            "beast"
+          ]
+        }
+      ]
+    },
+    {
+      "card": "remedy",
+      "id": "tar-salve-dressing",
+      "name": "Tar Salve Dressing",
+      "floor": 40,
+      "rarity": "common",
+      "kind": "bandage",
+      "describe": "Goat tallow worked with a spoon of pine tar into a grey salve and spread on a strip of tarred linen, which the walkers bind over the burn of a rope run through the palm. It closes a cut and stops its bleeding, and does nothing for venom or for a break.",
+      "heals": null,
+      "over_ticks": null,
+      "treats": "bleeding",
+      "gives": null,
+      "lasts_ticks": null,
+      "price": 15600,
+      "sold_by": [
+        "jaileum-apothecary"
+      ],
+      "making": {
+        "craft": "tailoring",
+        "station": "loom",
+        "difficulty": 400,
+        "minutes": 45,
+        "makes_qty": 2,
+        "ingredients": [
+          {
+            "id": null,
+            "group": "red-meat",
+            "qty": 1
+          }
+        ],
+        "fuel": [
+          {
+            "stock": "fibre",
+            "amount": 6
+          },
+          {
+            "stock": "hide",
+            "amount": 2
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "remedy",
+      "id": "whey-and-nut-broth",
+      "name": "Whey and Nut Broth",
+      "floor": 40,
+      "rarity": "common",
+      "kind": "slow-draught",
+      "describe": "Whey drained from the hard cheese and simmered with a handful of crushed crack nut and a green leaf, drunk warm from a wooden cup by a guest who has been carried over in a basket. It mends a body slowly after a fall or a mauling, and leaves poison and open cuts to other remedies.",
+      "heals": 2980,
+      "over_ticks": 2400,
+      "treats": null,
+      "gives": null,
+      "lasts_ticks": null,
+      "price": 17900,
+      "sold_by": [
+        "jaileum-apothecary"
+      ],
+      "making": {
+        "craft": "mixing",
+        "station": "kitchen",
+        "difficulty": 440,
+        "minutes": 80,
+        "makes_qty": 2,
+        "ingredients": [
+          {
+            "id": null,
+            "group": "dairy",
+            "qty": 1
+          },
+          {
+            "id": null,
+            "group": "greens",
+            "qty": 1
+          }
+        ],
+        "fuel": [
+          {
+            "stock": "bone",
+            "amount": 2
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "remedy",
+      "id": "curd-antidote",
+      "name": "Curd Antidote",
+      "floor": 40,
+      "rarity": "common",
+      "kind": "antidote",
+      "describe": "A bowl of fresh curd stirred through with dried fig and given cold to the keep's child who has eaten the wrong bulb or pod. It draws a poison out of the blood, and does nothing for a wound.",
+      "heals": null,
+      "over_ticks": null,
+      "treats": "poisoned",
+      "gives": null,
+      "lasts_ticks": 600,
+      "price": 26400,
+      "sold_by": [
+        "jaileum-apothecary"
+      ],
+      "making": {
+        "craft": "mixing",
+        "station": "still",
+        "difficulty": 460,
+        "minutes": 60,
+        "makes_qty": 2,
+        "ingredients": [
+          {
+            "id": null,
+            "group": "dairy",
+            "qty": 1
+          },
+          {
+            "id": null,
+            "group": "fruit",
+            "qty": 1
+          }
+        ],
+        "fuel": [
+          {
+            "stock": "bone",
+            "amount": 1
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "remedy",
+      "id": "crossing-tonic",
+      "name": "Crossing Tonic",
+      "floor": 40,
+      "rarity": "common",
+      "kind": "tonic",
+      "describe": "Cliff savory steeped in soured whey and strained through goat hair, a cup of it handed to a guest at the foot of the first rope. It quiets the wind and steadies the feet for the length of a long crossing.",
+      "heals": null,
+      "over_ticks": null,
+      "treats": "winded",
+      "gives": "braced",
+      "lasts_ticks": 700,
+      "price": 22300,
+      "sold_by": [
+        "jaileum-apothecary"
+      ],
+      "making": {
+        "craft": "mixing",
+        "station": "kitchen",
+        "difficulty": 500,
+        "minutes": 70,
+        "makes_qty": 2,
+        "ingredients": [
+          {
+            "id": null,
+            "group": "spice",
+            "qty": 1
+          },
+          {
+            "id": null,
+            "group": "dairy",
+            "qty": 1
+          }
+        ],
+        "fuel": [
+          {
+            "stock": "bone",
+            "amount": 1
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "field-tool",
+      "id": "pen-dung-smoke-jar",
+      "name": "Pen-Dung Smoke Jar",
+      "floor": 40,
+      "rarity": "common",
+      "kind": "smoke-pot",
+      "describe": "A jar of dried goat dung from the pens, packed round a live coal and stopped with a plug of turf, of the kind a keep sets on its gantry in the cold weeks to tell the next keep along that it is awake. Thrown, it breaks and smoulders, and its brown smoke blinds whatever stands in it.",
+      "puts": "smoke-blind",
+      "lasts_ticks": 450,
+      "price": 16900,
+      "sold_by": [
+        "jaileum-apothecary"
+      ],
+      "making": {
+        "craft": "mixing",
+        "station": "kitchen",
+        "difficulty": 400,
+        "minutes": 40,
+        "makes_qty": 2,
+        "ingredients": [],
+        "fuel": [
+          {
+            "stock": "fibre",
+            "amount": 5
+          }
+        ],
+        "parts": [
+          {
+            "id": "pot",
+            "qty": 1
+          }
+        ]
+      }
+    },
+    {
+      "card": "field-tool",
+      "id": "goat-hair-throw-net",
+      "name": "Goat-Hair Throw Net",
+      "floor": 40,
+      "rarity": "common",
+      "kind": "net",
+      "describe": "A net of goat hair tarred at the knots and weighted with pebbles from the Cobbles, the cloud net of the pillars cut down to a throw. It wraps the legs of whatever it is thrown on and holds them for a good while.",
+      "puts": "netted",
+      "lasts_ticks": 220,
+      "price": 18400,
+      "sold_by": [
+        "jaileum-apothecary"
+      ],
+      "making": {
+        "craft": "tailoring",
+        "station": "loom",
+        "difficulty": 420,
+        "minutes": 60,
+        "makes_qty": 1,
+        "ingredients": [],
+        "fuel": [
+          {
+            "stock": "fibre",
+            "amount": 10
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "dwelling",
+      "id": "jaileum-strangers-cot-room",
+      "name": "Stranger's Cot Room",
+      "floor": 40,
+      "zone": "jaileum",
+      "rung": "let-room",
+      "rent_weekly": 46000,
+      "price": null,
+      "beds": 2,
+      "comfort": 2,
+      "features": [],
+      "furnish_slots": 3,
+      "describe": "The cot room that every keep keeps for the guest who is caught on the wrong side of a gap at dusk, with a frame of pine poles, a blanket of goat hair and a jar of foxfire on the hook, rented by the week to a guest who has stopped being one.",
+      "drawback": "The cot is slept in by whoever the dusk basket leaves, and the lodger is asked to give it up on the nights the last basket is late."
+    },
+    {
+      "card": "dwelling",
+      "id": "jaileum-hoist-post-room",
+      "name": "Hoist Post Room",
+      "floor": 40,
+      "zone": "jaileum",
+      "rung": "let-room",
+      "rent_weekly": 54300,
+      "price": null,
+      "beds": 2,
+      "comfort": 3,
+      "features": [],
+      "furnish_slots": 4,
+      "describe": "A narrow room behind the post where the hollow board hangs at the Gate Pillar's landing, with a bed built into the wall and the knocks of the waiting heard through the stone as one knock for a haul and two for a lowering.",
+      "drawback": "The board is knocked all day, and the lodger learns the hours of the floor's business by the number of knocks in them."
+    },
+    {
+      "card": "dwelling",
+      "id": "jaileum-tarleaf-gantry-room",
+      "name": "Tarleaf Gantry Room",
+      "floor": 40,
+      "zone": "jaileum",
+      "rung": "let-room",
+      "rent_weekly": 71200,
+      "price": null,
+      "beds": 3,
+      "comfort": 3,
+      "features": [
+        "view"
+      ],
+      "furnish_slots": 5,
+      "describe": "A room slung under the east gantry of the Gate Pillar, with a window on the ravine and a hook on the sill for the ember cloth, from which the black flakes can be watched coming down over the lip in the week they fall.",
+      "drawback": "The ember-watch is posted at this window in the tarleaf week, and the lodger sleeps behind a man with a wet cloth on a pole."
+    },
+    {
+      "card": "dwelling",
+      "id": "jaileum-laying-walk-room",
+      "name": "Laying Walk Room",
+      "floor": 40,
+      "zone": "jaileum",
+      "rung": "let-room",
+      "rent_weekly": 88400,
+      "price": null,
+      "beds": 3,
+      "comfort": 4,
+      "features": [
+        "bench"
+      ],
+      "furnish_slots": 5,
+      "describe": "A room at the end of the long pent roof of the Laying Walk, with a bench along the wall for the splicing, the smell of tallow and wet bast, and the hum of a rope being laid up outside from the first light.",
+      "drawback": "The ratio of goat hair to bast is the household's own, and a lodger who asks it is told the weather."
+    },
+    {
+      "card": "dwelling",
+      "id": "jaileum-rope-layers-house",
+      "name": "Rope-Layers' House",
+      "floor": 40,
+      "zone": "jaileum",
+      "rung": "lease",
+      "rent_weekly": 296000,
+      "price": null,
+      "beds": 6,
+      "comfort": 3,
+      "features": [
+        "kitchen",
+        "cellar",
+        "bench"
+      ],
+      "furnish_slots": 7,
+      "describe": "A house of the pale conglomerate on the Cobbles side of the Gate Pillar held by a household of rope-layers, with a kitchen under a slab hood for the dung fire, a cellar cut in the pillar's rock for the hard cheese and a bench for the strands.",
+      "drawback": "The household lays up on the walk at dawn, and the dung is burned before the day is warm enough to make the house smell of anything else."
+    },
+    {
+      "card": "dwelling",
+      "id": "jaileum-salt-wall-house",
+      "name": "Salt Wall House",
+      "floor": 40,
+      "zone": "jaileum",
+      "rung": "lease",
+      "rent_weekly": 331500,
+      "price": null,
+      "beds": 5,
+      "comfort": 3,
+      "features": [
+        "kitchen",
+        "larder",
+        "curing-rack",
+        "shopfront"
+      ],
+      "furnish_slots": 7,
+      "describe": "The house with the salt kept in its wall, where a hatch at the front opens on the landing for the sale of cured kid and hard cheese, a rack under the beams carries the kids, and a larder is cut deep into the stone behind.",
+      "drawback": "The goats of the landings gather at the hatch every dusk and stand with their tongues out, and the hatch is never left open."
+    },
+    {
+      "card": "dwelling",
+      "id": "stairless-kettle-rail-room",
+      "name": "Kettle Rail Room",
+      "floor": 40,
+      "zone": "stairless",
+      "rung": "let-room",
+      "rent_weekly": 45200,
+      "price": null,
+      "beds": 2,
+      "comfort": 2,
+      "features": [],
+      "furnish_slots": 3,
+      "describe": "A room against the rail round the kettle yard of the tar-keep, with a bed of planks and a slit that looks along the line of the one rope going away into the white.",
+      "drawback": "The kettles are lit by day only, and the rail is hot to the hand from the first fire until the last."
+    },
+    {
+      "card": "dwelling",
+      "id": "stairless-charcoal-store-room",
+      "name": "Charcoal Store Room",
+      "floor": 40,
+      "zone": "stairless",
+      "rung": "let-room",
+      "rent_weekly": 52800,
+      "price": null,
+      "beds": 2,
+      "comfort": 3,
+      "features": [],
+      "furnish_slots": 4,
+      "describe": "A dry room cut into the pillar beside the charcoal store, black to the beams and warm in all weathers, where the coal that came up in kegs from Pitchfall is weighed out in the morning for the day's kettles.",
+      "drawback": "The black of the store gets into the bedding, and the lodger leaves a mark on everything he touches for the length of his stay."
+    },
+    {
+      "card": "dwelling",
+      "id": "stairless-rope-gantry-room",
+      "name": "Rope Gantry Room",
+      "floor": 40,
+      "zone": "stairless",
+      "rung": "let-room",
+      "rent_weekly": 74500,
+      "price": null,
+      "beds": 3,
+      "comfort": 3,
+      "features": [
+        "view"
+      ],
+      "furnish_slots": 5,
+      "describe": "A room in the foot of the gantry that carries the one rope, with a slit on each side to watch it by and a stool for the keeper whose turn it is, so that the rope's note is the sound of the room.",
+      "drawback": "The rope sings a half note lower in the damp, and the lodger knows by morning whether it has been a wet night."
+    },
+    {
+      "card": "dwelling",
+      "id": "stairless-tar-walk-room",
+      "name": "Tar Walk Room",
+      "floor": 40,
+      "zone": "stairless",
+      "rung": "let-room",
+      "rent_weekly": 85900,
+      "price": null,
+      "beds": 3,
+      "comfort": 4,
+      "features": [
+        "bench"
+      ],
+      "furnish_slots": 5,
+      "describe": "A room off the walk round the tar-keep's kettles, with a bench worn by the tar ladles and a hook for the apron, warm through the wall from the fires and smelling of resin.",
+      "drawback": "The tar is poured in the dry months and the room is not cool for any of them."
+    },
+    {
+      "card": "dwelling",
+      "id": "stairless-kettle-keepers-house",
+      "name": "Kettle Keepers' House",
+      "floor": 40,
+      "zone": "stairless",
+      "rung": "lease",
+      "rent_weekly": 288500,
+      "price": null,
+      "beds": 6,
+      "comfort": 3,
+      "features": [
+        "kitchen",
+        "cellar",
+        "bench"
+      ],
+      "furnish_slots": 7,
+      "describe": "The house of the household who tend the kettles, with a kitchen that cooks over the charcoal of the day, a cellar cut in the stone for the cheese and the grayling on their lines, and a bench in the yard where the ladles are mended.",
+      "drawback": "The kettles are lit before dawn in the dry months, and the household is up before them."
+    },
+    {
+      "card": "dwelling",
+      "id": "stairless-charcoal-house",
+      "name": "Charcoal House",
+      "floor": 40,
+      "zone": "stairless",
+      "rung": "lease",
+      "rent_weekly": 310200,
+      "price": null,
+      "beds": 5,
+      "comfort": 3,
+      "features": [
+        "kitchen",
+        "larder",
+        "curing-rack"
+      ],
+      "furnish_slots": 6,
+      "describe": "A low house of the tar-keep's stone with a larder cut deep for the kegs of the floor's winter and a rack along the roof where the fish are dried on lines in the wind.",
+      "drawback": "The fish hang in the draught off the ravine, and every gust that crosses the roof rattles them against the beams."
+    }
+  ]
+}
