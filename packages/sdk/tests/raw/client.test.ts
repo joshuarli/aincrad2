@@ -1,5 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import type { BridgeOperation, BridgePayload, Command } from "../../src/raw/generated";
+import { validateLifecycleEventWire } from "../../src/raw/generated";
 import { RawSdk, type SdkTransport } from "../../src/raw/client";
 import { SdkError } from "../../src/raw/errors";
 
@@ -70,6 +71,29 @@ function command(generation = 3): Command {
   };
 }
 
+function lifecycleEvent(outcome: unknown) {
+  return validateLifecycleEventWire({
+    sequence: 7,
+    normalized_order: 19,
+    actor: 4,
+    generation: 3,
+    opportunity: 11,
+    at: { minute: 4, subminute_millis: 0 },
+    outcome,
+  });
+}
+
+function appliedReceipt(requestId: string, normalizedOrder: number | null = 19) {
+  return {
+    request_id: requestId,
+    state: "applied" as const,
+    normalized_order: normalizedOrder,
+    position: "31",
+    reason: null,
+    result: null,
+  };
+}
+
 describe("raw_sdk", () => {
   test("request methods bind the configured profile and keep receipt identity nested", async () => {
     const transport = new ScriptedTransport([
@@ -125,6 +149,126 @@ describe("raw_sdk", () => {
     expect(submissions[0]).toEqual(submissions[1]);
     await expect(sdk.getReceipt("turn-uncertain")).resolves.toMatchObject({ identity: { generation: 5 } });
     await expect(sdk.submitTurn({ requestId: "turn-new", command: command(5) })).rejects.toMatchObject({ category: "stale-control" });
+  });
+
+  test("completion correlates lifecycle evidence by normalized order", async () => {
+    const lifecycle = lifecycleEvent({ completed: {
+        episode: 2,
+        participants: [4],
+        report: { act_failures: [] },
+        evidence: {
+          action: { wait: { minutes: 1 } },
+          minutes: 1,
+          encounters_won: 0,
+          damage_taken: 0,
+          remedies_used: 0,
+          col: 0,
+          xp: 0,
+          loot: [],
+          learned: [],
+          events: [],
+        },
+      } });
+    const transport = new ScriptedTransport([
+      { receipt: { identity: identity(), receipt: {
+        request_id: "turn-completed",
+        state: "applied",
+        normalized_order: 19,
+        position: "31",
+        reason: null,
+        result: null,
+      } } },
+      { events: { identity: identity(), events: [{ id: "harbor:31:0", payload: { lifecycle } }], cursor: "harbor:31:0" as never } },
+    ]);
+    const sdk = new RawSdk({ transport, profile: "alice" });
+    const result = await sdk.completed("turn-completed");
+    expect(result.status).toBe("completed");
+    if (result.status !== "completed") throw new Error("expected completed lifecycle evidence");
+    expect(result.event.normalized_order).toBe(19);
+    expect(result.evidence.action).toEqual({ wait: { minutes: 1 } });
+    expect(result.receipt.request_id).toBe("turn-completed");
+  });
+
+  test("completion preserves admission refusal and does not expire an admitted action", async () => {
+    const rejected = new ScriptedTransport([{ receipt: { identity: identity(), receipt: {
+      request_id: "turn-rejected",
+      state: "rejected",
+      normalized_order: null,
+      position: "31",
+      reason: "control grant revoked",
+      result: null,
+    } } }]);
+    const rejectedSdk = new RawSdk({ transport: rejected, profile: "alice" });
+    const refused = await rejectedSdk.completed("turn-rejected");
+    expect(refused.status).toBe("refused");
+    if (refused.status !== "refused") throw new Error("expected admission refusal");
+    expect(refused.reason).toEqual({ input: { reason: "control grant revoked" } });
+    expect(refused.event).toBeUndefined();
+    await rejectedSdk.close();
+
+    const expired = new ScriptedTransport([{ receipt: { identity: identity(), receipt: {
+      request_id: "turn-expired",
+      state: "expired",
+      normalized_order: null,
+      position: "31",
+      reason: "command deadline elapsed",
+      result: null,
+    } } }]);
+    const expiredSdk = new RawSdk({ transport: expired, profile: "alice" });
+    expect((await expiredSdk.completed("turn-expired")).status).toBe("expired");
+    await expiredSdk.close();
+
+    const admitted = new ScriptedTransport([
+      { receipt: { identity: identity(), receipt: appliedReceipt("turn-admitted") } },
+      { events: { identity: identity(), events: [], cursor: null } },
+    ]);
+    const admittedSdk = new RawSdk({ transport: admitted, profile: "alice" });
+    const pending = await admittedSdk.completed("turn-admitted", {
+      expiresAt: { minute: 0 as never, subminute_millis: 0 },
+    });
+    expect(pending.status).toBe("pending");
+    expect(pending.afterSequence).toBe(0);
+    await admittedSdk.close();
+  });
+
+  test("completion reports immediate refusal and interruption evidence", async () => {
+    const cases = [
+      { outcome: { immediate: { episode: null, report: { act_failures: [] } } }, status: "immediate" },
+      { outcome: { refused: { reason: "superseded" } }, status: "refused" },
+      { outcome: { interrupted: { episode: 2, participants: [4], report: { act_failures: [] }, reason: "death" } }, status: "interrupted" },
+    ] as const;
+    for (const [index, item] of cases.entries()) {
+      const transport = new ScriptedTransport([
+        { receipt: { identity: identity(), receipt: appliedReceipt(`turn-terminal-${index}`) } },
+        { events: { identity: identity(), events: [{ id: `harbor:31:${index}`, payload: { lifecycle: lifecycleEvent(item.outcome) } }], cursor: `harbor:31:${index}` as never } },
+      ]);
+      const sdk = new RawSdk({ transport, profile: "alice" });
+      const result = await sdk.completed(`turn-terminal-${index}`);
+      expect(result.status).toBe(item.status);
+      if (item.status === "immediate" && result.status === "immediate") {
+        expect(result.report).toEqual({ act_failures: [] });
+      } else if (item.status === "refused" && result.status === "refused") {
+        expect(result.reason).toBe("superseded");
+      } else if (item.status === "interrupted" && result.status === "interrupted") {
+        expect(result.reason).toBe("death");
+      }
+      await sdk.close();
+    }
+  });
+
+  test("completion returns bounded offline history gaps", async () => {
+    class UnavailableHistoryTransport extends ScriptedTransport {
+      async lifecycleHistory(after: number) {
+        return { status: "history-unavailable" as const, after, oldestSequence: 8 };
+      }
+    }
+    const transport = new UnavailableHistoryTransport([
+      { receipt: { identity: identity(), receipt: appliedReceipt("turn-old") } },
+    ]);
+    const sdk = new RawSdk({ transport, profile: "alice" });
+    const result = await sdk.completed("turn-old", { afterSequence: 4 });
+    expect(result).toMatchObject({ status: "history-unavailable", after: 4, oldestSequence: 8 });
+    await sdk.close();
   });
 
   test("client close is idempotent and stops future operations", async () => {

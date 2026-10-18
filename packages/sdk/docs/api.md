@@ -15,11 +15,12 @@ Construct `RawSdk` with a transport and profile name. Every operation uses that 
 | `setStandingPlan({ requestId, command })` | `ReceiptView` | Submit a command whose intent is a standing plan. |
 | `getReceipt(requestId)` | `ReceiptView` | Read the receipt for a submitted command. |
 | `events({ cursor, limit })` | `EventView` | Read actor-scoped events after a cursor. |
+| `completed(requestId, { cursor, afterSequence, expiresAt })` | `CompletionResult` | Read one bounded page and correlate terminal lifecycle evidence with the receipt's normalized order. |
 | `close()` | `void` | Close the underlying transport. |
 
-`submitTurn` and `setStandingPlan` return admission receipts. A receipt state of `applied` means the runtime accepted and applied the command. It does not mean a longer activity has finished. Query events for later outcomes.
+`submitTurn` and `setStandingPlan` return admission receipts. A receipt state of `applied` means the runtime accepted and applied the command. It does not mean a longer activity has finished. Use `completed` with a `submitTurn` request ID; standing-plan changes do not produce lifecycle events. It returns `pending` with its next cursor until the matching lifecycle event appears; terminal results preserve completed action evidence, immediate turn reports, refusal reasons, or interruption reasons. Expired receipts and unavailable offline history have distinct statuses. It reads at most one event page per call.
 
-Every method that reads or writes the realm accepts an optional `AbortSignal` through its options or input object. `RawSdk` tracks release, actor, and authority generation. A changed generation requires a fresh observation before a new command ID can be submitted. If delivery was uncertain, retry the same request ID with the exact original command; the SDK preserves those bytes and lets server idempotency return the original receipt. Receipt reads can reveal a changed generation and make new commands require a fresh observation.
+Every method that reads or writes the realm accepts an optional `AbortSignal` through its options or input object. `expiresAt` bounds admission while the receipt is still `received`; a command with a normalized order is already admitted and can finish after that deadline. `RawSdk` tracks release, actor, and authority generation. A changed generation requires a fresh observation before a new command ID can be submitted. If delivery was uncertain, retry the same request ID with the exact original command; the SDK preserves those bytes and lets server idempotency return the original receipt. Receipt reads can reveal a changed generation and make new commands require a fresh observation.
 
 ## HttpTransport
 
@@ -42,9 +43,9 @@ Offline methods include `advance({ through, budget })`, `currentInstant()`, and 
 
 ## runCharacter
 
-`runCharacter` accepts a `RawSdk`, a `decide` callback, an optional simulation expiry, and an optional step limit. The callback receives the current observation, matching decision opportunity, and optional abort signal.
+`runCharacter` accepts a `RawSdk`, a `decide` callback, an optional simulation expiry, and an optional step limit. The callback receives the current observation, matching decision opportunity, and optional abort signal. The runner reads a fresh observation after stale identities, polls pending receipt and lifecycle pages, and stops polling on abort, run end, or actor death. It closes the SDK in a `finally` path, including when decision code throws.
 
-The runner returns a `CharacterRunResult` containing its status, settled command steps, and event cursor. It closes the SDK in a `finally` path. The optional step limit cannot exceed the runner's built-in maximum.
+The runner returns a `CharacterRunResult` containing its status, settled command steps, event cursor, and lifecycle sequence. The optional step limit cannot exceed the runner's built-in maximum.
 
 ## Subjective helpers
 

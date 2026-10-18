@@ -1,4 +1,5 @@
 import {
+  type ActionOutcome,
   type BridgeErrorCategory,
   type BridgeIdentity,
   type BridgeOperation,
@@ -6,13 +7,22 @@ import {
   type Command,
   type Event,
   type EventCursor,
+  type LifecycleEvent,
+  type LifecycleInterruption,
+  type LifecyclePage,
+  type LifecycleRefusal,
   type Observation,
   type Opportunity,
   type Receipt,
+  type SimInstant,
+  type TurnReport,
   type SessionOpportunity,
   type StandingPlan,
   type Turn,
   validateCommandWire,
+  validateLifecyclePageWire,
+  validateLifecycleEventWire,
+  validateSimInstantWire,
   validateBridgeOperationWire,
   wireLimits,
 } from "./generated";
@@ -26,6 +36,28 @@ export interface EventPageOptions extends RequestOptions {
   readonly cursor?: EventCursor;
   readonly limit?: number;
 }
+
+export interface CompletionOptions extends RequestOptions {
+  readonly cursor?: EventCursor | null;
+  readonly afterSequence?: number;
+  readonly expiresAt?: SimInstant;
+}
+
+export type LifecycleHistoryResult =
+  | { readonly status: "page"; readonly page: LifecyclePage }
+  | { readonly status: "history-unavailable"; readonly after: number; readonly oldestSequence: number };
+
+type CompletionCursor = { readonly cursor: EventCursor | null; readonly afterSequence: number };
+
+export type CompletionResult = CompletionCursor & (
+  | { readonly status: "pending"; readonly receipt: Receipt }
+  | { readonly status: "completed"; readonly receipt: Receipt; readonly event: LifecycleEvent; readonly evidence: ActionOutcome }
+  | { readonly status: "immediate"; readonly receipt: Receipt; readonly event: LifecycleEvent; readonly report: TurnReport }
+  | { readonly status: "refused"; readonly receipt: Receipt; readonly event?: LifecycleEvent; readonly reason: LifecycleRefusal }
+  | { readonly status: "interrupted"; readonly receipt: Receipt; readonly event: LifecycleEvent; readonly reason: LifecycleInterruption }
+  | { readonly status: "expired"; readonly receipt: Receipt }
+  | { readonly status: "history-unavailable"; readonly receipt: Receipt; readonly after: number; readonly oldestSequence: number }
+);
 
 export interface SubmitTurnInput {
   readonly requestId: string;
@@ -41,6 +73,7 @@ export interface SetStandingPlanInput {
 
 export interface SdkTransport {
   request(operation: BridgeOperation, options?: RequestOptions): Promise<BridgePayload>;
+  lifecycleHistory?(after: number, options?: RequestOptions): Promise<LifecycleHistoryResult>;
   close(): Promise<void>;
 }
 
@@ -143,6 +176,71 @@ export class RawSdk {
     const result = expectPayload(payload, "events");
     this.#trackReadIdentity(result.identity);
     return result;
+  }
+
+  async completed(requestId: string, options: CompletionOptions = {}): Promise<CompletionResult> {
+    const receiptView = await this.getReceipt(requestId, options);
+    const receipt = receiptView.receipt;
+    const afterSequence = validateSequence(options.afterSequence ?? 0);
+    let cursor = options.cursor ?? null;
+    if (receipt.state === "expired") return { status: "expired", receipt, cursor, afterSequence };
+    if (receipt.normalized_order == null) {
+      if (receipt.state === "rejected") {
+        if (receipt.reason === null || receipt.reason === undefined) {
+          throw new SdkError("malformed-response", "rejected receipt has no refusal reason");
+        }
+        return {
+          status: "refused",
+          receipt,
+          reason: { input: { reason: receipt.reason } },
+          cursor,
+          afterSequence,
+        };
+      }
+      if (receipt.state !== "received" && receipt.state !== "accepted") {
+        throw new SdkError("malformed-response", `${receipt.state} receipt has no normalized order`);
+      }
+      if (receipt.state === "received" && await completionExpired(this, options)) {
+        return { status: "expired", receipt, cursor, afterSequence };
+      }
+      return { status: "pending", receipt, cursor, afterSequence };
+    }
+
+    let lifecycleEvents: ReadonlyArray<LifecycleEvent>;
+    let nextAfterSequence = afterSequence;
+    if (this.#transport.lifecycleHistory !== undefined) {
+      const query = await this.#transport.lifecycleHistory(afterSequence, { signal: options.signal });
+      if (query.status === "history-unavailable") {
+        return { status: "history-unavailable", receipt, after: query.after, oldestSequence: query.oldestSequence, cursor, afterSequence };
+      }
+      lifecycleEvents = query.page.events;
+      nextAfterSequence = Math.max(afterSequence, query.page.next_sequence);
+    } else {
+      const page = await this.events({ cursor: cursor ?? undefined, limit: wireLimits.MAX_EVENT_PAGE, signal: options.signal });
+      cursor = page.cursor ?? cursor;
+      lifecycleEvents = page.events.flatMap((event) => lifecyclePayload(event.payload) ?? []);
+      for (const event of lifecycleEvents) nextAfterSequence = Math.max(nextAfterSequence, event.sequence);
+    }
+
+    const matchingEvents = lifecycleEvents.filter((candidate) =>
+      candidate.normalized_order === receipt.normalized_order && candidate.actor === receiptView.identity.actor,
+    );
+    const event = matchingEvents.find((candidate) =>
+      "completed" in candidate.outcome || "immediate" in candidate.outcome || "interrupted" in candidate.outcome || "refused" in candidate.outcome,
+    );
+    if (event !== undefined && "completed" in event.outcome) {
+      return { status: "completed", receipt, event, evidence: event.outcome.completed.evidence, cursor, afterSequence: nextAfterSequence };
+    }
+    if (event !== undefined && "immediate" in event.outcome) {
+      return { status: "immediate", receipt, event, report: event.outcome.immediate.report, cursor, afterSequence: nextAfterSequence };
+    }
+    if (event !== undefined && "interrupted" in event.outcome) {
+      return { status: "interrupted", receipt, event, reason: event.outcome.interrupted.reason, cursor, afterSequence: nextAfterSequence };
+    }
+    if (event !== undefined && "refused" in event.outcome) {
+      return { status: "refused", receipt, event, reason: event.outcome.refused.reason, cursor, afterSequence: nextAfterSequence };
+    }
+    return { status: "pending", receipt, cursor, afterSequence: nextAfterSequence };
   }
 
   async close(): Promise<void> {
@@ -251,6 +349,38 @@ export class RawSdk {
     }
     this.#identity = identity;
   }
+}
+
+function lifecyclePayload(payload: Event["payload"]): LifecycleEvent | undefined {
+  if (typeof payload !== "object" || payload === null || !("lifecycle" in payload)) return undefined;
+  return validateLifecycleEventWire(payload.lifecycle);
+}
+
+function validateSequence(value: number): number {
+  try {
+    return validateLifecyclePageWire({ events: [], oldest_sequence: value, next_sequence: value }).next_sequence;
+  } catch (cause) {
+    throw new SdkError("invalid-input", "lifecycle cursor must be an unsigned 32-bit integer", { cause });
+  }
+}
+
+async function completionExpired(sdk: RawSdk, options: CompletionOptions): Promise<boolean> {
+  if (options.expiresAt === undefined) return false;
+  const observed = await sdk.observe({ signal: options.signal });
+  const clock = observed.observation.time;
+  const minute = clock.day * 1_440 + clock.minute_of_day;
+  if (!Number.isSafeInteger(minute)) throw new SdkError("malformed-response", "observation clock cannot be represented as a simulation instant");
+  try {
+    return compareInstant(validateSimInstantWire({ minute, subminute_millis: 0 }), options.expiresAt) >= 0;
+  } catch (cause) {
+    throw new SdkError("malformed-response", "observation clock is outside the simulation instant range", { cause });
+  }
+}
+
+function compareInstant(left: SimInstant, right: SimInstant): number {
+  if (left.minute < right.minute) return -1;
+  if (left.minute > right.minute) return 1;
+  return Math.sign(left.subminute_millis - right.subminute_millis);
 }
 
 function validateSubmissionCommand(command: Command): Command {

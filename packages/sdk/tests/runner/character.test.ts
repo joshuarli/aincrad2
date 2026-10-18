@@ -1,5 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import type { BridgeOperation, BridgePayload, Command, Observation, SessionOpportunity, Turn } from "../../src/raw/generated";
+import { validateLifecycleEventWire } from "../../src/raw/generated";
 import { RawSdk, type SdkTransport } from "../../src/raw/client";
 import { SdkError } from "../../src/raw/errors";
 import { runCharacter, type RunnerClock } from "../../src/runner/character";
@@ -33,6 +34,34 @@ function observation(minute: number): Observation {
   } as unknown as Observation;
 }
 
+function completedEvent(order: number, opportunityId: number) {
+  return validateLifecycleEventWire({
+    sequence: order,
+    normalized_order: order,
+    actor: 4,
+    generation: 3,
+    opportunity: opportunityId,
+    at: { minute: 4, subminute_millis: 0 },
+    outcome: { completed: {
+      episode: 2,
+      participants: [4],
+      report: { act_failures: [] },
+      evidence: {
+        action: { wait: { minutes: 1 } },
+        minutes: 1,
+        encounters_won: 0,
+        damage_taken: 0,
+        remedies_used: 0,
+        col: 0,
+        xp: 0,
+        loot: [],
+        learned: [],
+        events: [],
+      },
+    } },
+  });
+}
+
 function payload<T extends BridgePayload>(value: unknown): T {
   return value as T;
 }
@@ -64,10 +93,10 @@ class JourneyTransport implements SdkTransport {
         receipt: { request_id: operation["submit-turn"].request_id, state: "received", position: null, reason: null, result: null },
       } });
     }
-    if ("events" in operation) return payload<BridgePayload>({ events: { identity: identity(3, "2"), events: [], cursor: "cursor-2" } });
+    if ("events" in operation) return payload<BridgePayload>({ events: { identity: identity(3, "2"), events: [{ id: "harbor:3:0", payload: { lifecycle: completedEvent(2, 11) } }], cursor: "cursor-2" } });
     if ("get-receipt" in operation) return payload<BridgePayload>({ receipt: {
       identity: identity(3, "2"),
-      receipt: { request_id: operation["get-receipt"].request_id, state: "applied", position: "3", reason: null, result: null },
+      receipt: { request_id: operation["get-receipt"].request_id, state: "applied", normalized_order: 2, position: "3", reason: null, result: null },
     } });
     throw new Error("unexpected operation");
   }
@@ -125,11 +154,55 @@ class PositionRaceTransport implements SdkTransport {
         receipt: { request_id: operation["submit-turn"].request_id, state: "received", position: null, reason: null, result: null },
       } });
     }
-    if ("events" in operation) return payload<BridgePayload>({ events: { identity: identity(3, "2"), events: [], cursor: null } });
+    if ("events" in operation) return payload<BridgePayload>({ events: { identity: identity(3, "2"), events: [{ id: "harbor:3:0", payload: { lifecycle: completedEvent(1, 11) } }], cursor: null } });
     if ("get-receipt" in operation) return payload<BridgePayload>({ receipt: {
       identity: identity(3, "2"),
-      receipt: { request_id: operation["get-receipt"].request_id, state: "applied", position: "3", reason: null, result: null },
+      receipt: { request_id: operation["get-receipt"].request_id, state: "applied", normalized_order: 1, position: "3", reason: null, result: null },
     } });
+    throw new Error("unexpected operation");
+  }
+
+  async close(): Promise<void> {
+    this.closed = true;
+  }
+}
+
+class AdmittedPastDeadlineTransport implements SdkTransport {
+  readonly requests: BridgeOperation[] = [];
+  closed = false;
+  #observations = 0;
+  #eventReads = 0;
+
+  async request(operation: BridgeOperation): Promise<BridgePayload> {
+    this.requests.push(operation);
+    if ("observe" in operation) {
+      this.#observations += 1;
+      return payload<BridgePayload>({ observation: {
+        identity: identity(3, this.#observations === 1 ? "1" : "2"),
+        observation: observation(this.#observations === 1 ? 0 : 1),
+      } });
+    }
+    if ("opportunities" in operation) return payload<BridgePayload>({ opportunities: {
+      identity: identity(3, "1"),
+      opportunities: [opportunity(12, 3, 0)],
+    } });
+    if ("submit-turn" in operation) return payload<BridgePayload>({ receipt: {
+      identity: identity(3, "2"),
+      receipt: { request_id: operation["submit-turn"].request_id, state: "accepted", normalized_order: 2, position: "2", reason: null, result: null },
+    } });
+    if ("get-receipt" in operation) {
+      return payload<BridgePayload>({ receipt: {
+        identity: identity(3, "2"),
+        receipt: { request_id: operation["get-receipt"].request_id, state: "applied", normalized_order: 2, position: "2", reason: null, result: null },
+      } });
+    }
+    if ("events" in operation) {
+      this.#eventReads += 1;
+      const events = this.#eventReads === 1
+        ? []
+        : [{ id: "harbor:2:0", payload: { lifecycle: completedEvent(2, 12) } }];
+      return payload<BridgePayload>({ events: { identity: identity(3, "2"), events, cursor: null } });
+    }
     throw new Error("unexpected operation");
   }
 
@@ -161,6 +234,7 @@ describe("character_runner", () => {
     expect((transport.commands[1]!.intent as { act: { opportunity: number } }).act.opportunity).toBe(11);
     expect(result.steps[0]!.requestId).toBe("turn-2");
     expect(result.steps[0]!.receipt.state).toBe("applied");
+    expect(result.steps[0]!.completion.status).toBe("completed");
     expect(result.cursor).toBe("cursor-2");
     expect(transport.closed).toBe(true);
   });
@@ -182,6 +256,24 @@ describe("character_runner", () => {
     expect(decisions).toEqual([{ minute: 1, opportunity: 11 }]);
     expect(transport.commands).toHaveLength(1);
     expect((transport.commands[0]!.intent as { act: { opportunity: number } }).act.opportunity).toBe(11);
+    expect(transport.closed).toBe(true);
+  });
+
+  test("an admitted action can finish after its admission deadline", async () => {
+    const transport = new AdmittedPastDeadlineTransport();
+    const result = await runCharacter({
+      sdk: new RawSdk({ transport, profile: "alice" }),
+      maxSteps: 1,
+      expiresAt: { minute: 1 as never, subminute_millis: 0 },
+      createRequestId: () => "turn-admitted",
+      decide: () => ({ acts: [], action: { wait: { minutes: 1 } } } as unknown as Turn),
+      clock: { sleep: async () => {} },
+    });
+
+    expect(result.status).toBe("max-steps");
+    expect(result.steps).toHaveLength(1);
+    expect(result.steps[0]!.completion.status).toBe("completed");
+    expect(transport.requests.filter((request) => "submit-turn" in request)).toHaveLength(1);
     expect(transport.closed).toBe(true);
   });
 

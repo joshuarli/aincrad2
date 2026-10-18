@@ -1,6 +1,6 @@
 import type { SimInstant, SessionOpportunity, Turn } from "../raw/generated";
-import { wireLimits } from "../raw/generated";
-import { RawSdk, type EventView, type ObservationView, type OpportunityView } from "../raw/client";
+import { validateSimInstantWire, wireLimits } from "../raw/generated";
+import { RawSdk, type CompletionResult, type ObservationView, type OpportunityView } from "../raw/client";
 import { SdkError } from "../raw/errors";
 
 const MAX_CHARACTER_STEPS = 16;
@@ -16,14 +16,16 @@ export interface CharacterStep {
   readonly requestId: string;
   readonly opportunity: SessionOpportunity;
   readonly receipt: Awaited<ReturnType<RawSdk["getReceipt"]>>["receipt"];
+  readonly completion: Exclude<CompletionResult, { readonly status: "pending" | "expired" | "history-unavailable" }>;
 }
 
-export type CharacterRunStatus = "max-steps" | "expired" | "run-ended" | "actor-dead" | "aborted" | "indeterminate";
+export type CharacterRunStatus = "max-steps" | "expired" | "run-ended" | "actor-dead" | "aborted" | "indeterminate" | "history-unavailable";
 
 export interface CharacterRunResult {
   readonly status: CharacterRunStatus;
   readonly steps: ReadonlyArray<CharacterStep>;
   readonly cursor: string | null;
+  readonly afterSequence: number;
   readonly pendingRequestId?: string;
 }
 
@@ -37,6 +39,7 @@ export interface RunCharacterOptions {
   readonly maxSteps?: number;
   readonly expiresAt?: SimInstant;
   readonly cursor?: string;
+  readonly afterSequence?: number;
   readonly signal?: AbortSignal;
   readonly createRequestId?: () => string;
   readonly clock?: RunnerClock;
@@ -45,6 +48,7 @@ export interface RunCharacterOptions {
 export async function runCharacter(options: RunCharacterOptions): Promise<CharacterRunResult> {
   const steps: CharacterStep[] = [];
   let cursor = options.cursor ?? null;
+  let afterSequence = options.afterSequence ?? 0;
   let pendingRequestId: string | undefined;
   let primaryFailure: unknown;
   try {
@@ -56,6 +60,8 @@ export async function runCharacter(options: RunCharacterOptions): Promise<Charac
       maxSteps,
       get cursor() { return cursor; },
       set cursor(value: string | null) { cursor = value; },
+      get afterSequence() { return afterSequence; },
+      set afterSequence(value: number) { afterSequence = value; },
       get pendingRequestId() { return pendingRequestId; },
       set pendingRequestId(value: string | undefined) { pendingRequestId = value; },
     });
@@ -78,6 +84,7 @@ export async function runCharacter(options: RunCharacterOptions): Promise<Charac
 interface RunState {
   readonly maxSteps: number;
   cursor: string | null;
+  afterSequence: number;
   pendingRequestId: string | undefined;
 }
 
@@ -114,7 +121,7 @@ async function runLoop(
     if (current === undefined) {
       try {
         const page = await options.sdk.events({ cursor: state.cursor ?? undefined, limit: wireLimits.MAX_EVENT_PAGE, signal: options.signal });
-        state.cursor = nextCursor(page, state.cursor);
+        state.cursor = page.cursor ?? state.cursor;
         await clock.sleep(EVENT_POLL_MILLIS, options.signal);
       } catch (error) {
         if (isAborted(error, options.signal)) return result("aborted", steps, state);
@@ -155,9 +162,18 @@ async function runLoop(
         },
         signal: options.signal,
       });
-      const settled = await waitForReceipt(options, requestId, submitted.receipt, state, clock);
+      const settled = await waitForReceipt(options, requestId, submitted.receipt, clock);
       if ("status" in settled) return result(settled.status, steps, state);
-      steps.push({ requestId, opportunity: current, receipt: settled.receipt });
+      const completion = await waitForCompletion(options, requestId, state, clock);
+      state.cursor = completion.cursor;
+      state.afterSequence = completion.afterSequence;
+      if (completion.status === "expired") {
+        state.pendingRequestId = undefined;
+        return result("expired", steps, state);
+      }
+      if (completion.status === "history-unavailable") return result("history-unavailable", steps, state);
+      if (completion.status === "run-ended" || completion.status === "actor-dead") return result(completion.status, steps, state);
+      steps.push({ requestId, opportunity: current, receipt: completion.receipt, completion });
       state.pendingRequestId = undefined;
     } catch (error) {
       if (isAborted(error, options.signal)) return result("aborted", steps, state);
@@ -175,22 +191,21 @@ async function waitForReceipt(
   options: RunCharacterOptions,
   requestId: string,
   initial: CharacterStep["receipt"],
-  state: RunState,
   clock: RunnerClock,
 ): Promise<{ readonly receipt: CharacterStep["receipt"] } | { readonly status: "expired" | "run-ended" | "actor-dead" | "aborted" }> {
   let receipt = initial;
   while (!isTerminal(receipt.state)) {
     if (options.signal?.aborted) return { status: "aborted" };
     try {
-      if (options.expiresAt !== undefined) {
-        const observed = await options.sdk.observe({ signal: options.signal });
-        if (observed.observation.run_end !== null) return { status: "run-ended" };
-        if (!observed.observation["self"].alive) return { status: "actor-dead" };
-        if (expiredAtObservation(observed, options.expiresAt)) return { status: "expired" };
-      }
-      const page = await options.sdk.events({ cursor: state.cursor ?? undefined, limit: wireLimits.MAX_EVENT_PAGE, signal: options.signal });
-      state.cursor = nextCursor(page, state.cursor);
       receipt = (await options.sdk.getReceipt(requestId, { signal: options.signal })).receipt;
+      if (isTerminal(receipt.state)) break;
+      const observed = await options.sdk.observe({ signal: options.signal });
+      if (observed.observation.run_end !== null) return { status: "run-ended" };
+      if (!observed.observation["self"].alive) return { status: "actor-dead" };
+      if (receipt.state === "received" && expiredAtObservation(observed, options.expiresAt)) {
+        receipt = (await options.sdk.getReceipt(requestId, { signal: options.signal })).receipt;
+        if (receipt.state === "received") return { status: "expired" };
+      }
       if (!isTerminal(receipt.state)) await clock.sleep(EVENT_POLL_MILLIS, options.signal);
     } catch (error) {
       if (isAborted(error, options.signal)) return { status: "aborted" };
@@ -202,6 +217,38 @@ async function waitForReceipt(
     }
   }
   return { receipt };
+}
+
+async function waitForCompletion(
+  options: RunCharacterOptions,
+  requestId: string,
+  state: RunState,
+  clock: RunnerClock,
+): Promise<Exclude<CompletionResult, { readonly status: "pending" }> | {
+  readonly status: "run-ended";
+  readonly cursor: string | null;
+  readonly afterSequence: number;
+} | {
+  readonly status: "actor-dead";
+  readonly cursor: string | null;
+  readonly afterSequence: number;
+}> {
+  for (;;) {
+    if (options.signal?.aborted) throw new SdkError("aborted", "character run was aborted", { cause: options.signal.reason });
+    const completion = await options.sdk.completed(requestId, {
+      cursor: state.cursor,
+      afterSequence: state.afterSequence,
+      expiresAt: options.expiresAt,
+      signal: options.signal,
+    });
+    state.cursor = completion.cursor;
+    state.afterSequence = completion.afterSequence;
+    if (completion.status !== "pending") return completion;
+    const observed = await options.sdk.observe({ signal: options.signal });
+    if (observed.observation.run_end !== null) return { status: "run-ended", cursor: state.cursor, afterSequence: state.afterSequence };
+    if (!observed.observation["self"].alive) return { status: "actor-dead", cursor: state.cursor, afterSequence: state.afterSequence };
+    await clock.sleep(EVENT_POLL_MILLIS, options.signal);
+  }
 }
 
 function matchingOpportunity(view: OpportunityView, observed: ObservationView): SessionOpportunity | undefined {
@@ -217,10 +264,12 @@ function expiredAtObservation(observed: ObservationView, expiresAt: SimInstant |
   if (expiresAt === undefined) return false;
   const time = observed.observation.time;
   const minute = time.day * 1_440 + time.minute_of_day;
-  if (!Number.isSafeInteger(minute) || minute > 0xffff_ffff) {
-    throw new SdkError("malformed-response", "observation clock cannot be represented as SimInstant");
+  if (!Number.isSafeInteger(minute)) throw new SdkError("malformed-response", "observation clock cannot be represented as SimInstant");
+  try {
+    return compareInstant(validateSimInstantWire({ minute, subminute_millis: 0 }), expiresAt) >= 0;
+  } catch (cause) {
+    throw new SdkError("malformed-response", "observation clock is outside the SimInstant range", { cause });
   }
-  return compareInstant({ minute: minute as SimInstant["minute"], subminute_millis: 0 }, expiresAt) >= 0;
 }
 
 function compareInstant(left: SimInstant, right: SimInstant): number {
@@ -256,15 +305,12 @@ async function decideWithAbort(
   }
 }
 
-function nextCursor(page: EventView, previous: string | null): string | null {
-  return page.cursor ?? previous;
-}
-
 function result(status: CharacterRunStatus, steps: CharacterStep[], state: RunState): CharacterRunResult {
   return {
     status,
     steps: [...steps],
     cursor: state.cursor,
+    afterSequence: state.afterSequence,
     ...(state.pendingRequestId === undefined ? {} : { pendingRequestId: state.pendingRequestId }),
   };
 }

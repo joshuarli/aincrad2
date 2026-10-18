@@ -7,6 +7,7 @@ import {
   type Digest,
   type Event,
   type EventCursor,
+  type LifecyclePage,
   type InputOutcome,
   type NormalizedInput,
   type PlayerId,
@@ -23,6 +24,7 @@ import {
   validateDigestWire,
   validateEventWire,
   validateEventCursorWire,
+  validateLifecyclePageWire,
   validateNormalizedInputWire,
   validateObservationWire,
   validatePlayerIdWire,
@@ -36,7 +38,7 @@ import {
   wireLimits,
 } from "../raw/generated";
 import { SdkError } from "../raw/errors";
-import type { RequestOptions, SdkTransport } from "../raw/client";
+import type { LifecycleHistoryResult, RequestOptions, SdkTransport } from "../raw/client";
 
 const MAX_STDERR_BYTES = 64 * 1024;
 const CLOSE_TIMEOUT_MILLIS = 5_000;
@@ -151,6 +153,43 @@ export class OfflineTransport implements SdkTransport {
       const now = this.#now;
       if (now === undefined) throw malformedHarnessResponse("offline session has no current simulation instant");
       return now;
+    }, options.signal);
+  }
+
+  lifecycleHistory(after: number, options: RequestOptions = {}): Promise<LifecycleHistoryResult> {
+    if (this.#closed || this.#closing) return Promise.reject(new SdkError("transport", "offline transport is closed"));
+    let cursor: number;
+    try {
+      cursor = validateLifecyclePageWire({ events: [], oldest_sequence: after, next_sequence: after }).next_sequence;
+    } catch (cause) {
+      return Promise.reject(new SdkError("invalid-input", "lifecycle cursor must be an unsigned 32-bit integer", { cause }));
+    }
+    return this.#enqueue(async () => {
+      await this.#ready;
+      const response = await this.#exchange({ "lifecycle-events": { actor: this.actor, after: cursor, limit: wireLimits.MAX_EVENT_PAGE } });
+      this.#now = response.now;
+      const result = response.result;
+      if (!isRecord(result)) throw malformedHarnessResponse("lifecycle response result is not an object");
+      if ("lifecycle-events" in result) {
+        const page: LifecyclePage = validateLifecyclePageWire(result["lifecycle-events"]);
+        return { status: "page", page };
+      }
+      if ("history-unavailable" in result) {
+        const unavailable = result["history-unavailable"];
+        if (!isRecord(unavailable) || !hasOnlyKeys(unavailable, ["after", "oldest_sequence"])) {
+          throw malformedHarnessResponse("history-unavailable result differs from the Rust harness");
+        }
+        const values = validateLifecyclePageWire({
+          events: [],
+          oldest_sequence: unavailable.oldest_sequence,
+          next_sequence: unavailable.oldest_sequence,
+        });
+        const requested = validateLifecyclePageWire({ events: [], oldest_sequence: unavailable.after, next_sequence: unavailable.after });
+        if (requested.next_sequence !== cursor) throw malformedHarnessResponse("history-unavailable response changed its cursor");
+        return { status: "history-unavailable", after: requested.next_sequence, oldestSequence: values.oldest_sequence };
+      }
+      if ("future-cursor" in result) throw new SdkError("invalid-input", "lifecycle cursor is newer than session history");
+      throw malformedHarnessResponse("lifecycle response has no known result variant");
     }, options.signal);
   }
 
@@ -648,6 +687,7 @@ function receipt(item: AcceptedCommand): Receipt {
   return validateReceiptWire({
     request_id: item.requestId,
     state: item.state,
+    normalized_order: item.order ?? null,
     position: null,
     reason: item.reason,
     result: item.result,
