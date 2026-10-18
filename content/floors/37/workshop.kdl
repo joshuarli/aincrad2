@@ -1,0 +1,282 @@
+world {
+    material "Pit Bat Wing-Skin" {
+        stock "fibre"
+        worth 76
+    }
+
+    material "Pit Ape Hide" {
+        stock "hide"
+        worth 78
+    }
+
+    material "Rope Ape Hair" {
+        stock "fibre"
+        worth 80
+    }
+
+    material "Sump Crab Shell" {
+        stock "bone"
+        worth 82
+    }
+
+    material "Pavement Snail Shell" {
+        stock "bone"
+        worth 84
+    }
+
+    material "Dart Snail Shell" {
+        stock "bone"
+        worth 86
+    }
+
+    material "Shaft Weaver Silk" {
+        stock "fibre"
+        worth 88
+    }
+
+    material "Pale Frog Skin" {
+        stock "hide"
+        worth 90
+    }
+
+    material "False Rope Bast" {
+        stock "fibre"
+        worth 92
+    }
+
+    material "Cliff Pitcher Leaf" {
+        stock "fibre"
+        worth 94
+    }
+
+    material "Puddle Leech Skin" {
+        stock "hide"
+        worth 96
+    }
+
+    material "Puddle Bullfrog Skin" {
+        stock "hide"
+        worth 98
+    }
+
+    material "Pit Bat Fang" {
+        stock "bone"
+        worth 140
+    }
+
+    material "Pit Ape Canine" {
+        stock "bone"
+        worth 154
+    }
+
+    material "Sump Crab Claw" {
+        stock "bone"
+        worth 168
+    }
+
+    material "Pavement Snail Rasp" {
+        stock "bone"
+        worth 182
+    }
+
+    material "Shaft Weaver Fang" {
+        stock "bone"
+        worth 196
+    }
+
+    material "Ledge Box Splint" {
+        stock "wood"
+        worth 210
+    }
+
+    item "Box-Shafted Pit Spear" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "spear"
+        attack 102
+        per-plus 4
+        max-plus 6
+        durability 358
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Shell-Edged Knife" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "knife"
+        attack 102
+        per-plus 4
+        max-plus 6
+        durability 352
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Fall Bamboo Longbow" {
+        rarity "uncommon"
+        kind "weapon"
+        weapon-type "bow"
+        attack 106
+        per-plus 4
+        max-plus 9
+        durability 372
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Peg-Iron Climbing Pick" {
+        rarity "uncommon"
+        kind "weapon"
+        weapon-type "war-pick"
+        attack 106
+        per-plus 4
+        max-plus 9
+        durability 372
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Box-Head Mallet" {
+        rarity "uncommon"
+        kind "weapon"
+        weapon-type "hammer"
+        attack 106
+        per-plus 4
+        max-plus 9
+        durability 372
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Muntjac Jerkin" {
+        rarity "common"
+        kind "armor"
+        armor-slot "torso"
+        defense 22
+        durability 420
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Duck-Hide Cap" {
+        rarity "common"
+        kind "armor"
+        armor-slot "head"
+        defense 12
+        durability 380
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Shell-Plate Gloves" {
+        rarity "uncommon"
+        kind "armor"
+        armor-slot "arms"
+        defense 20
+        durability 410
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Shell Cap" {
+        rarity "uncommon"
+        kind "armor"
+        armor-slot "head"
+        defense 20
+        durability 400
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Shell Jacket" {
+        rarity "uncommon"
+        kind "armor"
+        armor-slot "torso"
+        defense 26
+        durability 430
+        buy-price 0
+        sell-price 0
+    }
+
+}
+
+battle {
+    equipment "box-shafted-pit-spear" slot="main-hand" integrity=358 encumbrance=5 tags="able-to-parry" mirrors-item="Box-Shafted Pit Spear" {
+        weapon family="spear" power=32 channel="pierce" penetration=150 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=2
+    }
+    equipment "shell-edged-knife" slot="main-hand" integrity=352 encumbrance=2 tags="able-to-parry" mirrors-item="Shell-Edged Knife" {
+        weapon family="knife" power=31 channel="slash" penetration=170 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=4
+    }
+    equipment "fall-bamboo-longbow" slot="main-hand" integrity=372 encumbrance=5 tags="able-to-parry" mirrors-item="Fall Bamboo Longbow" {
+        weapon family="bow" power=32 channel="pierce" penetration=190 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=0
+    }
+    equipment "peg-iron-climbing-pick" slot="main-hand" integrity=372 encumbrance=5 tags="able-to-parry" mirrors-item="Peg-Iron Climbing Pick" {
+        weapon family="war-pick" power=32 channel="pierce" penetration=230 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=1
+    }
+    equipment "box-head-mallet" slot="main-hand" integrity=372 encumbrance=5 tags="able-to-parry" mirrors-item="Box-Head Mallet" {
+        weapon family="hammer" power=32 channel="blunt" penetration=120 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=0
+    }
+    equipment "muntjac-jerkin" slot="torso" integrity=420 encumbrance=6 mirrors-item="Muntjac Jerkin" {
+        armor layer=1 {
+            covers "torso" 640
+            covers "arm" 300
+            protection "slash" 6
+            protection "pierce" 5
+            protection "blunt" 5
+        }
+    }
+    equipment "duck-hide-cap" slot="head" integrity=380 encumbrance=3 mirrors-item="Duck-Hide Cap" {
+        armor layer=1 {
+            covers "head" 800
+            protection "slash" 4
+            protection "pierce" 3
+            protection "blunt" 5
+        }
+    }
+    equipment "shell-plate-gloves" slot="arms" integrity=410 encumbrance=4 mirrors-item="Shell-Plate Gloves" {
+        armor layer=1 {
+            covers "arm" 780
+            protection "slash" 6
+            protection "pierce" 5
+            protection "blunt" 6
+        }
+    }
+    equipment "shell-cap" slot="head" integrity=400 encumbrance=4 mirrors-item="Shell Cap" {
+        armor layer=2 {
+            covers "head" 820
+            protection "slash" 8
+            protection "pierce" 6
+            protection "blunt" 6
+            protection "fire" 1
+        }
+    }
+    equipment "shell-jacket" slot="torso" integrity=430 encumbrance=7 mirrors-item="Shell Jacket" {
+        armor layer=2 {
+            covers "torso" 660
+            covers "arm" 300
+            protection "slash" 9
+            protection "pierce" 6
+            protection "blunt" 7
+            protection "fire" 1
+        }
+    }
+}
+
+text {
+    term "equipment" "box-shafted-pit-spear" "Box-Shafted Pit Spear"
+    term "equipment" "shell-edged-knife" "Shell-Edged Knife"
+    term "equipment" "fall-bamboo-longbow" "Fall Bamboo Longbow"
+    term "equipment" "peg-iron-climbing-pick" "Peg-Iron Climbing Pick"
+    term "equipment" "box-head-mallet" "Box-Head Mallet"
+    term "equipment" "muntjac-jerkin" "Muntjac Jerkin"
+    term "equipment" "duck-hide-cap" "Duck-Hide Cap"
+    term "equipment" "shell-plate-gloves" "Shell-Plate Gloves"
+    term "equipment" "shell-cap" "Shell Cap"
+    term "equipment" "shell-jacket" "Shell Jacket"
+}

@@ -1,0 +1,228 @@
+world {
+    item "Pit Bat Wing-Skin" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 7703
+    }
+
+    item "Pit Ape Hide" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 7972
+    }
+
+    item "Rope Ape Hair" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 8241
+    }
+
+    item "Sump Crab Shell" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 8510
+    }
+
+    item "Pavement Snail Shell" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 8779
+    }
+
+    item "Dart Snail Shell" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 9048
+    }
+
+    item "Shaft Weaver Silk" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 9317
+    }
+
+    item "Pale Frog Skin" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 9586
+    }
+
+    item "False Rope Bast" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 9855
+    }
+
+    item "Cliff Pitcher Leaf" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 10124
+    }
+
+    item "Puddle Leech Skin" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 10393
+    }
+
+    item "Puddle Bullfrog Skin" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 10662
+    }
+
+    item "Pit Bat Fang" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 12194
+    }
+
+    item "Pit Ape Canine" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 12642
+    }
+
+    item "Sump Crab Claw" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 13090
+    }
+
+    item "Pavement Snail Rasp" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 13538
+    }
+
+    item "Shaft Weaver Fang" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 13986
+    }
+
+    item "Ledge Box Splint" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 14434
+    }
+
+    item "Long Rope's Heart Coil" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 51560
+    }
+
+    item "Great Roost's Mother-Skin" {
+        rarity "epic"
+        kind "key"
+        buy-price 0
+        sell-price 96210
+    }
+
+    item "Pit Bat's Thumb-Hook" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Pavement Snail's Chalk Door" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Dart Snail's Tooth" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Shaft Weaver's Bead Thread" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Pomelo Draught" {
+        rarity "common"
+        kind "consumable"
+        buy-price 19242
+        sell-price 6414
+    }
+    remedy "Pomelo Draught" {
+        kind "quick-draught"
+        heals 1385
+    }
+
+    item "Shell-Stewed Lip Snail" {
+        rarity "common"
+        kind "food"
+        buy-price 9400
+        sell-price 2350
+    }
+    dish "Shell-Stewed Lip Snail" {
+        savour "red-meat"
+        price 9400
+    }
+
+    item "Limed Egg" {
+        rarity "common"
+        kind "food"
+        buy-price 9150
+        sell-price 2287
+    }
+    dish "Limed Egg" {
+        savour "dairy"
+        price 9150
+    }
+
+    item "Loquat Wine" {
+        rarity "common"
+        kind "drink"
+        buy-price 1900
+        sell-price 475
+    }
+    drink "Loquat Wine" {
+        kind "wine"
+        strength 220
+    }
+
+    item "Cistern Water" {
+        rarity "common"
+        kind "drink"
+        buy-price 820
+        sell-price 205
+    }
+    drink "Cistern Water" {
+        kind "soft"
+        strength 0
+    }
+}
+
+battle {
+    item "pomelo-draught" ability="drink-draught" mirrors-item="Pomelo Draught"
+}
