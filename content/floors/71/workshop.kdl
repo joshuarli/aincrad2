@@ -313,7 +313,7 @@ world {
         chance 1000
     }
 
-    recipe "shape-teak-haft" {
+    recipe "shape-pole-haft" {
         craft "carpentry"
         station "bench"
         tier "uncommon"
@@ -730,23 +730,23 @@ world {
         in-book "The Ringing Count"
     }
 
-    item "Teak Trestle Table" {
+    item "Slip Trestle Table" {
         rarity "uncommon"
         kind "furnishing"
         buy-price 0
         sell-price 0
     }
 
-    furnishing "Teak Trestle Table" {
+    furnishing "Slip Trestle Table" {
         kind "table"
         comfort 2
     }
 
-    recipe "make-teak-trestle-table" {
+    recipe "make-slip-trestle-table" {
         craft "carpentry"
         station "bench"
         tier "uncommon"
-        makes "Teak Trestle Table" qty=1
+        makes "Slip Trestle Table" qty=1
         difficulty 640
         minutes 160
         fuel "wood" 823

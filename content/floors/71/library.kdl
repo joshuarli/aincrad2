@@ -9,11 +9,11 @@ item "Pole and Plank" {
 
 book "Pole and Plank" {
     craft "carpentry"
-    teaches "shape-teak-haft"
+    teaches "shape-pole-haft"
     teaches "make-teak-pole"
     teaches "make-rattan-spike"
     teaches "make-rattan-cord-sling"
-    teaches "make-teak-trestle-table"
+    teaches "make-slip-trestle-table"
     teaches "make-rattan-line-rod"
     min-proficiency 0
     from how="shop" id="kamthal-general"
