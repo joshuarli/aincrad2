@@ -2,7 +2,7 @@ use std::error::Error;
 use std::thread;
 use std::time::{Duration, Instant};
 
-use a2_protocol::{Action, Failure, Turn, TurnReport};
+use a2_protocol::{Action, Turn, TurnReport};
 use a2_release::Digest;
 use a2_server::{Command, Intent, Receipt, ReceiptState, RealmWriter, Store};
 use serde::Deserialize;
@@ -231,6 +231,7 @@ fn invalid(message: impl Into<String>) -> std::io::Error {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use a2_protocol::Failure;
 
     #[test]
     fn applied_receipt_requires_a_successful_turn_report() {
