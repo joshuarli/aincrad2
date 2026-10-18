@@ -34,7 +34,7 @@ if (worldlab === undefined || release === undefined) {
       const observed = await sdk.observe();
       const opportunities = await sdk.opportunities();
       const now = await transport.currentInstant();
-      const opportunity = opportunities.opportunities[0];
+      const opportunity = observed.opportunities[0];
       expect(opportunity).toBeDefined();
       const malformedPlan = {
         actor: observed.identity.actor,
@@ -105,6 +105,7 @@ if (worldlab === undefined || release === undefined) {
 
       expect(profile.active).toBe(true);
       expect(observed.observation.protocol).toBe(wireLimits.PROTOCOL_VERSION);
+      expect(observed.opportunities).toEqual(opportunities.opportunities);
       expect(opportunities.identity.actor).toBe(profile.identity.actor);
       expect(normalized?.at).toEqual(now);
       expect(normalized?.input.act?.turn.action).toEqual({ wait: { minutes: 1 } });
@@ -167,8 +168,7 @@ if (worldlab === undefined || release === undefined) {
             throw new Error("combat helper did not return a battle move");
           }
 
-          const opportunityView = await sdk.opportunities();
-          const opportunity = opportunityView.opportunities[0];
+          const opportunity = observed.opportunities[0];
           expect(opportunity).toBeDefined();
           if (opportunity === undefined) throw new Error("battle checkpoint did not expose a command opportunity");
           const now = await transport.currentInstant();
