@@ -1,0 +1,89 @@
+// Imported from content cards.
+// Sand Viper. A viper black as the sand it crosses, which it crosses sidewise, throwing a loop ahead and drawing the body after, so that its way is a row of hooked marks like sickles laid on their backs. Where the marks stop it has gone under, to the eyes.
+
+world {
+    monster "Sand Viper" {
+        level 84
+        col-min 368200
+        col-max 372000
+        drop "Sand Viper Skin" chance=600 quantity=1
+        drop "Sand Viper Keeled Scale" chance=250 quantity=1
+    }
+}
+
+battle {
+    cue "sand-viper-row-of-hooked-marks-ending"
+    cue "sand-viper-sand-lifting-beside-the-line"
+    cue "sand-viper-loop-thrown-ahead"
+
+    // The viper rises out of the sand at the side of the line, strikes the flank once and deep, and lets go.
+    ability "sand-viper-flank-strike" tags="melee heavy pointed natural" {
+        intent "damage" "single"
+        phases startup=24 resolve=3 recovery=40
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=2800 channel="pierce" {
+            on-hit {
+                effect "apply-status" "poisoned" ticks=176
+            }
+        }
+        telegraph at=0 cue="sand-viper-row-of-hooked-marks-ending" specificity=2
+        telegraph at=12 cue="sand-viper-sand-lifting-beside-the-line" specificity=3
+        interrupt by="stagger"
+        cooldown 300
+    }
+
+    // A quick nip at the nearest ankle and the loop thrown ahead, the body drawn after it into the sand.
+    ability "sand-viper-loop-and-go" tags="melee skill pointed natural" {
+        intent "damage" "single"
+        phases startup=12 resolve=2 recovery=24
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=1300 accuracy=2 channel="pierce"
+        effect "apply-status" "hasted" ticks=80 who="actor"
+        telegraph at=0 cue="sand-viper-loop-thrown-ahead" specificity=2
+        interrupt by="stagger"
+        cooldown 100
+    }
+
+    equipment "sand-viper-fangs" slot="jaws" natural=#true {
+        weapon family="bite" power=5 channel="pierce" penetration=120 hands=0
+        modifier stat="accuracy" kind="flat" amount=-48
+        grants "sand-viper-flank-strike"
+        grants "sand-viper-loop-and-go"
+    }
+
+    equipment "sand-viper-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 2
+            protection "pierce" 2
+            protection "blunt" 1
+        }
+    }
+
+    // It strikes once, heavily, at the flank of a party crossing the step, from the sand beside the line, and the bite poisons. The marks are the warning: a party that sees where they stop and walks round the place is not struck. A struck head may yield a fang.
+    species "sand-viper" body="serpent" doctrine="lurk" bulk=60 tags="serpent ambusher" mirrors-monster="Sand Viper" {
+        attribute "might" 10
+        attribute "agility" 17
+        attribute "endurance" 9
+        attribute "perception" 15
+        attribute "experience" 20
+        attribute "will" 8
+        gauges "blood" "stamina" "shock" "poise"
+        natural "sand-viper-fangs"
+        natural "sand-viper-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "sand-viper-row-of-hooked-marks-ending" "a row of hooked marks across the step stopping short"
+    term "cue" "sand-viper-sand-lifting-beside-the-line" "the sand lifting beside the line of march"
+    term "cue" "sand-viper-loop-thrown-ahead" "a loop of the body thrown ahead across the sand"
+    term "ability" "sand-viper-flank-strike" "flank strike"
+    term "ability" "sand-viper-loop-and-go" "loop and go"
+    term "equipment" "sand-viper-fangs" "fangs"
+    term "species" "sand-viper" "sand viper" plural="sand vipers"
+}

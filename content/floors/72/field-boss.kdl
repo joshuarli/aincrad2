@@ -1,0 +1,212 @@
+// Imported from content cards.
+// Cinder Tusker, the field boss of floor 72, whose fall opens the way into its labyrinth. The oldest boar of the Hill, black to the shoulder with ash-cake as thick as a door, grown to the size of a cart with a plate that has set over the years into a slab. He roots up the Wash channels where the smelters' water runs, and the channels are the only road to the Stack's door.
+
+world {
+    pattern "Plated" {
+    }
+
+    pattern "Cracked" {
+    }
+
+    pattern "The Wallow (Cinder Tusker)" {
+    }
+
+    boss "Cinder Tusker" {
+        location "The Wash"
+        sentinel "Ash Boar"
+        reward "Tusker Plate Cuirass"
+        recommended-power 13600
+        xp 36289050
+        col 948960
+        raid-min-level 84
+        raid-min-size 1
+        phase 1 below-hp=1000 pattern="Plated" hp=2205
+        phase 2 below-hp=500 pattern="Cracked" hp=2205
+    }
+}
+
+battle {
+    cue "cinder-tusker-head-sighted-down-the-channel"
+    cue "cinder-tusker-plate-heaving-off-its-haunches"
+    cue "cinder-tusker-plated-shoulder-swinging-in"
+    cue "cinder-tusker-bleeding-head-dropping-low"
+    cue "cinder-tusker-bare-back-bunching"
+    cue "cinder-tusker-tusk-swinging-up"
+
+    // The Tusker runs the length of a wash channel in a straight line with the whole slab of his back behind it, and has no way to turn until the channel ends.
+    ability "cinder-tusker-channel-run" tags="melee heavy pointed natural plated" {
+        intent "damage" "single"
+        phases startup=34 resolve=3 recovery=44
+        cost stamina=18
+        selector "enemy"
+        effect "damage" scale=3400 channel="pierce" {
+            on-hit {
+                effect "push" bands=1
+                effect "apply-status" "downed" ticks=50
+            }
+        }
+        telegraph at=0 cue="cinder-tusker-head-sighted-down-the-channel" specificity=2
+        telegraph at=17 cue="cinder-tusker-plate-heaving-off-its-haunches" specificity=3
+        interrupt by="stagger"
+        cooldown 340
+    }
+
+    // The shoulder swung into whatever stands at the channel wall, with the weight of a plate as thick as a door behind it.
+    ability "cinder-tusker-slab-shoulder" tags="melee skill blunt natural plated" {
+        intent "damage" "single"
+        phases startup=16 resolve=2 recovery=30
+        cost stamina=12
+        selector "enemy"
+        effect "damage" scale=1500 channel="blunt" {
+            on-hit {
+                effect "apply-status" "off-balance" ticks=40
+            }
+        }
+        telegraph at=0 cue="cinder-tusker-plated-shoulder-swinging-in" specificity=2
+        interrupt by="stagger"
+        cooldown 100
+    }
+
+    // With the plate off, the boar comes in low and fast, bleeding, and rakes whatever it meets with both tusks.
+    ability "cinder-tusker-low-rush" tags="melee heavy pointed natural cracked" {
+        intent "damage" "single"
+        phases startup=30 resolve=3 recovery=44
+        cost stamina=18
+        selector "enemy"
+        effect "damage" scale=3300 channel="pierce" {
+            on-hit {
+                effect "push" bands=1
+                effect "apply-status" "bleeding" ticks=80
+            }
+        }
+        telegraph at=0 cue="cinder-tusker-bleeding-head-dropping-low" specificity=2
+        telegraph at=15 cue="cinder-tusker-bare-back-bunching" specificity=3
+        interrupt by="stagger"
+        cooldown 320
+    }
+
+    // A hooking flick of one tusk from below, quick now that the plate no longer holds the head down.
+    ability "cinder-tusker-tusk-flick" tags="melee skill pointed natural cracked" {
+        intent "damage" "single"
+        phases startup=14 resolve=2 recovery=26
+        cost stamina=12
+        selector "enemy"
+        effect "damage" scale=1600 channel="pierce" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=96
+            }
+        }
+        telegraph at=0 cue="cinder-tusker-tusk-swinging-up" specificity=2
+        interrupt by="stagger"
+        cooldown 120
+    }
+
+    // The charge a raid believes comes from the mud with the plate made new; the Tusker never leaves the channel to wallow, and nothing in it is different.
+    ability "cinder-tusker-mud-charge" tags="melee heavy pointed natural the-wallow-cinder-tusker" {
+        intent "damage" "single"
+        phases startup=30 resolve=3 recovery=44
+        cost stamina=18
+        selector "enemy"
+        effect "damage" scale=3500 channel="pierce" {
+            on-hit {
+                effect "push" bands=1
+                effect "apply-status" "bleeding" ticks=80
+            }
+        }
+        telegraph at=0 cue="cinder-tusker-bleeding-head-dropping-low" specificity=2
+        telegraph at=15 cue="cinder-tusker-bare-back-bunching" specificity=3
+        interrupt by="stagger"
+        cooldown 320
+    }
+
+    equipment "cinder-tusker-tusks" slot="jaws" natural=#true {
+        weapon family="boar-tusk" power=6 channel="pierce" penetration=200 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "cinder-tusker-channel-run"
+        grants "cinder-tusker-slab-shoulder"
+        grants "cinder-tusker-low-rush"
+        grants "cinder-tusker-tusk-flick"
+        grants "cinder-tusker-mud-charge"
+    }
+
+    equipment "cinder-tusker-plate" slot="natural" natural=#true {
+        weapon family="slam" power=6 channel="blunt" penetration=160 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+    }
+
+    equipment "cinder-tusker-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 9
+            protection "pierce" 9
+            protection "blunt" 4
+            protection "fire" 1
+        }
+    }
+
+    // In the first phase the plate is whole and he charges the length of a channel in a straight line, which only a blunt blow marks; when it is off he is quick, low and bleeding, which is the time to kill him. Strike the left tusk and it comes away whole.
+    species "cinder-tusker" body="boar" doctrine="mob" bulk=4200 tags="beast boar boss fieldboss" {
+        attribute "might" 19
+        attribute "agility" 9
+        attribute "endurance" 19
+        attribute "perception" 10
+        attribute "experience" 20
+        attribute "will" 12
+        gauges "blood" "stamina" "shock" "poise"
+        scale "vitality" 1093
+        scale "blood" 819
+        scale "shock" 546
+        scale "poise" 546
+        natural "cinder-tusker-tusks"
+        natural "cinder-tusker-plate"
+        natural "cinder-tusker-hide"
+        ability "advance"
+    }
+
+    // Runs the wash channel under the Stack's wall with the plate whole behind him, and swings the slab of his shoulder into whoever stands against the wall, while two Ash Boars out of the banks come in at the party's flanks.
+    doctrine "cinder-tusker-phase-1" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="cinder-tusker-channel-run" target="highest(threat)"
+        rule do="cinder-tusker-slab-shoulder" target="highest(threat)"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=400 mobility=300 idle=10
+        boldness 1000
+    }
+
+    // The plate is off and the head is down: he is low, quick and bleeding, and his tusks hook upward between the rushes.
+    doctrine "cinder-tusker-phase-2" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="cinder-tusker-low-rush" target="highest(threat)"
+        rule do="cinder-tusker-tusk-flick" target="highest(threat)"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=200 mobility=300 idle=10
+        boldness 1000
+    }
+
+    boss mirrors-boss="Cinder Tusker" species="cinder-tusker" sentinel="ash-boar" {
+        phase below=1000 doctrine="cinder-tusker-phase-1" adds=2
+        phase below=500 doctrine="cinder-tusker-phase-2"
+        pattern "Plated" tag="plated"
+        pattern "Cracked" tag="cracked"
+        pattern "The Wallow (Cinder Tusker)" tag="the-wallow-cinder-tusker"
+        drop part="left-tusk" item="Cinder Tusker's Tusk"
+    }
+}
+
+text {
+    term "cue" "cinder-tusker-head-sighted-down-the-channel" "the great head sighted down the length of the channel"
+    term "cue" "cinder-tusker-plate-heaving-off-its-haunches" "the slab of plate heaving forward off the haunches"
+    term "cue" "cinder-tusker-plated-shoulder-swinging-in" "the plated shoulder swinging in"
+    term "cue" "cinder-tusker-bleeding-head-dropping-low" "the bleeding head dropping low"
+    term "cue" "cinder-tusker-bare-back-bunching" "the bare back bunching under the haunches"
+    term "cue" "cinder-tusker-tusk-swinging-up" "a tusk swinging up from below"
+    term "ability" "cinder-tusker-channel-run" "channel run"
+    term "ability" "cinder-tusker-slab-shoulder" "slab shoulder"
+    term "ability" "cinder-tusker-low-rush" "low rush"
+    term "ability" "cinder-tusker-tusk-flick" "tusk flick"
+    term "ability" "cinder-tusker-mud-charge" "mud charge"
+    term "equipment" "cinder-tusker-tusks" "tusks"
+    term "equipment" "cinder-tusker-plate" "plate"
+    term "species" "cinder-tusker" "cinder tusker" plural="cinder tuskers"
+}
