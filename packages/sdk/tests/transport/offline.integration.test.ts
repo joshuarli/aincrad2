@@ -57,6 +57,64 @@ if (worldlab === undefined || release === undefined) {
     }
   });
 
+  test("offline runtime preserves a refused turn as typed completion evidence", { timeout: 30_000 }, async () => {
+    const root = resolve(import.meta.dir, "../../../../");
+    const scratch = join(root, ".work/tmp/sdk-server");
+    await mkdir(scratch, { recursive: true });
+    const directory = await mkdtemp(join(scratch, "offline-sdk-refusal-"));
+    const archive = join(directory, "archive");
+    const transport = new OfflineTransport({
+      worldlab,
+      release,
+      seed: "51",
+      archive,
+      actor: 0,
+      profile: "offline-refusal",
+    });
+    const sdk = new RawSdk({ transport, profile: "offline-refusal" });
+    try {
+      try {
+        const observed = await sdk.observe();
+        const opportunity = observed.opportunities.find((item) => item.actor === observed.identity.actor);
+        expect(opportunity).toBeDefined();
+        if (opportunity === undefined) throw new Error("offline refusal fixture has no current opportunity");
+        const receipt = await sdk.submitTurn({
+          requestId: "offline-invalid-wait",
+          command: {
+            actor: observed.identity.actor,
+            generation: observed.identity.generation,
+            not_before: opportunity.opened,
+            expires: validateSimInstantWire({
+              minute: opportunity.opened.minute + 1,
+              subminute_millis: opportunity.opened.subminute_millis,
+            }),
+            intent: { act: { opportunity: opportunity.id, turn: { acts: [], action: { wait: { minutes: 0 } } } } },
+          },
+        });
+        const advanced = await transport.advance({ through: opportunity.cutoff, budget: wireLimits.MAX_WORK });
+        const completion = await sdk.completed("offline-invalid-wait");
+
+        expect(advanced.outcomes.some((outcome) => outcome.stage === "applied")).toBe(true);
+        expect(receipt.receipt.state).toBe("received");
+        const normalizedOrder = completion.receipt.normalized_order;
+        if (normalizedOrder == null) throw new Error("offline refusal receipt has no normalized order");
+        expect(completion.status).toBe("refused");
+        if (completion.status !== "refused") throw new Error("invalid wait did not produce typed refusal evidence");
+        if (completion.event === undefined) throw new Error("runtime refusal has no correlated lifecycle event");
+        if (typeof completion.reason !== "object" || !("turn" in completion.reason)) {
+          throw new Error("runtime refusal did not preserve its TurnReport");
+        }
+        expect(completion.reason.turn.report.action_failure).not.toBeNull();
+        expect(completion.event.normalized_order).toBe(normalizedOrder);
+      } finally {
+        await sdk.close();
+      }
+      await verifyArchive(worldlab, archive);
+    } finally {
+      await rm(directory, { recursive: true, force: true });
+    }
+  });
+
   test("offline session replays through the Rust worldlab harness", { timeout: 30_000 }, async () => {
     const root = resolve(import.meta.dir, "../../../../");
     const scratch = join(root, ".work/tmp/sdk-server");
