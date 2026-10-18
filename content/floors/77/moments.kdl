@@ -1,0 +1,272 @@
+pack "world"
+
+moment "The Spine Edge at dusk" {
+    title "The Spine Edge at dusk"
+    describe "The Bed runs out between two shoulders of white rock to a notch the width of a cart, and the sun comes through it level and red. The cloud below lies gold and rose to the end of sight, and every spine in the thicket answers the wind that comes up out of it at once, the loudest the clicking ever is."
+    location "The Bed"
+    occasion "vista"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 17 20
+    days 0 65535
+    notice 450
+    weather "clear"
+}
+
+moment "Coals in the notch" {
+    title "Coals in the notch"
+    describe "Hard red tears the size of a thumb joint lie in drifts at the foot of the rim pillars, clear as a coal seen through a bottle and cold to the hand. They came over the rim in the night, and held to a lamp they glow."
+    location "The Bed"
+    occasion "forage"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 6 10
+    days 14 65535
+    notice 450
+    weather "wind"
+    keepsake "Red resin coal"
+}
+
+item "Red resin coal" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+moment "The seams of the roof" {
+    title "The seams of the roof"
+    describe "The roof is a dark underside of limestone a hundred metres up, and its seams show on it in lines like the joints of a floor seen from beneath. The light from the open side is so low and white that the pavement under the ring is too bright to look at."
+    location "The Nine"
+    occasion "vista"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 11 14
+    days 28 65535
+    notice 450
+}
+
+moment "Mauve star in the crack" {
+    title "Mauve star in the crack"
+    describe "In the cracks of the pavement round the Great Well, where the slab breathes a cool thread out at dusk, a grey bulb-leaf thumb-high holds one mauve star on a thread, the size of a lentil. It smells of wet stone and is shut by the sun."
+    location "Umivo"
+    occasion "walk"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 18 22
+    days 56 65535
+    notice 500
+    keepsake "Mauve star on a thread"
+}
+
+item "Mauve star on a thread" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+moment "The wind in the spines" {
+    title "The wind in the spines"
+    describe "Paired spines touch at the tip, and the wind from the open rim ticks them against one another by the thousand, dry and small, like fingernails on a table. The tick is fast in a steady wind and ragged in a gust."
+    location "The Stands"
+    occasion "walk"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 9 17
+    days 0 65535
+    notice 350
+}
+
+moment "A hole in the clicking" {
+    title "A hole in the clicking"
+    describe "Along a bank of the Bed the clicking of the spines stops in a patch the size of a body and the patch moves, pinning the spines apart where it passes. It goes along the bank and the tick closes behind it."
+    location "The Bed"
+    occasion "walk"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 8 16
+    days 14 65535
+    notice 350
+}
+
+moment "Cold from the crack" {
+    title "Cold from the crack"
+    describe "A jar stood in the mouth of the crack at the back of the Buttress at dusk is cold by dark, since that crack breathes. The room is quiet round it, and the hand that takes the jar down feels the cold go up the arm."
+    location "Umivo"
+    occasion "evening"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 18 21
+    days 28 65535
+    notice 350
+}
+
+moment "The rope for the day" {
+    title "The rope for the day"
+    describe "At first light the oldest woman holds out a fist of thorn-wood twigs, one cut short, and the household that draws the short one holds the rope for the day. It stands at the sweeps, hands the buckets down in order and sets the order of the draw, and nobody argues with the rope."
+    location "Umivo"
+    occasion "walk"
+    flavour "resolve"
+    condition "inspired-resolve"
+    hours 5 8
+    days 0 65535
+    notice 400
+}
+
+moment "The stranger drinks last" {
+    title "The stranger drinks last"
+    describe "The hatch is shut when the count is done, and a bucket has gone to each household and each guest. The stranger takes his bucket after every household has taken theirs, and drinks last."
+    location "Umivo"
+    occasion "walk"
+    flavour "resolve"
+    condition "inspired-resolve"
+    hours 6 9
+    days 14 65535
+    notice 400
+}
+
+moment "The cloth on a pole" {
+    title "The cloth on a pole"
+    describe "Before a party goes out the carriers sweep the track ahead of it at head height with a cloth on a pole, from one wall of thorn to the other. What they bring down is a bright thread and the husks of the locust it has taken."
+    location "The Bed"
+    occasion "walk"
+    flavour "resolve"
+    condition "inspired-resolve"
+    hours 6 10
+    days 28 65535
+    notice 400
+}
+
+moment "Hens on the Bed" {
+    title "Hens on the Bed"
+    describe "At dawn the Pillar Hens run the cobbles of the Bed in a file, heads down, for the seed of the Bed Grass and of the pods. They scatter into the stands at the first shadow and the Bed is empty again in a breath."
+    location "The Bed"
+    occasion "walk"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 5 8
+    days 0 65535
+    notice 400
+}
+
+moment "Colour changing on a stem" {
+    title "Colour changing on a stem"
+    describe "A chameleon the length of a forearm sits on a grey stem, pale as the pillar under it, and turns slowly to the colour of the thorn it is moved to. One eye turns on a passer and the other stays where it was."
+    location "The Stands"
+    occasion "walk"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 9 15
+    days 14 65535
+    notice 400
+}
+
+moment "Children with the coals" {
+    title "Children with the coals"
+    describe "On the day after a blow the children of the village go out to the foot of the rim pillars with baskets and come back with them heavy, laughing at the clatter of the red tears dropped from one basket into another."
+    location "Umivo"
+    occasion "walk"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 8 12
+    days 42 65535
+    notice 400
+    weather "wind"
+}
+
+moment "Bark laid up into cord" {
+    title "Bark laid up into cord"
+    describe "In the Laying Ground the rope-keepers walk backward down the two hundred paces of sand, laying up the beaten bast into cord as they go, with a lookout at the top and a sling. The cord is laid up with no tar and no goat hair."
+    location "The Bed"
+    occasion "walk"
+    flavour "craft"
+    condition "inspired-craft"
+    hours 8 15
+    days 0 65535
+    notice 400
+}
+
+moment "The Hedge relaid" {
+    title "The Hedge relaid"
+    describe "Cut thorn is carried in bundles from the stands and laid man-high and three paces thick on the bare slab, row on row, with the butts turned in. The Hedge is relaid every dry season."
+    location "Umivo"
+    occasion "walk"
+    flavour "craft"
+    condition "inspired-craft"
+    hours 6 14
+    days 14 65535
+    notice 400
+}
+
+moment "A coal in the plug" {
+    title "A coal in the plug"
+    describe "A child has been sent from the village with a fresh coal to renew the seal on the pot in the fork of the squat baobab, and sits in the low fork pressing the red resin round the plug with a thumb. The pot above is black with age and has no lid."
+    location "The Bed"
+    occasion "walk"
+    flavour "craft"
+    condition "inspired-craft"
+    hours 8 13
+    days 28 65535
+    notice 400
+}
+
+moment "An iron pot in a fork" {
+    title "An iron pot in a fork"
+    describe "A round-bellied cast pot is wedged in the fork of the squat baobab at the Elbow, a man's height up, of a make nobody uses on the floor. It is black with age, a hole worn through its base is plugged with thorn-wood and sealed with a coal, and whoever crosses the Bed drinks from it where it stands."
+    location "The Bed"
+    occasion "walk"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 6 18
+    days 42 65535
+    notice 450
+}
+
+moment "Locust on the hearthstone" {
+    title "Locust on the hearthstone"
+    describe "Thorn Locust is laid on the hearthstone of the Court's fire with salt and a pod of the Well Tamarind, and turned with a stick until the legs curl. The smell goes across the Court and into the Buttress."
+    location "Umivo"
+    occasion "evening"
+    flavour "appetite"
+    condition "inspired-appetite"
+    hours 17 21
+    days 0 65535
+    notice 400
+}
+
+moment "Beer at the Buttress" {
+    title "Beer at the Buttress"
+    describe "Tamarind beer is poured at the Buttress, brown and sour, and the jar at the back that stood in the crack is cold to the hand. The talk of the room is of the carry and of the Mother."
+    location "Umivo"
+    occasion "evening"
+    flavour "appetite"
+    condition "inspired-appetite"
+    hours 17 22
+    days 14 65535
+    notice 400
+}
+
+moment "Snails boiled in the shell" {
+    title "Snails boiled in the shell"
+    describe "Crack Snails go into a pot of water soured with the pulp of the Well Tamarind, shell and all, and come out of it hot. The lid of dried slime that sealed each one for the dry months has gone to the fire."
+    location "Umivo"
+    occasion "evening"
+    flavour "appetite"
+    condition "inspired-appetite"
+    hours 17 21
+    days 28 65535
+    notice 400
+}
+
+moment "Millet and pulp" {
+    title "Millet and pulp"
+    describe "Millet porridge is stirred in a pot at the hearth and a spoon of the white sharp pulp of the baobab is beaten into each bowl. It is eaten with the heat of the pavement still coming up through the soles."
+    location "Umivo"
+    occasion "evening"
+    flavour "appetite"
+    condition "inspired-appetite"
+    hours 16 20
+    days 42 65535
+    notice 400
+}

@@ -1,0 +1,145 @@
+pack "world"
+
+plot "The Rope-Keepers' House" {
+    dwelling "The Rope-Keepers' House"
+    area 3
+    soil "stony"
+}
+
+plot "The Fat Tree Lip House" {
+    dwelling "The Fat Tree Lip House"
+    area 4
+    soil "stony"
+}
+
+plot "Umivo allotment 1" {
+    location "Umivo"
+    rent 6
+    area 2
+    soil "stony"
+}
+
+plot "Umivo allotment 2" {
+    location "Umivo"
+    rent 9
+    area 2
+    soil "stony"
+}
+
+plot "Umivo allotment 3" {
+    location "Umivo"
+    rent 9
+    area 3
+    soil "stony"
+}
+
+item "Well Millet Seed" {
+    rarity "common"
+    kind "seed"
+    buy-price 5
+    sell-price 1
+}
+
+item "Well Bean Seed" {
+    rarity "common"
+    kind "seed"
+    buy-price 5
+    sell-price 1
+}
+
+item "Well Yam Sets" {
+    rarity "common"
+    kind "seed"
+    buy-price 7
+    sell-price 1
+}
+
+item "Well Tamarind Seed" {
+    rarity "common"
+    kind "seed"
+    buy-price 19
+    sell-price 4
+}
+
+item "Well Millet" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 5
+    sell-price 1
+}
+
+ingredient "Well Millet" {
+    group "grain"
+    from how="garden"
+}
+
+item "Well Bean" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 5
+    sell-price 1
+}
+
+ingredient "Well Bean" {
+    group "grain"
+    from how="garden"
+    raw-risk "food-poisoned"
+}
+
+item "Well Tamarind" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 9
+    sell-price 2
+}
+
+ingredient "Well Tamarind" {
+    group "fruit"
+    from how="garden"
+}
+
+crop "Well Millet" {
+    seed "Well Millet Seed"
+    days 80
+    yield 4
+    season "spring" yield=900
+    season "summer" yield=1000
+    season "autumn" yield=800
+    hardy #true
+    thirst 3
+    blight 4
+}
+
+crop "Well Bean" {
+    seed "Well Bean Seed"
+    days 75
+    yield 3
+    season "spring" yield=1000
+    season "summer" yield=900
+    season "autumn" yield=800
+    thirst 4
+    blight 5
+}
+
+crop "Well Yam" {
+    seed "Well Yam Sets"
+    days 120
+    yield 3
+    season "spring" yield=800
+    season "summer" yield=1000
+    season "autumn" yield=900
+    thirst 4
+    blight 5
+    stray "Thorn Yam" chance=120
+}
+
+crop "Well Tamarind" {
+    seed "Well Tamarind Seed"
+    days 150
+    yield 3
+    season "summer" yield=600
+    season "autumn" yield=1000
+    hardy #true
+    thirst 3
+    blight 6
+}

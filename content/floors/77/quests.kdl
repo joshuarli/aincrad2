@@ -1,0 +1,8 @@
+pack "world"
+
+quest "The Rope-Keepers' Knee Billhook" {
+    location "Umivo"
+    needs "Reaching Hawk's Knee"
+    quantity 1
+    reward "Hawk-Knee Billhook"
+}

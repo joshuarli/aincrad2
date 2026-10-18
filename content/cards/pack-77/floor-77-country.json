@@ -1,0 +1,407 @@
+{
+  "part": "floor-77-country",
+  "cards": [
+    {
+      "card": "zone",
+      "id": "the-stands",
+      "name": "The Stands",
+      "floor": 77,
+      "kind": "forest",
+      "safe": false,
+      "hidden": false,
+      "level_min": 88,
+      "level_max": 89,
+      "description": "The thicket on either side of the paths cut through it: grey Spine Pillars a boot apart, thick as a thigh and as tall as three men, armed from foot to top with paired spines the length of a finger, and Milk Thorns forking like candlesticks among them and bleeding a white sap that burns the eyes. For nine months of the year there is not a leaf in it, and the thorn piles by the Gate lie in it.",
+      "connects": [
+        {
+          "to": "umivo",
+          "minutes": 20
+        },
+        {
+          "to": "the-bed",
+          "minutes": 50
+        },
+        {
+          "to": "the-nine",
+          "minutes": 70
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "thorn-spider",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 25
+        },
+        {
+          "monster": "dry-coil",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 25
+        },
+        {
+          "monster": "thorn-boa",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 25
+        },
+        {
+          "monster": "spiny-chameleon",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 25
+        }
+      ],
+      "encounters_per_hour": 3,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "the-bed",
+      "name": "The Bed",
+      "floor": 77,
+      "kind": "field",
+      "safe": false,
+      "hidden": false,
+      "level_min": 88,
+      "level_max": 89,
+      "description": "The Tala's dry channel, twenty paces wide, floored with round white cobbles and flat grey mud baked to plates, with a stand of pillar on each bank. It runs from the Gate past the Laying Ground and the squat baobab at the Elbow to the Spine Edge, a morning's walk, and the Stair Cave stands a bowshot inland of the Edge.",
+      "connects": [
+        {
+          "to": "umivo",
+          "minutes": 30
+        },
+        {
+          "to": "the-stands",
+          "minutes": 50
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "reaching-hawk",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 30
+        },
+        {
+          "monster": "spiny-chameleon",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 25
+        },
+        {
+          "monster": "midden-lizard",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 25
+        },
+        {
+          "monster": "thorn-spider",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 20
+        }
+      ],
+      "encounters_per_hour": 3,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "the-nine",
+      "name": "The Nine",
+      "floor": 77,
+      "kind": "cave",
+      "safe": false,
+      "hidden": false,
+      "level_min": 88,
+      "level_max": 89,
+      "description": "Nine narrow shafts in a ring across the core, two to four paces across, each with a Well Scorpion on its ledge and each told from the others by the quarter of the ring it stands in. The lip of every one is within the tail and scoured bare by it, and the pavement round them is white limestone with red dust in the cracks.",
+      "connects": [
+        {
+          "to": "the-stands",
+          "minutes": 70
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "well-scorpion",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 40
+        },
+        {
+          "monster": "midden-lizard",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 25
+        },
+        {
+          "monster": "thorn-boa",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 20
+        },
+        {
+          "monster": "dry-coil",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 15
+        }
+      ],
+      "encounters_per_hour": 3,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "the-ledge",
+      "name": "The Ledge",
+      "floor": 77,
+      "kind": "cave",
+      "safe": false,
+      "hidden": false,
+      "level_min": 88,
+      "level_max": 89,
+      "description": "The Ledge of the Great Well, as wide as a cart, running round the black water at the foot of the flask below the covered mouth. The Flask Stair is cut down the throat of the mouth from the lip behind a door that stays barred, and the Root Passage opens on the far side of the water.",
+      "connects": [
+        {
+          "to": "umivo",
+          "minutes": 10
+        },
+        {
+          "to": "root-cistern",
+          "minutes": 10
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "well-scorpion",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 50
+        },
+        {
+          "monster": "dry-coil",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 50
+        }
+      ],
+      "encounters_per_hour": 3,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "crown-rim",
+      "name": "Crown Rim",
+      "floor": 77,
+      "kind": "boss-room",
+      "safe": false,
+      "hidden": false,
+      "level_min": 89,
+      "level_max": 89,
+      "description": "The rim of the Nest Bowl, the open crown of the Fat Tree, where the Trunk Stair comes out beside the hawk's nest of dry sticks and bark. Five limbs go out of the wood into the air, the wind off the open rim tilts every spine below and the roof stone hangs close above.",
+      "connects": [],
+      "encounters": [],
+      "encounters_per_hour": 0,
+      "inn_price": null
+    },
+    {
+      "card": "weapon",
+      "id": "corded-long-spear",
+      "name": "Corded Long Spear",
+      "type": "spear",
+      "floor": 77,
+      "rarity": "common",
+      "power": 11,
+      "channel": "pierce",
+      "accuracy": 1,
+      "penetration": 160,
+      "durability": 360,
+      "encumbrance": 5,
+      "upgrade_cap": 5,
+      "buy_price": 282000,
+      "sell_price": 94000,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "umivo-smith"
+        }
+      ],
+      "flavor": "A thorn-wood shaft a man and a half long, pale and corky at the heart and hard in the rind, with a steel head that came up the stair and a cord of baobab bark from the butt to the wrist. Every spear in Umivo has the cord."
+    },
+    {
+      "card": "weapon",
+      "id": "baobab-cord-sling",
+      "name": "Baobab-Cord Sling",
+      "type": "sling",
+      "floor": 77,
+      "rarity": "common",
+      "power": 11,
+      "channel": "blunt",
+      "accuracy": 3,
+      "penetration": 70,
+      "durability": 352,
+      "encumbrance": 2,
+      "upgrade_cap": 5,
+      "buy_price": 276000,
+      "sell_price": 92000,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "umivo-smith"
+        }
+      ],
+      "flavor": "A sling plaited of baobab cord that was laid up without tar, with a pouch of sacking, such as the lookout at the head of the Laying Ground carries. Stones are the one thing the limestone has to spare."
+    },
+    {
+      "card": "weapon",
+      "id": "hedge-hook",
+      "name": "Hedge-Hook",
+      "type": "billhook",
+      "floor": 77,
+      "rarity": "common",
+      "power": 11,
+      "channel": "slash",
+      "accuracy": 0,
+      "penetration": 150,
+      "durability": 372,
+      "encumbrance": 4,
+      "upgrade_cap": 5,
+      "buy_price": 291000,
+      "sell_price": 97000,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "umivo-smith"
+        }
+      ],
+      "flavor": "A short billhook with a steel head on a thorn-wood haft, kept for the Hedge, which is cut thorn laid man-high and three paces thick and relaid every dry season. The hook of the blade pulls a thorn clear of the pile."
+    },
+    {
+      "card": "weapon",
+      "id": "bucket-pole",
+      "name": "Bucket-Pole",
+      "type": "staff",
+      "floor": 77,
+      "rarity": "common",
+      "power": 11,
+      "channel": "blunt",
+      "accuracy": 2,
+      "penetration": 70,
+      "durability": 358,
+      "encumbrance": 6,
+      "upgrade_cap": 5,
+      "buy_price": 297000,
+      "sell_price": 99000,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "umivo-smith"
+        }
+      ],
+      "flavor": "A staff of thorn-wood shod with steel at the foot and fitted below the head with a hook, for catching the rope of a sweep and for lifting a root off a path. It is as long as the man who carries it."
+    },
+    {
+      "card": "weapon",
+      "id": "tanners-skinning-knife",
+      "name": "Tanner's Skinning Knife",
+      "type": "knife",
+      "floor": 77,
+      "rarity": "common",
+      "power": 11,
+      "channel": "pierce",
+      "accuracy": 4,
+      "penetration": 170,
+      "durability": 352,
+      "encumbrance": 2,
+      "upgrade_cap": 5,
+      "buy_price": 306000,
+      "sell_price": 102000,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "umivo-smith"
+        }
+      ],
+      "flavor": "A short knife with a hooked point and a haft of thorn-wood bound in baobab cord, that takes the skin off a tenrec or a hen and the scales from a boa's hide before it goes into the tannin. The edge is kept on a flat of limestone."
+    },
+    {
+      "card": "armor",
+      "id": "boa-faced-slatted-sleeves",
+      "name": "Boa-Faced Slatted Sleeves",
+      "floor": 77,
+      "rarity": "common",
+      "slot": "arms",
+      "class": "hide",
+      "protection": {
+        "slash": 5,
+        "pierce": 5,
+        "blunt": 5,
+        "fire": 0
+      },
+      "coverage": 800,
+      "encumbrance": 4,
+      "durability": 400,
+      "buy_price": 987000,
+      "sell_price": 329000,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "umivo-armorer"
+        }
+      ],
+      "flavor": "Sleeves of quilted sacking faced on the outer arm with boa-skin tanned in the guides' tannin and slatted along the forearm with strips of thorn-wood, laced at the shoulder and at the wrist with baobab cord. The boa-skin is smooth and cool, and spines turn on it."
+    },
+    {
+      "card": "armor",
+      "id": "lizard-hide-gaiters",
+      "name": "Lizard-Hide Gaiters",
+      "floor": 77,
+      "rarity": "common",
+      "slot": "legs",
+      "class": "leather",
+      "protection": {
+        "slash": 5,
+        "pierce": 4,
+        "blunt": 5,
+        "fire": 1
+      },
+      "coverage": 790,
+      "encumbrance": 4,
+      "durability": 395,
+      "buy_price": 1056000,
+      "sell_price": 352000,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "umivo-armorer"
+        }
+      ],
+      "flavor": "Gaiters of grey lizard hide tanned in the guides' tannin and cut high at the knee, laced up the outside of the leg and wrapped with a turn of sacking at the ankle against the cracks of the pavement. The hide is stiff and does not catch on a spine."
+    },
+    {
+      "card": "weapon",
+      "id": "hollow-knee-pick",
+      "name": "Hollow Knee Pick",
+      "type": "war-pick",
+      "floor": 77,
+      "rarity": "rare",
+      "power": 12,
+      "channel": "pierce",
+      "accuracy": 3,
+      "penetration": 330,
+      "durability": 372,
+      "encumbrance": 6,
+      "upgrade_cap": 5,
+      "buy_price": null,
+      "sell_price": 600000,
+      "sources": [
+        {
+          "how": "boss-reward",
+          "from": "the-hollow-hawk"
+        }
+      ],
+      "flavor": "A war pick whose head is the knee-bone of the Hollow Hawk, the joint that bends both ways, bound into a haft of thorn-wood with baobab cord. It is light for its length and swings through the arc of a leg that reaches round a corner."
+    }
+  ]
+}
