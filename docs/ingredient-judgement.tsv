@@ -1414,3 +1414,28 @@ Conduit Dace	fish	69	safe-raw				Safe raw; no species-specific raw hazard beyond
 Well Catfish	fish	69	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
 The Weighed Carp	fish	69	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
 The Heavy Catfish	fish	69	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Hay Flower	sweet	57	safe-raw				Safe raw; analogue: dried meadow flowers steeped for tea
+Alp Bilberry	fruit	57	safe-raw				Safe raw; analogue: bilberry
+Fourleaf Berry	fruit	57	poisonous-raw	poisoning		none	The fourleaf berry sits beside the bilberry and takes its place in a hurried hand; its flesh holds a poison that survives the pot, so it harms whoever swallows it, boiled or not.
+Byre Spinach	greens	57	dangerous-unless-prepared	food-poisoned		boil	Byre spinach is sour raw and upsets the stomach, and only boiling makes it safe to eat.
+Shade Mercury	greens	57	poisonous-raw	poisoning		none	Shade mercury grows against the same walls as the byre spinach and is picked with it by mistake; its sap is poisonous, and boiling does not make it safe.
+Meadow Parasol	mushroom	57	dangerous-unless-prepared	food-poisoned		cook-through	A raw meadow parasol cap holds an irritant that upsets the gut until it has been cooked right through.
+Ring Parasol	mushroom	57	poisonous-raw	violent-sickness		none	Ring parasol passes for the meadow parasol in the same grass, and its flesh sickens violently whoever eats it, fried or raw; no amount of cooking helps.
+Cellar Beet	greens	57	safe-raw				Safe raw; analogue: beetroot
+Young Wheel	dairy	57	safe-raw				Safe raw; analogue: fresh cheese
+Soft Curd	dairy	57	safe-raw				Safe raw; analogue: fresh curd
+Whey Brown	dairy	57	safe-raw				Safe raw; analogue: brown whey cheese
+Cellar Wheel	dairy	57	safe-raw				Safe raw; analogue: hard alpine cheese
+Three-Year Wheel	dairy	57	safe-raw				Safe raw; analogue: aged hard cheese
+Rind Bloom	dairy	57	safe-raw				Safe raw; analogue: the white bloom of a cheese rind
+Rind Rot	dairy	57	poisonous-raw	food-poisoned		none	Rind rot is taken for the bloom on a rind, and the fur is a mould that poisons the gut whether it is scraped off raw or cooked into a relish.
+Pail Midge Bait	bait	57	safe-raw				Safe raw; analogue: dried midges
+Whey Curd Bait	bait	57	safe-raw				Safe raw; analogue: pressed curd
+Whey Loach	fish	57	dangerous-unless-prepared	food-poisoned	400	cook-through	Loach fed on whey carries gut germs from the curd and must be cooked through.
+Churn Char	fish	57	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Pail Whitefish	fish	57	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Run Trout	fish	57	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Run Grayling	fish	57	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Sink Rudd	fish	57	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Old Cream	fish	57	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+The Steam Grayling	fish	57	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
