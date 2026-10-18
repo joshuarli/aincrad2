@@ -1414,3 +1414,27 @@ Conduit Dace	fish	69	safe-raw				Safe raw; no species-specific raw hazard beyond
 Well Catfish	fish	69	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
 The Weighed Carp	fish	69	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
 The Heavy Catfish	fish	69	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Dyke Mulberry	fruit	45	safe-raw				Safe raw; analogue: white mulberry
+Pigeonberry	fruit	45	poisonous-raw	violent-sickness		none	Pigeonberry is a look-alike of the mulberry whose fruit sickens violently whether it is eaten raw or cooked.
+Mulberry Leaf	greens	45	safe-raw				Safe raw; analogue: mulberry leaf
+Skewerwood Leaf	greens	45	poisonous-raw	food-poisoned		none	Skewerwood leaf is a look-alike of the mulberry leaf that fouls the gut of whoever eats it, raw or steamed, and a silkworm will not touch it.
+Pond Shield	greens	45	safe-raw				Safe raw; analogue: water shield
+Pond Lily Shoot	greens	45	poisonous-raw	food-poisoned		none	Pond lily shoot is a look-alike of the pond shield shoot that fouls the gut of whoever eats it, raw or boiled.
+Dyke Soybean	grain	45	dangerous-unless-prepared	food-poisoned		soak	Raw dyke soybeans hold a lectin that sickens the gut and want a night in water and a long boil.
+Goldenrain Pod	grain	45	poisonous-raw	violent-sickness		none	Goldenrain pod is a look-alike of the soybean pod, a bean pod that is not one, and it sickens violently whether it is eaten raw or boiled.
+Pond Spinach	greens	45	dangerous-unless-prepared	food-poisoned		cook-through	Pond spinach grown at the water's edge carries the fluke on its leaf and is cooked through.
+Mustard Greens	greens	45	safe-raw				Safe raw; analogue: mustard greens
+Corner Reed Shoot	greens	45	safe-raw				Safe raw; analogue: reed shoot
+Dyke Snail Meat	fish	45	dangerous-unless-prepared	food-poisoned		cook-through	A raw pond snail is the host of the fluke and is cooked through before it is eaten.
+Dyke Duck Egg	fowl	45	dangerous-unless-prepared	food-poisoned		cook-through	A raw wild duck egg carries gut germs from the reed beds and is cooked through.
+Silk Pupae	bait	45	dangerous-unless-prepared	food-poisoned	600	cook-through	Raw pupae spoil within the day and are cooked through the day they come out of the cocoon.
+Brined Duck Egg	fowl	45	safe-raw				Safe raw; analogue: salted duck egg
+Rust Crucian	fish	45	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Ditch Loach	fish	45	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Milk Carp	fish	45	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Pupa Bream	fish	45	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Leaf Carp	fish	45	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Old Gold	fish	45	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+The Pale Rope	fish	45	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Mud Eel	fish	45	dangerous-unless-prepared	food-poisoned	500	cook-through	Raw mud eel carries a toxin in its blood that only cooking right through destroys.
+Pit Snail Bait	bait	45	dangerous-unless-prepared	food-poisoned		cook-through	A raw pond snail from the outfalls carries the fluke and is not eaten uncooked.
