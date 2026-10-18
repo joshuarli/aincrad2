@@ -490,6 +490,12 @@ executable and release. Revisit only with a separately authorized migration.
 
 ## Campaign log
 
+2026-10-18: owner approved advance battle intentions for asynchronous controllers.
+Offer choices from current subjective knowledge before readiness, then revalidate at
+the ordinary combat occurrence; missing or invalid intentions use doctrine. Preserve
+combat timing. The prior exact-ready request had no positive HTTP response window.
+Engine, SDK and paced live verification of this contract remain open.
+
 Integrated behavior checks (a lane pass remains distinct from parent verification):
 
 | Behavior | Focused check | Latest evidence |
