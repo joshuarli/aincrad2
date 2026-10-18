@@ -67,7 +67,7 @@ battle {
         }
     }
 
-    // He paws the rock once, always once, and backs three paces before he runs. The run is the blow: it drives the fighter in front of it back and can leave him stunned, so a pace to the side of the line he backs along is where to stand. Between runs he knocks his head at the nearest man instead. The horn boss, if the horns are broken, comes away whole.
+    // He paws the rock once, always once, and backs three paces before he runs. The run is the blow: it drives the fighter in front of it back and can leave him stunned, so the heavy hit is the one to read. Between runs he knocks his head at the nearest man instead. The horn boss, if the horns are broken, comes away whole.
     species "ledge-ram" body="ox" doctrine="mob" bulk=1100 tags="beast ox bruiser" mirrors-monster="Ledge Ram" {
         attribute "might" 18
         attribute "agility" 12

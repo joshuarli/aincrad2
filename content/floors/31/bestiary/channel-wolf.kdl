@@ -64,8 +64,8 @@ battle {
         }
     }
 
-    // They come in threes and fours, and the snap at the water's edge leaves a fighter soaked and slow on his feet. Fight with your back to dry gravel and not to the water, and take the wolves on the weaker side one at a time.
-    species "channel-wolf" body="quadruped" doctrine="wolf-pack" bulk=700 tags="beast quadruped packhunter" mirrors-monster="Channel Wolf" {
+    // They come in threes and fours, the haunches gathering at the water before the lunge that leaves a fighter soaked and slow on his feet. Fight with your back to dry gravel and not to the water, and take the wolves on the weaker side one at a time.
+    species "channel-wolf" body="quadruped" doctrine="harry" bulk=700 tags="beast quadruped packhunter" mirrors-monster="Channel Wolf" {
         attribute "might" 13
         attribute "agility" 16
         attribute "endurance" 13

@@ -161,7 +161,7 @@ moment "Knock and wait" {
 
 moment "The next peg" {
     title "The next peg"
-    describe "On the board by the door of the middle hut the canes hang on their pegs in the order their porters came, and when the cane on the first peg is taken down every cane on the board is moved up a peg by the hands of the porters waiting, with no word said."
+    describe "Along the board in the middle hut the canes hang on their pegs in the order their porters came, and when the cane on the first peg is taken down every cane on the board is moved up a peg by the hands of the porters waiting, with no word said."
     location "Nextbridge"
     occasion "walk"
     flavour "resolve"
@@ -173,7 +173,7 @@ moment "The next peg" {
 
 moment "A sack up the spur" {
     title "A sack up the spur"
-    describe "In the dry weeks the keepers of the terraces carry the washed bean up to the racks in sacks, a stride and a breath for each post, and at every post a keeper knocks the wood with his cane once for the one behind him before he goes on."
+    describe "In the dry weeks the keepers of the terraces carry the washed bean up to the racks in sacks, a breath to each post and a hand on the line, so that the knots are warm by noon and the line is polished bare of bark at the height of a hip."
     location "Ridgeless"
     occasion "walk"
     flavour "resolve"
@@ -254,7 +254,7 @@ item "Bark sheet" {
 
 moment "Three nicks on the haft" {
     title "Three nicks on the haft"
-    describe "In the hafter's shop a head of hard steel is set into a stave of ridge redpeel, and the household's sign is cut into the wood with a knife, three nicks and a long one, before the glue is dry, so that the stave knows whose it is."
+    describe "In the hafter's shop a head of hard steel is set into a stave of ridge redpeel, and the household's sign is cut into the wood with a knife, three nicks and a long one, before the head is driven home, so that the stave knows whose it is."
     location "Skyless"
     occasion "walk"
     flavour "craft"
@@ -322,7 +322,7 @@ moment "Cherry pulp in the trough" {
 
 moment "Quail in the ashes" {
     title "Quail in the ashes"
-    describe "At the hearth under the roof of lids a quail is wrapped in a leaf, tied round with bark cord and laid in the ashes, and the porters whose canes hang nearest the first peg wait for the first cut."
+    describe "At the hearth under the roof of lids a quail in its leaf is raked out of the ashes, and the porters whose canes hang nearest the first peg wait for the first cut."
     location "Nextbridge"
     occasion "evening"
     flavour "appetite"
@@ -334,7 +334,7 @@ moment "Quail in the ashes" {
 
 moment "A pod split in the hand" {
     title "A pod split in the hand"
-    describe "A pod from the tree at the lip of the step opens along its seam in the hand, and the sweet white pulp inside comes away on the fingers in one cool piece that tastes of nothing else the floor grows."
+    describe "The long pod of the tree at the lip of the step splits along its seam with a small dry crack, and the pulp inside is cool in the middle of a wet morning; the picker eats it off his fingers and throws the husk over the wall."
     location "Ridgeless"
     occasion "forage"
     flavour "appetite"

@@ -50,7 +50,7 @@ dwelling "The Landing Yard House" {
     feature "view"
     feature "garden"
     furnish-slots 8
-    describe "The oldest house on the Landing, its slab walls two courses thick and its piers of whole cedar butts, with a cellar dug into the clay bank, a kitchen on a hearth of clay bricks, a bench in the window that looks down the street to the great stump, and a yard behind it for the owner's riving."
+    describe "The oldest house on the Landing, its slab walls two courses thick and its piers of whole cedar butts, with a cellar dug into the clay bank, a kitchen on a hearth of clay bricks, a window seat that looks down the street to the great stump, and a yard behind it for the owner's riving."
     drawback "The yard backs on the stump of the first cedar felled on the Landing, and on one morning of the year the whole street crowds into it to hear a wedge struck."
 }
 
@@ -62,7 +62,7 @@ dwelling "The Platform Mess Room" {
     comfort 2
     feature "stable"
     furnish-slots 3
-    describe "A room of rounds at the edge of a log platform, with a rail and a post ringed with salt at the foot, where a lodger shares the platform's single stove with the cutting gang's tethered pig."
+    describe "A room of rounds at the edge of a log platform, with a rail and a post ringed with salt at the foot, where a lodger shares the platform's one stove with the cutting gang's tethered pig."
     drawback "The gang goes down the ladders in the dark, and the platform rocks with every pair that goes."
 }
 
@@ -76,6 +76,6 @@ dwelling "The Wedge Log House" {
     feature "bench"
     feature "cellar"
     furnish-slots 6
-    describe "The house of a riving gang on the nearest platform to the fallen log, rounds laid over rounds and lashed with bark-cloth rope, with a kitchen on a stone slab, a cellar of dry cedar bolts kept for the winter fires, and a bench along the rail where the day's wedges are laid in a row."
+    describe "A riving gang's house on the platform nearest the fallen log, rounds laid over rounds and lashed with bark-cloth rope, with a kitchen on a stone slab, a cellar of dry bolts for the cold weeks, and the day's wedges laid in a row on the bench by the window that looks at the log."
     drawback "The log is crossed before light by a file of splitters who do not look down, and every step of it runs through the platform."
 }

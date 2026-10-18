@@ -93,7 +93,7 @@ find "Honey Stalk" {
     hours 0 23
     after "rain"
     rule "warms" amount=240 condition="warmed-through"
-    look-alike "Rust Tuft" cooked-as="Rust Tuft Fry" difficulty=560 chance=350 harm="poisoning" trained="Honey Stalk grows in a clump on one log with a ring on the stem and a pale spore print; Rust Tuft grows in a clump on the same logs with no ring on the stem and a print the colour of rust."
+    look-alike "Rust Tuft" cooked-as="Rust Tuft Fry" difficulty=560 chance=350 harm="poisoning" trained="Honey Stalk comes up in a clump on one log and wears a collar on the stem, and its spore print is pale; Rust Tuft comes up in a clump on the same logs with a bare stem and a print the colour of rust."
 }
 
 item "Knoll Bolete" {
