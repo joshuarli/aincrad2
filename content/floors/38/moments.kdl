@@ -1,0 +1,348 @@
+pack "world"
+
+moment "White points on black" {
+    title "White points on black"
+    describe "At the first grey the caps on the stakes catch the light before the water does, and the whole lane stands out from the shelf to the moss as a line of white points on black, each in sight of the next, until the moss has them."
+    location "The Slipwater"
+    occasion "vista"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 5 8
+    days 0 65535
+    notice 450
+}
+
+moment "A rack comes over the lip" {
+    title "A rack comes over the lip"
+    describe "After a spring wind a cast rack of a stag from the floor above slides over the sill, turns once in the air above the Landing and cracks on the stone, and the tines lie spread on the shelf like a hand set down."
+    location "Bottomless"
+    occasion "vista"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 6 17
+    days 14 65535
+    notice 450
+    weather "wind"
+    keepsake "Fallen tine"
+}
+
+item "Fallen tine" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+moment "Rain out of a clear sky" {
+    title "Rain out of a clear sky"
+    describe "A slant grey drizzle comes down on the first hundred paces of the lanes out of a sky with no cloud in it, cold and tasting of oak, and every pole-man who looks up looks north, to where a river goes over a rim."
+    location "The Slipwater"
+    occasion "vista"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 8 17
+    days 28 65535
+    notice 450
+    weather "rain"
+}
+
+moment "A boat through cloud" {
+    title "A boat through cloud"
+    describe "On a still morning the black water gives back whatever is over it, and a boat goes through cloud with the cypress standing upside down to their own tops beneath it, so that a pole-man looking over the side cannot say if the water has a floor."
+    location "The Five-Tine"
+    occasion "vista"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 5 9
+    days 42 65535
+    notice 450
+    weather "clear"
+}
+
+moment "Slabs of green gold" {
+    title "Slabs of green gold"
+    describe "Under the crowns of the Domes the sun comes down through the hung moss in slabs of green gold that lie across the water and the knees, and move a hand's breadth while a boat is poled from one to the next."
+    location "The Domes"
+    occasion "vista"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 10 14
+    days 56 65535
+    notice 450
+    weather "clear"
+}
+
+moment "The slow wave of the frogs" {
+    title "The slow wave of the frogs"
+    describe "At dusk one Black Bullfrog croaks a note lower than a man's voice, and the next answers across the water, and the next, so that the croak goes round the floor as a slow wave and the whole black swamp is one throat."
+    location "Moss Islands"
+    occasion "evening"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 18 22
+    days 0 65535
+    notice 350
+}
+
+moment "The stakes straighten" {
+    title "The stakes straighten"
+    describe "When a throat has been running the stakes of the lane all lean one way and the water slides toward the middle; at its rest the water stands and the stakes come upright one by one down the lane, and for a quarter of an hour nothing moves at all."
+    location "The Two-Tine"
+    occasion "walk"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 9 13
+    days 14 65535
+    notice 350
+}
+
+moment "When the croak stops" {
+    title "When the croak stops"
+    describe "In the dead of the night a break in the croak that has gone on since childhood puts a lamp in a window of the stilt houses, and then another, and nobody calls out until the first frog starts again."
+    location "Bottomless"
+    occasion "evening"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 21 23
+    days 28 65535
+    notice 350
+}
+
+moment "Lead on the water" {
+    title "Lead on the water"
+    describe "In the last of the evening the open water goes the colour of lead and holds the light longest, after the stand above it has gone dark, and a sunk log a hand under it shows as a paler bar that does not move."
+    location "Drownwood"
+    occasion "walk"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 18 20
+    days 42 65535
+    notice 350
+    weather "clear"
+}
+
+moment "Knocking the stakes" {
+    title "Knocking the stakes"
+    describe "After high water a man goes down a lane in a boat and knocks every stake with the back of a mallet: a sound one gives a low note, a rotted one a flat dull sound, and the flat ones are pulled and replaced before he goes on."
+    location "The Two-Tine"
+    occasion "walk"
+    flavour "resolve"
+    condition "inspired-resolve"
+    hours 7 12
+    days 0 65535
+    notice 400
+    keepsake "Stake chip"
+}
+
+item "Stake chip" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+moment "Bailing till light" {
+    title "Bailing till light"
+    describe "On the night of the Launching the families sit in their own new hulls with scoops hollowed from cypress knees and bail till the grey, and the scoops and the frogs are all there is to hear, since a hull put in at dusk is tight at dawn only if somebody bailed all night."
+    location "Bottomless"
+    occasion "evening"
+    flavour "resolve"
+    condition "inspired-resolve"
+    hours 20 23
+    days 14 65535
+    notice 400
+    keepsake "Cypress-knee scoop"
+}
+
+item "Cypress-knee scoop" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+moment "Here, and heard" {
+    title "Here, and heard"
+    describe "A pole-man within hearing of another boat knocks his gunwale once for here, and the answer comes across the water once for heard; each knock misses a beat, and a knock that keeps its beat and answers nothing is not answered."
+    location "The Five-Tine"
+    occasion "walk"
+    flavour "resolve"
+    condition "inspired-resolve"
+    hours 6 18
+    days 28 65535
+    notice 400
+}
+
+moment "Reading the lean" {
+    title "Reading the lean"
+    describe "The pole-men go out on a run and come home on a rest, and each reads the water from the lean of the nearest stake, a thumb to the left and a hand's breadth of current, before he lets go of the last mooring."
+    location "The Slipwater"
+    occasion "walk"
+    flavour "resolve"
+    condition "inspired-resolve"
+    hours 6 10
+    days 42 65535
+    notice 400
+}
+
+moment "One pull of the brush" {
+    title "One pull of the brush"
+    describe "On the white stripe of a new keel plank a child is let paint one pull of lime from a knee-bowl with a brush of moss, from stem to stern without lifting, and the lime runs a little in the grain, and nobody mends it."
+    location "Bottomless"
+    occasion "walk"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 9 15
+    days 0 65535
+    notice 400
+    keepsake "Moss brush"
+}
+
+item "Moss brush" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+moment "A row of turtles on a log" {
+    title "A row of turtles on a log"
+    describe "Plank Turtles bask on a sunk log in a line the length of a boat, the biggest at the end and the smallest at the head, and at the creak of a pole they go off it into the water one after another with a sound like dropped coins."
+    location "Moss Islands"
+    occasion "walk"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 11 15
+    days 14 65535
+    notice 400
+    weather "clear"
+}
+
+moment "The hens of the Pole Rest" {
+    title "The hens of the Pole Rest"
+    describe "The few hens of the floor, fed on fish offal and lily seed, come out of the Pole Rest in a line at first light and walk the whole length of the shelf to the last slab and back, scratching at the stone where nothing grows."
+    location "Bottomless"
+    occasion "walk"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 6 9
+    days 28 65535
+    notice 400
+}
+
+moment "Teal on the lily" {
+    title "Teal on the lily"
+    describe "In the cold months the Lane Teal come down off the sky in twos and threes and settle on the lily beds with a skid of white water, and eat the seed and the midge with their heads going under all together."
+    location "The Two-Tine"
+    occasion "walk"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 7 11
+    days 42 65535
+    notice 400
+}
+
+moment "Dubbing a keel plank" {
+    title "Dubbing a keel plank"
+    describe "On a slip a man works an adze down the length of a plank of Throat Cypress, straight as the tree grew, and the curls come off the blade as long as his arm and fall into the water, and the yard takes one tree for one keel."
+    location "Bottomless"
+    occasion "walk"
+    flavour "craft"
+    condition "inspired-craft"
+    hours 8 15
+    days 0 65535
+    notice 400
+}
+
+moment "A sinker comes up" {
+    title "A sinker comes up"
+    describe "A windlass on a moored stage turns by four men, the rope creaking, and a black trunk seasoned to the hardness of horn rises out of the Drownwood streaming water, and the yards will pay twice for it before it is dry."
+    location "Drownwood"
+    occasion "walk"
+    flavour "craft"
+    condition "inspired-craft"
+    hours 7 15
+    days 14 65535
+    notice 400
+    keepsake "Sinker chip"
+}
+
+item "Sinker chip" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+moment "Moss left to rot" {
+    title "Moss left to rot"
+    describe "On a raft of its own the moss is heaped to rot until the grey husk falls away from the black wiry fibre, and the heap stinks for a week and the fibre keeps for a lifetime; a woman turns it with a fork and does not wrinkle her nose."
+    location "Landless"
+    occasion "walk"
+    flavour "craft"
+    condition "inspired-craft"
+    hours 8 16
+    days 28 65535
+    notice 400
+}
+
+moment "Six black sills" {
+    title "Six black sills"
+    describe "On the First Slip at the north end of the shelf, beside the first stake, six squared sills of black cypress lie in a row across the stone, soft enough that a knife goes in to the hilt, each with a shallow cut in its upper face that still shows a line of white in the grain, and nobody builds on them and nobody carries them away."
+    location "Bottomless"
+    occasion "walk"
+    flavour "craft"
+    condition "inspired-craft"
+    hours 8 16
+    days 42 65535
+    notice 400
+}
+
+moment "Turtle soup at the Turned Hull" {
+    title "Turtle soup at the Turned Hull"
+    describe "In the evening at the Turned Hull a bowl of soup comes to the bench under the ribs with the bay leaf floating in it and the lily seed gone soft, and the whole room puts down its cups to eat."
+    location "Bottomless"
+    occasion "evening"
+    flavour "appetite"
+    condition "inspired-appetite"
+    hours 17 21
+    days 0 65535
+    notice 400
+}
+
+moment "Bream over knee charcoal" {
+    title "Bream over knee charcoal"
+    describe "On the Fire Row a flat of soaked bream is laid over a bed of knee charcoal in the smokehouse, and the smoke comes out of the shingles in a brown thread and the smell crosses the stone to the first plank."
+    location "Bottomless"
+    occasion "evening"
+    flavour "appetite"
+    condition "inspired-appetite"
+    hours 15 19
+    days 14 65535
+    notice 400
+}
+
+moment "Pike in the crust" {
+    title "Pike in the crust"
+    describe "At the Raft Kitchen of Landless a pike steak comes out of the pot in a crust of parched lily seed that cracks under the knife, with the oil still running on the plate and the tea poured black beside it."
+    location "Landless"
+    occasion "evening"
+    flavour "appetite"
+    condition "inspired-appetite"
+    hours 17 21
+    days 28 65535
+    notice 400
+}
+
+moment "Lily seed parched" {
+    title "Lily seed parched"
+    describe "A forager sits on the edge of a lily bed with a flat stone and a coal and parches the seed in a pan of bark until it pops, and eats it by the handful as the pan cools, because it is the nearest thing to grain that the floor grows."
+    location "The Two-Tine"
+    occasion "forage"
+    flavour "appetite"
+    condition "inspired-appetite"
+    hours 9 17
+    days 42 65535
+    notice 400
+    weather "clear"
+}

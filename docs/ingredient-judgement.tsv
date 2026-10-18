@@ -1002,3 +1002,26 @@ Fell Char	fish	30	safe-raw				Safe raw; no species-specific raw hazard beyond th
 The Sail Fin	fish	30	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
 The Blind Char	fish	30	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
 Winter Burbot	fish	30	dangerous-unless-prepared	violent-sickness	400	dress	Burbot liver and roe sicken violently and are cut out and thrown away before the fish is cooked.
+Plank Turtle	red-meat	38	dangerous-unless-prepared	food-poisoned		cook-through	Raw turtle flesh carries salmonella from the water and must be cooked through
+Bullfrog Legs	red-meat	38	dangerous-unless-prepared	food-poisoned		cook-through	Raw frog legs carry gut germs and are fried or boiled through before they are eaten
+Farbank Fry-Oil	spice	38	safe-raw				Safe raw; analogue: whitefish oil
+Lane Lily Meal	grain	38	safe-raw				Safe raw; analogue: parched seed meal
+Peat Midge Bait	bait	38	dangerous-unless-prepared	food-poisoned		cook-through	Raw midge paste carries the gut germs of standing water and is not eaten uncooked
+Tea Shrimp Bait	bait	38	dangerous-unless-prepared	food-poisoned		cook-through	Raw shrimp from the tea water carry the gut germs of the swamp and are boiled through before a person eats them
+Mat Crayfish Bait	bait	38	dangerous-unless-prepared	food-poisoned		cook-through	Raw crayfish from the mat bottoms carry lung fluke and gut germs and are cooked through before they are eaten
+Peat Bay	spice	38	safe-raw				Safe raw; analogue: bay leaf
+Dome Gum	fruit	38	safe-raw				Safe raw; analogue: sour gum fruit
+Mat Cattail	greens	38	safe-raw				Safe raw; analogue: cattail shoot
+Lane Heart	greens	38	safe-raw				Safe raw; analogue: pickerel-weed leaf
+Stake Arum	greens	38	poisonous-raw	food-poisoned		none	Stake arum is a look-alike of the lane heart that holds a gut poison no cooking spoils, and it sickens whoever eats it, raw or cooked
+Landing Grape	fruit	38	safe-raw				Safe raw; analogue: muscadine grape
+Landing Moonseed	fruit	38	poisonous-raw	poisoning		none	Landing moonseed is a look-alike of the grape that holds an alkaloid no cooking spoils, and it poisons whoever eats it, raw or boiled to a syrup
+Lane Lily	grain	38	dangerous-unless-prepared	food-poisoned		cook-through	Raw lane lily seed carries a bitter irritant that only parching or cooking drives out
+Pour Chub	fish	38	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Pour Trout	fish	38	dangerous-unless-prepared	food-poisoned	300	cook-through	Raw trout from the Pour carries fluke cysts in the flesh and is cooked through
+Lane Pike	fish	38	dangerous-unless-prepared	food-poisoned	300	cook-through	Raw pike carries tapeworm cysts in the flesh and has to be cooked through
+Peat Bream	fish	38	dangerous-unless-prepared	food-poisoned	350	soak	Raw bream tastes of the swamp's bitterness and sickens the gut, and is soaked in changes of water before it is cooked
+Sink Catfish	fish	38	dangerous-unless-prepared	food-poisoned	400	dress	Catfish skin and gall sicken the gut and are cut away before the fish is cooked
+Throat Eel	fish	38	dangerous-unless-prepared	violent-sickness	450	cook-through	Throat eel blood is poison raw and the eel is cooked through
+The Keel Gar	fish	38	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+The Draw Eel	fish	38	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
