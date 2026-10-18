@@ -1,0 +1,91 @@
+// Imported from content cards.
+// Flint Coyote. A grey-tan coyote with a flint-coloured muzzle, met always in a pair, that raises a chorus of yips, howls and a high laughing at first sight until the pasture sounds full of dogs. The sound is the weapon, and the bites are two.
+
+world {
+    monster "Flint Coyote" {
+        level 47
+        col-min 78900
+        col-max 82500
+        drop "Flint Coyote Pelt" chance=550 quantity=1
+        drop "Flint Coyote Fang" chance=220 quantity=1
+    }
+}
+
+battle {
+    cue "flint-coyote-jaws-gathered-low-behind-the-yip"
+    cue "flint-coyote-haunches-bunching-for-the-leap"
+    cue "flint-coyote-throat-lifting-to-the-sky"
+    cue "flint-coyote-mouth-opening-on-a-long-note"
+
+    // One real bite from one of the pair, hard and at the flank, and the coyote has let go and gone before the second has finished its howl.
+    ability "flint-coyote-pair-bite" tags="melee heavy pointed natural" {
+        intent "damage" "single"
+        phases startup=18 resolve=2 recovery=30
+        cost stamina=12
+        selector "enemy"
+        effect "damage" scale=2400 accuracy=3 channel="pierce" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=48
+            }
+        }
+        telegraph at=0 cue="flint-coyote-jaws-gathered-low-behind-the-yip" specificity=1
+        telegraph at=10 cue="flint-coyote-haunches-bunching-for-the-leap" specificity=2
+        interrupt by="stagger"
+        cooldown 300
+    }
+
+    // Yips, howls and a high laughing from two throats, so many voices that the pasture sounds crowded with dogs, until the fighter who counts them has lost the count and the nerve.
+    ability "flint-coyote-chorus" tags="melee skill pointed natural" {
+        intent "control" "single"
+        phases startup=14 resolve=1 recovery=20
+        cost stamina=6
+        selector "enemy"
+        effect "apply-status" "shaken" ticks=144
+        telegraph at=0 cue="flint-coyote-throat-lifting-to-the-sky" specificity=1
+        telegraph at=8 cue="flint-coyote-mouth-opening-on-a-long-note" specificity=2
+        interrupt by="stagger"
+        cooldown 240
+    }
+
+    equipment "flint-coyote-teeth" slot="jaws" natural=#true {
+        weapon family="scree-wolf-teeth" power=4 channel="pierce" penetration=100 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "flint-coyote-pair-bite"
+        grants "flint-coyote-chorus"
+    }
+
+    equipment "flint-coyote-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 2
+            protection "pierce" 1
+            protection "blunt" 1
+        }
+    }
+
+    // Do not count them: there are two coyotes however many voices, and the chorus shakes the nerve of whoever tries to. Each makes one hard bite and breaks off, so the bite lands on the weakest fighter within reach and the chorus fills the quiet between. A wound sends a coyote off.
+    species "flint-coyote" body="quadruped" doctrine="harry" bulk=600 tags="beast quadruped skirmisher" mirrors-monster="Flint Coyote" {
+        attribute "might" 11
+        attribute "agility" 15
+        attribute "endurance" 11
+        attribute "perception" 14
+        attribute "experience" 20
+        attribute "will" 12
+        gauges "blood" "stamina" "shock" "poise"
+        natural "flint-coyote-teeth"
+        natural "flint-coyote-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "flint-coyote-jaws-gathered-low-behind-the-yip" "the jaws gathered low behind the yipping"
+    term "cue" "flint-coyote-haunches-bunching-for-the-leap" "the haunches bunching for the leap"
+    term "cue" "flint-coyote-throat-lifting-to-the-sky" "the throat lifting to the sky"
+    term "cue" "flint-coyote-mouth-opening-on-a-long-note" "the mouth opening on a long note"
+    term "ability" "flint-coyote-pair-bite" "pair bite"
+    term "ability" "flint-coyote-chorus" "chorus"
+    term "equipment" "flint-coyote-teeth" "teeth"
+    term "species" "flint-coyote" "flint coyote" plural="flint coyotes"
+}

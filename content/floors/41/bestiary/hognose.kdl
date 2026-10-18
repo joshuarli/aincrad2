@@ -1,0 +1,90 @@
+// Imported from content cards.
+// Hognose. A thick short snake with an upturned snout, tan blotched with brown, that lives on the bare paths where the spadefoot toads sleep through the dry months. It spreads its neck and hisses, and when that does not serve it rolls on its back with its tongue out and lies as dead.
+
+world {
+    monster "Hognose" {
+        level 47
+        col-min 78600
+        col-max 81800
+        drop "Hognose Skin" chance=550 quantity=1
+    }
+}
+
+battle {
+    cue "hognose-belly-up-with-the-tongue-out"
+    cue "hognose-head-sliding-to-the-nearest-heel"
+    cue "hognose-neck-spreading-like-a-hood"
+    cue "hognose-mouth-opening-on-a-hiss"
+
+    // The dead snake rights itself in a moment and bites the heel of a fighter who stepped over it or turned away, and rolls back on to its back with its tongue out.
+    ability "hognose-back-turned-bite" tags="melee heavy pointed natural" {
+        intent "damage" "single"
+        phases startup=16 resolve=2 recovery=30
+        cost stamina=12
+        selector "enemy"
+        effect "damage" scale=2400 accuracy=2 channel="pierce" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=48
+            }
+        }
+        telegraph at=0 cue="hognose-belly-up-with-the-tongue-out" specificity=1
+        telegraph at=8 cue="hognose-head-sliding-to-the-nearest-heel" specificity=2
+        interrupt by="stagger"
+        cooldown 220
+    }
+
+    // The neck spread wide and flat, a long hiss and a lunge that stops short; it frightens nothing that has seen a snake and shakes a fighter who has not.
+    ability "hognose-spread-neck-hiss" tags="melee skill pointed natural" {
+        intent "control" "single"
+        phases startup=12 resolve=1 recovery=20
+        cost stamina=6
+        selector "enemy"
+        effect "apply-status" "shaken" ticks=50
+        telegraph at=0 cue="hognose-neck-spreading-like-a-hood" specificity=1
+        telegraph at=6 cue="hognose-mouth-opening-on-a-hiss" specificity=2
+        interrupt by="stagger"
+        cooldown 200
+    }
+
+    equipment "hognose-teeth" slot="jaws" natural=#true {
+        weapon family="bite" power=2 channel="pierce" penetration=60 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "hognose-back-turned-bite"
+        grants "hognose-spread-neck-hiss"
+    }
+
+    equipment "hognose-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 3
+            protection "pierce" 2
+            protection "blunt" 1
+        }
+    }
+
+    // It is no fight to a party that goes round it: it does not follow, and left alone it lies until the party is out of sight and turns over. Step over it or turn your back within its reach and the dead snake bites the heel. Its hiss only shakes the nerve of a fighter who has never met it.
+    species "hognose" body="serpent" doctrine="lurk" bulk=350 tags="serpent ambusher" mirrors-monster="Hognose" {
+        attribute "might" 9
+        attribute "agility" 10
+        attribute "endurance" 12
+        attribute "perception" 12
+        attribute "experience" 20
+        attribute "will" 8
+        gauges "blood" "stamina" "shock" "poise"
+        natural "hognose-teeth"
+        natural "hognose-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "hognose-belly-up-with-the-tongue-out" "the belly turned up and the tongue hanging out"
+    term "cue" "hognose-head-sliding-to-the-nearest-heel" "the head sliding to the nearest heel"
+    term "cue" "hognose-neck-spreading-like-a-hood" "the neck spreading flat like a hood"
+    term "cue" "hognose-mouth-opening-on-a-hiss" "the mouth opening on a long hiss"
+    term "ability" "hognose-back-turned-bite" "back-turned bite"
+    term "ability" "hognose-spread-neck-hiss" "spread-neck hiss"
+    term "equipment" "hognose-teeth" "teeth"
+    term "species" "hognose" "hognose" plural="hognoses"
+}
