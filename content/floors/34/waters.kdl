@@ -1,0 +1,266 @@
+pack "world"
+
+item "Tea Loach" {
+    rarity "poor"
+    kind "ingredient"
+    buy-price 221
+    sell-price 221
+}
+
+fish "Tea Loach" {
+}
+
+item "Run Minnow" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 1782
+    sell-price 1782
+}
+
+fish "Run Minnow" {
+}
+
+item "Tea Carp" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 1970
+    sell-price 1970
+}
+
+fish "Tea Carp" {
+    raw-risk "food-poisoned"
+}
+
+item "Run Bullhead" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 2217
+    sell-price 2217
+}
+
+fish "Run Bullhead" {
+}
+
+item "Cistern Roach" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 7523
+    sell-price 7523
+}
+
+fish "Cistern Roach" {
+}
+
+item "The Seat Carp" {
+    rarity "epic"
+    kind "ingredient"
+    buy-price 211000
+    sell-price 211000
+}
+
+fish "The Seat Carp" {
+    named #true
+    strength 950
+    lore "The pickers say it is black as pool oak, older than the road, and lies in the one pool that has never had the rain on it, and that a dark back has been seen turning under the leaves there on a day when nothing fell."
+}
+
+item "The Lamp Bream" {
+    rarity "epic"
+    kind "ingredient"
+    buy-price 211000
+    sell-price 211000
+}
+
+fish "The Lamp Bream" {
+    named #true
+    strength 950
+    lore "Sunless says it lies along the bottom of the Cistern with a green glow in its mouth, the first jar, and that the roach part round it when the glow comes up in the black water."
+}
+
+water "The Tea Pools" {
+    location "Crownless"
+    describe "The shallow oak-brown pools in the low ground round the stump, cold and still, with a bottom of rotted leaf and a skin of fallen bark, where the carp live in water that has no air in it and the loach lie in the silt. The pools are fished from the platforms with a short line, and the one at the far end is said never to have the roof's drip on it."
+    stock-per-day 90
+    named-fish "The Seat Carp"
+    catch "Tea Carp" weight=600 min-proficiency=0
+    catch "Tea Loach" weight=399 min-proficiency=450
+    catch "The Seat Carp" weight=1 min-proficiency=950 from-hour=10 to-hour=14 weather="clear" bait="Log Gnat Bait"
+}
+
+water "The Spring Run" {
+    location "Sunless"
+    describe "The trench of moss that leaves the lip of the Cistern, runs a few hundred paces out of the clearing in the shade of the first trunks and goes down the Swallow at its end. The bullheads lie under every stone, and the minnows hang in the quick water where the Cistern's overflow runs in."
+    stock-per-day 80
+    catch "Run Bullhead" weight=560 min-proficiency=0
+    catch "Run Minnow" weight=440 min-proficiency=380
+}
+
+water "The Cistern" {
+    location "Sunless"
+    describe "The stone pool at the foot of the Hollow Bole where the Rain Curtain gathers, cold, deep and black, with a shoal of roach in it that nobody put there that anyone remembers. The town takes from it only what the shoal can spare, and the pickers stand at its lip at dusk to see the jars reflected."
+    stock-per-day 70
+    named-fish "The Lamp Bream"
+    catch "Cistern Roach" weight=999 min-proficiency=0
+    catch "The Lamp Bream" weight=1 min-proficiency=950 from-hour=21 to-hour=3 weather="fog" bait="Cap Grub Bait"
+}
+
+battle {
+    cue "seat-carp-shows-black-under-the-dry-pool"
+    status "work-the-seat-carp-line-fouled" tags="work-mishap" { duration 180; lasting }
+    ability "work-the-seat-carp-phase-1" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="seat-carp-shows-black-under-the-dry-pool" specificity=1
+        telegraph at=12 cue="seat-carp-shows-black-under-the-dry-pool" specificity=2
+        telegraph at=24 cue="seat-carp-shows-black-under-the-dry-pool" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-give-line-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-the-seat-carp-line-fouled"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+    cue "seat-carp-runs-for-the-hollow-under-the-roots"
+    status "work-the-seat-carp-line-snagged" tags="work-mishap" { duration 180; lasting }
+    ability "work-the-seat-carp-phase-2" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="seat-carp-runs-for-the-hollow-under-the-roots" specificity=1
+        telegraph at=12 cue="seat-carp-runs-for-the-hollow-under-the-roots" specificity=2
+        telegraph at=24 cue="seat-carp-runs-for-the-hollow-under-the-roots" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-turn-the-fish-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-the-seat-carp-line-snagged"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+    cue "seat-carp-rolls-on-the-leaf-bed"
+    status "work-the-seat-carp-hook-slipped" tags="work-mishap" { duration 180; lasting }
+    ability "work-the-seat-carp-phase-3" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="seat-carp-rolls-on-the-leaf-bed" specificity=1
+        telegraph at=12 cue="seat-carp-rolls-on-the-leaf-bed" specificity=2
+        telegraph at=24 cue="seat-carp-rolls-on-the-leaf-bed" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-strike-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-the-seat-carp-hook-slipped"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+    species "work-the-seat-carp" body="humanoid" doctrine="idle" tags="work-challenge" {
+        attribute "agility" 10
+        attribute "endurance" 10
+        attribute "will" 10
+        attribute "perception" 10
+        gauges "work-quality" "heat" "moisture" "patience" "morale"
+        ability "work-the-seat-carp-phase-1"
+        ability "work-the-seat-carp-phase-2"
+        ability "work-the-seat-carp-phase-3"
+    }
+    work-bout "work-the-seat-carp" kind="line" title="The Seat Carp" worker="work-worker" challenge="work-the-seat-carp" quality="work-quality" finish-ticks=150 read-attribute="perception" read-base=8 read-skill=20 trained-at=500 fish="The Seat Carp" {
+        grades 30 50 70 90
+        phase "the black back rising under the dry pool" ability="work-the-seat-carp-phase-1" response="work-give-line" cue="seat-carp-shows-black-under-the-dry-pool" mishap="work-the-seat-carp-line-fouled"
+        phase "the carp running for the hollow under the roots" ability="work-the-seat-carp-phase-2" response="work-turn-the-fish" cue="seat-carp-runs-for-the-hollow-under-the-roots" mishap="work-the-seat-carp-line-snagged"
+        phase "the carp rolling on the bed of leaves" ability="work-the-seat-carp-phase-3" response="work-strike" cue="seat-carp-rolls-on-the-leaf-bed" mishap="work-the-seat-carp-hook-slipped"
+    }
+    cue "lamp-bream-opens-its-green-mouth-low"
+    status "work-the-lamp-bream-line-fouled" tags="work-mishap" { duration 180; lasting }
+    ability "work-the-lamp-bream-phase-1" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="lamp-bream-opens-its-green-mouth-low" specificity=1
+        telegraph at=12 cue="lamp-bream-opens-its-green-mouth-low" specificity=2
+        telegraph at=24 cue="lamp-bream-opens-its-green-mouth-low" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-give-line-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-the-lamp-bream-line-fouled"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+    cue "lamp-bream-lies-down-along-the-bottom"
+    status "work-the-lamp-bream-line-snagged" tags="work-mishap" { duration 180; lasting }
+    ability "work-the-lamp-bream-phase-2" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="lamp-bream-lies-down-along-the-bottom" specificity=1
+        telegraph at=12 cue="lamp-bream-lies-down-along-the-bottom" specificity=2
+        telegraph at=24 cue="lamp-bream-lies-down-along-the-bottom" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-turn-the-fish-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-the-lamp-bream-line-snagged"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+    cue "lamp-bream-lights-the-roach-shoal"
+    status "work-the-lamp-bream-hook-slipped" tags="work-mishap" { duration 180; lasting }
+    ability "work-the-lamp-bream-phase-3" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="lamp-bream-lights-the-roach-shoal" specificity=1
+        telegraph at=12 cue="lamp-bream-lights-the-roach-shoal" specificity=2
+        telegraph at=24 cue="lamp-bream-lights-the-roach-shoal" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-strike-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-the-lamp-bream-hook-slipped"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+    species "work-the-lamp-bream" body="humanoid" doctrine="idle" tags="work-challenge" {
+        attribute "agility" 10
+        attribute "endurance" 10
+        attribute "will" 10
+        attribute "perception" 10
+        gauges "work-quality" "heat" "moisture" "patience" "morale"
+        ability "work-the-lamp-bream-phase-1"
+        ability "work-the-lamp-bream-phase-2"
+        ability "work-the-lamp-bream-phase-3"
+    }
+    work-bout "work-the-lamp-bream" kind="line" title="The Lamp Bream" worker="work-worker" challenge="work-the-lamp-bream" quality="work-quality" finish-ticks=150 read-attribute="perception" read-base=8 read-skill=20 trained-at=500 fish="The Lamp Bream" {
+        grades 30 50 70 90
+        phase "the green glow opening low in the black water" ability="work-the-lamp-bream-phase-1" response="work-give-line" cue="lamp-bream-opens-its-green-mouth-low" mishap="work-the-lamp-bream-line-fouled"
+        phase "the bream lying down along the bottom of the Cistern" ability="work-the-lamp-bream-phase-2" response="work-turn-the-fish" cue="lamp-bream-lies-down-along-the-bottom" mishap="work-the-lamp-bream-line-snagged"
+        phase "the bream turning in the lit shoal of roach" ability="work-the-lamp-bream-phase-3" response="work-strike" cue="lamp-bream-lights-the-roach-shoal" mishap="work-the-lamp-bream-hook-slipped"
+    }
+}

@@ -7,7 +7,7 @@ location "The Noon Lane" {
     kind "field"
     safe #false
     level-min 38
-    level-max 38
+    level-max 39
     inn-price 0
     encounters-per-hour 3
     spawn-pool 60
@@ -58,7 +58,7 @@ location "The Cap Groves" {
 location "The Fallen Giant" {
     kind "field"
     safe #false
-    level-min 39
+    level-min 38
     level-max 39
     inn-price 0
     encounters-per-hour 3

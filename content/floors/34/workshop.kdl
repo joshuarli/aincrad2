@@ -198,6 +198,550 @@ world {
         buy-price 0
         sell-price 0
     }
+
+    key "Great Borer's Jaw" {
+        from how="boss-part" id="Great Borer"
+        harvest part="head" state="broken"
+        chance 1000
+    }
+
+    key "Armund's Cord" {
+        from how="boss-part" id="Armund The Underroot"
+        harvest part="left-cord" state="broken"
+        chance 1000
+    }
+
+    key "Shelf Conk's Bracket" {
+        from how="drop" id="Shelf Conk"
+        harvest part="cap" state="broken"
+        chance 300
+    }
+
+    key "Windfall Wolf's Tooth" {
+        from how="drop" id="Windfall Wolf"
+        harvest part="head" state="broken"
+        chance 300
+    }
+
+    key "Log Borer's Jaw Block" {
+        from how="drop" id="Log Borer"
+        harvest part="head" state="broken"
+        chance 300
+    }
+
+    item "Seat Carp Scale" {
+        rarity "epic"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Seat Carp Scale" {
+        from how="fish" id="The Tea Pools"
+        chance 1000
+    }
+
+    item "Lamp Bream Eye" {
+        rarity "epic"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Lamp Bream Eye" {
+        from how="fish" id="The Cistern"
+        chance 1000
+    }
+
+    item "Iron Jar Hook" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Iron Jar Hook" {
+        from how="chest" id="bracket-stair-hook-niche"
+        chance 1000
+    }
+
+    item "Sealed Pool-Oak Stave" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Sealed Pool-Oak Stave" {
+        from how="chest" id="wall-rooms-gnawed-ledge-box"
+        chance 1000
+    }
+
+    item "Board Mark" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Board Mark" {
+        from how="quest" id="punk-for-the-jars"
+        chance 1000
+    }
+
+    recipe "shape-pool-oak-haft" {
+        craft "carpentry"
+        station "bench"
+        tier "uncommon"
+        makes-part "haft" qty=1
+        difficulty 640
+        minutes 50
+        fuel "bone" 189
+        part "fittings" 1
+        in-book "Pool-Oak Work"
+    }
+
+    recipe "fit-jar-hook-fittings" {
+        craft "smithing"
+        station "forge"
+        tier "uncommon"
+        makes-part "fittings" qty=1
+        difficulty 640
+        minutes 60
+        fuel "metal" 283
+        in-book "Hard Steel and Hooks"
+    }
+
+    recipe "make-brush-handled-picking-knife" {
+        craft "carpentry"
+        station "bench"
+        tier "common"
+        makes "Brush-Handled Picking Knife" qty=1
+        difficulty 460
+        minutes 110
+        fuel "bone" 640
+        fuel "fibre" 107
+        part "grip" 1
+        in-book "Pool-Oak Work"
+    }
+
+    recipe "make-forked-cap-pole" {
+        craft "carpentry"
+        station "bench"
+        tier "common"
+        makes "Forked Cap-Pole" qty=1
+        difficulty 460
+        minutes 110
+        fuel "bone" 649
+        fuel "hide" 107
+        part "haft" 1
+        part "grip" 1
+        in-book "Pool-Oak Work"
+    }
+
+    recipe "make-pool-oak-stave-bow" {
+        craft "carpentry"
+        station "bench"
+        tier "uncommon"
+        makes "Pool-Oak Stave Bow" qty=1
+        difficulty 640
+        minutes 160
+        fuel "bone" 614
+        fuel "fibre" 214
+        part "fittings" 1
+        in-book "Pool-Oak Work"
+    }
+
+    recipe "make-pool-oak-knock-maul" {
+        craft "smithing"
+        station "forge"
+        tier "uncommon"
+        makes "Pool-Oak Knock-Maul" qty=1
+        difficulty 640
+        minutes 160
+        fuel "metal" 760
+        fuel "bone" 214
+        part "grip" 1
+        in-book "Hard Steel and Hooks"
+    }
+
+    recipe "make-lime-limb-hand-axe" {
+        craft "smithing"
+        station "forge"
+        tier "uncommon"
+        makes "Lime-Limb Hand-Axe" qty=1
+        difficulty 640
+        minutes 160
+        fuel "metal" 760
+        fuel "bone" 214
+        part "grip" 1
+        in-book "Hard Steel and Hooks"
+    }
+
+    recipe "make-boar-hide-jacket" {
+        craft "tailoring"
+        station "curing-rack"
+        tier "common"
+        makes "Boar-Hide Jacket" qty=1
+        difficulty 460
+        minutes 110
+        fuel "hide" 740
+        fuel "fibre" 120
+        part "fittings" 1
+        in-book "Hide and Bark Cloth"
+    }
+
+    recipe "make-oiled-bark-cap" {
+        craft "tailoring"
+        station "loom"
+        tier "common"
+        makes "Oiled Bark Cap" qty=1
+        difficulty 460
+        minutes 110
+        fuel "hide" 440
+        fuel "fibre" 120
+        in-book "Hide and Bark Cloth"
+    }
+
+    recipe "make-conk-plate-bracers" {
+        craft "tailoring"
+        station "loom"
+        tier "uncommon"
+        makes "Conk-Plate Bracers" qty=1
+        difficulty 640
+        minutes 160
+        fuel "hide" 700
+        fuel "bone" 260
+        part "fittings" 1
+        in-book "Hide and Bark Cloth"
+    }
+
+    recipe "make-conk-plate-cap" {
+        craft "tailoring"
+        station "loom"
+        tier "uncommon"
+        makes "Conk-Plate Cap" qty=1
+        difficulty 640
+        minutes 160
+        fuel "fibre" 700
+        fuel "bone" 260
+        part "fittings" 1
+        in-book "Hide and Bark Cloth"
+    }
+
+    item "Pool-Oak Slab Table" {
+        rarity "uncommon"
+        kind "furnishing"
+        buy-price 0
+        sell-price 0
+    }
+
+    furnishing "Pool-Oak Slab Table" {
+        kind "table"
+        comfort 2
+    }
+
+    recipe "make-pool-oak-slab-table" {
+        craft "carpentry"
+        station "bench"
+        tier "uncommon"
+        makes "Pool-Oak Slab Table" qty=1
+        difficulty 640
+        minutes 160
+        fuel "bone" 823
+        fuel "fibre" 118
+        part "fittings" 1
+        in-book "Pool-Oak Work"
+    }
+
+    item "Glow Jar" {
+        rarity "uncommon"
+        kind "furnishing"
+        buy-price 0
+        sell-price 0
+    }
+
+    furnishing "Glow Jar" {
+        kind "lamp"
+        comfort 1
+    }
+
+    recipe "make-glow-jar" {
+        craft "carpentry"
+        station "bench"
+        tier "uncommon"
+        makes "Glow Jar" qty=1
+        difficulty 640
+        minutes 160
+        fuel "fibre" 823
+        fuel "bone" 118
+        part "fittings" 1
+        in-book "Pool-Oak Work"
+    }
+
+    item "Pool-Oak Hook Rod" {
+        rarity "uncommon"
+        kind "tool"
+        buy-price 0
+        sell-price 0
+    }
+
+    tool "Pool-Oak Hook Rod" {
+        kind "rod"
+        grade-shift 0
+    }
+
+    recipe "make-pool-oak-hook-rod" {
+        craft "carpentry"
+        station "bench"
+        tier "uncommon"
+        makes "Pool-Oak Hook Rod" qty=1
+        difficulty 640
+        minutes 160
+        fuel "bone" 614
+        fuel "fibre" 142
+        part "fittings" 1
+        in-book "Pool-Oak Work"
+    }
+
+    item "Tooth-Pointed Turning-Pole" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "spear"
+        attack 110
+        per-plus 4
+        max-plus 26
+        durability 360
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-tooth-pointed-turning-pole" {
+        craft "smithing"
+        station "forge"
+        tier "rare"
+        makes "Tooth-Pointed Turning-Pole" qty=1
+        difficulty 840
+        minutes 270
+        fuel "metal" 919
+        fuel "bone" 215
+        part "haft" 1
+        part "grip" 1
+        key "Windfall Wolf's Tooth" 1
+        in-book "Tooth and Jaw"
+    }
+
+    item "Jaw-Block Maul" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "hammer"
+        attack 110
+        per-plus 4
+        max-plus 26
+        durability 360
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-jaw-block-maul" {
+        craft "smithing"
+        station "forge"
+        tier "rare"
+        makes "Jaw-Block Maul" qty=1
+        difficulty 840
+        minutes 270
+        fuel "metal" 919
+        fuel "bone" 215
+        part "haft" 1
+        part "grip" 1
+        key "Log Borer's Jaw Block" 1
+        in-book "Tooth and Jaw"
+    }
+
+    item "Borer-Jaw Billhook" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "billhook"
+        attack 110
+        per-plus 4
+        max-plus 26
+        durability 360
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-borer-jaw-billhook" {
+        craft "smithing"
+        station "forge"
+        tier "rare"
+        makes "Borer-Jaw Billhook" qty=1
+        difficulty 840
+        minutes 270
+        fuel "metal" 919
+        fuel "bone" 215
+        part "haft" 1
+        part "grip" 1
+        key "Great Borer's Jaw" 1
+        in-book "Tooth and Jaw"
+    }
+
+    item "Bracket-Plate Jacket" {
+        rarity "rare"
+        kind "armor"
+        armor-slot "torso"
+        defense 34
+        durability 440
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-bracket-plate-jacket" {
+        craft "tailoring"
+        station "curing-rack"
+        tier "rare"
+        makes "Bracket-Plate Jacket" qty=1
+        difficulty 840
+        minutes 270
+        fuel "hide" 1411
+        fuel "fibre" 353
+        part "fittings" 1
+        key "Shelf Conk's Bracket" 1
+        in-book "Bark Cloth and Bracket"
+    }
+
+    item "Jar-Keeper's Rod" {
+        rarity "rare"
+        kind "tool"
+        buy-price 0
+        sell-price 0
+    }
+
+    tool "Jar-Keeper's Rod" {
+        kind "rod"
+        grade-shift 2
+        opens "The Seat Carp"
+        opens "The Lamp Bream"
+    }
+
+    recipe "make-jar-keepers-rod" {
+        craft "carpentry"
+        station "bench"
+        tier "rare"
+        makes "Jar-Keeper's Rod" qty=1
+        difficulty 840
+        minutes 270
+        fuel "bone" 992
+        fuel "fibre" 142
+        part "fittings" 1
+        key "Iron Jar Hook" 1
+        in-book "The Jar and the Hook"
+    }
+
+    item "Sorting Board Plank" {
+        rarity "rare"
+        kind "furnishing"
+        buy-price 0
+        sell-price 0
+    }
+
+    furnishing "Sorting Board Plank" {
+        kind "table"
+        comfort 2
+    }
+
+    recipe "make-sorting-board-plank" {
+        craft "carpentry"
+        station "bench"
+        tier "rare"
+        makes "Sorting Board Plank" qty=1
+        difficulty 840
+        minutes 270
+        fuel "bone" 972
+        fuel "fibre" 162
+        part "fittings" 1
+        key "Board Mark" 1
+        in-book "The Jar and the Hook"
+    }
+
+    item "Hook-Sign Panel" {
+        rarity "rare"
+        kind "furnishing"
+        buy-price 0
+        sell-price 0
+    }
+
+    furnishing "Hook-Sign Panel" {
+        kind "mantel-piece"
+        comfort 2
+    }
+
+    recipe "make-hook-sign-panel" {
+        craft "carpentry"
+        station "bench"
+        tier "rare"
+        makes "Hook-Sign Panel" qty=1
+        difficulty 840
+        minutes 270
+        fuel "bone" 972
+        fuel "fibre" 162
+        part "fittings" 1
+        key "Sealed Pool-Oak Stave" 1
+        in-book "The Jar and the Hook"
+    }
+
+    item "Seat Carp Salve" {
+        rarity "rare"
+        kind "consumable"
+        buy-price 0
+        sell-price 0
+    }
+
+    remedy "Seat Carp Salve" {
+        kind "salve"
+        condition "salved"
+        potency 1500
+    }
+
+    recipe "make-seat-carp-salve" {
+        craft "mixing"
+        station "kitchen"
+        tier "rare"
+        makes "Seat Carp Salve" qty=3
+        difficulty 840
+        minutes 90
+        ingredient "Moss Garlic" 2
+        key "Seat Carp Scale" 1
+        ingredient-of "greens" 3
+        in-book "The Cup and the Roast"
+    }
+
+    item "Cord-Strung Longbow" {
+        rarity "epic"
+        kind "weapon"
+        weapon-type "bow"
+        attack 118
+        per-plus 4
+        max-plus 28
+        durability 380
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-cord-strung-longbow" {
+        craft "carpentry"
+        station "bench"
+        tier "epic"
+        makes "Cord-Strung Longbow" qty=1
+        difficulty 950
+        minutes 480
+        fuel "bone" 1296
+        fuel "fibre" 215
+        part "haft" 1
+        part "grip" 1
+        key "Armund's Cord" 1
+        key "Lamp Bream Eye" 1
+        in-book "The Cord Bow"
+    }
 }
 
 battle {
@@ -255,6 +799,32 @@ battle {
             protection "fire" 1
         }
     }
+    equipment "tooth-pointed-turning-pole" slot="main-hand" integrity=360 encumbrance=5 tags="able-to-parry" mirrors-item="Tooth-Pointed Turning-Pole" {
+        weapon family="spear" power=34 channel="pierce" penetration=220 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=2
+    }
+    equipment "jaw-block-maul" slot="main-hand" integrity=360 encumbrance=6 tags="able-to-parry" mirrors-item="Jaw-Block Maul" {
+        weapon family="hammer" power=34 channel="blunt" penetration=180 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=1
+    }
+    equipment "borer-jaw-billhook" slot="main-hand" integrity=360 encumbrance=5 tags="able-to-parry" mirrors-item="Borer-Jaw Billhook" {
+        weapon family="billhook" power=34 channel="slash" penetration=190 reach=0 hands=1 block=4
+        modifier stat="accuracy" kind="flat" amount=1
+    }
+    equipment "bracket-plate-jacket" slot="torso" integrity=440 encumbrance=8 mirrors-item="Bracket-Plate Jacket" {
+        armor layer=1 {
+            covers "torso" 574
+            covers "arm" 328
+            protection "slash" 9
+            protection "pierce" 8
+            protection "blunt" 10
+            protection "fire" 1
+        }
+    }
+    equipment "cord-strung-longbow" slot="main-hand" integrity=380 encumbrance=6 tags="able-to-parry" mirrors-item="Cord-Strung Longbow" {
+        weapon family="bow" power=37 channel="pierce" penetration=230 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=4
+    }
 }
 
 text {
@@ -267,4 +837,9 @@ text {
     term "equipment" "oiled-bark-cap" "Oiled Bark Cap"
     term "equipment" "conk-plate-bracers" "Conk-Plate Bracers"
     term "equipment" "conk-plate-cap" "Conk-Plate Cap"
+    term "equipment" "tooth-pointed-turning-pole" "Tooth-Pointed Turning-Pole"
+    term "equipment" "jaw-block-maul" "Jaw-Block Maul"
+    term "equipment" "borer-jaw-billhook" "Borer-Jaw Billhook"
+    term "equipment" "bracket-plate-jacket" "Bracket-Plate Jacket"
+    term "equipment" "cord-strung-longbow" "Cord-Strung Longbow"
 }

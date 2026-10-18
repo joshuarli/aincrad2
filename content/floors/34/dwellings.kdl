@@ -33,6 +33,7 @@ dwelling "The Oven Ring House" {
     feature "kitchen"
     feature "curing-rack"
     feature "bench"
+    feature "garden"
     furnish-slots 6
     describe "A pier house of black oak and white lime daubed with clay, one of the ring that stands round the Oven House and the ditch of seep, with a kitchen that cooks on the pot its household carries home from the Oven at dusk, a bench under the eaves, a rack for the strung caps and a bed of lime logs seeded with oyster behind the house under a roof of bark."
     drawback "Every pot in the house is carried to the Oven at dusk and back, in the dark, over the ditch, and the pot that is dropped is not cooked in again."
@@ -48,6 +49,7 @@ dwelling "The Four-Pier House" {
     feature "bench"
     feature "curing-rack"
     feature "view"
+    feature "garden"
     furnish-slots 8
     describe "The oldest house in the clearing, built on four piers of stacked stone a hand above the loam with its floor laid over a bed of lime punk of its own, roofed in cedar shakes that came up the stair, with a kitchen, a long bench under the shakes, a window on the Hollow Bole and its spout and the Rain Curtain, and a bed of oyster logs and moss garlic behind it, walled against the cords."
     drawback "The bed under the floor warms the house in the wet weeks and sours it in the dry, and a fruiting year's turning of it is a week of work that cannot be hired out."
