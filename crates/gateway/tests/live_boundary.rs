@@ -1654,43 +1654,159 @@ fn select_o1_actors(release_path: &Path) -> (Vec<u32>, u32) {
         release.packs().battle().clone(),
         17,
     ).told_in(release.packs().telling().clone());
-    let mut session = a2_runtime::GameSession::new(world);
-    assert_eq!(session.world.players.len(), O1_POPULATION, "the measurement uses the full seeded release population");
-    advance_o1_session(&mut session, a2_runtime::SimInstant::ZERO);
+    let mut base = a2_runtime::GameSession::new(world);
+    assert_eq!(base.world.players.len(), O1_POPULATION, "the measurement uses the full seeded release population");
+    advance_o1_session(&mut base, a2_runtime::SimInstant::ZERO);
     let content = release.packs().content();
     let mut cohorts = std::collections::BTreeMap::<a2_runtime::SimInstant, Vec<u32>>::new();
-    for actor_index in 0..session.world.players.len() {
+    for actor_index in 0..base.world.players.len() {
         let actor = serde_json::from_value(json!(actor_index as u32)).unwrap();
-        let player = &session.world.players[actor_index];
+        let player = &base.world.players[actor_index];
         let safe = content.locations.get(player.body.location.index()).is_some_and(|location| location.safe);
-        if !safe {
+        if !safe || !player.is_alive() {
             continue;
         }
-        let now = session.now();
-        let order = session.last_order().checked_add(1).expect("scout input order fits");
-        session.submit_normalized(a2_runtime::NormalizedInput {
-            at: now,
-            after: session.position(),
-            order,
-            input: a2_runtime::SessionInput::TakeControl {
-                actor,
-                generation: a2_runtime::AuthorityGeneration(1),
-            },
-        }).unwrap();
-        advance_o1_session(&mut session, now);
-        let opportunity = session.opportunities().into_iter().find(|opportunity| opportunity.actor == actor)
-            .expect("taking control of a safe actor opens its ordinary decision slot");
+        let mut single_actor = base.clone();
+        take_o1_control(&mut single_actor, actor_index as u32);
+        let now = single_actor.now();
+        advance_o1_session(&mut single_actor, now);
+        let Some(opportunity) = single_actor.opportunities().into_iter().find(|opportunity| opportunity.actor == actor) else {
+            continue;
+        };
         assert!(opportunity.encounter.is_none());
         assert!(opportunity.cutoff > now);
         cohorts.entry(opportunity.cutoff).or_default().push(actor.0);
     }
     let cohort_sizes = cohorts.iter().map(|(cutoff, actors)| (cutoff.minute.0, actors.len())).collect::<Vec<_>>();
-    let (cutoff, actors) = cohorts.into_iter()
-        .filter(|(cutoff, actors)| cutoff.minute.0 >= 15 && actors.len() >= O1_ACTORS)
-        .min_by_key(|(cutoff, _)| *cutoff)
-        .unwrap_or_else(|| panic!("seeded release has sixteen safe actors sharing a future cutoff; cohorts: {cohort_sizes:?}"));
-    let actors = actors.into_iter().take(O1_ACTORS).collect::<Vec<_>>();
-    (actors, cutoff.minute.0)
+    let mut failures = Vec::new();
+    for (cutoff, candidates) in cohorts.into_iter()
+        .filter(|(cutoff, actors)| cutoff.minute.0 >= 15 && cutoff.subminute_millis == 0 && actors.len() >= O1_ACTORS)
+    {
+        for actors in candidates.windows(O1_ACTORS) {
+            match verify_o1_cohort(&base, actors, cutoff) {
+                Ok(()) => return (actors.to_vec(), cutoff.minute.0),
+                Err(reason) => failures.push(format!("cutoff={} actors={actors:?}: {reason}", cutoff.minute.0)),
+            }
+        }
+    }
+    panic!("seeded release has no safe sixteen-actor cohort whose exact Wait1 transcript completes; cohorts: {cohort_sizes:?}; trials: {failures:?}");
+}
+
+fn take_o1_control(session: &mut a2_runtime::GameSession, actor_index: u32) {
+    let actor = serde_json::from_value(json!(actor_index)).unwrap();
+    let now = session.now();
+    let order = session.last_order().checked_add(1).expect("scout input order fits");
+    session.submit_normalized(a2_runtime::NormalizedInput {
+        at: now,
+        after: session.position(),
+        order,
+        input: a2_runtime::SessionInput::TakeControl {
+            actor,
+            generation: a2_runtime::AuthorityGeneration(1),
+        },
+    }).unwrap();
+}
+
+fn verify_o1_cohort(
+    base: &a2_runtime::GameSession,
+    actors: &[u32],
+    expected_cutoff: a2_runtime::SimInstant,
+) -> Result<(), String> {
+    let mut session = base.clone();
+    for actor_index in actors.iter().copied() {
+        take_o1_control(&mut session, actor_index);
+        let now = session.now();
+        advance_o1_session(&mut session, now);
+    }
+
+    let mut opportunities = Vec::with_capacity(O1_ACTORS);
+    for actor_index in actors.iter().copied() {
+        let actor = serde_json::from_value(json!(actor_index)).unwrap();
+        let Some(opportunity) = session.opportunities().into_iter().find(|opportunity| opportunity.actor == actor) else {
+            return Err(format!("actor {actor_index} had no opportunity after control admission"));
+        };
+        if opportunity.cutoff != expected_cutoff || opportunity.encounter.is_some() {
+            return Err(format!("actor {actor_index} offer changed to cutoff {:?} or encounter {:?}", opportunity.cutoff, opportunity.encounter));
+        }
+        opportunities.push(opportunity);
+    }
+
+    let start = expected_cutoff.minute.0.checked_sub(5).ok_or("cutoff has no five-minute lead-in")?;
+    advance_o1_session(&mut session, o1_instant(start));
+    if session.now() != o1_instant(start) {
+        return Err(format!("preparation stopped at {:?} instead of minute {start}", session.now()));
+    }
+    let content = session.world.content.clone();
+    let mut measured_opportunities = Vec::with_capacity(O1_ACTORS);
+    for (actor_index, admitted_opportunity) in actors.iter().copied().zip(&opportunities) {
+        let actor = serde_json::from_value(json!(actor_index)).unwrap();
+        let Some(current) = session.opportunities().into_iter().find(|current| current.actor == actor) else {
+            return Err(format!("actor {actor_index} lost its opportunity before the measured cutoff"));
+        };
+        let player = &session.world.players[actor.index()];
+        if current.cutoff != expected_cutoff || current.encounter.is_some() || current.generation != admitted_opportunity.generation {
+            return Err(format!("actor {actor_index} offer changed before the measured cutoff"));
+        }
+        if !content.locations.get(player.body.location.index()).is_some_and(|location| location.safe) {
+            return Err(format!("actor {actor_index} left a safe location before the measured cutoff"));
+        }
+        measured_opportunities.push(current);
+    }
+
+    let mut orders = Vec::with_capacity(O1_ACTORS);
+    for (actor_index, opportunity) in actors.iter().copied().zip(&measured_opportunities) {
+        let actor = serde_json::from_value(json!(actor_index)).unwrap();
+        let order = session.last_order().checked_add(1).ok_or("scout input order exhausted")?;
+        session.submit_normalized(a2_runtime::NormalizedInput {
+            at: expected_cutoff,
+            after: session.position(),
+            order,
+            input: a2_runtime::SessionInput::Act {
+                actor,
+                generation: opportunity.generation,
+                opportunity: opportunity.id,
+                turn: a2_protocol::Turn {
+                    acts: Vec::new(),
+                    action: a2_protocol::Action::Wait { minutes: 1 },
+                },
+            },
+        }).map_err(|error| format!("actor {actor_index} Wait1 admission failed: {error}"))?;
+        orders.push(order);
+    }
+
+    let wait_end = expected_cutoff.checked_add_millis(60_000)?;
+    let (outcomes, events) = advance_o1_session_collect(&mut session, wait_end);
+    for ((actor_index, opportunity), order) in actors.iter().copied().zip(&measured_opportunities).zip(orders) {
+        let applied = outcomes.iter().filter(|outcome| outcome.order == order && outcome.stage == a2_runtime::InputStage::Applied && outcome.at == expected_cutoff).count();
+        if applied != 1 {
+            return Err(format!("actor {actor_index} Wait1 applied {applied} times"));
+        }
+        let lifecycle = events.iter().filter(|event| event.normalized_order == order && event.actor.0 == actor_index && event.generation == opportunity.generation && event.opportunity == opportunity.id).collect::<Vec<_>>();
+        let started = lifecycle.iter().filter(|event| event.at == expected_cutoff && matches!(&event.outcome, a2_protocol::LifecycleOutcome::Started { .. })).count();
+        let completed = lifecycle.iter().filter(|event| event.at == wait_end && matches!(
+            &event.outcome,
+            a2_protocol::LifecycleOutcome::Completed { evidence, .. }
+                if evidence.minutes == 1 && matches!(&evidence.action, a2_protocol::Action::Wait { minutes: 1 })
+        )).count();
+        if started != 1 || completed != 1 || lifecycle.len() != 2 {
+            let outcomes = lifecycle.iter().map(|event| format!("{:?}@{:?}", event.outcome, event.at)).collect::<Vec<_>>();
+            return Err(format!("actor {actor_index} Wait1 lifecycle was {outcomes:?}"));
+        }
+    }
+
+    let safe_horizon = expected_cutoff.checked_add_millis(5 * 60_000)?;
+    advance_o1_session(&mut session, safe_horizon);
+    for actor_index in actors.iter().copied() {
+        let player = &session.world.players[actor_index as usize];
+        let actor = player.id;
+        if !player.is_alive()
+            || !content.locations.get(player.body.location.index()).is_some_and(|location| location.safe)
+            || session.world.encounter_for(actor).is_some()
+        {
+            return Err(format!("actor {actor_index} was not alive, safe, and encounter-free through minute {}", safe_horizon.minute.0));
+        }
+    }
+    Ok(())
 }
 
 fn advance_o1_session(session: &mut a2_runtime::GameSession, horizon: a2_runtime::SimInstant) {
@@ -1698,6 +1814,23 @@ fn advance_o1_session(session: &mut a2_runtime::GameSession, horizon: a2_runtime
         let progress = session.advance_through(horizon, 4096).unwrap();
         if !progress.more_due {
             return;
+        }
+        assert!(progress.work > 0, "due O1 scout work makes progress");
+    }
+}
+
+fn advance_o1_session_collect(
+    session: &mut a2_runtime::GameSession,
+    horizon: a2_runtime::SimInstant,
+) -> (Vec<a2_runtime::InputOutcome>, Vec<a2_protocol::LifecycleEvent>) {
+    let mut outcomes = Vec::new();
+    let mut events = Vec::new();
+    loop {
+        let progress = session.advance_through(horizon, 4096).unwrap();
+        outcomes.extend(progress.outcomes);
+        events.extend(progress.lifecycle_events);
+        if !progress.more_due {
+            return (outcomes, events);
         }
         assert!(progress.work > 0, "due O1 scout work makes progress");
     }
