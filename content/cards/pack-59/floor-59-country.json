@@ -73,19 +73,25 @@
           "monster": "warren-swarm",
           "count_min": 1,
           "count_max": 2,
-          "weight": 40
+          "weight": 35
         },
         {
           "monster": "burrow-buck",
           "count_min": 1,
           "count_max": 1,
-          "weight": 35
+          "weight": 25
+        },
+        {
+          "monster": "form-hare",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 20
         },
         {
           "monster": "hill-hawk",
           "count_min": 1,
           "count_max": 1,
-          "weight": 25
+          "weight": 20
         }
       ],
       "encounters_per_hour": 4,
