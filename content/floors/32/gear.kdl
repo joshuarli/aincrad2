@@ -94,7 +94,7 @@ world {
         sell-price 11310
     }
 
-    // A stave of ridge redpeel hollowed along its length the way a post is hollowed to be knocked, shod at the head with a plate of pale scale-hard wing. Struck on stone it gives a low note that carries a rank's length, and the raid that carried it in answered by it.
+    // A stave of ridge redpeel hollowed along its length the way a post is hollowed to be knocked, its head left as the heartwood, dark as iron. Struck on stone it gives a low note that carries a rank's length, and the rank behind answers it.
     item "Answering Stave" {
         rarity "rare"
         kind "weapon"

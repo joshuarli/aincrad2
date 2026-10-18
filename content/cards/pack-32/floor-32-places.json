@@ -38,7 +38,9 @@
         }
       ],
       "encounters_per_hour": 2,
-      "chests": [],
+      "chests": [
+        "root-curtain-hollow-root-cache"
+      ],
       "holds": "The way on is the arch whose roots lift and fall a little, because the draught of the stair above is moving them."
     },
     {
@@ -84,7 +86,9 @@
         }
       ],
       "encounters_per_hour": 2,
-      "chests": [],
+      "chests": [
+        "cup-gallery-dry-slab-box"
+      ],
       "holds": "The way on is the one hollow place along the wall, a slab of dry redpeel fitted into the stone that sounds empty under a knuckle where all the rest rings full."
     },
     {

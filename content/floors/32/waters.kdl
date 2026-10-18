@@ -1,0 +1,268 @@
+pack "world"
+
+item "Rill Minnow" {
+    rarity "poor"
+    kind "ingredient"
+    buy-price 200
+    sell-price 200
+}
+
+fish "Rill Minnow" {
+}
+
+item "Rill Loach" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 1790
+    sell-price 1790
+}
+
+fish "Rill Loach" {
+}
+
+item "Ridge Pupfish" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 2010
+    sell-price 2010
+}
+
+fish "Ridge Pupfish" {
+}
+
+item "Wall Catfish" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 1620
+    sell-price 1620
+}
+
+fish "Wall Catfish" {
+    raw-risk "food-poisoned"
+    prepare "dress"
+}
+
+item "Gorge Trout" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 7280
+    sell-price 7280
+}
+
+fish "Gorge Trout" {
+    raw-risk "food-poisoned" chance=350
+}
+
+item "The Post Catfish" {
+    rarity "epic"
+    kind "ingredient"
+    buy-price 191400
+    sell-price 191400
+}
+
+fish "The Post Catfish" {
+    named #true
+    strength 950
+    lore "Skyless says it climbs the six posts of the Bridge in the night and lies along the rope as long as a pole, and that a line let down the gorge has come up with the hook straightened and a long grey whisker on it."
+}
+
+item "The Snow Pupfish" {
+    rarity "epic"
+    kind "ingredient"
+    buy-price 191400
+    sell-price 191400
+}
+
+fish "The Snow Pupfish" {
+    named #true
+    strength 950
+    lore "The rack-keepers say it is white and as large as a cat, that it lies under the ice of the Tarn in the cold weeks and takes the bait without moving the line, and that the hole they cut in the morning is closed over again by noon."
+}
+
+water "The Gorge" {
+    location "The Bridge"
+    describe "The river of the floor, black and deep between walls capped with shelves of moss, fished from the Bridge on a line let down a hundred paces into the cloud. The catfish climb the wet rock to scrape the film off it, and the trout lie in the pool under the near posts for the flies and moths that fall on the water."
+    stock-per-day 90
+    named-fish "The Post Catfish"
+    catch "Wall Catfish" weight=520 min-proficiency=0
+    catch "Gorge Trout" weight=479 min-proficiency=450
+    catch "The Post Catfish" weight=1 min-proficiency=950 from-hour=22 to-hour=3 weather="fog" bait="Moth Gut Bait"
+}
+
+water "The Rills" {
+    location "The Rills"
+    describe "The cut channels that carry the drip of the moss to the gorge, small, quick and clear over black stone, fished with a basket held in the run. The minnows come down on the larvae the rain washes out of the cups, and the loach lie in the silt of the channel beneath the planks of each little bridge."
+    stock-per-day 100
+    catch "Rill Minnow" weight=700 min-proficiency=0
+    catch "Rill Loach" weight=300 min-proficiency=350
+}
+
+water "The Ridge Tarn" {
+    location "The Noon Racks"
+    describe "A bowl of still melt under the old snow of the Ridge with no stream into it or out of it, rimmed with an ice that crusts its edge in the cold weeks, through which the rack-keepers cut a hole to fish it. The pupfish live on the gnats and the pale fleas of the snow and are taken when the sun is on the water."
+    stock-per-day 80
+    named-fish "The Snow Pupfish"
+    catch "Ridge Pupfish" weight=999 min-proficiency=0
+    catch "The Snow Pupfish" weight=1 min-proficiency=950 from-hour=11 to-hour=13 weather="clear" bait="Felt Grub Bait"
+}
+
+battle {
+    cue "post-catfish-barbel-lifts-at-the-post-foot"
+    status "work-the-post-catfish-line-fouled" tags="work-mishap" { duration 180; lasting }
+    ability "work-the-post-catfish-phase-1" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="post-catfish-barbel-lifts-at-the-post-foot" specificity=1
+        telegraph at=12 cue="post-catfish-barbel-lifts-at-the-post-foot" specificity=2
+        telegraph at=24 cue="post-catfish-barbel-lifts-at-the-post-foot" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-give-line-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-the-post-catfish-line-fouled"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+    cue "post-catfish-climbs-the-wet-wall"
+    status "work-the-post-catfish-line-snagged" tags="work-mishap" { duration 180; lasting }
+    ability "work-the-post-catfish-phase-2" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="post-catfish-climbs-the-wet-wall" specificity=1
+        telegraph at=12 cue="post-catfish-climbs-the-wet-wall" specificity=2
+        telegraph at=24 cue="post-catfish-climbs-the-wet-wall" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-turn-the-fish-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-the-post-catfish-line-snagged"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+    cue "post-catfish-lies-along-the-rope"
+    status "work-the-post-catfish-hook-slipped" tags="work-mishap" { duration 180; lasting }
+    ability "work-the-post-catfish-phase-3" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="post-catfish-lies-along-the-rope" specificity=1
+        telegraph at=12 cue="post-catfish-lies-along-the-rope" specificity=2
+        telegraph at=24 cue="post-catfish-lies-along-the-rope" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-strike-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-the-post-catfish-hook-slipped"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+    species "work-the-post-catfish" body="humanoid" doctrine="idle" tags="work-challenge" {
+        attribute "agility" 10
+        attribute "endurance" 10
+        attribute "will" 10
+        attribute "perception" 10
+        gauges "work-quality" "heat" "moisture" "patience" "morale"
+        ability "work-the-post-catfish-phase-1"
+        ability "work-the-post-catfish-phase-2"
+        ability "work-the-post-catfish-phase-3"
+    }
+    work-bout "work-the-post-catfish" kind="line" title="The Post Catfish" worker="work-worker" challenge="work-the-post-catfish" quality="work-quality" finish-ticks=150 read-attribute="perception" read-base=8 read-skill=20 trained-at=500 fish="The Post Catfish" {
+        grades 30 50 70 90
+        phase "the whisker lifting at the foot of the post" ability="work-the-post-catfish-phase-1" response="work-give-line" cue="post-catfish-barbel-lifts-at-the-post-foot" mishap="work-the-post-catfish-line-fouled"
+        phase "the catfish climbing the wet wall of the gorge" ability="work-the-post-catfish-phase-2" response="work-turn-the-fish" cue="post-catfish-climbs-the-wet-wall" mishap="work-the-post-catfish-line-snagged"
+        phase "the long body laid along the rope" ability="work-the-post-catfish-phase-3" response="work-strike" cue="post-catfish-lies-along-the-rope" mishap="work-the-post-catfish-hook-slipped"
+    }
+    cue "snow-pupfish-takes-the-bait-without-a-twitch"
+    status "work-the-snow-pupfish-line-fouled" tags="work-mishap" { duration 180; lasting }
+    ability "work-the-snow-pupfish-phase-1" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="snow-pupfish-takes-the-bait-without-a-twitch" specificity=1
+        telegraph at=12 cue="snow-pupfish-takes-the-bait-without-a-twitch" specificity=2
+        telegraph at=24 cue="snow-pupfish-takes-the-bait-without-a-twitch" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-give-line-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-the-snow-pupfish-line-fouled"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+    cue "snow-pupfish-turns-white-under-the-ice"
+    status "work-the-snow-pupfish-line-snagged" tags="work-mishap" { duration 180; lasting }
+    ability "work-the-snow-pupfish-phase-2" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="snow-pupfish-turns-white-under-the-ice" specificity=1
+        telegraph at=12 cue="snow-pupfish-turns-white-under-the-ice" specificity=2
+        telegraph at=24 cue="snow-pupfish-turns-white-under-the-ice" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-turn-the-fish-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-the-snow-pupfish-line-snagged"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+    cue "snow-pupfish-rises-to-the-hole"
+    status "work-the-snow-pupfish-hook-slipped" tags="work-mishap" { duration 180; lasting }
+    ability "work-the-snow-pupfish-phase-3" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="snow-pupfish-rises-to-the-hole" specificity=1
+        telegraph at=12 cue="snow-pupfish-rises-to-the-hole" specificity=2
+        telegraph at=24 cue="snow-pupfish-rises-to-the-hole" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-strike-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-the-snow-pupfish-hook-slipped"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+    species "work-the-snow-pupfish" body="humanoid" doctrine="idle" tags="work-challenge" {
+        attribute "agility" 10
+        attribute "endurance" 10
+        attribute "will" 10
+        attribute "perception" 10
+        gauges "work-quality" "heat" "moisture" "patience" "morale"
+        ability "work-the-snow-pupfish-phase-1"
+        ability "work-the-snow-pupfish-phase-2"
+        ability "work-the-snow-pupfish-phase-3"
+    }
+    work-bout "work-the-snow-pupfish" kind="line" title="The Snow Pupfish" worker="work-worker" challenge="work-the-snow-pupfish" quality="work-quality" finish-ticks=150 read-attribute="perception" read-base=8 read-skill=20 trained-at=500 fish="The Snow Pupfish" {
+        grades 30 50 70 90
+        phase "the line taken without a twitch" ability="work-the-snow-pupfish-phase-1" response="work-give-line" cue="snow-pupfish-takes-the-bait-without-a-twitch" mishap="work-the-snow-pupfish-line-fouled"
+        phase "the white shape turning under the ice" ability="work-the-snow-pupfish-phase-2" response="work-turn-the-fish" cue="snow-pupfish-turns-white-under-the-ice" mishap="work-the-snow-pupfish-line-snagged"
+        phase "the pupfish rising to the mouth of the hole" ability="work-the-snow-pupfish-phase-3" response="work-strike" cue="snow-pupfish-rises-to-the-hole" mishap="work-the-snow-pupfish-hook-slipped"
+    }
+}

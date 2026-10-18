@@ -214,7 +214,7 @@
         "boldness": 400,
         "retreat_below": 300,
         "focus": "weakest",
-        "notes": "Hangs under a leaf, strikes once at the hand or the face and is gone; between strikes it will not stand to a fight."
+        "notes": "Hangs under a leaf, strikes once at the hand or the face and dodges away; it comes again when the strike is ready."
       },
       "group_min": 1,
       "group_max": 2,
@@ -466,7 +466,7 @@
         "boldness": 400,
         "retreat_below": 300,
         "focus": "weakest",
-        "notes": "Strings its web before the fighters' faces and hides behind the sheet, bites from the sheet's place and is away; it will not stand on open ground."
+        "notes": "Strings its web before the fighters' faces and hides behind the sheet, bites from the sheet's place and slips aside after each bite."
       },
       "group_min": 1,
       "group_max": 2,
@@ -555,7 +555,7 @@
         "boldness": 400,
         "retreat_below": 300,
         "focus": "weakest",
-        "notes": "Feints with a leap that lands a pace short, then bites from the flank the fighter turned to; between leaps it sits still on the moss and is hard to find."
+        "notes": "Feints with a leap that lands a pace short, then bites from the flank the fighter turned to, and slips aside after each bite."
       },
       "group_min": 1,
       "group_max": 2,
@@ -633,7 +633,7 @@
         "boldness": 500,
         "retreat_below": 400,
         "focus": "weakest",
-        "notes": "Lies along a limb over the path and drops once on the last of the file, rakes and goes back up; it gives up the fight sooner than trade with a party that stands together."
+        "notes": "Lies along a limb over the path and drops on the last of the file with its heaviest blow first and its rakes after; it does not leave the limb to hunt a party that walks on."
       },
       "group_min": 1,
       "group_max": 1,
@@ -964,7 +964,7 @@
         "boldness": 400,
         "retreat_below": 300,
         "focus": "weakest",
-        "notes": "Waits in a clay seam of the tower wall, bites from the wall's side and goes back into the clay; it will not stand on the open stair."
+        "notes": "Waits in a clay seam of the tower wall, bites from the wall's side and slips back into the clay after each bite."
       },
       "group_min": 1,
       "group_max": 2,
