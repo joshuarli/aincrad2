@@ -1,0 +1,221 @@
+world {
+    item "Chiton Plate Flake" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 16000
+    }
+
+    item "Borer Grey Hide" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 16559
+    }
+
+    item "Ochre-Crusted Scale" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 17118
+    }
+
+    item "Smearer's Paste Sack" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 17677
+    }
+
+    item "Skink Hide" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 18236
+    }
+
+    item "Centipede Banded Plate" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 18795
+    }
+
+    item "Beetle Ochre Plate" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 19354
+    }
+
+    item "Scorpion Banded Shell" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 19913
+    }
+
+    item "Wash Worm Ring" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 20472
+    }
+
+    item "Pit Eagle Feather" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 21031
+    }
+
+    item "Sun Falcon Feather" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 21590
+    }
+
+    item "Chiton Rasp Tooth" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 25350
+    }
+
+    item "Borer Ring Tooth" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 26280
+    }
+
+    item "Spear Barb of Bone" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 27210
+    }
+
+    item "Banded Centipede Fang" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 28140
+    }
+
+    item "Scorpion Tail Barb" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 29070
+    }
+
+    item "Worm Mouth Plate" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 30000
+    }
+
+    item "Pit Eagle Talon" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 30930
+    }
+
+    item "Sun Falcon Talon" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 31860
+    }
+
+    item "Ochre Chief's Spearhead" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 107200
+    }
+
+    item "Old Hundred's Pincers" {
+        rarity "epic"
+        kind "key"
+        buy-price 0
+        sell-price 200010
+    }
+
+    item "Banded Chiton's Seam Plate" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Pit Eagle's Flight Feather" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Band Sorrel Draught" {
+        rarity "common"
+        kind "consumable"
+        buy-price 40002
+        sell-price 13334
+    }
+    remedy "Band Sorrel Draught" {
+        kind "quick-draught"
+        heals 2330
+    }
+
+    item "Pigeon on the Slab" {
+        rarity "common"
+        kind "food"
+        buy-price 18100
+        sell-price 4525
+    }
+    dish "Pigeon on the Slab" {
+        savour "red-meat"
+        price 18100
+    }
+
+    item "Slab Bread" {
+        rarity "common"
+        kind "food"
+        buy-price 17700
+        sell-price 4425
+    }
+    dish "Slab Bread" {
+        savour "grain"
+        price 17700
+    }
+
+    item "Slab Beer" {
+        rarity "common"
+        kind "drink"
+        buy-price 2650
+        sell-price 662
+    }
+    drink "Slab Beer" {
+        kind "ale"
+        strength 80
+    }
+
+    item "Jar Tea" {
+        rarity "common"
+        kind "drink"
+        buy-price 430
+        sell-price 107
+    }
+    drink "Jar Tea" {
+        kind "soft"
+        strength 0
+    }
+}
+
+battle {
+    item "band-sorrel-draught" ability="drink-draught" mirrors-item="Band Sorrel Draught"
+}

@@ -1,0 +1,300 @@
+// Imported from content cards.
+// The Chancellor, lord of floor 61. The lake's chancellor, in a chair of state on the dais of the Sealing Room at the top of the Chancery, with the great seal in one hand and a scroll case in the other and a hundred pigeonholes in the wall behind him. He is a marble man, held together by one pin at the nape.
+
+world {
+    pattern "Petition" {
+    }
+
+    pattern "Writ" {
+    }
+
+    pattern "Seal" {
+    }
+
+    pattern "The Fresh Mark" {
+    }
+
+    boss "The Chancellor" {
+        location "Sealing Room"
+        sentinel "Channel Bat"
+        reward "Sealed Short Sword"
+        recommended-power 28800
+        xp 5898000
+        col 1387090
+        raid-min-level 72
+        raid-min-size 3
+        phase 1 below-hp=1000 pattern="Petition" hp=5443
+        phase 2 below-hp=650 pattern="Writ" hp=5443
+        phase 3 below-hp=300 pattern="Seal" hp=4665
+    }
+}
+
+battle {
+    cue "the-chancellor-seal-raised-off-the-chair-arm"
+    cue "the-chancellor-seal-shadow-on-the-floor"
+    cue "the-chancellor-free-hand-lifted-from-the-case"
+    cue "the-chancellor-case-drawn-back-over-the-shoulder"
+    cue "the-chancellor-arm-sweeping-down-the-room"
+    cue "the-chancellor-hand-in-the-pigeonholes"
+    cue "the-chancellor-cases-fanned-in-the-hand"
+    cue "the-chancellor-risen-arm-swung-wide"
+    cue "the-chancellor-seal-lifted-above-the-head"
+    cue "the-chancellor-figure-bending-over-the-print"
+    cue "the-chancellor-seal-turned-on-its-edge"
+    cue "the-chancellor-seal-rolled-along-the-prints"
+    cue "the-chancellor-foot-set-on-the-dais-step"
+
+    // The seal stamped down on the floor before the chair, on the print of the last stamp, and whoever is standing there takes it.
+    ability "the-chancellor-before-the-chair-stamp" tags="melee heavy blunt natural petition" {
+        intent "damage" "control" "single"
+        phases startup=30 resolve=3 recovery=44
+        cost stamina=18
+        selector "enemy"
+        effect "damage" scale=3200 channel="blunt" {
+            on-hit {
+                effect "apply-status" "stunned" ticks=60
+            }
+        }
+        telegraph at=0 cue="the-chancellor-seal-raised-off-the-chair-arm" specificity=2
+        telegraph at=15 cue="the-chancellor-seal-shadow-on-the-floor" specificity=3
+        interrupt by="stagger"
+        cooldown 320
+    }
+
+    // A short cuff with the scroll case from the seated figure, at whoever has come in close.
+    ability "the-chancellor-chair-arm-cuff" tags="melee skill blunt natural petition" {
+        intent "damage" "single"
+        phases startup=12 resolve=2 recovery=24
+        cost stamina=12
+        selector "enemy"
+        effect "damage" scale=1500 channel="blunt"
+        telegraph at=0 cue="the-chancellor-free-hand-lifted-from-the-case" specificity=2
+        interrupt by="stagger"
+    }
+
+    // A scroll case thrown the whole length of the room at the fighter farthest from the dais, with the weight of a man behind it.
+    ability "the-chancellor-length-of-the-room-throw" tags="melee heavy blunt natural writ" {
+        intent "damage" "single"
+        phases startup=28 resolve=3 recovery=42
+        cost stamina=16
+        selector "enemy"
+        effect "damage" scale=3000 channel="blunt" {
+            on-hit {
+                effect "apply-status" "off-balance" ticks=48
+            }
+        }
+        telegraph at=0 cue="the-chancellor-case-drawn-back-over-the-shoulder" specificity=2
+        telegraph at=14 cue="the-chancellor-arm-sweeping-down-the-room" specificity=3
+        interrupt by="stagger"
+        cooldown 320
+    }
+
+    // Case after case thrown one behind another down the room, so that all the cases are in the air together.
+    ability "the-chancellor-case-after-case" tags="melee area blunt natural writ" {
+        intent "damage" "area"
+        phases startup=22 resolve=3 recovery=34
+        cost stamina=12
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=1200 channel="blunt" {
+            on-hit {
+                effect "apply-status" "dazed" ticks=32
+            }
+        }
+        telegraph at=0 cue="the-chancellor-hand-in-the-pigeonholes" specificity=2
+        telegraph at=11 cue="the-chancellor-cases-fanned-in-the-hand" specificity=3
+        interrupt by="stagger"
+        cooldown 260
+    }
+
+    // A swing of the seal-arm from the risen figure at the fighter at the foot of the dais.
+    ability "the-chancellor-risen-cuff" tags="melee skill blunt natural writ" {
+        intent "damage" "single"
+        phases startup=12 resolve=2 recovery=24
+        cost stamina=12
+        selector "enemy"
+        effect "damage" scale=1500 channel="blunt"
+        telegraph at=0 cue="the-chancellor-risen-arm-swung-wide" specificity=2
+        interrupt by="stagger"
+    }
+
+    // The seal lifted above the head and brought down on a print in the floor with the whole of the figure over it.
+    ability "the-chancellor-high-seal" tags="melee heavy blunt natural seal" {
+        intent "damage" "control" "single"
+        phases startup=32 resolve=3 recovery=44
+        cost stamina=18
+        selector "enemy"
+        effect "damage" scale=3500 channel="blunt" {
+            on-hit {
+                effect "apply-status" "stunned" ticks=70
+            }
+        }
+        telegraph at=0 cue="the-chancellor-seal-lifted-above-the-head" specificity=2
+        telegraph at=16 cue="the-chancellor-figure-bending-over-the-print" specificity=3
+        interrupt by="stagger"
+        cooldown 340
+    }
+
+    // The seal rolled along its edge across the prints in the floor, so that everyone who has stood on a mark is struck by it.
+    ability "the-chancellor-print-edge-press" tags="melee area blunt natural seal" {
+        intent "damage" "area"
+        phases startup=24 resolve=3 recovery=36
+        cost stamina=12
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=1400 channel="blunt" {
+            on-hit {
+                effect "apply-status" "off-balance" ticks=48
+            }
+        }
+        telegraph at=0 cue="the-chancellor-seal-turned-on-its-edge" specificity=2
+        telegraph at=12 cue="the-chancellor-seal-rolled-along-the-prints" specificity=3
+        interrupt by="stagger"
+        cooldown 280
+    }
+
+    // A short stamp with the seal from the foot of the dais, at whoever has come close to the chair.
+    ability "the-chancellor-dais-step-stamp" tags="melee skill blunt natural seal" {
+        intent "damage" "single"
+        phases startup=12 resolve=2 recovery=26
+        cost stamina=12
+        selector "enemy"
+        effect "damage" scale=1700 channel="blunt"
+        telegraph at=0 cue="the-chancellor-foot-set-on-the-dais-step" specificity=2
+        interrupt by="stagger"
+    }
+
+    // The stamp the old story tells of, the seal falling on a mark that has never been struck, with the same raising of the seal as the stamp that falls on the old print.
+    ability "the-chancellor-fresh-mark-stamp" tags="melee heavy blunt natural the-fresh-mark" {
+        intent "damage" "control" "single"
+        phases startup=30 resolve=3 recovery=44
+        cost stamina=18
+        selector "enemy"
+        effect "damage" scale=3200 channel="blunt" {
+            on-hit {
+                effect "apply-status" "stunned" ticks=60
+            }
+        }
+        telegraph at=0 cue="the-chancellor-seal-raised-off-the-chair-arm" specificity=2
+        telegraph at=15 cue="the-chancellor-seal-shadow-on-the-floor" specificity=3
+        cooldown 320
+    }
+
+    equipment "the-chancellor-seal" slot="natural" natural=#true {
+        weapon family="slam" power=7 channel="blunt" penetration=250 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "the-chancellor-before-the-chair-stamp"
+        grants "the-chancellor-chair-arm-cuff"
+        grants "the-chancellor-length-of-the-room-throw"
+        grants "the-chancellor-case-after-case"
+        grants "the-chancellor-risen-cuff"
+        grants "the-chancellor-high-seal"
+        grants "the-chancellor-print-edge-press"
+        grants "the-chancellor-dais-step-stamp"
+        grants "the-chancellor-fresh-mark-stamp"
+    }
+
+    equipment "the-chancellor-scroll-cases" slot="jaws" natural=#true {
+        weapon family="thrown-stone" power=5 channel="blunt" penetration=120 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+    }
+
+    equipment "the-chancellor-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 9
+            protection "pierce" 9
+            protection "blunt" 4
+            protection "fire" 5
+        }
+    }
+
+    // Each stamp leaves its print in the dust of the floor, bright where the marble shows, and the seal falls first on the old print: the print just left is the worst place to stand. Seated he stamps down on whoever stands before the chair, risen he throws scroll cases down the length of the room, and in the third phase he comes down off the dais with the seal held high. His hide is poorest against weight. Break the seal arm and the seal-matrix comes away whole.
+    species "the-chancellor" body="statue" doctrine="warden" bulk=9800 tags="statue boss fieldboss" {
+        attribute "might" 20
+        attribute "agility" 12
+        attribute "endurance" 20
+        attribute "perception" 15
+        attribute "experience" 20
+        attribute "will" 18
+        gauges "blood" "stamina" "shock" "poise"
+        scale "vitality" 4500
+        scale "blood" 3375
+        scale "shock" 2250
+        scale "poise" 2250
+        natural "the-chancellor-seal"
+        natural "the-chancellor-scroll-cases"
+        natural "the-chancellor-hide"
+        ability "advance"
+    }
+
+    // Sits in the chair of state and stamps the seal down on whoever stands before it, on the print of the last stamp, and cuffs with the scroll case at anyone who comes in close.
+    doctrine "the-chancellor-phase-1" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="the-chancellor-before-the-chair-stamp" target="highest(threat)"
+        rule do="the-chancellor-chair-arm-cuff" target="highest(threat)"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=400 mobility=300 idle=10
+        boldness 1000
+    }
+
+    // Rises from the chair and throws the scroll cases down the length of the room one after another, and two bats of the Writs come down the stair behind the thrown cases.
+    doctrine "the-chancellor-phase-2" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="the-chancellor-length-of-the-room-throw" target="highest(threat)"
+        rule do="the-chancellor-risen-cuff" target="highest(threat)"
+        rule do="the-chancellor-case-after-case"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=200 mobility=300 idle=10
+        boldness 1000
+    }
+
+    // Comes down off the dais with the great seal held high and presses it down on the bright prints in the floor, and rolls it along their line on its edge.
+    doctrine "the-chancellor-phase-3" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="the-chancellor-high-seal" target="highest(threat)"
+        rule do="the-chancellor-dais-step-stamp" target="highest(threat)"
+        rule do="the-chancellor-print-edge-press"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=200 mobility=300 idle=10
+        boldness 1000
+    }
+
+    boss mirrors-boss="The Chancellor" species="the-chancellor" sentinel="channel-bat" {
+        phase below=1000 doctrine="the-chancellor-phase-1"
+        phase below=650 doctrine="the-chancellor-phase-2" adds=2
+        phase below=300 doctrine="the-chancellor-phase-3"
+        pattern "Petition" tag="petition"
+        pattern "Writ" tag="writ"
+        pattern "Seal" tag="seal"
+        pattern "The Fresh Mark" tag="the-fresh-mark"
+        drop part="right-arm" item="Chancellor's Seal Matrix"
+    }
+}
+
+text {
+    term "cue" "the-chancellor-seal-raised-off-the-chair-arm" "the great seal raised off the arm of the chair"
+    term "cue" "the-chancellor-seal-shadow-on-the-floor" "the shadow of the raised seal on the floor before the chair"
+    term "cue" "the-chancellor-free-hand-lifted-from-the-case" "the free hand lifted from the scroll case"
+    term "cue" "the-chancellor-case-drawn-back-over-the-shoulder" "a scroll case drawn back over the shoulder"
+    term "cue" "the-chancellor-arm-sweeping-down-the-room" "the arm sweeping down the length of the room"
+    term "cue" "the-chancellor-hand-in-the-pigeonholes" "the free hand reaching into the pigeonholes behind"
+    term "cue" "the-chancellor-cases-fanned-in-the-hand" "the cases fanned in the hand"
+    term "cue" "the-chancellor-risen-arm-swung-wide" "the risen arm swung wide of the chair"
+    term "cue" "the-chancellor-seal-lifted-above-the-head" "the great seal lifted above the head"
+    term "cue" "the-chancellor-figure-bending-over-the-print" "the figure bending over a bright print on the floor"
+    term "cue" "the-chancellor-seal-turned-on-its-edge" "the seal turned on its edge"
+    term "cue" "the-chancellor-seal-rolled-along-the-prints" "the seal rolled along the line of the old prints"
+    term "cue" "the-chancellor-foot-set-on-the-dais-step" "a foot set on the step of the dais"
+    term "ability" "the-chancellor-before-the-chair-stamp" "stamp before the chair"
+    term "ability" "the-chancellor-chair-arm-cuff" "chair-arm cuff"
+    term "ability" "the-chancellor-length-of-the-room-throw" "length-of-the-room throw"
+    term "ability" "the-chancellor-case-after-case" "case after case"
+    term "ability" "the-chancellor-risen-cuff" "risen cuff"
+    term "ability" "the-chancellor-high-seal" "seal held high"
+    term "ability" "the-chancellor-print-edge-press" "print-edge press"
+    term "ability" "the-chancellor-dais-step-stamp" "dais-step stamp"
+    term "ability" "the-chancellor-fresh-mark-stamp" "stamp on a fresh mark"
+    term "equipment" "the-chancellor-seal" "seal"
+    term "equipment" "the-chancellor-scroll-cases" "scroll cases"
+    term "species" "the-chancellor" "the chancellor" plural="chancellors"
+}

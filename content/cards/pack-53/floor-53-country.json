@@ -1,0 +1,521 @@
+{
+  "part": "floor-53-country",
+  "cards": [
+    {
+      "card": "zone",
+      "id": "the-middens",
+      "name": "The Middens",
+      "floor": 53,
+      "kind": "field",
+      "safe": false,
+      "hidden": false,
+      "level_min": 61,
+      "level_max": 62,
+      "description": "The high flats above Iceharvest where the hinds have dunged in the same few places since before there was a town, each midden a heap as broad as a table and knee-high on the cropped sod, with wind beech grown flat in the lee of every rise. In the cold mornings the herds' breath streams off the ground in a white plume that shows the heaps from far off, and the rakes of the cakers' pairs lean against the heaps they work.",
+      "connects": [
+        {
+          "to": "iceharvest",
+          "minutes": 40
+        },
+        {
+          "to": "the-flour-flats",
+          "minutes": 55
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "beech-deer",
+          "count_min": 2,
+          "count_max": 4,
+          "weight": 35
+        },
+        {
+          "monster": "velvet-stag",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 20
+        },
+        {
+          "monster": "gravel-fox",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 25
+        },
+        {
+          "monster": "carcass-hawk",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 20
+        }
+      ],
+      "encounters_per_hour": 3,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "the-flour-flats",
+      "name": "The Flour Flats",
+      "floor": 53,
+      "kind": "field",
+      "safe": false,
+      "hidden": false,
+      "level_min": 61,
+      "level_max": 62,
+      "description": "The flats below the First Ridge, gravel and flour laid down by the streams of the ice, grey and hard as brick in the cold and a paste to the ankle in the warm months, with the long curved ridges of loose cobble standing across them and the shallow clear lakes between. The light is flat and pale, and a rise and a hollow look alike until a foot finds the difference.",
+      "connects": [
+        {
+          "to": "the-middens",
+          "minutes": 55
+        },
+        {
+          "to": "the-outflow-fan",
+          "minutes": 45
+        },
+        {
+          "to": "the-moraine-crest",
+          "minutes": 70
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "silt-slug",
+          "count_min": 1,
+          "count_max": 3,
+          "weight": 30
+        },
+        {
+          "monster": "moraine-urchin",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 25
+        },
+        {
+          "monster": "harness-hound",
+          "count_min": 3,
+          "count_max": 4,
+          "weight": 30
+        },
+        {
+          "monster": "gravel-fox",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 15
+        }
+      ],
+      "encounters_per_hour": 3,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "the-outflow-fan",
+      "name": "The Outflow Fan",
+      "floor": 53,
+      "kind": "water",
+      "safe": false,
+      "hidden": false,
+      "level_min": 61,
+      "level_max": 62,
+      "description": "The gravel fan below the snout lake where the outflow braids into a dozen shallow channels over washed sand, crossed by the summer road, with four men of flat stones standing along the path at the edge of one another's sight, three upright and the fourth down in its own heap. The water is milky and cold to the knee, and past the last stone man the path goes into it.",
+      "connects": [
+        {
+          "to": "iceharvest",
+          "minutes": 25
+        },
+        {
+          "to": "tong-landing",
+          "minutes": 30
+        },
+        {
+          "to": "the-flour-flats",
+          "minutes": 45
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "cobble-mussel",
+          "count_min": 1,
+          "count_max": 3,
+          "weight": 35
+        },
+        {
+          "monster": "lake-harrier",
+          "count_min": 1,
+          "count_max": 3,
+          "weight": 35
+        },
+        {
+          "monster": "silt-slug",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 15
+        },
+        {
+          "monster": "carcass-hawk",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 15
+        }
+      ],
+      "encounters_per_hour": 3,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "the-moraine-crest",
+      "name": "The Moraine Crest",
+      "floor": 53,
+      "kind": "mountain",
+      "safe": false,
+      "hidden": false,
+      "level_min": 61,
+      "level_max": 62,
+      "description": "The top of the outermost ridge, a hundred paces of loose grey cobble that ring in the frost, with Crest Lake still and milky behind it and the rim grass sloping a hundred paces to the lip in front, past which there is only cloud. At the north end a shallow channel crosses the grass and goes over the lip as one white rope, and the sun comes in low across the cloud to gild the grass before it clears the ridge.",
+      "connects": [
+        {
+          "to": "the-flour-flats",
+          "minutes": 70
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "moraine-urchin",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 25
+        },
+        {
+          "monster": "beech-deer",
+          "count_min": 2,
+          "count_max": 3,
+          "weight": 30
+        },
+        {
+          "monster": "moraine-cat",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 15
+        },
+        {
+          "monster": "carcass-hawk",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 30
+        }
+      ],
+      "encounters_per_hour": 3,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "store-ramp",
+      "name": "Store Ramp",
+      "floor": 53,
+      "kind": "mountain",
+      "safe": false,
+      "hidden": false,
+      "level_min": 61,
+      "level_max": 62,
+      "description": "The old sledge way that climbs the long moraine on the north side of the glacier to the door of the Ice Store, half a morning up the shore from Tong Landing, with a cairn of flat stones and a midden beech pole set at every turn to hold the line in snow. The highest cairn of the moraine stands at the head of the ramp above the door, and nobody uses the ramp while a cat lies on it.",
+      "connects": [
+        {
+          "to": "tong-landing",
+          "minutes": 120
+        },
+        {
+          "to": "ice-pits",
+          "minutes": 15
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "moraine-cat",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 35
+        },
+        {
+          "monster": "cairn-cat",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 30
+        },
+        {
+          "monster": "gravel-fox",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 15
+        },
+        {
+          "monster": "harness-hound",
+          "count_min": 3,
+          "count_max": 4,
+          "weight": 20
+        }
+      ],
+      "encounters_per_hour": 3,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "team-court",
+      "name": "Team Court",
+      "floor": 53,
+      "kind": "boss-room",
+      "safe": false,
+      "hidden": false,
+      "level_min": 62,
+      "level_max": 62,
+      "description": "The round hall at the top of the Ice Store, a floor of beaten stone ringed by the arches of the galleries, with the capstan standing in the middle where the hoist rope turned and the traces of a sledge team lying across the floor in a ring. The stair up begins on the far side of the hall.",
+      "connects": [],
+      "encounters": [],
+      "encounters_per_hour": 0,
+      "inn_price": null
+    },
+    {
+      "card": "weapon",
+      "id": "cutters-ice-axe",
+      "name": "Cutters' Ice-Axe",
+      "type": "ice-axe",
+      "floor": 53,
+      "rarity": "common",
+      "power": 11,
+      "channel": "pierce",
+      "accuracy": 1,
+      "penetration": 250,
+      "durability": 366,
+      "encumbrance": 4,
+      "upgrade_cap": 5,
+      "buy_price": 84300,
+      "sell_price": 28100,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "iceharvest-smith"
+        }
+      ],
+      "flavor": "An iron head with a pick on one side and an adze on the other, set on a shaft of midden beech, that a cutter drives into the face of a block to take his footing and into the ramp to hold it; Iceharvest sells it, and the cutters carry it on the belt at every hour of the cold months."
+    },
+    {
+      "card": "weapon",
+      "id": "float-pole",
+      "name": "Float Pole",
+      "type": "spear",
+      "floor": 53,
+      "rarity": "common",
+      "power": 11,
+      "channel": "pierce",
+      "accuracy": 1,
+      "penetration": 140,
+      "durability": 358,
+      "encumbrance": 5,
+      "upgrade_cap": 5,
+      "buy_price": 86700,
+      "sell_price": 28900,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "iceharvest-smith"
+        }
+      ],
+      "flavor": "An iron point on a long shaft of midden beech, that floats a block along its channel to the apron and prods every stone in the water ahead of the cutter who carries it, since a mussel will shut on the pole before it shuts on a foot."
+    },
+    {
+      "card": "weapon",
+      "id": "ice-shaving-hand-adze",
+      "name": "Ice-Shaving Hand-Adze",
+      "type": "hand-axe",
+      "floor": 53,
+      "rarity": "common",
+      "power": 11,
+      "channel": "slash",
+      "accuracy": 1,
+      "penetration": 130,
+      "durability": 352,
+      "encumbrance": 3,
+      "upgrade_cap": 5,
+      "buy_price": 89100,
+      "sell_price": 29700,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "iceharvest-smith"
+        }
+      ],
+      "flavor": "A short adze with a curved iron blade and a shaft of midden beech worn pale at the grip, whose edge is kept for the ice that is shaved over syrup at the Clear Block and which no cutter would use on anything else."
+    },
+    {
+      "card": "weapon",
+      "id": "antler-club",
+      "name": "Antler Club",
+      "type": "mace",
+      "floor": 53,
+      "rarity": "common",
+      "power": 11,
+      "channel": "blunt",
+      "accuracy": 0,
+      "penetration": 140,
+      "durability": 366,
+      "encumbrance": 6,
+      "upgrade_cap": 5,
+      "buy_price": 91500,
+      "sell_price": 30500,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "iceharvest-smith"
+        }
+      ],
+      "flavor": "The thick base of a shed stag antler left whole, with the first tine cut short to a knob and the beam bound at the grip in strips of bated deer hide, hard enough to stun a hare and heavy enough to turn a fox, and handled as a club because that is all a shed antler is good for."
+    },
+    {
+      "card": "weapon",
+      "id": "beech-staved-hunting-bow",
+      "name": "Beech-Staved Hunting Bow",
+      "type": "bow",
+      "floor": 53,
+      "rarity": "common",
+      "power": 11,
+      "channel": "pierce",
+      "accuracy": 3,
+      "penetration": 200,
+      "durability": 350,
+      "encumbrance": 3,
+      "upgrade_cap": 5,
+      "buy_price": 93900,
+      "sell_price": 31300,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "iceharvest-smith"
+        }
+      ],
+      "flavor": "A bow staved from a straight pole of midden beech, the only straight wood on the floor, and strung with horsehair laid up for the sledge traces, that the hunters of the lee thickets carry at dawn and dusk after the Scrub Roe."
+    },
+    {
+      "card": "weapon",
+      "id": "cradle-pole",
+      "name": "Cradle Pole",
+      "type": "staff",
+      "floor": 53,
+      "rarity": "common",
+      "power": 11,
+      "channel": "blunt",
+      "accuracy": 2,
+      "penetration": 60,
+      "durability": 360,
+      "encumbrance": 6,
+      "upgrade_cap": 5,
+      "buy_price": 96300,
+      "sell_price": 32100,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "iceharvest-smith"
+        }
+      ],
+      "flavor": "One of the two long poles of midden beech between which the block of the turn is carried down the flats, shod at the foot with a ring of iron from Hammerpond and worn smooth where the shoulders took the weight."
+    },
+    {
+      "card": "weapon",
+      "id": "block-tongs",
+      "name": "Block Tongs",
+      "type": "billhook",
+      "floor": 53,
+      "rarity": "common",
+      "power": 11,
+      "channel": "slash",
+      "accuracy": 0,
+      "penetration": 160,
+      "durability": 358,
+      "encumbrance": 5,
+      "upgrade_cap": 5,
+      "buy_price": 98700,
+      "sell_price": 32900,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "iceharvest-smith"
+        }
+      ],
+      "flavor": "A pair of crooked iron jaws on a shaft of midden beech, the tongs that take a block out of the water at the stone apron, worn at the tips to a hook like the beaks on the long rack at Tong Landing."
+    },
+    {
+      "card": "weapon",
+      "id": "runner-shoe-flail",
+      "name": "Runner-Shoe Flail",
+      "type": "flail",
+      "floor": 53,
+      "rarity": "rare",
+      "power": 12,
+      "channel": "blunt",
+      "accuracy": 0,
+      "penetration": 200,
+      "durability": 372,
+      "encumbrance": 7,
+      "upgrade_cap": 5,
+      "buy_price": null,
+      "sell_price": 189000,
+      "sources": [
+        {
+          "how": "boss-reward",
+          "from": "lead-dog"
+        }
+      ],
+      "flavor": "A sledge's iron runner shoe hung on a length of braided horsehair trace from a handle of midden beech, that swings out behind its bearer the way the sledge swung behind the team."
+    },
+    {
+      "card": "armor",
+      "id": "quilted-felt-sleeves",
+      "name": "Quilted Felt Sleeves",
+      "floor": 53,
+      "rarity": "common",
+      "slot": "arms",
+      "class": "cloth",
+      "protection": {
+        "slash": 4,
+        "pierce": 4,
+        "blunt": 5,
+        "fire": 1
+      },
+      "coverage": 780,
+      "encumbrance": 3,
+      "durability": 400,
+      "buy_price": 330000,
+      "sell_price": 110000,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "iceharvest-armorer"
+        }
+      ],
+      "flavor": "Sleeves of felt bought up from the floors below and quilted at Iceharvest in rows of fine stitches over a pad of cake-smoked wool, that keep the cold off the arm that holds the axe and turn a claw as a thick coat turns it."
+    },
+    {
+      "card": "armor",
+      "id": "hobnailed-felt-boots",
+      "name": "Hobnailed Felt Boots",
+      "floor": 53,
+      "rarity": "common",
+      "slot": "legs",
+      "class": "hide",
+      "protection": {
+        "slash": 5,
+        "pierce": 5,
+        "blunt": 5,
+        "fire": 0
+      },
+      "coverage": 800,
+      "encumbrance": 5,
+      "durability": 398,
+      "buy_price": 351000,
+      "sell_price": 117000,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "iceharvest-armorer"
+        }
+      ],
+      "flavor": "Boots of felt to the knee, soled in deer hide bated in dung and tanned in beech bark, and hobnailed in rows with nails from Hammerpond; a good pair has lost and been refilled of its nails for years, and holds on cobble, flour and the face of a block."
+    }
+  ]
+}

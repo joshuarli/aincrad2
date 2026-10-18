@@ -433,3 +433,11 @@ because the drinkers were.
   since floor 23's Gorge Eagle has the shadow. Old Hundred's false story is reshaped around the sound the lift makes.
   The sketch's "nothing burns" is read as nothing holding a fire: needle grass flares and is gone.
 - **Against the spine.** None.
+- **Against the cards (floor lane, unfinished).** The tavern of the Row is the Round Stone, so its house dish and
+  drink (Pigeon on the Slab, Slab Beer) are the Round Stone's and not "the Sump's". Washers' Pool has a tavern the
+  book does not name, the Third Pan, built against the pan whose corner never silts, with Slab Bread and Jar Tea.
+  The five open zones are the Headpool, the Red Lip, the Diggings, the Gorge Pools (the Eagle Ledges, the lower
+  pans and the First Pool are in it) and the Ford; the Cold Floor is the ground of the first level, the Bins. The
+  Wash Worm lives in the Gorge Pools zone, because the Row and the Pool are safe towns. The Moraine Urchin and
+  the Silt Slug are floor 53's cards, so the tower of 52 meets its own creatures on its levels. The stair's
+  `from` is floor 51's boss room, written "The Throat Room" until floor 51's lane names it.

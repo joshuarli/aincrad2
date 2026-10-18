@@ -1,0 +1,28 @@
+pack "world"
+
+// Imported from content cards.
+// What the shops of floor 61 sell of the weapons, armor, remedies and field tools the cards bring.
+
+shelf "selmburg-apothecary" {
+    stock "Walnut-Leaf Wash" price=43500
+    stock "White Marl Poultice" price=49900
+    stock "Goat Milk Antidote" price=73500
+    stock "Lime-Flower Infusion" price=62100
+    stock "Walnut-Oil Smoke Jar" price=47100
+    stock "Marl-Shelf Bag Net" price=51200
+}
+
+shelf "selmburg-armorer" {
+    stock "Gilded Kid Bracers" price=428000
+    stock "Brocade Gaiters" price=462000
+}
+
+shelf "selmburg-smith" {
+    stock "Alder Partisan" price=126000
+    stock "Gate-Wing Halberd" price=148000
+    stock "Iron-Shod Lamp-Pole" price=128500
+    stock "Hooked Ferry Pole" price=131800
+    stock "Three-Pronged Char Spear" price=136200
+    stock "Assayer's Hammer" price=140700
+}
+

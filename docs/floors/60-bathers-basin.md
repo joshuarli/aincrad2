@@ -407,3 +407,24 @@ because it is where one sits.
   pool; the book makes the Rim Basin the highest walled bath and leaves the pool above it, the Sinter Bear's, unnamed. The great play, as
   the morning the small geysers fail together, and the Boiler's small plays are the book's; so are the lamps, bought from Marten.
 - **Against the spine.** None.
+
+## Where the build departs
+
+Built in part: the hand files and the bestiary are in `content/floors/60/` and `content/cards/pack-60/`; the country and
+places cards, the import and the words are not yet.
+
+- **The stair lands at Dyers' Steps.** `floor-60-stair` runs from floor 59's boss room to the village, as this book says
+  (the Wool House at the head of the Steps), and a hand road joins the Steps to the Basin. The boss room of 59 is
+  spelled `Top Loft` here because 59's book names the loft and not the room; it must be checked against 59's zone card.
+- **Eleven creatures, no stray cards.** The checker asks for exactly eleven monster cards and thirty-six moves, so the
+  Basin Otter and the Basin Egret of the tower are not cards: the tower's words name them and no wandering group meets
+  them, which is what "their fights are 61's" asks.
+- **Five open zones, not the book's seven places.** The checker asks for five zones and the boss room. The Plain and the
+  Yellow Ground are not zones: the Snag Ring is a hidden room of the Pot Flat, and the flower of the sulphur ring is found
+  in the Cold Ring. The five zones are Sinter Terraces, Cold Ring, Green Runs, Pot Flat and Rim Basin, which also holds
+  the Sinter Bear.
+- **The third stretch of the tower is two places.** The Lower Flue and the Refuge Stair are levels one and two; the
+  Court Stair, the steps that coil to the hall, is level three, and the boss room is the Throat Court.
+- **The Steam Bear's speed, the Lean Bear's pack, the Spring Newt's skin and the Sinter Crab's shell cannot be said by a
+  card** as the book says them: the first is a heavy that puts `hasted` on the bear, the others are heavy and skill
+  blows with the status that matches, and the codex says only that.

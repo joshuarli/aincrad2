@@ -1,0 +1,695 @@
+{
+  "part": "floor-61-places",
+  "cards": [
+    {
+      "card": "level",
+      "id": "the-petitions",
+      "name": "The Petitions",
+      "floor": 61,
+      "labyrinth": "the-petitions",
+      "order": 1,
+      "level_min": 71,
+      "level_max": 72,
+      "stair_difficulty": 540,
+      "barred_by": "the-chancery-lion",
+      "describe": "A hall as tall as the tower, its walls pigeonholes to the roof, each stuffed with a petition rolled and tied in tape gone brown, and ladders on rails along the walls. In a wind the whole wall sings, and one bay sings alone, a note higher than the rest.",
+      "ground": [
+        "narrow",
+        "overlooked"
+      ],
+      "encounters": [
+        {
+          "monster": "tower-peregrine",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 45
+        },
+        {
+          "monster": "channel-bat",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 30
+        },
+        {
+          "monster": "landing-lizard",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 25
+        }
+      ],
+      "encounters_per_hour": 2,
+      "chests": [],
+      "holds": "The way on is behind the bay that sings alone a note higher, since its holes are open at the back onto the stair."
+    },
+    {
+      "card": "level",
+      "id": "the-ledgers",
+      "name": "The Ledgers",
+      "floor": 61,
+      "labyrinth": "the-petitions",
+      "order": 2,
+      "level_min": 71,
+      "level_max": 72,
+      "stair_difficulty": 580,
+      "barred_by": null,
+      "describe": "Ledgers stacked in towers to the roof, leaning and fallen, every spine lettered with its year, in lanes too narrow for two. The room is dark but for a slit in the north wall above the stair landing, which throws one bar of light along the floor to the stair door.",
+      "ground": [
+        "dark",
+        "narrow"
+      ],
+      "encounters": [
+        {
+          "monster": "landing-lizard",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 60
+        },
+        {
+          "monster": "channel-bat",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 40
+        }
+      ],
+      "encounters_per_hour": 2,
+      "chests": [],
+      "holds": "The way on is where the bar of light goes, along the floor to the stair door, and not into the lanes of ledgers on either side of it."
+    },
+    {
+      "card": "level",
+      "id": "the-writs",
+      "name": "The Writs",
+      "floor": 61,
+      "labyrinth": "the-petitions",
+      "order": 3,
+      "level_min": 71,
+      "level_max": 72,
+      "stair_difficulty": 620,
+      "barred_by": null,
+      "describe": "A stair that climbs through a row of round arches, one flight to an arch, like a viaduct stood on end, with a dry channel cut along the wall at hip height that was the tower's roof drain, white with dust. Red sealing wax has dripped on some of the steps and the rail.",
+      "ground": [
+        "narrow",
+        "heights"
+      ],
+      "encounters": [
+        {
+          "monster": "channel-bat",
+          "count_min": 1,
+          "count_max": 3,
+          "weight": 55
+        },
+        {
+          "monster": "tower-peregrine",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 25
+        },
+        {
+          "monster": "landing-lizard",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 20
+        }
+      ],
+      "encounters_per_hour": 2,
+      "chests": [],
+      "holds": "The way on is the stair with red wax on its steps and rail, where clerks carried sealed rolls up under tapers, and not the flights that are bare."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "lake-gate-quay",
+      "ground": [
+        "open",
+        "loose-footing"
+      ],
+      "note": "The quay is bare marble polished to a skin by feet and slick with lake wash, so that a fighter driven back across it slides, and the water is at its lip."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "cut-quay",
+      "ground": [
+        "heights",
+        "deep-water"
+      ],
+      "note": "The quay runs on beside the stone channel to a rail at the lip of the Sheet, with a hundred metres of air beyond the rail; a fighter pushed along it goes toward the water or the drop."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "provosts-walk",
+      "ground": [
+        "wooded",
+        "overlooked"
+      ],
+      "note": "The Walk is a mile of marble between rows of limes with a lamp-post to every tree, and the lamps are seen from every house along it; there is cover behind a trunk and none anywhere else."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "landing-shore",
+      "ground": [
+        "open",
+        "loose-footing"
+      ],
+      "note": "The shore is white stone with a grey vein and flakes of the Fall crunching underfoot, open to the lake on one side and the quarry on the other, with reed beds in the shallows."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "castle-hill",
+      "ground": [
+        "heights",
+        "narrow"
+      ],
+      "note": "The Petitioners' Stair is broad white steps, each a stride deep, climbing the scarp to the Chancery, with the roof of the floor low over the crown and the air under it still."
+    },
+    {
+      "card": "creature-kinds",
+      "floor": 61,
+      "of": [
+        {
+          "creature": "avenue-lamplighter",
+          "kinds": [
+            "statue"
+          ]
+        },
+        {
+          "creature": "quay-bellman",
+          "kinds": [
+            "statue"
+          ]
+        },
+        {
+          "creature": "gate-herald",
+          "kinds": [
+            "statue"
+          ]
+        },
+        {
+          "creature": "quay-ferryman",
+          "kinds": [
+            "statue"
+          ]
+        },
+        {
+          "creature": "lake-tollman",
+          "kinds": [
+            "humanoid"
+          ]
+        },
+        {
+          "creature": "quay-otter",
+          "kinds": [
+            "beast"
+          ]
+        },
+        {
+          "creature": "quay-egret",
+          "kinds": [
+            "bird"
+          ]
+        },
+        {
+          "creature": "tower-peregrine",
+          "kinds": [
+            "bird"
+          ]
+        },
+        {
+          "creature": "channel-bat",
+          "kinds": [
+            "bat"
+          ]
+        },
+        {
+          "creature": "landing-lizard",
+          "kinds": [
+            "lizard"
+          ]
+        },
+        {
+          "creature": "the-chancery-lion",
+          "kinds": [
+            "beast",
+            "statue"
+          ]
+        },
+        {
+          "creature": "the-chancellor",
+          "kinds": [
+            "statue"
+          ]
+        }
+      ]
+    },
+    {
+      "card": "remedy",
+      "id": "walnut-leaf-wash",
+      "name": "Walnut-Leaf Wash",
+      "floor": 61,
+      "rarity": "common",
+      "kind": "bandage",
+      "describe": "Leaves of the terrace walnut steeped to a brown wash and laid on in a linen cloth, used on a chilblain in the cold weeks. It closes a cut and stops its bleeding, and does nothing for venom or for a break.",
+      "heals": null,
+      "over_ticks": null,
+      "treats": "bleeding",
+      "gives": null,
+      "lasts_ticks": null,
+      "price": 43500,
+      "sold_by": [
+        "selmburg-apothecary"
+      ],
+      "making": {
+        "craft": "tailoring",
+        "station": "loom",
+        "difficulty": 400,
+        "minutes": 45,
+        "makes_qty": 2,
+        "ingredients": [
+          {
+            "id": null,
+            "group": "greens",
+            "qty": 1
+          }
+        ],
+        "fuel": [
+          {
+            "stock": "fibre",
+            "amount": 6
+          },
+          {
+            "stock": "hide",
+            "amount": 2
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "remedy",
+      "id": "white-marl-poultice",
+      "name": "White Marl Poultice",
+      "floor": 61,
+      "rarity": "common",
+      "kind": "slow-draught",
+      "describe": "White marl from the lake's shelves worked to a paste and poulticed on a sprain under a linen cloth. It mends a body slowly after a fall or a mauling, and leaves poison and open cuts to other remedies.",
+      "heals": 4450,
+      "over_ticks": 2400,
+      "treats": null,
+      "gives": null,
+      "lasts_ticks": null,
+      "price": 49900,
+      "sold_by": [
+        "selmburg-apothecary"
+      ],
+      "making": {
+        "craft": "mixing",
+        "station": "kitchen",
+        "difficulty": 440,
+        "minutes": 80,
+        "makes_qty": 2,
+        "ingredients": [
+          {
+            "id": null,
+            "group": "grain",
+            "qty": 1
+          },
+          {
+            "id": null,
+            "group": "greens",
+            "qty": 1
+          }
+        ],
+        "fuel": [
+          {
+            "stock": "bone",
+            "amount": 2
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "remedy",
+      "id": "goat-milk-antidote",
+      "name": "Goat Milk Antidote",
+      "floor": 61,
+      "rarity": "common",
+      "kind": "antidote",
+      "describe": "Warm goat's milk from the Landing's meadow, stirred with a spoon of the Assayers' charcoal dust and given to whoever has eaten the wrong bulb or pod. It draws a poison out of the blood, and does nothing for a wound.",
+      "heals": null,
+      "over_ticks": null,
+      "treats": "poisoned",
+      "gives": null,
+      "lasts_ticks": 600,
+      "price": 73500,
+      "sold_by": [
+        "selmburg-apothecary"
+      ],
+      "making": {
+        "craft": "mixing",
+        "station": "still",
+        "difficulty": 460,
+        "minutes": 60,
+        "makes_qty": 2,
+        "ingredients": [
+          {
+            "id": null,
+            "group": "dairy",
+            "qty": 1
+          }
+        ],
+        "fuel": [
+          {
+            "stock": "bone",
+            "amount": 1
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "remedy",
+      "id": "lime-flower-infusion",
+      "name": "Lime-Flower Infusion",
+      "floor": 61,
+      "rarity": "common",
+      "kind": "tonic",
+      "describe": "Dried lime flower steeped long and strong in lake water and drunk for sleep, a cup of it at the day's end. It clears a dazed head and braces the feet for the length of a long walk.",
+      "heals": null,
+      "over_ticks": null,
+      "treats": "dazed",
+      "gives": "braced",
+      "lasts_ticks": 700,
+      "price": 62100,
+      "sold_by": [
+        "selmburg-apothecary"
+      ],
+      "making": {
+        "craft": "mixing",
+        "station": "kitchen",
+        "difficulty": 500,
+        "minutes": 70,
+        "makes_qty": 2,
+        "ingredients": [
+          {
+            "id": null,
+            "group": "spice",
+            "qty": 1
+          },
+          {
+            "id": null,
+            "group": "greens",
+            "qty": 1
+          }
+        ],
+        "fuel": [
+          {
+            "stock": "bone",
+            "amount": 1
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "field-tool",
+      "id": "walnut-oil-smoke-jar",
+      "name": "Walnut-Oil Smoke Jar",
+      "floor": 61,
+      "rarity": "common",
+      "kind": "smoke-pot",
+      "describe": "A jar of pressed walnut-husk packed round a lit wick of oiled cord and stopped with a plug of marl, of the kind the oil-mills of the east shore burn for a lamp. Thrown, it breaks and smoulders, and its thick dark smoke blinds whatever stands in it.",
+      "puts": "smoke-blind",
+      "lasts_ticks": 450,
+      "price": 47100,
+      "sold_by": [
+        "selmburg-apothecary"
+      ],
+      "making": {
+        "craft": "mixing",
+        "station": "kitchen",
+        "difficulty": 400,
+        "minutes": 40,
+        "makes_qty": 2,
+        "ingredients": [],
+        "fuel": [
+          {
+            "stock": "fibre",
+            "amount": 5
+          }
+        ],
+        "parts": [
+          {
+            "id": "pot",
+            "qty": 1
+          }
+        ]
+      }
+    },
+    {
+      "card": "field-tool",
+      "id": "marl-shelf-bag-net",
+      "name": "Marl-Shelf Bag Net",
+      "floor": 61,
+      "rarity": "common",
+      "kind": "net",
+      "describe": "Waxed thread knotted into a bag and weighted at the mouth with marl pebbles from the shelves where the whitefish are netted, folded small enough to carry. Thrown open, it tangles the feet of what it lands on and holds them awhile.",
+      "puts": "netted",
+      "lasts_ticks": 220,
+      "price": 51200,
+      "sold_by": [
+        "selmburg-apothecary"
+      ],
+      "making": {
+        "craft": "tailoring",
+        "station": "loom",
+        "difficulty": 420,
+        "minutes": 60,
+        "makes_qty": 1,
+        "ingredients": [],
+        "fuel": [
+          {
+            "stock": "fibre",
+            "amount": 10
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "dwelling",
+      "id": "selmburg-laver-bench-room",
+      "name": "Laver Bench Room",
+      "floor": 61,
+      "zone": "selmburg",
+      "rung": "let-room",
+      "rent_weekly": 126000,
+      "price": null,
+      "beds": 2,
+      "comfort": 2,
+      "features": [],
+      "furnish_slots": 3,
+      "describe": "A cell off the long white vault of the Laver, with a bench of marble along one wall for a bed and the runnel of lake water from the basins running past the door.",
+      "drawback": "The basins are kept full and nobody keeps them, and the runnel never stops, so the room is damp and cold in the dry months and wet in the wet."
+    },
+    {
+      "card": "dwelling",
+      "id": "selmburg-quay-lamp-room",
+      "name": "Quay Lamp Room",
+      "floor": 61,
+      "zone": "selmburg",
+      "rung": "let-room",
+      "rent_weekly": 151000,
+      "price": null,
+      "beds": 2,
+      "comfort": 3,
+      "features": [],
+      "furnish_slots": 4,
+      "describe": "A room over a gutting table's store on the quay, with a window on the Fish Landing, a bed of alder boards and a lamp-post at the sill that is lit at the hour the lamps were lit.",
+      "drawback": "The otters come out of the wall to the offal under the window at dusk, and the lodger sleeps to the sound of them."
+    },
+    {
+      "card": "dwelling",
+      "id": "selmburg-cloister-window-room",
+      "name": "Cloister Window Room",
+      "floor": 61,
+      "zone": "selmburg",
+      "rung": "let-room",
+      "rent_weekly": 198000,
+      "price": null,
+      "beds": 3,
+      "comfort": 3,
+      "features": [
+        "view"
+      ],
+      "furnish_slots": 5,
+      "describe": "A room off the marble cloister of the old guest-house, with a window on the lake in it, as every room of the house has, and three beds priced by the window.",
+      "drawback": "The window faces the lake and the light off the water ripples across the ceiling all day, quick in a wind and slow in a calm."
+    },
+    {
+      "card": "dwelling",
+      "id": "selmburg-weir-bridge-room",
+      "name": "Weir Bridge Room",
+      "floor": 61,
+      "zone": "selmburg",
+      "rung": "let-room",
+      "rent_weekly": 246000,
+      "price": null,
+      "beds": 3,
+      "comfort": 4,
+      "features": [
+        "bench"
+      ],
+      "furnish_slots": 5,
+      "describe": "A room in a house built on the water of the canal quarter, over a weir with a wheel under the window and a bridge at the door, with a marble bench along the wall and the sound of the water falling.",
+      "drawback": "The wheel under the window turns all day, and the house hums with it."
+    },
+    {
+      "card": "dwelling",
+      "id": "selmburg-silk-mill-house",
+      "name": "Silk Mill House",
+      "floor": 61,
+      "zone": "selmburg",
+      "rung": "lease",
+      "rent_weekly": 825000,
+      "price": null,
+      "beds": 6,
+      "comfort": 3,
+      "features": [
+        "kitchen",
+        "cellar",
+        "bench"
+      ],
+      "furnish_slots": 7,
+      "describe": "A tall house on the canal quarter's west bank with the throwing mill on the ground floor, a kitchen under a stone hood, a cellar cut in the rock below the wheel-pit and a bench along the quay wall, large enough for a guild to keep a hall in.",
+      "drawback": "The mill's shuttles and throwing frames run through the day below the floor, and the whole house hums with the wheel."
+    },
+    {
+      "card": "dwelling",
+      "id": "selmburg-pear-terrace-house",
+      "name": "Pear Terrace House",
+      "floor": 61,
+      "zone": "selmburg",
+      "rung": "lease",
+      "rent_weekly": 924000,
+      "price": null,
+      "beds": 5,
+      "comfort": 3,
+      "features": [
+        "kitchen",
+        "larder",
+        "curing-rack",
+        "shopfront"
+      ],
+      "furnish_slots": 7,
+      "describe": "A house on the castle hill's lower flank with a shopfront on the Walk, a larder cut in the white rock, a rack for curing fish under the eaves of the roof slabs, and a pear tree on the terrace behind.",
+      "drawback": "The pear drops its fruit on the roof slabs through the autumn, and the wasps come for it."
+    },
+    {
+      "card": "dwelling",
+      "id": "almoners-landing-hard-cot-room",
+      "name": "Hard Cot Room",
+      "floor": 61,
+      "zone": "almoner-s-landing",
+      "rung": "let-room",
+      "rent_weekly": 124500,
+      "price": null,
+      "beds": 2,
+      "comfort": 2,
+      "features": [],
+      "furnish_slots": 3,
+      "describe": "A cot room in a shed at the head of the Hard, with a plank bed and a window on the water where the blocks are loaded, white with stone dust to the sill.",
+      "drawback": "The dressers' mallets begin at first light on the stone below the cot."
+    },
+    {
+      "card": "dwelling",
+      "id": "almoners-landing-pot-side-room",
+      "name": "Pot Side Room",
+      "floor": 61,
+      "zone": "almoner-s-landing",
+      "rung": "let-room",
+      "rent_weekly": 147000,
+      "price": null,
+      "beds": 2,
+      "comfort": 3,
+      "features": [],
+      "furnish_slots": 4,
+      "describe": "A room built against the Almonry's gable, with the chimney of the great hearth running through the wall behind the bed so that the room is warm all night.",
+      "drawback": "Whoever is up first fills the pot from the bin before it is light, and the lodger is woken by the filling."
+    },
+    {
+      "card": "dwelling",
+      "id": "almoners-landing-goat-meadow-room",
+      "name": "Goat Meadow Room",
+      "floor": 61,
+      "zone": "almoner-s-landing",
+      "rung": "let-room",
+      "rent_weekly": 188000,
+      "price": null,
+      "beds": 3,
+      "comfort": 3,
+      "features": [
+        "view"
+      ],
+      "furnish_slots": 5,
+      "describe": "A room above the goat-keepers' fold on the meadow, with a window that looks across the whole lake to the white city, and the smell of goat and walnut husk in the boards.",
+      "drawback": "The goats are out at the first grey of morning, and the bell on the ram wakes the room."
+    },
+    {
+      "card": "dwelling",
+      "id": "almoners-landing-barge-quay-room",
+      "name": "Barge Quay Room",
+      "floor": 61,
+      "zone": "almoner-s-landing",
+      "rung": "let-room",
+      "rent_weekly": 232000,
+      "price": null,
+      "beds": 3,
+      "comfort": 4,
+      "features": [
+        "bench"
+      ],
+      "furnish_slots": 5,
+      "describe": "A room over the bargemen's store at the quay head, with a bench along the wall where the poles are scraped and a window on the barges lying low at the Hard.",
+      "drawback": "A barge goes out low in the water at every light, and the room shakes when the block is lowered into her."
+    },
+    {
+      "card": "dwelling",
+      "id": "almoners-landing-masons-house",
+      "name": "Quarry Masons' House",
+      "floor": 61,
+      "zone": "almoner-s-landing",
+      "rung": "lease",
+      "rent_weekly": 795000,
+      "price": null,
+      "beds": 6,
+      "comfort": 3,
+      "features": [
+        "kitchen",
+        "cellar",
+        "bench"
+      ],
+      "furnish_slots": 7,
+      "describe": "A long house on the quarry road at the head of the Landing, built of the quarry's own offcuts, with a kitchen under a stone hood, a cellar cut in the rock, and a bench along the front wall where the masons sit; large enough for a guild to keep a hall in.",
+      "drawback": "The quarry's wagons pass the door from first light, and the house is shaken by every block."
+    },
+    {
+      "card": "dwelling",
+      "id": "almoners-landing-dressers-house",
+      "name": "Dressers' House",
+      "floor": 61,
+      "zone": "almoner-s-landing",
+      "rung": "lease",
+      "rent_weekly": 872000,
+      "price": null,
+      "beds": 5,
+      "comfort": 3,
+      "features": [
+        "kitchen",
+        "larder",
+        "curing-rack"
+      ],
+      "furnish_slots": 6,
+      "describe": "A house at the foot of the meadow with a kitchen, a larder cut in the rock and a rack for curing fish under the eaves, where the dressers who square the blocks on the Hard live.",
+      "drawback": "The house is white with the stone dust of the Hard to the ridge, and the dust is in the bread."
+    }
+  ]
+}

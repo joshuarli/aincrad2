@@ -63,7 +63,7 @@ find "Gully Pepper" {
     location "The Groves"
     hours 0 23
     rule "warms" amount=240 condition="warmed-through"
-    look-alike "Mock Pepper" cooked-as="Mock Pepper Fry" difficulty=580 chance=350 harm="poisoning" trained="Gully pepper has a hot leaf that bites the tongue when a corner of it is chewed and a berry that is peppery when cracked; mock pepper has the same leaf and the same black berry, and tastes of nothing at all."
+    look-alike "Mock Pepper" cooked-as="Mock Pepper Fry" difficulty=580 chance=350 harm="poisoning" trained="Gully pepper has a hot leaf that bites the tongue when a corner of it is chewed and a berry that is peppery when cracked; mock pepper is its twin in leaf and berry and tastes of nothing at all."
 }
 
 item "Pepper Berry" {
@@ -306,9 +306,9 @@ creature-taste "Stream Leech" {
 }
 
 creature-taste "Fern Fly" {
-    loves "Gully Currant" does="stops-to-eat"
+    loves "Wild Pork" does="stops-to-eat"
     hates "Gully Pepper" does="driven-off"
-    note "A cloud at the gully mouth settles on a currant split open on a rock and forgets the party. A bruised pepper leaf in the draught turns it back up the gully."
+    note "A cloud at the gully mouth settles on a joint of pork hung from a frond and forgets the party. A bruised pepper leaf in the draught turns it back up the gully."
 }
 
 creature-taste "Gully Viper" {

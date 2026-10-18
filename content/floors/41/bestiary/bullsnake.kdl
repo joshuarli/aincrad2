@@ -1,0 +1,93 @@
+// Imported from content cards.
+// Bullsnake. A long yellow snake with brown saddles down its back and no venom, that shakes its tail in the dry grass with a sound that every climber who has heard a rattler takes for one, and rears with its head flat as a spade. The strike is a show, and it holds the longest warning on the floor.
+
+world {
+    monster "Bullsnake" {
+        level 47
+        col-min 78700
+        col-max 82300
+        drop "Bullsnake Skin" chance=550 quantity=1
+    }
+}
+
+battle {
+    cue "bullsnake-tail-buzzing-in-the-dry-grass"
+    cue "bullsnake-head-flat-as-a-spade"
+    cue "bullsnake-neck-drawn-back-in-an-s"
+    cue "bullsnake-body-loosening-behind-the-head"
+    cue "bullsnake-coil-swinging-round-the-legs"
+
+    // Tail rattling among the stems, head reared flat as a spade and the neck drawn back, and then a light nip with the mouth half shut: the longest and clearest warning on the floor, and none of it means what it says.
+    ability "bullsnake-rattled-strike" tags="melee skill pointed natural" {
+        intent "damage" "single"
+        phases startup=30 resolve=2 recovery=22
+        cost stamina=6
+        selector "enemy"
+        effect "damage" scale=1300 channel="pierce"
+        telegraph at=0 cue="bullsnake-tail-buzzing-in-the-dry-grass" specificity=1
+        telegraph at=10 cue="bullsnake-head-flat-as-a-spade" specificity=2
+        telegraph at=20 cue="bullsnake-neck-drawn-back-in-an-s" specificity=3
+        interrupt by="stagger"
+        cooldown 200
+    }
+
+    // Behind the bluff the long body comes round in one throw and closes on the legs of the fighter nearest it, and the snake draws it tight.
+    ability "bullsnake-flinch-coil" tags="melee skill blunt natural" {
+        intent "damage" "single"
+        phases startup=14 resolve=2 recovery=26
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=1700 channel="blunt" {
+            on-hit {
+                effect "apply-status" "constricted" ticks=96
+            }
+        }
+        telegraph at=0 cue="bullsnake-body-loosening-behind-the-head" specificity=1
+        telegraph at=7 cue="bullsnake-coil-swinging-round-the-legs" specificity=2
+        interrupt by="stagger"
+        cooldown 260
+    }
+
+    equipment "bullsnake-coil" slot="jaws" natural=#true {
+        weapon family="snake-coil" power=4 channel="blunt" penetration=40 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "bullsnake-rattled-strike"
+        grants "bullsnake-flinch-coil"
+    }
+
+    equipment "bullsnake-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 2
+            protection "pierce" 2
+            protection "blunt" 1
+        }
+    }
+
+    // The long wind-up of the tail, the flat head and the neck drawn back is a bluff, and the bite at the end of it is a light nip; spend the time of the wind-up on the snake and not on getting clear of it. Its weapon is the coil that follows, which holds a fighter at the legs (constricted) and has to be cut away.
+    species "bullsnake" body="serpent" doctrine="lurk" bulk=500 tags="serpent skirmisher" mirrors-monster="Bullsnake" {
+        attribute "might" 11
+        attribute "agility" 14
+        attribute "endurance" 12
+        attribute "perception" 12
+        attribute "experience" 20
+        attribute "will" 9
+        gauges "blood" "stamina" "shock" "poise"
+        natural "bullsnake-coil"
+        natural "bullsnake-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "bullsnake-tail-buzzing-in-the-dry-grass" "the tail buzzing in the dry grass"
+    term "cue" "bullsnake-head-flat-as-a-spade" "the head rearing flat as a spade"
+    term "cue" "bullsnake-neck-drawn-back-in-an-s" "the neck drawn back in an S"
+    term "cue" "bullsnake-body-loosening-behind-the-head" "the body loosening behind the head"
+    term "cue" "bullsnake-coil-swinging-round-the-legs" "the coil swinging round the legs"
+    term "ability" "bullsnake-rattled-strike" "rattled strike"
+    term "ability" "bullsnake-flinch-coil" "flinch coil"
+    term "equipment" "bullsnake-coil" "coil"
+    term "species" "bullsnake" "bullsnake" plural="bullsnakes"
+}

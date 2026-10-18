@@ -1,0 +1,3011 @@
+{
+ "part": "floor-60-bestiary",
+ "cards": [
+  {
+   "card": "monster",
+   "id": "steam-bear",
+   "name": "Steam Bear",
+   "plural": "Steam Bears",
+   "floor": 60,
+   "zones": [
+    "sinter-terraces",
+    "rim-basin"
+   ],
+   "level": 70,
+   "role": "bruiser",
+   "body": "quadruped",
+   "bulk": 1700,
+   "attributes": {
+    "might": 17,
+    "agility": 11,
+    "endurance": 17,
+    "perception": 11,
+    "will": 12,
+    "experience": 20
+   },
+   "natural_weapons": [
+    {
+     "id": "steam-bear-paws",
+     "name": "paws",
+     "type": "bear-paws",
+     "power": 7,
+     "channel": "slash",
+     "accuracy": 0,
+     "penetration": 80
+    }
+   ],
+   "wears": [],
+   "hide": {
+    "slash": 5,
+    "pierce": 5,
+    "blunt": 3,
+    "fire": 0
+   },
+   "moves": [
+    "steam-bear-pool-heave",
+    "steam-bear-heat-rush"
+   ],
+   "behavior": {
+    "doctrine": "mob",
+    "boldness": 600,
+    "retreat_below": 0,
+    "focus": "threat",
+    "notes": "Opens with a heave of scalding water off its coat and follows with a rush that makes it quicker for the seconds after; it fights whoever has hurt it most and gives no ground to the sinter."
+   },
+   "group_min": 1,
+   "group_max": 1,
+   "resists": [],
+   "weak_to": [],
+   "breakable": [
+    {
+     "part": "left-hindleg",
+     "drop": null,
+     "disables": []
+    }
+   ],
+   "drops": [
+    {
+     "item": "steam-bear-pelt",
+     "chance": 620,
+     "quantity": 1
+    },
+    {
+     "item": "steam-bear-claw",
+     "chance": 260,
+     "quantity": 1
+    }
+   ],
+   "col_min": 199400,
+   "col_max": 201800,
+   "world": {
+    "hp": 3400,
+    "attack": 0,
+    "defense": 0
+   },
+   "lore": "A pale bear of the lower pools of the Sinter Hill, with a scale of lime grown over its back and legs and its hair hanging in wet ropes with the steam standing off them. It lies in the water through the day and comes out to feed at dusk, and a party that meets one on the terraces meets it half boiled.",
+   "tell": "The coat steams off its shoulders before either heavy blow, the scald and the rush alike, so watch the haunches: when they bunch it is the rush, and the bear that comes out of the rush moves faster for a few seconds. The lime on its back turns an edge and gives under a hammer.",
+   "verbs": [
+    "swatted",
+    "scalded",
+    "shouldered"
+   ]
+  },
+  {
+   "card": "monster",
+   "id": "lean-bear",
+   "name": "Lean Bear",
+   "plural": "Lean Bears",
+   "floor": 60,
+   "zones": [
+    "cold-ring",
+    "green-runs"
+   ],
+   "level": 71,
+   "role": "bruiser",
+   "body": "quadruped",
+   "bulk": 1500,
+   "attributes": {
+    "might": 16,
+    "agility": 12,
+    "endurance": 12,
+    "perception": 14,
+    "will": 14,
+    "experience": 20
+   },
+   "natural_weapons": [
+    {
+     "id": "lean-bear-paws",
+     "name": "paws",
+     "type": "starved-bear-paws",
+     "power": 7,
+     "channel": "slash",
+     "accuracy": 0,
+     "penetration": 60
+    }
+   ],
+   "wears": [],
+   "hide": {
+    "slash": 3,
+    "pierce": 3,
+    "blunt": 3,
+    "fire": 0
+   },
+   "moves": [
+    "lean-bear-pack-tear",
+    "lean-bear-hunger-charge"
+   ],
+   "behavior": {
+    "doctrine": "mob",
+    "boldness": 700,
+    "retreat_below": 0,
+    "focus": "threat",
+    "notes": "Tears first and charges after, and goes on at whoever has hurt it most; it never turns back, because it has nothing to turn back to."
+   },
+   "group_min": 1,
+   "group_max": 1,
+   "resists": [],
+   "weak_to": [],
+   "breakable": [
+    {
+     "part": "left-foreleg",
+     "drop": null,
+     "disables": []
+    }
+   ],
+   "drops": [
+    {
+     "item": "lean-bear-pelt",
+     "chance": 600,
+     "quantity": 1
+    },
+    {
+     "item": "lean-bear-fang",
+     "chance": 240,
+     "quantity": 1
+    }
+   ],
+   "col_min": 200200,
+   "col_max": 202600,
+   "world": {
+    "hp": 3500,
+    "attack": 0,
+    "defense": 0
+   },
+   "lore": "A bear starved to the shape of its ribs that comes down to the Green Runs and the Cold Ring when the snow lies, its hide hanging loose over its frame. It eats what a pack holds and, failing a pack, whatever the elk have calved.",
+   "tell": "The ribs heave before each of its heavy blows. The tear cracks a fighter's armor and takes the wind from him, and the charge after it knocks him back a band, so the fighter who stands in front of it should be the best armored in the party.",
+   "verbs": [
+    "swatted",
+    "tore at",
+    "mauled"
+   ]
+  },
+  {
+   "card": "monster",
+   "id": "rut-bull",
+   "name": "Rut Bull",
+   "plural": "Rut Bulls",
+   "floor": 60,
+   "zones": [
+    "cold-ring",
+    "pot-flat"
+   ],
+   "level": 71,
+   "role": "bruiser",
+   "body": "ox",
+   "bulk": 1900,
+   "attributes": {
+    "might": 17,
+    "agility": 13,
+    "endurance": 16,
+    "perception": 13,
+    "will": 12,
+    "experience": 20
+   },
+   "natural_weapons": [
+    {
+     "id": "rut-bull-rack",
+     "name": "rack",
+     "type": "elk-rack",
+     "power": 7,
+     "channel": "pierce",
+     "accuracy": 0,
+     "penetration": 90
+    }
+   ],
+   "wears": [],
+   "hide": {
+    "slash": 3,
+    "pierce": 2,
+    "blunt": 3,
+    "fire": 0
+   },
+   "moves": [
+    "rut-bull-three-note-bugle",
+    "rut-bull-down-the-line-rush"
+   ],
+   "behavior": {
+    "doctrine": "mob",
+    "boldness": 750,
+    "retreat_below": 0,
+    "focus": "threat",
+    "notes": "Bugles first and rushes after, at the fighter who has hurt him most; in the rut he does not leave a fight he has begun."
+   },
+   "group_min": 1,
+   "group_max": 1,
+   "resists": [],
+   "weak_to": [],
+   "breakable": [
+    {
+     "part": "horns",
+     "drop": null,
+     "disables": []
+    }
+   ],
+   "drops": [
+    {
+     "item": "rut-bull-hide",
+     "chance": 600,
+     "quantity": 1
+    },
+    {
+     "item": "rut-bull-antler",
+     "chance": 230,
+     "quantity": 1
+    }
+   ],
+   "col_min": 200800,
+   "col_max": 203000,
+   "world": {
+    "hp": 3450,
+    "attack": 0,
+    "defense": 0
+   },
+   "lore": "A bull elk in the rut, grey to the belly from the mud of the Pot Flat's edge, where he wallows until he is the colour of the ground. His bugle is a rising whistle of three notes that carries half a valley.",
+   "tell": "Three notes rise before he comes, each higher than the last, and the third is the one that shakes a fighter's nerve. A party that has steadied itself takes the rush that follows on its feet; the rush knocks a fighter back and off his balance, and the rack he carries is worth breaking for the tine.",
+   "verbs": [
+    "hooked",
+    "trampled",
+    "gored"
+   ]
+  },
+  {
+   "card": "monster",
+   "id": "basin-hind",
+   "name": "Basin Hind",
+   "plural": "Basin Hinds",
+   "floor": 60,
+   "zones": [
+    "cold-ring",
+    "green-runs",
+    "pot-flat"
+   ],
+   "level": 70,
+   "role": "fodder",
+   "body": "ox",
+   "bulk": 1300,
+   "attributes": {
+    "might": 12,
+    "agility": 15,
+    "endurance": 12,
+    "perception": 15,
+    "will": 8,
+    "experience": 20
+   },
+   "natural_weapons": [
+    {
+     "id": "basin-hind-hooves",
+     "name": "hooves",
+     "type": "cow-elk-hooves",
+     "power": 4,
+     "channel": "blunt",
+     "accuracy": 0,
+     "penetration": 40
+    }
+   ],
+   "wears": [],
+   "hide": {
+    "slash": 2,
+    "pierce": 1,
+    "blunt": 2,
+    "fire": 0
+   },
+   "moves": [
+    "basin-hind-step-in-front",
+    "basin-hind-twin-forehoof-stamp"
+   ],
+   "behavior": {
+    "doctrine": "support",
+    "boldness": 300,
+    "retreat_below": 350,
+    "focus": "weakest",
+    "notes": "Keeps to the flank of the bull or of another hind and fights with the plain stamp of her forehoof, trying to stand up whoever of her own has fallen; she goes when she is badly hurt."
+   },
+   "group_min": 2,
+   "group_max": 4,
+   "resists": [],
+   "weak_to": [],
+   "breakable": [],
+   "drops": [
+    {
+     "item": "basin-hind-hide",
+     "chance": 640,
+     "quantity": 1
+    }
+   ],
+   "col_min": 198900,
+   "col_max": 200700,
+   "world": {
+    "hp": 3100,
+    "attack": 0,
+    "defense": 0
+   },
+   "lore": "A hind of the Cold Ring and the Green Runs, grey-brown with a white rump, who keeps to a bull's flank through the rut and to the Run Sedge through the winter. She does little harm and she does not leave him.",
+   "tell": "She does not begin a fight and her stamp is light; the danger is the bull she stays beside, and the longer she is let live the longer the bull has someone to stand him up. Take her down when the bull is hurt and she will break off.",
+   "verbs": [
+    "stamped",
+    "kicked",
+    "pushed aside"
+   ]
+  },
+  {
+   "card": "monster",
+   "id": "steam-adder",
+   "name": "Steam Adder",
+   "plural": "Steam Adders",
+   "floor": 60,
+   "zones": [
+    "green-runs",
+    "lower-flue"
+   ],
+   "level": 70,
+   "role": "ambusher",
+   "body": "serpent",
+   "bulk": 120,
+   "attributes": {
+    "might": 8,
+    "agility": 19,
+    "endurance": 8,
+    "perception": 15,
+    "will": 9,
+    "experience": 20
+   },
+   "natural_weapons": [
+    {
+     "id": "steam-adder-fangs",
+     "name": "fangs",
+     "type": "bite",
+     "power": 5,
+     "channel": "pierce",
+     "accuracy": 4,
+     "penetration": 100
+    }
+   ],
+   "wears": [],
+   "hide": {
+    "slash": 1,
+    "pierce": 1,
+    "blunt": 2,
+    "fire": 3
+   },
+   "moves": [
+    "steam-adder-hot-run-strike",
+    "steam-adder-two-quick-bites"
+   ],
+   "behavior": {
+    "doctrine": "lurk",
+    "boldness": 500,
+    "retreat_below": 0,
+    "focus": "nearest",
+    "notes": "Lies in warm water until a fighter is within reach and strikes the nearest of them, the deep strike first and the quick bites after."
+   },
+   "group_min": 1,
+   "group_max": 2,
+   "resists": [],
+   "weak_to": [],
+   "breakable": [
+    {
+     "part": "tail",
+     "drop": null,
+     "disables": []
+    }
+   ],
+   "drops": [
+    {
+     "item": "steam-adder-skin",
+     "chance": 560,
+     "quantity": 1
+    }
+   ],
+   "col_min": 199800,
+   "col_max": 201500,
+   "world": {
+    "hp": 3150,
+    "attack": 0,
+    "defense": 0
+   },
+   "lore": "A snake the thickness of a thumb that lies in the warm runs of the Green Runs, in water the heat of a hand, where a hand cannot find it. It eats newts, frogs and pupfish, and bites what puts a hand in.",
+   "tell": "The hiss comes with the bite and not before it, so a hand in a run is bitten before the warning is heard. Stir a run with a pole before anything else goes in, and keep an antidote on the belt, for the bites are poisoned and come two to the stroke.",
+   "verbs": [
+    "bit",
+    "struck",
+    "snapped at"
+   ]
+  },
+  {
+   "card": "monster",
+   "id": "pool-coil",
+   "name": "Pool Coil",
+   "plural": "Pool Coils",
+   "floor": 60,
+   "zones": [
+    "rim-basin",
+    "lower-flue"
+   ],
+   "level": 71,
+   "role": "ambusher",
+   "body": "serpent",
+   "bulk": 1000,
+   "attributes": {
+    "might": 15,
+    "agility": 10,
+    "endurance": 15,
+    "perception": 11,
+    "will": 10,
+    "experience": 20
+   },
+   "natural_weapons": [
+    {
+     "id": "pool-coil-coils",
+     "name": "coils",
+     "type": "snake-coil",
+     "power": 6,
+     "channel": "blunt",
+     "accuracy": 0,
+     "penetration": 60
+    }
+   ],
+   "wears": [],
+   "hide": {
+    "slash": 4,
+    "pierce": 4,
+    "blunt": 3,
+    "fire": 3
+   },
+   "moves": [
+    "pool-coil-hot-hold",
+    "pool-coil-slow-loop"
+   ],
+   "behavior": {
+    "doctrine": "lurk",
+    "boldness": 500,
+    "retreat_below": 0,
+    "focus": "nearest",
+    "notes": "Lies still in the warm water until a fighter is within reach, then holds with its heavy coil and scalds with its slow loop; it does not hunt."
+   },
+   "group_min": 1,
+   "group_max": 1,
+   "resists": [],
+   "weak_to": [],
+   "breakable": [
+    {
+     "part": "tail",
+     "drop": null,
+     "disables": []
+    }
+   ],
+   "drops": [
+    {
+     "item": "pool-coil-hide",
+     "chance": 580,
+     "quantity": 1
+    },
+    {
+     "item": "pool-coil-fang",
+     "chance": 220,
+     "quantity": 1
+    }
+   ],
+   "col_min": 200400,
+   "col_max": 202900,
+   "world": {
+    "hp": 3500,
+    "attack": 0,
+    "defense": 0
+   },
+   "lore": "A snake as thick as a leg that lies in the warm pools of the Sinter Hill and takes whatever sits or steps in them. The water it holds a man in is hot, and the hold scalds as it tightens.",
+   "tell": "A pool whose frogs have left the rim has a coil in it. Its hold binds a fighter and burns him for the length of it, so keep the fighter nearest the water ready to be cut free; a broken tail yields a scale that comes away whole.",
+   "verbs": [
+    "slapped",
+    "coiled round",
+    "held"
+   ]
+  },
+  {
+   "card": "monster",
+   "id": "basin-snapper",
+   "name": "Basin Snapper",
+   "plural": "Basin Snappers",
+   "floor": 60,
+   "zones": [
+    "sinter-terraces",
+    "lower-flue"
+   ],
+   "level": 71,
+   "role": "guardian",
+   "body": "turtle",
+   "bulk": 1300,
+   "attributes": {
+    "might": 15,
+    "agility": 6,
+    "endurance": 18,
+    "perception": 10,
+    "will": 12,
+    "experience": 20
+   },
+   "natural_weapons": [
+    {
+     "id": "basin-snapper-head",
+     "name": "head",
+     "type": "terrapin-head",
+     "power": 7,
+     "channel": "pierce",
+     "accuracy": 0,
+     "penetration": 110
+    }
+   ],
+   "wears": [],
+   "hide": {
+    "slash": 7,
+    "pierce": 6,
+    "blunt": 3,
+    "fire": 1
+   },
+   "moves": [
+    "basin-snapper-hanging-bite",
+    "basin-snapper-ledge-lunge"
+   ],
+   "behavior": {
+    "doctrine": "lurk",
+    "boldness": 450,
+    "retreat_below": 0,
+    "focus": "nearest",
+    "notes": "Waits under its ledge for a fighter within reach, then bites on and hangs; the lighter lunge fills the time until the jaws are ready again."
+   },
+   "group_min": 1,
+   "group_max": 1,
+   "resists": [],
+   "weak_to": [],
+   "breakable": [
+    {
+     "part": "shell",
+     "drop": null,
+     "disables": []
+    }
+   ],
+   "drops": [
+    {
+     "item": "basin-snapper-scute",
+     "chance": 560,
+     "quantity": 1
+    },
+    {
+     "item": "basin-snapper-beak",
+     "chance": 210,
+     "quantity": 1
+    }
+   ],
+   "col_min": 201000,
+   "col_max": 203600,
+   "world": {
+    "hp": 3600,
+    "attack": 0,
+    "defense": 0
+   },
+   "lore": "A snapping turtle of the warm pools, broad as a shield, with Pool Mat so thick on its back that it is a lump of colour under a ledge with two eyes in it. It eats fish and drowned things from under the ledges.",
+   "tell": "The shadow under a ledge widens before the bite. The bite holds a fighter and bleeds him, and the shell turns an edge or a point so well that a hammer is the better answer; a shell broken in the fight comes away whole.",
+   "verbs": [
+    "bit",
+    "clamped",
+    "lunged at"
+   ]
+  },
+  {
+   "card": "monster",
+   "id": "sinter-crab",
+   "name": "Sinter Crab",
+   "plural": "Sinter Crabs",
+   "floor": 60,
+   "zones": [
+    "sinter-terraces",
+    "rim-basin",
+    "lower-flue"
+   ],
+   "level": 70,
+   "role": "guardian",
+   "body": "turtle",
+   "bulk": 900,
+   "attributes": {
+    "might": 14,
+    "agility": 7,
+    "endurance": 17,
+    "perception": 8,
+    "will": 10,
+    "experience": 20
+   },
+   "natural_weapons": [
+    {
+     "id": "sinter-crab-claws",
+     "name": "claws",
+     "type": "crayfish-claws",
+     "power": 6,
+     "channel": "pierce",
+     "accuracy": 0,
+     "penetration": 90
+    }
+   ],
+   "wears": [],
+   "hide": {
+    "slash": 8,
+    "pierce": 7,
+    "blunt": 4,
+    "fire": 3
+   },
+   "moves": [
+    "sinter-crab-shell-burst",
+    "sinter-crab-pincer-snip"
+   ],
+   "behavior": {
+    "doctrine": "warden",
+    "boldness": 550,
+    "retreat_below": 0,
+    "focus": "threat",
+    "notes": "Holds its ground and bursts its shell on the fighter who is hurting it most, snipping between bursts; it does not give way to the terrace's edge."
+   },
+   "group_min": 1,
+   "group_max": 3,
+   "resists": [],
+   "weak_to": [],
+   "breakable": [
+    {
+     "part": "forelegs",
+     "drop": null,
+     "disables": []
+    }
+   ],
+   "drops": [
+    {
+     "item": "sinter-shell-chip",
+     "chance": 580,
+     "quantity": 1
+    },
+    {
+     "item": "sinter-crab-plate",
+     "chance": 240,
+     "quantity": 1
+    }
+   ],
+   "col_min": 199200,
+   "col_max": 201300,
+   "world": {
+    "hp": 3250,
+    "attack": 0,
+    "defense": 0
+   },
+   "lore": "A crab that lives in the film of hot water on the terraces. The water lays sinter on its shell as it lays it on everything, so that a grown crab is a heap of terrace stone with legs, and the hot water the shell holds is inside it.",
+   "tell": "The one stone on a terrace that is warm and wet, and has moved since yesterday, is a crab. Its shell turns edges and points and cracks only to weight; the burst that follows a crack scalds whoever stands closest, so keep wide of it and bring a hammer, and the great claw is worth breaking.",
+   "verbs": [
+    "pinched",
+    "burst on",
+    "snipped"
+   ]
+  },
+  {
+   "card": "monster",
+   "id": "spring-newt",
+   "name": "Spring Newt",
+   "plural": "Spring Newts",
+   "floor": 60,
+   "zones": [
+    "sinter-terraces",
+    "green-runs",
+    "lower-flue"
+   ],
+   "level": 70,
+   "role": "fodder",
+   "body": "amphibian",
+   "bulk": 150,
+   "attributes": {
+    "might": 6,
+    "agility": 6,
+    "endurance": 10,
+    "perception": 7,
+    "will": 6,
+    "experience": 20
+   },
+   "natural_weapons": [
+    {
+     "id": "spring-newt-tail",
+     "name": "tail",
+     "type": "newt-tail",
+     "power": 3,
+     "channel": "blunt",
+     "accuracy": -2,
+     "penetration": 20
+    }
+   ],
+   "wears": [],
+   "hide": {
+    "slash": 1,
+    "pierce": 1,
+    "blunt": 1,
+    "fire": 1
+   },
+   "moves": [
+    "spring-newt-orange-lunge",
+    "spring-newt-wet-skin-smear"
+   ],
+   "behavior": {
+    "doctrine": "warden",
+    "boldness": 250,
+    "retreat_below": 0,
+    "focus": "nearest",
+    "notes": "Fights only when it is pressed, a slow lunge first and a smear of its wet skin after; it is too slow to follow anyone."
+   },
+   "group_min": 1,
+   "group_max": 2,
+   "resists": [],
+   "weak_to": [],
+   "breakable": [],
+   "drops": [
+    {
+     "item": "spring-newt-skin",
+     "chance": 600,
+     "quantity": 1
+    }
+   ],
+   "col_min": 198800,
+   "col_max": 200300,
+   "world": {
+    "hp": 3150,
+    "attack": 0,
+    "defense": 0
+   },
+   "lore": "A bright orange newt of the coloured mats, as slow as it is bright, that eats the flies at the edge of a pool. Its skin is wet, and the wet is poison.",
+   "tell": "A party that leaves a newt alone loses nothing. It is slow all the way through, so every blow of it can be watched coming, but the smear of its skin poisons whoever it touches, and a poisoned fighter wants an antidote before he wants anything else.",
+   "verbs": [
+    "lunged",
+    "smeared",
+    "slid onto"
+   ]
+  },
+  {
+   "card": "monster",
+   "id": "mat-frog",
+   "name": "Mat Frog",
+   "plural": "Mat Frogs",
+   "floor": 60,
+   "zones": [
+    "rim-basin",
+    "lower-flue"
+   ],
+   "level": 70,
+   "role": "skirmisher",
+   "body": "amphibian",
+   "bulk": 200,
+   "attributes": {
+    "might": 8,
+    "agility": 17,
+    "endurance": 8,
+    "perception": 13,
+    "will": 8,
+    "experience": 20
+   },
+   "natural_weapons": [
+    {
+     "id": "mat-frog-legs",
+     "name": "legs",
+     "type": "frog-strike",
+     "power": 5,
+     "channel": "blunt",
+     "accuracy": 2,
+     "penetration": 50
+    }
+   ],
+   "wears": [],
+   "hide": {
+    "slash": 2,
+    "pierce": 1,
+    "blunt": 1,
+    "fire": 0
+   },
+   "moves": [
+    "mat-frog-leap-over",
+    "mat-frog-landing-kick"
+   ],
+   "behavior": {
+    "doctrine": "harry",
+    "boldness": 400,
+    "retreat_below": 300,
+    "focus": "weakest",
+    "notes": "Skirmishes: it leaps in with its heavy blow, kicks with the lighter one and breaks off to a distance after each hit; it goes when it is hurt."
+   },
+   "group_min": 1,
+   "group_max": 2,
+   "resists": [],
+   "weak_to": [],
+   "breakable": [],
+   "drops": [
+    {
+     "item": "mat-frog-skin",
+     "chance": 600,
+     "quantity": 1
+    }
+   ],
+   "col_min": 199000,
+   "col_max": 200900,
+   "world": {
+    "hp": 3200,
+    "attack": 0,
+    "defense": 0
+   },
+   "lore": "A frog green on green that sits on the mat at the rim of a pool and does not move until a party is past it. A mat a shade too bright for its pool has a frog on it.",
+   "tell": "It leaps pool to pool over a party's heads and comes down on the rear rank, so the back of the line is its front: the haunches tighten a breath before the leap. After each blow it breaks off and comes again from another side, and a fighter it has knocked down should be got up before the second leap.",
+   "verbs": [
+    "leapt",
+    "kicked",
+    "dropped onto"
+   ]
+  },
+  {
+   "card": "monster",
+   "id": "mud-pot",
+   "name": "Mud Pot",
+   "plural": "Mud Pots",
+   "floor": 60,
+   "zones": [
+    "pot-flat",
+    "lower-flue"
+   ],
+   "level": 71,
+   "role": "skirmisher",
+   "body": "ooze",
+   "bulk": 1400,
+   "attributes": {
+    "might": 16,
+    "agility": 4,
+    "endurance": 18,
+    "perception": 8,
+    "will": 12,
+    "experience": 20
+   },
+   "natural_weapons": [
+    {
+     "id": "mud-pot-mud",
+     "name": "mud",
+     "type": "cairn-boulders",
+     "power": 6,
+     "channel": "fire",
+     "accuracy": -2,
+     "penetration": 70
+    }
+   ],
+   "wears": [],
+   "hide": {
+    "slash": 3,
+    "pierce": 3,
+    "blunt": 1,
+    "fire": 6
+   },
+   "moves": [
+    "mud-pot-hot-mud-lob",
+    "mud-pot-spatter"
+   ],
+   "behavior": {
+    "doctrine": "thrower",
+    "boldness": 450,
+    "retreat_below": 0,
+    "focus": "threat",
+    "notes": "Waits for the party to come to it and lobs hot mud at the fighter who has hurt it most, with a light spatter for the quiet between; it sinks under its mud to cool and lobs no more until it has."
+   },
+   "group_min": 1,
+   "group_max": 2,
+   "resists": [],
+   "weak_to": [],
+   "breakable": [],
+   "drops": [
+    {
+     "item": "pot-clay-cake",
+     "chance": 600,
+     "quantity": 1
+    },
+    {
+     "item": "pot-crust-flake",
+     "chance": 220,
+     "quantity": 1
+    }
+   ],
+   "col_min": 200600,
+   "col_max": 203100,
+   "world": {
+    "hp": 3600,
+    "attack": 0,
+    "defense": 0
+   },
+   "lore": "A bubbling mud pot like the hundred on the Pot Flat, and a creature. It sits in a pool of mud it has made for itself and has found that things come to look at a pot.",
+   "tell": "The real pots bubble without pattern, stink of eggs and have dry rims; this one bubbles in threes, smells of nothing and has a wet rim. Its lob sticks and burns on, and the count it takes to cool is the time to close.",
+   "verbs": [
+    "lobbed",
+    "splattered",
+    "plastered"
+   ]
+  },
+  {
+   "card": "boss",
+   "id": "sinter-bear",
+   "title": "Sinter Bear",
+   "floor": 60,
+   "room": "rim-basin",
+   "creature": {
+    "id": "sinter-bear",
+    "name": "Sinter Bear",
+    "plural": "Sinter Bears",
+    "floor": 60,
+    "zones": [
+     "rim-basin"
+    ],
+    "level": 70,
+    "role": "field-boss",
+    "body": "quadruped",
+    "bulk": 3800,
+    "attributes": {
+     "might": 19,
+     "agility": 11,
+     "endurance": 19,
+     "perception": 12,
+     "will": 16,
+     "experience": 20
+    },
+    "natural_weapons": [
+     {
+      "id": "sinter-bear-claws",
+      "name": "claws",
+      "type": "claw",
+      "power": 8,
+      "channel": "slash",
+      "accuracy": 0,
+      "penetration": 160
+     }
+    ],
+    "wears": [],
+    "hide": {
+     "slash": 7,
+     "pierce": 6,
+     "blunt": 3,
+     "fire": 2
+    },
+    "moves": [
+     "sinter-bear-steam-cover-lunge",
+     "sinter-bear-lip-swipe",
+     "sinter-bear-crust-plate-fall",
+     "sinter-bear-shed-plate-rake",
+     "sinter-bear-pool-retreat-sink"
+    ],
+    "behavior": {
+     "doctrine": "bold",
+     "boldness": 800,
+     "retreat_below": 0,
+     "focus": "threat",
+     "notes": "Holds the pool above the Rim Basin and strikes from its lip with the steam for cover until the fight has taken enough of him; then he comes up onto the sinter with his crust shed and does not go back."
+    },
+    "group_min": 1,
+    "group_max": 1,
+    "resists": [],
+    "weak_to": [],
+    "breakable": [
+     {
+      "part": "left-foreleg",
+      "drop": "sinter-bear-s-crust-plate",
+      "disables": []
+     }
+    ],
+    "drops": [],
+    "col_min": 0,
+    "col_max": 0,
+    "world": {
+     "hp": 11400,
+     "attack": 0,
+     "defense": 0
+    },
+    "lore": "The oldest bear of the upper pools, white to the shoulder with a crust of lime that has grown on him as he lies, so that he is as much terrace as bear. He holds the pool above the Rim Basin and has not been seen to leave it by day.",
+    "tell": "The water parts at the lip a breath before every heavy blow from the pool, so a fighter who cannot see the bear can still read the water. When he backs into the pool after the first blows he is not fleeing, so do not sit down; he comes up quick. Break the plate over his left shoulder and it comes away whole.",
+    "verbs": [
+     "swiped",
+     "lunged out of the steam at",
+     "brought both paws down on"
+    ]
+   },
+   "phases": [
+    {
+     "below": 1000,
+     "pattern": "At the Pool Edge",
+     "moves": [
+      "sinter-bear-steam-cover-lunge",
+      "sinter-bear-lip-swipe"
+     ],
+     "adds": {
+      "monster": "mat-frog",
+      "count": 2,
+      "per_raiders": 0
+     },
+     "status": null,
+     "behavior": "Stays in the water at the lip of the top pool and strikes from it with the steam standing up round him for cover, while the frogs of the pool's mat leap over the party and land at its back."
+    },
+    {
+     "below": 450,
+     "pattern": "Out of the Water",
+     "moves": [
+      "sinter-bear-crust-plate-fall",
+      "sinter-bear-shed-plate-rake"
+     ],
+     "adds": null,
+     "status": "hasted",
+     "behavior": "Comes up onto the dry sinter, rears and brings both paws down so that the crust falls from him in plates that cut; with the weight gone he is quick and fights the rest of the fight at that speed."
+    }
+   ],
+   "rumor": {
+    "phase": 1,
+    "believed": "The Pool Retreat",
+    "moves": [
+     "sinter-bear-pool-retreat-sink"
+    ]
+   },
+   "reward": "sinter-bears-limed-cloak",
+   "recommended_party": 8,
+   "recommended_level": 71
+  },
+  {
+   "card": "boss",
+   "id": "throat-serpent",
+   "title": "Throat Serpent",
+   "floor": 60,
+   "room": "throat-court",
+   "creature": {
+    "id": "throat-serpent",
+    "name": "Throat Serpent",
+    "plural": "Throat Serpents",
+    "floor": 60,
+    "zones": [
+     "throat-court"
+    ],
+    "level": 71,
+    "role": "field-boss",
+    "body": "serpent",
+    "bulk": 11000,
+    "attributes": {
+     "might": 20,
+     "agility": 12,
+     "endurance": 20,
+     "perception": 14,
+     "will": 17,
+     "experience": 20
+    },
+    "natural_weapons": [
+     {
+      "id": "throat-serpent-jet",
+      "name": "jet",
+      "type": "steam-jet",
+      "power": 9,
+      "channel": "fire",
+      "accuracy": 0,
+      "penetration": 100
+     }
+    ],
+    "wears": [],
+    "hide": {
+     "slash": 6,
+     "pierce": 6,
+     "blunt": 5,
+     "fire": 6
+    },
+    "moves": [
+     "throat-serpent-stair-coil",
+     "throat-serpent-step-tighten",
+     "throat-serpent-steam-curtain",
+     "throat-serpent-blind-strike",
+     "throat-serpent-scald-spit",
+     "throat-serpent-falling-water-strike",
+     "throat-serpent-after-play-slam",
+     "throat-serpent-wet-lash",
+     "throat-serpent-top-of-the-play-strike"
+    ],
+    "behavior": {
+     "doctrine": "bold",
+     "boldness": 900,
+     "retreat_below": 0,
+     "focus": "threat",
+     "notes": "Lies in the throat of the Boiler and rises with each play of the water, coiling in the stair of the Court before the water comes, hidden in the steam while it is up and striking out of the well as it falls; it does not leave the Court."
+    },
+    "group_min": 1,
+    "group_max": 1,
+    "resists": [],
+    "weak_to": [],
+    "breakable": [
+     {
+      "part": "head",
+      "drop": "throat-serpent-s-throat-scale",
+      "disables": []
+     }
+    ],
+    "drops": [],
+    "col_min": 0,
+    "col_max": 0,
+    "world": {
+     "hp": 30000,
+     "attack": 0,
+     "defense": 0
+    },
+    "lore": "A serpent thick as a cask that lives in the throat of the Boiler and rises with each surge of the water, into the round hall at the top of the Boiler Stair. Nothing hunts it, and it eats what each surge brings down the throat.",
+    "tell": "The water standing at the top of the well is not the moment to go in or to stand off: the strike comes when it begins to fall, and a raid in the court then is in the one place he has been waiting for. The head comes out of the white without a sound, so read the steam, and break the head and the throat scale comes away whole.",
+    "verbs": [
+     "coiled round",
+     "struck out of the steam at",
+     "slammed"
+    ]
+   },
+   "phases": [
+    {
+     "below": 1000,
+     "pattern": "Below the Play",
+     "moves": [
+      "throat-serpent-stair-coil",
+      "throat-serpent-step-tighten"
+     ],
+     "adds": null,
+     "status": null,
+     "behavior": "Lies at the bottom of the well while the raid climbs, and the stair is his coil: the treads draw in round whoever is climbing and hold him, and the flex of the whole stair throws the nearest off his feet."
+    },
+    {
+     "below": 700,
+     "pattern": "At the Play",
+     "moves": [
+      "throat-serpent-blind-strike",
+      "throat-serpent-steam-curtain",
+      "throat-serpent-scald-spit"
+     ],
+     "adds": {
+      "monster": "steam-adder",
+      "count": 2,
+      "per_raiders": 0
+     },
+     "status": null,
+     "behavior": "The water comes up the throat and steam fills the court so that nobody can see across it; he is in the steam and strikes out of it at one fighter at a time, while the adders that live in the throat come up with the water."
+    },
+    {
+     "below": 350,
+     "pattern": "After",
+     "moves": [
+      "throat-serpent-falling-water-strike",
+      "throat-serpent-after-play-slam",
+      "throat-serpent-wet-lash"
+     ],
+     "adds": null,
+     "status": null,
+     "behavior": "The water falls and he comes up with it, striking across the court as it drops, then sweeping the whole raid with the long body on the last of the water."
+    }
+   ],
+   "rumor": {
+    "phase": 3,
+    "believed": "The Play Rise",
+    "moves": [
+     "throat-serpent-top-of-the-play-strike"
+    ]
+   },
+   "reward": "boiler-throat-spear",
+   "recommended_party": 20,
+   "recommended_level": 71
+  },
+  {
+   "card": "move",
+   "id": "steam-bear-pool-heave",
+   "name": "pool heave",
+   "known_as": null,
+   "user": "natural",
+   "kind": "heavy",
+   "channel": "fire",
+   "damage": 2600,
+   "accuracy": 0,
+   "startup": 24,
+   "active": 3,
+   "recovery": 38,
+   "stamina": 15,
+   "cooldown": 280,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "apply-status",
+     "status": "burning",
+     "ticks": 120,
+     "on_self": false,
+     "chance": 500
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "steam-bear-coat-steaming",
+     "looks_like": "the coat steaming off the shoulders",
+     "specificity": 1
+    },
+    {
+     "at": 14,
+     "cue": "steam-bear-forepaws-lifting",
+     "looks_like": "both forepaws lifting clear of the ground",
+     "specificity": 2
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "scalded",
+    "drenched",
+    "heaved water over"
+   ],
+   "description": "The bear rears out of the heat of the pool and heaves the water off its coat over whoever stands nearest, a wash hot enough to blister."
+  },
+  {
+   "card": "move",
+   "id": "steam-bear-heat-rush",
+   "name": "heat rush",
+   "known_as": null,
+   "user": "natural",
+   "kind": "heavy",
+   "channel": "blunt",
+   "damage": 2800,
+   "accuracy": 0,
+   "startup": 22,
+   "active": 3,
+   "recovery": 40,
+   "stamina": 16,
+   "cooldown": 340,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "push",
+     "bands": 1
+    },
+    {
+     "effect": "apply-status",
+     "status": "hasted",
+     "ticks": 180,
+     "on_self": true,
+     "chance": 1000
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "steam-bear-coat-steaming",
+     "looks_like": "the coat steaming off the shoulders",
+     "specificity": 1
+    },
+    {
+     "at": 12,
+     "cue": "steam-bear-haunches-bunching",
+     "looks_like": "the haunches bunching under the lime",
+     "specificity": 3
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "rushed",
+    "bore down on",
+    "ran over"
+   ],
+   "description": "Hot through, the bear runs straight at one fighter with its shoulder down, and for some seconds after the rush it moves faster than it did."
+  },
+  {
+   "card": "move",
+   "id": "lean-bear-pack-tear",
+   "name": "pack tear",
+   "known_as": null,
+   "user": "natural",
+   "kind": "heavy",
+   "channel": "slash",
+   "damage": 2800,
+   "accuracy": 0,
+   "startup": 22,
+   "active": 3,
+   "recovery": 38,
+   "stamina": 15,
+   "cooldown": 260,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "apply-status",
+     "status": "armor-cracked",
+     "ticks": 120,
+     "on_self": false,
+     "chance": 700
+    },
+    {
+     "effect": "drain",
+     "gauge": "stamina",
+     "amount": 200
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "lean-bear-ribs-heaving",
+     "looks_like": "the ribs heaving under the loose hide",
+     "specificity": 1
+    },
+    {
+     "at": 14,
+     "cue": "lean-bear-forearm-hooking-in",
+     "looks_like": "the forearm hooking in at the straps",
+     "specificity": 3
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "tore at",
+    "ripped",
+    "stripped"
+   ],
+   "description": "The starved bear hooks a forearm into a fighter's straps and drags, tearing at whatever he carries and leaving his harness cracked and his breath short."
+  },
+  {
+   "card": "move",
+   "id": "lean-bear-hunger-charge",
+   "name": "hunger charge",
+   "known_as": null,
+   "user": "natural",
+   "kind": "heavy",
+   "channel": "blunt",
+   "damage": 2500,
+   "accuracy": 0,
+   "startup": 24,
+   "active": 3,
+   "recovery": 40,
+   "stamina": 15,
+   "cooldown": 340,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "push",
+     "bands": 1
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "lean-bear-ribs-heaving",
+     "looks_like": "the ribs heaving under the loose hide",
+     "specificity": 1
+    },
+    {
+     "at": 16,
+     "cue": "lean-bear-head-dropping",
+     "looks_like": "the gaunt head dropping to the ground",
+     "specificity": 2
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "charged",
+    "bore down on",
+    "knocked aside"
+   ],
+   "description": "With its head down and nothing behind it but hunger, the bear runs at the nearest fighter and drives him back a band."
+  },
+  {
+   "card": "move",
+   "id": "rut-bull-three-note-bugle",
+   "name": "three-note bugle",
+   "known_as": null,
+   "user": "natural",
+   "kind": "heavy",
+   "channel": null,
+   "damage": 0,
+   "accuracy": 0,
+   "startup": 30,
+   "active": 1,
+   "recovery": 36,
+   "stamina": 8,
+   "cooldown": 360,
+   "aimable": false,
+   "area": true,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "apply-status",
+     "status": "shaken",
+     "ticks": 120,
+     "on_self": false,
+     "chance": 800
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "rut-bull-first-note-rising",
+     "looks_like": "a first note rising from the grey bull",
+     "specificity": 1
+    },
+    {
+     "at": 10,
+     "cue": "rut-bull-second-note-higher",
+     "looks_like": "a second note higher than the first",
+     "specificity": 2
+    },
+    {
+     "at": 20,
+     "cue": "rut-bull-third-note-carrying",
+     "looks_like": "a third note carrying down the Flat",
+     "specificity": 3
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "bugled at",
+    "sounded at",
+    "shook"
+   ],
+   "description": "A whistle of three rising notes that carries half a valley, and the fighters who hear it to the end are shaken."
+  },
+  {
+   "card": "move",
+   "id": "rut-bull-down-the-line-rush",
+   "name": "down-the-line rush",
+   "known_as": null,
+   "user": "natural",
+   "kind": "heavy",
+   "channel": "blunt",
+   "damage": 3000,
+   "accuracy": 0,
+   "startup": 26,
+   "active": 3,
+   "recovery": 36,
+   "stamina": 16,
+   "cooldown": 280,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "push",
+     "bands": 1
+    },
+    {
+     "effect": "apply-status",
+     "status": "off-balance",
+     "ticks": 80,
+     "on_self": false,
+     "chance": 600
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "rut-bull-rack-lowering",
+     "looks_like": "the rack lowering",
+     "specificity": 1
+    },
+    {
+     "at": 14,
+     "cue": "rut-bull-forefeet-stamping",
+     "looks_like": "the forefeet stamping in the grey mud",
+     "specificity": 2
+    },
+    {
+     "at": 22,
+     "cue": "rut-bull-line-opening-ahead",
+     "looks_like": "the rack swinging toward one end of the line",
+     "specificity": 3
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "rushed",
+    "trampled",
+    "hooked"
+   ],
+   "description": "After the third note the bull runs down the line with the rack low, hooking and trampling whoever is in the way, and he does not stop at the end of it."
+  },
+  {
+   "card": "move",
+   "id": "basin-hind-step-in-front",
+   "name": "step in front",
+   "known_as": null,
+   "user": "natural",
+   "kind": "defensive",
+   "channel": null,
+   "damage": 0,
+   "accuracy": 0,
+   "startup": 10,
+   "active": 1,
+   "recovery": 20,
+   "stamina": 6,
+   "cooldown": 200,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": false,
+   "effects": [
+    {
+     "effect": "apply-status",
+     "status": "protecting",
+     "ticks": 100,
+     "on_self": true,
+     "chance": 1000
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "basin-hind-head-turning-to-the-bull",
+     "looks_like": "her head turning to the bull's flank",
+     "specificity": 2
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "stepped in front of",
+    "covered",
+    "shielded"
+   ],
+   "description": "The hind moves in front of the bull's flank and takes the blow that was meant for him."
+  },
+  {
+   "card": "move",
+   "id": "basin-hind-twin-forehoof-stamp",
+   "name": "twin forehoof stamp",
+   "known_as": null,
+   "user": "natural",
+   "kind": "skill",
+   "channel": "blunt",
+   "damage": 1300,
+   "accuracy": 0,
+   "startup": 12,
+   "active": 2,
+   "recovery": 26,
+   "stamina": 8,
+   "cooldown": 120,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "apply-status",
+     "status": "off-balance",
+     "ticks": 60,
+     "on_self": false,
+     "chance": 400
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "basin-hind-forelegs-gathering",
+     "looks_like": "the forelegs gathering under her",
+     "specificity": 2
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "stamped on",
+    "struck out at",
+    "drove her hooves into"
+   ],
+   "description": "Rearing a little, the hind brings both forehooves down together on the fighter nearest her mate."
+  },
+  {
+   "card": "move",
+   "id": "steam-adder-hot-run-strike",
+   "name": "hot-run strike",
+   "known_as": null,
+   "user": "natural",
+   "kind": "heavy",
+   "channel": "pierce",
+   "damage": 2400,
+   "accuracy": 4,
+   "startup": 20,
+   "active": 2,
+   "recovery": 36,
+   "stamina": 12,
+   "cooldown": 240,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "apply-status",
+     "status": "poisoned",
+     "ticks": 160,
+     "on_self": false,
+     "chance": 700
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "steam-adder-run-water-stilling",
+     "looks_like": "the warm water of the run stilling",
+     "specificity": 1
+    },
+    {
+     "at": 10,
+     "cue": "steam-adder-neck-drawing-back",
+     "looks_like": "a thumb-thick neck drawing back out of the water",
+     "specificity": 3
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "struck",
+    "stabbed at",
+    "sank its fangs into"
+   ],
+   "description": "Out of the warm water of a run comes one deep strike at whatever put a hand or a boot in it, and the poison goes in with the fangs."
+  },
+  {
+   "card": "move",
+   "id": "steam-adder-two-quick-bites",
+   "name": "two quick bites",
+   "known_as": null,
+   "user": "natural",
+   "kind": "skill",
+   "channel": "pierce",
+   "damage": 1500,
+   "accuracy": 4,
+   "startup": 10,
+   "active": 2,
+   "recovery": 24,
+   "stamina": 8,
+   "cooldown": 100,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "apply-status",
+     "status": "poisoned",
+     "ticks": 120,
+     "on_self": false,
+     "chance": 500
+    }
+   ],
+   "tells": [
+    {
+     "at": 6,
+     "cue": "steam-adder-hiss-at-the-surface",
+     "looks_like": "a hiss at the surface of the run",
+     "specificity": 2
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "bit",
+    "snapped at",
+    "nipped"
+   ],
+   "description": "Two bites come fast one after the other with a hiss between them, the warning that arrives too late for the hand."
+  },
+  {
+   "card": "move",
+   "id": "pool-coil-hot-hold",
+   "name": "hot hold",
+   "known_as": null,
+   "user": "natural",
+   "kind": "heavy",
+   "channel": "blunt",
+   "damage": 2600,
+   "accuracy": 0,
+   "startup": 26,
+   "active": 3,
+   "recovery": 40,
+   "stamina": 16,
+   "cooldown": 320,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "apply-status",
+     "status": "constricted",
+     "ticks": 160,
+     "on_self": false,
+     "chance": 900
+    },
+    {
+     "effect": "apply-status",
+     "status": "burning",
+     "ticks": 100,
+     "on_self": false,
+     "chance": 700
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "pool-coil-head-drawing-under",
+     "looks_like": "the head drawing under the surface",
+     "specificity": 1
+    },
+    {
+     "at": 16,
+     "cue": "pool-coil-loop-opening-in-the-water",
+     "looks_like": "a loop opening in the water round a fighter's legs",
+     "specificity": 3
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "held",
+    "coiled round",
+    "scalded"
+   ],
+   "description": "A loop closes round a fighter's legs in the hot water of the pool and holds him there, scalding him for as long as it holds."
+  },
+  {
+   "card": "move",
+   "id": "pool-coil-slow-loop",
+   "name": "slow loop",
+   "known_as": null,
+   "user": "natural",
+   "kind": "skill",
+   "channel": "blunt",
+   "damage": 1400,
+   "accuracy": 0,
+   "startup": 14,
+   "active": 2,
+   "recovery": 28,
+   "stamina": 10,
+   "cooldown": 140,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "apply-status",
+     "status": "burning",
+     "ticks": 90,
+     "on_self": false,
+     "chance": 600
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "pool-coil-body-sliding-along-the-ledge",
+     "looks_like": "the thick body sliding along the ledge",
+     "specificity": 2
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "slapped",
+    "lashed with a loop",
+    "drove its coil into"
+   ],
+   "description": "The heavy body swings round on the ledge and a wet loop of it slaps across the nearest fighter, hot from the pool."
+  },
+  {
+   "card": "move",
+   "id": "basin-snapper-hanging-bite",
+   "name": "hanging bite",
+   "known_as": null,
+   "user": "natural",
+   "kind": "heavy",
+   "channel": "pierce",
+   "damage": 2800,
+   "accuracy": 0,
+   "startup": 26,
+   "active": 3,
+   "recovery": 42,
+   "stamina": 16,
+   "cooldown": 320,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "apply-status",
+     "status": "pinned",
+     "ticks": 160,
+     "on_self": false,
+     "chance": 900
+    },
+    {
+     "effect": "apply-status",
+     "status": "bleeding",
+     "ticks": 100,
+     "on_self": false,
+     "chance": 600
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "basin-snapper-ledge-shadow-widening",
+     "looks_like": "the shadow under the ledge widening",
+     "specificity": 1
+    },
+    {
+     "at": 18,
+     "cue": "basin-snapper-jaws-opening-under-the-mat",
+     "looks_like": "the jaws opening under the colour of the mat",
+     "specificity": 3
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "bit on",
+    "clamped on",
+    "hung from"
+   ],
+   "description": "The jaws come out from under the ledge and close on a limb and hang there, holding the fighter where he stands."
+  },
+  {
+   "card": "move",
+   "id": "basin-snapper-ledge-lunge",
+   "name": "ledge lunge",
+   "known_as": null,
+   "user": "natural",
+   "kind": "skill",
+   "channel": "pierce",
+   "damage": 1400,
+   "accuracy": -2,
+   "startup": 14,
+   "active": 2,
+   "recovery": 30,
+   "stamina": 10,
+   "cooldown": 120,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "apply-status",
+     "status": "bleeding",
+     "ticks": 80,
+     "on_self": false,
+     "chance": 400
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "basin-snapper-neck-stretching",
+     "looks_like": "the neck stretching out from under the shell",
+     "specificity": 2
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "lunged at",
+    "snapped at",
+    "bit"
+   ],
+   "description": "The neck shoots out from under the shell, a bite that lets go again at once."
+  },
+  {
+   "card": "move",
+   "id": "sinter-crab-shell-burst",
+   "name": "shell burst",
+   "known_as": null,
+   "user": "natural",
+   "kind": "heavy",
+   "channel": "fire",
+   "damage": 2500,
+   "accuracy": 0,
+   "startup": 24,
+   "active": 3,
+   "recovery": 40,
+   "stamina": 15,
+   "cooldown": 300,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "apply-status",
+     "status": "burning",
+     "ticks": 120,
+     "on_self": false,
+     "chance": 900
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "sinter-crab-shell-ticking",
+     "looks_like": "the shell ticking as it cracks",
+     "specificity": 1
+    },
+    {
+     "at": 14,
+     "cue": "sinter-crab-steam-from-the-seam",
+     "looks_like": "steam standing out of the seam",
+     "specificity": 3
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "burst",
+    "scalded",
+    "sprayed"
+   ],
+   "description": "The crab bunches itself against a fighter and its shell splits along the seam, and the hot water it carries goes over him."
+  },
+  {
+   "card": "move",
+   "id": "sinter-crab-pincer-snip",
+   "name": "pincer snip",
+   "known_as": null,
+   "user": "natural",
+   "kind": "skill",
+   "channel": "pierce",
+   "damage": 1400,
+   "accuracy": 0,
+   "startup": 14,
+   "active": 2,
+   "recovery": 28,
+   "stamina": 10,
+   "cooldown": 120,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "apply-status",
+     "status": "bleeding",
+     "ticks": 80,
+     "on_self": false,
+     "chance": 500
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "sinter-crab-claw-lifting",
+     "looks_like": "the big claw lifting off the stone",
+     "specificity": 2
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "snipped",
+    "pinched",
+    "caught"
+   ],
+   "description": "The big claw comes up off the stone and snaps shut on the nearest fighter's limb."
+  },
+  {
+   "card": "move",
+   "id": "spring-newt-orange-lunge",
+   "name": "orange lunge",
+   "known_as": null,
+   "user": "natural",
+   "kind": "heavy",
+   "channel": "blunt",
+   "damage": 2400,
+   "accuracy": -4,
+   "startup": 34,
+   "active": 3,
+   "recovery": 44,
+   "stamina": 12,
+   "cooldown": 360,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "apply-status",
+     "status": "poisoned",
+     "ticks": 160,
+     "on_self": false,
+     "chance": 500
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "spring-newt-orange-back-arching",
+     "looks_like": "the orange back arching",
+     "specificity": 1
+    },
+    {
+     "at": 20,
+     "cue": "spring-newt-head-sinking-to-the-mat",
+     "looks_like": "the head sinking to the mat",
+     "specificity": 2
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "lunged at",
+    "fell on",
+    "slid onto"
+   ],
+   "description": "The newt heaves its wet body forward off the mat, slowly enough that a fighter can see it all the way, and lands on whatever is in reach."
+  },
+  {
+   "card": "move",
+   "id": "spring-newt-wet-skin-smear",
+   "name": "wet skin smear",
+   "known_as": null,
+   "user": "natural",
+   "kind": "skill",
+   "channel": "blunt",
+   "damage": 1300,
+   "accuracy": 0,
+   "startup": 16,
+   "active": 2,
+   "recovery": 30,
+   "stamina": 8,
+   "cooldown": 140,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "apply-status",
+     "status": "poisoned",
+     "ticks": 140,
+     "on_self": false,
+     "chance": 800
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "spring-newt-skin-glistening",
+     "looks_like": "the skin glistening wet",
+     "specificity": 1
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "smeared",
+    "rubbed against",
+    "brushed"
+   ],
+   "description": "The newt drags its wet flank across the fighter nearest it, and the poison of the skin comes off on whatever it touches."
+  },
+  {
+   "card": "move",
+   "id": "mat-frog-leap-over",
+   "name": "leap over",
+   "known_as": null,
+   "user": "natural",
+   "kind": "heavy",
+   "channel": "blunt",
+   "damage": 2400,
+   "accuracy": 4,
+   "startup": 22,
+   "active": 2,
+   "recovery": 36,
+   "stamina": 12,
+   "cooldown": 240,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "apply-status",
+     "status": "off-balance",
+     "ticks": 80,
+     "on_self": false,
+     "chance": 600
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "mat-frog-haunches-tightening",
+     "looks_like": "the haunches tightening on the mat",
+     "specificity": 1
+    },
+    {
+     "at": 12,
+     "cue": "mat-frog-green-clearing-the-heads",
+     "looks_like": "a green shape clearing the heads of the front rank",
+     "specificity": 3
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "leapt onto",
+    "came down on",
+    "landed on"
+   ],
+   "description": "The frog goes over the heads of the front rank in one leap and comes down on a fighter at the back, knocking him off his feet."
+  },
+  {
+   "card": "move",
+   "id": "mat-frog-landing-kick",
+   "name": "landing kick",
+   "known_as": null,
+   "user": "natural",
+   "kind": "skill",
+   "channel": "blunt",
+   "damage": 1400,
+   "accuracy": 2,
+   "startup": 12,
+   "active": 2,
+   "recovery": 24,
+   "stamina": 8,
+   "cooldown": 100,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "mat-frog-back-legs-folding",
+     "looks_like": "the back legs folding under it",
+     "specificity": 2
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "kicked",
+    "struck from behind",
+    "drove its heels into"
+   ],
+   "description": "Landed behind a fighter, the frog kicks out with both back legs at his spine."
+  },
+  {
+   "card": "move",
+   "id": "mud-pot-hot-mud-lob",
+   "name": "hot mud lob",
+   "known_as": null,
+   "user": "natural",
+   "kind": "heavy",
+   "channel": "fire",
+   "damage": 2600,
+   "accuracy": -2,
+   "startup": 24,
+   "active": 2,
+   "recovery": 38,
+   "stamina": 15,
+   "cooldown": 300,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "apply-status",
+     "status": "burning",
+     "ticks": 140,
+     "on_self": false,
+     "chance": 1000
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "mud-pot-bubbling-in-threes",
+     "looks_like": "the mud bubbling in threes",
+     "specificity": 1
+    },
+    {
+     "at": 14,
+     "cue": "mud-pot-surface-heaving",
+     "looks_like": "the surface of the pot heaving up",
+     "specificity": 3
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "lobbed hot mud at",
+    "splattered",
+    "plastered"
+   ],
+   "description": "A lump of boiling mud is thrown across the band, and it sticks where it lands and goes on burning after it has been wiped off."
+  },
+  {
+   "card": "move",
+   "id": "mud-pot-spatter",
+   "name": "spatter",
+   "known_as": null,
+   "user": "natural",
+   "kind": "skill",
+   "channel": "fire",
+   "damage": 1400,
+   "accuracy": 0,
+   "startup": 14,
+   "active": 2,
+   "recovery": 28,
+   "stamina": 10,
+   "cooldown": 120,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "apply-status",
+     "status": "burning",
+     "ticks": 80,
+     "on_self": false,
+     "chance": 500
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "mud-pot-bubbling-in-threes",
+     "looks_like": "the mud bubbling in threes",
+     "specificity": 1
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "spattered",
+    "flicked mud at",
+    "flecked"
+   ],
+   "description": "The pot flicks a thin spray of hot mud at the nearest fighter, quick and light, a few drops that burn."
+  },
+  {
+   "card": "move",
+   "id": "sinter-bear-steam-cover-lunge",
+   "name": "steam-cover lunge",
+   "known_as": null,
+   "user": "natural",
+   "kind": "heavy",
+   "channel": "blunt",
+   "damage": 3000,
+   "accuracy": 0,
+   "startup": 28,
+   "active": 3,
+   "recovery": 42,
+   "stamina": 16,
+   "cooldown": 300,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "push",
+     "bands": 1
+    },
+    {
+     "effect": "apply-status",
+     "status": "armor-cracked",
+     "ticks": 120,
+     "on_self": false,
+     "chance": 500
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "sinter-bear-water-parting-at-the-lip",
+     "looks_like": "the water parting at the lip of the pool",
+     "specificity": 1
+    },
+    {
+     "at": 16,
+     "cue": "sinter-bear-white-shoulder-rising-out-of-the-steam",
+     "looks_like": "a white shoulder rising out of the steam",
+     "specificity": 2
+    },
+    {
+     "at": 24,
+     "cue": "sinter-bear-crusted-forepaws-clearing-the-lip",
+     "looks_like": "the crusted forepaws clearing the lip",
+     "specificity": 3
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "lunged out of the steam at",
+    "bore down on",
+    "knocked back"
+   ],
+   "description": "Out of the steam over the lip comes the whole weight of the bear, forepaws first, onto the fighter nearest the water."
+  },
+  {
+   "card": "move",
+   "id": "sinter-bear-lip-swipe",
+   "name": "lip swipe",
+   "known_as": null,
+   "user": "natural",
+   "kind": "skill",
+   "channel": "slash",
+   "damage": 1600,
+   "accuracy": 2,
+   "startup": 14,
+   "active": 2,
+   "recovery": 28,
+   "stamina": 10,
+   "cooldown": 120,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "apply-status",
+     "status": "bleeding",
+     "ticks": 90,
+     "on_self": false,
+     "chance": 500
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "sinter-bear-wet-paw-on-the-lip",
+     "looks_like": "a wet paw laid on the lip",
+     "specificity": 2
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "swiped",
+    "raked",
+    "caught"
+   ],
+   "description": "A paw swung from the water along the lip, edged with lime, that opens whatever it catches."
+  },
+  {
+   "card": "move",
+   "id": "sinter-bear-crust-plate-fall",
+   "name": "crust plate fall",
+   "known_as": null,
+   "user": "natural",
+   "kind": "heavy",
+   "channel": "blunt",
+   "damage": 3300,
+   "accuracy": 0,
+   "startup": 30,
+   "active": 3,
+   "recovery": 44,
+   "stamina": 18,
+   "cooldown": 340,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "push",
+     "bands": 1
+    },
+    {
+     "effect": "apply-status",
+     "status": "bleeding",
+     "ticks": 100,
+     "on_self": false,
+     "chance": 700
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "sinter-bear-rearing-white-out-of-the-pool",
+     "looks_like": "the bear rearing white out of the pool",
+     "specificity": 1
+    },
+    {
+     "at": 18,
+     "cue": "sinter-bear-both-paws-lifting-over-the-head",
+     "looks_like": "both paws lifting over the head",
+     "specificity": 2
+    },
+    {
+     "at": 26,
+     "cue": "sinter-bear-crust-cracking-at-the-shoulder",
+     "looks_like": "the crust cracking at the shoulder",
+     "specificity": 3
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "brought both paws down on",
+    "crushed",
+    "cut with the crust"
+   ],
+   "description": "Reared on the sinter with both paws over its head, the bear brings them down, and the crust falls from it in plates with edges."
+  },
+  {
+   "card": "move",
+   "id": "sinter-bear-shed-plate-rake",
+   "name": "shed-plate rake",
+   "known_as": null,
+   "user": "natural",
+   "kind": "skill",
+   "channel": "slash",
+   "damage": 1700,
+   "accuracy": 2,
+   "startup": 12,
+   "active": 2,
+   "recovery": 26,
+   "stamina": 10,
+   "cooldown": 100,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "apply-status",
+     "status": "bleeding",
+     "ticks": 100,
+     "on_self": false,
+     "chance": 600
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "sinter-bear-plate-falling-from-the-flank",
+     "looks_like": "a plate of lime falling from the flank",
+     "specificity": 2
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "raked",
+    "slashed",
+    "cut across"
+   ],
+   "description": "Without the crust the bear is quick, and it rakes the nearest fighter twice before the plate it shed has finished falling."
+  },
+  {
+   "card": "move",
+   "id": "sinter-bear-pool-retreat-sink",
+   "name": "pool retreat",
+   "known_as": null,
+   "user": "natural",
+   "kind": "heavy",
+   "channel": "blunt",
+   "damage": 0,
+   "accuracy": 0,
+   "startup": 28,
+   "active": 3,
+   "recovery": 42,
+   "stamina": 10,
+   "cooldown": 300,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": false,
+   "effects": [],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "sinter-bear-water-parting-at-the-lip",
+     "looks_like": "the water parting at the lip of the pool",
+     "specificity": 1
+    },
+    {
+     "at": 16,
+     "cue": "sinter-bear-bear-sinking-back-into-the-pool",
+     "looks_like": "the bear sinking back into the pool with nothing done",
+     "specificity": 3
+    }
+   ],
+   "lookalike_of": "sinter-bear-steam-cover-lunge",
+   "verbs": [
+    "backed into the water",
+    "lay down in the pool",
+    "slid away from"
+   ],
+   "description": "The retreat the old story promises: after the first blows the bear backs into the top pool and lies there as if he had had enough. He is not resting."
+  },
+  {
+   "card": "move",
+   "id": "throat-serpent-stair-coil",
+   "name": "stair coil",
+   "known_as": null,
+   "user": "natural",
+   "kind": "heavy",
+   "channel": "blunt",
+   "damage": 3300,
+   "accuracy": 0,
+   "startup": 30,
+   "active": 3,
+   "recovery": 44,
+   "stamina": 18,
+   "cooldown": 320,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "apply-status",
+     "status": "constricted",
+     "ticks": 160,
+     "on_self": false,
+     "chance": 900
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "throat-serpent-treads-creaking-underfoot",
+     "looks_like": "the treads creaking underfoot",
+     "specificity": 1
+    },
+    {
+     "at": 18,
+     "cue": "throat-serpent-steps-drawing-in",
+     "looks_like": "the steps drawing in round the climbers",
+     "specificity": 2
+    },
+    {
+     "at": 26,
+     "cue": "throat-serpent-coil-closing-on-one",
+     "looks_like": "a coil of the stair closing on one climber",
+     "specificity": 3
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "coiled round",
+    "closed on",
+    "held in the stair"
+   ],
+   "description": "The steps themselves tighten, one coil of the serpent come up through the treads, and close on a climber and hold him."
+  },
+  {
+   "card": "move",
+   "id": "throat-serpent-step-tighten",
+   "name": "step tighten",
+   "known_as": null,
+   "user": "natural",
+   "kind": "skill",
+   "channel": "blunt",
+   "damage": 1700,
+   "accuracy": 2,
+   "startup": 14,
+   "active": 2,
+   "recovery": 28,
+   "stamina": 10,
+   "cooldown": 140,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "apply-status",
+     "status": "off-balance",
+     "ticks": 80,
+     "on_self": false,
+     "chance": 600
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "throat-serpent-stair-flexing",
+     "looks_like": "the stair flexing under the raid",
+     "specificity": 2
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "tightened",
+    "jolted",
+    "twisted under"
+   ],
+   "description": "The stair flexes under the whole raid and throws the nearest climber off his feet."
+  },
+  {
+   "card": "move",
+   "id": "throat-serpent-steam-curtain",
+   "name": "steam curtain",
+   "known_as": null,
+   "user": "natural",
+   "kind": "area",
+   "channel": "fire",
+   "damage": 1400,
+   "accuracy": 0,
+   "startup": 26,
+   "active": 3,
+   "recovery": 38,
+   "stamina": 14,
+   "cooldown": 240,
+   "aimable": false,
+   "area": true,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "apply-status",
+     "status": "dazed",
+     "ticks": 80,
+     "on_self": false,
+     "chance": 700
+    },
+    {
+     "effect": "apply-status",
+     "status": "burning",
+     "ticks": 80,
+     "on_self": false,
+     "chance": 500
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "throat-serpent-water-roaring-up-the-well",
+     "looks_like": "the water roaring up the well",
+     "specificity": 1
+    },
+    {
+     "at": 14,
+     "cue": "throat-serpent-steam-filling-the-court",
+     "looks_like": "steam filling the court to the roof",
+     "specificity": 3
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "veiled",
+    "scalded",
+    "blinded"
+   ],
+   "description": "The rising water throws a wall of steam across the whole court, hot and white, and no fighter can see across it."
+  },
+  {
+   "card": "move",
+   "id": "throat-serpent-blind-strike",
+   "name": "blind strike",
+   "known_as": null,
+   "user": "natural",
+   "kind": "heavy",
+   "channel": "pierce",
+   "damage": 3400,
+   "accuracy": 2,
+   "startup": 30,
+   "active": 3,
+   "recovery": 44,
+   "stamina": 18,
+   "cooldown": 300,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "apply-status",
+     "status": "bleeding",
+     "ticks": 100,
+     "on_self": false,
+     "chance": 600
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "throat-serpent-shadow-in-the-steam",
+     "looks_like": "a shadow moving in the steam",
+     "specificity": 1
+    },
+    {
+     "at": 20,
+     "cue": "throat-serpent-head-coming-out-of-the-white",
+     "looks_like": "the head coming out of the white at one fighter",
+     "specificity": 3
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "struck out of the steam at",
+    "speared",
+    "bore down on"
+   ],
+   "description": "A shape in the steam comes at one fighter, the head out of the white all at once, and the fangs go in before the fighter has seen it."
+  },
+  {
+   "card": "move",
+   "id": "throat-serpent-scald-spit",
+   "name": "scald spit",
+   "known_as": null,
+   "user": "natural",
+   "kind": "skill",
+   "channel": "fire",
+   "damage": 1600,
+   "accuracy": 0,
+   "startup": 14,
+   "active": 2,
+   "recovery": 28,
+   "stamina": 10,
+   "cooldown": 120,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "apply-status",
+     "status": "burning",
+     "ticks": 90,
+     "on_self": false,
+     "chance": 600
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "throat-serpent-throat-swelling",
+     "looks_like": "the throat swelling",
+     "specificity": 2
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "spat at",
+    "scalded",
+    "sprayed"
+   ],
+   "description": "A jet of scalding water from the swollen throat, thin and quick, on the nearest fighter."
+  },
+  {
+   "card": "move",
+   "id": "throat-serpent-falling-water-strike",
+   "name": "falling-water strike",
+   "known_as": null,
+   "user": "natural",
+   "kind": "heavy",
+   "channel": "pierce",
+   "damage": 3500,
+   "accuracy": 2,
+   "startup": 28,
+   "active": 3,
+   "recovery": 42,
+   "stamina": 18,
+   "cooldown": 300,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "push",
+     "bands": 1
+    },
+    {
+     "effect": "apply-status",
+     "status": "bleeding",
+     "ticks": 100,
+     "on_self": false,
+     "chance": 700
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "throat-serpent-water-standing-at-the-top-of-the-well",
+     "looks_like": "the water standing at the top of the well",
+     "specificity": 1
+    },
+    {
+     "at": 16,
+     "cue": "throat-serpent-head-lifting-with-the-fall",
+     "looks_like": "the head lifting out of the well as the water drops",
+     "specificity": 2
+    },
+    {
+     "at": 24,
+     "cue": "throat-serpent-jaws-opening-on-the-court",
+     "looks_like": "the jaws opening on the whole court",
+     "specificity": 3
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "struck as the water fell on",
+    "snapped at",
+    "drove back"
+   ],
+   "description": "As the water drops the serpent comes up with it, and the head goes out across the court at whoever is standing where the water was."
+  },
+  {
+   "card": "move",
+   "id": "throat-serpent-after-play-slam",
+   "name": "after-play slam",
+   "known_as": null,
+   "user": "natural",
+   "kind": "area",
+   "channel": "blunt",
+   "damage": 1500,
+   "accuracy": 0,
+   "startup": 26,
+   "active": 3,
+   "recovery": 40,
+   "stamina": 14,
+   "cooldown": 260,
+   "aimable": false,
+   "area": true,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "drain",
+     "gauge": "poise",
+     "amount": 180
+    },
+    {
+     "effect": "apply-status",
+     "status": "off-balance",
+     "ticks": 80,
+     "on_self": false,
+     "chance": 700
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "throat-serpent-falling-water-hammering",
+     "looks_like": "the last of the water hammering down the well",
+     "specificity": 1
+    },
+    {
+     "at": 14,
+     "cue": "throat-serpent-body-swinging-across-the-court",
+     "looks_like": "the body swinging across the court",
+     "specificity": 3
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "slammed",
+    "swept",
+    "threw down"
+   ],
+   "description": "The long body swings across the court on the last of the water and sweeps the raid off its feet."
+  },
+  {
+   "card": "move",
+   "id": "throat-serpent-wet-lash",
+   "name": "wet lash",
+   "known_as": null,
+   "user": "natural",
+   "kind": "skill",
+   "channel": "fire",
+   "damage": 1700,
+   "accuracy": 2,
+   "startup": 12,
+   "active": 2,
+   "recovery": 26,
+   "stamina": 10,
+   "cooldown": 100,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "apply-status",
+     "status": "burning",
+     "ticks": 90,
+     "on_self": false,
+     "chance": 500
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "throat-serpent-wet-coil-flicking",
+     "looks_like": "the wet coil flicking across the floor",
+     "specificity": 2
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "lashed",
+    "whipped",
+    "flicked"
+   ],
+   "description": "The wet end of the body flicks across the floor of the court and leaves the legs of the nearest fighter scalded."
+  },
+  {
+   "card": "move",
+   "id": "throat-serpent-top-of-the-play-strike",
+   "name": "top-of-the-play strike",
+   "known_as": null,
+   "user": "natural",
+   "kind": "heavy",
+   "channel": "pierce",
+   "damage": 0,
+   "accuracy": 0,
+   "startup": 28,
+   "active": 3,
+   "recovery": 42,
+   "stamina": 10,
+   "cooldown": 300,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": false,
+   "effects": [],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "throat-serpent-water-standing-at-the-top-of-the-well",
+     "looks_like": "the water standing at the top of the well",
+     "specificity": 1
+    },
+    {
+     "at": 16,
+     "cue": "throat-serpent-head-lifting-at-the-height-of-the-water",
+     "looks_like": "the head lifting out of the well at the very height of the water",
+     "specificity": 3
+    }
+   ],
+   "lookalike_of": "throat-serpent-falling-water-strike",
+   "verbs": [
+    "struck at the height of the play",
+    "lunged at the top of the water",
+    "rose with the water"
+   ],
+   "description": "The strike the old story promises, at the top of the play. It has never come then."
+  },
+  {
+   "card": "armor",
+   "id": "sinter-bears-limed-cloak",
+   "name": "Sinter Bear's Limed Cloak",
+   "floor": 60,
+   "rarity": "rare",
+   "slot": "cloak",
+   "class": "hide",
+   "protection": {
+    "slash": 9,
+    "pierce": 8,
+    "blunt": 10,
+    "fire": 2
+   },
+   "coverage": 840,
+   "encumbrance": 7,
+   "durability": 440,
+   "buy_price": null,
+   "sell_price": 158400,
+   "sources": [
+    {
+     "how": "boss-reward",
+     "from": "sinter-bear"
+    }
+   ],
+   "flavor": "The white hide of the old bear's back and shoulders, with the lime of the upper pool still grown into the hair, cut whole into a cloak that stands stiff as a board and turns a claw; it is heavy when wet and warm to the back all night."
+  }
+ ]
+}

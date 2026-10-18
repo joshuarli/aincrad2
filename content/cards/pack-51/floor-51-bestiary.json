@@ -1,0 +1,2907 @@
+{
+  "part": "floor-51-bestiary",
+  "cards": [
+    {
+      "card": "monster",
+      "id": "slag-limpet",
+      "name": "Slag Limpet",
+      "plural": "Slag Limpets",
+      "floor": 51,
+      "zones": [
+        "the-cold-tip",
+        "the-long-gill"
+      ],
+      "level": 59,
+      "role": "guardian",
+      "body": "valved",
+      "bulk": 1500,
+      "attributes": {
+        "might": 15,
+        "agility": 4,
+        "endurance": 19,
+        "perception": 9,
+        "will": 13,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "slag-limpet-rasping-mouth",
+          "name": "rasping mouth",
+          "type": "grit-mouth",
+          "power": 6,
+          "channel": "blunt",
+          "accuracy": 0,
+          "penetration": 80
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 10,
+        "pierce": 10,
+        "blunt": 2,
+        "fire": 3
+      },
+      "moves": [
+        "slag-limpet-front-edge-grind",
+        "slag-limpet-flat-clamp"
+      ],
+      "behavior": {
+        "doctrine": "warden",
+        "boldness": 600,
+        "retreat_below": 0,
+        "focus": "nearest",
+        "notes": "Sits clamped on a heap with its plates down and does not shift for a blade; it lifts its front edge only to rasp, and goes down flat again as soon as it has."
+      },
+      "group_min": 1,
+      "group_max": 1,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "front-plate",
+          "drop": null,
+          "disables": []
+        },
+        {
+          "part": "middle-plate",
+          "drop": null,
+          "disables": []
+        },
+        {
+          "part": "rear-plate",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "limpet-shell-flake",
+          "chance": 600,
+          "quantity": 1
+        },
+        {
+          "item": "limpet-rasp-tooth",
+          "chance": 220,
+          "quantity": 1
+        }
+      ],
+      "col_min": 128000,
+      "col_max": 131000,
+      "world": {
+        "hp": 2832,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A limpet as broad as a cartwheel, black as the glass it grazes, that crawls over the heaps at night and leaves a polished track behind it. Three plates ride over a soft foot, and the whole animal fits the heap beneath it so closely that a stranger sees only a shining place on the clinker.",
+      "tell": "A heap that shines where it should not is a limpet, and the polished track leads to it. Struck, it clamps flat and turns every edge and point, so bring a maul or a beetle; when the front edge comes up to rasp the foot is open under it. Each of the three plates is a part that can be broken off.",
+      "verbs": [
+        "ground",
+        "rasped",
+        "clamped"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "clinker-roller",
+      "name": "Clinker Roller",
+      "plural": "Clinker Rollers",
+      "floor": 51,
+      "zones": [
+        "the-cold-tip",
+        "the-feed-shingle"
+      ],
+      "level": 60,
+      "role": "bruiser",
+      "body": "valved",
+      "bulk": 1300,
+      "attributes": {
+        "might": 17,
+        "agility": 8,
+        "endurance": 16,
+        "perception": 8,
+        "will": 11,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "clinker-roller-horned-shell",
+          "name": "horned shell",
+          "type": "beetle-shell",
+          "power": 7,
+          "channel": "blunt",
+          "accuracy": 0,
+          "penetration": 60
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 7,
+        "pierce": 6,
+        "blunt": 5,
+        "fire": 3
+      },
+      "moves": [
+        "clinker-roller-head-of-slope-roll",
+        "clinker-roller-level-ground-roll"
+      ],
+      "behavior": {
+        "doctrine": "mob",
+        "boldness": 850,
+        "retreat_below": 350,
+        "focus": "nearest",
+        "notes": "Waits curled at the head of a slope for something to come to its foot; hurt, it curls up and rolls away downhill and does not come back."
+      },
+      "group_min": 1,
+      "group_max": 2,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "middle-plate",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "roller-shell-chip",
+          "chance": 560,
+          "quantity": 1
+        },
+        {
+          "item": "roller-horn-tip",
+          "chance": 200,
+          "quantity": 1
+        }
+      ],
+      "col_min": 130000,
+      "col_max": 133500,
+      "world": {
+        "hp": 2880,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "The heap's other grazer, a horned and hump-backed animal that crops the glass in the cool of the evening and sleeps curled at the top of a slope with its plate to the sky. It is a fraction of a limpet's weight and twice its speed, and it has no mouth for a fighter, only the weight of its roll.",
+      "tell": "Stand at the head of a heap and it is below you; stand at the foot and it is above. The roll takes a rank off its feet and leaves the roller winded at the bottom, soft side up, so strike it then. On level ground it rolls a body's length and stops.",
+      "verbs": [
+        "rolled",
+        "knocked",
+        "ran down"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "prill-picker",
+      "name": "Prill Picker",
+      "plural": "Prill Pickers",
+      "floor": 51,
+      "zones": [
+        "cast-house",
+        "the-feed-shingle",
+        "the-mine-round"
+      ],
+      "level": 59,
+      "role": "skirmisher",
+      "body": "humanoid",
+      "bulk": 550,
+      "attributes": {
+        "might": 11,
+        "agility": 17,
+        "endurance": 11,
+        "perception": 14,
+        "will": 12,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "prill-picker-digger's-pick",
+          "name": "digger's pick",
+          "type": "kobold-pick",
+          "power": 5,
+          "channel": "pierce",
+          "accuracy": 0,
+          "penetration": 180
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 3,
+        "pierce": 3,
+        "blunt": 2,
+        "fire": 2
+      },
+      "moves": [
+        "prill-picker-sieve-rake-hook",
+        "prill-picker-pick-jab"
+      ],
+      "behavior": {
+        "doctrine": "harry",
+        "boldness": 700,
+        "retreat_below": 400,
+        "focus": "weakest",
+        "notes": "Works its way round the party for the one with the best blade and hooks the weapon hand with the rake; iron comes before coin to it, and it fights from beside its own heap."
+      },
+      "group_min": 1,
+      "group_max": 2,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "right-hand",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "sieve-cloth-scrap",
+          "chance": 520,
+          "quantity": 1
+        }
+      ],
+      "col_min": 129000,
+      "col_max": 132000,
+      "world": {
+        "hp": 2832,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A kobold of the sieve, narrow and quick, with a long rake on its shoulder for working the beads of iron out of old slag and a short pick at its belt. It will take coin if coin is lying about, but it goes first for a blade, because a blade is iron already made.",
+      "tell": "The hook is slow to draw, and the slow rise of the long rake off its shoulder is the tell. Kill it before it reaches the heap, or fight on without the blade and dig for it afterward. The rake is taken whole by breaking the hand that holds it.",
+      "verbs": [
+        "hooked",
+        "snatched",
+        "ran off with"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "clinker-kobold",
+      "name": "Clinker Kobold",
+      "plural": "Clinker Kobolds",
+      "floor": 51,
+      "zones": [
+        "cast-house",
+        "the-cold-tip",
+        "the-long-gill"
+      ],
+      "level": 60,
+      "role": "ambusher",
+      "body": "humanoid",
+      "bulk": 480,
+      "attributes": {
+        "might": 9,
+        "agility": 15,
+        "endurance": 11,
+        "perception": 15,
+        "will": 12,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "clinker-kobold-hurled-clinker",
+          "name": "hurled clinker",
+          "type": "thrown-lamp",
+          "power": 6,
+          "channel": "fire",
+          "accuracy": 0,
+          "penetration": 0
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 2,
+        "pierce": 2,
+        "blunt": 2,
+        "fire": 5
+      },
+      "moves": [
+        "clinker-kobold-red-lump-throw",
+        "clinker-kobold-creel-spark"
+      ],
+      "behavior": {
+        "doctrine": "thrower",
+        "boldness": 650,
+        "retreat_below": 450,
+        "focus": "nearest",
+        "notes": "Throws from behind a heap and goes to the next heap before the answer can reach it; it fights only where there is cover and runs when the cover is gone."
+      },
+      "group_min": 1,
+      "group_max": 2,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "torso",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "charcoal-creel-withy",
+          "chance": 580,
+          "quantity": 1
+        },
+        {
+          "item": "kobold-tong-jaw",
+          "chance": 240,
+          "quantity": 1
+        }
+      ],
+      "col_min": 131000,
+      "col_max": 134500,
+      "world": {
+        "hp": 2880,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A kobold with a withy creel on its back, packed with live charcoal in which a lump of clinker stays red as it came from the tap. It carries the lump with a pair of tongs, and the heaps are its cover, so that a hill behind a furnace may hold a dozen throwers and show none.",
+      "tell": "The creel is the part to cut: without live charcoal under it the lumps go dull. The heaps are its cover, and a party that clears the heaps takes the cover from it. Where a lump lands it burns, so do not stand in the place it fell.",
+      "verbs": [
+        "threw",
+        "burned",
+        "scorched"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "bellows-kobold",
+      "name": "Bellows Kobold",
+      "plural": "Bellows Kobolds",
+      "floor": 51,
+      "zones": [
+        "cast-house",
+        "the-cold-tip",
+        "the-long-gill"
+      ],
+      "level": 59,
+      "role": "guardian",
+      "body": "humanoid",
+      "bulk": 520,
+      "attributes": {
+        "might": 8,
+        "agility": 9,
+        "endurance": 13,
+        "perception": 10,
+        "will": 14,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "bellows-kobold-cinder-beat",
+          "name": "cinder beat",
+          "type": "moth-wing-dust",
+          "power": 2,
+          "channel": "blunt",
+          "accuracy": 0,
+          "penetration": 0
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 3,
+        "pierce": 3,
+        "blunt": 3,
+        "fire": 3
+      },
+      "moves": [
+        "bellows-kobold-cinder-cloud",
+        "bellows-kobold-nozzle-jab"
+      ],
+      "behavior": {
+        "doctrine": "warden",
+        "boldness": 550,
+        "retreat_below": 0,
+        "focus": "nearest",
+        "notes": "Squats over its bed of embers and pumps, hits only what comes within the swing of the nozzle, and pumps harder the more it is hurt."
+      },
+      "group_min": 1,
+      "group_max": 2,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "left-arm",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "bellows-leather",
+          "chance": 620,
+          "quantity": 1
+        }
+      ],
+      "col_min": 128500,
+      "col_max": 131500,
+      "world": {
+        "hp": 2832,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A squat kobold that carries a bed of embers in an iron pan and a hand bellows of hide and ash, and pumps the bed into a cloud of cinder round whoever it can see. The founders keep a few at the furnaces to tend the fires, and the wild ones are the same animal gone back to the heaps.",
+      "tell": "It hits like a child, and the cloud is the fight: the cloud lasts as long as the bellows, and the bellows is on the arm that works it. Break the arm and the pumping stops; leave it and the kobold pumps harder as it is hurt. Eyes washed clear see it again.",
+      "verbs": [
+        "pumped",
+        "clouded",
+        "blinded"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "clamp-boar",
+      "name": "Clamp Boar",
+      "plural": "Clamp Boars",
+      "floor": 51,
+      "zones": [
+        "the-gill-round",
+        "the-mine-round"
+      ],
+      "level": 60,
+      "role": "bruiser",
+      "body": "boar",
+      "bulk": 1100,
+      "attributes": {
+        "might": 18,
+        "agility": 9,
+        "endurance": 17,
+        "perception": 8,
+        "will": 12,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "clamp-boar-tusks",
+          "name": "tusks",
+          "type": "boar-tusk",
+          "power": 8,
+          "channel": "pierce",
+          "accuracy": 0,
+          "penetration": 140
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 6,
+        "pierce": 5,
+        "blunt": 4,
+        "fire": 1
+      },
+      "moves": [
+        "clamp-boar-furrow-charge",
+        "clamp-boar-ash-toss"
+      ],
+      "behavior": {
+        "doctrine": "mob",
+        "boldness": 900,
+        "retreat_below": 0,
+        "focus": "nearest",
+        "notes": "Scrapes one furrow, runs it, and wheels at the end to scrape another; it is at its worst in a hollow way, where the furrow is the lane and the banks leave nowhere to step."
+      },
+      "group_min": 1,
+      "group_max": 2,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "left-tusk",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "clamp-boar-bristle",
+          "chance": 540,
+          "quantity": 1
+        },
+        {
+          "item": "clamp-boar-tusk",
+          "chance": 220,
+          "quantity": 1
+        }
+      ],
+      "col_min": 133000,
+      "col_max": 136500,
+      "world": {
+        "hp": 2880,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A big black boar, black to the shoulder with the charcoal of the clamps it digs open when they are set to cool, which it eats for its guts. It lives in the thickets by the rides and goes down to the clamps at night, and the hollow ways are its roads.",
+      "tell": "It scrapes a furrow before it charges, a body wide and three paces long, and the furrow is the line: stand off it and the charge goes by, stand on it and you are run over. A wall, a stool or a standard oak stops it short and stunned. On the bank above a hollow way you are over its head.",
+      "verbs": [
+        "gored",
+        "ran over",
+        "charged"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "coppice-boar",
+      "name": "Coppice Boar",
+      "plural": "Coppice Boars",
+      "floor": 51,
+      "zones": [
+        "the-feed-shingle",
+        "the-gill-round",
+        "the-mine-round"
+      ],
+      "level": 59,
+      "role": "pack-hunter",
+      "body": "boar",
+      "bulk": 500,
+      "attributes": {
+        "might": 11,
+        "agility": 15,
+        "endurance": 11,
+        "perception": 10,
+        "will": 9,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "coppice-boar-small-tusks",
+          "name": "small tusks",
+          "type": "boar-tusk",
+          "power": 5,
+          "channel": "pierce",
+          "accuracy": 0,
+          "penetration": 100
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 3,
+        "pierce": 3,
+        "blunt": 2,
+        "fire": 0
+      },
+      "moves": [
+        "coppice-boar-stool-hamstring",
+        "coppice-boar-cornered-rush"
+      ],
+      "behavior": {
+        "doctrine": "herd",
+        "boldness": 750,
+        "retreat_below": 450,
+        "focus": "weakest",
+        "notes": "Runs the stools of a cut round three together, hits a leg from behind one stump and is behind another before it is answered; when one falls the other two scatter into the stools and are not seen again."
+      },
+      "group_min": 3,
+      "group_max": 3,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "left-hindleg",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "coppice-boar-hide",
+          "chance": 560,
+          "quantity": 1
+        }
+      ],
+      "col_min": 129500,
+      "col_max": 132000,
+      "world": {
+        "hp": 2832,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "Three small boars, grey with ash to the shoulder, that run the stools of a round cut the winter before. Alone each of them is nothing; together, with a field of low stumps to circle in, they are the reason a fighter does not go into a cut round with his back open.",
+      "tell": "A fighter with his back to a stool has halved them, and two on one leg hamstring it. Take the legs of the first and the other two scatter; do not follow them into the stools. In the open, away from the stumps, they have nothing to circle and they charge.",
+      "verbs": [
+        "hamstrung",
+        "cut",
+        "scattered"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "warm-heap-hound",
+      "name": "Warm-Heap Hound",
+      "plural": "Warm-Heap Hounds",
+      "floor": 51,
+      "zones": [
+        "the-feed-shingle",
+        "the-long-gill"
+      ],
+      "level": 59,
+      "role": "ambusher",
+      "body": "quadruped",
+      "bulk": 800,
+      "attributes": {
+        "might": 15,
+        "agility": 13,
+        "endurance": 13,
+        "perception": 16,
+        "will": 9,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "warm-heap-hound-teeth",
+          "name": "teeth",
+          "type": "bite",
+          "power": 6,
+          "channel": "pierce",
+          "accuracy": 0,
+          "penetration": 140
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 3,
+        "pierce": 3,
+        "blunt": 3,
+        "fire": 4
+      },
+      "moves": [
+        "warm-heap-hound-waking-bite",
+        "warm-heap-hound-heap-snap"
+      ],
+      "behavior": {
+        "doctrine": "lurk",
+        "boldness": 800,
+        "retreat_below": 500,
+        "focus": "weakest",
+        "notes": "Sleeps curled on warm clinker until something walks the heap, wakes into one bite at the throat and after that fights like any hound, breaking off at half strength."
+      },
+      "group_min": 1,
+      "group_max": 2,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "head",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "heap-hound-pelt",
+          "chance": 560,
+          "quantity": 1
+        },
+        {
+          "item": "heap-hound-fang",
+          "chance": 210,
+          "quantity": 1
+        }
+      ],
+      "col_min": 130000,
+      "col_max": 133000,
+      "world": {
+        "hp": 2832,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A lean grey hound that sleeps on the heat of the new heaps through the day and lives on the coneys the kobolds start from them. The kobolds do not drive it off, since a hound asleep on a heap is a sentry that wakes into a bite.",
+      "tell": "A heap breathes in threads of steam, and a thread that pulses is a hound's. Dangerous before it moves: the first bite comes out of sleep, at the throat, and nothing that follows it is as bad. Do not cross a warm heap; walk its foot, and let the hound wake at the end of a spear.",
+      "verbs": [
+        "woke on",
+        "bit",
+        "snapped"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "tether-hound",
+      "name": "Tether Hound",
+      "plural": "Tether Hounds",
+      "floor": 51,
+      "zones": [
+        "cast-house"
+      ],
+      "level": 60,
+      "role": "guardian",
+      "body": "quadruped",
+      "bulk": 950,
+      "attributes": {
+        "might": 16,
+        "agility": 9,
+        "endurance": 17,
+        "perception": 12,
+        "will": 12,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "tether-hound-chain-end",
+          "name": "chain end",
+          "type": "keeper-chain",
+          "power": 6,
+          "channel": "blunt",
+          "accuracy": 0,
+          "penetration": 40
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 4,
+        "pierce": 4,
+        "blunt": 4,
+        "fire": 1
+      },
+      "moves": [
+        "tether-hound-pig-whirl",
+        "tether-hound-yard-lunge"
+      ],
+      "behavior": {
+        "doctrine": "warden",
+        "boldness": 700,
+        "retreat_below": 0,
+        "focus": "nearest",
+        "notes": "Walks the worn groove of the yard and turns on the spot with the pig a chain's length out; it holds its ground, since the chain will not let it leave."
+      },
+      "group_min": 1,
+      "group_max": 1,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "head",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "tether-hound-collar-hide",
+          "chance": 600,
+          "quantity": 1
+        },
+        {
+          "item": "tether-hound-fang",
+          "chance": 200,
+          "quantity": 1
+        }
+      ],
+      "col_min": 134000,
+      "col_max": 137500,
+      "world": {
+        "hp": 2880,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "The furnace-yard guard of the Cold Stack, a heavy dun hound that the founders chained to a pig of iron so that it could walk the yard and not leave it. The kobolds feed it what they throw over the gate, and the pig is still on its chain.",
+      "tell": "The tell is the groove the pig has worn in the cobbles and the clank of the chain as the hound turns. It fights as a hammer-thrower does, with the pig out at ankle height; cut the chain at the collar and the reach goes, and it is a hound that has never learned to run.",
+      "verbs": [
+        "whirled",
+        "lunged",
+        "swung the pig"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "slag-wool-spider",
+      "name": "Slag-Wool Spider",
+      "plural": "Slag-Wool Spiders",
+      "floor": 51,
+      "zones": [
+        "cast-house",
+        "the-gill-round"
+      ],
+      "level": 59,
+      "role": "ambusher",
+      "body": "spider",
+      "bulk": 120,
+      "attributes": {
+        "might": 7,
+        "agility": 15,
+        "endurance": 8,
+        "perception": 14,
+        "will": 9,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "slag-wool-spider-fangs",
+          "name": "fangs",
+          "type": "spider-fangs",
+          "power": 4,
+          "channel": "pierce",
+          "accuracy": 0,
+          "penetration": 90
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 1,
+        "pierce": 2,
+        "blunt": 3,
+        "fire": 2
+      },
+      "moves": [
+        "slag-wool-spider-glass-web-snare",
+        "slag-wool-spider-hollow-bite"
+      ],
+      "behavior": {
+        "doctrine": "lurk",
+        "boldness": 450,
+        "retreat_below": 450,
+        "focus": "weakest",
+        "notes": "Does not spin: it strings the glass fibre that blows from a tap across the hollows of a heap and waits among the strands; it is small and weak, and withdraws into what wool is left."
+      },
+      "group_min": 1,
+      "group_max": 2,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "spinnerets",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "glass-wool-hank",
+          "chance": 640,
+          "quantity": 1
+        },
+        {
+          "item": "slag-wool-spider-fang",
+          "chance": 190,
+          "quantity": 1
+        }
+      ],
+      "col_min": 128000,
+      "col_max": 130500,
+      "world": {
+        "hp": 2832,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A small spider of the heap hollows that gathers the glass fibre blowing from a tuyere or a tap, as fine as hair and as bright as water, and strings it across the places the heat draws moths and midges. It spins no silk of its own.",
+      "tell": "A fighter who struggles in the wool is cut; one who stands still and cuts the strands one at a time with a knife is not. A sweep of the blade clears a strand at a time. The wool comes from the spinnerets, and a broken pair yields it whole.",
+      "verbs": [
+        "snared",
+        "bit",
+        "wound in glass"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "standard-spider",
+      "name": "Standard Spider",
+      "plural": "Standard Spiders",
+      "floor": 51,
+      "zones": [
+        "the-gill-round",
+        "the-mine-round"
+      ],
+      "level": 60,
+      "role": "ambusher",
+      "body": "spider",
+      "bulk": 700,
+      "attributes": {
+        "might": 13,
+        "agility": 13,
+        "endurance": 12,
+        "perception": 16,
+        "will": 10,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "standard-spider-fangs",
+          "name": "fangs",
+          "type": "spider-fangs",
+          "power": 6,
+          "channel": "pierce",
+          "accuracy": 0,
+          "penetration": 130
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 3,
+        "pierce": 3,
+        "blunt": 2,
+        "fire": 0
+      },
+      "moves": [
+        "standard-spider-line-hoist",
+        "standard-spider-branch-drop"
+      ],
+      "behavior": {
+        "doctrine": "lurk",
+        "boldness": 750,
+        "retreat_below": 350,
+        "focus": "nearest",
+        "notes": "Sits in an oak left standing among the stools and waits, lowering one line onto the front man of whatever passes beneath; it does not leave its tree."
+      },
+      "group_min": 1,
+      "group_max": 1,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "spinnerets",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "standard-spider-silk",
+          "chance": 580,
+          "quantity": 1
+        },
+        {
+          "item": "standard-spider-fang",
+          "chance": 230,
+          "quantity": 1
+        }
+      ],
+      "col_min": 136500,
+      "col_max": 140500,
+      "world": {
+        "hp": 2880,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A pale spider of the standard oaks, as big as a dinner plate, that the cutters leave in the trees as they leave the oaks themselves. It lives on the pigeons, the jays and the dormice of the round and now and then on a fawn, and it waits for them.",
+      "tell": "The tell is the oak whose lowest bough is clean of leaf and bright with silk. Whoever is hoisted fights from the air until the line is cut: cut at his waist it drops him the height of the tree, cut at the branch it brings him down the line. Hurt, the spider lets the line run.",
+      "verbs": [
+        "hoisted",
+        "dropped",
+        "hauled"
+      ]
+    },
+    {
+      "card": "boss",
+      "id": "heap-mother",
+      "title": "Heap Mother",
+      "floor": 51,
+      "room": "the-cold-tip",
+      "creature": {
+        "id": "heap-mother",
+        "name": "Heap Mother",
+        "plural": "Heap Mothers",
+        "floor": 51,
+        "zones": [
+          "the-cold-tip"
+        ],
+        "level": 59,
+        "role": "field-boss",
+        "body": "valved",
+        "bulk": 4800,
+        "attributes": {
+          "might": 18,
+          "agility": 5,
+          "endurance": 20,
+          "perception": 8,
+          "will": 14,
+          "experience": 20
+        },
+        "natural_weapons": [
+          {
+            "id": "heap-mother-rasp",
+            "name": "rasp",
+            "type": "rasp",
+            "power": 9,
+            "channel": "blunt",
+            "accuracy": 0,
+            "penetration": 180
+          }
+        ],
+        "wears": [],
+        "hide": {
+          "slash": 11,
+          "pierce": 11,
+          "blunt": 4,
+          "fire": 2
+        },
+        "moves": [
+          "heap-mother-clamped-press",
+          "heap-mother-glazed-shoulder",
+          "heap-mother-width-rasp",
+          "heap-mother-turn-on-her-foot",
+          "heap-mother-lip-let-go"
+        ],
+        "behavior": {
+          "doctrine": "warden",
+          "boldness": 700,
+          "retreat_below": 0,
+          "focus": "threat",
+          "notes": "Holds the Cold Tip clamped to the clinker and lifts the lip of her shell only to rasp; the kobolds who feed her work the heap's edges and she does not follow anyone off it."
+        },
+        "group_min": 1,
+        "group_max": 1,
+        "resists": [],
+        "weak_to": [],
+        "breakable": [
+          {
+            "part": "front-plate",
+            "drop": "heap-mother-s-glass-lens",
+            "disables": []
+          }
+        ],
+        "drops": [],
+        "col_min": 0,
+        "col_max": 0,
+        "world": {
+          "hp": 9912,
+          "attack": 0,
+          "defense": 0
+        },
+        "lore": "A limpet the size of a cottage, in a shell grown out of whatever the furnaces throw: the kobolds tip clinker on her, and it fuses to the shell and glazes. She sits on the Cold Tip, the biggest heap on the floor, and from the road she is a hill; what she grazes and passes is the best sieve-stuff on the floor, and the kobolds feed her for it.",
+        "tell": "While she is clamped only a blunt blow marks the shell, so bring the maul. When the lip comes up she turns on her foot and rasps the whole width of the heap, and behind her is where the arc ends, not a way round. Break the lip, the front plate, and the glass lens of her shell comes away whole.",
+        "verbs": [
+          "rasped",
+          "pressed",
+          "ground"
+        ]
+      },
+      "phases": [
+        {
+          "below": 1000,
+          "pattern": "Clamped",
+          "moves": [
+            "heap-mother-clamped-press",
+            "heap-mother-glazed-shoulder"
+          ],
+          "adds": {
+            "monster": "clinker-kobold",
+            "count": 2,
+            "per_raiders": 0
+          },
+          "status": null,
+          "behavior": "Holds the heap and presses it, her shell clamped so that only a blunt blow marks it, while two Clinker Kobolds tip red clinker from behind the Cold Tip's lesser heaps and feed her glaze."
+        },
+        {
+          "below": 450,
+          "pattern": "Lifted",
+          "moves": [
+            "heap-mother-width-rasp",
+            "heap-mother-turn-on-her-foot"
+          ],
+          "adds": null,
+          "status": null,
+          "behavior": "The lip of the shell comes up and she turns on her foot and rasps the whole width of the heap in one slow arc, then turns back for the next."
+        }
+      ],
+      "rumor": {
+        "phase": 2,
+        "believed": "The Lifted Lip",
+        "moves": [
+          "heap-mother-lip-let-go"
+        ]
+      },
+      "reward": "glazed-shell-jack",
+      "recommended_party": 8,
+      "recommended_level": 60
+    },
+    {
+      "card": "armor",
+      "id": "glazed-shell-jack",
+      "name": "Glazed Shell Jack",
+      "floor": 51,
+      "rarity": "rare",
+      "slot": "torso",
+      "class": "plate",
+      "protection": {
+        "slash": 10,
+        "pierce": 10,
+        "blunt": 9,
+        "fire": 2
+      },
+      "coverage": 800,
+      "encumbrance": 7,
+      "durability": 430,
+      "buy_price": null,
+      "sell_price": 112000,
+      "sources": [
+        {
+          "how": "boss-reward",
+          "from": "heap-mother"
+        }
+      ],
+      "flavor": "A jack of waste wool quilted thick as a mattress, with plates of the Heap Mother's glazed shell sewn on in overlapping rows, each cut to a hand and bound at the corners with iron wire from the nailers' benches, that turns an edge as the heap turned the kobolds' picks and rings like a bell when one strikes it."
+    },
+    {
+      "card": "boss",
+      "id": "the-tapper",
+      "title": "The Tapper",
+      "floor": 51,
+      "room": "the-throat-room",
+      "creature": {
+        "id": "the-tapper",
+        "name": "The Tapper",
+        "plural": "The Tappers",
+        "floor": 51,
+        "zones": [
+          "the-throat-room"
+        ],
+        "level": 60,
+        "role": "field-boss",
+        "body": "humanoid",
+        "bulk": 9000,
+        "attributes": {
+          "might": 20,
+          "agility": 11,
+          "endurance": 19,
+          "perception": 14,
+          "will": 17,
+          "experience": 20
+        },
+        "natural_weapons": [
+          {
+            "id": "the-tapper-tapping-bar",
+            "name": "tapping bar",
+            "type": "kobold-pick",
+            "power": 9,
+            "channel": "pierce",
+            "accuracy": 0,
+            "penetration": 260
+          }
+        ],
+        "wears": [],
+        "hide": {
+          "slash": 5,
+          "pierce": 5,
+          "blunt": 5,
+          "fire": 3
+        },
+        "moves": [
+          "the-tapper-lane-thrust",
+          "the-tapper-ring-jab",
+          "the-tapper-low-sweep",
+          "the-tapper-cinder-answer",
+          "the-tapper-bar-pivot",
+          "the-tapper-plug-fall",
+          "the-tapper-ledge-thrust",
+          "the-tapper-draught-lunge",
+          "the-tapper-plug-lift"
+        ],
+        "behavior": {
+          "doctrine": "bold",
+          "boldness": 850,
+          "retreat_below": 0,
+          "focus": "threat",
+          "notes": "Holds the lane to the stair-head with the band round him, rings the bar before every thrust, and goes up to the ledge when the plug falls; he is not driven from the throat room."
+        },
+        "group_min": 1,
+        "group_max": 1,
+        "resists": [],
+        "weak_to": [],
+        "breakable": [
+          {
+            "part": "right-arm",
+            "drop": "the-tapper-s-bar",
+            "disables": []
+          }
+        ],
+        "drops": [],
+        "col_min": 0,
+        "col_max": 0,
+        "world": {
+          "hp": 25920,
+          "attack": 0,
+          "defense": 0
+        },
+        "lore": "The foreman of the kobolds in the Cold Stack, old and grey to the elbow with clay. He carries the iron tapping bar the founders opened the furnace with, pointed and as long as two men, and he opens things with it still: what is plugged, what is barred, what is behind a door.",
+        "tell": "He rings the bar on the planks before every thrust and his band answers the ring, so the ring is the call to step aside. When he draws the bar to his hip he is not lifting the plug; he is winding up the low sweep, and nobody is open. Break the right arm and the bar comes away whole.",
+        "verbs": [
+          "thrust",
+          "swept",
+          "tapped"
+        ]
+      },
+      "phases": [
+        {
+          "below": 1000,
+          "pattern": "At the Throat",
+          "moves": [
+            "the-tapper-lane-thrust",
+            "the-tapper-ring-jab"
+          ],
+          "adds": null,
+          "status": null,
+          "behavior": "Keeps to the side of the stair-head lane, as a tapper keeps to the side of a taphole, and rings the bar on the planks before each thrust that fills it."
+        },
+        {
+          "below": 650,
+          "pattern": "Slag Run",
+          "moves": [
+            "the-tapper-low-sweep",
+            "the-tapper-cinder-answer",
+            "the-tapper-bar-pivot"
+          ],
+          "adds": {
+            "monster": "bellows-kobold",
+            "count": 2,
+            "per_raiders": 0
+          },
+          "status": null,
+          "behavior": "Two Bellows Kobolds of his band work their clouds across the floor while the bar comes round low beneath them at the legs of whoever cannot see."
+        },
+        {
+          "below": 300,
+          "pattern": "Stopped Up",
+          "moves": [
+            "the-tapper-plug-fall",
+            "the-tapper-ledge-thrust",
+            "the-tapper-draught-lunge"
+          ],
+          "adds": null,
+          "status": null,
+          "behavior": "Lets the clay plug fall from the throat of the stack with a boom from the belly, and fights from the ledge it leaves, above the raid and with the draught of the stack at his back."
+        }
+      ],
+      "rumor": {
+        "phase": 2,
+        "believed": "The Bar Drawn Back",
+        "moves": [
+          "the-tapper-plug-lift"
+        ]
+      },
+      "reward": "taphole-spear",
+      "recommended_party": 20,
+      "recommended_level": 60
+    },
+    {
+      "card": "move",
+      "id": "slag-limpet-front-edge-grind",
+      "name": "front-edge grind",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 2800,
+      "accuracy": 0,
+      "startup": 34,
+      "active": 3,
+      "recovery": 44,
+      "stamina": 16,
+      "cooldown": 340,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "armor-cracked",
+          "ticks": 200,
+          "on_self": false,
+          "chance": 850
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "slag-limpet-front-edge-lifting",
+          "looks_like": "the front edge of the shell lifting a finger's breadth off the clinker",
+          "specificity": 2
+        },
+        {
+          "at": 16,
+          "cue": "slag-limpet-pale-mouth-under-the-edge",
+          "looks_like": "a pale mouth showing under the lifted edge",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "ground at",
+        "rasped",
+        "wore down"
+      ],
+      "description": "It lets the front edge up off the heap and drags its mouth across whatever stands before it, a grind so slow that the armour is through before the man is."
+    },
+    {
+      "card": "move",
+      "id": "slag-limpet-flat-clamp",
+      "name": "flat clamp",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1300,
+      "accuracy": 0,
+      "startup": 12,
+      "active": 2,
+      "recovery": 28,
+      "stamina": 10,
+      "cooldown": 180,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "braced",
+          "ticks": 160,
+          "on_self": true,
+          "chance": 1000
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "slag-limpet-shell-dropping-flat",
+          "looks_like": "the shell dropping flat against the glass",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "clamped down on",
+        "came down flat on",
+        "pressed"
+      ],
+      "description": "It comes down on the clinker with the whole of its rim, pressing what is in reach, and is braced on the heap when the blow is done."
+    },
+    {
+      "card": "move",
+      "id": "clinker-roller-head-of-slope-roll",
+      "name": "head-of-slope roll",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 3300,
+      "accuracy": 0,
+      "startup": 30,
+      "active": 3,
+      "recovery": 44,
+      "stamina": 18,
+      "cooldown": 360,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 1
+        },
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 140,
+          "on_self": false,
+          "chance": 800
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "clinker-roller-shell-curling-at-the-slope-head",
+          "looks_like": "the shell curling tight at the head of the slope",
+          "specificity": 1
+        },
+        {
+          "at": 14,
+          "cue": "clinker-roller-horned-edge-tipping-over",
+          "looks_like": "the horned edge tipping over the lip of the slope",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "rolled down on",
+        "bowled through",
+        "ran over"
+      ],
+      "description": "Curled at the head of the slope it tips over and comes down the face in one roll that takes the first rank off its feet, and it lies uncurled at the bottom, soft side up, for a count."
+    },
+    {
+      "card": "move",
+      "id": "clinker-roller-level-ground-roll",
+      "name": "level-ground roll",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 2500,
+      "accuracy": 0,
+      "startup": 22,
+      "active": 2,
+      "recovery": 36,
+      "stamina": 14,
+      "cooldown": 220,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "clinker-roller-shell-tucking-on-the-flat",
+          "looks_like": "the shell tucking in on level ground",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "rolled into",
+        "shouldered",
+        "bumped"
+      ],
+      "description": "Without a slope the roll goes a body's length and no more, and it spends that length on the nearest fighter."
+    },
+    {
+      "card": "move",
+      "id": "prill-picker-sieve-rake-hook",
+      "name": "sieve-rake hook",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 2600,
+      "accuracy": 4,
+      "startup": 32,
+      "active": 2,
+      "recovery": 38,
+      "stamina": 14,
+      "cooldown": 320,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "pinned",
+          "ticks": 240,
+          "on_self": false,
+          "chance": 750
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "prill-picker-rake-lifting-off-the-shoulder",
+          "looks_like": "the long sieve rake lifting off the shoulder",
+          "specificity": 1
+        },
+        {
+          "at": 18,
+          "cue": "prill-picker-rake-tines-turning-to-the-hand",
+          "looks_like": "the tines of the rake turning toward the weapon hand",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "hooked",
+        "raked the hand of",
+        "snatched at"
+      ],
+      "description": "The rake comes round slowly on its long haft and hooks the hand that holds the weapon, and the picker hauls on it from behind its own heap."
+    },
+    {
+      "card": "move",
+      "id": "prill-picker-pick-jab",
+      "name": "pick jab",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1400,
+      "accuracy": 0,
+      "startup": 12,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 10,
+      "cooldown": 120,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "prill-picker-short-pick-dropping-into-the-hand",
+          "looks_like": "the short pick dropping from the belt into the free hand",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "jabbed",
+        "picked at",
+        "pecked at"
+      ],
+      "description": "While the rake is hauled back for the next hook it jabs with the digger's pick, a small quick blow at the wrist or the knee."
+    },
+    {
+      "card": "move",
+      "id": "clinker-kobold-red-lump-throw",
+      "name": "red lump throw",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "fire",
+      "damage": 2800,
+      "accuracy": 3,
+      "startup": 28,
+      "active": 2,
+      "recovery": 40,
+      "stamina": 14,
+      "cooldown": 300,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "burning",
+          "ticks": 180,
+          "on_self": false,
+          "chance": 900
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "clinker-kobold-tongs-lifting-from-the-creel",
+          "looks_like": "tongs lifting a lump out of the creel, red to the core",
+          "specificity": 1
+        },
+        {
+          "at": 14,
+          "cue": "clinker-kobold-arm-swinging-back-behind-the-heap",
+          "looks_like": "an arm swinging back from behind the heap",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "threw clinker at",
+        "lobbed a red lump on",
+        "burned"
+      ],
+      "description": "It lifts a lump of live clinker out of the creel with the tongs and throws it from behind a heap, and where the lump lands the ground and the cloth burn; the kobold is already going to the next heap."
+    },
+    {
+      "card": "move",
+      "id": "clinker-kobold-creel-spark",
+      "name": "creel spark",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "fire",
+      "damage": 1400,
+      "accuracy": 0,
+      "startup": 14,
+      "active": 2,
+      "recovery": 26,
+      "stamina": 10,
+      "cooldown": 140,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "burning",
+          "ticks": 80,
+          "on_self": false,
+          "chance": 400
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "clinker-kobold-creel-lid-lifting",
+          "looks_like": "the lid of the creel lifting and glowing",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "shook coals at",
+        "spat sparks at",
+        "singed"
+      ],
+      "description": "A fistful of coals shaken out of the creel's mouth at short range, flung wide of the lump's aim when the heap is too near for the tongs."
+    },
+    {
+      "card": "move",
+      "id": "bellows-kobold-cinder-cloud",
+      "name": "cinder cloud",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "fire",
+      "damage": 1100,
+      "accuracy": 0,
+      "startup": 24,
+      "active": 3,
+      "recovery": 36,
+      "stamina": 12,
+      "cooldown": 260,
+      "aimable": false,
+      "area": true,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "smoke-blind",
+          "ticks": 180,
+          "on_self": false,
+          "chance": 850
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "bellows-kobold-hand-bellows-drawn-wide",
+          "looks_like": "the hand bellows drawn open to its full length",
+          "specificity": 1
+        },
+        {
+          "at": 12,
+          "cue": "bellows-kobold-embers-brightening-in-the-bed",
+          "looks_like": "the bed of embers brightening",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "blew cinders over",
+        "clouded",
+        "filled the air round"
+      ],
+      "description": "It works the hand bellows over the bed of embers and drives a cloud of cinder over the front rank, and the cloud hangs for as long as the kobold can keep pumping."
+    },
+    {
+      "card": "move",
+      "id": "bellows-kobold-nozzle-jab",
+      "name": "nozzle jab",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1300,
+      "accuracy": 0,
+      "startup": 12,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 8,
+      "cooldown": 150,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "dazed",
+          "ticks": 60,
+          "on_self": false,
+          "chance": 350
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "bellows-kobold-nozzle-swinging-round",
+          "looks_like": "the iron nozzle of the bellows swinging round on its arm",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "jabbed",
+        "prodded",
+        "cuffed"
+      ],
+      "description": "The nozzle of the bellows swung like a club, a child's blow that is hardly worth the breath; the fight is the cloud."
+    },
+    {
+      "card": "move",
+      "id": "clamp-boar-furrow-charge",
+      "name": "furrow charge",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 3400,
+      "accuracy": 0,
+      "startup": 32,
+      "active": 3,
+      "recovery": 44,
+      "stamina": 18,
+      "cooldown": 380,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "staggered",
+          "ticks": 120,
+          "on_self": false,
+          "chance": 700
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "clamp-boar-forefoot-scraping-a-furrow",
+          "looks_like": "a forefoot dragging a furrow a body wide in the black earth",
+          "specificity": 2
+        },
+        {
+          "at": 16,
+          "cue": "clamp-boar-tusks-lowering-down-the-furrow",
+          "looks_like": "the tusks lowering along the length of the furrow",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "ran down",
+        "gored along the furrow",
+        "overran"
+      ],
+      "description": "After one long scrape it charges straight down the furrow it has cut and cannot turn out of it; whoever stands on the line is run over, and a charge that finds nobody leaves it winded at the furrow's end."
+    },
+    {
+      "card": "move",
+      "id": "clamp-boar-ash-toss",
+      "name": "ash toss",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 2500,
+      "accuracy": 2,
+      "startup": 20,
+      "active": 2,
+      "recovery": 34,
+      "stamina": 12,
+      "cooldown": 240,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "dazed",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 600
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "clamp-boar-snout-plunging-into-the-ash",
+          "looks_like": "the snout plunging into the black ash of a spent clamp",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "threw ash at",
+        "flung grit over",
+        "blinded"
+      ],
+      "description": "It drives its snout into the ash of a spent clamp and throws it up into the faces of the front rank."
+    },
+    {
+      "card": "move",
+      "id": "coppice-boar-stool-hamstring",
+      "name": "stool hamstring",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1500,
+      "accuracy": 3,
+      "startup": 14,
+      "active": 2,
+      "recovery": 26,
+      "stamina": 10,
+      "cooldown": 160,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "hamstrung",
+          "ticks": 160,
+          "on_self": false,
+          "chance": 650
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "coppice-boar-shoulder-dropping-behind-a-stool",
+          "looks_like": "a shoulder dropping behind a stump",
+          "specificity": 2
+        },
+        {
+          "at": 8,
+          "cue": "coppice-boar-tusk-turning-to-the-back-of-the-leg",
+          "looks_like": "the tusk turning toward the back of the leg",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "hamstrung",
+        "cut behind the knee of",
+        "slashed at the leg of"
+      ],
+      "description": "It comes out from behind one stump at a run, cuts at the back of a leg, and breaks away behind the next stump before the leg has buckled."
+    },
+    {
+      "card": "move",
+      "id": "coppice-boar-cornered-rush",
+      "name": "cornered rush",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 2500,
+      "accuracy": 0,
+      "startup": 22,
+      "active": 2,
+      "recovery": 36,
+      "stamina": 12,
+      "cooldown": 300,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "staggered",
+          "ticks": 80,
+          "on_self": false,
+          "chance": 400
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "coppice-boar-haunches-pressed-to-a-stump",
+          "looks_like": "its haunches pressed against a stump with nowhere to go",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "rushed",
+        "charged blindly at",
+        "burst out onto"
+      ],
+      "description": "A boar left alone, or hemmed in by the stumps, stops circling and charges whoever is in front of it."
+    },
+    {
+      "card": "move",
+      "id": "warm-heap-hound-waking-bite",
+      "name": "waking bite",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 3200,
+      "accuracy": 5,
+      "startup": 14,
+      "active": 2,
+      "recovery": 40,
+      "stamina": 16,
+      "cooldown": 400,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 160,
+          "on_self": false,
+          "chance": 800
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "warm-heap-hound-steam-pulsing-from-the-heap",
+          "looks_like": "a thread of steam pulsing from the clinker like a slow breath",
+          "specificity": 1
+        },
+        {
+          "at": 8,
+          "cue": "warm-heap-hound-flank-lifting-out-of-the-glass",
+          "looks_like": "a dark flank lifting out of the glass",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "woke into the throat of",
+        "sprang from the heap at",
+        "savaged"
+      ],
+      "description": "It wakes into its first bite, heavy and at the throat, and is up off the warm clinker before the one it takes has seen it move."
+    },
+    {
+      "card": "move",
+      "id": "warm-heap-hound-heap-snap",
+      "name": "heap snap",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "slash",
+      "damage": 1400,
+      "accuracy": 2,
+      "startup": 12,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 10,
+      "cooldown": 130,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "warm-heap-hound-lip-curling-off-the-teeth",
+          "looks_like": "the lip curling back off the teeth",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "snapped at",
+        "tore at",
+        "slashed at"
+      ],
+      "description": "After the first bite it is an ordinary hound, snapping in from the side and off again."
+    },
+    {
+      "card": "move",
+      "id": "tether-hound-pig-whirl",
+      "name": "pig whirl",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "blunt",
+      "damage": 1400,
+      "accuracy": 0,
+      "startup": 26,
+      "active": 3,
+      "recovery": 38,
+      "stamina": 14,
+      "cooldown": 300,
+      "aimable": false,
+      "area": true,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "hamstrung",
+          "ticks": 160,
+          "on_self": false,
+          "chance": 750
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "tether-hound-chain-clanking-on-the-cobbles",
+          "looks_like": "the chain clanking on the cobbles as the hound turns",
+          "specificity": 1
+        },
+        {
+          "at": 12,
+          "cue": "tether-hound-pig-lifting-off-its-groove",
+          "looks_like": "the pig of iron lifting out of its worn groove",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "swung the pig at",
+        "took the legs from under",
+        "whirled the pig round"
+      ],
+      "description": "Turning on the spot with the pig of iron a chain's length out at the height of an ankle, it takes the legs from under everyone the pig catches."
+    },
+    {
+      "card": "move",
+      "id": "tether-hound-yard-lunge",
+      "name": "yard lunge",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 2800,
+      "accuracy": 2,
+      "startup": 24,
+      "active": 2,
+      "recovery": 40,
+      "stamina": 14,
+      "cooldown": 320,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 120,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "tether-hound-haunches-gathering-as-the-chain-comes-taut",
+          "looks_like": "the haunches gathering as the chain comes taut",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "lunged at",
+        "bit hard into",
+        "hauled itself onto"
+      ],
+      "description": "Where it can lunge to the end of its chain it does, once, and then drags the pig back to the middle of the yard."
+    },
+    {
+      "card": "move",
+      "id": "slag-wool-spider-glass-web-snare",
+      "name": "glass web snare",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "slash",
+      "damage": 1100,
+      "accuracy": 3,
+      "startup": 22,
+      "active": 3,
+      "recovery": 38,
+      "stamina": 12,
+      "cooldown": 280,
+      "aimable": false,
+      "area": true,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 200,
+          "on_self": false,
+          "chance": 850
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "slag-wool-spider-fibres-glinting-across-the-hollow",
+          "looks_like": "fibres fine as hair glinting across the hollow",
+          "specificity": 1
+        },
+        {
+          "at": 10,
+          "cue": "slag-wool-spider-wool-drawing-taut-round-the-legs",
+          "looks_like": "the wool drawing taut about the legs",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "wound in glass wool",
+        "cut through the wool at",
+        "snared"
+      ],
+      "description": "It draws the strung glass wool tight about everyone in the hollow, and whoever struggles in it is cut by every strand."
+    },
+    {
+      "card": "move",
+      "id": "slag-wool-spider-hollow-bite",
+      "name": "hollow bite",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1300,
+      "accuracy": 0,
+      "startup": 12,
+      "active": 2,
+      "recovery": 22,
+      "stamina": 8,
+      "cooldown": 120,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "slag-wool-spider-legs-gathering-in-the-wool",
+          "looks_like": "the legs gathering in the wool",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "bit from the wool",
+        "pricked",
+        "darted at"
+      ],
+      "description": "A small quick bite from the middle of the wool, and the spider is back among the strands before it is answered."
+    },
+    {
+      "card": "move",
+      "id": "standard-spider-line-hoist",
+      "name": "line hoist",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 2900,
+      "accuracy": 4,
+      "startup": 30,
+      "active": 3,
+      "recovery": 42,
+      "stamina": 16,
+      "cooldown": 360,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "netted",
+          "ticks": 220,
+          "on_self": false,
+          "chance": 850
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "standard-spider-single-line-paying-out-of-the-oak",
+          "looks_like": "one bright line paying out of the oak",
+          "specificity": 1
+        },
+        {
+          "at": 16,
+          "cue": "standard-spider-loop-dropping-over-the-front-man",
+          "looks_like": "the loop dropping over the front man",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "hoisted",
+        "hauled off his feet",
+        "dragged up into the oak"
+      ],
+      "description": "It lowers a single line onto the front man and hauls him off his feet into the branches, where he fights from the air until the line is cut."
+    },
+    {
+      "card": "move",
+      "id": "standard-spider-branch-drop",
+      "name": "branch drop",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1500,
+      "accuracy": 0,
+      "startup": 14,
+      "active": 2,
+      "recovery": 26,
+      "stamina": 10,
+      "cooldown": 200,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "staggered",
+          "ticks": 80,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "standard-spider-line-running-out-through-its-legs",
+          "looks_like": "the line running out through its legs",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "dropped",
+        "let fall",
+        "let run onto"
+      ],
+      "description": "Hurt, it lets the line run and drops whoever it holds from the height of the tree."
+    },
+    {
+      "card": "move",
+      "id": "heap-mother-clamped-press",
+      "name": "clamped press",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 3000,
+      "accuracy": 0,
+      "startup": 34,
+      "active": 3,
+      "recovery": 44,
+      "stamina": 18,
+      "cooldown": 340,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 120,
+          "on_self": false,
+          "chance": 600
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "heap-mother-shell-settling-on-the-tip",
+          "looks_like": "the whole shell settling a hand lower on the tip",
+          "specificity": 1
+        },
+        {
+          "at": 18,
+          "cue": "heap-mother-glazed-rim-pressing-down",
+          "looks_like": "the glazed rim pressing down into the clinker",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "pressed down on",
+        "settled her weight on",
+        "crushed under the rim"
+      ],
+      "description": "She settles her whole weight on the heap, and the clinker under the party shifts and rings; whoever stands near the rim is pressed into it."
+    },
+    {
+      "card": "move",
+      "id": "heap-mother-glazed-shoulder",
+      "name": "glazed shoulder",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1500,
+      "accuracy": 0,
+      "startup": 16,
+      "active": 2,
+      "recovery": 28,
+      "stamina": 12,
+      "cooldown": 200,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "braced",
+          "ticks": 160,
+          "on_self": true,
+          "chance": 1000
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "heap-mother-shell-rolling-a-finger-aside",
+          "looks_like": "the shell rolling a finger's breadth to one side",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "shouldered",
+        "rolled the glaze into",
+        "shoved"
+      ],
+      "description": "The shell rolls a finger's breadth to one side and comes back with the glaze of the kobolds' tipping on its edge, and she is set on the heap again when it has landed."
+    },
+    {
+      "card": "move",
+      "id": "heap-mother-width-rasp",
+      "name": "width rasp",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "blunt",
+      "damage": 1400,
+      "accuracy": 0,
+      "startup": 36,
+      "active": 3,
+      "recovery": 44,
+      "stamina": 20,
+      "cooldown": 380,
+      "aimable": false,
+      "area": true,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "armor-cracked",
+          "ticks": 240,
+          "on_self": false,
+          "chance": 900
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "heap-mother-lip-lifting-off-the-tip",
+          "looks_like": "the lip of the shell lifting from the clinker with a sound like a cart on gravel",
+          "specificity": 1
+        },
+        {
+          "at": 20,
+          "cue": "heap-mother-pale-foot-turning-under-the-shell",
+          "looks_like": "the pale foot turning under the shell",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "rasped across",
+        "swept the width of the heap",
+        "ground through the armour of"
+      ],
+      "description": "She lifts the lip, turns on her foot and rasps the whole width of the heap in one slow arc, and nothing on the heap is out of its reach."
+    },
+    {
+      "card": "move",
+      "id": "heap-mother-turn-on-her-foot",
+      "name": "turn on her foot",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 3200,
+      "accuracy": 0,
+      "startup": 30,
+      "active": 3,
+      "recovery": 44,
+      "stamina": 18,
+      "cooldown": 300,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 140,
+          "on_self": false,
+          "chance": 700
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "heap-mother-shell-grinding-round-on-the-foot",
+          "looks_like": "the shell grinding round on the foot",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "ground round on",
+        "swung the shell into",
+        "turned over"
+      ],
+      "description": "Between rasps she turns the shell on her foot, and the edge of it goes through whoever stands where she was facing."
+    },
+    {
+      "card": "move",
+      "id": "heap-mother-lip-let-go",
+      "name": "lip let go",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1300,
+      "accuracy": 0,
+      "startup": 20,
+      "active": 2,
+      "recovery": 26,
+      "stamina": 10,
+      "cooldown": 200,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "heap-mother-lip-lifting-off-the-tip",
+          "looks_like": "the lip of the shell lifting from the clinker with a sound like a cart on gravel",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": "heap-mother-width-rasp",
+      "verbs": [
+        "let go and settled on",
+        "dropped the lip on",
+        "lowered the shell over"
+      ],
+      "description": "The lift of the lip as the party believes it, let go and settled on the heap with no arc behind it."
+    },
+    {
+      "card": "move",
+      "id": "the-tapper-lane-thrust",
+      "name": "lane thrust",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 3500,
+      "accuracy": 0,
+      "startup": 32,
+      "active": 3,
+      "recovery": 44,
+      "stamina": 18,
+      "cooldown": 340,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 1
+        },
+        {
+          "effect": "apply-status",
+          "status": "staggered",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 600
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "the-tapper-bar-rung-on-the-planks",
+          "looks_like": "the iron bar rung once on the planks",
+          "specificity": 2
+        },
+        {
+          "at": 14,
+          "cue": "the-tapper-band-answering-the-ring",
+          "looks_like": "the kobolds of the band answering the ring",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "thrust down the lane at",
+        "drove the bar through",
+        "filled the stair-head with"
+      ],
+      "description": "He rings the bar on the planks, stands to the side of the lane as a tapper stands to the side of a taphole, and thrusts it down the lane so that the stair-head is full of iron."
+    },
+    {
+      "card": "move",
+      "id": "the-tapper-ring-jab",
+      "name": "ring jab",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1500,
+      "accuracy": 0,
+      "startup": 12,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 10,
+      "cooldown": 180,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "the-tapper-bar-point-tapping-the-boards",
+          "looks_like": "the point of the bar tapping the boards",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "jabbed at",
+        "tapped the guard of",
+        "pricked"
+      ],
+      "description": "Between thrusts he taps the point of the bar on the boards and jabs with it at whoever has come within the length of his arm."
+    },
+    {
+      "card": "move",
+      "id": "the-tapper-low-sweep",
+      "name": "low sweep",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 3300,
+      "accuracy": 0,
+      "startup": 32,
+      "active": 3,
+      "recovery": 44,
+      "stamina": 18,
+      "cooldown": 340,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "hamstrung",
+          "ticks": 180,
+          "on_self": false,
+          "chance": 750
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "the-tapper-bar-drawn-to-the-hip",
+          "looks_like": "the bar drawn back to his hip",
+          "specificity": 2
+        },
+        {
+          "at": 16,
+          "cue": "the-tapper-bar-dropping-to-the-knee",
+          "looks_like": "the point of the bar dropping to the height of a knee",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "swept low under the cloud at",
+        "took the legs from under",
+        "drove the bar across the shins of"
+      ],
+      "description": "The bar goes round low beneath the Bellows Kobold's cloud, at the legs of whoever cannot see it come."
+    },
+    {
+      "card": "move",
+      "id": "the-tapper-cinder-answer",
+      "name": "cinder answer",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "fire",
+      "damage": 1300,
+      "accuracy": 0,
+      "startup": 24,
+      "active": 3,
+      "recovery": 38,
+      "stamina": 14,
+      "cooldown": 280,
+      "aimable": false,
+      "area": true,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "smoke-blind",
+          "ticks": 180,
+          "on_self": false,
+          "chance": 750
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "the-tapper-bellows-answering-from-the-embers",
+          "looks_like": "the bellows of the band answering from the embers",
+          "specificity": 1
+        },
+        {
+          "at": 12,
+          "cue": "the-tapper-cinder-rising-off-the-boards",
+          "looks_like": "cinder rising off the boards in a sheet",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "clouded",
+        "blew cinders over",
+        "hid the lane with"
+      ],
+      "description": "His Bellows Kobolds answer the ring with a cloud, and the whole width of the floor stands in cinder."
+    },
+    {
+      "card": "move",
+      "id": "the-tapper-bar-pivot",
+      "name": "bar pivot",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1600,
+      "accuracy": 0,
+      "startup": 16,
+      "active": 2,
+      "recovery": 28,
+      "stamina": 12,
+      "cooldown": 200,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "the-tapper-heels-turning-on-the-planks",
+          "looks_like": "his heels turning on the planks",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "pivoted the bar into",
+        "swung the butt of the bar at",
+        "turned on"
+      ],
+      "description": "He turns on his heels and brings the butt of the bar round, a short hard blow in the dark between sweeps."
+    },
+    {
+      "card": "move",
+      "id": "the-tapper-plug-fall",
+      "name": "plug fall",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "blunt",
+      "damage": 1400,
+      "accuracy": 0,
+      "startup": 34,
+      "active": 3,
+      "recovery": 44,
+      "stamina": 18,
+      "cooldown": 380,
+      "aimable": false,
+      "area": true,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "stunned",
+          "ticks": 90,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "the-tapper-boom-from-the-belly-of-the-stack",
+          "looks_like": "a boom from the belly of the stack",
+          "specificity": 1
+        },
+        {
+          "at": 18,
+          "cue": "the-tapper-clay-plug-cracking-in-the-throat",
+          "looks_like": "the clay plug cracking in the throat",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "dropped the plug on",
+        "brought down the clay on",
+        "buried under the plug"
+      ],
+      "description": "The clay plug falls from the throat of the stack with a boom from the belly, in lumps across the whole floor, and the raid is under it."
+    },
+    {
+      "card": "move",
+      "id": "the-tapper-ledge-thrust",
+      "name": "ledge thrust",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 3400,
+      "accuracy": 0,
+      "startup": 30,
+      "active": 3,
+      "recovery": 42,
+      "stamina": 18,
+      "cooldown": 320,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 1
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "the-tapper-bar-levelled-from-the-ledge",
+          "looks_like": "the bar levelled down from the ledge the plug has left",
+          "specificity": 2
+        },
+        {
+          "at": 14,
+          "cue": "the-tapper-draught-lifting-his-coat",
+          "looks_like": "the draught of the stack lifting his coat",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "thrust down from the ledge at",
+        "speared from above",
+        "drove the bar into"
+      ],
+      "description": "From the ledge the falling plug has left he thrusts down on the raid with the draught of the stack behind him."
+    },
+    {
+      "card": "move",
+      "id": "the-tapper-draught-lunge",
+      "name": "draught lunge",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1600,
+      "accuracy": 0,
+      "startup": 14,
+      "active": 2,
+      "recovery": 26,
+      "stamina": 12,
+      "cooldown": 220,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "staggered",
+          "ticks": 80,
+          "on_self": false,
+          "chance": 400
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "the-tapper-coat-streaming-in-the-draught",
+          "looks_like": "his coat streaming out in the draught",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "lunged along the ledge at",
+        "came down the ledge on",
+        "ran the bar at"
+      ],
+      "description": "He runs the length of the ledge with the draught at his back and puts the point of the bar into the nearest of the raid."
+    },
+    {
+      "card": "move",
+      "id": "the-tapper-plug-lift",
+      "name": "plug lift",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 2400,
+      "accuracy": 0,
+      "startup": 32,
+      "active": 2,
+      "recovery": 40,
+      "stamina": 12,
+      "cooldown": 240,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "the-tapper-bar-drawn-to-the-hip",
+          "looks_like": "the bar drawn back to his hip",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": "the-tapper-low-sweep",
+      "verbs": [
+        "lifted the plug at",
+        "levered the clay with",
+        "drew the bar back from"
+      ],
+      "description": "The wind-up the raid believes it knows, the bar drawn to the hip to lift the plug, and nothing swept behind it."
+    }
+  ]
+}

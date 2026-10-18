@@ -1,0 +1,83 @@
+// Imported from content cards.
+// The shelf of floor 55: its remedies and its field tools, each one thing in the
+// world and one thing in a fight.
+
+world {
+    item "Coal-Tar Dressing" {
+        rarity "common"
+        kind "consumable"
+        buy-price 38000
+        sell-price 9500
+    }
+
+    remedy "Coal-Tar Dressing" {
+        kind "bandage"
+        condition "dressed"
+    }
+
+    item "Hot Rowan Jelly" {
+        rarity "common"
+        kind "consumable"
+        buy-price 52000
+        sell-price 13000
+    }
+
+    remedy "Hot Rowan Jelly" {
+        kind "slow-draught"
+        heals 4030
+    }
+
+    item "Coal-Ash Antidote" {
+        rarity "common"
+        kind "consumable"
+        buy-price 64000
+        sell-price 16000
+    }
+
+    remedy "Coal-Ash Antidote" {
+        kind "antidote"
+    }
+
+    item "Snow-Glare Wash" {
+        rarity "uncommon"
+        kind "consumable"
+        buy-price 71000
+        sell-price 17750
+    }
+
+    remedy "Snow-Glare Wash" {
+        kind "tonic"
+    }
+
+    item "Cart Rope Net" {
+        rarity "common"
+        kind "consumable"
+        buy-price 41000
+        sell-price 10250
+    }
+
+    remedy "Cart Rope Net" {
+        kind "net"
+    }
+
+    item "Coke Smoke Pot" {
+        rarity "common"
+        kind "consumable"
+        buy-price 58000
+        sell-price 14500
+    }
+
+    remedy "Coke Smoke Pot" {
+        kind "smoke-pot"
+    }
+
+}
+
+battle {
+    item "coal-tar-dressing" ability="bind-wound" mirrors-item="Coal-Tar Dressing"
+    item "hot-rowan-jelly" ability="drink-slow-draught" mirrors-item="Hot Rowan Jelly"
+    item "coal-ash-antidote" ability="drink-antidote" mirrors-item="Coal-Ash Antidote"
+    item "snow-glare-wash" ability="drink-tonic" mirrors-item="Snow-Glare Wash"
+    item "cart-rope-net" ability="throw-net" mirrors-item="Cart Rope Net"
+    item "coke-smoke-pot" ability="throw-smoke" mirrors-item="Coke Smoke Pot"
+}

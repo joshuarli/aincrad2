@@ -1,0 +1,283 @@
+pack "world"
+
+// Imported from content cards.
+
+// The plain of frost-heaved gravel, creeping willow and drifted snow that runs out from the foot of the dome to the rim of the floor, crossed by the Tail Road between banded poles from the Stair House to the Weir. Three stone Horn Posts stand a half mile apart along the road, each with a horn on a hook and a lamp lit at dusk, and in the damp hollows between the willow the pale spike of the bistort stands out of the snow.
+location "The Foot" {
+    kind "field"
+    safe #false
+    level-min 64
+    level-max 65
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "The Foot"
+}
+
+// The spoil tips of the Shelf, mounds of crushed granite the carts have tipped from the crests for as long as the workings have run, with the rock cuts of the ore rails between them. The best-drained ground on the floor, matted red with cranberry, it is held by the wolves along the crests and strafed by the wyverns in the sun, and the carts on the rails never stop.
+location "Tip Ground" {
+    kind "field"
+    safe #false
+    level-min 64
+    level-max 65
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "Tip Ground"
+}
+
+// The granite face above Shaftfoot, a stair of shelves two carts wide with a fall on one side and the rock on the other, on which the wyverns hatch. The shelves are streaked white with droppings and strewn with the gravel of crushed quartz, and the hounds wait in the scree at the foot of the face for whatever falls.
+location "Whelp Ledges" {
+    kind "field"
+    safe #false
+    level-min 64
+    level-max 65
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "Whelp Ledges"
+}
+
+// The coal country on the northern flank of the dome, a collar of dark shale and sandstone with a seam of coal in it as thick as a door. Crosscuts and old portals open into the hill along the whole of it, each with a wet scree below it and a smell of damp in its mouth, and the bears winter in the worked-out adits.
+location "Black Measures" {
+    kind "field"
+    safe #false
+    level-min 64
+    level-max 65
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "Black Measures"
+}
+
+// The open pits along the Lode, where the iron-stained quartz stands in vugs in the white wall of every cutting and the stone-eaters have hollowed them. The Snowfield lies above the rim of the highest pit, blue and without a footprint, and in the floor of the deepest the Great Vug opens, the cavern the first miners broke into, where the Incline goes down into the Deep Level.
+location "Lode Cuttings" {
+    kind "field"
+    safe #false
+    level-min 64
+    level-max 65
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "Lode Cuttings"
+}
+
+// A shelf of rock on the Cliff with the vein opening behind it, where the gallery floored with white grit comes out into the air and the dragon passes its meal. The stone of the ledge is broken and pale with grit, a rail of iron runs along its lip, and the cloud lies below; the stair up begins behind the Mouth.
+location "Vein Mouth" {
+    kind "boss"
+    safe #false
+    level-min 65
+    level-max 65
+    inn-price 0
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+}
+
+// The lowest drift of the old mine, where the springs of the floor above break out through the roof and the old pumpmen laid iron gratings over knee-deep warm water. The steam off it is the colour of milk, the Rust Lice work at the iron of the gratings, and many of the drifts are blind.
+location "Pump Level" {
+    kind "labyrinth"
+    safe #false
+    level-min 64
+    level-max 65
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "Pump Level"
+}
+
+// The worked-out chambers above the drift, a stair of ladders and landings through rooms that were once ore, with the hermits and anglers in the vugs of the walls and the Vug Bear after them. At every junction the old shift-masters cut a mark in the rock.
+location "Old Stopes" {
+    kind "labyrinth"
+    safe #false
+    level-min 64
+    level-max 65
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "Old Stopes"
+}
+
+// The last level of the mine, the Lode worked up toward the summit, with crystal standing in the walls in clusters and a draught coming down from the Vein Mouth. On the stair at the top the treads are slabs of dark basalt with a green felt of moss in the joints, and the air is warm and wet.
+location "Upper Vein" {
+    kind "labyrinth"
+    safe #false
+    level-min 64
+    level-max 65
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "Upper Vein"
+}
+
+edge "floor-55-route-0" {
+    from "Granzam"
+    to "The Foot"
+    minutes 35
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-55-route-1" {
+    from "The Foot"
+    to "Tip Ground"
+    minutes 45
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-55-route-2" {
+    from "Granzam"
+    to "Tip Ground"
+    minutes 20
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-55-route-3" {
+    from "Tip Ground"
+    to "Whelp Ledges"
+    minutes 30
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-55-route-4" {
+    from "Shaftfoot"
+    to "Whelp Ledges"
+    minutes 25
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-55-route-5" {
+    from "Black Measures"
+    to "Whelp Ledges"
+    minutes 35
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-55-route-6" {
+    from "Black Measures"
+    to "Shaftfoot"
+    minutes 30
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-55-route-7" {
+    from "Black Measures"
+    to "Lode Cuttings"
+    minutes 40
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-55-labyrinth-door" {
+    from "Lode Cuttings"
+    to "Pump Level"
+    minutes 30
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-55-level-1-stair" {
+    from "Old Stopes"
+    to "Pump Level"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+edge "floor-55-level-2-stair" {
+    from "Old Stopes"
+    to "Upper Vein"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+edge "floor-55-level-3-stair" {
+    from "Upper Vein"
+    to "Vein Mouth"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+encounter-table "The Foot" {
+    group "Snow Bear" count=1 weight=35
+    group "Ledge Whelp" count=2 weight=23
+    group "Ledge Whelp" count=3 weight=11
+    group "Spoil Wolf" count=2 weight=20
+    group "Spoil Wolf" count=3 weight=10
+}
+
+encounter-table "Tip Ground" {
+    group "Spoil Wolf" count=2 weight=20
+    group "Spoil Wolf" count=3 weight=10
+    group "Spar Wyvern" count=1 weight=25
+    group "Rail Hound" count=1 weight=16
+    group "Rail Hound" count=2 weight=8
+    group "Rust Louse" count=1 weight=13
+    group "Rust Louse" count=2 weight=6
+}
+
+encounter-table "Whelp Ledges" {
+    group "Ledge Whelp" count=2 weight=45
+    group "Spar Wyvern" count=1 weight=30
+    group "Rail Hound" count=1 weight=16
+    group "Rail Hound" count=2 weight=8
+}
+
+encounter-table "Black Measures" {
+    group "Seam Chewer" count=1 weight=23
+    group "Seam Chewer" count=2 weight=11
+    group "Adit Bear" count=1 weight=30
+    group "Rust Louse" count=1 weight=13
+    group "Rust Louse" count=2 weight=6
+    group "Spoil Wolf" count=1 weight=10
+    group "Spoil Wolf" count=2 weight=5
+}
+
+encounter-table "Lode Cuttings" {
+    group "Geode Hermit" count=1 weight=20
+    group "Geode Hermit" count=2 weight=10
+    group "Spar Angler" count=1 weight=25
+    group "Vug Bear" count=1 weight=25
+    group "Snow Bear" count=1 weight=20
+}
+
+encounter-table "Pump Level" {
+    group "Rust Louse" count=1 weight=26
+    group "Rust Louse" count=2 weight=13
+    group "Geode Hermit" count=1 weight=30
+    group "Seam Chewer" count=1 weight=20
+    group "Seam Chewer" count=2 weight=10
+}
+
+encounter-table "Old Stopes" {
+    group "Geode Hermit" count=1 weight=23
+    group "Geode Hermit" count=2 weight=11
+    group "Spar Angler" count=1 weight=30
+    group "Vug Bear" count=1 weight=35
+}
+
+encounter-table "Upper Vein" {
+    group "Spar Wyvern" count=1 weight=26
+    group "Spar Wyvern" count=2 weight=13
+    group "Geode Hermit" count=1 weight=25
+    group "Rust Louse" count=1 weight=13
+    group "Rust Louse" count=2 weight=6
+    group "Vug Bear" count=1 weight=15
+}
+

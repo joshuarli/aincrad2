@@ -1,0 +1,90 @@
+// Imported from content cards.
+// Silt Centipede. A pale centipede as long as a man, with a hundred legs, that lies in the silt of a Dry Tank with only the line of its back showing. It eats the scorpion's young, the beetles that wander into the tanks and any lizard that comes into the silt for the cool.
+
+world {
+    monster "Silt Centipede" {
+        level 72
+        col-min 232400
+        col-max 236400
+        drop "Silt Centipede Shell" chance=600 quantity=1
+        drop "Silt Centipede Claw" chance=250 quantity=1
+    }
+}
+
+battle {
+    cue "silt-centipede-line-of-back-in-the-silt"
+    cue "silt-centipede-silt-heaving-along-its-length"
+
+    // The centipede comes out of the silt in one rush, every leg raking, and goes over the fighter in a flurry.
+    ability "silt-centipede-rake-flurry" tags="melee heavy edged natural" {
+        intent "damage" "single"
+        phases startup=24 resolve=3 recovery=38
+        cost stamina=16
+        selector "enemy"
+        effect "damage" scale=2900 channel="slash" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=160
+            }
+        }
+        telegraph at=0 cue="silt-centipede-line-of-back-in-the-silt" specificity=2
+        telegraph at=12 cue="silt-centipede-silt-heaving-along-its-length" specificity=3
+        interrupt by="stagger"
+        cooldown 280
+    }
+
+    // A single pass of the front legs along whatever is nearest, with the body still half in the silt.
+    ability "silt-centipede-leg-rake" tags="melee skill edged natural" {
+        intent "damage" "single"
+        phases startup=12 resolve=2 recovery=24
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=1500 accuracy=2 channel="slash" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=48
+            }
+        }
+        telegraph at=0 cue="silt-centipede-line-of-back-in-the-silt" specificity=2
+        interrupt by="stagger"
+        cooldown 100
+    }
+
+    equipment "silt-centipede-jaws" slot="jaws" natural=#true {
+        weapon family="centipede-jaws" power=6 channel="pierce" penetration=160 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "silt-centipede-rake-flurry"
+        grants "silt-centipede-leg-rake"
+    }
+
+    equipment "silt-centipede-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 4
+            protection "pierce" 3
+            protection "blunt" 3
+        }
+    }
+
+    // The silt heaves along its whole back before it comes out, and then it is a fast flurry of rakes that bleed. Its legs are in two rows, and a cut that takes one row takes half its footing, so strike the legs from the side of the row and leave the back to the end.
+    species "silt-centipede" body="crawler" doctrine="lurk" bulk=500 tags="insect crawler ambusher" mirrors-monster="Silt Centipede" {
+        attribute "might" 15
+        attribute "agility" 16
+        attribute "endurance" 13
+        attribute "perception" 12
+        attribute "experience" 20
+        attribute "will" 9
+        gauges "blood" "stamina" "shock" "poise"
+        natural "silt-centipede-jaws"
+        natural "silt-centipede-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "silt-centipede-line-of-back-in-the-silt" "a pale line of back showing along the top of the silt"
+    term "cue" "silt-centipede-silt-heaving-along-its-length" "the silt heaving along the whole length of it"
+    term "ability" "silt-centipede-rake-flurry" "rake flurry"
+    term "ability" "silt-centipede-leg-rake" "leg rake"
+    term "equipment" "silt-centipede-jaws" "jaws"
+    term "species" "silt-centipede" "silt centipede" plural="silt centipedes"
+}

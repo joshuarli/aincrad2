@@ -1,0 +1,701 @@
+{
+  "part": "floor-64-places",
+  "cards": [
+    {
+      "card": "level",
+      "id": "valve-hall",
+      "name": "Valve Hall",
+      "floor": 64,
+      "labyrinth": "valve-hall",
+      "order": 1,
+      "level_min": 74,
+      "level_max": 75,
+      "stair_difficulty": 540,
+      "barred_by": "pleached-gate",
+      "describe": "The round room at the foot of the Fountainier's Tower, ringed with brass cocks, each with a key on a nail below it; the keys hang green with age, and the drum that the wire turns stands in the middle of the hall and is the only thing in it that moves.",
+      "ground": [
+        "narrow",
+        "dark"
+      ],
+      "encounters": [
+        {
+          "monster": "yew-whelp",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 40
+        },
+        {
+          "monster": "dead-end-weaver",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 30
+        },
+        {
+          "monster": "parterre-peacock",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 30
+        }
+      ],
+      "encounters_per_hour": 2,
+      "chests": [],
+      "holds": "The way on is the door behind the pillar of the one cock that stands turned a quarter in its seat with a thread of water at the spout, where every other key hangs on its nail."
+    },
+    {
+      "card": "level",
+      "id": "gardeners-stair",
+      "name": "Gardeners' Stair",
+      "floor": 64,
+      "labyrinth": "valve-hall",
+      "order": 2,
+      "level_min": 74,
+      "level_max": 75,
+      "stair_difficulty": 580,
+      "barred_by": null,
+      "describe": "A stair winding up round the pump shaft with a niche cut in the wall at every turn at the height of a head, and in each a fountainier's man laid on a slab with his pruning knife on the sill. The cracks of the treads are full of yew, seedlings and saplings as thick as a wrist, and the breath shows on every landing.",
+      "ground": [
+        "narrow",
+        "dark"
+      ],
+      "encounters": [
+        {
+          "monster": "bone-spider",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 50
+        },
+        {
+          "monster": "yew-whelp",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 50
+        }
+      ],
+      "encounters_per_hour": 2,
+      "chests": [],
+      "holds": "The way on is behind the one niche whose knife lies pointing at the wall, where every other knife lies with its blade up the stair."
+    },
+    {
+      "card": "level",
+      "id": "reservoir-gallery",
+      "name": "Reservoir Gallery",
+      "floor": 64,
+      "labyrinth": "valve-hall",
+      "order": 3,
+      "level_min": 74,
+      "level_max": 75,
+      "stair_difficulty": 620,
+      "barred_by": null,
+      "describe": "The ring under the dry lead tank, whose underside is its ceiling. Yew roots from the roof garden above have come through every seam and hang in curtains, and the red slime of arils trodden on lies on the floor.",
+      "ground": [
+        "dark",
+        "loose-footing"
+      ],
+      "encounters": [
+        {
+          "monster": "yew-whelp",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 40
+        },
+        {
+          "monster": "bone-spider",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 35
+        },
+        {
+          "monster": "dead-end-weaver",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 25
+        }
+      ],
+      "encounters_per_hour": 2,
+      "chests": [],
+      "holds": "The way on is the strip laid on a stone beam, where no root hangs, and it runs to the stair door."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "the-great-avenue",
+      "ground": [
+        "open",
+        "overlooked"
+      ],
+      "note": "The ride and the lawns are open to the eye from end to end and the light slants level along them, so that every walk is lit on one wall and black on the other; the gravel is limed by the water to a crust that crunches and keeps a print for an hour."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "knot-gardeners-parterre",
+      "ground": [
+        "narrow",
+        "wooded"
+      ],
+      "note": "The box scrolls have grown to a thicket the height of a man and the paths between them have closed to a stride, with a deep litter of small glossy box leaf underfoot that is slippery and smells bitter at the back of the throat."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "head-court",
+      "ground": [
+        "open",
+        "loose-footing"
+      ],
+      "note": "Flags of pale limestone, black and slick where a jet has been and dry as paper where it has not, with moss green in the cuts of the dial; nothing grows to cover a fighter in the court."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "the-statuary",
+      "ground": [
+        "heights",
+        "overlooked"
+      ],
+      "note": "Terraces of marble stand up in flights toward the rim between walls of yew, the figures giving cover that is cover for a statue, and the last terrace has no rail where the Cascade's channel goes over."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "the-maze",
+      "ground": [
+        "narrow",
+        "dark"
+      ],
+      "note": "The hedges are twice a man's height and the paths a pace wide, with a strip of roof for a sky and no wall that is not box; the light under them has been through leaves and is the colour of the inside of a pod."
+    },
+    {
+      "card": "creature-kinds",
+      "floor": 64,
+      "of": [
+        {
+          "creature": "briar-rose",
+          "kinds": [
+            "plant"
+          ]
+        },
+        {
+          "creature": "statue-ivy",
+          "kinds": [
+            "plant"
+          ]
+        },
+        {
+          "creature": "yew-guard",
+          "kinds": [
+            "plant",
+            "effigy"
+          ]
+        },
+        {
+          "creature": "parterre-peacock",
+          "kinds": [
+            "bird"
+          ]
+        },
+        {
+          "creature": "fountain-nymph",
+          "kinds": [
+            "effigy"
+          ]
+        },
+        {
+          "creature": "garden-shearman",
+          "kinds": [
+            "effigy"
+          ]
+        },
+        {
+          "creature": "dial-keeper",
+          "kinds": [
+            "effigy"
+          ]
+        },
+        {
+          "creature": "dead-end-weaver",
+          "kinds": [
+            "spider"
+          ]
+        },
+        {
+          "creature": "yew-whelp",
+          "kinds": [
+            "beast"
+          ]
+        },
+        {
+          "creature": "bone-spider",
+          "kinds": [
+            "spider"
+          ]
+        },
+        {
+          "creature": "pleached-gate",
+          "kinds": [
+            "plant"
+          ]
+        },
+        {
+          "creature": "green-peacock",
+          "kinds": [
+            "plant",
+            "effigy"
+          ]
+        }
+      ]
+    },
+    {
+      "card": "remedy",
+      "id": "limed-bast-dressing",
+      "name": "Limed Bast Dressing",
+      "floor": 64,
+      "rarity": "common",
+      "kind": "bandage",
+      "describe": "A hank of lime bast steeped in lime water from a Head's basin and wound on a cut, white and stiff as it dries. It closes a cut and stops its bleeding, and does nothing for venom or for a break.",
+      "heals": null,
+      "over_ticks": null,
+      "treats": "bleeding",
+      "gives": null,
+      "lasts_ticks": null,
+      "price": 50310,
+      "sold_by": [
+        "lodge-apothecary"
+      ],
+      "making": {
+        "craft": "tailoring",
+        "station": "loom",
+        "difficulty": 400,
+        "minutes": 45,
+        "makes_qty": 2,
+        "ingredients": [
+          {
+            "id": null,
+            "group": "greens",
+            "qty": 1
+          }
+        ],
+        "fuel": [
+          {
+            "stock": "fibre",
+            "amount": 6
+          },
+          {
+            "stock": "hide",
+            "amount": 2
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "remedy",
+      "id": "hip-syrup-draught",
+      "name": "Hip Syrup Draught",
+      "floor": 64,
+      "rarity": "common",
+      "kind": "slow-draught",
+      "describe": "The syrup of the thicket rose's hips, dressed of their hairs and boiled down, drunk warm from a cup by the chest of a person who has been mauled or fallen. It mends a body slowly, and leaves poison and open cuts to other remedies.",
+      "heals": 4660,
+      "over_ticks": 2400,
+      "treats": null,
+      "gives": null,
+      "lasts_ticks": null,
+      "price": 57720,
+      "sold_by": [
+        "lodge-apothecary"
+      ],
+      "making": {
+        "craft": "mixing",
+        "station": "kitchen",
+        "difficulty": 440,
+        "minutes": 80,
+        "makes_qty": 2,
+        "ingredients": [
+          {
+            "id": null,
+            "group": "fruit",
+            "qty": 1
+          },
+          {
+            "id": null,
+            "group": "spice",
+            "qty": 1
+          }
+        ],
+        "fuel": [
+          {
+            "stock": "bone",
+            "amount": 2
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "remedy",
+      "id": "lime-flower-antidote",
+      "name": "Lime-Flower Antidote",
+      "floor": 64,
+      "rarity": "common",
+      "kind": "antidote",
+      "describe": "Lime flower steeped long and strong, with a sprig of hyssop, and given cold to a child of the Lodge who has bitten a cup and cracked the stone, or eaten the wrong pod. It draws a poison out of the blood, and does nothing for a wound.",
+      "heals": null,
+      "over_ticks": null,
+      "treats": "poisoned",
+      "gives": null,
+      "lasts_ticks": 600,
+      "price": 85140,
+      "sold_by": [
+        "lodge-apothecary"
+      ],
+      "making": {
+        "craft": "mixing",
+        "station": "still",
+        "difficulty": 460,
+        "minutes": 60,
+        "makes_qty": 2,
+        "ingredients": [
+          {
+            "id": null,
+            "group": "spice",
+            "qty": 1
+          },
+          {
+            "id": null,
+            "group": "greens",
+            "qty": 1
+          }
+        ],
+        "fuel": [
+          {
+            "stock": "bone",
+            "amount": 1
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "remedy",
+      "id": "hyssop-tonic",
+      "name": "Hyssop Tonic",
+      "floor": 64,
+      "rarity": "common",
+      "kind": "tonic",
+      "describe": "Knot hyssop steeped in hot water and strained through bast, a cup of it handed to a gatherer who has coughed through the box litter. It clears the breath and steadies the feet for the length of a long walk.",
+      "heals": null,
+      "over_ticks": null,
+      "treats": "winded",
+      "gives": "braced",
+      "lasts_ticks": 700,
+      "price": 71920,
+      "sold_by": [
+        "lodge-apothecary"
+      ],
+      "making": {
+        "craft": "mixing",
+        "station": "kitchen",
+        "difficulty": 500,
+        "minutes": 70,
+        "makes_qty": 2,
+        "ingredients": [
+          {
+            "id": null,
+            "group": "spice",
+            "qty": 1
+          },
+          {
+            "id": null,
+            "group": "fruit",
+            "qty": 1
+          }
+        ],
+        "fuel": [
+          {
+            "stock": "bone",
+            "amount": 1
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "field-tool",
+      "id": "box-faggot-smoke-jar",
+      "name": "Box Faggot Smoke Jar",
+      "floor": 64,
+      "rarity": "common",
+      "kind": "smoke-pot",
+      "describe": "Ends of box faggot packed round a live coal in a clay jar and sealed with turf, the same stuff that the Bothy burns in its flues. It breaks when it is thrown, and the bitter smoke that comes up from it blinds anything that stands in it.",
+      "puts": "smoke-blind",
+      "lasts_ticks": 450,
+      "price": 54500,
+      "sold_by": [
+        "lodge-apothecary"
+      ],
+      "making": {
+        "craft": "mixing",
+        "station": "kitchen",
+        "difficulty": 400,
+        "minutes": 40,
+        "makes_qty": 2,
+        "ingredients": [],
+        "fuel": [
+          {
+            "stock": "fibre",
+            "amount": 5
+          }
+        ],
+        "parts": [
+          {
+            "id": "pot",
+            "qty": 1
+          }
+        ]
+      }
+    },
+    {
+      "card": "field-tool",
+      "id": "pleach-twine-net",
+      "name": "Pleach Twine Net",
+      "floor": 64,
+      "rarity": "common",
+      "kind": "net",
+      "describe": "Lime-bast twine knotted into a square and weighted at the corners with gravel from the ride. Thrown, it settles over a creature, wraps its legs and keeps them bound for a good while.",
+      "puts": "netted",
+      "lasts_ticks": 220,
+      "price": 59340,
+      "sold_by": [
+        "lodge-apothecary"
+      ],
+      "making": {
+        "craft": "tailoring",
+        "station": "loom",
+        "difficulty": 420,
+        "minutes": 60,
+        "makes_qty": 1,
+        "ingredients": [],
+        "fuel": [
+          {
+            "stock": "fibre",
+            "amount": 10
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "dwelling",
+      "id": "lodge-garden-line-peg-room",
+      "name": "Garden-Line Peg Room",
+      "floor": 64,
+      "zone": "under-gardener-s-lodge",
+      "rung": "let-room",
+      "rent_weekly": 148400,
+      "price": null,
+      "beds": 2,
+      "comfort": 2,
+      "features": [],
+      "furnish_slots": 3,
+      "describe": "A narrow room beside the tool-house with a bed against the wall where the garden-line pegs hang in rows, each wound with its cord, and a slit that looks along the barrow rack to the gate.",
+      "drawback": "The pegs are taken down and put back at every shaping and every dusk, and the lodger is wakened by cord running off a peg."
+    },
+    {
+      "card": "dwelling",
+      "id": "lodge-seed-loft-garret",
+      "name": "Seed Loft Garret",
+      "floor": 64,
+      "zone": "under-gardener-s-lodge",
+      "rung": "let-room",
+      "rent_weekly": 175100,
+      "price": null,
+      "beds": 2,
+      "comfort": 3,
+      "features": [],
+      "furnish_slots": 4,
+      "describe": "A garret under the roof of the Seed Loft, with a bed between the beams from which the seed-heads hang, each bunch tagged with a twist of coloured bast, and a smell of dry seed that never leaves the blanket.",
+      "drawback": "The seed is dried and sorted below from first light, and the lodger sleeps over the rattle of it being shaken from the heads."
+    },
+    {
+      "card": "dwelling",
+      "id": "lodge-faggot-store-room",
+      "name": "Faggot Store Room",
+      "floor": 64,
+      "zone": "under-gardener-s-lodge",
+      "rung": "let-room",
+      "rent_weekly": 229600,
+      "price": null,
+      "beds": 3,
+      "comfort": 3,
+      "features": [
+        "view"
+      ],
+      "furnish_slots": 5,
+      "describe": "A room beside the stack of box faggots that fire the Bothy's flues, with a window on the lawn before the gate and the bitter smell of the box coming through the wall.",
+      "drawback": "The faggots are carried out at dusk to the flues, and the stack is built again in the morning against the wall the lodger sleeps behind."
+    },
+    {
+      "card": "dwelling",
+      "id": "lodge-hot-wall-bench-room",
+      "name": "Hot Wall Bench Room",
+      "floor": 64,
+      "zone": "under-gardener-s-lodge",
+      "rung": "let-room",
+      "rent_weekly": 285100,
+      "price": null,
+      "beds": 3,
+      "comfort": 4,
+      "features": [
+        "bench"
+      ],
+      "furnish_slots": 5,
+      "describe": "A room on the back of the Hot Wall with a bench along the brick where the seed boxes are set to warm, and a flue behind the bed that is fired at dusk.",
+      "drawback": "The brick is warm to the hand in any month the flues are fired, and the lodger sleeps in a heat he cannot turn down."
+    },
+    {
+      "card": "dwelling",
+      "id": "lodge-tool-house-row-house",
+      "name": "Tool-House Row House",
+      "floor": 64,
+      "zone": "under-gardener-s-lodge",
+      "rung": "lease",
+      "rent_weekly": 954600,
+      "price": null,
+      "beds": 6,
+      "comfort": 3,
+      "features": [
+        "kitchen",
+        "cellar",
+        "bench"
+      ],
+      "furnish_slots": 7,
+      "describe": "A house at the end of the lodge range with a kitchen under a brick hood, a cellar cut under the tool-house for the shears' whetstones and the lent twine, and a bench along the wall where billhooks are laid out to be ground.",
+      "drawback": "The tool-house is opened at first light on the morning of the shaping and the whole parish comes through the yard for shears."
+    },
+    {
+      "card": "dwelling",
+      "id": "lodge-limestone-slab-house",
+      "name": "Limestone Slab House",
+      "floor": 64,
+      "zone": "under-gardener-s-lodge",
+      "rung": "lease",
+      "rent_weekly": 1069100,
+      "price": null,
+      "beds": 5,
+      "comfort": 3,
+      "features": [
+        "kitchen",
+        "larder",
+        "curing-rack",
+        "shopfront"
+      ],
+      "furnish_slots": 7,
+      "describe": "A house of the lodge range roofed in limestone slabs, with a shopfront on the gate side where hare and pheasant skins are sold limed and flat, a rack under the beams, and a larder cut into the back wall.",
+      "drawback": "The skins are limed in tubs of Head water at the back, and the smell of the lime hangs in the yard till noon."
+    },
+    {
+      "card": "dwelling",
+      "id": "yard-valve-knock-room",
+      "name": "Valve Knock Room",
+      "floor": 64,
+      "zone": "fountainier-s-yard",
+      "rung": "let-room",
+      "rent_weekly": 145800,
+      "price": null,
+      "beds": 2,
+      "comfort": 2,
+      "features": [],
+      "furnish_slots": 3,
+      "describe": "A room at the head of the stair that goes down to the manifold, with a plank bed and a wall through which the knock of the valves comes up, one knock for a main drawn and two for a main shut.",
+      "drawback": "The valves are turned at every hour, and the lodger learns by the knock which of the five mains is being drawn."
+    },
+    {
+      "card": "dwelling",
+      "id": "yard-lead-store-room",
+      "name": "Lead Store Room",
+      "floor": 64,
+      "zone": "fountainier-s-yard",
+      "rung": "let-room",
+      "rent_weekly": 170300,
+      "price": null,
+      "beds": 2,
+      "comfort": 3,
+      "features": [],
+      "furnish_slots": 4,
+      "describe": "A dry room beside the store where the lead sheet and pipe from the Arcades are stacked, grey to the beams, with a bed on a platform above the damp and a window on the court.",
+      "drawback": "The lead is cut and rolled in the store from first light, and the lodger leaves a mark of grey on everything he touches."
+    },
+    {
+      "card": "dwelling",
+      "id": "yard-orangery-tub-room",
+      "name": "Orangery Tub Room",
+      "floor": 64,
+      "zone": "fountainier-s-yard",
+      "rung": "let-room",
+      "rent_weekly": 240300,
+      "price": null,
+      "beds": 3,
+      "comfort": 3,
+      "features": [
+        "view"
+      ],
+      "furnish_slots": 5,
+      "describe": "A room over the arcade of the Orangery with a window on the court where a dozen tubs of bitter orange have gone to bush, and the smell of the peel in the bedding.",
+      "drawback": "The stills are lit under the arches for the attar, and the room is warm through the floor in the weeks the roses are in."
+    },
+    {
+      "card": "dwelling",
+      "id": "yard-manifold-stair-room",
+      "name": "Manifold Stair Room",
+      "floor": 64,
+      "zone": "fountainier-s-yard",
+      "rung": "let-room",
+      "rent_weekly": 277000,
+      "price": null,
+      "beds": 3,
+      "comfort": 4,
+      "features": [
+        "bench"
+      ],
+      "furnish_slots": 5,
+      "describe": "A room off the stair to the manifold with a bench worn by the lead-menders' mallets and a hook for the apron, warm from the brass cocks through the wall.",
+      "drawback": "The cocks below are tried at dusk, and the room hums with the water for a count before it is quiet."
+    },
+    {
+      "card": "dwelling",
+      "id": "yard-pipe-menders-row-house",
+      "name": "Pipe-Menders' Row House",
+      "floor": 64,
+      "zone": "fountainier-s-yard",
+      "rung": "lease",
+      "rent_weekly": 930400,
+      "price": null,
+      "beds": 6,
+      "comfort": 3,
+      "features": [
+        "kitchen",
+        "cellar",
+        "bench"
+      ],
+      "furnish_slots": 7,
+      "describe": "The house of a household of pipe-menders, with a kitchen that cooks over box faggots, a cellar cut under the yard for the perry and the phials, and a bench in the yard where lead is mended with lead.",
+      "drawback": "The solder pot is heated at the back door before light, and whoever sleeps nearest the door sleeps with the smell of hot lead."
+    },
+    {
+      "card": "dwelling",
+      "id": "yard-attar-still-court-house",
+      "name": "Attar Still Court House",
+      "floor": 64,
+      "zone": "fountainier-s-yard",
+      "rung": "lease",
+      "rent_weekly": 1000400,
+      "price": null,
+      "beds": 5,
+      "comfort": 3,
+      "features": [
+        "kitchen",
+        "larder",
+        "curing-rack"
+      ],
+      "furnish_slots": 6,
+      "describe": "A house on the court of the Orangery with a larder cut deep for the rose petals before they are stilled, a rack along the beams for drying them, and a kitchen on the faggot fire.",
+      "drawback": "The petals are laid out to dry on the rack in the weeks the roses are in, and the house smells of nothing but roses."
+    }
+  ]
+}

@@ -1,0 +1,29 @@
+pack "world"
+
+// Imported from content cards.
+// What the shops of floor 57 sell of the weapons, armor, remedies and field tools the cards bring.
+
+shelf "marten-apothecary" {
+    stock "Tallow Linen Dressing" price=36900
+    stock "Hay Flower Draught" price=44200
+    stock "Soured Whey Antidote" price=62800
+    stock "Buttermilk Climbing Tonic" price=53600
+    stock "Juniper Smoke Jar" price=40800
+    stock "Hay-Rope Throw Net" price=44200
+}
+
+shelf "marten-armorer" {
+    stock "Tawed Horn-Plate Sleeves" price=396000
+    stock "Whey-Tawed Gaiters" price=423600
+}
+
+shelf "marten-smith" {
+    stock "Three-Tine Hay-Fork" price=104400
+    stock "Iron-Tipped Goad" price=106800
+    stock "Bell-Hammer" price=109200
+    stock "Curd Knife" price=111900
+    stock "Brash Hook" price=114600
+    stock "Juniper Hatchet" price=117900
+    stock "Stack-Cutting Hay-Knife" price=121200
+}
+

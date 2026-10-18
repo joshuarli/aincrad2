@@ -1,0 +1,266 @@
+world {
+    material "Comb Guard Wax" {
+        stock "fibre"
+        worth 100
+    }
+
+    material "Cliff Bee Sting-Husk" {
+        stock "bone"
+        worth 102
+    }
+
+    material "Nurse Bee Propolis" {
+        stock "fibre"
+        worth 104
+    }
+
+    material "Pollen Bee Gold Load" {
+        stock "fibre"
+        worth 106
+    }
+
+    material "Hive Hornet Head-Shell" {
+        stock "bone"
+        worth 108
+    }
+
+    material "Beewolf Down" {
+        stock "fibre"
+        worth 110
+    }
+
+    material "Honey Bear Pelt" {
+        stock "hide"
+        worth 112
+    }
+
+    material "Collared Bear Hide" {
+        stock "hide"
+        worth 114
+    }
+
+    material "Honey Buzzard Feather" {
+        stock "fibre"
+        worth 116
+    }
+
+    material "Bone Vulture Quill" {
+        stock "fibre"
+        worth 118
+    }
+
+    material "Landing Worm Silk" {
+        stock "fibre"
+        worth 120
+    }
+
+    material "Stair Moth Wing-Dust" {
+        stock "fibre"
+        worth 122
+    }
+
+    material "Comb Guard Sting" {
+        stock "bone"
+        worth 180
+    }
+
+    material "Cliff Bee Chitin" {
+        stock "bone"
+        worth 196
+    }
+
+    material "Hive Hornet Sting" {
+        stock "bone"
+        worth 212
+    }
+
+    material "Honey Bear Claw" {
+        stock "bone"
+        worth 228
+    }
+
+    material "Collared Bear Claw" {
+        stock "bone"
+        worth 244
+    }
+
+    material "Honey Buzzard Talon" {
+        stock "bone"
+        worth 260
+    }
+
+    material "Bone Vulture Talon" {
+        stock "bone"
+        worth 276
+    }
+
+    item "Cane Stave" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "staff"
+        attack 102
+        per-plus 4
+        max-plus 6
+        durability 358
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Comb Knife" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "knife"
+        attack 102
+        per-plus 4
+        max-plus 6
+        durability 352
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Hooked Cutting Knife" {
+        rarity "uncommon"
+        kind "weapon"
+        weapon-type "billhook"
+        attack 106
+        per-plus 4
+        max-plus 9
+        durability 372
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Iron-Forked Bear Pole" {
+        rarity "uncommon"
+        kind "weapon"
+        weapon-type "spear"
+        attack 106
+        per-plus 4
+        max-plus 9
+        durability 372
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Ladder Maul" {
+        rarity "uncommon"
+        kind "weapon"
+        weapon-type "hammer"
+        attack 106
+        per-plus 4
+        max-plus 9
+        durability 372
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Waxed Goral Jerkin" {
+        rarity "common"
+        kind "armor"
+        armor-slot "torso"
+        defense 22
+        durability 420
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Gauze-Veiled Hood" {
+        rarity "common"
+        kind "armor"
+        armor-slot "head"
+        defense 12
+        durability 380
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Smokewort-Tanned Mitts" {
+        rarity "uncommon"
+        kind "armor"
+        armor-slot "arms"
+        defense 20
+        durability 410
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Cane-Ribbed Cap" {
+        rarity "uncommon"
+        kind "armor"
+        armor-slot "head"
+        defense 20
+        durability 400
+        buy-price 0
+        sell-price 0
+    }
+
+}
+
+battle {
+    equipment "cane-stave" slot="main-hand" integrity=358 encumbrance=6 tags="able-to-parry" mirrors-item="Cane Stave" {
+        weapon family="staff" power=31 channel="blunt" penetration=60 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=2
+    }
+    equipment "comb-knife" slot="main-hand" integrity=352 encumbrance=2 tags="able-to-parry" mirrors-item="Comb Knife" {
+        weapon family="knife" power=31 channel="pierce" penetration=170 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=4
+    }
+    equipment "hooked-cutting-knife" slot="main-hand" integrity=372 encumbrance=5 tags="able-to-parry" mirrors-item="Hooked Cutting Knife" {
+        weapon family="billhook" power=33 channel="slash" penetration=150 reach=0 hands=1 block=4
+        modifier stat="accuracy" kind="flat" amount=1
+    }
+    equipment "iron-forked-bear-pole" slot="main-hand" integrity=372 encumbrance=5 tags="able-to-parry" mirrors-item="Iron-Forked Bear Pole" {
+        weapon family="spear" power=32 channel="pierce" penetration=150 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=1
+    }
+    equipment "ladder-maul" slot="main-hand" integrity=372 encumbrance=6 tags="able-to-parry" mirrors-item="Ladder Maul" {
+        weapon family="hammer" power=32 channel="blunt" penetration=120 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=0
+    }
+    equipment "waxed-goral-jerkin" slot="torso" integrity=420 encumbrance=6 mirrors-item="Waxed Goral Jerkin" {
+        armor layer=1 {
+            covers "torso" 640
+            covers "arm" 300
+            protection "slash" 6
+            protection "pierce" 5
+            protection "blunt" 5
+        }
+    }
+    equipment "gauze-veiled-hood" slot="head" integrity=380 encumbrance=3 mirrors-item="Gauze-Veiled Hood" {
+        armor layer=1 {
+            covers "head" 800
+            protection "slash" 4
+            protection "pierce" 3
+            protection "blunt" 5
+        }
+    }
+    equipment "smokewort-tanned-mitts" slot="arms" integrity=410 encumbrance=4 mirrors-item="Smokewort-Tanned Mitts" {
+        armor layer=1 {
+            covers "arm" 780
+            protection "slash" 6
+            protection "pierce" 5
+            protection "blunt" 6
+        }
+    }
+    equipment "cane-ribbed-cap" slot="head" integrity=400 encumbrance=4 mirrors-item="Cane-Ribbed Cap" {
+        armor layer=2 {
+            covers "head" 820
+            protection "slash" 8
+            protection "pierce" 6
+            protection "blunt" 6
+            protection "fire" 1
+        }
+    }
+}
+
+text {
+    term "equipment" "cane-stave" "Cane Stave"
+    term "equipment" "comb-knife" "Comb Knife"
+    term "equipment" "hooked-cutting-knife" "Hooked Cutting Knife"
+    term "equipment" "iron-forked-bear-pole" "Iron-Forked Bear Pole"
+    term "equipment" "ladder-maul" "Ladder Maul"
+    term "equipment" "waxed-goral-jerkin" "Waxed Goral Jerkin"
+    term "equipment" "gauze-veiled-hood" "Gauze-Veiled Hood"
+    term "equipment" "smokewort-tanned-mitts" "Smokewort-Tanned Mitts"
+    term "equipment" "cane-ribbed-cap" "Cane-Ribbed Cap"
+}

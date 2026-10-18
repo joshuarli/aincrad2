@@ -1,0 +1,90 @@
+// Imported from content cards.
+// Rail Hound. A lean black hound tuned to the clank of the ore carts, that runs the rails of the Rail Cuttings from one stage to the next and eats the hares that lie in the lee of the cuts. It runs nowhere that has no rail.
+
+world {
+    monster "Rail Hound" {
+        level 65
+        col-min 157000
+        col-max 161400
+        drop "Rail Hound Coat" chance=600 quantity=1
+    }
+}
+
+battle {
+    cue "rail-hound-ears-tuned-to-the-clank"
+    cue "rail-hound-body-low-along-the-rail"
+    cue "rail-hound-slowing-at-the-buffer"
+    cue "rail-hound-hind-legs-planted-for-the-turn"
+
+    // The hound runs the ore rail in a straight line and bites once at whoever stands in the cutting as it passes, and the rock on either side leaves no side to step to.
+    ability "rail-hound-rail-run" tags="melee heavy pointed natural" {
+        intent "damage" "single"
+        phases startup=22 resolve=2 recovery=34
+        cost stamina=13
+        selector "enemy"
+        effect "damage" scale=2800 channel="pierce" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=60
+            }
+        }
+        telegraph at=0 cue="rail-hound-ears-tuned-to-the-clank" specificity=1
+        telegraph at=12 cue="rail-hound-body-low-along-the-rail" specificity=3
+        interrupt by="stagger"
+        cooldown 300
+    }
+
+    // At the end of its run the hound comes to the iron stop and turns slowly on its hind legs, and the jaws come round with the turn on whoever is standing at the buffer.
+    ability "rail-hound-buffer-turn" tags="melee heavy pointed natural" {
+        intent "damage" "single"
+        phases startup=30 resolve=2 recovery=44
+        cost stamina=12
+        selector "enemy"
+        effect "damage" scale=2400 channel="pierce"
+        telegraph at=0 cue="rail-hound-slowing-at-the-buffer" specificity=2
+        telegraph at=16 cue="rail-hound-hind-legs-planted-for-the-turn" specificity=3
+        interrupt by="stagger"
+        cooldown 220
+    }
+
+    equipment "rail-hound-teeth" slot="jaws" natural=#true {
+        weapon family="bite" power=5 channel="pierce" penetration=130 hands=0
+        modifier stat="accuracy" kind="flat" amount=-47
+        grants "rail-hound-rail-run"
+        grants "rail-hound-buffer-turn"
+    }
+
+    equipment "rail-hound-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 2
+            protection "pierce" 2
+            protection "blunt" 2
+        }
+    }
+
+    // In a cutting the rock stands to either side of the rails and there is no side to step to, so the fight is at the buffer, where the hound turns slowly. A cart pushed onto the rail stops it in the middle of its run.
+    species "rail-hound" body="quadruped" doctrine="mob" bulk=700 tags="quadruped skirmisher" mirrors-monster="Rail Hound" {
+        attribute "might" 12
+        attribute "agility" 19
+        attribute "endurance" 11
+        attribute "perception" 13
+        attribute "experience" 20
+        attribute "will" 8
+        gauges "blood" "stamina" "shock" "poise"
+        natural "rail-hound-teeth"
+        natural "rail-hound-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "rail-hound-ears-tuned-to-the-clank" "the ears turning to the clank of a coupling"
+    term "cue" "rail-hound-body-low-along-the-rail" "the body low and flat along the rail"
+    term "cue" "rail-hound-slowing-at-the-buffer" "the hound slowing as it nears the iron stop"
+    term "cue" "rail-hound-hind-legs-planted-for-the-turn" "the hind legs planted for the turn"
+    term "ability" "rail-hound-rail-run" "run down the rail"
+    term "ability" "rail-hound-buffer-turn" "slow turn at the buffer"
+    term "equipment" "rail-hound-teeth" "teeth"
+    term "species" "rail-hound" "rail hound" plural="rail hounds"
+}

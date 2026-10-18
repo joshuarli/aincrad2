@@ -1,0 +1,158 @@
+pack "world"
+
+// Imported from content cards.
+// More rooms, houses and shops of floor 41 that can be lived in, for a world twice the
+// size the floor's first dwellings were written for.
+
+dwelling "Earth Lodge Shelf Room" {
+    location "Ashgreen"
+    rung "let-room"
+    rent-weekly 52400
+    beds 2
+    comfort 2
+    furnish-slots 3
+    describe "A bed shelf in the wall of the Earth Lodge, the oldest house in the town, sunk to its eaves, warmed through the clay by the one hearth under the smoke-hole; the plank at the bed's foot is an old face of the Warden's board, burns written in faded white on black."
+    drawback "The hearth is raked out before light and the smoke from the hole finds the shelves nearest the roof first."
+}
+
+dwelling "Board Face Bench Room" {
+    location "Ashgreen"
+    rung "let-room"
+    rent-weekly 61300
+    beds 2
+    comfort 3
+    feature "bench"
+    furnish-slots 3
+    describe "A side room of the Earth Lodge with a bench along the wall made of two old faces of the board laid end to end, and a window on the road to the Black, where the lodger can see the Warden come out at dawn and set a new peg."
+    drawback "When a weathered face of the board is replaced the old one is carried through the room to be fitted as a bench, and the lodger is moved out for the day."
+}
+
+dwelling "Wirer's Loft" {
+    location "Ashgreen"
+    rung "let-room"
+    rent-weekly 79800
+    beds 2
+    comfort 3
+    feature "view"
+    furnish-slots 4
+    describe "A loft over the bench of the man who draws brass wire and faces the beaters, with the household brands stacked in a rack at the head of the stair and a window of horn that looks along the whole length of the Rack."
+    drawback "The wire is drawn at first light and the whole loft hums with it, and the shavings of brass lie on every sill."
+}
+
+dwelling "Belt Gate Room" {
+    location "Ashgreen"
+    rung "let-room"
+    rent-weekly 96500
+    beds 3
+    comfort 3
+    feature "bench"
+    furnish-slots 4
+    describe "The room over the gate in the Belt where the road to the Black leaves the town, with a bench built into the wall under the window and three beds on the floor, and a cresset on the sill for the evening when the Black is fired and the gate is watched through the night."
+    drawback "The gate is watched from this room through every burn week, and the lodger is asked to sit up in turn."
+}
+
+dwelling "Hump Roaster's House" {
+    location "Ashgreen"
+    rung "lease"
+    rent-weekly 598000
+    beds 6
+    comfort 4
+    feature "kitchen"
+    feature "cellar"
+    feature "curing-rack"
+    feature "bench"
+    furnish-slots 7
+    describe "A big flint house on the north length of the Belt with a spit-room under the eaves, a cellar cut in the ledge for the dried strips and a long bench in the yard where the hump is cut up, kept by the family who roasts at the autumn cull for the whole of Ashgreen."
+    drawback "The spit-room is lit for the cull in autumn and the lease stinks of fat and chip smoke for the whole of that month."
+}
+
+dwelling "Brand Bearers' House" {
+    location "Ashgreen"
+    rung "lease"
+    rent-weekly 470000
+    beds 6
+    comfort 3
+    feature "kitchen"
+    feature "curing-rack"
+    feature "bench"
+    furnish-slots 6
+    describe "A house on the Belt with a rack of bur oak poles under the roof, a bench by the hearth and a niche in the wall where a crew's brand sleeps between burns, kept by the crew that lights the fires of the Pale."
+    drawback "The crew's brand is taken out of its niche at the burn and brought back black, and for a week afterwards the house smells of it and of the people who carried it."
+}
+
+dwelling "Wallow Cot Room" {
+    location "Bluestem"
+    rung "let-room"
+    rent-weekly 48200
+    beds 2
+    comfort 2
+    furnish-slots 3
+    describe "A cot room on the dry rise with a plank bed and a stool, a hide at the window and a view of the wallow, where the herd comes down at noon and the whole town stops to see which bull leads."
+    drawback "The cows bawl at the water from first light and the calves bawl back, and sleep in the room ends with the first of them."
+}
+
+dwelling "Tallow Store Loft" {
+    location "Bluestem"
+    rung "let-room"
+    rent-weekly 57500
+    beds 2
+    comfort 2
+    feature "curing-rack"
+    furnish-slots 3
+    describe "A loft over the tallow store, where the cakes are stacked in rows on a rack of poles under the thatch, so that the room is warm in winter and the lodger sleeps in the smell of rendering; a beam over the bed holds a bundle of strips hung to dry."
+    drawback "The tallow sweats through the floor in the dry heat and the bed cloth is stiff with it by morning."
+}
+
+dwelling "Robe Shed Room" {
+    location "Bluestem"
+    rung "let-room"
+    rent-weekly 74900
+    beds 3
+    comfort 3
+    feature "bench"
+    furnish-slots 4
+    describe "A room at the end of the shed where the finished robes are hung on poles to air, three beds along a wall with the hides over the rafters, and a bench at the door where the buyers from Ashgreen turn each robe over to read its smoke."
+    drawback "The robes are taken down and counted at the end of every month, and the lodger's door is opened for the count."
+}
+
+dwelling "Soap Cutters' Room" {
+    location "Bluestem"
+    rung "let-room"
+    rent-weekly 91800
+    beds 2
+    comfort 3
+    feature "view"
+    furnish-slots 4
+    describe "A clean room over the cutting floor where the year's soap is cut on the last night of the burn and stacked to cure, with a window on the wallow and a rack of wire cutters on the wall; the cakes smell of ash and tallow for a month after."
+    drawback "The cutting is done by lamp on the last night of the burn week and the floor shakes under the bed until morning."
+}
+
+dwelling "Brain Tanners' House" {
+    location "Bluestem"
+    rung "lease"
+    rent-weekly 536000
+    beds 6
+    comfort 3
+    feature "kitchen"
+    feature "curing-rack"
+    feature "cellar"
+    feature "bench"
+    furnish-slots 6
+    describe "The house of a tanning family at the edge of the works, a kitchen where the brains are cooked into the dressing, a rack of poles for the robes, a cellar cut deep for the cold and a bench at the door where the hides are scraped."
+    drawback "The brains are cooked on the days the hides are soaked and nothing in the house goes unsmelled for a mile."
+}
+
+dwelling "Rendering Rise House" {
+    location "Bluestem"
+    rung "lease"
+    rent-weekly 422000
+    beds 6
+    comfort 3
+    feature "kitchen"
+    feature "bench"
+    feature "cellar"
+    furnish-slots 6
+    describe "A house on the low rise above the rendering ground with a kitchen on its north side where the fire is never lit in the grass season, a cellar dug into the clay for the tallow cakes and a bench along the front wall that looks across the town at the wallow."
+    drawback "The rendering fires burn on the cropped ground below and their smoke lies on the roof all the dry weeks."
+}
+

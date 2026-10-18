@@ -92,6 +92,7 @@ vendor "mishe-grocer" {
     smith #false
     stock "Flour" price=48
     stock "Salt" price=66
+    stock "Sugar" price=72
     stock "Farbank Fry Oil" price=190
     stock "Strung Table Cap" price=1500
     stock "Roast Grounds" price=520
@@ -148,6 +149,7 @@ vendor "midway-grocer" {
     smith #false
     stock "Flour" price=52
     stock "Salt" price=70
+    stock "Sugar" price=76
     stock "Farbank Fry Oil" price=210
     stock "Glade Sorrel Sets" price=6
     stock "Slab Yam Sets" price=5

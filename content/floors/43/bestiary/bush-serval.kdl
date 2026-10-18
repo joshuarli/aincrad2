@@ -1,0 +1,94 @@
+// Imported from content cards.
+// Bush Serval. A long-legged, tall-eared cat of the lawns, gold with black spots, that lies up in the tall grass where the flocks have dunged and takes gerbils, guineafowl chicks and weaver chicks. It strikes once and bounds out of reach.
+
+world {
+    monster "Bush Serval" {
+        level 49
+        col-min 87400
+        col-max 90100
+        drop "Bush Serval Pelt" chance=600 quantity=1
+        drop "Bush Serval Claw" chance=220 quantity=1
+    }
+}
+
+battle {
+    cue "bush-serval-stripe-of-silence-in-the-crickets"
+    cue "bush-serval-grass-heads-parting-in-a-line"
+    cue "bush-serval-tall-ears-laid-flat"
+    cue "bush-serval-hindquarters-gathered-under-it"
+
+    // There is no wind-up on the cat itself: the crickets stop in a stripe that moves, and then the grass opens and the spring is on the fighter.
+    ability "bush-serval-grass-spring" tags="melee heavy edged natural" {
+        intent "damage" "single"
+        phases startup=14 resolve=2 recovery=30
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=2700 accuracy=5 channel="slash" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=80
+            }
+        }
+        telegraph at=0 cue="bush-serval-stripe-of-silence-in-the-crickets" specificity=2
+        telegraph at=6 cue="bush-serval-grass-heads-parting-in-a-line" specificity=3
+        interrupt by="stagger"
+        cooldown 300
+    }
+
+    // A single claw-rake in passing, taken from the side of the fighter it had not been facing, and the cat is two bounds off before the stroke is answered.
+    ability "bush-serval-bound-and-rake" tags="melee skill edged natural" {
+        intent "damage" "single"
+        phases startup=12 resolve=2 recovery=24
+        cost stamina=12
+        selector "enemy"
+        effect "damage" scale=1500 accuracy=4 channel="slash" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=48
+            }
+        }
+        telegraph at=0 cue="bush-serval-tall-ears-laid-flat" specificity=2
+        telegraph at=5 cue="bush-serval-hindquarters-gathered-under-it" specificity=3
+        interrupt by="stagger"
+        cooldown 160
+    }
+
+    equipment "bush-serval-claws" slot="jaws" natural=#true {
+        weapon family="hut-cat-claws" power=5 channel="slash" penetration=110 hands=0
+        modifier stat="accuracy" kind="flat" amount=-46
+        grants "bush-serval-grass-spring"
+        grants "bush-serval-bound-and-rake"
+    }
+
+    equipment "bush-serval-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 1
+            protection "pierce" 1
+        }
+    }
+
+    // Nothing on the cat gives it away: the crickets in the lawn stop in a stripe that walks toward the party, and the spring follows the stripe. It leaves after every stroke, so a fighter set for a second spring faces the wrong way; it hits the weakest of the party, and its thin hide gives to anything that lands.
+    species "bush-serval" body="tailed-quadruped" doctrine="harry" bulk=400 tags="beast tailed-quadruped skirmisher" mirrors-monster="Bush Serval" {
+        attribute "might" 11
+        attribute "agility" 19
+        attribute "endurance" 9
+        attribute "perception" 17
+        attribute "experience" 20
+        attribute "will" 10
+        gauges "blood" "stamina" "shock" "poise"
+        natural "bush-serval-claws"
+        natural "bush-serval-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "bush-serval-stripe-of-silence-in-the-crickets" "a stripe of silence walking through the crickets"
+    term "cue" "bush-serval-grass-heads-parting-in-a-line" "the grass heads parting in a line"
+    term "cue" "bush-serval-tall-ears-laid-flat" "the tall ears laid flat"
+    term "cue" "bush-serval-hindquarters-gathered-under-it" "the hindquarters gathered under it"
+    term "ability" "bush-serval-grass-spring" "grass spring"
+    term "ability" "bush-serval-bound-and-rake" "bound and rake"
+    term "equipment" "bush-serval-claws" "claws"
+    term "species" "bush-serval" "bush serval" plural="bush servals"
+}

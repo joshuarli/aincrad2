@@ -1,0 +1,90 @@
+// Imported from content cards.
+// Skerry Seal. A seal the length of a man that lies in the shallows a body-length from the shingle with only its eyes above the water. It bites the ankle of whoever stands on the shore and is gone, and a wet track down the stones is the whole warning.
+
+world {
+    monster "Skerry Seal" {
+        level 67
+        col-min 181800
+        col-max 184300
+        drop "Skerry Seal Pelt" chance=600 quantity=1
+        drop "Skerry Seal Canine" chance=220 quantity=1
+    }
+}
+
+battle {
+    cue "skerry-seal-eyes-alone-above-the-water"
+    cue "skerry-seal-wet-track-on-the-stones"
+
+    // The seal comes out of the shallows at the ankle of whoever stands on the shingle, bites once and slides back, and the leg it bit is slow to take its man out of the next.
+    ability "skerry-seal-ankle-snap" tags="melee heavy pointed natural" {
+        intent "damage" "single"
+        phases startup=22 resolve=2 recovery=36
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=2600 accuracy=2 channel="pierce" {
+            on-hit {
+                effect "apply-status" "hamstrung" ticks=98
+            }
+        }
+        telegraph at=0 cue="skerry-seal-eyes-alone-above-the-water" specificity=1
+        telegraph at=10 cue="skerry-seal-wet-track-on-the-stones" specificity=3
+        interrupt by="stagger"
+        cooldown 260
+    }
+
+    // A skid up the wet stones on the belly that takes the legs of the nearest fighter from under him and carries the seal back to the water.
+    ability "skerry-seal-shingle-skid" tags="melee skill blunt natural" {
+        intent "damage" "single"
+        phases startup=10 resolve=2 recovery=22
+        cost stamina=8
+        selector "enemy"
+        effect "damage" scale=1400 channel="blunt" {
+            on-hit {
+                effect "apply-status" "off-balance" ticks=40
+            }
+        }
+        telegraph at=0 cue="skerry-seal-eyes-alone-above-the-water" specificity=1
+        interrupt by="stagger"
+        cooldown 120
+    }
+
+    equipment "skerry-seal-jaws" slot="jaws" natural=#true {
+        weapon family="pike-jaws" power=5 channel="pierce" penetration=150 hands=0
+        modifier stat="accuracy" kind="flat" amount=-48
+        grants "skerry-seal-ankle-snap"
+        grants "skerry-seal-shingle-skid"
+    }
+
+    equipment "skerry-seal-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 1
+            protection "pierce" 1
+            protection "blunt" 1
+        }
+    }
+
+    // The eyes show first and then a wet track on the stones; the bite follows and the seal slides back. Its hide is thin, so a seal that is caught on the shingle goes down to a few blows. The bite hobbles the leg, which is the reason to watch the water and not the stones.
+    species "skerry-seal" body="seal" doctrine="lurk" bulk=1100 tags="beast seal ambusher" mirrors-monster="Skerry Seal" {
+        attribute "might" 14
+        attribute "agility" 16
+        attribute "endurance" 12
+        attribute "perception" 15
+        attribute "experience" 20
+        attribute "will" 9
+        gauges "blood" "stamina" "shock" "poise"
+        natural "skerry-seal-jaws"
+        natural "skerry-seal-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "skerry-seal-eyes-alone-above-the-water" "only the eyes of the seal above the water"
+    term "cue" "skerry-seal-wet-track-on-the-stones" "a wet track down the stones that was not there a minute ago"
+    term "ability" "skerry-seal-ankle-snap" "ankle snap"
+    term "ability" "skerry-seal-shingle-skid" "shingle skid"
+    term "equipment" "skerry-seal-jaws" "jaws"
+    term "species" "skerry-seal" "skerry seal" plural="skerry seals"
+}

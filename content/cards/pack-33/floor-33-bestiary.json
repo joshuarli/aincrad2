@@ -246,7 +246,7 @@
         "attack": 0,
         "defense": 0
       },
-      "lore": "A black fly bred in the moss of the gully mouths, in clouds at dawn and dusk. No single bite matters, but the bites swell and spoil the aim of whoever the cloud settles on, and the cloud wears the stamina of him.",
+      "lore": "A black fly bred in the moss of the gully mouths, in clouds at dawn and dusk. No single bite matters, but the bites swell and spoil the aim of whoever the cloud settles on, and the cloud wears down the stamina of whoever it is on.",
       "tell": "A high steady hum under the brushing of the fronds, rising as the cloud comes down the gully, is the warning. At a gully mouth the draught carries a cloud through whatever stands in it.",
       "verbs": [
         "settled on",
@@ -3244,7 +3244,7 @@
           "from": "great-fern-leech"
         }
       ],
-      "flavor": "The black hide cut from the back of the leech that held the Pool, cured in cedar bark until it shed water like a roof and hung stiff as a shake; the leech's ring has been left off, and a collar of cedar bark is sewn at the neck."
+      "flavor": "The black hide cut from the back of the leech that held the Pool, cured in cedar bark until water ran off it and it hung stiff as a shake; the leech's ring has been left off, and a collar of cedar bark is sewn at the neck."
     }
   ]
 }

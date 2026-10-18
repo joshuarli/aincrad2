@@ -15,7 +15,7 @@ battle {
     cue "edge-eagle-one-eye-then-the-other"
     cue "edge-eagle-wings-set-still"
 
-    // The eagle comes in once and hard at the face of a fighter at the lip, and is already falling away out of reach when the blow lands.
+    // The eagle comes in once and hard at the face of a fighter at the lip, and breaks away after the blow.
     ability "edge-eagle-face-strike" tags="melee heavy pointed natural" {
         intent "damage" "single"
         phases startup=24 resolve=2 recovery=38
@@ -64,7 +64,7 @@ battle {
         }
     }
 
-    // The head turns, one eye and then the other, twice, and then it comes once at the face. The stoop is heavy and leaves a fighter dazed, and the eagle is out of reach before an answer can be made, so the answer is made to the second pass. A wing broken on it brings off the pinion whole.
+    // The head turns, one eye and then the other, twice, and then it comes once at the face. The stoop is heavy and leaves a fighter dazed, and between stoops it rakes in passing. A wing broken on it brings off the pinion whole.
     species "edge-eagle" body="bird" doctrine="harry" bulk=90 tags="bird ambusher" mirrors-monster="Edge Eagle" {
         attribute "might" 10
         attribute "agility" 19

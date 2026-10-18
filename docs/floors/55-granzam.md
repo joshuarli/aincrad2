@@ -451,3 +451,14 @@ his door for its first gate.
   book takes. The sketch's trade row says Granzam sells coal; this book reads it as a smith's coal. The Old Vug sits
   in the Great Vug at the foot of the Incline, where the sketch said only the lowest vein.
 - **Against the spine.** None.
+- **In the cards.** The ladder asks five open zones for a floor of eleven creatures, so the Tip Ground and the Rail
+  Cuttings are one zone, Tip Ground, with the rails running between its tips; the Dead Wheelpit and the Cullet Pit are
+  the hidden rooms of Tip Ground and the Foot. The Great Vug is a cavern in the floor of the deepest of the Lode
+  Cuttings, where the Old Vug sits and the first level of the mine begins. The check holds a floor boss to three
+  phases, so the Sweep is a move of the Perched phase, and the phases are Perched, Shard Breath and Stoop, with two
+  Spar Wyverns of the dragon's line coming out of the side chambers in the Stoop. A card cannot put anything on the
+  one who struck, so the Spar Wyvern's shards are its own shake of the coat, the Rust Louse's chewing is a grip that
+  disarms and a bite that cracks armour, and the Seam Chewer's flash is a move of its own; the tower's strays from
+  floor 56, the Glass Slug and the Lava Bat, are creatures of that floor and are not met in this one. The stair
+  comes from the Court of Towers, which is the name floor 54's book gives its boss room and which floor 56 reads
+  from this floor as Vein Mouth.

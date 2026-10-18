@@ -1,0 +1,92 @@
+// Imported from content cards.
+// Cutter Major. A soldier of the colony with a head as big as the rest of it, set at the edge of a road with its jaws held open the width of a gate. The head is plated, polished and hard, and the plate is the part of it the armourers of Algade want.
+
+world {
+    monster "Cutter Major" {
+        level 54
+        col-min 101400
+        col-max 104800
+        drop "Major Chitin Flake" chance=620 quantity=1
+        drop "Major Mandible" chance=220 quantity=1
+    }
+}
+
+battle {
+    cue "cutter-major-jaws-opening-to-a-gate"
+    cue "cutter-major-head-dipping-to-the-shin"
+    cue "cutter-major-jaws-set-about-a-limb"
+
+    // The jaws open to their whole width and close on whatever stands inside them, a plain big bite whose only subtlety is that it is announced.
+    ability "cutter-major-gate-spread" tags="melee heavy edged natural" {
+        intent "damage" "single"
+        phases startup=30 resolve=2 recovery=30
+        cost stamina=12
+        selector "enemy"
+        effect "damage" scale=2400 channel="slash" {
+            on-hit {
+                effect "apply-status" "off-balance" ticks=32
+            }
+        }
+        telegraph at=0 cue="cutter-major-jaws-opening-to-a-gate" specificity=3
+        interrupt by="stagger"
+        cooldown 200
+    }
+
+    // One shear at the lowest limb in reach; the jaws are shut hard through it and take a while to open again.
+    ability "cutter-major-limb-shear" tags="melee heavy edged natural" {
+        intent "damage" "single"
+        phases startup=24 resolve=3 recovery=44
+        cost stamina=16
+        selector "enemy"
+        effect "damage" scale=3300 channel="slash" {
+            on-hit {
+                effect "apply-status" "hamstrung" ticks=112
+            }
+        }
+        telegraph at=0 cue="cutter-major-head-dipping-to-the-shin" specificity=2
+        telegraph at=14 cue="cutter-major-jaws-set-about-a-limb" specificity=3
+        interrupt by="stagger"
+        cooldown 340
+    }
+
+    equipment "cutter-major-mandibles" slot="jaws" natural=#true {
+        weapon family="mandible-grind" power=6 channel="slash" penetration=260 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "cutter-major-gate-spread"
+        grants "cutter-major-limb-shear"
+    }
+
+    equipment "cutter-major-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 6
+            protection "pierce" 5
+            protection "blunt" 3
+        }
+    }
+
+    // The jaws open wide and hang open before it shears, and that spread is the warning. The shear comes at a limb, a long blow with a long recovery, and the jaws must open again before the next, which is the gap to strike into. The head carries the jaws, and a head broken down takes the jaws with it; the plate of the head comes off whole only when the head has been broken.
+    species "cutter-major" body="crawler" doctrine="mob" bulk=180 tags="insect crawler bruiser" mirrors-monster="Cutter Major" {
+        attribute "might" 18
+        attribute "agility" 11
+        attribute "endurance" 15
+        attribute "perception" 10
+        attribute "experience" 20
+        attribute "will" 12
+        gauges "blood" "stamina" "shock" "poise"
+        natural "cutter-major-mandibles"
+        natural "cutter-major-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "cutter-major-jaws-opening-to-a-gate" "the jaws opening slowly to the width of a gate"
+    term "cue" "cutter-major-head-dipping-to-the-shin" "the great head dipping toward the legs"
+    term "cue" "cutter-major-jaws-set-about-a-limb" "the open jaws set about a leg or an arm"
+    term "ability" "cutter-major-gate-spread" "gate spread"
+    term "ability" "cutter-major-limb-shear" "limb shear"
+    term "equipment" "cutter-major-mandibles" "mandibles"
+    term "species" "cutter-major" "cutter major" plural="cutter majors"
+}

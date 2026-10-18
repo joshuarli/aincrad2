@@ -1,0 +1,200 @@
+// Imported from content cards.
+// The Hired Langur, the field boss of floor 50, whose fall opens the way into its labyrinth. A langur as big as a bear, grey with a black face and long in the arm, that the Rows hired to hold the High Roofs of Cold Court against the macaques when the lofts and the chilli pots were being stripped. He wears a collar of brass bells from Lindarth, and his keeper is not there.
+
+world {
+    pattern "Roof Run" {
+    }
+
+    pattern "Whistled" {
+    }
+
+    pattern "The Keeper's Whistle" {
+    }
+
+    boss "The Hired Langur" {
+        location "Cold Court"
+        sentinel "House Crow"
+        reward "Keeper's Bell Harness"
+        recommended-power 9440
+        xp 958600
+        col 324380
+        raid-min-level 58
+        raid-min-size 1
+        phase 1 below-hp=1000 pattern="Roof Run" hp=1674
+        phase 2 below-hp=450 pattern="Whistled" hp=1370
+    }
+}
+
+battle {
+    cue "the-hired-langur-bells-ringing-on-the-next-roof"
+    cue "the-hired-langur-long-arms-spread-over-the-rear"
+    cue "the-hired-langur-bells-clashing-at-the-take-off"
+    cue "the-hired-langur-head-turning-to-the-whistle"
+    cue "the-hired-langur-weight-on-the-roof-edge"
+    cue "the-hired-langur-long-arm-swinging-at-the-nearest"
+
+    // Having run the roofs to the one over the rear of the raid, he drops on the rearmost with his whole weight.
+    ability "the-hired-langur-roof-drop" tags="melee heavy blunt natural roof-run" {
+        intent "damage" "control" "single"
+        phases startup=28 resolve=3 recovery=42
+        cost stamina=16
+        selector "enemy"
+        effect "damage" scale=3000 accuracy=2 channel="blunt" {
+            on-hit {
+                effect "apply-status" "stunned" ticks=50
+            }
+        }
+        telegraph at=0 cue="the-hired-langur-bells-ringing-on-the-next-roof" specificity=2
+        telegraph at=14 cue="the-hired-langur-long-arms-spread-over-the-rear" specificity=3
+        interrupt by="stagger"
+        cooldown 200
+    }
+
+    // A leap from roof to roof that takes a fighter on the way, with every bell on the collar clashing at once.
+    ability "the-hired-langur-bell-leap" tags="melee skill blunt natural roof-run" {
+        intent "damage" "single"
+        phases startup=12 resolve=2 recovery=24
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=1600 accuracy=2 channel="blunt" {
+            on-hit {
+                effect "apply-status" "off-balance" ticks=60
+            }
+        }
+        telegraph at=0 cue="the-hired-langur-bells-clashing-at-the-take-off" specificity=2
+        interrupt by="stagger"
+    }
+
+    // At the whistle he comes straight down from the roof to the place it was made and strikes whoever stands nearest it.
+    ability "the-hired-langur-whistle-drop" tags="melee heavy blunt natural whistled" {
+        intent "damage" "control" "single"
+        phases startup=30 resolve=3 recovery=44
+        cost stamina=18
+        selector "enemy"
+        effect "damage" scale=3300 channel="blunt" {
+            on-hit {
+                effect "apply-status" "stunned" ticks=50
+            }
+        }
+        telegraph at=0 cue="the-hired-langur-head-turning-to-the-whistle" specificity=2
+        telegraph at=15 cue="the-hired-langur-weight-on-the-roof-edge" specificity=3
+        interrupt by="stagger"
+        cooldown 200
+    }
+
+    // A swing of the long arm at whoever stands closest to the sound, in the half-breath before he goes up again.
+    ability "the-hired-langur-nearest-cuff" tags="melee skill blunt natural whistled" {
+        intent "damage" "single"
+        phases startup=12 resolve=2 recovery=24
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=1700 accuracy=2 channel="blunt" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=80
+            }
+        }
+        telegraph at=0 cue="the-hired-langur-long-arm-swinging-at-the-nearest" specificity=1
+        interrupt by="stagger"
+    }
+
+    // The drop the raid believes a whistle from a far roof will turn aside, coming down on the place the whistle was made.
+    ability "the-hired-langur-keepers-whistle-drop" tags="melee heavy blunt natural the-keepers-whistle" {
+        intent "damage" "control" "single"
+        phases startup=30 resolve=3 recovery=44
+        cost stamina=18
+        selector "enemy"
+        effect "damage" scale=3300 channel="blunt" {
+            on-hit {
+                effect "apply-status" "stunned" ticks=50
+            }
+        }
+        telegraph at=0 cue="the-hired-langur-head-turning-to-the-whistle" specificity=2
+        telegraph at=15 cue="the-hired-langur-weight-on-the-roof-edge" specificity=3
+        cooldown 200
+    }
+
+    equipment "the-hired-langur-fists" slot="jaws" natural=#true {
+        weapon family="ape-fists" power=6 channel="blunt" penetration=120 hands=0
+        modifier stat="accuracy" kind="flat" amount=-48
+        grants "the-hired-langur-roof-drop"
+        grants "the-hired-langur-bell-leap"
+        grants "the-hired-langur-whistle-drop"
+        grants "the-hired-langur-nearest-cuff"
+        grants "the-hired-langur-keepers-whistle-drop"
+    }
+
+    equipment "the-hired-langur-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 4
+            protection "pierce" 3
+            protection "blunt" 4
+        }
+    }
+
+    // He runs the roofs, and the bells on his collar ring at every leap, so a raid that listens knows which roof he is on and where he will drop. A whistle in the market brings him down to the place it was made, whoever made it. Break the collar and it comes away whole, to be carried home.
+    species "the-hired-langur" body="humanoid" doctrine="harry" bulk=1800 tags="beast humanoid boss fieldboss" {
+        attribute "might" 19
+        attribute "agility" 17
+        attribute "endurance" 16
+        attribute "perception" 17
+        attribute "experience" 20
+        attribute "will" 14
+        gauges "blood" "stamina" "shock" "poise"
+        scale "vitality" 1093
+        scale "blood" 819
+        scale "shock" 546
+        scale "poise" 546
+        natural "the-hired-langur-fists"
+        natural "the-hired-langur-hide"
+        natural "fists"
+        ability "advance"
+        ability "guard"
+    }
+
+    // Runs the High Roofs a leap at a time with every bell clashing, and drops on the rearmost of the raid from the roof above its tail.
+    doctrine "the-hired-langur-phase-1" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="the-hired-langur-roof-drop" target="highest(threat)"
+        rule do="the-hired-langur-bell-leap" target="highest(threat)"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=400 mobility=300 idle=10
+        boldness 1000
+    }
+
+    // A whistle in the market calls him straight down off the roof to the place it was made, and he strikes whoever stands nearest it, while two crows that come to any noise in Cold Court ring the one who whistled.
+    doctrine "the-hired-langur-phase-2" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="the-hired-langur-whistle-drop" target="highest(threat)"
+        rule do="the-hired-langur-nearest-cuff" target="highest(threat)"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=200 mobility=300 idle=10
+        boldness 1000
+    }
+
+    boss mirrors-boss="The Hired Langur" species="the-hired-langur" sentinel="house-crow" {
+        phase below=1000 doctrine="the-hired-langur-phase-1"
+        phase below=450 doctrine="the-hired-langur-phase-2" adds=2
+        pattern "Roof Run" tag="roof-run"
+        pattern "Whistled" tag="whistled"
+        pattern "The Keeper's Whistle" tag="the-keepers-whistle"
+        drop part="neck" item="Hired Langur's Collar"
+    }
+}
+
+text {
+    term "cue" "the-hired-langur-bells-ringing-on-the-next-roof" "the bells ringing on the next roof over"
+    term "cue" "the-hired-langur-long-arms-spread-over-the-rear" "the long arms spread over the rear rank"
+    term "cue" "the-hired-langur-bells-clashing-at-the-take-off" "the bells clashing as he takes off"
+    term "cue" "the-hired-langur-head-turning-to-the-whistle" "the head turning to a whistle in the market"
+    term "cue" "the-hired-langur-weight-on-the-roof-edge" "his weight gathered on the roof edge above the sound"
+    term "cue" "the-hired-langur-long-arm-swinging-at-the-nearest" "the long arm swinging at the nearest fighter"
+    term "ability" "the-hired-langur-roof-drop" "roof drop"
+    term "ability" "the-hired-langur-bell-leap" "bell leap"
+    term "ability" "the-hired-langur-whistle-drop" "whistle drop"
+    term "ability" "the-hired-langur-nearest-cuff" "nearest cuff"
+    term "ability" "the-hired-langur-keepers-whistle-drop" "keeper's whistle drop"
+    term "equipment" "the-hired-langur-fists" "fists"
+    term "species" "the-hired-langur" "the hired langur" plural="hired langurs"
+}

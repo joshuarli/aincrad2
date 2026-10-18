@@ -1079,7 +1079,7 @@ The Snow Pupfish	fish	32	safe-raw				Safe raw; no species-specific raw hazard be
 Fern Pith	grain	33	dangerous-unless-prepared	food-poisoned		cook-through	Raw fern pith gripes the gut and is baked through before it is eaten.
 Pig Lard	spice	33	safe-raw				Safe raw; analogue: rendered lard
 Butt Grub Bait	bait	33	safe-raw				Safe raw; analogue: grub bait
-Spray Midge Bait	bait	33	dangerous-unless-prepared	food-poisoned		cook-through	Midge larvae scooped from the spray moss carry gut germs raw, and the bait is not eaten before it is cooked.
+Spray Midge Bait	bait	33	dangerous-unless-prepared	food-poisoned		cook-through	Midge larvae from the spray moss carry gut germs raw, and the bait is not eaten before it is cooked.
 Stream Leech Bait	bait	33	dangerous-unless-prepared	food-poisoned		cook-through	Stream leech flesh is thick with the blood it drank and carries the germs of whatever it drank from, and it is cooked before it is eaten.
 Gully Crozier	greens	33	dangerous-unless-prepared	food-poisoned		boil	A raw crozier carries a bitter poison that the first water of the pot takes out, so it is boiled twice with the first water poured off.
 Yard Bracken	greens	33	poisonous-raw	violent-sickness		none	Yard bracken is the look-alike of the crozier, with a poison that survives the pot, and it sickens violently whoever swallows it, raw or boiled.
@@ -1098,20 +1098,20 @@ Table Cap	mushroom	34	dangerous-unless-prepared	food-poisoned		cook-through	Raw 
 Windfall Puffball	mushroom	34	dangerous-unless-prepared	food-poisoned		cook-through	A puffball that has begun to brown sickens the gut, and even the white and firm flesh must be cooked through before it is eaten.
 Log Oyster	mushroom	34	dangerous-unless-prepared	food-poisoned		cook-through	Raw oyster shelf leaves the stomach turned for a day, and only a cooking right through makes it safe.
 Honey Stalk	mushroom	34	dangerous-unless-prepared	violent-sickness	500	boil	Honey stalk eaten raw or half cooked sickens violently, and it is boiled and the water poured off before it is cooked again or pickled.
-Rust Tuft	mushroom	34	poisonous-raw	poisoning		none	Rust tuft is the look-alike of the honey stalk, and its poison is not softened by boiling or by pickling: it poisons whoever eats it, raw or cooked.
+Rust Tuft	mushroom	34	poisonous-raw	poisoning		none	Whatever a pot does to rust tuft, the toxin stays in it, and whoever eats it is poisoned.
 Knoll Bolete	mushroom	34	dangerous-unless-prepared	food-poisoned		cook-through	Knoll bolete is sour in the gut raw and is cooked through, in a pan or a pot, before it is eaten.
-Bloodpore	mushroom	34	poisonous-raw	violent-sickness		none	Bloodpore is the look-alike of the knoll bolete, and it sickens violently whoever eats it, raw or cooked, for no cooking takes its poison out.
+Bloodpore	mushroom	34	poisonous-raw	violent-sickness		none	Cooking does not shorten the sickness bloodpore brings: it takes a man violently within the hour, however it is dressed.
 Knoll Truffle	mushroom	34	safe-raw				Safe raw; analogue: truffle
-Knoll Earthball	mushroom	34	poisonous-raw	food-poisoned		none	Knoll earthball is the look-alike of the knoll truffle, and it gives food poisoning to whoever eats it, raw or cooked.
-Knoll Acorn	grain	34	dangerous-unless-prepared	food-poisoned		soak	Raw acorn is bitter with tannin that sickens the gut, and it is soaked in changes of water until the water runs clear.
+Knoll Earthball	mushroom	34	poisonous-raw	food-poisoned		none	Knoll earthball poisons the gut whether it is shaved raw or fried, and the boar that roots it up is the only eater it spares.
+Knoll Acorn	grain	34	dangerous-unless-prepared	food-poisoned		soak	Raw knoll acorn is thick with tannin that sours the gut; changes of water draw it out until the water stands clear.
 Moss Garlic	greens	34	safe-raw				Safe raw; analogue: wild garlic
-Moss Lily	greens	34	poisonous-raw	violent-sickness		none	Moss lily is the look-alike of moss garlic, and it sickens violently whoever eats it, raw or cooked.
+Moss Lily	greens	34	poisonous-raw	violent-sickness		none	Moss lily brings on violent sickness from the first mouthful, in a salad or a stew, and the leaf gives the cook no smell to warn him.
 Gap Raspberry	fruit	34	safe-raw				Safe raw; analogue: raspberry
 Dried Table Cap	mushroom	34	safe-raw				Safe raw; analogue: dried mushroom
 Pickers' Roast Bean	spice	34	safe-raw				Safe raw; analogue: roasted coffee bean
 Spruce Resin Lump	spice	34	safe-raw				Safe raw; analogue: spruce resin gum
 Cap Grub Bait	bait	34	safe-raw				Safe raw; analogue: grub bait
-Log Gnat Bait	bait	34	dangerous-unless-prepared	food-poisoned		cook-through	Raw gnat larvae carry gut germs from the wet punk and are not eaten uncooked.
+Log Gnat Bait	bait	34	dangerous-unless-prepared	food-poisoned		cook-through	Larvae lifted out of the wet punk bring its gut germs with them and are not eaten uncooked.
 Tea Loach	fish	34	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
 Run Minnow	fish	34	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
 Tea Carp	fish	34	dangerous-unless-prepared	food-poisoned		cook-through	Tea carp from the pools carry flukes in the flesh that only a cooking right through kills.
@@ -1263,3 +1263,61 @@ Jar Cheese	dairy	68	safe-raw				Safe raw; analogue: hard cheese
 Kid Haunch	red-meat	68	dangerous-unless-prepared	food-poisoned	400	cook-through	Raw kid carries gut germs from the folds and must be cooked through.
 Kid Fat	spice	68	safe-raw				Safe raw; analogue: rendered fat
 Brine-Washed Cheese	dairy	68	safe-raw				Safe raw; analogue: washed-rind cheese
+||||||| 0c206013
+Draw Plum	fruit	41	safe-raw				Safe raw; analogue: wild plum
+Draw Grape	fruit	41	safe-raw				Safe raw; analogue: wild grape
+Draw Moonseed	fruit	41	poisonous-raw	poisoning		none	Draw moonseed is a look-alike of the grape whose blue-black berries each hold one crescent seed that carries a poison no cooking drives out, and it poisons whoever eats it, raw or cooked.
+Husk Cherry	fruit	41	safe-raw				Safe raw; analogue: ground cherry
+Nettle Berry	fruit	41	poisonous-raw	violent-sickness		none	Nettle berry is a look-alike of the husk cherry, a yellow nightshade-kin berry that sickens violently whether it is eaten raw or cooked.
+Red Sumac	spice	41	safe-raw				Safe raw; analogue: sumac
+Compass Gum	sweet	41	safe-raw				Safe raw; analogue: resin gum (mastic type)
+Prairie Turnip	greens	41	safe-raw				Safe raw; analogue: turnip
+Sun Root	greens	41	safe-raw				Safe raw; analogue: sunchoke
+Coneflower Root	greens	41	safe-raw				Safe raw; analogue: echinacea root
+Sunflower Seed	grain	41	safe-raw				Safe raw; analogue: sunflower seed
+Milkweed Bud	greens	41	dangerous-unless-prepared	food-poisoned		boil	Raw milkweed bud holds a milky bitter that sickens the gut and must be boiled in two waters.
+Dogbane Bud	greens	41	poisonous-raw	poisoning		none	Dogbane bud is a look-alike of the milkweed bud whose bitter milk poisons whoever eats it, raw or boiled.
+Ash Morel	mushroom	41	dangerous-unless-prepared	food-poisoned		cook-through	A raw ash morel carries a gut irritant that only cooking right through drives out.
+Ash Brain	mushroom	41	poisonous-raw	violent-sickness		none	Ash brain is a look-alike of the ash morel, a false morel whose folded cap turns the gut violently whether it is eaten raw or fried.
+Bison Hump	red-meat	41	dangerous-unless-prepared	food-poisoned	400	cook-through	Uncured wild bison from the wallows carries gut germs and must be cooked through, or cured.
+Bison Tongue	red-meat	41	dangerous-unless-prepared	food-poisoned	400	cook-through	Raw bison tongue carries the gut germs of the wallow water and is boiled through before it is eaten.
+Bison Strip	red-meat	41	safe-raw				Safe raw; analogue: dried jerky
+Bison Tallow	spice	41	safe-raw				Safe raw; analogue: rendered tallow
+Cured Bison Hump	red-meat	41	safe-raw				Safe raw; analogue: cured ham
+Hopper Bait	bait	41	safe-raw				Safe raw; analogue: grasshopper
+Ash Worm Bait	bait	41	dangerous-unless-prepared	food-poisoned		cook-through	Raw worms from the burnt ground carry gut germs and ash and are not eaten uncooked.
+Blue Darter	fish	41	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Copper Shiner	fish	41	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Buff Sucker	fish	41	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Creek Catfish	fish	41	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Tank Sunfish	fish	41	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Ash Minnow	fish	41	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+The Fall Cat	fish	41	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+The Tank Bass	fish	41	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Soured Milk	dairy	43	safe-raw				Safe raw; analogue: soured milk
+Ewe Curd	dairy	43	safe-raw				Safe raw; analogue: fresh curd
+Red Sheep Mutton	red-meat	43	dangerous-unless-prepared	food-poisoned	400	cook-through	Raw mutton carries gut germs from the pens and must be cooked through.
+Sheep Tail Fat	spice	43	safe-raw				Safe raw; analogue: rendered tail fat
+Stair Honey	sweet	43	safe-raw				Safe raw; analogue: honey
+Waxfall Comb	sweet	43	safe-raw				Safe raw; analogue: honeycomb
+Gum Crumb Bait	bait	43	safe-raw				Safe raw; analogue: gum paste
+Lamp Tallow Bait	bait	43	safe-raw				Safe raw; analogue: rendered tallow
+Wasp Grub Bait	bait	43	dangerous-unless-prepared	food-poisoned		cook-through	Raw wasp grubs carry gut germs and gall rot and are not eaten uncooked.
+Coil Pod	grain	43	safe-raw				Safe raw; analogue: acacia pod
+Bead Pod	grain	43	poisonous-raw	poisoning		none	Bead pod is a look-alike of the coil pod whose beads hold a poison that no cooking spoils, and it poisons whoever eats it, raw or cooked.
+Rain Melon	fruit	43	safe-raw				Safe raw; analogue: tsamma melon
+Rain Gourd	fruit	43	poisonous-raw	violent-sickness		none	Rain gourd is a look-alike of the rain melon whose flesh sickens violently, whatever fire is put to it.
+Dung Nightshade	greens	43	dangerous-unless-prepared	food-poisoned		boil	Raw nightshade leaf holds a bitter alkaloid that upsets the gut, and it is boiled until the water is thrown off.
+Dung Apple	fruit	43	poisonous-raw	poisoning		none	Dung apple is a look-alike of the nightshade that holds a poison no cooking spoils, and it poisons whoever eats it, raw or cooked.
+Boma Cap	mushroom	43	dangerous-unless-prepared	food-poisoned		cook-through	A raw boma cap carries a gut irritant that only cooking right through drives out.
+Boma Ink	mushroom	43	poisonous-raw	violent-sickness		none	Boma ink is a look-alike of the boma cap whose poison sickens violently, whatever fire is put to it.
+Thorn Date	fruit	43	safe-raw				Safe raw; analogue: date
+Hookthorn Gum	sweet	43	safe-raw				Safe raw; analogue: acacia gum
+Foot Olive	fruit	43	dangerous-unless-prepared	food-poisoned		soak	The raw foot olive is bitter with a resin that sours the gut, and it is soaked in lye until the bitterness is gone.
+Grove Tilapia	fish	43	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Grove Pike	fish	43	dangerous-unless-prepared	food-poisoned	400	cook-through	Pike from the fever pool carry gut germs in the flesh and must be cooked through.
+Well Barb	fish	43	dangerous-unless-prepared	food-poisoned	400	soak	The tan of the well water sits in the flesh of the barb and sours the gut, so it is soaked a night in clean water before it is cooked.
+Rain Killifish	fish	43	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Rain Barb	fish	43	dangerous-unless-prepared	food-poisoned	600	cook-through	Rain barb stranded in the last water spoil in the heat and are cooked through the day they are taken.
+The Dusk Tilapia	fish	43	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+The Lamp Barb	fish	43	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)

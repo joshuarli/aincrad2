@@ -1,0 +1,93 @@
+// Imported from content cards.
+// Voussoir Scorpion. A scorpion that has dug its burrow under a fallen voussoir in the Fallen Reach and keeps the stone balanced over the hole, so that the stone tips under the first foot that stands on it. It keeps a trap it did not build, and it eats the pier beetles that wander in.
+
+world {
+    monster "Voussoir Scorpion" {
+        level 73
+        col-min 231200
+        col-max 235000
+        drop "Voussoir Scorpion Chitin" chance=600 quantity=1
+        drop "Voussoir Scorpion Sting-Barb" chance=250 quantity=1
+    }
+}
+
+battle {
+    cue "voussoir-scorpion-claws-under-the-block"
+    cue "voussoir-scorpion-block-rocking-on-its-hinge"
+    cue "voussoir-scorpion-tail-rising-from-the-hole"
+
+    // The scorpion lets the balanced block tip under a foot that stands on it, and the fighter goes in to the knee beside the hole.
+    ability "voussoir-scorpion-stone-tip" tags="melee heavy blunt natural" {
+        intent "damage" "single"
+        phases startup=26 resolve=3 recovery=40
+        cost stamina=16
+        selector "enemy"
+        effect "damage" scale=2800 channel="blunt" {
+            on-hit {
+                effect "apply-status" "bogged" ticks=144
+            }
+        }
+        telegraph at=0 cue="voussoir-scorpion-claws-under-the-block" specificity=2
+        telegraph at=13 cue="voussoir-scorpion-block-rocking-on-its-hinge" specificity=3
+        interrupt by="stagger"
+        cooldown 300
+    }
+
+    // The tail comes up out of the burrow and the sting goes into the leg held fast beside it.
+    ability "voussoir-scorpion-hole-sting" tags="melee skill pointed natural" {
+        intent "damage" "single"
+        phases startup=14 resolve=2 recovery=26
+        cost stamina=12
+        selector "enemy"
+        effect "damage" scale=1700 accuracy=2 channel="pierce" {
+            on-hit {
+                effect "apply-status" "poisoned" ticks=160
+            }
+        }
+        telegraph at=0 cue="voussoir-scorpion-tail-rising-from-the-hole" specificity=2
+        interrupt by="stagger"
+        cooldown 120
+    }
+
+    equipment "voussoir-scorpion-sting" slot="jaws" natural=#true {
+        weapon family="scorpion-sting" power=6 channel="pierce" penetration=150 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "voussoir-scorpion-stone-tip"
+        grants "voussoir-scorpion-hole-sting"
+    }
+
+    equipment "voussoir-scorpion-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 7
+            protection "pierce" 7
+            protection "blunt" 5
+            protection "fire" 1
+        }
+    }
+
+    // The block tips under the first foot that stands on it and the fighter goes in to the knee beside the scorpion and cannot step out, and then the sting comes into the leg in the hole. A fighter who never steps on the stone is not touched, and a stone struck from the side is only a stone. The sting is in the tail.
+    species "voussoir-scorpion" body="scorpion" doctrine="lurk" bulk=260 tags="scorpion ambusher" mirrors-monster="Voussoir Scorpion" {
+        attribute "might" 14
+        attribute "agility" 12
+        attribute "endurance" 14
+        attribute "perception" 16
+        attribute "experience" 20
+        attribute "will" 10
+        gauges "blood" "stamina" "shock" "poise"
+        natural "voussoir-scorpion-sting"
+        natural "voussoir-scorpion-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "voussoir-scorpion-claws-under-the-block" "the claws set under the edge of the block"
+    term "cue" "voussoir-scorpion-block-rocking-on-its-hinge" "the block rocking on the stones that hold it"
+    term "cue" "voussoir-scorpion-tail-rising-from-the-hole" "the tail rising out of the hole beside the fallen block"
+    term "ability" "voussoir-scorpion-stone-tip" "stone tip"
+    term "ability" "voussoir-scorpion-hole-sting" "hole sting"
+    term "equipment" "voussoir-scorpion-sting" "sting"
+    term "species" "voussoir-scorpion" "voussoir scorpion" plural="voussoir scorpions"
+}

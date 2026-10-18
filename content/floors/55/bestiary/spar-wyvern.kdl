@@ -1,0 +1,94 @@
+// Imported from content cards.
+// Spar Wyvern. A wyvern of the line that began on the ninth floor, grown a coat of clear crystal from the quartz it swallows as a fowl swallows grit. The coat warms it in any light, so it is quick where the sun lands on the tips and slow in the shadow of the dome.
+
+world {
+    monster "Spar Wyvern" {
+        level 65
+        col-min 158400
+        col-max 164200
+        drop "Spar Wyvern Scale" chance=550 quantity=1
+        drop "Spar Wyvern Claw" chance=250 quantity=1
+    }
+}
+
+battle {
+    cue "spar-wyvern-chest-rattling-with-quartz"
+    cue "spar-wyvern-flash-on-the-crest"
+    cue "spar-wyvern-wings-snapped-half-shut"
+
+    // The wyvern comes in low along the crest at the height of a head and takes the front rank with the foreclaws as it passes, then wheels wide for a count before it returns.
+    ability "spar-wyvern-crest-rake" tags="melee heavy pointed natural" {
+        intent "damage" "single"
+        phases startup=26 resolve=2 recovery=38
+        cost stamina=15
+        selector "enemy"
+        effect "damage" scale=2700 accuracy=2 channel="pierce" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=72
+            }
+        }
+        telegraph at=0 cue="spar-wyvern-chest-rattling-with-quartz" specificity=1
+        telegraph at=14 cue="spar-wyvern-flash-on-the-crest" specificity=3
+        interrupt by="stagger"
+        cooldown 320
+    }
+
+    // At the turn of its wheel the wyvern shakes its coat, and the chips of crystal that the shake frees fall on whoever is under it and stay in the cut.
+    ability "spar-wyvern-coat-shake" tags="melee skill pointed natural" {
+        intent "damage" "single"
+        phases startup=14 resolve=2 recovery=24
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=1500 channel="pierce" {
+            on-hit {
+                effect "apply-status" "splintered" ticks=60
+            }
+        }
+        telegraph at=0 cue="spar-wyvern-chest-rattling-with-quartz" specificity=1
+        telegraph at=8 cue="spar-wyvern-wings-snapped-half-shut" specificity=2
+        interrupt by="stagger"
+        cooldown 120
+    }
+
+    equipment "spar-wyvern-claws" slot="jaws" natural=#true {
+        weapon family="wyvern-claws" power=6 channel="pierce" penetration=190 hands=0
+        modifier stat="accuracy" kind="flat" amount=-47
+        grants "spar-wyvern-crest-rake"
+        grants "spar-wyvern-coat-shake"
+    }
+
+    equipment "spar-wyvern-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 7
+            protection "pierce" 8
+            protection "blunt" 2
+            protection "fire" 1
+        }
+    }
+
+    // A rattle in its chest, the quartz in its crop, comes a little before the shadow, and a flash on the crest where the sun is behind it means the claw is already out. The coat turns an edge or a point and gives to a blunt blow; a wing broken grounds it, and a hurt one leaves the fight.
+    species "spar-wyvern" body="dragon" doctrine="harry" bulk=2300 tags="dragon skirmisher" mirrors-monster="Spar Wyvern" {
+        attribute "might" 15
+        attribute "agility" 17
+        attribute "endurance" 14
+        attribute "perception" 15
+        attribute "experience" 20
+        attribute "will" 12
+        gauges "blood" "stamina" "shock" "poise"
+        natural "spar-wyvern-claws"
+        natural "spar-wyvern-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "spar-wyvern-chest-rattling-with-quartz" "a rattle in the chest, the quartz in the crop"
+    term "cue" "spar-wyvern-flash-on-the-crest" "a flash on the crest where the sun is behind it"
+    term "cue" "spar-wyvern-wings-snapped-half-shut" "the wings snapped half shut over the back"
+    term "ability" "spar-wyvern-crest-rake" "rake along the crest"
+    term "ability" "spar-wyvern-coat-shake" "shake of the coat"
+    term "equipment" "spar-wyvern-claws" "claws"
+    term "species" "spar-wyvern" "spar wyvern" plural="spar wyverns"
+}

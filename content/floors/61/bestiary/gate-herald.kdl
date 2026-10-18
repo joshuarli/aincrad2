@@ -1,0 +1,98 @@
+// Imported from content cards.
+// Gate Herald. A marble herald in a tabard with a long straight trumpet, on his plinth over the Gate, whose call opened the quay at first light and shut it at the last bell. He never leaves the plinth.
+
+world {
+    monster "Gate Herald" {
+        level 72
+        col-min 218500
+        col-max 222600
+        drop "Tabard Brocade Scrap" chance=600 quantity=1
+        drop "Trumpet Brass Rim" chance=220 quantity=1
+    }
+}
+
+battle {
+    cue "gate-herald-trumpet-raised-to-the-lip"
+    cue "gate-herald-chest-filled-for-the-call"
+    cue "gate-herald-tabard-heaving-for-the-third"
+    cue "gate-herald-trumpet-swept-down-the-quay"
+
+    // The call that opened the quay, blown down the line of the front rank so that it is shoved back a pace by the sound and stumbles on the stone.
+    ability "gate-herald-first-call" tags="melee heavy blunt natural" {
+        intent "damage" "single"
+        phases startup=26 resolve=3 recovery=38
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=2400 channel="blunt" {
+            on-hit {
+                effect "push" bands=1
+                effect "apply-status" "off-balance" ticks=64
+            }
+        }
+        telegraph at=0 cue="gate-herald-trumpet-raised-to-the-lip" specificity=2
+        telegraph at=13 cue="gate-herald-chest-filled-for-the-call" specificity=3
+        interrupt by="stagger"
+        cooldown 300
+    }
+
+    // The call that shut the quay at the last bell, blown the length of the line so that those at its lip are driven back toward the lake and are wet and short of breath when they stop.
+    ability "gate-herald-third-call" tags="melee area blunt natural" {
+        intent "damage" "area"
+        phases startup=24 resolve=3 recovery=36
+        cost stamina=12
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=1300 channel="blunt" {
+            on-hit {
+                effect "apply-status" "soaked" ticks=112
+                effect "apply-status" "winded" ticks=40
+            }
+        }
+        telegraph at=0 cue="gate-herald-tabard-heaving-for-the-third" specificity=2
+        telegraph at=12 cue="gate-herald-trumpet-swept-down-the-quay" specificity=3
+        interrupt by="stagger"
+        cooldown 280
+    }
+
+    equipment "gate-herald-trumpet" slot="jaws" natural=#true {
+        weapon family="drumstick" power=4 channel="blunt" penetration=60 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "gate-herald-first-call"
+        grants "gate-herald-third-call"
+    }
+
+    equipment "gate-herald-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 8
+            protection "pierce" 8
+            protection "blunt" 3
+            protection "fire" 3
+        }
+    }
+
+    // Each call shoves the front rank back a pace, off its balance, and the third call is the one that leaves a fighter wet and winded at the quay's lip. The tabard heaves once more for the third than for the first two. The horn is the head: break it and the calls are gone from him, and the horn may come away whole.
+    species "gate-herald" body="statue" doctrine="warden" bulk=2800 tags="statue guardian" mirrors-monster="Gate Herald" {
+        attribute "might" 14
+        attribute "agility" 9
+        attribute "endurance" 18
+        attribute "perception" 13
+        attribute "experience" 20
+        attribute "will" 15
+        gauges "blood" "stamina" "shock" "poise"
+        natural "gate-herald-trumpet"
+        natural "gate-herald-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "gate-herald-trumpet-raised-to-the-lip" "the long trumpet raised to the lip"
+    term "cue" "gate-herald-chest-filled-for-the-call" "the chest filled for the call"
+    term "cue" "gate-herald-tabard-heaving-for-the-third" "the tabard heaving once more than for the first two calls"
+    term "cue" "gate-herald-trumpet-swept-down-the-quay" "the trumpet swept down the length of the quay"
+    term "ability" "gate-herald-first-call" "call"
+    term "ability" "gate-herald-third-call" "closing call"
+    term "equipment" "gate-herald-trumpet" "trumpet"
+    term "species" "gate-herald" "gate herald" plural="gate heralds"
+}

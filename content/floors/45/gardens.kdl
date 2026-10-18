@@ -1,0 +1,55 @@
+pack "world"
+
+plot "The Bough-Door House" {
+    dwelling "The Bough-Door House"
+    area 3
+    soil "clay"
+}
+
+plot "The Reelers' Hall" {
+    dwelling "The Reelers' Hall"
+    area 3
+    soil "clay"
+}
+
+plot "Palebank allotment 1" {
+    location "Palebank"
+    rent 6
+    area 2
+    soil "clay"
+}
+
+plot "Palebank allotment 2" {
+    location "Palebank"
+    rent 9
+    area 2
+    soil "clay"
+}
+
+plot "Palebank allotment 3" {
+    location "Palebank"
+    rent 9
+    area 3
+    soil "clay"
+}
+
+plot "Sweetmud allotment 1" {
+    location "Sweetmud"
+    rent 6
+    area 2
+    soil "clay"
+}
+
+plot "Sweetmud allotment 2" {
+    location "Sweetmud"
+    rent 9
+    area 2
+    soil "clay"
+}
+
+plot "Sweetmud allotment 3" {
+    location "Sweetmud"
+    rent 9
+    area 3
+    soil "clay"
+}

@@ -1,0 +1,595 @@
+{
+  "part": "floor-50-country",
+  "cards": [
+    {
+      "card": "zone",
+      "id": "kite-roof",
+      "name": "Kite Roof",
+      "floor": 50,
+      "kind": "mountain",
+      "safe": false,
+      "hidden": false,
+      "level_min": 58,
+      "level_max": 59,
+      "description": "The flat roof of the highest house on the Ridge's head, a kite-maker's, with a bamboo parapet and a rope round it, reached by an outside stair and open to anyone who will climb it. Behind it the city lies white and grey and every colour of the awnings, and in front there is the sky, the cloud below and the castle's own flank going down.",
+      "connects": [
+        {
+          "to": "algade",
+          "minutes": 20
+        },
+        {
+          "to": "pepper-row",
+          "minutes": 35
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "black-kite",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 30
+        },
+        {
+          "monster": "house-crow",
+          "count_min": 3,
+          "count_max": 4,
+          "weight": 25
+        },
+        {
+          "monster": "awning-langur",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 20
+        },
+        {
+          "monster": "chilli-macaque",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 25
+        }
+      ],
+      "encounters_per_hour": 3,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "pepper-row",
+      "name": "Pepper Row",
+      "floor": 50,
+      "kind": "field",
+      "safe": false,
+      "hidden": false,
+      "level_min": 58,
+      "level_max": 59,
+      "description": "Tall narrow warehouses along the crest of the Ridge half a mile in from the Stair Gate, with a loft on every roof and courtyards between them where the spice is cleaned: pepper winnowed, chilli stripped of its stalks, ginger scraped. The air is a red and yellow dust that makes a stranger sneeze for a day, and the roofs are joined by planks.",
+      "connects": [
+        {
+          "to": "algade",
+          "minutes": 25
+        },
+        {
+          "to": "indigo-row",
+          "minutes": 30
+        },
+        {
+          "to": "lac-row",
+          "minutes": 35
+        },
+        {
+          "to": "cold-court",
+          "minutes": 55
+        },
+        {
+          "to": "kite-roof",
+          "minutes": 35
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "roof-rat",
+          "count_min": 4,
+          "count_max": 4,
+          "weight": 30
+        },
+        {
+          "monster": "house-crow",
+          "count_min": 3,
+          "count_max": 4,
+          "weight": 20
+        },
+        {
+          "monster": "chilli-macaque",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 25
+        },
+        {
+          "monster": "black-kite",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 25
+        }
+      ],
+      "encounters_per_hour": 3,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "indigo-row",
+      "name": "Indigo Row",
+      "floor": 50,
+      "kind": "field",
+      "safe": false,
+      "hidden": false,
+      "level_min": 58,
+      "level_max": 59,
+      "description": "The Row on the Right Cut nearest the Red Steps, where the vats are sunk in rows in the courtyards and the cloth goes from the vat to bamboo racks across the lanes. The water that runs in is warm and the colour of the day's dye, the awnings above the lanes are the vats' rejected cloth, and a courtyard gate is kept by a dog on a chain.",
+      "connects": [
+        {
+          "to": "pepper-row",
+          "minutes": 30
+        },
+        {
+          "to": "the-bund",
+          "minutes": 40
+        },
+        {
+          "to": "cold-court",
+          "minutes": 45
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "roof-rat",
+          "count_min": 4,
+          "count_max": 4,
+          "weight": 25
+        },
+        {
+          "monster": "awning-langur",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 25
+        },
+        {
+          "monster": "chain-dog",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 25
+        },
+        {
+          "monster": "drain-tide",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 25
+        }
+      ],
+      "encounters_per_hour": 3,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "lac-row",
+      "name": "Lac Row",
+      "floor": 50,
+      "kind": "field",
+      "safe": false,
+      "hidden": false,
+      "level_min": 58,
+      "level_max": 59,
+      "description": "The Row on the Left Cut, where stick-lac is washed in running warm water and melted over charcoal braziers to be drawn to bangles and sealing wax. It stinks of hot resin and sweet smoke, its roofs are matted with wet reed against the braziers, and the Left Cut was dug wider the last time the Row burned.",
+      "connects": [
+        {
+          "to": "pepper-row",
+          "minutes": 35
+        },
+        {
+          "to": "greenwall",
+          "minutes": 40
+        },
+        {
+          "to": "cold-court",
+          "minutes": 40
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "chain-dog",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 25
+        },
+        {
+          "monster": "pariah-dog",
+          "count_min": 4,
+          "count_max": 4,
+          "weight": 25
+        },
+        {
+          "monster": "fallen-kite",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 25
+        },
+        {
+          "monster": "drain-tide",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 25
+        }
+      ],
+      "encounters_per_hour": 3,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "the-bund",
+      "name": "The Bund",
+      "floor": 50,
+      "kind": "field",
+      "safe": false,
+      "hidden": false,
+      "level_min": 58,
+      "level_max": 59,
+      "description": "The embankment of brick-faced earth that closes the low ground to the north and west, terraced and vine-grown on its inner face above the market gardens, and boggy where the drains of the city come out at its foot. The Sluice Yard's five gates stand over the marsh at its north end, and the pepper vines run up the face in the sun.",
+      "connects": [
+        {
+          "to": "greenwall",
+          "minutes": 25
+        },
+        {
+          "to": "indigo-row",
+          "minutes": 40
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "pariah-dog",
+          "count_min": 4,
+          "count_max": 4,
+          "weight": 30
+        },
+        {
+          "monster": "mad-dog",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 20
+        },
+        {
+          "monster": "drain-tide",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 25
+        },
+        {
+          "monster": "house-crow",
+          "count_min": 3,
+          "count_max": 4,
+          "weight": 25
+        }
+      ],
+      "encounters_per_hour": 3,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "cold-court",
+      "name": "Cold Court",
+      "floor": 50,
+      "kind": "ruin",
+      "safe": false,
+      "hidden": false,
+      "level_min": 58,
+      "level_max": 59,
+      "description": "The oldest quarter, at the core, where the Ridge ends: courtyard houses with walls a body thick, whose roofs rise and lean together and are roofed over in turn with awnings till the lanes run in a dim tunnel of cloth. Lenders' Gate stands where the Long Street enters it, and beyond the gate the Weigh Lane runs between shut houses to the door of the Counting Tower.",
+      "connects": [
+        {
+          "to": "pepper-row",
+          "minutes": 55
+        },
+        {
+          "to": "indigo-row",
+          "minutes": 45
+        },
+        {
+          "to": "lac-row",
+          "minutes": 40
+        },
+        {
+          "to": "vault",
+          "minutes": 15
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "awning-langur",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 25
+        },
+        {
+          "monster": "pariah-dog",
+          "count_min": 4,
+          "count_max": 4,
+          "weight": 25
+        },
+        {
+          "monster": "mad-dog",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 20
+        },
+        {
+          "monster": "fallen-kite",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 30
+        }
+      ],
+      "encounters_per_hour": 3,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "counter-bay",
+      "name": "Counter Bay",
+      "floor": 50,
+      "kind": "boss-room",
+      "safe": false,
+      "hidden": false,
+      "level_min": 59,
+      "level_max": 59,
+      "description": "The far end of the Weighing Room behind the counter, a bay under the old cote with a hundred balances hanging from the beams over it, every beam tilted by the damp. The weighman's coat hangs on its peg at the counter, and the stair to the floor above begins at the back of the bay.",
+      "connects": [],
+      "encounters": [],
+      "encounters_per_hour": 0,
+      "inn_price": null
+    },
+    {
+      "card": "weapon",
+      "id": "neem-shod-bamboo-staff",
+      "name": "Neem-Shod Bamboo Staff",
+      "type": "staff",
+      "floor": 50,
+      "rarity": "common",
+      "power": 11,
+      "channel": "blunt",
+      "accuracy": 2,
+      "penetration": 60,
+      "durability": 346,
+      "encumbrance": 6,
+      "upgrade_cap": 5,
+      "buy_price": 73300,
+      "sell_price": 24433,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "algade-smith"
+        }
+      ],
+      "flavor": "A pole of Myujen bamboo shod at the foot in a cap of neem wood bound with a ring of brass, that a porter plants in the drain channel of a lane to take the weight of a load and swings at a dog that does not give way."
+    },
+    {
+      "card": "weapon",
+      "id": "brass-hilted-lane-sabre",
+      "name": "Brass-Hilted Lane Sabre",
+      "type": "curved-sword",
+      "floor": 50,
+      "rarity": "common",
+      "power": 11,
+      "channel": "slash",
+      "accuracy": 2,
+      "penetration": 240,
+      "durability": 354,
+      "encumbrance": 5,
+      "upgrade_cap": 5,
+      "buy_price": 75300,
+      "sell_price": 25100,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "algade-smith"
+        }
+      ],
+      "flavor": "A curved single-edged sword with a blade of Hammerpond steel and a hilt of cast brass, carried by the weighmen's guards in the Long Street and drawn most often to clear a doorway."
+    },
+    {
+      "card": "weapon",
+      "id": "porters-lane-knife",
+      "name": "Porter's Lane Knife",
+      "type": "knife",
+      "floor": 50,
+      "rarity": "common",
+      "power": 11,
+      "channel": "pierce",
+      "accuracy": 4,
+      "penetration": 170,
+      "durability": 350,
+      "encumbrance": 2,
+      "upgrade_cap": 5,
+      "buy_price": 77700,
+      "sell_price": 25900,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "algade-smith"
+        }
+      ],
+      "flavor": "A narrow knife with a spike at the back and a handle of neem, worn at the belt of every porter in the lanes, that cuts a load's cord and goes to the throat of a rat on a stair with the same turn of the wrist."
+    },
+    {
+      "card": "weapon",
+      "id": "lime-burners-hammer",
+      "name": "Lime-Burner's Hammer",
+      "type": "hammer",
+      "floor": 50,
+      "rarity": "common",
+      "power": 11,
+      "channel": "blunt",
+      "accuracy": 0,
+      "penetration": 110,
+      "durability": 360,
+      "encumbrance": 6,
+      "upgrade_cap": 5,
+      "buy_price": 80300,
+      "sell_price": 26766,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "algade-smith"
+        }
+      ],
+      "flavor": "A square-faced hammer with a head of brass-banded iron and a handle of neem, that breaks the white nodules out of the silt for the kilns and does the work again on whatever comes up behind the burner in the pit."
+    },
+    {
+      "card": "weapon",
+      "id": "weigh-beam-mace",
+      "name": "Weigh-Beam Mace",
+      "type": "mace",
+      "floor": 50,
+      "rarity": "common",
+      "power": 11,
+      "channel": "blunt",
+      "accuracy": 0,
+      "penetration": 140,
+      "durability": 366,
+      "encumbrance": 7,
+      "upgrade_cap": 5,
+      "buy_price": 82600,
+      "sell_price": 27533,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "algade-smith"
+        }
+      ],
+      "flavor": "A mace made from the end of a rotted balance beam capped in lead at the head, such as the weighmen of the Rows kept to settle an argument over a scale, and still heavy enough to settle one."
+    },
+    {
+      "card": "weapon",
+      "id": "kite-pole-spear",
+      "name": "Kite-Pole Spear",
+      "type": "spear",
+      "floor": 50,
+      "rarity": "common",
+      "power": 11,
+      "channel": "pierce",
+      "accuracy": 1,
+      "penetration": 130,
+      "durability": 358,
+      "encumbrance": 5,
+      "upgrade_cap": 5,
+      "buy_price": 85500,
+      "sell_price": 28500,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "algade-smith"
+        }
+      ],
+      "flavor": "A long bamboo pole of the kind that holds up a kite in the lofts, with a leaf head of steel lashed to the tip with lacquered cord, light enough to be swung from a roof and thrown at a bird that will not come within reach."
+    },
+    {
+      "card": "weapon",
+      "id": "loft-keepers-sling",
+      "name": "Loft-Keeper's Sling",
+      "type": "sling",
+      "floor": 50,
+      "rarity": "common",
+      "power": 11,
+      "channel": "blunt",
+      "accuracy": 3,
+      "penetration": 70,
+      "durability": 352,
+      "encumbrance": 2,
+      "upgrade_cap": 5,
+      "buy_price": 87900,
+      "sell_price": 29300,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "algade-smith"
+        }
+      ],
+      "flavor": "A sling plaited of dyed hemp with a pouch of vat-cloth, the loft-keeper's against the kite and the crow, that sends a pebble of lime over a gap of roofs and is whirled on the parapet in the half-hour before the flight."
+    },
+    {
+      "card": "weapon",
+      "id": "crane-beam-halberd",
+      "name": "Crane-Beam Halberd",
+      "type": "halberd",
+      "floor": 50,
+      "rarity": "rare",
+      "power": 12,
+      "channel": "slash",
+      "accuracy": 0,
+      "penetration": 240,
+      "durability": 372,
+      "encumbrance": 9,
+      "upgrade_cap": 5,
+      "buy_price": null,
+      "sell_price": 162800,
+      "sources": [
+        {
+          "how": "boss-reward",
+          "from": "the-long-coat"
+        }
+      ],
+      "flavor": "A halberd whose long head is a hook of black iron forged from the hoisting hook of the Counting Tower's crane beam, set on a shaft of neem as long as a lane is wide, that was used to lift sacks out of the street to the weighing room and now lifts nothing."
+    },
+    {
+      "card": "armor",
+      "id": "lacquered-leather-bracers",
+      "name": "Lacquered Leather Bracers",
+      "floor": 50,
+      "rarity": "common",
+      "slot": "arms",
+      "class": "hide",
+      "protection": {
+        "slash": 5,
+        "pierce": 4,
+        "blunt": 5,
+        "fire": 0
+      },
+      "coverage": 780,
+      "encumbrance": 4,
+      "durability": 400,
+      "buy_price": 266300,
+      "sell_price": 88766,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "algade-armorer"
+        }
+      ],
+      "flavor": "Bracers of goat leather dyed in the vat and laid with coat after coat of lac until they ring, laced up the forearm and set at the wrist with a ridge of the red lacquer, such as the armourers of Lac Row make for the front rank of the climb."
+    },
+    {
+      "card": "armor",
+      "id": "vat-dyed-goat-gaiters",
+      "name": "Vat-Dyed Goat Gaiters",
+      "floor": 50,
+      "rarity": "common",
+      "slot": "legs",
+      "class": "hide",
+      "protection": {
+        "slash": 5,
+        "pierce": 5,
+        "blunt": 5,
+        "fire": 1
+      },
+      "coverage": 800,
+      "encumbrance": 5,
+      "durability": 396,
+      "buy_price": 286300,
+      "sell_price": 95433,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "algade-armorer"
+        }
+      ],
+      "flavor": "Gaiters of goat leather dipped in the indigo vat until they are black-blue to the stitch, wrapped at the shin with flat bands of lacquered leather and laced at the side, that a porter wears up and down the stairs of the Rows and a dye-worker in the wet of the courtyards."
+    }
+  ]
+}

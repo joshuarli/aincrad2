@@ -1,0 +1,67 @@
+pack "world"
+
+// Imported from content cards.
+// The labyrinth of floor 61 as the chain of levels it is climbed by, and what the
+// ground of each of the floor's places is.
+
+labyrinth "The Petitions" {
+    entrance "floor-61-labyrinth-door"
+    level "The Petitions" stair="floor-61-level-1-stair" difficulty=540 barred-by="The Chancery Lion" {
+        describe "A hall as tall as the tower, its walls pigeonholes to the roof, each stuffed with a petition rolled and tied in tape gone brown, and ladders on rails along the walls. In a wind the whole wall sings, and one bay sings alone, a note higher than the rest."
+        holds "The way on is behind the bay that sings alone a note higher, since its holes are open at the back onto the stair."
+    }
+    level "The Ledgers" stair="floor-61-level-2-stair" difficulty=580 {
+        describe "Ledgers stacked in towers to the roof, leaning and fallen, every spine lettered with its year, in lanes too narrow for two. The room is dark but for a slit in the north wall above the stair landing, which throws one bar of light along the floor to the stair door."
+        holds "The way on is where the bar of light goes, along the floor to the stair door, and not into the lanes of ledgers on either side of it."
+    }
+    level "The Writs" stair="floor-61-level-3-stair" difficulty=620 {
+        describe "A stair that climbs through a row of round arches, one flight to an arch, like a viaduct stood on end, with a dry channel cut along the wall at hip height that was the tower's roof drain, white with dust. Red sealing wax has dripped on some of the steps and the rail."
+        holds "The way on is the stair with red wax on its steps and rail, where clerks carried sealed rolls up under tapers, and not the flights that are bare."
+    }
+}
+
+ground "Lake Gate Quay" {
+    is "open"
+    is "loose-footing"
+    note "The quay is bare marble polished to a skin by feet and slick with lake wash, so that a fighter driven back across it slides, and the water is at its lip."
+}
+
+ground "Cut Quay" {
+    is "heights"
+    is "deep-water"
+    note "The quay runs on beside the stone channel to a rail at the lip of the Sheet, with a hundred metres of air beyond the rail; a fighter pushed along it goes toward the water or the drop."
+}
+
+ground "Provost's Walk" {
+    is "wooded"
+    is "overlooked"
+    note "The Walk is a mile of marble between rows of limes with a lamp-post to every tree, and the lamps are seen from every house along it; there is cover behind a trunk and none anywhere else."
+}
+
+ground "Landing Shore" {
+    is "open"
+    is "loose-footing"
+    note "The shore is white stone with a grey vein and flakes of the Fall crunching underfoot, open to the lake on one side and the quarry on the other, with reed beds in the shallows."
+}
+
+ground "Castle Hill" {
+    is "heights"
+    is "narrow"
+    note "The Petitioners' Stair is broad white steps, each a stride deep, climbing the scarp to the Chancery, with the roof of the floor low over the crown and the air under it still."
+}
+
+ground "The Petitions" {
+    is "narrow"
+    is "overlooked"
+}
+
+ground "The Ledgers" {
+    is "dark"
+    is "narrow"
+}
+
+ground "The Writs" {
+    is "narrow"
+    is "heights"
+}
+

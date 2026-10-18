@@ -1,0 +1,90 @@
+// Imported from content cards.
+// Rust Louse. A stone-eater as big as a hound and grey as an old nail, which eats the iron-stained quartz of the Lode and goes after iron wherever it is worked: rails, tools and carts. It grips the blade that strikes it and chews at it.
+
+world {
+    monster "Rust Louse" {
+        level 65
+        col-min 157600
+        col-max 161800
+        drop "Rust Louse Chitin" chance=600 quantity=1
+        drop "Rust Louse Mandible" chance=200 quantity=1
+    }
+}
+
+battle {
+    cue "rust-louse-mandibles-spread-wide"
+    cue "rust-louse-head-lunging-at-the-edge"
+
+    // The louse takes the blade that strikes it between its mandibles and holds, and and the fighter feels it chewing at the iron as he drags back, slowed by the hold.
+    ability "rust-louse-blade-grip" tags="melee heavy pointed natural" {
+        intent "damage" "single"
+        phases startup=24 resolve=2 recovery=36
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=2500 channel="pierce" {
+            on-hit {
+                effect "apply-status" "slowed" ticks=36
+            }
+        }
+        telegraph at=0 cue="rust-louse-mandibles-spread-wide" specificity=2
+        telegraph at=12 cue="rust-louse-head-lunging-at-the-edge" specificity=3
+        interrupt by="stagger"
+        cooldown 300
+    }
+
+    // The louse goes for the iron it can reach on a man as it goes for the iron in a rail, at the buckle and the plate, and the armour is looser afterwards.
+    ability "rust-louse-iron-chew" tags="melee skill pointed natural" {
+        intent "damage" "single"
+        phases startup=12 resolve=1 recovery=22
+        cost stamina=9
+        selector "enemy"
+        effect "damage" scale=1400 channel="pierce" {
+            on-hit {
+                effect "apply-status" "armor-cracked" ticks=72
+            }
+        }
+        telegraph at=0 cue="rust-louse-mandibles-spread-wide" specificity=2
+        interrupt by="stagger"
+        cooldown 100
+    }
+
+    equipment "rust-louse-mandibles" slot="jaws" natural=#true {
+        weapon family="mandible-grind" power=5 channel="pierce" penetration=150 hands=0
+        modifier stat="accuracy" kind="flat" amount=-48
+        grants "rust-louse-blade-grip"
+        grants "rust-louse-iron-chew"
+    }
+
+    equipment "rust-louse-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 6
+            protection "pierce" 5
+            protection "blunt" 2
+        }
+    }
+
+    // Pull the blade away the moment it is gripped and the edge keeps what it has, or let the louse have a cast nail on a cord while the party strikes it with stone or wood. It goes for buckles and plate as readily as for a blade.
+    species "rust-louse" body="crawler" doctrine="lurk" bulk=650 tags="crawler ambusher" mirrors-monster="Rust Louse" {
+        attribute "might" 12
+        attribute "agility" 15
+        attribute "endurance" 13
+        attribute "perception" 14
+        attribute "experience" 20
+        attribute "will" 8
+        gauges "blood" "stamina" "shock" "poise"
+        natural "rust-louse-mandibles"
+        natural "rust-louse-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "rust-louse-mandibles-spread-wide" "the mandibles spread wide"
+    term "cue" "rust-louse-head-lunging-at-the-edge" "the head lunging at the edge of the blade"
+    term "ability" "rust-louse-blade-grip" "grip on the blade"
+    term "ability" "rust-louse-iron-chew" "chew at the iron"
+    term "equipment" "rust-louse-mandibles" "mandibles"
+    term "species" "rust-louse" "rust louse" plural="rust lice"
+}

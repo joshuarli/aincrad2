@@ -519,8 +519,12 @@ plain.
   House, kept by nobody. A game has one range of hours, so the Channel Goose is a bird of first light only, and a
   fish has one hour window and one sky: the Shift Fish takes caddis bait under an overcast between 13 and 17
   and the Stake Pike whitefish gut bait under a clear sky between 18 and 22. The compiler has no dry months for
-  a water, so none is said. The Channel Wolf is a `wolf-pack` animal, which fires only its plain snap, so its two
-  written moves are never thrown and the pack's danger is its numbers and the soaking snap. A status cannot be
+  a water, so none is said. The Channel Wolf is a `harry` animal, as floor 34's Windfall Wolf is, because the `wolf-pack`
+  doctrine fires only the family's plain snap and would leave its two written moves unthrown; each wolf lunges from the
+  water's edge and snaps at the leg as it runs past, the plain soaking snap comes after a quiet spell, and the pack's danger
+  is its numbers on the weakest fighter. The two fights with a channel between are not encoded. A struck wing does not
+  ground the Fan Eagle, which breaks off by the doctrine's own rule and gives up its feather only when the wing is broken.
+  The Wallmoss Frog is a `lurk` animal, which stays in its cushion and follows no one; it does not leave when hurt. A status cannot be
   ended by a blow to the holder, so the Stake Hound's lock and the frog's tongue end by the clock, and the
   Dam's calf is not a creature: she holds her ground and kicks whoever comes into it. The book gives no
   reinforcements, but each boss must have one phase that does: two Bar Otters come up the channel with the

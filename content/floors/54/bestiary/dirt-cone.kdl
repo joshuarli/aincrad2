@@ -1,0 +1,89 @@
+// Imported from content cards.
+// Dirt Cone. A heap of gravel the height of a man standing where the sun has uncovered a band of dirt, with a soft animal sitting in a pit of water under it, eating the dust as the pit deepens. When something steps into the open within a long throw the cone quivers, once, and spits.
+
+world {
+    monster "Dirt Cone" {
+        level 63
+        col-min 153000
+        col-max 155600
+        drop "Dirt Cone Gravel" chance=650 quantity=1
+    }
+}
+
+battle {
+    cue "dirt-cone-gravel-quivering-once"
+    cue "dirt-cone-pit-water-lifting"
+
+    // A mouthful of wet grit thrown across the band into the face of whoever stands in the open, hard enough to hurt and fine enough to blind.
+    ability "dirt-cone-wet-grit-mouthful" tags="melee heavy blunt natural" {
+        intent "damage" "single"
+        phases startup=26 resolve=2 recovery=38
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=2600 accuracy=2 channel="blunt" {
+            on-hit {
+                effect "apply-status" "dazed" ticks=144
+            }
+        }
+        telegraph at=0 cue="dirt-cone-gravel-quivering-once" specificity=2
+        telegraph at=12 cue="dirt-cone-pit-water-lifting" specificity=3
+        interrupt by="stagger"
+        cooldown 320
+    }
+
+    // A smaller spit after the first, the grit that is left in the mouth thrown at the fighter who is still wiping his eyes.
+    ability "dirt-cone-second-spit" tags="melee skill blunt natural" {
+        intent "damage" "single"
+        phases startup=12 resolve=1 recovery=22
+        cost stamina=8
+        selector "enemy"
+        effect "damage" scale=1350 accuracy=2 channel="blunt" {
+            on-hit {
+                effect "apply-status" "dazed" ticks=40
+            }
+        }
+        telegraph at=0 cue="dirt-cone-gravel-quivering-once" specificity=2
+        interrupt by="stagger"
+        cooldown 100
+    }
+
+    equipment "dirt-cone-pit-mouth" slot="jaws" natural=#true {
+        weapon family="cairn-boulders" power=4 channel="blunt" penetration=40 hands=0
+        modifier stat="accuracy" kind="flat" amount=-48
+        grants "dirt-cone-wet-grit-mouthful"
+        grants "dirt-cone-second-spit"
+    }
+
+    equipment "dirt-cone-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 2
+            protection "pierce" 2
+            protection "blunt" 3
+        }
+    }
+
+    // The cone quivers once before it spits, and the water in its pit lifts at the foot of the heap; the mouthful blinds whoever stood in the open across the band. Close inside two paces or get behind a tower and it cannot reach you, and knock the cone down and what is under it is a soft animal in a pit of water.
+    species "dirt-cone" body="burrower" doctrine="thrower" bulk=1500 tags="burrower ambusher" mirrors-monster="Dirt Cone" {
+        attribute "might" 11
+        attribute "agility" 5
+        attribute "endurance" 14
+        attribute "perception" 15
+        attribute "experience" 20
+        attribute "will" 9
+        gauges "blood" "stamina" "shock" "poise"
+        natural "dirt-cone-pit-mouth"
+        natural "dirt-cone-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "dirt-cone-gravel-quivering-once" "the heap of gravel quivering once"
+    term "cue" "dirt-cone-pit-water-lifting" "the water in the pit lifting at the foot of the heap"
+    term "ability" "dirt-cone-wet-grit-mouthful" "wet grit mouthful"
+    term "ability" "dirt-cone-second-spit" "second spit"
+    term "equipment" "dirt-cone-pit-mouth" "pit mouth"
+    term "species" "dirt-cone" "dirt cone" plural="dirt cones"
+}
