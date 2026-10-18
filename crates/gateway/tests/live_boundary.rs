@@ -1461,6 +1461,9 @@ struct O1Sample {
     bridge_reply_dispatch_capacity: usize,
     client_in_flight_peak: usize,
     client_headroom: usize,
+    client_cpu_ticks: u64,
+    client_cpu_capacity: usize,
+    available_cores: usize,
     gateway_cpu_ticks: Option<u64>,
     gateway_max_rss_kib: Option<u64>,
     clock_ticks_per_second: u64,
@@ -1477,6 +1480,7 @@ fn polling_paths_preserve_digest_at_one_and_sixteen_controllers() {
     let clock_ticks_per_second = Process::new("getconf").arg("CLK_TCK").output().unwrap();
     assert!(clock_ticks_per_second.status.success());
     let clock_ticks_per_second: u64 = String::from_utf8(clock_ticks_per_second.stdout).unwrap().trim().parse().unwrap();
+    let available_cores = std::thread::available_parallelism().expect("operating system reports available parallelism").get();
     let repetition_orders = [
         [
             PollingCase { path: PollingPath::DirectBridge, width: 1 },
@@ -1532,6 +1536,7 @@ fn polling_paths_preserve_digest_at_one_and_sixteen_controllers() {
                 .then(|| start_gateway(&gateway_binary, &socket_path));
             let gateway_cpu_start = gateway.as_ref().map(|process| process_cpu_ticks(process.process.child.id()));
             writer_process.begin_measurement();
+            let client_cpu_start = process_cpu_ticks(std::process::id());
             let started = Instant::now();
             let client_load = Arc::new(ClientLoad::default());
             let mut latencies = poll_observations(
@@ -1551,6 +1556,7 @@ fn polling_paths_preserve_digest_at_one_and_sixteen_controllers() {
                 &client_load,
             );
             let wall_millis = started.elapsed().as_millis();
+            let client_cpu_ticks = process_cpu_ticks(std::process::id()).saturating_sub(client_cpu_start);
             let gateway_cpu_ticks = gateway.as_ref().map(|process| {
                 process_cpu_ticks(process.process.child.id()).saturating_sub(gateway_cpu_start.expect("gateway CPU baseline exists"))
             });
@@ -1627,6 +1633,9 @@ fn polling_paths_preserve_digest_at_one_and_sixteen_controllers() {
                 bridge_reply_dispatch_capacity: report.bridge_reply_dispatch_capacity,
                 client_in_flight_peak,
                 client_headroom: MAX_BRIDGE_REQUESTS - client_in_flight_peak,
+                client_cpu_ticks,
+                client_cpu_capacity: case.width,
+                available_cores,
                 gateway_cpu_ticks,
                 gateway_max_rss_kib,
                 clock_ticks_per_second,
