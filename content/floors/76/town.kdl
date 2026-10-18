@@ -1,0 +1,143 @@
+pack "world"
+
+floor-life "76" {
+    weather "fog" 360
+    weather "overcast" 250
+    weather "rain" 180
+    weather "clear" 130
+    weather "wind" 80
+    weather-note "The cloud takes the sun and gives it back from every side, so that no party throws a shadow and every slot looks alike from both ends; it beads on every rock face and drips from it, a thin ceaseless rain with no sky behind it, and it thins for an hour at noon on a clear day and shuts again. The rain proper is the dry river of the floor above reaching the brink, which floods the nearest slots for a day and leaves the sand wet for a week."
+    scarce "wood"
+}
+
+location "Kamarai" {
+    kind "town"
+    safe #true
+    level-min 88
+    level-max 88
+    inn-price 43002
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+    tavern-session 660 780
+    tavern-session 1080 1200
+    tavern-session 1200 1320
+}
+
+location "Net Line" {
+    kind "village"
+    safe #true
+    level-min 88
+    level-max 88
+    inn-price 43002
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+    tavern-session 600 720
+    tavern-session 1110 1260
+}
+
+edge "floor-76-stair" {
+    from "Hypogeum Crown"
+    to "Kamarai"
+    minutes 10
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-76-net-road" {
+    from "Kamarai"
+    to "Net Line"
+    minutes 20
+    hidden #false
+    encounter-rate 0
+}
+
+town "Kamarai" {
+    tavern "The Black Kettle"
+    describe "A hearth and a copper of heath tea steeped to the colour of a pool under the lip of the Wedge, serving cavy stewed with chive, quail baked on a hot slab and wheat cooked in the tea; the back wall has a peg for every guide the cleft has lost, each hung with a bare cord."
+    house-dish "Cavy and Chive"
+    house-drink "Heath Tea"
+    kitchen-fee 8
+    market-day 4
+    grocer-lacks "Cream"
+    grocer-lacks "Butter"
+    grocer-lacks "Milk"
+}
+
+town "Net Line" {
+    tavern "The Net Bench"
+    describe "A plank bench under the last pole of the Net Line with a hollow stone of burning peat at its foot, where the net-menders eat wheat cooked in tea out of the wind and the cloud comes up over the lip and goes through the cloak."
+    house-dish "Tea Wheat"
+    house-drink "Raikora Water"
+    kitchen-fee 8
+    market-day 2
+    grocer-lacks "Cream"
+    grocer-lacks "Butter"
+    grocer-lacks "Milk"
+}
+
+vendor "kamarai-tavern" {
+    location "Kamarai"
+    smith #false
+    stock "Small Beer" price=30
+    stock "Table Wine" price=320
+    stock "Heath Tea" price=1400
+}
+
+vendor "kamarai-grocer" {
+    location "Kamarai"
+    smith #false
+    stock "Flour" price=110
+    stock "Salt" price=210
+    stock "Hoops and Hinges" price=180
+    stock "Straight Seams" price=180
+    stock "The Joiner's Rule" price=220
+    stock "The Common Pot" price=150
+    stock "Small Beer and Better" price=200
+    stock "On Keeping House" price=60
+}
+
+vendor "kamarai-smith" {
+    location "Kamarai"
+    smith #true
+}
+
+vendor "kamarai-armorer" {
+    location "Kamarai"
+    smith #false
+}
+
+vendor "kamarai-general" {
+    location "Kamarai"
+    smith #false
+    stock "Pitcher Water Draught" price=129014
+    stock "Wire Snare" price=30
+    stock "Hunting Bow" price=140
+}
+
+vendor "kamarai-apothecary" {
+    location "Kamarai"
+    smith #false
+}
+
+vendor "netline-tavern" {
+    location "Net Line"
+    smith #false
+    stock "Small Beer" price=31
+    stock "Table Wine" price=330
+    stock "Raikora Water" price=1450
+}
+
+vendor "netline-grocer" {
+    location "Net Line"
+    smith #false
+    stock "Flour" price=114
+    stock "Salt" price=216
+    stock "Hoops and Hinges" price=180
+    stock "Straight Seams" price=180
+    stock "The Joiner's Rule" price=220
+    stock "The Common Pot" price=150
+    stock "Small Beer and Better" price=200
+    stock "On Keeping House" price=60
+}

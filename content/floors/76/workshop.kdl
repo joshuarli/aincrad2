@@ -1,0 +1,250 @@
+world {
+    material "Pale Weed Root" {
+        stock "fibre"
+        worth 120
+    }
+
+    material "Red Pitcher Lid" {
+        stock "fibre"
+        worth 122
+    }
+
+    material "Maze Spider Silk" {
+        stock "fibre"
+        worth 124
+    }
+
+    material "Black Pool Silk" {
+        stock "fibre"
+        worth 126
+    }
+
+    material "Roll Frog Bladder" {
+        stock "hide"
+        worth 128
+    }
+
+    material "Black Film Scrap" {
+        stock "hide"
+        worth 130
+    }
+
+    material "Pale Cairn Stone" {
+        stock "bone"
+        worth 132
+    }
+
+    material "Pod Spine" {
+        stock "bone"
+        worth 134
+    }
+
+    material "Spiral Hair Tuft" {
+        stock "fibre"
+        worth 200
+    }
+
+    material "Red Vein Strip" {
+        stock "fibre"
+        worth 216
+    }
+
+    material "Maze Spider Fang" {
+        stock "bone"
+        worth 232
+    }
+
+    material "Water Spider Fang" {
+        stock "bone"
+        worth 248
+    }
+
+    material "Frog Rolling-Bone" {
+        stock "bone"
+        worth 264
+    }
+
+    material "Skin Rim Gum" {
+        stock "hide"
+        worth 280
+    }
+
+    material "Cement Cake" {
+        stock "bone"
+        worth 296
+    }
+
+    material "Pod Husk Plate" {
+        stock "fibre"
+        worth 312
+    }
+
+    item "Heath Pole" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "staff"
+        attack 102
+        per-plus 4
+        max-plus 6
+        durability 358
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Glass-Chip Knife" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "knife"
+        attack 102
+        per-plus 4
+        max-plus 6
+        durability 352
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Pouch Sling" {
+        rarity "uncommon"
+        kind "weapon"
+        weapon-type "sling"
+        attack 106
+        per-plus 4
+        max-plus 9
+        durability 372
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Heath Mallet" {
+        rarity "uncommon"
+        kind "weapon"
+        weapon-type "hammer"
+        attack 106
+        per-plus 4
+        max-plus 9
+        durability 372
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Heath Billhook" {
+        rarity "uncommon"
+        kind "weapon"
+        weapon-type "billhook"
+        attack 106
+        per-plus 4
+        max-plus 9
+        durability 372
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Feather-Quilted Coat" {
+        rarity "common"
+        kind "armor"
+        armor-slot "torso"
+        defense 22
+        durability 420
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Feather Hood" {
+        rarity "common"
+        kind "armor"
+        armor-slot "head"
+        defense 12
+        durability 380
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Hide-Faced Cuffs" {
+        rarity "uncommon"
+        kind "armor"
+        armor-slot "arms"
+        defense 20
+        durability 410
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Heath Hoop Round" {
+        rarity "uncommon"
+        kind "armor"
+        armor-slot "shield"
+        defense 24
+        durability 400
+        buy-price 0
+        sell-price 0
+    }
+}
+
+battle {
+    equipment "heath-pole" slot="main-hand" integrity=358 encumbrance=6 tags="able-to-parry" mirrors-item="Heath Pole" {
+        weapon family="staff" power=31 channel="blunt" penetration=60 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=2
+    }
+    equipment "glass-chip-knife" slot="main-hand" integrity=352 encumbrance=2 tags="able-to-parry" mirrors-item="Glass-Chip Knife" {
+        weapon family="knife" power=31 channel="pierce" penetration=170 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=4
+    }
+    equipment "pouch-sling" slot="main-hand" integrity=372 encumbrance=2 tags="able-to-parry" mirrors-item="Pouch Sling" {
+        weapon family="sling" power=31 channel="blunt" penetration=110 reach=1 hands=1 block=5
+        modifier stat="accuracy" kind="flat" amount=3
+    }
+    equipment "heath-mallet" slot="main-hand" integrity=372 encumbrance=6 tags="able-to-parry" mirrors-item="Heath Mallet" {
+        weapon family="hammer" power=32 channel="blunt" penetration=120 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=0
+    }
+    equipment "heath-billhook" slot="main-hand" integrity=372 encumbrance=5 tags="able-to-parry" mirrors-item="Heath Billhook" {
+        weapon family="billhook" power=33 channel="slash" penetration=150 reach=0 hands=1 block=4
+        modifier stat="accuracy" kind="flat" amount=1
+    }
+    equipment "feather-quilted-coat" slot="torso" integrity=420 encumbrance=6 mirrors-item="Feather-Quilted Coat" {
+        armor layer=1 {
+            covers "torso" 640
+            covers "arm" 300
+            protection "slash" 6
+            protection "pierce" 5
+            protection "blunt" 5
+        }
+    }
+    equipment "feather-hood" slot="head" integrity=380 encumbrance=3 mirrors-item="Feather Hood" {
+        armor layer=1 {
+            covers "head" 800
+            protection "slash" 4
+            protection "pierce" 3
+            protection "blunt" 5
+        }
+    }
+    equipment "hide-faced-cuffs" slot="arms" integrity=410 encumbrance=4 mirrors-item="Hide-Faced Cuffs" {
+        armor layer=1 {
+            covers "arm" 780
+            protection "slash" 6
+            protection "pierce" 5
+            protection "blunt" 6
+        }
+    }
+    equipment "heath-hoop-round" slot="off-hand" integrity=400 encumbrance=5 mirrors-item="Heath Hoop Round" {
+        armor layer=2 {
+            covers "arm" 400
+            covers "torso" 300
+            protection "slash" 6
+            protection "pierce" 5
+            protection "blunt" 6
+        }
+    }
+}
+
+text {
+    term "equipment" "heath-pole" "Heath Pole"
+    term "equipment" "glass-chip-knife" "Glass-Chip Knife"
+    term "equipment" "pouch-sling" "Pouch Sling"
+    term "equipment" "heath-mallet" "Heath Mallet"
+    term "equipment" "heath-billhook" "Heath Billhook"
+    term "equipment" "feather-quilted-coat" "Feather-Quilted Coat"
+    term "equipment" "feather-hood" "Feather Hood"
+    term "equipment" "hide-faced-cuffs" "Hide-Faced Cuffs"
+    term "equipment" "heath-hoop-round" "Heath Hoop Round"
+}
