@@ -1,0 +1,83 @@
+// Imported from content cards.
+// The shelf of floor 49: its remedies and its field tools, each one thing in the
+// world and one thing in a fight.
+
+world {
+    item "Wax Cape Dressing" {
+        rarity "common"
+        kind "consumable"
+        buy-price 27800
+        sell-price 6950
+    }
+
+    remedy "Wax Cape Dressing" {
+        kind "bandage"
+        condition "dressed"
+    }
+
+    item "Sick-Bed Rice Water" {
+        rarity "common"
+        kind "consumable"
+        buy-price 36400
+        sell-price 9100
+    }
+
+    remedy "Sick-Bed Rice Water" {
+        kind "slow-draught"
+        heals 3610
+    }
+
+    item "Orange Peel Antidote" {
+        rarity "common"
+        kind "consumable"
+        buy-price 45800
+        sell-price 11450
+    }
+
+    remedy "Orange Peel Antidote" {
+        kind "antidote"
+    }
+
+    item "Steeped Flush Tonic" {
+        rarity "common"
+        kind "consumable"
+        buy-price 32600
+        sell-price 8150
+    }
+
+    remedy "Steeped Flush Tonic" {
+        kind "tonic"
+    }
+
+    item "Charcoal Smudge Jar" {
+        rarity "common"
+        kind "consumable"
+        buy-price 28400
+        sell-price 7100
+    }
+
+    remedy "Charcoal Smudge Jar" {
+        kind "smoke-pot"
+    }
+
+    item "Pole Charcoal Pot" {
+        rarity "common"
+        kind "consumable"
+        buy-price 31700
+        sell-price 7925
+    }
+
+    remedy "Pole Charcoal Pot" {
+        kind "fire-flask"
+    }
+
+}
+
+battle {
+    item "wax-cape-dressing" ability="bind-wound" mirrors-item="Wax Cape Dressing"
+    item "sick-bed-rice-water" ability="drink-slow-draught" mirrors-item="Sick-Bed Rice Water"
+    item "orange-peel-antidote" ability="drink-antidote" mirrors-item="Orange Peel Antidote"
+    item "steeped-flush-tonic" ability="drink-tonic" mirrors-item="Steeped Flush Tonic"
+    item "charcoal-smudge-jar" ability="throw-smoke" mirrors-item="Charcoal Smudge Jar"
+    item "pole-charcoal-pot" ability="throw-flask" mirrors-item="Pole Charcoal Pot"
+}

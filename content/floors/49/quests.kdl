@@ -1,0 +1,8 @@
+pack "world"
+
+quest "The Tailor's Silk Mantle" {
+    location "Myujen"
+    needs "Terrace Mother's Silk Glands"
+    quantity 1
+    reward "Gland-Silk Mantle"
+}

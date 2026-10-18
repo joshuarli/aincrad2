@@ -1,0 +1,95 @@
+pack "world"
+
+plot "The Pruner's House" {
+    dwelling "The Pruner's House"
+    area 3
+    soil "loam"
+}
+
+plot "The Parapet Hall" {
+    dwelling "The Parapet Hall"
+    area 3
+    soil "loam"
+}
+
+plot "Myujen allotment 1" {
+    location "Myujen"
+    rent 6
+    area 2
+    soil "loam"
+}
+
+plot "Myujen allotment 2" {
+    location "Myujen"
+    rent 9
+    area 2
+    soil "loam"
+}
+
+plot "Myujen allotment 3" {
+    location "Myujen"
+    rent 9
+    area 3
+    soil "loam"
+}
+
+plot "Fireleaf allotment 1" {
+    location "Fireleaf"
+    rent 6
+    area 2
+    soil "loam"
+}
+
+plot "Fireleaf allotment 2" {
+    location "Fireleaf"
+    rent 9
+    area 2
+    soil "loam"
+}
+
+plot "Fireleaf allotment 3" {
+    location "Fireleaf"
+    rent 9
+    area 3
+    soil "loam"
+}
+
+item "Wall Sorrel Seed" {
+    rarity "common"
+    kind "seed"
+    buy-price 5
+    sell-price 1
+}
+
+item "Taro Sets" {
+    rarity "common"
+    kind "seed"
+    buy-price 6
+    sell-price 1
+}
+
+crop "Wall Sorrel" {
+    seed "Wall Sorrel Seed"
+    days 40
+    yield 3
+    season "spring" yield=900
+    season "summer" yield=1000
+    season "autumn" yield=800
+    season "winter" yield=300
+    hardy #true
+    thirst 3
+    blight 5
+    stray "Wall Arum" chance=120
+}
+
+crop "Step Taro" {
+    seed "Taro Sets"
+    days 65
+    yield 3
+    season "spring" yield=700
+    season "summer" yield=1000
+    season "autumn" yield=900
+    hardy #true
+    thirst 2
+    blight 4
+}

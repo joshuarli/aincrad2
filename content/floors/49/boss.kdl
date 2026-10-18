@@ -1,0 +1,296 @@
+// Imported from content cards.
+// The Cinder Cobra, lord of floor 49. A king cobra as long as a row of tea chests, coiled on the warm pans of the twelfth oven above the last banked pit of thorn charcoal, which has burned down through its own ash a hand's breadth a year. She eats snakes and nothing else, so there is no clutch and no nest in the room; in the cold weeks the hood cobras and the vipers of the Foot crawl in for the warmth and she is there.
+
+world {
+    pattern "Warm Pans" {
+    }
+
+    pattern "Hood" {
+    }
+
+    pattern "Cold Pans" {
+    }
+
+    pattern "The Third Sway" {
+    }
+
+    boss "The Cinder Cobra" {
+        location "The Twelfth Oven"
+        sentinel "Hill Pit Viper"
+        reward "Cobra-Hood Pruning Hook"
+        recommended-power 22800
+        xp 724850
+        col 772330
+        raid-min-level 57
+        raid-min-size 3
+        phase 1 below-hp=1000 pattern="Warm Pans" hp=4309
+        phase 2 below-hp=650 pattern="Hood" hp=4309
+        phase 3 below-hp=300 pattern="Cold Pans" hp=3693
+    }
+}
+
+battle {
+    cue "cinder-cobra-hood-swaying-above-the-pans"
+    cue "cinder-cobra-coil-rising-off-the-pans"
+    cue "cinder-cobra-coil-shifting-on-the-pans"
+    cue "cinder-cobra-hood-swaying-to-the-beat"
+    cue "cinder-cobra-hood-rearing-to-the-face"
+    cue "cinder-cobra-coil-uncoiling-slowly-off-the-cold-pans"
+    cue "cinder-cobra-neck-drawn-back-long-in-the-cold"
+
+    // The cobra throws the front third of her body off the warm pans in one stroke and the fangs go in where the hood was swaying.
+    ability "cinder-cobra-pan-coil-strike" tags="melee heavy pointed natural warm-pans" {
+        intent "damage" "single"
+        phases startup=28 resolve=3 recovery=42
+        cost stamina=18
+        selector "enemy"
+        effect "damage" scale=3200 accuracy=4 channel="pierce" {
+            on-hit {
+                effect "apply-status" "poisoned" ticks=216
+            }
+        }
+        telegraph at=0 cue="cinder-cobra-hood-swaying-above-the-pans" specificity=1
+        telegraph at=14 cue="cinder-cobra-coil-rising-off-the-pans" specificity=3
+        interrupt by="stagger"
+        cooldown 330
+    }
+
+    // A bite from the coil without the lift of the whole front, quick and warm, that leaves her sitting up as before.
+    ability "cinder-cobra-warm-bite" tags="melee skill pointed natural warm-pans" {
+        intent "damage" "single"
+        phases startup=10 resolve=2 recovery=24
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=1600 accuracy=4 channel="pierce" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=50
+            }
+        }
+        telegraph at=0 cue="cinder-cobra-hood-swaying-above-the-pans" specificity=1
+        interrupt by="stagger"
+        cooldown 100
+    }
+
+    // She swings the free end of her coil across the pans like a flail, and the copper rings and the ranks lose their footing.
+    ability "cinder-cobra-pan-slap" tags="melee area blunt natural warm-pans" {
+        intent "damage" "area"
+        phases startup=22 resolve=3 recovery=34
+        cost stamina=12
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=1300 channel="blunt" {
+            on-hit {
+                effect "apply-status" "off-balance" ticks=40
+            }
+        }
+        telegraph at=0 cue="cinder-cobra-coil-shifting-on-the-pans" specificity=2
+        interrupt by="stagger"
+        cooldown 280
+    }
+
+    // On the second sway of the hood she strikes, with the body risen to the height of a standing fighter's face and the fangs aimed at it.
+    ability "cinder-cobra-second-sway-strike" tags="melee heavy pointed natural hood" {
+        intent "damage" "single"
+        phases startup=20 resolve=3 recovery=40
+        cost stamina=18
+        selector "enemy"
+        effect "damage" scale=3400 accuracy=4 channel="pierce" {
+            on-hit {
+                effect "apply-status" "poisoned" ticks=216
+            }
+        }
+        telegraph at=0 cue="cinder-cobra-hood-swaying-to-the-beat" specificity=1
+        telegraph at=10 cue="cinder-cobra-hood-swaying-to-the-beat" specificity=2
+        interrupt by="stagger"
+        cooldown 320
+    }
+
+    // She rears until the hood is level with a standing fighter's eyes and lunges at them, a stroke that a crouching fighter passes under.
+    ability "cinder-cobra-face-lunge" tags="melee heavy pointed natural hood" {
+        intent "damage" "single"
+        phases startup=24 resolve=2 recovery=38
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=2800 accuracy=6 channel="pierce" {
+            on-hit {
+                effect "apply-status" "dazed" ticks=50
+            }
+        }
+        telegraph at=0 cue="cinder-cobra-hood-rearing-to-the-face" specificity=2
+        telegraph at=12 cue="cinder-cobra-hood-rearing-to-the-face" specificity=3
+        interrupt by="stagger"
+        cooldown 240
+    }
+
+    // A bite from the risen body between strikes, with the hood still spread.
+    ability "cinder-cobra-hood-bite" tags="melee skill pointed natural hood" {
+        intent "damage" "single"
+        phases startup=10 resolve=2 recovery=24
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=1700 accuracy=4 channel="pierce" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=72
+            }
+        }
+        telegraph at=0 cue="cinder-cobra-hood-swaying-to-the-beat" specificity=1
+        interrupt by="stagger"
+    }
+
+    // Slow with the cold, she draws the whole front of her body back and throws it, and the strike carries further across the oven than she has struck before.
+    ability "cinder-cobra-cold-reach-strike" tags="melee heavy pointed natural cold-pans" {
+        intent "damage" "single"
+        phases startup=34 resolve=3 recovery=44
+        cost stamina=18
+        selector "enemy"
+        effect "damage" scale=3500 accuracy=6 channel="pierce" {
+            on-hit {
+                effect "apply-status" "poisoned" ticks=216
+                effect "push" bands=1
+            }
+        }
+        telegraph at=0 cue="cinder-cobra-coil-uncoiling-slowly-off-the-cold-pans" specificity=1
+        telegraph at=14 cue="cinder-cobra-coil-uncoiling-slowly-off-the-cold-pans" specificity=2
+        telegraph at=28 cue="cinder-cobra-neck-drawn-back-long-in-the-cold" specificity=3
+        interrupt by="stagger"
+        cooldown 360
+    }
+
+    // A heavy swing of the stiff coil along the cold copper that comes slowly and knocks the feet from under whoever it reaches.
+    ability "cinder-cobra-cold-coil-slap" tags="melee skill blunt natural cold-pans" {
+        intent "damage" "single"
+        phases startup=14 resolve=2 recovery=44
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=1500 accuracy=2 channel="blunt" {
+            on-hit {
+                effect "apply-status" "slowed" ticks=40
+            }
+        }
+        telegraph at=0 cue="cinder-cobra-coil-uncoiling-slowly-off-the-cold-pans" specificity=1
+        interrupt by="stagger"
+    }
+
+    // The strike the raid has been taught to wait for, on the third sway of the hood, which she has never thrown.
+    ability "cinder-cobra-third-sway-strike" tags="melee heavy pointed natural the-third-sway" {
+        intent "damage" "single"
+        phases startup=30 resolve=3 recovery=40
+        cost stamina=18
+        selector "enemy"
+        effect "damage" scale=3400 accuracy=4 channel="pierce" {
+            on-hit {
+                effect "apply-status" "poisoned" ticks=216
+            }
+        }
+        telegraph at=0 cue="cinder-cobra-hood-swaying-to-the-beat" specificity=1
+        telegraph at=10 cue="cinder-cobra-hood-swaying-to-the-beat" specificity=2
+        telegraph at=20 cue="cinder-cobra-hood-swaying-to-the-beat" specificity=3
+        cooldown 320
+    }
+
+    equipment "the-cinder-cobra-fangs" slot="jaws" natural=#true {
+        weapon family="bite" power=7 channel="pierce" penetration=220 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "cinder-cobra-pan-coil-strike"
+        grants "cinder-cobra-warm-bite"
+        grants "cinder-cobra-pan-slap"
+        grants "cinder-cobra-second-sway-strike"
+        grants "cinder-cobra-face-lunge"
+        grants "cinder-cobra-hood-bite"
+        grants "cinder-cobra-cold-reach-strike"
+        grants "cinder-cobra-cold-coil-slap"
+        grants "cinder-cobra-third-sway-strike"
+    }
+
+    equipment "the-cinder-cobra-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 6
+            protection "pierce" 6
+            protection "blunt" 5
+            protection "fire" 1
+        }
+    }
+
+    // In the first phase she strikes off the pans from a sway you cannot count; once she is hurt she rears to the face of a standing fighter and strikes on the second sway, and the count of three that is true of every hood cobra on the floor will be too late. When the pit has burned down and the pans are cold she is slow, but her strike crosses the oven. Break the neck and the hood comes away whole.
+    species "the-cinder-cobra" body="serpent" doctrine="lurk" bulk=10500 tags="serpent boss fieldboss" {
+        attribute "might" 20
+        attribute "agility" 15
+        attribute "endurance" 19
+        attribute "perception" 15
+        attribute "experience" 20
+        attribute "will" 14
+        gauges "blood" "stamina" "shock" "poise"
+        scale "vitality" 4500
+        scale "blood" 3375
+        scale "shock" 2250
+        scale "poise" 2250
+        natural "the-cinder-cobra-fangs"
+        natural "the-cinder-cobra-hide"
+        ability "advance"
+    }
+
+    // Coiled on the warm pans with the hood swaying, she strikes off the copper from a sway that cannot be counted, while two vipers of the Foot, crawled in for the warmth, lie along the pans and strike at the nearest.
+    doctrine "the-cinder-cobra-phase-1" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="cinder-cobra-pan-coil-strike" target="highest(threat)"
+        rule do="cinder-cobra-warm-bite" target="highest(threat)"
+        rule do="cinder-cobra-pan-slap"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=400 mobility=300 idle=10
+        boldness 1000
+    }
+
+    // Rears until the hood is level with a standing fighter's face and strikes there on the second sway of the hood, then lunges at the eyes between strikes.
+    doctrine "the-cinder-cobra-phase-2" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="cinder-cobra-second-sway-strike" target="highest(threat)"
+        rule do="cinder-cobra-face-lunge" target="highest(threat)"
+        rule do="cinder-cobra-hood-bite" target="highest(threat)"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=200 mobility=300 idle=10
+        boldness 1000
+    }
+
+    // The pit has burned down and the pans have gone cold, and she is stiff and slow in the cold, but her strike carries across the oven from a distance she did not use before.
+    doctrine "the-cinder-cobra-phase-3" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="cinder-cobra-cold-reach-strike" target="highest(threat)"
+        rule do="cinder-cobra-cold-coil-slap" target="highest(threat)"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=200 mobility=300 idle=10
+        boldness 1000
+    }
+
+    boss mirrors-boss="The Cinder Cobra" species="the-cinder-cobra" sentinel="hill-pit-viper" {
+        phase below=1000 doctrine="the-cinder-cobra-phase-1" adds=2
+        phase below=650 doctrine="the-cinder-cobra-phase-2"
+        phase below=300 doctrine="the-cinder-cobra-phase-3"
+        pattern "Warm Pans" tag="warm-pans"
+        pattern "Hood" tag="hood"
+        pattern "Cold Pans" tag="cold-pans"
+        pattern "The Third Sway" tag="the-third-sway"
+        drop part="neck" item="Cinder Cobra's Hood"
+    }
+}
+
+text {
+    term "cue" "cinder-cobra-hood-swaying-above-the-pans" "the hood swaying above the warm pans"
+    term "cue" "cinder-cobra-coil-rising-off-the-pans" "the coil lifting off the pans under the hood"
+    term "cue" "cinder-cobra-coil-shifting-on-the-pans" "the coil shifting on the copper with a rasp"
+    term "cue" "cinder-cobra-hood-swaying-to-the-beat" "the hood swaying to a steady beat"
+    term "cue" "cinder-cobra-hood-rearing-to-the-face" "the hood rearing to the face of a standing fighter"
+    term "cue" "cinder-cobra-coil-uncoiling-slowly-off-the-cold-pans" "the coil uncoiling slowly off the cold pans"
+    term "cue" "cinder-cobra-neck-drawn-back-long-in-the-cold" "the neck drawn back to its full length"
+    term "ability" "cinder-cobra-pan-coil-strike" "pan-coil strike"
+    term "ability" "cinder-cobra-warm-bite" "warm bite"
+    term "ability" "cinder-cobra-pan-slap" "pan slap"
+    term "ability" "cinder-cobra-second-sway-strike" "second-sway strike"
+    term "ability" "cinder-cobra-face-lunge" "face lunge"
+    term "ability" "cinder-cobra-hood-bite" "hood bite"
+    term "ability" "cinder-cobra-cold-reach-strike" "cold-reach strike"
+    term "ability" "cinder-cobra-cold-coil-slap" "cold coil slap"
+    term "ability" "cinder-cobra-third-sway-strike" "third-sway strike"
+    term "equipment" "the-cinder-cobra-fangs" "fangs"
+    term "species" "the-cinder-cobra" "the cinder cobra" plural="cinder cobras"
+}

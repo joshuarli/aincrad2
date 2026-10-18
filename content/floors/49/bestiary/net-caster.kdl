@@ -1,0 +1,90 @@
+// Imported from content cards.
+// Net-Caster. An ogre-faced spider, long and still, that sits on a tea bush at night with a small net held between its front legs and throws it down over a fighter from above, then bites what it has netted. Its eyes are great and made for the dark.
+
+world {
+    monster "Net-Caster" {
+        level 57
+        col-min 123400
+        col-max 126000
+        drop "Net-Caster Silk" chance=600 quantity=1
+        drop "Net-Caster Fang" chance=240 quantity=1
+    }
+}
+
+battle {
+    cue "net-caster-net-spread-between-the-front-legs"
+    cue "net-caster-front-legs-drawing-back-to-throw"
+
+    // The spider lets the net fall open from its front legs over a fighter below, and the weights at the corners wrap the legs before the fighter has looked up.
+    ability "net-caster-net-throw" tags="melee heavy blunt natural" {
+        intent "damage" "control" "single"
+        phases startup=26 resolve=2 recovery=38
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=2400 accuracy=8 channel="blunt" {
+            on-hit {
+                effect "apply-status" "netted" ticks=144
+            }
+        }
+        telegraph at=0 cue="net-caster-net-spread-between-the-front-legs" specificity=2
+        telegraph at=14 cue="net-caster-front-legs-drawing-back-to-throw" specificity=3
+        interrupt by="stagger"
+        cooldown 320
+    }
+
+    // A quick bite through the mesh into whatever the net has caught, with the fangs set before the fighter can turn.
+    ability "net-caster-netted-bite" tags="melee skill pointed natural" {
+        intent "damage" "single"
+        phases startup=10 resolve=1 recovery=22
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=1500 accuracy=4 channel="pierce" {
+            on-hit {
+                effect "apply-status" "poisoned" ticks=48
+            }
+        }
+        telegraph at=0 cue="net-caster-net-spread-between-the-front-legs" specificity=1
+        interrupt by="stagger"
+        cooldown 100
+    }
+
+    equipment "net-caster-cord" slot="jaws" natural=#true {
+        weapon family="weighted-cord" power=4 channel="blunt" penetration=40 hands=0
+        modifier stat="accuracy" kind="flat" amount=-46
+        grants "net-caster-net-throw"
+        grants "net-caster-netted-bite"
+    }
+
+    equipment "net-caster-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 2
+            protection "pierce" 2
+            protection "blunt" 1
+        }
+    }
+
+    // It sits motionless with the net spread between its front legs, and the throw wraps a fighter's legs and holds them. The bite that follows is quick, so whoever is netted wants cutting out before the second bite, and a throw net of one's own is the answer in kind.
+    species "net-caster" body="spider" doctrine="lurk" bulk=140 tags="spider ambusher" mirrors-monster="Net-Caster" {
+        attribute "might" 10
+        attribute "agility" 17
+        attribute "endurance" 10
+        attribute "perception" 17
+        attribute "experience" 20
+        attribute "will" 12
+        gauges "blood" "stamina" "shock" "poise"
+        natural "net-caster-cord"
+        natural "net-caster-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "net-caster-net-spread-between-the-front-legs" "a small net spread between the front legs"
+    term "cue" "net-caster-front-legs-drawing-back-to-throw" "the front legs drawing back to throw"
+    term "ability" "net-caster-net-throw" "net throw"
+    term "ability" "net-caster-netted-bite" "netted bite"
+    term "equipment" "net-caster-cord" "cord"
+    term "species" "net-caster" "net-caster" plural="net-casters"
+}

@@ -1,0 +1,319 @@
+pack "world"
+
+moment "A rib of bamboo on the slate" {
+    title "A rib of bamboo on the slate"
+    describe "Torn paper kites lie across the bare slate of the slope where the rim wind dropped them in the night, mulberry paper on split bamboo painted with a bird's eye or a fish or a plain stripe, their strings trailing and their ribs broken; the early sun comes through the paper and lays the painted eye on the stone, and a bird looks up at nothing."
+    location "Fall Slope"
+    occasion "vista"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 6 11
+    days 0 65535
+    notice 450
+    keepsake "Kite rib"
+}
+
+item "Kite rib" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+moment "Milk in the bowl" {
+    title "Milk in the bowl"
+    describe "From the parapet of the Top Terrace the mist lies below like milk in a bowl, filled to the brim over every terrace, and the hills stand out of it as dark islands with their tops combed in rows. Beyond the rail the cloud under the castle runs flat and lit from the far side."
+    location "Top Terrace"
+    occasion "vista"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 5 7
+    days 14 65535
+    notice 450
+    weather "clear"
+}
+
+moment "The second mist" {
+    title "The second mist"
+    describe "The grey moths that spent the night on the bushes lift in the first light in a cloud that moves against the wind, so that for a quarter of an hour there is a mist inside the mist going the other way, and the pickers on the lanes below stand in it to the knee and do not brush at it."
+    location "Picking Terraces"
+    occasion "vista"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 5 7
+    days 28 65535
+    notice 350
+}
+
+moment "The string of four" {
+    title "The string of four"
+    describe "Under a capstone of the parapet, where the spray drips from the stone all day, a string of four cream flowers no larger than a thumbnail has opened at the first light, smelling of the green of a first flush and a little of honey. By noon it is shut."
+    location "Top Terrace"
+    occasion "forage"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 5 11
+    days 56 65535
+    notice 500
+    weather "clear"
+    keepsake "Pressed string"
+}
+
+item "Pressed string" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+moment "The stove ticks at noon" {
+    title "The stove ticks at noon"
+    describe "At noon the mist is a veil on the hills and the street is quiet, with the pickers out in the rows and the houses shut on their stoves; the slate roofs tick as they warm, and a single wax cape drips on its peg in a dry room and counts the hour."
+    location "Myujen"
+    occasion "walk"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 12 15
+    days 0 65535
+    notice 350
+}
+
+moment "The small falls of the runs" {
+    title "The small falls of the runs"
+    describe "In the fog of the early morning the gutters at the foot of the terraces run full with the drip of the walls, and each ends in a chute into the run below, a fall as wide as an arm that makes no more sound than a sleeve drawn over a table, one after another down the hill."
+    location "The Terrace Runs"
+    occasion "walk"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 7 9
+    days 14 65535
+    notice 350
+    weather "fog"
+}
+
+moment "The breath of the Throat" {
+    title "The breath of the Throat"
+    describe "A tongue of water goes down a slot in the slate at the end of the pool without a sound, smooth as a sheet, and a cool breath comes up out of the slot over the pool and the cane and stirs the hair on the wrist. Nothing is heard but the pans of Fireleaf, a long way up, like a patter of rain."
+    location "Foot Hollow"
+    occasion "walk"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 15 18
+    days 28 65535
+    notice 350
+}
+
+moment "Five strokes and the sixth" {
+    title "Five strokes and the sixth"
+    describe "As the light goes, the pans in the sheds of Fireleaf are turned to the end of the day's firing, five small equal rasps and one a shade deeper, over and over, shed answering shed along the row until the whole slope seems to breathe it."
+    location "Fireleaf"
+    occasion "evening"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 16 19
+    days 42 65535
+    notice 350
+}
+
+moment "Four cups on a shelf" {
+    title "Four cups on a shelf"
+    describe "Over the hearth of the tea room at the Door House a shelf of four small grey-green cups without handles is dusted every morning, each glazed so that the glaze has run a different way, and the whole house goes round them as round a sleeping animal. A chip of glaze lies in the dust of the shelf's edge."
+    location "Myujen"
+    occasion "walk"
+    flavour "resolve"
+    condition "inspired-resolve"
+    hours 6 18
+    days 0 65535
+    notice 400
+    keepsake "Glaze chip"
+}
+
+item "Glaze chip" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+moment "A cup set on the sill" {
+    title "A cup set on the sill"
+    describe "Late in the evening the housekeeper sets a cup of the hot tea on the sill of the stair door, as she does whenever nobody has come up that day, and goes back to the hearth without a word. The cup is gone by morning and nobody has asked who drank it."
+    location "Myujen"
+    occasion "evening"
+    flavour "resolve"
+    condition "inspired-resolve"
+    hours 18 23
+    days 14 65535
+    notice 400
+}
+
+moment "A wall begins to tick" {
+    title "A wall begins to tick"
+    describe "On the lane of a terrace after the long wet a small dry knock comes from deep in the slate, once, and again a breath later, and the picker ahead of the file stops with a hand lifted and says nothing. The wall holds. The file goes by it one at a time with an ear to it."
+    location "Picking Terraces"
+    occasion "walk"
+    flavour "resolve"
+    condition "inspired-resolve"
+    hours 8 17
+    days 28 65535
+    notice 400
+}
+
+moment "The leaf stairs before the bell" {
+    title "The leaf stairs before the bell"
+    describe "In the dark of the morning the pickers climb the slate steps to Fireleaf with the baskets on a strap on the head and the lamps on their poles held out and up, and do not speak, and the mist leans over them and breaks in front of the lamps."
+    location "Fireleaf"
+    occasion "walk"
+    flavour "resolve"
+    condition "inspired-resolve"
+    hours 5 8
+    days 42 65535
+    notice 400
+}
+
+moment "Kites on the lip" {
+    title "Kites on the lip"
+    describe "On the Top Terrace in the rim wind the children of Myujen fly the least torn of the kites they have mended with taro paste, and one that parts its string goes up over the parapet and out over the rim, and the children watch it go with their mouths open and clap."
+    location "Top Terrace"
+    occasion "walk"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 14 17
+    days 0 65535
+    notice 400
+    weather "clear"
+}
+
+moment "A child on the chest line" {
+    title "A child on the chest line"
+    describe "At the head of the chest line a child of Fireleaf pays out the rope on its bamboo posts with both hands while a chest of fired tea goes down in the cradle toward the stair, a rope run so long that the cradle is lost in the mist before it is lost to the hand."
+    location "Fireleaf"
+    occasion "walk"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 9 15
+    days 14 65535
+    notice 400
+}
+
+moment "The jar goes down the tables" {
+    title "The jar goes down the tables"
+    describe "In the long room of the Greenloft the jar of pickled leaf goes down the tables hand to hand, a pinch to a bowl, and the old men of the chest-makers' shed take theirs with the bowl held below the chin and say, each of them, that it is not what it was."
+    location "Myujen"
+    occasion "walk"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 9 16
+    days 28 65535
+    notice 400
+}
+
+moment "A kite on a pole" {
+    title "A kite on a pole"
+    describe "At the corner of a terrace a torn kite tied to a bamboo pole flaps in the evening wind with its painted eye rolling, and a troop of langurs sits along the wall twenty paces off and looks at everything but it."
+    location "Picking Terraces"
+    occasion "walk"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 17 20
+    days 42 65535
+    notice 400
+    weather "clear"
+}
+
+moment "Turning the pan" {
+    title "Turning the pan"
+    describe "A firer turns the leaf in the copper pan with the flat of the hand, five strokes and a lift on the sixth, and the pan answers with a long dry rasp like a stroke rubbing a sleeve a long way off; the leaf curls and darkens in the heat and smells of hay and smoke."
+    location "Fireleaf"
+    occasion "walk"
+    flavour "craft"
+    condition "inspired-craft"
+    hours 8 15
+    days 0 65535
+    notice 400
+}
+
+moment "The pan-mender's hammer" {
+    title "The pan-mender's hammer"
+    describe "A pan-mender sits in his doorway flattening a pan on an anvil of grey iron with a hammer whose face is worn bright, turning it a quarter between blows, and every blow rings the copper a half-tone higher until the pan is true or will not take another stroke."
+    location "Fireleaf"
+    occasion "walk"
+    flavour "craft"
+    condition "inspired-craft"
+    hours 9 16
+    days 14 65535
+    notice 400
+}
+
+moment "Seasoned boards" {
+    title "Seasoned boards"
+    describe "In the shed under the Greenloft the shade-tree boards stand on end in rows to season, each marked with a chalk date, and a chest-maker runs a thumb down the edge of one and sets it back and takes the next, and the planes go on all the morning with a sound like wind in a fence."
+    location "Myujen"
+    occasion "walk"
+    flavour "craft"
+    condition "inspired-craft"
+    hours 8 14
+    days 28 65535
+    notice 400
+}
+
+moment "The flick of a nail" {
+    title "The flick of a nail"
+    describe "A picker working along a row flicks every twig with a nail before taking it, with a small clean click, and takes the bud and two leaves from the ones that are shoots, and passes the others by without looking down."
+    location "Picking Terraces"
+    occasion "walk"
+    flavour "craft"
+    condition "inspired-craft"
+    hours 8 16
+    days 42 65535
+    notice 400
+}
+
+moment "Boiled grey tea" {
+    title "Boiled grey tea"
+    describe "In the evening the grey tea is boiled in the corner of the Greenloft with orange peel and cardamom until the room smells of both, and handed round in bowls too hot to hold, and the pickled leaf comes with it on a plate, salted and green and sour."
+    location "Myujen"
+    occasion "evening"
+    flavour "appetite"
+    condition "inspired-appetite"
+    hours 17 20
+    days 0 65535
+    notice 400
+}
+
+moment "Gully radish, first week" {
+    title "Gully radish, first week"
+    describe "In the margins of the bamboo in the first weeks of the flush a picker pulls a pale root from the moss and wipes it on a sleeve and eats it raw, with the cold sharpness of it going up the nose, and looks twice at the flower of the next before he pulls that."
+    location "Bamboo Gullies"
+    occasion "forage"
+    flavour "appetite"
+    condition "inspired-appetite"
+    hours 8 17
+    days 14 65535
+    notice 400
+    weather "clear"
+}
+
+moment "Taro in the tea-oil" {
+    title "Taro in the tea-oil"
+    describe "At the plank table in the end shed of Fireleaf the firers eat step taro boiled and then fried in the tea-seed oil until the edges crisp, standing at the benches with the pans going at their backs, and they pass the bowl along without looking up."
+    location "Fireleaf"
+    occasion "evening"
+    flavour "appetite"
+    condition "inspired-appetite"
+    hours 17 21
+    days 28 65535
+    notice 400
+}
+
+moment "Fish baked in a leaf" {
+    title "Fish baked in a leaf"
+    describe "A picker kneels at a run with a hand-net and takes a loach and a barb out of the slack behind a stone, and wraps them in a tea leaf from his own bushes with a pinch of salt, and buries the parcel in the charcoal of the little fire he has brought, and eats it before the leaf has stopped smoking."
+    location "The Terrace Runs"
+    occasion "walk"
+    flavour "appetite"
+    condition "inspired-appetite"
+    hours 10 15
+    days 42 65535
+    notice 400
+}

@@ -3,10 +3,9 @@
 Terraced hills in mist, and tea. Plain country, wet to the eye and dry in the sheds, and kept by the
 hour at which a leaf is picked.
 
-Written ahead of its content: the floor has no directory in the tree yet and is not listed in
-`content/pack.kdl`. Its interfaces are in [SPINE.md](SPINE.md) and its roster in
-[41-50-stratum.md](41-50-stratum.md). Words, cards and KDL follow this book, which keeps the design
-they will not state.
+Built in `content/floors/49/` and `content/cards/pack-49/`, and not yet listed in `content/pack.kdl`. Its interfaces
+are in [SPINE.md](SPINE.md) and its roster in [41-50-stratum.md](41-50-stratum.md). Words, cards and KDL follow this
+book, which keeps the design they will not state.
 
 ## The country
 
@@ -470,3 +469,36 @@ different one.
   rim orchid and the Day Carp are this book's.
 - **Against the spine.** None; the kites' thickening in the weeks of the kite day and the tint of the
   mist are this book's reading of what the rim sluices send.
+- **Built.** The floor is built as `content/floors/49/` and `content/cards/pack-49/`, two settlements (Myujen and
+  Fireleaf), six open zones (Top Terrace, Fall Slope, Picking Terraces, Bamboo Gullies, The Terrace Runs, Foot
+  Hollow), the boss room The Twelfth Oven and three tower levels (Withering Loft, Rolling Hall, Firing Room).
+  Oldleaf and the Paper Hollow are hidden rooms of the Fall Slope (`oldleaf-gully`, `paper-hollow`); the bell
+  niche under the Top Terrace parapet (a rest) and a viper hollow in the Mother Wall's bank (a lair) are hidden
+  rooms this build adds. The Cloud Tank is a water at Fireleaf, the Terrace Runs and the Foot Pool are fished
+  where their zones are.
+- **The Foot is Foot Hollow.** Floor 55 already holds a location called The Foot, and a name is the tree's once,
+  so the zone is Foot Hollow (the Pool, the Throat and the Mother Wall stand in it). The water is still The Foot
+  Pool, and the pickers' word in the text is still the Foot.
+- **Floor 48's boss room.** The stair comes from `Crank Loft`, the name this lane assumed for the top loft of the
+  Great Mill because floor 48's lane had not written one; it must be changed to floor 48's boss room, spelled
+  exactly, if that lane names it otherwise.
+- **Fireleaf has a tavern field and no tavern.** The compiler asks every settlement for one, so it is The Shed
+  Table, the plank table in the end shed, with a house dish and cup; no house keeps it.
+- **What the engine cannot say, and what the cards do.** The mist langur's rotation of its wounded is the
+  pickers' saying in the text and not the doctrine's (the warden holds its ground; the opening is a backhand cuff
+  with a long recovery). The leopard cat's single-blow evasion is a dodging stance after each bite, and a sweep
+  does not always land. The cloud leopard is slow to find a party at noon only in that it lives in the gullies
+  and the Foot, where the mist stays, and is in no wandering group of the Top Terrace. The pit viper's reading of
+  warmth and the net-caster's dazzled eyes are in the text and not on the cards, and a lamp on a pole is the
+  Pole Charcoal Pot, a fire-flask, since no field tool puts dazed. The red mite is cleared by no fire or beater
+  in particular. The hood cobra's third sway is a heavy with three tells, and the cobra boss's second-sway
+  strike has two; her cold-pans reach is a longer wind-up with a push, since a creature's reach is not importable.
+  The floor's colours of mist are in the text and the tea grades only.
+- **Adds.** The Terrace Mother's brood in Scatter is two Red Mite films, the nearest creature of the floor that
+  clings and tires a band, and the vipers that crawl in for the warmth are the Hill Pit Viper pair of Warm Pans.
+- **Game and hours.** The mist pheasant's flush weeks are spring and autumn; the bamboo deer's dawn and dusk are
+  the hours 5 to 8, since a game has one pair of hours.
+- **Throat Eel.** Floor 38 already holds a fish of that name with the same hazard, so the Foot Pool catches it
+  and floor 38's row of the judgement table takes 49 in its floors column; no second item is made.
+- **Plain gear.** The armour is waxed hemp over slats, class cloth, since nothing on the floor is skinned; the
+  smith's seventh plain weapon is a hand axe, the shade-tree cutter's, the one edge that goes to wood.

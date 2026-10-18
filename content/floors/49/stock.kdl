@@ -1,0 +1,29 @@
+pack "world"
+
+// Imported from content cards.
+// What the shops of floor 49 sell of the weapons, armor, remedies and field tools the cards bring.
+
+shelf "myujen-apothecary" {
+    stock "Wax Cape Dressing" price=27800
+    stock "Sick-Bed Rice Water" price=36400
+    stock "Orange Peel Antidote" price=45800
+    stock "Steeped Flush Tonic" price=32600
+    stock "Charcoal Smudge Jar" price=28400
+    stock "Pole Charcoal Pot" price=31700
+}
+
+shelf "myujen-armorer" {
+    stock "Waxed Hemp Bracers" price=234000
+    stock "Hemp Gaiters on Wooden Soles" price=247500
+}
+
+shelf "myujen-smith" {
+    stock "Lindarth Bamboo Stave" price=70500
+    stock "Lindarth Picking Knife" price=72300
+    stock "Lindarth Pruning Hook" price=75000
+    stock "Brass-Head Pole Spear" price=77700
+    stock "Re-Tinning Hammer" price=81000
+    stock "Winter-Cut Hand Axe" price=79800
+    stock "Ashgreen Beater" price=84600
+}
+

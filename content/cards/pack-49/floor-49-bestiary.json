@@ -1,0 +1,3122 @@
+{
+  "part": "floor-49-bestiary",
+  "cards": [
+    {
+      "card": "monster",
+      "id": "leopard-cat",
+      "name": "Leopard Cat",
+      "plural": "Leopard Cats",
+      "floor": 49,
+      "zones": [
+        "fall-slope",
+        "picking-terraces",
+        "the-terrace-runs"
+      ],
+      "level": 56,
+      "role": "skirmisher",
+      "body": "tailed-quadruped",
+      "bulk": 90,
+      "attributes": {
+        "might": 8,
+        "agility": 20,
+        "endurance": 9,
+        "perception": 15,
+        "will": 10,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "leopard-cat-claws",
+          "name": "claws",
+          "type": "hut-cat-claws",
+          "power": 5,
+          "channel": "slash",
+          "accuracy": 6,
+          "penetration": 100
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 1,
+        "pierce": 1,
+        "blunt": 1,
+        "fire": 0
+      },
+      "moves": [
+        "leopard-cat-rearmost-bite",
+        "leopard-cat-coping-drop"
+      ],
+      "behavior": {
+        "doctrine": "harry",
+        "boldness": 800,
+        "retreat_below": 300,
+        "focus": "weakest",
+        "notes": "Lies along a wall coping above the file, drops on the weakest fighter and bites, then holds a dodging stance and breaks off along the wall; it leaves for good once it is hurt."
+      },
+      "group_min": 1,
+      "group_max": 2,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "tail",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "leopard-cat-whisker",
+          "chance": 600,
+          "quantity": 1
+        },
+        {
+          "item": "leopard-cat-claw",
+          "chance": 220,
+          "quantity": 1
+        }
+      ],
+      "col_min": 117400,
+      "col_max": 119800,
+      "world": {
+        "hp": 2688,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "The size of a hare and spotted like a leopard in little, it lives along the copings of the terrace walls, where the slate is warm at the weeps and the mice and the step frogs come out to the drip. It hunts a party the way it hunts a mouse, from above and from behind, and is gone before the answer.",
+      "tell": "It takes the weakest fighter, and its small bites bleed, so a bandage is worth carrying. After each bite it holds a dodging stance along the wall, which is why a slow single blow finds it so seldom.",
+      "verbs": [
+        "bit",
+        "dropped on",
+        "clawed at the heels of"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "cloud-leopard",
+      "name": "Cloud Leopard",
+      "plural": "Cloud Leopards",
+      "floor": 49,
+      "zones": [
+        "bamboo-gullies",
+        "foot-hollow"
+      ],
+      "level": 57,
+      "role": "elite",
+      "body": "tailed-quadruped",
+      "bulk": 700,
+      "attributes": {
+        "might": 18,
+        "agility": 17,
+        "endurance": 16,
+        "perception": 16,
+        "will": 12,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "cloud-leopard-claws",
+          "name": "claws",
+          "type": "trap-lynx-claws",
+          "power": 8,
+          "channel": "slash",
+          "accuracy": 2,
+          "penetration": 200
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 3,
+        "pierce": 3,
+        "blunt": 2,
+        "fire": 0
+      },
+      "moves": [
+        "cloud-leopard-white-strike",
+        "cloud-leopard-ring-rake"
+      ],
+      "behavior": {
+        "doctrine": "harry",
+        "boldness": 850,
+        "retreat_below": 250,
+        "focus": "threat",
+        "notes": "Strikes once, hard, out of the bank of mist at the weakest fighter and breaks off into it. It keeps to the gullies and the Foot, where the mist stays at noon, and the Top Terrace, above the mist, has none of it."
+      },
+      "group_min": 1,
+      "group_max": 1,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "left-foreleg",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "cloud-leopard-whisker",
+          "chance": 600,
+          "quantity": 1
+        },
+        {
+          "item": "cloud-leopard-fang",
+          "chance": 200,
+          "quantity": 1
+        }
+      ],
+      "col_min": 176000,
+      "col_max": 189000,
+      "world": {
+        "hp": 4104,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "The big cat of the floor, blotched in pale rings edged dark that read as the mist breaking on a slope, and it hunts only from inside a bank of mist. At dusk and dawn the mist keeps pace with a party along a lane, and when the langur calls stop and the bank leans toward the file, the leopard is in it.",
+      "tell": "The langurs fall silent and the mist leans toward the file: that is the whole of the warning, and the blow that follows is one heavy spring out of the white. It goes back into the mist in a dodging stance, so a fighter who is hit has a breath to be pulled clear. The claw that rakes is the claw to break.",
+      "verbs": [
+        "struck out of the mist at",
+        "raked",
+        "bore down on"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "mist-langur",
+      "name": "Mist Langur",
+      "plural": "Mist Langurs",
+      "floor": 49,
+      "zones": [
+        "top-terrace",
+        "the-terrace-runs"
+      ],
+      "level": 56,
+      "role": "guardian",
+      "body": "tailed-quadruped",
+      "bulk": 190,
+      "attributes": {
+        "might": 12,
+        "agility": 15,
+        "endurance": 14,
+        "perception": 13,
+        "will": 12,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "mist-langur-hands",
+          "name": "hands",
+          "type": "langur-hands",
+          "power": 5,
+          "channel": "blunt",
+          "accuracy": 2,
+          "penetration": 20
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 1,
+        "pierce": 1,
+        "blunt": 1,
+        "fire": 0
+      },
+      "moves": [
+        "mist-langur-turned-back-cuff",
+        "mist-langur-troop-shove"
+      ],
+      "behavior": {
+        "doctrine": "warden",
+        "boldness": 600,
+        "retreat_below": 0,
+        "focus": "nearest",
+        "notes": "Four go together and hold the ground they stand on. The troop shoves the lane shut with its weight when the party is bunched, and each langur cuffs backhand with its back turned to the party for the length of the swing."
+      },
+      "group_min": 3,
+      "group_max": 4,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "tail",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "mist-langur-hair",
+          "chance": 600,
+          "quantity": 1
+        }
+      ],
+      "col_min": 119200,
+      "col_max": 121600,
+      "world": {
+        "hp": 2688,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A grey leaf-eater with a black face and a tail longer than its body, that goes in a troop of four along the tops of the terrace walls and raids the first flush for the bud. It throws nothing, and its whole fight is where it stands. The pickers say it keeps four so that a wounded one can be rotated to the back, and it fears the shape of a hawk, which is why they tie the least torn of the fallen kites to poles at the terrace corners.",
+      "tell": "The troop holds its ground and fights as four, so the blows that matter are the ones that go into the turn: it shows its back for a long count when it cuffs backhand, and a blow into that count is the one that takes. The tail is the part to break.",
+      "verbs": [
+        "cuffed",
+        "clouted",
+        "shouldered aside"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "hoolock",
+      "name": "Hoolock",
+      "plural": "Hoolocks",
+      "floor": 49,
+      "zones": [
+        "picking-terraces",
+        "bamboo-gullies"
+      ],
+      "level": 56,
+      "role": "skirmisher",
+      "body": "humanoid",
+      "bulk": 120,
+      "attributes": {
+        "might": 9,
+        "agility": 20,
+        "endurance": 10,
+        "perception": 14,
+        "will": 10,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "hoolock-hands",
+          "name": "hands",
+          "type": "langur-hands",
+          "power": 5,
+          "channel": "blunt",
+          "accuracy": 4,
+          "penetration": 20
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 0,
+        "pierce": 0,
+        "blunt": 0,
+        "fire": 0
+      },
+      "moves": [
+        "hoolock-pole-pass",
+        "hoolock-hanging-swing"
+      ],
+      "behavior": {
+        "doctrine": "harry",
+        "boldness": 800,
+        "retreat_below": 300,
+        "focus": "nearest",
+        "notes": "Swings along a weighing pole overhead, strikes the weakest fighter as it passes and hangs out of reach in a dodging stance, then comes again when the pass is ready; it leaves when it is hurt."
+      },
+      "group_min": 1,
+      "group_max": 2,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "right-arm",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "hoolock-hair",
+          "chance": 600,
+          "quantity": 1
+        },
+        {
+          "item": "hoolock-finger-bone",
+          "chance": 230,
+          "quantity": 1
+        }
+      ],
+      "col_min": 120000,
+      "col_max": 122200,
+      "world": {
+        "hp": 2688,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A gibbon with a white brow and arms longer than its body, whose road across the terraces is the weighing poles: at the end of every lane a bamboo pole crosses overhead from the wall to a post, with the picker's steelyard hanging from it. It swings along the pole, strikes as it passes, and hangs by one arm out of reach.",
+      "tell": "The steelyard sways on its pole before the pass lands, and the blow comes as the gibbon goes over. It hangs afterwards in a dodging stance and is hardest to reach then; out of reach of a pole it has nowhere to swing, so a party that holds the open end of a terrace is not troubled by it.",
+      "verbs": [
+        "swung past and struck",
+        "clouted in passing",
+        "dropped a fist on"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "hill-pit-viper",
+      "name": "Hill Pit Viper",
+      "plural": "Hill Pit Vipers",
+      "floor": 49,
+      "zones": [
+        "fall-slope",
+        "bamboo-gullies",
+        "foot-hollow",
+        "withering-loft"
+      ],
+      "level": 56,
+      "role": "ambusher",
+      "body": "serpent",
+      "bulk": 60,
+      "attributes": {
+        "might": 8,
+        "agility": 16,
+        "endurance": 9,
+        "perception": 18,
+        "will": 9,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "hill-pit-viper-fangs",
+          "name": "fangs",
+          "type": "bite",
+          "power": 6,
+          "channel": "pierce",
+          "accuracy": 6,
+          "penetration": 150
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 1,
+        "pierce": 1,
+        "blunt": 0,
+        "fire": 0
+      },
+      "moves": [
+        "hill-pit-viper-warm-mark-strike",
+        "hill-pit-viper-row-snap"
+      ],
+      "behavior": {
+        "doctrine": "lurk",
+        "boldness": 700,
+        "retreat_below": 300,
+        "focus": "nearest",
+        "notes": "Lies coiled and does nothing until the party is on it, then strikes the nearest fighter with its heavy bite and follows with quick snaps."
+      },
+      "group_min": 1,
+      "group_max": 2,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "tail",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "pit-viper-shed",
+          "chance": 600,
+          "quantity": 1
+        },
+        {
+          "item": "pit-viper-fang",
+          "chance": 240,
+          "quantity": 1
+        }
+      ],
+      "col_min": 118000,
+      "col_max": 120400,
+      "world": {
+        "hp": 2688,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "Short, green and thick, it lies coiled in the bush row, where the rows keep the day's warmth after dusk. It finds the warmest thing near it by the pit between its eye and its nostril and not by sight, so mist and dark do nothing to it.",
+      "tell": "It lies still in the row until the party is on it, and the strike is one heavy bite at the nearest fighter whose poison is the danger: an antidote belongs in the belt before the bushes are entered at dusk. The snaps that follow bleed.",
+      "verbs": [
+        "struck",
+        "bit",
+        "snapped at"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "hood-cobra",
+      "name": "Hood Cobra",
+      "plural": "Hood Cobras",
+      "floor": 49,
+      "zones": [
+        "top-terrace",
+        "fall-slope",
+        "the-terrace-runs",
+        "withering-loft"
+      ],
+      "level": 57,
+      "role": "bruiser",
+      "body": "serpent",
+      "bulk": 300,
+      "attributes": {
+        "might": 14,
+        "agility": 15,
+        "endurance": 13,
+        "perception": 14,
+        "will": 12,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "hood-cobra-coil",
+          "name": "coil",
+          "type": "snake-coil",
+          "power": 6,
+          "channel": "blunt",
+          "accuracy": 0,
+          "penetration": 40
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 3,
+        "pierce": 3,
+        "blunt": 2,
+        "fire": 0
+      },
+      "moves": [
+        "hood-cobra-third-sway-strike",
+        "hood-cobra-flare-lunge"
+      ],
+      "behavior": {
+        "doctrine": "mob",
+        "boldness": 700,
+        "retreat_below": 0,
+        "focus": "nearest",
+        "notes": "Rears and sways its hood to a steady beat, and its heavy strike lands on the third sway; while that is cooling it lunges with the hood flared and no beat to count."
+      },
+      "group_min": 1,
+      "group_max": 2,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "neck",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "hood-cobra-shed",
+          "chance": 600,
+          "quantity": 1
+        },
+        {
+          "item": "hood-cobra-fang",
+          "chance": 200,
+          "quantity": 1
+        }
+      ],
+      "col_min": 122000,
+      "col_max": 125000,
+      "world": {
+        "hp": 2736,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "It sits on a sunny terrace step, rears and sways its hood to a steady beat, and strikes on every third sway. Myujen teaches its children to count a hood before it teaches them to read.",
+      "tell": "Count the sways, left, right, left: the strike comes on the third, and a fighter who has counted is clear of it. The lunge that fills the gap while the strike cools has no count at all, so the warning of this snake is not to be trusted past the first blow.",
+      "verbs": [
+        "struck",
+        "lunged at",
+        "sank its fangs into"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "red-mite",
+      "name": "Red Mite",
+      "plural": "Red Mites",
+      "floor": 49,
+      "zones": [
+        "top-terrace",
+        "foot-hollow",
+        "withering-loft"
+      ],
+      "level": 56,
+      "role": "fodder",
+      "body": "swarm",
+      "bulk": 8,
+      "attributes": {
+        "might": 3,
+        "agility": 10,
+        "endurance": 3,
+        "perception": 8,
+        "will": 3,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "red-mite-mouths",
+          "name": "mouths",
+          "type": "bite",
+          "power": 2,
+          "channel": "pierce",
+          "accuracy": 2,
+          "penetration": 0
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 0,
+        "pierce": 0,
+        "blunt": 0,
+        "fire": 0
+      },
+      "moves": [
+        "red-mite-breath-film",
+        "red-mite-leaf-dust"
+      ],
+      "behavior": {
+        "doctrine": "lurk",
+        "boldness": 600,
+        "retreat_below": 0,
+        "focus": "nearest",
+        "notes": "Settles as one film on the nearest bush row and winds the fighters it reaches; it has no weight to throw and does little else."
+      },
+      "group_min": 1,
+      "group_max": 2,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "front",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "red-mite-dust",
+          "chance": 600,
+          "quantity": 1
+        }
+      ],
+      "col_min": 116100,
+      "col_max": 117600,
+      "world": {
+        "hp": 2688,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A red film on a bush, red dust that moves, each mite too small to feel, so that the bush looks bronzed and dull where they are. They come in the dry weeks when the mist lifts, and together they drain the breath of a whole band.",
+      "tell": "The bush has gone bronze and dull before anyone feels them. Nothing in the film is worth hitting singly; what it does is wind the band, and a winded band tires on every stroke after.",
+      "verbs": [
+        "settled on",
+        "drained the breath of",
+        "dusted"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "net-caster",
+      "name": "Net-Caster",
+      "plural": "Net-Casters",
+      "floor": 49,
+      "zones": [
+        "picking-terraces",
+        "foot-hollow",
+        "withering-loft"
+      ],
+      "level": 57,
+      "role": "ambusher",
+      "body": "spider",
+      "bulk": 140,
+      "attributes": {
+        "might": 10,
+        "agility": 17,
+        "endurance": 10,
+        "perception": 17,
+        "will": 12,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "net-caster-cord",
+          "name": "cord",
+          "type": "weighted-cord",
+          "power": 5,
+          "channel": "blunt",
+          "accuracy": 4,
+          "penetration": 40
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 2,
+        "pierce": 2,
+        "blunt": 1,
+        "fire": 0
+      },
+      "moves": [
+        "net-caster-net-throw",
+        "net-caster-netted-bite"
+      ],
+      "behavior": {
+        "doctrine": "lurk",
+        "boldness": 650,
+        "retreat_below": 300,
+        "focus": "weakest",
+        "notes": "Sits on a tea bush with a small net spread between its front legs and does nothing until the party is under it, then throws the net over the nearest fighter and bites."
+      },
+      "group_min": 1,
+      "group_max": 1,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "left-legs",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "net-caster-silk",
+          "chance": 600,
+          "quantity": 1
+        },
+        {
+          "item": "net-caster-fang",
+          "chance": 240,
+          "quantity": 1
+        }
+      ],
+      "col_min": 123400,
+      "col_max": 126000,
+      "world": {
+        "hp": 2736,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "An ogre-faced spider, long and still, that sits on a tea bush at night with a small net held between its front legs and throws it down over a fighter from above, then bites what it has netted. Its eyes are great and made for the dark.",
+      "tell": "It sits motionless with the net spread between its front legs, and the throw wraps a fighter's legs and holds them. The bite that follows is quick, so whoever is netted wants cutting out before the second bite, and a throw net of one's own is the answer in kind.",
+      "verbs": [
+        "threw a net over",
+        "bit",
+        "dropped on"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "tea-looper",
+      "name": "Tea Looper",
+      "plural": "Tea Loopers",
+      "floor": 49,
+      "zones": [
+        "picking-terraces",
+        "the-terrace-runs",
+        "withering-loft"
+      ],
+      "level": 56,
+      "role": "ambusher",
+      "body": "grub",
+      "bulk": 12,
+      "attributes": {
+        "might": 4,
+        "agility": 8,
+        "endurance": 6,
+        "perception": 12,
+        "will": 6,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "tea-looper-body",
+          "name": "body",
+          "type": "grub-bodies",
+          "power": 3,
+          "channel": "blunt",
+          "accuracy": 4,
+          "penetration": 0
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 1,
+        "pierce": 1,
+        "blunt": 0,
+        "fire": 0
+      },
+      "moves": [
+        "tea-looper-hand-bite",
+        "tea-looper-brush-pinch"
+      ],
+      "behavior": {
+        "doctrine": "lurk",
+        "boldness": 600,
+        "retreat_below": 0,
+        "focus": "nearest",
+        "notes": "Stands upright as a twig and does nothing until the party is on it, then bites the nearest hand hard and pinches at whatever brushes past."
+      },
+      "group_min": 1,
+      "group_max": 3,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "tail-horn",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "tea-looper-casing",
+          "chance": 600,
+          "quantity": 1
+        }
+      ],
+      "col_min": 116700,
+      "col_max": 118400,
+      "world": {
+        "hp": 2688,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A caterpillar that stands upright on the bush as a twig, and stays one until a fighter reaches to pick or to brush, and then bites the hand. The pickers flick every twig with a nail before they take it, since a twig at the wrong angle, with no bud on it, is not one.",
+      "tell": "Look for the twig at the wrong angle with no bud on it. It does nothing until it is touched or passed, then bites hard at the nearest, and the bite bleeds.",
+      "verbs": [
+        "bit",
+        "pinched",
+        "clamped on"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "tea-tortrix",
+      "name": "Tea Tortrix",
+      "plural": "Tea Tortrices",
+      "floor": 49,
+      "zones": [
+        "top-terrace",
+        "bamboo-gullies",
+        "withering-loft"
+      ],
+      "level": 56,
+      "role": "skirmisher",
+      "body": "grub",
+      "bulk": 14,
+      "attributes": {
+        "might": 4,
+        "agility": 14,
+        "endurance": 6,
+        "perception": 13,
+        "will": 6,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "tea-tortrix-body",
+          "name": "body",
+          "type": "grub-bodies",
+          "power": 3,
+          "channel": "blunt",
+          "accuracy": 6,
+          "penetration": 0
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 1,
+        "pierce": 1,
+        "blunt": 0,
+        "fire": 0
+      },
+      "moves": [
+        "tea-tortrix-thread-swing",
+        "tea-tortrix-swung-nip"
+      ],
+      "behavior": {
+        "doctrine": "harry",
+        "boldness": 700,
+        "retreat_below": 300,
+        "focus": "nearest",
+        "notes": "Hangs on a thread at head height and swings to bite as the party passes, then breaks off and comes again when the swing is ready; it leaves when it is hurt."
+      },
+      "group_min": 2,
+      "group_max": 4,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "head",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "tea-tortrix-thread",
+          "chance": 600,
+          "quantity": 1
+        }
+      ],
+      "col_min": 117300,
+      "col_max": 119100,
+      "world": {
+        "hp": 2688,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A caterpillar that hangs on a thread at head height and swings to bite as the party passes. A row of them hangs across a terrace like a bead curtain, and the grey moths that lift off the bushes at first light are what they become.",
+      "tell": "The thread swings a moment before the bite lands, at the height of the head, and each caterpillar breaks off after its pass and comes round again. Cut the thread and the caterpillar falls.",
+      "verbs": [
+        "swung at",
+        "bit as it passed",
+        "nipped the neck of"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "drain-rat",
+      "name": "Drain Rat",
+      "plural": "Drain Rats",
+      "floor": 49,
+      "zones": [
+        "withering-loft"
+      ],
+      "level": 57,
+      "role": "fodder",
+      "body": "tailed-quadruped",
+      "bulk": 20,
+      "attributes": {
+        "might": 5,
+        "agility": 13,
+        "endurance": 6,
+        "perception": 11,
+        "will": 5,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "drain-rat-teeth",
+          "name": "teeth",
+          "type": "bite",
+          "power": 3,
+          "channel": "pierce",
+          "accuracy": 2,
+          "penetration": 0
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 0,
+        "pierce": 0,
+        "blunt": 0,
+        "fire": 0
+      },
+      "moves": [
+        "drain-rat-leg-gnaw",
+        "drain-rat-sluice-rush"
+      ],
+      "behavior": {
+        "doctrine": "wolf-pack",
+        "boldness": 600,
+        "retreat_below": 300,
+        "focus": "nearest",
+        "notes": "Comes in a handful out of the choked drains, goes for whoever is weakest and gnaws; it bolts when the party has the better of it."
+      },
+      "group_min": 3,
+      "group_max": 4,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "tail",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "drain-rat-pelt",
+          "chance": 600,
+          "quantity": 1
+        }
+      ],
+      "col_min": 116500,
+      "col_max": 118000,
+      "world": {
+        "hp": 2736,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A rat of the market city's drains as long as a forearm, that came down the stair and lives on its scraps and on the soaked, ruled paper that chokes the drains of the Rolling Hall. Here it is a stray in a drain; above, the same rat is a population with streets.",
+      "tell": "It comes in a handful at the weakest fighter and bolts when it is losing. The choked drains full of soaked paper are the first sign of it, and the paper is ruled in columns of marks nobody on the floor can read.",
+      "verbs": [
+        "gnawed at",
+        "bit",
+        "rushed at"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "landing-dog",
+      "name": "Landing Dog",
+      "plural": "Landing Dogs",
+      "floor": 49,
+      "zones": [
+        "withering-loft"
+      ],
+      "level": 57,
+      "role": "skirmisher",
+      "body": "quadruped",
+      "bulk": 600,
+      "attributes": {
+        "might": 11,
+        "agility": 17,
+        "endurance": 11,
+        "perception": 16,
+        "will": 9,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "landing-dog-teeth",
+          "name": "teeth",
+          "type": "fold-dog-teeth",
+          "power": 5,
+          "channel": "pierce",
+          "accuracy": 4,
+          "penetration": 80
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 1,
+        "pierce": 1,
+        "blunt": 1,
+        "fire": 0
+      },
+      "moves": [
+        "landing-dog-heel-bite",
+        "landing-dog-landing-bark"
+      ],
+      "behavior": {
+        "doctrine": "harry",
+        "boldness": 700,
+        "retreat_below": 300,
+        "focus": "nearest",
+        "notes": "Barks and follows the party at a distance, goes in for the weakest fighter with its heavy bite, then circles away; it leaves when it is hurt."
+      },
+      "group_min": 1,
+      "group_max": 1,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "left-foreleg",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "landing-dog-pelt",
+          "chance": 600,
+          "quantity": 1
+        },
+        {
+          "item": "landing-dog-tooth",
+          "chance": 220,
+          "quantity": 1
+        }
+      ],
+      "col_min": 120900,
+      "col_max": 123400,
+      "world": {
+        "hp": 2736,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A lone pariah dog on the landing of the Firing Room, thin and sand-coloured, that barks at the party and follows it. It lives on the factory's leaf-rot and on whatever comes down the stair from above, and nobody has asked it where it came from.",
+      "tell": "The heavy bite goes in at the heel of the weakest and the dog circles away before the answer; the bark that rattles a fighter's nerve comes between bites.",
+      "verbs": [
+        "bit",
+        "snapped at",
+        "went for the heel of"
+      ]
+    },
+    {
+      "card": "boss",
+      "id": "the-terrace-mother",
+      "title": "The Terrace Mother",
+      "floor": 49,
+      "room": "foot-hollow",
+      "creature": {
+        "id": "the-terrace-mother",
+        "name": "The Terrace Mother",
+        "plural": "Terrace Mothers",
+        "floor": 49,
+        "zones": [
+          "foot-hollow"
+        ],
+        "level": 56,
+        "role": "field-boss",
+        "body": "spider",
+        "bulk": 4800,
+        "attributes": {
+          "might": 17,
+          "agility": 18,
+          "endurance": 16,
+          "perception": 15,
+          "will": 11,
+          "experience": 20
+        },
+        "natural_weapons": [
+          {
+            "id": "the-terrace-mother-mandibles",
+            "name": "mandibles",
+            "type": "mandible",
+            "power": 8,
+            "channel": "pierce",
+            "accuracy": 2,
+            "penetration": 180
+          }
+        ],
+        "wears": [],
+        "hide": {
+          "slash": 5,
+          "pierce": 5,
+          "blunt": 4,
+          "fire": 0
+        },
+        "moves": [
+          "terrace-mother-run-down",
+          "terrace-mother-carried-bite",
+          "terrace-mother-brood-shake",
+          "terrace-mother-scatter-bite",
+          "terrace-mother-back-blow-shake"
+        ],
+        "behavior": {
+          "doctrine": "bold",
+          "boldness": 850,
+          "retreat_below": 0,
+          "focus": "threat",
+          "notes": "Runs a fighter down along the Mother Wall with the brood riding her back, and when she is hurt shakes the brood off in waves; she is not driven from the wall."
+        },
+        "group_min": 1,
+        "group_max": 1,
+        "resists": [],
+        "weak_to": [],
+        "breakable": [
+          {
+            "part": "abdomen",
+            "drop": "terrace-mother-s-silk-glands",
+            "disables": []
+          }
+        ],
+        "drops": [],
+        "col_min": 0,
+        "col_max": 0,
+        "world": {
+          "hp": 9408,
+          "attack": 0,
+          "defense": 0
+        },
+        "lore": "A wolf spider as big as a pony, in the burrows of the Mother Wall at the Foot on the way to the Firing House, with her brood riding on her back like a second pelt. She has no web: she hunts by running down whatever walks the bank, and nobody picks within a hundred paces of her wall.",
+        "tell": "She runs a fighter down along the wall, and the first move she shows is the run: the forelegs flatten against the slate before it, and the brood leans forward on her back all together. When she is hurt the brood comes off in waves that cling to the whole party. Break the abdomen and the silk glands come away whole.",
+        "verbs": [
+          "ran down",
+          "bit",
+          "buried in spiderlings"
+        ]
+      },
+      "phases": [
+        {
+          "below": 1000,
+          "pattern": "Carrying",
+          "moves": [
+            "terrace-mother-run-down",
+            "terrace-mother-carried-bite"
+          ],
+          "adds": null,
+          "status": null,
+          "behavior": "Runs down one fighter at a time along the Mother Wall with the brood riding her back as a second pelt, and bites between runs without turning from the wall."
+        },
+        {
+          "below": 450,
+          "pattern": "Scatter",
+          "moves": [
+            "terrace-mother-scatter-bite",
+            "terrace-mother-brood-shake"
+          ],
+          "adds": {
+            "monster": "red-mite",
+            "count": 2,
+            "per_raiders": 0
+          },
+          "status": null,
+          "behavior": "Shakes the brood off her back in waves that cling to the party, while two films of mites, the small young of the wall, settle on the boots and breathe the band down."
+        }
+      ],
+      "rumor": {
+        "phase": 2,
+        "believed": "The Shaken Brood",
+        "moves": [
+          "terrace-mother-back-blow-shake"
+        ]
+      },
+      "reward": "mother-silk-cape",
+      "recommended_party": 8,
+      "recommended_level": 57
+    },
+    {
+      "card": "boss",
+      "id": "the-cinder-cobra",
+      "title": "The Cinder Cobra",
+      "floor": 49,
+      "room": "the-twelfth-oven",
+      "creature": {
+        "id": "the-cinder-cobra",
+        "name": "The Cinder Cobra",
+        "plural": "Cinder Cobras",
+        "floor": 49,
+        "zones": [
+          "the-twelfth-oven"
+        ],
+        "level": 57,
+        "role": "field-boss",
+        "body": "serpent",
+        "bulk": 10500,
+        "attributes": {
+          "might": 20,
+          "agility": 15,
+          "endurance": 19,
+          "perception": 15,
+          "will": 14,
+          "experience": 20
+        },
+        "natural_weapons": [
+          {
+            "id": "the-cinder-cobra-fangs",
+            "name": "fangs",
+            "type": "bite",
+            "power": 9,
+            "channel": "pierce",
+            "accuracy": 0,
+            "penetration": 220
+          }
+        ],
+        "wears": [],
+        "hide": {
+          "slash": 6,
+          "pierce": 6,
+          "blunt": 5,
+          "fire": 1
+        },
+        "moves": [
+          "cinder-cobra-pan-coil-strike",
+          "cinder-cobra-warm-bite",
+          "cinder-cobra-pan-slap",
+          "cinder-cobra-second-sway-strike",
+          "cinder-cobra-face-lunge",
+          "cinder-cobra-hood-bite",
+          "cinder-cobra-cold-reach-strike",
+          "cinder-cobra-cold-coil-slap",
+          "cinder-cobra-third-sway-strike"
+        ],
+        "behavior": {
+          "doctrine": "lurk",
+          "boldness": 800,
+          "retreat_below": 0,
+          "focus": "threat",
+          "notes": "Lies coiled on the warm pans of the twelfth oven with the hood swaying, rises to the face of a standing fighter when she is hurt, and fights slow and long-reaching on the cold pans when the pit has burned down; she is not driven from the oven."
+        },
+        "group_min": 1,
+        "group_max": 1,
+        "resists": [],
+        "weak_to": [],
+        "breakable": [
+          {
+            "part": "neck",
+            "drop": "cinder-cobra-s-hood",
+            "disables": []
+          }
+        ],
+        "drops": [],
+        "col_min": 0,
+        "col_max": 0,
+        "world": {
+          "hp": 24624,
+          "attack": 0,
+          "defense": 0
+        },
+        "lore": "A king cobra as long as a row of tea chests, coiled on the warm pans of the twelfth oven above the last banked pit of thorn charcoal, which has burned down through its own ash a hand's breadth a year. She eats snakes and nothing else, so there is no clutch and no nest in the room; in the cold weeks the hood cobras and the vipers of the Foot crawl in for the warmth and she is there.",
+        "tell": "In the first phase she strikes off the pans from a sway you cannot count; once she is hurt she rears to the face of a standing fighter and strikes on the second sway, and the count of three that is true of every hood cobra on the floor will be too late. When the pit has burned down and the pans are cold she is slow, but her strike crosses the oven. Break the neck and the hood comes away whole.",
+        "verbs": [
+          "struck from the pans",
+          "reared over",
+          "bit"
+        ]
+      },
+      "phases": [
+        {
+          "below": 1000,
+          "pattern": "Warm Pans",
+          "moves": [
+            "cinder-cobra-pan-coil-strike",
+            "cinder-cobra-warm-bite",
+            "cinder-cobra-pan-slap"
+          ],
+          "adds": {
+            "monster": "hill-pit-viper",
+            "count": 2,
+            "per_raiders": 0
+          },
+          "status": null,
+          "behavior": "Coiled on the warm pans with the hood swaying, she strikes off the copper from a sway that cannot be counted, while two vipers of the Foot, crawled in for the warmth, lie along the pans and strike at the nearest."
+        },
+        {
+          "below": 650,
+          "pattern": "Hood",
+          "moves": [
+            "cinder-cobra-second-sway-strike",
+            "cinder-cobra-face-lunge",
+            "cinder-cobra-hood-bite"
+          ],
+          "adds": null,
+          "status": null,
+          "behavior": "Rears until the hood is level with a standing fighter's face and strikes there on the second sway of the hood, then lunges at the eyes between strikes."
+        },
+        {
+          "below": 300,
+          "pattern": "Cold Pans",
+          "moves": [
+            "cinder-cobra-cold-reach-strike",
+            "cinder-cobra-cold-coil-slap"
+          ],
+          "adds": null,
+          "status": null,
+          "behavior": "The pit has burned down and the pans have gone cold, and she is stiff and slow in the cold, but her strike carries across the oven from a distance she did not use before."
+        }
+      ],
+      "rumor": {
+        "phase": 2,
+        "believed": "The Third Sway",
+        "moves": [
+          "cinder-cobra-third-sway-strike"
+        ]
+      },
+      "reward": "cobra-hood-pruning-hook",
+      "recommended_party": 20,
+      "recommended_level": 57
+    },
+    {
+      "card": "move",
+      "id": "leopard-cat-rearmost-bite",
+      "name": "rearmost bite",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1400,
+      "accuracy": 6,
+      "startup": 9,
+      "active": 1,
+      "recovery": 18,
+      "stamina": 8,
+      "cooldown": 100,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 120,
+          "on_self": false,
+          "chance": 700
+        },
+        {
+          "effect": "apply-status",
+          "status": "dodging",
+          "ticks": 60,
+          "on_self": true,
+          "chance": 1000
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "leopard-cat-ears-laid-flat-on-the-coping",
+          "looks_like": "the ears laid flat along the coping of the wall",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "bit",
+        "nipped at the heel of",
+        "snapped at"
+      ],
+      "description": "A bite at the back of the leg, small and quick, with the cat already turning on the coping toward the next stone."
+    },
+    {
+      "card": "move",
+      "id": "leopard-cat-coping-drop",
+      "name": "coping drop",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "slash",
+      "damage": 2600,
+      "accuracy": 6,
+      "startup": 22,
+      "active": 2,
+      "recovery": 36,
+      "stamina": 14,
+      "cooldown": 300,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 160,
+          "on_self": false,
+          "chance": 800
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "leopard-cat-ears-laid-flat-on-the-coping",
+          "looks_like": "the ears laid flat along the coping of the wall",
+          "specificity": 1
+        },
+        {
+          "at": 12,
+          "cue": "leopard-cat-haunches-gathered-above-the-file",
+          "looks_like": "the haunches gathered on the wall over the file",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "dropped on",
+        "landed claws-first on",
+        "fell on the back of"
+      ],
+      "description": "The cat lets go of the wall over the file and lands with all four claws on the one at the back, and the claws open the skin as they close."
+    },
+    {
+      "card": "move",
+      "id": "cloud-leopard-white-strike",
+      "name": "strike from the white",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "slash",
+      "damage": 3200,
+      "accuracy": 4,
+      "startup": 30,
+      "active": 3,
+      "recovery": 42,
+      "stamina": 18,
+      "cooldown": 340,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 160,
+          "on_self": false,
+          "chance": 600
+        },
+        {
+          "effect": "apply-status",
+          "status": "dodging",
+          "ticks": 80,
+          "on_self": true,
+          "chance": 1000
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "cloud-leopard-mist-bank-leaning-toward-the-file",
+          "looks_like": "the bank of mist leaning toward the file",
+          "specificity": 1
+        },
+        {
+          "at": 14,
+          "cue": "cloud-leopard-pale-rings-forming-in-the-white",
+          "looks_like": "pale rings edged dark forming in the white",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "sprang out of the white onto",
+        "struck from the mist",
+        "bore down on"
+      ],
+      "description": "One long spring out of the bank of mist with the whole weight behind the forepaws, and the cat is back inside the white before the one it struck has fallen."
+    },
+    {
+      "card": "move",
+      "id": "cloud-leopard-ring-rake",
+      "name": "rake of the rings",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "slash",
+      "damage": 1600,
+      "accuracy": 4,
+      "startup": 12,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 10,
+      "cooldown": 100,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 120,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "cloud-leopard-mist-bank-leaning-toward-the-file",
+          "looks_like": "the bank of mist leaning toward the file",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "raked",
+        "tore at",
+        "caught in passing"
+      ],
+      "description": "A rake of the claws in passing from the edge of the bank, with the rings of the coat showing for a breath at the edge of the white."
+    },
+    {
+      "card": "move",
+      "id": "mist-langur-turned-back-cuff",
+      "name": "turned-back cuff",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1400,
+      "accuracy": 2,
+      "startup": 12,
+      "active": 2,
+      "recovery": 44,
+      "stamina": 8,
+      "cooldown": 120,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "dazed",
+          "ticks": 60,
+          "on_self": false,
+          "chance": 300
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "mist-langur-shoulder-turning-from-the-party",
+          "looks_like": "a shoulder turning away from the party",
+          "specificity": 2
+        },
+        {
+          "at": 8,
+          "cue": "mist-langur-black-face-hidden-behind-the-tail",
+          "looks_like": "the black face hidden behind the long tail",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "cuffed",
+        "backhanded",
+        "clouted"
+      ],
+      "description": "The langur turns its shoulder as if to leave, shows its back for a count, and swings the arm round behind it in an open backhand."
+    },
+    {
+      "card": "move",
+      "id": "mist-langur-troop-shove",
+      "name": "troop shove",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 2600,
+      "accuracy": 0,
+      "startup": 24,
+      "active": 3,
+      "recovery": 38,
+      "stamina": 14,
+      "cooldown": 300,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 1
+        },
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 80,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "mist-langur-troop-closing-across-the-lane",
+          "looks_like": "the troop closing shoulder to shoulder across the lane",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "shoved",
+        "bore back",
+        "shouldered aside"
+      ],
+      "description": "The troop leans its weight into the lane together, and whoever stands in the middle of it is shoved back a pace."
+    },
+    {
+      "card": "move",
+      "id": "hoolock-pole-pass",
+      "name": "pole pass",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 2600,
+      "accuracy": 4,
+      "startup": 22,
+      "active": 2,
+      "recovery": 36,
+      "stamina": 14,
+      "cooldown": 300,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 80,
+          "on_self": false,
+          "chance": 400
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "hoolock-steelyard-swaying-on-its-pole",
+          "looks_like": "the steelyard swaying on the pole overhead",
+          "specificity": 1
+        },
+        {
+          "at": 12,
+          "cue": "hoolock-arm-over-arm-along-the-pole",
+          "looks_like": "the long arms going hand over hand along the pole",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "swung past and struck",
+        "clouted in passing",
+        "dropped a fist on"
+      ],
+      "description": "The gibbon comes along the pole overhead hand over hand and lets a fist fall on the one beneath it as it goes over."
+    },
+    {
+      "card": "move",
+      "id": "hoolock-hanging-swing",
+      "name": "hanging swing",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1400,
+      "accuracy": 4,
+      "startup": 10,
+      "active": 2,
+      "recovery": 22,
+      "stamina": 8,
+      "cooldown": 100,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "dodging",
+          "ticks": 80,
+          "on_self": true,
+          "chance": 1000
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "hoolock-steelyard-swaying-on-its-pole",
+          "looks_like": "the steelyard swaying on the pole overhead",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "kicked out from the pole at",
+        "swung into",
+        "clouted from above"
+      ],
+      "description": "Hanging by one arm from the pole, the gibbon swings its whole body out like a pendulum and kicks at whoever is under it."
+    },
+    {
+      "card": "move",
+      "id": "hill-pit-viper-warm-mark-strike",
+      "name": "warm-mark strike",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 2800,
+      "accuracy": 8,
+      "startup": 20,
+      "active": 2,
+      "recovery": 36,
+      "stamina": 14,
+      "cooldown": 320,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "poisoned",
+          "ticks": 240,
+          "on_self": false,
+          "chance": 800
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "hill-pit-viper-coil-tightening-in-the-row",
+          "looks_like": "the coil tightening between two bushes of the row",
+          "specificity": 1
+        },
+        {
+          "at": 10,
+          "cue": "hill-pit-viper-head-turning-to-the-warm-one",
+          "looks_like": "the head turning, pit toward the warmest thing near",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "struck at the warmth of",
+        "bit deep into",
+        "lunged at"
+      ],
+      "description": "The viper's head swings to the warmest thing within reach and the bite goes in with the whole short body behind it."
+    },
+    {
+      "card": "move",
+      "id": "hill-pit-viper-row-snap",
+      "name": "row snap",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1500,
+      "accuracy": 6,
+      "startup": 8,
+      "active": 2,
+      "recovery": 20,
+      "stamina": 10,
+      "cooldown": 100,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "hill-pit-viper-coil-tightening-in-the-row",
+          "looks_like": "the coil tightening between two bushes of the row",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "snapped at",
+        "nipped",
+        "bit in passing"
+      ],
+      "description": "A short snap from the coil, quicker than the strike and without its weight, that opens the skin and leaves the viper coiled again."
+    },
+    {
+      "card": "move",
+      "id": "hood-cobra-third-sway-strike",
+      "name": "third-sway strike",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 3000,
+      "accuracy": 4,
+      "startup": 30,
+      "active": 3,
+      "recovery": 40,
+      "stamina": 16,
+      "cooldown": 300,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "poisoned",
+          "ticks": 240,
+          "on_self": false,
+          "chance": 800
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "hood-cobra-hood-swaying-to-the-beat",
+          "looks_like": "the hood swaying to its beat",
+          "specificity": 1
+        },
+        {
+          "at": 10,
+          "cue": "hood-cobra-hood-swaying-to-the-beat",
+          "looks_like": "the hood swaying to its beat",
+          "specificity": 2
+        },
+        {
+          "at": 20,
+          "cue": "hood-cobra-hood-swaying-to-the-beat",
+          "looks_like": "the hood swaying to its beat",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "struck",
+        "sank its fangs into",
+        "drove its head at"
+      ],
+      "description": "On the third sway of the hood the head comes down in one stroke, the fangs set, and the rest of the body does not move."
+    },
+    {
+      "card": "move",
+      "id": "hood-cobra-flare-lunge",
+      "name": "flare lunge",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 2400,
+      "accuracy": 2,
+      "startup": 18,
+      "active": 2,
+      "recovery": 34,
+      "stamina": 12,
+      "cooldown": 240,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "poisoned",
+          "ticks": 160,
+          "on_self": false,
+          "chance": 600
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "hood-cobra-hood-flaring-wide",
+          "looks_like": "the hood flaring wide without a beat",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "lunged at",
+        "darted at",
+        "snapped its hood at"
+      ],
+      "description": "A short lunge with the hood flared, thrown between two strikes with nothing to count before it, and the fangs only graze unless the target is slow."
+    },
+    {
+      "card": "move",
+      "id": "red-mite-breath-film",
+      "name": "breath film",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "pierce",
+      "damage": 1000,
+      "accuracy": 4,
+      "startup": 14,
+      "active": 3,
+      "recovery": 28,
+      "stamina": 8,
+      "cooldown": 240,
+      "aimable": false,
+      "area": true,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "winded",
+          "ticks": 140,
+          "on_self": false,
+          "chance": 800
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "red-mite-bush-gone-bronze-and-dull",
+          "looks_like": "the bush gone bronze and dull",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "settled on",
+        "drained the breath of",
+        "spread over"
+      ],
+      "description": "The film lifts off the leaf and spreads over everyone in reach, and each mite takes a sip of breath so small that nobody feels it until the whole band is blowing."
+    },
+    {
+      "card": "move",
+      "id": "red-mite-leaf-dust",
+      "name": "leaf dust",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1300,
+      "accuracy": 2,
+      "startup": 8,
+      "active": 2,
+      "recovery": 20,
+      "stamina": 6,
+      "cooldown": 100,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "winded",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [],
+      "lookalike_of": null,
+      "verbs": [
+        "dusted",
+        "stung",
+        "crawled over"
+      ],
+      "description": "A cloud of the red dust shaken off the bush into a fighter's face, that gets into the mouth with the next breath."
+    },
+    {
+      "card": "move",
+      "id": "net-caster-net-throw",
+      "name": "net throw",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 2400,
+      "accuracy": 8,
+      "startup": 26,
+      "active": 2,
+      "recovery": 38,
+      "stamina": 14,
+      "cooldown": 320,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "netted",
+          "ticks": 160,
+          "on_self": false,
+          "chance": 900
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "net-caster-net-spread-between-the-front-legs",
+          "looks_like": "a small net spread between the front legs",
+          "specificity": 2
+        },
+        {
+          "at": 14,
+          "cue": "net-caster-front-legs-drawing-back-to-throw",
+          "looks_like": "the front legs drawing back to throw",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "threw a net over",
+        "dropped a net on",
+        "wrapped the legs of"
+      ],
+      "description": "The spider lets the net fall open from its front legs over a fighter below, and the weights at the corners wrap the legs before the fighter has looked up."
+    },
+    {
+      "card": "move",
+      "id": "net-caster-netted-bite",
+      "name": "netted bite",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1500,
+      "accuracy": 4,
+      "startup": 10,
+      "active": 1,
+      "recovery": 22,
+      "stamina": 10,
+      "cooldown": 100,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "poisoned",
+          "ticks": 120,
+          "on_self": false,
+          "chance": 400
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "net-caster-net-spread-between-the-front-legs",
+          "looks_like": "a small net spread between the front legs",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "bit",
+        "drove its fangs into",
+        "bit through the net at"
+      ],
+      "description": "A quick bite through the mesh into whatever the net has caught, with the fangs set before the fighter can turn."
+    },
+    {
+      "card": "move",
+      "id": "tea-looper-hand-bite",
+      "name": "hand bite",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 2400,
+      "accuracy": 8,
+      "startup": 16,
+      "active": 2,
+      "recovery": 34,
+      "stamina": 12,
+      "cooldown": 280,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 120,
+          "on_self": false,
+          "chance": 700
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "tea-looper-twig-at-the-wrong-angle",
+          "looks_like": "a twig standing at the wrong angle with no bud on it",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "bit",
+        "clamped its jaws on",
+        "snapped at the hand of"
+      ],
+      "description": "The twig bends double at the middle and the jaws close on the hand that was reaching, and the grip is not let go until the arm is shaken."
+    },
+    {
+      "card": "move",
+      "id": "tea-looper-brush-pinch",
+      "name": "brush pinch",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1300,
+      "accuracy": 4,
+      "startup": 8,
+      "active": 1,
+      "recovery": 18,
+      "stamina": 6,
+      "cooldown": 100,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "slowed",
+          "ticks": 80,
+          "on_self": false,
+          "chance": 400
+        }
+      ],
+      "tells": [],
+      "lookalike_of": null,
+      "verbs": [
+        "pinched",
+        "nipped",
+        "gripped"
+      ],
+      "description": "A pinch of the small jaws at the sleeve of whoever brushes the bush, that leaves the arm heavy for a short while."
+    },
+    {
+      "card": "move",
+      "id": "tea-tortrix-thread-swing",
+      "name": "thread swing",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 2500,
+      "accuracy": 8,
+      "startup": 18,
+      "active": 2,
+      "recovery": 34,
+      "stamina": 12,
+      "cooldown": 280,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 600
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "tea-tortrix-thread-swaying-at-head-height",
+          "looks_like": "a thread swaying at head height",
+          "specificity": 1
+        },
+        {
+          "at": 10,
+          "cue": "tea-tortrix-body-swinging-out-on-its-thread",
+          "looks_like": "a green body swinging out on its thread",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "swung at",
+        "bit as it passed",
+        "came round on its thread at"
+      ],
+      "description": "The caterpillar lets go of its anchor and swings out on the thread in a short arc, and the jaws close on the neck of whoever is in the arc."
+    },
+    {
+      "card": "move",
+      "id": "tea-tortrix-swung-nip",
+      "name": "swung nip",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1300,
+      "accuracy": 6,
+      "startup": 8,
+      "active": 1,
+      "recovery": 18,
+      "stamina": 6,
+      "cooldown": 100,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [],
+      "lookalike_of": null,
+      "verbs": [
+        "nipped",
+        "caught the ear of",
+        "snatched at"
+      ],
+      "description": "A nip taken in the middle of a slower swing, at an ear or a collar, with the thread already taut again."
+    },
+    {
+      "card": "move",
+      "id": "drain-rat-leg-gnaw",
+      "name": "leg gnaw",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1400,
+      "accuracy": 2,
+      "startup": 8,
+      "active": 1,
+      "recovery": 18,
+      "stamina": 6,
+      "cooldown": 100,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 120,
+          "on_self": false,
+          "chance": 700
+        }
+      ],
+      "tells": [],
+      "lookalike_of": null,
+      "verbs": [
+        "gnawed at",
+        "worried",
+        "sank its teeth into"
+      ],
+      "description": "The rat fastens on the calf and works its teeth against the bone, and lets go only when it is kicked away."
+    },
+    {
+      "card": "move",
+      "id": "drain-rat-sluice-rush",
+      "name": "sluice rush",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1500,
+      "accuracy": 2,
+      "startup": 10,
+      "active": 1,
+      "recovery": 20,
+      "stamina": 8,
+      "cooldown": 140,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "slowed",
+          "ticks": 80,
+          "on_self": false,
+          "chance": 300
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "drain-rat-whiskers-lifting-in-the-drain-mouth",
+          "looks_like": "the whiskers lifting in the mouth of a drain",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "rushed at",
+        "poured out of the drain at",
+        "swarmed over the boots of"
+      ],
+      "description": "The rats pour out of the mouth of the drain together and run in under the knees of the file, so that the boots are swarming before anyone has moved."
+    },
+    {
+      "card": "move",
+      "id": "landing-dog-heel-bite",
+      "name": "heel bite",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 2600,
+      "accuracy": 6,
+      "startup": 22,
+      "active": 2,
+      "recovery": 36,
+      "stamina": 14,
+      "cooldown": 300,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 160,
+          "on_self": false,
+          "chance": 700
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "landing-dog-hackles-rising-on-the-landing",
+          "looks_like": "the hackles rising along the back",
+          "specificity": 1
+        },
+        {
+          "at": 12,
+          "cue": "landing-dog-weight-shifting-to-the-heel",
+          "looks_like": "the weight shifting onto the front legs toward a heel",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "bit the heel of",
+        "snapped at",
+        "went in under"
+      ],
+      "description": "The dog darts in low behind a fighter and takes the heel in its teeth, and is out again with the circle of the landing at its back."
+    },
+    {
+      "card": "move",
+      "id": "landing-dog-landing-bark",
+      "name": "landing bark",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1300,
+      "accuracy": 4,
+      "startup": 8,
+      "active": 1,
+      "recovery": 20,
+      "stamina": 6,
+      "cooldown": 120,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "shaken",
+          "ticks": 120,
+          "on_self": false,
+          "chance": 600
+        }
+      ],
+      "tells": [],
+      "lookalike_of": null,
+      "verbs": [
+        "barked at",
+        "snapped and barked at",
+        "drove back"
+      ],
+      "description": "A volley of barks flung at a fighter at the range of a snap, that rattles nerve more than it bites."
+    },
+    {
+      "card": "move",
+      "id": "terrace-mother-run-down",
+      "name": "run-down",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 3100,
+      "accuracy": 2,
+      "startup": 28,
+      "active": 3,
+      "recovery": 42,
+      "stamina": 18,
+      "cooldown": 340,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 1
+        },
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 700
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "terrace-mother-forelegs-flattening-along-the-wall",
+          "looks_like": "the forelegs flattening along the wall",
+          "specificity": 2
+        },
+        {
+          "at": 14,
+          "cue": "terrace-mother-brood-leaning-forward-on-her-back",
+          "looks_like": "the brood on her back leaning forward all together",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "ran down",
+        "bore over",
+        "bowled over"
+      ],
+      "description": "She runs along the wall at a fighter and does not turn aside, and the weight of the pony-sized body and the brood on it goes through whoever she meets."
+    },
+    {
+      "card": "move",
+      "id": "terrace-mother-carried-bite",
+      "name": "carried bite",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1600,
+      "accuracy": 2,
+      "startup": 12,
+      "active": 2,
+      "recovery": 26,
+      "stamina": 10,
+      "cooldown": 0,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 120,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "terrace-mother-forelegs-flattening-along-the-wall",
+          "looks_like": "the forelegs flattening along the wall",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "bit",
+        "seized",
+        "snapped at"
+      ],
+      "description": "A bite taken with the fangs lowered under the brood, quick, from a spider that has stopped running."
+    },
+    {
+      "card": "move",
+      "id": "terrace-mother-brood-shake",
+      "name": "brood shake",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "blunt",
+      "damage": 1400,
+      "accuracy": 0,
+      "startup": 22,
+      "active": 3,
+      "recovery": 36,
+      "stamina": 12,
+      "cooldown": 300,
+      "aimable": false,
+      "area": true,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "beset",
+          "ticks": 140,
+          "on_self": false,
+          "chance": 900
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "terrace-mother-back-lifting-and-shivering",
+          "looks_like": "the back lifting and shivering",
+          "specificity": 2
+        },
+        {
+          "at": 11,
+          "cue": "terrace-mother-brood-pouring-off-her-flanks",
+          "looks_like": "the brood pouring off her flanks in a wave",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "showered",
+        "shook the brood onto",
+        "buried in spiderlings"
+      ],
+      "description": "She heaves her back like a wet dog and a wave of the young goes off her onto everyone in reach, and each of them finds a boot or a sleeve and holds on."
+    },
+    {
+      "card": "move",
+      "id": "terrace-mother-scatter-bite",
+      "name": "scatter bite",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1700,
+      "accuracy": 2,
+      "startup": 12,
+      "active": 2,
+      "recovery": 26,
+      "stamina": 10,
+      "cooldown": 120,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "poisoned",
+          "ticks": 120,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "terrace-mother-back-lifting-and-shivering",
+          "looks_like": "the back lifting and shivering",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "bit",
+        "seized",
+        "stabbed at"
+      ],
+      "description": "A bite taken between waves, while the young are still pouring off her, with the venom set in at the first closing."
+    },
+    {
+      "card": "move",
+      "id": "terrace-mother-back-blow-shake",
+      "name": "back-blow shake",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "blunt",
+      "damage": 1400,
+      "accuracy": 0,
+      "startup": 22,
+      "active": 3,
+      "recovery": 36,
+      "stamina": 12,
+      "cooldown": 300,
+      "aimable": false,
+      "area": true,
+      "min_proficiency": 0,
+      "interruptible": false,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "beset",
+          "ticks": 140,
+          "on_self": false,
+          "chance": 900
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "terrace-mother-back-lifting-and-shivering",
+          "looks_like": "the back lifting and shivering",
+          "specificity": 2
+        },
+        {
+          "at": 11,
+          "cue": "terrace-mother-brood-gone-from-her-back-in-one-heave",
+          "looks_like": "the brood gone from her back in one heave",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": "terrace-mother-brood-shake",
+      "verbs": [
+        "showered",
+        "shook off the brood onto",
+        "left with nothing on her back"
+      ],
+      "description": "The shake the old story gives her: the whole brood thrown off at the first blow that lands on her back, and nothing left on her afterwards."
+    },
+    {
+      "card": "move",
+      "id": "cinder-cobra-pan-coil-strike",
+      "name": "pan-coil strike",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 3200,
+      "accuracy": 4,
+      "startup": 28,
+      "active": 3,
+      "recovery": 42,
+      "stamina": 18,
+      "cooldown": 330,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "poisoned",
+          "ticks": 240,
+          "on_self": false,
+          "chance": 900
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "cinder-cobra-hood-swaying-above-the-pans",
+          "looks_like": "the hood swaying above the warm pans",
+          "specificity": 1
+        },
+        {
+          "at": 14,
+          "cue": "cinder-cobra-coil-rising-off-the-pans",
+          "looks_like": "the coil lifting off the pans under the hood",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "struck from the pans",
+        "sank her fangs into",
+        "drove down on"
+      ],
+      "description": "The cobra throws the front third of her body off the warm pans in one stroke and the fangs go in where the hood was swaying."
+    },
+    {
+      "card": "move",
+      "id": "cinder-cobra-warm-bite",
+      "name": "warm bite",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1600,
+      "accuracy": 4,
+      "startup": 10,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 10,
+      "cooldown": 100,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "cinder-cobra-hood-swaying-above-the-pans",
+          "looks_like": "the hood swaying above the warm pans",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "bit",
+        "snapped from the pans at",
+        "nipped at"
+      ],
+      "description": "A bite from the coil without the lift of the whole front, quick and warm, that leaves her sitting up as before."
+    },
+    {
+      "card": "move",
+      "id": "cinder-cobra-pan-slap",
+      "name": "pan slap",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "blunt",
+      "damage": 1300,
+      "accuracy": 0,
+      "startup": 22,
+      "active": 3,
+      "recovery": 34,
+      "stamina": 12,
+      "cooldown": 280,
+      "aimable": false,
+      "area": true,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 80,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "cinder-cobra-coil-shifting-on-the-pans",
+          "looks_like": "the coil shifting on the copper with a rasp",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "slapped across",
+        "swept the legs of",
+        "scraped across"
+      ],
+      "description": "She swings the free end of her coil across the pans like a flail, and the copper rings and the ranks lose their footing."
+    },
+    {
+      "card": "move",
+      "id": "cinder-cobra-second-sway-strike",
+      "name": "second-sway strike",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 3400,
+      "accuracy": 4,
+      "startup": 20,
+      "active": 3,
+      "recovery": 40,
+      "stamina": 18,
+      "cooldown": 320,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "poisoned",
+          "ticks": 240,
+          "on_self": false,
+          "chance": 900
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "cinder-cobra-hood-swaying-to-the-beat",
+          "looks_like": "the hood swaying to a steady beat",
+          "specificity": 1
+        },
+        {
+          "at": 10,
+          "cue": "cinder-cobra-hood-swaying-to-the-beat",
+          "looks_like": "the hood swaying to a steady beat",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "struck at the face of",
+        "sank her fangs into",
+        "came down on"
+      ],
+      "description": "On the second sway of the hood she strikes, with the body risen to the height of a standing fighter's face and the fangs aimed at it."
+    },
+    {
+      "card": "move",
+      "id": "cinder-cobra-face-lunge",
+      "name": "face lunge",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 2800,
+      "accuracy": 6,
+      "startup": 24,
+      "active": 2,
+      "recovery": 38,
+      "stamina": 14,
+      "cooldown": 240,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "dazed",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "cinder-cobra-hood-rearing-to-the-face",
+          "looks_like": "the hood rearing to the face of a standing fighter",
+          "specificity": 2
+        },
+        {
+          "at": 12,
+          "cue": "cinder-cobra-hood-rearing-to-the-face",
+          "looks_like": "the hood rearing to the face of a standing fighter",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "lunged at the face of",
+        "struck full in the face",
+        "reared over"
+      ],
+      "description": "She rears until the hood is level with a standing fighter's eyes and lunges at them, a stroke that a crouching fighter passes under."
+    },
+    {
+      "card": "move",
+      "id": "cinder-cobra-hood-bite",
+      "name": "hood bite",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1700,
+      "accuracy": 4,
+      "startup": 10,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 10,
+      "cooldown": 0,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 120,
+          "on_self": false,
+          "chance": 600
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "cinder-cobra-hood-swaying-to-the-beat",
+          "looks_like": "the hood swaying to a steady beat",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "bit",
+        "snapped at",
+        "bit in passing at"
+      ],
+      "description": "A bite from the risen body between strikes, with the hood still spread."
+    },
+    {
+      "card": "move",
+      "id": "cinder-cobra-cold-reach-strike",
+      "name": "cold-reach strike",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 3500,
+      "accuracy": 6,
+      "startup": 34,
+      "active": 3,
+      "recovery": 44,
+      "stamina": 18,
+      "cooldown": 360,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "poisoned",
+          "ticks": 240,
+          "on_self": false,
+          "chance": 900
+        },
+        {
+          "effect": "push",
+          "bands": 1
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "cinder-cobra-coil-uncoiling-slowly-off-the-cold-pans",
+          "looks_like": "the coil uncoiling slowly off the cold pans",
+          "specificity": 1
+        },
+        {
+          "at": 14,
+          "cue": "cinder-cobra-coil-uncoiling-slowly-off-the-cold-pans",
+          "looks_like": "the coil uncoiling slowly off the cold pans",
+          "specificity": 2
+        },
+        {
+          "at": 28,
+          "cue": "cinder-cobra-neck-drawn-back-long-in-the-cold",
+          "looks_like": "the neck drawn back to its full length",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "struck from the far side of the oven at",
+        "reached across the oven to bite",
+        "sank her fangs into"
+      ],
+      "description": "Slow with the cold, she draws the whole front of her body back and throws it, and the strike carries further across the oven than she has struck before."
+    },
+    {
+      "card": "move",
+      "id": "cinder-cobra-cold-coil-slap",
+      "name": "cold coil slap",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1500,
+      "accuracy": 2,
+      "startup": 14,
+      "active": 2,
+      "recovery": 44,
+      "stamina": 10,
+      "cooldown": 0,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "slowed",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 400
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "cinder-cobra-coil-uncoiling-slowly-off-the-cold-pans",
+          "looks_like": "the coil uncoiling slowly off the cold pans",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "slapped",
+        "swept the feet from under",
+        "dragged across"
+      ],
+      "description": "A heavy swing of the stiff coil along the cold copper that comes slowly and knocks the feet from under whoever it reaches."
+    },
+    {
+      "card": "move",
+      "id": "cinder-cobra-third-sway-strike",
+      "name": "third-sway strike",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 3400,
+      "accuracy": 4,
+      "startup": 30,
+      "active": 3,
+      "recovery": 40,
+      "stamina": 18,
+      "cooldown": 320,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": false,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "poisoned",
+          "ticks": 240,
+          "on_self": false,
+          "chance": 900
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "cinder-cobra-hood-swaying-to-the-beat",
+          "looks_like": "the hood swaying to a steady beat",
+          "specificity": 1
+        },
+        {
+          "at": 10,
+          "cue": "cinder-cobra-hood-swaying-to-the-beat",
+          "looks_like": "the hood swaying to a steady beat",
+          "specificity": 2
+        },
+        {
+          "at": 20,
+          "cue": "cinder-cobra-hood-swaying-to-the-beat",
+          "looks_like": "the hood swaying to a steady beat",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": "cinder-cobra-second-sway-strike",
+      "verbs": [
+        "struck at the face of",
+        "sank her fangs into",
+        "came down on"
+      ],
+      "description": "The strike the raid has been taught to wait for, on the third sway of the hood, which she has never thrown."
+    },
+    {
+      "card": "armor",
+      "id": "mother-silk-cape",
+      "name": "Mother-Silk Cape",
+      "floor": 49,
+      "rarity": "rare",
+      "slot": "cloak",
+      "class": "cloth",
+      "protection": {
+        "slash": 8,
+        "pierce": 8,
+        "blunt": 9,
+        "fire": 1
+      },
+      "coverage": 820,
+      "encumbrance": 4,
+      "durability": 420,
+      "buy_price": null,
+      "sell_price": 92000,
+      "sources": [
+        {
+          "how": "boss-reward",
+          "from": "the-terrace-mother"
+        }
+      ],
+      "flavor": "A cape of waxed hemp lined with the Terrace Mother's silk drawn from her glands and worked through the weave in rows, grey and fine, that holds the wet out where the wax has worn and does not part to a thorn or a blade of slate. It hangs from the shoulders as a pelt would, and the pickers say it is warmer on the Mother Wall than the wall is."
+    }
+  ]
+}

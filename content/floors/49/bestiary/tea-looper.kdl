@@ -1,0 +1,84 @@
+// Imported from content cards.
+// Tea Looper. A caterpillar that stands upright on the bush as a twig, and stays one until a fighter reaches to pick or to brush, and then bites the hand. The pickers flick every twig with a nail before they take it, since a twig at the wrong angle, with no bud on it, is not one.
+
+world {
+    monster "Tea Looper" {
+        level 56
+        col-min 116700
+        col-max 118400
+        drop "Tea Looper Casing" chance=600 quantity=1
+    }
+}
+
+battle {
+    cue "tea-looper-twig-at-the-wrong-angle"
+
+    // The twig bends double at the middle and the jaws close on the hand that was reaching, and the grip is not let go until the arm is shaken.
+    ability "tea-looper-hand-bite" tags="melee heavy pointed natural" {
+        intent "damage" "single"
+        phases startup=16 resolve=2 recovery=34
+        cost stamina=12
+        selector "enemy"
+        effect "damage" scale=2400 accuracy=8 channel="pierce" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=84
+            }
+        }
+        telegraph at=0 cue="tea-looper-twig-at-the-wrong-angle" specificity=2
+        interrupt by="stagger"
+        cooldown 280
+    }
+
+    // A pinch of the small jaws at the sleeve of whoever brushes the bush, that leaves the arm heavy for a short while.
+    ability "tea-looper-brush-pinch" tags="melee skill pointed natural" {
+        intent "damage" "single"
+        phases startup=8 resolve=1 recovery=18
+        cost stamina=6
+        selector "enemy"
+        effect "damage" scale=1300 accuracy=4 channel="pierce" {
+            on-hit {
+                effect "apply-status" "slowed" ticks=32
+            }
+        }
+        interrupt by="stagger"
+        cooldown 100
+    }
+
+    equipment "tea-looper-body" slot="jaws" natural=#true {
+        weapon family="grub-bodies" power=2 channel="blunt" hands=0
+        modifier stat="accuracy" kind="flat" amount=-46
+        grants "tea-looper-hand-bite"
+        grants "tea-looper-brush-pinch"
+    }
+
+    equipment "tea-looper-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 1
+            protection "pierce" 1
+        }
+    }
+
+    // Look for the twig at the wrong angle with no bud on it. It does nothing until it is touched or passed, then bites hard at the nearest, and the bite bleeds.
+    species "tea-looper" body="grub" doctrine="lurk" bulk=12 tags="insect grub ambusher" mirrors-monster="Tea Looper" {
+        attribute "might" 4
+        attribute "agility" 8
+        attribute "endurance" 6
+        attribute "perception" 12
+        attribute "experience" 20
+        attribute "will" 6
+        gauges "blood" "stamina" "shock" "poise"
+        natural "tea-looper-body"
+        natural "tea-looper-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "tea-looper-twig-at-the-wrong-angle" "a twig standing at the wrong angle with no bud on it"
+    term "ability" "tea-looper-hand-bite" "hand bite"
+    term "ability" "tea-looper-brush-pinch" "brush pinch"
+    term "equipment" "tea-looper-body" "body"
+    term "species" "tea-looper" "tea looper" plural="tea loopers"
+}

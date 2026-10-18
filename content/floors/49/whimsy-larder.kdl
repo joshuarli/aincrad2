@@ -1,0 +1,475 @@
+pack "world"
+
+item "Flush Leaf" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+item "Oldleaf Tea" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+item "Shade Cardamom" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+item "Hill Orange" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+item "Prickle Orange" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+item "Wall Sorrel" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+item "Wall Arum" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+item "Gully Radish" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+item "Helm Root" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+item "Step Taro" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+item "Trunk Ear" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+item "Gall Cap" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Flush Leaf" {
+    group "greens"
+    from how="forage" id="Picking Terraces"
+    season "spring"
+    season "summer"
+    season "autumn"
+}
+
+ingredient "Oldleaf Tea" {
+    group "spice"
+    from how="forage" id="Fall Slope"
+}
+
+ingredient "Shade Cardamom" {
+    group "spice"
+    from how="forage" id="Picking Terraces"
+}
+
+ingredient "Hill Orange" {
+    group "fruit"
+    from how="forage" id="The Terrace Runs"
+    season "autumn"
+    season "winter"
+}
+
+ingredient "Prickle Orange" {
+    group "fruit"
+    from how="forage" id="The Terrace Runs"
+    season "autumn"
+    season "winter"
+}
+
+ingredient "Wall Sorrel" {
+    group "greens"
+    from how="forage" id="Picking Terraces"
+}
+
+ingredient "Wall Arum" {
+    group "greens"
+    from how="forage" id="Picking Terraces"
+}
+
+ingredient "Gully Radish" {
+    group "greens"
+    from how="forage" id="Bamboo Gullies"
+    season "spring"
+    season "summer"
+}
+
+ingredient "Helm Root" {
+    group "greens"
+    from how="forage" id="Bamboo Gullies"
+}
+
+ingredient "Step Taro" {
+    group "grain"
+    from how="forage" id="The Terrace Runs"
+    raw-risk "food-poisoned"
+    prepare "boil"
+}
+
+ingredient "Trunk Ear" {
+    group "mushroom"
+    from how="forage" id="Top Terrace"
+    raw-risk "food-poisoned"
+    season "autumn"
+    season "winter"
+}
+
+ingredient "Gall Cap" {
+    group "mushroom"
+    from how="forage" id="Top Terrace"
+    season "autumn"
+    season "winter"
+}
+
+find "Flush Leaf" {
+    location "Picking Terraces"
+    hours 5 11
+    rule "wakes" amount=180 condition="alert"
+}
+
+find "Oldleaf Tea" {
+    location "Fall Slope"
+    hours 5 10
+    rule "sharpens-notice" amount=200 condition="keen-notice"
+}
+
+find "Shade Cardamom" {
+    location "Picking Terraces"
+    hours 0 23
+    rule "warms" amount=240 condition="warmed-through"
+}
+
+find "Hill Orange" {
+    location "The Terrace Runs"
+    hours 7 18
+    rule "lifts-table" condition="in-good-spirits"
+    look-alike "Prickle Orange" cooked-as="Prickle Orange Cup" difficulty=560 chance=350 harm="poisoning" trained="Hill Orange hangs in the hedges of the lowest terraces as a small round orange with a thin skin that smells of orange when it is scratched; Prickle Orange grows through the same hedge on a spined nightshade, a fruit of the very size and colour with a skin that does not smell and a stalk set in a star of thorns."
+}
+
+find "Wall Sorrel" {
+    location "Picking Terraces"
+    hours 0 23
+    rule "settles-stomach"
+    look-alike "Wall Arum" cooked-as="Arum Sorrel Boil" difficulty=540 chance=350 harm="violent-sickness" trained="Wall Sorrel is an arrow-leaved green on the slate walls that is sour when it is bitten at the edge; Wall Arum is the same arrow, a shade glossier, whose sap runs clear and sticky from a torn stem and tastes of nothing."
+}
+
+find "Gully Radish" {
+    location "Bamboo Gullies"
+    hours 0 23
+    rule "keeps-walking" amount=240 condition="long-stride"
+    look-alike "Helm Root" cooked-as="Helm Root Slice" difficulty=580 chance=350 harm="poisoning" trained="Gully Radish is a pale root in the margins of the bamboo, under a lilac flower on a long stem; Helm Root grows beside it as a dark tuber under a blue hooded flower, and is dug for the radish by anyone who has looked only at the leaf."
+}
+
+find "Step Taro" {
+    location "The Terrace Runs"
+    hours 0 23
+    rule "fills-more" amount=3
+}
+
+find "Trunk Ear" {
+    location "Top Terrace"
+    hours 6 18
+    rule "eases-homesick"
+    look-alike "Gall Cap" cooked-as="Gall Cap Broth" difficulty=560 chance=350 harm="poisoning" trained="Trunk Ear is a brown jelly fungus on the pollard stumps that trembles when it is touched and springs back; Gall Cap comes up out of the same stumps as a firm cap with a pale underside that does not tremble and does not spring back."
+}
+
+item "Boiled Taro and Sorrel" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+dish "Boiled Taro and Sorrel" {
+    savour "greens"
+    price 18
+}
+
+fare-rule "Boiled Taro and Sorrel" {
+    rule "fills-more" amount=3
+}
+
+recipe "boiled-taro-and-sorrel" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Boiled Taro and Sorrel" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Step Taro" 2
+    ingredient "Wall Sorrel" 1
+    ingredient "Salt" 1
+    step "boil"
+    servings 2
+}
+
+item "Trunk Ear Broth" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+dish "Trunk Ear Broth" {
+    savour "greens"
+    price 18
+}
+
+fare-rule "Trunk Ear Broth" {
+    rule "eases-homesick"
+}
+
+recipe "trunk-ear-broth" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Trunk Ear Broth" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Trunk Ear" 2
+    ingredient "Gully Radish" 1
+    ingredient "Salt" 1
+    servings 2
+}
+
+item "Orange Cardamom Cake" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+dish "Orange Cardamom Cake" {
+    savour "sweet"
+    price 18
+}
+
+fare-rule "Orange Cardamom Cake" {
+    rule "lifts-table" condition="in-good-spirits"
+}
+
+recipe "orange-cardamom-cake" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Orange Cardamom Cake" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Hill Orange" 2
+    ingredient "Shade Cardamom" 1
+    ingredient "Flour" 1
+    ingredient "Sugar" 1
+    servings 2
+}
+
+item "Radish Salad" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+dish "Radish Salad" {
+    savour "greens"
+    price 18
+}
+
+fare-rule "Radish Salad" {
+    rule "keeps-walking" amount=240 condition="long-stride"
+}
+
+recipe "radish-salad" {
+    craft "cooking"
+    station "campfire"
+    tier "common"
+    makes "Radish Salad" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Gully Radish" 2
+    ingredient "Wall Sorrel" 1
+    ingredient "Salt" 1
+    servings 2
+}
+
+item "Arum Sorrel Boil" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+dish "Arum Sorrel Boil" {
+    savour "greens"
+    price 18
+}
+
+recipe "arum-sorrel-boil" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Arum Sorrel Boil" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Wall Arum" 2
+    ingredient "Salt" 1
+    servings 2
+}
+
+item "Helm Root Slice" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+dish "Helm Root Slice" {
+    savour "greens"
+    price 18
+}
+
+recipe "helm-root-slice" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Helm Root Slice" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Helm Root" 1
+    ingredient "Salt" 1
+    servings 2
+}
+
+item "Prickle Orange Cup" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+dish "Prickle Orange Cup" {
+    savour "greens"
+    price 18
+}
+
+recipe "prickle-orange-cup" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Prickle Orange Cup" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Prickle Orange" 2
+    ingredient "Salt" 1
+    servings 2
+}
+
+item "Gall Cap Broth" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+dish "Gall Cap Broth" {
+    savour "greens"
+    price 18
+}
+
+recipe "gall-cap-broth" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Gall Cap Broth" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Gall Cap" 1
+    ingredient "Salt" 1
+    servings 2
+}
+
+creature-taste "Leopard Cat" {
+    loves "Field Hare" does="leaves-fight"
+    hates "Black Pepper" does="driven-off"
+    note "A cat on the coping will leave the file for a hare laid at the foot of the wall and carry it up to eat. Pepper dusted along the coping sends it off along the wall."
+}
+
+creature-taste "Cloud Leopard" {
+    loves "Venison" does="stops-to-eat"
+    hates "Vinegar" does="driven-off"
+    note "The leopard in the white will stop at a haunch of deer laid in the lane, and eat it where it lies. Vinegar splashed on the stones turns it back into the mist."
+}
+
+creature-taste "Mist Langur" {
+    loves "Flush Leaf" does="stops-to-eat"
+    hates "Black Pepper" does="driven-off"
+    note "A troop on a terrace top will stop for a handful of the flush held out, and every langur of the four will want its share. Pepper in the air sends the troop along the wall."
+}
+
+creature-taste "Hoolock" {
+    loves "Hill Orange" does="stops-to-eat"
+    hates "Vinegar" does="driven-off"
+    note "A gibbon on its pole will drop to the lane for a hill orange rolled to it and peel it in its long fingers. Vinegar on a cloth held up turns it along the pole."
+}
+
+creature-taste "Tea Looper" {
+    loves "Flush Leaf" does="stops-to-eat"
+    hates "Vinegar" does="driven-off"
+    note "A twig on the bush will bend toward a bud held out and feed on it, and leave the hand alone. Vinegar dabbed on the stem sends it down the bush."
+}
+
+creature-taste "Tea Tortrix" {
+    loves "Flush Leaf" does="leaves-fight"
+    hates "Black Pepper" does="driven-off"
+    note "A caterpillar on its thread will leave a fight for a bud laid on the bush and climb its thread to it. Pepper dusted on the thread sends it up out of the rows."
+}
+
+creature-taste "Drain Rat" {
+    loves "Rice" does="leaves-fight"
+    hates "Black Pepper" does="driven-off"
+    note "A rat in the drain mouth will leave a fight for rice scattered on the wet stone. Pepper blown into the drain sends it back up the pipe."
+}
+
+creature-taste "Landing Dog" {
+    loves "Game Bird" does="stops-to-eat"
+    hates "Vinegar" does="driven-off"
+    note "The dog on the landing will stop for a bird laid on the boards and eat it with an eye on the stair. Vinegar on the boards sends it to the far end of the landing."
+}
+
+gift-rule "Hill Orange" {
+    welcome "longing" 0
+}
+
+gift-rule "Trunk Ear" {
+    slight "sociability" 0
+}

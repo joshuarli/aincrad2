@@ -1209,7 +1209,7 @@ Pour Trout	fish	38	dangerous-unless-prepared	food-poisoned	300	cook-through	Raw 
 Lane Pike	fish	38	dangerous-unless-prepared	food-poisoned	300	cook-through	Raw pike carries tapeworm cysts in the flesh and has to be cooked through
 Peat Bream	fish	38	dangerous-unless-prepared	food-poisoned	350	soak	Raw bream tastes of the swamp's bitterness and sickens the gut, and is soaked in changes of water before it is cooked
 Sink Catfish	fish	38	dangerous-unless-prepared	food-poisoned	400	dress	Catfish skin and gall sicken the gut and are cut away before the fish is cooked
-Throat Eel	fish	38	dangerous-unless-prepared	violent-sickness	450	cook-through	Throat eel blood is poison raw and the eel is cooked through
+Throat Eel	fish	38,49	dangerous-unless-prepared	violent-sickness	450	cook-through	Throat eel blood is poison raw and the eel is cooked through
 The Keel Gar	fish	38	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
 The Draw Eel	fish	38	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
 Cliff Savory	spice	40	safe-raw				Safe raw; analogue: winter savory
@@ -1347,3 +1347,30 @@ Rain Killifish	fish	43	safe-raw				Safe raw; no species-specific raw hazard beyo
 Rain Barb	fish	43	dangerous-unless-prepared	food-poisoned	600	cook-through	Rain barb stranded in the last water spoil in the heat and are cooked through the day they are taken.
 The Dusk Tilapia	fish	43	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
 The Lamp Barb	fish	43	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Flush Leaf	greens	49	safe-raw				Safe raw; analogue: tea shoot
+Oldleaf Tea	spice	49	safe-raw				Safe raw; analogue: wild tea
+Pale Tea	spice	49	safe-raw				Safe raw; analogue: white tea
+Gold Tea	spice	49	safe-raw				Safe raw; analogue: oolong tea
+Grey Tea	spice	49	safe-raw				Safe raw; analogue: green tea
+Rose Tea	spice	49	safe-raw				Safe raw; analogue: black tea
+Tea Seed Oil	spice	49	safe-raw				Safe raw; analogue: camellia seed oil
+Shade Cardamom	spice	49	safe-raw				Safe raw; analogue: green cardamom
+Hill Orange	fruit	49	safe-raw				Safe raw; analogue: mandarin orange
+Prickle Orange	fruit	49	poisonous-raw	poisoning		none	Prickle orange is a look-alike of the hill orange whose fruit holds a nightshade poison that peeling does not take out, and it poisons whoever eats it, raw or cooked.
+Wall Sorrel	greens	49	safe-raw				Safe raw; analogue: wood sorrel
+Wall Arum	greens	49	poisonous-raw	violent-sickness		none	Wall arum is a look-alike of the wall sorrel whose sap burns and sickens violently, and no boiling or pickling spoils it.
+Gully Radish	greens	49	safe-raw				Safe raw; analogue: wild radish
+Helm Root	greens	49	poisonous-raw	poisoning		none	Helm root is a look-alike of the gully radish whose tuber holds the monkshood poison, which is as deadly boiled as it is raw.
+Step Taro	grain	49	dangerous-unless-prepared	food-poisoned		boil	Raw step taro burns the mouth and turns the gut, and it is eaten only after it has been boiled through.
+Trunk Ear	mushroom	49	dangerous-unless-prepared	food-poisoned		cook-through	Raw trunk ear sickens the gut and is eaten only when it has been cooked right through.
+Gall Cap	mushroom	49	poisonous-raw	poisoning		none	Gall cap is a look-alike of the trunk ear whose cap holds a poison that no cooking drives out.
+Step Loach	fish	49	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Run Barb	fish	49	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Green Barb	fish	49	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Longpole	fish	49	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Cloud Carp	fish	49	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Mist Minnow	fish	49	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+The Day Carp	fish	49	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Taro Mash Bait	bait	49	safe-raw				Safe raw; analogue: taro mash
+Looper Grub Bait	bait	49	dangerous-unless-prepared	food-poisoned		cook-through	Raw looper grubs from the bush rows carry gut germs and are not eaten uncooked.
+Spiderling Bait	bait	49	dangerous-unless-prepared	food-poisoned		cook-through	Raw spiderlings from the wall bank carry gut germs and are not eaten uncooked.

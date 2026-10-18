@@ -1,0 +1,155 @@
+pack "world"
+
+// Imported from content cards.
+// More rooms, houses and shops of floor 49 that can be lived in, for a world twice the
+// size the floor's first dwellings were written for.
+
+dwelling "Cape Hook Room" {
+    location "Myujen"
+    rung "let-room"
+    rent-weekly 74800
+    beds 2
+    comfort 2
+    furnish-slots 3
+    describe "A narrow room off the dry room of a house in the street, with a row of wooden hooks for the wax capes, a plank bed and a charcoal brazier shared with the next room through a hatch."
+    drawback "The capes of the house are hung and taken down at every change of the pickers, and the lodger is asked to move his boots out of the drip."
+}
+
+dwelling "Chest Board Room" {
+    location "Myujen"
+    rung "let-room"
+    rent-weekly 91500
+    beds 2
+    comfort 3
+    furnish-slots 4
+    describe "A room at the back of the chest-makers' shed with its walls lined in seasoned shade-tree boards that smell of green wood, and a bed of stacked boards under a hemp quilt."
+    drawback "The mallets start at first light in the shed below, and the lodger learns the day's orders by the number of boards that are sawn."
+}
+
+dwelling "Flue Bed Room" {
+    location "Myujen"
+    rung "let-room"
+    rent-weekly 118300
+    beds 3
+    comfort 3
+    feature "view"
+    furnish-slots 5
+    describe "A long attic room over a tea shop where the bamboo-slat beds lie across the flue of the stove below and the warmth comes up through them, with a window at the gable that looks down the street to the bushes of the terrace under it."
+    drawback "The stove is raked out at four in the morning, and the shovel on the grate is the room's bell."
+}
+
+dwelling "Stove Corner Room" {
+    location "Myujen"
+    rung "let-room"
+    rent-weekly 144900
+    beds 3
+    comfort 4
+    feature "bench"
+    furnish-slots 5
+    describe "A dry room with a charcoal stove in the corner and a bench along the wall under the pegs of the capes, the floor of beaten loam swept every morning and the roof of slate on pole-bamboo rafters ticking as it warms."
+    drawback "The stove is kept in all night and the room is never cold, and a lodger who wants the window open has to say so to the stove."
+}
+
+dwelling "Chest-Makers' House" {
+    location "Myujen"
+    rung "lease"
+    rent-weekly 640000
+    beds 6
+    comfort 3
+    feature "kitchen"
+    feature "cellar"
+    feature "bench"
+    furnish-slots 7
+    describe "The house of a family of chest-makers at the top of the street, with a kitchen on a charcoal stove, a cellar cut in the retaining wall for the boards to season in the cool, and a long bench under the eaves where the lids are fitted."
+    drawback "The saw is going from the second bell and the family expects the lease-holder to take a share of the orders."
+}
+
+dwelling "Orange Hedge House" {
+    location "Myujen"
+    rung "lease"
+    rent-weekly 712000
+    beds 5
+    comfort 3
+    feature "kitchen"
+    feature "larder"
+    feature "curing-rack"
+    feature "shopfront"
+    furnish-slots 7
+    describe "A house at the lowest end of the street whose yard backs on the hedge of hill orange at the edge of the terrace below, with a hatch on the street for the sale of pickled leaf, a larder cut in the wall behind and a rack under the roof where the orange peel is hung to dry."
+    drawback "The spined hedge is clipped in the winter cut and the clippings are the house's to burn, and the smoke does not clear the street before dusk."
+}
+
+dwelling "Pan Rack Room" {
+    location "Fireleaf"
+    rung "let-room"
+    rent-weekly 78400
+    beds 2
+    comfort 2
+    furnish-slots 3
+    describe "A room at the end of a firing shed with a rack of pans in the corner awaiting the pan-menders and a bed of slats over the warm brick of an oven wall."
+    drawback "The pans are turned all day on the other side of the wall, and the whole room rasps with them from the first stroke to the last."
+}
+
+dwelling "Chest Stack Room" {
+    location "Fireleaf"
+    rung "let-room"
+    rent-weekly 96800
+    beds 2
+    comfort 3
+    furnish-slots 4
+    describe "A room in the packing shed between two stacks of tea chests, floored in bamboo slats, with a window looking onto the head of the chest line and the paper of the lining sheets pinned along the wall."
+    drawback "The chests are corded and sent down at the second bell, and the room fills with the smell of fired leaf and the shouts of the child who pays out the rope."
+}
+
+dwelling "Leaf Stair Room" {
+    location "Fireleaf"
+    rung "let-room"
+    rent-weekly 123500
+    beds 3
+    comfort 3
+    feature "view"
+    furnish-slots 5
+    describe "A room at the head of the leaf stairs with a window looking down the flight of slate steps the pickers climb with the basket on a strap on the head, and the mist below filling every terrace to the brim."
+    drawback "The pickers climb in the dark of the morning and the room is full of their feet and their breath before the broker has rung."
+}
+
+dwelling "Ridge Vent Room" {
+    location "Fireleaf"
+    rung "let-room"
+    rent-weekly 151000
+    beds 3
+    comfort 4
+    feature "bench"
+    furnish-slots 5
+    describe "A room under the ridge vent of a shed, dry as a drum and warm all the night, with a bench by the vent where the smoke is let out and the fired leaf is fanned."
+    drawback "The vent shuts at sunset and the room smells of charcoal until the next firing."
+}
+
+dwelling "Firers' House" {
+    location "Fireleaf"
+    rung "lease"
+    rent-weekly 668000
+    beds 6
+    comfort 3
+    feature "kitchen"
+    feature "cellar"
+    feature "bench"
+    furnish-slots 7
+    describe "The house of a family of firers at the foot of the row of sheds, with a kitchen on a charcoal stove, a cellar in the slope for the stored tea against the mist and a bench in the yard where the leaf is sorted."
+    drawback "The household fires a shed of its own in the first flush week and expects the lease-holder to carry baskets."
+}
+
+dwelling "Packers' House" {
+    location "Fireleaf"
+    rung "lease"
+    rent-weekly 735000
+    beds 5
+    comfort 3
+    feature "kitchen"
+    feature "larder"
+    feature "curing-rack"
+    furnish-slots 7
+    describe "A low house against the packing shed with a larder dug deep for the chests of the autumn flush, a rack over the roof beams where the lining paper is dried and a kitchen on a charcoal stove."
+    drawback "The paper is dried in the roof and the house smells of mulberry bark and resin from the first to the last of the year."
+}
+

@@ -1,0 +1,91 @@
+// Imported from content cards.
+// Cloud Leopard. The big cat of the floor, blotched in pale rings edged dark that read as the mist breaking on a slope, and it hunts only from inside a bank of mist. At dusk and dawn the mist keeps pace with a party along a lane, and when the langur calls stop and the bank leans toward the file, the leopard is in it.
+
+world {
+    monster "Cloud Leopard" {
+        level 57
+        col-min 176000
+        col-max 189000
+        drop "Cloud Leopard Whisker" chance=600 quantity=1
+        drop "Cloud Leopard Fang" chance=200 quantity=1
+    }
+}
+
+battle {
+    cue "cloud-leopard-mist-bank-leaning-toward-the-file"
+    cue "cloud-leopard-pale-rings-forming-in-the-white"
+
+    // One long spring out of the bank of mist with the whole weight behind the forepaws, and the cat is back inside the white before the one it struck has fallen.
+    ability "cloud-leopard-white-strike" tags="melee heavy edged natural" {
+        intent "damage" "single"
+        phases startup=30 resolve=3 recovery=42
+        cost stamina=18
+        selector "enemy"
+        effect "damage" scale=3200 accuracy=4 channel="slash" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=96
+            }
+        }
+        effect "apply-status" "dodging" ticks=80 who="actor"
+        telegraph at=0 cue="cloud-leopard-mist-bank-leaning-toward-the-file" specificity=1
+        telegraph at=14 cue="cloud-leopard-pale-rings-forming-in-the-white" specificity=3
+        interrupt by="stagger"
+        cooldown 340
+    }
+
+    // A rake of the claws in passing from the edge of the bank, with the rings of the coat showing for a breath at the edge of the white.
+    ability "cloud-leopard-ring-rake" tags="melee skill edged natural" {
+        intent "damage" "single"
+        phases startup=12 resolve=2 recovery=24
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=1600 accuracy=4 channel="slash" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=60
+            }
+        }
+        telegraph at=0 cue="cloud-leopard-mist-bank-leaning-toward-the-file" specificity=1
+        interrupt by="stagger"
+        cooldown 100
+    }
+
+    equipment "cloud-leopard-claws" slot="jaws" natural=#true {
+        weapon family="trap-lynx-claws" power=6 channel="slash" penetration=200 hands=0
+        modifier stat="accuracy" kind="flat" amount=-48
+        grants "cloud-leopard-white-strike"
+        grants "cloud-leopard-ring-rake"
+    }
+
+    equipment "cloud-leopard-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 3
+            protection "pierce" 3
+            protection "blunt" 2
+        }
+    }
+
+    // The langurs fall silent and the mist leans toward the file: that is the whole of the warning, and the blow that follows is one heavy spring out of the white. It goes back into the mist in a dodging stance, so a fighter who is hit has a breath to be pulled clear. The claw that rakes is the claw to break.
+    species "cloud-leopard" body="tailed-quadruped" doctrine="harry" bulk=700 tags="beast tailed-quadruped elite" mirrors-monster="Cloud Leopard" {
+        attribute "might" 18
+        attribute "agility" 17
+        attribute "endurance" 16
+        attribute "perception" 16
+        attribute "experience" 20
+        attribute "will" 12
+        gauges "blood" "stamina" "shock" "poise"
+        natural "cloud-leopard-claws"
+        natural "cloud-leopard-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "cloud-leopard-mist-bank-leaning-toward-the-file" "the bank of mist leaning toward the file"
+    term "cue" "cloud-leopard-pale-rings-forming-in-the-white" "pale rings edged dark forming in the white"
+    term "ability" "cloud-leopard-white-strike" "strike from the white"
+    term "ability" "cloud-leopard-ring-rake" "rake of the rings"
+    term "equipment" "cloud-leopard-claws" "claws"
+    term "species" "cloud-leopard" "cloud leopard" plural="cloud leopards"
+}

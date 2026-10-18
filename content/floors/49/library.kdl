@@ -1,0 +1,177 @@
+pack "world"
+
+item "Pole Bamboo Work" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 32200
+    sell-price 8050
+}
+book "Pole Bamboo Work" {
+    craft "carpentry"
+    teaches "shape-pole-bamboo-haft"
+    teaches "make-pole-bamboo-staff"
+    teaches "make-bone-picking-knife"
+    teaches "make-slat-floor-table"
+    teaches "make-terrace-net-rod"
+    min-proficiency 0
+    from how="shop" id="myujen-general"
+    price 32200
+}
+
+item "Pans and Pruning" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 46000
+    sell-price 11500
+}
+book "Pans and Pruning" {
+    craft "smithing"
+    teaches "fit-copper-fittings"
+    teaches "make-pan-menders-mallet"
+    teaches "make-pruning-pole-hook"
+    teaches "make-charcoal-hook-lamp"
+    min-proficiency 0
+    from how="shop" id="myujen-general"
+    price 46000
+}
+
+item "Waxed Hemp and Slat" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 32200
+    sell-price 8050
+}
+book "Waxed Hemp and Slat" {
+    craft "tailoring"
+    teaches "make-waxed-slat-jerkin"
+    teaches "make-hemp-picking-hood"
+    teaches "make-waxed-hemp-mitts"
+    teaches "make-slat-plated-hood"
+    teaches "make-cane-cord-sling"
+    min-proficiency 0
+    from how="shop" id="myujen-general"
+    price 32200
+}
+
+item "The Door House Board" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 27600
+    sell-price 6900
+}
+book "The Door House Board" {
+    craft "cooking"
+    teaches "pickled-leaf"
+    teaches "tea-oil-taro"
+    teaches "tea-oil-hare"
+    teaches "tea-oil-pheasant"
+    teaches "tea-oil-venison"
+    teaches "leaf-baked-loach"
+    teaches "leaf-baked-green-barb"
+    teaches "eel-in-tea-oil"
+    teaches "runs-pot"
+    teaches "cloud-tank-pot"
+    teaches "first-flush-rice"
+    teaches "four-mists-table"
+    min-proficiency 0
+    from how="shop" id="myujen-general"
+    price 27600
+}
+
+item "Cups of the Four Mists" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 32200
+    sell-price 8050
+}
+book "Cups of the Four Mists" {
+    craft "mixing"
+    teaches "cardamom-grey"
+    teaches "fireleaf-gold"
+    teaches "pale-cup"
+    teaches "rose-cup"
+    teaches "make-carp-scale-salve"
+    min-proficiency 0
+    from how="shop" id="myujen-general"
+    price 32200
+}
+
+item "Run, Pool and Tank" {
+    rarity "common"
+    kind "book"
+    buy-price 18400
+    sell-price 4600
+}
+book "Run, Pool and Tank" {
+    fact "The Terrace Runs is in The Terrace Runs and begins a fresh day with one hundred and ten catches."
+    fact "Step loach lies in the slack behind the stones, and run barb takes the quick water below a chute."
+    fact "The Foot Pool is in The Foot and begins a fresh day with ninety catches."
+    fact "Green barb hangs in the green under the cane, and throat eel lies on the bottom and is taken only by an angler who knows the water."
+    fact "Longpole takes spiderling bait under an overcast sky between hours 4 and 9."
+    fact "The Cloud Tank is in Fireleaf and begins a fresh day with seventy catches."
+    fact "Cloud carp takes any bait, and The Day Carp takes looper grub bait in a fog between hours 5 and 8."
+    fact "Neither Longpole nor The Day Carp can be held on any rod but the Cloud Comb Rod."
+    fact "Riser hare lies out on the Picking Terraces all year, and mist pheasant keeps to the Top Terrace in spring and autumn."
+    fact "Bamboo deer feeds in the Bamboo Gullies in the first hours of the morning, and wants the Hunting Bow."
+    min-proficiency 0
+    from how="shop" id="myujen-general"
+    price 18400
+}
+
+item "Under the Hood" {
+    rarity "rare"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+book "Under the Hood" {
+    craft "smithing"
+    teaches "make-dark-claw-picking-knife"
+    min-proficiency 760
+    from how="chest" id="the-foot-cane-box"
+    copies 2
+}
+
+item "Mist and Silk" {
+    rarity "rare"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+book "Mist and Silk" {
+    craft "tailoring"
+    teaches "make-gland-silk-mantle"
+    min-proficiency 760
+    from how="chest" id="fall-slope-kite-string-cache"
+    copies 1
+}
+
+item "The Cloud Comb Rod" {
+    rarity "rare"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+book "The Cloud Comb Rod" {
+    craft "carpentry"
+    teaches "make-cloud-comb-rod"
+    teaches "make-langur-tail-hunting-bow"
+    teaches "make-mat-tally-slate"
+    teaches "make-bell-rack"
+    min-proficiency 760
+    from how="quest" id="whiskers-for-the-sieve-brushes"
+}
+
+item "The Long Cup" {
+    rarity "epic"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+book "The Long Cup" {
+    craft "smithing"
+    teaches "make-second-sway-hook"
+    min-proficiency 890
+    from how="find" id="The Twelfth Oven"
+    copies 1
+}

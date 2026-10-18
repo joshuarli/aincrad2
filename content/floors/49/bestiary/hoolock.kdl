@@ -1,0 +1,78 @@
+// Imported from content cards.
+// Hoolock. A gibbon with a white brow and arms longer than its body, whose road across the terraces is the weighing poles: at the end of every lane a bamboo pole crosses overhead from the wall to a post, with the picker's steelyard hanging from it. It swings along the pole, strikes as it passes, and hangs by one arm out of reach.
+
+world {
+    monster "Hoolock" {
+        level 56
+        col-min 120000
+        col-max 122200
+        drop "Hoolock Hair" chance=600 quantity=1
+        drop "Hoolock Finger Bone" chance=230 quantity=1
+    }
+}
+
+battle {
+    cue "hoolock-steelyard-swaying-on-its-pole"
+    cue "hoolock-arm-over-arm-along-the-pole"
+
+    // The gibbon comes along the pole overhead hand over hand and lets a fist fall on the one beneath it as it goes over.
+    ability "hoolock-pole-pass" tags="melee heavy blunt natural" {
+        intent "damage" "single"
+        phases startup=22 resolve=2 recovery=36
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=2600 accuracy=4 channel="blunt" {
+            on-hit {
+                effect "apply-status" "off-balance" ticks=32
+            }
+        }
+        telegraph at=0 cue="hoolock-steelyard-swaying-on-its-pole" specificity=1
+        telegraph at=12 cue="hoolock-arm-over-arm-along-the-pole" specificity=3
+        interrupt by="stagger"
+        cooldown 300
+    }
+
+    // Hanging by one arm from the pole, the gibbon swings its whole body out like a pendulum and kicks at whoever is under it.
+    ability "hoolock-hanging-swing" tags="melee skill blunt natural" {
+        intent "damage" "single"
+        phases startup=10 resolve=2 recovery=22
+        cost stamina=8
+        selector "enemy"
+        effect "damage" scale=1400 accuracy=4 channel="blunt"
+        effect "apply-status" "dodging" ticks=80 who="actor"
+        telegraph at=0 cue="hoolock-steelyard-swaying-on-its-pole" specificity=1
+        interrupt by="stagger"
+        cooldown 100
+    }
+
+    equipment "hoolock-hands" slot="jaws" natural=#true {
+        weapon family="langur-hands" power=4 channel="blunt" penetration=20 hands=0
+        modifier stat="accuracy" kind="flat" amount=-46
+        grants "hoolock-pole-pass"
+        grants "hoolock-hanging-swing"
+    }
+
+    // The steelyard sways on its pole before the pass lands, and the blow comes as the gibbon goes over. It hangs afterwards in a dodging stance and is hardest to reach then; out of reach of a pole it has nowhere to swing, so a party that holds the open end of a terrace is not troubled by it.
+    species "hoolock" body="humanoid" doctrine="harry" bulk=120 tags="beast humanoid skirmisher" mirrors-monster="Hoolock" {
+        attribute "might" 9
+        attribute "agility" 20
+        attribute "endurance" 10
+        attribute "perception" 14
+        attribute "experience" 20
+        attribute "will" 10
+        gauges "blood" "stamina" "shock" "poise"
+        natural "hoolock-hands"
+        natural "fists"
+        ability "advance"
+        ability "guard"
+    }
+}
+
+text {
+    term "cue" "hoolock-steelyard-swaying-on-its-pole" "the steelyard swaying on the pole overhead"
+    term "cue" "hoolock-arm-over-arm-along-the-pole" "the long arms going hand over hand along the pole"
+    term "ability" "hoolock-pole-pass" "pole pass"
+    term "ability" "hoolock-hanging-swing" "hanging swing"
+    term "equipment" "hoolock-hands" "hands"
+    term "species" "hoolock" "hoolock" plural="hoolocks"
+}
