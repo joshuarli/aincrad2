@@ -364,9 +364,9 @@ creature-taste "Hull Gator" {
 }
 
 creature-taste "Whitemouth" {
-    loves "Bullfrog Legs" does="stops-to-eat"
+    loves "Peat Bream" does="stops-to-eat"
     hates "Vinegar" does="driven-off"
-    note "A viper in its fork will lower its head to frog's legs hung from a forked stick under the bough, whoever stands under it. Vinegar on the air shuts the white mouth and sends it along the limb out of reach."
+    note "A viper in its fork will lower its head to a bream hung from a forked stick under the bough, whoever stands under it. Vinegar on the air shuts the white mouth and sends it along the limb out of reach."
 }
 
 creature-taste "Drowner Python" {
@@ -382,15 +382,15 @@ creature-taste "Stump Turtle" {
 }
 
 creature-taste "Hull Leech" {
-    loves "Plank Turtle" does="stops-to-eat"
+    loves "Wild Pork" does="stops-to-eat"
     hates "Salt" does="driven-off"
-    note "A leech at the waterline will go for a scrap of turtle trailed from the gunwale before it goes for a leg. Salt thrown on the waterline curls it off the planks."
+    note "A leech at the waterline will go for a scrap of pork trailed from the gunwale before it goes for a leg. Salt thrown on the waterline curls it off the planks."
 }
 
 creature-taste "Marsh Fly" {
-    loves "Landing Grape" does="stops-to-eat"
+    loves "Plank Turtle" does="stops-to-eat"
     hates "Vinegar" does="driven-off"
-    note "A column of flies will settle on a crushed grape set out on the thwart and stay on it, whoever sits beside. Vinegar on the cloth thins the column and turns it down the wind."
+    note "A column of flies will settle on a strip of turtle meat set out on the thwart and stay on it, whoever sits beside. Vinegar on the cloth thins the column and turns it down the wind."
 }
 
 creature-taste "Black Bullfrog" {
@@ -400,9 +400,9 @@ creature-taste "Black Bullfrog" {
 }
 
 creature-taste "Mud Roe" {
-    loves "Mat Cattail" does="stops-to-eat"
+    loves "Pollard Withy" does="stops-to-eat"
     hates "Black Pepper" does="driven-off"
-    note "A roe in the mud of the landing will put its head down for a cattail shoot held out low, and stand to eat it with its ears turned. Pepper in the draught sends it bolting up the stair."
+    note "A roe in the mud of the landing will put its head down for a pollard withy held out low, and stand to eat it with its ears turned. Pepper in the draught sends it bolting up the stair."
 }
 
 gift-rule "Landing Grape" {

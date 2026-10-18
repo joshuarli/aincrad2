@@ -3,10 +3,9 @@
 Thorn scrub on a pan of pale lime, browsers that eat the trees, and a town in a grove of fever trees. Plain
 country, open to the eye, and fenced against every night in thorn.
 
-Written ahead of its content: the floor has no directory in the tree yet and is not listed in
-`content/pack.kdl`. Words, cards and KDL follow this book. The floor's interfaces are in
-[SPINE.md](SPINE.md) and its roster in [41-50-stratum.md](41-50-stratum.md); this book keeps the design the
-content will not state.
+Built in `content/floors/43/` and `content/cards/pack-43/`, and not yet listed in `content/pack.kdl`. Words, cards
+and KDL follow this book. The floor's interfaces are in [SPINE.md](SPINE.md) and its roster in
+[41-50-stratum.md](41-50-stratum.md); this book keeps the design the content will not state.
 
 ## The country
 
@@ -449,3 +448,32 @@ standing and mended it, and have mended it every year since.
 - **Against the spine.** None. The spine's rows have the stream leave by the north edge and go over the lip,
   as a stream on 43 can only reach 42 over the rim, and the herders' name for the bed is the name 42 gives
   the fall. The Foot is read as the cliff foot of the spine's water row.
+
+- **In the content, where the cards and the compiler cannot say what the book says.** The floor holds six zones and
+  the Crown Hollow: the Lawns (the old bomas' ground round Yellowbark, where the guineafowl are stalked), the Last Boma
+  (rim; the Foot and Veil Pool are in it, and so is the water the Spill leaves), the Browse Line (the middle scrub),
+  the Hush (the track to Greywater, which is in it), the Hookthorn Belt (Saffron Well's stands and the Singing Stand's
+  rise) and the Stripping Ground, where the Thorn Tusker stands and from which the Gall Rooms open. Cold Hole and the
+  Singing Stand are hidden rooms of the Hush and the Belt, with a burnt ring of a boma and the fork of a Tree Leopard
+  beside them; the nameless swell with one parasol thorn is left nameless and is not a room. A water has one place, so
+  Yellowbark Pool is fished at Yellowbark, the well from Saffron Well and the Spill from the Last Boma, and the
+  compiler cannot say that the Spill holds water in the wet months only. A game has one range of hours, so the dikdik
+  is a beast of the first hours (4 to 8) and not of dusk too, and the warthog keeps the Last Boma in summer and
+  autumn, the dry months.
+- **What a card cannot carry of the creatures.** The Hooklip's mob doctrine charges the fighter who has done most
+  harm, which in a fight is the loud one, and the card says only that; the stride hawk's immunity to snake venom, the
+  Spit Cobra's closing only on a dazed fighter and the Kudu's never pursuing are the book's, and only the last is
+  what a warden does (it never advances). The Longneck has no flank in the book; the card gives it a double kick for
+  whoever circles behind and a neck swing for whoever stands in front. The Tusker's long left tusk is the head of his
+  body plan, which carries the tusks in a slot and has no tusk part, so breaking it is breaking the head. A boss needs
+  one phase of reinforcements: a Whistle Wasp cluster comes out of the galls of the limb the Tusker strips, in Browse,
+  and another out of the wall of the Hollow in the Leopard's second phase, and the book names neither. Longneck,
+  Hooklip, Whistle Wasp, Stride Hawk and the rest keep the plain families of the stratum page, and the Fever Leopard's
+  bulk is the floor boss's least, 9,000.
+- **Names.** The floor's boss room is the Crown Hollow, and the stair into the floor starts from The Chimney, floor 42's
+  boss room. The Dusk Tilapia and the Lamp Barb are taken on the Lamplit Reed Rod, made from the key of the Gall Rooms'
+  chest; the Lamp Barb's water is Saffron Well Water, so that no water shares a name with the village. Stair Honey and
+  the Waxfall Comb are the honey and the wax that come down the stair; neither is a floor 44 item.
+- **Phase and move names.** The Fever Leopard's second and third phases are The Hollow Passage and The Bare Crown,
+  because floor 39's boss holds The Hollow and floor 27's The Crown; the first is The Fork. Four moves took plainer names for
+  the same reason (hock drive, passage rake, spiral rake and dust sweep).

@@ -1,0 +1,155 @@
+pack "world"
+
+// Imported from content cards.
+// More rooms, houses and shops of floor 44 that can be lived in, for a world twice the
+// size the floor's first dwellings were written for.
+
+dwelling "Ladder Cot Room" {
+    location "Brightwax"
+    rung "let-room"
+    rent-weekly 55900
+    beds 2
+    comfort 2
+    furnish-slots 3
+    describe "A narrow bunk room tucked over the water stair of the Ladderhead, with a cane frame, a rope-edged mattress and a tea-seed lamp on a nail, let by the week to a hunter who has put off going home."
+    drawback "The hunters' bunks over the stair are turned out at four on the morning of the Descent, and the cot room hears them go."
+}
+
+dwelling "Thimble Loft Room" {
+    location "Brightwax"
+    rung "let-room"
+    rent-weekly 65600
+    beds 2
+    comfort 3
+    furnish-slots 4
+    describe "A room over the thimble racks of the chandlers' row, with a bed built into the wall and the smell of wax-dipped silk coming up through the floor, where the cocoons that blew over the lip in the spring dry on cord."
+    drawback "The racks are turned at dawn and dusk, and the lodger learns the hour by the click of the thimbles."
+}
+
+dwelling "Platform Gantry Room" {
+    location "Brightwax"
+    rung "let-room"
+    rent-weekly 85600
+    beds 3
+    comfort 3
+    feature "view"
+    furnish-slots 5
+    describe "A room slung under the landward end of the Rope Platform with a window on the face, where the whole Reach shows in the morning and the foragers lift off the combs at noon in a brown smoke that leans over the stage."
+    drawback "The Platform hums under the bed from noon, and the shutters are shut in the hour before the hum drops a tone."
+}
+
+dwelling "Wax Vat Room" {
+    location "Brightwax"
+    rung "let-room"
+    rent-weekly 105000
+    beds 3
+    comfort 4
+    feature "bench"
+    furnish-slots 5
+    describe "A room above the dipping vat of the Hall with a bench along the wall for the trimming of tapers, warm through the floor from the vat and smelling of tallow-white wax from first light."
+    drawback "The vat is fired before light, and the lodger does not sleep past it."
+}
+
+dwelling "Hive Stand House" {
+    location "Brightwax"
+    rung "lease"
+    rent-weekly 360000
+    beds 6
+    comfort 3
+    feature "kitchen"
+    feature "cellar"
+    feature "bench"
+    furnish-slots 7
+    describe "A house of Tumble stone at the back of the street where the hive stands run, with a kitchen under a slab hood for the rendering of wax, a cellar cut in the rock for the mead and a bench in the yard where the cut comb is left a week to run."
+    drawback "The bears come to the stands at night and put their noses to the yard wall, and the dog of the house barks until dawn."
+}
+
+dwelling "Clear Honey House" {
+    location "Brightwax"
+    rung "lease"
+    rent-weekly 399000
+    beds 5
+    comfort 3
+    feature "kitchen"
+    feature "larder"
+    feature "curing-rack"
+    feature "shopfront"
+    furnish-slots 7
+    describe "A shop house at the head of the street with a hatch to the pavement for the sale of clear honey and drone brood, a rack under the beams where the brood is dried and a larder dug deep into the cliff-top rock behind."
+    drawback "The hatch is open from the first thimble to the last, and the wasps of the street know it."
+}
+
+dwelling "Ember Cot Room" {
+    location "Smokewatch"
+    rung "let-room"
+    rent-weekly 54500
+    beds 2
+    comfort 2
+    furnish-slots 3
+    describe "A cane room beside the pit of a hearth, with a bed of cane laid on stones and a pot of live coal kept in the corner, where the lodger sleeps by the ember that the next household's boy will carry along the Reach."
+    drawback "A coal is carried through the room at dusk and the household does not knock."
+}
+
+dwelling "Turf Store Room" {
+    location "Smokewatch"
+    rung "let-room"
+    rent-weekly 63500
+    beds 2
+    comfort 3
+    furnish-slots 4
+    describe "A dry room dug into the rubble beside the store of smokewort turf, pressed in bundles to the roof, grey and aromatic and warm in all weathers, where the bundles are weighed out in the morning."
+    drawback "The smoke of the turf is in the blanket and the bread, and nothing is rid of it."
+}
+
+dwelling "Watch Hut Room" {
+    location "Smokewatch"
+    rung "let-room"
+    rent-weekly 85500
+    beds 3
+    comfort 3
+    feature "view"
+    furnish-slots 5
+    describe "A hut at the east end of the hearths with a window on the Eave and a stool by it, where the one who sleeps in it watches for the first scout of the hornet weeks."
+    drawback "The watch is changed at every pit in turn, and the lodger is woken by the passing of the order down the line."
+}
+
+dwelling "Tumble Seep Room" {
+    location "Smokewatch"
+    rung "let-room"
+    rent-weekly 99500
+    beds 3
+    comfort 4
+    feature "bench"
+    furnish-slots 5
+    describe "A room beside the seep where the Weeping Course comes down into the rubble, with a bench by the wall for the bundling of smokewort and a trough that fills by itself in the wet weeks."
+    drawback "The pika and the goral come to the seep at dusk, and the lodger sleeps to the click of their feet."
+}
+
+dwelling "Fire Keepers' House" {
+    location "Smokewatch"
+    rung "lease"
+    rent-weekly 345000
+    beds 6
+    comfort 3
+    feature "kitchen"
+    feature "cellar"
+    feature "bench"
+    furnish-slots 7
+    describe "The house of a household of the forty hearths, a stone-lined pit in the middle of the floor and a cane hut roofed over it, with a cellar cut in the rubble for the smokewort and the mead, and a bench where the bundles are tied."
+    drawback "The pit is kept smoking in the hornet weeks and the household rises to every change of the watch."
+}
+
+dwelling "Bundle House" {
+    location "Smokewatch"
+    rung "lease"
+    rent-weekly 387000
+    beds 5
+    comfort 3
+    feature "kitchen"
+    feature "larder"
+    feature "curing-rack"
+    furnish-slots 6
+    describe "A low house on the Tumble, built of fallen stone, with a rack under the roof where the pika and the goral are hung to dry in the smoke and a larder cut deep into the rubble behind."
+    drawback "The meat hangs in the smoke and the smoke hangs in the house, and the wind brings the vultures to the roof."
+}
+

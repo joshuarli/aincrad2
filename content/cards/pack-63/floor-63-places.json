@@ -1,0 +1,725 @@
+{
+  "part": "floor-63-places",
+  "cards": [
+    {
+      "card": "level",
+      "id": "tidewaiters-gallery",
+      "name": "Tidewaiters' Gallery",
+      "floor": 63,
+      "labyrinth": "tidewaiters-gallery",
+      "order": 1,
+      "level_min": 73,
+      "level_max": 74,
+      "stair_difficulty": 540,
+      "barred_by": "roof-serpent",
+      "describe": "An iron-railed gallery round the flooded Long Room of the Custom House, with the water below black and still and the old counters standing awash in it. A line of bright, scored iron runs across the gallery floor from the window to the stair that goes on, and a hedge of box fills the stair with a path cut through it the width of one body.",
+      "ground": [
+        "narrow",
+        "deep-water"
+      ],
+      "encounters": [
+        {
+          "monster": "chainhand",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 30
+        },
+        {
+          "monster": "harbour-lantern",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 20
+        },
+        {
+          "monster": "ropewalk-rat",
+          "count_min": 3,
+          "count_max": 4,
+          "weight": 25
+        },
+        {
+          "monster": "stair-hedge",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 25
+        }
+      ],
+      "encounters_per_hour": 2,
+      "chests": [],
+      "holds": "The way on is the line of bright, scored iron across the gallery floor, where chain has been dragged over the stone for as long as the gang has hauled it up."
+    },
+    {
+      "card": "level",
+      "id": "bond-loft",
+      "name": "Bond Loft",
+      "floor": 63,
+      "labyrinth": "tidewaiters-gallery",
+      "order": 2,
+      "level_min": 73,
+      "level_max": 74,
+      "stair_difficulty": 580,
+      "barred_by": null,
+      "describe": "The store where goods lay under seal: lattice cages in tiers hung with lead seals, and casks gone to staves. Split sacks of seed beads have drifted against the walls, and clipped leaves lie in the angles of the cages.",
+      "ground": [
+        "dark",
+        "loose-footing"
+      ],
+      "encounters": [
+        {
+          "monster": "ropewalk-rat",
+          "count_min": 3,
+          "count_max": 4,
+          "weight": 30
+        },
+        {
+          "monster": "harbour-lantern",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 25
+        },
+        {
+          "monster": "clipping-spider",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 25
+        },
+        {
+          "monster": "stair-hedge",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 20
+        }
+      ],
+      "encounters_per_hour": 2,
+      "chests": [],
+      "holds": "The way on is the lane across the middle of the loft where the spilt beads have been walked to a fine blue-white powder that glitters in a lamp, from the stair-foot to the stair-head."
+    },
+    {
+      "card": "level",
+      "id": "searchers-stair",
+      "name": "Searchers' Stair",
+      "floor": 63,
+      "labyrinth": "tidewaiters-gallery",
+      "order": 3,
+      "level_min": 73,
+      "level_max": 74,
+      "stair_difficulty": 620,
+      "barred_by": null,
+      "describe": "The stair from the Loft to the Tide Room, winding up inside the wall of the tower in turns that the customs searchers climbed with a lamp, its treads worn dished in the middle. A web hangs across the second turn, and the clipped leaves lie thicker on every step.",
+      "ground": [
+        "narrow",
+        "dark"
+      ],
+      "encounters": [
+        {
+          "monster": "clipping-spider",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 40
+        },
+        {
+          "monster": "stair-hedge",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 20
+        },
+        {
+          "monster": "chainhand",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 20
+        },
+        {
+          "monster": "harbour-lantern",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 20
+        }
+      ],
+      "encounters_per_hour": 2,
+      "chests": [],
+      "holds": "The way on is the stair that turns twice and has a grey web hung across the second turn, with the smell of box strong at the top."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "the-drowned-streets",
+      "ground": [
+        "deep-water",
+        "overlooked"
+      ],
+      "note": "The floor of a lane is silt the colour of ash that keeps a footprint for a day and is gritty with glass, with the old bank under it thigh-deep and the pans opening beside it over a man's head, so that a fighter driven off the bank goes through the sweet water into the brine."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "the-long-bridge",
+      "ground": [
+        "narrow",
+        "deep-water"
+      ],
+      "note": "The planks are oak pegged to the boat hulls, black and slick, with the pegs standing proud, and a span is one plank wide; a fighter pushed off it is in the lane, and nobody on the span can get round another."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "examiner-s-row",
+      "ground": [
+        "open",
+        "loose-footing"
+      ],
+      "note": "The yards between the furnace-houses are brick laid in sand and spread thick with cullet, which rolls and cuts underfoot, and the cold furnaces at the far end give their fighters a wall to put their backs to."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "the-reed-flats",
+      "ground": [
+        "open",
+        "loose-footing"
+      ],
+      "note": "White sand and fine gravel give under a boot on the Walk Bar, and the reed stands higher than a man between the bar and the Pool, so that nothing is seen across the Flats until it is a few paces off."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "the-ropewalk",
+      "ground": [
+        "narrow",
+        "heights"
+      ],
+      "note": "The walk is a plank wide, laid along the tie-beams under the roof tiles with the post-heads beside it, and below it is the long drowned floor of the shed; a fighter who goes off the walk falls into the water."
+    },
+    {
+      "card": "creature-kinds",
+      "floor": 63,
+      "of": [
+        {
+          "creature": "glass-gaffer",
+          "kinds": [
+            "statue"
+          ]
+        },
+        {
+          "creature": "harbour-lantern",
+          "kinds": [
+            "statue"
+          ]
+        },
+        {
+          "creature": "chainhand",
+          "kinds": [
+            "humanoid"
+          ]
+        },
+        {
+          "creature": "bead-diver",
+          "kinds": [
+            "humanoid"
+          ]
+        },
+        {
+          "creature": "wrack-crab",
+          "kinds": [
+            "turtle"
+          ]
+        },
+        {
+          "creature": "bridge-turtle",
+          "kinds": [
+            "turtle"
+          ]
+        },
+        {
+          "creature": "ropewalk-rat",
+          "kinds": [
+            "swarm",
+            "beast"
+          ]
+        },
+        {
+          "creature": "doorway-snake",
+          "kinds": [
+            "serpent"
+          ]
+        },
+        {
+          "creature": "stair-hedge",
+          "kinds": [
+            "plant"
+          ]
+        },
+        {
+          "creature": "clipping-spider",
+          "kinds": [
+            "spider"
+          ]
+        },
+        {
+          "creature": "roof-serpent",
+          "kinds": [
+            "serpent"
+          ]
+        },
+        {
+          "creature": "chain-master",
+          "kinds": [
+            "humanoid"
+          ]
+        }
+      ]
+    },
+    {
+      "card": "remedy",
+      "id": "eel-oil-dressing",
+      "name": "Eel Oil Dressing",
+      "floor": 63,
+      "rarity": "common",
+      "kind": "bandage",
+      "describe": "Eel oil rendered in the Smoke Lofts and spread thick on a strip of oiled sailcloth, bound over a split hand or the cut of a glass splinter. It closes a cut and stops its bleeding, and does nothing for venom or a break.",
+      "heals": null,
+      "over_ticks": null,
+      "treats": "bleeding",
+      "gives": null,
+      "lasts_ticks": null,
+      "price": 49500,
+      "sold_by": [
+        "tidewaiter-s-apothecary"
+      ],
+      "making": {
+        "craft": "tailoring",
+        "station": "loom",
+        "difficulty": 420,
+        "minutes": 40,
+        "makes_qty": 2,
+        "ingredients": [
+          {
+            "id": null,
+            "group": "fish",
+            "qty": 1
+          }
+        ],
+        "fuel": [
+          {
+            "stock": "fibre",
+            "amount": 6
+          },
+          {
+            "stock": "hide",
+            "amount": 2
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "remedy",
+      "id": "eel-bone-broth",
+      "name": "Eel Bone Broth",
+      "floor": 63,
+      "rarity": "common",
+      "kind": "slow-draught",
+      "describe": "The bones of the smoked eels simmered a night in sweet water with a handful of grey salt and drunk warm from a bowl. It mends a body slowly after a ducking or a mauling, and does nothing for poison.",
+      "heals": 4590,
+      "over_ticks": 2400,
+      "treats": null,
+      "gives": null,
+      "lasts_ticks": null,
+      "price": 61500,
+      "sold_by": [
+        "tidewaiter-s-apothecary"
+      ],
+      "making": {
+        "craft": "mixing",
+        "station": "kitchen",
+        "difficulty": 450,
+        "minutes": 90,
+        "makes_qty": 2,
+        "ingredients": [
+          {
+            "id": null,
+            "group": "fish",
+            "qty": 1
+          },
+          {
+            "id": null,
+            "group": "greens",
+            "qty": 1
+          }
+        ],
+        "fuel": [
+          {
+            "stock": "bone",
+            "amount": 2
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "remedy",
+      "id": "wort-ash-water",
+      "name": "Wort Ash Water",
+      "floor": 63,
+      "rarity": "common",
+      "kind": "antidote",
+      "describe": "The ash of the soda wort burned in the pits of the Old Bunds, stirred into a cup of cold sweet water and let settle before it is drunk. It settles a poisoned stomach and clears the blood of what a bad green put in it, and does nothing for a wound.",
+      "heals": null,
+      "over_ticks": null,
+      "treats": "poisoned",
+      "gives": null,
+      "lasts_ticks": 700,
+      "price": 74200,
+      "sold_by": [
+        "tidewaiter-s-apothecary"
+      ],
+      "making": {
+        "craft": "mixing",
+        "station": "still",
+        "difficulty": 470,
+        "minutes": 60,
+        "makes_qty": 2,
+        "ingredients": [
+          {
+            "id": null,
+            "group": "greens",
+            "qty": 1
+          }
+        ],
+        "fuel": [
+          {
+            "stock": "bone",
+            "amount": 1
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "remedy",
+      "id": "pan-lettuce-tonic",
+      "name": "Pan Lettuce Tonic",
+      "floor": 63,
+      "rarity": "common",
+      "kind": "tonic",
+      "describe": "Pan lettuce pressed in a cloth and the green water stirred into sweet water with a pinch of salt, drunk standing at a water-gate. It clears the eyes after a flare of light and steadies the feet on wet planks for the length of a long crossing.",
+      "heals": null,
+      "over_ticks": null,
+      "treats": "dazed",
+      "gives": "braced",
+      "lasts_ticks": 700,
+      "price": 68300,
+      "sold_by": [
+        "tidewaiter-s-apothecary"
+      ],
+      "making": {
+        "craft": "mixing",
+        "station": "kitchen",
+        "difficulty": 500,
+        "minutes": 70,
+        "makes_qty": 2,
+        "ingredients": [
+          {
+            "id": null,
+            "group": "greens",
+            "qty": 1
+          },
+          {
+            "id": null,
+            "group": "spice",
+            "qty": 1
+          }
+        ],
+        "fuel": [
+          {
+            "stock": "bone",
+            "amount": 1
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "field-tool",
+      "id": "reed-smoke-jar",
+      "name": "Reed Smoke Jar",
+      "floor": 63,
+      "rarity": "common",
+      "kind": "smoke-pot",
+      "describe": "A clay jar packed with wet reed round a live coal and stopped with a bung of oakum, such as the furnace-houses keep by the door for a flue fire. Thrown, it breaks and smoulders, and its thick grey smoke blinds whatever stands in it.",
+      "puts": "smoke-blind",
+      "lasts_ticks": 450,
+      "price": 51900,
+      "sold_by": [
+        "tidewaiter-s-apothecary"
+      ],
+      "making": {
+        "craft": "mixing",
+        "station": "kitchen",
+        "difficulty": 400,
+        "minutes": 40,
+        "makes_qty": 2,
+        "ingredients": [],
+        "fuel": [
+          {
+            "stock": "fibre",
+            "amount": 5
+          }
+        ],
+        "parts": [
+          {
+            "id": "pot",
+            "qty": 1
+          }
+        ]
+      }
+    },
+    {
+      "card": "field-tool",
+      "id": "bead-weighted-cast-net",
+      "name": "Bead-Weighted Cast Net",
+      "floor": 63,
+      "rarity": "common",
+      "kind": "net",
+      "describe": "A hemp cast net hemmed with the coarsest seed beads in the Reach's riddles, a pouch of them to every ten links. It spreads over a fighter and wraps the legs, and the beads hold it down.",
+      "puts": "netted",
+      "lasts_ticks": 220,
+      "price": 56500,
+      "sold_by": [
+        "tidewaiter-s-apothecary"
+      ],
+      "making": {
+        "craft": "tailoring",
+        "station": "loom",
+        "difficulty": 430,
+        "minutes": 60,
+        "makes_qty": 1,
+        "ingredients": [],
+        "fuel": [
+          {
+            "stock": "fibre",
+            "amount": 10
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "dwelling",
+      "id": "tidewaiter-s-stair-skiff-loft",
+      "name": "Skiff Loft",
+      "floor": 63,
+      "zone": "tidewaiter-s-stair",
+      "rung": "let-room",
+      "rent_weekly": 142000,
+      "price": null,
+      "beds": 2,
+      "comfort": 2,
+      "features": [],
+      "furnish_slots": 3,
+      "describe": "A loft over a boat-house at the foot of the Stair, with a plank bed under the rafters and the slap of the water-gate coming up through the floor. A skiff hangs from the beam over the bed, and the lodger sleeps with the keel at his feet.",
+      "drawback": "The skiff is lowered at first light for the household below, and the lodger is woken by its blocks."
+    },
+    {
+      "card": "dwelling",
+      "id": "tidewaiter-s-stair-smoke-loft-room",
+      "name": "Smoke Loft Room",
+      "floor": 63,
+      "zone": "tidewaiter-s-stair",
+      "rung": "let-room",
+      "rent_weekly": 168500,
+      "price": null,
+      "beds": 2,
+      "comfort": 3,
+      "features": [],
+      "furnish_slots": 4,
+      "describe": "A room under the roofs of the Smoke Lofts, where the reed smoke of the eel racks comes through the boards and the beams have gone the colour of a ham. The bed is built into the wall above the flue, warm in every weather.",
+      "drawback": "The racks are fed from before dawn, and the lodger smells of eel for the whole of his stay."
+    },
+    {
+      "card": "dwelling",
+      "id": "tidewaiter-s-stair-plank-store-room",
+      "name": "Plank Store Room",
+      "floor": 63,
+      "zone": "tidewaiter-s-stair",
+      "rung": "let-room",
+      "rent_weekly": 231000,
+      "price": null,
+      "beds": 3,
+      "comfort": 3,
+      "features": [
+        "view"
+      ],
+      "furnish_slots": 5,
+      "describe": "A room over the shed where the bridge planks are stacked when the Roost rings the bell, with a window that looks along the whole length of the Long Bridge to the furnaces of the Row. The planks are numbered in white on their ends, and the lodger counts them in.",
+      "drawback": "Every plank is drawn in by the households at dusk, and the stack is moved through the lodger's room before the bell has done."
+    },
+    {
+      "card": "dwelling",
+      "id": "tidewaiter-s-stair-high-berth-room",
+      "name": "High Berth Room",
+      "floor": 63,
+      "zone": "tidewaiter-s-stair",
+      "rung": "let-room",
+      "rent_weekly": 318500,
+      "price": null,
+      "beds": 3,
+      "comfort": 4,
+      "features": [
+        "bench"
+      ],
+      "furnish_slots": 5,
+      "describe": "The top tier of the Wharfinger's Berth let by the week, with a sailcloth curtain on a rail, a bench along the wall for the lodger's own work and a window under the roof-tiles. It is priced by its height above the water, and nothing on the Stair is higher.",
+      "drawback": "Every sound in the loft climbs to the top tier, and a lodger there learns the Stair's business by ear."
+    },
+    {
+      "card": "dwelling",
+      "id": "tidewaiter-s-stair-ferry-slip-house",
+      "name": "Ferry Slip House",
+      "floor": 63,
+      "zone": "tidewaiter-s-stair",
+      "rung": "lease",
+      "rent_weekly": 962000,
+      "price": null,
+      "beds": 6,
+      "comfort": 3,
+      "features": [
+        "kitchen",
+        "cellar",
+        "dock",
+        "bench"
+      ],
+      "furnish_slots": 7,
+      "describe": "A brick house on its piles beside the Ferry House, with a boat-house for the ground room and a water-gate that takes two skiffs, a kitchen up the steps and a cellar cut in the quay-stone for the household's eel. A bench runs along the landing for the nets.",
+      "drawback": "The ground room floods to the second step in a hard rain, and the household bails it before the stair is dry."
+    },
+    {
+      "card": "dwelling",
+      "id": "tidewaiter-s-stair-lumpers-yard-house",
+      "name": "Lumpers' Yard House",
+      "floor": 63,
+      "zone": "tidewaiter-s-stair",
+      "rung": "lease",
+      "rent_weekly": 1041000,
+      "price": null,
+      "beds": 5,
+      "comfort": 3,
+      "features": [
+        "kitchen",
+        "larder",
+        "curing-rack",
+        "shopfront"
+      ],
+      "furnish_slots": 7,
+      "describe": "The house against the wall of the Bonded Shed, with a hatch on the steps for the sale of smoked eel and salted roach, a rack under the beams where the eels hang, and a larder in the footings that is dry in all but the high water.",
+      "drawback": "The lumpers come to the hatch at the change of the tide that the Reach does not have, and it is never shut before dark."
+    },
+    {
+      "card": "dwelling",
+      "id": "pilot-s-roost-bell-rope-room",
+      "name": "Bell Rope Room",
+      "floor": 63,
+      "zone": "pilot-s-roost",
+      "rung": "let-room",
+      "rent_weekly": 146500,
+      "price": null,
+      "beds": 2,
+      "comfort": 2,
+      "features": [],
+      "furnish_slots": 3,
+      "describe": "A narrow room at the foot of the bell tower with the rope coming down the wall beside the bed, worn dark at the height of a hand. The ringer on duty takes it from the lodger's doorway, and the room hums a little after the dusk bell.",
+      "drawback": "The bell is rung at first light by turns, and the lodger's door is the way to the rope."
+    },
+    {
+      "card": "dwelling",
+      "id": "pilot-s-roost-arch-room",
+      "name": "Arch Room",
+      "floor": 63,
+      "zone": "pilot-s-roost",
+      "rung": "let-room",
+      "rent_weekly": 174000,
+      "price": null,
+      "beds": 2,
+      "comfort": 3,
+      "features": [
+        "view"
+      ],
+      "furnish_slots": 4,
+      "describe": "A room built over the main channel where the water runs under the Roost's arch, with a hatch in the floor to the black water below. The window looks down the Reach to the roofs of the Stair.",
+      "drawback": "The water under the floor talks all night, and the lodger can tell wind from rise by it before he is awake."
+    },
+    {
+      "card": "dwelling",
+      "id": "pilot-s-roost-reed-loft",
+      "name": "Reed Loft",
+      "floor": 63,
+      "zone": "pilot-s-roost",
+      "rung": "let-room",
+      "rent_weekly": 236500,
+      "price": null,
+      "beds": 3,
+      "comfort": 3,
+      "features": [
+        "bench"
+      ],
+      "furnish_slots": 5,
+      "describe": "A loft stacked to the roof with the pilots' cut reed in bundles, with a bench for the binding of thatch and a gap in the stack for a bed. The reed gives the room a green smell, and the dry leaf rustles at every step.",
+      "drawback": "The bundles are carried out for the furnaces at the turn of every week, and the lodger sleeps behind a wall that gets lower."
+    },
+    {
+      "card": "dwelling",
+      "id": "pilot-s-roost-pilots-chart-room",
+      "name": "Pilots' Chart Room",
+      "floor": 63,
+      "zone": "pilot-s-roost",
+      "rung": "let-room",
+      "rent_weekly": 322000,
+      "price": null,
+      "beds": 3,
+      "comfort": 4,
+      "features": [
+        "view",
+        "bench"
+      ],
+      "furnish_slots": 6,
+      "describe": "The upper room of the Roost where the pilots read the lane for the grey-pink stain of the brine, with a long bench under the window and the lagoon laid out in front of it. Nobody has drawn a chart on its walls, but the stains of the old ones are there.",
+      "drawback": "The pilots come up to read the lane at dawn and again at dusk, and the lodger shares the bench."
+    },
+    {
+      "card": "dwelling",
+      "id": "pilot-s-roost-channel-arch-house",
+      "name": "Channel Arch House",
+      "floor": 63,
+      "zone": "pilot-s-roost",
+      "rung": "lease",
+      "rent_weekly": 925000,
+      "price": null,
+      "beds": 6,
+      "comfort": 3,
+      "features": [
+        "kitchen",
+        "cellar",
+        "dock",
+        "bench"
+      ],
+      "furnish_slots": 7,
+      "describe": "A house built on both sides of the main channel with its dock under the arch, a kitchen on the Roost side and a cellar cut in the tower's footing, cool as a well. A bench on the arch carries the boats' gear.",
+      "drawback": "The channel runs under the kitchen floor, and the cook cooks to the sound of it."
+    },
+    {
+      "card": "dwelling",
+      "id": "pilot-s-roost-cutters-lodging",
+      "name": "Cutters' Lodging",
+      "floor": 63,
+      "zone": "pilot-s-roost",
+      "rung": "lease",
+      "rent_weekly": 988000,
+      "price": null,
+      "beds": 5,
+      "comfort": 3,
+      "features": [
+        "kitchen",
+        "larder",
+        "loom",
+        "curing-rack"
+      ],
+      "furnish_slots": 6,
+      "describe": "The long low lodging of the reed-cutters' households with a loom for the thatch-cloth in the end bay, a rack for the day's fish and a kitchen with a reed fire. It is the nearest house to the Flats' boats.",
+      "drawback": "The reed boats come in at dusk and are unloaded through the front room."
+    }
+  ]
+}

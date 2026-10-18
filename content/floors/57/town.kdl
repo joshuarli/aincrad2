@@ -1,0 +1,142 @@
+pack "world"
+
+floor-life "57" {
+    weather "overcast" 330
+    weather "rain" 200
+    weather "clear" 170
+    weather "fog" 130
+    weather "snow" 100
+    weather "wind" 70
+    weather-note "The roof is the underside of the fjord, grey and wet, and the spray of the Pail hazes the whole bowl under it: the Alp is lit at first light, Marten not until the sun clears the west Spur, and the Wall puts out the Low Meadow at evening like a lamp. The rain is the haze come down, soft and steady, and in the cold half snow lies on the Alp while the grass of the Low Meadow stays green under it."
+    scarce "wood"
+}
+
+location "Marten" {
+    kind "town"
+    safe #true
+    level-min 66
+    level-max 66
+    inn-price 17018
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+    tavern-session 690 780
+    tavern-session 1140 1260
+    tavern-session 1260 1380
+}
+
+location "Cellarside" {
+    kind "village"
+    safe #true
+    level-min 66
+    level-max 66
+    inn-price 17018
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+    tavern-session 720 780
+    tavern-session 1080 1260
+}
+
+edge "floor-57-stair" {
+    from "The Spring Chamber"
+    to "Marten"
+    minutes 10
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-57-rap-walk" {
+    from "Marten"
+    to "Cellarside"
+    minutes 20
+    hidden #false
+    encounter-rate 0
+}
+
+town "Marten" {
+    tavern "The Kettle Room"
+    describe "The make-house of the first kettler, with the evening kettle kept hot on its hearth for those who have none, and the day's make still in the air of it: curd, dung smoke and juniper. The regulars sit along the kettle's wall for the heat of the stone, and the one who comes last has the bench by the door."
+    house-dish "The Scrape"
+    house-drink "Buttermilk"
+    kitchen-fee 9
+    market-day 2
+    grocer-lacks "Eggs"
+    grocer-lacks "Cream"
+}
+
+town "Cellarside" {
+    tavern "The Chestnut Ramp"
+    describe "A room at the foot of a wheel-ramp of riven chestnut on the Rap Walk, the cellarers' own, with benches cut from the same planks and a floor of wet flags. The cellarers come in from the cave doors along the Walk at the end of the day, with salt dried white on their sleeves."
+    house-dish "Rind Soup"
+    house-drink "Hay Flower Tea"
+    kitchen-fee 9
+    market-day 5
+    grocer-lacks "Eggs"
+    grocer-lacks "Cream"
+}
+
+vendor "marten-tavern" {
+    location "Marten"
+    smith #false
+    stock "Small Beer" price=26
+    stock "Table Wine" price=300
+    stock "Buttermilk" price=2300
+}
+
+vendor "marten-grocer" {
+    location "Marten"
+    smith #false
+    stock "Flour" price=260
+    stock "Salt" price=640
+    stock "Hoops and Hinges" price=180
+    stock "Straight Seams" price=180
+    stock "The Joiner's Rule" price=220
+    stock "The Common Pot" price=150
+    stock "Small Beer and Better" price=200
+    stock "On Keeping House" price=60
+}
+
+vendor "marten-smith" {
+    location "Marten"
+    smith #true
+}
+
+vendor "marten-armorer" {
+    location "Marten"
+    smith #false
+}
+
+vendor "marten-general" {
+    location "Marten"
+    smith #false
+    stock "Warm Whey Draught" price=51054
+    stock "Wire Snare" price=30
+    stock "Hunting Bow" price=140
+}
+
+vendor "marten-apothecary" {
+    location "Marten"
+    smith #false
+}
+
+vendor "cellarside-tavern" {
+    location "Cellarside"
+    smith #false
+    stock "Small Beer" price=27
+    stock "Table Wine" price=310
+    stock "Hay Flower Tea" price=520
+}
+
+vendor "cellarside-grocer" {
+    location "Cellarside"
+    smith #false
+    stock "Flour" price=268
+    stock "Salt" price=660
+    stock "Hoops and Hinges" price=180
+    stock "Straight Seams" price=180
+    stock "The Joiner's Rule" price=220
+    stock "The Common Pot" price=150
+    stock "Small Beer and Better" price=200
+    stock "On Keeping House" price=60
+}

@@ -1,0 +1,587 @@
+{
+  "part": "floor-42-country",
+  "cards": [
+    {
+      "card": "zone",
+      "id": "tallest-mound",
+      "name": "The Tallest Mound",
+      "floor": 42,
+      "kind": "mountain",
+      "safe": false,
+      "hidden": false,
+      "level_min": 48,
+      "level_max": 49,
+      "description": "The oldest tower on the floor, dun clay to the spire, with a stair of clay cut up its landward side to a flat crown above the lip. The grass-cutters' runs come out at its foot, the wedge eagle keeps its stack of bitterbark sticks on the spire, and at dusk the shadow of the mound lies out over the cloud with a bend at its tip.",
+      "connects": [
+        {
+          "to": "dunwatch",
+          "minutes": 15
+        },
+        {
+          "to": "combed-rings",
+          "minutes": 35
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "wedge-eagle",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 30
+        },
+        {
+          "monster": "frill-lizard",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 25
+        },
+        {
+          "monster": "clay-builder",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 25
+        },
+        {
+          "monster": "rain-alate",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 20
+        }
+      ],
+      "encounters_per_hour": 3,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "combed-rings",
+      "name": "Combed Rings",
+      "floor": 42,
+      "kind": "field",
+      "safe": false,
+      "hidden": false,
+      "level_min": 48,
+      "level_max": 49,
+      "description": "The short grass of the rim, combed to stubble in a ring round every mound by the grass nation as it cures, so that the ground between the rings is bare red crumb and the wind crosses it unchecked. Meat ants run their streams across it between nests of heaped gravel, and the frill lizards rear on the baked patches in the open.",
+      "connects": [
+        {
+          "to": "dunwatch",
+          "minutes": 30
+        },
+        {
+          "to": "tallest-mound",
+          "minutes": 35
+        },
+        {
+          "to": "wedge-rows",
+          "minutes": 40
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "meat-ant",
+          "count_min": 3,
+          "count_max": 4,
+          "weight": 30
+        },
+        {
+          "monster": "frill-lizard",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 25
+        },
+        {
+          "monster": "spine-roller",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 25
+        },
+        {
+          "monster": "wedge-eagle",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 20
+        }
+      ],
+      "encounters_per_hour": 3,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "wedge-rows",
+      "name": "Wedge Rows",
+      "floor": 42,
+      "kind": "field",
+      "safe": false,
+      "hidden": false,
+      "level_min": 48,
+      "level_max": 49,
+      "description": "The mound fields: rows of wedge mounds two storeys high, set with their faces to the morning and the evening and their edges to noon, with lanes of red crumb between them a cart wide. Glue soldiers stand on the walls at the mouths of the runs, the wood nation's domes crouch at the few ashbark roots, and at noon, when each edge throws a line no wider than a cord, the lanes go black and the faces bright.",
+      "connects": [
+        {
+          "to": "combed-rings",
+          "minutes": 40
+        },
+        {
+          "to": "the-ridge",
+          "minutes": 40
+        },
+        {
+          "to": "long-pools",
+          "minutes": 35
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "glue-soldier",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 30
+        },
+        {
+          "monster": "clay-builder",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 25
+        },
+        {
+          "monster": "wood-chewer",
+          "count_min": 3,
+          "count_max": 4,
+          "weight": 25
+        },
+        {
+          "monster": "pot-thrower",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 20
+        }
+      ],
+      "encounters_per_hour": 3,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "the-ridge",
+      "name": "The Ridge",
+      "floor": 42,
+      "kind": "field",
+      "safe": false,
+      "hidden": false,
+      "level_min": 48,
+      "level_max": 49,
+      "description": "The baked red crust over pale pebbles that runs from the pit of Redwash out to the rim, hard as a threshing floor and dry in every month, with bitterbark black and slow at its edges and the litter of a hundred years heaped beneath. It is the one dry road when the swales flood, and the death adders lie out on the warm litter after dusk.",
+      "connects": [
+        {
+          "to": "redwash",
+          "minutes": 30
+        },
+        {
+          "to": "dunwatch",
+          "minutes": 45
+        },
+        {
+          "to": "wedge-rows",
+          "minutes": 40
+        },
+        {
+          "to": "the-court",
+          "minutes": 50
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "death-adder",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 30
+        },
+        {
+          "monster": "meat-ant",
+          "count_min": 3,
+          "count_max": 4,
+          "weight": 25
+        },
+        {
+          "monster": "frill-lizard",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 25
+        },
+        {
+          "monster": "spine-roller",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 20
+        }
+      ],
+      "encounters_per_hour": 3,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "long-pools",
+      "name": "Long Pools",
+      "floor": 42,
+      "kind": "water",
+      "safe": false,
+      "hidden": false,
+      "level_min": 48,
+      "level_max": 49,
+      "description": "Nine waterholes strung along the swale like beads, green at the head and brown at the foot, with black clay lanes between them that crack into plates in the dry and lie knee-deep under brown water in the wet. Paperbark stands in rags along the margins with the wood nation's domes at its roots, and whatever the flood leaves drowned lies here for the eagle.",
+      "connects": [
+        {
+          "to": "wedge-rows",
+          "minutes": 35
+        },
+        {
+          "to": "the-court",
+          "minutes": 40
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "wood-chewer",
+          "count_min": 3,
+          "count_max": 4,
+          "weight": 30
+        },
+        {
+          "monster": "death-adder",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 25
+        },
+        {
+          "monster": "wedge-eagle",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 20
+        },
+        {
+          "monster": "rain-alate",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 25
+        }
+      ],
+      "encounters_per_hour": 3,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "the-court",
+      "name": "The Court",
+      "floor": 42,
+      "kind": "field",
+      "safe": false,
+      "hidden": false,
+      "level_min": 48,
+      "level_max": 49,
+      "description": "A rise of gravel in the dim core where the Ridge ends in a causeway of brick and the Cathedral Mound stands fluted like the case of an organ, ringed by its dozen towers. The old swales round its foot hold paperbark thickets and pale thin grass, the only damp ground in the dry, and the Warden's door in the foot of the wall is plastered wet in every month.",
+      "connects": [
+        {
+          "to": "the-ridge",
+          "minutes": 50
+        },
+        {
+          "to": "long-pools",
+          "minutes": 40
+        },
+        {
+          "to": "skirt-galleries",
+          "minutes": 20
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "glue-soldier",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 30
+        },
+        {
+          "monster": "clay-builder",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 25
+        },
+        {
+          "monster": "pot-thrower",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 25
+        },
+        {
+          "monster": "rain-alate",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 20
+        }
+      ],
+      "encounters_per_hour": 3,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "the-chimney",
+      "name": "The Chimney",
+      "floor": 42,
+      "kind": "boss-room",
+      "safe": false,
+      "hidden": false,
+      "level_min": 49,
+      "level_max": 49,
+      "description": "The central shaft of the Cathedral, a round well of warm clay as high as a church with the ring of slots of the vent at its top, and a hollow at its foot where the python lies coiled round her clutch; the old brick stair climbs the wall to the door of the floor above.",
+      "connects": [],
+      "encounters": [],
+      "encounters_per_hour": 0,
+      "inn_price": null
+    },
+    {
+      "card": "weapon",
+      "id": "iron-socketed-spear",
+      "name": "Iron-Socketed Spear",
+      "type": "spear",
+      "floor": 42,
+      "rarity": "common",
+      "power": 11,
+      "channel": "pierce",
+      "accuracy": 1,
+      "penetration": 130,
+      "durability": 346,
+      "encumbrance": 5,
+      "upgrade_cap": 5,
+      "buy_price": 49116,
+      "sell_price": 16372,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "redwash-smith"
+        }
+      ],
+      "flavor": "A spear with a shaft of bitterbark as long as a man and a head of steel socketed on in an iron collar, the head come up nineteen stairs from Holdweir and ground to a leaf. The shaft is the one timber the wood nation will not eat, and the head is the part of it that is paid for."
+    },
+    {
+      "card": "weapon",
+      "id": "bitterbark-staff",
+      "name": "Bitterbark Staff",
+      "type": "staff",
+      "floor": 42,
+      "rarity": "common",
+      "power": 11,
+      "channel": "blunt",
+      "accuracy": 2,
+      "penetration": 60,
+      "durability": 352,
+      "encumbrance": 6,
+      "upgrade_cap": 5,
+      "buy_price": 51163,
+      "sell_price": 17054,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "redwash-smith"
+        }
+      ],
+      "flavor": "A staff cut from a single limb of bitterbark and shod at the foot with a ferrule of iron, black as the crust of the Ridge and heavy in the hand; it is leant on at the Beam and carried across the swales to try the clay ahead of the boot."
+    },
+    {
+      "card": "weapon",
+      "id": "clay-hook-pole",
+      "name": "Clay Hook Pole",
+      "type": "loop-pole",
+      "floor": 42,
+      "rarity": "common",
+      "power": 11,
+      "channel": "blunt",
+      "accuracy": 3,
+      "penetration": 70,
+      "durability": 358,
+      "encumbrance": 7,
+      "upgrade_cap": 5,
+      "buy_price": 53209,
+      "sell_price": 17736,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "redwash-smith"
+        }
+      ],
+      "flavor": "A pole of bitterbark twice a man's height with a hook of iron at the head, made to pull a cut of clay down off the skirt of a mound without climbing it; it takes a straying carter by the belt as readily as a block."
+    },
+    {
+      "card": "weapon",
+      "id": "brick-cutters-adze",
+      "name": "Brick-Cutter's Adze",
+      "type": "hand-axe",
+      "floor": 42,
+      "rarity": "common",
+      "power": 11,
+      "channel": "slash",
+      "accuracy": 1,
+      "penetration": 120,
+      "durability": 364,
+      "encumbrance": 4,
+      "upgrade_cap": 5,
+      "buy_price": 55256,
+      "sell_price": 18419,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "redwash-smith"
+        }
+      ],
+      "flavor": "An adze with a head of finished steel on a short bitterbark haft, the edge of the cutter's trade; a cutter keeps it until the steel is a sliver, since steel comes up nineteen stairs and the cutter pays for it in bricks."
+    },
+    {
+      "card": "weapon",
+      "id": "wedge-pick",
+      "name": "Wedge Pick",
+      "type": "war-pick",
+      "floor": 42,
+      "rarity": "common",
+      "power": 11,
+      "channel": "pierce",
+      "accuracy": 0,
+      "penetration": 210,
+      "durability": 370,
+      "encumbrance": 6,
+      "upgrade_cap": 5,
+      "buy_price": 57302,
+      "sell_price": 19101,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "redwash-smith"
+        }
+      ],
+      "flavor": "A pick with a long point to get under the plaster at the foot of a mound and a flat back to knock a cut of clay loose, hafted in bitterbark and bound at the head with an iron strap that the kiln-hands renew each season."
+    },
+    {
+      "card": "weapon",
+      "id": "clay-paring-knife",
+      "name": "Clay Paring Knife",
+      "type": "knife",
+      "floor": 42,
+      "rarity": "common",
+      "power": 11,
+      "channel": "pierce",
+      "accuracy": 4,
+      "penetration": 170,
+      "durability": 350,
+      "encumbrance": 2,
+      "upgrade_cap": 5,
+      "buy_price": 59349,
+      "sell_price": 19783,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "redwash-smith"
+        }
+      ],
+      "flavor": "A narrow knife ground down out of a worn adze, with a hilt of bitterbark and a blade that has been through a hundred cuts of clay, kept for squaring a brick's corners and carried in the same sheath the rest of the day."
+    },
+    {
+      "card": "weapon",
+      "id": "brick-mallet",
+      "name": "Brick Mallet",
+      "type": "mace",
+      "floor": 42,
+      "rarity": "common",
+      "power": 11,
+      "channel": "blunt",
+      "accuracy": 2,
+      "penetration": 110,
+      "durability": 376,
+      "encumbrance": 7,
+      "upgrade_cap": 5,
+      "buy_price": 61395,
+      "sell_price": 20465,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "redwash-smith"
+        }
+      ],
+      "flavor": "A mallet with a head of clay fired as hard as brick and bound in two hoops of iron on a haft of bitterbark, the tool of the brick-setters of Redwash, as heavy in the hand as an anvil and swung with both shoulders."
+    },
+    {
+      "card": "weapon",
+      "id": "brooders-fang-rapier",
+      "name": "Brooder's Fang Rapier",
+      "type": "rapier",
+      "floor": 42,
+      "rarity": "rare",
+      "power": 12,
+      "channel": "pierce",
+      "accuracy": 3,
+      "penetration": 300,
+      "durability": 372,
+      "encumbrance": 4,
+      "upgrade_cap": 5,
+      "buy_price": null,
+      "sell_price": 111000,
+      "sources": [
+        {
+          "how": "boss-reward",
+          "from": "the-cathedral-python"
+        }
+      ],
+      "flavor": "A rapier whose blade is a fang of the python of the Cathedral drawn out long and straight along a core of iron, the point worn from the pale yellow of the tooth to the grey of the steel; the guard is a ring of dried shed skin laid over a bitterbark grip, and the blade is warm for an hour after it has been drawn."
+    },
+    {
+      "card": "armor",
+      "id": "ridge-red-bracers",
+      "name": "Ridge-Red Bracers",
+      "floor": 42,
+      "rarity": "common",
+      "slot": "arms",
+      "class": "leather",
+      "protection": {
+        "slash": 5,
+        "pierce": 4,
+        "blunt": 5,
+        "fire": 0
+      },
+      "coverage": 780,
+      "encumbrance": 4,
+      "durability": 400,
+      "buy_price": 190500,
+      "sell_price": 63500,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "redwash-armorer"
+        }
+      ],
+      "flavor": "Bracers of Bluestem hide tanned in bitterbark water until they come out the colour of the Ridge, stitched up the forearm with hemp from Kemble and faced along the outer edge with strips of fired clay that turn a blow and chip before the leather does."
+    },
+    {
+      "card": "armor",
+      "id": "kiln-hide-leggings",
+      "name": "Kiln-Hide Leggings",
+      "floor": 42,
+      "rarity": "common",
+      "slot": "legs",
+      "class": "hide",
+      "protection": {
+        "slash": 5,
+        "pierce": 5,
+        "blunt": 5,
+        "fire": 1
+      },
+      "coverage": 800,
+      "encumbrance": 5,
+      "durability": 396,
+      "buy_price": 205800,
+      "sell_price": 68600,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "redwash-armorer"
+        }
+      ],
+      "flavor": "Leggings of thick hide dried over the kilns at the rimward end of Redwash until they ring when struck, split at the knee for walking and laced at the shin with cord; the kiln-hands wear them to stand in the heat, and the dust of the swales comes off them in a clap."
+    }
+  ]
+}

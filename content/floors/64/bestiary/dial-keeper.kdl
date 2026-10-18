@@ -1,0 +1,88 @@
+// Imported from content cards.
+// Dial Keeper. A bronze figure that stands on the hour lines of the dial in the Dialist's Court with the gnomon in its hand, pinned together at the nape. One line in its cut is polished bright.
+
+world {
+    monster "Dial Keeper" {
+        level 75
+        col-min 258500
+        col-max 263000
+        drop "Bronze Filing" chance=600 quantity=1
+        drop "Gnomon Bronze" chance=220 quantity=1
+    }
+}
+
+battle {
+    cue "dial-keeper-shadow-of-the-rod-on-the-line"
+    cue "dial-keeper-rod-levelled-along-the-line"
+    cue "dial-keeper-foot-lifting-to-the-next-line"
+
+    // The gnomon is thrust along the hour line the keeper stands on, to the court's edge; a fighter between two lines is not struck.
+    ability "dial-keeper-hour-line-strike" tags="melee heavy blunt natural" {
+        intent "damage" "single"
+        phases startup=28 resolve=3 recovery=42
+        cost stamina=16
+        selector "enemy"
+        effect "damage" scale=2800 channel="blunt" {
+            on-hit {
+                effect "apply-status" "off-balance" ticks=32
+            }
+        }
+        telegraph at=0 cue="dial-keeper-shadow-of-the-rod-on-the-line" specificity=2
+        telegraph at=14 cue="dial-keeper-rod-levelled-along-the-line" specificity=3
+        interrupt by="stagger"
+        cooldown 280
+    }
+
+    // After each blow the keeper steps to the next line and the safe ground moves with it.
+    ability "dial-keeper-step-to-the-next-line" tags="melee skill blunt natural" {
+        intent "damage" "single"
+        phases startup=12 resolve=2 recovery=26
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=1300 channel="blunt"
+        telegraph at=0 cue="dial-keeper-foot-lifting-to-the-next-line" specificity=2
+        interrupt by="stagger"
+        cooldown 100
+    }
+
+    equipment "dial-keeper-gnomon" slot="jaws" natural=#true {
+        weapon family="elder-staff" power=5 channel="blunt" penetration=90 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "dial-keeper-hour-line-strike"
+        grants "dial-keeper-step-to-the-next-line"
+    }
+
+    equipment "dial-keeper-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 6
+            protection "pierce" 6
+            protection "blunt" 5
+        }
+    }
+
+    // The shadow of the rod lies on the line it will strike, and the lines are cut in the stone, so a fighter between two lines is not struck; after each blow it steps to the next line. The gnomon is the part, and without it the keeper pushes and does no more. The gnomon, if the arm is broken, comes away whole.
+    species "dial-keeper" body="statue" doctrine="warden" bulk=1300 tags="effigy statue guardian" mirrors-monster="Dial Keeper" {
+        attribute "might" 16
+        attribute "agility" 13
+        attribute "endurance" 18
+        attribute "perception" 14
+        attribute "experience" 20
+        attribute "will" 15
+        gauges "blood" "stamina" "shock" "poise"
+        natural "dial-keeper-gnomon"
+        natural "dial-keeper-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "dial-keeper-shadow-of-the-rod-on-the-line" "the shadow of the rod lying along one hour line"
+    term "cue" "dial-keeper-rod-levelled-along-the-line" "the rod levelled along the line it stands on"
+    term "cue" "dial-keeper-foot-lifting-to-the-next-line" "a foot lifting to the next hour line"
+    term "ability" "dial-keeper-hour-line-strike" "hour-line strike"
+    term "ability" "dial-keeper-step-to-the-next-line" "step to the next line"
+    term "equipment" "dial-keeper-gnomon" "gnomon"
+    term "species" "dial-keeper" "dial keeper" plural="dial keepers"
+}

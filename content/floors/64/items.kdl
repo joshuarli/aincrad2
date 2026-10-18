@@ -1,0 +1,242 @@
+world {
+    item "Briar Thorn" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 28760
+    }
+
+    item "Ivy Bast" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 29763
+    }
+
+    item "Yew Clipping" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 30766
+    }
+
+    item "Peacock Feather" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 31769
+    }
+
+    item "Nymph Marble Chip" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 32772
+    }
+
+    item "Apron Canvas" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 33775
+    }
+
+    item "Bronze Filing" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 34778
+    }
+
+    item "Maze Web Silk" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 35781
+    }
+
+    item "Whelp Hide" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 36784
+    }
+
+    item "Skull Silk" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 37787
+    }
+
+    item "Yew Heartwood Billet" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 45525
+    }
+
+    item "Peacock Eye-Plume" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 47195
+    }
+
+    item "Urn Sherd" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 48865
+    }
+
+    item "Billhook Iron" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 50535
+    }
+
+    item "Gnomon Bronze" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 52205
+    }
+
+    item "Dead-End Fang" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 53875
+    }
+
+    item "Whelp Fang" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 55545
+    }
+
+    item "Gate's Plait" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 192500
+    }
+
+    item "Green Peacock's Stump" {
+        rarity "epic"
+        kind "key"
+        buy-price 0
+        sell-price 359190
+    }
+
+    item "Briar Rose's Cane" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Yew Guard's End Heartwood" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Statue Ivy's Stem" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Parterre Peacock's Train" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Fountain Nymph's Urn" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Garden Shearman's Hook" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Dial Keeper's Gnomon" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Hyssop Draught" {
+        rarity "common"
+        kind "consumable"
+        buy-price 71838
+        sell-price 23946
+    }
+    remedy "Hyssop Draught" {
+        kind "quick-draught"
+        heals 2330
+    }
+
+    item "Hare with Quince" {
+        rarity "common"
+        kind "food"
+        buy-price 32570
+        sell-price 8142
+    }
+    dish "Hare with Quince" {
+        savour "red-meat"
+        price 32570
+    }
+
+    item "Pheasant with Hyssop" {
+        rarity "common"
+        kind "food"
+        buy-price 32180
+        sell-price 8045
+    }
+    dish "Pheasant with Hyssop" {
+        savour "red-meat"
+        price 32180
+    }
+
+    item "Avenue Lime Tea" {
+        rarity "common"
+        kind "drink"
+        buy-price 1380
+        sell-price 345
+    }
+    drink "Avenue Lime Tea" {
+        kind "soft"
+        strength 0
+    }
+
+    item "Perry" {
+        rarity "common"
+        kind "drink"
+        buy-price 1560
+        sell-price 390
+    }
+    drink "Perry" {
+        kind "cider"
+        strength 120
+    }
+}
+
+battle {
+    item "hyssop-draught" ability="drink-draught" mirrors-item="Hyssop Draught"
+}

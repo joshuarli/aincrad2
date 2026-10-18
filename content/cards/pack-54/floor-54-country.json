@@ -1,0 +1,517 @@
+{
+  "part": "floor-54-country",
+  "cards": [
+    {
+      "card": "zone",
+      "id": "the-gleanings",
+      "name": "The Gleanings",
+      "floor": 54,
+      "kind": "field",
+      "safe": false,
+      "hidden": false,
+      "level_min": 62,
+      "level_max": 62,
+      "description": "The foot of the cliff of the tongue, where the ice melts and lets go what it carried down from the rim, a spread of grit and cobbles and boulders with the stream running grey with flour through the middle of it. The camp goes over it every morning with sieves and a long hook for the barrel staves, boots and spoons that come out thirty winters late, and a knee-high scrub with sour orange berries grows in the lee of the boulders.",
+      "connects": [
+        {
+          "to": "cutters-fall",
+          "minutes": 15
+        },
+        {
+          "to": "the-blue-wall",
+          "minutes": 15
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "camp-jay",
+          "count_min": 1,
+          "count_max": 3,
+          "weight": 30
+        },
+        {
+          "monster": "dirt-cone",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 25
+        },
+        {
+          "monster": "rest-stone",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 20
+        },
+        {
+          "monster": "rime-moth",
+          "count_min": 2,
+          "count_max": 3,
+          "weight": 25
+        }
+      ],
+      "encounters_per_hour": 3,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "the-blue-wall",
+      "name": "The Blue Wall",
+      "floor": 54,
+      "kind": "cave",
+      "safe": false,
+      "hidden": false,
+      "level_min": 62,
+      "level_max": 63,
+      "description": "The cliff of the tongue where a Grit Worm has bored the banded ice and moved on, leaving a wall of clean blue glass with the worm caves dark in it and a floor of fine grit under the lamp. The blue comes out of the ice itself, a light with no sun in it, and a dry rasp comes through the wall from wherever a worm is grinding.",
+      "connects": [
+        {
+          "to": "cutters-fall",
+          "minutes": 20
+        },
+        {
+          "to": "the-gleanings",
+          "minutes": 15
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "grit-worm",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 30
+        },
+        {
+          "monster": "blue-bat",
+          "count_min": 2,
+          "count_max": 3,
+          "weight": 30
+        },
+        {
+          "monster": "rime-moth",
+          "count_min": 2,
+          "count_max": 4,
+          "weight": 20
+        },
+        {
+          "monster": "camp-jay",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 20
+        }
+      ],
+      "encounters_per_hour": 3,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "the-terrace-way",
+      "name": "The Terrace Way",
+      "floor": 54,
+      "kind": "mountain",
+      "safe": false,
+      "hidden": false,
+      "level_min": 62,
+      "level_max": 63,
+      "description": "A ledge a cart wide along the foot of the Buttress with the wall of dark basalt on one hand and the ice of the field on the other, running from the Rope House to the north lip of the Great Slot. The scree comes down onto it in places where the ice laps the cobbles, there are iron stakes driven in the rock at the old crossings, and a grey boulder sits at the side of the path wherever a climber would sit.",
+      "connects": [
+        {
+          "to": "rope-house",
+          "minutes": 20
+        },
+        {
+          "to": "the-great-slot",
+          "minutes": 40
+        },
+        {
+          "to": "the-bank",
+          "minutes": 80
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "pebble-drove",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 30
+        },
+        {
+          "monster": "rest-stone",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 20
+        },
+        {
+          "monster": "helm-dropper",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 25
+        },
+        {
+          "monster": "fixed-rope",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 25
+        }
+      ],
+      "encounters_per_hour": 3,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "the-bank",
+      "name": "The Bank",
+      "floor": 54,
+      "kind": "field",
+      "safe": false,
+      "hidden": false,
+      "level_min": 62,
+      "level_max": 63,
+      "description": "The broken ground between the field and the north rim, black boulders in turf and lichen, with the rim wind never stopping and the Nose standing out over the Last Crevasse at its end. Leathery plates of lichen grow on the boulders, the grubs of the moths graze them, and the Helm Droppers nest in the cliffs of the Nose and look down the whole of the way.",
+      "connects": [
+        {
+          "to": "the-terrace-way",
+          "minutes": 80
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "helm-dropper",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 25
+        },
+        {
+          "monster": "rime-moth",
+          "count_min": 2,
+          "count_max": 4,
+          "weight": 25
+        },
+        {
+          "monster": "pebble-drove",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 25
+        },
+        {
+          "monster": "lip-caller",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 25
+        }
+      ],
+      "encounters_per_hour": 3,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "the-great-slot",
+      "name": "The Great Slot",
+      "floor": 54,
+      "kind": "mountain",
+      "safe": false,
+      "hidden": false,
+      "level_min": 63,
+      "level_max": 63,
+      "description": "The lowest slot of the fall, where the ice pulls away from the Pillar, forty paces of snow bridge across it that is the last thing before the Blue Stair, and the ice booming under whoever stands on it. The door of the stair is in the Pillar's wall under the south lip, and the cutters have nothing on that side of the slot.",
+      "connects": [
+        {
+          "to": "the-terrace-way",
+          "minutes": 40
+        },
+        {
+          "to": "the-rifts",
+          "minutes": 20
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "snow-lid",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 30
+        },
+        {
+          "monster": "lip-caller",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 25
+        },
+        {
+          "monster": "fixed-rope",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 25
+        },
+        {
+          "monster": "dirt-cone",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 20
+        }
+      ],
+      "encounters_per_hour": 3,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "court-of-towers",
+      "name": "Court of Towers",
+      "floor": 54,
+      "kind": "boss-room",
+      "safe": false,
+      "hidden": false,
+      "level_min": 63,
+      "level_max": 63,
+      "description": "The wide hall at the head of the Blue Stair, open to the roof by a shaft, with towers of dead ice standing in it in ranks and a ring of the roof rimed white where a dry thin snow comes down. The marks of a claw made for rock are scored in the ice, a draught comes down the shaft, and one tower at the far end has no glint in it; the stair up begins behind it.",
+      "connects": [],
+      "encounters": [],
+      "encounters_per_hour": 0,
+      "inn_price": null
+    },
+    {
+      "card": "weapon",
+      "id": "pipesmiths-ice-axe",
+      "name": "Pipesmith's Ice-Axe",
+      "type": "ice-axe",
+      "floor": 54,
+      "rarity": "common",
+      "power": 11,
+      "channel": "pierce",
+      "accuracy": 1,
+      "penetration": 220,
+      "durability": 362,
+      "encumbrance": 5,
+      "upgrade_cap": 5,
+      "buy_price": 90000,
+      "sell_price": 30000,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "cutters-fall-smith"
+        }
+      ],
+      "flavor": "An axe with a pick on one end and an adze on the other, its point set and tempered at a blowpipe and a lamp in the pipe-shed and the head riveted to a shaft of Fall Timber, that the cutters set in the ice and hang their weight on before the next step."
+    },
+    {
+      "card": "weapon",
+      "id": "granzam-headed-pole-spear",
+      "name": "Granzam-Headed Pole-Spear",
+      "type": "spear",
+      "floor": 54,
+      "rarity": "common",
+      "power": 11,
+      "channel": "pierce",
+      "accuracy": 1,
+      "penetration": 140,
+      "durability": 356,
+      "encumbrance": 5,
+      "upgrade_cap": 5,
+      "buy_price": 91530,
+      "sell_price": 30510,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "cutters-fall-smith"
+        }
+      ],
+      "flavor": "A spear whose head of ore steel came down the one stair from Granzam wrapped in wool-fat against rust, set on a shaft of Fall Timber so hard that an axe turns on it, that a guide plants in the ice to probe a bridge before a boot goes on it."
+    },
+    {
+      "card": "weapon",
+      "id": "level-hand-adze",
+      "name": "Level Hand-Adze",
+      "type": "hand-axe",
+      "floor": 54,
+      "rarity": "common",
+      "power": 11,
+      "channel": "slash",
+      "accuracy": 1,
+      "penetration": 120,
+      "durability": 364,
+      "encumbrance": 4,
+      "upgrade_cap": 5,
+      "buy_price": 93000,
+      "sell_price": 31000,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "cutters-fall-smith"
+        }
+      ],
+      "flavor": "The short adze of the camp, its head ground flat on one side and set on a handle of Fall Timber, with which a cutter dresses a groove in the Blue Wall and a block's face, and which stays on his belt when he walks the Level."
+    },
+    {
+      "card": "weapon",
+      "id": "hammerpond-maul",
+      "name": "Hammerpond Maul",
+      "type": "maul",
+      "floor": 54,
+      "rarity": "common",
+      "power": 11,
+      "channel": "blunt",
+      "accuracy": -1,
+      "penetration": 150,
+      "durability": 372,
+      "encumbrance": 9,
+      "upgrade_cap": 5,
+      "buy_price": 96300,
+      "sell_price": 32100,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "cutters-fall-smith"
+        }
+      ],
+      "flavor": "A maul with a head of iron from the rounds of Hammerpond three floors down, hafted in Fall Timber, that wedges the groove a block is to break along and is swung two-handed in the Saw House when a block will not part."
+    },
+    {
+      "card": "weapon",
+      "id": "gut-strung-fall-bow",
+      "name": "Gut-Strung Fall Bow",
+      "type": "bow",
+      "floor": 54,
+      "rarity": "common",
+      "power": 11,
+      "channel": "pierce",
+      "accuracy": 2,
+      "penetration": 190,
+      "durability": 350,
+      "encumbrance": 6,
+      "upgrade_cap": 5,
+      "buy_price": 98100,
+      "sell_price": 32700,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "cutters-fall-smith"
+        }
+      ],
+      "flavor": "The hunting bow of the Buttress ledges, a stave of Fall Timber bent and strung with twisted gut that is waxed with tallow against the wet, drawn from the Terrace Way at the ibex above the Rope House."
+    },
+    {
+      "card": "weapon",
+      "id": "wall-scoring-knife",
+      "name": "Wall-Scoring Knife",
+      "type": "knife",
+      "floor": 54,
+      "rarity": "common",
+      "power": 11,
+      "channel": "pierce",
+      "accuracy": 4,
+      "penetration": 170,
+      "durability": 350,
+      "encumbrance": 2,
+      "upgrade_cap": 5,
+      "buy_price": 99900,
+      "sell_price": 33300,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "cutters-fall-smith"
+        }
+      ],
+      "flavor": "The cutters' knife, a short narrow blade in a grip of ibex horn that scores a block's line along the clean wall before the saw is put to it, and cuts the cord of a lantern or a line when a lantern or a line has to go."
+    },
+    {
+      "card": "weapon",
+      "id": "gleanings-long-hook",
+      "name": "Gleanings Long Hook",
+      "type": "billhook",
+      "floor": 54,
+      "rarity": "common",
+      "power": 11,
+      "channel": "slash",
+      "accuracy": 0,
+      "penetration": 150,
+      "durability": 366,
+      "encumbrance": 6,
+      "upgrade_cap": 5,
+      "buy_price": 102000,
+      "sell_price": 34000,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "cutters-fall-smith"
+        }
+      ],
+      "flavor": "The long hook the camp takes over the Gleanings every morning with its sieves, an iron hook on a Fall Timber shaft that fishes a barrel stave or a pick out of the stream and draws it in, and a hook for whatever else comes down."
+    },
+    {
+      "card": "weapon",
+      "id": "towerfall-ice-axe",
+      "name": "Towerfall Ice-Axe",
+      "type": "ice-axe",
+      "floor": 54,
+      "rarity": "rare",
+      "power": 12,
+      "channel": "pierce",
+      "accuracy": 2,
+      "penetration": 280,
+      "durability": 372,
+      "encumbrance": 5,
+      "upgrade_cap": 5,
+      "buy_price": null,
+      "sell_price": 121500,
+      "sources": [
+        {
+          "how": "boss-reward",
+          "from": "the-standing-ice"
+        }
+      ],
+      "flavor": "An ice-axe whose pick is a splinter of the Standing Ice itself, blue and cold in the hand, mounted in a head of ore steel on a shaft of Fall Timber and bound in grey wool, that sets itself in a floor of ice as though the ice were meant to hold it."
+    },
+    {
+      "card": "armor",
+      "id": "quilted-horn-sleeves",
+      "name": "Quilted Horn Sleeves",
+      "floor": 54,
+      "rarity": "common",
+      "slot": "arms",
+      "class": "cloth",
+      "protection": {
+        "slash": 5,
+        "pierce": 4,
+        "blunt": 5,
+        "fire": 1
+      },
+      "coverage": 780,
+      "encumbrance": 4,
+      "durability": 400,
+      "buy_price": 321000,
+      "sell_price": 107000,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "cutters-fall-armorer"
+        }
+      ],
+      "flavor": "Sleeves of grey wool quilting from Pani with plates of ibex horn sewn over the forearm in overlapping rows, that a cutter pulls on over wool-fat and wears for the Blue Wall; the horn turns a pick and a splinter and the quilt keeps the cold off the skin."
+    },
+    {
+      "card": "armor",
+      "id": "hobnailed-boot-gaiters",
+      "name": "Hobnailed Boot Gaiters",
+      "floor": 54,
+      "rarity": "common",
+      "slot": "legs",
+      "class": "hide",
+      "protection": {
+        "slash": 5,
+        "pierce": 5,
+        "blunt": 5,
+        "fire": 1
+      },
+      "coverage": 800,
+      "encumbrance": 5,
+      "durability": 396,
+      "buy_price": 342600,
+      "sell_price": 114200,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "cutters-fall-armorer"
+        }
+      ],
+      "flavor": "Gaiters of ibex hide dressed with wool-fat and tallow, laced over the boot from ankle to knee and studded with hobnails along the instep, that bite into dark ice and hold a foot on the lines of the Buttress."
+    }
+  ]
+}

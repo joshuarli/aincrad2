@@ -1,0 +1,3122 @@
+{
+  "part": "floor-44-bestiary",
+  "cards": [
+    {
+      "card": "monster",
+      "id": "comb-guard",
+      "name": "Comb Guard",
+      "plural": "Comb Guards",
+      "floor": 44,
+      "zones": [
+        "cold-comb",
+        "the-reach"
+      ],
+      "level": 51,
+      "role": "guardian",
+      "body": "swarm",
+      "bulk": 400,
+      "attributes": {
+        "might": 9,
+        "agility": 12,
+        "endurance": 14,
+        "perception": 13,
+        "will": 12,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "comb-guard-stings",
+          "name": "stings",
+          "type": "barb",
+          "power": 6,
+          "channel": "pierce",
+          "accuracy": 3,
+          "penetration": 120
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 3,
+        "pierce": 2,
+        "blunt": 2,
+        "fire": 0
+      },
+      "moves": [
+        "comb-guard-wax-line-sweep",
+        "comb-guard-back-into-the-wax"
+      ],
+      "behavior": {
+        "doctrine": "warden",
+        "boldness": 600,
+        "retreat_below": 0,
+        "focus": "threat",
+        "notes": "Holds its length of wax and goes after nothing that stays beyond it; every barbed sting spends part of the cluster, and when it has spent enough it draws in against the wax and mends."
+      },
+      "group_min": 1,
+      "group_max": 2,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "front",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "comb-guard-wax",
+          "chance": 600,
+          "quantity": 1
+        },
+        {
+          "item": "comb-guard-sting",
+          "chance": 250,
+          "quantity": 1
+        }
+      ],
+      "col_min": 91400,
+      "col_max": 94100,
+      "world": {
+        "hp": 2448,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "Six clumps of the thumb-joint bee packed on the skin of a comb, rippling from the edge inward when something watches them. They fight a body's length from the wax and no farther, and each heavy sting leaves one of them behind in the wound.",
+      "tell": "It holds its ground and does not follow: a party that stays out of reach of the wax is let alone, and one that comes in takes a sting that poisons and costs the guard for a count afterwards. When the stings are spent it draws in against the wax and mends, so the way to take it down is to hit hard while it is spent. Smoke in its face dulls it. A blow to the front clump blinds the whole.",
+      "verbs": [
+        "stung",
+        "pricked",
+        "swarmed over"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "cliff-bee",
+      "name": "Cliff Bee",
+      "plural": "Cliff Bees",
+      "floor": 44,
+      "zones": [
+        "bare-courses",
+        "cold-comb",
+        "redbell-thicket",
+        "the-reach"
+      ],
+      "level": 51,
+      "role": "bruiser",
+      "body": "insect",
+      "bulk": 220,
+      "attributes": {
+        "might": 14,
+        "agility": 13,
+        "endurance": 14,
+        "perception": 13,
+        "will": 14,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "cliff-bee-sting",
+          "name": "sting",
+          "type": "barb",
+          "power": 8,
+          "channel": "pierce",
+          "accuracy": 4,
+          "penetration": 150
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 3,
+        "pierce": 3,
+        "blunt": 2,
+        "fire": 0
+      },
+      "moves": [
+        "cliff-bee-comb-leave",
+        "cliff-bee-red-fed-drive"
+      ],
+      "behavior": {
+        "doctrine": "mob",
+        "boldness": 1000,
+        "retreat_below": 0,
+        "focus": "threat",
+        "notes": "Leaves the comb straight at the nearest fighter, alone, and stings with the barb set; once the barb is in it is spent and slow."
+      },
+      "group_min": 1,
+      "group_max": 1,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "abdomen",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "cliff-bee-sting-husk",
+          "chance": 600,
+          "quantity": 1
+        },
+        {
+          "item": "cliff-bee-chitin",
+          "chance": 200,
+          "quantity": 1
+        }
+      ],
+      "col_min": 95800,
+      "col_max": 98300,
+      "world": {
+        "hp": 2448,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A honeybee fed Redbell nectar in the cell and grown to a finger and a half, kept by the colony to meet whatever comes to the face alone. It is slow to turn and does not leave off.",
+      "tell": "It comes straight at the nearest fighter and puts the barbed sting in: the poison ticks for a long count and the sting leaves the bee spent, so it hits slower and is easier to hit for a while after. Kill it first and it never stings, or take the sting and finish it while it is spent. A blow that breaks the abdomen brings the sting off whole.",
+      "verbs": [
+        "stung",
+        "drove its sting into",
+        "struck"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "nurse-bee",
+      "name": "Nurse Bee",
+      "plural": "Nurse Bees",
+      "floor": 44,
+      "zones": [
+        "cold-comb",
+        "gold-slopes",
+        "the-reach"
+      ],
+      "level": 50,
+      "role": "skirmisher",
+      "body": "insect",
+      "bulk": 70,
+      "attributes": {
+        "might": 6,
+        "agility": 14,
+        "endurance": 10,
+        "perception": 16,
+        "will": 14,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "nurse-bee-sting",
+          "name": "sting",
+          "type": "turf-stings",
+          "power": 2,
+          "channel": "pierce",
+          "accuracy": 0,
+          "penetration": 40
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 2,
+        "pierce": 1,
+        "blunt": 1,
+        "fire": 0
+      },
+      "moves": [
+        "nurse-bee-fan-and-feed",
+        "nurse-bee-propolis-press"
+      ],
+      "behavior": {
+        "doctrine": "skilled",
+        "boldness": 400,
+        "retreat_below": 0,
+        "focus": "weakest",
+        "notes": "Spends her breath on fanning and pressing propolis into her own hurts, and stings only when she is out of breath for it."
+      },
+      "group_min": 1,
+      "group_max": 2,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "left-wing",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "nurse-bee-propolis",
+          "chance": 600,
+          "quantity": 1
+        }
+      ],
+      "col_min": 91000,
+      "col_max": 93000,
+      "world": {
+        "hp": 2400,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "The bee that chews pollen, honey and propolis into the bread that feeds the brood, and fans the comb cool in the afternoon. She keeps the bees round her whole and is the first to be missed from a comb that has lost her.",
+      "tell": "She fans and presses glue into her own hurts between stings, so she stays up under blows that would settle another bee: she mends herself, not the bees beside her. Her sting is a nuisance; she is not. Kill her early or she will still be there at the end. She yields propolis.",
+      "verbs": [
+        "pricked",
+        "stung",
+        "jabbed"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "pollen-bee",
+      "name": "Pollen Bee",
+      "plural": "Pollen Bees",
+      "floor": 44,
+      "zones": [
+        "gold-slopes",
+        "redbell-thicket",
+        "the-tumble"
+      ],
+      "level": 50,
+      "role": "fodder",
+      "body": "insect",
+      "bulk": 60,
+      "attributes": {
+        "might": 7,
+        "agility": 5,
+        "endurance": 10,
+        "perception": 8,
+        "will": 6,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "pollen-bee-sting",
+          "name": "sting",
+          "type": "turf-stings",
+          "power": 3,
+          "channel": "pierce",
+          "accuracy": 0,
+          "penetration": 40
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 1,
+        "pierce": 1,
+        "blunt": 1,
+        "fire": 0
+      },
+      "moves": [
+        "pollen-bee-load-shed",
+        "pollen-bee-laden-drop"
+      ],
+      "behavior": {
+        "doctrine": "mob",
+        "boldness": 1000,
+        "retreat_below": 0,
+        "focus": "threat",
+        "notes": "Flies slowly and straight at the nearest fighter, too laden with gold pollen on her legs to turn or dodge, and sheds the load over whoever she lands on."
+      },
+      "group_min": 2,
+      "group_max": 4,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "left-wing",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "pollen-bee-gold-load",
+          "chance": 650,
+          "quantity": 1
+        }
+      ],
+      "col_min": 91000,
+      "col_max": 92800,
+      "world": {
+        "hp": 2400,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A forager of the slope in the afternoon, her legs so heavy with gold pollen that she cannot rise above the thistles. She comes at a fighter as she comes at a flower, in a straight line and without a thought of the rest of the slope.",
+      "tell": "She is slow and cannot get out of the way, so she is struck easily. The danger is the load: when she lands on a fighter the pollen comes off over him and chokes him, which dulls him for a long count. Take her on the wing before she arrives, or keep the party spread so one cloud does not catch it all.",
+      "verbs": [
+        "landed on",
+        "shed her load on",
+        "struck"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "hive-hornet",
+      "name": "Hive Hornet",
+      "plural": "Hive Hornets",
+      "floor": 44,
+      "zones": [
+        "greypaper",
+        "redbell-thicket",
+        "the-tumble"
+      ],
+      "level": 51,
+      "role": "elite",
+      "body": "insect",
+      "bulk": 90,
+      "attributes": {
+        "might": 13,
+        "agility": 19,
+        "endurance": 12,
+        "perception": 19,
+        "will": 14,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "hive-hornet-sting",
+          "name": "sting",
+          "type": "hornet-sting",
+          "power": 7,
+          "channel": "pierce",
+          "accuracy": 5,
+          "penetration": 170
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 3,
+        "pierce": 2,
+        "blunt": 2,
+        "fire": 0
+      },
+      "moves": [
+        "hive-hornet-head-dip",
+        "hive-hornet-clean-line"
+      ],
+      "behavior": {
+        "doctrine": "skilled",
+        "boldness": 700,
+        "retreat_below": 0,
+        "focus": "threat",
+        "notes": "Comes in at head height on a straight line, with no wind-up, and leaves its own guard open for the instant of the strike."
+      },
+      "group_min": 1,
+      "group_max": 2,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "left-wing",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "hive-hornet-head-shell",
+          "chance": 600,
+          "quantity": 1
+        },
+        {
+          "item": "hive-hornet-sting",
+          "chance": 250,
+          "quantity": 1
+        }
+      ],
+      "col_min": 97900,
+      "col_max": 100388,
+      "world": {
+        "hp": 3672,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "The giant hornet that kills bees by taking their heads and carries the bodies to its grubs, whose heaps of black heads lie at the mouths of the bank at Greypaper. It dips below the line of a hunter's helm and comes up the line of his face.",
+      "tell": "It has none of the heath hornet's long wind-up: it dips, comes in on a clean line and is on you. For the instant of the strike its own guard is open, so the moment it has struck is the moment to answer. A wing broken on it brings off the wing whole.",
+      "verbs": [
+        "took at the head",
+        "stung",
+        "jabbed"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "beewolf",
+      "name": "Beewolf",
+      "plural": "Beewolves",
+      "floor": 44,
+      "zones": [
+        "cold-comb",
+        "gold-slopes",
+        "greypaper"
+      ],
+      "level": 50,
+      "role": "ambusher",
+      "body": "insect",
+      "bulk": 80,
+      "attributes": {
+        "might": 11,
+        "agility": 18,
+        "endurance": 11,
+        "perception": 17,
+        "will": 12,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "beewolf-jaws",
+          "name": "jaws",
+          "type": "centipede-jaws",
+          "power": 5,
+          "channel": "pierce",
+          "accuracy": 3,
+          "penetration": 100
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 2,
+        "pierce": 2,
+        "blunt": 1,
+        "fire": 0
+      },
+      "moves": [
+        "beewolf-paralysing-sting",
+        "beewolf-burrow-dart"
+      ],
+      "behavior": {
+        "doctrine": "harry",
+        "boldness": 450,
+        "retreat_below": 300,
+        "focus": "weakest",
+        "notes": "Comes out of its sand mouth, stings once so that the fighter cannot move, and leaves; the bees it came for are not the party."
+      },
+      "group_min": 1,
+      "group_max": 2,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "abdomen",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "beewolf-down",
+          "chance": 550,
+          "quantity": 1
+        }
+      ],
+      "col_min": 91100,
+      "col_max": 93000,
+      "world": {
+        "hp": 2400,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A digger wasp of the Warm Sands that stocks a burrow with paralysed bees for its young and drinks only nectar itself. It has come out for a bee and takes a fighter for one.",
+      "tell": "One sting pins a fighter where he stands for a short count, and then the wasp is gone, because she came for a bee. Nothing else of her hurts much; what follows the sting is whatever else is on the slope. Cover the fighter that was stung and let the rest of the party be the wasp's second thought.",
+      "verbs": [
+        "stung",
+        "darted at",
+        "bit"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "honey-bear",
+      "name": "Honey Bear",
+      "plural": "Honey Bears",
+      "floor": 44,
+      "zones": [
+        "bare-courses",
+        "cold-comb",
+        "the-reach"
+      ],
+      "level": 51,
+      "role": "bruiser",
+      "body": "quadruped",
+      "bulk": 3500,
+      "attributes": {
+        "might": 20,
+        "agility": 9,
+        "endurance": 19,
+        "perception": 12,
+        "will": 12,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "honey-bear-paws",
+          "name": "paws",
+          "type": "sow-paws",
+          "power": 8,
+          "channel": "slash",
+          "accuracy": 0,
+          "penetration": 100
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 5,
+        "pierce": 5,
+        "blunt": 6,
+        "fire": 1
+      },
+      "moves": [
+        "honey-bear-ledge-hug",
+        "honey-bear-hold-ending-cuff"
+      ],
+      "behavior": {
+        "doctrine": "mob",
+        "boldness": 1000,
+        "retreat_below": 0,
+        "focus": "threat",
+        "notes": "Closes with the front fighter on the ledge, hugs him, and ends the hold with a blow to the head."
+      },
+      "group_min": 1,
+      "group_max": 1,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "left-foreleg",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "honey-bear-pelt",
+          "chance": 600,
+          "quantity": 1
+        },
+        {
+          "item": "honey-bear-claw",
+          "chance": 220,
+          "quantity": 1
+        }
+      ],
+      "col_min": 96000,
+      "col_max": 99300,
+      "world": {
+        "hp": 2448,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A short-legged, long-clawed bear of the ledges behind the combs, with a tongue as long as a forearm and a nose scarred as hard as a boot sole by a lifetime of stings. The bees of a ledge find nothing on it to sting.",
+      "tell": "It comes straight at the front fighter, rises, opens its arms and closes them, and the hold binds him tight; a second blow to the head follows the hold. The look of the two is the same until the paw goes back over the shoulder. Its nose is armoured against stings, so a fight with it beside a comb gains nothing from the bees, and drawing it into them does the party no good.",
+      "verbs": [
+        "hugged",
+        "cuffed",
+        "clawed"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "collared-bear",
+      "name": "Collared Bear",
+      "plural": "Collared Bears",
+      "floor": 44,
+      "zones": [
+        "redbell-thicket",
+        "the-tumble"
+      ],
+      "level": 51,
+      "role": "elite",
+      "body": "quadruped",
+      "bulk": 3000,
+      "attributes": {
+        "might": 19,
+        "agility": 11,
+        "endurance": 18,
+        "perception": 14,
+        "will": 16,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "collared-bear-paws",
+          "name": "paws",
+          "type": "berry-bear-paws",
+          "power": 8,
+          "channel": "slash",
+          "accuracy": 0,
+          "penetration": 120
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 5,
+        "pierce": 4,
+        "blunt": 5,
+        "fire": 0
+      },
+      "moves": [
+        "collared-bear-rise-and-roar",
+        "collared-bear-standing-bring-down"
+      ],
+      "behavior": {
+        "doctrine": "skilled",
+        "boldness": 800,
+        "retreat_below": 0,
+        "focus": "threat",
+        "notes": "Rears and roars once, and then fights from its feet; a party that stands through the roar has beaten it."
+      },
+      "group_min": 1,
+      "group_max": 1,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "body",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "collared-bear-hide",
+          "chance": 600,
+          "quantity": 1
+        },
+        {
+          "item": "collared-bear-claw",
+          "chance": 220,
+          "quantity": 1
+        }
+      ],
+      "col_min": 97500,
+      "col_max": 100000,
+      "world": {
+        "hp": 3672,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "The black bear of the Redbell thicket, pale-chested and heavy with autumn currants. It stands to look bigger than it is, and then it is exactly as big as it is.",
+      "tell": "The first roar shakes the party, and the nerve of the fighters is what is on trial in it. Upright its belly is open, and the bring-down that comes from the stand is slower than its swipe from the ground. A bear that stands is not only looking. The pale crescent of hide on its chest comes away whole from a body broken there.",
+      "verbs": [
+        "roared at",
+        "brought down on",
+        "swiped at"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "honey-buzzard",
+      "name": "Honey Buzzard",
+      "plural": "Honey Buzzards",
+      "floor": 44,
+      "zones": [
+        "bare-courses",
+        "gold-slopes",
+        "greypaper"
+      ],
+      "level": 50,
+      "role": "skirmisher",
+      "body": "bird",
+      "bulk": 280,
+      "attributes": {
+        "might": 10,
+        "agility": 17,
+        "endurance": 11,
+        "perception": 19,
+        "will": 13,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "honey-buzzard-talons",
+          "name": "talons",
+          "type": "goshawk-talons",
+          "power": 6,
+          "channel": "pierce",
+          "accuracy": 4,
+          "penetration": 150
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 4,
+        "pierce": 6,
+        "blunt": 2,
+        "fire": 0
+      },
+      "moves": [
+        "honey-buzzard-hornet-comb-drop",
+        "honey-buzzard-perch-stoop"
+      ],
+      "behavior": {
+        "doctrine": "harry",
+        "boldness": 550,
+        "retreat_below": 300,
+        "focus": "weakest",
+        "notes": "Carries a cut hornet comb to its perch and drops it on the party, hornets still on it, and stoops after it."
+      },
+      "group_min": 1,
+      "group_max": 1,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "left-wing",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "honey-buzzard-feather",
+          "chance": 600,
+          "quantity": 1
+        },
+        {
+          "item": "honey-buzzard-talon",
+          "chance": 220,
+          "quantity": 1
+        }
+      ],
+      "col_min": 93000,
+      "col_max": 95500,
+      "world": {
+        "hp": 2400,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A pale-faced raptor in a mask of scaled feathers that no sting finds a way through, which lives on grubs stripped from the paper comb of the hornets and the wax comb of the bees. It will take a vole, a lizard or a bee-eater when it can.",
+      "tell": "Its scaled feathers turn stings but not steel. Near its perch it drops the cut comb among the party, with the hornets still clinging to it, and the stoop follows before the party has shaken them off, so a fighter hit by the comb is the fighter it stoops on. Keep clear of the perch, or take it before the comb is dropped. A wing broken on it brings off a scaled feather whole.",
+      "verbs": [
+        "stooped on",
+        "dropped the comb on",
+        "struck"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "bone-vulture",
+      "name": "Bone Vulture",
+      "plural": "Bone Vultures",
+      "floor": 44,
+      "zones": [
+        "bare-courses",
+        "greypaper",
+        "the-tumble"
+      ],
+      "level": 51,
+      "role": "skirmisher",
+      "body": "bird",
+      "bulk": 700,
+      "attributes": {
+        "might": 14,
+        "agility": 12,
+        "endurance": 15,
+        "perception": 17,
+        "will": 12,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "bone-vulture-beak",
+          "name": "beak",
+          "type": "pecking-beak",
+          "power": 6,
+          "channel": "pierce",
+          "accuracy": 2,
+          "penetration": 130
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 2,
+        "pierce": 2,
+        "blunt": 1,
+        "fire": 0
+      },
+      "moves": [
+        "bone-vulture-bone-drop",
+        "bone-vulture-marrow-peck"
+      ],
+      "behavior": {
+        "doctrine": "thrower",
+        "boldness": 450,
+        "retreat_below": 250,
+        "focus": "threat",
+        "notes": "Climbs with a bone to a height and lets it go over the spot where the target stood."
+      },
+      "group_min": 1,
+      "group_max": 2,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "left-wing",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "bone-vulture-quill",
+          "chance": 600,
+          "quantity": 1
+        },
+        {
+          "item": "bone-vulture-talon",
+          "chance": 220,
+          "quantity": 1
+        }
+      ],
+      "col_min": 96500,
+      "col_max": 99000,
+      "world": {
+        "hp": 2448,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A vulture of the stacks beyond the Bare Courses that breaks the long bones of the dead on a slab of white rock to reach the marrow. What stands still on a cliff is mostly carrion, and it drops its bones on whatever stands still.",
+      "tell": "It climbs with a bone and lets go over the place where the target stood at the moment of release, and the bone is slow to land and heavy when it does. A fighter who is not where he was is not hit. It does not come down to fight until it has dropped what it carries.",
+      "verbs": [
+        "dropped a bone on",
+        "pecked",
+        "broke a bone on"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "landing-worm",
+      "name": "Landing Worm",
+      "plural": "Landing Worms",
+      "floor": 44,
+      "zones": [
+        "cold-comb"
+      ],
+      "level": 50,
+      "role": "fodder",
+      "body": "grub",
+      "bulk": 120,
+      "attributes": {
+        "might": 4,
+        "agility": 6,
+        "endurance": 10,
+        "perception": 9,
+        "will": 6,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "landing-worm-spit",
+          "name": "spit",
+          "type": "spit",
+          "power": 3,
+          "channel": "blunt",
+          "accuracy": 0,
+          "penetration": 40
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 1,
+        "pierce": 1,
+        "blunt": 1,
+        "fire": 0
+      },
+      "moves": [
+        "landing-worm-leaf-thread",
+        "landing-worm-leaf-chew"
+      ],
+      "behavior": {
+        "doctrine": "thrower",
+        "boldness": 350,
+        "retreat_below": 0,
+        "focus": "threat",
+        "notes": "Sits on the leaf it was carried down on and spits a thread; it does nothing else of any weight."
+      },
+      "group_min": 2,
+      "group_max": 4,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "head",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "landing-worm-silk",
+          "chance": 650,
+          "quantity": 1
+        }
+      ],
+      "col_min": 91000,
+      "col_max": 92500,
+      "world": {
+        "hp": 2400,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A silkworm of the floor above living badly on the landings of the Amber Comb, on the dry mulberry leaf the stair brings down. It eats the leaf and wants nothing else.",
+      "tell": "Its one worth is the thread: it spits it at the party and the fighter it lands on is netted for a short count. The worm itself is soft and slow, and the thread is the danger of a group. It is the first sign of the floor above.",
+      "verbs": [
+        "spat at",
+        "chewed at",
+        "struck"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "stair-moth",
+      "name": "Stair Moth",
+      "plural": "Stair Moths",
+      "floor": 44,
+      "zones": [
+        "cold-comb"
+      ],
+      "level": 50,
+      "role": "fodder",
+      "body": "insect",
+      "bulk": 40,
+      "attributes": {
+        "might": 4,
+        "agility": 15,
+        "endurance": 6,
+        "perception": 11,
+        "will": 8,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "stair-moth-wings",
+          "name": "wings",
+          "type": "moth-wing-dust",
+          "power": 2,
+          "channel": "blunt",
+          "accuracy": 2,
+          "penetration": 30
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 0,
+        "pierce": 0,
+        "blunt": 1,
+        "fire": 0
+      },
+      "moves": [
+        "stair-moth-lamp-flare",
+        "stair-moth-spark-burst"
+      ],
+      "behavior": {
+        "doctrine": "bold",
+        "boldness": 800,
+        "retreat_below": 0,
+        "focus": "nearest",
+        "notes": "Comes to a lit lamp in a stair and beats its dusty wings in the face of whoever holds it; when it is hurt it flares in the flame."
+      },
+      "group_min": 2,
+      "group_max": 4,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "left-wing",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "stair-moth-wing-dust",
+          "chance": 650,
+          "quantity": 1
+        }
+      ],
+      "col_min": 91000,
+      "col_max": 92300,
+      "world": {
+        "hp": 2400,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A silk moth that comes down the stair from the floor above to any lamp a party hangs, and has no mouth to feed with. It burns in the lamp it came for.",
+      "tell": "The dust of its wings blinds as much as it hurts, and it comes at the fighter who holds the lamp. A hurt moth flares in the flame and sets the hand that holds the lamp alight for a count. A lamp put down draws them off the hand.",
+      "verbs": [
+        "beat at",
+        "flared against",
+        "struck"
+      ]
+    },
+    {
+      "card": "boss",
+      "id": "hornet-marshal",
+      "title": "Hornet Marshal",
+      "floor": 44,
+      "room": "greypaper",
+      "creature": {
+        "id": "hornet-marshal",
+        "name": "Hornet Marshal",
+        "plural": "Hornet Marshals",
+        "floor": 44,
+        "zones": [
+          "greypaper"
+        ],
+        "level": 50,
+        "role": "field-boss",
+        "body": "insect",
+        "bulk": 1800,
+        "attributes": {
+          "might": 15,
+          "agility": 18,
+          "endurance": 14,
+          "perception": 18,
+          "will": 15,
+          "experience": 20
+        },
+        "natural_weapons": [
+          {
+            "id": "hornet-marshal-sting",
+            "name": "sting",
+            "type": "hornet-sting",
+            "power": 8,
+            "channel": "pierce",
+            "accuracy": 3,
+            "penetration": 220
+          }
+        ],
+        "wears": [],
+        "hide": {
+          "slash": 4,
+          "pierce": 3,
+          "blunt": 3,
+          "fire": 0
+        },
+        "moves": [
+          "hornet-marshal-marking-sting",
+          "hornet-marshal-circling-mark",
+          "hornet-marshal-fruit-scent-dive",
+          "hornet-marshal-raid-sweep",
+          "hornet-marshal-fly-back"
+        ],
+        "behavior": {
+          "doctrine": "harry",
+          "boldness": 800,
+          "retreat_below": 0,
+          "focus": "weakest",
+          "notes": "Circles at head height over the road below Greypaper and marks one fighter at a time; when the raid has been marked he dives at the marked and the hornets of the bank come with him. He does not leave the bank and he does not fly back."
+        },
+        "group_min": 1,
+        "group_max": 1,
+        "resists": [],
+        "weak_to": [],
+        "breakable": [
+          {
+            "part": "head",
+            "drop": "hornet-marshal-s-head",
+            "disables": []
+          }
+        ],
+        "drops": [],
+        "col_min": 0,
+        "col_max": 0,
+        "world": {
+          "hp": 8400,
+          "attack": 0,
+          "defense": 0
+        },
+        "lore": "The largest of the hornets of the cliff, as long as a forearm with a head the size of a fist, that keeps the bank at Greypaper and scouts the cliff top above Brightwax for the hornets that raid the combs. The road from the town to the Amber Comb passes under his bank, and while he keeps it the road is shut.",
+        "tell": "He marks before he raids: each fighter he stings is beset, and the smell of split fruit on the marked is what the hornets of the bank fly at. Smoke over the hornets dulls them, and the marked are the fighters to cover. A scout killed does not stop the raid, because the raid is already over the lip and comes on his first mark. Break his head and the head comes away whole.",
+        "verbs": [
+          "marked",
+          "dived on",
+          "swept over"
+        ]
+      },
+      "phases": [
+        {
+          "below": 1000,
+          "pattern": "The Scout",
+          "moves": [
+            "hornet-marshal-marking-sting",
+            "hornet-marshal-circling-mark"
+          ],
+          "adds": null,
+          "status": null,
+          "behavior": "Circles at head height over the road and marks one fighter at a time, so that each fighter he stings is beset and smells of split fruit; he is alone and the bank is quiet."
+        },
+        {
+          "below": 450,
+          "pattern": "The Raid",
+          "moves": [
+            "hornet-marshal-fruit-scent-dive",
+            "hornet-marshal-raid-sweep"
+          ],
+          "adds": {
+            "monster": "hive-hornet",
+            "count": 2,
+            "per_raiders": 0
+          },
+          "status": null,
+          "behavior": "The hornets of the bank come out over the lip for the marked, two of them to the raid, while the Marshal dives at one marked fighter and sweeps the rest."
+        }
+      ],
+      "rumor": {
+        "phase": 1,
+        "believed": "The Lone Scout",
+        "moves": [
+          "hornet-marshal-fly-back"
+        ]
+      },
+      "reward": "marshals-paper-cowl",
+      "recommended_party": 8,
+      "recommended_level": 51
+    },
+    {
+      "card": "boss",
+      "id": "redmouth",
+      "title": "Redmouth",
+      "floor": 44,
+      "room": "garnet-hall",
+      "creature": {
+        "id": "redmouth",
+        "name": "Redmouth",
+        "plural": "Redmouths",
+        "floor": 44,
+        "zones": [
+          "garnet-hall"
+        ],
+        "level": 51,
+        "role": "field-boss",
+        "body": "quadruped",
+        "bulk": 12000,
+        "attributes": {
+          "might": 20,
+          "agility": 12,
+          "endurance": 20,
+          "perception": 14,
+          "will": 17,
+          "experience": 20
+        },
+        "natural_weapons": [
+          {
+            "id": "redmouth-claws",
+            "name": "claws",
+            "type": "claw",
+            "power": 9,
+            "channel": "slash",
+            "accuracy": 0,
+            "penetration": 230
+          }
+        ],
+        "wears": [],
+        "hide": {
+          "slash": 6,
+          "pierce": 6,
+          "blunt": 7,
+          "fire": 1
+        },
+        "moves": [
+          "redmouth-gorged-swat",
+          "redmouth-honey-scoop",
+          "redmouth-drunk-lurch",
+          "redmouth-staggering-fall",
+          "redmouth-spilled-honey-swipe",
+          "redmouth-sour-rake",
+          "redmouth-hunting-rush",
+          "redmouth-quick-cuff",
+          "redmouth-stumble-and-lie"
+        ],
+        "behavior": {
+          "doctrine": "bold",
+          "boldness": 800,
+          "retreat_below": 0,
+          "focus": "threat",
+          "notes": "Gorges at the crust of the hall and swats what stands in reach, lurches and falls toward the low side where the honey pools once he has drunk, and hunts with his eyes open once he is sober. He is not driven out of the hall."
+        },
+        "group_min": 1,
+        "group_max": 1,
+        "resists": [],
+        "weak_to": [],
+        "breakable": [
+          {
+            "part": "left-foreleg",
+            "drop": "redmouth-s-left-paw",
+            "disables": []
+          }
+        ],
+        "drops": [],
+        "col_min": 0,
+        "col_max": 0,
+        "world": {
+          "hp": 22032,
+          "attack": 0,
+          "defense": 0
+        },
+        "lore": "A honey bear as big as a haystack in the Garnet Hall, gorged on the red honey of the Amber Comb, his mouth stained to the throat. The hunters leave the Amber Comb uncut, so its store has only him to eat it.",
+        "tell": "He drinks with his eyes shut, and the lurch has a direction: toward the low side of the hall, where the honey pools. His stumble is a fall with his whole weight in it, not a collapse, and the fighters who rush him when he stumbles are under it. When the eyes open clear he is sober and quick. Break the left forepaw and it comes away whole.",
+        "verbs": [
+          "swatted",
+          "lurched into",
+          "raked"
+        ]
+      },
+      "phases": [
+        {
+          "below": 1000,
+          "pattern": "Gorging",
+          "moves": [
+            "redmouth-gorged-swat",
+            "redmouth-honey-scoop"
+          ],
+          "adds": null,
+          "status": null,
+          "behavior": "Eats at the crust of the wall with his head down and swats without looking at whatever stands in reach of his paw."
+        },
+        {
+          "below": 650,
+          "pattern": "Honey-Drunk",
+          "moves": [
+            "redmouth-drunk-lurch",
+            "redmouth-staggering-fall",
+            "redmouth-spilled-honey-swipe"
+          ],
+          "adds": {
+            "monster": "pollen-bee",
+            "count": 2,
+            "per_raiders": 0
+          },
+          "status": null,
+          "behavior": "Lurches toward the low side of the hall with his eyes shut and his blows going wide, falls with his whole weight on whoever is near, and the honey he spills draws the bees."
+        },
+        {
+          "below": 300,
+          "pattern": "Sour",
+          "moves": [
+            "redmouth-sour-rake",
+            "redmouth-hunting-rush",
+            "redmouth-quick-cuff"
+          ],
+          "adds": null,
+          "status": "hasted",
+          "behavior": "Sobers, opens his eyes and hunts the party, quicker than in either phase before, with the heavy rake of the left forepaw."
+        }
+      ],
+      "rumor": {
+        "phase": 2,
+        "believed": "The Stumble",
+        "moves": [
+          "redmouth-stumble-and-lie"
+        ]
+      },
+      "reward": "claw-edged-comb-axe",
+      "recommended_party": 20,
+      "recommended_level": 51
+    },
+    {
+      "card": "armor",
+      "id": "marshals-paper-cowl",
+      "name": "Marshal's Paper Cowl",
+      "floor": 44,
+      "rarity": "rare",
+      "slot": "head",
+      "class": "hide",
+      "protection": {
+        "slash": 8,
+        "pierce": 9,
+        "blunt": 9,
+        "fire": 0
+      },
+      "coverage": 820,
+      "encumbrance": 5,
+      "durability": 420,
+      "buy_price": null,
+      "sell_price": 72546,
+      "sources": [
+        {
+          "how": "boss-reward",
+          "from": "hornet-marshal"
+        }
+      ],
+      "flavor": "A hood of goral hide tanned in smokewort smoke, with the grey paper of the Greypaper bank pressed into leaf-thin layers over the crown and sealed down with wax, that no sting finds the seam of and that shows the whole bank's weather in the grain of its grey."
+    },
+    {
+      "card": "move",
+      "id": "comb-guard-wax-line-sweep",
+      "name": "wax line sweep",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "pierce",
+      "damage": 1100,
+      "accuracy": 2,
+      "startup": 18,
+      "active": 2,
+      "recovery": 30,
+      "stamina": 12,
+      "cooldown": 200,
+      "aimable": false,
+      "area": true,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "beset",
+          "ticks": 120,
+          "on_self": false,
+          "chance": 600
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "comb-guard-skin-rippling-outward",
+          "looks_like": "the skin of the comb rippling outward from the edge",
+          "specificity": 2
+        },
+        {
+          "at": 10,
+          "cue": "comb-guard-clumps-lifting-off-the-wax",
+          "looks_like": "the clumps lifting a hand's depth off the wax",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "swept across",
+        "stung along the line of",
+        "swarmed along"
+      ],
+      "description": "The whole skin of the comb comes off the wax at once along the line of the fighters in reach and stings every one of them, then settles back."
+    },
+    {
+      "card": "move",
+      "id": "comb-guard-back-into-the-wax",
+      "name": "back into the wax",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": null,
+      "damage": 0,
+      "accuracy": 0,
+      "startup": 14,
+      "active": 1,
+      "recovery": 26,
+      "stamina": 6,
+      "cooldown": 600,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "heal",
+          "amount": 350
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "comb-guard-clumps-drawing-in",
+          "looks_like": "the clumps drawing in toward the wax",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "drew in against the wax",
+        "worked at",
+        "tended"
+      ],
+      "description": "The clumps fold back against the comb and the bees of the wax close over them, and the guard comes out of the wax a third mended."
+    },
+    {
+      "card": "move",
+      "id": "cliff-bee-comb-leave",
+      "name": "comb leave",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1500,
+      "accuracy": 4,
+      "startup": 14,
+      "active": 1,
+      "recovery": 24,
+      "stamina": 12,
+      "cooldown": 0,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "cliff-bee-leaving-the-comb-straight",
+          "looks_like": "the bee dropping off the comb and coming straight on",
+          "specificity": 2
+        },
+        {
+          "at": 8,
+          "cue": "cliff-bee-sting-drawn-forward",
+          "looks_like": "the sting drawn forward",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "came off the comb at",
+        "stung",
+        "pricked"
+      ],
+      "description": "The bee drops off the face of the comb and comes at the nearest fighter in a straight line, with no turn in it."
+    },
+    {
+      "card": "move",
+      "id": "cliff-bee-red-fed-drive",
+      "name": "red-fed drive",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1700,
+      "accuracy": 0,
+      "startup": 16,
+      "active": 2,
+      "recovery": 28,
+      "stamina": 14,
+      "cooldown": 0,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "drain",
+          "gauge": "stamina",
+          "amount": 120
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "cliff-bee-leaving-the-comb-straight",
+          "looks_like": "the bee dropping off the comb and coming straight on",
+          "specificity": 2
+        },
+        {
+          "at": 10,
+          "cue": "cliff-bee-body-driven-in",
+          "looks_like": "the whole body driven in behind the head",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": "cliff-bee-comb-leave",
+      "verbs": [
+        "drove into",
+        "rammed",
+        "struck"
+      ],
+      "description": "The bee puts its whole red-fed weight into one blow and does not turn aside after it."
+    },
+    {
+      "card": "move",
+      "id": "nurse-bee-fan-and-feed",
+      "name": "fan and feed",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": null,
+      "damage": 0,
+      "accuracy": 0,
+      "startup": 12,
+      "active": 1,
+      "recovery": 22,
+      "stamina": 6,
+      "cooldown": 360,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "heal",
+          "amount": 180
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "nurse-bee-wings-fanning-the-comb",
+          "looks_like": "the wings fanning at the comb",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "fanned over",
+        "worked at",
+        "tended"
+      ],
+      "description": "The bee fans her own wings over her hurt and feeds on the bread of the comb, and is mending when she lifts her head."
+    },
+    {
+      "card": "move",
+      "id": "nurse-bee-propolis-press",
+      "name": "propolis press",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": null,
+      "damage": 0,
+      "accuracy": 0,
+      "startup": 14,
+      "active": 1,
+      "recovery": 24,
+      "stamina": 6,
+      "cooldown": 480,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "heal",
+          "amount": 250
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "nurse-bee-wings-fanning-the-comb",
+          "looks_like": "the wings fanning at the comb",
+          "specificity": 2
+        },
+        {
+          "at": 8,
+          "cue": "nurse-bee-glue-worked-into-a-wound",
+          "looks_like": "the glue worked into a wound with the forelegs",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": "nurse-bee-fan-and-feed",
+      "verbs": [
+        "pressed glue into",
+        "worked at",
+        "tended"
+      ],
+      "description": "The bee works a ball of propolis into her own hurts with her forelegs and goes on."
+    },
+    {
+      "card": "move",
+      "id": "pollen-bee-load-shed",
+      "name": "load shed",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 2400,
+      "accuracy": 0,
+      "startup": 26,
+      "active": 2,
+      "recovery": 40,
+      "stamina": 12,
+      "cooldown": 320,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "dust-choked",
+          "ticks": 160,
+          "on_self": false,
+          "chance": 900
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "pollen-bee-slow-straight-approach",
+          "looks_like": "the bee coming slowly and straight on, her legs gold to the knee",
+          "specificity": 1
+        },
+        {
+          "at": 14,
+          "cue": "pollen-bee-legs-spread-to-land",
+          "looks_like": "the legs spread to land on the fighter",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "landed on",
+        "shed her load on",
+        "struck"
+      ],
+      "description": "She comes down on the fighter with her legs spread and the load shaken off them over him in a gold cloud."
+    },
+    {
+      "card": "move",
+      "id": "pollen-bee-laden-drop",
+      "name": "laden drop",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 2400,
+      "accuracy": -2,
+      "startup": 28,
+      "active": 2,
+      "recovery": 42,
+      "stamina": 12,
+      "cooldown": 400,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "drain",
+          "gauge": "stamina",
+          "amount": 100
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "pollen-bee-slow-straight-approach",
+          "looks_like": "the bee coming slowly and straight on, her legs gold to the knee",
+          "specificity": 1
+        },
+        {
+          "at": 16,
+          "cue": "pollen-bee-body-sagging-to-drop",
+          "looks_like": "the body sagging under the load before the drop",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": "pollen-bee-load-shed",
+      "verbs": [
+        "dropped on",
+        "fell on",
+        "struck"
+      ],
+      "description": "She lets her whole weight fall on the fighter below, and has no strength to rise from it again at once."
+    },
+    {
+      "card": "move",
+      "id": "hive-hornet-head-dip",
+      "name": "head dip",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1700,
+      "accuracy": 6,
+      "startup": 12,
+      "active": 1,
+      "recovery": 24,
+      "stamina": 12,
+      "cooldown": 0,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "hive-hornet-dipping-below-head-height",
+          "looks_like": "the hornet dipping below the height of the head",
+          "specificity": 2
+        },
+        {
+          "at": 8,
+          "cue": "hive-hornet-line-clean-to-the-head",
+          "looks_like": "a clean line drawn from the hornet to the head",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "took at the head",
+        "stung at the head of",
+        "pricked"
+      ],
+      "description": "The hornet drops below the line of the helm and comes up it, and its sting is in before the head has turned."
+    },
+    {
+      "card": "move",
+      "id": "hive-hornet-clean-line",
+      "name": "clean line",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1500,
+      "accuracy": 5,
+      "startup": 11,
+      "active": 1,
+      "recovery": 22,
+      "stamina": 10,
+      "cooldown": 0,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 160,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "hive-hornet-dipping-below-head-height",
+          "looks_like": "the hornet dipping below the height of the head",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": "hive-hornet-head-dip",
+      "verbs": [
+        "came in on a line at",
+        "stung",
+        "pricked"
+      ],
+      "description": "A second, shorter run along the same line, made from where the first ended."
+    },
+    {
+      "card": "move",
+      "id": "beewolf-paralysing-sting",
+      "name": "paralysing sting",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 2600,
+      "accuracy": 6,
+      "startup": 22,
+      "active": 1,
+      "recovery": 40,
+      "stamina": 14,
+      "cooldown": 360,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "pinned",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 900
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "beewolf-rising-out-of-its-sand-mouth",
+          "looks_like": "the wasp rising out of its sand mouth",
+          "specificity": 1
+        },
+        {
+          "at": 10,
+          "cue": "beewolf-abdomen-curling-under",
+          "looks_like": "the abdomen curling under the body",
+          "specificity": 2
+        },
+        {
+          "at": 16,
+          "cue": "beewolf-sting-drawn-forward",
+          "looks_like": "the sting drawn forward",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "stung and paralysed",
+        "pinned",
+        "pricked"
+      ],
+      "description": "A single sting driven into the shoulder or the neck, at a place where the wasp has felt for a bee's nerve, and the limb below it goes dead."
+    },
+    {
+      "card": "move",
+      "id": "beewolf-burrow-dart",
+      "name": "burrow dart",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1500,
+      "accuracy": 5,
+      "startup": 10,
+      "active": 1,
+      "recovery": 20,
+      "stamina": 10,
+      "cooldown": 160,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "beewolf-rising-out-of-its-sand-mouth",
+          "looks_like": "the wasp rising out of its sand mouth",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": "beewolf-paralysing-sting",
+      "verbs": [
+        "darted at",
+        "stabbed",
+        "pricked"
+      ],
+      "description": "A short dart out of the sand mouth and back, made at whichever fighter stands nearest the hole."
+    },
+    {
+      "card": "move",
+      "id": "honey-bear-ledge-hug",
+      "name": "ledge hug",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 2800,
+      "accuracy": 0,
+      "startup": 26,
+      "active": 3,
+      "recovery": 44,
+      "stamina": 16,
+      "cooldown": 400,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "constricted",
+          "ticks": 160,
+          "on_self": false,
+          "chance": 1000
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "honey-bear-forepaws-coming-up-off-the-ledge",
+          "looks_like": "the forepaws coming up off the ledge",
+          "specificity": 1
+        },
+        {
+          "at": 14,
+          "cue": "honey-bear-arms-opening-wide",
+          "looks_like": "the arms opening wide round the front fighter",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "hugged",
+        "crushed against its chest",
+        "struck"
+      ],
+      "description": "The bear rises on its hind legs, opens its arms round the front fighter and closes them, and does not let go for a long count."
+    },
+    {
+      "card": "move",
+      "id": "honey-bear-hold-ending-cuff",
+      "name": "hold-ending cuff",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 3200,
+      "accuracy": 0,
+      "startup": 24,
+      "active": 3,
+      "recovery": 44,
+      "stamina": 16,
+      "cooldown": 400,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "dazed",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 700
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "honey-bear-forepaws-coming-up-off-the-ledge",
+          "looks_like": "the forepaws coming up off the ledge",
+          "specificity": 1
+        },
+        {
+          "at": 16,
+          "cue": "honey-bear-one-paw-drawn-back-over-the-shoulder",
+          "looks_like": "one paw drawn back over the shoulder",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": "honey-bear-ledge-hug",
+      "verbs": [
+        "cuffed",
+        "struck the head of",
+        "struck"
+      ],
+      "description": "The paw that held comes back over the shoulder and ends the hold with a blow to the head."
+    },
+    {
+      "card": "move",
+      "id": "collared-bear-rise-and-roar",
+      "name": "rise and roar",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1300,
+      "accuracy": 0,
+      "startup": 14,
+      "active": 1,
+      "recovery": 26,
+      "stamina": 8,
+      "cooldown": 600,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "shaken",
+          "ticks": 200,
+          "on_self": false,
+          "chance": 1000
+        },
+        {
+          "effect": "drain",
+          "gauge": "morale",
+          "amount": 200
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "collared-bear-forepaws-leaving-the-ground",
+          "looks_like": "the forepaws leaving the ground",
+          "specificity": 2
+        },
+        {
+          "at": 10,
+          "cue": "collared-bear-pale-chest-opening-to-the-front",
+          "looks_like": "the pale chest opening to the front",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "roared at",
+        "bellowed over",
+        "struck"
+      ],
+      "description": "The bear rises to its full height and roars over the party, and the roar goes through the nerve of the fighters in front."
+    },
+    {
+      "card": "move",
+      "id": "collared-bear-standing-bring-down",
+      "name": "standing bring-down",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "slash",
+      "damage": 1800,
+      "accuracy": 0,
+      "startup": 16,
+      "active": 2,
+      "recovery": 30,
+      "stamina": 14,
+      "cooldown": 0,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "staggered",
+          "ticks": 80,
+          "on_self": false,
+          "chance": 600
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "collared-bear-forepaws-leaving-the-ground",
+          "looks_like": "the forepaws leaving the ground",
+          "specificity": 2
+        },
+        {
+          "at": 12,
+          "cue": "collared-bear-both-paws-raised-together",
+          "looks_like": "both paws raised together over the head",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": "collared-bear-rise-and-roar",
+      "verbs": [
+        "brought down both paws on",
+        "mauled",
+        "raked"
+      ],
+      "description": "Both paws raised together and brought down on the front fighter from the full height of the bear."
+    },
+    {
+      "card": "move",
+      "id": "honey-buzzard-hornet-comb-drop",
+      "name": "hornet comb drop",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 2400,
+      "accuracy": 2,
+      "startup": 30,
+      "active": 2,
+      "recovery": 40,
+      "stamina": 14,
+      "cooldown": 400,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "beset",
+          "ticks": 200,
+          "on_self": false,
+          "chance": 1000
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "honey-buzzard-rising-with-a-grey-comb",
+          "looks_like": "the buzzard rising with a grey paper comb in its feet",
+          "specificity": 2
+        },
+        {
+          "at": 18,
+          "cue": "honey-buzzard-comb-held-over-the-party",
+          "looks_like": "the comb held out over the party",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "dropped the comb on",
+        "shed a comb of hornets on",
+        "struck"
+      ],
+      "description": "The buzzard lets go of the cut paper comb over the party and the hornets still on it come down among the fighters."
+    },
+    {
+      "card": "move",
+      "id": "honey-buzzard-perch-stoop",
+      "name": "perch stoop",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1700,
+      "accuracy": 6,
+      "startup": 12,
+      "active": 1,
+      "recovery": 24,
+      "stamina": 10,
+      "cooldown": 0,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "honey-buzzard-leaving-the-perch",
+          "looks_like": "the buzzard leaving its perch with the wings half shut",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "stooped on",
+        "struck",
+        "pricked"
+      ],
+      "description": "A stoop from the perch at a fighter who is still beset, with the wings half shut."
+    },
+    {
+      "card": "move",
+      "id": "bone-vulture-bone-drop",
+      "name": "bone drop",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 3000,
+      "accuracy": 0,
+      "startup": 36,
+      "active": 3,
+      "recovery": 44,
+      "stamina": 16,
+      "cooldown": 320,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "bone-vulture-climbing-with-a-long-bone",
+          "looks_like": "the vulture climbing with a long bone in its feet",
+          "specificity": 2
+        },
+        {
+          "at": 22,
+          "cue": "bone-vulture-bone-held-above-the-target",
+          "looks_like": "the bone held out above the spot the target stands on",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "dropped a bone on",
+        "broke a bone on",
+        "struck"
+      ],
+      "description": "The vulture lets go of the bone from a height over the spot where the target stood, and the bone takes a long time to arrive and arrives heavy."
+    },
+    {
+      "card": "move",
+      "id": "bone-vulture-marrow-peck",
+      "name": "marrow peck",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1500,
+      "accuracy": 2,
+      "startup": 12,
+      "active": 1,
+      "recovery": 24,
+      "stamina": 10,
+      "cooldown": 0,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 160,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "bone-vulture-climbing-with-a-long-bone",
+          "looks_like": "the vulture climbing with a long bone in its feet",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": "bone-vulture-bone-drop",
+      "verbs": [
+        "pecked",
+        "struck at",
+        "pricked"
+      ],
+      "description": "A peck from above at a fighter on the ground, made while the bone is still in its feet."
+    },
+    {
+      "card": "move",
+      "id": "landing-worm-leaf-thread",
+      "name": "leaf thread",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 2400,
+      "accuracy": 2,
+      "startup": 24,
+      "active": 2,
+      "recovery": 38,
+      "stamina": 12,
+      "cooldown": 300,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "netted",
+          "ticks": 60,
+          "on_self": false,
+          "chance": 1000
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "landing-worm-head-raised-from-the-leaf",
+          "looks_like": "the worm's head lifted from the leaf",
+          "specificity": 2
+        },
+        {
+          "at": 12,
+          "cue": "landing-worm-thread-drawn-from-the-mouth",
+          "looks_like": "a white thread drawn out of the mouth",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "spat a thread at",
+        "wrapped",
+        "struck"
+      ],
+      "description": "The worm lifts its head from the leaf and throws a white thread of its silk at the nearest fighter."
+    },
+    {
+      "card": "move",
+      "id": "landing-worm-leaf-chew",
+      "name": "leaf chew",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1300,
+      "accuracy": 0,
+      "startup": 12,
+      "active": 1,
+      "recovery": 24,
+      "stamina": 6,
+      "cooldown": 0,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "landing-worm-head-raised-from-the-leaf",
+          "looks_like": "the worm's head lifted from the leaf",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": "landing-worm-leaf-thread",
+      "verbs": [
+        "nipped",
+        "chewed at",
+        "pricked"
+      ],
+      "description": "A chew at whatever hand is nearest the leaf."
+    },
+    {
+      "card": "move",
+      "id": "stair-moth-lamp-flare",
+      "name": "lamp flare",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "fire",
+      "damage": 1300,
+      "accuracy": 0,
+      "startup": 10,
+      "active": 1,
+      "recovery": 20,
+      "stamina": 6,
+      "cooldown": 200,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "burning",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 800
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "stair-moth-circling-the-lamp-flame",
+          "looks_like": "the moth circling the lamp flame",
+          "specificity": 2
+        },
+        {
+          "at": 6,
+          "cue": "stair-moth-wings-catching-light",
+          "looks_like": "the dusty wings catching the light",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "flared against",
+        "burst in a spark on",
+        "scorched"
+      ],
+      "description": "The moth flies into the flame of the lamp and comes out of it as a spark on the hand that holds it."
+    },
+    {
+      "card": "move",
+      "id": "stair-moth-spark-burst",
+      "name": "spark burst",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "fire",
+      "damage": 1400,
+      "accuracy": 0,
+      "startup": 12,
+      "active": 1,
+      "recovery": 22,
+      "stamina": 8,
+      "cooldown": 300,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "burning",
+          "ticks": 120,
+          "on_self": false,
+          "chance": 900
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "stair-moth-circling-the-lamp-flame",
+          "looks_like": "the moth circling the lamp flame",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": "stair-moth-lamp-flare",
+      "verbs": [
+        "burst on",
+        "sparked on",
+        "scorched"
+      ],
+      "description": "The last of the moth burns off in one spark, thrown at the nearest hand."
+    },
+    {
+      "card": "move",
+      "id": "hornet-marshal-marking-sting",
+      "name": "marking sting",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 2600,
+      "accuracy": 6,
+      "startup": 24,
+      "active": 1,
+      "recovery": 40,
+      "stamina": 14,
+      "cooldown": 280,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "beset",
+          "ticks": 240,
+          "on_self": false,
+          "chance": 1000
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "hornet-marshal-circling-at-head-height",
+          "looks_like": "the hornet circling at head height, ticking",
+          "specificity": 1
+        },
+        {
+          "at": 12,
+          "cue": "hornet-marshal-split-fruit-smell",
+          "looks_like": "a smell like split fruit on the air",
+          "specificity": 2
+        },
+        {
+          "at": 20,
+          "cue": "hornet-marshal-abdomen-curled-to-one-fighter",
+          "looks_like": "the abdomen curled toward one fighter",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "marked",
+        "stung and marked",
+        "pricked"
+      ],
+      "description": "The Marshal stings one fighter and leaves the smell of split fruit on him, and the hornets of the place come for the smell."
+    },
+    {
+      "card": "move",
+      "id": "hornet-marshal-circling-mark",
+      "name": "circling mark",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1400,
+      "accuracy": 5,
+      "startup": 12,
+      "active": 1,
+      "recovery": 22,
+      "stamina": 10,
+      "cooldown": 0,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "beset",
+          "ticks": 160,
+          "on_self": false,
+          "chance": 700
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "hornet-marshal-circling-at-head-height",
+          "looks_like": "the hornet circling at head height, ticking",
+          "specificity": 1
+        },
+        {
+          "at": 8,
+          "cue": "hornet-marshal-wings-set-to-turn",
+          "looks_like": "the wings set to turn about a fighter",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "circled and marked",
+        "marked",
+        "pricked"
+      ],
+      "description": "A pass round one fighter at head height that leaves the smell of the fruit on him as the sting leaves its poison."
+    },
+    {
+      "card": "move",
+      "id": "hornet-marshal-fruit-scent-dive",
+      "name": "fruit-scent dive",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 3000,
+      "accuracy": 4,
+      "startup": 26,
+      "active": 2,
+      "recovery": 42,
+      "stamina": 16,
+      "cooldown": 300,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "beset",
+          "ticks": 240,
+          "on_self": false,
+          "chance": 1000
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "hornet-marshal-split-fruit-smell",
+          "looks_like": "a smell like split fruit on the air",
+          "specificity": 2
+        },
+        {
+          "at": 14,
+          "cue": "hornet-marshal-nose-down-on-a-marked-fighter",
+          "looks_like": "the head dropping toward one fighter",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "dived on",
+        "struck down at",
+        "pricked"
+      ],
+      "description": "Having marked the raid, the Marshal dives at one marked fighter from above, and the hornets he has called fly at the same fighter."
+    },
+    {
+      "card": "move",
+      "id": "hornet-marshal-raid-sweep",
+      "name": "raid sweep",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "pierce",
+      "damage": 1200,
+      "accuracy": 2,
+      "startup": 20,
+      "active": 2,
+      "recovery": 34,
+      "stamina": 12,
+      "cooldown": 200,
+      "aimable": false,
+      "area": true,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "beset",
+          "ticks": 200,
+          "on_self": false,
+          "chance": 800
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "hornet-marshal-split-fruit-smell",
+          "looks_like": "a smell like split fruit on the air",
+          "specificity": 2
+        },
+        {
+          "at": 12,
+          "cue": "hornet-marshal-wings-whirling-wide",
+          "looks_like": "the wings whirling wide over the raid",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "swept over",
+        "stung along the line of",
+        "pricked"
+      ],
+      "description": "A low sweep over the whole raid at once, stinging every fighter in reach and leaving the smell of the fruit on all of them."
+    },
+    {
+      "card": "move",
+      "id": "hornet-marshal-fly-back",
+      "name": "fly back",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1400,
+      "accuracy": 5,
+      "startup": 12,
+      "active": 1,
+      "recovery": 22,
+      "stamina": 10,
+      "cooldown": 0,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "hornet-marshal-circling-at-head-height",
+          "looks_like": "the hornet circling at head height, ticking",
+          "specificity": 1
+        },
+        {
+          "at": 8,
+          "cue": "hornet-marshal-turning-toward-the-bank",
+          "looks_like": "the hornet turning toward the bank",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": "hornet-marshal-circling-mark",
+      "verbs": [
+        "flew back past",
+        "pricked",
+        "jabbed"
+      ],
+      "description": "A pass round one fighter that ends with the hornet turning away toward the bank, as a scout does that has seen enough."
+    },
+    {
+      "card": "move",
+      "id": "redmouth-gorged-swat",
+      "name": "gorged swat",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 2600,
+      "accuracy": 0,
+      "startup": 28,
+      "active": 3,
+      "recovery": 44,
+      "stamina": 16,
+      "cooldown": 260,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 80,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "redmouth-head-in-the-honey-crust",
+          "looks_like": "the head down in the honey crust of the wall",
+          "specificity": 1
+        },
+        {
+          "at": 14,
+          "cue": "redmouth-nearest-paw-lifted-without-looking",
+          "looks_like": "the nearest paw lifted without the head turning",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "swatted",
+        "knocked aside",
+        "struck"
+      ],
+      "description": "Redmouth swats without turning his head at what stands in reach of his paw, as a bear swats at a bee."
+    },
+    {
+      "card": "move",
+      "id": "redmouth-honey-scoop",
+      "name": "honey scoop",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": null,
+      "damage": 0,
+      "accuracy": 0,
+      "startup": 16,
+      "active": 1,
+      "recovery": 26,
+      "stamina": 6,
+      "cooldown": 500,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "heal",
+          "amount": 120
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "redmouth-head-in-the-honey-crust",
+          "looks_like": "the head down in the honey crust of the wall",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "scooped honey",
+        "worked at",
+        "tended"
+      ],
+      "description": "He rakes red honey off the crust of the wall with his tongue and swallows it, and is stronger for it."
+    },
+    {
+      "card": "move",
+      "id": "redmouth-drunk-lurch",
+      "name": "drunk lurch",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 3000,
+      "accuracy": -6,
+      "startup": 30,
+      "active": 3,
+      "recovery": 44,
+      "stamina": 18,
+      "cooldown": 330,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 1
+        },
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 700
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "redmouth-weight-swaying-toward-the-low-side",
+          "looks_like": "the great body swaying toward the low side of the hall",
+          "specificity": 1
+        },
+        {
+          "at": 16,
+          "cue": "redmouth-forepaws-lifted-together",
+          "looks_like": "both forepaws lifted together off the floor",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "lurched into",
+        "fell on",
+        "struck"
+      ],
+      "description": "He lurches toward the low side of the hall, where the honey pools, with his eyes shut, and his paws come down on whatever is in the way."
+    },
+    {
+      "card": "move",
+      "id": "redmouth-staggering-fall",
+      "name": "staggering fall",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "blunt",
+      "damage": 1500,
+      "accuracy": 0,
+      "startup": 34,
+      "active": 3,
+      "recovery": 44,
+      "stamina": 16,
+      "cooldown": 260,
+      "aimable": false,
+      "area": true,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "downed",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 700
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "redmouth-weight-swaying-toward-the-low-side",
+          "looks_like": "the great body swaying toward the low side of the hall",
+          "specificity": 1
+        },
+        {
+          "at": 18,
+          "cue": "redmouth-hind-legs-giving-way",
+          "looks_like": "the hind legs giving way",
+          "specificity": 2
+        },
+        {
+          "at": 26,
+          "cue": "redmouth-whole-weight-tipping-over",
+          "looks_like": "the whole weight tipping over",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "fell on",
+        "crushed under his weight",
+        "struck"
+      ],
+      "description": "He stumbles and falls with his whole weight in it, and the fall lands on every fighter near him; he is on his feet before the raid has understood that it was not a collapse."
+    },
+    {
+      "card": "move",
+      "id": "redmouth-spilled-honey-swipe",
+      "name": "spilled honey swipe",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "slash",
+      "damage": 1300,
+      "accuracy": -4,
+      "startup": 14,
+      "active": 2,
+      "recovery": 28,
+      "stamina": 10,
+      "cooldown": 0,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "redmouth-weight-swaying-toward-the-low-side",
+          "looks_like": "the great body swaying toward the low side of the hall",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "swiped wide at",
+        "raked at",
+        "raked"
+      ],
+      "description": "A swipe that goes where his eyes would have been and lands where his paw happens to be."
+    },
+    {
+      "card": "move",
+      "id": "redmouth-sour-rake",
+      "name": "sour rake",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "slash",
+      "damage": 3400,
+      "accuracy": 2,
+      "startup": 24,
+      "active": 3,
+      "recovery": 42,
+      "stamina": 18,
+      "cooldown": 300,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 200,
+          "on_self": false,
+          "chance": 800
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "redmouth-eyes-opening-clear",
+          "looks_like": "the eyes opening clear and fixed on the party",
+          "specificity": 1
+        },
+        {
+          "at": 12,
+          "cue": "redmouth-left-forepaw-drawn-back",
+          "looks_like": "the left forepaw drawn back to the shoulder",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "raked",
+        "tore at",
+        "cut"
+      ],
+      "description": "Sober, he draws the left forepaw back and rakes down the front of the raid with all five claws."
+    },
+    {
+      "card": "move",
+      "id": "redmouth-hunting-rush",
+      "name": "hunting rush",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 3000,
+      "accuracy": 2,
+      "startup": 22,
+      "active": 2,
+      "recovery": 40,
+      "stamina": 16,
+      "cooldown": 240,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 1
+        },
+        {
+          "effect": "apply-status",
+          "status": "staggered",
+          "ticks": 80,
+          "on_self": false,
+          "chance": 600
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "redmouth-eyes-opening-clear",
+          "looks_like": "the eyes opening clear and fixed on the party",
+          "specificity": 1
+        },
+        {
+          "at": 10,
+          "cue": "redmouth-shoulders-dropping-to-run",
+          "looks_like": "the shoulders dropping to run",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "ran down",
+        "bore down on",
+        "struck"
+      ],
+      "description": "A short run at the weakest of the raid, made with the eyes open."
+    },
+    {
+      "card": "move",
+      "id": "redmouth-quick-cuff",
+      "name": "quick cuff",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1500,
+      "accuracy": 3,
+      "startup": 10,
+      "active": 2,
+      "recovery": 22,
+      "stamina": 8,
+      "cooldown": 0,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "redmouth-eyes-opening-clear",
+          "looks_like": "the eyes opening clear and fixed on the party",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "cuffed",
+        "clipped",
+        "struck"
+      ],
+      "description": "A cuff from a bear that is awake, quick for his size."
+    },
+    {
+      "card": "move",
+      "id": "redmouth-stumble-and-lie",
+      "name": "stumble and lie",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 2800,
+      "accuracy": -2,
+      "startup": 30,
+      "active": 3,
+      "recovery": 44,
+      "stamina": 16,
+      "cooldown": 320,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "redmouth-weight-swaying-toward-the-low-side",
+          "looks_like": "the great body swaying toward the low side of the hall",
+          "specificity": 1
+        },
+        {
+          "at": 18,
+          "cue": "redmouth-hind-legs-giving-way",
+          "looks_like": "the hind legs giving way",
+          "specificity": 2
+        },
+        {
+          "at": 26,
+          "cue": "redmouth-body-lying-where-it-fell",
+          "looks_like": "the body lying where it fell",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": "redmouth-staggering-fall",
+      "verbs": [
+        "lay on",
+        "fell beside",
+        "struck"
+      ],
+      "description": "A stumble that ends with him lying where he fell, and a raid that has come in to use the time."
+    }
+  ]
+}

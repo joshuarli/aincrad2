@@ -2,7 +2,7 @@ pack "world"
 
 moment "Gold along the lip" {
     title "Gold along the lip"
-    describe "The sun comes level along the rim at first light and takes the spray off the fall, and the mist climbs past the rail with the light in it, so that anyone at the worn stump is wet through and gold at once. Beyond the brink there is a white floor of cloud with nothing standing in it."
+    describe "The sun comes level along the rim and lights the spray as it leaves the fall, and the mist that climbs past the rail carries the light up with it. A person holding the worn stump stands wet through and gold at once, over a floor of cloud with nothing standing in it."
     location "The Fern Lip"
     occasion "vista"
     flavour "wonder"
@@ -248,7 +248,7 @@ moment "A shake off the froe" {
 
 moment "A wedge lost in a butt" {
     title "A wedge lost in a butt"
-    describe "In the crack of an old butt at the cutting front an iron wedge has been left, its head rusted to a lump, and the cedar round it has stained red to the depth of a thumb. It cannot be drawn without splitting the log, so it is left where it stands."
+    describe "In the crack of an old butt at the cutting front a wedge has been left to rust, and the cedar round it has stained red to the depth of a thumb. It cannot be drawn without splitting the log, so it stays where a splitter's arm gave out."
     location "Old Cuttings"
     occasion "forage"
     flavour "craft"
@@ -269,7 +269,7 @@ item "Rusted wedge flake" {
 
 moment "A bell in the rust" {
     title "A bell in the rust"
-    describe "A rosette of dark leaves no bigger than a thumb has taken root in the red stain round a lost wedge, with one red-brown bell on a thread above it that is open in the damp. A bell crushed on a blade leaves a thin black skin that keeps the rust off."
+    describe "A rosette of dark leaves no bigger than a thumb has taken root in the red stain round a lost wedge, with one red-brown bell on a thread above it, open in the damp. It grows nowhere else on the floor, and nobody has a name for it."
     location "Old Cuttings"
     occasion "forage"
     flavour "craft"
@@ -327,7 +327,7 @@ moment "Eel over the cedar" {
 
 moment "Pepper leaf between the fingers" {
     title "Pepper leaf between the fingers"
-    describe "A leaf of gully pepper rubbed between two fingers gives off a hot green smell like a cut stalk, and a corner of it bitten leaves the tongue numb for a count of twenty."
+    describe "A leaf of gully pepper rubbed between two fingers gives off a hot green smell like a cut stalk, and a corner of it bitten bites back at the tongue for a count of twenty."
     location "The Groves"
     occasion "forage"
     flavour "appetite"

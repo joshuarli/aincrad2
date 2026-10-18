@@ -1,0 +1,95 @@
+// Imported from content cards.
+// Leveller. A lead man who stands on the mark where the first levelling of the line was taken, in the Pier Fields beside a pier, with a plumb on a cord as long as a rope-walk. The cord is laid out to the pace, and the houses of the Row stand just outside what the plumb can drop on.
+
+world {
+    monster "Leveller" {
+        level 73
+        col-min 229600
+        col-max 233200
+        drop "Plumb Cord" chance=600 quantity=1
+        drop "Bob Weight Lead" chance=250 quantity=1
+    }
+}
+
+battle {
+    cue "leveller-bob-hung-over-the-fighter"
+    cue "leveller-bob-shadow-on-the-ground"
+    cue "leveller-cord-run-through-the-fingers"
+    cue "leveller-cord-swung-out-sideways"
+
+    // After a long count of stillness the cord is let go and the bob falls on the place where the fighter stood. The lead of it breaks to a grey dust that is breathed in.
+    ability "leveller-plumb-drop" tags="melee heavy blunt natural" {
+        intent "damage" "single"
+        phases startup=36 resolve=3 recovery=44
+        cost stamina=18
+        selector "enemy"
+        effect "damage" scale=3300 channel="blunt" {
+            on-hit {
+                effect "apply-status" "poisoned" ticks=140
+            }
+        }
+        telegraph at=0 cue="leveller-bob-hung-over-the-fighter" specificity=2
+        telegraph at=20 cue="leveller-bob-shadow-on-the-ground" specificity=3
+        telegraph at=30 cue="leveller-cord-run-through-the-fingers" specificity=3
+        interrupt by="stagger"
+        cooldown 300
+    }
+
+    // The bob is swung out sideways on a short length of the cord at whoever has come within it.
+    ability "leveller-bob-swing" tags="melee skill blunt natural" {
+        intent "damage" "single"
+        phases startup=14 resolve=2 recovery=26
+        cost stamina=12
+        selector "enemy"
+        effect "damage" scale=1400 accuracy=2 channel="blunt" {
+            on-hit {
+                effect "apply-status" "off-balance" ticks=40
+            }
+        }
+        telegraph at=0 cue="leveller-cord-swung-out-sideways" specificity=2
+        interrupt by="stagger"
+        cooldown 120
+    }
+
+    equipment "leveller-plumb-on-its-cord" slot="jaws" natural=#true {
+        weapon family="weighted-cord" power=5 channel="blunt" penetration=80 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "leveller-plumb-drop"
+        grants "leveller-bob-swing"
+    }
+
+    equipment "leveller-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 6
+            protection "pierce" 6
+            protection "blunt" 2
+        }
+    }
+
+    // He hangs the bob over one fighter and holds it for a long count, and the bob's shadow lies on the ground over the place it will fall: a fighter who has stepped off the shadow is not under it when the cord is let go. What the bob breaks to is a grey dust that poisons. The left arm that holds the cord can be struck off for the bob.
+    species "leveller" body="statue" doctrine="warden" bulk=1600 tags="statue guardian" mirrors-monster="Leveller" {
+        attribute "might" 17
+        attribute "agility" 5
+        attribute "endurance" 18
+        attribute "perception" 16
+        attribute "experience" 20
+        attribute "will" 14
+        gauges "blood" "stamina" "shock" "poise"
+        natural "leveller-plumb-on-its-cord"
+        natural "leveller-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "leveller-bob-hung-over-the-fighter" "the plumb bob hanging motionless over one fighter on its cord"
+    term "cue" "leveller-bob-shadow-on-the-ground" "the bob's shadow lying small and dark on the ground under it"
+    term "cue" "leveller-cord-run-through-the-fingers" "the cord running out through the fingers"
+    term "cue" "leveller-cord-swung-out-sideways" "the cord swung out to one side from the hand"
+    term "ability" "leveller-plumb-drop" "plumb drop"
+    term "ability" "leveller-bob-swing" "bob swing"
+    term "equipment" "leveller-plumb-on-its-cord" "plumb on its cord"
+    term "species" "leveller" "leveller" plural="levellers"
+}

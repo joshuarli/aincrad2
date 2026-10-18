@@ -391,9 +391,9 @@ creature-taste "Willow Bear" {
 }
 
 creature-taste "Braid Moose" {
-    loves "Bar Sorrel" does="stops-to-eat"
+    loves "Flat Sedge Shoot" does="stops-to-eat"
     hates "Black Pepper" does="driven-off"
-    note "A bull standing in the channel lowers his head to a rosette of sorrel held out over the water and eats it where he stands. Pepper in the wind makes him swing his rack away and wade for the far bar."
+    note "A bull standing in the channel lowers his head to a tuft of sedge shoot held out over the water and eats it where he stands. Pepper in the wind makes him swing his rack away and wade for the far bar."
 }
 
 creature-taste "Channel Wolf" {
@@ -409,15 +409,15 @@ creature-taste "Stake Hound" {
 }
 
 creature-taste "Bar Otter" {
-    loves "Braid Grayling" does="leaves-fight"
+    loves "Braid Sculpin" does="leaves-fight"
     hates "Black Pepper" does="driven-off"
-    note "An otter in the shallows will go after a grayling thrown into the slack and leave the fight. Pepper on the water makes it go under and not come up in reach."
+    note "An otter in the shallows will go after a sculpin thrown on a flat stone at the water's edge and leave the fight. Pepper on the water makes it go under and not come up in reach."
 }
 
 creature-taste "Fan Eagle" {
-    loves "Braid Sculpin" does="stops-to-eat"
+    loves "Braid Grayling" does="stops-to-eat"
     hates "Vinegar" does="driven-off"
-    note "An eagle wheeling over the fans comes down to a sculpin laid on a flat stone and takes it where it lies. Vinegar on the air turns it off the bar and up into the wind."
+    note "An eagle wheeling over the fans comes down to a grayling laid on the shingle and takes it where it lies. Vinegar on the air turns it off the bar and up into the wind."
 }
 
 creature-taste "Wrack Raven" {

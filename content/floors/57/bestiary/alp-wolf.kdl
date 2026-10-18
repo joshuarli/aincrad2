@@ -1,0 +1,90 @@
+// Imported from content cards.
+// Alp Wolf. A grey wolf of the Alp and the Juniper Slopes that hunts in a pair for the calves and goats, and for the hare and roe. One sits in front of the party in view, and the other has already gone.
+
+world {
+    monster "Alp Wolf" {
+        level 67
+        col-min 178000
+        col-max 183000
+        drop "Alp Wolf Pelt" chance=600 quantity=1
+        drop "Alp Wolf Fang" chance=220 quantity=1
+    }
+}
+
+battle {
+    cue "alp-wolf-one-sat-in-the-grass"
+    cue "alp-wolf-other-gone-from-the-grass"
+
+    // The bitch goes into the long grass and comes at the back of whoever is looking away.
+    ability "alp-wolf-grass-run" tags="melee skill pointed natural" {
+        intent "damage" "single"
+        phases startup=11 resolve=2 recovery=22
+        cost stamina=9
+        selector "enemy"
+        effect "damage" scale=1500 accuracy=4 channel="pierce" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=80
+            }
+        }
+        telegraph at=0 cue="alp-wolf-one-sat-in-the-grass" specificity=1
+        telegraph at=6 cue="alp-wolf-other-gone-from-the-grass" specificity=3
+        interrupt by="stagger"
+        cooldown 160
+    }
+
+    // The dog wolf holds the front, and whoever turns from him has a bite at the back of the knee.
+    ability "alp-wolf-back-of-the-knee" tags="melee skill pointed natural" {
+        intent "damage" "single"
+        phases startup=10 resolve=2 recovery=22
+        cost stamina=9
+        selector "enemy"
+        effect "damage" scale=1400 accuracy=4 channel="pierce" {
+            on-hit {
+                effect "apply-status" "hamstrung" ticks=60
+            }
+        }
+        telegraph at=0 cue="alp-wolf-one-sat-in-the-grass" specificity=1
+        interrupt by="stagger"
+        cooldown 120
+    }
+
+    equipment "alp-wolf-jaws" slot="jaws" natural=#true {
+        weapon family="bite" power=5 channel="pierce" penetration=110 hands=0
+        modifier stat="accuracy" kind="flat" amount=-48
+        grants "alp-wolf-grass-run"
+        grants "alp-wolf-back-of-the-knee"
+    }
+
+    equipment "alp-wolf-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 2
+            protection "pierce" 2
+            protection "blunt" 1
+        }
+    }
+
+    // Two come together and share the weakest fighter between them, so put the weakest in the middle, with a wall or a friend at his back, and do not turn away from either. In a fight only the plain bite is thrown. Strike one and the other is in at once.
+    species "alp-wolf" body="quadruped" doctrine="wolf-pack" bulk=800 tags="beast quadruped packhunter" mirrors-monster="Alp Wolf" {
+        attribute "might" 12
+        attribute "agility" 15
+        attribute "endurance" 10
+        attribute "perception" 14
+        attribute "experience" 20
+        attribute "will" 9
+        gauges "blood" "stamina" "shock" "poise"
+        natural "alp-wolf-jaws"
+        natural "alp-wolf-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "alp-wolf-one-sat-in-the-grass" "one wolf sitting down in full view of the party"
+    term "cue" "alp-wolf-other-gone-from-the-grass" "the other wolf no longer to be seen in the long grass"
+    term "ability" "alp-wolf-grass-run" "grass run"
+    term "ability" "alp-wolf-back-of-the-knee" "back of the knee"
+    term "equipment" "alp-wolf-jaws" "jaws"
+    term "species" "alp-wolf" "alp wolf" plural="alp wolves"
+}

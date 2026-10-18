@@ -1,0 +1,91 @@
+// Imported from content cards.
+// Rind Gull. A gull of the floor above that came down the stair and lives badly here, on the rinds of the Hay Gallery. It sits in the beams over a fight, screaming.
+
+world {
+    monster "Rind Gull" {
+        level 66
+        col-min 172000
+        col-max 175000
+        drop "Rind Gull Feather" chance=600 quantity=1
+    }
+}
+
+battle {
+    cue "rind-gull-screaming-in-the-beams"
+    cue "rind-gull-wings-folding-on-the-beam"
+    cue "rind-gull-bill-reaching-for-the-pack"
+
+    // It folds its wings on the beam and comes down on the head of whoever is under it.
+    ability "rind-gull-beam-dive" tags="melee heavy pointed natural" {
+        intent "damage" "single"
+        phases startup=22 resolve=3 recovery=36
+        cost stamina=12
+        selector "enemy"
+        effect "damage" scale=2400 accuracy=3 channel="pierce" {
+            on-hit {
+                effect "apply-status" "dazed" ticks=40
+            }
+        }
+        telegraph at=0 cue="rind-gull-screaming-in-the-beams" specificity=1
+        telegraph at=10 cue="rind-gull-wings-folding-on-the-beam" specificity=3
+        interrupt by="stagger"
+        cooldown 200
+    }
+
+    // It takes what is on top of a pack and nothing else, and the man who carried it is the poorer by the wrench.
+    ability "rind-gull-pack-top-snatch" tags="melee heavy edged natural" {
+        intent "damage" "single"
+        phases startup=20 resolve=3 recovery=36
+        cost stamina=12
+        selector "enemy"
+        effect "damage" scale=2500 accuracy=2 channel="slash" {
+            on-hit {
+                effect "drain" gauge="stamina" amount=80
+            }
+        }
+        telegraph at=0 cue="rind-gull-screaming-in-the-beams" specificity=1
+        telegraph at=10 cue="rind-gull-bill-reaching-for-the-pack" specificity=3
+        interrupt by="stagger"
+        cooldown 280
+    }
+
+    equipment "rind-gull-bill" slot="jaws" natural=#true {
+        weapon family="gull-bills" power=3 channel="pierce" penetration=80 hands=0
+        modifier stat="accuracy" kind="flat" amount=-47
+        grants "rind-gull-beam-dive"
+        grants "rind-gull-pack-top-snatch"
+    }
+
+    equipment "rind-gull-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 1
+            protection "pierce" 1
+        }
+    }
+
+    // A gull screaming on a beam is about to dive, and its bill goes for what is on top of a pack. It does not follow a party off its landing, so a party that backs out of the Hay Gallery's loft is not followed. Its feathers are plain and its bill is sharp.
+    species "rind-gull" body="bird" doctrine="mob" bulk=250 tags="bird swarm" mirrors-monster="Rind Gull" {
+        attribute "might" 6
+        attribute "agility" 16
+        attribute "endurance" 7
+        attribute "perception" 15
+        attribute "experience" 20
+        attribute "will" 6
+        gauges "blood" "stamina" "shock" "poise"
+        natural "rind-gull-bill"
+        natural "rind-gull-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "rind-gull-screaming-in-the-beams" "a gull screaming on a beam over the fight"
+    term "cue" "rind-gull-wings-folding-on-the-beam" "the wings folding on the beam"
+    term "cue" "rind-gull-bill-reaching-for-the-pack" "the bill reaching for what is on top of a pack"
+    term "ability" "rind-gull-beam-dive" "beam dive"
+    term "ability" "rind-gull-pack-top-snatch" "pack-top snatch"
+    term "equipment" "rind-gull-bill" "bill"
+    term "species" "rind-gull" "rind gull" plural="rind gulls"
+}

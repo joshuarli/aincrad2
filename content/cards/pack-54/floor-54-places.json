@@ -1,0 +1,715 @@
+{
+  "part": "floor-54-places",
+  "cards": [
+    {
+      "card": "level",
+      "id": "the-rifts",
+      "name": "The Rifts",
+      "floor": 54,
+      "labyrinth": "the-rifts",
+      "order": 1,
+      "level_min": 62,
+      "level_max": 63,
+      "stair_difficulty": 520,
+      "barred_by": "the-long-lid",
+      "describe": "A lattice of narrow slots where the dead ice that the Pillar holds meets the fall, with the stair doubling back on itself between them, the treads worn hollow in the middle as a stair is by boots. The walls of every slot but one are dirt bands folded and slanting, because that ice flows; in the one the bands run level.",
+      "ground": [
+        "narrow",
+        "dark"
+      ],
+      "encounters": [
+        {
+          "monster": "snow-lid",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 30
+        },
+        {
+          "monster": "lip-caller",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 30
+        },
+        {
+          "monster": "blue-bat",
+          "count_min": 2,
+          "count_max": 3,
+          "weight": 20
+        },
+        {
+          "monster": "rime-moth",
+          "count_min": 2,
+          "count_max": 3,
+          "weight": 20
+        }
+      ],
+      "encounters_per_hour": 2,
+      "chests": [],
+      "holds": "The way on is the slot where the dirt bands run level, the only level lines on the floor."
+    },
+    {
+      "card": "level",
+      "id": "the-worm-halls",
+      "name": "The Worm Halls",
+      "floor": 54,
+      "labyrinth": "the-rifts",
+      "order": 2,
+      "level_min": 62,
+      "level_max": 63,
+      "stair_difficulty": 560,
+      "barred_by": null,
+      "describe": "Tunnels bored by the Grit Worms in the dead ice and joined, round in section with a floor of fine grit, the ice of their walls the clear blue of the Wall. On the last flights the walls are set with glints, needles standing in the ice at every angle like frozen sparks, the treads are streaked orange, and the iron rail along the second flight is eaten to bright stumps with a fine grey grit under them.",
+      "ground": [
+        "dark",
+        "loose-footing"
+      ],
+      "encounters": [
+        {
+          "monster": "grit-worm",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 40
+        },
+        {
+          "monster": "blue-bat",
+          "count_min": 2,
+          "count_max": 3,
+          "weight": 30
+        },
+        {
+          "monster": "rime-moth",
+          "count_min": 2,
+          "count_max": 4,
+          "weight": 30
+        }
+      ],
+      "encounters_per_hour": 2,
+      "chests": [],
+      "holds": "Take the tunnel with square walls: a worm bores round, and the castle did not."
+    },
+    {
+      "card": "level",
+      "id": "tower-lanes",
+      "name": "Tower Lanes",
+      "floor": 54,
+      "labyrinth": "the-rifts",
+      "order": 3,
+      "level_min": 62,
+      "level_max": 63,
+      "stair_difficulty": 600,
+      "barred_by": null,
+      "describe": "The lanes between the towers of dead ice in the wide hall below the Court, open to the roof by a shaft, with glints standing in every tower and a draught coming down the shaft with a few flakes of dry snow in it. A ring of the roof is rimed white and the marks of a claw made for rock are scored in the ice.",
+      "ground": [
+        "open",
+        "overlooked"
+      ],
+      "encounters": [
+        {
+          "monster": "helm-dropper",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 25
+        },
+        {
+          "monster": "rime-moth",
+          "count_min": 2,
+          "count_max": 3,
+          "weight": 25
+        },
+        {
+          "monster": "blue-bat",
+          "count_min": 2,
+          "count_max": 3,
+          "weight": 25
+        },
+        {
+          "monster": "dirt-cone",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 25
+        }
+      ],
+      "encounters_per_hour": 2,
+      "chests": [],
+      "holds": "The way on is toward the one tower that has no glint in it."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "the-gleanings",
+      "ground": [
+        "open",
+        "loose-footing"
+      ],
+      "note": "Grit, cobbles and boulders spread at the foot of the cliff, the ground soft where the melt runs through it and loose where the sieves have turned it, with nothing to stand behind but a boulder and the whole of the party in sight of the cliff above."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "the-blue-wall",
+      "ground": [
+        "dark",
+        "narrow"
+      ],
+      "note": "A floor of fine grit under a wall of blue glass, the worm tunnels no wider than two abreast and dark but for the light of the ice and whatever lamp the party has brought, so that a lamp lost is a fight lost in the blue."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "the-terrace-way",
+      "ground": [
+        "narrow",
+        "heights"
+      ],
+      "note": "A ledge a cart wide with the wall of the Buttress on one side and the ice and a long drop on the other, trodden and wet on the line and cupped and ridged with old snow off it, with the scree above and nothing to turn into."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "the-bank",
+      "ground": [
+        "open",
+        "loose-footing"
+      ],
+      "note": "Black boulders in turf and lichen under a wind that never stops, the footing broken and cupped and the sky open on every side, so that anything that stoops from the cliffs of the Nose has the whole party in view."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "the-great-slot",
+      "ground": [
+        "narrow",
+        "heights",
+        "overlooked"
+      ],
+      "note": "A bridge of snow forty paces long over the lowest slot of the fall, the ice booming under it, with the north lip behind and the Pillar's wall ahead and no room on it for more than a rank or two to stand."
+    },
+    {
+      "card": "creature-kinds",
+      "floor": 54,
+      "of": [
+        {
+          "creature": "pebble-drove",
+          "kinds": [
+            "swarm"
+          ]
+        },
+        {
+          "creature": "grit-worm",
+          "kinds": [
+            "burrower"
+          ]
+        },
+        {
+          "creature": "dirt-cone",
+          "kinds": [
+            "burrower"
+          ]
+        },
+        {
+          "creature": "camp-jay",
+          "kinds": [
+            "bird"
+          ]
+        },
+        {
+          "creature": "helm-dropper",
+          "kinds": [
+            "bird"
+          ]
+        },
+        {
+          "creature": "rime-moth",
+          "kinds": [
+            "insect"
+          ]
+        },
+        {
+          "creature": "blue-bat",
+          "kinds": [
+            "bat"
+          ]
+        },
+        {
+          "creature": "fixed-rope",
+          "kinds": [
+            "serpent"
+          ]
+        },
+        {
+          "creature": "snow-lid",
+          "kinds": [
+            "ooze"
+          ]
+        },
+        {
+          "creature": "lip-caller",
+          "kinds": [
+            "amphibian"
+          ]
+        },
+        {
+          "creature": "rest-stone",
+          "kinds": [
+            "turtle"
+          ]
+        },
+        {
+          "creature": "the-long-lid",
+          "kinds": [
+            "swarm"
+          ]
+        },
+        {
+          "creature": "the-standing-ice",
+          "kinds": [
+            "statue"
+          ]
+        }
+      ]
+    },
+    {
+      "card": "remedy",
+      "id": "wool-fat-dressing",
+      "name": "Wool-Fat Dressing",
+      "floor": 54,
+      "rarity": "common",
+      "kind": "bandage",
+      "describe": "Wool-fat from the fleeces of Danac worked warm in the hand and spread on a strip of grey wool, bound over a cut or a split chilblain where the cold has opened the skin. It closes a cut and stops its bleeding, and does nothing for poison or for a break.",
+      "heals": null,
+      "over_ticks": null,
+      "treats": "bleeding",
+      "gives": null,
+      "lasts_ticks": null,
+      "price": 33300,
+      "sold_by": [
+        "cutters-fall-apothecary"
+      ],
+      "making": {
+        "craft": "tailoring",
+        "station": "loom",
+        "difficulty": 420,
+        "minutes": 45,
+        "makes_qty": 2,
+        "ingredients": [],
+        "fuel": [
+          {
+            "stock": "fibre",
+            "amount": 6
+          },
+          {
+            "stock": "hide",
+            "amount": 2
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "remedy",
+      "id": "buckthorn-juice-cup",
+      "name": "Buckthorn Juice Cup",
+      "floor": 54,
+      "rarity": "common",
+      "kind": "slow-draught",
+      "describe": "The sour orange berries of the Gleanings pressed and cut with melt water, drunk cold from a horn cup in the Bight by a traveller with sore gums and a long walk behind him. It mends a body slowly after a mauling or a fall, and leaves poison and open cuts to other remedies.",
+      "heals": 3960,
+      "over_ticks": 2400,
+      "treats": null,
+      "gives": null,
+      "lasts_ticks": null,
+      "price": 36900,
+      "sold_by": [
+        "cutters-fall-apothecary"
+      ],
+      "making": {
+        "craft": "mixing",
+        "station": "kitchen",
+        "difficulty": 440,
+        "minutes": 70,
+        "makes_qty": 2,
+        "ingredients": [
+          {
+            "id": null,
+            "group": "fruit",
+            "qty": 2
+          }
+        ],
+        "fuel": [
+          {
+            "stock": "bone",
+            "amount": 2
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "remedy",
+      "id": "melt-rind-antidote",
+      "name": "Melt-Rind Antidote",
+      "floor": 54,
+      "rarity": "common",
+      "kind": "antidote",
+      "describe": "Cheese rind steeped cold in melt water and strained through grey wool with a leaf of greens torn into it, given a cutter who has eaten the wrong leaf off a midden. It draws poison out of the blood, and does nothing for a wound.",
+      "heals": null,
+      "over_ticks": null,
+      "treats": "poisoned",
+      "gives": null,
+      "lasts_ticks": 600,
+      "price": 41100,
+      "sold_by": [
+        "cutters-fall-apothecary"
+      ],
+      "making": {
+        "craft": "mixing",
+        "station": "kitchen",
+        "difficulty": 460,
+        "minutes": 60,
+        "makes_qty": 2,
+        "ingredients": [
+          {
+            "id": null,
+            "group": "dairy",
+            "qty": 1
+          },
+          {
+            "id": null,
+            "group": "greens",
+            "qty": 1
+          }
+        ],
+        "fuel": [
+          {
+            "stock": "bone",
+            "amount": 1
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "remedy",
+      "id": "footing-tonic",
+      "name": "Footing Tonic",
+      "floor": 54,
+      "rarity": "common",
+      "kind": "tonic",
+      "describe": "Salt and the juice of a berry stirred into cold melt, handed to a newcomer at the foot of the Terrace Way to steady him for the first lines of the day. It clears the glare from the eyes and sets the feet braced for a long crossing.",
+      "heals": null,
+      "over_ticks": null,
+      "treats": "dazed",
+      "gives": "braced",
+      "lasts_ticks": 700,
+      "price": 38700,
+      "sold_by": [
+        "cutters-fall-apothecary"
+      ],
+      "making": {
+        "craft": "mixing",
+        "station": "kitchen",
+        "difficulty": 500,
+        "minutes": 60,
+        "makes_qty": 2,
+        "ingredients": [
+          {
+            "id": null,
+            "group": "spice",
+            "qty": 1
+          },
+          {
+            "id": null,
+            "group": "fruit",
+            "qty": 1
+          }
+        ],
+        "fuel": [
+          {
+            "stock": "bone",
+            "amount": 1
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "field-tool",
+      "id": "tallow-cord-throw-net",
+      "name": "Tallow-Cord Throw Net",
+      "floor": 54,
+      "rarity": "common",
+      "kind": "net",
+      "describe": "Tallow-dressed cord knotted small and weighted with pebbles from the Gleanings, the lashing of a block basket cut down to a throw. Flung at a creature it wraps the legs and keeps them wrapped a good while.",
+      "puts": "netted",
+      "lasts_ticks": 220,
+      "price": 36200,
+      "sold_by": [
+        "cutters-fall-apothecary"
+      ],
+      "making": {
+        "craft": "tailoring",
+        "station": "loom",
+        "difficulty": 420,
+        "minutes": 60,
+        "makes_qty": 1,
+        "ingredients": [],
+        "fuel": [
+          {
+            "stock": "fibre",
+            "amount": 10
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "field-tool",
+      "id": "henbane-phial",
+      "name": "Henbane Phial",
+      "floor": 54,
+      "rarity": "common",
+      "kind": "venom-phial",
+      "describe": "The sticky grey leaf that grows beside the goosefoot on the middens of the Level, crushed in a horn phial with a little tallow, of the kind the camp keeps well away from the cooking. Smeared on a blade or flung at a creature, it poisons whatever it touches.",
+      "puts": "poisoned",
+      "lasts_ticks": 450,
+      "price": 40600,
+      "sold_by": [
+        "cutters-fall-apothecary"
+      ],
+      "making": {
+        "craft": "mixing",
+        "station": "kitchen",
+        "difficulty": 440,
+        "minutes": 40,
+        "makes_qty": 2,
+        "ingredients": [],
+        "fuel": [
+          {
+            "stock": "bone",
+            "amount": 3
+          }
+        ],
+        "parts": [
+          {
+            "id": "pot",
+            "qty": 1
+          }
+        ]
+      }
+    },
+    {
+      "card": "dwelling",
+      "id": "cutters-fall-lamp-row-tier-room",
+      "name": "Lamp Row Tier Room",
+      "floor": 54,
+      "zone": "cutters-fall",
+      "rung": "let-room",
+      "rent_weekly": 92000,
+      "price": null,
+      "beds": 2,
+      "comfort": 2,
+      "features": [],
+      "furnish_slots": 3,
+      "describe": "A room in the Lamp Row, the eight huts joined by a lit passage, with its beds in two tiers against the wall and a lantern on its cord from the beam, let by the week to a traveller who has stopped being one.",
+      "drawback": "The passage is lit all night and the whole row hears every cord run, and the lodger sleeps in a room that is never dark."
+    },
+    {
+      "card": "dwelling",
+      "id": "cutters-fall-pipe-shed-back-room",
+      "name": "Pipe-Shed Back Room",
+      "floor": 54,
+      "zone": "cutters-fall",
+      "rung": "let-room",
+      "rent_weekly": 118000,
+      "price": null,
+      "beds": 2,
+      "comfort": 3,
+      "features": [
+        "bench"
+      ],
+      "furnish_slots": 4,
+      "describe": "The room behind the pipe-shed, floored in Fall Timber and warm from the Pipesmith's lamp, with a bench along the wall where the points and plates wait for their rivets and a bed built over the tool rack.",
+      "drawback": "The Pipesmith sets and tempers from first light, and the lodger is woken by the hammer and goes to sleep to the smell of hot iron on tallow."
+    },
+    {
+      "card": "dwelling",
+      "id": "cutters-fall-rock-door-lodge",
+      "name": "Rock Door Lodge",
+      "floor": 54,
+      "zone": "cutters-fall",
+      "rung": "let-room",
+      "rent_weekly": 152000,
+      "price": null,
+      "beds": 3,
+      "comfort": 3,
+      "features": [
+        "view"
+      ],
+      "furnish_slots": 5,
+      "describe": "A lodge built against the rock beside the Rock Door at the back of the Level, with a window of scraped ibex horn that looks out over the huts to the Blue Wall and a bed under it, three to a bed as the camp has it.",
+      "drawback": "Everyone who comes up the stair comes by the door, and the lodger hears the first word of every arrival through the leaf of Fall Timber."
+    },
+    {
+      "card": "dwelling",
+      "id": "cutters-fall-basket-rack-room",
+      "name": "Basket Rack Room",
+      "floor": 54,
+      "zone": "cutters-fall",
+      "rung": "let-room",
+      "rent_weekly": 204000,
+      "price": null,
+      "beds": 3,
+      "comfort": 4,
+      "features": [
+        "bench"
+      ],
+      "furnish_slots": 5,
+      "describe": "A long room beside the Saw House where the baskets for the blocks hang on a rack of Fall Timber, forty to a basket, with a bench for the fleeces they are wrapped in and a bed at the warm end.",
+      "drawback": "The baskets are taken down at the first Pull and hung again at dusk, and the lodger lives in the noise of both."
+    },
+    {
+      "card": "dwelling",
+      "id": "cutters-fall-turf-roof-hut",
+      "name": "Turf-Roof Hut",
+      "floor": 54,
+      "zone": "cutters-fall",
+      "rung": "lease",
+      "rent_weekly": 646000,
+      "price": null,
+      "beds": 6,
+      "comfort": 3,
+      "features": [
+        "kitchen",
+        "cellar",
+        "bench"
+      ],
+      "furnish_slots": 7,
+      "describe": "One of the forty huts of the Level, squared Level stone with its door turned from the fall and its roof of sedge turf over a ridge-pole of Fall Timber, with a shelf of lamps under a stone hood, an ice cellar cut down into the rock and a bench along the wall for the household's sawing.",
+      "drawback": "The ridge-pole is handed down and the household hangs nothing from it, and the lodger learns the weight of the pole by being told to leave it alone."
+    },
+    {
+      "card": "dwelling",
+      "id": "cutters-fall-sill-lamp-house",
+      "name": "Sill-Lamp House",
+      "floor": 54,
+      "zone": "cutters-fall",
+      "rung": "lease",
+      "rent_weekly": 772000,
+      "price": null,
+      "beds": 5,
+      "comfort": 3,
+      "features": [
+        "bench",
+        "curing-rack"
+      ],
+      "furnish_slots": 6,
+      "describe": "A hut at the edge of the Level with a stone sill in front of the door where a lamp is set on the nights the camp sits up, a rack under the roof for ibex dried in strips, and a bench by the lamp shelf.",
+      "drawback": "The sill is the household's, and on the nights when it is lit every hut on the Level can see whether this one is awake."
+    },
+    {
+      "card": "dwelling",
+      "id": "rope-house-wand-rack-room",
+      "name": "Wand Rack Room",
+      "floor": 54,
+      "zone": "rope-house",
+      "rung": "let-room",
+      "rent_weekly": 96000,
+      "price": null,
+      "beds": 2,
+      "comfort": 2,
+      "features": [],
+      "furnish_slots": 3,
+      "describe": "A room off the front room of the guides' hut, with a bed against the wall that the rack of hazel wands is nailed to, so that the red wool of the wands hangs a hand from the pillow.",
+      "drawback": "The wands are taken down at dawn and put back at dusk, and the lodger wakes to the rattle of each one."
+    },
+    {
+      "card": "dwelling",
+      "id": "rope-house-terrace-rail-room",
+      "name": "Terrace Rail Room",
+      "floor": 54,
+      "zone": "rope-house",
+      "rung": "let-room",
+      "rent_weekly": 126000,
+      "price": null,
+      "beds": 2,
+      "comfort": 3,
+      "features": [
+        "view"
+      ],
+      "furnish_slots": 4,
+      "describe": "A room on the outer side of the first terrace with a slit window along the rail, from which the Terrace Way can be watched going away along the foot of the Buttress and the lines of the day being tried one by one.",
+      "drawback": "The rail is the guides' lookout, and the lodger shares a window with whoever is watching the lines."
+    },
+    {
+      "card": "dwelling",
+      "id": "rope-house-flag-store-room",
+      "name": "Flag Store Room",
+      "floor": 54,
+      "zone": "rope-house",
+      "rung": "let-room",
+      "rent_weekly": 168000,
+      "price": null,
+      "beds": 3,
+      "comfort": 3,
+      "features": [
+        "bench"
+      ],
+      "furnish_slots": 5,
+      "describe": "A dry room cut into the rock behind the hut where the red wool flags are kept on pegs between dusk and dawn, with a bench for tying and a bed against the warm wall.",
+      "drawback": "A flag is tied on a line that has been tried and taken off at dusk, and the lodger is asked to keep his hands off the pegs."
+    },
+    {
+      "card": "dwelling",
+      "id": "rope-house-stake-view-room",
+      "name": "Stake View Room",
+      "floor": 54,
+      "zone": "rope-house",
+      "rung": "let-room",
+      "rent_weekly": 219000,
+      "price": null,
+      "beds": 3,
+      "comfort": 4,
+      "features": [
+        "view",
+        "bench"
+      ],
+      "furnish_slots": 5,
+      "describe": "A room at the end of the terrace with a window on the Near Slot and the four iron stakes across it, a bench under the window and beds against the inner wall away from the draught.",
+      "drawback": "The ice booms through the rock of the room at night, and the lodger learns to tell the ring of a slot opening from the thud of one shutting."
+    },
+    {
+      "card": "dwelling",
+      "id": "rope-house-terrace-stone-house",
+      "name": "Terrace Stone House",
+      "floor": 54,
+      "zone": "rope-house",
+      "rung": "lease",
+      "rent_weekly": 684000,
+      "price": null,
+      "beds": 6,
+      "comfort": 3,
+      "features": [
+        "kitchen",
+        "cellar",
+        "bench"
+      ],
+      "furnish_slots": 7,
+      "describe": "A house of Buttress stone on the first terrace, one of the few that stand on rock, with a lamp shelf under a stone hood, a cellar cut into the ledge for the ice and a bench by the door where the day's flags are tied.",
+      "drawback": "The house is on the way to every line of the day, and its door is knocked on by every party that has lost its guide."
+    },
+    {
+      "card": "dwelling",
+      "id": "rope-house-wardens-lee-house",
+      "name": "Wardens' Lee House",
+      "floor": 54,
+      "zone": "rope-house",
+      "rung": "lease",
+      "rent_weekly": 804000,
+      "price": null,
+      "beds": 5,
+      "comfort": 3,
+      "features": [
+        "bench",
+        "curing-rack"
+      ],
+      "furnish_slots": 6,
+      "describe": "A low house in the lee of the Rope House, stone below and turf above, with a rack for ibex hung in the roof, a bench for splicing line and a bed in the loft over the lamp shelf.",
+      "drawback": "The Rope Wardens' house is a wall away, and what is said in the one is not kept from the other."
+    }
+  ]
+}

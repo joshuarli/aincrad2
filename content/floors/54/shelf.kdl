@@ -1,0 +1,83 @@
+// Imported from content cards.
+// The shelf of floor 54: its remedies and its field tools, each one thing in the
+// world and one thing in a fight.
+
+world {
+    item "Wool-Fat Dressing" {
+        rarity "common"
+        kind "consumable"
+        buy-price 33300
+        sell-price 8325
+    }
+
+    remedy "Wool-Fat Dressing" {
+        kind "bandage"
+        condition "dressed"
+    }
+
+    item "Buckthorn Juice Cup" {
+        rarity "common"
+        kind "consumable"
+        buy-price 36900
+        sell-price 9225
+    }
+
+    remedy "Buckthorn Juice Cup" {
+        kind "slow-draught"
+        heals 3960
+    }
+
+    item "Melt-Rind Antidote" {
+        rarity "common"
+        kind "consumable"
+        buy-price 41100
+        sell-price 10275
+    }
+
+    remedy "Melt-Rind Antidote" {
+        kind "antidote"
+    }
+
+    item "Footing Tonic" {
+        rarity "common"
+        kind "consumable"
+        buy-price 38700
+        sell-price 9675
+    }
+
+    remedy "Footing Tonic" {
+        kind "tonic"
+    }
+
+    item "Tallow-Cord Throw Net" {
+        rarity "common"
+        kind "consumable"
+        buy-price 36200
+        sell-price 9050
+    }
+
+    remedy "Tallow-Cord Throw Net" {
+        kind "net"
+    }
+
+    item "Henbane Phial" {
+        rarity "common"
+        kind "consumable"
+        buy-price 40600
+        sell-price 10150
+    }
+
+    remedy "Henbane Phial" {
+        kind "venom-phial"
+    }
+
+}
+
+battle {
+    item "wool-fat-dressing" ability="bind-wound" mirrors-item="Wool-Fat Dressing"
+    item "buckthorn-juice-cup" ability="drink-slow-draught" mirrors-item="Buckthorn Juice Cup"
+    item "melt-rind-antidote" ability="drink-antidote" mirrors-item="Melt-Rind Antidote"
+    item "footing-tonic" ability="drink-tonic" mirrors-item="Footing Tonic"
+    item "tallow-cord-throw-net" ability="throw-net" mirrors-item="Tallow-Cord Throw Net"
+    item "henbane-phial" ability="coat-blade" mirrors-item="Henbane Phial"
+}

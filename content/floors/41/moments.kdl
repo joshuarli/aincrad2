@@ -1,0 +1,174 @@
+pack "world"
+
+moment "The sentry on the last mound" {
+    title "The sentry on the last mound"
+    describe "At the end of the lip a heap of grey clay as high as a table has one prairie dog upright on it, its back to the cloud and its face to the floor, quite still. A walker coming along the edge is called, one short bark, and the call goes out across the grass from town to town and a long breath later comes back."
+    location "The Grass Rim"
+    occasion "evening"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 17 21
+    days 0 65535
+    notice 350
+}
+
+moment "Wings on the stems" {
+    title "Wings on the stems"
+    describe "Every stem along the lip is hung with finger-long wings, clear as old glass and veined like a leaf, in drifts that the wind has not yet found, so that the whole rim shines silver in the low sun. They are not cold, and they do not melt, but dry in the hand and crumble."
+    location "The Grass Rim"
+    occasion "walk"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 5 8
+    days 14 65535
+    notice 450
+    weather "clear"
+    keepsake "Rain-frost"
+}
+
+item "Rain-frost" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+moment "The count going round" {
+    title "The count going round"
+    describe "A town on the far swell barks five short notes of one pitch and a sixth a shade higher, and the next town takes it up a breath later, and the next, so that the call goes round the whole pasture in the dusk and comes back from the first. Between the barks the grass is entirely quiet."
+    location "Gold Pasture"
+    occasion "evening"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 19 22
+    days 28 65535
+    notice 300
+}
+
+moment "Five stones and a bare ring" {
+    title "Five stones and a bare ring"
+    describe "Five round flint cobbles, each the size of a sleeping head and dished a little at the top, lie in a ring round a flat black hearth stone, and the ground inside is bare and a hand's breadth beyond it. The grass comes up to the edge of that and no farther, and the stones are warm to the palm when the air is cold."
+    location "The Black"
+    occasion "walk"
+    flavour "resolve"
+    condition "inspired-resolve"
+    hours 6 19
+    days 0 65535
+    notice 450
+    keepsake "Ring ash"
+}
+
+item "Ring ash" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+moment "The herd in the wallow" {
+    title "The herd in the wallow"
+    describe "The cows lie in the grey mud of the wallow with their calves between them, only the humps and the horns out of it, and a bull stands guard on the cropped ground at the edge with the tail hanging. A dog on every mound round the rim watches him, and the whole herd breathes as one slow animal."
+    location "The Great Wallow"
+    occasion "vista"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 11 15
+    days 0 65535
+    notice 400
+    weather "clear"
+}
+
+moment "One note in the empty town" {
+    title "One note in the empty town"
+    describe "In the swale of silent mounds the wind finds the stems of the pale flowers that crown them, and each hollow stem gives one note, low and level, the pitch of a sixth bark. Nothing answers it. The whole swale hums with no dog in it."
+    location "The Empty Town"
+    occasion "walk"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 8 18
+    days 42 65535
+    notice 500
+    weather "wind"
+    keepsake "Whistle stem"
+}
+
+item "Whistle stem" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+moment "A kettle over the rim" {
+    title "A kettle over the rim"
+    describe "Vultures turn on the warm air coming up the face of the floor, one and then three and then eleven, wheeling slowly in a single wide ring that drifts east with the wind. A shadow crosses the grass beneath them every few breaths, and the dogs on the mounds below sit up on their haunches."
+    location "The Grass Rim"
+    occasion "walk"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 11 15
+    days 0 65535
+    notice 350
+    weather "clear"
+}
+
+moment "Casts shining after rain" {
+    title "Casts shining after rain"
+    describe "After rain the burnt ground is stippled with coils of ash-wet earth a foot across, black and glossy, each a little higher than the last along a line that bends away across the pasture. The line is where something is passing under the warm ash, and where it stopped a hollow has begun."
+    location "The Black"
+    occasion "forage"
+    flavour "craft"
+    condition "inspired-craft"
+    hours 6 10
+    days 0 65535
+    notice 450
+    weather "rain"
+}
+
+moment "A hen booming on the rise" {
+    title "A hen booming on the rise"
+    describe "On a bare rise trodden flat among the seed-heads a prairie hen stands with his neck-sacs blown out like two oranges, stamping and booming, a low sound that carries a quarter of a mile. Others stand about in the grass with their heads down, and every one of them smells of sage and sun-warmed seed."
+    location "Gold Pasture"
+    occasion "forage"
+    flavour "appetite"
+    condition "inspired-appetite"
+    hours 5 9
+    days 0 65535
+    notice 450
+}
+
+moment "The run with the cropped roof" {
+    title "The run with the cropped roof"
+    describe "Two tunnels leave the chamber side by side, the roots of the roof cropped to a tidy height of a dog's back in the one and hanging across the other like a curtain of beads. The floor of the first is packed bright and shallow with the traffic of years; under the curtain it is soft and ends in a plug of clay."
+    location "The Runs"
+    occasion "walk"
+    flavour "craft"
+    condition "inspired-craft"
+    hours 0 23
+    days 0 65535
+    notice 450
+}
+
+moment "A shout that does not come back" {
+    title "A shout that does not come back"
+    describe "A voice thrown into the chambers of the Larders comes back from the walls a dozen times and a dozen pitches, soft as chaff falling. In the last of them the voice goes out and nothing returns, and a cold draught on the face says why."
+    location "The Larders"
+    occasion "walk"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 0 23
+    days 0 65535
+    notice 400
+}
+
+moment "Rain on a hot road" {
+    title "Rain on a hot road"
+    describe "The warm dark smells of wet earth, as a hot road smells at the first drops, and nothing in the whole floor above or below has that smell. It comes from the red clay daubed in the corners in heaps, bored with holes the size of a thumb, and the holes breathe it out."
+    location "The Nurseries"
+    occasion "walk"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 0 23
+    days 0 65535
+    notice 400
+}

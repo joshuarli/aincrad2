@@ -1,0 +1,96 @@
+// Imported from content cards.
+// Wrack Crab. A spider crab the size of a wash-tub, dressed in wrack, rope-ends and glass splinters set in its shell, so that on a roof it passes for a heap of rubbish. The Stair knows which roofs have one and walks round.
+
+world {
+    monster "Wrack Crab" {
+        level 73
+        col-min 235300
+        col-max 237200
+        drop "Wrack Crab Dried Wrack" chance=570 quantity=1
+        drop "Wrack Crab Claw" chance=230 quantity=1
+    }
+}
+
+battle {
+    cue "wrack-crab-heap-shifting-in-the-wet"
+    cue "wrack-crab-legs-gathered-under-the-wrack"
+    cue "wrack-crab-shell-shaking-out-its-glass"
+    cue "wrack-crab-claw-opening-at-the-boot"
+
+    // The shell is shaken once, hard, and every splinter set in it flies out across the roof at the height of a hand or a face.
+    ability "wrack-crab-splinter-spray" tags="melee area edged natural" {
+        intent "damage" "area"
+        phases startup=20 resolve=3 recovery=36
+        cost stamina=12
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=1300 channel="slash" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=144
+            }
+        }
+        telegraph at=0 cue="wrack-crab-heap-shifting-in-the-wet" specificity=1
+        telegraph at=10 cue="wrack-crab-legs-gathered-under-the-wrack" specificity=2
+        telegraph at=16 cue="wrack-crab-shell-shaking-out-its-glass" specificity=3
+        interrupt by="stagger"
+        cooldown 300
+    }
+
+    // A claw comes out of the heap low and shuts on the nearest boot, and the crab holds it with the whole weight of its shell.
+    ability "wrack-crab-boot-pinch" tags="melee skill blunt natural" {
+        intent "damage" "control" "single"
+        phases startup=12 resolve=2 recovery=24
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=1500 channel="blunt" {
+            on-hit {
+                effect "apply-status" "pinned" ticks=96
+            }
+        }
+        telegraph at=0 cue="wrack-crab-claw-opening-at-the-boot" specificity=2
+        interrupt by="stagger"
+        cooldown 110
+    }
+
+    equipment "wrack-crab-claws" slot="jaws" natural=#true {
+        weapon family="crab-pincer" power=5 channel="blunt" penetration=140 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "wrack-crab-splinter-spray"
+        grants "wrack-crab-boot-pinch"
+    }
+
+    equipment "wrack-crab-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 5
+            protection "pierce" 5
+            protection "blunt" 3
+            protection "fire" 2
+        }
+    }
+
+    // Dried wrack on a dry roof is only rubbish, and a heap that is dark and wet is a crab. It does not leave its place, and what comes in reach of it gets the splinters across everyone near and a pincer on the boot; the shell is where the splinters are set, and it is the part.
+    species "wrack-crab" body="turtle" doctrine="lurk" bulk=1300 tags="turtle ambusher" mirrors-monster="Wrack Crab" {
+        attribute "might" 13
+        attribute "agility" 8
+        attribute "endurance" 15
+        attribute "perception" 13
+        attribute "experience" 20
+        attribute "will" 11
+        gauges "blood" "stamina" "shock" "poise"
+        natural "wrack-crab-claws"
+        natural "wrack-crab-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "wrack-crab-heap-shifting-in-the-wet" "the dark wet heap shifting on the roof"
+    term "cue" "wrack-crab-legs-gathered-under-the-wrack" "the legs drawn in under the wrack"
+    term "cue" "wrack-crab-shell-shaking-out-its-glass" "the shell shaking and the glass in it flashing"
+    term "cue" "wrack-crab-claw-opening-at-the-boot" "a claw opening at the height of a boot"
+    term "ability" "wrack-crab-splinter-spray" "splinter spray"
+    term "ability" "wrack-crab-boot-pinch" "boot pinch"
+    term "equipment" "wrack-crab-claws" "claws"
+    term "species" "wrack-crab" "wrack crab" plural="wrack crabs"
+}

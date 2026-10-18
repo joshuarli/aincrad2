@@ -1,0 +1,95 @@
+// Imported from content cards.
+// Chainhand. A pale fish-man of the harbour chain gang, in greased leather, with a length of the chain over his shoulder and one foot always on the cap of a mooring post. He is slow out of the water and has never needed to be quick.
+
+world {
+    monster "Chainhand" {
+        level 73
+        col-min 237500
+        col-max 239400
+        drop "Chainhand Leather Strip" chance=560 quantity=1
+        drop "Chainhand Chain Link" chance=230 quantity=1
+    }
+}
+
+battle {
+    cue "chainhand-free-foot-lifting-off-the-cap"
+    cue "chainhand-loop-swinging-out-low"
+    cue "chainhand-shoulder-dropping-to-the-chain"
+
+    // The loop goes out low across the water and takes a fighter at the ankles, and the haul that follows brings him down into the lane and keeps him there.
+    ability "chainhand-loop-and-haul" tags="melee heavy blunt natural" {
+        intent "damage" "control" "single"
+        phases startup=28 resolve=2 recovery=42
+        cost stamina=16
+        selector "enemy"
+        effect "damage" scale=2700 channel="blunt" {
+            on-hit {
+                effect "apply-status" "held-under" ticks=90
+            }
+        }
+        telegraph at=0 cue="chainhand-free-foot-lifting-off-the-cap" specificity=2
+        telegraph at=12 cue="chainhand-loop-swinging-out-low" specificity=3
+        interrupt by="stagger"
+        cooldown 330
+    }
+
+    // Without leaving the post he leans his whole weight on the chain and swings the free end at whoever is closest to the cap.
+    ability "chainhand-post-lean" tags="melee skill blunt natural" {
+        intent "damage" "single"
+        phases startup=12 resolve=2 recovery=22
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=1500 channel="blunt" {
+            on-hit {
+                effect "apply-status" "off-balance" ticks=50
+            }
+        }
+        telegraph at=0 cue="chainhand-shoulder-dropping-to-the-chain" specificity=1
+        interrupt by="stagger"
+        cooldown 100
+    }
+
+    equipment "chainhand-chain" slot="jaws" natural=#true {
+        weapon family="keeper-chain" power=5 channel="blunt" penetration=120 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "chainhand-loop-and-haul"
+        grants "chainhand-post-lean"
+    }
+
+    equipment "chainhand-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 4
+            protection "pierce" 3
+            protection "blunt" 3
+            protection "fire" 1
+        }
+    }
+
+    // The free foot is the tell: it lifts off the cap a breath before the throw. The loop reaches the width of a bridge from his post and holds whoever it closes on under for a time; a stagger on him in the windup stops the throw, and the arm the chain rides on is the part.
+    species "chainhand" body="humanoid" doctrine="warden" bulk=900 tags="humanoid guardian" mirrors-monster="Chainhand" {
+        attribute "might" 16
+        attribute "agility" 9
+        attribute "endurance" 15
+        attribute "perception" 11
+        attribute "experience" 20
+        attribute "will" 12
+        gauges "blood" "stamina" "shock" "poise"
+        natural "chainhand-chain"
+        natural "chainhand-hide"
+        natural "fists"
+        ability "advance"
+        ability "guard"
+    }
+}
+
+text {
+    term "cue" "chainhand-free-foot-lifting-off-the-cap" "the free foot lifting off the cap of the post"
+    term "cue" "chainhand-loop-swinging-out-low" "the loop of the chain swinging out low over the water"
+    term "cue" "chainhand-shoulder-dropping-to-the-chain" "the shoulder dropping under the weight of the chain"
+    term "ability" "chainhand-loop-and-haul" "loop and haul"
+    term "ability" "chainhand-post-lean" "post lean"
+    term "equipment" "chainhand-chain" "chain"
+    term "species" "chainhand" "chainhand" plural="chainhands"
+}

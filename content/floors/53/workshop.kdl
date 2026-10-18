@@ -1,0 +1,260 @@
+world {
+    material "Urchin Spine" {
+        stock "bone"
+        worth 124
+    }
+
+    material "Silt Slug Skin" {
+        stock "hide"
+        worth 126
+    }
+
+    material "Cobble Mussel Shell" {
+        stock "bone"
+        worth 128
+    }
+
+    material "Harness Hound Pelt" {
+        stock "hide"
+        worth 130
+    }
+
+    material "Gravel Fox Brush" {
+        stock "fibre"
+        worth 132
+    }
+
+    material "Moraine Cat Pelt" {
+        stock "hide"
+        worth 134
+    }
+
+    material "Cairn Cat Fur" {
+        stock "fibre"
+        worth 136
+    }
+
+    material "Beech Deer Hide" {
+        stock "hide"
+        worth 138
+    }
+
+    material "Velvet Stag Hair" {
+        stock "fibre"
+        worth 140
+    }
+
+    material "Lake Harrier Feather" {
+        stock "fibre"
+        worth 142
+    }
+
+    material "Carcass Hawk Feather" {
+        stock "fibre"
+        worth 144
+    }
+
+    material "Harness Hound Fang" {
+        stock "bone"
+        worth 216
+    }
+
+    material "Moraine Cat Claw" {
+        stock "bone"
+        worth 232
+    }
+
+    material "Cairn Cat Claw" {
+        stock "bone"
+        worth 248
+    }
+
+    material "Beech Deer Hoof" {
+        stock "bone"
+        worth 264
+    }
+
+    material "Shed Stag Antler" {
+        stock "bone"
+        worth 280
+    }
+
+    material "Lake Harrier Talon" {
+        stock "bone"
+        worth 296
+    }
+
+    material "Carcass Hawk Talon" {
+        stock "bone"
+        worth 312
+    }
+
+    item "Midden Beech Pole" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "staff"
+        attack 102
+        per-plus 4
+        max-plus 6
+        durability 358
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Urchin-Spine Awl" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "knife"
+        attack 102
+        per-plus 4
+        max-plus 6
+        durability 352
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Horsehair Cord Sling" {
+        rarity "uncommon"
+        kind "weapon"
+        weapon-type "sling"
+        attack 106
+        per-plus 4
+        max-plus 9
+        durability 372
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Press Shed Maul" {
+        rarity "uncommon"
+        kind "weapon"
+        weapon-type "hammer"
+        attack 106
+        per-plus 4
+        max-plus 9
+        durability 372
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Cairn Hook" {
+        rarity "uncommon"
+        kind "weapon"
+        weapon-type "billhook"
+        attack 106
+        per-plus 4
+        max-plus 9
+        durability 372
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Quilted Felt Jerkin" {
+        rarity "common"
+        kind "armor"
+        armor-slot "torso"
+        defense 22
+        durability 420
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Hide-Peaked Felt Cap" {
+        rarity "common"
+        kind "armor"
+        armor-slot "head"
+        defense 12
+        durability 380
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Bark-Tanned Hide Mitts" {
+        rarity "uncommon"
+        kind "armor"
+        armor-slot "arms"
+        defense 20
+        durability 410
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Double-Quilted Felt Cap" {
+        rarity "uncommon"
+        kind "armor"
+        armor-slot "head"
+        defense 20
+        durability 400
+        buy-price 0
+        sell-price 0
+    }
+}
+
+battle {
+    equipment "midden-beech-pole" slot="main-hand" integrity=358 encumbrance=6 tags="able-to-parry" mirrors-item="Midden Beech Pole" {
+        weapon family="staff" power=31 channel="blunt" penetration=60 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=2
+    }
+    equipment "urchin-spine-awl" slot="main-hand" integrity=352 encumbrance=2 tags="able-to-parry" mirrors-item="Urchin-Spine Awl" {
+        weapon family="knife" power=31 channel="pierce" penetration=170 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=4
+    }
+    equipment "horsehair-cord-sling" slot="main-hand" integrity=372 encumbrance=2 tags="able-to-parry" mirrors-item="Horsehair Cord Sling" {
+        weapon family="sling" power=31 channel="blunt" penetration=110 reach=1 hands=1 block=5
+        modifier stat="accuracy" kind="flat" amount=3
+    }
+    equipment "press-shed-maul" slot="main-hand" integrity=372 encumbrance=6 tags="able-to-parry" mirrors-item="Press Shed Maul" {
+        weapon family="hammer" power=32 channel="blunt" penetration=120 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=0
+    }
+    equipment "cairn-hook" slot="main-hand" integrity=372 encumbrance=5 tags="able-to-parry" mirrors-item="Cairn Hook" {
+        weapon family="billhook" power=33 channel="slash" penetration=150 reach=0 hands=1 block=4
+        modifier stat="accuracy" kind="flat" amount=1
+    }
+    equipment "quilted-felt-jerkin" slot="torso" integrity=420 encumbrance=6 mirrors-item="Quilted Felt Jerkin" {
+        armor layer=1 {
+            covers "torso" 640
+            covers "arm" 300
+            protection "slash" 6
+            protection "pierce" 5
+            protection "blunt" 5
+        }
+    }
+    equipment "hide-peaked-felt-cap" slot="head" integrity=380 encumbrance=3 mirrors-item="Hide-Peaked Felt Cap" {
+        armor layer=1 {
+            covers "head" 800
+            protection "slash" 4
+            protection "pierce" 3
+            protection "blunt" 5
+        }
+    }
+    equipment "bark-tanned-hide-mitts" slot="arms" integrity=410 encumbrance=4 mirrors-item="Bark-Tanned Hide Mitts" {
+        armor layer=1 {
+            covers "arm" 780
+            protection "slash" 6
+            protection "pierce" 5
+            protection "blunt" 6
+        }
+    }
+    equipment "double-quilted-felt-cap" slot="head" integrity=400 encumbrance=4 mirrors-item="Double-Quilted Felt Cap" {
+        armor layer=2 {
+            covers "head" 820
+            protection "slash" 8
+            protection "pierce" 6
+            protection "blunt" 6
+            protection "fire" 1
+        }
+    }
+}
+
+text {
+    term "equipment" "midden-beech-pole" "Midden Beech Pole"
+    term "equipment" "urchin-spine-awl" "Urchin-Spine Awl"
+    term "equipment" "horsehair-cord-sling" "Horsehair Cord Sling"
+    term "equipment" "press-shed-maul" "Press Shed Maul"
+    term "equipment" "cairn-hook" "Cairn Hook"
+    term "equipment" "quilted-felt-jerkin" "Quilted Felt Jerkin"
+    term "equipment" "hide-peaked-felt-cap" "Hide-Peaked Felt Cap"
+    term "equipment" "bark-tanned-hide-mitts" "Bark-Tanned Hide Mitts"
+    term "equipment" "double-quilted-felt-cap" "Double-Quilted Felt Cap"
+}

@@ -1,0 +1,91 @@
+// Imported from content cards.
+// Rest Stone. A stone-eater under a shell of its own stone that has never moved from a path, grey and the size of a seat. A stone worth sitting on has a pebble on it, set by the last person who sat and found it stayed, and there are fewer of those than there were.
+
+world {
+    monster "Rest Stone" {
+        level 62
+        col-min 152400
+        col-max 155400
+        drop "Rest Stone Chip" chance=650 quantity=1
+        drop "Rest Stone Shell Plate" chance=220 quantity=1
+    }
+}
+
+battle {
+    cue "rest-stone-grey-boulder-by-the-path"
+    cue "rest-stone-boulder-standing-up"
+
+    // The boulder stands up under the one who sat on it and throws him two paces from the path.
+    ability "rest-stone-throw-the-sitter" tags="melee heavy blunt natural" {
+        intent "damage" "single"
+        phases startup=28 resolve=3 recovery=42
+        cost stamina=16
+        selector "enemy"
+        effect "damage" scale=2900 channel="blunt" {
+            on-hit {
+                effect "push" bands=2
+                effect "apply-status" "off-balance" ticks=112
+            }
+        }
+        telegraph at=0 cue="rest-stone-grey-boulder-by-the-path" specificity=1
+        telegraph at=13 cue="rest-stone-boulder-standing-up" specificity=3
+        interrupt by="stagger"
+        cooldown 340
+    }
+
+    // The shell shouldered into the fighter it has thrown, slow, and followed with its whole weight.
+    ability "rest-stone-shell-shove" tags="melee skill blunt natural" {
+        intent "damage" "single"
+        phases startup=14 resolve=2 recovery=26
+        cost stamina=8
+        selector "enemy"
+        effect "damage" scale=1300 channel="blunt" {
+            on-hit {
+                effect "apply-status" "staggered" ticks=40
+            }
+        }
+        telegraph at=0 cue="rest-stone-boulder-standing-up" specificity=3
+        interrupt by="stagger"
+        cooldown 100
+    }
+
+    equipment "rest-stone-shell" slot="jaws" natural=#true {
+        weapon family="wall-slab" power=5 channel="blunt" penetration=60 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "rest-stone-throw-the-sitter"
+        grants "rest-stone-shell-shove"
+    }
+
+    equipment "rest-stone-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 6
+            protection "pierce" 6
+            protection "blunt" 4
+        }
+    }
+
+    // It stands up when you sit. The pebble on top of a real seat is the test, and a stone with none is not one to sit on; it throws the sitter two paces and follows slowly, and when it is losing it sits down and is a stone again, so a party that walks away lets it mend.
+    species "rest-stone" body="turtle" doctrine="lurk" bulk=2600 tags="turtle guardian" mirrors-monster="Rest Stone" {
+        attribute "might" 17
+        attribute "agility" 6
+        attribute "endurance" 19
+        attribute "perception" 8
+        attribute "experience" 20
+        attribute "will" 12
+        gauges "blood" "stamina" "shock" "poise"
+        natural "rest-stone-shell"
+        natural "rest-stone-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "rest-stone-grey-boulder-by-the-path" "a grey boulder by the side of the path"
+    term "cue" "rest-stone-boulder-standing-up" "the boulder standing up"
+    term "ability" "rest-stone-throw-the-sitter" "throw the sitter"
+    term "ability" "rest-stone-shell-shove" "shell shove"
+    term "equipment" "rest-stone-shell" "shell"
+    term "species" "rest-stone" "rest stone" plural="rest stones"
+}
