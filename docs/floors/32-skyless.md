@@ -267,19 +267,18 @@ pace, pins one arm to the body with its tongue, and trades plainly after and doe
 tell is the cushion at the path's edge, where boots kill every other moss. The **Cup Frog** is small,
 red and black, and breeds and sings in the rain cups of the limbs; it is the floor's sound. It does
 not fight and is dangerous to touch. A fighter who takes a hold on a limb to steady himself, or
-brushes a cup, is poisoned, and the poison outlasts the fight by a day, which is why the hand-line
+brushes a cup, is poisoned, and a second touch stacks on the first, which is why the hand-line
 hangs below the limbs and a porter never takes a hold above it. The tell is the rim of the cup,
 stained black where the frogs are thick. The **Glass Frog** is clear and lives under leaves. What is
 seen is the leaf's shadow, and the shadow has moved. It strikes from under the leaf, at the hand or
-the face and away, and the first blow on it cannot be aimed; a moment after the strike it can be
-seen, and a fighter who has watched for it can answer. The tell is its heart, a red pinprick beating
+the face and away, and a fighter who has watched for it answers in the moment after. The tell is its heart, a red pinprick beating
 under a leaf that hangs a little low.
 
 **Bats and moths: the roost and the veil.** The Lamp Moth of floor 12 goes for the lamp and scatters if
 it is put out, the Leaf Moth of 19 drops as a leaf, and the Rafter Bat of 16 comes down from one stair's
 roof and goes back, so a veteran puts out his light and watches the roof. Here the dark helps nobody.
 The **Cloud Bat** hangs in the beards of felt moss on the limbs over the path, by the dozen, in a roost
-that is only a shaggy clump; a clump that is struck, or a limb shaken, drops six at once on the nearest
+that is only a shaggy clump; a clump that is struck, or a limb shaken, drops its bats at once on the nearest
 fighter, each biting once and going, and to fight under a roost is to fight the roost. The porters duck
 under every beard and shake no limb. The tell is the clump: a bare patch beneath it where nothing grows,
 and a warm smell. The **Veil Moth** is pale as the cloud, a moth with a wingspan of a hand whose scale
@@ -305,9 +304,7 @@ and floor 29's Bog Lynx does it again and again from the same limb, so its limb 
 that walks with its last man turned round is dropped on less. A veteran has the habit of watching. Here
 nothing can be watched: the last man turned round sees a hand of cloud. The **Mossback Cat** is grey-green
 with moss in its fur and lies along a limb over the path, and the limbs touch over the path for half a day.
-It follows the file along them, drops once on the last of it and goes up again. It will not fight a party
-that stands together, and a file that closes up is passed over, which is true of this cat and was not of
-Palemark. The tell is the song: the Cup Frogs hush in the limbs overhead as a cat passes beneath, and the
+It follows the file along them, drops on the last of it, the heavy blow first and the rakes after, and does not leave its limb to hunt a party that walks on. The tell is the song: the Cup Frogs hush in the limbs overhead as a cat passes beneath, and the
 hush keeps pace with the file, a gap in the trill the length of a house. The **Ridge Cat** is a pale cat of
 the rim that never goes below the moss line. It lies in a hollow of old snow, white on white, through a long
 wait, and then one rush closes the whole distance. A veteran of the cats below waits for it to strike and
@@ -336,7 +333,7 @@ bites from the wall's side and gone into the clay. Neither does well here.
 Redpeel Stair and the three limbs of the great tree that overhang the clearing, and the ground between them.
 She does not leap at a party; she drops on the last of it and goes back to a limb. She is fought in two
 phases. In **On the Limb** she is not seen at all: a drop, a swat and the limb again, and the moss on her
-takes a blade like a cushion, so a cut that finds only moss does nothing. In **On the Ground**, once the moss
+takes a blade like a cushion, so that her hide holds against an edge. In **On the Ground**, once the moss
 is cut from her shoulders, she is thin, quick and bare and fights on the clearing, and the last of the file
 is not the only one she takes. A pinch of moss falling from a limb a moment before she comes is the tell.
 Cutting the moss away brings off the pelt whole.
@@ -355,8 +352,8 @@ her in sheets and the hall fills, so that a raid cannot see across it. In **The 
 she comes down among the raid for the salt in the wet of its eyes, and a raid cannot see its own rear rank.
 The tell is the beat of the wing, a slow soft knock like a hand on a hollow log. A raid that has learned the
 floor keeps its ranks by the knock: the front rank asks with a stave on the stone, the rear rank answers, and
-a rank that does not answer has been taken. Breaking the forewing, the beating one, stops the cloud and
-brings off the plate of scale whole.
+a rank that does not answer has been taken. Breaking the forewing, the beating one, brings off the plate of
+scale whole; it takes no move from her, since her wings are not what she fights with.
 
 *The false story.* **The Still Wing**: that when she stops beating she has settled and can be struck from
 the front. She has stopped to shed, and the cloud is at its thickest, and the raid that strikes her from
