@@ -1,0 +1,165 @@
+pack "world"
+
+trap "softened-ledge-glaze" {
+    location "The Reach"
+    kind "pit"
+    difficulty 450
+    describe "A stretch of ledge behind a comb where the old wax glaze has softened over a crack in the course, that looks like the rest of the polished stone and takes a boot to the knee and holds it, with the drop of the next course a hand's breadth beyond."
+}
+
+trap "redbell-root-loop" {
+    location "Redbell Thicket"
+    kind "snare"
+    difficulty 500
+    describe "A loop of shrub root lying across the gap between two bushes at the height of an ankle, that a bear has worn into a path and that draws tight on the foot when the root beside it is trodden, and is cropped nowhere."
+}
+
+trap "head-heap-slide" {
+    location "Greypaper"
+    kind "alarm"
+    difficulty 550
+    describe "A heap of black bee heads banked against the foot of the bank, a hand deep and shining, that slides under a boot with a dry rattle, and the rattle runs up the bank to every mouth in it."
+}
+
+trap "vole-run-sod" {
+    location "Gold Slopes"
+    kind "pit"
+    difficulty 600
+    describe "A run of vole holes under the turf, bridged by a skin of sod and aster root that looks as firm as the rest of the swell and gives a boot to the thigh, and shows nothing at the surface but a sagging in the turf."
+}
+
+trap "rubble-smoke-seam" {
+    location "The Tumble"
+    kind "gas"
+    difficulty 650
+    describe "A seam in the rubble where the fire of a hearth has burned down between the stones, that breathes a thin grey smoke out of a crack when the stone over it is shifted and fills the lungs with the smell of burnt smokewort."
+}
+
+trap "scuffed-ledge-corner" {
+    location "Bare Courses"
+    kind "pit"
+    difficulty 700
+    describe "The corner of a ledge a stride wide where the goral hooves have scuffed the stone to glass, that looks like any pale step of the course and sheds the boot off it onto the course below."
+}
+
+trap "bear-worn-wax-floor" {
+    location "Cold Comb"
+    kind "pit"
+    difficulty 720
+    describe "A floor of crumbled wax and dried dung laid over an empty cell, that takes a step of the passage's bright, greasy middle and gives way into the comb below with the whole drift after the climber."
+}
+
+trap "honey-glass-cell-wall" {
+    location "Amber Hall"
+    kind "alarm"
+    difficulty 740
+    describe "A cell wall of honey set to glass, thin as a lamp chimney, across the narrow way between two plugs of propolis, that rings like a struck cup when a shoulder touches it, and the ring runs along the hall through the stone."
+}
+
+trap "crust-over-the-hollow" {
+    location "Crust Gallery"
+    kind "pit"
+    difficulty 760
+    describe "A skin of dark red crust over a hollow where the honey has drained from under it, that cracks like frozen mud under a boot and lets a climber down to the thigh into the sticky dark below."
+}
+
+hidden-room "the-mead-pan" {
+    location "Cold Comb"
+    difficulty 1250
+    describe "A hollow at the foot of the pillar behind the mouth, where the old honey runs out of the wall in warm weather and stands in the rain-water, gold and smelling of bread. It ferments, and wasps, lizards and bears come drunk to it."
+    lair "Honey Bear" count=1
+}
+
+hidden-room "the-pale-anvil" {
+    location "Bare Courses"
+    difficulty 1350
+    describe "A slab of white rock at the foot of a stack beyond the last comb, reached by a ledge path from the Tumble, where the vultures break their bones. It lies under bone dust to the ankle, and the dust has taken the print of everything that has crossed it."
+    cache col=5700
+}
+
+chance-at "The Reach" {
+    happens "wounded-stranger" odds=40
+    happens "spring" odds=25
+}
+
+chance-at "Redbell Thicket" {
+    happens "cache" odds=40
+    happens "met-in-the-dark" odds=25
+}
+
+chance-at "Greypaper" {
+    happens "wounded-stranger" odds=40
+    happens "collapsed-passage" odds=25
+}
+
+chance-at "Gold Slopes" {
+    happens "spring" odds=40
+    happens "cache" odds=30
+}
+
+chance-at "The Tumble" {
+    happens "met-in-the-dark" odds=40
+    happens "spring" odds=25
+}
+
+chance-at "Bare Courses" {
+    happens "cache" odds=40
+    happens "wounded-stranger" odds=30
+}
+
+chance-at "Cold Comb" {
+    happens "met-in-the-dark" odds=60
+    happens "collapsed-passage" odds=30
+}
+
+chance-at "Amber Hall" {
+    happens "met-in-the-dark" odds=60
+    happens "wounded-stranger" odds=30
+    happens "collapsed-passage" odds=40
+}
+
+chance-at "Crust Gallery" {
+    happens "met-in-the-dark" odds=60
+    happens "cache" odds=30
+    happens "spring" odds=30
+}
+
+chest "redbell-thicket-cane-box" {
+    location "Redbell Thicket"
+    describe "A box of cane lashed into the roots of a Redbell bush at the inner edge of the lip, wrapped in a gauze veil gone grey with wax drip, left where a hunter coming off the Reach would put his hand to it."
+    searching-min 700
+    book "Veil and Crescent"
+    col 18400
+}
+
+chest "bare-courses-goral-hide-pouch" {
+    location "Bare Courses"
+    describe "A pouch of goral hide wedged into a crack of a ledge past the last comb, tanned pale yellow in smokewort smoke and waxed shut, left by a hunter who came this far on the rope and did not come back by it."
+    searching-min 820
+    book "Under the Marshal's Cowl"
+    col 35400
+}
+
+chest "cold-comb-bright-passage-box" {
+    location "Cold Comb"
+    describe "In a niche of the passage whose wax is worn bright and greasy at shoulder height, a box of cane sealed with a skin of old wax and set where a bear's shoulder has rubbed round it without once touching it."
+    searching-min 900
+    key "Bear-Worn Wax Chip"
+    col 51800
+}
+
+chest "amber-hall-cocoon-shaft-box" {
+    location "Amber Hall"
+    describe "On a rung of the ladder shaft, among the white cocoons caught there, a box of cane bound with a strip of silk that is not the cocoons' silk, and plugged at the lid with propolis as hard as pitch."
+    searching-min 1000
+    key "Honey-Glass Pane"
+    col 66000
+}
+
+chest "gold-slopes-pika-pile-cache" {
+    location "Gold Slopes"
+    describe "Under a flat stone beside a pika's ricks of dried stem on the swell, a roll of waxed bark cloth tied with a cane splint, with the pika's piles stacked over it so that nothing looks disturbed."
+    searching-min 1100
+    gear "Cane-Ribbed Cap"
+    col 80500
+}

@@ -1462,6 +1462,31 @@ Well Shrimp	fish	66	safe-raw				Safe raw; no species-specific raw hazard beyond 
 The Horn Carp	fish	66	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
 The Well Pike	fish	66	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
 Well Eel	fish	66	dangerous-unless-prepared	violent-sickness	400	cook-through	Raw eel blood holds a toxin that sickens, which cooking breaks down, so an eel is never eaten raw.
+Cliff Honey	sweet	44	safe-raw				Safe raw; analogue: honey
+Redbell Honey	sweet	44	dangerous-unless-prepared	violent-sickness	400	dress	The red honey of the Redbell sickens violently when it is eaten neat, and it is thinned in clear honey before it is safe.
+Drone Brood	red-meat	44	dangerous-unless-prepared	food-poisoned	400	cook-through	Drone brood taken raw from the cell turns the stomach, and it is fried through before it is eaten.
+Hornet Grub	red-meat	44	dangerous-unless-prepared	food-poisoned		cook-through	Hornet grubs eaten raw sour the gut, and they are cooked through in the pan or on the stone.
+Comb Worm	bait	44	safe-raw				Safe raw; analogue: wax worm
+Tea-Seed Oil	spice	44	safe-raw				Safe raw; analogue: camellia seed oil
+Shoulder Comb	sweet	44	safe-raw				Safe raw; analogue: honeycomb
+Milk Chub	fish	44	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Pool Snowfish	fish	44	dangerous-unless-prepared	food-poisoned	400	dress	The roe of the pool snowfish sickens the gut, so the fish is dressed and the roe thrown out before it is cooked.
+Run Dace	fish	44	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Run Loach	fish	44	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Cobble Clinger	fish	44	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Slack Tench	fish	44	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Slack Roach	fish	44	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Old Holdfast	fish	44	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+The White Wick	fish	44	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Gold Aster Flower	greens	44	safe-raw				Safe raw; analogue: aster flower
+Slope Arnica	greens	44	poisonous-raw	food-poisoned		none	Slope arnica food-poisons the drinker of its tea and the eater of its petals alike, for no steeping or cooking weakens it.
+Slope Thistle Stem	greens	44	safe-raw				Safe raw; analogue: thistle stem
+Rim Radish	greens	44	safe-raw				Safe raw; analogue: radish
+Hood Root	greens	44	poisonous-raw	poisoning		none	Hood root, the white root with no bite to it, poisons the eater whether it is chewed in the field or boiled in the pot.
+Rim Currant	fruit	44	safe-raw				Safe raw; analogue: currant
+Daphne Berry	fruit	44	poisonous-raw	violent-sickness		none	Daphne berry brings violent sickness on anyone who swallows it, whether fresh from the shrub or stewed in honey.
+Hill Buckwheat	grain	44	safe-raw				Safe raw; analogue: buckwheat grain
+Cockle Seed	grain	44	poisonous-raw	food-poisoned		none	Cockle seed threshed in with the buckwheat food-poisons the eater of the bread and the groats alike, for milling and boiling leave it as it was.
 Wall Pepper	spice	50	safe-raw				Safe raw; analogue: pepper vine
 Wall Bryony	fruit	50	poisonous-raw	poisoning		none	Wall bryony climbs beside the wall pepper and is taken for it before the berries colour, and its berries hold a purging poison that drying does not take out, so that it poisons whoever eats it, raw or cooked.
 Roof Chilli	spice	50	safe-raw				Safe raw; analogue: chilli pepper

@@ -457,4 +457,12 @@ lip after them and took the rope and the rings for how it was done. The hunting 
   he is a forearm long. Redmouth carries a bear's claws on the left foreleg, so breaking that paw takes the moves
   granted through it, and Gorging is a phase of two slow moves and not an ignoring of the party. The check wants one
   reinforcement phase, so the Honey-Drunk phase draws two Pollen Bees to the spilled honey. Crown Hollow, the stair's
-  `from`, is floor 43's boss room as its cards name it and is to be confirmed when floor 43 lands.
+  `from`, is floor 43's boss room, spelled as floor 43 now names it.
+- **Against the book (FLB).**
+  - The Slack is the water `The Cane Slack`, because a floor 37 pattern already holds the name; its fish keep the book's names. Milkpool is fished from Gold Slopes, where the Curtain lands, and the Run and the Slack from Brightwax.
+  - The compiler cannot say a game's two hours, so the Reach goral is out from hour 17 through hour 8, which holds dusk and dawn and the night between.
+  - Smokewort is not a garden crop: it would be an ingredient needing a judgement row and a codex line, and the book does not teach it as food. The plots grow buckwheat, rim radish and gold aster.
+  - The larder adds Tea-Seed Oil (the oil the book fries in) and Shoulder Comb (the clear shoulder of a comb, an errand's pay) to the book's ingredients. Hornet Grub is taken from a Hive Hornet and both legends take Comb Worm.
+  - Only the book's two hidden rooms are written, the Mead Pan (a Honey Bear's lair) and the Pale Anvil (a cache). The unnamed things stay unwritten.
+  - The three errands, their pay (the notched sill chip, the book of the silk line, a comb of the clear shoulder) and the names of the books and the rare gear are the lane's, not the book's.
+  - The codex says of each creature only what its moves and doctrine do. The Comb Guard is a warden that never advances, throws the barbed sting and sweeps the front rank when two or more stand before it; the Cliff Bee's sting is the barb family's; the Nurse Bee mends herself; the Beewolf stings and then breaks off into her hole.

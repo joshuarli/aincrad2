@@ -8,6 +8,9 @@ floor-life "44" {
     weather "fog" 70
     weather-note "The hum of the hives tells the weather before the sky does: it swells through a dry afternoon, drops to a whisper at dusk, and falls a tone an hour before rain, so that Brightwax shuts its shutters on the note and not on the cloud. In the cool of the morning the wax glaze of the pavement grips the boot, at noon it softens and skids, and in the wet weeks the Curtain throws a mist over the whole lip that beads on every comb."
     scarce "wood"
+    tempering-key "Hornet Marshal's Head"
+    tempering-key "Redmouth's Left Paw"
+    tempering-key "Hive Hornet's Wing"
 }
 
 location "Brightwax" {
@@ -90,6 +93,13 @@ vendor "brightwax-grocer" {
     smith #false
     stock "Flour" price=60
     stock "Salt" price=114
+    stock "Cliff Honey" price=1900
+    stock "Redbell Honey" price=2600
+    stock "Drone Brood" price=1350
+    stock "Tea-Seed Oil" price=310
+    stock "Hill Buckwheat Seed" price=4
+    stock "Rim Radish Seed" price=4
+    stock "Gold Aster Seed" price=4
     stock "Hoops and Hinges" price=180
     stock "Straight Seams" price=180
     stock "The Joiner's Rule" price=220
@@ -114,6 +124,13 @@ vendor "brightwax-general" {
     stock "Aster Stem Draught" price=27075
     stock "Wire Snare" price=30
     stock "Hunting Bow" price=140
+    stock "Comb Worm" price=830
+    stock "Cane and Rung" price=25300
+    stock "Fork and Hook" price=36100
+    stock "Wax and Gauze" price=25300
+    stock "The Red Spoon Board" price=21600
+    stock "Aster and Propolis" price=25300
+    stock "Hive, Run and Slack" price=14500
 }
 
 vendor "brightwax-apothecary" {
@@ -134,10 +151,57 @@ vendor "smokewatch-grocer" {
     smith #false
     stock "Flour" price=63
     stock "Salt" price=120
+    stock "Cliff Honey" price=1950
+    stock "Tea-Seed Oil" price=320
+    stock "Hill Buckwheat Seed" price=4
+    stock "Rim Radish Seed" price=4
+    stock "Gold Aster Seed" price=4
     stock "Hoops and Hinges" price=180
     stock "Straight Seams" price=180
     stock "The Joiner's Rule" price=220
     stock "The Common Pot" price=150
     stock "Small Beer and Better" price=200
     stock "On Keeping House" price=60
+}
+
+vista "The Reach at Noon" {
+    location "The Reach"
+    describe "At noon the sun stands square to the face and every comb on the Reach lights through its wax, gold, red-brown and black for the oldest, so that the wall looks like a wall of stained windows hung over the cloud. The foragers go off every comb together in a brown smoke that leans with the wind, and the hum comes up through the stone into the feet before it reaches the ears."
+    best-at "noon"
+}
+
+vista "Forty Hearths from the Tumble" {
+    location "The Tumble"
+    describe "From the rubble at the east end of the lip the whole Reach runs away westward as a line of red eyes, forty stone-lined pits a stride and a half of cane hut apart, and a light behind the shutters of every house in Brightwax at the far end of them. Below, the cloud lies flat and white, and the floor reads from it as a lit ledge and nothing more."
+    best-at "night"
+}
+
+errand "bounty-on-the-comb-raiders" {
+    title "Bounty on the Comb Raiders"
+    giver "Brightwax"
+    summary "A hornet raid shakes crumbs off the combs and a bear tears a flake off climbing, and the Platform warden keeps the count of what the Reach loses and pays against it. He takes the head-shells of the hive hornets by the five and the claws of the ledge bears by the three, and pays in coin and in a chip of the notched sill that his tally is kept on."
+    needs "Hive Hornet Head-Shell" 5
+    needs "Honey Bear Claw" 3
+    reward-key "Notched Sill Chip"
+    reward-col 15800
+}
+
+errand "thread-for-the-veils" {
+    title "Thread for the Veils"
+    giver "Brightwax"
+    summary "The veils the hunters go over the lip in are silk gauze brought down a stair from Palebank, and a veil torn on a ladder is mended before the next morning. The seamstress at the head of the street pays for the thread of the landing worms that the stair carries down on its leaves and for the dust of the moths that burn in a lamp, in coin and in the book of the rod she winds her line on."
+    needs "Landing Worm Silk" 6
+    needs "Stair Moth Wing-Dust" 4
+    reward-book "The Silk Line"
+    reward-col 16400
+}
+
+errand "propolis-for-the-hut-joints" {
+    title "Propolis for the Hut Joints"
+    giver "Smokewatch"
+    summary "The cane huts of the fire keepers are lashed and not nailed, and the joints are stopped with wax and bee-glue against the smoke and the draught off the lip. A keeper at the ninth pit buys the nurse bees' propolis by the five and the wax of the comb guards by the six, and pays in coin and in a comb of the clear honey that Smokewatch keeps for its own table."
+    needs "Nurse Bee Propolis" 5
+    needs "Comb Guard Wax" 6
+    reward-ingredient "Shoulder Comb"
+    reward-col 15300
 }
