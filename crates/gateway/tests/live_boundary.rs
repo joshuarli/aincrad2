@@ -20,6 +20,7 @@ use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 const GATEWAY_SHUTDOWN_DEADLINE: Duration = Duration::from_secs(5);
 const HTTP_IO_DEADLINE: Duration = Duration::from_secs(10);
 const CHILD_STARTUP_DEADLINE: Duration = Duration::from_secs(10);
+const SDK_DRIVER_DEADLINE: Duration = Duration::from_secs(20);
 const CHILD_DIAGNOSTIC_LIMIT: usize = 16 * 1024;
 
 struct TemporaryDirectory(PathBuf);
@@ -100,11 +101,15 @@ impl ChildProcess {
     }
 
     fn read_startup_line(&mut self) -> String {
-        match self.startup.recv_timeout(CHILD_STARTUP_DEADLINE) {
+        self.read_startup_line_with_deadline(CHILD_STARTUP_DEADLINE)
+    }
+
+    fn read_startup_line_with_deadline(&mut self, deadline: Duration) -> String {
+        match self.startup.recv_timeout(deadline) {
             Ok(Ok(line)) if !line.is_empty() => line,
             Ok(Ok(_)) => self.fail_startup("child exited before announcing readiness"),
             Ok(Err(error)) => self.fail_startup(&format!("cannot read child readiness: {error}")),
-            Err(mpsc::RecvTimeoutError::Timeout) => self.fail_startup("readiness exceeded ten seconds"),
+            Err(mpsc::RecvTimeoutError::Timeout) => self.fail_startup(&format!("readiness exceeded {deadline:?}")),
             Err(mpsc::RecvTimeoutError::Disconnected) => self.fail_startup("readiness reader stopped"),
         }
     }
@@ -137,6 +142,22 @@ impl ChildProcess {
         match self.child.try_wait().unwrap() {
             Some(status) => (Some(status), self.finish_readers()),
             None => (None, self.stderr_snapshot()),
+        }
+    }
+
+    fn wait_for_success(&mut self, timeout: Duration) {
+        let deadline = Instant::now() + timeout;
+        loop {
+            if let Some(status) = self.child.try_wait().unwrap() {
+                let stderr = self.finish_readers();
+                assert!(status.success(), "{} exited with {status}; stderr: {stderr}", self.process_name);
+                return;
+            }
+            if Instant::now() >= deadline {
+                let stderr = self.stop_now();
+                panic!("{} exceeded its {timeout:?} deadline; stderr: {stderr}", self.process_name);
+            }
+            thread::sleep(Duration::from_millis(20));
         }
     }
 
@@ -209,6 +230,22 @@ struct ReceiptSnapshot {
     position: Option<String>,
     reason: Option<String>,
     has_turn_report: bool,
+}
+
+#[derive(Deserialize)]
+struct SdkDriverReceipt {
+    request_id: String,
+    state: ReceiptState,
+    normalized_order: Option<u32>,
+}
+
+#[derive(Deserialize)]
+struct SdkDriverOutput {
+    request_id: String,
+    gateway_command: GatewayCommand,
+    status: String,
+    receipt: SdkDriverReceipt,
+    lifecycle_event: a2_protocol::LifecycleEvent,
 }
 
 #[test]
@@ -329,20 +366,37 @@ fn two_profiles_restart_without_duplicate_effects() {
 
     let command_path = format!("{alice_path}/commands");
     let request_id = "restart-idempotency-key";
-    let command: GatewayCommand = serde_json::from_value(json!({
-        "protocol": a2_protocol::PROTOCOL_VERSION,
-        "command": {
-            "actor": alice.actor.0,
-            "generation": alice.generation,
-            "not_before": opened.clone(),
-            "expires": null,
-            "intent": {"act": {
-                "opportunity": opportunity,
-                "turn": {"acts": [], "action": {"wait": {"minutes": 2}}}
-            }}
-        }
-    }))
-    .unwrap();
+    let sdk_driver = std::env::var_os("A2_SERVER_TEST_SDK_BUN").map(PathBuf::from);
+    let sdk_result = sdk_driver.as_ref().map(|bun| {
+        run_sdk_driver(
+            bun,
+            first_gateway.address,
+            &realm,
+            "alice",
+            request_id,
+            alice.actor.0,
+            alice.generation.0,
+        )
+    });
+    let command = sdk_result.as_ref().map_or_else(
+        || {
+            serde_json::from_value(json!({
+                "protocol": a2_protocol::PROTOCOL_VERSION,
+                "command": {
+                    "actor": alice.actor.0,
+                    "generation": alice.generation,
+                    "not_before": opened.clone(),
+                    "expires": null,
+                    "intent": {"act": {
+                        "opportunity": opportunity,
+                        "turn": {"acts": [], "action": {"wait": {"minutes": 2}}}
+                    }}
+                }
+            }))
+            .unwrap()
+        },
+        |output| output.gateway_command.clone(),
+    );
     let command_body = serde_json::to_vec(&command).unwrap();
     let actor_field = format!("\"actor\":{},", alice.actor.0);
     let duplicate_actor_field = format!("\"actor\":{},\"actor\":{},", alice.actor.0, bob.actor.0);
@@ -360,16 +414,34 @@ fn two_profiles_restart_without_duplicate_effects() {
         400,
         BridgeErrorCategory::InvalidInput,
     );
-    let (first_status, first_command_response) = post_json(
-        first_gateway.address,
-        &command_path,
-        request_id,
-        &command_body,
-    );
+    let (first_status, first_command_response) = if sdk_result.is_some() {
+        get_json(first_gateway.address, &format!("{command_path}/{request_id}"))
+    } else {
+        post_json(
+            first_gateway.address,
+            &command_path,
+            request_id,
+            &command_body,
+        )
+    };
     assert_eq!(first_status, 200);
     let queued_alice = receipt_snapshot(first_command_response);
     assert_eq!(queued_alice.request_id, request_id);
-    assert!(matches!(queued_alice.state, ReceiptState::Received | ReceiptState::Accepted));
+    if let Some(output) = &sdk_result {
+        assert_eq!(output.request_id, request_id);
+        assert_eq!(output.status, "max-steps");
+        assert_eq!(output.receipt.request_id, request_id);
+        assert_eq!(output.receipt.state, ReceiptState::Applied);
+        assert_eq!(queued_alice.state, ReceiptState::Applied);
+        assert_eq!(queued_alice.normalized_order, output.receipt.normalized_order);
+        let order = output.receipt.normalized_order.expect("SDK driver returns an applied command order");
+        assert_eq!(output.lifecycle_event.actor.0, alice.actor.0);
+        assert_eq!(output.lifecycle_event.generation.0, alice.generation.0);
+        assert_eq!(output.lifecycle_event.normalized_order, order);
+        assert!(matches!(&output.lifecycle_event.outcome, a2_protocol::LifecycleOutcome::Completed { .. }));
+    } else {
+        assert!(matches!(queued_alice.state, ReceiptState::Received | ReceiptState::Accepted));
+    }
 
     let bob_command_path = format!("{bob_path}/commands");
     let bob_request_id = "bob-progress-while-alice-disconnected";
@@ -746,6 +818,50 @@ fn start_writer(binary: &Path, database_url: &str, realm: &str, socket_path: &Pa
         process.fail_startup("writer readiness did not confirm ready state");
     }
     process
+}
+
+fn run_sdk_driver(
+    bun: &Path,
+    address: SocketAddr,
+    realm: &str,
+    profile: &str,
+    request_id: &str,
+    actor: u32,
+    generation: u32,
+) -> SdkDriverOutput {
+    let workspace = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
+    let driver = workspace.join("packages/sdk/tests/transport/live-gateway.driver.ts");
+    let child = Process::new(bun)
+        .arg("--bun")
+        .arg(&driver)
+        .arg(format!("http://{address}"))
+        .arg(realm)
+        .arg(profile)
+        .arg(request_id)
+        .current_dir(workspace)
+        .stdin(Stdio::null())
+        .stdout(Stdio::piped())
+        .stderr(Stdio::piped())
+        .spawn()
+        .unwrap_or_else(|error| panic!("cannot start Bun SDK driver {}: {error}", bun.display()));
+    let mut process = ChildProcess::new(child, "Bun SDK live driver");
+    let line = process.read_startup_line_with_deadline(SDK_DRIVER_DEADLINE);
+    process.wait_for_success(SDK_DRIVER_DEADLINE);
+    let output: SdkDriverOutput = serde_json::from_str(&line)
+        .unwrap_or_else(|error| panic!("Bun SDK driver emitted invalid JSON: {error}: {line}"));
+    assert_eq!(output.request_id, request_id);
+    assert_eq!(output.status, "max-steps");
+    assert_eq!(output.receipt.request_id, request_id);
+    assert_eq!(output.receipt.state, ReceiptState::Applied);
+    let normalized_order = output.receipt.normalized_order.expect("applied SDK receipt has a normalized order");
+    assert_eq!(output.gateway_command.protocol, a2_protocol::PROTOCOL_VERSION);
+    assert_eq!(output.gateway_command.command.actor.0, actor);
+    assert_eq!(output.gateway_command.command.generation.0, generation);
+    assert_eq!(output.lifecycle_event.actor.0, actor);
+    assert_eq!(output.lifecycle_event.generation.0, generation);
+    assert_eq!(output.lifecycle_event.normalized_order, normalized_order);
+    assert!(matches!(&output.lifecycle_event.outcome, a2_protocol::LifecycleOutcome::Completed { .. }));
+    output
 }
 
 fn profile_identity(response: HttpEnvelope) -> BridgeIdentity {
