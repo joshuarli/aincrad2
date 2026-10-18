@@ -228,7 +228,7 @@ fn bridge_submission_is_idempotent_across_control_generation() {
 #[ignore="requires explicit local PostgreSQL and compiled release"]
 fn old_writer_process_is_fenced_while_it_remains_alive() {
     let (url,realm,_)=fixture();
-    let mut old=Process::new(env!("CARGO_BIN_EXE_a2-server")).args(["writer",&url,&realm]).stdin(Stdio::piped()).stdout(Stdio::piped()).stderr(Stdio::piped()).spawn().unwrap();
+    let mut old=Process::new(test_binary()).args(["writer",&url,&realm]).stdin(Stdio::piped()).stdout(Stdio::piped()).stderr(Stdio::piped()).spawn().unwrap();
     let mut output=BufReader::new(old.stdout.take().unwrap());let mut line=String::new();output.read_line(&mut line).unwrap();assert!(line.contains("ready"));
     let new=RealmWriter::take_over(Store::connect_nominated_build(&url,test_binary()).unwrap(),&realm).unwrap();assert!(old.try_wait().unwrap().is_none());
     writeln!(old.stdin.as_mut().unwrap(),"advance 1").unwrap();
@@ -239,7 +239,7 @@ fn old_writer_process_is_fenced_while_it_remains_alive() {
 #[ignore="requires explicit local PostgreSQL and compiled release"]
 fn terminated_process_restores_committed_head_without_wall_catchup() {
     let (url,realm,_)=fixture();
-    let mut process=Process::new(env!("CARGO_BIN_EXE_a2-server")).args(["writer",&url,&realm]).stdin(Stdio::piped()).stdout(Stdio::piped()).spawn().unwrap();
+    let mut process=Process::new(test_binary()).args(["writer",&url,&realm]).stdin(Stdio::piped()).stdout(Stdio::piped()).spawn().unwrap();
     let mut output=BufReader::new(process.stdout.take().unwrap());let mut line=String::new();output.read_line(&mut line).unwrap();assert!(line.contains("ready"));
     writeln!(process.stdin.as_mut().unwrap(),"advance 2").unwrap();line.clear();output.read_line(&mut line).unwrap();assert!(line.contains("ok"),"{line}");
     let mut store=Store::connect_nominated_build(&url,test_binary()).unwrap();let head=store.health(&realm).unwrap();
