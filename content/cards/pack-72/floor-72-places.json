@@ -38,7 +38,9 @@
         }
       ],
       "encounters_per_hour": 2,
-      "chests": [],
+      "chests": [
+        "the-quench-hall-eighth-bay-box"
+      ],
       "holds": "The way on is the eighth door, the only one above the crust: seven are wet at the sill and their bays are slumped and silted and end at a wall, and the dry bay holds the ramp."
     },
     {
@@ -78,7 +80,9 @@
         }
       ],
       "encounters_per_hour": 2,
-      "chests": [],
+      "chests": [
+        "the-charging-gallery-ramp-box"
+      ],
       "holds": "The way on is the ramp that has been climbed: two end at blind landings under an inch of ash, and the third is scored down its length in pairs by claws."
     },
     {
@@ -118,7 +122,9 @@
         }
       ],
       "encounters_per_hour": 2,
-      "chests": [],
+      "chests": [
+        "the-tapping-gallery-glazed-box"
+      ],
       "holds": "The way on is the glazed channel: five of the six are stopped with old slag, black and rough, and the sixth is glazed green where the last slag ran and leads to the stair door behind the tapping hole."
     },
     {

@@ -67,7 +67,7 @@ battle {
         }
     }
 
-    // The charge is a straight run with a long recovery, and a fighter out of its line when it comes is not struck. The plate turns blades and gives to a blunt blow. A struck back may yield a flake of the plate.
+    // The charge is a straight run with a long recovery after it. The plate turns blades and gives to a blunt blow. A struck back may yield a flake of the plate.
     species "ash-boar" body="boar" doctrine="mob" bulk=950 tags="beast boar bruiser" mirrors-monster="Ash Boar" {
         attribute "might" 15
         attribute "agility" 10

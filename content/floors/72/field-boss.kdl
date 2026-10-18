@@ -145,7 +145,7 @@ battle {
         }
     }
 
-    // In the first phase the plate is whole and he charges the length of a channel in a straight line, which only a blunt blow marks; when it is off he is quick, low and bleeding, which is the time to kill him. Strike the left tusk and it comes away whole.
+    // In the first phase the plate is whole and he charges the length of a channel in a straight line, which only a blunt blow marks; when it is off he rushes low and his gore bleeds, which is the time to kill him. Strike the left tusk and it comes away whole.
     species "cinder-tusker" body="boar" doctrine="mob" bulk=4200 tags="beast boar boss fieldboss" {
         attribute "might" 19
         attribute "agility" 9

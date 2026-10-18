@@ -13,10 +13,10 @@ world {
 
 battle {
     cue "terrace-spearman-spear-butt-scraping-the-coping"
-    cue "terrace-spearman-shaft-levelled-down-the-wall"
+    cue "terrace-spearman-shaft-coming-level-over-the-coping"
     cue "terrace-spearman-hand-sliding-up-the-shaft"
 
-    // The spear butt scrapes on the coping, the shaft comes level, and the whole four strides of it go down the face of the wall at whoever stands on the step below.
+    // The spear butt scrapes on the coping, the shaft comes level, and the whole four strides of it drive forward at whoever stands in the road.
     ability "terrace-spearman-wall-top-thrust" tags="melee heavy pointed natural" {
         intent "damage" "single"
         phases startup=26 resolve=3 recovery=40
@@ -28,7 +28,7 @@ battle {
             }
         }
         telegraph at=0 cue="terrace-spearman-spear-butt-scraping-the-coping" specificity=2
-        telegraph at=13 cue="terrace-spearman-shaft-levelled-down-the-wall" specificity=3
+        telegraph at=13 cue="terrace-spearman-shaft-coming-level-over-the-coping" specificity=3
         interrupt by="stagger"
         cooldown 300
     }
@@ -62,7 +62,7 @@ battle {
         }
     }
 
-    // The scrape of the spear butt on the coping comes a count before the thrust, which reaches down the face of the wall at the party on the step below. His hours are not the day's: he is as quick at midnight as at noon. A struck hand may yield the spear-head.
+    // The scrape of the spear butt on the coping comes a count before the long thrust. His hours are not the day's: he is as quick at midnight as at noon. A struck hand may yield the spear-head.
     species "terrace-spearman" body="humanoid" doctrine="warden" bulk=900 tags="humanoid guardian" mirrors-monster="Terrace Spearman" {
         attribute "might" 15
         attribute "agility" 14
@@ -81,7 +81,7 @@ battle {
 
 text {
     term "cue" "terrace-spearman-spear-butt-scraping-the-coping" "the butt of a long spear scraping on a wall's coping"
-    term "cue" "terrace-spearman-shaft-levelled-down-the-wall" "the shaft levelled down the face of the wall"
+    term "cue" "terrace-spearman-shaft-coming-level-over-the-coping" "the shaft coming level over the coping"
     term "cue" "terrace-spearman-hand-sliding-up-the-shaft" "a hand sliding up the shaft"
     term "ability" "terrace-spearman-wall-top-thrust" "wall-top thrust"
     term "ability" "terrace-spearman-short-jab" "slid-hand jab"

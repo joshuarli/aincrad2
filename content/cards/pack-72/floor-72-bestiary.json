@@ -261,7 +261,7 @@
         "defense": 0
       },
       "lore": "A boar that wallows in the warm ash-mud of the Wash banks until its back is baked into a grey, cracked plate as thick as a hand. It comes into the peel heaps and the taro beds after dark.",
-      "tell": "The charge is a straight run with a long recovery, and a fighter out of its line when it comes is not struck. The plate turns blades and gives to a blunt blow. A struck back may yield a flake of the plate.",
+      "tell": "The charge is a straight run with a long recovery after it. The plate turns blades and gives to a blunt blow. A struck back may yield a flake of the plate.",
       "verbs": [
         "gored",
         "charged",
@@ -349,7 +349,7 @@
         "defense": 0
       },
       "lore": "A lizard-man of a clan of the Old Steps, one household to a flight, that never gave its word to the agreement of the two villages. The sand holds the day's heat through the night, so he is never slow after dusk.",
-      "tell": "The scrape of the spear butt on the coping comes a count before the thrust, which reaches down the face of the wall at the party on the step below. His hours are not the day's: he is as quick at midnight as at noon. A struck hand may yield the spear-head.",
+      "tell": "The scrape of the spear butt on the coping comes a count before the long thrust. His hours are not the day's: he is as quick at midnight as at noon. A struck hand may yield the spear-head.",
       "verbs": [
         "thrust down at",
         "speared",
@@ -1026,8 +1026,8 @@
         },
         {
           "at": 13,
-          "cue": "terrace-spearman-shaft-levelled-down-the-wall",
-          "looks_like": "the shaft levelled down the face of the wall",
+          "cue": "terrace-spearman-shaft-coming-level-over-the-coping",
+          "looks_like": "the shaft coming level over the coping",
           "specificity": 3
         }
       ],
@@ -1037,7 +1037,7 @@
         "thrust down on",
         "reached down and struck"
       ],
-      "description": "The spear butt scrapes on the coping, the shaft comes level, and the whole four strides of it go down the face of the wall at whoever stands on the step below."
+      "description": "The spear butt scrapes on the coping, the shaft comes level, and the whole four strides of it drive forward at whoever stands in the road."
     },
     {
       "card": "move",
@@ -2226,7 +2226,7 @@
           "defense": 0
         },
         "lore": "The oldest boar of the Hill, black to the shoulder with ash-cake as thick as a door, grown to the size of a cart with a plate that has set over the years into a slab. He roots up the Wash channels where the smelters' water runs, and the channels are the only road to the Stack's door.",
-        "tell": "In the first phase the plate is whole and he charges the length of a channel in a straight line, which only a blunt blow marks; when it is off he is quick, low and bleeding, which is the time to kill him. Strike the left tusk and it comes away whole.",
+        "tell": "In the first phase the plate is whole and he charges the length of a channel in a straight line, which only a blunt blow marks; when it is off he rushes low and his gore bleeds, which is the time to kill him. Strike the left tusk and it comes away whole.",
         "verbs": [
           "rushed",
           "ran down",
