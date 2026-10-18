@@ -41,7 +41,7 @@ moment "The brown flight over the lip" {
 
 moment "White shells on the black mould" {
     title "White shells on the black mould"
-    describe "Along the edge of the Clip and on the bare shelf at the lip lie empty snail shells, each as big as a fist and white as chalk, a dozen to a stride in places, bright on the black mould where nothing on the floor has ever grown a snail."
+    describe "Along the edge of the Clip and on the bare shelf at the lip lie empty snail shells, each as big as a fist and white as chalk, a dozen to a stride in places, bright on the black mould, a long way from any snail."
     location "Tunnel's Mouth"
     occasion "walk"
     flavour "wonder"
@@ -298,7 +298,7 @@ moment "Six hooks in the arch" {
 
 moment "Knuckle on the post" {
     title "Knuckle on the post"
-    describe "At the Tally House a keeper answers his name with a knock of the knuckle on the door-post, and the post is worn pale and hollow at the height of a hand, from every knock that has been given at it."
+    describe "At the Tally House the Counter pays the keepers one by one across the sill, a stride for a stride, and the door-post beside him is worn pale and hollow at the height of a knuckle, as a post is worn by a great many hands that knocked at it."
     location "Blindpath"
     occasion "walk"
     flavour "resolve"

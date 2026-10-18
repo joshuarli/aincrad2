@@ -89,7 +89,7 @@ battle {
         telegraph at=14 cue="iskel-body-sliding-down-the-wall" specificity=2
         telegraph at=22 cue="iskel-fangs-lifting" specificity=3
         interrupt by="stagger"
-        cooldown 320
+        cooldown 290
     }
 
     // Spread across the tunnel from wall to wall she bites from either side at once, and nobody is out of reach of one of her legs.
@@ -141,7 +141,7 @@ battle {
         telegraph at=18 cue="iskel-legs-gathering-under" specificity=2
         telegraph at=24 cue="iskel-fangs-opening-at-floor-height" specificity=3
         interrupt by="stagger"
-        cooldown 340
+        cooldown 260
     }
 
     // She bites at whoever is nearest, and there is always someone near.
@@ -174,7 +174,7 @@ battle {
         telegraph at=0 cue="iskel-body-low-on-the-floor" specificity=1
         telegraph at=12 cue="iskel-spinnerets-lifting" specificity=2
         interrupt by="stagger"
-        cooldown 280
+        cooldown 260
     }
 
     // The move the raid believes in: a thread cut and the sheet drawn open again. She never throws it, and a cut thread lets the sheet fall shut across the way.

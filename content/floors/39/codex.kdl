@@ -28,12 +28,12 @@ creature "Park Stag" {
     eats "Lawn Turf and Clover" "Park Acorn" "Lopped Buds and Holly"
 }
 creature "Hind" {
-    says "A hind of the park, grey-brown with a white rump, grazing the lawns to a lawn in a herd of ten, unafraid of the town or the bow. She is never first and guards nothing; a herd that is met runs, all together and through the party, hoof on shoulder, and a hind that is cornered kicks forward with both feet. A veteran of the Moose Dam who looks for a mother standing over a calf finds a herd with no one to guard."
+    says "A hind of the park, grey-brown with a white rump, grazing the lawns to a lawn in a herd of ten, unafraid of the town or the bow. She guards nothing; a herd that is met runs, all together and through the party, hoof on shoulder, and a hind that is cornered kicks forward with both feet. A veteran of the Moose Dam who looks for a mother standing over a calf finds a herd with no one to guard."
     sign "The lead hind's head lifted and her white rump up, and the whole herd turned to look where she looks."
     eats "Lawn Turf and Clover" "Lopped Buds and Holly" "Ride Hazel"
 }
 creature "Kennel Hound" {
-    says "A heavy hound of the park's old kennels, kept once to run the deer and loose since, with an iron collar rusted into the neck on some. It does not run first; it bays. The bay goes from the kennel yard to the ride and from the ride to the lawn, and every bay is answered from further off, so that a party that has been bayed at has been counted. The pack comes down a ride in file, three or four to a meeting, and goes for whichever fighter is lowest on his feet; a hound alone has lost its pack and does not bay. The Channel Wolf of floor 31 splits a party across water and the Stake Hound tows one, and this hound does neither: its work is done by the file."
+    says "A heavy hound of the park's old kennels, kept once to run the deer and loose since, with an iron collar rusted into the neck on some. It does not run first; it bays. The bay goes from the kennel yard to the ride and from the ride to the lawn, and every bay is answered from further off, so that a party that has been bayed at has been counted, and the long bay leaves a fighter shaken. The pack comes down a ride in file, three or four to a meeting, and each hound goes for whichever fighter is lowest on his feet. The Channel Wolf of floor 31 splits a party across water and the Stake Hound tows one, and this hound does neither: its work is done by the file."
     sign "One bay from far off, and the next, nearer, on the left."
     eats "What the Herds Leave" "The Old, the Slow and the Calves" "Hind Loin"
 }
@@ -45,7 +45,7 @@ creature "Herd Wolf" {
 creature "Bracken Boar" {
     says "A boar that lies up in the bracken under the pollards the year round and goes out to feed on the mast, as fat in autumn as it will be. Blows that would stop another go into the fat, and it charges twice before it tires, the second from where the first ended with no turn. In spring it is gaunt and dangerous only in the first rush. The Dead-Wood Tusker of floor 34 roots a fallen forest; this boar lies up and lets the forest come to it."
     sign "A bed of bracken pressed flat as a floor, steaming on a cold morning, and the bark of the next pollard rubbed bright at the height of a tusk."
-    eats "Park Acorn" "Chafer Grubs under the Turf"
+    eats "Park Acorn"
 }
 creature "Pannage Pig" {
     says "One of the town's own pigs, turned out into the swine walks in the autumn with a notch cut in its ear for its owner, which was not driven in by the first frost and has grown lean and bold and bred. Three charge in a line at one fighter, each hitting in turn, so that the second finds the first's work done and the third the second's, and when one falls the next steps over it and does not bolt. The Acorn Pig of floor 20 charges in a drove that bolts when one falls."
@@ -91,7 +91,7 @@ item "Pannage Hide" "The thick pale hide of a pig that has run a winter in the s
 item "Pollard Bark" "A plate of grey bark stripped from the bole of a hollow pollard, ridged, as thick as a thumb and curved to the round of the tree, with a dust of dry heart-mould on the inner face. The mill beside the Tan-Yard crushes bark of this kind for the pits."
 item "Oak Withy" "A green rod wrenched from the arm of a Knuckle Oak before it could grow back, supple and tough as wet rope and the height of a man. Twisted, it binds a faggot or the mouth of a sack, as hazel rods do elsewhere on the floor."
 item "Rook Quill" "A black flight feather of a rook from the colonies in the pollard heads, stiff and glossy with a blue shine along the vane. Split down the shaft it is the vane of an arrow for the hunting bow."
-item "Tawny Down" "The soft brown down off the breast of an owl that flies without a sound, barred with cream, so fine that it clings to the hand. It is stuffed into the lining of a hood, because a head under it does not hear the drumming."
+item "Tawny Down" "The soft brown down off the breast of an owl that flies without a sound, barred with cream, so fine that it clings to the hand and lifts off the palm at a breath."
 item "Stair Goat Hair" "Coarse grey hair combed from the beard and the flank of a goat that has lived on a stair landing, stiff and slightly greasy, with the smell of lime in it. Laid up with hank yarn it makes a cord that does not kink."
 item "Crow Pinion" "A wing pinion of a rope crow, black, with the vane gummed together at the edge by the tar of the rope ends the bird works at. The tar lasts a season in the feather, and it floats the cord of a net it is tied to."
 item "Stag Rack Tine" "The first point of a stag's rack, curved like a finger and as long as a forearm, cream at the tip and brown at the root. Antler is what the floor sends down the stratum, as pegs, toggles and the buttons of bark-cloth coats."
@@ -127,10 +127,10 @@ item "Old Hart's Grey Mantle" "The grey hide of the old hart's back and shoulder
 item "Limed Hide Bandage" "Deerskin limed in the Tan-Yard and cut in strips, each rolled round a pinch of powdered oak bark. A strip pulled tight over a cut, grain side in, stanches it; it will not draw a poison or set a bone."
 item "Bark Pith Poultice" "The white pith under the bark of a lopped pole, beaten wet and laid over a burn beneath a leaf, wrapped with hank yarn. It mends the flesh over the hours after; a poison or an open wound wants other remedies."
 item "Oak-Bark Water" "Oak bark left in a crock of leat water overnight until it turns the colour of strong tea. Drunk, it pulls a poison out of the body; a wound it leaves alone."
-item "Ride Tonic" "Ride garlic and sorrel bruised together in hot water and drunk at the gate before the long rides. It opens the chest and braces the legs for a long day on the turf."
-item "Wet-Bracken Smudge" "A clay pot of damp bracken pressed round a live coal and plugged with turf, carried by the foresters to smoke a boar from its bed. Broken open in a fight it pours out a brown smoke that hangs for an hour and puts out the eyes of everything standing in it."
-item "Hazel Hurdle Net" "A net of hank yarn knotted over a frame of hazel rods, thrown the way a swineherd throws one at a pig gone wild in the walks. Where it lands it tangles the legs and holds them fast for a good while."
-item "Oakgall Draught" "A bitter brown draught of oak galls steeped hard in the Tan-Yard's spent liquor, kept corked in a clay flask. It closes a bruised body fast, and the taste of it stays on the tongue for the length of a ride."
+item "Ride Tonic" "Ride garlic and sorrel bruised together in hot water and drunk hot, sharp with garlic and sour with sorrel. It clears the breath and sets the feet for a long walk on the turf; drunk in a fight it gives back a share of the drinker's wind and quickens him for a short while."
+item "Wet-Bracken Smudge" "A clay pot of damp bracken pressed round a live coal and plugged with turf. Thrown, it fills the ground with a brown smoke that smoulders and blinds whatever stands in it, and in a fight the thrower gets cover from it."
+item "Hazel Hurdle Net" "A net of hank yarn knotted over a frame of hazel rods. Thrown in a fight it tangles the legs of something on the wing or hurt enough to run and holds it a short while; it is wasted on a beast that means to stand."
+item "Oakgall Draught" "A bitter brown draught of oak galls steeped hard and kept corked in a clay flask. It closes a bruised body fast, and the taste of it stays on the tongue for the length of a ride."
 item "Bell Table Hind" "The day's hind roasted over the coals and carried in on a board, set at the head of the table that runs the length of the Bell Table's room and sliced down it. The cull gives the park's meat to the town, and this is the dish that shows it."
 item "Wallless Ham" "A leg of pig cured in salt that came up twenty-one stairs and hung in the smoke of the foresters' houses until the rind is black. It is carved thin and eaten cold or boiled with sorrel, and is the meat Wallless sets by for the winter."
 item "Sloe Cordial" "Pale sloes picked after the frost and left in a cask to work through the cold months, a dark red-purple cordial that puckers the tongue and warms the chest. It is poured from a stone jug at the Horn."

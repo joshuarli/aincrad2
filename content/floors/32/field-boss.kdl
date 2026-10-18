@@ -67,6 +67,7 @@ battle {
         }
         telegraph at=0 cue="old-mossback-hush-over-the-clearing" specificity=1
         interrupt by="stagger"
+        cooldown 300
     }
 
     // With the moss gone from her shoulders she crosses the clearing at a run and goes through the lead fighter.
@@ -102,7 +103,7 @@ battle {
         telegraph at=0 cue="old-mossback-thin-flanks-gathering" specificity=2
         telegraph at=12 cue="old-mossback-forepaws-swinging-wide" specificity=3
         interrupt by="stagger"
-        cooldown 260
+        cooldown 340
     }
 
     // Having gone up, she does not return by the limb she came down from: she drops a second time from the next, onto whoever went to the first.
@@ -144,7 +145,7 @@ battle {
         }
     }
 
-    // A pinch of moss falling from a limb a moment before she comes is all the warning there is, and the drop is on the last of the file, so close the file. While the moss is on her a blade lands in it as in a cushion; cut it from the right shoulder and the pelt comes away whole, though no move of hers goes with it, since her claws are on the left.
+    // A pinch of moss falling from a limb a moment before she comes is all the warning there is, and the drop is on the last of the file, so close the file. While the moss is on her a blade lands in it as in a cushion; cut the right shoulder and the pelt comes away whole, and the cut takes no move from her.
     species "old-mossback" body="tailed-quadruped" doctrine="lurk" bulk=3600 tags="beast tailed-quadruped boss fieldboss" {
         attribute "might" 17
         attribute "agility" 15
@@ -172,7 +173,7 @@ battle {
         boldness 1000
     }
 
-    // Stays on the clearing with the moss cut from her shoulders, thin, bare and quick, and goes through the lead fighter and across the rank behind him in two strokes; a pinch of moss falls from the limb above a moment before she comes.
+    // Below half her strength the moss has come off her shoulders and she stays on the clearing, thin, bare and quick, going through the lead fighter and across the rank behind him in two strokes; a pinch of moss falls from the limb above a moment before she comes.
     doctrine "old-mossback-phase-2" {
         rule do="advance" target="nearest" when="not(in-range(engaged))"
         rule do="old-mossback-bare-rush" target="highest(threat)"
