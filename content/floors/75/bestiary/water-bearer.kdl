@@ -66,7 +66,7 @@ battle {
         }
     }
 
-    // The jar tips slowly, and what follows is the footing: every fighter in reach is bogged and her own blows are slight. The arm that steadies the jar is the part to break, and it comes away without taking her pour from her.
+    // The jar tips slowly, and what follows is the footing: every fighter in reach is bogged and her own blows are slight. Breaking the arm that steadies the jar takes the handle and leaves her pour.
     species "water-bearer" body="statue" doctrine="warden" bulk=1900 tags="statue guardian" mirrors-monster="Water Bearer" {
         attribute "might" 13
         attribute "agility" 7

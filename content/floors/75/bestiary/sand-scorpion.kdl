@@ -16,7 +16,7 @@ battle {
     cue "sand-scorpion-sting-hanging-above-the-neck"
     cue "sand-scorpion-claws-rising-from-the-grit"
 
-    // The tail comes forward over the scorpion's own back and the sting is driven in at the throat of the nearest fighter.
+    // The tail comes forward over the scorpion's own back and the sting is driven in at the neck of the nearest fighter.
     ability "sand-scorpion-neck-sting" tags="melee heavy pointed natural" {
         intent "damage" "control" "single"
         phases startup=26 resolve=3 recovery=38

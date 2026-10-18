@@ -67,7 +67,7 @@ battle {
         }
     }
 
-    // The wax shines before a foot goes on it, and a foot that slips is held. The cup is the part to break, and a pitcher without it has nothing to hold with; it stays in its crack, and a party that goes round it is not touched.
+    // Wax shines on the lip, and a foot that goes on it slips and is held. Break the cup and the pitcher has nothing to hold with; it stays in its crack, and a party that goes round it is not touched.
     species "crack-pitcher" body="plant" doctrine="lurk" bulk=250 tags="plant ambusher" mirrors-monster="Crack Pitcher" {
         attribute "might" 9
         attribute "agility" 5

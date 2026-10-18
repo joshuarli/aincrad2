@@ -65,7 +65,7 @@ battle {
         }
     }
 
-    // The roar that opens the fight shakes whoever stands before it, and the spring that follows comes after the haunches gather low: a fighter who sees them go down has a breath. The ruffed head is the part to break, and when it is broken the lion has neither roar nor claws.
+    // The roar that opens the fight shakes whoever stands before it, and the spring that follows comes after the haunches gather low: a fighter who sees them go down has a breath. Break the ruffed head and the lion has neither roar nor claws.
     species "arena-lion" body="quadruped" doctrine="duelist" bulk=1300 tags="beast quadruped elite" mirrors-monster="Arena Lion" {
         attribute "might" 19
         attribute "agility" 15

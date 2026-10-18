@@ -220,7 +220,7 @@ battle {
         }
     }
 
-    // The pale plates along the wall lift and settle in a line a breath before the scythes come, for the legs go under them. The pale skull is a husk it wears: it comes off when the Reaper has lost enough, and what is under it is quicker. The scythe is the part to break, and it is the key.
+    // The pale plates along the wall lift and settle in a line a breath before the scythes come, for the legs go under them. The pale skull is a husk it wears: it comes off when the Reaper has lost enough, and what is under it is quicker. A scythe-leg broken off is the key.
     species "the-skull-reaper" body="mantis" doctrine="bold" bulk=11500 tags="insect mantis boss fieldboss" {
         attribute "might" 20
         attribute "agility" 12

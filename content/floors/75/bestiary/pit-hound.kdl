@@ -64,7 +64,7 @@ battle {
         }
     }
 
-    // They come four at a time and take the fighter with the least left in him, and a hound that is hurt past half runs for its kennel. The collar rides the head, so the head is the part to break, and a hound without it has no bite.
+    // They come three or four together and go for whichever fighter is nearest to falling, and a hound that is hurt past half runs for its kennel. The collar rides the head with the jaws, and a hound whose head is broken has no bite.
     species "pit-hound" body="quadruped" doctrine="wolf-pack" bulk=800 tags="beast quadruped packhunter" mirrors-monster="Pit Hound" {
         attribute "might" 14
         attribute "agility" 16

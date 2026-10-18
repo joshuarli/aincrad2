@@ -60,7 +60,7 @@ battle {
         }
     }
 
-    // The grinding of the shield is the tell, and the thrust follows it straight and level; the rim of the shield comes at the head when the sword is drawn back. The sword arm is the part to break, and the arm takes none of its blows with it.
+    // The grinding of the shield is the tell, and the thrust follows it straight and level; the rim of the shield comes at the head when the sword is drawn back. Breaking the sword arm yields the sword and leaves its blows.
     species "niche-champion" body="statue" doctrine="honorable" bulk=2000 tags="statue guardian" mirrors-monster="Niche Champion" {
         attribute "might" 17
         attribute "agility" 11

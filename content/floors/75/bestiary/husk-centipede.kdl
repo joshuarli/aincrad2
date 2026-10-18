@@ -66,7 +66,7 @@ battle {
         }
     }
 
-    // A long pale shape across a passage with a flat plate at one end is not always a bone: the plate lifts a breath before the rise, and the bite comes up from under the boot. The head-plate rides the head, so the head is the part to break, and every bite goes with it.
+    // A long pale shape across a passage with a flat plate at one end is not always a bone: the plate lifts a breath before the rise, and the bite comes up from under the boot. Every bite sits in the head: break the head and the plate comes away with the bites.
     species "husk-centipede" body="crawler" doctrine="lurk" bulk=450 tags="insect crawler ambusher" mirrors-monster="Husk Centipede" {
         attribute "might" 13
         attribute "agility" 15

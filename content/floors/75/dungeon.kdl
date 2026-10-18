@@ -18,14 +18,14 @@ trap "loose-lift-lid" {
     location "The Sand"
     kind "pit"
     difficulty 550
-    describe "One of the six stone lids in the outer band of the sand, which lies loose in its groove under its hand's depth of grit and looks like the ring above it. It tips under a boot and drops the walker to the roof of the lift shaft."
+    describe "One of the six stone lids in the outer band of the sand, which lies loose in its groove under its hand's depth of grit and looks like the ring above it. Under a boot it tips like a seesaw, and the walker is dropped to the roof of the lift shaft."
 }
 
 trap "wet-black-step" {
     location "The Cistern Steps"
     kind "pit"
     difficulty 600
-    describe "A step near the top of the stair to the first cistern, filmed with white scale and black with the seep, that a boot slides off at the middle. The next step down is a man's height and the lid over the water is a flight further."
+    describe "A step near the top of the stair to the first cistern, filmed with white scale and black with the seep, that a boot slides off at the middle. Below it the stair falls away a full man's length, and the lid over the water is a flight further down."
 }
 
 trap "grating-over-a-cell" {
@@ -46,7 +46,7 @@ trap "cast-skin-drift" {
     location "Husk Passages"
     kind "gas"
     difficulty 750
-    describe "A drift of cast skins swept against the foot of a vault by the passage's slow air, lying finer than the rest, that goes up in a cloud of dry pale dust into the eyes and throat of whoever breaks its crest. The skins all lie with their heads one way; this drift lies against it."
+    describe "A drift of cast skins swept against the foot of a vault by the passage's slow air, a finer heap than the rest, which rises as a cloud of dry pale dust in the eyes and throat of whoever breaks its crest. The skins all lie with their heads one way; this drift lies against it."
 }
 
 hidden-room "pocket-wall-store" {
@@ -117,7 +117,7 @@ chest "sand-margin-pebble-box" {
 
 chest "cell-ring-bare-lintel-box" {
     location "Cell Ring"
-    describe "In the straw of the cell behind the lintel that has a jar mark and no notches, a small box of black juniper pegged shut with a peg of the same wood, left by someone who kept the cells and did not tally a beast that was never let up from them."
+    describe "In the straw of the cell behind the lintel that has a jar mark and no notches, a small box of black juniper held shut by a single juniper peg, left by someone who kept the cells and did not tally a beast that was never let up from them."
     searching-min 900
     key "Jar-Marked Lintel Chip"
     col 54900

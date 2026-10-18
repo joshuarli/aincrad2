@@ -71,7 +71,7 @@ battle {
         }
     }
 
-    // The rake lifting level is the tell for both its blows, and the long draw comes a count after it. The figure does not leave its rings. The rake rides its head, so the head is the part to break, and with it go the draw and the sweep.
+    // The rake lifting level is the tell for both its blows, and the long draw comes a count after it. The figure does not leave its rings. Its head carries the rake, and when the head is broken the draw and the sweep go with it.
     species "sand-raker" body="statue" doctrine="warden" bulk=2200 tags="statue guardian" mirrors-monster="Sand Raker" {
         attribute "might" 18
         attribute "agility" 6

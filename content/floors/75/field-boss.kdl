@@ -145,7 +145,7 @@ battle {
         }
     }
 
-    // The staff lifting off the Podium floor is the tell for every stroke, and the stroke that follows is the next gate: hounds with the first, a lion walking up the west ramp with the second, and husk centipedes up through the lifts in the sand where the raid stands with the last. The right arm that holds the staff is the part to break, and its staff is the key; his fall opens the Beast Gate.
+    // The staff lifting off the Podium floor is the tell for every stroke, and the stroke that follows is the next gate: hounds with the first, a lion walking up the west ramp with the second, and husk centipedes up through the lifts in the sand where the raid stands with the last. Breaking the right arm that holds the staff yields the staff; his fall opens the Beast Gate.
     species "the-marshal-of-the-pits" body="stone-giant" doctrine="warden" bulk=3600 tags="statue stone-giant boss fieldboss" {
         attribute "might" 18
         attribute "agility" 9

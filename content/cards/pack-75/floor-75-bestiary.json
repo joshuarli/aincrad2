@@ -83,7 +83,7 @@
         "defense": 0
       },
       "lore": "A tawny cat bred in the cell ring from the pits' own stock, with a ruff of scar where a mane should be, thick as leather, and a walk that has nowhere to hurry to. A chain run through a grate and then silence is the sound of it coming up its ramp.",
-      "tell": "The roar that opens the fight shakes whoever stands before it, and the spring that follows comes after the haunches gather low: a fighter who sees them go down has a breath. The ruffed head is the part to break, and when it is broken the lion has neither roar nor claws.",
+      "tell": "The roar that opens the fight shakes whoever stands before it, and the spring that follows comes after the haunches gather low: a fighter who sees them go down has a breath. Break the ruffed head and the lion has neither roar nor claws.",
       "verbs": [
         "sprang on",
         "raked",
@@ -142,7 +142,7 @@
         "boldness": 750,
         "retreat_below": 450,
         "focus": "weakest",
-        "notes": "Comes in with the pack, bites the fighter with the least left in him and runs for its kennel once it is hurt below half its life."
+        "notes": "Comes in with the pack, bites whichever fighter is nearest to falling and runs for its kennel once it is hurt below half its life."
       },
       "group_min": 3,
       "group_max": 4,
@@ -175,7 +175,7 @@
         "defense": 0
       },
       "lore": "A heavy-chested, short-faced hound bred for baiting, in an iron collar with the spikes turned outward, made to hang on a lion's flank and not be shaken off. Four collars ringing on a gate together is the sound of the pack coming out.",
-      "tell": "They come four at a time and take the fighter with the least left in him, and a hound that is hurt past half runs for its kennel. The collar rides the head, so the head is the part to break, and a hound without it has no bite.",
+      "tell": "They come three or four together and go for whichever fighter is nearest to falling, and a hound that is hurt past half runs for its kennel. The collar rides the head with the jaws, and a hound whose head is broken has no bite.",
       "verbs": [
         "bit",
         "hung on",
@@ -263,7 +263,7 @@
         "defense": 0
       },
       "lore": "A bronze figure green-black with weather and tall as a door, with a rake the length of a spear, that draws the sand of the oval into rings from the Margin to the well lids at every dawn. It does not leave its rings.",
-      "tell": "The rake lifting level is the tell for both its blows, and the long draw comes a count after it. The figure does not leave its rings. The rake rides its head, so the head is the part to break, and with it go the draw and the sweep.",
+      "tell": "The rake lifting level is the tell for both its blows, and the long draw comes a count after it. The figure does not leave its rings. Its head carries the rake, and when the head is broken the draw and the sweep go with it.",
       "verbs": [
         "drew the rake through",
         "swept",
@@ -319,7 +319,7 @@
         "boldness": 600,
         "retreat_below": 0,
         "focus": "threat",
-        "notes": "Stays on her step and pours over everyone in reach when two or more stand there; alone against one fighter she shoulders him with the jar's weight and strikes no harder than a child."
+        "notes": "Stays on her step and pours over the whole party standing there when two or more are in reach; against one fighter alone she shoulders him with the jar's weight and strikes no harder than a child."
       },
       "group_min": 1,
       "group_max": 1,
@@ -352,7 +352,7 @@
         "defense": 0
       },
       "lore": "A marble woman in a short tunic with one hand raised to steady a jar on her left shoulder, standing on the top step of the stair to the first cistern, the jar sweating and the step beneath her black with wet. She strikes no harder than a child; what she does is pour.",
-      "tell": "The jar tips slowly, and what follows is the footing: every fighter in reach is bogged and her own blows are slight. The arm that steadies the jar is the part to break, and it comes away without taking her pour from her.",
+      "tell": "The jar tips slowly, and what follows is the footing: every fighter in reach is bogged and her own blows are slight. Breaking the arm that steadies the jar takes the handle and leaves her pour.",
       "verbs": [
         "shouldered",
         "slopped over",
@@ -435,7 +435,7 @@
         "defense": 0
       },
       "lore": "A carved fighter in a niche of the Great Gate with a stone sword at its side and a stone shield on its arm, one of nine so alike that the wards tell them by the niche and not by the face. The shield comes off the niche wall with a grinding like a millstone.",
-      "tell": "The grinding of the shield is the tell, and the thrust follows it straight and level; the rim of the shield comes at the head when the sword is drawn back. The sword arm is the part to break, and the arm takes none of its blows with it.",
+      "tell": "The grinding of the shield is the tell, and the thrust follows it straight and level; the rim of the shield comes at the head when the sword is drawn back. Breaking the sword arm yields the sword and leaves its blows.",
       "verbs": [
         "thrust through",
         "struck with the rim",
@@ -614,7 +614,7 @@
         "defense": 0
       },
       "lore": "A centipede that sheds its skin in the passages of the undercroft and lies in the shed one, a pale hollow shape with the head-plate on that passes for a long bone. A true cast skin lies with its head toward the Crown.",
-      "tell": "A long pale shape across a passage with a flat plate at one end is not always a bone: the plate lifts a breath before the rise, and the bite comes up from under the boot. The head-plate rides the head, so the head is the part to break, and every bite goes with it.",
+      "tell": "A long pale shape across a passage with a flat plate at one end is not always a bone: the plate lifts a breath before the rise, and the bite comes up from under the boot. Every bite sits in the head: break the head and the plate comes away with the bites.",
       "verbs": [
         "rose under",
         "bit",
@@ -702,7 +702,7 @@
         "defense": 0
       },
       "lore": "A pitcher no bigger than a boot, red-veined, grown in a crack of the Beast Stair where the cloud-water drips, with a waxed lip that curls like a cup. It is the tower's stray, a plant of the floor above that came down in the torn cups.",
-      "tell": "The wax shines before a foot goes on it, and a foot that slips is held. The cup is the part to break, and a pitcher without it has nothing to hold with; it stays in its crack, and a party that goes round it is not touched.",
+      "tell": "Wax shines on the lip, and a foot that goes on it slips and is held. Break the cup and the pitcher has nothing to hold with; it stays in its crack, and a party that goes round it is not touched.",
       "verbs": [
         "took",
         "closed on",
@@ -787,7 +787,7 @@
           "defense": 0
         },
         "lore": "A marble keeper twice a man's height on the Podium at the head of the sand, in the long coat of a games-master, with a staff in his right hand and the left open at his side. He sets the order in which the beasts come and he never begins: he is a figure with a staff until an edge is drawn on the sand.",
-        "tell": "The staff lifting off the Podium floor is the tell for every stroke, and the stroke that follows is the next gate: hounds with the first, a lion walking up the west ramp with the second, and husk centipedes up through the lifts in the sand where the raid stands with the last. The right arm that holds the staff is the part to break, and its staff is the key; his fall opens the Beast Gate.",
+        "tell": "The staff lifting off the Podium floor is the tell for every stroke, and the stroke that follows is the next gate: hounds with the first, a lion walking up the west ramp with the second, and husk centipedes up through the lifts in the sand where the raid stands with the last. Breaking the right arm that holds the staff yields the staff; his fall opens the Beast Gate.",
         "verbs": [
           "struck the Podium over",
           "drove the butt into",
@@ -915,7 +915,7 @@
           "defense": 0
         },
         "lore": "The oldest centipede of the undercroft, as long as the arena's outer wall is high, lying in the dome of the Hypogeum Crown under the weeping roof, where the cast skins of its whole life lie in drifts like bones. It wears the husk of an old head on its own, pale as a skull, and its front legs are scythes.",
-        "tell": "The pale plates along the wall lift and settle in a line a breath before the scythes come, for the legs go under them. The pale skull is a husk it wears: it comes off when the Reaper has lost enough, and what is under it is quicker. The scythe is the part to break, and it is the key.",
+        "tell": "The pale plates along the wall lift and settle in a line a breath before the scythes come, for the legs go under them. The pale skull is a husk it wears: it comes off when the Reaper has lost enough, and what is under it is quicker. A scythe-leg broken off is the key.",
         "verbs": [
           "crossed the scythes over",
           "dragged the scythes through",
@@ -1530,7 +1530,7 @@
         "drove the sting into",
         "stabbed over the shoulder of"
       ],
-      "description": "The tail comes forward over the scorpion's own back and the sting is driven in at the throat of the nearest fighter."
+      "description": "The tail comes forward over the scorpion's own back and the sting is driven in at the neck of the nearest fighter."
     },
     {
       "card": "move",
