@@ -10,6 +10,7 @@ bob_actor=@AINCRAD_BOB_ACTOR@
 database_url=postgres://aincrad@127.0.0.1:5432/aincradbench
 data_dir="/var/lib/aincrad/$realm"
 socket_path="/run/aincrad/$realm.sock"
+postgres_data="${PGDATA:-/var/lib/postgresql/data}"
 server_log=/var/lib/aincrad/a2-server.log
 gateway_log=/var/lib/aincrad/a2-gateway.log
 gateway_pid=
@@ -18,14 +19,17 @@ proxy_pid=
 verifier_marker="$data_dir/verifier-running"
 
 mkdir -p "$data_dir" /run/aincrad
-pg_ctlcluster 15 main start
-sed -i '1i host all all 127.0.0.1/32 trust' /etc/postgresql/15/main/pg_hba.conf
-pg_ctlcluster 15 main reload
-if ! runuser -u postgres -- psql -tAc "SELECT 1 FROM pg_roles WHERE rolname='aincrad'" | grep -q 1; then
-  runuser -u postgres -- createuser --login aincrad
+mkdir -p "$postgres_data"
+chown postgres:postgres "$postgres_data"
+if [ ! -s "$postgres_data/PG_VERSION" ]; then
+  su-exec postgres initdb -D "$postgres_data" --username=postgres --encoding=UTF8 --locale=C --auth-local=trust --auth-host=trust
 fi
-if ! runuser -u postgres -- psql -tAc "SELECT 1 FROM pg_database WHERE datname='aincradbench'" | grep -q 1; then
-  runuser -u postgres -- createdb --owner=aincrad aincradbench
+su-exec postgres pg_ctl -D "$postgres_data" -o "-h 127.0.0.1 -p 5432" -l "$postgres_data/server.log" -w start
+if ! psql -h 127.0.0.1 -U postgres -tAc "SELECT 1 FROM pg_roles WHERE rolname='aincrad'" | grep -q 1; then
+  createuser -h 127.0.0.1 -U postgres --login aincrad
+fi
+if ! psql -h 127.0.0.1 -U postgres -tAc "SELECT 1 FROM pg_database WHERE datname='aincradbench'" | grep -q 1; then
+  createdb -h 127.0.0.1 -U postgres --owner=aincrad aincradbench
 fi
 
 /opt/aincrad/bin/aincrad-fixture-prepare \

@@ -1,5 +1,5 @@
-FROM debian:bookworm-slim
-RUN apt-get update && apt-get install --no-install-recommends -y bash ca-certificates libstdc++6 musl postgresql python3 util-linux && rm -rf /var/lib/apt/lists/*
+FROM postgres:18-alpine
+RUN apk add --no-cache bash ca-certificates libstdc++ python3 su-exec
 COPY artifacts/bun /usr/local/bin/bun
 COPY artifacts/opencode2 /usr/local/bin/opencode2
 COPY artifacts/sdk /opt/aincrad/sdk
