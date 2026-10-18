@@ -351,26 +351,60 @@ fn two_profiles_restart_without_duplicate_effects() {
     assert_eq!(events_status, 200);
     let initial_events = events_snapshot(events_response);
     let resume_cursor = initial_events.cursor.clone().expect("profile claim publishes a resumable event cursor");
-    let (opportunity_status, opportunity_response) = get_json(
+    let (observation_status, observation_response) = get_json(
         first_gateway.address,
-        &format!("{alice_path}/opportunities"),
+        &format!("{alice_path}/observation"),
     );
-    assert_eq!(opportunity_status, 200);
-    let (opportunity, opened, _) = first_opportunity(opportunity_response, alice.actor.0);
+    assert_eq!(observation_status, 200);
+    let (observation_position, offered_opportunities) = match observation_response.result {
+        HttpResult::Ok(BridgePayload::Observation { identity, opportunities, .. }) => (identity.position, opportunities),
+        HttpResult::Ok(payload) => panic!("expected Alice observation, got {payload:?}"),
+        HttpResult::Err(error) => panic!("Alice observation failed: {:?}: {}", error.category, error.message),
+    };
+    let opportunities_position = observation_position.clone();
+    let (opportunity, opened, alice_cutoff) = first_opportunity_fields(offered_opportunities, alice.actor.0);
     let command_path = format!("{alice_path}/commands");
     let request_id = "restart-idempotency-key";
     let sdk_driver = std::env::var_os("A2_SERVER_TEST_SDK_BUN").map(PathBuf::from);
     let sdk_result = sdk_driver.as_ref().map(|bun| {
-        run_sdk_driver(
-            bun,
-            first_gateway.address,
-            &realm,
-            "alice",
-            request_id,
-            alice.actor.0,
-            alice.generation.0,
-            None,
-        )
+        match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+            run_sdk_driver(
+                bun,
+                first_gateway.address,
+                &realm,
+                "alice",
+                request_id,
+                alice.actor.0,
+                alice.generation.0,
+                None,
+            )
+        })) {
+            Ok(output) => output,
+            Err(failure) => {
+                let message = failure
+                    .downcast_ref::<String>()
+                    .map(String::as_str)
+                    .or_else(|| failure.downcast_ref::<&str>().copied())
+                    .unwrap_or("Bun SDK live driver panicked");
+                let (writer_status, writer_stderr) = writer_process.status_after_failure();
+                let writer_health = writer_health(&database_url, &server_binary, &realm);
+                let receipt = Store::connect_nominated_build(&database_url, &server_binary)
+                    .and_then(|mut store| store.receipt(&realm, "alice", request_id))
+                    .map(|receipt| {
+                        format!(
+                            "state={:?}, normalized_order={:?}, position={:?}, reason={:?}",
+                            receipt.state, receipt.normalized_order, receipt.position, receipt.reason
+                        )
+                    })
+                    .unwrap_or_else(|error| format!("unavailable: {error}"));
+                panic!(
+                    "{message}; prepared_horizon={prepared_horizon_millis}, opened={}, cutoff={}, opportunities_position={opportunities_position}, observation_position={observation_position}, pace_elapsed_ms={}, receipt={receipt}; writer status {writer_status:?}; writer health {writer_health:?}; writer stderr: {writer_stderr}",
+                    instant_millis(&opened),
+                    instant_millis(&alice_cutoff),
+                    pace_started.elapsed().as_millis(),
+                );
+            }
+        }
     });
     let (bob_opportunity_status, bob_opportunity_response) = get_json(
         first_gateway.address,
@@ -878,8 +912,9 @@ fn live_battle_uses_current_offered_move_through_http_gateway() {
         get_json(gateway_process.address, &format!("{profile_path}/observation"));
     assert_eq!(observation_status, 200);
     let offered_observation = match observation_response.result {
-        HttpResult::Ok(BridgePayload::Observation { identity: observed, observation }) => {
+        HttpResult::Ok(BridgePayload::Observation { identity: observed, observation, opportunities }) => {
             assert_same_control_identity(&observed, &identity);
+            assert!(opportunities.iter().any(|opportunity| opportunity.actor == actor));
             observation
         }
         HttpResult::Ok(payload) => panic!("expected battle observation, got {payload:?}"),
@@ -1173,20 +1208,22 @@ fn events_snapshot(response: HttpEnvelope) -> EventsSnapshot {
 
 fn first_opportunity(response: HttpEnvelope, actor: u32) -> (u32, Value, Value) {
     match response.result {
-        HttpResult::Ok(BridgePayload::Opportunities { opportunities, .. }) => {
-            let opportunity = opportunities
-                .into_iter()
-                .find(|opportunity| opportunity.actor.0 == actor)
-                .expect("Alice has an open decision opportunity");
-            (
-                opportunity.id,
-                serde_json::to_value(opportunity.opened).unwrap(),
-                serde_json::to_value(opportunity.cutoff).unwrap(),
-            )
-        }
+        HttpResult::Ok(BridgePayload::Opportunities { opportunities, .. }) => first_opportunity_fields(opportunities, actor),
         HttpResult::Ok(payload) => panic!("expected opportunities payload, got {payload:?}"),
         HttpResult::Err(error) => panic!("opportunities request failed: {:?}: {}", error.category, error.message),
     }
+}
+
+fn first_opportunity_fields(opportunities: Vec<a2_runtime::Opportunity>, actor: u32) -> (u32, Value, Value) {
+    let opportunity = opportunities
+        .into_iter()
+        .find(|opportunity| opportunity.actor.0 == actor)
+        .expect("profile has an open decision opportunity");
+    (
+        opportunity.id,
+        serde_json::to_value(opportunity.opened).unwrap(),
+        serde_json::to_value(opportunity.cutoff).unwrap(),
+    )
 }
 
 fn instant_millis(value: &Value) -> u64 {
