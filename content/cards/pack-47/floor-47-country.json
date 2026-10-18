@@ -1,0 +1,573 @@
+{
+  "part": "floor-47-country",
+  "cards": [
+    {
+      "card": "zone",
+      "id": "the-meadow-lip",
+      "name": "The Meadow Lip",
+      "floor": 47,
+      "kind": "field",
+      "safe": false,
+      "hidden": false,
+      "level_min": 54,
+      "level_max": 55,
+      "description": "The east rim of the floor, where the meadows run on to the last yard of sand and the seed heads hang over the drop. A kerb of black slag stands ten paces inside it with a long bench of slag blocks set against the kerb, worn smooth and facing out, and the Lip-keeper's hut behind; the day wind blows in over the bench and the dawn draught pours out past it, and either takes a scent before it has gone ten paces.",
+      "connects": [
+        {
+          "to": "bluefall",
+          "minutes": 30
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "burst-pod",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 35
+        },
+        {
+          "monster": "violet-bee",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 35
+        },
+        {
+          "monster": "spider-wasp",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 30
+        }
+      ],
+      "encounters_per_hour": 3,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "bluefall",
+      "name": "Bluefall",
+      "floor": 47,
+      "kind": "water",
+      "safe": false,
+      "hidden": false,
+      "level_min": 54,
+      "level_max": 55,
+      "description": "The foot of the east rim, where the sheet from the last mill of the floor above lands in a deep cold pond and drifts inland as spray on the day wind. A dozen turf huts stand on a black drift of hammer scale beside a sluice and a catch pit where the scale settles out, with a waste gate that lets the surplus go back over the rim and the first mile of the gutter running out of the pond on its west side.",
+      "connects": [
+        {
+          "to": "the-meadow-lip",
+          "minutes": 30
+        },
+        {
+          "to": "daisy-meadows",
+          "minutes": 80
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "sword-mantis",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 35
+        },
+        {
+          "monster": "spider-wasp",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 30
+        },
+        {
+          "monster": "burst-pod",
+          "count_min": 2,
+          "count_max": 3,
+          "weight": 20
+        },
+        {
+          "monster": "midday-flower",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 15
+        }
+      ],
+      "encounters_per_hour": 3,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "daisy-meadows",
+      "name": "Daisy Meadows",
+      "floor": 47,
+      "kind": "field",
+      "safe": false,
+      "hidden": false,
+      "level_min": 54,
+      "level_max": 55,
+      "description": "The open middle of the floor, flats and long swells of red sand under sun daisies and cream daisies with dark eyes, mostly leaf and seed and orange only in the week of the bloom, with glass mats lying like spilt beads between them and old grey-pink outcrops standing through the sand like loaves. The gutter runs across it in its stone-lined bed, a hand's breadth lower every hundred paces, and the strips of hoed sand between rows of cane stakes are the only tracks.",
+      "connects": [
+        {
+          "to": "bluefall",
+          "minutes": 80
+        },
+        {
+          "to": "floria",
+          "minutes": 30
+        },
+        {
+          "to": "sample-ground",
+          "minutes": 40
+        },
+        {
+          "to": "the-bowers",
+          "minutes": 50
+        },
+        {
+          "to": "copper-hill",
+          "minutes": 40
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "midday-flower",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 30
+        },
+        {
+          "monster": "snap-lily",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 25
+        },
+        {
+          "monster": "sword-mantis",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 20
+        },
+        {
+          "monster": "violet-bee",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 25
+        }
+      ],
+      "encounters_per_hour": 3,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "copper-hill",
+      "name": "Copper Hill",
+      "floor": 47,
+      "kind": "mountain",
+      "safe": false,
+      "hidden": false,
+      "level_min": 54,
+      "level_max": 55,
+      "description": "The long low hill south of the meadows, green-black where the rock is rotten with copper, with the spoil of its diggings run down the slope in fans and Copperbed on its shoulder. Ring lizards lie on the warm scree, the bloom bats roost in a cleft of its north face, and the flower that shows the vein grows on the green spoil.",
+      "connects": [
+        {
+          "to": "copperbed",
+          "minutes": 20
+        },
+        {
+          "to": "daisy-meadows",
+          "minutes": 40
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "ring-lizard",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 40
+        },
+        {
+          "monster": "spider-wasp",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 25
+        },
+        {
+          "monster": "bloom-bat",
+          "count_min": 2,
+          "count_max": 3,
+          "weight": 20
+        },
+        {
+          "monster": "midday-flower",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 15
+        }
+      ],
+      "encounters_per_hour": 3,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "sample-ground",
+      "name": "The Sample Ground",
+      "floor": 47,
+      "kind": "field",
+      "safe": false,
+      "hidden": false,
+      "level_min": 54,
+      "level_max": 55,
+      "description": "Level sand a mile north-west of Floria that the first branch of the gutter once watered, laid out as forty-six narrow beds in a line along a walk, each a body long and a body wide and kerbed with the same grey pebbles, with a different plant in every bed and the soil of each its own. A stone of its own kind stands at each of the four corners of the whole, red sandstone, grey granite, black basalt and pale limestone, none worked and none from this floor, and one family keeps the ground.",
+      "connects": [
+        {
+          "to": "floria",
+          "minutes": 25
+        },
+        {
+          "to": "daisy-meadows",
+          "minutes": 40
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "pitcher-bloom",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 30
+        },
+        {
+          "monster": "snap-lily",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 20
+        },
+        {
+          "monster": "sword-mantis",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 25
+        },
+        {
+          "monster": "bloom-bat",
+          "count_min": 2,
+          "count_max": 4,
+          "weight": 25
+        }
+      ],
+      "encounters_per_hour": 3,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "the-bowers",
+      "name": "The Bowers",
+      "floor": 47,
+      "kind": "forest",
+      "safe": false,
+      "hidden": false,
+      "level_min": 54,
+      "level_max": 55,
+      "description": "The dim round the Pool, a forest of dead grey stalks, ridged and corky and thick as trees, with their broken heads standing as dry cups against the roof and a quarter-mile ring of green-brown water walled with cane at the middle. The great flowers that eat grow in the dim, each taking what the next leaves, so that there is almost no ground between them that is safe: the Corpse Blooms hold the east bank, the Pool Pitcher the south shore under the Stem, and the cane is thickest on the west bank, where the cutters work.",
+      "connects": [
+        {
+          "to": "daisy-meadows",
+          "minutes": 50
+        },
+        {
+          "to": "floria",
+          "minutes": 70
+        },
+        {
+          "to": "the-foot",
+          "minutes": 20
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "corpse-bloom",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 30
+        },
+        {
+          "monster": "pitcher-bloom",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 25
+        },
+        {
+          "monster": "snap-lily",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 20
+        },
+        {
+          "monster": "violet-bee",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 25
+        }
+      ],
+      "encounters_per_hour": 3,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "the-petal-bowl",
+      "name": "The Petal Bowl",
+      "floor": 47,
+      "kind": "boss-room",
+      "safe": false,
+      "hidden": false,
+      "level_min": 55,
+      "level_max": 55,
+      "description": "The bowl at the top of the Stem, a wide floor of black soil and rotted petal under a ring of broken stalk, open to the roof, where a bloom as wide as a threshing floor lies on its vines. The draught that sweeps the floor of the bowl blows all one way, toward a gap in the roof where the stair goes on.",
+      "connects": [],
+      "encounters": [],
+      "encounters_per_hour": 0,
+      "inn_price": null
+    },
+    {
+      "card": "weapon",
+      "id": "diggers-pick-hammer",
+      "name": "Digger's Pick Hammer",
+      "type": "war-pick",
+      "floor": 47,
+      "rarity": "common",
+      "power": 11,
+      "channel": "pierce",
+      "accuracy": 1,
+      "penetration": 230,
+      "durability": 360,
+      "encumbrance": 6,
+      "upgrade_cap": 5,
+      "buy_price": 72000,
+      "sell_price": 24000,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "floria-smith"
+        }
+      ],
+      "flavor": "A pick hammer of Copperbed copper edged at the point with a sliver of Holdweir steel, since copper by itself takes no edge, the haft cut from pool cane and bound with dyed cord; the diggers carry it in a loop on the belt and use it on the face of the seam and on whatever comes at them."
+    },
+    {
+      "card": "weapon",
+      "id": "flower-knife",
+      "name": "Flower-Knife",
+      "type": "knife",
+      "floor": 47,
+      "rarity": "common",
+      "power": 11,
+      "channel": "slash",
+      "accuracy": 4,
+      "penetration": 110,
+      "durability": 350,
+      "encumbrance": 2,
+      "upgrade_cap": 5,
+      "buy_price": 63000,
+      "sell_price": 21000,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "floria-smith"
+        }
+      ],
+      "flavor": "A short blade of Copperbed copper with a steel sliver set in the edge, that the pickers use to cut a stalk at midnight by a shaded lantern, with a grip of cane wound in strips of petal-stained hide; it is kept sharp for the stalks and does not mind the other work."
+    },
+    {
+      "card": "weapon",
+      "id": "copper-headed-cane-lance",
+      "name": "Copper-Headed Cane Lance",
+      "type": "spear",
+      "floor": 47,
+      "rarity": "common",
+      "power": 11,
+      "channel": "pierce",
+      "accuracy": 1,
+      "penetration": 150,
+      "durability": 360,
+      "encumbrance": 5,
+      "upgrade_cap": 5,
+      "buy_price": 67200,
+      "sell_price": 22400,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "floria-smith"
+        }
+      ],
+      "flavor": "A lance of pool cane twice a man's height, jointed like a reed, with a leaf-shaped head of Copperbed copper pinned on at the top; it reaches over the lip of a pitcher and keeps its holder out of the hold of a lily."
+    },
+    {
+      "card": "weapon",
+      "id": "hooked-cane-pole",
+      "name": "Hooked Cane Pole",
+      "type": "billhook",
+      "floor": 47,
+      "rarity": "common",
+      "power": 11,
+      "channel": "slash",
+      "accuracy": 0,
+      "penetration": 130,
+      "durability": 362,
+      "encumbrance": 5,
+      "upgrade_cap": 5,
+      "buy_price": 65100,
+      "sell_price": 21700,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "floria-smith"
+        }
+      ],
+      "flavor": "A long pole of pool cane with a copper hook lashed on at the end, made for dragging down a corpse bloom's petals from upwind of the smell, and used afterwards on whatever is nearer than the flower."
+    },
+    {
+      "card": "weapon",
+      "id": "coppersmiths-hammer",
+      "name": "Coppersmith's Hammer",
+      "type": "hammer",
+      "floor": 47,
+      "rarity": "common",
+      "power": 11,
+      "channel": "blunt",
+      "accuracy": 0,
+      "penetration": 120,
+      "durability": 368,
+      "encumbrance": 6,
+      "upgrade_cap": 5,
+      "buy_price": 69000,
+      "sell_price": 23000,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "floria-smith"
+        }
+      ],
+      "flavor": "The broad-faced hammer the still-makers of Lindarth use to beat a pot out of Copperbed cake, the head cast of the same copper and the haft of cane worn dark at the grip, that rings on a bone and dents a shell without marking it."
+    },
+    {
+      "card": "weapon",
+      "id": "lindarth-sword",
+      "name": "Lindarth Sword",
+      "type": "sword",
+      "floor": 47,
+      "rarity": "common",
+      "power": 11,
+      "channel": "slash",
+      "accuracy": 3,
+      "penetration": 180,
+      "durability": 372,
+      "encumbrance": 5,
+      "upgrade_cap": 5,
+      "buy_price": 78000,
+      "sell_price": 26000,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "floria-smith"
+        }
+      ],
+      "flavor": "One of the swords that come up the stair from Lindarth and are scarce here, a straight blade of steel with a guard of Copperbed copper, that the smith keeps on the wall behind the counter and sells to whoever can pay for the steel in it."
+    },
+    {
+      "card": "weapon",
+      "id": "copper-shod-cane-staff",
+      "name": "Copper-Shod Cane Staff",
+      "type": "staff",
+      "floor": 47,
+      "rarity": "common",
+      "power": 11,
+      "channel": "blunt",
+      "accuracy": 2,
+      "penetration": 70,
+      "durability": 350,
+      "encumbrance": 6,
+      "upgrade_cap": 5,
+      "buy_price": 64200,
+      "sell_price": 21400,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "floria-smith"
+        }
+      ],
+      "flavor": "A pole of pool cane cut to the height of the one who will carry it and shod at the foot with a ring of Copperbed copper, that the cutters plant in the sand to cross a soft place and swing at whatever rises out of one."
+    },
+    {
+      "card": "weapon",
+      "id": "pod-headed-vine-flail",
+      "name": "Pod-Headed Vine Flail",
+      "type": "flail",
+      "floor": 47,
+      "rarity": "rare",
+      "power": 12,
+      "channel": "blunt",
+      "accuracy": 1,
+      "penetration": 220,
+      "durability": 378,
+      "encumbrance": 7,
+      "upgrade_cap": 5,
+      "buy_price": null,
+      "sell_price": 104100,
+      "sources": [
+        {
+          "how": "boss-reward",
+          "from": "mother-nepent"
+        }
+      ],
+      "flavor": "A flail on a handle of pool cane with a chain of Mother Nepent's own vine twisted into a cord, and at the end of it the dried head of one of her seed pods, hard as wood and the size of a fist, that comes round on the cord with the weight of the vine behind it."
+    },
+    {
+      "card": "armor",
+      "id": "vat-dyed-buck-gloves",
+      "name": "Vat-Dyed Buck Gloves",
+      "floor": 47,
+      "rarity": "common",
+      "slot": "arms",
+      "class": "hide",
+      "protection": {
+        "slash": 5,
+        "pierce": 4,
+        "blunt": 5,
+        "fire": 0
+      },
+      "coverage": 780,
+      "encumbrance": 4,
+      "durability": 400,
+      "buy_price": 252000,
+      "sell_price": 84000,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "floria-armorer"
+        }
+      ],
+      "flavor": "Gloves cut from buck hide and dyed in whatever the vat of the week held, so that a Floria glove is violet one season and yellow the next, with a cuff laced up the forearm in dyed cord that turns a bite and a blade."
+    },
+    {
+      "card": "armor",
+      "id": "hare-hide-chaps",
+      "name": "Hare-Hide Chaps",
+      "floor": 47,
+      "rarity": "common",
+      "slot": "legs",
+      "class": "leather",
+      "protection": {
+        "slash": 5,
+        "pierce": 5,
+        "blunt": 5,
+        "fire": 1
+      },
+      "coverage": 800,
+      "encumbrance": 5,
+      "durability": 396,
+      "buy_price": 270000,
+      "sell_price": 90000,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "floria-armorer"
+        }
+      ],
+      "flavor": "Chaps of hare hide tanned soft and sewn in two layers, with a band of dyed cord at the knee and the hem stained to the colour of the last vat, that the pickers wear for the low flowers and the wasps that hunt along the ground."
+    }
+  ]
+}
