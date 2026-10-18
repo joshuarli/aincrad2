@@ -512,6 +512,7 @@ impl World {
         else if safe {for &member in &members {self.expedition_home(member);}}
         for member in &members {
             #[cfg(feature = "memory-audit")] crate::memory::capture(self);
+            if let Some(prior)=self.players[member.index()].activity.clone() {self.episode_ended(*member,&prior,EpisodeEnd::Interrupted,None);}
             let p=&mut self.players[member.index()];p.wake_gen=p.wake_gen.checked_add(1).expect("wake generations exhausted");p.episode_damage=0;p.episode_remedies=0;p.making.taken.clear();p.activity=Some(Activity {id:episode,action:action.clone(),started:self.time,ends,attribution:Default::default(),expedition:p.expedition});}
         for &member in &members {self.begin_shift(member,&action,duration);}
         for &member in &members {self.tuning_episode_started(member);}
@@ -587,7 +588,7 @@ impl World {
             self.rest(&[id],elapsed);self.slept(&[id],elapsed);
             if matches!(activity.action,Action::RestToHeal {..}) {self.convalesce(id,elapsed);}
         }
-        self.tuning_current_episode_ended(id,EpisodeEnd::Interrupted);
+        self.current_episode_ended(id,EpisodeEnd::Interrupted);
         self.players[id.index()].activity=None;
         self.players[id.index()].wake_gen=self.players[id.index()].wake_gen.checked_add(1).expect("wake generation fits");
         self.decision_queue.retain(|player|*player!=id);
@@ -745,10 +746,10 @@ impl World {
             let learned=p.beliefs.iter().filter(|b|{while held.next_if(|(key,_)|*key<b.key).is_some() {} held.peek().is_none_or(|&&(key,value)|(key,value)!=(b.key,b.value))}).map(|b|self.belief_status(b)).collect();
             let outcome=ActionOutcome {action:activity.action.clone(),minutes:reported_minutes,encounters_won:wins,damage_taken:p.episode_damage,remedies_used:p.episode_remedies,col:i32::try_from(i64::from(p.wallet)-i64::from(prior.col)-i64::from(fare)).expect("wallet difference fits"),xp:u32::try_from(total_after.checked_sub(total_before).expect("XP cannot decrease")).expect("episode XP fits"),loot,learned,events:self.chronicle[usize::try_from(prior.event_start).expect("chronicle fits")..].iter().filter(|event|self.event_known(event,member)&&!self.truth_diagnostic(event.kind)).map(|event|self.content.chronicle_kinds[event.kind.index()].name.clone()).collect()};
             #[cfg(feature = "memory-audit")] crate::memory::capture(self);
-            self.tuning_current_episode_ended(member,EpisodeEnd::Completed);
+            self.players[member.index()].last_outcome=Some(outcome.clone());
+            self.episode_ended(member,&activity,EpisodeEnd::Completed,Some(outcome));
             self.players[member.index()].activity=None;self.tuning_activity_state(member);self.tuning_nerve_state(member);
             #[cfg(feature = "memory-audit")] crate::memory::capture(self);
-            self.players[member.index()].last_outcome=Some(outcome);
         }
         let mut survivors:Vec<_>=members.into_iter().filter(|id|self.players[id.index()].is_alive()).collect();if let Some(party)=self.players[id.index()].party{survivors.extend(self.activate_party_joins(party));survivors.sort();survivors.dedup();}
         if let Some(party)=self.players[id.index()].party{let living:Vec<_>=self.parties[party.index()].members.iter().copied().filter(|p|self.players[p.index()].is_alive()).collect();

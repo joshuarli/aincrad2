@@ -169,7 +169,7 @@ impl World {
             let participating=person.romance.episode==Some(id)||person.activity.as_ref().is_some_and(|activity|matches!(activity.action,Action::Relationship {commitment} if commitment==id));
             if !participating {continue;}
             if person.romance.episode==Some(id) {person.romance.episode=None;}
-            if person.activity.as_ref().is_some_and(|activity|matches!(activity.action,Action::Relationship {commitment} if commitment==id)) {let activity=person.activity.as_ref().expect("shared activity").clone();crate::cognition_metrics::record_episode(&mut person.cognition,&activity,self.time,&person.mind,&self.content);self.tuning_current_episode_ended(player,end);self.players[player.index()].activity=None;self.tuning_activity_state(player);}
+            if person.activity.as_ref().is_some_and(|activity|matches!(activity.action,Action::Relationship {commitment} if commitment==id)) {let activity=person.activity.as_ref().expect("shared activity").clone();crate::cognition_metrics::record_episode(&mut person.cognition,&activity,self.time,&person.mind,&self.content);let evidence=self.players[player.index()].last_outcome.clone();self.episode_ended(player,&activity,end,evidence);self.players[player.index()].activity=None;self.tuning_activity_state(player);}
             let person=&mut self.players[player.index()];person.wake_gen=person.wake_gen.checked_add(1).expect("wake generation fits");
             if person.is_alive() {let generation=person.wake_gen;self.schedule(self.time,EventKind::Wake {player,generation});}
         }

@@ -13,7 +13,7 @@ use serde::{Deserialize, Serialize};
 use crate::rng::{stream,RngTag};
 pub use crate::state::*;
 
-pub const SAVE_FORMAT:u32=77;
+pub const SAVE_FORMAT:u32=78;
 /// The chronicle value of a thing changing hands, which says where it went: to someone
 /// (the event then names them and, after them, whoever it left), to the ground of a
 /// place, out of the world, or into a home as one of its furnishings. In the last three
@@ -40,6 +40,8 @@ pub struct World {
     pub work:crate::bridge::work::Work,
     pub active_encounters:Vec<crate::encounters::ActiveEncounter>,
     pub live_episodes:Vec<crate::encounters::EpisodeContinuation>,
+    pub episode_transitions:Vec<crate::lifecycle::EpisodeTransition>,
+    pub lifecycle_capture:bool,
     pub live_encounters:bool, pub battle_tick_millis:u16,
     /// The same-minute decision guard persists across bounded scheduler yields.
     pub scheduler_minute:SimTime, pub scheduler_decided:u32,
@@ -184,7 +186,7 @@ impl World {
     }
     fn with_shared(content:Arc<Content>,battle:Arc<BattlePack>,seed:u64,given:&[(PlayerId,crate::sheet::Sheet)])->Self {
         validate_content_functions(&content).expect("compiled content references an unavailable function");
-        let mut world=Self {active_encounters:Vec::new(),live_episodes:Vec::new(),live_encounters:false,battle_tick_millis:content.world_physics.battle_tick_millis,scheduler_minute:SimTime::ZERO,scheduler_decided:0,scheduler_watched:Vec::new(),wallet_debits:vec![0;usize::from(content.population.count)],external_consent:vec![None;usize::from(content.population.count)],encounter_owners:vec![None;usize::from(content.population.count)],encounter_boundaries:Vec::new(),crimes:Default::default(),violence:Default::default(), seed,content_fp:content.fingerprint(),battle_fp:battle.fingerprint(),battle:battle.clone(),telling:Arc::default(),links:crate::bridge::Links::new(&content,&battle),time:SimTime::ZERO,seq:0,
+        let mut world=Self {active_encounters:Vec::new(),live_episodes:Vec::new(),episode_transitions:Vec::new(),lifecycle_capture:false,live_encounters:false,battle_tick_millis:content.world_physics.battle_tick_millis,scheduler_minute:SimTime::ZERO,scheduler_decided:0,scheduler_watched:Vec::new(),wallet_debits:vec![0;usize::from(content.population.count)],external_consent:vec![None;usize::from(content.population.count)],encounter_owners:vec![None;usize::from(content.population.count)],encounter_boundaries:Vec::new(),crimes:Default::default(),violence:Default::default(), seed,content_fp:content.fingerprint(),battle_fp:battle.fingerprint(),battle:battle.clone(),telling:Arc::default(),links:crate::bridge::Links::new(&content,&battle),time:SimTime::ZERO,seq:0,
             players:Vec::new(),items:Vec::new(),groups:Vec::new(),parties:Vec::new(),raids:Vec::new(),standing:CommitmentHistory::default(),marriages:Vec::new(),
             locations:content.locations.iter().map(|l|LocationState {pool:l.spawn_pool,replenished:SimTime::ZERO,discovered:!l.hidden}).collect(),
             bosses:content.bosses.iter().map(|b|BossState {life:a2_battle::LifeState::Active,blood:None,stabilized_ticks:0,contribution:Vec::new(),origins:Vec::new(),next_injury:0,injured_at:SimTime::ZERO,guards:Vec::new(),killer:None,equipment_kept:false,injuries:Vec::new(),gear:Vec::new(),extracted:Vec::new(),hp:b.phases.iter().map(|p|p.hp).sum(),phase:0,engaged_by:None,attempts:0,fallen:None}).collect(),floors:Self::first_floors(&content),
@@ -273,6 +275,21 @@ impl World {
     pub fn goal_events(&self)->&[[Option<(GoalKindId,EventId)>;3]] {&self.goal_events}
     pub fn career_events(&self)->&[Option<EventId>] {&self.career_events}
     pub fn wedding_events(&self)->&[EventId] {&self.wedding_events}
+    pub fn enable_lifecycle_capture(&mut self) {self.lifecycle_capture=true;}
+    pub fn take_episode_transitions(&mut self)->Vec<crate::lifecycle::EpisodeTransition> {std::mem::take(&mut self.episode_transitions)}
+    pub(crate) fn episode_ended(&mut self,player:PlayerId,activity:&crate::state::Activity,end:crate::tuning_trace::EpisodeEnd,evidence:Option<a2_protocol::ActionOutcome>) {
+        let outcome=match end {
+            crate::tuning_trace::EpisodeEnd::Completed=>Some(crate::lifecycle::EpisodeTransitionOutcome::Completed {evidence:evidence.expect("completed activity carries its resolver evidence")}),
+            crate::tuning_trace::EpisodeEnd::Interrupted=>Some(crate::lifecycle::EpisodeTransitionOutcome::Interrupted),
+            crate::tuning_trace::EpisodeEnd::Death=>Some(crate::lifecycle::EpisodeTransitionOutcome::Death),
+            crate::tuning_trace::EpisodeEnd::Censored=>None,
+        };
+        if self.lifecycle_capture&&let Some(outcome)=outcome {self.episode_transitions.push(crate::lifecycle::EpisodeTransition {player,episode:activity.id,outcome});}
+        self.tuning_episode_ended(player,activity,end);
+    }
+    pub(crate) fn current_episode_ended(&mut self,player:PlayerId,end:crate::tuning_trace::EpisodeEnd) {
+        if let Some(activity)=self.players[player.index()].activity.clone() {self.episode_ended(player,&activity,end,None);}
+    }
     pub fn hash(&self)->[u8;32] { *blake3::hash(&self.snapshot()).as_bytes() }
     pub fn snapshot(&self)->Vec<u8> {let mut bytes=Vec::from(SNAPSHOT_MAGIC);bytes.extend_from_slice(&SAVE_FORMAT.to_le_bytes());postcard::to_extend(self,bytes).expect("world serialization cannot fail") }
     pub fn restore(content:&Content,battle:&BattlePack,bytes:&[u8])->Result<Self,String> {validate_content_functions(content)?;let header=bytes.get(..8).ok_or("truncated snapshot header")?;if header[..4]!=SNAPSHOT_MAGIC{return Err("not a simulation snapshot".into());}let version=u32::from_le_bytes(header[4..8].try_into().expect("four bytes"));if version!=SAVE_FORMAT{return Err(format!("snapshot format {version}, expected {SAVE_FORMAT}"));}let world:Self=postcard::from_bytes(&bytes[8..]).map_err(|e|e.to_string())?;Self::restore_bound(content,battle,world)}
@@ -292,6 +309,7 @@ impl World {
             waiting.view.validate(&world.battle).map_err(|error|format!("pending battle view: {error}"))?;
         }
         if world.wallet_debits.len()!=world.players.len()||world.external_consent.len()!=world.players.len() {return Err("resolver debit cardinality differs".into());}
+        if world.episode_transitions.iter().any(|transition|transition.player.index()>=world.players.len()) {return Err("episode transition actor identity violated".into());}
         if world.scheduler_minute>world.time||world.scheduler_decided as usize>DECISIONS_A_MINUTE_EACH*world.players.len().max(1)||world.scheduler_watched.iter().any(|(actor,_)|actor.index()>=world.players.len()) {return Err("bounded scheduler guard violated".into());}
         world.validate_invariants()?;world.validate_live_encounters()?;
         // Readers of a restored world ask after open commitments; list them once, not per question.

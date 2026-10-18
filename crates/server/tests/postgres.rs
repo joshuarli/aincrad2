@@ -35,10 +35,10 @@ fn durable_dedupe_conflicts_receipts_outbox_replay_and_revoke() {
     assert_eq!(ingress.submit(&realm,"alice","request1",&differently_spaced).unwrap().state,ReceiptState::Received);
     assert!(ingress.submit(&realm,"alice","request1",&command(11,generation,u32::MAX)).unwrap_err().contains("conflict"));
     writer.advance(SimInstant::ZERO).unwrap();
-    assert_eq!(ingress.receipt(&realm,"alice","request1").unwrap().state,ReceiptState::Accepted);
+    let accepted=ingress.receipt(&realm,"alice","request1").unwrap();assert_eq!(accepted.state,ReceiptState::Accepted);assert_eq!(accepted.normalized_order,Some(2));
     writer.control("alice",PlayerId(0),false).unwrap();
     writer.advance(SimTime(10).into()).unwrap();
-    assert_eq!(ingress.receipt(&realm,"alice","request1").unwrap().state,ReceiptState::Rejected);
+    let rejected=ingress.receipt(&realm,"alice","request1").unwrap();assert_eq!(rejected.state,ReceiptState::Rejected);assert_eq!(rejected.normalized_order,Some(2));
     let digest=writer.digest().unwrap();let position=writer.position();
     drop(writer);
     let recovered=RealmWriter::take_over(Store::connect_nominated_build(&url,std::path::Path::new(env!("CARGO_BIN_EXE_a2-server"))).unwrap(),&realm).unwrap();

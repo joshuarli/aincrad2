@@ -54,7 +54,7 @@ pub fn capture(world: &World) {
 /// library node layout described below; native and WebAssembly sizes differ.
 pub fn state_allocation_bound(world: &World) -> u64 {
     let World {
-        active_encounters, live_episodes, live_encounters: _, battle_tick_millis: _,
+        active_encounters, live_episodes, episode_transitions, lifecycle_capture: _, live_encounters: _, battle_tick_millis: _,
         scheduler_minute: _, scheduler_decided: _, scheduler_watched, wallet_debits,
         external_consent, encounter_owners, encounter_boundaries,
         crimes, violence,
@@ -69,6 +69,7 @@ pub fn state_allocation_bound(world: &World) -> u64 {
         + table(active_encounters, encounter_backing)
         + table(live_episodes, |episode| activity_backing(&episode.activity) + vec_backing(&episode.members) + vec_backing(&episode.encounters)
             + table(&episode.before, |before| vec_backing(&before.inventory) + vec_backing(&before.beliefs)))
+        + table(episode_transitions, |transition| match &transition.outcome {crate::lifecycle::EpisodeTransitionOutcome::Completed {evidence}=>outcome_backing(evidence),_=>0})
         + table(scheduler_watched, |(_,turn)| turn.as_ref().map_or(0,turn_backing))
         + vec_backing(wallet_debits)
         + vec_backing(encounter_owners) + vec_backing(encounter_boundaries)

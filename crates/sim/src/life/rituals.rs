@@ -20,7 +20,7 @@ impl World {
         if with==id||!self.players[with.index()].is_alive()||!self.players[with.index()].activity.as_ref().is_some_and(|held|held.id==activity.id) {return;}
         let location=self.players[with.index()].body.location;
         self.record(Receipt::PicnicSpoiled {host:id,companion:with,moment,food},location);
-        self.tuning_current_episode_ended(with,crate::tuning_trace::EpisodeEnd::Interrupted);
+        self.current_episode_ended(with,crate::tuning_trace::EpisodeEnd::Interrupted);
         self.players[with.index()].activity=None;
         self.players[with.index()].wake_gen=self.players[with.index()].wake_gen.checked_add(1).expect("wake generation fits");
         self.tuning_activity_state(with);

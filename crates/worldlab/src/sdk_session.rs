@@ -25,6 +25,7 @@ struct Request {
 enum Operation {
     Observe { actor: PlayerId },
     Opportunities { actor: PlayerId },
+    LifecycleEvents { actor: PlayerId, after: u32, limit: u32 },
     SubmitInput { at: SimInstant, input: SessionInput },
     Advance { through: SimInstant, budget: u32 },
     Checkpoint {},
@@ -81,6 +82,9 @@ struct Response {
 enum ResponseResult {
     Observation(a2_protocol::Observation),
     Opportunities(Vec<a2_runtime::Opportunity>),
+    LifecycleEvents(a2_protocol::LifecyclePage),
+    HistoryUnavailable { after: u32, oldest_sequence: u32 },
+    FutureCursor { after: u32, latest_sequence: u32 },
     Input(NormalizedInput),
     Advance(a2_runtime::AdvanceResult),
     Checkpoint(String),
@@ -281,6 +285,13 @@ fn run_io<R: Read, W: Write>(session: &mut GameSession, release: &LoadedRelease,
                     (Some(identity), ResponseResult::Opportunities(opportunities), false)
                 }
                 None => (None, ResponseResult::Error(SessionError::invalid("unknown actor")), false),
+            },
+            Operation::LifecycleEvents { actor, after, limit } => match session.lifecycle_events(actor, after, limit) {
+                Ok(page) => (identity(session, actor, None), ResponseResult::LifecycleEvents(page), false),
+                Err(a2_protocol::LifecycleHistoryError::HistoryUnavailable { after, oldest_sequence }) => (identity(session, actor, None),ResponseResult::HistoryUnavailable {after,oldest_sequence},false),
+                Err(a2_protocol::LifecycleHistoryError::FutureCursor { after, latest_sequence }) => (identity(session, actor, None),ResponseResult::FutureCursor {after,latest_sequence},false),
+                Err(a2_protocol::LifecycleHistoryError::UnknownActor { .. }) => (identity(session, actor, None),ResponseResult::Error(SessionError::invalid("unknown actor")),false),
+                Err(a2_protocol::LifecycleHistoryError::InvalidLimit { .. }) => (identity(session, actor, None),ResponseResult::Error(SessionError::invalid(format!("lifecycle history limit must be 1..={}",a2_protocol::MAX_EVENT_PAGE))),false),
             },
             Operation::SubmitInput { at, input } => {
                 let actor = input_actor(&input);
@@ -521,9 +532,9 @@ mod tests {
     #[test]
     fn ndjson_frames_accept_split_utf8_and_multiple_requests() {
         let bytes = concat!(
-            "{\"protocol\":43,\"operation\":{\"restore\":{\"checkpoint\":\"",
+            "{\"protocol\":44,\"operation\":{\"restore\":{\"checkpoint\":\"",
             "界",
-            "\"}}}\n{\"protocol\":43,\"operation\":{\"close\":{}}}\n"
+            "\"}}}\n{\"protocol\":44,\"operation\":{\"close\":{}}}\n"
         ).as_bytes().to_vec();
         let mut reader = BufReader::with_capacity(3, Chunked { bytes: Cursor::new(bytes), chunk: 2 });
         let first = read_frame(&mut reader, MAX_FRAME_BYTES).unwrap().unwrap();
@@ -537,7 +548,7 @@ mod tests {
 
     #[test]
     fn ndjson_frames_reject_truncated_and_oversized_input() {
-        let mut truncated = Cursor::new(b"{\"protocol\":43}".to_vec());
+        let mut truncated = Cursor::new(b"{\"protocol\":44}".to_vec());
         assert_eq!(read_frame(&mut truncated, 32).unwrap_err().kind(), io::ErrorKind::UnexpectedEof);
         let mut oversized = Cursor::new(b"12345\n".to_vec());
         assert_eq!(read_frame(&mut oversized, 4).unwrap_err().kind(), io::ErrorKind::InvalidData);
@@ -698,6 +709,14 @@ mod tests {
         let outcomes = response["result"]["advance"]["outcomes"].as_array().unwrap();
         assert!(outcomes.iter().any(|outcome| outcome["order"] == battle_input.order && outcome["stage"] == "applied"));
         assert!(attack_input.order < battle_input.order);
+        let response = exchange(&mut client, &mut responses, Operation::LifecycleEvents { actor, after: 0, limit: a2_protocol::MAX_EVENT_PAGE });
+        let page: a2_protocol::LifecyclePage = serde_json::from_value(response["result"]["lifecycle-events"].clone()).unwrap();
+        assert!(page.events.iter().any(|event| event.normalized_order == attack_input.order));
+        let battle_event=page.events.iter().find(|event|event.normalized_order==battle_input.order).unwrap();
+        assert!(matches!(battle_event.outcome,a2_protocol::LifecycleOutcome::Immediate {episode:Some(_),..}));
+        let response = exchange(&mut client, &mut responses, Operation::LifecycleEvents { actor, after: u32::MAX, limit: a2_protocol::MAX_EVENT_PAGE });
+        assert_eq!(response["result"]["future-cursor"]["after"], u32::MAX);
+        assert_eq!(response["result"]["future-cursor"]["latest_sequence"], page.next_sequence);
         let response = exchange(&mut client, &mut responses, Operation::Close {});
         assert_eq!(response["result"]["closed"], true);
         let closed_at: SimInstant = serde_json::from_value(response["now"].clone()).unwrap();

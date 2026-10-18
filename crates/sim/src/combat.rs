@@ -584,7 +584,7 @@ impl World {
         let fame_before=self.held_fame(id);
         self.players[id.index()].fighting.life=Some(a2_battle::LifeState::Dead);self.players[id.index()].fighting.stabilized_ticks=0;self.players[id.index()].life=Life::Dead {at:self.time,event};self.update_held_fame(id,fame_before);self.death_romance(id);self.tuning_nerve_state(id);
         #[cfg(feature = "memory-audit")] crate::memory::capture(self);
-        self.tuning_current_episode_ended(id,EpisodeEnd::Death);
+        self.current_episode_ended(id,EpisodeEnd::Death);
         self.cancel_picnic_on_death(id);
         self.players[id.index()].activity=None;self.tuning_activity_state(id);
         self.players[id.index()].wake_gen=self.players[id.index()].wake_gen.checked_add(1).expect("wake generation fits");

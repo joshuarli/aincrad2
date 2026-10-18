@@ -3,7 +3,7 @@
 use std::collections::BTreeMap;
 use std::path::Path;
 use a2_base::ids::PlayerId;
-use a2_protocol::{Observation, Turn, TurnReport};
+use a2_protocol::{LifecycleEvent, Observation, Turn, TurnReport};
 use a2_release::{Digest, EngineDescriptor, LoadedRelease};
 use a2_runtime::{AuthorityGeneration, GameSession, NormalizedInput, SessionInput, SimInstant, StandingPlan};
 use pg::{Client, Row, Transaction};
@@ -18,7 +18,7 @@ pub const MAX_PENDING: i64 = 1024;
 pub const MAX_BATCH: i64 = 64;
 pub const MAX_OUTBOX_PENDING: i64 = 4096;
 pub const MAX_WORK: u32 = 4096;
-pub const MAX_EVENT_PAGE: u32 = 64;
+pub use a2_protocol::MAX_EVENT_PAGE;
 pub const MAX_DATABASE_WAIT_MILLIS:u64=5000;
 /// A database connection that neither accepts nor sends bytes for this long while a
 /// reply is due is treated as lost. It exceeds the statement and lock timeouts so a slow
@@ -47,7 +47,7 @@ impl ReceiptState {
     fn parse(value: &str) -> Result<Self> { match value { "received"=>Ok(Self::Received), "accepted"=>Ok(Self::Accepted), "applied"=>Ok(Self::Applied), "rejected"=>Ok(Self::Rejected), "superseded"=>Ok(Self::Superseded), "expired"=>Ok(Self::Expired), _=>Err(format!("invalid durable receipt state {value}")) } }
 }
 #[derive(Clone, Debug, Serialize, Deserialize)]
-pub struct Receipt { pub request_id: String, pub state: ReceiptState, pub position: Option<String>, pub reason: Option<String>, pub result:Option<TurnReport> }
+pub struct Receipt { pub request_id: String, pub state: ReceiptState, pub normalized_order:Option<u32>, pub position: Option<String>, pub reason: Option<String>, pub result:Option<TurnReport> }
 #[derive(Clone, Debug, Serialize)]
 pub struct Health { pub realm: String, pub epoch: String, pub position: String, pub horizon: SimInstant, pub mode: String, pub pending: i64, pub unpublished: i64 }
 #[derive(Clone, Debug, Serialize, Deserialize)]
@@ -57,6 +57,7 @@ pub struct Event { pub id: String, pub payload: PublicationPayload }
 pub enum PublicationPayload {
     Receipt(Receipt),
     ProjectionRef {actor:PlayerId,generation:AuthorityGeneration,position:String,release:Digest},
+    Lifecycle(LifecycleEvent),
 }
 #[derive(PartialEq,Eq)]
 struct Projection {principal:String,generation:AuthorityGeneration,observation:Observation}
@@ -67,9 +68,6 @@ pub struct ControllerProfile {pub profile:String,pub actor:PlayerId,pub generati
 
 pub struct Store { client: Client, build_id:String, build_path:String }
 impl Store {
-    /// The connection authenticates by PostgreSQL trust only, so the database must
-    /// accept local connections without a password; transports supply an
-    /// authenticated principal, never one copied from a game payload.
     pub fn connect(url: &str) -> Result<Self> {
         Self::connect_nominated_build(url,&std::env::current_exe().map_err(|error|error.to_string())?)
     }
@@ -107,7 +105,7 @@ impl Store {
         Ok(Health { realm:realm.into(), epoch:head.get::<i64>(0).to_string(), position:head.get::<i64>(1).to_string(), horizon:decode(head.get::<Vec<u8>>(2).as_slice())?, mode:head.get(3), pending:head.get(4), unpublished:head.get(5) })
     }
     pub fn receipt(&mut self, realm: &str, principal: &str, request_id: &str) -> Result<Receipt> {
-        self.client.query_opt("SELECT request_id,state,position,reason,result FROM command_requests WHERE realm=$1 AND principal=$2 AND request_id=$3", &[&realm,&principal,&request_id]).map_err(db)?.as_ref().ok_or_else(||"receipt not found for principal".into()).and_then(receipt)
+        self.client.query_opt("SELECT request_id,state,normalized_order,position,reason,result FROM command_requests WHERE realm=$1 AND principal=$2 AND request_id=$3", &[&realm,&principal,&request_id]).map_err(db)?.as_ref().ok_or_else(||"receipt not found for principal".into()).and_then(receipt)
     }
     pub fn profile(&mut self,realm:&str,profile:&str)->Result<Option<ControllerProfile>> {
         identity(profile)?;
@@ -133,8 +131,8 @@ impl Store {
         } else {
             tx.query_opt("SELECT mode FROM realm_head WHERE realm=$1 FOR UPDATE",&[&realm]).map_err(|error|bridge::BridgeError::new(bridge::BridgeErrorCategory::Internal,db(error)))?.ok_or_else(||bridge::BridgeError::new(bridge::BridgeErrorCategory::UnavailableWriter,"realm is not available to the writer"))?
         };
-        if let Some(row)=tx.query_opt("SELECT request_id,state,position,reason,result,payload_digest FROM command_requests WHERE realm=$1 AND principal=$2 AND request_id=$3",&[&realm,&principal,&request_id]).map_err(|error|bridge::BridgeError::new(bridge::BridgeErrorCategory::Internal,db(error)))? {
-            if row.get::<Vec<u8>>(5)!=digest {return Err(bridge::BridgeError::new(bridge::BridgeErrorCategory::Conflict,"request-id conflict: original payload differs"));}
+        if let Some(row)=tx.query_opt("SELECT request_id,state,normalized_order,position,reason,result,payload_digest FROM command_requests WHERE realm=$1 AND principal=$2 AND request_id=$3",&[&realm,&principal,&request_id]).map_err(|error|bridge::BridgeError::new(bridge::BridgeErrorCategory::Internal,db(error)))? {
+            if row.get::<Vec<u8>>(6)!=digest {return Err(bridge::BridgeError::new(bridge::BridgeErrorCategory::Conflict,"request-id conflict: original payload differs"));}
             return receipt(&row).map_err(|error|bridge::BridgeError::new(bridge::BridgeErrorCategory::Internal,error));
         }
         if head.get::<String>(0)!="running" {return Err(bridge::BridgeError::new(bridge::BridgeErrorCategory::UnavailableWriter,"realm is paused, recovering, or draining"));}
@@ -150,7 +148,7 @@ impl Store {
         if pending>=MAX_PENDING {return Err(bridge::BridgeError::new(bridge::BridgeErrorCategory::Busy,"command ingress full; retry with the same request-id"));}
         tx.execute("INSERT INTO command_requests (realm,principal,request_id,payload_digest,payload,state) VALUES ($1,$2,$3,$4,$5,'received')",&[&realm,&principal,&request_id,&digest,&canonical]).map_err(|error|bridge::BridgeError::new(bridge::BridgeErrorCategory::Internal,db(error)))?;
         tx.commit().map_err(|error|bridge::BridgeError::new(bridge::BridgeErrorCategory::UnavailableWriter,format!("command acknowledgement is uncertain: {}",db(error))))?;
-        Ok(Receipt {request_id:request_id.into(),state:ReceiptState::Received,position:None,reason:None,result:None})
+        Ok(Receipt {request_id:request_id.into(),state:ReceiptState::Received,normalized_order:None,position:None,reason:None,result:None})
     }
     /// Delivery acknowledgements never mutate gameplay. A lost acknowledgement
     /// repeats the same durable event identity on the next bounded read.
@@ -256,7 +254,7 @@ impl RealmWriter {
         let result=apply_batch(session,&batch)?;
         let mut transitions=Vec::new();
         collect_outcomes(&mut tx,&self.realm,result.outcomes,&mut transitions)?;
-        let projections=persist_batch(&mut tx,&self.realm,self.epoch,self.position,&self.release,&batch,session,&transitions,next_order,&self.projections)?;
+        let projections=persist_batch(&mut tx,&self.realm,self.epoch,self.position,&self.release,&batch,session,&transitions,&result.lifecycle_events,next_order,&self.projections)?;
         let mode=if paused || result.more_due {"paused"}else{"running"};
         tx.execute("UPDATE realm_head SET mode=$2 WHERE realm=$1", &[&self.realm,&mode]).map_err(db)?;
         tx.commit().map_err(db)?;
@@ -333,7 +331,7 @@ impl RealmWriter {
                 tx.execute("INSERT INTO controller_profiles (realm,profile,actor) VALUES ($1,$2,$3)",&[&self.realm,&profile,&i64::from(actor.0)]).map_err(db)?;
             }
             let next_order=self.next_order.checked_add(1).ok_or("input order exhausted")?;
-            let committed=persist_batch(&mut tx,&self.realm,self.epoch,self.position,&self.release,&batch,session,&transitions,next_order,&self.projections).and_then(|projections|tx.commit().map_err(db).map(|()|projections));
+            let committed=persist_batch(&mut tx,&self.realm,self.epoch,self.position,&self.release,&batch,session,&transitions,&result.lifecycle_events,next_order,&self.projections).and_then(|projections|tx.commit().map_err(db).map(|()|projections));
             let projections=committed.map_err(|error|format!("control commit uncertain; recovery required: {error}"))?;
             self.position+=1;self.next_order=next_order;self.projections=projections;
             Ok(generation)
@@ -384,7 +382,7 @@ impl RealmWriter {
         let result=match apply_batch(session,&batch) {Ok(result)=>result,Err(error)=>{self.session=None;self.projections.clear();return Err(format!("batch staging failed; recovery required: {error}"));}};
         collect_outcomes(&mut tx,&self.realm,result.outcomes,&mut transitions)?;
         let pause=result.more_due;
-        let committed=persist_batch(&mut tx,&self.realm,self.epoch,self.position,&self.release,&batch,session,&transitions,next_order,&self.projections).and_then(|projections|{
+        let committed=persist_batch(&mut tx,&self.realm,self.epoch,self.position,&self.release,&batch,session,&transitions,&result.lifecycle_events,next_order,&self.projections).and_then(|projections|{
             if pause {tx.execute("UPDATE realm_head SET mode='paused' WHERE realm=$1", &[&self.realm]).map_err(db)?;}
             tx.commit().map_err(db).map(|()|projections)
         });
@@ -449,12 +447,16 @@ fn apply_batch(session:&mut GameSession,batch:&Batch)->Result<a2_runtime::Advanc
     for input in &batch.inputs {session.submit_normalized(input.clone())?;}
     session.advance_through(batch.through,batch.budget)
 }
-fn persist_batch(tx:&mut Transaction<'_>,realm:&str,epoch:i64,position:i64,release:&LoadedRelease,batch:&Batch,session:&GameSession,transitions:&[Transition],next_order:u32,previous:&BTreeMap<PlayerId,Projection>)->Result<BTreeMap<PlayerId,Projection>> {
+fn persist_batch(tx:&mut Transaction<'_>,realm:&str,epoch:i64,position:i64,release:&LoadedRelease,batch:&Batch,session:&GameSession,transitions:&[Transition],lifecycle_events:&[LifecycleEvent],next_order:u32,previous:&BTreeMap<PlayerId,Projection>)->Result<BTreeMap<PlayerId,Projection>> {
     let position=position.checked_add(1).ok_or("realm position exhausted")?;
     let projections=project(tx,realm,session)?;
     let changed:Vec<_>=projections.iter().filter(|(actor,projection)|previous.get(actor)!=Some(*projection)).collect();
     let pending=count(tx,"SELECT count(*) FROM outbox WHERE realm=$1 AND NOT delivered",realm)?;
-    let additions=i64::try_from(transitions.len()+changed.len()).map_err(|_|"publication count overflow")?;
+    let profiles=tx.query("SELECT actor,profile FROM controller_profiles WHERE realm=$1",&[&realm]).map_err(db)?;
+    let principals:BTreeMap<_,_>=profiles.into_iter().map(|row|Ok((PlayerId(u32::try_from(row.get::<i64>(0)).map_err(|_|"invalid durable claimed actor")?),row.get::<String>(1)))).collect::<Result<_>>()?;
+    let lifecycle_publications:Vec<_>=lifecycle_events.iter().filter_map(|event|principals.get(&event.actor).map(|principal|(principal,event))).collect();
+    let lifecycle_count=lifecycle_publications.len();
+    let additions=i64::try_from(transitions.len()+lifecycle_count+changed.len()).map_err(|_|"publication count overflow")?;
     if pending.checked_add(additions).ok_or("publication count overflow")?>MAX_OUTBOX_PENDING {return Err("realm publication queue full; drain gateway before resuming".into());}
     let payload=encode(batch)?;let payload_digest=Digest::of(&payload).bytes().to_vec();let execution_digest=session.digest().to_vec();
     tx.execute("INSERT INTO journal_batches (realm,position,epoch,release_id,payload,payload_digest,execution_digest) VALUES ($1,$2,$3,$4,$5,$6,$7)", &[&realm,&position,&epoch,&release.id().hex(),&payload,&payload_digest,&execution_digest]).map_err(db)?;
@@ -462,11 +464,15 @@ fn persist_batch(tx:&mut Transaction<'_>,realm:&str,epoch:i64,position:i64,relea
         let order=item.order.map(i64::from);
         let count=tx.execute("UPDATE command_requests SET state=$4,normalized_order=COALESCE($5,normalized_order),position=$6,reason=$7,result=$8 WHERE realm=$1 AND principal=$2 AND request_id=$3 AND state IN ('received','accepted')", &[&realm,&item.principal,&item.request_id,&item.state.name(),&order,&position,&item.reason,&item.result.as_ref().map(encode).transpose()?]).map_err(db)?;
         if count!=1 {return Err("receipt transition lost its durable request".into());}
-        let receipt=Receipt{request_id:item.request_id.clone(),state:item.state,position:Some(position.to_string()),reason:item.reason.clone(),result:item.result.clone()};
+        let receipt=Receipt{request_id:item.request_id.clone(),state:item.state,normalized_order:item.order,position:Some(position.to_string()),reason:item.reason.clone(),result:item.result.clone()};
         tx.execute("INSERT INTO outbox (realm,position,ordinal,principal,payload) VALUES ($1,$2,$3,$4,$5)", &[&realm,&position,&i32::try_from(ordinal).map_err(|_|"outbox ordinal overflow")?,&item.principal,&encode(&PublicationPayload::Receipt(receipt))?]).map_err(db)?;
     }
-    for (index,(actor,projection)) in changed.into_iter().enumerate() {
+    for (index,(principal,event)) in lifecycle_publications.into_iter().enumerate() {
         let ordinal=i32::try_from(transitions.len()+index).map_err(|_|"outbox ordinal overflow")?;
+        tx.execute("INSERT INTO outbox (realm,position,ordinal,principal,payload) VALUES ($1,$2,$3,$4,$5)",&[&realm,&position,&ordinal,principal,&encode(&PublicationPayload::Lifecycle(event.clone()))?]).map_err(db)?;
+    }
+    for (index,(actor,projection)) in changed.into_iter().enumerate() {
+        let ordinal=i32::try_from(transitions.len()+lifecycle_count+index).map_err(|_|"outbox ordinal overflow")?;
         let payload=PublicationPayload::ProjectionRef{actor:*actor,generation:projection.generation,position:position.to_string(),release:release.id()};
         tx.execute("INSERT INTO outbox (realm,position,ordinal,principal,payload) VALUES ($1,$2,$3,$4,$5)",&[&realm,&position,&ordinal,&projection.principal,&encode(&payload)?]).map_err(db)?;
     }
@@ -531,7 +537,7 @@ fn require_grant(tx:&mut Transaction<'_>,realm:&str,principal:&str,actor:PlayerI
     if !grant_matches(tx,realm,principal,actor,generation)? {return Err("control grant revoked or belongs to another principal".into());}
     Ok(())
 }
-fn receipt(row:&Row)->Result<Receipt> {Ok(Receipt{request_id:row.get(0),state:ReceiptState::parse(&row.get::<String>(1))?,position:row.get::<Option<i64>>(2).map(|value|value.to_string()),reason:row.get(3),result:row.get::<Option<Vec<u8>>>(4).map(|bytes|decode(&bytes)).transpose()?})}
+fn receipt(row:&Row)->Result<Receipt> {Ok(Receipt{request_id:row.get(0),state:ReceiptState::parse(&row.get::<String>(1))?,normalized_order:row.get::<Option<i64>>(2).map(|value|u32::try_from(value).map_err(|_|"durable normalized order is outside u32 range")).transpose()?,position:row.get::<Option<i64>>(3).map(|value|value.to_string()),reason:row.get(4),result:row.get::<Option<Vec<u8>>>(5).map(|bytes|decode(&bytes)).transpose()?})}
 fn count(tx:&mut Transaction<'_>,sql:&str,realm:&str)->Result<i64> {Ok(tx.query_one(sql,&[&realm]).map_err(db)?.get(0))}
 fn reject_unknown_fields(source:&serde_json::Value,typed:&serde_json::Value)->Result<()> {
     match (source,typed) {

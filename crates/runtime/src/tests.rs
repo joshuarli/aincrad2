@@ -44,6 +44,22 @@ fn take_control(game:&mut GameSession,actor:PlayerId,order:u32) {
     game.submit_normalized(NormalizedInput {after:game.position(),at:game.now(),order,input:SessionInput::TakeControl {actor,generation:AuthorityGeneration(1)}}).unwrap();
     let progress=game.advance_through(game.now(),1).unwrap();assert_eq!(progress.outcomes[0].stage,InputStage::Applied);
 }
+fn advance_collect(game:&mut GameSession,horizon:SimInstant)->Vec<LifecycleEvent> {
+    let mut events=Vec::new();
+    loop {
+        let progress=game.advance_through(horizon,1).unwrap();
+        events.extend(progress.lifecycle_events);
+        if !progress.more_due {return events;}
+    }
+}
+fn advance_collect_batch(game:&mut GameSession,horizon:SimInstant)->Vec<LifecycleEvent> {
+    let mut events=Vec::new();
+    loop {
+        let progress=game.advance_through(horizon,10000).unwrap();
+        events.extend(progress.lifecycle_events);
+        if !progress.more_due {return events;}
+    }
+}
 #[test]
 fn exact_cutoff_accepts_preassigned_input_and_rejects_settled_input() {
     let mut game=session();let actor=PlayerId(0);take_control(&mut game,actor,1);
@@ -180,7 +196,86 @@ fn seek_safety_uses_the_first_step_of_a_known_two_hop_route() {
 #[test]
 fn restore_rejects_previous_session_format_before_decoding_world_state() {
     let game=session();let mut checkpoint=game.checkpoint();checkpoint[4..8].copy_from_slice(&1u32.to_le_bytes());
-    assert_eq!(GameSession::restore(&game.world.content,&game.world.battle,&checkpoint).unwrap_err(),"session format 1, expected 2");
+    assert_eq!(GameSession::restore(&game.world.content,&game.world.battle,&checkpoint).unwrap_err(),"session format 1, expected 3");
+}
+
+#[test]
+fn completion_replays_after_crash_with_partial_act_refusal() {
+    let mut game=session();let actor=PlayerId(0);take_control(&mut game,actor,1);
+    let slot=game.opportunities().into_iter().find(|slot|slot.actor==actor).unwrap();
+    game.submit_normalized(NormalizedInput {after:game.position(),at:slot.cutoff,order:2,input:SessionInput::Act {actor,generation:AuthorityGeneration(1),opportunity:slot.id,turn:Turn {acts:vec![a2_protocol::Act::Equip {item:ItemId(u32::MAX)}],action:Action::Wait {minutes:1}}}}).unwrap();
+    let started_events=advance_collect(&mut game,slot.cutoff);
+    let started=started_events.into_iter().find(|event|event.normalized_order==2).expect("accepted turn emits lifecycle evidence");
+    let (episode,report)=match started.outcome {LifecycleOutcome::Started {episode,report,..}=>(episode,report),other=>panic!("unexpected lifecycle event {other:?}")};
+    assert_eq!(report.act_failures.len(),1);assert_eq!(report.action_failure,None);
+    let activity=game.world.players[actor.index()].activity.as_ref().expect("timed action started");assert_eq!(activity.id,episode);
+    let mut resumed=GameSession::restore(&game.world.content,&game.world.battle,&game.checkpoint()).unwrap();
+    let terminal=advance_collect(&mut resumed,activity.ends.into()).into_iter().find(|event|event.normalized_order==2&&matches!(event.outcome,LifecycleOutcome::Completed {..})).expect("completed evidence resolves the same command");
+    let LifecycleOutcome::Completed {episode:completed,report:retained,evidence,..}=terminal.outcome else {panic!("completion carries resolver evidence")};
+    assert_eq!(completed,episode);assert_eq!(retained,report);assert_eq!(evidence.action,Action::Wait {minutes:1});
+}
+
+#[test]
+fn successful_instant_act_remains_visible_when_timed_action_is_refused() {
+    let mut game=session();let actor=PlayerId(0);take_control(&mut game,actor,1);
+    let slot=game.opportunities().into_iter().find(|slot|slot.actor==actor).unwrap();
+    let before=game.world.players[actor.index()].nerve.course.support_available;
+    game.submit_normalized(NormalizedInput {after:game.position(),at:slot.cutoff,order:2,input:SessionInput::Act {actor,generation:AuthorityGeneration(1),opportunity:slot.id,turn:Turn {acts:vec![a2_protocol::Act::SetSupportAvailability {available:!before}],action:Action::Wait {minutes:0}}}}).unwrap();
+    let event=advance_collect(&mut game,slot.cutoff).into_iter().find(|event|event.normalized_order==2).expect("refused turn emits lifecycle evidence");
+    assert_eq!(game.world.players[actor.index()].nerve.course.support_available,!before);
+    let LifecycleOutcome::Refused {reason:LifecycleRefusal::Turn {report}}=event.outcome else {panic!("the runtime refusal retains the complete turn report")};
+    assert!(report.act_failures.is_empty());assert!(report.action_failure.is_some());
+}
+
+#[test]
+fn input_refusal_and_superseded_intentions_are_typed() {
+    let mut game=session();let actor=PlayerId(0);take_control(&mut game,actor,1);
+    let slot=game.opportunities().into_iter().find(|slot|slot.actor==actor).unwrap();
+    let first=SessionInput::Act {actor,generation:AuthorityGeneration(1),opportunity:slot.id,turn:Turn {acts:Vec::new(),action:Action::Wait {minutes:1}}};
+    game.submit_normalized(NormalizedInput {after:game.position(),at:slot.cutoff,order:2,input:first.clone()}).unwrap();
+    game.submit_normalized(NormalizedInput {after:game.position(),at:slot.cutoff,order:3,input:first}).unwrap();
+    let events=advance_collect_batch(&mut game,slot.cutoff);
+    assert!(events.iter().any(|event|event.normalized_order==2&&matches!(event.outcome,LifecycleOutcome::Refused {reason:LifecycleRefusal::Superseded})));
+
+    let invalid=NormalizedInput {after:game.position(),at:game.now(),order:4,input:SessionInput::Act {actor,generation:AuthorityGeneration(1),opportunity:u32::MAX,turn:Turn {acts:Vec::new(),action:Action::Wait {minutes:1}}}};
+    game.submit_normalized(invalid).unwrap();
+    let now=game.now();let event=advance_collect_batch(&mut game,now).into_iter().find(|event|event.normalized_order==4).unwrap_or_else(||panic!("typed refusal was absent at position {} with pending inputs {:?}",game.position(),game.pending_inputs()));
+    assert!(matches!(event.outcome,LifecycleOutcome::Refused {reason:LifecycleRefusal::Input {..}}));
+}
+
+#[test]
+fn applied_is_not_completed_and_group_episode_completion_stays_correlated() {
+    let mut game=session();let actor=PlayerId(0);let companion=PlayerId(1);
+    let party=PartyId(u32::try_from(game.world.parties.len()).unwrap());
+    game.world.parties.push(a2_sim::Party {id:party,leader:actor,members:vec![actor,companion],pending_members:Vec::new(),active:true,suspended:false,hunts:0,loot_cursor:0});
+    game.world.players[actor.index()].party=Some(party);game.world.players[companion.index()].party=Some(party);
+    take_control(&mut game,actor,1);
+    let slot=game.opportunities().into_iter().find(|slot|slot.actor==actor).unwrap();
+    game.submit_normalized(NormalizedInput {after:game.position(),at:slot.cutoff,order:2,input:SessionInput::Act {actor,generation:AuthorityGeneration(1),opportunity:slot.id,turn:Turn {acts:Vec::new(),action:Action::Wait {minutes:1}}}}).unwrap();
+    let started_events=advance_collect_batch(&mut game,slot.cutoff);
+    assert!(!started_events.iter().any(|event|event.normalized_order==2&&matches!(event.outcome,LifecycleOutcome::Completed {..})));
+    assert!(game.world.players[actor.index()].activity.is_some());
+    let started=started_events.into_iter().find(|event|event.normalized_order==2).unwrap();
+    let LifecycleOutcome::Started {episode,participants,..}=started.outcome else {panic!("group work emits a started event")};
+    assert_eq!(participants,vec![actor,companion]);
+    let ends=game.world.players[actor.index()].activity.as_ref().unwrap().ends.into();
+    let ended=advance_collect_batch(&mut game,ends).into_iter().find(|event|event.normalized_order==2&&matches!(event.outcome,LifecycleOutcome::Completed {..})).unwrap();
+    let LifecycleOutcome::Completed {episode:completed,participants:completed_participants,evidence,..}=ended.outcome else {panic!("group work retains completion evidence")};
+    assert_eq!(completed,episode);assert_eq!(completed_participants,participants);assert_eq!(evidence.action,Action::Wait {minutes:1});
+}
+
+#[test]
+fn lifecycle_history_is_actor_scoped_bounded_and_reports_unavailable_cursors() {
+    let mut game=session();let actor=PlayerId(0);let mut events=Vec::new();
+    for _ in 0..MAX_RETAINED_LIFECYCLE_EVENTS+2 {
+        game.emit_lifecycle(0,actor,AuthorityGeneration(0),0,LifecycleOutcome::Immediate {episode:None,report:TurnReport {act_failures:Vec::new(),action_failure:None}},&mut events).unwrap();
+    }
+    assert_eq!(events.len(),usize::try_from(MAX_RETAINED_LIFECYCLE_EVENTS+2).unwrap());
+    assert_eq!(game.lifecycle_events(actor,1,MAX_EVENT_PAGE),Err(LifecycleHistoryError::HistoryUnavailable {after:1,oldest_sequence:3}));
+    let page=game.lifecycle_events(actor,2,MAX_EVENT_PAGE).unwrap();
+    assert_eq!(page.events.first().unwrap().sequence,3);assert_eq!(page.events.len(),usize::try_from(MAX_EVENT_PAGE).unwrap());assert_eq!(page.next_sequence,66);
+    assert!(game.lifecycle_events(PlayerId(1),0,MAX_EVENT_PAGE).unwrap().events.is_empty());
+    assert_eq!(game.lifecycle_events(actor,MAX_RETAINED_LIFECYCLE_EVENTS+3,MAX_EVENT_PAGE),Err(LifecycleHistoryError::FutureCursor {after:MAX_RETAINED_LIFECYCLE_EVENTS+3,latest_sequence:MAX_RETAINED_LIFECYCLE_EVENTS+2}));
 }
 #[test]
 fn an_external_attack_caps_supplies_before_the_first_retained_occurrence() {

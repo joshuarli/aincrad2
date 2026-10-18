@@ -3,12 +3,12 @@ use std::path::Path;
 use std::time::Duration;
 use serde::{Deserialize, Serialize};
 use a2_base::ids::PlayerId;
-use a2_protocol::Observation;
+use a2_protocol::{Observation, PROTOCOL_VERSION};
 use a2_release::Digest;
 use a2_runtime::{AuthorityGeneration, Opportunity};
 use crate::{Command, ControllerProfile, Event, Intent, Receipt, RealmWriter, Store, MAX_COMMAND_BYTES, MAX_EVENT_PAGE};
 
-pub const BRIDGE_PROTOCOL: u16 = 1;
+pub const BRIDGE_PROTOCOL: u32 = PROTOCOL_VERSION;
 pub const MAX_BRIDGE_FRAME_BYTES: usize = 8 * 1024 * 1024;
 pub const MAX_BRIDGE_REQUESTS: usize = 64;
 pub const BRIDGE_DEADLINE_MILLIS: u64 = 5_000;
@@ -16,7 +16,7 @@ pub const BRIDGE_DEADLINE_MILLIS: u64 = 5_000;
 #[derive(Clone, Debug, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct BridgeRequest {
-    pub protocol: u16,
+    pub protocol: u32,
     pub realm: String,
     pub operation: BridgeOperation,
 }
@@ -40,7 +40,7 @@ pub struct EventCursor(pub String);
 #[derive(Clone, Debug, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct BridgeResponse {
-    pub protocol: u16,
+    pub protocol: u32,
     pub realm: String,
     pub result: Result<BridgePayload, BridgeError>,
 }
@@ -110,6 +110,7 @@ pub fn validate_command_json(source:&serde_json::Value)->Result<Command,BridgeEr
 }
 
 fn decode_request(bytes:&[u8])->Result<BridgeRequest,BridgeError> {
+    let request:BridgeRequest=serde_json::from_slice(bytes).map_err(|error|BridgeError::new(BridgeErrorCategory::InvalidInput,error.to_string()))?;
     let source:serde_json::Value=serde_json::from_slice(bytes).map_err(|error|BridgeError::new(BridgeErrorCategory::InvalidInput,error.to_string()))?;
     if let Some(operations)=source.get("operation").and_then(serde_json::Value::as_object) {
         if operations.len()==1 {
@@ -117,7 +118,7 @@ fn decode_request(bytes:&[u8])->Result<BridgeRequest,BridgeError> {
             if let Some(command)=operation.get("command") {validate_command_json(command)?;}
         }
     }
-    serde_json::from_value(source).map_err(|error|BridgeError::new(BridgeErrorCategory::InvalidInput,error.to_string()))
+    Ok(request)
 }
 
 impl BridgeRequest {
@@ -268,7 +269,7 @@ impl RealmWriter {
         let mut tx=self.store.client.transaction().map_err(|error|BridgeError::new(BridgeErrorCategory::Internal,error.to_string()))?;
         crate::fence(&mut tx,&self.realm,self.epoch,self.position).map_err(|_|BridgeError::new(BridgeErrorCategory::UnavailableWriter,"realm writer is fenced or its committed position changed"))?;
         let record=crate::profile_in(&mut tx,&self.realm,profile).map_err(|error|BridgeError::new(BridgeErrorCategory::Internal,error))?.ok_or_else(||BridgeError::new(BridgeErrorCategory::MissingProfile,"profile has no actor in this realm"))?;
-        let row=tx.query_opt("SELECT request_id,state,position,reason,result FROM command_requests WHERE realm=$1 AND principal=$2 AND request_id=$3",&[&self.realm,&profile,&request_id]).map_err(|error|BridgeError::new(BridgeErrorCategory::Internal,error.to_string()))?.ok_or_else(||BridgeError::new(BridgeErrorCategory::MissingResource,"command receipt was not found for this profile"))?;
+        let row=tx.query_opt("SELECT request_id,state,normalized_order,position,reason,result FROM command_requests WHERE realm=$1 AND principal=$2 AND request_id=$3",&[&self.realm,&profile,&request_id]).map_err(|error|BridgeError::new(BridgeErrorCategory::Internal,error.to_string()))?.ok_or_else(||BridgeError::new(BridgeErrorCategory::MissingResource,"command receipt was not found for this profile"))?;
         let receipt=crate::receipt(&row).map_err(|error|BridgeError::new(BridgeErrorCategory::Internal,error))?;
         tx.commit().map_err(|error|BridgeError::new(BridgeErrorCategory::UnavailableWriter,error.to_string()))?;
         Ok((record,receipt))
@@ -332,16 +333,29 @@ mod tests {
     fn bridge_operation_tags_and_frames_keep_the_declared_wire_shape() {
         let request=BridgeRequest {protocol:BRIDGE_PROTOCOL,realm:"harbor".into(),operation:BridgeOperation::Profile {profile:"alice".into()}};
         let bytes=serde_json::to_vec(&request).unwrap();
-        assert_eq!(bytes,br#"{"protocol":1,"realm":"harbor","operation":{"profile":{"profile":"alice"}}}"#);
+        assert_eq!(bytes,format!(r#"{{"protocol":{},"realm":"harbor","operation":{{"profile":{{"profile":"alice"}}}}}}"#,a2_protocol::PROTOCOL_VERSION).as_bytes());
         let mut frame=Vec::new();
         write_request_frame(&mut frame,&request).unwrap();
         assert_eq!(BridgeRequest::read_frame(&mut Cursor::new(frame)).unwrap().protocol,BRIDGE_PROTOCOL);
-        let wrong_case=br#"{"protocol":1,"realm":"harbor","operation":{"Profile":{"profile":"alice"}}}"#;
-        assert!(serde_json::from_slice::<BridgeRequest>(wrong_case).is_err());
+        let wrong_case=format!(r#"{{"protocol":{},"realm":"harbor","operation":{{"Profile":{{"profile":"alice"}}}}}}"#,a2_protocol::PROTOCOL_VERSION);
+        assert!(serde_json::from_str::<BridgeRequest>(&wrong_case).is_err());
         let response=BridgeResponse {protocol:BRIDGE_PROTOCOL,realm:"harbor".into(),result:Err(BridgeError::new(BridgeErrorCategory::MissingResource,"receipt is absent"))};
         let value=serde_json::to_value(response).unwrap();
         assert!(value["result"].get("Err").is_some());
         assert!(value["result"].get("err").is_none());
+    }
+
+    #[test]
+    fn shared_bridge_fixtures_roundtrip_through_server_serde() {
+        let request:BridgeRequest=serde_json::from_str(include_str!("../../../tests/conformance/bridge-request.json")).unwrap();
+        let expected_request:serde_json::Value=serde_json::from_str(include_str!("../../../tests/conformance/bridge-request.json")).unwrap();
+        assert_eq!(serde_json::to_value(request).unwrap(),expected_request);
+        let response:BridgeResponse=serde_json::from_str(include_str!("../../../tests/conformance/bridge-response.json")).unwrap();
+        let expected_response:serde_json::Value=serde_json::from_str(include_str!("../../../tests/conformance/bridge-response.json")).unwrap();
+        assert_eq!(serde_json::to_value(response).unwrap(),expected_response);
+        let mut invalid=expected_request;
+        invalid["operation"]["profile"]["unexpected"]=json!(true);
+        assert!(serde_json::from_value::<BridgeRequest>(invalid).is_err());
     }
 
     #[test]
@@ -367,10 +381,17 @@ mod tests {
         let mut invalid=command;
         invalid["not_before"]["ignored"]=json!(true);
         assert_eq!(validate_command_json(&invalid).unwrap_err().category,BridgeErrorCategory::InvalidInput);
-        let request=json!({"protocol":1,"realm":"harbor","operation":{"submit-turn":{"profile":"alice","request_id":"r1","command":invalid}}});
+        let request=json!({"protocol":BRIDGE_PROTOCOL,"realm":"harbor","operation":{"submit-turn":{"profile":"alice","request_id":"r1","command":invalid}}});
         let payload=serde_json::to_vec(&request).unwrap();
         let mut frame=u32::try_from(payload.len()).unwrap().to_be_bytes().to_vec();
         frame.extend(payload);
+        assert_eq!(BridgeRequest::read_frame(&mut Cursor::new(frame)).unwrap_err().kind(),io::ErrorKind::InvalidData);
+    }
+
+    #[test]
+    fn framed_commands_reject_duplicate_nested_fields_before_value_normalization() {
+        let request=format!(r#"{{"protocol":{},"realm":"harbor","operation":{{"submit-turn":{{"profile":"alice","request_id":"r1","command":{{"actor":0,"actor":0,"generation":0,"not_before":{{"minute":0,"subminute_millis":0}},"expires":null,"intent":{{"act":{{"opportunity":0,"turn":{{"acts":[],"action":"explore"}}}}}}}}}}}}}}"#,BRIDGE_PROTOCOL);
+        let payload=request.as_bytes();let mut frame=u32::try_from(payload.len()).unwrap().to_be_bytes().to_vec();frame.extend_from_slice(payload);
         assert_eq!(BridgeRequest::read_frame(&mut Cursor::new(frame)).unwrap_err().kind(),io::ErrorKind::InvalidData);
     }
 }
