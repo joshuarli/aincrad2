@@ -702,58 +702,288 @@ figure with the lowest voice gone.
 
 ## 7. Shared pieces the stratum needs
 
-**Reuse first**, by id as found in `content/`, in the sketches that came before this one
-([11-20](11-20-stratum.md) to [51-60](51-60-stratum.md) section on shared pieces) and under the
-canonical ids the campaign log fixed (`lurk`, `tongue`, `amphibian`), which this page assumes are
-built:
+The cards for these pieces are written and imported. `content/cards/last-charted/shared.json`
+holds the `runner` body plan, and `shared-families-71.json`, `-72`, `-74` and `-78` hold the
+stratum's five plain creature families (below). `stalk` and `unafraid` are in
+`content/rules/battle/doctrines.kdl` and the `mist` zone state in `content/rules/battle/rules.kdl`.
+The 81-90 sketch asks for the same three words, and its lane wrote them first; the lines here are
+the same text, so a merge keeps one copy. A floor's cards name the pieces by id and check with
+`a2-cards check-cards content/cards/marches content/cards/lakes content/cards/deep-woods
+content/cards/old-works content/cards/iron-and-ice content/cards/bloom content/cards/last-charted
+content/cards/pack-11 ... content/cards/pack-<n> --world content --battle content`. The floors
+depend on the Marches (`bogged`, `dust-choked`, plain families), the Lakes (`soaked`, plain families), the Deep Woods (`held-under`, `spider-fangs`, `bear-paws`, `thrown-limb`,
+`bat-fangs`, `harrier-talons`, `plant-lash`) and the Bloom (`drawn`, `spit`); the Iron and Ice's
+`seal` plan is for the sea lions. No weapon type, natural weapon, status or aptitude trait is new.
+`traits.kdl` is untouched, so floors 1 to 10 are dealt what they were.
 
-- Weapon types: sword, curved-sword, spear, mace, knife, hand-axe, greatsword, greataxe, staff,
-  halberd, hammer, war-pick, and the Marches' flail and billhook. The Stone-Bearer's pole is a
-  flail, the Seat Warden's halberd and the Terrace Spearman's and the Creek Spearman's spears are
-  as they stand, the Sand Raker's rake is a staff, the Bloom Hammerer's hammer is a hammer, the
-  tappers' cutting knife is a billhook, and the net of the Net Fisher is the existing net item. No
-  weapon type is asked: black-sand steel and volcanic glass are materials.
-- Natural families: horn (the goats), tusk (the boars), sting (the hornet, the scorpions), claw,
-  bite, wolf-jaws (the hounds), tail, slam (the tortoises and the sea lions), beak (the birds),
-  mandible (the centipedes), the Marches' tongue (the chameleon), the Bloom's spit (the Stair
-  Fulmar's oil), the Lakes' sucker (the Rain Leech) and hoof (the kick and stamp of the great
-  birds: a flightless bird's foot is a hoof as far as the engine knows).
-- Statuses: pinned, constricted, netted, hamstrung, armor-cracked, off-balance, dazed, stunned,
-  poisoned, bleeding, burning, slowed, smoke-blind, shaken, taunted, berserk, winded, disarmed,
-  downed, hasted, heartened, mending; the Marches' bogged and dust-choked, the Bloom's drawn
-  (the Lure Pitcher), the Deep Woods' held-under (the crocodiles and the water spiders) and the
-  Lakes' soaked (the sheet of mist from the Crown Goat).
-- Zone states: soft (ebb mud, raked sand), narrow (the causeway, the maze), high (the terrace walls
-  and the seats), dim (cloud, the Catch), oil, burning-ground (the Stack's floor, a dropped stone).
-  The tide is two forms of one place, not a state: the pool of 73 is high, then low, and low is
-  `soft`.
-- Body plans: quadruped (cats, hounds, bears, goats), tusker (boars), bird (the raptors, the
-  fulmar), bat, insect (scorpions, centipedes, beetles, the hornet), spider, serpent (snakes and
-  the leech), turtle (tortoises and crabs), lizard (crocodiles, geckos, skinks, monitors, the
-  tuatara, the chameleon, the iguanas), humanoid (the lizard-men), stone-giant (the keepers), giant
-  (the apes), plant, ooze (the Tarn Skin), and the Marches' swarm
-  (the Rain Leech, the Snake Raft, the Knot, the Roll Frog, the Litter Skink) and amphibian, and the Iron and Ice's seal (the
-  sea lions).
-- Doctrines: opportunist, cautious, captain, guard-when-low, mob, bold, vanguard (the Seat Warden),
-  support (the Net Fisher, the Lord's Drummer, the Standard Keeper), honorable (the Niche
-  Champion), duelist (the Arena Lion), skilled, wolf-pack (the Pit Hound, the Bachelor Sea Lion),
-  and the sketches' lurk (the Sand Viper, the Dry Coil, the Tarn Skin, the Cairn
-  Thing, the Spine Pod, the Corkscrew Weed, the Lure Pitcher, the Crack Pitcher, the Husk Centipede),
-  herd (the Fern Runner), warden (the Well Scorpion, the Gate Warden, the Water Bearer), harry (the
-  Fern Falcon, the Gap Hawk, the Vent Skink, the Rain Hornet) and thrower (the Girdle Langur, the
-  Offering Macaque, the Crown Goat); mob serves the Snake Raft and the Knot.
+**Reused from the tree (by id).** Statuses: pinned, constricted, netted, hamstrung, armor-cracked,
+off-balance, dazed, stunned, poisoned, bleeding, burning, slowed, smoke-blind, shaken, taunted,
+berserk, winded, disarmed, downed, hasted, heartened, mending, braced, dodging, and the Marches'
+bogged and dust-choked, the Bloom's drawn, the Deep Woods' held-under and the Lakes' soaked. The
+Fern Tuatara's bite that closes and does not open is `pinned`; there is no `held`. Zone states:
+soft, narrow, high, dim, oil, burning-ground. Body plans: quadruped, tusker, bird, bat, insect,
+spider, serpent, turtle, lizard, humanoid, stone-giant, giant, plant, ooze, swarm, amphibian and
+the Iron and Ice's seal. Doctrines: opportunist, mob, skilled, honorable, duelist, wolf-pack,
+support, vanguard, lurk, herd, carrion, warden, harry and thrower. A held weapon type is not asked:
+the Stone-Bearer's pole, the Seat Warden's halberd, the spearmen's spears, the Sand Raker's rake and
+the Bloom Hammerer's hammer are creature families below, which carry one basic blow, and black-sand
+steel and volcanic glass are materials.
 
-**New**, each with the floor it first appears on:
+### Body plan (1, written)
 
-| Kind | Id | First | What it does | Why the stratum needs it |
+| Plan | First | What it does and why |
+|---|---|---|
+| runner | 78 | `body`, a `neck`, a `head` and two `leg` parts, no wings; for the Stair Boomer, Fern Runner, Boom Bird, Gaunt Strider and Old Boomer. The bird plan has wings as fighting parts and no big legs. A leg struck off ends the run |
+
+The importer mounts a natural weapon on the head unless its type is claw, horn, tail, sting, tusk,
+lash or slam. So a runner's beak and its kick both ride the head or the body, and breaking a leg
+removes no move: the book says the kick is the legs and the codex says no more.
+
+### Doctrines (2, written)
+
+| Doctrine | First | Fires, in order | Why no existing doctrine fits |
+|---|---|---|---|
+| stalk | 71 | picks up a dropped weapon; flees below its retreat threshold (500); throws `heavy` at the nearest until a blow of its own has landed; then `basic` at the nearest; otherwise waits | `lurk` throws a heavy, area and skill blow every time, and `opportunist` goes for the weakest. The Teak Tiger, Creek Tiger and Drum Tiger open once with the heaviest move and then trade plainly, and a cat's own moves must be heavy or basic to be reached |
+| unafraid | 79 | picks up a dropped weapon; once it has been struck or an enemy stands in its engaged band, throws `heavy`, `area` (two or more enemies), `skill` and `basic` at the highest threat; otherwise waits; no flee and no guard | `warden` guards when hurt and `lurk` strikes whatever is in reach, so neither is a creature that does nothing until crossed. It serves the six natives of 80 and the Stair Iguana of 79 |
+
+`stalk` cannot pick its man. The sketch has the cats choose the first fighter who is not guarding
+(71) or who has no one facing him (73) and keep that one to the end; a doctrine reads another
+fighter's vitality and threat and not his stance, his statuses or who faces him, and keeps no
+target from one decision to the next, so `stalk` takes the nearest. The two hunts are plain
+ambushes until the engine can say a stance (blocker 3). `unafraid` cannot tell a pursuit from a
+stand: it never advances, so a party that walks off is not followed, which is the rule.
+
+### Zone state (1, written)
+
+`mist` (floor 78) is a plain zone state like `dim`. The core ground list is the five of
+`rules.kdl` and the engine reads only those for sight, so `mist` does not dim anyone's sight and
+nothing reads it as the geckos' quick state (blocker 4). A floor's cards and its creatures' moves
+may set and name it, and the book says what it does.
+
+Which doctrine fights which role, and the kinds of move it can reach (a creature's own moves are
+chosen to be reached):
+
+| Role | Doctrine | Fires |
+|---|---|---|
+| ambusher, lurker, grappler, mimic, lure, sleeper | `lurk` | heavy, area, skill, basic |
+| wall, plate, ground holder, shell, reach, holder | `warden` | heavy, area (two or more in reach), skill, basic |
+| charger, swarm, bear, leaner | `mob` | heavy, basic |
+| herd | `herd` | skill, basic; heavy only alone or cornered |
+| harrier, wave, leaper, stooper | `harry` | utility (its family's break-off), heavy, skill; basic after a quiet spell |
+| thrower | `thrower` | heavy, skill, basic |
+| spear skirmisher | `skilled` | skill above 60% stamina, basic |
+| picker of the hurt | `carrion` | heavy, skill, basic once the tide is up |
+| the arena's hounds | `wolf-pack` | basic only |
+| tender, drummer, banner, netter, shield-wall | `support`, `vanguard` | basic only |
+| the cats | `stalk` | heavy once, then basic |
+| the quiet floor | `unafraid` | heavy, area, skill, basic, only once crossed |
+
+A creature on a basic-only doctrine (the Pit Hound, Seat Warden, Lord's Drummer, Standard Keeper,
+Net Fisher) has its signature in the family's basic blow; its own moves fire under none of them. The
+net of the Net Fisher is the existing net item and not a move. The table departs from the sketch
+where its role could not be reached: the Bachelor Sea Lion is `unafraid`, the quiet floor's rule,
+and not `wolf-pack`; the Terrace Spearman is `warden`, because it reaches down from a wall and
+throws its long thrust as a heavy; and the Patch Skirmisher is `skilled`, the spear skirmisher's
+doctrine, where the sketch said `harry`, because a short spear has no break-off.
+
+### What a card cannot say yet
+
+Each is a change to the card importer or the engine, not to content, and none is made here.
+
+- **A creature's reach.** The import writes `reach` on a named player weapon and never on a
+  creature's natural weapon, so every creature's move selects at its own band. The Girdle Langur,
+  Offering Macaque, Spiny Chameleon (three bands) and Crown Goat wait for the party to come to their
+  band until the importer writes it; the Lakes and the Iron and Ice have the same blocker.
+- **A hit effect.** The Thorn Spider's back, the Spine Pod's fan and the Stair Iguana's salt are
+  put on the one who struck, and a card has no effect that does that: each is the shape of the
+  creature's own moves and the book's words.
+- **The clock, the weather and the patch.** The cold-blooded are quick at noon or on warm stone
+  (Terrace Spearman, Patch Skirmisher, Lava Iguana), the Rain Hornet and the Dry Coil are keyed to
+  rain and the Fog Gecko to mist. A doctrine reads no hour, weather or ground; each is the shape of
+  a move's cooldown, a status the move applies and the book's words.
+- **What a creature carries or has taken.** The Offering Macaque's ration, the Spiny Chameleon's
+  weapon and the Gum Goat's stuck blade are `disarmed` and the book; a creature has no pocket.
+- **A rule that fires on a part.** The Pit Hound's collar and the Tear Beetle's shell are parts and
+  `hide` values; what happens at their break is the book's, as the Iron and Ice's was.
+- **Terrain.** The flood of 71, the pit of 72, the tide of 73 and the sand of 75 are places, not
+  conditions, and are zone-grounds (`soft`, `narrow`, `high`, `dim`) or the book's words.
+
+### Blockers
+
+1. **The battle pack numbers weapon families with a `u8`** (`define_id!(FamilyId(u8))`,
+   `crates/battle/src/ids.rs`). The tree held 212 families before this stratum and holds 217 after
+   it: five of the eight the stratum could take. Three are left for the floors of 71 to 80.
+2. **Locks.** `content/battle.ids.lock`, `content/text.ids.lock` and `tests/battle/content/ids.lock`
+   renumber when a stratum adds an arsenal file or a doctrine, because ids follow source order, and
+   every sibling stratum's differs; the integrator regenerates them after merging: the full import
+   recipe, then `a2-cardinal build-battle content --with tests/battle/content`.
+3. **`stalk` and the stance.** A doctrine cannot test an enemy's guard, his back or who faces him,
+   nor keep a target. Needs engine code: a predicate over the enemy's stance and a selector that
+   holds its pick.
+4. **`mist` as sight and as a clock.** Needs engine code: a core ground state or a zone state that
+   dims sight, and a predicate over the zone state the actor stands in, for the Fog Gecko and the
+   Basin Gecko.
+5. **The Rain Hornet has no break-off.** `hornet-sting` carries the sting and nothing to break off
+   with, and the sketch's retreat under its stem to dry is the Rain Hornet's own move and its
+   cooldown. A hornet family with a break-off would cost a family.
+
+### Creature weapon families
+
+Every creature has its weapon family named here, because a family that carries a heavy, area or
+skill move outranks a creature's own move of that kind under any doctrine that asks for the kind. A
+creature that bites uses `bite`, whose other move is a parting snap that no doctrine asks for. Every
+other creature takes a family whose only moves are one basic blow and, for a creature of the harry
+doctrine, a break-off. A creature of a doctrine other than harry that shares a family with a
+break-off never throws it. A creature's own moves are never of kind basic. Bosses' phase doctrines
+name their moves by id, so a boss may take any existing family, heavy ones included.
+
+The five new families:
+
+| Family | First | Channel | Basic blow | Break-off | Used by |
+|---|---|---|---|---|---|
+| `great-cat-claws` | 71 | slash | claws raked from the pounce | no | Teak Tiger, Creek Tiger, Arena Lion, Drum Tiger |
+| `lizard-snap` | 71 | pierce | snap of the small jaws | yes | Vent Skink, Fog Gecko, Flue Gecko, Basin Gecko |
+| `smith-hammer` | 72 | blunt | swing of the long hammer | no | Bloom Hammerer, Bloom Master |
+| `stone-blade` | 74 | slash | cut of the stone sword | no | Gate Warden, Niche Champion |
+| `runner-feet` | 78 | blunt | kick of the running bird | no | Stair Boomer, Fern Runner, Boom Bird, Gaunt Strider, Old Boomer |
+
+Reused as they are: from the Marches `boar-tusk`, `butting-horn`, `carter-shove`, `hornet-sting`,
+`raptor-talon`, `scarecrow-pole`, `snake-coil`, `thresher-flail`, `ox-tread`, `pecking-beak`; from the Lakes
+`beetle-shell`, `bone-spear`, `cairn-boulders`, `centipede-jaws`, `crab-pincer`, `door-bar`, `drumstick`,
+`goshawk-talons`, `lashing-tongue`, `leech-sucker`, `pitcher-leaves`, `saker-talons`,
+`scorpion-sting`, `shoal-spines`, `toad-bodies`, `turtle-neck`, `wall-slab`, `weighted-cord`; from the Deep
+Woods `bat-fangs`, `harrier-talons`, `plant-lash`, `spider-fangs`, `bear-paws`, `thrown-limb`; from the Bloom `spit`; the
+stock `bite` and `pseudopod`.
+
+**Floor 71: Thaluk**
+
+| Creature | Role | Doctrine | Family | Basic blow |
 |---|---|---|---|---|
-| Doctrine | stalk | 71 | Waits unseen; opens with its heaviest technique on the first enemy who is not guarding (71) or has no one facing him (73); takes no other target until that one is down; then trades plainly and breaks off at half | The Teak Tiger, the Creek Tiger and the Drum Tiger choose their man by what he has let go. `lurk` waits for anything within reach and `opportunist` goes for the weakest, and neither looks at a stance. If the grammar has no such test the cats take `opportunist` and the two hunts become plain ambushes |
-| Doctrine | unafraid | 79 | Does nothing until it is struck or crossed; then fights on with no retreat threshold, no guard and no pursuit past its ground | The quiet floor: the Dome Tortoise, Bachelor Sea Lion, Lava Iguana, Lava Crab, Brink Hawk and Blood Finch, and the Stair Iguana of 79. `warden` is the nearest and strikes whatever comes in, which is a creature that begins. If this does not land the six take `warden` and the quiet floor loses its rule |
-| Body plan | runner | 79 | A flightless bird: body, a long neck and head, two heavy legs as parts, no wings; slots for the beak and for the foot | The Fern Runner, Gaunt Strider, Boom Bird and the Stair Boomer. The bird plan has wings as fighting parts and no big legs |
-| Zone state | mist | 78 | `dim` for sight; and the Fog Gecko and the Basin Gecko read it as their quick state | A creature that is quick only wet. Without it the two geckos act as the Glare Lizard does at noon, keyed to the clock and not to the weather |
+| Teak Tiger | ambusher of the one who sits | stalk | `great-cat-claws` | claws raked from the pounce |
+| Girdle Langur | limb thrower | thrower | `thrown-limb` | limb thrown from the bough |
+| Snake Raft | swarm on the flood | mob | `bite` | bite |
+| Tent Bat | tent dropper | lurk | `bat-fangs` | bite from the dark |
+| Rain Hornet | wave after rain | harry | `hornet-sting` | jab of the sting |
+| Rain Leech | clinging patch | mob | `leech-sucker` | leech cling |
+| Flue Gecko | wall holder | lurk | `lizard-snap` | snap of the small jaws |
+| Cinder Boar | charger | mob | `boar-tusk` | gore with the tusks |
 
-One thing rides with these: where a creature punishes a strike (the Thorn Spider's back, the
-Spine Pod) it does so as a hit effect, the way the Seep Newt's skin does, with no new family.
+**Floor 72: Ozmalt**
+
+| Creature | Role | Doctrine | Family | Basic blow |
+|---|---|---|---|---|
+| Offering Macaque | pumice thrower | thrower | `cairn-boulders` | lob of a cairn stone |
+| Sand Viper | sidewinder | lurk | `bite` | bite |
+| Ash Boar | plated charger | mob | `boar-tusk` | gore with the tusks |
+| Terrace Spearman | reach from the wall | warden | `bone-spear` | bone spear thrust |
+| Vent Skink | runner through the line | harry | `lizard-snap` | snap of the small jaws; break-off |
+| Bloom Hammerer | slow heavy blow | warden | `smith-hammer` | swing of the long hammer |
+| Pit Crab | pit-bound claw | lurk | `crab-pincer` | root-cutting pincer |
+| Pit Monitor | bite that holds | lurk | `bite` | bite |
+
+**Floor 73: Khorumdi**
+
+| Creature | Role | Doctrine | Family | Basic blow |
+|---|---|---|---|---|
+| Creek Crocodile | bank ambusher | lurk | `bite` | bite |
+| Creek Tiger | taker of the back | stalk | `great-cat-claws` | claws raked from the pounce |
+| Net Fisher | netter | support | `weighted-cord` | lash of the weighted cord |
+| Creek Spearman | reach from the walk | warden | `bone-spear` | bone spear thrust |
+| Tide Snake | bite from below | lurk | `bite` | bite |
+| Mangrove Crab | door of the root | warden | `crab-pincer` | root-cutting pincer |
+| Lord's Drummer | drummer | support | `drumstick` | drumstick rap |
+| Upland Hound | taker of the bleeding | carrion | `bite` | bite |
+
+**Floor 74: Kamdet**
+
+| Creature | Role | Doctrine | Family | Basic blow |
+|---|---|---|---|---|
+| Stone-Bearer | hot stone on a pole | warden | `thresher-flail` | flick of the swingle |
+| Seat Warden | shield and halberd | vanguard | `scarecrow-pole` | thrust of the pole |
+| Patch Skirmisher | spear in the sun | skilled | `bone-spear` | bone spear thrust |
+| Seat Hound | holder of quarry | warden | `bite` | bite |
+| Fir Bear | stander | mob | `bear-paws` | swat of the forepaw |
+| Hearth Boar | leaner | mob | `carter-shove` | shove with the shoulder |
+| Seat Eagle | hooded stooper | warden | `raptor-talon` | grab of the talons |
+| Gate Warden | gate | warden | `stone-blade` | cut of the stone sword |
+
+**Floor 75: Collinia**
+
+| Creature | Role | Doctrine | Family | Basic blow |
+|---|---|---|---|---|
+| Arena Lion | one to one on the sand | duelist | `great-cat-claws` | claws raked from the pounce |
+| Pit Hound | rush of four | wolf-pack | `bite` | bite |
+| Sand Raker | sweeper of rings | warden | `door-bar` | sweep of the door bar |
+| Water Bearer | pourer | warden | `carter-shove` | shove with the shoulder |
+| Niche Champion | fighter by the book | honorable | `stone-blade` | cut of the stone sword |
+| Standard Keeper | banner | support | `scarecrow-pole` | thrust of the pole |
+| Sand Scorpion | climber | lurk | `scorpion-sting` | sting from the dust |
+| Husk Centipede | husk | lurk | `centipede-jaws` | bite from the hole |
+| Crack Pitcher | lip of wax | lurk | `pitcher-leaves` | slap of the sticky leaf |
+
+**Floor 76: Tepurai**
+
+| Creature | Role | Doctrine | Family | Basic blow |
+|---|---|---|---|---|
+| Corkscrew Weed | trap of hairs | lurk | `plant-lash` | lash of the stem |
+| Lure Pitcher | lure | lurk | `pitcher-leaves` | slap of the sticky leaf |
+| Maze Spider | shutter of the way back | lurk | `spider-fangs` | bite from the web |
+| Water Spider | puller under | lurk | `spider-fangs` | bite from the web |
+| Roll Frog | rolling cluster | mob | `toad-bodies` | flop underfoot |
+| Tarn Skin | skin on a hollow | lurk | `pseudopod` | pseudopod lash |
+| Cairn Thing | false cairn | lurk | `wall-slab` | shove of the slab |
+| Spine Pod | spent husk | lurk | `shoal-spines` | spine prick |
+
+**Floor 77: Vohar**
+
+| Creature | Role | Doctrine | Family | Basic blow |
+|---|---|---|---|---|
+| Thorn Spider | line at head height | lurk | `spider-fangs` | bite from the web |
+| Well Scorpion | keeper of the ledge | warden | `scorpion-sting` | sting from the dust |
+| Dry Coil | sleeper as a root | lurk | `centipede-jaws` | bite from the hole |
+| Thorn Boa | lifter | lurk | `snake-coil` | slap of the coil |
+| Spiny Chameleon | tongue | thrower | `lashing-tongue` | tongue tap |
+| Midden Lizard | cracker of plate | lurk | `bite` | bite |
+| Reaching Hawk | reach round the shield | harry | `harrier-talons` | stooping grip; break-off |
+| Stair Billy | charger at the hurt | carrion | `butting-horn` | butt of the horns |
+
+**Floor 78: Mashrah**
+
+| Creature | Role | Doctrine | Family | Basic blow |
+|---|---|---|---|---|
+| Gum Goat | gummed horns | warden | `butting-horn` | butt of the horns |
+| Crown Goat | shaker of the crown | thrower | `butting-horn` | butt of the horns |
+| Fog Gecko | quick in mist | harry | `lizard-snap` | snap of the small jaws; break-off |
+| Litter Skink | carpet | mob | `toad-bodies` | flop underfoot |
+| Cut Scorpion | lip of the cut | lurk | `scorpion-sting` | sting from the dust |
+| Tear Beetle | shell that sets | warden | `beetle-shell` | ram of the horned shell |
+| Gap Hawk | stooper through the gap | harry | `goshawk-talons` | stooping strike; break-off |
+| Stair Boomer | boom in the hollow | warden | `runner-feet` | kick of the running bird |
+
+**Floor 79: Ruhaka**
+
+| Creature | Role | Doctrine | Family | Basic blow |
+|---|---|---|---|---|
+| Fern Runner | flock that kicks as it bolts | herd | `runner-feet` | kick of the running bird |
+| Boom Bird | caller from the bowl | warden | `runner-feet` | kick of the running bird |
+| Gaunt Strider | kicker and stamper | mob | `runner-feet` | kick of the running bird |
+| Fern Falcon | stooper at the nest | harry | `saker-talons` | skidding strike; break-off |
+| Floor Bat | biter of ankles | mob | `bat-fangs` | bite from the dark |
+| Glow Spider | lights | lurk | `spider-fangs` | bite from the web |
+| Fern Tuatara | bite that holds | lurk | `bite` | bite |
+| Stair Iguana | too slow to begin | unafraid | `bite` | bite |
+
+**Floor 80: Paruvu**
+
+| Creature | Role | Doctrine | Family | Basic blow |
+|---|---|---|---|---|
+| Dome Tortoise | wall | unafraid | `turtle-neck` | snap of the long neck |
+| Bachelor Sea Lion | charging three | unafraid | `ox-tread` | barge of the shoulder |
+| Lava Iguana | sneezer of salt | unafraid | `bite` | bite |
+| Lava Crab | springing crab | unafraid | `crab-pincer` | root-cutting pincer |
+| Brink Hawk | sitter on the path | unafraid | `raptor-talon` | grab of the talons |
+| Blood Finch | drinker | unafraid | `pecking-beak` | peck of the beak |
+| Stair Fulmar | spitter of oil | warden | `spit` | glob of spit |
 
 **Names that collide with `docs/battle/AUTHORING.md`**, whose examples are compiled into the tree by
 a test: none of the names on this page appears there.
