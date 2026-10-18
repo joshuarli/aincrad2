@@ -20,6 +20,11 @@ junior_time_estimate_min = 35.0
 scenario = "forced-disconnect"
 seed = 6105
 actor = 0
+realm = "forced-disconnect"
+alice_profile = "alice"
+bob_profile = "bob"
+bob_actor = 1
+gateway_url = "http://127.0.0.1:8090"
 deadline_minutes = 60
 max_commands = 64
 
@@ -28,6 +33,10 @@ timeout_sec = 120.0
 collect = []
 
 [verifier.env]
+AINCRAD_FIXTURE_SERVER_BINARY = "/opt/aincrad/bin/a2-server"
+AINCRAD_FIXTURE_DATABASE_URL = "postgres://aincrad@127.0.0.1:5432/aincradbench"
+AINCRAD_FIXTURE_PREPARED_STATE = "/var/lib/aincrad/forced-disconnect/prepared.json"
+AINCRAD_FAULT_RECORD = "/var/lib/aincrad/forced-disconnect/fault.json"
 
 [agent]
 timeout_sec = 900.0
@@ -42,15 +51,13 @@ storage_mb = 10240
 mcp_servers = []
 
 [environment.env]
-AINCRAD_WORLDLAB = "/usr/local/bin/worldlab"
-AINCRAD_RELEASE = "/opt/aincrad/release"
-AINCRAD_CHECKPOINT = "/opt/aincrad/checkpoint.bin"
-AINCRAD_ARCHIVE = "/logs/aincrad/archive"
-AINCRAD_PROFILE = "benchmark-profile"
 AINCRAD_SCENARIO = "${AINCRAD_SCENARIO}"
-AINCRAD_ACTOR = "${AINCRAD_ACTOR}"
 AINCRAD_SEED = "${AINCRAD_SEED}"
+AINCRAD_ACTOR = "${AINCRAD_ACTOR}"
 AINCRAD_DEADLINE_MINUTES = "${AINCRAD_DEADLINE_MINUTES}"
 AINCRAD_RELEASE_ID = "${AINCRAD_RELEASE_ID}"
+AINCRAD_REALM = "${AINCRAD_REALM}"
+AINCRAD_PROFILE = "${AINCRAD_PROFILE}"
+AINCRAD_GATEWAY_URL = "${AINCRAD_GATEWAY_URL}"
 
 [solution.env]
