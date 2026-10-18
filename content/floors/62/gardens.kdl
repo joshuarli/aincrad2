@@ -1,0 +1,116 @@
+pack "world"
+
+plot "The Gatekeepers' House" {
+    dwelling "The Gatekeepers' House"
+    area 3
+    soil "stony"
+}
+
+plot "The Fourth Hall House" {
+    dwelling "The Fourth Hall House"
+    area 4
+    soil "stony"
+}
+
+plot "Overseer's Cistern allotment 1" {
+    location "Overseer's Cistern"
+    rent 6
+    area 2
+    soil "stony"
+}
+
+plot "Overseer's Cistern allotment 2" {
+    location "Overseer's Cistern"
+    rent 9
+    area 2
+    soil "stony"
+}
+
+plot "Overseer's Cistern allotment 3" {
+    location "Overseer's Cistern"
+    rent 9
+    area 3
+    soil "stony"
+}
+
+plot "Leveller's Row allotment 1" {
+    location "Leveller's Row"
+    rent 6
+    area 2
+    soil "loam"
+}
+
+plot "Leveller's Row allotment 2" {
+    location "Leveller's Row"
+    rent 9
+    area 2
+    soil "loam"
+}
+
+plot "Leveller's Row allotment 3" {
+    location "Leveller's Row"
+    rent 9
+    area 3
+    soil "loam"
+}
+
+item "Pier Pea Seed" {
+    rarity "common"
+    kind "seed"
+    buy-price 4
+    sell-price 1
+}
+
+item "Pier Lettuce Seed" {
+    rarity "common"
+    kind "seed"
+    buy-price 4
+    sell-price 1
+}
+
+item "Pier Thistle Crowns" {
+    rarity "common"
+    kind "seed"
+    buy-price 5
+    sell-price 1
+}
+
+crop "Pier Pea" {
+    seed "Pier Pea Seed"
+    days 75
+    yield 3
+    season "spring" yield=1000
+    season "summer" yield=600
+    season "autumn" yield=900
+    season "winter" yield=200
+    hardy #true
+    thirst 3
+    blight 4
+    stray "Pier Vetch" chance=120
+}
+
+crop "Pier Lettuce" {
+    seed "Pier Lettuce Seed"
+    days 45
+    yield 3
+    season "spring" yield=1000
+    season "summer" yield=400
+    season "autumn" yield=1000
+    season "winter" yield=500
+    hardy #true
+    thirst 2
+    blight 3
+}
+
+crop "Pier Thistle" {
+    seed "Pier Thistle Crowns"
+    days 90
+    yield 3
+    season "spring" yield=800
+    season "summer" yield=1000
+    season "autumn" yield=900
+    season "winter" yield=200
+    hardy #true
+    thirst 2
+    blight 4
+}

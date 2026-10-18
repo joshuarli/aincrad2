@@ -1,0 +1,280 @@
+world {
+
+    item "Jarred Thistle Hearts" {
+        rarity "uncommon"
+        kind "ingredient"
+        buy-price 1800
+        sell-price 450
+    }
+
+    ingredient "Jarred Thistle Hearts" {
+        group "greens"
+        from how="quest" id="flanges-for-the-marker"
+    }
+
+    recipe "eel-in-the-dregs" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Eel in the Dregs" qty=1
+        difficulty 468
+        minutes 70
+        ingredient "Spill Eel" 2
+        ingredient "Pier Thistle" 2
+        ingredient "Vinegar" 1
+        ingredient "Salt" 1
+        servings 3
+        in-book "The Tap House Board"
+    }
+
+    recipe "silt-baked-mullet" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Silt-Baked Mullet" qty=1
+        difficulty 466
+        minutes 70
+        ingredient "Basin Mullet" 2
+        ingredient "Flour" 1
+        ingredient "Salt" 1
+        servings 3
+        in-book "The Tap House Board"
+    }
+
+    item "Fried Elvers" {
+        rarity "common"
+        kind "food"
+        buy-price 29900
+        sell-price 7475
+    }
+
+    dish "Fried Elvers" {
+        savour "fish"
+        price 29900
+    }
+
+    recipe "fried-elvers" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Fried Elvers" qty=1
+        difficulty 462
+        minutes 40
+        ingredient "Pipe Elver" 2
+        ingredient "Flour" 1
+        ingredient "Cooking Oil" 1
+        ingredient "Salt" 1
+        servings 3
+        in-book "The Tap House Board"
+    }
+
+    item "Roach and Carp Pot" {
+        rarity "common"
+        kind "food"
+        buy-price 30200
+        sell-price 7550
+    }
+
+    dish "Roach and Carp Pot" {
+        savour "fish"
+        price 30200
+    }
+
+    recipe "roach-and-carp-pot" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Roach and Carp Pot" qty=1
+        difficulty 466
+        minutes 60
+        ingredient "Pipe Roach" 2
+        ingredient "Spill Carp" 1
+        ingredient "Pier Lettuce" 1
+        ingredient "Salt" 1
+        servings 3
+        in-book "The Tap House Board"
+    }
+
+    item "Pea Mash" {
+        rarity "common"
+        kind "food"
+        buy-price 29000
+        sell-price 7250
+    }
+
+    dish "Pea Mash" {
+        savour "grain"
+        price 29000
+    }
+
+    recipe "pea-mash" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Pea Mash" qty=1
+        difficulty 462
+        minutes 50
+        ingredient "Pier Pea" 3
+        ingredient "Cooking Oil" 1
+        ingredient "Salt" 1
+        servings 3
+        in-book "The Tap House Board"
+    }
+
+    item "Cistern Flat Bread" {
+        rarity "common"
+        kind "food"
+        buy-price 28800
+        sell-price 7200
+    }
+
+    dish "Cistern Flat Bread" {
+        savour "grain"
+        price 28800
+    }
+
+    recipe "cistern-flat-bread" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Cistern Flat Bread" qty=1
+        difficulty 460
+        minutes 40
+        ingredient "Flour" 2
+        ingredient "Salt" 1
+        servings 3
+        in-book "The Tap House Board"
+    }
+
+    item "Hare with Lettuce" {
+        rarity "common"
+        kind "food"
+        buy-price 30600
+        sell-price 7650
+    }
+
+    dish "Hare with Lettuce" {
+        savour "red-meat"
+        price 30600
+    }
+
+    recipe "hare-with-lettuce" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Hare with Lettuce" qty=1
+        difficulty 470
+        minutes 80
+        ingredient "Field Hare" 2
+        ingredient "Pier Lettuce" 2
+        ingredient "Salt" 1
+        servings 3
+        in-book "The Tap House Board"
+    }
+
+    item "Dove over Lentisk" {
+        rarity "uncommon"
+        kind "food"
+        buy-price 95000
+        sell-price 23750
+    }
+
+    dish "Dove over Lentisk" {
+        savour "red-meat"
+        price 95000
+    }
+
+    recipe "dove-over-lentisk" {
+        craft "cooking"
+        station "campfire"
+        tier "uncommon"
+        makes "Dove over Lentisk" qty=1
+        difficulty 650
+        minutes 50
+        ingredient "Game Bird" 2
+        ingredient "Arch Pellitory" 1
+        ingredient "Salt" 1
+        servings 3
+        in-book "The Tap House Board"
+    }
+
+    item "Brack Pot" {
+        rarity "rare"
+        kind "food"
+        buy-price 152000
+        sell-price 38000
+    }
+
+    dish "Brack Pot" {
+        savour "fish"
+        price 152000
+    }
+
+    recipe "brack-pot" {
+        craft "cooking"
+        station "kitchen"
+        tier "rare"
+        makes "Brack Pot" qty=1
+        difficulty 838
+        minutes 90
+        ingredient "Brack Minnow" 2
+        ingredient "Brack Shrimp" 1
+        ingredient "Pier Thistle" 1
+        ingredient "Salt" 1
+        servings 4
+        in-book "The Tap House Board"
+    }
+
+    item "The Arcade Table" {
+        rarity "epic"
+        kind "food"
+        buy-price 152000
+        sell-price 38000
+    }
+
+    dish "The Arcade Table" {
+        savour "fish"
+        price 152000
+    }
+
+    recipe "the-arcade-table" {
+        craft "cooking"
+        station "kitchen"
+        tier "epic"
+        makes "The Arcade Table" qty=1
+        difficulty 950
+        minutes 100
+        ingredient "The Pipe Eel" 1
+        ingredient "The Eye Pike" 1
+        ingredient "Basin Mullet" 3
+        ingredient "Pier Thistle" 2
+        ingredient "Pier Pea" 2
+        ingredient "Pier Lettuce" 2
+        servings 12
+        in-book "The Tap House Board"
+    }
+
+    recipe "cut-wine" {
+        craft "mixing"
+        station "kitchen"
+        tier "common"
+        makes "Cut Wine" qty=1
+        difficulty 440
+        minutes 20
+        ingredient "Table Wine" 1
+        ingredient "Spill Water" 3
+        in-book "Lime-Water and Tea"
+    }
+
+    recipe "spill-water" {
+        craft "mixing"
+        station "kitchen"
+        tier "common"
+        makes "Spill Water" qty=1
+        difficulty 440
+        minutes 20
+        ingredient "Basin Reed" 1
+        in-book "Lime-Water and Tea"
+    }
+
+}

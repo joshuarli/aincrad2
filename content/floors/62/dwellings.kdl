@@ -33,6 +33,7 @@ dwelling "The Gatekeepers' House" {
     feature "kitchen"
     feature "curing-rack"
     feature "bench"
+    feature "garden"
     furnish-slots 6
     describe "The house of a gatekeeping household on the Cistern roof, tufa in a single storey round a yard, with a kitchen under a lime-washed hood, a rack for the hares and doves under the eaves, a bench by the door where the gate key is kept on its hook, and the lantern hole in the vault of the room where the household sleeps."
     drawback "The gate is opened on the morning of the Filling whoever is ill, and the household is up before the grating is cleared."
@@ -48,6 +49,7 @@ dwelling "The Fourth Hall House" {
     feature "cellar"
     feature "bench"
     feature "view"
+    feature "garden"
     furnish-slots 8
     describe "A house on the roof over the fourth of the five halls, the deepest of the dry ones, with a cellar cut down into the vault where the store keeps the same cool in every month, a kitchen under a stone hood, a bench in the window that looks north along the line toward the Castellum, and a lantern hole in every room."
     drawback "The house stands over the store of the fourth hall, and whoever owns it is asked for the key by every household at the carrying-up."
