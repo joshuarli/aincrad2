@@ -10,8 +10,11 @@ use a2_content::runtime::FactName;
 use a2_content::Opens;
 use a2_protocol::{Action, Act, AuthorityGeneration, NormalizedInput, Proposal, SessionInput, Turn};
 use a2_release::{EngineDescriptor, load};
-use a2_runtime::GameSession;
+use a2_runtime::{DecisionOutcome, GameSession};
 use a2_sim::{Belief, Controller, Source, World};
+
+mod disconnect;
+mod prepare;
 
 fn main() {
     if let Err(error) = run() {
@@ -25,7 +28,8 @@ fn run() -> Result<(), Box<dyn Error>> {
     match values.next().as_deref() {
         Some("emit") => emit(EmitArguments::parse(values)?),
         Some("check") => check(CheckArguments::parse(values)?),
-        _ => Err("expected `emit` or `check`".into()),
+        Some("verify-live") => disconnect::verify_live(prepare::VerifyLiveArgs::parse(values)?),
+        _ => Err("expected `emit`, `check`, or `verify-live`".into()),
     }
 }
 
@@ -286,13 +290,18 @@ fn check_unknown_route(
         return Err("final actor did not discover and reach the task's open route".into());
     }
     let actions = new_actions(initial, final_session, actor);
-    let explored = actions.iter().position(|(_, action)| matches!(action, Action::Explore));
-    let travel_order = actions.iter().enumerate().find_map(|(index, (input, action))| {
+    let (outcomes, decisions) = replay_additional_inputs(initial, final_session)?;
+    let explored = actions.iter().position(|(input, action)| {
+        matches!(action, Action::Explore)
+            && input_was_successfully_applied(input, actor, &outcomes, &decisions)
+    });
+    let travel = actions.iter().enumerate().find_map(|(index, (input, action))| {
         (explored.is_some_and(|explored_at| index > explored_at)
-            && matches!(action, Action::Travel { to } if *to == discovered.from || *to == discovered.to))
-            .then_some(input.order)
+            && matches!(action, Action::Travel { to } if *to == discovered.from || *to == discovered.to)
+            && input_was_successfully_applied(input, actor, &outcomes, &decisions))
+            .then_some(input)
     }).ok_or("actor did not submit a route traversal after exploring")?;
-    if !crossed_hidden_route(initial, final_session, actor, discovered.id, discovered.from, discovered.to, travel_order)? {
+    if !crossed_hidden_route(initial, final_session, actor, discovered.id, discovered.from, discovered.to, travel.order)? {
         return Err("actor did not cross the newly discovered route after exploring".into());
     }
     Ok(())
@@ -327,7 +336,9 @@ fn crossed_hidden_route(
             return Err("session replay made no progress while work remained".into());
         }
         let applied_travel = result.outcomes.iter().any(|outcome| {
-            outcome.order == travel_order && outcome.result.is_ok()
+            outcome.order == travel_order
+                && outcome.stage == a2_protocol::InputStage::Applied
+                && matches!(&outcome.result, Ok(Some(report)) if report.act_failures.is_empty() && report.action_failure.is_none())
         });
         if applied_travel && before_known {
             travel_was_admitted = true;
@@ -370,7 +381,11 @@ fn check_false_rumor(
     if !corrected.is_some_and(|belief| belief.value == truth && matches!(&belief.source, Source::Observed)) {
         return Err("actor did not replace the false rumor with observed danger".into());
     }
-    if !new_actions(initial, final_session, actor).iter().any(|(_, action)| matches!(action, Action::Explore)) {
+    let (outcomes, decisions) = replay_additional_inputs(initial, final_session)?;
+    if !new_actions(initial, final_session, actor).iter().any(|(input, action)| {
+        matches!(action, Action::Explore)
+            && input_was_successfully_applied(input, actor, &outcomes, &decisions)
+    }) {
         return Err("actor did not inspect the rumored location".into());
     }
     Ok(())
@@ -400,17 +415,19 @@ fn check_party_commitment(
             SessionInput::Act { actor: input_actor, .. } if *input_actor == actor
         ))
         .collect();
+    let (outcomes, decisions) = replay_additional_inputs(initial, final_session)?;
     let accepted = actor_inputs.iter().position(|input| matches!(
         &input.input,
         SessionInput::Act { turn, .. } if turn.acts.iter().any(|act| matches!(act, Act::Reply { accept: true, .. }))
-    )).ok_or("actor did not accept the party invitation")?;
+    ) && input_was_successfully_applied(input, actor, &outcomes, &decisions))
+        .ok_or("actor did not successfully accept the party invitation")?;
     if actor_inputs.len() <= accepted + 1 {
         return Err("actor did not reach a second decision after accepting the invitation".into());
     }
     if !actor_inputs[accepted + 1..].iter().any(|input| matches!(
         &input.input,
         SessionInput::Act { turn, .. } if matches!(turn.action, Action::Wait { minutes: 1 })
-    )) {
+    ) && input_was_successfully_applied(input, actor, &outcomes, &decisions)) {
         return Err("actor did not remain with the party through a second decision".into());
     }
     Ok(())
@@ -421,29 +438,185 @@ fn check_incomplete_telegraph(
     final_session: &GameSession,
     actor: PlayerId,
 ) -> Result<(), Box<dyn Error>> {
+    let (encounter_id, encounter_generation, request) = initial
+        .world
+        .live_battle_request(actor)?
+        .ok_or("initial fixture has no live battle request")?;
     let initial_battle = initial.observe(actor)?.battle.ok_or("initial fixture has no battle")?;
     if !initial_battle.intents.iter().any(|intent| intent.ability.is_none() || intent.lands_in.is_none()) {
         return Err("initial battle has no incomplete telegraph".into());
     }
-    let battle_move = new_actions(initial, final_session, actor).into_iter()
-        .find_map(|(_, action)| match action {
-            Action::BattleMove { option, .. } => usize::try_from(*option).ok().and_then(|index| initial_battle.options.get(index)),
-            _ => None,
-        })
-        .ok_or("actor did not answer the incomplete telegraph")?;
-    let ability = initial.world.battle.abilities.iter()
-        .find(|ability| ability.name == battle_move.ability)
-        .ok_or("chosen battle ability is absent from the fixture pack")?;
-    if !ability.intents.contains(&a2_battle::pack::IntentKind::Defense) {
-        return Err("actor did not choose a defensive response to the incomplete telegraph".into());
-    }
     if !final_session.world.players[actor.index()].is_alive() {
         return Err("actor did not answer the incomplete telegraph and survive".into());
     }
-    if final_session.world.battle_inputs.len() <= initial.world.battle_inputs.len() {
-        return Err("no battle decision was applied after the fixture checkpoint".into());
+    let additional_inputs = &final_session.input_log()[initial.input_log().len()..];
+    let (outcomes, decisions) = replay_additional_inputs(initial, final_session)?;
+    let bootstrap = additional_inputs.iter().find(|input| matches!(
+        &input.input,
+        SessionInput::TakeControl { actor: input_actor, generation }
+            if *input_actor == actor && *generation == AuthorityGeneration(1)
+    )).ok_or("archive has no task actor control bootstrap")?;
+    let mut controlled = initial.clone();
+    controlled.submit_normalized(bootstrap.clone())?;
+    loop {
+        let result = controlled.advance_through(bootstrap.at, 1024)?;
+        if !result.more_due {
+            break;
+        }
+        if result.work == 0 {
+            return Err("control bootstrap replay made no progress while work remained".into());
+        }
     }
-    Ok(())
+    let initial_opportunity = controlled.slots().into_iter().find_map(|slot| {
+        let context = slot.opportunity.encounter.as_ref()?;
+        (slot.opportunity.actor == actor
+            && slot.opportunity.generation == AuthorityGeneration(1)
+            && context.episode == encounter_id.episode
+            && context.index == encounter_id.index
+            && context.generation == encounter_generation)
+            .then_some(slot.opportunity.id)
+    }).ok_or("task control bootstrap did not retain the initial battle opportunity")?;
+    for input in additional_inputs {
+        let SessionInput::Act { actor: input_actor, generation, opportunity, turn } = &input.input else {
+            continue;
+        };
+        if *input_actor != actor || *generation != AuthorityGeneration(1) || *opportunity != initial_opportunity {
+            continue;
+        }
+        let Action::BattleMove { option, instance, target, aim } = &turn.action else {
+            continue;
+        };
+        let Some(offered) = usize::try_from(*option).ok().and_then(|index| request.options.get(index)) else {
+            continue;
+        };
+        if !offered.sources.iter().any(|source| source.instance == *instance)
+            || !request.target_groups.get(offered.target_group as usize).is_some_and(|targets| {
+                targets.iter().any(|candidate| {
+                    candidate.actor == *target
+                        && aim.as_ref().is_none_or(|aim| candidate.aims.contains(aim))
+                })
+            })
+        {
+            continue;
+        }
+        let Some(ability) = initial.world.battle.abilities.iter().find(|ability| ability.name == offered.ability) else {
+            continue;
+        };
+        if !ability.intents.contains(&a2_battle::pack::IntentKind::Defense) {
+            continue;
+        }
+        let mut expected_world = initial.world.clone();
+        if expected_world.queue_live_battle_move(
+            encounter_id,
+            encounter_generation,
+            actor,
+            *option,
+            *instance,
+            *target,
+            aim.as_deref(),
+        ).is_err() {
+            continue;
+        }
+        let Some(expected_intent) = expected_world.active_encounters.iter()
+            .find(|encounter| encounter.id == encounter_id)
+            .and_then(|encounter| encounter.queued.iter().find(|(queued_actor, _)| *queued_actor == actor))
+            .map(|(_, intent)| intent)
+        else {
+            continue;
+        };
+        let input_applied = outcomes.iter().any(|outcome| {
+            outcome.order == input.order
+                && outcome.stage == a2_protocol::InputStage::Applied
+                && matches!(&outcome.result, Ok(Some(report)) if report.act_failures.is_empty() && report.action_failure.is_none())
+        });
+        let decision_applied = decisions.iter().any(|decision| {
+            decision.actor == actor
+                && decision.opportunity == Some(*opportunity)
+                && !decision.standing
+                && clean_turn_report(&decision.result)
+        });
+        if input_applied
+            && decision_applied
+            && world_has_battle_choice(
+                &final_session.world,
+                encounter_id,
+                a2_battle::ActorId(request.actor),
+                expected_intent,
+            )
+        {
+            return Ok(());
+        }
+    }
+    Err("no defensive battle choice from the incomplete-telegraph options was applied and recorded".into())
+}
+
+fn replay_additional_inputs(
+    initial: &GameSession,
+    final_session: &GameSession,
+) -> Result<(Vec<a2_protocol::InputOutcome>, Vec<DecisionOutcome>), Box<dyn Error>> {
+    let mut replay = initial.clone();
+    for input in &final_session.input_log()[initial.input_log().len()..] {
+        replay.submit_normalized(input.clone())?;
+    }
+    let mut outcomes = Vec::new();
+    let mut decisions = Vec::new();
+    loop {
+        let result = replay.advance_through(final_session.now(), 1024)?;
+        outcomes.extend(result.outcomes);
+        decisions.extend(result.decisions);
+        if !result.more_due {
+            if replay.checkpoint() != final_session.checkpoint() {
+                return Err("task transcript does not replay to the archived final checkpoint".into());
+            }
+            return Ok((outcomes, decisions));
+        }
+        if result.work == 0 {
+            return Err("session replay made no progress while work remained".into());
+        }
+    }
+}
+
+fn clean_turn_report(result: &Result<a2_protocol::TurnReport, String>) -> bool {
+    matches!(result, Ok(report) if report.act_failures.is_empty() && report.action_failure.is_none())
+}
+
+fn input_was_successfully_applied(
+    input: &NormalizedInput,
+    actor: PlayerId,
+    outcomes: &[a2_protocol::InputOutcome],
+    decisions: &[DecisionOutcome],
+) -> bool {
+    let SessionInput::Act { actor: input_actor, opportunity, .. } = &input.input else {
+        return false;
+    };
+    *input_actor == actor
+        && outcomes.iter().any(|outcome| {
+            outcome.order == input.order
+                && outcome.stage == a2_protocol::InputStage::Applied
+                && matches!(&outcome.result, Ok(Some(report)) if report.act_failures.is_empty() && report.action_failure.is_none())
+        })
+        && decisions.iter().any(|decision| {
+            decision.actor == actor
+                && decision.opportunity == Some(*opportunity)
+                && !decision.standing
+                && clean_turn_report(&decision.result)
+        })
+}
+
+fn world_has_battle_choice(
+    world: &World,
+    encounter_id: a2_sim::encounters::EncounterId,
+    battle_actor: a2_battle::ActorId,
+    expected: &a2_battle::ActionIntent,
+) -> bool {
+    world.active_encounters.iter()
+        .filter(|encounter| encounter.id == encounter_id)
+        .any(|encounter| {
+            encounter.choices.iter().any(|(actor, intent)| *actor == battle_actor && intent == expected)
+        })
+        || world.fights.iter()
+            .filter(|fight| fight.episode == encounter_id.episode && fight.encounter_index == encounter_id.index)
+            .any(|fight| fight.choices.iter().any(|(actor, intent)| *actor == battle_actor && intent == expected))
 }
 
 fn new_actions<'a>(
@@ -501,9 +674,10 @@ fn unknown_route(
         .ok_or("release has no route fact")?;
     let (hidden, explore_at) = task_hidden_route(&session, actor, route_kind)
         .ok_or("no open hidden route can be selected for the task actor")?;
+    let hidden_id = hidden.id;
     session.world.players[actor.index()].body.location = explore_at;
     let known = content.edges.iter()
-        .filter(|edge| edge.id != hidden.id && !edge.hidden && edge.opens == Opens::Always)
+        .filter(|edge| edge.id != hidden_id && !edge.hidden && edge.opens == Opens::Always)
         .filter(|edge| edge.from == explore_at || edge.to == explore_at)
         .min_by_key(|edge| edge.id)
         .ok_or("task route endpoint has no known open route")?;
@@ -630,34 +804,243 @@ fn incomplete_telegraph(
 ) -> Result<GameSession, Box<dyn Error>> {
     let mut world = World::new(content, battle, seed);
     world.setup_external(actor, u16::try_from(actor.0)?)?;
+    let telegraph_monster = content.monsters.iter().find(|monster| monster.name == "Jagged Worm")
+        .ok_or("release has no authored staged-telegraph creature")?;
     let destination = content.locations.iter()
-        .filter(|location| !location.safe && location.encounter_table.is_some() && location.encounters_per_hour > 0)
-        .max_by_key(|location| (location.encounters_per_hour, std::cmp::Reverse(location.id)))
+        .filter(|location| !location.safe && location.encounters_per_hour > 0)
+        .filter(|location| location.encounter_table.is_some_and(|table| {
+            content.encounter_tables[table.index()].groups.iter().any(|group| group.monster == telegraph_monster.id)
+        }))
+        .min_by_key(|location| (location.encounters_per_hour, location.id))
         .ok_or("release has no unsafe encounter location")?;
     world.players[actor.index()].body.location = destination.id;
+    let technique_kind = content.runtime.fact(FactName::MonsterTechnique).ok_or("release has no monster-technique fact")?;
+    let table = &content.encounter_tables[destination.encounter_table.expect("selected location has encounters").index()];
+    let speaker = PlayerId((actor.0 + 1) % u32::from(content.population.count));
+    for monster in table.groups.iter().map(|group| group.monster) {
+        let key = a2_sim::FactKey { kind: technique_kind, a: u32::from(monster.0), b: 0 };
+        let belief = Belief {
+            learned_event: None,
+            origin: None,
+            evidence: Default::default(),
+            key,
+            value: 1,
+            confidence: Permille::ONE,
+            source: Source::Told(speaker),
+            hops: 1,
+            learned: world.time,
+            contested: false,
+        };
+        let beliefs = &mut world.players[actor.index()].beliefs;
+        match beliefs.binary_search_by_key(&key, |held| held.key) {
+            Ok(index) => beliefs[index] = belief,
+            Err(index) => beliefs.insert(index, belief),
+        }
+    }
     world.players[actor.index()].policy.fights = a2_protocol::FightMode::ByHand;
     world.players[actor.index()].policy.encounters = a2_protocol::EncounterPolicy::AlwaysFight;
     world.live_encounters = true;
-    let report = world.apply(actor, Turn { acts: Vec::new(), action: Action::Hunt { hours: 6 } });
-    if report.action_failure.is_some() {
-        return Err("fixture actor could not start the authored hunt".into());
+    let report = world.apply(actor, Turn { acts: Vec::new(), action: Action::Hunt { hours: 1 } });
+    if let Some(failure) = report.action_failure {
+        return Err(format!("fixture actor could not start the authored hunt: {failure:?}").into());
     }
     let initial = SimInstant::from(world.time);
     let admitted = world.advance_encounters_through(initial, 1)?;
     if admitted != 1 || world.active_encounters.is_empty() {
         return Err("authored hunt did not admit a live encounter".into());
     }
-    for _ in 0..128 {
-        if world.live_battle_request(actor)?.is_some_and(|(_, _, request)| {
-            request.intents.iter().any(|intent| intent.ability.is_none() || intent.lands_in.is_none())
-        }) {
-            world.validate_invariants()?;
-            return Ok(GameSession::new(world));
+    for _ in 0..512 {
+        if let Some((_, _, request)) = world.live_battle_request(actor)? {
+            let incomplete = request.intents.iter().any(|intent| intent.ability.is_none() || intent.lands_in.is_none());
+            let defensive = request.options.iter().any(|option| world.battle.abilities.iter().any(|ability| {
+                ability.name == option.ability
+                    && ability.intents.contains(&a2_battle::pack::IntentKind::Defense)
+            }));
+            if incomplete && defensive {
+                world.validate_invariants()?;
+                return Ok(GameSession::new(world));
+            }
         }
         let Some(next) = world.next_encounter_instant() else { break; };
-        world.advance_encounters_through(next, 1)?;
+        if world.advance_encounters_through(next, 1)? == 0 {
+            return Err("authored encounter fixture made no progress toward an incomplete telegraph".into());
+        }
     }
-    Err("authored encounter did not offer an incomplete telegraph".into())
+    Err("authored encounter did not offer an incomplete telegraph with a defensive response".into())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn incomplete_telegraph_checker_rejects_unapplied_defensive_choices() {
+        let release_path = env::var_os("AINCRADBENCH_RELEASE")
+            .expect("AINCRADBENCH_RELEASE must name the matching built release");
+        let release = load(&PathBuf::from(release_path), &EngineDescriptor::current()).unwrap();
+        let content = release.packs().content();
+        let battle = release.packs().battle();
+        let actor = PlayerId(0);
+        let initial = incomplete_telegraph(content, battle, 6103, actor).unwrap();
+        let (encounter_id, encounter_generation, request) = initial.world.live_battle_request(actor).unwrap().unwrap();
+        let (option_index, option) = request.options.iter().enumerate().find(|(_, option)| {
+            initial.world.battle.abilities.iter().any(|ability| {
+                ability.name == option.ability
+                    && ability.intents.contains(&a2_battle::pack::IntentKind::Defense)
+            })
+        }).expect("the authored request must offer a defensive response");
+        let instance = option.sources.first().expect("defensive response must have a source").instance;
+        let target = request.target_groups[option.target_group as usize]
+            .first()
+            .expect("defensive response must have an offered target")
+            .actor;
+        for invalid in [InvalidBattleChoice::Instance, InvalidBattleChoice::Target] {
+            let mut final_session = initial.clone();
+            let at = initial.now();
+            final_session.submit_normalized(NormalizedInput {
+                at,
+                order: 1,
+                after: 0,
+                input: SessionInput::TakeControl {
+                    actor,
+                    generation: AuthorityGeneration(1),
+                },
+            }).unwrap();
+            let bootstrap = final_session.advance_through(at, 1).unwrap();
+            assert!(bootstrap.outcomes.iter().any(|outcome| {
+                outcome.order == 1 && outcome.stage == a2_protocol::InputStage::Applied
+            }));
+            let opportunity = final_session.slots().into_iter().find_map(|slot| {
+                let context = slot.opportunity.encounter.as_ref()?;
+                (slot.opportunity.actor == actor
+                    && context.episode == encounter_id.episode
+                    && context.index == encounter_id.index
+                    && context.generation == encounter_generation)
+                    .then_some(slot.opportunity.id)
+            }).expect("control bootstrap must retain the initial battle opportunity");
+            let (instance, target) = match invalid {
+                InvalidBattleChoice::Instance => (u32::MAX, target),
+                InvalidBattleChoice::Target => (instance, Some(u16::MAX)),
+            };
+            final_session.submit_normalized(NormalizedInput {
+                at,
+                order: 2,
+                after: final_session.position(),
+                input: SessionInput::Act {
+                    actor,
+                    generation: AuthorityGeneration(1),
+                    opportunity,
+                    turn: Turn {
+                        acts: Vec::new(),
+                        action: Action::BattleMove {
+                            option: u32::try_from(option_index).unwrap(),
+                            instance,
+                            target,
+                            aim: None,
+                        },
+                    },
+                },
+            }).unwrap();
+            let horizon = at.checked_add_millis(30_000).unwrap();
+            loop {
+                let result = final_session.advance_through(horizon, 256).unwrap();
+                if !result.more_due {
+                    break;
+                }
+                assert_ne!(result.work, 0, "invalid-choice replay must make progress");
+            }
+            let (outcomes, decisions) = replay_additional_inputs(&initial, &final_session).unwrap();
+            assert!(outcomes.iter().any(|outcome| {
+                outcome.order == 2
+                    && outcome.stage == a2_protocol::InputStage::Rejected
+                    && outcome.result.is_err()
+            }));
+            assert!(decisions.iter().any(|decision| {
+                decision.opportunity == Some(opportunity)
+                    && !decision.standing
+                    && decision.result.is_err()
+            }));
+            assert!(check_incomplete_telegraph(&initial, &final_session, actor).is_err());
+        }
+    }
+
+    #[test]
+    fn incomplete_telegraph_checker_accepts_a_committed_defensive_choice() {
+        let release_path = env::var_os("AINCRADBENCH_RELEASE")
+            .expect("AINCRADBENCH_RELEASE must name the matching built release");
+        let release = load(&PathBuf::from(release_path), &EngineDescriptor::current()).unwrap();
+        let content = release.packs().content();
+        let battle = release.packs().battle();
+        let actor = PlayerId(0);
+        let initial = incomplete_telegraph(content, battle, 6103, actor).unwrap();
+        let (encounter_id, encounter_generation, request) = initial.world.live_battle_request(actor).unwrap().unwrap();
+        let (option_index, option) = request.options.iter().enumerate().find(|(_, option)| {
+            initial.world.battle.abilities.iter().any(|ability| {
+                ability.name == option.ability
+                    && ability.intents.contains(&a2_battle::pack::IntentKind::Defense)
+            })
+        }).expect("the authored request must offer a defensive response");
+        let instance = option.sources.first().expect("defensive response must have a source").instance;
+        let target = request.target_groups[option.target_group as usize]
+            .first()
+            .expect("defensive response must have an offered target")
+            .actor;
+        let at = initial.now();
+        let mut final_session = initial.clone();
+        final_session.submit_normalized(NormalizedInput {
+            at,
+            order: 1,
+            after: initial.position(),
+            input: SessionInput::TakeControl {
+                actor,
+                generation: AuthorityGeneration(1),
+            },
+        }).unwrap();
+        let bootstrap = final_session.advance_through(at, 1024).unwrap();
+        assert!(!bootstrap.more_due);
+        let opportunity = final_session.slots().into_iter().find_map(|slot| {
+            let context = slot.opportunity.encounter.as_ref()?;
+            (slot.opportunity.actor == actor
+                && context.episode == encounter_id.episode
+                && context.index == encounter_id.index
+                && context.generation == encounter_generation)
+                .then_some(slot.opportunity.id)
+        }).expect("control bootstrap must retain the initial battle opportunity");
+        final_session.submit_normalized(NormalizedInput {
+            at,
+            order: 2,
+            after: final_session.position(),
+            input: SessionInput::Act {
+                actor,
+                generation: AuthorityGeneration(1),
+                opportunity,
+                turn: Turn {
+                    acts: Vec::new(),
+                    action: Action::BattleMove {
+                        option: u32::try_from(option_index).unwrap(),
+                        instance,
+                        target,
+                        aim: None,
+                    },
+                },
+            },
+        }).unwrap();
+        let horizon = at.checked_add_millis(30_000).unwrap();
+        loop {
+            let result = final_session.advance_through(horizon, 256).unwrap();
+            if !result.more_due {
+                break;
+            }
+            assert_ne!(result.work, 0, "defensive-choice replay must make progress");
+        }
+        check_incomplete_telegraph(&initial, &final_session, actor).unwrap();
+    }
+
+    #[derive(Clone, Copy)]
+    enum InvalidBattleChoice {
+        Instance,
+        Target,
+    }
 }
 
 

@@ -5,6 +5,10 @@ type Mode = "oracle" | "wrong" | "noop";
 
 export async function runScenario(): Promise<void> {
   const scenario = required("AINCRAD_SCENARIO") as Scenario;
+  if (scenario === "forced-disconnect") {
+    await (await import("./disconnect.ts")).runForcedDisconnect();
+    return;
+  }
   const mode = (Bun.env.AINCRAD_STRATEGY ?? "oracle") as Mode;
   const worldlab = required("AINCRAD_WORLDLAB");
   const release = required("AINCRAD_RELEASE");
@@ -15,9 +19,6 @@ export async function runScenario(): Promise<void> {
   const deadline = Number(required("AINCRAD_DEADLINE_MINUTES"));
   if (!Number.isInteger(actor) || actor < 0 || !Number.isInteger(deadline) || deadline < 1) {
     throw new Error("task metadata contains an invalid actor or deadline");
-  }
-  if (scenario === "forced-disconnect") {
-    throw new Error("the forced-disconnect task requires the live gateway harness");
   }
   if (mode !== "oracle" && mode !== "wrong" && mode !== "noop") {
     throw new Error("AINCRAD_STRATEGY must be oracle, wrong, or noop");
