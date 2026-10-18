@@ -470,7 +470,12 @@ matches an installed package. Borrow its task format, not RuneBench's XP scoring
 ## Decision log
 
 Append one line for each material delegated choice, including reason and a condition that reverses it.
-No implementation decisions have been made beyond the plan's prescriptions.
+2026-10-18: protocol tooling uses a dev-only fail-closed `syn` AST exporter. Both reviewed derive-based
+tools require causal source annotations and cannot directly represent the custom outcome codec.
+Revisit only if an independently checked replacement preserves every fixture with a smaller surface.
+2026-10-18: HTTP edge uses Hyper 1 and Tokio 1 outside causal crates, with bounded bridge work.
+The standard library has no HTTP parser. Final size/build gates still apply to these dependencies.
+2026-10-18: evaluation calls remain disabled; installed Harbor 0.24.0 locally under `.work/tools/harbor`.
 
 ## Campaign log
 
@@ -480,6 +485,9 @@ use `.work/wt/sdk-server-baseline` and `.work/wt/sdk-server-protocol`, respectiv
 is `/home/josh/d/aincrad2`. Each lane has its corresponding `campaign/sdk-server-<lane>` branch.
 2026-10-18: latest Bun release is 1.4.3. Installed its GitHub musl build at
 `.work/tools/bun/bun-linux-x64-musl/bun` because the host uses musl. No system install was changed.
+2026-10-18: engine and service independent slices started in `.work/wt/sdk-server-engine` and
+`.work/wt/sdk-server-service`, on corresponding `campaign/sdk-server-<lane>` branches. The already
+passing protocol/runtime baseline permits implementation while G0's disposable PG build completes.
 
 ## For the owner afterwards
 
