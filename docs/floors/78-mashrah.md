@@ -410,3 +410,25 @@ grandfather of the owner, and the town has been cutting that slant for as many y
 - **Against the spine.** None. The berries fall as the windfall, the wind tears go over the rim and lie on the spiny forest as the resin of
   77, the overflow goes down the Sink to the wells of 77, the tower shows the booming and the feather, the day is the red tapping and the
   trace is the stool.
+- **In the cards.** Eight ordinary creatures, as the stratum's volume asks, so none is added to the book's eight. The floor has two settlements, Rahtala as the town and
+  Mashkama as the village of the cellar, and four open zones: the Rim Groves, the Old Groves, the Goat Slopes and the Door Grove. The Crown Edge is the outer end of the Rim
+  Groves, and the vista and the moments of the rim are placed there. The Wind Cleft is the path from the cellar to the Door Grove and not a zone, the Weighing Yards and the
+  Sorting Terrace are part of the two towns, and the Scarp is the wall behind them. The tower has three levels besides its boss room: the Foot Basin, the Middle Basin and the
+  Feather Landing above it, which is the landing where the Stair Boomer roosts, and the boss room is the Crown Basin, where the thread of water falls from the mouth of the stair
+  to the floor above. The way on from the Feather Landing is the flight wet down its middle, which the book does not give. The stair into the floor starts from the Nest Bowl, the
+  third level of floor 77's Fat Tree, as that book names it.
+- **In what the engine does.** No move can put `disarmed` on a target, so the gum that holds a blade in a Gum Goat's coat and in Red Billy's is a pin on the front fighter
+  whose guard the horns lock, with the one band of push the book gives. No doctrine reads weather or ground, so the Fog Gecko's quickness is a `hasted` it puts on itself
+  between its takes, the Gap Hawk stoops whether or not the mist has thinned, and the Gum Goat's gum, the Crown Goat's reluctance to fight on the ground and the Cut Scorpion's
+  sparing of a party that touches no tree are in the sign and the lore and not in the moves. The Tear Beetle's shell sets by the braced it puts on itself with each drop and
+  each set. The Basin Gecko's three states are three phases whose moves differ, and her colour is the cue of each; the rumor of the open shutters is a lunge that looks like
+  the drained phase's. The Cut Grove is a browse that looks like the gummed lock. Each boss needs one phase of reinforcements: three Litter Skinks come up round Red Billy in
+  Scraped and two Fog Geckos come down in Mist Drawn, and the book names neither.
+- **In the words, the larder and the rest.** The house dish of the cellar is Whey-Stewed Kid, because floor 40 has a Kid in Whey; its tavern, the Beam-Holders' Table, is
+  the book's table of the Beam-Holders made into a room. The Windfall is a find at the Rim Groves with a judgement row though the book's table has none, and Ghee, Whey, the two
+  baits and Goat Cheese (floor 61's, sold here too) have rows with it. The Sink is fished from the Goat Slopes, the Basins from the Old Groves and the Cistern from Mashkama.
+  The game is stalked on the Goat Slopes; the compiler cannot say a goat's dawn and dusk, so the Slope Goat has one window from hour 4 to hour 9, and its cool months are
+  autumn and winter. The Mist Sorrel is a find with the Basin Arum as its look-alike, the Rock Aloe a find that wants dressing, and the Pit Barley, Pit Lentil and Rock
+  Pomegranate crops of the Red Pit House and the allotments. The High Cave and the Deep Pit are the two hidden rooms. Red Billy's Horn, the Basin Gecko's Pad and the Gum
+  Goat's Horn-Gum are tempering keys; the Red Tench's scale goes into a scraper and the Sink Trout's fin, with the Basin Gecko's pad, into the staff. No moment names the day of
+  the year or says what the floor has wrong.
