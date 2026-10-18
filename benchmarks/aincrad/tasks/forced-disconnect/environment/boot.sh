@@ -16,7 +16,51 @@ gateway_log=/var/lib/aincrad/a2-gateway.log
 gateway_pid=
 launcher_pid=
 proxy_pid=
+postgres_started=0
 verifier_marker="$data_dir/verifier-running"
+services_stopped=0
+
+stop_services() {
+  if [ "$services_stopped" -eq 1 ]; then
+    return 0
+  fi
+  services_stopped=1
+  for pid in "$proxy_pid" "$gateway_pid" "$launcher_pid"; do
+    if [ -n "$pid" ] && kill -0 "$pid" 2>/dev/null; then
+      kill -TERM "$pid" 2>/dev/null || true
+    fi
+  done
+  for pid in "$proxy_pid" "$gateway_pid" "$launcher_pid"; do
+    if [ -n "$pid" ]; then
+      wait "$pid" 2>/dev/null || true
+    fi
+  done
+  if [ "$postgres_started" -eq 1 ]; then
+    su-exec postgres pg_ctl -D "$postgres_data" -m fast -w -t 5 stop
+  fi
+}
+
+on_exit() {
+  local status=$?
+  trap - EXIT TERM INT
+  if ! stop_services; then
+    status=1
+  fi
+  exit "$status"
+}
+
+on_signal() {
+  local status=$1
+  trap - EXIT TERM INT
+  if ! stop_services; then
+    printf '%s\n' "service cleanup failed during signal shutdown" >&2
+  fi
+  exit "$status"
+}
+
+trap on_exit EXIT
+trap 'on_signal 143' TERM
+trap 'on_signal 130' INT
 
 mkdir -p "$data_dir" /run/aincrad
 mkdir -p "$postgres_data"
@@ -25,6 +69,7 @@ if [ ! -s "$postgres_data/PG_VERSION" ]; then
   su-exec postgres initdb -D "$postgres_data" --username=postgres --encoding=UTF8 --locale=C --auth-local=trust --auth-host=trust
 fi
 su-exec postgres pg_ctl -D "$postgres_data" -o "-h 127.0.0.1 -p 5432" -l "$postgres_data/server.log" -w start
+postgres_started=1
 if ! psql -h 127.0.0.1 -U postgres -tAc "SELECT 1 FROM pg_roles WHERE rolname='aincrad'" | grep -q 1; then
   createuser -h 127.0.0.1 -U postgres --login aincrad
 fi
@@ -96,20 +141,6 @@ launch_writer >"$server_log" 2>&1 &
 launcher_pid=$!
 /usr/local/bin/bun run /opt/aincrad/fault-proxy-supervisor.ts > /var/lib/aincrad/fault-proxy.log 2>&1 &
 proxy_pid=$!
-
-stop_services() {
-  for pid in "$proxy_pid" "$gateway_pid" "$launcher_pid"; do
-    if [ -n "$pid" ] && kill -0 "$pid" 2>/dev/null; then
-      kill -TERM "$pid" 2>/dev/null || true
-    fi
-  done
-  for pid in "$proxy_pid" "$gateway_pid" "$launcher_pid"; do
-    if [ -n "$pid" ]; then
-      wait "$pid" 2>/dev/null || true
-    fi
-  done
-}
-trap stop_services EXIT TERM INT
 
 for attempt in $(seq 1 100); do
   if python3 -c 'import urllib.request; urllib.request.urlopen("@AINCRAD_GATEWAY_URL@/healthz", timeout=1).read()' 2>/dev/null; then
