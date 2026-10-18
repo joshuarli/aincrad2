@@ -8,6 +8,9 @@ floor-life "77" {
     weather "rain" 10
     weather-note "The light comes in low and white from the open side and the thicket throws a net of thin shadow that cools nothing; at noon the pavement is too white to look at and the spines are points of light along every stand. The wind from the rim does not stop, and it ticks the paired spines of the pillars against one another by the thousand, fast in a steady wind and ragged in a gust. Rain falls once a year, for a night and a morning, through the seams of the roof."
     scarce "wood"
+    tempering-key "The Well Mother's Tail-Joint"
+    tempering-key "The Hollow Hawk's Knee-Bone"
+    tempering-key "Stair Billy's Left Horn"
 }
 
 location "Umivo" {
@@ -61,6 +64,10 @@ vendor "umivo-grocer" {
     stock "The Common Pot" price=150
     stock "Small Beer and Better" price=200
     stock "On Keeping House" price=60
+    stock "Well Millet Seed" price=5
+    stock "Well Bean Seed" price=5
+    stock "Well Yam Sets" price=7
+    stock "Well Tamarind Seed" price=19
 }
 
 vendor "umivo-smith" {
@@ -79,9 +86,59 @@ vendor "umivo-general" {
     stock "Tamarind Pulp Draught" price=135500
     stock "Wire Snare" price=30
     stock "Hunting Bow" price=140
+    stock "Flask Midge Bait" price=4140
+    stock "Tank Larva Bait" price=4140
+    stock "Pillar and Pole" price=126500
+    stock "Hook and Head" price=180500
+    stock "Sacking and Skin" price=126500
+    stock "The Buttress Board" price=108300
+    stock "Pulp and Beer" price=126500
+    stock "Well, Nine and Tank" price=72500
 }
 
 vendor "umivo-apothecary" {
     location "Umivo"
     smith #false
+}
+
+vista "The Spine Edge at Dusk" {
+    location "The Bed"
+    describe "The Bed runs to the lip between two shoulders of white rock and ends in a notch the width of a cart, and the sun comes level and red through it. The cloud below is lit from the side and lies gold and rose to the end of sight, and on a clear evening the table-top of the floor below shows in it as a dark island with its Needle standing up."
+    best-at "dusk"
+}
+
+vista "The Seams of the Roof" {
+    location "The Nine"
+    describe "The roof is a dark underside of limestone a hundred metres up, and its seams show on it in lines, like the joints of a floor seen from beneath. The light comes in low and white from the open side, and every spine in the thicket is a point of it."
+    best-at "noon"
+}
+
+errand "hides-for-the-tannin" {
+    title "Hides for the Tannin"
+    giver "Umivo"
+    summary "Leather on the floor is boa and lizard, and neither keeps unless it is tanned in the guides' tannin, which is bought from Kamarai a pot at a time. The household that keeps the village's stock of hides wants the cast skins of the boa and the broad heads of the midden lizards, and pays in tamarind from the Grove."
+    needs "Boa Slough" 4
+    needs "Broad-Head Hide" 4
+    reward-ingredient "Well Tamarind"
+    reward-col 89200
+}
+
+errand "wool-for-the-head-pads" {
+    title "Wool for the Head-Pads"
+    giver "Umivo"
+    summary "The carriers walk the carry with the load on the head, and the head-pads that hang with the poles in the Carry Shed wear through. The shed wants rank billy wool for the stuffing and the scraps of chameleon hide for the covers, and gives a pad that has carried a hundred loads in return."
+    needs "Rank Billy Wool" 6
+    needs "Chameleon Hide Scrap" 4
+    reward-key "Carrier's Head-Pad"
+    reward-col 84700
+}
+
+errand "bones-for-the-sweep-pegs" {
+    title "Bones for the Sweep-Pegs"
+    giver "Umivo"
+    summary "The Carry Shed hangs its poles and head-pads on pegs along the wall, and the pegs wear through. The shed's household wants the shin-bones of the hawks and the leg-spurs of the dry coils, hard and thin, to peg a new wall, and gives the book of its longest line in return."
+    needs "Hawk Shin-Bone" 4
+    needs "Coil Leg-Spur" 4
+    reward-book "Rod and Plug"
+    reward-col 94000
 }

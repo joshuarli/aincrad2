@@ -179,6 +179,791 @@ world {
         sell-price 0
     }
 
+    item "Thorn Spider's Back-Plate" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Thorn Spider's Back-Plate" {
+        from how="drop" id="Thorn Spider"
+        harvest part="abdomen" state="broken"
+        chance 300
+    }
+
+    item "Well Scorpion's Sting" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Well Scorpion's Sting" {
+        from how="drop" id="Well Scorpion"
+        harvest part="tail" state="broken"
+        chance 300
+    }
+
+    item "Dry Coil's Head-Plate" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Dry Coil's Head-Plate" {
+        from how="drop" id="Dry Coil"
+        harvest part="head" state="broken"
+        chance 300
+    }
+
+    item "Thorn Boa's Keeled Scale" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Thorn Boa's Keeled Scale" {
+        from how="drop" id="Thorn Boa"
+        harvest part="tail" state="broken"
+        chance 300
+    }
+
+    item "Spiny Chameleon's Tongue-Club" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Spiny Chameleon's Tongue-Club" {
+        from how="drop" id="Spiny Chameleon"
+        harvest part="head" state="broken"
+        chance 300
+    }
+
+    item "Midden Lizard's Jaw Plate" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Midden Lizard's Jaw Plate" {
+        from how="drop" id="Midden Lizard"
+        harvest part="head" state="broken"
+        chance 300
+    }
+
+    item "Reaching Hawk's Knee" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Reaching Hawk's Knee" {
+        from how="drop" id="Reaching Hawk"
+        harvest part="legs" state="broken"
+        chance 300
+    }
+
+    item "Stair Billy's Left Horn" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Stair Billy's Left Horn" {
+        from how="drop" id="Stair Billy"
+        harvest part="horns" state="broken"
+        chance 300
+    }
+
+    key "The Well Mother's Tail-Joint" {
+        from how="boss-part" id="The Well Mother"
+        harvest part="tail" state="broken"
+        chance 1000
+    }
+
+    key "The Hollow Hawk's Knee-Bone" {
+        from how="boss-part" id="The Hollow Hawk"
+        harvest part="legs" state="broken"
+        chance 1000
+    }
+
+    item "Drawn Goby's White Scale" {
+        rarity "epic"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Drawn Goby's White Scale" {
+        from how="fish" id="The Great Well"
+        chance 1000
+    }
+
+    item "Tank Elder's Brown Scale" {
+        rarity "epic"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Tank Elder's Brown Scale" {
+        from how="fish" id="The Tank Trees"
+        chance 1000
+    }
+
+    item "Scoured Tread Chip" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Scoured Tread Chip" {
+        from how="chest" id="root-cistern-drowned-tread-box"
+        chance 1000
+    }
+
+    item "Knothole Plug" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Knothole Plug" {
+        from how="chest" id="trunk-stair-knothole-box"
+        chance 1000
+    }
+
+    item "Censer Hasp" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Censer Hasp" {
+        from how="chest" id="nest-bowl-limb-box"
+        chance 1000
+    }
+
+    item "Carrier's Head-Pad" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Carrier's Head-Pad" {
+        from how="quest" id="wool-for-the-head-pads"
+        chance 1000
+    }
+
+    recipe "shape-pillar-haft" {
+        craft "carpentry"
+        station "bench"
+        tier "uncommon"
+        makes-part "haft" qty=1
+        difficulty 640
+        minutes 50
+        fuel "wood" 189
+        part "fittings" 1
+        in-book "Pillar and Pole"
+    }
+
+    recipe "fit-sweep-fittings" {
+        craft "smithing"
+        station "forge"
+        tier "uncommon"
+        makes-part "fittings" qty=1
+        difficulty 640
+        minutes 60
+        fuel "metal" 283
+        in-book "Hook and Head"
+    }
+
+    recipe "make-pillar-pole-staff" {
+        craft "carpentry"
+        station "bench"
+        tier "common"
+        makes "Pillar-Pole Staff" qty=1
+        difficulty 460
+        minutes 110
+        fuel "wood" 649
+        fuel "hide" 107
+        part "haft" 1
+        part "grip" 1
+        in-book "Pillar and Pole"
+    }
+
+    recipe "make-bast-pouch-sling" {
+        craft "carpentry"
+        station "bench"
+        tier "uncommon"
+        makes "Bast-Pouch Sling" qty=1
+        difficulty 640
+        minutes 160
+        fuel "fibre" 614
+        fuel "bone" 214
+        part "fittings" 1
+        in-book "Pillar and Pole"
+    }
+
+    recipe "make-hedge-layers-billhook" {
+        craft "smithing"
+        station "forge"
+        tier "uncommon"
+        makes "Hedge-Layer's Billhook" qty=1
+        difficulty 640
+        minutes 160
+        fuel "metal" 760
+        fuel "bone" 214
+        part "grip" 1
+        in-book "Hook and Head"
+    }
+
+    recipe "make-pillar-shaft-spear" {
+        craft "smithing"
+        station "forge"
+        tier "uncommon"
+        makes "Pillar-Shaft Spear" qty=1
+        difficulty 640
+        minutes 160
+        fuel "metal" 760
+        fuel "bone" 214
+        part "grip" 1
+        in-book "Hook and Head"
+    }
+
+    recipe "make-boa-skinners-knife" {
+        craft "smithing"
+        station "forge"
+        tier "uncommon"
+        makes "Boa-Skinner's Knife" qty=1
+        difficulty 640
+        minutes 160
+        fuel "metal" 760
+        fuel "bone" 214
+        part "grip" 1
+        in-book "Hook and Head"
+    }
+
+    recipe "make-boa-faced-sacking-coat" {
+        craft "tailoring"
+        station "curing-rack"
+        tier "common"
+        makes "Boa-Faced Sacking Coat" qty=1
+        difficulty 460
+        minutes 110
+        fuel "fibre" 740
+        fuel "hide" 120
+        part "fittings" 1
+        in-book "Sacking and Skin"
+    }
+
+    recipe "make-quilted-brow-hood" {
+        craft "tailoring"
+        station "loom"
+        tier "common"
+        makes "Quilted Brow Hood" qty=1
+        difficulty 460
+        minutes 110
+        fuel "fibre" 440
+        fuel "hide" 120
+        in-book "Sacking and Skin"
+    }
+
+    recipe "make-slatted-forearm-wraps" {
+        craft "tailoring"
+        station "loom"
+        tier "uncommon"
+        makes "Slatted Forearm Wraps" qty=1
+        difficulty 640
+        minutes 160
+        fuel "hide" 700
+        fuel "fibre" 260
+        part "fittings" 1
+        in-book "Sacking and Skin"
+    }
+
+    recipe "make-thorn-slat-cap" {
+        craft "tailoring"
+        station "loom"
+        tier "uncommon"
+        makes "Thorn-Slat Cap" qty=1
+        difficulty 640
+        minutes 160
+        fuel "fibre" 700
+        fuel "bone" 260
+        part "fittings" 1
+        in-book "Sacking and Skin"
+    }
+
+    item "Thorn-Wood Trestle Table" {
+        rarity "uncommon"
+        kind "furnishing"
+        buy-price 0
+        sell-price 0
+    }
+
+    furnishing "Thorn-Wood Trestle Table" {
+        kind "table"
+        comfort 2
+    }
+
+    recipe "make-thorn-wood-trestle-table" {
+        craft "carpentry"
+        station "bench"
+        tier "uncommon"
+        makes "Thorn-Wood Trestle Table" qty=1
+        difficulty 640
+        minutes 160
+        fuel "wood" 823
+        fuel "fibre" 118
+        part "fittings" 1
+        in-book "Pillar and Pole"
+    }
+
+    item "Baobab-Oil Lamp" {
+        rarity "uncommon"
+        kind "furnishing"
+        buy-price 0
+        sell-price 0
+    }
+
+    furnishing "Baobab-Oil Lamp" {
+        kind "lamp"
+        comfort 1
+    }
+
+    recipe "make-baobab-oil-lamp" {
+        craft "smithing"
+        station "forge"
+        tier "uncommon"
+        makes "Baobab-Oil Lamp" qty=1
+        difficulty 640
+        minutes 160
+        fuel "metal" 823
+        fuel "bone" 118
+        part "fittings" 1
+        in-book "Hook and Head"
+    }
+
+    item "Seed-Jar Shelf" {
+        rarity "rare"
+        kind "furnishing"
+        buy-price 0
+        sell-price 0
+    }
+
+    furnishing "Seed-Jar Shelf" {
+        kind "shelf"
+        comfort 2
+    }
+
+    recipe "make-seed-jar-shelf" {
+        craft "carpentry"
+        station "bench"
+        tier "rare"
+        makes "Seed-Jar Shelf" qty=1
+        difficulty 840
+        minutes 270
+        fuel "wood" 972
+        fuel "fibre" 162
+        part "fittings" 1
+        key "Scoured Tread Chip" 1
+        in-book "Rod and Plug"
+    }
+
+    item "Cord-Hung Lamp Stand" {
+        rarity "rare"
+        kind "furnishing"
+        buy-price 0
+        sell-price 0
+    }
+
+    furnishing "Cord-Hung Lamp Stand" {
+        kind "lamp"
+        comfort 2
+    }
+
+    recipe "make-cord-hung-lamp-stand" {
+        craft "smithing"
+        station "forge"
+        tier "rare"
+        makes "Cord-Hung Lamp Stand" qty=1
+        difficulty 840
+        minutes 270
+        fuel "metal" 972
+        fuel "bone" 162
+        part "fittings" 1
+        key "Knothole Plug" 1
+        in-book "Sting and Spine"
+    }
+
+    item "Carrier's Counter" {
+        rarity "rare"
+        kind "furnishing"
+        buy-price 0
+        sell-price 0
+    }
+
+    furnishing "Carrier's Counter" {
+        kind "mantel-piece"
+        comfort 2
+    }
+
+    recipe "make-carriers-counter" {
+        craft "carpentry"
+        station "bench"
+        tier "rare"
+        makes "Carrier's Counter" qty=1
+        difficulty 840
+        minutes 270
+        fuel "wood" 972
+        fuel "fibre" 162
+        part "fittings" 1
+        key "Carrier's Head-Pad" 1
+        in-book "Rod and Plug"
+    }
+
+    item "Flask Line Rod" {
+        rarity "uncommon"
+        kind "tool"
+        buy-price 0
+        sell-price 0
+    }
+
+    tool "Flask Line Rod" {
+        kind "rod"
+        grade-shift 0
+    }
+
+    recipe "make-flask-line-rod" {
+        craft "carpentry"
+        station "bench"
+        tier "uncommon"
+        makes "Flask Line Rod" qty=1
+        difficulty 640
+        minutes 160
+        fuel "wood" 614
+        fuel "fibre" 142
+        part "fittings" 1
+        in-book "Pillar and Pole"
+    }
+
+    item "Well-Mouth Line Rod" {
+        rarity "rare"
+        kind "tool"
+        buy-price 0
+        sell-price 0
+    }
+
+    tool "Well-Mouth Line Rod" {
+        kind "rod"
+        grade-shift 2
+        opens "The Drawn Goby"
+        opens "The Tank Elder"
+    }
+
+    recipe "make-well-mouth-line-rod" {
+        craft "carpentry"
+        station "bench"
+        tier "rare"
+        makes "Well-Mouth Line Rod" qty=1
+        difficulty 840
+        minutes 270
+        fuel "wood" 992
+        fuel "fibre" 142
+        part "fittings" 1
+        key "Censer Hasp" 1
+        in-book "Rod and Plug"
+    }
+
+    item "Ledge-Sting Spear" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "spear"
+        attack 110
+        per-plus 4
+        max-plus 26
+        durability 360
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-ledge-sting-spear" {
+        craft "smithing"
+        station "forge"
+        tier "rare"
+        makes "Ledge-Sting Spear" qty=1
+        difficulty 840
+        minutes 270
+        fuel "metal" 919
+        fuel "bone" 215
+        part "grip" 1
+        key "Well Scorpion's Sting" 1
+        in-book "Sting and Spine"
+    }
+
+    item "Tongue-Club Mace" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "mace"
+        attack 110
+        per-plus 4
+        max-plus 26
+        durability 360
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-tongue-club-mace" {
+        craft "smithing"
+        station "forge"
+        tier "rare"
+        makes "Tongue-Club Mace" qty=1
+        difficulty 840
+        minutes 270
+        fuel "metal" 919
+        fuel "bone" 215
+        part "grip" 1
+        key "Spiny Chameleon's Tongue-Club" 1
+        in-book "Sting and Spine"
+    }
+
+    item "Hawk-Knee Billhook" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "billhook"
+        attack 110
+        per-plus 4
+        max-plus 26
+        durability 360
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-hawk-knee-billhook" {
+        craft "smithing"
+        station "forge"
+        tier "rare"
+        makes "Hawk-Knee Billhook" qty=1
+        difficulty 840
+        minutes 270
+        fuel "metal" 919
+        fuel "bone" 215
+        part "grip" 1
+        key "Reaching Hawk's Knee" 1
+        in-book "Sting and Spine"
+    }
+
+    item "Billy-Horn Hammer" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "hammer"
+        attack 110
+        per-plus 4
+        max-plus 26
+        durability 360
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-billy-horn-hammer" {
+        craft "smithing"
+        station "forge"
+        tier "rare"
+        makes "Billy-Horn Hammer" qty=1
+        difficulty 840
+        minutes 270
+        fuel "metal" 919
+        fuel "bone" 215
+        part "grip" 1
+        key "Stair Billy's Left Horn" 1
+        in-book "Sting and Spine"
+    }
+
+    item "Knee-Bone Staff" {
+        rarity "epic"
+        kind "weapon"
+        weapon-type "staff"
+        attack 118
+        per-plus 4
+        max-plus 28
+        durability 380
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-knee-bone-staff" {
+        craft "carpentry"
+        station "bench"
+        tier "epic"
+        makes "Knee-Bone Staff" qty=1
+        difficulty 950
+        minutes 480
+        fuel "wood" 1296
+        fuel "bone" 215
+        part "grip" 1
+        key "The Hollow Hawk's Knee-Bone" 1
+        key "Tank Elder's Brown Scale" 1
+        in-book "The Hollow Knee"
+    }
+
+    item "Spine-Plate Targe" {
+        rarity "rare"
+        kind "armor"
+        armor-slot "shield"
+        defense 32
+        durability 420
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-spine-plate-targe" {
+        craft "tailoring"
+        station "loom"
+        tier "rare"
+        makes "Spine-Plate Targe" qty=1
+        difficulty 840
+        minutes 270
+        fuel "hide" 1411
+        fuel "fibre" 353
+        part "fittings" 1
+        key "Thorn Spider's Back-Plate" 1
+        in-book "Plate and Scale"
+    }
+
+    item "Coil-Plate Cap" {
+        rarity "rare"
+        kind "armor"
+        armor-slot "head"
+        defense 30
+        durability 400
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-coil-plate-cap" {
+        craft "tailoring"
+        station "loom"
+        tier "rare"
+        makes "Coil-Plate Cap" qty=1
+        difficulty 840
+        minutes 270
+        fuel "hide" 1411
+        fuel "fibre" 353
+        part "fittings" 1
+        key "Dry Coil's Head-Plate" 1
+        in-book "Plate and Scale"
+    }
+
+    item "Keeled-Scale Leg Wraps" {
+        rarity "rare"
+        kind "armor"
+        armor-slot "legs"
+        defense 30
+        durability 420
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-keeled-scale-leg-wraps" {
+        craft "tailoring"
+        station "curing-rack"
+        tier "rare"
+        makes "Keeled-Scale Leg Wraps" qty=1
+        difficulty 840
+        minutes 270
+        fuel "hide" 1411
+        fuel "fibre" 353
+        part "fittings" 1
+        key "Thorn Boa's Keeled Scale" 1
+        in-book "Plate and Scale"
+    }
+
+    item "Jaw-Plate Bracers" {
+        rarity "rare"
+        kind "armor"
+        armor-slot "arms"
+        defense 30
+        durability 410
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-jaw-plate-bracers" {
+        craft "tailoring"
+        station "loom"
+        tier "rare"
+        makes "Jaw-Plate Bracers" qty=1
+        difficulty 840
+        minutes 270
+        fuel "hide" 1411
+        fuel "fibre" 353
+        part "fittings" 1
+        key "Midden Lizard's Jaw Plate" 1
+        in-book "Plate and Scale"
+    }
+
+    item "Joint-Plated Cuirass" {
+        rarity "rare"
+        kind "armor"
+        armor-slot "torso"
+        defense 34
+        durability 440
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-joint-plated-cuirass" {
+        craft "tailoring"
+        station "curing-rack"
+        tier "rare"
+        makes "Joint-Plated Cuirass" qty=1
+        difficulty 840
+        minutes 270
+        fuel "hide" 1411
+        fuel "fibre" 353
+        part "fittings" 1
+        key "The Well Mother's Tail-Joint" 1
+        in-book "Plate and Scale"
+    }
+
+    item "Well-Water Salve" {
+        rarity "rare"
+        kind "consumable"
+        buy-price 0
+        sell-price 0
+    }
+    remedy "Well-Water Salve" {
+        kind "salve"
+        condition "salved"
+        potency 1500
+    }
+
+    recipe "make-well-water-salve" {
+        craft "mixing"
+        station "kitchen"
+        tier "rare"
+        makes "Well-Water Salve" qty=3
+        difficulty 840
+        minutes 90
+        ingredient "Baobab Pulp" 2
+        ingredient-of "greens" 3
+        key "Drawn Goby's White Scale" 1
+        in-book "Pulp and Beer"
+    }
+
 }
 
 battle {
@@ -205,6 +990,31 @@ battle {
     equipment "boa-skinner-s-knife" slot="main-hand" integrity=372 encumbrance=2 tags="able-to-parry" mirrors-item="Boa-Skinner's Knife" {
         weapon family="knife" power=32 channel="pierce" penetration=170 reach=0 hands=1 block=7
         modifier stat="accuracy" kind="flat" amount=4
+    }
+
+    equipment "ledge-sting-spear" slot="main-hand" integrity=360 encumbrance=5 tags="able-to-parry" mirrors-item="Ledge-Sting Spear" {
+        weapon family="spear" power=34 channel="pierce" penetration=200 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=2
+    }
+
+    equipment "tongue-club-mace" slot="main-hand" integrity=360 encumbrance=7 tags="able-to-parry" mirrors-item="Tongue-Club Mace" {
+        weapon family="mace" power=33 channel="blunt" penetration=260 reach=0 hands=1 block=4
+        modifier stat="accuracy" kind="flat" amount=1
+    }
+
+    equipment "hawk-knee-billhook" slot="main-hand" integrity=360 encumbrance=5 tags="able-to-parry" mirrors-item="Hawk-Knee Billhook" {
+        weapon family="billhook" power=34 channel="slash" penetration=230 reach=0 hands=1 block=4
+        modifier stat="accuracy" kind="flat" amount=1
+    }
+
+    equipment "billy-horn-hammer" slot="main-hand" integrity=360 encumbrance=6 tags="able-to-parry" mirrors-item="Billy-Horn Hammer" {
+        weapon family="hammer" power=34 channel="blunt" penetration=180 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=1
+    }
+
+    equipment "knee-bone-staff" slot="main-hand" integrity=380 encumbrance=7 tags="able-to-parry" mirrors-item="Knee-Bone Staff" {
+        weapon family="staff" power=37 channel="blunt" penetration=140 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=3
     }
 
     equipment "boa-faced-sacking-coat" slot="torso" integrity=420 encumbrance=6 mirrors-item="Boa-Faced Sacking Coat" {
@@ -245,6 +1055,58 @@ battle {
         }
     }
 
+    equipment "spine-plate-targe" slot="off-hand" integrity=420 encumbrance=6 mirrors-item="Spine-Plate Targe" {
+        armor layer=2 {
+            covers "arm" 420
+            covers "torso" 320
+            protection "slash" 8
+            protection "pierce" 8
+            protection "blunt" 9
+            protection "fire" 1
+        }
+    }
+
+    equipment "coil-plate-cap" slot="head" integrity=400 encumbrance=4 mirrors-item="Coil-Plate Cap" {
+        armor layer=2 {
+            covers "head" 820
+            protection "slash" 8
+            protection "pierce" 8
+            protection "blunt" 8
+            protection "fire" 1
+        }
+    }
+
+    equipment "keeled-scale-leg-wraps" slot="legs" integrity=420 encumbrance=6 mirrors-item="Keeled-Scale Leg Wraps" {
+        armor layer=2 {
+            covers "leg" 840
+            protection "slash" 8
+            protection "pierce" 8
+            protection "blunt" 9
+            protection "fire" 1
+        }
+    }
+
+    equipment "jaw-plate-bracers" slot="arms" integrity=410 encumbrance=5 mirrors-item="Jaw-Plate Bracers" {
+        armor layer=2 {
+            covers "arm" 820
+            protection "slash" 8
+            protection "pierce" 8
+            protection "blunt" 8
+            protection "fire" 1
+        }
+    }
+
+    equipment "joint-plated-cuirass" slot="torso" integrity=440 encumbrance=8 mirrors-item="Joint-Plated Cuirass" {
+        armor layer=1 {
+            covers "torso" 574
+            covers "arm" 328
+            protection "slash" 9
+            protection "pierce" 8
+            protection "blunt" 10
+            protection "fire" 1
+        }
+    }
+
 }
 
 text {
@@ -257,4 +1119,14 @@ text {
     term "equipment" "quilted-brow-hood" "Quilted Brow Hood"
     term "equipment" "slatted-forearm-wraps" "Slatted Forearm Wraps"
     term "equipment" "thorn-slat-cap" "Thorn-Slat Cap"
+    term "equipment" "ledge-sting-spear" "Ledge-Sting Spear"
+    term "equipment" "tongue-club-mace" "Tongue-Club Mace"
+    term "equipment" "hawk-knee-billhook" "Hawk-Knee Billhook"
+    term "equipment" "billy-horn-hammer" "Billy-Horn Hammer"
+    term "equipment" "knee-bone-staff" "Knee-Bone Staff"
+    term "equipment" "spine-plate-targe" "Spine-Plate Targe"
+    term "equipment" "coil-plate-cap" "Coil-Plate Cap"
+    term "equipment" "keeled-scale-leg-wraps" "Keeled-Scale Leg Wraps"
+    term "equipment" "jaw-plate-bracers" "Jaw-Plate Bracers"
+    term "equipment" "joint-plated-cuirass" "Joint-Plated Cuirass"
 }
