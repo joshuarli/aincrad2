@@ -1,0 +1,89 @@
+// Imported from content cards.
+// Niche Spider. A white spider as big as a hand that sits in the skull in every niche of a charnel row, with one leg showing at an eye socket. It lives on the moths and the crypt crickets that crawl into a skull.
+
+world {
+    monster "Niche Spider" {
+        level 76
+        col-min 254300
+        col-max 264900
+        drop "Niche Spider Silk" chance=600 quantity=1
+        drop "Niche Spider Fang" chance=210 quantity=1
+    }
+}
+
+battle {
+    cue "niche-spider-leg-showing-at-the-socket"
+    cue "niche-spider-skull-shifting-on-its-shelf"
+
+    // The spider comes out of the skull as the fighter passes at the height of the niche and drives its fangs at the face.
+    ability "niche-spider-socket-strike" tags="melee heavy pointed natural" {
+        intent "damage" "single"
+        phases startup=22 resolve=2 recovery=36
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=2700 accuracy=4 channel="pierce" {
+            on-hit {
+                effect "apply-status" "poisoned" ticks=160
+            }
+        }
+        telegraph at=0 cue="niche-spider-leg-showing-at-the-socket" specificity=1
+        telegraph at=11 cue="niche-spider-skull-shifting-on-its-shelf" specificity=3
+        interrupt by="stagger"
+        cooldown 320
+    }
+
+    // The leg that shows at the socket hooks the cloak or the strap of a fighter going by and drags him a pace off his line.
+    ability "niche-spider-cloak-hook" tags="melee skill edged natural" {
+        intent "damage" "single"
+        phases startup=10 resolve=1 recovery=20
+        cost stamina=8
+        selector "enemy"
+        effect "damage" scale=1400 accuracy=2 channel="slash" {
+            on-hit {
+                effect "apply-status" "off-balance" ticks=40
+            }
+        }
+        telegraph at=0 cue="niche-spider-leg-showing-at-the-socket" specificity=1
+        interrupt by="stagger"
+        cooldown 120
+    }
+
+    equipment "niche-spider-fangs" slot="jaws" natural=#true {
+        weapon family="raft-spider-fangs" power=4 channel="pierce" penetration=110 hands=0
+        modifier stat="accuracy" kind="flat" amount=-46
+        grants "niche-spider-socket-strike"
+        grants "niche-spider-cloak-hook"
+    }
+
+    equipment "niche-spider-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 1
+            protection "pierce" 1
+        }
+    }
+
+    // A leg at an eye socket, and the others on the row not yet passed do not move. Each strikes once at a fighter who passes at the height of the niches, and the bite poisons, so a party that walks a row is struck in file by every spider in it. Crouch under the row, or go with a shield at the cheek.
+    species "niche-spider" body="spider" doctrine="lurk" bulk=110 tags="spider ambusher" mirrors-monster="Niche Spider" {
+        attribute "might" 11
+        attribute "agility" 15
+        attribute "endurance" 9
+        attribute "perception" 16
+        attribute "experience" 20
+        attribute "will" 10
+        gauges "blood" "stamina" "shock" "poise"
+        natural "niche-spider-fangs"
+        natural "niche-spider-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "niche-spider-leg-showing-at-the-socket" "one leg showing at the eye socket of the skull"
+    term "cue" "niche-spider-skull-shifting-on-its-shelf" "the skull shifting a hair on its shelf"
+    term "ability" "niche-spider-socket-strike" "socket strike"
+    term "ability" "niche-spider-cloak-hook" "cloak hook"
+    term "equipment" "niche-spider-fangs" "fangs"
+    term "species" "niche-spider" "niche spider" plural="niche spiders"
+}

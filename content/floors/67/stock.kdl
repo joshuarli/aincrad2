@@ -1,0 +1,28 @@
+pack "world"
+
+// Imported from content cards.
+// What the shops of floor 67 sell of the weapons, armor, remedies and field tools the cards bring.
+
+shelf "bailiffs-hall-apothecary" {
+    stock "Bast Ash Dressing" price=58242
+    stock "Fig Steep" price=66829
+    stock "Galangal Draught" price=98563
+    stock "Laurel Steam Cup" price=83256
+    stock "Oven-Smoke Jar" price=63095
+    stock "Bast Throw Net" price=68695
+}
+
+shelf "bailiffs-hall-armorer" {
+    stock "Bast-Quilted Sleeves" price=610422
+    stock "Root-Tea Pigskin Leggings" price=656343
+}
+
+shelf "bailiffs-hall-smith" {
+    stock "Iron-Shod Tally Staff" price=168006
+    stock "Bast Flail" price=172598
+    stock "Picker's Hook" price=178086
+    stock "Sawyer's Maul" price=184134
+    stock "Hall Sword" price=189286
+    stock "Pig-Keeper's Goad" price=196007
+}
+

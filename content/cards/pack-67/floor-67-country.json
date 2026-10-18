@@ -163,18 +163,24 @@
           "monster": "root-curtain",
           "count_min": 1,
           "count_max": 2,
-          "weight": 40
+          "weight": 30
         },
         {
           "monster": "fig-pillar",
           "count_min": 1,
           "count_max": 2,
-          "weight": 35
+          "weight": 25
         },
         {
           "monster": "root-python",
           "count_min": 1,
           "count_max": 1,
+          "weight": 20
+        },
+        {
+          "monster": "hall-parakeet",
+          "count_min": 2,
+          "count_max": 3,
           "weight": 25
         }
       ],
@@ -211,19 +217,25 @@
           "monster": "store-ape",
           "count_min": 2,
           "count_max": 3,
-          "weight": 45
+          "weight": 35
         },
         {
           "monster": "root-curtain",
           "count_min": 1,
           "count_max": 2,
-          "weight": 30
+          "weight": 25
         },
         {
           "monster": "root-python",
           "count_min": 1,
           "count_max": 1,
-          "weight": 25
+          "weight": 20
+        },
+        {
+          "monster": "hall-parakeet",
+          "count_min": 2,
+          "count_max": 3,
+          "weight": 20
         }
       ],
       "encounters_per_hour": 3,

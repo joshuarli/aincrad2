@@ -76,20 +76,6 @@ world {
         sell-price 31909
     }
 
-    item "Basin Otter Pelt" {
-        rarity "common"
-        kind "material"
-        buy-price 0
-        sell-price 32734
-    }
-
-    item "Basin Egret Plume" {
-        rarity "common"
-        kind "material"
-        buy-price 0
-        sell-price 33559
-    }
-
     item "Steam Bear Claw" {
         rarity "uncommon"
         kind "material"

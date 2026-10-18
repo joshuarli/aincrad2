@@ -1,0 +1,83 @@
+// Imported from content cards.
+// The shelf of floor 56: its remedies and its field tools, each one thing in the
+// world and one thing in a fight.
+
+world {
+    item "Tallow-Wool Dressing" {
+        rarity "common"
+        kind "consumable"
+        buy-price 36900
+        sell-price 9225
+    }
+
+    remedy "Tallow-Wool Dressing" {
+        kind "bandage"
+        condition "dressed"
+    }
+
+    item "Lichen Jelly Draught" {
+        rarity "common"
+        kind "consumable"
+        buy-price 47800
+        sell-price 11950
+    }
+
+    remedy "Lichen Jelly Draught" {
+        kind "slow-draught"
+        heals 4100
+    }
+
+    item "Mint and Sap Antidote" {
+        rarity "common"
+        kind "consumable"
+        buy-price 52400
+        sell-price 13100
+    }
+
+    remedy "Mint and Sap Antidote" {
+        kind "antidote"
+    }
+
+    item "Birch Sap Tonic" {
+        rarity "common"
+        kind "consumable"
+        buy-price 58200
+        sell-price 14550
+    }
+
+    remedy "Birch Sap Tonic" {
+        kind "tonic"
+    }
+
+    item "Damp Lichen Smoke Jar" {
+        rarity "common"
+        kind "consumable"
+        buy-price 41200
+        sell-price 10300
+    }
+
+    remedy "Damp Lichen Smoke Jar" {
+        kind "smoke-pot"
+    }
+
+    item "Wool-Cord Throw Net" {
+        rarity "common"
+        kind "consumable"
+        buy-price 44700
+        sell-price 11175
+    }
+
+    remedy "Wool-Cord Throw Net" {
+        kind "net"
+    }
+
+}
+
+battle {
+    item "tallow-wool-dressing" ability="bind-wound" mirrors-item="Tallow-Wool Dressing"
+    item "lichen-jelly-draught" ability="drink-slow-draught" mirrors-item="Lichen Jelly Draught"
+    item "mint-and-sap-antidote" ability="drink-antidote" mirrors-item="Mint and Sap Antidote"
+    item "birch-sap-tonic" ability="drink-tonic" mirrors-item="Birch Sap Tonic"
+    item "damp-lichen-smoke-jar" ability="throw-smoke" mirrors-item="Damp Lichen Smoke Jar"
+    item "wool-cord-throw-net" ability="throw-net" mirrors-item="Wool-Cord Throw Net"
+}

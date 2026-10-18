@@ -392,7 +392,7 @@
       "floor": 65,
       "rarity": "common",
       "kind": "smoke-pot",
-      "describe": "A clay jar packed with split rush pith and tallow round a live coal and stopped with a plug of turf, of the kind the Chandlers keep for a shed where a mould has cracked. Thrown, it breaks and smoulders, and its thick grey smoke blinds whatever stands in it.",
+      "describe": "Split rush pith dipped in tallow and pressed round a coal inside a plugged clay jar. Broken on the ground it gives up a low yellow-grey fog that stings the eyes of all who stand in it.",
       "puts": "smoke-blind",
       "lasts_ticks": 450,
       "price": 58000,

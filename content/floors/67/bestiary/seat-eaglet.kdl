@@ -1,0 +1,89 @@
+// Imported from content cards.
+// Seat Eaglet. A young eagle, still downy at the neck, that fell from a ledge of the crag above and could not climb back, and lives on the pigeons and mice that come in at the slot of the Waiting Stair. It sits on a cut seat.
+
+world {
+    monster "Seat Eaglet" {
+        level 78
+        col-min 298000
+        col-max 303000
+        drop "Eaglet Down" chance=620 quantity=1
+        drop "Eaglet Talon" chance=200 quantity=1
+    }
+}
+
+battle {
+    cue "seat-eaglet-down-ruffling-on-a-cut-seat"
+    cue "seat-eaglet-wings-opening-to-one-side"
+
+    // The eaglet drops from its seat on one side of the stair onto a fighter and strikes once, and then it is a long count before it can rise again.
+    ability "seat-eaglet-single-stoop" tags="melee heavy pointed natural" {
+        intent "damage" "control" "single"
+        phases startup=24 resolve=3 recovery=44
+        cost stamina=15
+        selector "enemy"
+        effect "damage" scale=2600 accuracy=4 channel="pierce" {
+            on-hit {
+                effect "apply-status" "stunned" ticks=36
+            }
+        }
+        telegraph at=0 cue="seat-eaglet-down-ruffling-on-a-cut-seat" specificity=1
+        telegraph at=10 cue="seat-eaglet-wings-opening-to-one-side" specificity=3
+        interrupt by="stagger"
+        cooldown 400
+    }
+
+    // A quick rake of the talons from the edge of its seat at a fighter who passes below it.
+    ability "seat-eaglet-seat-edge-rake" tags="melee skill pointed natural" {
+        intent "damage" "single"
+        phases startup=10 resolve=2 recovery=20
+        cost stamina=8
+        selector "enemy"
+        effect "damage" scale=1300 accuracy=4 channel="pierce" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=32
+            }
+        }
+        telegraph at=0 cue="seat-eaglet-down-ruffling-on-a-cut-seat" specificity=2
+        interrupt by="stagger"
+        cooldown 120
+    }
+
+    equipment "seat-eaglet-talons" slot="jaws" natural=#true {
+        weapon family="gorge-eagle-talons" power=5 channel="pierce" penetration=150 hands=0
+        modifier stat="accuracy" kind="flat" amount=-45
+        grants "seat-eaglet-single-stoop"
+        grants "seat-eaglet-seat-edge-rake"
+    }
+
+    equipment "seat-eaglet-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 1
+            protection "pierce" 1
+        }
+    }
+
+    // It stoops from one side, once, and cannot rise again for a long count, so the fighter it stoops on takes one blow and the party takes the count; a veteran who waits for a second stoop from the other side will wait for nothing.
+    species "seat-eaglet" body="bird" doctrine="harry" bulk=80 tags="bird skirmisher" mirrors-monster="Seat Eaglet" {
+        attribute "might" 11
+        attribute "agility" 19
+        attribute "endurance" 9
+        attribute "perception" 19
+        attribute "experience" 20
+        attribute "will" 12
+        gauges "blood" "stamina" "shock" "poise"
+        natural "seat-eaglet-talons"
+        natural "seat-eaglet-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "seat-eaglet-down-ruffling-on-a-cut-seat" "downy neck feathers ruffling on a young eagle on a cut seat"
+    term "cue" "seat-eaglet-wings-opening-to-one-side" "wings opening wide to one side of the seat"
+    term "ability" "seat-eaglet-single-stoop" "single stoop"
+    term "ability" "seat-eaglet-seat-edge-rake" "seat-edge rake"
+    term "equipment" "seat-eaglet-talons" "talons"
+    term "species" "seat-eaglet" "seat eaglet" plural="seat eaglets"
+}

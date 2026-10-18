@@ -1,0 +1,90 @@
+// Imported from content cards.
+// Root Python. A hunting python as thick as a thigh, lying along a root of the Great Fig in the colour of the bark. It has no poison, only weight and a long grip.
+
+world {
+    monster "Root Python" {
+        level 79
+        col-min 292000
+        col-max 297500
+        drop "Python Hide" chance=600 quantity=1
+        drop "Root Python Rib" chance=200 quantity=1
+    }
+}
+
+battle {
+    cue "root-python-ridge-shifting-the-wrong-way"
+    cue "root-python-bark-grey-coil-lifting-off-the-root"
+
+    // The python rolls along the root under a fighter's feet and takes his legs from under him.
+    ability "root-python-leg-take" tags="melee skill blunt natural" {
+        intent "damage" "single"
+        phases startup=12 resolve=2 recovery=28
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=1500 accuracy=2 channel="blunt" {
+            on-hit {
+                effect "apply-status" "downed" ticks=42
+            }
+        }
+        telegraph at=0 cue="root-python-ridge-shifting-the-wrong-way" specificity=2
+        interrupt by="stagger"
+        cooldown 140
+    }
+
+    // The python throws its length round the fighter it has dropped and holds, and tightens on every breath he lets out.
+    ability "root-python-root-coil" tags="melee heavy blunt natural" {
+        intent "damage" "single"
+        phases startup=26 resolve=3 recovery=42
+        cost stamina=16
+        selector "enemy"
+        effect "damage" scale=2700 accuracy=2 channel="blunt" {
+            on-hit {
+                effect "apply-status" "constricted" ticks=119
+            }
+        }
+        telegraph at=0 cue="root-python-ridge-shifting-the-wrong-way" specificity=1
+        telegraph at=12 cue="root-python-bark-grey-coil-lifting-off-the-root" specificity=3
+        interrupt by="stagger"
+        cooldown 340
+    }
+
+    equipment "root-python-coils" slot="jaws" natural=#true {
+        weapon family="snake-coil" power=6 channel="blunt" penetration=60 hands=0
+        modifier stat="accuracy" kind="flat" amount=-48
+        grants "root-python-leg-take"
+        grants "root-python-root-coil"
+    }
+
+    equipment "root-python-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 3
+            protection "pierce" 3
+            protection "blunt" 2
+        }
+    }
+
+    // The first sign is that the root moves, the ridge shifting the wrong way on a floor with no wind; keep to the roots that are bare and to the paving, because it takes the legs of whoever steps on its root and holds him.
+    species "root-python" body="serpent" doctrine="lurk" bulk=2200 tags="serpent ambusher" mirrors-monster="Root Python" {
+        attribute "might" 19
+        attribute "agility" 10
+        attribute "endurance" 17
+        attribute "perception" 13
+        attribute "experience" 20
+        attribute "will" 10
+        gauges "blood" "stamina" "shock" "poise"
+        natural "root-python-coils"
+        natural "root-python-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "root-python-ridge-shifting-the-wrong-way" "the ridge of a great root shifting the wrong way on a floor with no wind"
+    term "cue" "root-python-bark-grey-coil-lifting-off-the-root" "a bark-grey coil lifting off the root"
+    term "ability" "root-python-leg-take" "leg take"
+    term "ability" "root-python-root-coil" "root coil"
+    term "equipment" "root-python-coils" "coils"
+    term "species" "root-python" "root python" plural="root pythons"
+}

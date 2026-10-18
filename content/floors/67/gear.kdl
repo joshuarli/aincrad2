@@ -1,0 +1,207 @@
+// Imported from content cards.
+// The weapons and armor of floor 67: the world's items, and for what is carried into a
+// fight, the piece it is there and what it is called.
+
+world {
+    // A pole of teak cut from the offcut of a fallen beam, shod at the foot with a ring of iron worked from a worn Selmburg hook and notched along its length with the tallies of the baskets it has counted, that a picker plants on a root-ladder and swings at whatever comes along the root.
+    item "Iron-Shod Tally Staff" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "staff"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 346
+        buy-price 168006
+        sell-price 56002
+    }
+
+    // A teak handle with a swingle of knotted fig-bast on a hank of rope, the beater of the rope-walk turned to the blows it was always able to give, that swings wide and heavy and is dried in an oven's mouth to keep the knots hard.
+    item "Bast Flail" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "flail"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 354
+        buy-price 172598
+        sell-price 57532
+    }
+
+    // The billhook on a long teak pole with which a picker reaches a cluster of figs on a trunk and cuts it free, the blade ground from a Selmburg hook that was ground to a sliver before it was thrown away, and kept by a picker at the head of his root-ladder.
+    item "Picker's Hook" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "billhook"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 362
+        buy-price 178086
+        sell-price 59362
+    }
+
+    // The maul that drives the iron wedges into a fallen beam by stint, a head of teak banded with iron from the hinge-mender and a haft cut from an offcut, so heavy in the swing that a sawyer keeps it on a peg by the pit and lifts it with both hands.
+    item "Sawyer's Maul" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "hammer"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 360
+        buy-price 184134
+        sell-price 61378
+    }
+
+    // One of the swords that come up the stairs from below, scarce and dear on this floor, with a blade that has been ground back from its old edge and a hilt wound again in bast and set in a teak grip, kept for the one in a household who may carry it.
+    item "Hall Sword" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "sword"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 356
+        buy-price 189286
+        sell-price 63095
+    }
+
+    // A teak shaft with an iron spike on the end, the goad that moves a pig from the root hollows to the windfall and back, long enough to be held across a root-ladder and light enough to be thrown at what comes after the pig.
+    item "Pig-Keeper's Goad" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "spear"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 358
+        buy-price 196007
+        sell-price 65335
+    }
+
+    // A mace whose head is a block of the red heartwood of the Fig Steward's chair, grown into a ring of the bronze that held the chair's back, that rings low like a struck drum and does not splinter on stone, and is the Steward's knock for the hall to come to order.
+    item "Steward's Heartwood Gavel" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "mace"
+        attack 110
+        per-plus 4
+        max-plus 5
+        durability 372
+        buy-price 0
+        sell-price 366000
+    }
+
+    // A hauberk made over from the Pantler's chain of office, the bronze links as long as a hand opened and closed again round a quilted jack, with the great disc hung on the breast like a plate, that turns a blow with a ring and green-stains whatever it lies against.
+    item "Pantler's Chain Hauberk" {
+        rarity "rare"
+        kind "armor"
+        armor-slot "torso"
+        defense 27
+        durability 420
+        buy-price 0
+        sell-price 222000
+    }
+
+    // Sleeves of silk-cotton floss quilted between two layers of bast cloth in rows a finger apart and varnished with fig gum against the drip, laced at the shoulder with bast cord, the arm of the jack that the Hall wears on the root-ladders.
+    item "Bast-Quilted Sleeves" {
+        rarity "common"
+        kind "armor"
+        armor-slot "arms"
+        defense 15
+        durability 400
+        buy-price 610422
+        sell-price 203474
+    }
+
+    // Leggings of pigskin tanned in root-tea until they are the colour of the paving and rubbed with lard against the wet, laced up the shin with bast and cut high at the knee, so that a picker can climb a root and a sawyer can stand in a pit in them.
+    item "Root-Tea Pigskin Leggings" {
+        rarity "common"
+        kind "armor"
+        armor-slot "legs"
+        defense 15
+        durability 396
+        buy-price 656343
+        sell-price 218781
+    }
+
+}
+
+battle {
+    equipment "iron-shod-tally-staff" slot="main-hand" integrity=346 encumbrance=6 tags="able-to-parry" mirrors-item="Iron-Shod Tally Staff" {
+        weapon family="staff" power=31 channel="blunt" penetration=60 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=2
+    }
+
+    equipment "bast-flail" slot="main-hand" integrity=354 encumbrance=6 tags="able-to-parry" mirrors-item="Bast Flail" {
+        weapon family="flail" power=33 channel="blunt" penetration=100 reach=1 hands=2 block=5
+    }
+
+    equipment "pickers-hook" slot="main-hand" integrity=362 encumbrance=5 tags="able-to-parry" mirrors-item="Picker's Hook" {
+        weapon family="billhook" power=30 channel="slash" penetration=150 reach=0 hands=1 block=4
+        modifier stat="accuracy" kind="flat" amount=1
+    }
+
+    equipment "sawyers-maul" slot="main-hand" integrity=360 encumbrance=6 tags="able-to-parry" mirrors-item="Sawyer's Maul" {
+        weapon family="hammer" power=31 channel="blunt" penetration=110 reach=0 hands=1 block=7
+    }
+
+    equipment "hall-sword" slot="main-hand" integrity=356 encumbrance=4 tags="able-to-parry" mirrors-item="Hall Sword" {
+        weapon family="sword" power=31 channel="slash" penetration=160 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=2
+    }
+
+    equipment "pig-keepers-goad" slot="main-hand" integrity=358 encumbrance=5 tags="able-to-parry" mirrors-item="Pig-Keeper's Goad" {
+        weapon family="spear" power=31 channel="pierce" penetration=130 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=1
+    }
+
+    equipment "stewards-heartwood-gavel" slot="main-hand" integrity=372 encumbrance=7 tags="able-to-parry" mirrors-item="Steward's Heartwood Gavel" {
+        weapon family="mace" power=33 channel="blunt" penetration=250 reach=0 hands=1 block=4
+        modifier stat="accuracy" kind="flat" amount=1
+    }
+
+    equipment "pantlers-chain-hauberk" slot="torso" integrity=420 encumbrance=7 mirrors-item="Pantler's Chain Hauberk" {
+        armor layer=2 {
+            covers "torso" 840
+            protection "slash" 9
+            protection "pierce" 8
+            protection "blunt" 9
+            protection "fire" 1
+        }
+    }
+
+    equipment "bast-quilted-sleeves" slot="arms" integrity=400 encumbrance=4 mirrors-item="Bast-Quilted Sleeves" {
+        armor layer=1 {
+            covers "arm" 780
+            protection "slash" 5
+            protection "pierce" 4
+            protection "blunt" 5
+        }
+    }
+
+    equipment "root-tea-pigskin-leggings" slot="legs" integrity=396 encumbrance=5 mirrors-item="Root-Tea Pigskin Leggings" {
+        armor layer=1 {
+            covers "leg" 800
+            protection "slash" 5
+            protection "pierce" 5
+            protection "blunt" 5
+            protection "fire" 1
+        }
+    }
+}
+
+text {
+    term "equipment" "iron-shod-tally-staff" "Iron-Shod Tally Staff"
+    term "equipment" "bast-flail" "Bast Flail"
+    term "equipment" "pickers-hook" "Picker's Hook"
+    term "equipment" "sawyers-maul" "Sawyer's Maul"
+    term "equipment" "hall-sword" "Hall Sword"
+    term "equipment" "pig-keepers-goad" "Pig-Keeper's Goad"
+    term "equipment" "stewards-heartwood-gavel" "Steward's Heartwood Gavel"
+    term "equipment" "pantlers-chain-hauberk" "Pantler's Chain Hauberk"
+    term "equipment" "bast-quilted-sleeves" "Bast-Quilted Sleeves"
+    term "equipment" "root-tea-pigskin-leggings" "Root-Tea Pigskin Leggings"
+}

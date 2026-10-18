@@ -1,0 +1,75 @@
+// Imported from content cards.
+// Lichen Moth. A grey moth the width of a palm that feeds on the lichen at the tube mouths and carries its spores on its wings. Each flutter leaves a little of them on whatever it passes, and the spores are poison.
+
+world {
+    monster "Lichen Moth" {
+        level 66
+        col-min 163700
+        col-max 166400
+        drop "Lichen Moth Wing" chance=650 quantity=1
+    }
+}
+
+battle {
+    cue "lichen-moth-grey-wings-beating-slow"
+
+    // The moth passes over the nearest fighter's face on grey wings, and a pinch of spore is left on him.
+    ability "lichen-moth-spore-flutter" tags="melee skill blunt natural" {
+        intent "damage" "single"
+        phases startup=10 resolve=2 recovery=20
+        cost stamina=8
+        selector "enemy"
+        effect "damage" scale=1300 accuracy=2 channel="blunt" {
+            on-hit {
+                effect "apply-status" "poisoned" ticks=168
+            }
+        }
+        telegraph at=0 cue="lichen-moth-grey-wings-beating-slow" specificity=1
+        interrupt by="stagger"
+        cooldown 80
+    }
+
+    // The moth circles the party at the height of a head, shedding a ring of dust that drifts down on whoever is under it.
+    ability "lichen-moth-dust-ring" tags="melee skill blunt natural" {
+        intent "damage" "single"
+        phases startup=12 resolve=2 recovery=22
+        cost stamina=8
+        selector "enemy"
+        effect "damage" scale=1300 accuracy=2 channel="blunt" {
+            on-hit {
+                effect "apply-status" "poisoned" ticks=80
+            }
+        }
+        telegraph at=0 cue="lichen-moth-grey-wings-beating-slow" specificity=1
+        interrupt by="stagger"
+        cooldown 160
+    }
+
+    equipment "lichen-moth-wings" slot="jaws" natural=#true {
+        weapon family="wing-buffet" power=2 channel="blunt" hands=0
+        modifier stat="accuracy" kind="flat" amount=-48
+        grants "lichen-moth-spore-flutter"
+        grants "lichen-moth-dust-ring"
+    }
+
+    // Each flutter leaves a little poison and no wound, so a fight with several moths is paid for in antidote and not in blood. Kill them quickly and do not let them hang about the party.
+    species "lichen-moth" body="insect" doctrine="skilled" bulk=25 tags="insect fodder" mirrors-monster="Lichen Moth" {
+        attribute "might" 4
+        attribute "agility" 14
+        attribute "endurance" 6
+        attribute "perception" 11
+        attribute "experience" 20
+        attribute "will" 6
+        gauges "blood" "stamina" "shock" "poise"
+        natural "lichen-moth-wings"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "lichen-moth-grey-wings-beating-slow" "grey wings beating slow over the nearest fighter"
+    term "ability" "lichen-moth-spore-flutter" "spore flutter"
+    term "ability" "lichen-moth-dust-ring" "dust ring"
+    term "equipment" "lichen-moth-wings" "wings"
+    term "species" "lichen-moth" "lichen moth" plural="lichen moths"
+}

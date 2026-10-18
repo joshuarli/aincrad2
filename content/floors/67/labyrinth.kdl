@@ -1,0 +1,67 @@
+pack "world"
+
+// Imported from content cards.
+// The labyrinth of floor 67 as the chain of levels it is climbed by, and what the
+// ground of each of the floor's places is.
+
+labyrinth "The Root Stair" {
+    entrance "floor-67-labyrinth-door"
+    level "The Root Stair" stair="floor-67-level-1-stair" difficulty=520 barred-by="Troop King" {
+        describe "The first stair of the Muniment Tower, where the Great Fig's roots have taken the steps and are the steps: ridged, bark-grey, as thick as a cart-horse, laid one over another up the shaft in the dark. Most are alive with a weight lying along them; the one root that is bare, its bark worn off and the wood polished the colour of a saddle, is the way up."
+        holds "The way on is the one bare root, its bark worn off and the wood polished the colour of a saddle, where the others are grey and ridged."
+    }
+    level "The Muniment Rooms" stair="floor-67-level-2-stair" difficulty=560 {
+        describe "A passage of five doors, each a single slab of sandstone on a stone pivot and cut with a sign of one of the offices. Four open on rooms of stone chests, lid by lid, dry and grey with dust; the fifth stands a hand's breadth open on nothing but a stair."
+        holds "The way on is the fifth door, which rings hollow when it is knocked with a knuckle where the other four ring dull."
+    }
+    level "The Waiting Stair" stair="floor-67-level-3-stair" difficulty=600 {
+        describe "A shaft where the offices sat to be called, its two walls cut in banked seats from the floor to the roof with the sign of an office on the front of each, and flights of stairs leaving it at several levels. A slot in the east wall lets in a bar of the axis light at morning, and the seats under it keep the warmth into the evening."
+        holds "The way on is the flight whose signs run in the order of the stele, the Steward's at the top; the others were lifted by the roots and put back wrong."
+    }
+}
+
+ground "The Open Hall" {
+    is "open"
+    is "heights"
+    note "The nave is flat slab between two rows of columns with no cover but a column, and ends at a broken lip with the cloud beyond it; whatever stands in the open between the columns is seen from the whole length of the hall, and a fighter driven back goes toward the edge."
+}
+
+ground "The Bridgeward's Causeway" {
+    is "narrow"
+    is "deep-water"
+    note "The causeway is three paces of paving with the Moat on either side, whole balustrade on the left and a row of stumps on the right; there is no room to go round anything on it, and the apron below is a pace wide at the water."
+}
+
+ground "The Store Courts" {
+    is "narrow"
+    is "loose-footing"
+    note "The jars stand in rows ten deep with an aisle between the rows, and the paving in the aisles is strewn with shards and slick with oil and paste where jars have been thrown."
+}
+
+ground "The Remembrancer's Gallery" {
+    is "wooded"
+    is "narrow"
+    note "The gallery is a cloister under the trees of the garth, a pace of dry paving between the arches and the leaf, with the fig roots over the lintels and a curtain of them across every few arches."
+}
+
+ground "The Cornice Heap" {
+    is "loose-footing"
+    is "overlooked"
+    note "The court's north end is rubble and fallen carved stone, heaved into hummocks by the roots, with the heap standing over it; everything that comes down off the heap comes in sight of the whole party."
+}
+
+ground "The Root Stair" {
+    is "narrow"
+    is "loose-footing"
+}
+
+ground "The Muniment Rooms" {
+    is "narrow"
+    is "dark"
+}
+
+ground "The Waiting Stair" {
+    is "overlooked"
+    is "heights"
+}
+

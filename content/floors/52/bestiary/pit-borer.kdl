@@ -1,0 +1,89 @@
+// Imported from content cards.
+// Pit Borer. A thick grey stone-eater the size of a hound, bodied like a grub, with a ring of teeth for a mouth. It bores the walls of the pits round and smooth and sits just inside the hole it has made, and the diggers begin a new pit wherever one has sat.
+
+world {
+    monster "Pit Borer" {
+        level 61
+        col-min 137500
+        col-max 139400
+        drop "Borer Grey Hide" chance=600 quantity=1
+        drop "Borer Ring Tooth" chance=230 quantity=1
+    }
+}
+
+battle {
+    cue "pit-borer-dust-shifting-at-the-hole-mouth"
+    cue "pit-borer-ring-of-teeth-showing"
+    cue "pit-borer-head-drawing-back-into-the-wall"
+
+    // The ring of teeth comes out of the hole at the height of an ankle as the line passes, shuts on the nearest one and is back in the dark before the second rank has looked round.
+    ability "pit-borer-ankle-take" tags="melee heavy pointed natural" {
+        intent "damage" "single"
+        phases startup=26 resolve=3 recovery=42
+        cost stamina=16
+        selector "enemy"
+        effect "damage" scale=2800 channel="pierce" {
+            on-hit {
+                effect "apply-status" "hamstrung" ticks=140
+            }
+        }
+        telegraph at=0 cue="pit-borer-dust-shifting-at-the-hole-mouth" specificity=2
+        telegraph at=14 cue="pit-borer-ring-of-teeth-showing" specificity=3
+        interrupt by="stagger"
+        cooldown 320
+    }
+
+    // A snap at whatever stands nearest the hole, and the head goes back into the wall in the same movement, so that the next blow meets stone.
+    ability "pit-borer-back-into-the-hole" tags="melee skill pointed natural" {
+        intent "damage" "single"
+        phases startup=12 resolve=2 recovery=24
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=1400 channel="pierce"
+        effect "apply-status" "dodging" ticks=100 who="actor"
+        telegraph at=0 cue="pit-borer-head-drawing-back-into-the-wall" specificity=2
+        interrupt by="stagger"
+        cooldown 150
+    }
+
+    equipment "pit-borer-maw" slot="jaws" natural=#true {
+        weapon family="worm-maw" power=5 channel="pierce" penetration=130 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "pit-borer-ankle-take"
+        grants "pit-borer-back-into-the-hole"
+    }
+
+    equipment "pit-borer-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 2
+            protection "pierce" 2
+            protection "blunt" 1
+        }
+    }
+
+    // It does not come out; the hole is what to watch, with a ring of dust shifting at its mouth. It takes one ankle as the line goes by and the bite hamstrings, and for some while after it throws no second take and only snaps and slips back, which is the time to go on. Its hide is soft, and a broken snout may yield the ring tooth.
+    species "pit-borer" body="burrower" doctrine="lurk" bulk=750 tags="burrower ambusher" mirrors-monster="Pit Borer" {
+        attribute "might" 16
+        attribute "agility" 12
+        attribute "endurance" 14
+        attribute "perception" 13
+        attribute "experience" 20
+        attribute "will" 9
+        gauges "blood" "stamina" "shock" "poise"
+        natural "pit-borer-maw"
+        natural "pit-borer-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "pit-borer-dust-shifting-at-the-hole-mouth" "dust shifting at the mouth of a round hole in the wall"
+    term "cue" "pit-borer-ring-of-teeth-showing" "a ring of teeth showing in the dark of the hole"
+    term "cue" "pit-borer-head-drawing-back-into-the-wall" "the head drawing back into the wall"
+    term "ability" "pit-borer-ankle-take" "ankle take"
+    term "ability" "pit-borer-back-into-the-hole" "back into the hole"
+    term "equipment" "pit-borer-maw" "ring of teeth"
+    term "species" "pit-borer" "pit borer" plural="pit borers"
+}

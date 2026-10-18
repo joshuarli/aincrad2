@@ -1,0 +1,154 @@
+pack "world"
+
+// Imported from content cards.
+// More rooms, houses and shops of floor 56 that can be lived in, for a world twice the
+// size the floor's first dwellings were written for.
+
+dwelling "Carriers' Tube Cot Room" {
+    location "Pani"
+    rung "let-room"
+    rent-weekly 101400
+    beds 2
+    comfort 2
+    furnish-slots 3
+    describe "A cot room cut in the wall of the short tube behind the bakehouse where the stair comes up, with two planks for beds and a hook for the carrier's pack, warm and wet at the foot of the steps."
+    drawback "The carriers unload at the tube's mouth from first light, and the lodger sleeps to the thump of sacks on slab."
+}
+
+dwelling "Box-Keepers' Room" {
+    location "Pani"
+    rung "let-room"
+    rent-weekly 118300
+    beds 2
+    comfort 3
+    furnish-slots 4
+    describe "A room dug beside the house of a baker who holds a good hole, with a bed built into the warm wall and a tally of the holes scratched on the slab by the door."
+    drawback "The lid of the neighbouring box is lifted at all hours of the night, and the lodger learns by the smell what is being drawn."
+}
+
+dwelling "Seethe Side Room" {
+    location "Pani"
+    rung "let-room"
+    rent-weekly 152700
+    beds 3
+    comfort 3
+    feature "bench"
+    furnish-slots 5
+    describe "A turf-roofed room at the edge of the pool that boils, with a bench along the wall for the pots that are brought to it and a window slit over the steaming water."
+    drawback "The Seethe is never still, and the room is damp to the beams in every weather."
+}
+
+dwelling "Pickers' Drying Room" {
+    location "Pani"
+    rung "let-room"
+    rent-weekly 187900
+    beds 3
+    comfort 4
+    feature "bench"
+    furnish-slots 5
+    describe "A long room under the poles of a picker's house where the lichen is laid to dry on a floor of slab, with a bench for the sorting and a bed at the warm end."
+    drawback "The air is full of grey lichen dust, and the lodger is coughing by the second morning."
+}
+
+dwelling "Box-Master's House" {
+    location "Pani"
+    rung "lease"
+    rent-weekly 612000
+    beds 6
+    comfort 3
+    feature "kitchen"
+    feature "cellar"
+    feature "bench"
+    furnish-slots 7
+    describe "The house of a family that has held a run of the better holes, dug a body and a half into the ground with a cellar cut in the glaze of a tube and a bench in the yard where the iron pots are scoured."
+    drawback "The holes are drawn again each autumn, and the household is cold in the weeks before it learns where it stands."
+}
+
+dwelling "Wool-Graders' House" {
+    location "Pani"
+    rung "lease"
+    rent-weekly 733000
+    beds 5
+    comfort 3
+    feature "kitchen"
+    feature "larder"
+    feature "curing-rack"
+    furnish-slots 6
+    describe "A house with a rack under the poles where the spring fleece is sorted into black, grey, brown and white, and a larder cut deep for the mutton laid by for the winter."
+    drawback "The fleece comes in all at once in the spring and the house is full of it for a month."
+}
+
+dwelling "Barrow Room" {
+    location "Ventbake"
+    rung "let-room"
+    rent-weekly 98500
+    beds 2
+    comfort 2
+    furnish-slots 3
+    describe "A room in the bank at the foot of the beet rows, with two beds on a floor of dark crumbling earth and the barrows stood on end along the wall."
+    drawback "The barrows are wheeled out before light, and the lodger has no say in the hour."
+}
+
+dwelling "Warm Bank Room" {
+    location "Ventbake"
+    rung "let-room"
+    rent-weekly 112400
+    beds 2
+    comfort 3
+    furnish-slots 4
+    describe "A room cut into the bank that the shallow tube heats from below, where the snow does not lie, with a bed on a shelf of the bank and a slit of window at the level of the rows."
+    drawback "The tube under the bank breathes at night, and the bed is warm enough to make a sleeper restless."
+}
+
+dwelling "Row-End Room" {
+    location "Ventbake"
+    rung "let-room"
+    rent-weekly 140200
+    beds 3
+    comfort 3
+    feature "view"
+    furnish-slots 5
+    describe "A room at the head of the twenty acres with a window over every row of the beet, and a shelf of the pegs on which the families hang their prods on coming in."
+    drawback "The overseer of the rows walks past the window at first light and counts the lodgers."
+}
+
+dwelling "Beet Store Room" {
+    location "Ventbake"
+    rung "let-room"
+    rent-weekly 176300
+    beds 3
+    comfort 4
+    feature "bench"
+    furnish-slots 5
+    describe "A dry room over the clamp where the beet is stored, with a bench for the topping and a bed in the warm corner above the vent flue."
+    drawback "The beet sweats in the clamp below, and the room smells of earth and sugar through the winter."
+}
+
+dwelling "Clamp House" {
+    location "Ventbake"
+    rung "lease"
+    rent-weekly 598500
+    beds 6
+    comfort 3
+    feature "kitchen"
+    feature "cellar"
+    feature "bench"
+    furnish-slots 7
+    describe "The house of one of the eleven families beside the beet clamp, with a kitchen that bakes in the smaller vent, a cellar cut in the earth for the roots and a bench by the door where the barrows are tipped."
+    drawback "The clamp is opened at the first hard frost, and the house is up through the night to fill it."
+}
+
+dwelling "Small Vent House" {
+    location "Ventbake"
+    rung "lease"
+    rent-weekly 705000
+    beds 5
+    comfort 3
+    feature "kitchen"
+    feature "larder"
+    feature "curing-rack"
+    furnish-slots 6
+    describe "A low house beside the families' own vent, with a larder cut into the warm bank for the winter's mutton and a rack along the roof poles where the dried char hangs."
+    drawback "The vent is shared by the eleven families, and the house waits its turn at the lid with the rest."
+}
+

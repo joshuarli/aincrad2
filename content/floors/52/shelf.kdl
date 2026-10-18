@@ -1,0 +1,83 @@
+// Imported from content cards.
+// The shelf of floor 52: its remedies and its field tools, each one thing in the
+// world and one thing in a fight.
+
+world {
+    item "Gum and Ochre Poultice" {
+        rarity "common"
+        kind "consumable"
+        buy-price 29400
+        sell-price 7350
+    }
+
+    remedy "Gum and Ochre Poultice" {
+        kind "bandage"
+        condition "dressed"
+    }
+
+    item "Dried Hopper Broth" {
+        rarity "common"
+        kind "consumable"
+        buy-price 35000
+        sell-price 8750
+    }
+
+    remedy "Dried Hopper Broth" {
+        kind "slow-draught"
+        heals 3820
+    }
+
+    item "Weep Water Cordial" {
+        rarity "common"
+        kind "consumable"
+        buy-price 40200
+        sell-price 10050
+    }
+
+    remedy "Weep Water Cordial" {
+        kind "antidote"
+    }
+
+    item "Hot Slab Tonic" {
+        rarity "common"
+        kind "consumable"
+        buy-price 32200
+        sell-price 8050
+    }
+
+    remedy "Hot Slab Tonic" {
+        kind "tonic"
+    }
+
+    item "Needle Gum Smoke Pot" {
+        rarity "common"
+        kind "consumable"
+        buy-price 32900
+        sell-price 8225
+    }
+
+    remedy "Needle Gum Smoke Pot" {
+        kind "smoke-pot"
+    }
+
+    item "Sinew-Knotted Net" {
+        rarity "common"
+        kind "consumable"
+        buy-price 36300
+        sell-price 9075
+    }
+
+    remedy "Sinew-Knotted Net" {
+        kind "net"
+    }
+
+}
+
+battle {
+    item "gum-and-ochre-poultice" ability="bind-wound" mirrors-item="Gum and Ochre Poultice"
+    item "dried-hopper-broth" ability="drink-slow-draught" mirrors-item="Dried Hopper Broth"
+    item "weep-water-cordial" ability="drink-antidote" mirrors-item="Weep Water Cordial"
+    item "hot-slab-tonic" ability="drink-tonic" mirrors-item="Hot Slab Tonic"
+    item "needle-gum-smoke-pot" ability="throw-smoke" mirrors-item="Needle Gum Smoke Pot"
+    item "sinew-knotted-net" ability="throw-net" mirrors-item="Sinew-Knotted Net"
+}

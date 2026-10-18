@@ -235,6 +235,12 @@
           "kinds": [
             "plant"
           ]
+        },
+        {
+          "creature": "hall-parakeet",
+          "kinds": [
+            "bird"
+          ]
         }
       ]
     },
@@ -420,7 +426,7 @@
       "floor": 67,
       "rarity": "common",
       "kind": "smoke-pot",
-      "describe": "A clay jar of green fig-wood and bast packed round a coal from the ovens and stopped with a plug of leaf, of the kind the bakers set at the mouth of an oven that draws badly. Thrown, it breaks and smoulders, and its heavy smoke blinds whatever stands in it.",
+      "describe": "Green fig-wood chips and bast pressed round an oven coal in a leaf-plugged clay jar, the kind the bakers set at an oven door that will not draw. Smashed open, it rolls out a heavy grey cloud that stings the eyes shut.",
       "puts": "smoke-blind",
       "lasts_ticks": 450,
       "price": 63095,
@@ -455,7 +461,7 @@
       "floor": 67,
       "rarity": "common",
       "kind": "net",
-      "describe": "A net of hanging-root bast twisted tight on the rope-walk and weighted at the corners with pebbles of laterite, the picker's net for a cluster that will not be cut. It wraps the legs of whatever it is thrown on and holds them for a good while.",
+      "describe": "Hanging-root bast twisted tight on the rope-walk into a net and weighted at its corners with laterite pebbles, the picker's net for a cluster that will not be cut. Thrown, it closes about the legs and stays shut.",
       "puts": "netted",
       "lasts_ticks": 220,
       "price": 68695,

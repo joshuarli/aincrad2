@@ -1,0 +1,83 @@
+// Imported from content cards.
+// The shelf of floor 65: its remedies and its field tools, each one thing in the
+// world and one thing in a fight.
+
+world {
+    item "Tallow Burn Dressing" {
+        rarity "common"
+        kind "consumable"
+        buy-price 54000
+        sell-price 13500
+    }
+
+    remedy "Tallow Burn Dressing" {
+        kind "bandage"
+        condition "dressed"
+    }
+
+    item "Wall-Meal Lime Wash" {
+        rarity "common"
+        kind "consumable"
+        buy-price 61000
+        sell-price 15250
+    }
+
+    remedy "Wall-Meal Lime Wash" {
+        kind "slow-draught"
+        heals 4730
+    }
+
+    item "Sloe Paste" {
+        rarity "common"
+        kind "consumable"
+        buy-price 88000
+        sell-price 22000
+    }
+
+    remedy "Sloe Paste" {
+        kind "antidote"
+    }
+
+    item "Pennywort Leaf Wrap" {
+        rarity "common"
+        kind "consumable"
+        buy-price 72000
+        sell-price 18000
+    }
+
+    remedy "Pennywort Leaf Wrap" {
+        kind "tonic"
+    }
+
+    item "Rush-Smoke Jar" {
+        rarity "common"
+        kind "consumable"
+        buy-price 58000
+        sell-price 14500
+    }
+
+    remedy "Rush-Smoke Jar" {
+        kind "smoke-pot"
+    }
+
+    item "Tallow Fire-Pot" {
+        rarity "common"
+        kind "consumable"
+        buy-price 66000
+        sell-price 16500
+    }
+
+    remedy "Tallow Fire-Pot" {
+        kind "fire-flask"
+    }
+
+}
+
+battle {
+    item "tallow-burn-dressing" ability="bind-wound" mirrors-item="Tallow Burn Dressing"
+    item "wall-meal-lime-wash" ability="drink-slow-draught" mirrors-item="Wall-Meal Lime Wash"
+    item "sloe-paste" ability="drink-antidote" mirrors-item="Sloe Paste"
+    item "pennywort-leaf-wrap" ability="drink-tonic" mirrors-item="Pennywort Leaf Wrap"
+    item "rush-smoke-jar" ability="throw-smoke" mirrors-item="Rush-Smoke Jar"
+    item "tallow-fire-pot" ability="throw-flask" mirrors-item="Tallow Fire-Pot"
+}

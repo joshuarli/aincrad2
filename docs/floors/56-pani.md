@@ -435,3 +435,6 @@ elbow. The knife-wipes are the four, cleaning their blades after the meal. They 
   Row, which the sketch's buying list does not name. The sketch says the town buys cheese; the book has the cheese
   come down one from Marten. The sketch's box in the ground is a pit of slab with an iron pot in it.
 - **Against the spine.** None.
+- **The boss's name.** The compiled card names the Blind Weaver the Eyeless Weaver, because narration wording that says
+  `blind` asserts a loss of sight and the compiler refuses it without a mechanical proof; the creature has no eyes to
+  lose. The ids keep `blind-weaver`.

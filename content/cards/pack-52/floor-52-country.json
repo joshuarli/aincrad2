@@ -1,0 +1,525 @@
+{
+  "part": "floor-52-country",
+  "cards": [
+    {
+      "card": "zone",
+      "id": "the-headpool",
+      "name": "The Headpool",
+      "floor": 52,
+      "kind": "water",
+      "safe": false,
+      "hidden": false,
+      "level_min": 60,
+      "level_max": 61,
+      "description": "The pool the Overfall has dug on the north side of the outer ring, milk-white and cold enough to ache the teeth, with a gravel bar at its edge heaped with round grey stones that came over the rim from the floor above. Wind works the bare bands round it all day, and every hummock on the bar has something sitting in its hollow.",
+      "connects": [
+        {
+          "to": "ochre-row",
+          "minutes": 80
+        },
+        {
+          "to": "the-diggings",
+          "minutes": 70
+        },
+        {
+          "to": "the-red-lip",
+          "minutes": 100
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "banded-chiton",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 25
+        },
+        {
+          "monster": "hummock-skink",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 30
+        },
+        {
+          "monster": "ironstone-scorpion",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 20
+        },
+        {
+          "monster": "sun-falcon",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 25
+        }
+      ],
+      "encounters_per_hour": 3,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "the-red-lip",
+      "name": "The Red Lip",
+      "floor": 52,
+      "kind": "mountain",
+      "safe": false,
+      "hidden": false,
+      "level_min": 60,
+      "level_max": 61,
+      "description": "The east rim, where the Bands run out and are cut off clean and the stripes go on down the face of the drop into the cloud. Flakes of banded stone as long as a thumb lie on the inner ledge, chipped off by the first sun, and a slab here is white with frost at dawn and too hot to touch by two.",
+      "connects": [
+        {
+          "to": "the-diggings",
+          "minutes": 60
+        },
+        {
+          "to": "the-headpool",
+          "minutes": 100
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "banded-chiton",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 30
+        },
+        {
+          "monster": "pit-borer",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 25
+        },
+        {
+          "monster": "iron-centipede",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 20
+        },
+        {
+          "monster": "sun-falcon",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 25
+        }
+      ],
+      "encounters_per_hour": 3,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "the-diggings",
+      "name": "The Diggings",
+      "floor": 52,
+      "kind": "field",
+      "safe": false,
+      "hidden": false,
+      "level_min": 60,
+      "level_max": 61,
+      "description": "The pitted ground behind the Row where the old pits were sunk and let go, the shafts capped with slabs or left open, the spoil heaped red and yellow on their lips. A clean round hole in a wall is a Borer's, and the slabs between the pits tilt under a boot.",
+      "connects": [
+        {
+          "to": "ochre-row",
+          "minutes": 20
+        },
+        {
+          "to": "the-red-lip",
+          "minutes": 60
+        },
+        {
+          "to": "the-headpool",
+          "minutes": 70
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "pit-borer",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 25
+        },
+        {
+          "monster": "hummock-skink",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 25
+        },
+        {
+          "monster": "iron-centipede",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 25
+        },
+        {
+          "monster": "ochre-beetle",
+          "count_min": 1,
+          "count_max": 3,
+          "weight": 25
+        }
+      ],
+      "encounters_per_hour": 3,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "the-gorge-pools",
+      "name": "The Gorge Pools",
+      "floor": 52,
+      "kind": "water",
+      "safe": false,
+      "hidden": false,
+      "level_min": 60,
+      "level_max": 61,
+      "description": "The chain of pools below the sill of Washers' Pool, each held by a step of blue band and floored with settled red mud, brown as strong tea by the last. The walls cut the day to a strip, and on the shelves above the water the nests of the Eagle Ledges show as white streaks on the stone.",
+      "connects": [
+        {
+          "to": "washers-pool",
+          "minutes": 15
+        },
+        {
+          "to": "the-ford",
+          "minutes": 45
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "ochre-lizardman",
+          "count_min": 2,
+          "count_max": 3,
+          "weight": 30
+        },
+        {
+          "monster": "ochre-smearer",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 20
+        },
+        {
+          "monster": "wash-worm",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 25
+        },
+        {
+          "monster": "pit-eagle",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 25
+        }
+      ],
+      "encounters_per_hour": 3,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "the-ford",
+      "name": "The Ford",
+      "floor": 52,
+      "kind": "water",
+      "safe": false,
+      "hidden": false,
+      "level_min": 60,
+      "level_max": 61,
+      "description": "A line of flat ironstone slabs across the Red a mile down the gorge, where the walls stand back for a hundred paces and the Ore Road leaves for the Cold Floor. The headman of the gorge holds the stepping-stones, and the galleries of his people are bored into the soft bands above.",
+      "connects": [
+        {
+          "to": "the-gorge-pools",
+          "minutes": 45
+        },
+        {
+          "to": "the-bins",
+          "minutes": 30
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "ochre-lizardman",
+          "count_min": 2,
+          "count_max": 4,
+          "weight": 35
+        },
+        {
+          "monster": "ochre-smearer",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 20
+        },
+        {
+          "monster": "pit-eagle",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 20
+        },
+        {
+          "monster": "sun-falcon",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 25
+        }
+      ],
+      "encounters_per_hour": 3,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "court-of-the-stamps",
+      "name": "Court of the Stamps",
+      "floor": 52,
+      "kind": "boss-room",
+      "safe": false,
+      "hidden": false,
+      "level_min": 61,
+      "level_max": 61,
+      "description": "The floor of pounded ore at the bottom of the Pit, ringed by the wall the ramp runs down, with the dust of the stamps lying in drifts against it and the marks of a great body worn into the floor in a circle. The flight up begins on the far side of the court.",
+      "connects": [],
+      "encounters": [],
+      "encounters_per_hour": 0,
+      "inn_price": null
+    },
+    {
+      "card": "weapon",
+      "id": "pit-head-pick",
+      "name": "Pit-Head Pick",
+      "type": "war-pick",
+      "floor": 52,
+      "rarity": "common",
+      "power": 11,
+      "channel": "pierce",
+      "accuracy": 2,
+      "penetration": 220,
+      "durability": 356,
+      "encumbrance": 6,
+      "upgrade_cap": 5,
+      "buy_price": 80400,
+      "sell_price": 26800,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "ochre-row-smith"
+        }
+      ],
+      "flavor": "A pick of Hammerpond iron on a haft of gorge gum, one point and one flat for the soft beds, that the diggers of the Row carry down every shaft and keep on the belt in the street, since a pick laid down in a pit is a pick lost to the flood."
+    },
+    {
+      "card": "weapon",
+      "id": "ironstone-spear",
+      "name": "Ironstone-Headed Spear",
+      "type": "spear",
+      "floor": 52,
+      "rarity": "common",
+      "power": 11,
+      "channel": "pierce",
+      "accuracy": 1,
+      "penetration": 140,
+      "durability": 358,
+      "encumbrance": 5,
+      "upgrade_cap": 5,
+      "buy_price": 82500,
+      "sell_price": 27500,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "ochre-row-smith"
+        }
+      ],
+      "flavor": "A spear whose head is a flake of banded ironstone bound on with sinew and needle gum, that the lizard-men sell at the shingle bar of the Pool beside the beams, and that the Row has never learned to knap for itself."
+    },
+    {
+      "card": "weapon",
+      "id": "pit-prop-bar",
+      "name": "Pit Prop Bar",
+      "type": "staff",
+      "floor": 52,
+      "rarity": "common",
+      "power": 11,
+      "channel": "blunt",
+      "accuracy": 2,
+      "penetration": 60,
+      "durability": 360,
+      "encumbrance": 6,
+      "upgrade_cap": 5,
+      "buy_price": 84600,
+      "sell_price": 28200,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "ochre-row-smith"
+        }
+      ],
+      "flavor": "A bar of Hammerpond iron as long as a tall man, flattened at one end, that levers a slab out of its bed and props a pit wall that has begun to slump, and is carried by a digger who has never in his life swung it at a thing that moved."
+    },
+    {
+      "card": "weapon",
+      "id": "mark-maul",
+      "name": "Mark Maul",
+      "type": "maul",
+      "floor": 52,
+      "rarity": "common",
+      "power": 11,
+      "channel": "blunt",
+      "accuracy": -1,
+      "penetration": 110,
+      "durability": 366,
+      "encumbrance": 9,
+      "upgrade_cap": 5,
+      "buy_price": 86700,
+      "sell_price": 28900,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "ochre-row-smith"
+        }
+      ],
+      "flavor": "A maul of Hammerpond iron on a gum haft, sold up the stair at a mark stamped on its cheek, that breaks the ironstone off a face in plates and has a way of coming back off the stone into the hands that swing it."
+    },
+    {
+      "card": "weapon",
+      "id": "up-stair-sword",
+      "name": "Up-Stair Sword",
+      "type": "sword",
+      "floor": 52,
+      "rarity": "common",
+      "power": 11,
+      "channel": "slash",
+      "accuracy": 2,
+      "penetration": 150,
+      "durability": 352,
+      "encumbrance": 5,
+      "upgrade_cap": 5,
+      "buy_price": 88800,
+      "sell_price": 29600,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "ochre-row-smith"
+        }
+      ],
+      "flavor": "A plain forged sword that came up the stair from the foundries below and found no use on a floor with nothing to cut but needle grass, so that the few the Row has are kept oiled in a niche over the door and sold dear."
+    },
+    {
+      "card": "weapon",
+      "id": "hummock-cutters-hook",
+      "name": "Hummock Cutter's Hook",
+      "type": "billhook",
+      "floor": 52,
+      "rarity": "common",
+      "power": 11,
+      "channel": "slash",
+      "accuracy": 1,
+      "penetration": 130,
+      "durability": 362,
+      "encumbrance": 5,
+      "upgrade_cap": 5,
+      "buy_price": 90900,
+      "sell_price": 30300,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "ochre-row-smith"
+        }
+      ],
+      "flavor": "A hook of iron on a short haft that opens a clump of needle grass from the side, the way a skink is let out of it, and whose edge is rubbed with ochre against the rust that the dew of the Cold Floor brings."
+    },
+    {
+      "card": "weapon",
+      "id": "limb-hatchet",
+      "name": "Limb Hatchet",
+      "type": "hand-axe",
+      "floor": 52,
+      "rarity": "common",
+      "power": 11,
+      "channel": "slash",
+      "accuracy": 1,
+      "penetration": 120,
+      "durability": 360,
+      "encumbrance": 4,
+      "upgrade_cap": 5,
+      "buy_price": 93000,
+      "sell_price": 31000,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "ochre-row-smith"
+        }
+      ],
+      "flavor": "A hatchet with a haft of gum, bought a limb at a time from the lizard-men who cut one in ten, whose edge is the one thing the diggers pay for in beams, since the beam it trims is the one that holds up a roof."
+    },
+    {
+      "card": "weapon",
+      "id": "hundredth-stamp",
+      "name": "Hundredth Stamp",
+      "type": "hammer",
+      "floor": 52,
+      "rarity": "rare",
+      "power": 12,
+      "channel": "blunt",
+      "accuracy": 0,
+      "penetration": 140,
+      "durability": 372,
+      "encumbrance": 8,
+      "upgrade_cap": 5,
+      "buy_price": null,
+      "sell_price": 200000,
+      "sources": [
+        {
+          "how": "boss-reward",
+          "from": "old-hundred"
+        }
+      ],
+      "flavor": "A stamp head of cast iron on the stem that broke off at the hundredth box, still ringed with the red dust of the Court, that falls like the old battery on whatever stands under it and is swung in the rhythm of the stamps."
+    },
+    {
+      "card": "armor",
+      "id": "ochre-dressed-sleeves",
+      "name": "Ochre-Dressed Sleeves",
+      "floor": 52,
+      "rarity": "common",
+      "slot": "arms",
+      "class": "hide",
+      "protection": {
+        "slash": 4,
+        "pierce": 4,
+        "blunt": 5,
+        "fire": 1
+      },
+      "coverage": 780,
+      "encumbrance": 4,
+      "durability": 402,
+      "buy_price": 306000,
+      "sell_price": 102000,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "ochre-row-armorer"
+        }
+      ],
+      "flavor": "Sleeves of hopper hide dressed with the Row's red ochre until they are the colour of the Bands, stiff with it at the cuff, that turn a claw and a needle and keep the scrape of the slabs off the forearm of a digger working a face."
+    },
+    {
+      "card": "armor",
+      "id": "slab-boots",
+      "name": "Slab Boots",
+      "floor": 52,
+      "rarity": "common",
+      "slot": "legs",
+      "class": "leather",
+      "protection": {
+        "slash": 5,
+        "pierce": 5,
+        "blunt": 5,
+        "fire": 0
+      },
+      "coverage": 800,
+      "encumbrance": 5,
+      "durability": 398,
+      "buy_price": 327000,
+      "sell_price": 109000,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "ochre-row-armorer"
+        }
+      ],
+      "flavor": "Boots of red-dressed leather soled in a double thickness for the slabs that tilt, hobnailed with Hammerpond nails, and cut high to the knee against the needles of the hummocks, which draw blood through a sleeve and a boot-top alike."
+    }
+  ]
+}

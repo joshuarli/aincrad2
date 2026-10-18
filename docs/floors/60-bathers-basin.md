@@ -428,3 +428,7 @@ places cards, the import and the words are not yet.
 - **The Steam Bear's speed, the Lean Bear's pack, the Spring Newt's skin and the Sinter Crab's shell cannot be said by a
   card** as the book says them: the first is a heavy that puts `hasted` on the bear, the others are heavy and skill
   blows with the status that matches, and the codex says only that.
+- **The Basin Otter and the Basin Egret are 61's strays and leave nothing here.** Their two bulk materials are removed
+  from the floor's hand files, because no creature of the eleven leaves them.
+- **The Throat Serpent's move `blind strike` is `strike from the steam`**, and the steam curtain's verb `blinded` is
+  `whited out`, because narration that says blind asserts a loss of sight the compiler asks to see proven.

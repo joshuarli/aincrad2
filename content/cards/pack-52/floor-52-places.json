@@ -1,0 +1,727 @@
+{
+  "part": "floor-52-places",
+  "cards": [
+    {
+      "card": "level",
+      "id": "the-bins",
+      "name": "The Bins",
+      "floor": 52,
+      "labyrinth": "the-bins",
+      "order": 1,
+      "level_min": 60,
+      "level_max": 61,
+      "stair_difficulty": 560,
+      "barred_by": "ochre-chief",
+      "describe": "The ore hoppers of the lowest terrace of the Stamp Works, stone chutes funnelling into the drum of the stair, with red dust drifted at the foot of every chute. The drifts all lean one way, drawn by the draught that comes down from the stair.",
+      "ground": [
+        "narrow",
+        "dark"
+      ],
+      "encounters": [
+        {
+          "monster": "ochre-beetle",
+          "count_min": 1,
+          "count_max": 3,
+          "weight": 30
+        },
+        {
+          "monster": "ironstone-scorpion",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 25
+        },
+        {
+          "monster": "iron-centipede",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 25
+        },
+        {
+          "monster": "pit-borer",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 20
+        }
+      ],
+      "encounters_per_hour": 2,
+      "chests": [],
+      "holds": "Follow the red dust to the chute that every drift is drawn toward."
+    },
+    {
+      "card": "level",
+      "id": "the-battery",
+      "name": "The Battery",
+      "floor": 52,
+      "labyrinth": "the-bins",
+      "order": 2,
+      "level_min": 60,
+      "level_max": 61,
+      "stair_difficulty": 600,
+      "barred_by": null,
+      "describe": "The middle terrace, a hall of stamp boxes in rows with an iron plate cast with dots on the face of each, from one to twenty. Five stamps to a box and twenty boxes make the hundred the Row talks about, and the dust on the plates lies undisturbed except at one place.",
+      "ground": [
+        "dark",
+        "loose-footing"
+      ],
+      "encounters": [
+        {
+          "monster": "iron-centipede",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 30
+        },
+        {
+          "monster": "hummock-skink",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 20
+        },
+        {
+          "monster": "ironstone-scorpion",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 25
+        },
+        {
+          "monster": "ochre-beetle",
+          "count_min": 1,
+          "count_max": 3,
+          "weight": 25
+        }
+      ],
+      "encounters_per_hour": 2,
+      "chests": [],
+      "holds": "The sixteenth plate is missing, and that box is the door."
+    },
+    {
+      "card": "level",
+      "id": "the-cam-loft",
+      "name": "The Cam Loft",
+      "floor": 52,
+      "labyrinth": "the-bins",
+      "order": 3,
+      "level_min": 60,
+      "level_max": 61,
+      "stair_difficulty": 640,
+      "barred_by": null,
+      "describe": "The top terrace under the overhang of the Cold Floor, with the drive shafts and cams still in their dry bearings and rust on everything. The stone of the upper landing is wet where all the rest is dry as bone, and a thin milky seep runs down the last flight.",
+      "ground": [
+        "narrow",
+        "overlooked"
+      ],
+      "encounters": [
+        {
+          "monster": "iron-centipede",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 30
+        },
+        {
+          "monster": "ironstone-scorpion",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 25
+        },
+        {
+          "monster": "hummock-skink",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 20
+        },
+        {
+          "monster": "pit-borer",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 25
+        }
+      ],
+      "encounters_per_hour": 2,
+      "chests": [],
+      "holds": "The shaft nearest the drum is rubbed bright for the width of a man at the height of a back, and the way on is where the bright band ends."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "the-headpool",
+      "ground": [
+        "open",
+        "loose-footing"
+      ],
+      "note": "Bare band and a gravel bar of round stones that roll underfoot, open to the wind off the rim, with the hollows of the dead hummocks the only place a body can lie out of sight."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "the-red-lip",
+      "ground": [
+        "open",
+        "heights"
+      ],
+      "note": "Slab and scree to a clean edge with the cloud white below it, nothing between a fighter and the drop but the width of the ledge, and the glare off the stripes at noon."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "the-diggings",
+      "ground": [
+        "narrow",
+        "loose-footing"
+      ],
+      "note": "Capped shafts, open ones and heaps of spoil make lanes a body wide between them, and the slabs tilt and the red gravel slides on the heaps."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "the-gorge-pools",
+      "ground": [
+        "narrow",
+        "deep-water",
+        "overlooked"
+      ],
+      "note": "A strip of shelf above the pools with the red water below and the ledges of the eagles above it, and the walls close enough to cut the day to a strip."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "the-ford",
+      "ground": [
+        "open",
+        "deep-water",
+        "loose-footing"
+      ],
+      "note": "Flat slabs across a shin-deep stream that tilt and ring, open to the sky between walls that stand back a hundred paces, and the water cold enough to numb a foot."
+    },
+    {
+      "card": "creature-kinds",
+      "floor": 52,
+      "of": [
+        {
+          "creature": "banded-chiton",
+          "kinds": [
+            "valved"
+          ]
+        },
+        {
+          "creature": "pit-borer",
+          "kinds": [
+            "burrower"
+          ]
+        },
+        {
+          "creature": "ochre-lizardman",
+          "kinds": [
+            "humanoid"
+          ]
+        },
+        {
+          "creature": "ochre-smearer",
+          "kinds": [
+            "humanoid"
+          ]
+        },
+        {
+          "creature": "hummock-skink",
+          "kinds": [
+            "lizard"
+          ]
+        },
+        {
+          "creature": "iron-centipede",
+          "kinds": [
+            "insect"
+          ]
+        },
+        {
+          "creature": "ochre-beetle",
+          "kinds": [
+            "insect"
+          ]
+        },
+        {
+          "creature": "ironstone-scorpion",
+          "kinds": [
+            "insect"
+          ]
+        },
+        {
+          "creature": "wash-worm",
+          "kinds": [
+            "burrower"
+          ]
+        },
+        {
+          "creature": "pit-eagle",
+          "kinds": [
+            "bird"
+          ]
+        },
+        {
+          "creature": "sun-falcon",
+          "kinds": [
+            "bird"
+          ]
+        },
+        {
+          "creature": "ochre-chief",
+          "kinds": [
+            "humanoid"
+          ]
+        },
+        {
+          "creature": "old-hundred",
+          "kinds": [
+            "insect"
+          ]
+        }
+      ]
+    },
+    {
+      "card": "remedy",
+      "id": "gum-and-ochre-poultice",
+      "name": "Gum and Ochre Poultice",
+      "floor": 52,
+      "rarity": "common",
+      "kind": "bandage",
+      "describe": "Needle gum warmed soft and worked with red ochre into a pad, bound over a cut with a strip of hopper hide. It seals a wound and stops its bleeding, and does nothing for venom or for a break.",
+      "heals": null,
+      "over_ticks": null,
+      "treats": "bleeding",
+      "gives": null,
+      "lasts_ticks": null,
+      "price": 29400,
+      "sold_by": [
+        "ochre-row-apothecary"
+      ],
+      "making": {
+        "craft": "tailoring",
+        "station": "loom",
+        "difficulty": 400,
+        "minutes": 45,
+        "makes_qty": 2,
+        "ingredients": [
+          {
+            "id": null,
+            "group": "sweet",
+            "qty": 1
+          }
+        ],
+        "fuel": [
+          {
+            "stock": "fibre",
+            "amount": 6
+          },
+          {
+            "stock": "hide",
+            "amount": 2
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "remedy",
+      "id": "dried-hopper-broth",
+      "name": "Dried Hopper Broth",
+      "floor": 52,
+      "rarity": "common",
+      "kind": "slow-draught",
+      "describe": "Strips of hopper dried on the wind, simmered a long while over the one charcoal pot with gorge onion and drunk from the pot's own lid. It mends a body slowly after a mauling or a fall, and leaves poison and open cuts to other remedies.",
+      "heals": 3820,
+      "over_ticks": 2400,
+      "treats": null,
+      "gives": null,
+      "lasts_ticks": null,
+      "price": 35000,
+      "sold_by": [
+        "ochre-row-apothecary"
+      ],
+      "making": {
+        "craft": "mixing",
+        "station": "kitchen",
+        "difficulty": 450,
+        "minutes": 90,
+        "makes_qty": 2,
+        "ingredients": [
+          {
+            "id": null,
+            "group": "red-meat",
+            "qty": 1
+          },
+          {
+            "id": null,
+            "group": "greens",
+            "qty": 1
+          }
+        ],
+        "fuel": [
+          {
+            "stock": "bone",
+            "amount": 2
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "remedy",
+      "id": "weep-water-cordial",
+      "name": "Weep Water Cordial",
+      "floor": 52,
+      "rarity": "common",
+      "kind": "antidote",
+      "describe": "Clear water from the Weep, the one clean seep below the Milk, sweetened with a crushed gorge fig and taken by the cupful by whoever has drunk the Red or eaten the wrong root. It draws a poison out of the blood, and does nothing for a wound.",
+      "heals": null,
+      "over_ticks": null,
+      "treats": "poisoned",
+      "gives": null,
+      "lasts_ticks": 600,
+      "price": 40200,
+      "sold_by": [
+        "ochre-row-apothecary"
+      ],
+      "making": {
+        "craft": "mixing",
+        "station": "kitchen",
+        "difficulty": 470,
+        "minutes": 60,
+        "makes_qty": 2,
+        "ingredients": [
+          {
+            "id": null,
+            "group": "fruit",
+            "qty": 1
+          }
+        ],
+        "fuel": [
+          {
+            "stock": "bone",
+            "amount": 1
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "remedy",
+      "id": "hot-slab-tonic",
+      "name": "Hot Slab Tonic",
+      "floor": 52,
+      "rarity": "common",
+      "kind": "tonic",
+      "describe": "Needle seed meal and a dried pit tomato steeped in water heated on a noon slab, drunk standing before a walk across the Bands. It steadies the feet and quiets the breath for the length of a long way.",
+      "heals": null,
+      "over_ticks": null,
+      "treats": "winded",
+      "gives": "braced",
+      "lasts_ticks": 700,
+      "price": 32200,
+      "sold_by": [
+        "ochre-row-apothecary"
+      ],
+      "making": {
+        "craft": "mixing",
+        "station": "kitchen",
+        "difficulty": 500,
+        "minutes": 70,
+        "makes_qty": 2,
+        "ingredients": [
+          {
+            "id": null,
+            "group": "grain",
+            "qty": 1
+          },
+          {
+            "id": null,
+            "group": "fruit",
+            "qty": 1
+          }
+        ],
+        "fuel": [
+          {
+            "stock": "bone",
+            "amount": 1
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "field-tool",
+      "id": "needle-gum-smoke-pot",
+      "name": "Needle Gum Smoke Pot",
+      "floor": 52,
+      "rarity": "common",
+      "kind": "smoke-pot",
+      "describe": "Needle gum beaded off the hummocks and kneaded round a coal in a jar of red clay with a hole bored in the stopper. Smashed on the slabs it gives up a brown reek that stings the eyes shut.",
+      "puts": "smoke-blind",
+      "lasts_ticks": 450,
+      "price": 32900,
+      "sold_by": [
+        "ochre-row-apothecary"
+      ],
+      "making": {
+        "craft": "mixing",
+        "station": "kitchen",
+        "difficulty": 400,
+        "minutes": 40,
+        "makes_qty": 2,
+        "ingredients": [],
+        "fuel": [
+          {
+            "stock": "fibre",
+            "amount": 5
+          }
+        ],
+        "parts": [
+          {
+            "id": "pot",
+            "qty": 1
+          }
+        ]
+      }
+    },
+    {
+      "card": "field-tool",
+      "id": "sinew-knotted-net",
+      "name": "Sinew-Knotted Net",
+      "floor": 52,
+      "rarity": "common",
+      "kind": "net",
+      "describe": "A wide net laid up from sinew twine and knotted at every crossing, weighted at the edge with round grey stones from the gravel bar of the Headpool. It wraps the legs of whatever it is thrown on and holds them while the line is taken in.",
+      "puts": "netted",
+      "lasts_ticks": 220,
+      "price": 36300,
+      "sold_by": [
+        "ochre-row-apothecary"
+      ],
+      "making": {
+        "craft": "tailoring",
+        "station": "loom",
+        "difficulty": 420,
+        "minutes": 60,
+        "makes_qty": 1,
+        "ingredients": [],
+        "fuel": [
+          {
+            "stock": "fibre",
+            "amount": 10
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "dwelling",
+      "id": "ochre-row-grate-ledge-room",
+      "name": "The Grate Ledge Room",
+      "floor": 52,
+      "zone": "ochre-row",
+      "rung": "let-room",
+      "rent_weekly": 83900,
+      "price": null,
+      "beds": 2,
+      "comfort": 2,
+      "features": [],
+      "furnish_slots": 3,
+      "describe": "A room on a ledge over the shaft of a pit-head with a grating in the floor, the warm air of the pit coming up through it all night, and a pair of plank bunks and a hide blanket laid round the bars.",
+      "drawback": "The pit's own bar is struck to call the digger up, and the lodger hears the note through the bunk before the digger has reached the ladder."
+    },
+    {
+      "card": "dwelling",
+      "id": "ochre-row-slab-bench-room",
+      "name": "The Slab Bench Room",
+      "floor": 52,
+      "zone": "ochre-row",
+      "rung": "let-room",
+      "rent_weekly": 100600,
+      "price": null,
+      "beds": 2,
+      "comfort": 3,
+      "features": [],
+      "furnish_slots": 4,
+      "describe": "A room whose back wall is the red bed itself, scraped smooth, with a ledge of the bed left as a bench along it and a bed of gum plank in the corner, cool at noon and never cold at night.",
+      "drawback": "Red dust comes off the walls on every sleeve that brushes them, and the blankets in this room are the colour of the street by the end of the first week."
+    },
+    {
+      "card": "dwelling",
+      "id": "ochre-row-tally-ground-room",
+      "name": "The Tally Ground Room",
+      "floor": 52,
+      "zone": "ochre-row",
+      "rung": "let-room",
+      "rent_weekly": 138000,
+      "price": null,
+      "beds": 3,
+      "comfort": 3,
+      "features": [
+        "view"
+      ],
+      "furnish_slots": 5,
+      "describe": "A room at the end of the Tally Ground with a window of unglazed slot on the yard, looking down on the three heaps of red, yellow and kiln-red and the round stones set out in a row against the baskets.",
+      "drawback": "The baskets are weighed from first light, and the scrape of the scale pans and the Grader's calling of the grades are the lodger's alarm."
+    },
+    {
+      "card": "dwelling",
+      "id": "ochre-row-pan-wall-bay",
+      "name": "The Pan Wall Bay",
+      "floor": 52,
+      "zone": "ochre-row",
+      "rung": "let-room",
+      "rent_weekly": 171500,
+      "price": null,
+      "beds": 3,
+      "comfort": 4,
+      "features": [
+        "bench"
+      ],
+      "furnish_slots": 5,
+      "describe": "A bay at the back of a house on the pan terraces with a bench the length of the wall, where the scoop heads are scraped, and a bed built over the flue of the one charcoal pot.",
+      "drawback": "Water from the pans above comes red down the terrace every dry-day scooping, and the bay's floor is never free of it."
+    },
+    {
+      "card": "dwelling",
+      "id": "ochre-row-beam-stack-house",
+      "name": "The Beam Stack House",
+      "floor": 52,
+      "zone": "ochre-row",
+      "rung": "lease",
+      "rent_weekly": 592000,
+      "price": null,
+      "beds": 6,
+      "comfort": 3,
+      "features": [
+        "kitchen",
+        "cellar",
+        "bench"
+      ],
+      "furnish_slots": 7,
+      "describe": "A house of slab and gum beams cut half into the red bed, with a kitchen under a hood of slab, a cellar in the bed for flour and a long bench for a household's work, the beams stacked in the loft against a bad year.",
+      "drawback": "The beams in the loft are the household's wealth and are counted aloud at every Turn, and the lodger is counted in the counting."
+    },
+    {
+      "card": "dwelling",
+      "id": "ochre-row-hopper-rack-house",
+      "name": "The Hopper Rack House",
+      "floor": 52,
+      "zone": "ochre-row",
+      "rung": "lease",
+      "rent_weekly": 651000,
+      "price": null,
+      "beds": 5,
+      "comfort": 3,
+      "features": [
+        "kitchen",
+        "larder",
+        "curing-rack",
+        "shopfront"
+      ],
+      "furnish_slots": 7,
+      "describe": "A narrow house on the street of the Row, with a counter on a hinge in the front wall for dried hopper and slab bread, long poles under the eaves where the strips are hung, and a cold room dug into the bed at the back.",
+      "drawback": "Strips hang in the wind off the Bands from first light, and the counter is folded up whenever the wind turns and the red dust blows."
+    },
+    {
+      "card": "dwelling",
+      "id": "washers-pool-sluice-gate-room",
+      "name": "The Sluice Gate Room",
+      "floor": 52,
+      "zone": "washers-pool",
+      "rung": "let-room",
+      "rent_weekly": 84700,
+      "price": null,
+      "beds": 2,
+      "comfort": 2,
+      "features": [],
+      "furnish_slots": 3,
+      "describe": "A room built into the end of the sill beside the gates, with a plank bed and a slot that looks along the pool to the shingle bar, and the iron of the sluice wheel on the wall within reach of the bed.",
+      "drawback": "When the sluices are opened the water goes under the floor like a cart over a bridge, and the room shakes with it."
+    },
+    {
+      "card": "dwelling",
+      "id": "washers-pool-scoop-rack-room",
+      "name": "The Scoop Rack Room",
+      "floor": 52,
+      "zone": "washers-pool",
+      "rung": "let-room",
+      "rent_weekly": 101800,
+      "price": null,
+      "beds": 2,
+      "comfort": 3,
+      "features": [],
+      "furnish_slots": 4,
+      "describe": "A room over the rack where the long scoops are stood to drain, with the paste scraped from their heads falling in grey drifts below the floor and a bed of gum plank by the warm wall.",
+      "drawback": "The scoops are taken out before light and put back at dusk, and the poles knock the wall of the room each time."
+    },
+    {
+      "card": "dwelling",
+      "id": "washers-pool-third-pan-room",
+      "name": "The Third Pan Room",
+      "floor": 52,
+      "zone": "washers-pool",
+      "rung": "let-room",
+      "rent_weekly": 144000,
+      "price": null,
+      "beds": 3,
+      "comfort": 3,
+      "features": [
+        "view"
+      ],
+      "furnish_slots": 5,
+      "describe": "A room against the retaining wall of the third pan with a slot at the height of a seated man's eyes, looking over the finest ochre of the stair, red enough to stain a hand for a week.",
+      "drawback": "The wall of the pan sweats in the cold hours and the room smells of wet iron."
+    },
+    {
+      "card": "dwelling",
+      "id": "washers-pool-shingle-bench-room",
+      "name": "The Shingle Bench Room",
+      "floor": 52,
+      "zone": "washers-pool",
+      "rung": "let-room",
+      "rent_weekly": 168900,
+      "price": null,
+      "beds": 3,
+      "comfort": 4,
+      "features": [
+        "bench"
+      ],
+      "furnish_slots": 5,
+      "describe": "A room on the pool side of the sill with a bench along the sill wall, where the packs of the lizard-men are sorted when they come across at dusk, and a window on the shingle bar.",
+      "drawback": "Packs are shifted across the bench at all hours of the dusk, and the lodger sleeps to the sound of them and wakes when it stops."
+    },
+    {
+      "card": "dwelling",
+      "id": "washers-pool-pemmican-house",
+      "name": "The Pemmican House",
+      "floor": 52,
+      "zone": "washers-pool",
+      "rung": "lease",
+      "rent_weekly": 577000,
+      "price": null,
+      "beds": 6,
+      "comfort": 3,
+      "features": [
+        "kitchen",
+        "cellar",
+        "bench"
+      ],
+      "furnish_slots": 7,
+      "describe": "A house dug into the bank above the first pan, with a kitchen on charcoal, a cellar in the red bed where the lizard-men's pemmican keeps through the heat, and a bench for the work of a household.",
+      "drawback": "The pemmican in the cellar is the pool's trade stock, and the lodger is asked to count it in and count it out."
+    },
+    {
+      "card": "dwelling",
+      "id": "washers-pool-flood-jar-house",
+      "name": "The Flood Jar House",
+      "floor": 52,
+      "zone": "washers-pool",
+      "rung": "lease",
+      "rent_weekly": 639000,
+      "price": null,
+      "beds": 5,
+      "comfort": 3,
+      "features": [
+        "kitchen",
+        "larder",
+        "curing-rack",
+        "shopfront"
+      ],
+      "furnish_slots": 7,
+      "describe": "A house at the foot of the gully nearest the sill, with a rank of stone jars set out under the eaves for the first red water of the year, a hatch for the sale of dried figs and a rack for strips of hopper.",
+      "drawback": "The jars are painted on the day of the flood, and the house is red on its doors, its step and its lodger by the end of that day."
+    }
+  ]
+}

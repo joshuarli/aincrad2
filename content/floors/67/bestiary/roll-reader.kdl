@@ -1,0 +1,86 @@
+// Imported from content cards.
+// Roll Reader. A teak figure a hand taller than a man, in a clerk's long coat, held together by one pin at the nape. It reads the roll of the household's offices down the stele a stroke at a time, and has nobody left to read it to.
+
+world {
+    monster "Roll Reader" {
+        level 79
+        col-min 286800
+        col-max 291900
+        drop "Reader Palm-Leaf" chance=620 quantity=1
+        drop "Reader Nape-Pin" chance=210 quantity=1
+    }
+}
+
+battle {
+    cue "roll-reader-pointer-resting-on-a-sign"
+    cue "roll-reader-pointer-on-the-stewards-sign"
+
+    // The Reader begins the roll again from the head of the first column, and the pointer rests on the Steward's sign before it comes down with the heaviest blow of the list.
+    ability "roll-reader-head-of-the-list" tags="melee heavy blunt natural" {
+        intent "damage" "single"
+        phases startup=30 resolve=3 recovery=44
+        cost stamina=16
+        selector "enemy"
+        effect "damage" scale=3000 channel="blunt" {
+            on-hit {
+                effect "apply-status" "dazed" ticks=31
+            }
+        }
+        telegraph at=0 cue="roll-reader-pointer-resting-on-a-sign" specificity=1
+        telegraph at=16 cue="roll-reader-pointer-on-the-stewards-sign" specificity=3
+        interrupt by="stagger"
+        cooldown 360
+    }
+
+    // A lighter stroke of the pointer for each office further down the list, from above and with less weight at each.
+    ability "roll-reader-lighter-office" tags="melee skill blunt natural" {
+        intent "damage" "single"
+        phases startup=12 resolve=2 recovery=24
+        cost stamina=9
+        selector "enemy"
+        effect "damage" scale=1400 accuracy=1 channel="blunt"
+        telegraph at=0 cue="roll-reader-pointer-resting-on-a-sign" specificity=2
+        interrupt by="stagger"
+        cooldown 100
+    }
+
+    equipment "roll-reader-pointer" slot="jaws" natural=#true {
+        weapon family="elder-staff" power=5 channel="blunt" penetration=50 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "roll-reader-head-of-the-list"
+        grants "roll-reader-lighter-office"
+    }
+
+    equipment "roll-reader-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 5
+            protection "pierce" 6
+            protection "blunt" 5
+        }
+    }
+
+    // The pointer rests on a sign before every stroke, and the stroke is heaviest at the head of the list and lighter for every office down; the gap between the last office and the first is the party's opening, and a party that has read the stele knows which blow is coming.
+    species "roll-reader" body="statue" doctrine="warden" bulk=1200 tags="statue guardian" mirrors-monster="Roll Reader" {
+        attribute "might" 17
+        attribute "agility" 6
+        attribute "endurance" 15
+        attribute "perception" 12
+        attribute "experience" 20
+        attribute "will" 14
+        gauges "blood" "stamina" "shock" "poise"
+        natural "roll-reader-pointer"
+        natural "roll-reader-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "roll-reader-pointer-resting-on-a-sign" "a teak pointer resting on a sign of the stele"
+    term "cue" "roll-reader-pointer-on-the-stewards-sign" "the pointer resting on the head of the first column, the Steward's sign"
+    term "ability" "roll-reader-head-of-the-list" "head of the list"
+    term "ability" "roll-reader-lighter-office" "lighter office"
+    term "equipment" "roll-reader-pointer" "pointer"
+    term "species" "roll-reader" "roll reader" plural="roll readers"
+}

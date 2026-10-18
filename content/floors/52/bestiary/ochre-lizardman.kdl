@@ -1,0 +1,95 @@
+// Imported from content cards.
+// Ochre Lizardman. A lizard-man of the gorge, grey-green under a crust of wet ochre that he packs onto his scales at noon and lets the sun bake on, so that he keeps the day's warmth long after dark. He hunts skinks and beetles along the gorge walls with a spear that he throws before he cuts.
+
+world {
+    monster "Ochre Lizardman" {
+        level 61
+        col-min 140200
+        col-max 142400
+        drop "Ochre-Crusted Scale" chance=600 quantity=1
+        drop "Spear Barb of Bone" chance=220 quantity=1
+    }
+}
+
+battle {
+    cue "ochre-lizardman-spear-drawn-back-over-the-shoulder"
+    cue "ochre-lizardman-crust-cracking-at-the-elbow"
+    cue "ochre-lizardman-spear-hand-low-at-the-hip"
+
+    // The spear goes out from the shoulder in a flat throw, the baked crust of the arm cracking as it comes forward, and the lizard-man is already reaching for the cut.
+    ability "ochre-lizardman-spear-cast" tags="melee skill pointed natural" {
+        intent "damage" "single"
+        phases startup=14 resolve=2 recovery=26
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=1700 accuracy=1 channel="pierce" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=64
+            }
+        }
+        telegraph at=0 cue="ochre-lizardman-spear-drawn-back-over-the-shoulder" specificity=2
+        telegraph at=8 cue="ochre-lizardman-crust-cracking-at-the-elbow" specificity=3
+        interrupt by="stagger"
+        cooldown 240
+    }
+
+    // A short cut with the spear's edge held close, from a crouch with the crust of the shoulder lifted against the return.
+    ability "ochre-lizardman-crust-cut" tags="melee skill edged natural" {
+        intent "damage" "single"
+        phases startup=12 resolve=2 recovery=24
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=1500 channel="slash" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=80
+            }
+        }
+        telegraph at=0 cue="ochre-lizardman-spear-hand-low-at-the-hip" specificity=2
+        interrupt by="stagger"
+        cooldown 100
+    }
+
+    equipment "ochre-lizardman-spear" slot="jaws" natural=#true {
+        weapon family="bone-spear" power=6 channel="pierce" penetration=140 hands=0
+        modifier stat="accuracy" kind="flat" amount=-49
+        grants "ochre-lizardman-spear-cast"
+        grants "ochre-lizardman-crust-cut"
+    }
+
+    equipment "ochre-lizardman-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 5
+            protection "pierce" 4
+            protection "blunt" 3
+            protection "fire" 2
+        }
+    }
+
+    // The spear comes first, thrown, and the cut comes after through the crust; either one can open a vein, so the bandage is out between them. Once the spear is gone he fights with the plain thrust until his wind is back, and the band never throws all at once.
+    species "ochre-lizardman" body="humanoid" doctrine="skilled" bulk=900 tags="humanoid skirmisher" mirrors-monster="Ochre Lizardman" {
+        attribute "might" 15
+        attribute "agility" 14
+        attribute "endurance" 13
+        attribute "perception" 12
+        attribute "experience" 20
+        attribute "will" 11
+        gauges "blood" "stamina" "shock" "poise"
+        natural "ochre-lizardman-spear"
+        natural "ochre-lizardman-hide"
+        natural "fists"
+        ability "advance"
+        ability "guard"
+    }
+}
+
+text {
+    term "cue" "ochre-lizardman-spear-drawn-back-over-the-shoulder" "the spear drawn back over the shoulder"
+    term "cue" "ochre-lizardman-crust-cracking-at-the-elbow" "the crust cracking at the elbow as the arm comes forward"
+    term "cue" "ochre-lizardman-spear-hand-low-at-the-hip" "the spear hand low at the hip"
+    term "ability" "ochre-lizardman-spear-cast" "spear cast"
+    term "ability" "ochre-lizardman-crust-cut" "crust cut"
+    term "equipment" "ochre-lizardman-spear" "spear"
+    term "species" "ochre-lizardman" "ochre lizardman" plural="ochre lizardmen"
+}

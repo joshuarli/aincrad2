@@ -1,0 +1,92 @@
+// Imported from content cards.
+// Turnkey. A dead gaoler on a stool at the end of the cell passage under the Guardroom, with a ring of keys on a chain as long as the passage and a lantern of horn at his belt with no flame in it. Six grated cells open on one side of the passage, and at his hour he counts them by touching each grate with the ring. One key on the ring is bright, the one that fits the grate he last shut.
+
+world {
+    monster "Turnkey" {
+        level 76
+        col-min 254900
+        col-max 266400
+        drop "Turnkey Chain Link" chance=600 quantity=1
+        drop "Grate Bar Iron" chance=230 quantity=1
+    }
+}
+
+battle {
+    cue "turnkey-lantern-raised-without-a-flame"
+    cue "turnkey-ring-leaving-the-hand"
+    cue "turnkey-chain-gathering-in"
+
+    // The ring is thrown the length of the passage, the chain wraps a fighter's legs and he is dragged into the nearest cell.
+    ability "turnkey-ring-fling" tags="melee heavy blunt natural" {
+        intent "damage" "control" "single"
+        phases startup=28 resolve=3 recovery=44
+        cost stamina=18
+        selector "enemy"
+        effect "damage" scale=2600 accuracy=2 channel="blunt" {
+            on-hit {
+                effect "apply-status" "pinned" ticks=216
+            }
+        }
+        telegraph at=0 cue="turnkey-lantern-raised-without-a-flame" specificity=2
+        telegraph at=16 cue="turnkey-ring-leaving-the-hand" specificity=3
+        interrupt by="stagger"
+        cooldown 340
+    }
+
+    // He hauls the chain in and slams the grate on the fighter he has dragged, and the iron rings down the passage.
+    ability "turnkey-grate-shut" tags="melee skill blunt natural" {
+        intent "damage" "single"
+        phases startup=10 resolve=1 recovery=20
+        cost stamina=8
+        selector "enemy"
+        effect "damage" scale=1400 accuracy=2 channel="blunt" {
+            on-hit {
+                effect "apply-status" "off-balance" ticks=40
+            }
+        }
+        telegraph at=0 cue="turnkey-chain-gathering-in" specificity=2
+        interrupt by="stagger"
+        cooldown 120
+    }
+
+    equipment "turnkey-ring" slot="jaws" natural=#true {
+        weapon family="keeper-chain" power=6 channel="blunt" penetration=80 hands=0
+        modifier stat="accuracy" kind="flat" amount=-48
+        grants "turnkey-ring-fling"
+        grants "turnkey-grate-shut"
+    }
+
+    equipment "turnkey-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 2
+            protection "pierce" 3
+            protection "blunt" 2
+        }
+    }
+
+    // The lantern comes up and the ring flies: the chain wraps a fighter and drags him down the passage into the nearest cell, where the grate shuts on him. The chain is short at the passage mouth, so he is fought from there, and the bright key, if the hand that holds the ring is broken, comes away whole.
+    species "turnkey" body="skeletal-humanoid" doctrine="warden" bulk=800 tags="humanoid skeletal-humanoid guardian" mirrors-monster="Turnkey" {
+        attribute "might" 14
+        attribute "agility" 9
+        attribute "endurance" 15
+        attribute "perception" 12
+        attribute "experience" 20
+        attribute "will" 13
+        gauges "blood" "stamina" "shock" "poise"
+        natural "turnkey-ring"
+        natural "turnkey-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "turnkey-lantern-raised-without-a-flame" "the horn lantern raised with no flame in it"
+    term "cue" "turnkey-ring-leaving-the-hand" "the ring leaving his hand on its chain"
+    term "cue" "turnkey-chain-gathering-in" "the chain being gathered in by hand"
+    term "ability" "turnkey-ring-fling" "ring fling"
+    term "ability" "turnkey-grate-shut" "grate shut"
+    term "equipment" "turnkey-ring" "ring"
+    term "species" "turnkey" "turnkey" plural="turnkeys"
+}

@@ -1,0 +1,156 @@
+pack "world"
+
+// Imported from content cards.
+// More rooms, houses and shops of floor 52 that can be lived in, for a world twice the
+// size the floor's first dwellings were written for.
+
+dwelling "The Grate Ledge Room" {
+    location "Ochre Row"
+    rung "let-room"
+    rent-weekly 83900
+    beds 2
+    comfort 2
+    furnish-slots 3
+    describe "A room on a ledge over the shaft of a pit-head with a grating in the floor, the warm air of the pit coming up through it all night, and a pair of plank bunks and a hide blanket laid round the bars."
+    drawback "The pit's own bar is struck to call the digger up, and the lodger hears the note through the bunk before the digger has reached the ladder."
+}
+
+dwelling "The Slab Bench Room" {
+    location "Ochre Row"
+    rung "let-room"
+    rent-weekly 100600
+    beds 2
+    comfort 3
+    furnish-slots 4
+    describe "A room whose back wall is the red bed itself, scraped smooth, with a ledge of the bed left as a bench along it and a bed of gum plank in the corner, cool at noon and never cold at night."
+    drawback "Red dust comes off the walls on every sleeve that brushes them, and the blankets in this room are the colour of the street by the end of the first week."
+}
+
+dwelling "The Tally Ground Room" {
+    location "Ochre Row"
+    rung "let-room"
+    rent-weekly 138000
+    beds 3
+    comfort 3
+    feature "view"
+    furnish-slots 5
+    describe "A room at the end of the Tally Ground with a window of unglazed slot on the yard, looking down on the three heaps of red, yellow and kiln-red and the round stones set out in a row against the baskets."
+    drawback "The baskets are weighed from first light, and the scrape of the scale pans and the Grader's calling of the grades are the lodger's alarm."
+}
+
+dwelling "The Pan Wall Bay" {
+    location "Ochre Row"
+    rung "let-room"
+    rent-weekly 171500
+    beds 3
+    comfort 4
+    feature "bench"
+    furnish-slots 5
+    describe "A bay at the back of a house on the pan terraces with a bench the length of the wall, where the scoop heads are scraped, and a bed built over the flue of the one charcoal pot."
+    drawback "Water from the pans above comes red down the terrace every dry-day scooping, and the bay's floor is never free of it."
+}
+
+dwelling "The Beam Stack House" {
+    location "Ochre Row"
+    rung "lease"
+    rent-weekly 592000
+    beds 6
+    comfort 3
+    feature "kitchen"
+    feature "cellar"
+    feature "bench"
+    furnish-slots 7
+    describe "A house of slab and gum beams cut half into the red bed, with a kitchen under a hood of slab, a cellar in the bed for flour and a long bench for a household's work, the beams stacked in the loft against a bad year."
+    drawback "The beams in the loft are the household's wealth and are counted aloud at every Turn, and the lodger is counted in the counting."
+}
+
+dwelling "The Hopper Rack House" {
+    location "Ochre Row"
+    rung "lease"
+    rent-weekly 651000
+    beds 5
+    comfort 3
+    feature "kitchen"
+    feature "larder"
+    feature "curing-rack"
+    feature "shopfront"
+    furnish-slots 7
+    describe "A narrow house on the street of the Row, with a counter on a hinge in the front wall for dried hopper and slab bread, long poles under the eaves where the strips are hung, and a cold room dug into the bed at the back."
+    drawback "Strips hang in the wind off the Bands from first light, and the counter is folded up whenever the wind turns and the red dust blows."
+}
+
+dwelling "The Sluice Gate Room" {
+    location "Washers' Pool"
+    rung "let-room"
+    rent-weekly 84700
+    beds 2
+    comfort 2
+    furnish-slots 3
+    describe "A room built into the end of the sill beside the gates, with a plank bed and a slot that looks along the pool to the shingle bar, and the iron of the sluice wheel on the wall within reach of the bed."
+    drawback "When the sluices are opened the water goes under the floor like a cart over a bridge, and the room shakes with it."
+}
+
+dwelling "The Scoop Rack Room" {
+    location "Washers' Pool"
+    rung "let-room"
+    rent-weekly 101800
+    beds 2
+    comfort 3
+    furnish-slots 4
+    describe "A room over the rack where the long scoops are stood to drain, with the paste scraped from their heads falling in grey drifts below the floor and a bed of gum plank by the warm wall."
+    drawback "The scoops are taken out before light and put back at dusk, and the poles knock the wall of the room each time."
+}
+
+dwelling "The Third Pan Room" {
+    location "Washers' Pool"
+    rung "let-room"
+    rent-weekly 144000
+    beds 3
+    comfort 3
+    feature "view"
+    furnish-slots 5
+    describe "A room against the retaining wall of the third pan with a slot at the height of a seated man's eyes, looking over the finest ochre of the stair, red enough to stain a hand for a week."
+    drawback "The wall of the pan sweats in the cold hours and the room smells of wet iron."
+}
+
+dwelling "The Shingle Bench Room" {
+    location "Washers' Pool"
+    rung "let-room"
+    rent-weekly 168900
+    beds 3
+    comfort 4
+    feature "bench"
+    furnish-slots 5
+    describe "A room on the pool side of the sill with a bench along the sill wall, where the packs of the lizard-men are sorted when they come across at dusk, and a window on the shingle bar."
+    drawback "Packs are shifted across the bench at all hours of the dusk, and the lodger sleeps to the sound of them and wakes when it stops."
+}
+
+dwelling "The Pemmican House" {
+    location "Washers' Pool"
+    rung "lease"
+    rent-weekly 577000
+    beds 6
+    comfort 3
+    feature "kitchen"
+    feature "cellar"
+    feature "bench"
+    furnish-slots 7
+    describe "A house dug into the bank above the first pan, with a kitchen on charcoal, a cellar in the red bed where the lizard-men's pemmican keeps through the heat, and a bench for the work of a household."
+    drawback "The pemmican in the cellar is the pool's trade stock, and the lodger is asked to count it in and count it out."
+}
+
+dwelling "The Flood Jar House" {
+    location "Washers' Pool"
+    rung "lease"
+    rent-weekly 639000
+    beds 5
+    comfort 3
+    feature "kitchen"
+    feature "larder"
+    feature "curing-rack"
+    feature "shopfront"
+    furnish-slots 7
+    describe "A house at the foot of the gully nearest the sill, with a rank of stone jars set out under the eaves for the first red water of the year, a hatch for the sale of dried figs and a rack for strips of hopper."
+    drawback "The jars are painted on the day of the flood, and the house is red on its doors, its step and its lodger by the end of that day."
+}
+

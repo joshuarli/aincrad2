@@ -1,0 +1,199 @@
+// Imported from content cards.
+// Tube Maker, the field boss of floor 56, whose fall opens the way into its labyrinth. A pale stone-eater the length of a boat, eyeless, that has widened the tubes of Pani for longer than the field has been moss. It lies in the Maw across the way in and eats the wall and the floor as it lies.
+
+world {
+    pattern "Gnawing" {
+    }
+
+    pattern "Shouldering" {
+    }
+
+    pattern "The Quiet Gnaw" {
+    }
+
+    boss "Tube Maker" {
+        location "The Core"
+        sentinel "Glass Slug"
+        reward "Tube-Glaze Hood"
+        recommended-power 10560
+        xp 2549850
+        col 434730
+        raid-min-level 65
+        raid-min-size 1
+        phase 1 below-hp=1000 pattern="Gnawing" hp=1876
+        phase 2 below-hp=450 pattern="Shouldering" hp=1535
+    }
+}
+
+battle {
+    cue "tube-maker-grinding-coming-up-through-the-boots"
+    cue "tube-maker-floor-jarring-underfoot"
+    cue "tube-maker-grinding-stopping-all-at-once"
+    cue "tube-maker-front-plate-lowering-to-the-floor"
+
+    // The Maker grinds the glaze of the floor where it lies, and the jar of it comes up through the stone under every fighter standing on it.
+    ability "tube-maker-grinding-jar" tags="melee area blunt natural gnawing" {
+        intent "damage" "single"
+        phases startup=22 resolve=3 recovery=36
+        cost stamina=12
+        selector "enemy"
+        effect "damage" scale=1400 channel="blunt" {
+            on-hit {
+                effect "apply-status" "off-balance" ticks=60
+            }
+        }
+        telegraph at=0 cue="tube-maker-grinding-coming-up-through-the-boots" specificity=2
+        telegraph at=11 cue="tube-maker-floor-jarring-underfoot" specificity=3
+        interrupt by="stagger"
+        cooldown 260
+    }
+
+    // The rasping mouth that eats the wall is turned on the fighter nearest it and takes plate off him as it takes glaze off the stone.
+    ability "tube-maker-wall-bite" tags="melee skill pointed natural gnawing" {
+        intent "damage" "single"
+        phases startup=12 resolve=2 recovery=24
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=1500 channel="pierce" {
+            on-hit {
+                effect "apply-status" "armor-cracked" ticks=100
+            }
+        }
+        telegraph at=0 cue="tube-maker-grinding-coming-up-through-the-boots" specificity=2
+        interrupt by="stagger"
+        cooldown 100
+    }
+
+    // Having stopped its grinding to take breath, the Maker comes down the tube in one push that fills it wall to wall, and what is in the tube goes ahead of it.
+    ability "tube-maker-shoulder-push" tags="melee heavy blunt natural shouldering" {
+        intent "damage" "control" "single"
+        phases startup=30 resolve=3 recovery=44
+        cost stamina=18
+        selector "enemy"
+        effect "damage" scale=3500 channel="blunt" {
+            on-hit {
+                effect "push" bands=2
+                effect "apply-status" "stunned" ticks=60
+            }
+        }
+        telegraph at=0 cue="tube-maker-grinding-stopping-all-at-once" specificity=2
+        telegraph at=15 cue="tube-maker-front-plate-lowering-to-the-floor" specificity=3
+        interrupt by="stagger"
+        cooldown 340
+    }
+
+    // The front plate driven a pace along the floor of the tube at the fighter nearest it, between pushes.
+    ability "tube-maker-plate-drive" tags="melee skill blunt natural shouldering" {
+        intent "damage" "single"
+        phases startup=12 resolve=2 recovery=24
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=1600 channel="blunt" {
+            on-hit {
+                effect "apply-status" "slowed" ticks=60
+            }
+        }
+        telegraph at=0 cue="tube-maker-grinding-stopping-all-at-once" specificity=2
+        interrupt by="stagger"
+        cooldown 100
+    }
+
+    // The push that comes out of the quiet, to whoever has walked in because the grinding had stopped.
+    ability "tube-maker-quiet-push" tags="melee heavy blunt natural the-quiet-gnaw" {
+        intent "damage" "control" "single"
+        phases startup=30 resolve=3 recovery=44
+        cost stamina=18
+        selector "enemy"
+        effect "damage" scale=3500 channel="blunt" {
+            on-hit {
+                effect "push" bands=2
+                effect "apply-status" "stunned" ticks=60
+            }
+        }
+        telegraph at=0 cue="tube-maker-grinding-stopping-all-at-once" specificity=2
+        telegraph at=15 cue="tube-maker-front-plate-lowering-to-the-floor" specificity=3
+        cooldown 340
+    }
+
+    equipment "tube-maker-mouth" slot="jaws" natural=#true {
+        weapon family="rasp" power=6 channel="blunt" penetration=200 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "tube-maker-grinding-jar"
+        grants "tube-maker-wall-bite"
+        grants "tube-maker-shoulder-push"
+        grants "tube-maker-plate-drive"
+        grants "tube-maker-quiet-push"
+    }
+
+    equipment "tube-maker-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 6
+            protection "pierce" 6
+            protection "blunt" 4
+            protection "fire" 2
+        }
+    }
+
+    // The grinding comes up through the boots, and the floor jars under whoever stands on it. When the grinding stops it has taken breath for the push, which fills the tube wall to wall and carries what is in it ahead of it: get out of the tube's line and do not walk into the quiet. Break the front plate and the tooth comes away whole.
+    species "tube-maker" body="valved" doctrine="warden" bulk=5200 tags="valved boss fieldboss" {
+        attribute "might" 18
+        attribute "agility" 5
+        attribute "endurance" 19
+        attribute "perception" 7
+        attribute "experience" 20
+        attribute "will" 12
+        gauges "blood" "stamina" "shock" "poise"
+        scale "vitality" 1093
+        scale "blood" 819
+        scale "shock" 546
+        scale "poise" 546
+        natural "tube-maker-mouth"
+        natural "tube-maker-hide"
+        ability "advance"
+    }
+
+    // Lies in the Maw and grinds the glaze of the wall, a sound that comes up through the boots, so that the floor jars under whoever stands on it, while two slugs of the glaze graze beside it.
+    doctrine "tube-maker-phase-1" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="tube-maker-wall-bite" target="highest(threat)"
+        rule do="tube-maker-grinding-jar" target="highest(threat)"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=400 mobility=300 idle=10
+        boldness 1000
+    }
+
+    // Comes down the tube in one push that fills it wall to wall, with what is in the tube going ahead of it, and drives its plate along the floor between pushes.
+    doctrine "tube-maker-phase-2" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="tube-maker-shoulder-push" target="highest(threat)"
+        rule do="tube-maker-plate-drive" target="highest(threat)"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=200 mobility=300 idle=10
+        boldness 1000
+    }
+
+    boss mirrors-boss="Tube Maker" species="tube-maker" sentinel="glass-slug" {
+        phase below=1000 doctrine="tube-maker-phase-1" adds=2
+        phase below=450 doctrine="tube-maker-phase-2"
+        pattern "Gnawing" tag="gnawing"
+        pattern "Shouldering" tag="shouldering"
+        pattern "The Quiet Gnaw" tag="the-quiet-gnaw"
+        drop part="front-plate" item="Tube Maker's Tooth"
+    }
+}
+
+text {
+    term "cue" "tube-maker-grinding-coming-up-through-the-boots" "the grinding coming up through the boots"
+    term "cue" "tube-maker-floor-jarring-underfoot" "the floor jarring underfoot"
+    term "cue" "tube-maker-grinding-stopping-all-at-once" "the grinding stopping all at once"
+    term "cue" "tube-maker-front-plate-lowering-to-the-floor" "the front plate lowering to the floor of the tube"
+    term "ability" "tube-maker-grinding-jar" "grinding jar"
+    term "ability" "tube-maker-wall-bite" "wall bite"
+    term "ability" "tube-maker-shoulder-push" "shoulder push"
+    term "ability" "tube-maker-plate-drive" "plate drive"
+    term "ability" "tube-maker-quiet-push" "quiet push"
+    term "equipment" "tube-maker-mouth" "grinding mouth"
+    term "species" "tube-maker" "tube maker" plural="tube makers"
+}

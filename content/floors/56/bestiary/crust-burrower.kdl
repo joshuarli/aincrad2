@@ -1,0 +1,91 @@
+// Imported from content cards.
+// Crust Burrower. A thick pale worm with a plated head that rides just under the moss and pushes a low ridge of it ahead, eating grubs and moss-root off the underside of the crust. It comes up under the front rank with a heave.
+
+world {
+    monster "Crust Burrower" {
+        level 65
+        col-min 166800
+        col-max 172500
+        drop "Crust Burrower Hide" chance=600 quantity=1
+        drop "Crust Burrower Head-Plate" chance=230 quantity=1
+    }
+}
+
+battle {
+    cue "crust-burrower-hump-of-moss-travelling-with-no-wind"
+    cue "crust-burrower-hollow-note-under-the-heel"
+
+    // The worm comes up under the front rank and lifts the crust on its plated head, throwing whoever stands on it.
+    ability "crust-burrower-heave" tags="melee heavy blunt natural" {
+        intent "damage" "single"
+        phases startup=28 resolve=3 recovery=42
+        cost stamina=16
+        selector "enemy"
+        effect "damage" scale=3000 channel="blunt" {
+            on-hit {
+                effect "push" bands=1
+                effect "apply-status" "off-balance" ticks=96
+            }
+        }
+        telegraph at=0 cue="crust-burrower-hump-of-moss-travelling-with-no-wind" specificity=1
+        telegraph at=14 cue="crust-burrower-hollow-note-under-the-heel" specificity=3
+        interrupt by="stagger"
+        cooldown 320
+    }
+
+    // A bite with the plated head turned down, taken at the legs of the fighter the heave has thrown.
+    ability "crust-burrower-plated-bite" tags="melee skill pointed natural" {
+        intent "damage" "single"
+        phases startup=12 resolve=2 recovery=24
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=1400 channel="pierce" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=80
+            }
+        }
+        telegraph at=0 cue="crust-burrower-hump-of-moss-travelling-with-no-wind" specificity=1
+        interrupt by="stagger"
+        cooldown 100
+    }
+
+    equipment "crust-burrower-head" slot="jaws" natural=#true {
+        weapon family="worm-maw" power=6 channel="pierce" penetration=100 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "crust-burrower-heave"
+        grants "crust-burrower-plated-bite"
+    }
+
+    equipment "crust-burrower-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 4
+            protection "pierce" 3
+            protection "blunt" 4
+        }
+    }
+
+    // A low hump of moss travelling with no wind and a hollow note under the heel come before the heave, which takes a fighter off his feet. Stepping aside from the ridge's line is what the tell is for.
+    species "crust-burrower" body="burrower" doctrine="lurk" bulk=700 tags="burrower bruiser" mirrors-monster="Crust Burrower" {
+        attribute "might" 16
+        attribute "agility" 8
+        attribute "endurance" 15
+        attribute "perception" 7
+        attribute "experience" 20
+        attribute "will" 8
+        gauges "blood" "stamina" "shock" "poise"
+        natural "crust-burrower-head"
+        natural "crust-burrower-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "crust-burrower-hump-of-moss-travelling-with-no-wind" "a low hump of moss travelling with no wind"
+    term "cue" "crust-burrower-hollow-note-under-the-heel" "a hollow note under the heel"
+    term "ability" "crust-burrower-heave" "heave"
+    term "ability" "crust-burrower-plated-bite" "plated bite"
+    term "equipment" "crust-burrower-head" "plated head"
+    term "species" "crust-burrower" "crust burrower" plural="crust burrowers"
+}

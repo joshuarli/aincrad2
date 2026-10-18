@@ -1,0 +1,199 @@
+// Imported from content cards.
+// The Lychgate Grim, the field boss of floor 65, whose fall opens the way into its labyrinth. A black hound buried alive under the lychgate when the yard was made, as the builders of such places did, to keep the graves: the only living thing the yard was given. It lies in the dark under the coffin-rest, long in the leg and so thin that the hide hangs as if the bones had moved under it, with its eyes open and nothing behind them. An iron collar is rusted into its neck, with a chain from the staple driven into the sill.
+
+world {
+    pattern "The Sill" {
+    }
+
+    pattern "The Path" {
+    }
+
+    pattern "The Outer Road" {
+    }
+
+    boss "The Lychgate Grim" {
+        location "The Chapel Yard"
+        sentinel "Vent Bat"
+        reward "Grim's Loose-Hide Cloak"
+        recommended-power 12320
+        xp 11862950
+        col 674410
+        raid-min-level 76
+        raid-min-size 1
+        phase 1 below-hp=1000 pattern="The Sill" hp=2194
+        phase 2 below-hp=450 pattern="The Path" hp=1795
+    }
+}
+
+battle {
+    cue "the-lychgate-grim-eyes-opening-under-the-coffin-rest"
+    cue "the-lychgate-grim-chain-drawing-taut-on-the-sill"
+    cue "the-lychgate-grim-hide-sliding-over-the-ribs"
+    cue "the-lychgate-grim-chain-running-out-behind"
+    cue "the-lychgate-grim-rising-behind-the-party"
+
+    // Out of the dark under the coffin-rest the hound closes its teeth on the leg of the last fighter in the file and hauls him backward along the sill.
+    ability "the-lychgate-grim-sill-drag" tags="melee heavy pointed natural the-sill" {
+        intent "damage" "control" "single"
+        phases startup=28 resolve=3 recovery=44
+        cost stamina=18
+        selector "enemy"
+        effect "damage" scale=3000 accuracy=2 channel="pierce" {
+            on-hit {
+                effect "push" bands=1
+                effect "apply-status" "pinned" ticks=84
+            }
+        }
+        telegraph at=0 cue="the-lychgate-grim-eyes-opening-under-the-coffin-rest" specificity=1
+        telegraph at=14 cue="the-lychgate-grim-chain-drawing-taut-on-the-sill" specificity=3
+        interrupt by="stagger"
+        cooldown 320
+    }
+
+    // A short lunge from the sill at the leg of whoever stands within the length of the chain.
+    ability "the-lychgate-grim-sill-snap" tags="melee skill pointed natural the-sill" {
+        intent "damage" "single"
+        phases startup=12 resolve=2 recovery=22
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=1400 accuracy=2 channel="pierce" {
+            on-hit {
+                effect "apply-status" "hamstrung" ticks=84
+            }
+        }
+        telegraph at=0 cue="the-lychgate-grim-eyes-opening-under-the-coffin-rest" specificity=1
+        interrupt by="stagger"
+        cooldown 100
+    }
+
+    // At every pass on the yard path the hound cuts at a heel with the teeth and is gone before the fighter has turned.
+    ability "the-lychgate-grim-heel-cut" tags="melee skill edged natural the-path" {
+        intent "damage" "single"
+        phases startup=10 resolve=2 recovery=20
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=1700 accuracy=2 channel="slash" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=96
+            }
+        }
+        telegraph at=0 cue="the-lychgate-grim-hide-sliding-over-the-ribs" specificity=2
+        interrupt by="stagger"
+        cooldown 100
+    }
+
+    // It runs the yard path between the graves in a ring round the party, cutting at each fighter it passes.
+    ability "the-lychgate-grim-yard-circuit" tags="melee area edged natural the-path" {
+        intent "damage" "area"
+        phases startup=22 resolve=3 recovery=34
+        cost stamina=12
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=1400 channel="slash" {
+            on-hit {
+                effect "apply-status" "off-balance" ticks=40
+            }
+        }
+        telegraph at=0 cue="the-lychgate-grim-hide-sliding-over-the-ribs" specificity=2
+        telegraph at=11 cue="the-lychgate-grim-chain-running-out-behind" specificity=3
+        interrupt by="stagger"
+        cooldown 260
+    }
+
+    // The hound rises behind a party that has walked through the gate and turned its back, and takes the rearmost down at a spring.
+    ability "the-lychgate-grim-gate-side-rise" tags="melee heavy pointed natural the-outer-road" {
+        intent "damage" "control" "single"
+        phases startup=28 resolve=3 recovery=44
+        cost stamina=18
+        selector "enemy"
+        effect "damage" scale=3300 channel="pierce" {
+            on-hit {
+                effect "apply-status" "stunned" ticks=50
+            }
+        }
+        telegraph at=0 cue="the-lychgate-grim-hide-sliding-over-the-ribs" specificity=2
+        telegraph at=14 cue="the-lychgate-grim-rising-behind-the-party" specificity=3
+        cooldown 340
+    }
+
+    equipment "the-lychgate-grim-teeth" slot="jaws" natural=#true {
+        weapon family="bite" power=7 channel="pierce" penetration=220 hands=0
+        modifier stat="accuracy" kind="flat" amount=-48
+        grants "the-lychgate-grim-sill-drag"
+        grants "the-lychgate-grim-sill-snap"
+        grants "the-lychgate-grim-heel-cut"
+        grants "the-lychgate-grim-yard-circuit"
+        grants "the-lychgate-grim-gate-side-rise"
+    }
+
+    equipment "the-lychgate-grim-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 4
+            protection "pierce" 3
+            protection "blunt" 3
+        }
+    }
+
+    // It lets anything through the gate and rises when something crosses the path inside. On the sill it takes the rearmost by the leg and drags him back toward the gate roof, and there it is slow, a dog on a chain. Once the staple has drawn it runs the yard faster than anything in the castle, round the party and past it with a cut at a heel at every pass, and a raid that has walked through the gate and relaxed has its back to it. Break the head the collar is rusted into and it has nothing left to bite with; the collar comes away whole.
+    species "the-lychgate-grim" body="quadruped" doctrine="harry" bulk=2600 tags="beast quadruped boss fieldboss" {
+        attribute "might" 18
+        attribute "agility" 20
+        attribute "endurance" 15
+        attribute "perception" 14
+        attribute "experience" 20
+        attribute "will" 16
+        gauges "blood" "stamina" "shock" "poise"
+        scale "vitality" 1093
+        scale "blood" 819
+        scale "shock" 546
+        scale "poise" 546
+        natural "the-lychgate-grim-teeth"
+        natural "the-lychgate-grim-hide"
+        ability "advance"
+    }
+
+    // Lies under the coffin-rest on the chain of the sill, slow, and takes the rearmost of the party by the leg to drag him back toward the gate roof.
+    doctrine "the-lychgate-grim-phase-1" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="the-lychgate-grim-sill-drag" target="highest(threat)"
+        rule do="the-lychgate-grim-sill-snap" target="highest(threat)"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=400 mobility=300 idle=10
+        boldness 1000
+    }
+
+    // Draws the staple and runs the yard path between the graves faster than anything in the castle, cutting at a heel at every pass; as it runs past the Sighs the vents breathe and two colonies of the Vent Bats drop on the party.
+    doctrine "the-lychgate-grim-phase-2" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="the-lychgate-grim-heel-cut" target="highest(threat)"
+        rule do="the-lychgate-grim-yard-circuit"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=200 mobility=300 idle=10
+        boldness 1000
+    }
+
+    boss mirrors-boss="The Lychgate Grim" species="the-lychgate-grim" sentinel="vent-bat" {
+        phase below=1000 doctrine="the-lychgate-grim-phase-1"
+        phase below=450 doctrine="the-lychgate-grim-phase-2" adds=2
+        pattern "The Sill" tag="the-sill"
+        pattern "The Path" tag="the-path"
+        pattern "The Outer Road" tag="the-outer-road"
+        drop part="head" item="Lychgate Grim's Collar"
+    }
+}
+
+text {
+    term "cue" "the-lychgate-grim-eyes-opening-under-the-coffin-rest" "the eyes opening in the dark under the coffin-rest"
+    term "cue" "the-lychgate-grim-chain-drawing-taut-on-the-sill" "the chain drawing taut across the sill"
+    term "cue" "the-lychgate-grim-hide-sliding-over-the-ribs" "the loose hide sliding over the ribs as it gathers"
+    term "cue" "the-lychgate-grim-chain-running-out-behind" "the chain running out behind it across the flags"
+    term "cue" "the-lychgate-grim-rising-behind-the-party" "the hound rising out of the dark behind the party"
+    term "ability" "the-lychgate-grim-sill-drag" "sill drag"
+    term "ability" "the-lychgate-grim-sill-snap" "sill snap"
+    term "ability" "the-lychgate-grim-heel-cut" "heel cut"
+    term "ability" "the-lychgate-grim-yard-circuit" "yard circuit"
+    term "ability" "the-lychgate-grim-gate-side-rise" "gate-side rise"
+    term "equipment" "the-lychgate-grim-teeth" "teeth"
+    term "species" "the-lychgate-grim" "the lychgate grim" plural="lychgate grims"
+}

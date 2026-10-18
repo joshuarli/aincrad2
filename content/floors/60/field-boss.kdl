@@ -1,0 +1,205 @@
+// Imported from content cards.
+// Sinter Bear, the field boss of floor 60, whose fall opens the way into its labyrinth. The oldest bear of the upper pools, white to the shoulder with a crust of lime that has grown on him as he lies, so that he is as much terrace as bear. He holds the pool above the Rim Basin and has not been seen to leave it by day.
+
+world {
+    pattern "At the Pool Edge" {
+    }
+
+    pattern "Out of the Water (Sinter Bear)" {
+    }
+
+    pattern "The Pool Retreat" {
+    }
+
+    boss "Sinter Bear" {
+        location "The Rim Basin"
+        sentinel "Mat Frog"
+        reward "Sinter Bear's Limed Cloak"
+        recommended-power 11360
+        xp 5128700
+        col 528390
+        raid-min-level 70
+        raid-min-size 1
+        phase 1 below-hp=1000 pattern="At the Pool Edge" hp=1959
+        phase 2 below-hp=450 pattern="Out of the Water (Sinter Bear)" hp=1602
+    }
+}
+
+battle {
+    cue "sinter-bear-water-parting-at-the-lip"
+    cue "sinter-bear-white-shoulder-rising-out-of-the-steam"
+    cue "sinter-bear-crusted-forepaws-clearing-the-lip"
+    cue "sinter-bear-wet-paw-on-the-lip"
+    cue "sinter-bear-rearing-white-out-of-the-pool"
+    cue "sinter-bear-both-paws-lifting-over-the-head"
+    cue "sinter-bear-crust-cracking-at-the-shoulder"
+    cue "sinter-bear-plate-falling-from-the-flank"
+    cue "sinter-bear-bear-sinking-back-into-the-pool"
+
+    // Out of the steam over the lip comes the whole weight of the bear, forepaws first, onto the fighter nearest the water.
+    ability "sinter-bear-steam-cover-lunge" tags="melee heavy blunt natural at-the-pool-edge" {
+        intent "damage" "single"
+        phases startup=28 resolve=3 recovery=42
+        cost stamina=16
+        selector "enemy"
+        effect "damage" scale=3000 channel="blunt" {
+            on-hit {
+                effect "push" bands=1
+                effect "apply-status" "armor-cracked" ticks=60
+            }
+        }
+        telegraph at=0 cue="sinter-bear-water-parting-at-the-lip" specificity=1
+        telegraph at=16 cue="sinter-bear-white-shoulder-rising-out-of-the-steam" specificity=2
+        telegraph at=24 cue="sinter-bear-crusted-forepaws-clearing-the-lip" specificity=3
+        interrupt by="stagger"
+        cooldown 300
+    }
+
+    // A paw swung from the water along the lip, edged with lime, that opens whatever it catches.
+    ability "sinter-bear-lip-swipe" tags="melee skill edged natural at-the-pool-edge" {
+        intent "damage" "single"
+        phases startup=14 resolve=2 recovery=28
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=1600 accuracy=2 channel="slash" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=45
+            }
+        }
+        telegraph at=0 cue="sinter-bear-wet-paw-on-the-lip" specificity=2
+        interrupt by="stagger"
+        cooldown 120
+    }
+
+    // Reared on the sinter with both paws over its head, the bear brings them down, and the crust falls from it in plates with edges.
+    ability "sinter-bear-crust-plate-fall" tags="melee heavy blunt natural out-of-the-water-sinter-bear" {
+        intent "damage" "single"
+        phases startup=30 resolve=3 recovery=44
+        cost stamina=18
+        selector "enemy"
+        effect "damage" scale=3300 channel="blunt" {
+            on-hit {
+                effect "push" bands=1
+                effect "apply-status" "bleeding" ticks=70
+            }
+        }
+        telegraph at=0 cue="sinter-bear-rearing-white-out-of-the-pool" specificity=1
+        telegraph at=18 cue="sinter-bear-both-paws-lifting-over-the-head" specificity=2
+        telegraph at=26 cue="sinter-bear-crust-cracking-at-the-shoulder" specificity=3
+        interrupt by="stagger"
+        cooldown 340
+    }
+
+    // Without the crust the bear is quick, and it rakes the nearest fighter twice before the plate it shed has finished falling.
+    ability "sinter-bear-shed-plate-rake" tags="melee skill edged natural out-of-the-water-sinter-bear" {
+        intent "damage" "single"
+        phases startup=12 resolve=2 recovery=26
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=1700 accuracy=2 channel="slash" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=60
+            }
+        }
+        telegraph at=0 cue="sinter-bear-plate-falling-from-the-flank" specificity=2
+        interrupt by="stagger"
+        cooldown 100
+    }
+
+    // The retreat the old story promises: after the first blows the bear backs into the top pool and lies there as if he had had enough. He is not resting.
+    ability "sinter-bear-pool-retreat-sink" tags="melee heavy blunt natural the-pool-retreat" {
+        intent "defense"
+        phases startup=28 resolve=3 recovery=42
+        cost stamina=10
+        telegraph at=0 cue="sinter-bear-water-parting-at-the-lip" specificity=1
+        telegraph at=16 cue="sinter-bear-bear-sinking-back-into-the-pool" specificity=3
+        cooldown 300
+    }
+
+    equipment "sinter-bear-claws" slot="torso" natural=#true {
+        weapon family="claw" power=6 channel="slash" penetration=160 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "sinter-bear-steam-cover-lunge"
+        grants "sinter-bear-lip-swipe"
+        grants "sinter-bear-crust-plate-fall"
+        grants "sinter-bear-shed-plate-rake"
+        grants "sinter-bear-pool-retreat-sink"
+    }
+
+    equipment "sinter-bear-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 7
+            protection "pierce" 6
+            protection "blunt" 3
+            protection "fire" 2
+        }
+    }
+
+    // The water parts at the lip a breath before every heavy blow from the pool, so a fighter who cannot see the bear can still read the water. When he backs into the pool after the first blows he is not fleeing, so do not sit down; he comes up quick. Break the plate over his left shoulder and it comes away whole.
+    species "sinter-bear" body="quadruped" doctrine="bold" bulk=3800 tags="beast quadruped boss fieldboss" {
+        attribute "might" 19
+        attribute "agility" 11
+        attribute "endurance" 19
+        attribute "perception" 12
+        attribute "experience" 20
+        attribute "will" 16
+        gauges "blood" "stamina" "shock" "poise"
+        scale "vitality" 1060
+        scale "blood" 795
+        scale "shock" 530
+        scale "poise" 530
+        natural "sinter-bear-claws"
+        natural "sinter-bear-hide"
+        ability "advance"
+    }
+
+    // Stays in the water at the lip of the top pool and strikes from it with the steam standing up round him for cover, while the frogs of the pool's mat leap over the party and land at its back.
+    doctrine "sinter-bear-phase-1" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="sinter-bear-steam-cover-lunge" target="highest(threat)"
+        rule do="sinter-bear-lip-swipe" target="highest(threat)"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=400 mobility=300 idle=10
+        boldness 1000
+    }
+
+    // Comes up onto the dry sinter, rears and brings both paws down so that the crust falls from him in plates that cut; with the weight gone he is quick and fights the rest of the fight at that speed.
+    doctrine "sinter-bear-phase-2" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="sinter-bear-crust-plate-fall" target="highest(threat)"
+        rule do="sinter-bear-shed-plate-rake" target="highest(threat)"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=200 mobility=300 idle=10
+        boldness 1000
+    }
+
+    boss mirrors-boss="Sinter Bear" species="sinter-bear" sentinel="mat-frog" {
+        phase below=1000 doctrine="sinter-bear-phase-1" adds=2
+        phase below=450 doctrine="sinter-bear-phase-2" status="hasted"
+        pattern "At the Pool Edge" tag="at-the-pool-edge"
+        pattern "Out of the Water (Sinter Bear)" tag="out-of-the-water-sinter-bear"
+        pattern "The Pool Retreat" tag="the-pool-retreat"
+        drop part="left-foreleg" item="Sinter Bear's Crust Plate"
+    }
+}
+
+text {
+    term "cue" "sinter-bear-water-parting-at-the-lip" "the water parting at the lip of the pool"
+    term "cue" "sinter-bear-white-shoulder-rising-out-of-the-steam" "a white shoulder rising out of the steam"
+    term "cue" "sinter-bear-crusted-forepaws-clearing-the-lip" "the crusted forepaws clearing the lip"
+    term "cue" "sinter-bear-wet-paw-on-the-lip" "a wet paw laid on the lip"
+    term "cue" "sinter-bear-rearing-white-out-of-the-pool" "the bear rearing white out of the pool"
+    term "cue" "sinter-bear-both-paws-lifting-over-the-head" "both paws lifting over the head"
+    term "cue" "sinter-bear-crust-cracking-at-the-shoulder" "the crust cracking at the shoulder"
+    term "cue" "sinter-bear-plate-falling-from-the-flank" "a plate of lime falling from the flank"
+    term "cue" "sinter-bear-bear-sinking-back-into-the-pool" "the bear sinking back into the pool with nothing done"
+    term "ability" "sinter-bear-steam-cover-lunge" "steam-cover lunge"
+    term "ability" "sinter-bear-lip-swipe" "lip swipe"
+    term "ability" "sinter-bear-crust-plate-fall" "crust plate fall"
+    term "ability" "sinter-bear-shed-plate-rake" "shed-plate rake"
+    term "ability" "sinter-bear-pool-retreat-sink" "pool retreat"
+    term "equipment" "sinter-bear-claws" "claws"
+    term "species" "sinter-bear" "sinter bear" plural="sinter bears"
+}

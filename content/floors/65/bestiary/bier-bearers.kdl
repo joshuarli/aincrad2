@@ -1,0 +1,92 @@
+// Imported from content cards.
+// Bier Bearers. Two dead men in the household's grey wool carrying a litter of yew poles under a grey pall, with a long shape on it that nobody has lifted the pall to look at. Their hour is the laying of the day's dead, and they go at the double because the gate is about to shut, as they went with the last one they carried.
+
+world {
+    monster "Bier Bearers" {
+        level 77
+        col-min 258700
+        col-max 275300
+        drop "Bier Pole Yew" chance=600 quantity=1
+    }
+}
+
+battle {
+    cue "bier-bearers-bier-feet-knocking-in-step"
+    cue "bier-bearers-dust-falling-from-the-niches"
+    cue "bier-bearers-poles-swinging-wide"
+
+    // They run the bier down the corridor at the front rank and the foot of the litter takes a fighter off his feet.
+    ability "bier-bearers-bier-ram" tags="melee heavy blunt natural" {
+        intent "damage" "single"
+        phases startup=30 resolve=3 recovery=44
+        cost stamina=18
+        selector "enemy"
+        effect "damage" scale=3200 channel="blunt" {
+            on-hit {
+                effect "apply-status" "downed" ticks=80
+            }
+        }
+        telegraph at=0 cue="bier-bearers-bier-feet-knocking-in-step" specificity=2
+        telegraph at=15 cue="bier-bearers-dust-falling-from-the-niches" specificity=3
+        interrupt by="stagger"
+        cooldown 360
+    }
+
+    // At the end of the run they swing the litter wide to turn, and the poles come round across whoever stands at the corner.
+    ability "bier-bearers-bier-turn" tags="melee heavy blunt natural" {
+        intent "damage" "single"
+        phases startup=24 resolve=3 recovery=38
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=2500 channel="blunt" {
+            on-hit {
+                effect "apply-status" "off-balance" ticks=60
+            }
+        }
+        telegraph at=0 cue="bier-bearers-bier-feet-knocking-in-step" specificity=2
+        telegraph at=12 cue="bier-bearers-poles-swinging-wide" specificity=3
+        interrupt by="stagger"
+        cooldown 260
+    }
+
+    equipment "bier-bearers-bier" slot="jaws" natural=#true {
+        weapon family="bearer-cross" power=6 channel="blunt" penetration=70 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "bier-bearers-bier-ram"
+        grants "bier-bearers-bier-turn"
+    }
+
+    equipment "bier-bearers-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 3
+            protection "pierce" 3
+            protection "blunt" 4
+        }
+    }
+
+    // The feet of the bier knock on the flags in step and dust drops from the niches along the corridor, and then the bier is the ram: a fighter it hits goes down. A fighter who steps aside into a bay lets it by, and in the open yard they swing wide and are slow to turn. Strike one down and the other cannot lift the bier. The pole-cap, if the hand is broken, comes away whole.
+    species "bier-bearers" body="skeletal-humanoid" doctrine="mob" bulk=1800 tags="humanoid skeletal-humanoid bruiser" mirrors-monster="Bier Bearers" {
+        attribute "might" 17
+        attribute "agility" 10
+        attribute "endurance" 16
+        attribute "perception" 9
+        attribute "experience" 20
+        attribute "will" 12
+        gauges "blood" "stamina" "shock" "poise"
+        natural "bier-bearers-bier"
+        natural "bier-bearers-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "bier-bearers-bier-feet-knocking-in-step" "the feet of the bier knocking on the flags in step"
+    term "cue" "bier-bearers-dust-falling-from-the-niches" "dust dropping from the niches along the corridor"
+    term "cue" "bier-bearers-poles-swinging-wide" "the poles of the litter swinging wide for the turn"
+    term "ability" "bier-bearers-bier-ram" "bier ram"
+    term "ability" "bier-bearers-bier-turn" "bier turn"
+    term "equipment" "bier-bearers-bier" "bier"
+    term "species" "bier-bearers" "bier bearers" plural="bier bearers"
+}

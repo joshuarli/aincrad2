@@ -2681,14 +2681,14 @@
    "verbs": [
     "veiled",
     "scalded",
-    "blinded"
+    "whited out"
    ],
    "description": "The rising water throws a wall of steam across the whole court, hot and white, and no fighter can see across it."
   },
   {
    "card": "move",
    "id": "throat-serpent-blind-strike",
-   "name": "blind strike",
+   "name": "strike from the steam",
    "known_as": null,
    "user": "natural",
    "kind": "heavy",

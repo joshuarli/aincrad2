@@ -445,7 +445,7 @@
       "floor": 56,
       "rarity": "common",
       "kind": "smoke-pot",
-      "describe": "A clay jar packed with wet tube lichen round a live coal and stopped with a plug of turf. Thrown, it breaks and smoulders, and its thick grey smoke blinds whatever stands in it.",
+      "describe": "A turf-stoppered clay jar holding a coal wrapped in soaked tube lichen. When it breaks on the ground the grey reek rolls out thick and low, and no one standing in it can see.",
       "puts": "smoke-blind",
       "lasts_ticks": 450,
       "price": 41200,

@@ -62,6 +62,13 @@ world {
         sell-price 42554
     }
 
+    item "Parakeet Wing Feather" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 43715
+    }
+
     item "Pillar Roof-Flake" {
         rarity "uncommon"
         kind "material"
@@ -109,6 +116,13 @@ world {
         kind "material"
         buy-price 0
         sell-price 64308
+    }
+
+    item "Parakeet Beak Hook" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 66242
     }
 
     item "Troop King's Chain Disc" {

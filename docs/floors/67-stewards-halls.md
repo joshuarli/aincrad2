@@ -495,3 +495,9 @@ guard; the week was long, and the roots took both faces after they went on.
   nothing, and the chair knot comes from the bulb.
 - **Medicine.** The book teaches three medicines; the four of the card check are the ash of bast on a cut (bandage), galangal
   for the belly (antidote), the laurel steam for the chest (tonic) and steeped dried figs (slow draught).
+- **A tenth creature, the Hall Parakeet.** The stratum sketch gives the floor nine creatures, and the card check asks ten
+  creatures and thirty-four moves for floors 61 to 70, so the floor keeps the check and adds the parakeet of its own food
+  web: a noisy flock in the fruiting figs of the Remembrancers' Gallery and the Cornice Heap, with two moves, the crown
+  burst and the screeching flurry, and the parakeet wing feather and beak hook as its two materials.
+- **The Troop King's stone throw is said without hands.** Narration that says both hands asserts a two-handed grip the
+  compiler asks to see proven, so the tell reads the arms sweeping a handful of stones and the description a double armful.

@@ -1,0 +1,90 @@
+// Imported from content cards.
+// Ironstone Scorpion. Black with red bars and the size of a dinner plate, it waits under a slab with its tail up. A slab with a fresh crescent of scraped dust round one edge has something under it.
+
+world {
+    monster "Ironstone Scorpion" {
+        level 61
+        col-min 138300
+        col-max 140200
+        drop "Scorpion Banded Shell" chance=600 quantity=1
+        drop "Scorpion Tail Barb" chance=220 quantity=1
+    }
+}
+
+battle {
+    cue "ironstone-scorpion-tail-up-over-the-slab"
+    cue "ironstone-scorpion-tail-dropping-at-the-arm"
+
+    // The tail comes down over the carapace in a single stroke at the arm that is nearest the slab, and the point goes through the sleeve.
+    ability "ironstone-scorpion-arm-sting" tags="melee heavy pointed natural" {
+        intent "damage" "single"
+        phases startup=22 resolve=3 recovery=36
+        cost stamina=16
+        selector "enemy"
+        effect "damage" scale=2900 accuracy=1 channel="pierce" {
+            on-hit {
+                effect "apply-status" "poisoned" ticks=192
+            }
+        }
+        telegraph at=0 cue="ironstone-scorpion-tail-up-over-the-slab" specificity=2
+        telegraph at=12 cue="ironstone-scorpion-tail-dropping-at-the-arm" specificity=3
+        interrupt by="stagger"
+        cooldown 320
+    }
+
+    // The legs scrape back and throw the red grit under the slab up at the face, and the claws close on whatever comes in behind it.
+    ability "ironstone-scorpion-dust-kick" tags="melee skill blunt natural" {
+        intent "damage" "single"
+        phases startup=10 resolve=2 recovery=22
+        cost stamina=8
+        selector "enemy"
+        effect "damage" scale=1300 channel="blunt" {
+            on-hit {
+                effect "apply-status" "dazed" ticks=60
+            }
+        }
+        telegraph at=0 cue="ironstone-scorpion-tail-up-over-the-slab" specificity=2
+        interrupt by="stagger"
+        cooldown 140
+    }
+
+    equipment "ironstone-scorpion-sting" slot="jaws" natural=#true {
+        weapon family="scorpion-sting" power=6 channel="pierce" penetration=150 hands=0
+        modifier stat="accuracy" kind="flat" amount=-49
+        grants "ironstone-scorpion-arm-sting"
+        grants "ironstone-scorpion-dust-kick"
+    }
+
+    equipment "ironstone-scorpion-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 6
+            protection "pierce" 5
+            protection "blunt" 4
+        }
+    }
+
+    // It does not come out: it strikes what comes within reach and waits otherwise, so a party that opens on it from range is not touched. Its first stroke is a sting at the arm nearest to it, and it poisons, so the antidote is the thing to carry. A broken tail brings off the barb.
+    species "ironstone-scorpion" body="scorpion" doctrine="lurk" bulk=160 tags="insect scorpion ambusher" mirrors-monster="Ironstone Scorpion" {
+        attribute "might" 12
+        attribute "agility" 15
+        attribute "endurance" 12
+        attribute "perception" 14
+        attribute "experience" 20
+        attribute "will" 9
+        gauges "blood" "stamina" "shock" "poise"
+        natural "ironstone-scorpion-sting"
+        natural "ironstone-scorpion-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "ironstone-scorpion-tail-up-over-the-slab" "the tail standing up over the edge of the slab"
+    term "cue" "ironstone-scorpion-tail-dropping-at-the-arm" "the tail dropping at the nearest arm"
+    term "ability" "ironstone-scorpion-arm-sting" "arm sting"
+    term "ability" "ironstone-scorpion-dust-kick" "dust kick"
+    term "equipment" "ironstone-scorpion-sting" "sting"
+    term "species" "ironstone-scorpion" "ironstone scorpion" plural="ironstone scorpions"
+}

@@ -1,0 +1,74 @@
+pack "world"
+
+// Imported from content cards.
+// How the remedies, field tools and plain gear that floor 52 gained are made, and the
+// pages that put each recipe in the floor's book of its craft.
+
+recipe "gum-and-ochre-poultice" {
+    craft "tailoring"
+    station "loom"
+    tier "common"
+    makes "Gum and Ochre Poultice" qty=2
+    difficulty 400
+    minutes 45
+    ingredient-of "sweet" 1
+    fuel "fibre" 6
+    fuel "hide" 2
+}
+
+recipe "dried-hopper-broth" {
+    craft "mixing"
+    station "kitchen"
+    tier "common"
+    makes "Dried Hopper Broth" qty=2
+    difficulty 450
+    minutes 90
+    ingredient-of "red-meat" 1
+    ingredient-of "greens" 1
+    fuel "bone" 2
+}
+
+recipe "weep-water-cordial" {
+    craft "mixing"
+    station "kitchen"
+    tier "common"
+    makes "Weep Water Cordial" qty=2
+    difficulty 470
+    minutes 60
+    ingredient-of "fruit" 1
+    fuel "bone" 1
+}
+
+recipe "hot-slab-tonic" {
+    craft "mixing"
+    station "kitchen"
+    tier "common"
+    makes "Hot Slab Tonic" qty=2
+    difficulty 500
+    minutes 70
+    ingredient-of "grain" 1
+    ingredient-of "fruit" 1
+    fuel "bone" 1
+}
+
+recipe "needle-gum-smoke-pot" {
+    craft "mixing"
+    station "kitchen"
+    tier "common"
+    makes "Needle Gum Smoke Pot" qty=2
+    difficulty 400
+    minutes 40
+    fuel "fibre" 5
+    part "pot" 1
+}
+
+recipe "sinew-knotted-net" {
+    craft "tailoring"
+    station "loom"
+    tier "common"
+    makes "Sinew-Knotted Net" qty=1
+    difficulty 420
+    minutes 60
+    fuel "fibre" 10
+}
+
