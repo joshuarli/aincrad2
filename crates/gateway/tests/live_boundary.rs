@@ -1529,7 +1529,7 @@ fn polling_paths_preserve_digest_at_one_and_sixteen_controllers() {
             let gateway_cpu_start = gateway.as_ref().map(|process| process_cpu_ticks(process.process.child.id()));
             writer_process.begin_measurement();
             let started = Instant::now();
-            let client_load = ClientLoad::default();
+            let client_load = Arc::new(ClientLoad::default());
             let mut latencies = poll_observations(
                 case,
                 gateway.as_ref().map(|process| process.address),
@@ -1702,13 +1702,13 @@ fn prepare_o1_sample(
     )
     .unwrap();
     writer.advance(a2_runtime::SimInstant::ZERO).unwrap();
-    acknowledge_o1_publications(&mut writer).unwrap();
+    acknowledge_o1_publications(&mut writer);
     let mut generations = Vec::with_capacity(O1_ACTORS);
     for (profile_index, actor_index) in actors.iter().copied().enumerate() {
         let profile = o1_profile(profile_index);
         let actor = serde_json::from_value(json!(actor_index)).unwrap();
         generations.push(writer.claim_profile(&profile, actor).unwrap());
-        acknowledge_o1_publications(&mut writer).unwrap();
+        acknowledge_o1_publications(&mut writer);
     }
     let start = cutoff.checked_sub(5).expect("selected cutoff has a five-minute lead-in");
     for (profile_index, actor_index) in actors.iter().copied().enumerate() {
@@ -1721,7 +1721,7 @@ fn prepare_o1_sample(
         assert!(opportunity.encounter.is_none());
     }
     writer.advance(o1_instant(start)).unwrap();
-    acknowledge_o1_publications(&mut writer).unwrap();
+    acknowledge_o1_publications(&mut writer);
     assert_eq!(writer.now().unwrap(), o1_instant(start));
     for (profile_index, actor_index) in actors.iter().copied().enumerate() {
         let profile = o1_profile(profile_index);
@@ -1759,7 +1759,7 @@ fn prepare_o1_sample(
             payload => panic!("pre-admitted action returned {payload:?}"),
         }
     }
-    acknowledge_o1_publications(&mut writer).unwrap();
+    acknowledge_o1_publications(&mut writer);
     writer.checkpoint().unwrap();
 }
 
