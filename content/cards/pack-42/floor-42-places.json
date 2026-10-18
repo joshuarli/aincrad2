@@ -44,7 +44,9 @@
         }
       ],
       "encounters_per_hour": 2,
-      "chests": [],
+      "chests": [
+        "the-skirt-galleries-pellet-box"
+      ],
       "holds": "The way on is behind the one length of wall that is warm to the palm at any hour; the rest are as cool as a cellar."
     },
     {
@@ -90,7 +92,9 @@
         }
       ],
       "encounters_per_hour": 2,
-      "chests": [],
+      "chests": [
+        "the-flute-hall-plug-box"
+      ],
       "holds": "The way on is the one flute that hums lower than the rest, stopped at its foot by a plug of fresh clay."
     },
     {
@@ -136,7 +140,9 @@
         }
       ],
       "encounters_per_hour": 2,
-      "chests": [],
+      "chests": [
+        "the-brood-floors-thorn-box"
+      ],
       "holds": "The way on is where the white thorns lie thickest, drifted against the foot of the door at the top."
     },
     {

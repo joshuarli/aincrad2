@@ -1319,6 +1319,34 @@ Tank Sunfish	fish	41	safe-raw				Safe raw; no species-specific raw hazard beyond
 Ash Minnow	fish	41	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
 The Fall Cat	fish	41	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
 The Tank Bass	fish	41	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Ashbark Blossom	sweet	42	safe-raw				Safe raw; analogue: elderflower
+Mistle Blossom	sweet	42	poisonous-raw	violent-sickness		none	Mistle blossom is a look-alike of the ashbark blossom, the flower of the mistletoe in its crown, that turns the gut violently whether it is eaten raw or steeped.
+Ochre Plum	fruit	42	safe-raw				Safe raw; analogue: apricot
+Swale Plum	fruit	42	poisonous-raw	food-poisoned		none	Swale plum is a look-alike of the ochre plum whose yellow fruit brings food poisoning on whoever eats it, raw or stewed.
+Mound Millet	grain	42	safe-raw				Safe raw; analogue: millet
+Tare Millet	grain	42	poisonous-raw	food-poisoned		none	Tare millet is a look-alike of the mound millet whose grain brings food poisoning on whoever eats it, raw or baked.
+Swale Yam	grain	42	dangerous-unless-prepared	food-poisoned		boil	A raw swale yam holds a bitter starch that sickens the gut and must be boiled through.
+Air Yam	grain	42	poisonous-raw	violent-sickness		none	Air yam is a look-alike of the swale yam whose knobbed tuber turns the gut violently, whether it is eaten raw or boiled.
+Ridge Nut	grain	42	dangerous-unless-prepared	poisoning		soak	A raw ridge nut holds the cycad's poison and must be soaked for a week in the Tank's outflow before it is baked.
+Pool Lily Seed	grain	42	safe-raw				Safe raw; analogue: lotus seed
+Mound Purslane	greens	42	safe-raw				Safe raw; analogue: purslane
+Dun Saltbush	greens	42	safe-raw				Safe raw; analogue: saltbush
+Lemon Reed	spice	42	safe-raw				Safe raw; analogue: lemongrass
+Winged Termite	red-meat	42	dangerous-unless-prepared	food-poisoned		cook-through	A raw winged termite carries gut germs from the mound and must be cooked through.
+Jarred Winged Ones	red-meat	42	safe-raw				Safe raw; analogue: fried flying termites
+Mound Fowl Egg	fowl	42	safe-raw				Safe raw; analogue: fowl egg
+Drowned Ant Bait	bait	42	safe-raw				Safe raw; analogue: ant brood
+Termite Brood Bait	bait	42	dangerous-unless-prepared	food-poisoned		cook-through	Raw termite brood from the mound carries gut germs and clay grit and is not eaten uncooked.
+Foam Perch	fish	42	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Spill Whisker	fish	42	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Spill Bass	fish	42	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Pool Archer	fish	42	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Dun Bream	fish	42	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Pool Eel	fish	42	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Tank Shiner	fish	42	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Clay Perch	fish	42	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Greybeard	fish	42	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+The Tank Cod	fish	42	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
 Soured Milk	dairy	43	safe-raw				Safe raw; analogue: soured milk
 Ewe Curd	dairy	43	safe-raw				Safe raw; analogue: fresh curd
 Red Sheep Mutton	red-meat	43	dangerous-unless-prepared	food-poisoned	400	cook-through	Raw mutton carries gut germs from the pens and must be cooked through.
