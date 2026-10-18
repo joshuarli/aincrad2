@@ -31,7 +31,8 @@ three sibling network crates are required by the gateway build and are never cha
 
 On success, the command prints shell exports for `A2_SERVER_TEST_DATABASE`,
 `AINCRADBENCH_DEMO_DATABASE`, `AINCRADBENCH_RELEASE`, `AINCRADBENCH_RELEASE_ID`,
-`AINCRADBENCH_TARGET`, `DOCKER_CONFIG`, `AINCRADBENCH_HARBOR`, `AINCRADBENCH_BUN`, `AINCRADBENCH_JOBS`,
+`AINCRADBENCH_TARGET`, `AINCRAD_PG_CONTAINER`, `DOCKER_CONFIG`, `AINCRADBENCH_HARBOR`,
+`AINCRADBENCH_BUN`, `AINCRADBENCH_JOBS`,
 and the oracle, wrong-strategy, and no-op task roots. The benchmark
 and demo databases are `aincradbench` and `aincraddemo` inside the owned
 `sdk-server-baseline` PostgreSQL container. Both databases are migrated; neither contains
