@@ -1,0 +1,8 @@
+pack "world"
+
+quest "The Pit-Keepers' Gate-Staff" {
+    location "Collinia"
+    needs "The Marshal's Staff"
+    quantity 1
+    reward "Marshal's Gate-Staff"
+}

@@ -104,6 +104,62 @@ world {
         sell-price 92153
     }
 
+    item "Arena Lion's Scarred Ruff" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Pit Hound's Collar Spike" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Sand Raker's Rake-Head" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Water Bearer's Jar-Handle" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Niche Champion's Stone Sword" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Sand Scorpion's Pale Sting" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Husk Centipede's Head-Plate" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Crack Pitcher's Waxed Lip" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
     item "The Marshal's Staff" {
         rarity "rare"
         kind "key"

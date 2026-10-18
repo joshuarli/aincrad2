@@ -38,7 +38,9 @@
         }
       ],
       "encounters_per_hour": 2,
-      "chests": [],
+      "chests": [
+        "cell-ring-bare-lintel-box"
+      ],
       "holds": "One lintel has no notches. It has a jar mark cut in it, a round mouth and a line, and the way on is the door behind it."
     },
     {
@@ -78,7 +80,9 @@
         }
       ],
       "encounters_per_hour": 2,
-      "chests": [],
+      "chests": [
+        "cistern-galleries-silent-arch-box"
+      ],
       "holds": "The sound is in every arch but one, where it stops as a hand stops a mouth, and the way on is the arch where the sound stops."
     },
     {
@@ -119,7 +123,9 @@
         }
       ],
       "encounters_per_hour": 2,
-      "chests": [],
+      "chests": [
+        "husk-passages-pointing-husk-box"
+      ],
       "holds": "The cast skins all lie with their heads toward the Crown, the way they were cast, and the way on is the passage they point along. A husk lying across a passage was not cast there."
     },
     {

@@ -1,0 +1,34 @@
+pack "world"
+
+game "Esparto Hare" {
+    location "The White Rim"
+    meat "Field Hare"
+    stock 12
+    regrow 3
+    wariness 150
+    hide 1
+}
+
+game "Arch Pigeon" {
+    location "The Outer Wall"
+    meat "Game Bird"
+    stock 9
+    regrow 2
+    wariness 220
+    season "spring"
+    season "summer"
+}
+
+game "Cliff Sheep" {
+    location "The White Rim"
+    meat "Venison"
+    stock 10
+    regrow 2
+    wariness 380
+    hide 3
+    bone 2
+    season "autumn"
+    season "winter"
+    from-hour 4
+    to-hour 8
+}

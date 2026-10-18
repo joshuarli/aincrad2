@@ -114,18 +114,6 @@ ingredient "Pocket Bean" {
     prepare "boil"
 }
 
-item "Pocket Onion" {
-    rarity "common"
-    kind "ingredient"
-    buy-price 5
-    sell-price 1
-}
-
-ingredient "Pocket Onion" {
-    group "greens"
-    from how="garden"
-}
-
 item "Tier Fig" {
     rarity "common"
     kind "ingredient"
@@ -171,6 +159,7 @@ crop "Pocket Onion" {
     hardy #true
     thirst 3
     blight 4
+    stray "Pocket Corm" chance=120
 }
 
 crop "Tier Fig" {

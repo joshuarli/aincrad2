@@ -68,7 +68,7 @@ world {
         sell-price 92000
     }
 
-    // A hooked blade as long as a forearm, pale as bone, which is a scythe-leg shed by the Skull Reaper with its old skin and lashed to a juniper pole, so light for its length that it seems hollow and so hard that it will not take a nick.
+    // A pale hooked blade, which is a scythe-leg shed by the Skull Reaper with an old skin and lashed to a juniper pole, so light for its length that it seems hollow and so hard that it will not take a nick.
     item "Reaper's Cast Scythe" {
         rarity "rare"
         kind "weapon"
@@ -92,7 +92,7 @@ world {
         sell-price 240000
     }
 
-    // Sleeves of quilted esparto faced on the outer arm with the skin of the cliff sheep tanned in fig bark, stiff and grey, laced at the wrist with esparto cord and worn by the champions of the wards under the blunted arms.
+    // Sleeves of quilted esparto with the skin of the cliff sheep, tanned in fig bark, sewn over the outer arm and laced at the wrist with esparto cord, stiff and grey, worn by the champions of the wards under their blunted arms.
     item "Sheepskin-Faced Sleeves" {
         rarity "common"
         kind "armor"

@@ -263,7 +263,7 @@
         "defense": 0
       },
       "lore": "A bronze figure green-black with weather and tall as a door, with a rake the length of a spear, that draws the sand of the oval into rings from the Margin to the well lids at every dawn. It does not leave its rings.",
-      "tell": "The rake lifting level is the tell for both its blows, and the long draw comes a count after it; a fighter who stands off the ring it is raking is not swept. The rake rides the figure's head, so the head is the part to break, and with it go the draw and the sweep.",
+      "tell": "The rake lifting level is the tell for both its blows, and the long draw comes a count after it. The figure does not leave its rings. The rake rides its head, so the head is the part to break, and with it go the draw and the sweep.",
       "verbs": [
         "drew the rake through",
         "swept",
@@ -524,8 +524,8 @@
         "attack": 0,
         "defense": 0
       },
-      "lore": "A scorpion pale as raked sand and sunk in it to the eyes, in the furrows between the rings, where the Raker's rake bends round its burrow and never over it. It waits for a boot and gets on to the foot.",
-      "tell": "The tail goes up over the back and hangs above the neck of the fighter it has climbed to before the sting comes down, and the claws take the boot first. The tail carries the sting, so the tail is the part to break, and a scorpion without it has no sting at all.",
+      "lore": "A scorpion pale as raked sand and sunk in it to the eyes, in the furrows between the rings, where the Raker's rake bends round its burrow and never over it. It lies still until a boot comes within reach.",
+      "tell": "The tail goes up over the back and hangs a count above the neck before the sting comes down, and the claws take the boot first. A scorpion without its tail has no sting at all.",
       "verbs": [
         "stung",
         "clamped",
@@ -787,7 +787,7 @@
           "defense": 0
         },
         "lore": "A marble keeper twice a man's height on the Podium at the head of the sand, in the long coat of a games-master, with a staff in his right hand and the left open at his side. He sets the order in which the beasts come and he never begins: he is a figure with a staff until an edge is drawn on the sand.",
-        "tell": "The staff lifting off the Podium floor is the tell for every stroke, and the stroke that follows opens a gate: the hounds in the first, a lion in the second and the husk centipedes in the last, up through the lifts in the sand where the raid stands. The right arm that holds the staff is the part to break, and its staff is the key; his fall opens the Beast Gate.",
+        "tell": "The staff lifting off the Podium floor is the tell for every stroke, and the stroke that follows is the next gate: hounds with the first, a lion walking up the west ramp with the second, and husk centipedes up through the lifts in the sand where the raid stands with the last. The right arm that holds the staff is the part to break, and its staff is the key; his fall opens the Beast Gate.",
         "verbs": [
           "struck the Podium over",
           "drove the butt into",
@@ -1520,7 +1520,7 @@
         {
           "at": 12,
           "cue": "sand-scorpion-sting-hanging-above-the-neck",
-          "looks_like": "the sting hanging above the neck of the one it has climbed to",
+          "looks_like": "the sting hanging above the neck of the nearest fighter",
           "specificity": 3
         }
       ],
@@ -1530,7 +1530,7 @@
         "drove the sting into",
         "stabbed over the shoulder of"
       ],
-      "description": "The tail comes forward over the scorpion's own back and the sting is driven in at the throat of the fighter it has climbed to."
+      "description": "The tail comes forward over the scorpion's own back and the sting is driven in at the throat of the nearest fighter."
     },
     {
       "card": "move",
@@ -1825,7 +1825,7 @@
         "brought the staff down on",
         "beat the floor beside"
       ],
-      "description": "The staff comes down on the Podium floor once, and the sound goes round the oval to a low wall in the sand: the first gate is open and the hounds are out."
+      "description": "The staff comes down on the Podium floor once, and the sound goes round the oval to a low wall in the sand, the stroke that sets the hounds on the front rank."
     },
     {
       "card": "move",

@@ -1,5 +1,5 @@
 // Imported from content cards.
-// Sand Scorpion. A scorpion pale as raked sand and sunk in it to the eyes, in the furrows between the rings, where the Raker's rake bends round its burrow and never over it. It waits for a boot and gets on to the foot.
+// Sand Scorpion. A scorpion pale as raked sand and sunk in it to the eyes, in the furrows between the rings, where the Raker's rake bends round its burrow and never over it. It lies still until a boot comes within reach.
 
 world {
     monster "Sand Scorpion" {
@@ -16,7 +16,7 @@ battle {
     cue "sand-scorpion-sting-hanging-above-the-neck"
     cue "sand-scorpion-claws-rising-from-the-grit"
 
-    // The tail comes forward over the scorpion's own back and the sting is driven in at the throat of the fighter it has climbed to.
+    // The tail comes forward over the scorpion's own back and the sting is driven in at the throat of the nearest fighter.
     ability "sand-scorpion-neck-sting" tags="melee heavy pointed natural" {
         intent "damage" "control" "single"
         phases startup=26 resolve=3 recovery=38
@@ -66,7 +66,7 @@ battle {
         }
     }
 
-    // The tail goes up over the back and hangs above the neck of the fighter it has climbed to before the sting comes down, and the claws take the boot first. The tail carries the sting, so the tail is the part to break, and a scorpion without it has no sting at all.
+    // The tail goes up over the back and hangs a count above the neck before the sting comes down, and the claws take the boot first. A scorpion without its tail has no sting at all.
     species "sand-scorpion" body="scorpion" doctrine="lurk" bulk=180 tags="insect scorpion ambusher" mirrors-monster="Sand Scorpion" {
         attribute "might" 11
         attribute "agility" 17
@@ -83,7 +83,7 @@ battle {
 
 text {
     term "cue" "sand-scorpion-tail-lifting-over-the-back" "the tail lifting over the back"
-    term "cue" "sand-scorpion-sting-hanging-above-the-neck" "the sting hanging above the neck of the one it has climbed to"
+    term "cue" "sand-scorpion-sting-hanging-above-the-neck" "the sting hanging above the neck of the nearest fighter"
     term "cue" "sand-scorpion-claws-rising-from-the-grit" "two pale claws rising from the grit beside a boot"
     term "ability" "sand-scorpion-neck-sting" "sting over the neck"
     term "ability" "sand-scorpion-boot-clamp" "claw hold at the boot"

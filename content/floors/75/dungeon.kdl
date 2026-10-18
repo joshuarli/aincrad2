@@ -1,0 +1,140 @@
+pack "world"
+
+trap "pavement-crack-under-esparto" {
+    location "The White Rim"
+    kind "pit"
+    difficulty 450
+    describe "A crack a hand wide and a forearm deep in the pavement, grown over by a ring of grey esparto so that it looks like every other tussock of the rim. A boot set in the middle of the tussock goes down to the shin and the ankle comes out turned."
+}
+
+trap "fig-root-joint" {
+    location "The Outer Wall"
+    kind "snare"
+    difficulty 500
+    describe "A joint in the foot of the arena wall where a fig has rooted, the roots lying across the stone like a lattice under a drift of old leaves. A foot set in the leaves goes between the roots and is held there by the heel."
+}
+
+trap "loose-lift-lid" {
+    location "The Sand"
+    kind "pit"
+    difficulty 550
+    describe "One of the six stone lids in the outer band of the sand, which lies loose in its groove under its hand's depth of grit and looks like the ring above it. It tips under a boot and drops the walker to the roof of the lift shaft."
+}
+
+trap "wet-black-step" {
+    location "The Cistern Steps"
+    kind "pit"
+    difficulty 600
+    describe "A step near the top of the stair to the first cistern, filmed with white scale and black with the seep, that a boot slides off at the middle. The next step down is a man's height and the lid over the water is a flight further."
+}
+
+trap "grating-over-a-cell" {
+    location "Cell Ring"
+    kind "snare"
+    difficulty 650
+    describe "An iron grating in the roof of the gallery that lays its bar of light across the floor, whose frame has rusted through at one corner so that it hangs over the cell below. A hand put to it to look down brings the frame down with the arm in it."
+}
+
+trap "lipless-cistern-edge" {
+    location "Cistern Galleries"
+    kind "pit"
+    difficulty 700
+    describe "The edge of a wall cistern in one arch where the coping has been worn away and the stone slopes to the black water, with the drip of the roof keeping it wet. The sound of the water hides the sound of a boot going."
+}
+
+trap "cast-skin-drift" {
+    location "Husk Passages"
+    kind "gas"
+    difficulty 750
+    describe "A drift of cast skins swept against the foot of a vault by the passage's slow air, lying finer than the rest, that goes up in a cloud of dry pale dust into the eyes and throat of whoever breaks its crest. The skins all lie with their heads one way; this drift lies against it."
+}
+
+hidden-room "pocket-wall-store" {
+    location "The White Rim"
+    difficulty 1250
+    describe "A pocket of red earth walled in white stone that has been given up, its earth blown out and its wall roofed in one corner with juniper poles, where the hoes of the pocket households are left on pegs. It is dry and still and out of the wind, and nobody has put a seed in it for years."
+    rest
+}
+
+hidden-room "empty-niche-recess" {
+    location "The Outer Wall"
+    difficulty 1300
+    describe "The recess behind the empty niche of the Great Gate, a space the width of a person behind a back wall that does not quite meet the side, swept every morning by someone who does not look into it. Nothing in it moves, and the dust on the floor of it is pale and undisturbed."
+    quiet
+}
+
+chance-at "The White Rim" {
+    happens "cache" odds=40
+    happens "spring" odds=25
+}
+
+chance-at "The Outer Wall" {
+    happens "wounded-stranger" odds=40
+    happens "cache" odds=25
+}
+
+chance-at "The Sand" {
+    happens "wounded-stranger" odds=40
+    happens "collapsed-passage" odds=25
+}
+
+chance-at "The Cistern Steps" {
+    happens "spring" odds=40
+    happens "met-in-the-dark" odds=30
+}
+
+chance-at "Cell Ring" {
+    happens "met-in-the-dark" odds=50
+    happens "spring" odds=40
+}
+
+chance-at "Cistern Galleries" {
+    happens "met-in-the-dark" odds=60
+    happens "collapsed-passage" odds=30
+}
+
+chance-at "Husk Passages" {
+    happens "met-in-the-dark" odds=60
+    happens "collapsed-passage" odds=30
+    happens "wounded-stranger" odds=20
+}
+
+chest "outer-wall-niche-sweepings-box" {
+    location "The Outer Wall"
+    describe "A flat box of esparto plaited stiff with lime, pushed into the joint at the foot of the east wall of the Great Gate behind the sweepers' broom-rack, with the sweepings of a morning heaped on its lid and the lid held shut with a cord of esparto that has never been cut."
+    searching-min 700
+    book "Ruff and Collar"
+    col 19500
+}
+
+chest "sand-margin-pebble-box" {
+    location "The Sand"
+    describe "On the Margin, under a heap of the white pebbles the children set beside the bends in the rings, a box of bronze gone green with the seep, pushed into the gap where the lowest tier meets the foot of the Ledger Wall and weighted down so that the rake does not move it."
+    searching-min 820
+    book "Pick, Rake and Jar"
+    col 37300
+}
+
+chest "cell-ring-bare-lintel-box" {
+    location "Cell Ring"
+    describe "In the straw of the cell behind the lintel that has a jar mark and no notches, a small box of black juniper pegged shut with a peg of the same wood, left by someone who kept the cells and did not tally a beast that was never let up from them."
+    searching-min 900
+    key "Jar-Marked Lintel Chip"
+    col 54900
+}
+
+chest "cistern-galleries-silent-arch-box" {
+    location "Cistern Galleries"
+    describe "In the arch where the sound of the water stops, on a ledge above the black cistern that is dry under the hand, a box of juniper sheathed in lead like the point of a blunted sword and sealed along its seam with a smear of lime."
+    searching-min 1000
+    key "Stopped-Arch Peg"
+    col 70300
+}
+
+chest "husk-passages-pointing-husk-box" {
+    location "Husk Passages"
+    describe "In the drift at the head of the passage the cast skins point along, under the last husk with its head toward the Crown, a box of pale limestone cut hollow and lidded with a slab, set down so that the husk lies over the join."
+    searching-min 1100
+    key "Cast Skin Pointer"
+    col 85600
+}

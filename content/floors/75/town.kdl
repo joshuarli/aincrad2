@@ -8,6 +8,9 @@ floor-life "75" {
     weather "rain" 40
     weather-note "The light is white and doubled, for the bare plateau throws the rim's glare up under the roof, so the middle of the floor is bright where a dark floor would be dim and the noon off the rim is more than an eye will take. The wind never stops: it comes in by the arches and the Great Gate and the tiers pitch it, a low roar like a crowd that has not decided to cheer, and the night is bitterly cold after a day the white stone has held. What wets the floor comes over the north rim in the wet weeks, four white threads from the cliff, and the roof weeps over the north wall."
     scarce "wood"
+    tempering-key "The Marshal's Staff"
+    tempering-key "The Skull Reaper's Scythe"
+    tempering-key "Arena Lion's Scarred Ruff"
 }
 
 location "Collinia" {
@@ -116,6 +119,15 @@ vendor "collinia-general" {
     stock "Cold Cup Draught" price=122868
     stock "Wire Snare" price=30
     stock "Hunting Bow" price=140
+    stock "Barley Crumb Bait" price=3750
+    stock "Cistern Weed Bait" price=3750
+    stock "Trough Larva Bait" price=3750
+    stock "The Juniper Stint" price=114700
+    stock "Pick and Wedge" price=163800
+    stock "Esparto and Fleece" price=114700
+    stock "The Sash House Board" price=98300
+    stock "Fig Wine and Savory" price=114700
+    stock "Well, Cistern and Trough" price=65700
 }
 
 vendor "collinia-apothecary" {
@@ -144,4 +156,46 @@ vendor "barkam-grocer" {
     stock "The Common Pot" price=150
     stock "Small Beer and Better" price=200
     stock "On Keeping House" price=60
+}
+
+vista "The White Rim at Noon" {
+    location "The White Rim"
+    describe "The stone of the rim is white to the edge and the glare off it is more than an eye will take, so that people come out with a slat of esparto over the eyes and one slit cut in it. Where the four threads of the fall land in the spray a ring of colour stands in the white, low enough for a child to walk into the end of it, and a long way down a dark line shows where the forest of another floor begins."
+    best-at "noon"
+}
+
+vista "The East Lip at Sunrise" {
+    location "The Outer Wall"
+    describe "The east arch of the arena opens on the Sweep, a stone-lined chute to the lip, and at sunrise the last ring of the raking goes down it on the wind and over the edge in a thin pale trail. The cloud below the lip is lit from underneath, and the trail is lost in it."
+    best-at "dawn"
+}
+
+errand "leather-for-the-kennel-straps" {
+    title "Leather for the Kennel Straps"
+    giver "Collinia"
+    summary "The Pit-Keepers who feed the lions through the grate and break the bones for the kennels are out of strap, and the old collars of the hounds hang from their pegs without a buckle between them. They want scarred hide from the lions and the leather of the collars, and pay in flour, which comes up twenty-seven stairs and is dear."
+    needs "Collar Strap Leather" 8
+    needs "Ruff Scar-Hide" 4
+    reward-ingredient "Flour"
+    reward-col 80900
+}
+
+errand "sherds-for-the-standard-jar" {
+    title "Sherds for the Standard Jar"
+    giver "Collinia"
+    summary "The standard in its niche in the Jar Court is a bronze copy of the Water Bearer's jar, and every jar in the city is checked against it with the cup. The master of the court wants rim sherds of the marble jar and chips of the figure's own stone to hold beside it, and pays with the carpenters' book he keeps in the court."
+    needs "Jar Rim Sherd" 4
+    needs "Wet Marble Chip" 6
+    reward-book "Rods and Lamps"
+    reward-col 83500
+}
+
+errand "edges-for-the-cutters" {
+    title "Edges for the Cutters"
+    giver "Barkam"
+    summary "The cutters of the quarry keep their picks and wedges of black-sand steel, and what is worn too thin to cut is sent back down the stair to be forged again. They want bronze and iron to bind the next heads, the flakes the Raker sheds and the links of the hounds' collars, and give a chip from the face where the Foot Cut was made."
+    needs "Rake Bronze Flake" 6
+    needs "Iron Collar Link" 5
+    reward-key "Foot Cut Chip"
+    reward-col 77100
 }

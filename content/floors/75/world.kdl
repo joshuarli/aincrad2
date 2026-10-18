@@ -54,7 +54,7 @@ location "The Cistern Steps" {
     encounter-table "The Cistern Steps"
 }
 
-// A domed chamber cut into the roof stone above the north wall, where the roof weeps through a ring of cracks into a round pool in the floor and the drifts of cast skins lie against the walls to the height of a man. The stair beyond it goes on through the roof beside the drip.
+// A domed chamber cut into the roof stone above the north wall, where the roof weeps through a ring of cracks into a round pool in the floor and the drifts of cast skins lie against the walls to the height of a man. Past the dome the stair climbs on, through the roof stone, beside the drip.
 location "Hypogeum Crown" {
     kind "boss"
     safe #false

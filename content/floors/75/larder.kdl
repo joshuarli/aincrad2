@@ -1,0 +1,276 @@
+pack "world"
+
+item "Barley Crumb Bait" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 3750
+    sell-price 937
+}
+
+ingredient "Barley Crumb Bait" {
+    group "bait"
+    from how="shop" id="collinia-general"
+}
+
+item "Cistern Weed Bait" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 3750
+    sell-price 937
+}
+
+ingredient "Cistern Weed Bait" {
+    group "bait"
+    from how="shop" id="collinia-general"
+}
+
+item "Trough Larva Bait" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 3750
+    sell-price 937
+}
+
+ingredient "Trough Larva Bait" {
+    group "bait"
+    from how="shop" id="collinia-general"
+}
+
+item "Pocket Barley Bread" {
+    rarity "common"
+    kind "food"
+    buy-price 49800
+    sell-price 12450
+}
+
+dish "Pocket Barley Bread" {
+    savour "grain"
+    price 49800
+}
+
+recipe "pocket-barley-bread" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Pocket Barley Bread" qty=1
+    difficulty 466
+    minutes 40
+    ingredient "Flour" 2
+    ingredient "Pocket Barley" 1
+    ingredient "Salt" 1
+    servings 3
+    in-book "The Sash House Board"
+}
+
+item "Hare Braised in Figs" {
+    rarity "common"
+    kind "food"
+    buy-price 55200
+    sell-price 13800
+}
+
+dish "Hare Braised in Figs" {
+    savour "red-meat"
+    price 55200
+}
+
+recipe "hare-braised-in-figs" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Hare Braised in Figs" qty=1
+    difficulty 470
+    minutes 80
+    ingredient "Field Hare" 2
+    ingredient "Tier Fig" 1
+    ingredient "Pocket Onion" 1
+    ingredient "Salt" 1
+    servings 3
+    in-book "The Sash House Board"
+}
+
+item "Pigeon in Fig Leaves" {
+    rarity "common"
+    kind "food"
+    buy-price 55900
+    sell-price 13975
+}
+
+dish "Pigeon in Fig Leaves" {
+    savour "red-meat"
+    price 55900
+}
+
+recipe "pigeon-in-fig-leaves" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Pigeon in Fig Leaves" qty=1
+    difficulty 470
+    minutes 80
+    ingredient "Game Bird" 2
+    ingredient "Tier Fig" 1
+    ingredient "Salt" 1
+    servings 3
+    in-book "The Sash House Board"
+}
+
+recipe "bean-and-onion-stew" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Bean and Onion Stew" qty=1
+    difficulty 462
+    minutes 60
+    ingredient "Pocket Bean" 3
+    ingredient "Pocket Onion" 1
+    ingredient "Rim Savory" 1
+    ingredient "Salt" 1
+    step "boil"
+    servings 3
+    in-book "The Sash House Board"
+}
+
+recipe "arch-pigeon-pie" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Arch Pigeon Pie" qty=1
+    difficulty 470
+    minutes 90
+    ingredient "Game Bird" 2
+    ingredient "Flour" 2
+    ingredient "Tier Fig" 1
+    ingredient "Salt" 1
+    servings 4
+    in-book "The Sash House Board"
+}
+
+item "Cliff Sheep on the Spit" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 164000
+    sell-price 41000
+}
+
+dish "Cliff Sheep on the Spit" {
+    savour "red-meat"
+    price 164000
+}
+
+recipe "cliff-sheep-on-the-spit" {
+    craft "cooking"
+    station "campfire"
+    tier "uncommon"
+    makes "Cliff Sheep on the Spit" qty=1
+    difficulty 650
+    minutes 50
+    ingredient "Venison" 2
+    ingredient "Rim Savory" 1
+    ingredient "Salt" 1
+    servings 3
+    in-book "The Sash House Board"
+}
+
+item "Ward Carp in Salt" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 158000
+    sell-price 39500
+}
+
+dish "Ward Carp in Salt" {
+    savour "fish"
+    price 158000
+}
+
+recipe "ward-carp-in-salt" {
+    craft "cooking"
+    station "kitchen"
+    tier "uncommon"
+    makes "Ward Carp in Salt" qty=1
+    difficulty 655
+    minutes 90
+    ingredient "Ward Carp" 1
+    ingredient "Salt" 3
+    ingredient-of "fish" 1
+    servings 3
+    in-book "The Sash House Board"
+}
+
+item "Dried Tier Figs" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 150000
+    sell-price 37500
+}
+
+dish "Dried Tier Figs" {
+    savour "sweet"
+    price 150000
+    keeps #true
+}
+
+recipe "dried-tier-figs" {
+    craft "cooking"
+    station "kitchen"
+    tier "uncommon"
+    makes "Dried Tier Figs" qty=1
+    difficulty 650
+    minutes 60
+    ingredient "Tier Fig" 4
+    servings 4
+    in-book "The Sash House Board"
+}
+
+item "Pressed Fig Cake" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 162000
+    sell-price 40500
+}
+
+dish "Pressed Fig Cake" {
+    savour "sweet"
+    price 162000
+    keeps #true
+}
+
+recipe "pressed-fig-cake" {
+    craft "cooking"
+    station "kitchen"
+    tier "uncommon"
+    makes "Pressed Fig Cake" qty=1
+    difficulty 655
+    minutes 70
+    ingredient "Tier Fig" 4
+    ingredient "Flour" 1
+    servings 4
+    in-book "The Sash House Board"
+}
+
+recipe "savory-tea" {
+    craft "mixing"
+    station "kitchen"
+    tier "common"
+    makes "Savory Tea" qty=1
+    difficulty 440
+    minutes 20
+    ingredient "Rim Savory" 2
+    in-book "Fig Wine and Savory"
+}
+
+recipe "tier-fig-wine" {
+    craft "mixing"
+    station "cellar"
+    tier "uncommon"
+    makes "Tier Fig Wine" qty=1
+    difficulty 650
+    minutes 60
+    ingredient "Tier Fig" 5
+    ingredient "Rim Savory" 1
+    batch-days 8
+    ages #true
+    needs-cask #true
+    in-book "Fig Wine and Savory"
+}
