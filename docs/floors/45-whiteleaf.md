@@ -436,3 +436,17 @@ Greyhouse reels cocoons and has the founders the wrong way round.
 - **Names.** The boss room of floor 44 is read as Garnet Hall, the stair's start; the boss room of this
   floor is Beam Hall, which floor 46's stair names. The Dry Pond and Hollowbough are hidden rooms of the
   South Rows and Hoarbank; the Pit Pond and Old Gold are fished from Sweetmud.
+- **Game and waters.** The compiler cannot say two hours of day or a dry month. The Reed Deer is stalked between hours 4 and 8
+  only, for the dawn and not the dusk, and the Pale Rope is taken in clear weather between hours 20 and 23 for the dry weeks and
+  the dark. The Dyke Hare and the Pond Teal are both stalked on the Milk Ponds, the field nearest Palebank, and the hare is not
+  stalked in the Dry Pond. The Rustwater and the Milk Ponds are fished at their own zones and the Pit Pond from Sweetmud.
+- **Ingredients added to the book's list.** Mustard Greens, because the house dish and the households' dykes need them;
+  Corner Reed Shoot, which the deer feed on; Pit Snail Bait, because a bait must be of the bait group and Old Gold feeds on
+  snails; Brined Duck Egg, the errand's reward; and Silk Pupae sold at the dealer's, which stands for the pressed oil in Carp in
+  Pupa Oil, since no oil is an ingredient. Mud Eel is dangerous unless cooked through, which the book does not say.
+- **Gear and keys.** The keys of the two fish are Old Gold Brass Scale and Pale Rope Ear-Stone; the two level chests hold Straw
+  Mount Tie and Reel Basin Plug. Only the Bell-Float Rod opens the two fish. The epic is a staff, the Moth-Beam Pole, from the
+  Moon Moth's wing scale, found as a book in Beam Hall.
+- **Hidden rooms.** Two, as the book has them: the Dry Pond (a rest) and Hollowbough (quiet). Floors 41 to 43 have four.
+- **Cards.** The two level cards name the chests of the dungeon, and the smoke pot's description is reworded because it was a
+  near-copy of floor 41's.

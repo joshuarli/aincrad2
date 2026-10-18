@@ -1,0 +1,222 @@
+pack "world"
+
+moment "The haze over the Pool" {
+    title "The haze over the Pool"
+    describe "Three miles inland, over the green of the Pool, a brown haze stands up in the first light that looks like the smoke of a fire. It is not smoke; it thins as the sun climbs, and the shimmer that goes up with it is the sound of the night's flies lifting off the water and the flowers."
+    location "The Meadow Lip"
+    occasion "vista"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 5 8
+    days 0 65535
+    notice 450
+    weather "clear"
+}
+
+moment "A draught that pours off the floor" {
+    title "A draught that pours off the floor"
+    describe "A pale draught pours off the edge of the meadow like water off a table and takes a litter of dry petals out over the lip in one slow fall. They turn over and over in the light, and the eye follows them down past the rim of the floor below until they are specks."
+    location "The Meadow Lip"
+    occasion "walk"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 5 9
+    days 0 65535
+    notice 400
+    keepsake "Lip petal"
+}
+
+item "Lip petal" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+moment "Fog on the rosettes" {
+    title "Fog on the rosettes"
+    describe "The fog has come up the flank in the dark and lies along the lip, lit pink on the cloud, and every rosette of leaf in the sand is grey with dew. The plants there are drinking it. The bench of black slag blocks stands empty in the wet."
+    location "The Meadow Lip"
+    occasion "walk"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 4 8
+    days 0 65535
+    notice 400
+    weather "fog"
+}
+
+moment "Flakes in the falling sheet" {
+    title "Flakes in the falling sheet"
+    describe "The sheet from the floor above comes over the east rim thin enough to see the sun through, and in it, turning, are flakes the size of a fish's scale, blue-black and bright on one face. They land in a skin on the pond and a black drift on the sand, and ring like coins when one is dropped in a dish."
+    location "Bluefall"
+    occasion "vista"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 7 17
+    days 0 65535
+    notice 500
+    weather "clear"
+    keepsake "Bluefall flake"
+}
+
+item "Bluefall flake" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+moment "Flies working the daisies" {
+    title "Flies working the daisies"
+    describe "From every flower of the open meadow at once comes a thin shimmer without a pitch, the sound of flies at work. A walker hears it when he wakes and the last thing at night, and it rises with the heat of the day until it is a pressure in the teeth."
+    location "Daisy Meadows"
+    occasion "walk"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 9 16
+    days 0 65535
+    notice 400
+}
+
+moment "The gutter without a sound" {
+    title "The gutter without a sound"
+    describe "The stone-lined gutter runs the whole width of the meadows without a sound, a hand's breadth lower in every hundred paces, the water faintly iron on the tongue. In the evening it carries the drowned bodies of mayflies down with it in a slow grey drift, and the trout at the Landing have not far to look."
+    location "Daisy Meadows"
+    occasion "walk"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 17 20
+    days 0 65535
+    notice 350
+}
+
+moment "Stock opening at dusk" {
+    title "Stock opening at dusk"
+    describe "The daisies fold at dusk and the night stock opens in the swales, a grey-leaved plant with small white flowers that come out one after another down the stem. The scent is heavy enough to lean on and the moths come to it from the dark."
+    location "Daisy Meadows"
+    occasion "forage"
+    flavour "appetite"
+    condition "inspired-appetite"
+    hours 18 22
+    days 0 65535
+    notice 450
+}
+
+moment "A lantern shaded with cane" {
+    title "A lantern shaded with cane"
+    describe "Two pickers go along a row of the meadow at midnight, one to cut and one to carry the lantern, and the lantern is shaded with cane so that it lights the ground and not the air. The light lies on the sand at their feet in a small gold disc, and the sand outside it is black."
+    location "Daisy Meadows"
+    occasion "walk"
+    flavour "craft"
+    condition "inspired-craft"
+    hours 23 23
+    days 0 65535
+    notice 400
+}
+
+moment "Rings on the scree" {
+    title "Rings on the scree"
+    describe "At first light the ring lizards lie on the scree of the hill like beads on a string, each one a spined disc with its tail in its mouth, and the diggers on the path above step round them. The warm rock has not yet reached them, and they do not stir."
+    location "Copper Hill"
+    occasion "walk"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 5 8
+    days 0 65535
+    notice 450
+    weather "clear"
+}
+
+moment "The green seam" {
+    title "The green seam"
+    describe "Where the vein breaks the surface of the hill it shows as a green seam in the grey-pink rock, a hand wide, the colour of an old coin, and the spoil that has run down below it lies in fans of the same green. The diggers' bell rings once at the camp above, and the seam rings back a dull note when it is struck."
+    location "Copper Hill"
+    occasion "walk"
+    flavour "craft"
+    condition "inspired-craft"
+    hours 6 18
+    days 0 65535
+    notice 400
+}
+
+moment "The bats leaving the cut" {
+    title "The bats leaving the cut"
+    describe "At dusk the bloom bats go up out of the cleft in the north face of the hill in a single dark sheet, thousands of them, and spread over the meadows flickering in and out of sight. For a minute the air over the hill is full of their wings and the sky behind them is red."
+    location "Copper Hill"
+    occasion "evening"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 18 21
+    days 0 65535
+    notice 500
+    weather "clear"
+}
+
+moment "The daisies facing the door" {
+    title "The daisies facing the door"
+    describe "In the dim round the Pool every daisy leans outward, away from the water and toward the distant light of the rim, the whole meadow turned one way like a crowd facing a door. The grey stalks stand about them with their dry cups against the roof, and nothing moves."
+    location "The Bowers"
+    occasion "vista"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 15 19
+    days 0 65535
+    notice 400
+}
+
+moment "Forty-six beds in a line" {
+    title "Forty-six beds in a line"
+    describe "The walk runs straight between narrow beds, each a body long and a body wide and kerbed with the same grey pebbles, and in each bed a different plant in a soil of its own: black peat, white chalk, pan sand. At the four corners of the whole stands a stone of a kind not found on the floor, red sandstone, grey granite, black basalt and pale limestone, each with a flat face turned out and nothing written on it."
+    location "The Sample Ground"
+    occasion "walk"
+    flavour "resolve"
+    condition "inspired-resolve"
+    hours 6 19
+    days 0 65535
+    notice 500
+    keepsake "Kerb pebble"
+}
+
+item "Kerb pebble" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+moment "The clean gallery" {
+    title "The clean gallery"
+    describe "In the round chamber at the foot of the stalk the pale sawdust lies to the knee, trodden into the mouth of every gallery but one. That one is scoured to the bare stone by the overflow of the cistern, and the trickle that runs down it is the only sound in the dark."
+    location "Stem Foot"
+    occasion "walk"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 0 23
+    days 0 65535
+    notice 400
+}
+
+moment "Scale in the angles of the treads" {
+    title "Scale in the angles of the treads"
+    describe "On the stair that runs up through the honeycomb of tunnels the angles of the treads glitter with blue-black flakes, a pinch in each, bright on the one face. They are in no other passage, and a hand drawn along the wall comes away damp where the trickle runs down."
+    location "The Pith"
+    occasion "walk"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 0 23
+    days 0 65535
+    notice 450
+}
+
+moment "The draught across the bowl" {
+    title "The draught across the bowl"
+    describe "The wind that sweeps the floor of the bowl at the top of the stalk blows one way only, across the black soil and the rotted petal toward a gap in the roof, and a handful of dry petal thrown into it travels in a straight line and goes out through the gap."
+    location "Stem Crown"
+    occasion "walk"
+    flavour "resolve"
+    condition "inspired-resolve"
+    hours 0 23
+    days 0 65535
+    notice 450
+}

@@ -469,3 +469,18 @@ Nepent is that seed grown. Floria does not say so. Nobody has dug the oldest bed
   calls two more. An ordinary creature has no role of support, so the Bloom Bat is a skirmisher.
   The engine has no second-blow trigger and no sun: the Snap Lily and the Midday Flower are
   slow wind-ups with tells, which a stagger or a step out of reach answers.
+- **Against the finishing data (floor 47's words, larder and rewards).** The compiler says a game's
+  hours as one span, so the Dawn Grouse is taken between hours 5 and 8 and not again at the last
+  light. The Bloom Buck's season is winter, the nearest the compiler comes to 'from the first rain
+  until the bloom is done'. The Ground Fig is in season in winter, not 'early winter', and a Sandbulb
+  is made safe by cooking right through (the judgement table has no 'roast'). The Pool is the water
+  'The Bower Pool', since floor 23 already holds 'The Pool'. The keys the book lists are the keys
+  of the rare gear, and the finishing data adds the legends' keys (Bluescale's Black Scale, the
+  Surveyor's Rod-Tip), two chest keys (a copper ferrule from the cutters' box on the west bank, a
+  pressed green petal from a letter box on the hill) and one errand key (the Rotyard flask seal); the
+  surveyor's rod-tip is read as what the Bower Cat took. Verdigris Hole and Bat Cut are hidden rooms
+  of the Copper Hill, as above, with a Lip-keeper's hut and a sluice-keepers' cabin besides.
+  The grocer sells Bison Tallow (floor 41's, as the tallow that comes up six stairs), Lindarth
+  Cress and the floor's four seeds; Brightwax Honey is an errand's reward. The ordinary creatures'
+  keys are the Sword Mantis's right forelimb, a Violet Bee's left wing and the Ring Lizard's tail.
+  The codex also says 'The Chamber', floor 46's boss room, which floor 46's own words must also say.

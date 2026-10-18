@@ -1,0 +1,321 @@
+pack "world"
+
+item "Feeder Loach" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 3950
+    sell-price 3950
+}
+
+fish "Feeder Loach" {
+}
+
+item "Feeder Eel" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 17280
+    sell-price 17280
+}
+
+fish "Feeder Eel" {
+    raw-risk "violent-sickness" chance=400
+}
+
+item "Pen Carp" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 4100
+    sell-price 4100
+}
+
+fish "Pen Carp" {
+}
+
+item "Pen Tench" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 4300
+    sell-price 4300
+}
+
+fish "Pen Tench" {
+}
+
+item "Wheel Roach" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 4020
+    sell-price 4020
+}
+
+fish "Wheel Roach" {
+}
+
+item "Dam Pike" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 16900
+    sell-price 16900
+}
+
+fish "Dam Pike" {
+}
+
+item "Gill Trout" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 4450
+    sell-price 4450
+}
+
+fish "Gill Trout" {
+}
+
+item "Gill Bullhead" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 4200
+    sell-price 4200
+}
+
+fish "Gill Bullhead" {
+}
+
+item "Gill Minnow" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 3990
+    sell-price 3990
+}
+
+fish "Gill Minnow" {
+}
+
+item "The Sow" {
+    rarity "epic"
+    kind "ingredient"
+    buy-price 484500
+    sell-price 484500
+}
+
+fish "The Sow" {
+    named #true
+    strength 950
+    lore "Said at Hammerpond to be as long as a sow of cast iron, to lie under the face of the bay where the waste weir lets the pond out, and to have had the bait off every line let down from the bay without once being landed."
+}
+
+item "The Founder's Carp" {
+    rarity "epic"
+    kind "ingredient"
+    buy-price 484500
+    sell-price 484500
+}
+
+fish "The Founder's Carp" {
+    named #true
+    strength 950
+    lore "Said by the founders to be the old fish of the Spill Pond, older than the furnace that warms it, and to have been in the water when the bay was first puddled. Nobody has landed it."
+}
+
+water "The Feeder" {
+    location "Hammerpond"
+    describe "The red water, fished from the shingle below the bay with a heavy line where the Feed Pond lets its colour into the first mile of the Long Gill. Ochre clogs the gill, so the loach lie in the silt along the edge and the eels in the deeper holes, and a line comes up red to the weights."
+    stock-per-day 90
+    catch "Feeder Loach" weight=560 min-proficiency=0
+    catch "Feeder Eel" weight=440 min-proficiency=450
+}
+
+water "The Hammer Pond" {
+    location "Hammerpond"
+    describe "The largest pond, held by the bay the town stands on and fished from the top of it with a stout line and a lump of bait on a bottom hook. The carp and tench stand about the pen where the sluice feeds the wheel, the roach shoal under the wheel itself, and the pike lie in the deep water under the face of the bay."
+    stock-per-day 110
+    named-fish "The Sow"
+    catch "Pen Carp" weight=380 min-proficiency=0
+    catch "Wheel Roach" weight=300 min-proficiency=0
+    catch "Pen Tench" weight=200 min-proficiency=350
+    catch "Dam Pike" weight=119 min-proficiency=550
+    catch "The Sow" weight=1 min-proficiency=950 from-hour=5 to-hour=9 weather="fog" bait="Roach Livebait"
+}
+
+water "The Spill Pond" {
+    location "Hammerpond"
+    describe "The last pond of the chain, warm and red again where the quench troughs drain into it, fished from the bank below the forge with a fine line and a pinch of mash. The roach graze the weed in the warm of the tail race, the tench root the mud, and the oldest fish of the floor lie where the water is warmest."
+    stock-per-day 70
+    named-fish "The Founder's Carp"
+    catch "Wheel Roach" weight=540 min-proficiency=0
+    catch "Pen Tench" weight=459 min-proficiency=480
+    catch "The Founder's Carp" weight=1 min-proficiency=950 from-hour=18 to-hour=23 weather="overcast" bait="Malt Mash Bait"
+}
+
+water "The Cold Gill" {
+    location "Burners' Green"
+    describe "The only water on the floor that anyone drinks, clear and quick over clay and gravel, fished from the ford at the Green with a light line and a pinch of bread. The minnows keep the shallows, the bullheads lie under the stones, and the trout hold in the pools where the gill slows."
+    stock-per-day 100
+    catch "Gill Minnow" weight=450 min-proficiency=0
+    catch "Gill Bullhead" weight=350 min-proficiency=250
+    catch "Gill Trout" weight=200 min-proficiency=500
+}
+
+battle {
+
+    cue "sow-mouths-the-livebait-under-the-bay-face"
+    status "work-the-sow-line-fouled" tags="work-mishap" { duration 180; lasting }
+    ability "work-the-sow-phase-1" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="sow-mouths-the-livebait-under-the-bay-face" specificity=1
+        telegraph at=12 cue="sow-mouths-the-livebait-under-the-bay-face" specificity=2
+        telegraph at=24 cue="sow-mouths-the-livebait-under-the-bay-face" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-give-line-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-the-sow-line-fouled"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+    cue "sow-runs-for-the-spillway-grating"
+    status "work-the-sow-line-snagged" tags="work-mishap" { duration 180; lasting }
+    ability "work-the-sow-phase-2" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="sow-runs-for-the-spillway-grating" specificity=1
+        telegraph at=12 cue="sow-runs-for-the-spillway-grating" specificity=2
+        telegraph at=24 cue="sow-runs-for-the-spillway-grating" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-turn-the-fish-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-the-sow-line-snagged"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+    cue "sow-rolls-white-at-the-waste-weir"
+    status "work-the-sow-hook-slipped" tags="work-mishap" { duration 180; lasting }
+    ability "work-the-sow-phase-3" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="sow-rolls-white-at-the-waste-weir" specificity=1
+        telegraph at=12 cue="sow-rolls-white-at-the-waste-weir" specificity=2
+        telegraph at=24 cue="sow-rolls-white-at-the-waste-weir" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-strike-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-the-sow-hook-slipped"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+    species "work-the-sow" body="humanoid" doctrine="idle" tags="work-challenge" {
+        attribute "agility" 10
+        attribute "endurance" 10
+        attribute "will" 10
+        attribute "perception" 10
+        gauges "work-quality" "heat" "moisture" "patience" "morale"
+        ability "work-the-sow-phase-1"
+        ability "work-the-sow-phase-2"
+        ability "work-the-sow-phase-3"
+    }
+    work-bout "work-the-sow" kind="line" title="The Sow" worker="work-worker" challenge="work-the-sow" quality="work-quality" finish-ticks=150 read-attribute="perception" read-base=8 read-skill=20 trained-at=500 fish="The Sow" {
+        grades 30 50 70 90
+        phase "the sow mouthing the roach under the face of the bay" ability="work-the-sow-phase-1" response="work-give-line" cue="sow-mouths-the-livebait-under-the-bay-face" mishap="work-the-sow-line-fouled"
+        phase "the sow running for the spillway grating" ability="work-the-sow-phase-2" response="work-turn-the-fish" cue="sow-runs-for-the-spillway-grating" mishap="work-the-sow-line-snagged"
+        phase "the sow rolling white at the waste weir" ability="work-the-sow-phase-3" response="work-strike" cue="sow-rolls-white-at-the-waste-weir" mishap="work-the-sow-hook-slipped"
+    }
+
+    cue "founders-carp-sucks-the-mash-in-the-warm-water"
+    status "work-the-founders-carp-line-fouled" tags="work-mishap" { duration 180; lasting }
+    ability "work-the-founders-carp-phase-1" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="founders-carp-sucks-the-mash-in-the-warm-water" specificity=1
+        telegraph at=12 cue="founders-carp-sucks-the-mash-in-the-warm-water" specificity=2
+        telegraph at=24 cue="founders-carp-sucks-the-mash-in-the-warm-water" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-give-line-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-the-founders-carp-line-fouled"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+    cue "founders-carp-lies-over-in-the-weed-bed"
+    status "work-the-founders-carp-line-snagged" tags="work-mishap" { duration 180; lasting }
+    ability "work-the-founders-carp-phase-2" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="founders-carp-lies-over-in-the-weed-bed" specificity=1
+        telegraph at=12 cue="founders-carp-lies-over-in-the-weed-bed" specificity=2
+        telegraph at=24 cue="founders-carp-lies-over-in-the-weed-bed" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-turn-the-fish-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-the-founders-carp-line-snagged"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+    cue "founders-carp-rolls-below-the-last-spillway"
+    status "work-the-founders-carp-hook-slipped" tags="work-mishap" { duration 180; lasting }
+    ability "work-the-founders-carp-phase-3" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="founders-carp-rolls-below-the-last-spillway" specificity=1
+        telegraph at=12 cue="founders-carp-rolls-below-the-last-spillway" specificity=2
+        telegraph at=24 cue="founders-carp-rolls-below-the-last-spillway" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-strike-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-the-founders-carp-hook-slipped"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+    species "work-the-founders-carp" body="humanoid" doctrine="idle" tags="work-challenge" {
+        attribute "agility" 10
+        attribute "endurance" 10
+        attribute "will" 10
+        attribute "perception" 10
+        gauges "work-quality" "heat" "moisture" "patience" "morale"
+        ability "work-the-founders-carp-phase-1"
+        ability "work-the-founders-carp-phase-2"
+        ability "work-the-founders-carp-phase-3"
+    }
+    work-bout "work-the-founders-carp" kind="line" title="The Founder's Carp" worker="work-worker" challenge="work-the-founders-carp" quality="work-quality" finish-ticks=150 read-attribute="perception" read-base=8 read-skill=20 trained-at=500 fish="The Founder's Carp" {
+        grades 30 50 70 90
+        phase "the carp sucking the mash in the warm water" ability="work-the-founders-carp-phase-1" response="work-give-line" cue="founders-carp-sucks-the-mash-in-the-warm-water" mishap="work-the-founders-carp-line-fouled"
+        phase "the carp lying over in the weed bed" ability="work-the-founders-carp-phase-2" response="work-turn-the-fish" cue="founders-carp-lies-over-in-the-weed-bed" mishap="work-the-founders-carp-line-snagged"
+        phase "the carp rolling below the last spillway" ability="work-the-founders-carp-phase-3" response="work-strike" cue="founders-carp-rolls-below-the-last-spillway" mishap="work-the-founders-carp-hook-slipped"
+    }
+
+}

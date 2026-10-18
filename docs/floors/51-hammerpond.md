@@ -477,3 +477,17 @@ came the next year and finished the furnace round the bars.
   as zinc earth, Taft's lime, and the ironstone of floor 52 that the charge takes. The places beyond
   the sketch are ours.
 - **Against the spine.** None.
+- **Against the built floor.** The cards give five open zones and the throat room, not six: the Feed
+  Shingle, the Long Gill, the Mine Round, the Gill Round and the Cold Tip. The Dry Furnace and the Pits
+  are hidden rooms of the Long Gill and the Mine Round, and two more are ours: the burner's hut at the
+  Last Clamp (a place to rest) and the reeve's row of stakes at the edge of the Cold Tip (a cache).
+  Four waters are fished, not three: a water names one fish of legend, so the Spill Pond is its own
+  water beside the Hammer Pond, which keeps The Sow, and holds The Founder's Carp. The Feeder and the
+  three ponds are fished from Hammerpond, the Cold Gill from Burners' Green. The Ride Hare is stalked
+  in the Gill Round, whose rides the zone's words describe, the Gill Woodcock in the Long Gill in the
+  winter season with no hours, and the Paling Fallow in the Mine Round between hours 5 and 9, since a
+  game takes one span of the day and not the dawn and the dusk. The hours, weather and baits of the
+  two fish of legend are ours. The Tapper's band in the cards is Bellows Kobolds only. The smoked eel
+  is the reward of an errand and not a dish, and the Wild Hop Beer is brewed from flour and the shared
+  hops, since the book names no wild hop to gather. The Ochre Beetle and the Ironstone Scorpion, the
+  tower's strays, are floor 52's and are not on this floor's cards.

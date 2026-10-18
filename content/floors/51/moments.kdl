@@ -1,0 +1,294 @@
+pack "world"
+
+moment "Bacon on the shingle" {
+    title "Bacon on the shingle"
+    describe "Along the shingle and the east ring road lie flat grey chips the size of a thumbnail, each striped with red, that chink under a boot like coin. They are heavier than any other stone on the floor, and a child kneels at every one and fills a pocket."
+    location "The Feed Shingle"
+    occasion "walk"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 6 18
+    days 0 65535
+    notice 450
+    keepsake "Bacon chip"
+}
+
+item "Bacon chip" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+moment "Four bars in the arch" {
+    title "Four bars in the arch"
+    describe "Under the arch of the casting house, in the wall of the Old Furnace, four bars of iron rusted into one lump are wedged beneath a crown that sags a hand's breadth. The lump is the length of a forearm and the colour of dried blood, it flakes when a nail is drawn across it, and the founders touch it as they go in to tap."
+    location "Hammerpond"
+    occasion "walk"
+    flavour "resolve"
+    condition "inspired-resolve"
+    hours 5 19
+    days 0 65535
+    notice 400
+    keepsake "Bar rust"
+}
+
+item "Bar rust" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+moment "Two bellows out of step" {
+    title "Two bellows out of step"
+    describe "The Old Furnace draws a long breath and lets it out, and then the Second Furnace does, and the pair is never together. The sigh comes up through the ground into the boots as much as through the air, and the room goes quiet round whoever is listening for the place where they would meet."
+    location "Hammerpond"
+    occasion "evening"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 17 22
+    days 0 65535
+    notice 350
+}
+
+moment "The bench at the Last Clamp" {
+    title "The bench at the Last Clamp"
+    describe "On a bench of charred oak at the lip, with a ring of black earth bare beside it and the Shaw dropping away under the beech tops, the cloud-floor goes red-gold. The chimneys of the town stand straight up behind in white plumes, and far to the south there is one thin thread of smoke from the Green."
+    location "The Mine Round"
+    occasion "vista"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 17 20
+    days 0 65535
+    notice 400
+    weather "clear"
+}
+
+moment "The evening tap" {
+    title "The evening tap"
+    describe "At the Old Furnace the tap is struck, and the underside of the roof over the middle of the floor flares orange for a count of fifty and goes dull. On the Cold Tip the glass of every flank takes the colour for that count and gives it back."
+    location "The Cold Tip"
+    occasion "vista"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 17 21
+    days 14 65535
+    notice 400
+}
+
+moment "Small figures on the hill" {
+    title "Small figures on the hill"
+    describe "When the heap has cooled and begun to sweat, the hill behind the stack is crossed with figures no taller than a hound, each with a sieve on a pole, who work along the slope in lines. There is no light among them but the glow in the cracks."
+    location "The Cold Tip"
+    occasion "evening"
+    flavour "craft"
+    condition "inspired-craft"
+    hours 18 22
+    days 0 65535
+    notice 450
+}
+
+moment "A shine where there should be none" {
+    title "A shine where there should be none"
+    describe "On the grey flank of a heap a track of polished glass runs a body's length across the clinker and ends at a place that shines a shade deeper than the rest. The track is smooth as a plate under the finger, and the place at the end of it is wider than a cartwheel."
+    location "The Cold Tip"
+    occasion "walk"
+    flavour "craft"
+    condition "inspired-craft"
+    hours 5 9
+    days 0 65535
+    notice 450
+    weather "fog"
+}
+
+moment "Threads of steam in the rain" {
+    title "Threads of steam in the rain"
+    describe "Rain falls on the new heaps at the back of the furnace and each one stands in white threads, a hundred or more, going straight up in the still air. Most hang level and slow, and a few swell and fall together like breathing."
+    location "The Long Gill"
+    occasion "walk"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 6 18
+    days 0 65535
+    notice 450
+    weather "rain"
+}
+
+moment "Fourteen ages of one wood" {
+    title "Fourteen ages of one wood"
+    describe "From the crown of the ridge the rounds lie below like a quilt, each patch a different height: bare stools and bracken in the one, foxglove and bramble in the next, a thicket beyond that nobody could see through, and poles as thick as an arm under a low green roof at the far end. The oaks stand up out of all of them alike."
+    location "The Mine Round"
+    occasion "walk"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 10 16
+    days 0 65535
+    notice 400
+    weather "clear"
+}
+
+moment "Garlic carpet and a bell" {
+    title "Garlic carpet and a bell"
+    describe "The wet bottom of the gill is green from bank to bank with flat leaves that smell of onion at the first step, and here and there through them stands one drooping blue bell on a bending stem. The leaf under the bell is the same leaf, and the smell is not there."
+    location "The Long Gill"
+    occasion "forage"
+    flavour "appetite"
+    condition "inspired-appetite"
+    hours 6 11
+    days 0 65535
+    notice 450
+}
+
+moment "The oak with the bright bough" {
+    title "The oak with the bright bough"
+    describe "Among the thicket poles stands one standard oak whose lowest bough is clean of leaf and shines with silk when the light comes through. The ground under the bough is bare, and a feather lies on it."
+    location "The Gill Round"
+    occasion "walk"
+    flavour "craft"
+    condition "inspired-craft"
+    hours 7 18
+    days 0 65535
+    notice 450
+}
+
+moment "Roads that ring" {
+    title "Roads that ring"
+    describe "Every road in the town is metalled with clinker, grey-green plates that ring under a boot and under a wheel like crockery being set down. A carter's team goes up the Forge Road in a chime that the houses give back from their tiles."
+    location "Hammerpond"
+    occasion "walk"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 7 18
+    days 0 65535
+    notice 350
+}
+
+moment "After the tilt hammers stop" {
+    title "After the tilt hammers stop"
+    describe "When the water is shut off from the Forge Pond the hammers stop in the middle of a blow, and the whole street hears what was under them all day: the bellows, still drawing and letting out their breath through the ground. The cups on the tables of the Tilt stop walking toward the wall."
+    location "Hammerpond"
+    occasion "evening"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 17 21
+    days 0 65535
+    notice 400
+}
+
+moment "A sack tallied at the Measure" {
+    title "A sack tallied at the Measure"
+    describe "A burner tips a sack of charcoal into the Measure, the hopper of ash planks hooped with iron, and the tally-cutter notches the stick when the black rises level with the hoop. The tally buys the Green's grain from the town grocer, and the burner takes his half of the stick home."
+    location "Burners' Green"
+    occasion "walk"
+    flavour "craft"
+    condition "inspired-craft"
+    hours 7 17
+    days 0 65535
+    notice 400
+}
+
+moment "Splints over the door" {
+    title "Splints over the door"
+    describe "Above the door of a cottage on the Green the burnt ends of splints are nailed in a row, black at the tip and pale at the shaft, a new one beside the last. The lintel of the next cottage has three, and the one beyond it is bare to the wood."
+    location "Burners' Green"
+    occasion "walk"
+    flavour "resolve"
+    condition "inspired-resolve"
+    hours 7 19
+    days 21 65535
+    notice 400
+}
+
+moment "Sorrel on a pitstead" {
+    title "Sorrel on a pitstead"
+    describe "On the black soft disc where a clamp has stood, twelve paces across, nothing roots for a year or two but the willowherb at its rim and a sour green leaf in the soot, and the soot comes off on a knee. The leaf bites the tongue clean."
+    location "The Gill Round"
+    occasion "forage"
+    flavour "appetite"
+    condition "inspired-appetite"
+    hours 6 19
+    days 0 65535
+    notice 450
+    keepsake "Pitstead soot"
+}
+
+item "Pitstead soot" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+moment "The one eye that draws" {
+    title "The one eye that draws"
+    describe "Round the wall of the Bosh the eyes of the tuyeres stand at the height of a man, all but one stopped with clay. A flame held to the ring leans away from the walker and into the open eye, and the draught goes on up the stack with a note like a long breath."
+    location "The Bosh"
+    occasion "walk"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 0 23
+    days 0 65535
+    notice 400
+}
+
+moment "Paired ruts" {
+    title "Paired ruts"
+    describe "Three lanes of ruts cross the planking toward the throat. In the two that end against a wall the rut is single, shallow and narrow as a handcart's, and in the third the ruts run in pairs a barrow's width apart, worn smooth and deep into the oak."
+    location "The Charging Floor"
+    occasion "walk"
+    flavour "craft"
+    condition "inspired-craft"
+    hours 0 23
+    days 0 65535
+    notice 450
+}
+
+moment "Red on the treads" {
+    title "Red on the treads"
+    describe "In the top flights the treads are slabs banded grey and red, and the dust of them rubs off on a hand as red as brick. Ochre runs down the wall in long stains from a joint in the stonework where something seeps, and it is cold."
+    location "The Charging Floor"
+    occasion "vista"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 0 23
+    days 0 65535
+    notice 350
+}
+
+moment "Glaze and soft sand" {
+    title "Glaze and soft sand"
+    describe "In the arches off the yard the sand along the long channel is soft and pale, raked smooth, and in one it is fused to a black glaze as hard as a plate, with the marks of the troughs either side. A boot on the glaze rings, and on the sand it does not."
+    location "The Cast House"
+    occasion "walk"
+    flavour "craft"
+    condition "inspired-craft"
+    hours 0 23
+    days 0 65535
+    notice 450
+}
+
+moment "A wedge of sun in the cut round" {
+    title "A wedge of sun in the cut round"
+    describe "The round that was cut this year lets the sun down onto the stools in a hard yellow wedge, and bare clay and bracken lie in it bright as brass. The fenced edge of the round stands in shade, and a fawn is lying in the line where the light stops."
+    location "The Mine Round"
+    occasion "walk"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 8 15
+    days 0 65535
+    notice 400
+    weather "clear"
+}
+
+moment "Three ponds, three colours" {
+    title "Three ponds, three colours"
+    describe "The Hammer Pond is rust brown, the Forge Pond below it the colour of strong tea, and the Spill Pond warm and red again, each one a settling pan for the one before. A line let down from the bay sinks into the brown and comes up into the next water the colour of the first."
+    location "Hammerpond"
+    occasion "fish"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 6 11
+    days 0 65535
+    notice 400
+}

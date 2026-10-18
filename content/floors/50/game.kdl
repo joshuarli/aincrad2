@@ -1,0 +1,30 @@
+pack "world"
+
+game "Garden Hare" {
+    location "The Bund"
+    meat "Field Hare"
+    stock 12
+    regrow 3
+    wariness 150
+    hide 1
+}
+
+game "Wall Partridge" {
+    location "The Bund"
+    meat "Game Bird"
+    stock 9
+    regrow 2
+    wariness 230
+    season "autumn"
+    season "winter"
+}
+
+game "Sluice Pig" {
+    location "The Bund"
+    meat "Wild Pork"
+    stock 6
+    regrow 1
+    wariness 430
+    hide 3
+    bone 2
+}

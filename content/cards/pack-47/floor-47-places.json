@@ -78,7 +78,9 @@
         }
       ],
       "encounters_per_hour": 2,
-      "chests": [],
+      "chests": [
+        "the-pith-scale-tread-box"
+      ],
       "holds": "The way on is the passage where blue-black scale lies glittering in the angles of the treads, and the rest hold none."
     },
     {
@@ -118,7 +120,9 @@
         }
       ],
       "encounters_per_hour": 2,
-      "chests": [],
+      "chests": [
+        "the-stem-crown-petal-cache"
+      ],
       "holds": "The way on is the way the draught blows, toward the gap in the roof where the stair goes on."
     },
     {

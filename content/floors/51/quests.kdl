@@ -1,0 +1,8 @@
+pack "world"
+
+quest "The Smith's Lensed Maul" {
+    location "Hammerpond"
+    needs "Heap Mother's Glass Lens"
+    quantity 1
+    reward "Glass-Lensed Maul"
+}
