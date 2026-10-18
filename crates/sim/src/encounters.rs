@@ -88,6 +88,17 @@ mod tests {
     }
 
     #[test]
+    fn retained_encounter_admission_seals_each_crossed_fame_day() {
+        let mut world=live_world(1);world.move_clock(SimTime(359));hunt(&mut world,PlayerId(0));
+        world.live_episodes[0].encounters[0].at=SimTime(360).into();
+        assert_eq!(world.advance_encounters_through(SimTime(360).into(),1).unwrap(),1);
+        assert_eq!(world.time,SimTime(360));
+        assert_eq!(world.fame_series(PlayerId(0)),&[crate::state::FameDay {day:0,fame:0},crate::state::FameDay {day:1,fame:0}]);
+        let restored=World::restore(&world.content,&world.battle,&world.snapshot()).unwrap();
+        assert_eq!(restored.hash(),world.hash());
+    }
+
+    #[test]
     fn retained_snapshot_decoder_matches_full_pack_verification_each_occurrence() {
         let mut cached=live_world(1);hunt(&mut cached,PlayerId(0));
         let mut verified=cached.clone();
@@ -599,7 +610,7 @@ impl World {
             let Some(next)=self.next_encounter_instant() else {break;};
             if next>horizon {break;}
             let active=self.active_encounters.iter().enumerate().filter(|(_,encounter)|!encounter.settled||encounter.owner.world().is_none()).map(|(at,encounter)|(self.encounter_due(encounter),encounter.id,at)).filter(|(instant,_,_)|*instant==next).min();
-            self.time=next.minute;
+            self.move_clock(next.minute);
             if let Some((_,_,at))=active {
                 #[cfg(feature = "memory-audit")] crate::memory::capture(self);
                 let mut encounter=self.active_encounters.remove(at);
