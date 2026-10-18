@@ -1,0 +1,1073 @@
+world {
+    material "Pale Weed Root" {
+        stock "fibre"
+        worth 120
+    }
+
+    material "Red Pitcher Lid" {
+        stock "fibre"
+        worth 122
+    }
+
+    material "Maze Spider Silk" {
+        stock "fibre"
+        worth 124
+    }
+
+    material "Black Pool Silk" {
+        stock "fibre"
+        worth 126
+    }
+
+    material "Roll Frog Bladder" {
+        stock "hide"
+        worth 128
+    }
+
+    material "Black Film Scrap" {
+        stock "hide"
+        worth 130
+    }
+
+    material "Pale Cairn Stone" {
+        stock "bone"
+        worth 132
+    }
+
+    material "Pod Spine" {
+        stock "bone"
+        worth 134
+    }
+
+    material "Spiral Hair Tuft" {
+        stock "fibre"
+        worth 200
+    }
+
+    material "Red Vein Strip" {
+        stock "fibre"
+        worth 216
+    }
+
+    material "Maze Spider Fang" {
+        stock "bone"
+        worth 232
+    }
+
+    material "Water Spider Fang" {
+        stock "bone"
+        worth 248
+    }
+
+    material "Frog Rolling-Bone" {
+        stock "bone"
+        worth 264
+    }
+
+    material "Skin Rim Gum" {
+        stock "hide"
+        worth 280
+    }
+
+    material "Cement Cake" {
+        stock "bone"
+        worth 296
+    }
+
+    material "Pod Husk Plate" {
+        stock "fibre"
+        worth 312
+    }
+
+    item "Heath Pole" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "staff"
+        attack 102
+        per-plus 4
+        max-plus 6
+        durability 358
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Glass-Chip Knife" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "knife"
+        attack 102
+        per-plus 4
+        max-plus 6
+        durability 352
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Pouch Sling" {
+        rarity "uncommon"
+        kind "weapon"
+        weapon-type "sling"
+        attack 106
+        per-plus 4
+        max-plus 9
+        durability 372
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Heath Mallet" {
+        rarity "uncommon"
+        kind "weapon"
+        weapon-type "hammer"
+        attack 106
+        per-plus 4
+        max-plus 9
+        durability 372
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Heath Billhook" {
+        rarity "uncommon"
+        kind "weapon"
+        weapon-type "billhook"
+        attack 106
+        per-plus 4
+        max-plus 9
+        durability 372
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Feather-Quilted Coat" {
+        rarity "common"
+        kind "armor"
+        armor-slot "torso"
+        defense 22
+        durability 420
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Feather Hood" {
+        rarity "common"
+        kind "armor"
+        armor-slot "head"
+        defense 12
+        durability 380
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Hide-Faced Cuffs" {
+        rarity "uncommon"
+        kind "armor"
+        armor-slot "arms"
+        defense 20
+        durability 410
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Heath Hoop Round" {
+        rarity "uncommon"
+        kind "armor"
+        armor-slot "shield"
+        defense 24
+        durability 400
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Corkscrew Hair-Root" {
+        from how="drop" id="Corkscrew Weed"
+        harvest part="roots" state="broken"
+        chance 300
+    }
+
+    key "Lure Pitcher's Wet Lip" {
+        from how="drop" id="Lure Pitcher"
+        harvest part="bulb" state="broken"
+        chance 300
+    }
+
+    key "Maze Spider's Anchor Line" {
+        from how="drop" id="Maze Spider"
+        harvest part="spinnerets" state="broken"
+        chance 300
+    }
+
+    key "Water Spider's Air Bell" {
+        from how="drop" id="Water Spider"
+        harvest part="abdomen" state="broken"
+        chance 300
+    }
+
+    key "Roll Frog's Black Skin" {
+        from how="drop" id="Roll Frog"
+        harvest part="left-flank" state="broken"
+        chance 300
+    }
+
+    key "Tarn Skin's Rim Flake" {
+        from how="drop" id="Tarn Skin"
+        harvest part="pseudopods" state="broken"
+        chance 300
+    }
+
+    key "Cairn Thing's Grey Cement" {
+        from how="drop" id="Cairn Thing"
+        harvest part="front-plate" state="broken"
+        chance 300
+    }
+
+    key "Spine Pod's Spent Husk" {
+        from how="drop" id="Spine Pod"
+        harvest part="cap" state="broken"
+        chance 300
+    }
+
+    key "Great Cairn's Pale Hide" {
+        from how="boss-part" id="The Great Cairn"
+        harvest part="foot" state="broken"
+        chance 1000
+    }
+
+    key "Diving Matron's Lamp Bell" {
+        from how="boss-part" id="The Diving Matron"
+        harvest part="abdomen" state="broken"
+        chance 1000
+    }
+
+    item "Climbing Chub's Wet Scale" {
+        rarity "epic"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Climbing Chub's Wet Scale" {
+        from how="fish" id="The Brink Pool"
+        chance 1000
+    }
+
+    item "Cord Eel's Fork Knot" {
+        rarity "epic"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Cord Eel's Fork Knot" {
+        from how="fish" id="The Joints"
+        chance 1000
+    }
+
+    item "Cupped Tread Chip" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Cupped Tread Chip" {
+        from how="chest" id="weeping-flight-cupped-tread-box"
+        chance 1000
+    }
+
+    item "Shaken Sack Spine" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Shaken Sack Spine" {
+        from how="chest" id="spine-flight-shaken-sack-box"
+        chance 1000
+    }
+
+    item "Flour Tread Stone" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Flour Tread Stone" {
+        from how="chest" id="cloud-chimney-flour-tread-box"
+        chance 1000
+    }
+
+    item "Marking Heath Peg" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Marking Heath Peg" {
+        from how="quest" id="pegs-for-the-cut-pitchers"
+        chance 1000
+    }
+
+    recipe "shape-heath-haft" {
+        craft "carpentry"
+        station "bench"
+        tier "uncommon"
+        makes-part "haft" qty=1
+        difficulty 640
+        minutes 50
+        fuel "wood" 189
+        part "fittings" 1
+        in-book "Heath and Peg"
+    }
+
+    recipe "fit-guide-fittings" {
+        craft "smithing"
+        station "forge"
+        tier "uncommon"
+        makes-part "fittings" qty=1
+        difficulty 640
+        minutes 60
+        fuel "metal" 283
+        in-book "Hook and Glass"
+    }
+
+    recipe "make-heath-pole" {
+        craft "carpentry"
+        station "bench"
+        tier "common"
+        makes "Heath Pole" qty=1
+        difficulty 460
+        minutes 110
+        fuel "wood" 649
+        fuel "hide" 107
+        part "haft" 1
+        part "grip" 1
+        in-book "Heath and Peg"
+    }
+
+    recipe "make-glass-chip-knife" {
+        craft "carpentry"
+        station "bench"
+        tier "common"
+        makes "Glass-Chip Knife" qty=1
+        difficulty 460
+        minutes 110
+        fuel "bone" 640
+        fuel "fibre" 107
+        part "grip" 1
+        in-book "Heath and Peg"
+    }
+
+    recipe "make-pouch-sling" {
+        craft "carpentry"
+        station "bench"
+        tier "uncommon"
+        makes "Pouch Sling" qty=1
+        difficulty 640
+        minutes 160
+        fuel "fibre" 614
+        fuel "bone" 214
+        part "fittings" 1
+        in-book "Heath and Peg"
+    }
+
+    recipe "make-heath-mallet" {
+        craft "smithing"
+        station "forge"
+        tier "uncommon"
+        makes "Heath Mallet" qty=1
+        difficulty 640
+        minutes 160
+        fuel "metal" 760
+        fuel "bone" 214
+        part "grip" 1
+        in-book "Hook and Glass"
+    }
+
+    recipe "make-heath-billhook" {
+        craft "smithing"
+        station "forge"
+        tier "uncommon"
+        makes "Heath Billhook" qty=1
+        difficulty 640
+        minutes 160
+        fuel "metal" 760
+        fuel "bone" 214
+        part "grip" 1
+        in-book "Hook and Glass"
+    }
+
+    recipe "make-feather-quilted-coat" {
+        craft "tailoring"
+        station "curing-rack"
+        tier "common"
+        makes "Feather-Quilted Coat" qty=1
+        difficulty 460
+        minutes 110
+        fuel "fibre" 740
+        fuel "hide" 120
+        part "fittings" 1
+        in-book "Feather and Steep"
+    }
+
+    recipe "make-feather-hood" {
+        craft "tailoring"
+        station "loom"
+        tier "common"
+        makes "Feather Hood" qty=1
+        difficulty 460
+        minutes 110
+        fuel "fibre" 440
+        fuel "hide" 120
+        in-book "Feather and Steep"
+    }
+
+    recipe "make-hide-faced-cuffs" {
+        craft "tailoring"
+        station "loom"
+        tier "uncommon"
+        makes "Hide-Faced Cuffs" qty=1
+        difficulty 640
+        minutes 160
+        fuel "hide" 700
+        fuel "fibre" 260
+        part "fittings" 1
+        in-book "Feather and Steep"
+    }
+
+    recipe "make-heath-hoop-round" {
+        craft "tailoring"
+        station "loom"
+        tier "uncommon"
+        makes "Heath Hoop Round" qty=1
+        difficulty 640
+        minutes 160
+        fuel "fibre" 700
+        fuel "bone" 260
+        part "fittings" 1
+        in-book "Feather and Steep"
+    }
+
+    item "Heath Trestle Table" {
+        rarity "uncommon"
+        kind "furnishing"
+        buy-price 0
+        sell-price 0
+    }
+
+    furnishing "Heath Trestle Table" {
+        kind "table"
+        comfort 2
+    }
+
+    recipe "make-heath-trestle-table" {
+        craft "carpentry"
+        station "bench"
+        tier "uncommon"
+        makes "Heath Trestle Table" qty=1
+        difficulty 640
+        minutes 160
+        fuel "wood" 823
+        fuel "fibre" 118
+        part "fittings" 1
+        in-book "Heath and Peg"
+    }
+
+    item "Wedge Oil Lamp" {
+        rarity "uncommon"
+        kind "furnishing"
+        buy-price 0
+        sell-price 0
+    }
+
+    furnishing "Wedge Oil Lamp" {
+        kind "lamp"
+        comfort 1
+    }
+
+    recipe "make-wedge-oil-lamp" {
+        craft "smithing"
+        station "forge"
+        tier "uncommon"
+        makes "Wedge Oil Lamp" qty=1
+        difficulty 640
+        minutes 160
+        fuel "metal" 823
+        fuel "bone" 118
+        part "fittings" 1
+        in-book "Hook and Glass"
+    }
+
+    item "Black Cup Shelf" {
+        rarity "rare"
+        kind "furnishing"
+        buy-price 0
+        sell-price 0
+    }
+
+    furnishing "Black Cup Shelf" {
+        kind "shelf"
+        comfort 2
+    }
+
+    recipe "make-black-cup-shelf" {
+        craft "carpentry"
+        station "bench"
+        tier "rare"
+        makes "Black Cup Shelf" qty=1
+        difficulty 840
+        minutes 270
+        fuel "wood" 972
+        fuel "fibre" 162
+        part "fittings" 1
+        key "Cupped Tread Chip" 1
+        in-book "Root and Line"
+    }
+
+    item "Spine-Peg Lamp-Stand" {
+        rarity "rare"
+        kind "furnishing"
+        buy-price 0
+        sell-price 0
+    }
+
+    furnishing "Spine-Peg Lamp-Stand" {
+        kind "lamp"
+        comfort 2
+    }
+
+    recipe "make-spine-peg-lamp-stand" {
+        craft "smithing"
+        station "forge"
+        tier "rare"
+        makes "Spine-Peg Lamp-Stand" qty=1
+        difficulty 840
+        minutes 270
+        fuel "metal" 972
+        fuel "bone" 162
+        part "fittings" 1
+        key "Shaken Sack Spine" 1
+        in-book "Cement and Husk"
+    }
+
+    item "Cord Peg Rack" {
+        rarity "rare"
+        kind "furnishing"
+        buy-price 0
+        sell-price 0
+    }
+
+    furnishing "Cord Peg Rack" {
+        kind "mantel-piece"
+        comfort 2
+    }
+
+    recipe "make-cord-peg-rack" {
+        craft "carpentry"
+        station "bench"
+        tier "rare"
+        makes "Cord Peg Rack" qty=1
+        difficulty 840
+        minutes 270
+        fuel "wood" 972
+        fuel "fibre" 162
+        part "fittings" 1
+        key "Marking Heath Peg" 1
+        in-book "Root and Line"
+    }
+
+    item "Pool Line Rod" {
+        rarity "uncommon"
+        kind "tool"
+        buy-price 0
+        sell-price 0
+    }
+
+    tool "Pool Line Rod" {
+        kind "rod"
+        grade-shift 0
+    }
+
+    recipe "make-pool-line-rod" {
+        craft "carpentry"
+        station "bench"
+        tier "uncommon"
+        makes "Pool Line Rod" qty=1
+        difficulty 640
+        minutes 160
+        fuel "wood" 614
+        fuel "fibre" 142
+        part "fittings" 1
+        in-book "Heath and Peg"
+    }
+
+    item "Cloud-Fall Rod" {
+        rarity "rare"
+        kind "tool"
+        buy-price 0
+        sell-price 0
+    }
+
+    tool "Cloud-Fall Rod" {
+        kind "rod"
+        grade-shift 2
+        opens "The Cord Eel"
+        opens "The Climbing Chub"
+    }
+
+    recipe "make-cloud-fall-rod" {
+        craft "carpentry"
+        station "bench"
+        tier "rare"
+        makes "Cloud-Fall Rod" qty=1
+        difficulty 840
+        minutes 270
+        fuel "wood" 992
+        fuel "fibre" 142
+        part "fittings" 1
+        key "Flour Tread Stone" 1
+        in-book "Root and Line"
+    }
+
+    item "Grey-Cement Mace" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "mace"
+        attack 110
+        per-plus 4
+        max-plus 26
+        durability 360
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-grey-cement-mace" {
+        craft "smithing"
+        station "forge"
+        tier "rare"
+        makes "Grey-Cement Mace" qty=1
+        difficulty 840
+        minutes 270
+        fuel "metal" 919
+        fuel "bone" 215
+        part "grip" 1
+        key "Cairn Thing's Grey Cement" 1
+        in-book "Cement and Husk"
+    }
+
+    item "Spent-Husk Pick" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "war-pick"
+        attack 110
+        per-plus 4
+        max-plus 26
+        durability 360
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-spent-husk-pick" {
+        craft "smithing"
+        station "forge"
+        tier "rare"
+        makes "Spent-Husk Pick" qty=1
+        difficulty 840
+        minutes 270
+        fuel "metal" 919
+        fuel "bone" 215
+        part "grip" 1
+        key "Spine Pod's Spent Husk" 1
+        in-book "Cement and Husk"
+    }
+
+    item "Hide-Bound Flail" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "flail"
+        attack 110
+        per-plus 4
+        max-plus 26
+        durability 360
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-hide-bound-flail" {
+        craft "smithing"
+        station "forge"
+        tier "rare"
+        makes "Hide-Bound Flail" qty=1
+        difficulty 840
+        minutes 270
+        fuel "metal" 919
+        fuel "bone" 215
+        part "grip" 1
+        key "Great Cairn's Pale Hide" 1
+        in-book "Cement and Husk"
+    }
+
+    item "Root-Cord Sling" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "sling"
+        attack 110
+        per-plus 4
+        max-plus 26
+        durability 360
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-root-cord-sling" {
+        craft "carpentry"
+        station "bench"
+        tier "rare"
+        makes "Root-Cord Sling" qty=1
+        difficulty 840
+        minutes 270
+        fuel "fibre" 919
+        fuel "bone" 215
+        part "fittings" 1
+        key "Corkscrew Hair-Root" 1
+        in-book "Root and Line"
+    }
+
+    item "Anchor-Line Bow" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "bow"
+        attack 110
+        per-plus 4
+        max-plus 26
+        durability 360
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-anchor-line-bow" {
+        craft "carpentry"
+        station "bench"
+        tier "rare"
+        makes "Anchor-Line Bow" qty=1
+        difficulty 840
+        minutes 270
+        fuel "wood" 919
+        fuel "bone" 215
+        part "fittings" 1
+        key "Maze Spider's Anchor Line" 1
+        in-book "Root and Line"
+    }
+
+    item "Pitcher-Lip Round" {
+        rarity "rare"
+        kind "armor"
+        armor-slot "shield"
+        defense 30
+        durability 400
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-pitcher-lip-round" {
+        craft "tailoring"
+        station "loom"
+        tier "rare"
+        makes "Pitcher-Lip Round" qty=1
+        difficulty 840
+        minutes 270
+        fuel "hide" 1411
+        fuel "fibre" 353
+        part "fittings" 1
+        key "Lure Pitcher's Wet Lip" 1
+        in-book "Bell and Skin"
+    }
+
+    item "Air-Bell Hood" {
+        rarity "rare"
+        kind "armor"
+        armor-slot "head"
+        defense 30
+        durability 400
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-air-bell-hood" {
+        craft "tailoring"
+        station "loom"
+        tier "rare"
+        makes "Air-Bell Hood" qty=1
+        difficulty 840
+        minutes 270
+        fuel "fibre" 1411
+        fuel "hide" 353
+        part "fittings" 1
+        key "Water Spider's Air Bell" 1
+        in-book "Bell and Skin"
+    }
+
+    item "Rim-Flake Gaiters" {
+        rarity "rare"
+        kind "armor"
+        armor-slot "legs"
+        defense 30
+        durability 420
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-rim-flake-gaiters" {
+        craft "tailoring"
+        station "curing-rack"
+        tier "rare"
+        makes "Rim-Flake Gaiters" qty=1
+        difficulty 840
+        minutes 270
+        fuel "hide" 1411
+        fuel "fibre" 353
+        part "fittings" 1
+        key "Tarn Skin's Rim Flake" 1
+        in-book "Bell and Skin"
+    }
+
+    item "Black-Skin Cuffs" {
+        rarity "rare"
+        kind "armor"
+        armor-slot "arms"
+        defense 30
+        durability 410
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-black-skin-cuffs" {
+        craft "tailoring"
+        station "loom"
+        tier "rare"
+        makes "Black-Skin Cuffs" qty=1
+        difficulty 840
+        minutes 270
+        fuel "hide" 1411
+        fuel "fibre" 353
+        part "fittings" 1
+        key "Roll Frog's Black Skin" 1
+        in-book "Bell and Skin"
+    }
+
+    item "Wet-Scale Jerkin" {
+        rarity "rare"
+        kind "armor"
+        armor-slot "torso"
+        defense 34
+        durability 440
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-wet-scale-jerkin" {
+        craft "tailoring"
+        station "curing-rack"
+        tier "rare"
+        makes "Wet-Scale Jerkin" qty=1
+        difficulty 840
+        minutes 270
+        fuel "hide" 1411
+        fuel "fibre" 353
+        part "fittings" 1
+        key "Climbing Chub's Wet Scale" 1
+        in-book "Bell and Skin"
+    }
+
+    item "Lamp-Bell Hook Staff" {
+        rarity "epic"
+        kind "weapon"
+        weapon-type "staff"
+        attack 118
+        per-plus 4
+        max-plus 28
+        durability 380
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-lamp-bell-hook-staff" {
+        craft "carpentry"
+        station "bench"
+        tier "epic"
+        makes "Lamp-Bell Hook Staff" qty=1
+        difficulty 950
+        minutes 480
+        fuel "wood" 1296
+        fuel "bone" 215
+        part "grip" 1
+        key "Diving Matron's Lamp Bell" 1
+        key "Cord Eel's Fork Knot" 1
+        in-book "Knot and Bell"
+    }
+}
+
+battle {
+    equipment "heath-pole" slot="main-hand" integrity=358 encumbrance=6 tags="able-to-parry" mirrors-item="Heath Pole" {
+        weapon family="staff" power=31 channel="blunt" penetration=60 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=2
+    }
+    equipment "glass-chip-knife" slot="main-hand" integrity=352 encumbrance=2 tags="able-to-parry" mirrors-item="Glass-Chip Knife" {
+        weapon family="knife" power=31 channel="pierce" penetration=170 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=4
+    }
+    equipment "pouch-sling" slot="main-hand" integrity=372 encumbrance=2 tags="able-to-parry" mirrors-item="Pouch Sling" {
+        weapon family="sling" power=31 channel="blunt" penetration=110 reach=1 hands=1 block=5
+        modifier stat="accuracy" kind="flat" amount=3
+    }
+    equipment "heath-mallet" slot="main-hand" integrity=372 encumbrance=6 tags="able-to-parry" mirrors-item="Heath Mallet" {
+        weapon family="hammer" power=32 channel="blunt" penetration=120 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=0
+    }
+    equipment "heath-billhook" slot="main-hand" integrity=372 encumbrance=5 tags="able-to-parry" mirrors-item="Heath Billhook" {
+        weapon family="billhook" power=33 channel="slash" penetration=150 reach=0 hands=1 block=4
+        modifier stat="accuracy" kind="flat" amount=1
+    }
+    equipment "feather-quilted-coat" slot="torso" integrity=420 encumbrance=6 mirrors-item="Feather-Quilted Coat" {
+        armor layer=1 {
+            covers "torso" 640
+            covers "arm" 300
+            protection "slash" 6
+            protection "pierce" 5
+            protection "blunt" 5
+        }
+    }
+    equipment "feather-hood" slot="head" integrity=380 encumbrance=3 mirrors-item="Feather Hood" {
+        armor layer=1 {
+            covers "head" 800
+            protection "slash" 4
+            protection "pierce" 3
+            protection "blunt" 5
+        }
+    }
+    equipment "hide-faced-cuffs" slot="arms" integrity=410 encumbrance=4 mirrors-item="Hide-Faced Cuffs" {
+        armor layer=1 {
+            covers "arm" 780
+            protection "slash" 6
+            protection "pierce" 5
+            protection "blunt" 6
+        }
+    }
+    equipment "heath-hoop-round" slot="off-hand" integrity=400 encumbrance=5 mirrors-item="Heath Hoop Round" {
+        armor layer=2 {
+            covers "arm" 400
+            covers "torso" 300
+            protection "slash" 6
+            protection "pierce" 5
+            protection "blunt" 6
+        }
+    }
+
+    equipment "grey-cement-mace" slot="main-hand" integrity=360 encumbrance=7 tags="able-to-parry" mirrors-item="Grey-Cement Mace" {
+        weapon family="mace" power=34 channel="blunt" penetration=190 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=1
+    }
+
+    equipment "spent-husk-pick" slot="main-hand" integrity=360 encumbrance=8 tags="able-to-parry" mirrors-item="Spent-Husk Pick" {
+        weapon family="war-pick" power=34 channel="pierce" penetration=340 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=2
+    }
+
+    equipment "hide-bound-flail" slot="main-hand" integrity=360 encumbrance=8 tags="able-to-parry" mirrors-item="Hide-Bound Flail" {
+        weapon family="flail" power=34 channel="blunt" penetration=200 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=-1
+    }
+
+    equipment "root-cord-sling" slot="main-hand" integrity=360 encumbrance=2 tags="able-to-parry" mirrors-item="Root-Cord Sling" {
+        weapon family="sling" power=34 channel="blunt" penetration=150 reach=1 hands=1 block=5
+        modifier stat="accuracy" kind="flat" amount=4
+    }
+
+    equipment "anchor-line-bow" slot="main-hand" integrity=360 encumbrance=6 tags="able-to-parry" mirrors-item="Anchor-Line Bow" {
+        weapon family="bow" power=34 channel="pierce" penetration=260 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=2
+    }
+
+    equipment "lamp-bell-hook-staff" slot="main-hand" integrity=380 encumbrance=7 tags="able-to-parry" mirrors-item="Lamp-Bell Hook Staff" {
+        weapon family="staff" power=37 channel="blunt" penetration=140 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=3
+    }
+
+    equipment "pitcher-lip-round" slot="off-hand" integrity=400 encumbrance=5 mirrors-item="Pitcher-Lip Round" {
+        armor layer=2 {
+            covers "arm" 400
+            covers "torso" 300
+            protection "slash" 8
+            protection "pierce" 7
+            protection "blunt" 8
+            protection "fire" 1
+        }
+    }
+
+    equipment "air-bell-hood" slot="head" integrity=400 encumbrance=4 mirrors-item="Air-Bell Hood" {
+        armor layer=2 {
+            covers "head" 840
+            protection "slash" 8
+            protection "pierce" 7
+            protection "blunt" 8
+            protection "fire" 1
+        }
+    }
+
+    equipment "rim-flake-gaiters" slot="legs" integrity=420 encumbrance=6 mirrors-item="Rim-Flake Gaiters" {
+        armor layer=2 {
+            covers "leg" 840
+            protection "slash" 8
+            protection "pierce" 8
+            protection "blunt" 9
+            protection "fire" 1
+        }
+    }
+
+    equipment "black-skin-cuffs" slot="arms" integrity=410 encumbrance=5 mirrors-item="Black-Skin Cuffs" {
+        armor layer=2 {
+            covers "arm" 820
+            protection "slash" 8
+            protection "pierce" 8
+            protection "blunt" 8
+            protection "fire" 1
+        }
+    }
+
+    equipment "wet-scale-jerkin" slot="torso" integrity=440 encumbrance=8 mirrors-item="Wet-Scale Jerkin" {
+        armor layer=1 {
+            covers "torso" 574
+            covers "arm" 328
+            protection "slash" 9
+            protection "pierce" 8
+            protection "blunt" 10
+            protection "fire" 1
+        }
+    }
+}
+
+text {
+    term "equipment" "heath-pole" "Heath Pole"
+    term "equipment" "glass-chip-knife" "Glass-Chip Knife"
+    term "equipment" "pouch-sling" "Pouch Sling"
+    term "equipment" "heath-mallet" "Heath Mallet"
+    term "equipment" "heath-billhook" "Heath Billhook"
+    term "equipment" "feather-quilted-coat" "Feather-Quilted Coat"
+    term "equipment" "feather-hood" "Feather Hood"
+    term "equipment" "hide-faced-cuffs" "Hide-Faced Cuffs"
+    term "equipment" "heath-hoop-round" "Heath Hoop Round"
+    term "equipment" "grey-cement-mace" "Grey-Cement Mace"
+    term "equipment" "spent-husk-pick" "Spent-Husk Pick"
+    term "equipment" "hide-bound-flail" "Hide-Bound Flail"
+    term "equipment" "root-cord-sling" "Root-Cord Sling"
+    term "equipment" "anchor-line-bow" "Anchor-Line Bow"
+    term "equipment" "lamp-bell-hook-staff" "Lamp-Bell Hook Staff"
+    term "equipment" "pitcher-lip-round" "Pitcher-Lip Round"
+    term "equipment" "air-bell-hood" "Air-Bell Hood"
+    term "equipment" "rim-flake-gaiters" "Rim-Flake Gaiters"
+    term "equipment" "black-skin-cuffs" "Black-Skin Cuffs"
+    term "equipment" "wet-scale-jerkin" "Wet-Scale Jerkin"
+}

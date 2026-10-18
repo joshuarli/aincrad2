@@ -1,0 +1,140 @@
+pack "world"
+
+trap "sugar-crust-over-a-joint" {
+    location "The Gate Slots"
+    kind "pit"
+    difficulty 450
+    describe "A stretch of white sand in a slot whose crust breaks like sugar over one of the cracks that run under the north walls, a hand wide and deep, so that a boot goes through to the shin and the sand pours in after it. The sand beside it holds a print only a little while, like all the rest."
+}
+
+trap "algae-slick-lip" {
+    location "The Dry Shelves"
+    kind "pit"
+    difficulty 500
+    describe "The edge of a bench where the black algae has taken the wet and made the rock as slick as soap, above a slot three men deep. The bare rock on either side rings under a heel and this strip answers with nothing."
+}
+
+trap "soft-pool-lip" {
+    location "The Black Pools"
+    kind "snare"
+    difficulty 550
+    describe "The lip of a pool where the sedge has rotted into a mat that holds a man's weight at its edge and none at its middle, over black water that shows nothing below the first hand. It lies within three paces of the stepping stones and looks like the sedge on either side."
+}
+
+trap "wool-covered-fissure" {
+    location "The Needle Slots"
+    kind "pit"
+    difficulty 600
+    describe "A fissure across the floor of a slot, narrow enough to be stepped over by anyone who sees it, with the cloud lying on the walls like wool and a man able to see six paces. It lies between two forks, and a party that is counting its turns is not looking at its feet."
+}
+
+trap "flat-tread-sluice" {
+    location "Weeping Flight"
+    kind "snare"
+    difficulty 650
+    describe "A flight whose treads are flat and shed the water, set where the true flight turns, and slick with the gutter's cloud to the ankle. A boot set on a flat tread slides to the wall and the foot is caught in the drain at its foot."
+}
+
+trap "spine-drifted-gap" {
+    location "Spine Flight"
+    kind "snare"
+    difficulty 700
+    describe "A tread cracked through and drifted over with the pale spines of the floor above, lying thick in the corners as in a loft where a sack has been shaken out. A boot that lands in the drift goes down through the crack with the spines standing round its leg."
+}
+
+trap "cloud-fall-on-the-treads" {
+    location "Cloud Chimney"
+    kind "gas"
+    difficulty 750
+    describe "A bank of the cold white cloud that pours down the inside of the Needle's head and lies on the treads like flour, thicker in one turn of the flight than in the rest, where it fills the throat and takes the breath of whoever breaks its crest."
+}
+
+hidden-room "glass-hollow" {
+    location "The Dry Shelves"
+    difficulty 1250
+    describe "A dry chamber the size of the Wedge House, reached through a squeeze under the south edge of the benches that a man passes sideways, floored and walled with clear quartz points as long as an arm. The cloud does not come here and the frogs do not sit; the dead of Kamarai lie on their backs with their cords, the free end at the head."
+    rest
+}
+
+hidden-room "end-cairn-lee" {
+    location "The Needle Slots"
+    difficulty 1300
+    describe "A hollow behind the waist-high guide's cairn at the end of the path, eighty paces short of the Needle's foot, out of the drip and the draught, where the cloud lies on the walls and nothing moves. No guide has taken a party past it and brought the same number back."
+    quiet
+}
+
+chance-at "The Gate Slots" {
+    happens "wounded-stranger" odds=40
+    happens "collapsed-passage" odds=25
+}
+
+chance-at "The Dry Shelves" {
+    happens "cache" odds=40
+    happens "spring" odds=25
+}
+
+chance-at "The Black Pools" {
+    happens "spring" odds=40
+    happens "wounded-stranger" odds=25
+}
+
+chance-at "The Needle Slots" {
+    happens "met-in-the-dark" odds=40
+    happens "collapsed-passage" odds=30
+}
+
+chance-at "Weeping Flight" {
+    happens "met-in-the-dark" odds=50
+    happens "spring" odds=40
+}
+
+chance-at "Spine Flight" {
+    happens "met-in-the-dark" odds=60
+    happens "collapsed-passage" odds=30
+}
+
+chance-at "Cloud Chimney" {
+    happens "met-in-the-dark" odds=60
+    happens "collapsed-passage" odds=30
+    happens "wounded-stranger" odds=20
+}
+
+chest "gate-slots-cairn-foot-cache" {
+    location "The Gate Slots"
+    describe "A pouch of salted hide pushed into a crevice at the foot of the cairn at the mouth of the first slot, closed with a black cord that has a knot of a left turn in it, left by a guide who laid his hand on the cairn going out and did not come back to it."
+    searching-min 820
+    book "Cement and Husk"
+    col 39100
+}
+
+chest "dry-shelves-old-cairn-box" {
+    location "The Dry Shelves"
+    describe "A box of heath lath lashed with black cord under the lip of the bench at the twentieth fork, where the guides lay a pocket stone going on, tied with a cord end that has been cut at both ends and has never been used for anything else."
+    searching-min 700
+    book "Bell and Skin"
+    col 20500
+}
+
+chest "weeping-flight-cupped-tread-box" {
+    location "Weeping Flight"
+    describe "In the blind recess at the landing where the treads are worn into hollows and each holds a cup of black water, a small box of black wood stands on the sill, wet through and swollen shut, left by whoever climbed the right flight first."
+    searching-min 900
+    key "Cupped Tread Chip"
+    col 57600
+}
+
+chest "spine-flight-shaken-sack-box" {
+    location "Spine Flight"
+    describe "In the corner of a tread where the pale spines lie thickest, a box of grey wood the length of a forearm pegged shut with one of the spines, buried to its lid in the drift and left there by someone who knew which flight was true."
+    searching-min 1000
+    key "Shaken Sack Spine"
+    col 73900
+}
+
+chest "cloud-chimney-flour-tread-box" {
+    location "Cloud Chimney"
+    describe "At the turn of the last flight, where the cloud lies on the treads like flour, a small box of quartz-white stone stands in the angle of the wall and is swept clean by the stream that pours down over it."
+    searching-min 1100
+    key "Flour Tread Stone"
+    col 89900
+}

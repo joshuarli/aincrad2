@@ -1,0 +1,140 @@
+pack "world"
+
+trap "mist-slick-runnel" {
+    location "The Rim Groves"
+    kind "pit"
+    difficulty 450
+    describe "A runnel a hand deep in the limestone under the thickest of the mist, lined with moss and running across the path to a pit the width of a man, its edge hidden in the same moss. The moss on the lip is a shade greener than the moss on the stone round it."
+}
+
+trap "dropped-resin-litter" {
+    location "The Old Groves"
+    kind "snare"
+    difficulty 500
+    describe "A patch of the grove's litter where the resin of a heavy night has dropped in a mat among the dead leaf and set across it, so that a boot put through the leaf is held to the ankle by a cake of red resin. The patch looks like every other bed of leaf, except that it does not rustle."
+}
+
+trap "unwalled-red-pit" {
+    location "The Goat Slopes"
+    kind "pit"
+    difficulty 500
+    describe "A sink in the slope with a floor of red earth, whose wall of limestone has been broken down by the flock and whose mouth has been grown over with a dome of Cushion Thorn grazed to a knot. A walker who steps on the dome goes through it onto the soil three paces down."
+}
+
+trap "slick-spill-stone" {
+    location "The Door Grove"
+    kind "pit"
+    difficulty 550
+    describe "A stone of the courtyard, worn into a dish at its middle by the lowest basin's spill running across it, and filmed green so that a boot set on the dish slides to the edge. Beyond the edge the courtyard drops a man's height to the runnel."
+}
+
+trap "green-wall-lip" {
+    location "The Foot Basin"
+    kind "pit"
+    difficulty 650
+    describe "A length of the basin's lip with its walk eaten back by the green that streaks every bay, so that the stone narrows to the width of a hand over the black water. The streaks run down one drip to a slat above it, and the bay the walk fails under has the longest."
+}
+
+trap "pinned-slat-rattle" {
+    location "The Middle Basin"
+    kind "snare"
+    difficulty 700
+    describe "A slat of a shutter that has slipped on its bronze pin and hangs by one end across the walk at the height of a knee, beaded with mist so that it looks like the others. A foot that finds it is caught between the slat and the wall."
+}
+
+trap "ringing-landing-slab" {
+    location "The Feather Landing"
+    kind "alarm"
+    difficulty 750
+    describe "A slab of the landing that has come loose on its bed and rings against the stone below like a struck pan, in a hollow that returns every sound as three. A fighter who sets a foot on it is heard on every level of the tower."
+}
+
+hidden-room "high-cave-wrapped-dead" {
+    location "The Goat Slopes"
+    difficulty 1250
+    describe "A chamber in the face of the Scarp a rope-climb above the incense ledges, where the tappers' dead lie wrapped in goat-hair, each with a tear in the hand stamped with their own thumb. The stone is dry and the air cold, and a household that has died out has its tile left on the post."
+    quiet
+}
+
+hidden-room "deep-pit-oldest-tree" {
+    location "The Old Groves"
+    difficulty 1300
+    describe "A sink behind the Old Groves with walls too sheer for a goat, and at its foot the oldest tree on the floor, whose crown has grown up level with the rim. No household's stones reach it, the soil under it is red and soft, and each household says it belongs to the next."
+    rest
+}
+
+chance-at "The Rim Groves" {
+    happens "spring" odds=40
+    happens "wounded-stranger" odds=25
+}
+
+chance-at "The Old Groves" {
+    happens "cache" odds=40
+    happens "spring" odds=25
+}
+
+chance-at "The Goat Slopes" {
+    happens "wounded-stranger" odds=40
+    happens "cache" odds=25
+}
+
+chance-at "The Door Grove" {
+    happens "met-in-the-dark" odds=40
+    happens "spring" odds=30
+}
+
+chance-at "The Foot Basin" {
+    happens "met-in-the-dark" odds=50
+    happens "spring" odds=40
+}
+
+chance-at "The Middle Basin" {
+    happens "met-in-the-dark" odds=60
+    happens "collapsed-passage" odds=30
+}
+
+chance-at "The Feather Landing" {
+    happens "met-in-the-dark" odds=60
+    happens "collapsed-passage" odds=30
+    happens "wounded-stranger" odds=20
+}
+
+chest "old-groves-bowl-peg-cache" {
+    location "The Old Groves"
+    describe "A pouch of goat hide boiled in resin until it rings, wedged under a bowl on its peg at the height of two men on the trunk of a tree whose household died out, tied with a cord that has a thumb-print pressed into the knot of red wax."
+    searching-min 820
+    book "Horn and Pad"
+    col 43200
+}
+
+chest "rim-groves-crown-fork-box" {
+    location "The Rim Groves"
+    describe "A box of dead umbrella wood lashed in the first fork of a crown, out of reach of the flock, with a lid pegged down by a peg whose head is smeared with gum, left by a tapper who climbed there to hide it and did not climb down."
+    searching-min 700
+    book "Gum and Quill"
+    col 22600
+}
+
+chest "foot-basin-sweating-bay-box" {
+    location "The Foot Basin"
+    describe "In the bay of the wall that sweats in separate beads, at the foot of the stair behind it, a small box of fired clay with a sliding lid, cold to the hand as a jug, set where the well's cold sweats the stone."
+    searching-min 900
+    key "Sweated Bay Slat"
+    col 63600
+}
+
+chest "middle-basin-feather-box" {
+    location "The Middle Basin"
+    describe "At the foot of the flight where the long feather lies, in the angle of the wall under the first tread, a box of black wood bound with a bronze pin through the hasp, green with damp, that nobody has moved since the feather fell on it."
+    searching-min 1000
+    key "Shutter Bronze Pin"
+    col 81500
+}
+
+chest "feather-landing-wet-flight-box" {
+    location "The Feather Landing"
+    describe "At the foot of the flight that is wet down the middle, where the dust of the vault has not settled, a box of grey stone with a lid lipped by the groove of a shutter, swept clean of the dust that lies over everything else on the landing."
+    searching-min 1100
+    key "Landing Dust Slab"
+    col 99300
+}

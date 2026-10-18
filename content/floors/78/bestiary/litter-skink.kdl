@@ -1,0 +1,86 @@
+// Imported from content cards.
+// Litter Skink. A russet skink no longer than a finger with a pale throat, in thousands to a tree, because the litter under the groves feeds nothing larger. It scatters underfoot at every step as one carpet.
+
+world {
+    monster "Litter Skink" {
+        level 89
+        col-min 494000
+        col-max 502000
+        drop "Litter Skink Scale-Sheet" chance=600 quantity=1
+        drop "Skink Rib-Bone" chance=250 quantity=1
+    }
+}
+
+battle {
+    cue "litter-skink-litter-shivering-like-a-pot"
+
+    // A hundred russet bodies roll under the fighter's boots at once, and the footing goes from under him like dried peas.
+    ability "litter-skink-carpet-roll" tags="melee heavy blunt natural" {
+        intent "damage" "single"
+        phases startup=10 resolve=2 recovery=20
+        cost stamina=8
+        selector "enemy"
+        effect "damage" scale=2400 accuracy=2 channel="blunt" {
+            on-hit {
+                effect "apply-status" "off-balance" ticks=72
+            }
+        }
+        telegraph at=0 cue="litter-skink-litter-shivering-like-a-pot" specificity=2
+        interrupt by="stagger"
+        cooldown 260
+    }
+
+    // A few of the carpet drop from the leaf onto a boot and scatter with their tails shed, and the fighter's foot finds them.
+    ability "litter-skink-tail-drop" tags="melee heavy blunt natural" {
+        intent "damage" "single"
+        phases startup=8 resolve=2 recovery=14
+        cost stamina=5
+        selector "enemy"
+        effect "damage" scale=2400 accuracy=2 channel="blunt" {
+            on-hit {
+                effect "apply-status" "off-balance" ticks=48
+            }
+        }
+        telegraph at=0 cue="litter-skink-litter-shivering-like-a-pot" specificity=1
+        interrupt by="stagger"
+        cooldown 200
+    }
+
+    equipment "litter-skink-body" slot="jaws" natural=#true {
+        weapon family="toad-bodies" power=2 channel="blunt" penetration=40 hands=0
+        modifier stat="accuracy" kind="flat" amount=-47
+        grants "litter-skink-carpet-roll"
+        grants "litter-skink-tail-drop"
+    }
+
+    equipment "litter-skink-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 1
+            protection "pierce" 1
+        }
+    }
+
+    // The litter under a crown shivering like a pot about to boil is the carpet gathering: it rolls under the feet of the nearest fighter and leaves him off-balance, and the bite is nothing. The fight is the footing. The tail comes off a broken one.
+    species "litter-skink" body="lizard" doctrine="mob" bulk=6 tags="lizard swarm" mirrors-monster="Litter Skink" {
+        attribute "might" 3
+        attribute "agility" 18
+        attribute "endurance" 5
+        attribute "perception" 12
+        attribute "experience" 20
+        attribute "will" 6
+        gauges "blood" "stamina" "shock" "poise"
+        natural "litter-skink-body"
+        natural "litter-skink-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "litter-skink-litter-shivering-like-a-pot" "the litter under the crown shivering like a pot about to boil"
+    term "ability" "litter-skink-carpet-roll" "carpet roll"
+    term "ability" "litter-skink-tail-drop" "skink drop"
+    term "equipment" "litter-skink-body" "body"
+    term "species" "litter-skink" "litter skink" plural="litter skinks"
+}

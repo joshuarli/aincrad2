@@ -1,0 +1,80 @@
+pack "world"
+
+dwelling "The Roof-Floor Room" {
+    location "Rahtala"
+    rung "let-room"
+    rent-weekly 372000
+    beds 2
+    comfort 2
+    feature "bench"
+    furnish-slots 3
+    describe "A room under the parapet of a house on the Mist Line whose flat roof is a floor of beaten lime, with a stair outside to it and a window that looks up the Yards to the cellar door. The row of tears set out on cloth overhead is turned at dusk, and the lodger hears the cloth drawn in."
+    drawback "The tears are carried in at dusk and set out at first light, and the lodger is woken by the household on the stair at both hours."
+}
+
+dwelling "The Awning Loft" {
+    location "Rahtala"
+    rung "let-room"
+    rent-weekly 501000
+    beds 2
+    comfort 3
+    feature "view"
+    furnish-slots 4
+    describe "A loft built over the east awning of the Yards, floored in planks of dead umbrella wood laid on goat-hair cord, with a shutter that opens on the baskets standing in their rows on the paving below and the buyers waiting under the cloth."
+    drawback "Every buyer who comes to argue a tear under the awning argues it under the loft's floor, and the lodger learns the grades of resin by ear."
+}
+
+dwelling "The Red Pit House" {
+    location "Rahtala"
+    rung "lease"
+    rent-weekly 2480000
+    beds 5
+    comfort 3
+    feature "kitchen"
+    feature "larder"
+    feature "bench"
+    feature "garden"
+    furnish-slots 6
+    describe "A house of two storeys of limestone at the upper end of the Mist Line, with a kitchen under a hood of baked clay, a larder cut down into the rock where the damp does not reach, a bench on the roof floor and a Red Pit of its own behind a wall of limestone, watered by hand from the nearest basin."
+    drawback "The house stands where the mist stops, and every night the lodger hears the Fog Gecko clack at the foot of the dry wall."
+}
+
+dwelling "The Stool House Row" {
+    location "Rahtala"
+    rung "deed"
+    price 223000000
+    beds 5
+    comfort 5
+    feature "kitchen"
+    feature "cellar"
+    feature "bench"
+    feature "view"
+    furnish-slots 8
+    describe "The house at the head of the oldest tappers' row, with a cellar cut into the foot of the Scarp for the year's tears, a kitchen under a clay hood, a bench on the roof floor looking out over the Old Groves to the bank of mist, and a door with a thumb-print in its tile."
+    drawback "The row keeps its trees by descent, and the household that holds this house hears every morning which of its neighbours has come back from the groves and which has not."
+}
+
+dwelling "The Cold Side Shelf" {
+    location "Mashkama"
+    rung "let-room"
+    rent-weekly 336000
+    beds 1
+    comfort 2
+    furnish-slots 2
+    describe "A bed-shelf cut in the rock of one of the side halls of the cellar, with a mat, a felted blanket and a niche for a clay bowl, cold and dry as a cellar and red to the height of a man from the baskets that have been carried by it."
+    drawback "The porters' families live in the side halls, and the stair at the cellar's far end is climbed by someone with a load at every hour of the night."
+}
+
+dwelling "The Beam Hall Store-Cell" {
+    location "Mashkama"
+    rung "lease"
+    rent-weekly 2210000
+    beds 4
+    comfort 3
+    feature "kitchen"
+    feature "larder"
+    feature "cellar"
+    furnish-slots 6
+    describe "A cell cut off the long hall of the cellar where the weighed tears were once stored, with a larder in the rock, a hearth in a niche and a vault so dry that bread keeps in it a month."
+    drawback "The Beam hangs in the hall beyond the wall, and the lodger's floor shakes when a laden porter sets a basket on the scale."
+}

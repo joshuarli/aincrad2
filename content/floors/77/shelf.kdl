@@ -1,0 +1,83 @@
+// Imported from content cards.
+// The shelf of floor 77: its remedies and its field tools, each one thing in the
+// world and one thing in a fight.
+
+world {
+    item "Baobab Pulp Posset" {
+        rarity "common"
+        kind "consumable"
+        buy-price 109000
+        sell-price 27250
+    }
+
+    remedy "Baobab Pulp Posset" {
+        kind "slow-draught"
+        heals 5570
+    }
+
+    item "Tamarind Salt Tonic" {
+        rarity "common"
+        kind "consumable"
+        buy-price 136000
+        sell-price 34000
+    }
+
+    remedy "Tamarind Salt Tonic" {
+        kind "tonic"
+    }
+
+    item "Tanned Boa Wrap" {
+        rarity "common"
+        kind "consumable"
+        buy-price 95000
+        sell-price 23750
+    }
+
+    remedy "Tanned Boa Wrap" {
+        kind "bandage"
+        condition "dressed"
+    }
+
+    item "Pitcher-Water Antidote" {
+        rarity "common"
+        kind "consumable"
+        buy-price 161000
+        sell-price 40250
+    }
+
+    remedy "Pitcher-Water Antidote" {
+        kind "antidote"
+    }
+
+    item "Cut-Thorn Smoke Pot" {
+        rarity "common"
+        kind "consumable"
+        buy-price 103000
+        sell-price 25750
+    }
+
+    remedy "Cut-Thorn Smoke Pot" {
+        kind "smoke-pot"
+    }
+
+    item "Baobab-Cord Throw Net" {
+        rarity "common"
+        kind "consumable"
+        buy-price 112000
+        sell-price 28000
+    }
+
+    remedy "Baobab-Cord Throw Net" {
+        kind "net"
+    }
+
+}
+
+battle {
+    item "baobab-pulp-posset" ability="drink-slow-draught" mirrors-item="Baobab Pulp Posset"
+    item "tamarind-salt-tonic" ability="drink-tonic" mirrors-item="Tamarind Salt Tonic"
+    item "tanned-boa-wrap" ability="bind-wound" mirrors-item="Tanned Boa Wrap"
+    item "pitcher-water-antidote" ability="drink-antidote" mirrors-item="Pitcher-Water Antidote"
+    item "cut-thorn-smoke-pot" ability="throw-smoke" mirrors-item="Cut-Thorn Smoke Pot"
+    item "baobab-cord-throw-net" ability="throw-net" mirrors-item="Baobab-Cord Throw Net"
+}

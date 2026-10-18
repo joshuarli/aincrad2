@@ -1,0 +1,81 @@
+pack "world"
+
+dwelling "The Slab Back Shelf" {
+    location "Kamarai"
+    rung "let-room"
+    rent-weekly 334700
+    beds 2
+    comfort 2
+    feature "bench"
+    furnish-slots 3
+    describe "A shelf cut in the lee wall of the Wedge where the fallen slab leans on the split in the brink rock, floored with heath lath and walled with the slab's own underside, with the drip from its back running off in a channel a hand from the bed."
+    drawback "The drip never stops, and the lodger sleeps to its sound and wakes to the sound of the channel taking more of it when the cloud comes up over the lip."
+}
+
+dwelling "The Lane Room" {
+    location "Kamarai"
+    rung "let-room"
+    rent-weekly 451900
+    beds 2
+    comfort 3
+    feature "view"
+    furnish-slots 4
+    describe "A room of dry stone in the lower row of the lane, roofed with a slab the width of a door and shuttered with a goat hide on a heath frame, whose door looks up the lane to the long room of the Wedge House where the Long Cord hangs."
+    drawback "The guides go out with their hooks before light, and the lane is a stone floor that rings under every heel that passes the door."
+}
+
+dwelling "The Lee Wall House" {
+    location "Kamarai"
+    rung "lease"
+    rent-weekly 2275000
+    beds 5
+    comfort 3
+    feature "kitchen"
+    feature "larder"
+    feature "bench"
+    feature "garden"
+    furnish-slots 6
+    describe "A dry-stone house against the lee wall of the Wedge with a hearth that burns peat cut dry from the sedge hollows, a larder cut down into the rock of the cleft floor, a heath bench along the wall under the slab, and a trough of cut peat on the lee side for kale and chive."
+    drawback "The peat smokes in damp weather and the whole house smells of it, and the larder sweats from the rock below."
+}
+
+dwelling "The White Stone House" {
+    location "Kamarai"
+    rung "deed"
+    price 202900000
+    beds 5
+    comfort 5
+    feature "kitchen"
+    feature "cellar"
+    feature "bench"
+    feature "view"
+    furnish-slots 8
+    describe "A house at the head of the lane built of cut white stone from Barkam and mortared in its lime, with a kitchen under a stone hood, a cellar cut down into the rock of the cleft, a bench in a window along the lane, and a roof of slabs the width of a door."
+    drawback "The lime of the mortar sweats white in the damp and the house is never quite warm, and the guides coming off the path stop at its door to have their cords read."
+}
+
+dwelling "The Pole-Foot Room" {
+    location "Net Line"
+    rung "let-room"
+    rent-weekly 287800
+    beds 1
+    comfort 2
+    furnish-slots 3
+    describe "A lean-to of heath lath and hide built against the foot of a net pole, with a plank bed and a shutter that looks along the line of nets to the lip."
+    drawback "The cloud comes up over the lip and through the shutter at every hour, and the nets drip beside the bed until the gutter fills."
+}
+
+dwelling "The Raikora Head House" {
+    location "Net Line"
+    rung "lease"
+    rent-weekly 1936000
+    beds 4
+    comfort 3
+    feature "kitchen"
+    feature "bench"
+    feature "larder"
+    feature "garden"
+    furnish-slots 6
+    describe "A dry-stone house at the upper end of the Raikora where the nets' water runs into the trough, with a hearth of peat, a bench by the door, a larder cut into the bench rock and a peat trough along the trough wall."
+    drawback "The trough runs under the wall and the house hears the water at every hour, and the nets are shaken down at first light a few paces from the door."
+}

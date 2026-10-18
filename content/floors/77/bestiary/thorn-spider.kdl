@@ -1,0 +1,95 @@
+// Imported from content cards.
+// Thorn Spider. A spider the width of a hand, flat, with a back plate of spines grown from its shell and as grey-white as the pillar it sits on. It strings a line across the track at head height in the dark hours and sits at one end of it with its back to the track.
+
+world {
+    monster "Thorn Spider" {
+        level 88
+        col-min 462000
+        col-max 470000
+        drop "Spider Line-Silk" chance=600 quantity=1
+        drop "Spine-Shell Chip" chance=240 quantity=1
+    }
+}
+
+battle {
+    cue "thorn-spider-bright-thread-across-the-track"
+    cue "thorn-spider-back-turned-at-the-end-of-the-line"
+    cue "thorn-spider-line-pulled-taut-from-thorn-to-thorn"
+    cue "thorn-spider-flat-body-sliding-down-the-line"
+
+    // The spider hauls on the line it has strung from thorn to thorn at head height, and the first fighter through it is wound in the thread.
+    ability "thorn-spider-strung-line" tags="melee heavy blunt natural" {
+        intent "damage" "control" "single"
+        phases startup=24 resolve=3 recovery=38
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=2600 accuracy=2 channel="blunt" {
+            on-hit {
+                effect "apply-status" "netted" ticks=96
+            }
+        }
+        telegraph at=0 cue="thorn-spider-bright-thread-across-the-track" specificity=1
+        telegraph at=14 cue="thorn-spider-back-turned-at-the-end-of-the-line" specificity=2
+        telegraph at=20 cue="thorn-spider-line-pulled-taut-from-thorn-to-thorn" specificity=3
+        interrupt by="stagger"
+        cooldown 300
+    }
+
+    // It runs down its own line to the man it has netted and bites him where he is held.
+    ability "thorn-spider-line-descent" tags="melee skill pointed natural" {
+        intent "damage" "single"
+        phases startup=12 resolve=2 recovery=26
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=1500 accuracy=2 channel="pierce" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=60
+            }
+        }
+        telegraph at=0 cue="thorn-spider-flat-body-sliding-down-the-line" specificity=2
+        interrupt by="stagger"
+        cooldown 90
+    }
+
+    equipment "thorn-spider-fangs" slot="jaws" natural=#true {
+        weapon family="spider-fangs" power=5 channel="pierce" penetration=150 hands=0
+        modifier stat="accuracy" kind="flat" amount=-48
+        grants "thorn-spider-strung-line"
+        grants "thorn-spider-line-descent"
+    }
+
+    equipment "thorn-spider-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 5
+            protection "pierce" 4
+            protection "blunt" 4
+        }
+    }
+
+    // A bright thread across the track at head height is a Thorn Spider's line, and the first fighter through it is netted. The spider comes down the line to bite him. A broken back plate comes away whole.
+    species "thorn-spider" body="spider" doctrine="lurk" bulk=350 tags="spider ambusher" mirrors-monster="Thorn Spider" {
+        attribute "might" 14
+        attribute "agility" 15
+        attribute "endurance" 13
+        attribute "perception" 17
+        attribute "experience" 20
+        attribute "will" 11
+        gauges "blood" "stamina" "shock" "poise"
+        natural "thorn-spider-fangs"
+        natural "thorn-spider-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "thorn-spider-bright-thread-across-the-track" "a bright thread strung across the track at the height of a man's head"
+    term "cue" "thorn-spider-back-turned-at-the-end-of-the-line" "a grey-white back turned to the track at one end of the thread"
+    term "cue" "thorn-spider-line-pulled-taut-from-thorn-to-thorn" "the thread pulled taut from thorn to thorn across the track"
+    term "cue" "thorn-spider-flat-body-sliding-down-the-line" "a flat grey body running down the thread toward the man it holds"
+    term "ability" "thorn-spider-strung-line" "strung line"
+    term "ability" "thorn-spider-line-descent" "line descent"
+    term "equipment" "thorn-spider-fangs" "fangs"
+    term "species" "thorn-spider" "thorn spider" plural="thorn spiders"
+}

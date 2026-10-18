@@ -1,0 +1,189 @@
+// Imported from content cards.
+// The weapons and armor of floor 77: the world's items, and for what is carried into a
+// fight, the piece it is there and what it is called.
+
+world {
+    // A thorn-wood shaft a man and a half long, pale and corky at the heart and hard in the rind, with a steel head that came up the stair and a cord of baobab bark from the butt to the wrist. Every spear in Umivo has the cord.
+    item "Corded Long Spear" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "spear"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 360
+        buy-price 282000
+        sell-price 94000
+    }
+
+    // A sling plaited of baobab cord that was laid up without tar, with a pouch of sacking, such as the lookout at the head of the Laying Ground carries. Stones are the one thing the limestone has to spare.
+    item "Baobab-Cord Sling" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "sling"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 352
+        buy-price 276000
+        sell-price 92000
+    }
+
+    // A short billhook with a steel head on a thorn-wood haft, kept for the Hedge, which is cut thorn laid man-high and three paces thick and relaid every dry season. The hook of the blade pulls a thorn clear of the pile.
+    item "Hedge-Hook" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "billhook"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 372
+        buy-price 291000
+        sell-price 97000
+    }
+
+    // A staff of thorn-wood shod with steel at the foot and fitted below the head with a hook, for catching the rope of a sweep and for lifting a root off a path. It is as long as the man who carries it.
+    item "Bucket-Pole" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "staff"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 358
+        buy-price 297000
+        sell-price 99000
+    }
+
+    // A short knife with a hooked point and a haft of thorn-wood bound in baobab cord, that takes the skin off a tenrec or a hen and the scales from a boa's hide before it goes into the tannin. The edge is kept on a flat of limestone.
+    item "Tanner's Skinning Knife" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "knife"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 352
+        buy-price 306000
+        sell-price 102000
+    }
+
+    // A war pick whose head is the knee-bone of the Hollow Hawk, the joint that bends both ways, bound into a haft of thorn-wood with baobab cord. It is light for its length and swings through the arc of a leg that reaches round a corner.
+    item "Hollow Knee Pick" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "war-pick"
+        attack 110
+        per-plus 4
+        max-plus 5
+        durability 372
+        buy-price 0
+        sell-price 600000
+    }
+
+    // A coat of grey-green plates cut from the carapace of the Well Mother, each laid over the one below on a backing of boa-skin tanned in the guides' tannin, wet-looking even when it is dry. The plates are cold to the hand in the hottest hour of the day.
+    item "Well Mother Carapace Coat" {
+        rarity "rare"
+        kind "armor"
+        armor-slot "torso"
+        defense 30
+        durability 430
+        buy-price 0
+        sell-price 560000
+    }
+
+    // Sleeves of quilted sacking faced on the outer arm with boa-skin tanned in the guides' tannin and slatted along the forearm with strips of thorn-wood, laced at the shoulder and at the wrist with baobab cord. The boa-skin is smooth and cool, and spines turn on it.
+    item "Boa-Faced Slatted Sleeves" {
+        rarity "common"
+        kind "armor"
+        armor-slot "arms"
+        defense 15
+        durability 400
+        buy-price 987000
+        sell-price 329000
+    }
+
+    // Gaiters of grey lizard hide tanned in the guides' tannin and cut high at the knee, laced up the outside of the leg and wrapped with a turn of sacking at the ankle against the cracks of the pavement. The hide is stiff and does not catch on a spine.
+    item "Lizard-Hide Gaiters" {
+        rarity "common"
+        kind "armor"
+        armor-slot "legs"
+        defense 15
+        durability 395
+        buy-price 1056000
+        sell-price 352000
+    }
+
+}
+
+battle {
+    equipment "corded-long-spear" slot="main-hand" integrity=360 encumbrance=5 tags="able-to-parry" mirrors-item="Corded Long Spear" {
+        weapon family="spear" power=31 channel="pierce" penetration=160 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=1
+    }
+
+    equipment "baobab-cord-sling" slot="main-hand" integrity=352 encumbrance=2 tags="able-to-parry" mirrors-item="Baobab-Cord Sling" {
+        weapon family="sling" power=30 channel="blunt" penetration=70 reach=1 hands=1 block=5
+        modifier stat="accuracy" kind="flat" amount=3
+    }
+
+    equipment "hedge-hook" slot="main-hand" integrity=372 encumbrance=4 tags="able-to-parry" mirrors-item="Hedge-Hook" {
+        weapon family="billhook" power=30 channel="slash" penetration=150 reach=0 hands=1 block=4
+    }
+
+    equipment "bucket-pole" slot="main-hand" integrity=358 encumbrance=6 tags="able-to-parry" mirrors-item="Bucket-Pole" {
+        weapon family="staff" power=31 channel="blunt" penetration=70 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=2
+    }
+
+    equipment "tanners-skinning-knife" slot="main-hand" integrity=352 encumbrance=2 tags="able-to-parry" mirrors-item="Tanner's Skinning Knife" {
+        weapon family="knife" power=31 channel="pierce" penetration=170 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=4
+    }
+
+    equipment "hollow-knee-pick" slot="main-hand" integrity=372 encumbrance=6 tags="able-to-parry" mirrors-item="Hollow Knee Pick" {
+        weapon family="war-pick" power=33 channel="pierce" penetration=330 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=3
+    }
+
+    equipment "well-mother-carapace-coat" slot="torso" integrity=430 encumbrance=7 mirrors-item="Well Mother Carapace Coat" {
+        armor layer=2 {
+            covers "torso" 840
+            protection "slash" 9
+            protection "pierce" 9
+            protection "blunt" 10
+            protection "fire" 1
+        }
+    }
+
+    equipment "boa-faced-slatted-sleeves" slot="arms" integrity=400 encumbrance=4 mirrors-item="Boa-Faced Slatted Sleeves" {
+        armor layer=1 {
+            covers "arm" 800
+            protection "slash" 5
+            protection "pierce" 5
+            protection "blunt" 5
+        }
+    }
+
+    equipment "lizard-hide-gaiters" slot="legs" integrity=395 encumbrance=4 mirrors-item="Lizard-Hide Gaiters" {
+        armor layer=1 {
+            covers "leg" 790
+            protection "slash" 5
+            protection "pierce" 4
+            protection "blunt" 5
+            protection "fire" 1
+        }
+    }
+}
+
+text {
+    term "equipment" "corded-long-spear" "Corded Long Spear"
+    term "equipment" "baobab-cord-sling" "Baobab-Cord Sling"
+    term "equipment" "hedge-hook" "Hedge-Hook"
+    term "equipment" "bucket-pole" "Bucket-Pole"
+    term "equipment" "tanners-skinning-knife" "Tanner's Skinning Knife"
+    term "equipment" "hollow-knee-pick" "Hollow Knee Pick"
+    term "equipment" "well-mother-carapace-coat" "Well Mother Carapace Coat"
+    term "equipment" "boa-faced-slatted-sleeves" "Boa-Faced Slatted Sleeves"
+    term "equipment" "lizard-hide-gaiters" "Lizard-Hide Gaiters"
+}

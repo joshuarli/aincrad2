@@ -1,0 +1,242 @@
+world {
+    item "Pale Weed Root" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 51604
+    }
+
+    item "Red Pitcher Lid" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 53405
+    }
+
+    item "Maze Spider Silk" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 55206
+    }
+
+    item "Black Pool Silk" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 57007
+    }
+
+    item "Roll Frog Bladder" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 58808
+    }
+
+    item "Black Film Scrap" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 60609
+    }
+
+    item "Pale Cairn Stone" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 62410
+    }
+
+    item "Pod Spine" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 64211
+    }
+
+    item "Spiral Hair Tuft" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 81760
+    }
+
+    item "Red Vein Strip" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 84760
+    }
+
+    item "Maze Spider Fang" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 87760
+    }
+
+    item "Water Spider Fang" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 90760
+    }
+
+    item "Frog Rolling-Bone" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 93760
+    }
+
+    item "Skin Rim Gum" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 96760
+    }
+
+    item "Cement Cake" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 99760
+    }
+
+    item "Pod Husk Plate" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 102760
+    }
+
+    item "Pitcher Water Draught" {
+        rarity "common"
+        kind "consumable"
+        buy-price 129014
+        sell-price 43005
+    }
+    remedy "Pitcher Water Draught" {
+        kind "quick-draught"
+        heals 3400
+    }
+
+    item "Cavy and Chive" {
+        rarity "common"
+        kind "food"
+        buy-price 58500
+        sell-price 14625
+    }
+    dish "Cavy and Chive" {
+        savour "red-meat"
+        price 58500
+    }
+
+    item "Tea Wheat" {
+        rarity "common"
+        kind "food"
+        buy-price 57050
+        sell-price 14262
+    }
+    dish "Tea Wheat" {
+        savour "grain"
+        price 57050
+    }
+
+    item "Heath Tea" {
+        rarity "common"
+        kind "drink"
+        buy-price 2143
+        sell-price 535
+    }
+    drink "Heath Tea" {
+        kind "soft"
+        strength 0
+    }
+
+    item "Raikora Tea" {
+        rarity "common"
+        kind "drink"
+        buy-price 2223
+        sell-price 555
+    }
+    drink "Raikora Tea" {
+        kind "soft"
+        strength 0
+    }
+
+    item "Corkscrew Hair-Root" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Lure Pitcher's Wet Lip" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Maze Spider's Anchor Line" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Water Spider's Air Bell" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Roll Frog's Black Skin" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Tarn Skin's Rim Flake" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Cairn Thing's Grey Cement" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Spine Pod's Spent Husk" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Great Cairn's Pale Hide" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 345672
+    }
+
+    item "Diving Matron's Lamp Bell" {
+        rarity "epic"
+        kind "key"
+        buy-price 0
+        sell-price 645060
+    }
+}
+
+battle {
+    item "pitcher-water-draught" ability="drink-draught" mirrors-item="Pitcher Water Draught"
+}

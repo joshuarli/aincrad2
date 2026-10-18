@@ -1,0 +1,27 @@
+pack "world"
+
+// Imported from content cards.
+// What the shops of floor 77 sell of the weapons, armor, remedies and field tools the cards bring.
+
+shelf "umivo-apothecary" {
+    stock "Baobab Pulp Posset" price=109000
+    stock "Tamarind Salt Tonic" price=136000
+    stock "Tanned Boa Wrap" price=95000
+    stock "Pitcher-Water Antidote" price=161000
+    stock "Cut-Thorn Smoke Pot" price=103000
+    stock "Baobab-Cord Throw Net" price=112000
+}
+
+shelf "umivo-armorer" {
+    stock "Boa-Faced Slatted Sleeves" price=987000
+    stock "Lizard-Hide Gaiters" price=1056000
+}
+
+shelf "umivo-smith" {
+    stock "Corded Long Spear" price=282000
+    stock "Baobab-Cord Sling" price=276000
+    stock "Hedge-Hook" price=291000
+    stock "Bucket-Pole" price=297000
+    stock "Tanner's Skinning Knife" price=306000
+}
+
