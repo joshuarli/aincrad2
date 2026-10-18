@@ -479,6 +479,14 @@ Revisit only if an independently checked replacement preserves every fixture wit
 Enable HTTP/1 only. Relative sibling dependencies preserve the owner's workspace layout; linked
 campaign worktrees use sibling symlinks under `.work/wt/`. Final size/build gates still apply.
 2026-10-18: evaluation calls remain disabled; installed Harbor 0.24.0 locally under `.work/tools/harbor`.
+2026-10-18: `make aincradbench-setup` is the owner-requested clean-checkout entry point.
+Checked-in tooling provisions pinned tools, matching executables and releases, fixtures, and standard
+Harbor task copies under `.work/`. Privileged grading tools enter through Harbor's verifier upload.
+No required setup artifact may exist only in `.work/`. Verify regeneration before closeout.
+2026-10-18: lifecycle work may change protocol 43 to 44, session format 2 to 3, and world save
+format 77 to 78. Exact simulation transitions supply completion evidence. Receipts expose the
+normalized input order for command correlation. Older initialized realms retain their original
+executable and release. Revisit only with a separately authorized migration.
 
 ## Campaign log
 
@@ -522,6 +530,13 @@ for the two integration-test targets. These are build-loop observations, not fin
 Nine focused helper tests passed with 46 assertions; SDK typechecking passed. True paired-world
 projections and correlated completion evidence remain pending engine support. The helper lane
 returns to successful-effect, writer restart, and cursor recovery coverage for S1/R1.
+2026-10-18: integrated the bounded socket shutdown fix and framed offline session host. The lane's
+framed test applies a world action and an offered battle move, then verifies its archive replay.
+The HTTP deadline fix passed nine focused tests and SDK typechecking on the integrated tree.
+2026-10-18: live successful-action verification exposed a 30-minute first opportunity cutoff.
+The writer stayed healthy while the test waited in real time. Move disposable laboratory setup
+close to that cutoff before starting normal paced serving; preserve the live deadline and 1:1 clock.
+Bridge dispatch fairness and response writes blocking the writer remain open R1 findings.
 
 ## For the owner afterwards
 
