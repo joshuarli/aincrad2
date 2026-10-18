@@ -1,0 +1,83 @@
+// Imported from content cards.
+// The shelf of floor 81: its remedies and its field tools, each one thing in the
+// world and one thing in a fight.
+
+world {
+    item "Down Wad Dressing" {
+        rarity "common"
+        kind "consumable"
+        buy-price 122500
+        sell-price 30625
+    }
+
+    remedy "Down Wad Dressing" {
+        kind "bandage"
+        condition "dressed"
+    }
+
+    item "Cress Broth Draught" {
+        rarity "common"
+        kind "consumable"
+        buy-price 134500
+        sell-price 33625
+    }
+
+    remedy "Cress Broth Draught" {
+        kind "slow-draught"
+        heals 5850
+    }
+
+    item "Sorrel Steep Antidote" {
+        rarity "common"
+        kind "consumable"
+        buy-price 176500
+        sell-price 44125
+    }
+
+    remedy "Sorrel Steep Antidote" {
+        kind "antidote"
+    }
+
+    item "Fulmar Oil Rub" {
+        rarity "common"
+        kind "consumable"
+        buy-price 150500
+        sell-price 37625
+    }
+
+    remedy "Fulmar Oil Rub" {
+        kind "tonic"
+    }
+
+    item "Smouldering Turf Pot" {
+        rarity "common"
+        kind "consumable"
+        buy-price 121500
+        sell-price 30375
+    }
+
+    remedy "Smouldering Turf Pot" {
+        kind "smoke-pot"
+    }
+
+    item "Hair-Rope Throw Net" {
+        rarity "common"
+        kind "consumable"
+        buy-price 132500
+        sell-price 33125
+    }
+
+    remedy "Hair-Rope Throw Net" {
+        kind "net"
+    }
+
+}
+
+battle {
+    item "down-wad-dressing" ability="bind-wound" mirrors-item="Down Wad Dressing"
+    item "cress-broth-draught" ability="drink-slow-draught" mirrors-item="Cress Broth Draught"
+    item "sorrel-steep-antidote" ability="drink-antidote" mirrors-item="Sorrel Steep Antidote"
+    item "fulmar-oil-rub" ability="drink-tonic" mirrors-item="Fulmar Oil Rub"
+    item "smouldering-turf-pot" ability="throw-smoke" mirrors-item="Smouldering Turf Pot"
+    item "hair-rope-throw-net" ability="throw-net" mirrors-item="Hair-Rope Throw Net"
+}

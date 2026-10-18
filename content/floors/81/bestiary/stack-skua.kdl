@@ -1,0 +1,90 @@
+// Imported from content cards.
+// Stack Skua. A dark, heavy skua that lives off the colonies' catch and nests on the flat's far end, working the face of the Wall from the low sun. Its shadow crosses the rock before it arrives.
+
+world {
+    monster "Stack Skua" {
+        level 91
+        col-min 560000
+        col-max 570000
+        drop "Skua Wing-Feather" chance=600 quantity=1
+        drop "Skua Hooked-Bill" chance=250 quantity=1
+    }
+}
+
+battle {
+    cue "stack-skua-shadow-sliding-along-the-wall"
+    cue "stack-skua-cry-gone-silent-in-a-patch"
+
+    // The skua comes along the face of the Wall out of the low sun and makes one heavy pass at a fighter's head, and swings out again.
+    ability "stack-skua-wall-pass" tags="melee heavy blunt natural" {
+        intent "damage" "single"
+        phases startup=30 resolve=3 recovery=38
+        cost stamina=15
+        selector "enemy"
+        effect "damage" scale=3000 accuracy=2 channel="blunt" {
+            on-hit {
+                effect "apply-status" "dazed" ticks=56
+            }
+        }
+        telegraph at=0 cue="stack-skua-shadow-sliding-along-the-wall" specificity=2
+        telegraph at=16 cue="stack-skua-cry-gone-silent-in-a-patch" specificity=3
+        interrupt by="stagger"
+        cooldown 320
+    }
+
+    // A lighter pass from the other side, with the same shadow ahead of it.
+    ability "stack-skua-second-pass" tags="melee skill blunt natural" {
+        intent "damage" "single"
+        phases startup=12 resolve=2 recovery=22
+        cost stamina=8
+        selector "enemy"
+        effect "damage" scale=1500 accuracy=2 channel="blunt" {
+            on-hit {
+                effect "apply-status" "off-balance" ticks=28
+            }
+        }
+        telegraph at=0 cue="stack-skua-shadow-sliding-along-the-wall" specificity=1
+        interrupt by="stagger"
+        cooldown 100
+    }
+
+    equipment "stack-skua-wings" slot="jaws" natural=#true {
+        weapon family="skua-wings" power=5 channel="blunt" penetration=50 hands=0
+        modifier stat="accuracy" kind="flat" amount=-47
+        grants "stack-skua-wall-pass"
+        grants "stack-skua-second-pass"
+    }
+
+    equipment "stack-skua-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 1
+            protection "pierce" 1
+            protection "blunt" 1
+        }
+    }
+
+    // The shadow sliding along the wall comes a round before the skua, and the Cry goes silent in the patch it crosses. It makes one heavy pass that can daze, breaks off, and comes again.
+    species "stack-skua" body="bird" doctrine="harry" bulk=110 tags="bird skirmisher" mirrors-monster="Stack Skua" {
+        attribute "might" 13
+        attribute "agility" 17
+        attribute "endurance" 13
+        attribute "perception" 18
+        attribute "experience" 20
+        attribute "will" 10
+        gauges "blood" "stamina" "shock" "poise"
+        natural "stack-skua-wings"
+        natural "stack-skua-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "stack-skua-shadow-sliding-along-the-wall" "a dark shadow sliding along the face of the wall"
+    term "cue" "stack-skua-cry-gone-silent-in-a-patch" "the Cry gone silent in a patch of the wall"
+    term "ability" "stack-skua-wall-pass" "wall pass"
+    term "ability" "stack-skua-second-pass" "second pass"
+    term "equipment" "stack-skua-wings" "pinions"
+    term "species" "stack-skua" "stack skua" plural="stack skuas"
+}

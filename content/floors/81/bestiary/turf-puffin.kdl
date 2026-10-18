@@ -1,0 +1,93 @@
+// Imported from content cards.
+// Turf Puffin. A pied, heavy-billed bird, black above and white below, with a deep bill banded red and grey and orange feet, whose holes have undercut the lower Turf until it rings hollow. They come up out of the ground round a party's feet, several at once.
+
+world {
+    monster "Turf Puffin" {
+        level 90
+        col-min 558000
+        col-max 568000
+        drop "Turf Puffin Pelt" chance=600 quantity=1
+        drop "Puffin Bill-Plate" chance=250 quantity=1
+    }
+}
+
+battle {
+    cue "turf-puffin-hollow-knock-under-the-heel"
+    cue "turf-puffin-banded-bill-at-the-ankle"
+    cue "turf-puffin-turf-sagging-round-a-hole"
+
+    // A puffin comes up at the ankle and shuts its banded bill on it like a vice, and will not let go until it is prised off.
+    ability "turf-puffin-banded-bill-vice" tags="melee heavy pointed natural" {
+        intent "damage" "control" "single"
+        phases startup=20 resolve=3 recovery=32
+        cost stamina=12
+        selector "enemy"
+        effect "damage" scale=2400 accuracy=2 channel="pierce" {
+            on-hit {
+                effect "apply-status" "pinned" ticks=70
+            }
+        }
+        telegraph at=0 cue="turf-puffin-hollow-knock-under-the-heel" specificity=1
+        telegraph at=10 cue="turf-puffin-banded-bill-at-the-ankle" specificity=3
+        interrupt by="stagger"
+        cooldown 240
+    }
+
+    // The turf over a burrow gives way under a heel, and the puffins below come up through it round the leg that has gone in.
+    ability "turf-puffin-burrow-roof-drop" tags="melee heavy blunt natural" {
+        intent "damage" "single"
+        phases startup=24 resolve=3 recovery=36
+        cost stamina=13
+        selector "enemy"
+        effect "damage" scale=2600 accuracy=1 channel="blunt" {
+            on-hit {
+                effect "apply-status" "off-balance" ticks=96
+            }
+        }
+        telegraph at=0 cue="turf-puffin-hollow-knock-under-the-heel" specificity=1
+        telegraph at=12 cue="turf-puffin-turf-sagging-round-a-hole" specificity=3
+        interrupt by="stagger"
+        cooldown 300
+    }
+
+    equipment "turf-puffin-bill" slot="jaws" natural=#true {
+        weapon family="pecking-beak" power=4 channel="pierce" penetration=90 hands=0
+        modifier stat="accuracy" kind="flat" amount=-48
+        grants "turf-puffin-banded-bill-vice"
+        grants "turf-puffin-burrow-roof-drop"
+    }
+
+    equipment "turf-puffin-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 1
+            protection "pierce" 1
+            protection "blunt" 1
+        }
+    }
+
+    // A ring of bleached droppings round dark holes and a hollow knock under the heel mean puffins close below. A bite that takes hold pins the fighter, and a leg through a burrow roof is off balance.
+    species "turf-puffin" body="bird" doctrine="mob" bulk=70 tags="bird packhunter" mirrors-monster="Turf Puffin" {
+        attribute "might" 10
+        attribute "agility" 12
+        attribute "endurance" 13
+        attribute "perception" 12
+        attribute "experience" 20
+        attribute "will" 10
+        gauges "blood" "stamina" "shock" "poise"
+        natural "turf-puffin-bill"
+        natural "turf-puffin-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "turf-puffin-hollow-knock-under-the-heel" "a hollow knock under the heel"
+    term "cue" "turf-puffin-banded-bill-at-the-ankle" "a banded bill opening at the ankle"
+    term "cue" "turf-puffin-turf-sagging-round-a-hole" "the turf sagging round a dark hole"
+    term "ability" "turf-puffin-banded-bill-vice" "bill vice"
+    term "ability" "turf-puffin-burrow-roof-drop" "burrow roof drop"
+    term "equipment" "turf-puffin-bill" "banded bill"
+    term "species" "turf-puffin" "turf puffin" plural="turf puffins"
+}

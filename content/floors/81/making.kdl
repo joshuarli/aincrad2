@@ -1,0 +1,72 @@
+pack "world"
+
+// Imported from content cards.
+// How the remedies, field tools and plain gear that floor 81 gained are made, and the
+// pages that put each recipe in the floor's book of its craft.
+
+recipe "down-wad-dressing" {
+    craft "mixing"
+    station "kitchen"
+    tier "common"
+    makes "Down Wad Dressing" qty=2
+    difficulty 400
+    minutes 45
+    fuel "fibre" 8
+    fuel "hide" 2
+}
+
+recipe "cress-broth-draught" {
+    craft "mixing"
+    station "kitchen"
+    tier "common"
+    makes "Cress Broth Draught" qty=2
+    difficulty 440
+    minutes 80
+    ingredient-of "greens" 2
+    fuel "bone" 2
+}
+
+recipe "sorrel-steep-antidote" {
+    craft "mixing"
+    station "still"
+    tier "common"
+    makes "Sorrel Steep Antidote" qty=2
+    difficulty 460
+    minutes 60
+    ingredient-of "greens" 1
+    ingredient-of "spice" 1
+    fuel "bone" 1
+}
+
+recipe "fulmar-oil-rub" {
+    craft "mixing"
+    station "kitchen"
+    tier "common"
+    makes "Fulmar Oil Rub" qty=2
+    difficulty 500
+    minutes 70
+    ingredient-of "red-meat" 1
+    fuel "bone" 1
+}
+
+recipe "smouldering-turf-pot" {
+    craft "mixing"
+    station "kitchen"
+    tier "common"
+    makes "Smouldering Turf Pot" qty=2
+    difficulty 400
+    minutes 40
+    fuel "fibre" 5
+    part "pot" 1
+}
+
+recipe "hair-rope-throw-net" {
+    craft "tailoring"
+    station "loom"
+    tier "common"
+    makes "Hair-Rope Throw Net" qty=1
+    difficulty 420
+    minutes 60
+    fuel "fibre" 10
+}
+

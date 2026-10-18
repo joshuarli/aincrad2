@@ -1,0 +1,133 @@
+// Imported from content cards.
+// The weapons and armor of floor 81: the world's items, and for what is carried into a
+// fight, the piece it is there and what it is called.
+
+world {
+    // A long pole of dead bristlecone with a steel hook at its head, from the forges of Dukhmalt, made for hooking a bird off its ledge or a sheep from the lip, and carried by every fowler who goes over on a rope.
+    item "Fowler's Gaff" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "halberd"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 358
+        buy-price 352500
+        sell-price 117500
+    }
+
+    // A fowler's lance, a bristlecone shaft tipped with a sheep's shin bone ground to a point and bound in with wet sinew that shrinks as it dries, of the kind the households carry down a rope for the colonies.
+    item "Sheep-Bone Lance" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "spear"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 352
+        buy-price 340500
+        sell-price 113500
+    }
+
+    // A pick of old iron hafted at the middle in dead bristlecone and sharpened at the one end, stained white to the head with the Landing's oil, that opens a crack in the face of the Wall for the first peg to be driven into.
+    item "Peg-Setter's Pick" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "war-pick"
+        attack 110
+        per-plus 4
+        max-plus 5
+        durability 374
+        buy-price 0
+        sell-price 650000
+    }
+
+    // A mantle of gannet-neck skin faced with the long black flight feathers of the Heavy Gull, laid over each other like slates and sewn on a quilt of down, that sheds a blow the way the wing shed the rain of the Ribbon.
+    item "Gull Flight-Feather Mantle" {
+        rarity "rare"
+        kind "armor"
+        armor-slot "torso"
+        defense 30
+        durability 410
+        buy-price 0
+        sell-price 441000
+    }
+
+    // Sleeves of quilted down faced with gannet-neck skin, sewn with sinew and laced to the shoulder, that a fowler wears where a rope lies on the lip.
+    item "Down-Faced Sleeves" {
+        rarity "common"
+        kind "armor"
+        armor-slot "arms"
+        defense 15
+        durability 400
+        buy-price 1179000
+        sell-price 393000
+    }
+
+    // Boots soled and faced with gannet-neck skin over a quilt of down, worn by the fowlers for the white ledges of the Wall and the greased shingle of the Foot.
+    item "Neck-Skin Boots" {
+        rarity "common"
+        kind "armor"
+        armor-slot "legs"
+        defense 15
+        durability 396
+        buy-price 1239000
+        sell-price 413000
+    }
+
+}
+
+battle {
+    equipment "fowlers-gaff" slot="main-hand" integrity=358 encumbrance=8 tags="able-to-parry" mirrors-item="Fowler's Gaff" {
+        weapon family="halberd" power=32 channel="slash" penetration=150 reach=1 hands=2 block=5
+    }
+
+    equipment "sheep-bone-lance" slot="main-hand" integrity=352 encumbrance=5 tags="able-to-parry" mirrors-item="Sheep-Bone Lance" {
+        weapon family="spear" power=31 channel="pierce" penetration=190 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=3
+    }
+
+    equipment "peg-setters-pick" slot="main-hand" integrity=374 encumbrance=7 tags="able-to-parry" mirrors-item="Peg-Setter's Pick" {
+        weapon family="war-pick" power=33 channel="pierce" penetration=280 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=2
+    }
+
+    equipment "gull-flight-feather-mantle" slot="torso" integrity=410 encumbrance=5 mirrors-item="Gull Flight-Feather Mantle" {
+        armor layer=1 {
+            covers "torso" 560
+            covers "arm" 320
+            protection "slash" 9
+            protection "pierce" 10
+            protection "blunt" 8
+        }
+    }
+
+    equipment "down-faced-sleeves" slot="arms" integrity=400 encumbrance=4 mirrors-item="Down-Faced Sleeves" {
+        armor layer=1 {
+            covers "arm" 790
+            protection "slash" 5
+            protection "pierce" 5
+            protection "blunt" 5
+            protection "fire" 1
+        }
+    }
+
+    equipment "neck-skin-boots" slot="legs" integrity=396 encumbrance=5 mirrors-item="Neck-Skin Boots" {
+        armor layer=1 {
+            covers "leg" 800
+            protection "slash" 5
+            protection "pierce" 5
+            protection "blunt" 5
+            protection "fire" 1
+        }
+    }
+}
+
+text {
+    term "equipment" "fowlers-gaff" "Fowler's Gaff"
+    term "equipment" "sheep-bone-lance" "Sheep-Bone Lance"
+    term "equipment" "peg-setters-pick" "Peg-Setter's Pick"
+    term "equipment" "gull-flight-feather-mantle" "Gull Flight-Feather Mantle"
+    term "equipment" "down-faced-sleeves" "Down-Faced Sleeves"
+    term "equipment" "neck-skin-boots" "Neck-Skin Boots"
+}
