@@ -41,7 +41,7 @@ location "Fireleaf" {
 }
 
 edge "floor-49-stair" {
-    from "Crank Loft"
+    from "The Crank Loft"
     to "Myujen"
     minutes 10
     hidden #false
