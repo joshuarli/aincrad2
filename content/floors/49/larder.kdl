@@ -1,0 +1,445 @@
+world {
+    item "Tea Seed Oil" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 410
+        sell-price 102
+    }
+    ingredient "Tea Seed Oil" {
+        group "spice"
+        from how="shop" id="myujen-grocer"
+    }
+
+    item "Pale Tea" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 1120
+        sell-price 280
+    }
+    ingredient "Pale Tea" {
+        group "spice"
+        from how="shop" id="fireleaf-grocer"
+    }
+
+    item "Gold Tea" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 1290
+        sell-price 322
+    }
+    ingredient "Gold Tea" {
+        group "spice"
+        from how="shop" id="fireleaf-grocer"
+    }
+
+    item "Grey Tea" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 1190
+        sell-price 297
+    }
+    ingredient "Grey Tea" {
+        group "spice"
+        from how="shop" id="fireleaf-grocer"
+    }
+
+    item "Rose Tea" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 1460
+        sell-price 365
+    }
+    ingredient "Rose Tea" {
+        group "spice"
+        from how="shop" id="fireleaf-grocer"
+    }
+
+    item "Taro Mash Bait" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 1050
+        sell-price 262
+    }
+    ingredient "Taro Mash Bait" {
+        group "bait"
+        from how="shop" id="myujen-general"
+    }
+
+    item "Looper Grub Bait" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 1050
+        sell-price 262
+    }
+    ingredient "Looper Grub Bait" {
+        group "bait"
+        from how="drop" id="Tea Looper"
+        raw-risk "food-poisoned"
+    }
+
+    item "Spiderling Bait" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 1050
+        sell-price 262
+    }
+    ingredient "Spiderling Bait" {
+        group "bait"
+        from how="drop" id="Net-Caster"
+        raw-risk "food-poisoned"
+    }
+
+    item "Pale Cup" {
+        rarity "common"
+        kind "drink"
+        buy-price 360
+        sell-price 90
+    }
+    drink "Pale Cup" {
+        kind "stimulant"
+        strength 0
+    }
+
+    item "Rose Cup" {
+        rarity "common"
+        kind "drink"
+        buy-price 420
+        sell-price 105
+    }
+    drink "Rose Cup" {
+        kind "stimulant"
+        strength 0
+    }
+
+    recipe "pickled-leaf" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Pickled Leaf" qty=1
+        difficulty 466
+        minutes 60
+        ingredient "Flush Leaf" 3
+        ingredient "Tea Seed Oil" 1
+        ingredient "Salt" 1
+        servings 4
+        in-book "The Door House Board"
+    }
+
+    recipe "tea-oil-taro" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Tea-Oil Taro" qty=1
+        difficulty 462
+        minutes 70
+        ingredient "Step Taro" 3
+        ingredient "Tea Seed Oil" 1
+        ingredient "Salt" 1
+        step "boil"
+        servings 4
+        in-book "The Door House Board"
+    }
+
+    item "Tea-Oil Hare" {
+        rarity "common"
+        kind "food"
+        buy-price 16400
+        sell-price 4100
+    }
+    dish "Tea-Oil Hare" {
+        savour "red-meat"
+        price 16400
+    }
+
+    recipe "tea-oil-hare" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Tea-Oil Hare" qty=1
+        difficulty 466
+        minutes 60
+        ingredient "Field Hare" 2
+        ingredient "Tea Seed Oil" 1
+        ingredient "Salt" 1
+        servings 3
+        in-book "The Door House Board"
+    }
+
+    item "Tea-Oil Pheasant" {
+        rarity "common"
+        kind "food"
+        buy-price 16100
+        sell-price 4025
+    }
+    dish "Tea-Oil Pheasant" {
+        savour "red-meat"
+        price 16100
+    }
+
+    recipe "tea-oil-pheasant" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Tea-Oil Pheasant" qty=1
+        difficulty 468
+        minutes 60
+        ingredient "Game Bird" 2
+        ingredient "Tea Seed Oil" 1
+        ingredient "Hill Orange" 1
+        servings 3
+        in-book "The Door House Board"
+    }
+
+    item "Tea-Oil Venison" {
+        rarity "common"
+        kind "food"
+        buy-price 16900
+        sell-price 4225
+    }
+    dish "Tea-Oil Venison" {
+        savour "red-meat"
+        price 16900
+    }
+
+    recipe "tea-oil-venison" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Tea-Oil Venison" qty=1
+        difficulty 470
+        minutes 70
+        ingredient "Venison" 2
+        ingredient "Tea Seed Oil" 1
+        ingredient "Shade Cardamom" 1
+        servings 3
+        in-book "The Door House Board"
+    }
+
+    item "Leaf-Baked Loach" {
+        rarity "common"
+        kind "food"
+        buy-price 15200
+        sell-price 3800
+    }
+    dish "Leaf-Baked Loach" {
+        savour "fish"
+        price 15200
+    }
+
+    recipe "leaf-baked-loach" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Leaf-Baked Loach" qty=1
+        difficulty 462
+        minutes 50
+        ingredient "Step Loach" 2
+        ingredient "Flush Leaf" 1
+        ingredient "Salt" 1
+        servings 3
+        in-book "The Door House Board"
+    }
+
+    item "Leaf-Baked Green Barb" {
+        rarity "common"
+        kind "food"
+        buy-price 15500
+        sell-price 3875
+    }
+    dish "Leaf-Baked Green Barb" {
+        savour "fish"
+        price 15500
+    }
+
+    recipe "leaf-baked-green-barb" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Leaf-Baked Green Barb" qty=1
+        difficulty 464
+        minutes 60
+        ingredient "Green Barb" 2
+        ingredient "Flush Leaf" 1
+        ingredient "Salt" 1
+        servings 3
+        in-book "The Door House Board"
+    }
+
+    item "Eel in Tea Oil" {
+        rarity "common"
+        kind "food"
+        buy-price 16300
+        sell-price 4075
+    }
+    dish "Eel in Tea Oil" {
+        savour "fish"
+        price 16300
+    }
+
+    recipe "eel-in-tea-oil" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Eel in Tea Oil" qty=1
+        difficulty 470
+        minutes 80
+        ingredient "Throat Eel" 2
+        ingredient "Tea Seed Oil" 1
+        ingredient "Wall Sorrel" 1
+        servings 3
+        in-book "The Door House Board"
+    }
+
+    item "Runs Pot" {
+        rarity "common"
+        kind "food"
+        buy-price 16000
+        sell-price 4000
+    }
+    dish "Runs Pot" {
+        savour "fish"
+        price 16000
+    }
+
+    recipe "runs-pot" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Runs Pot" qty=1
+        difficulty 466
+        minutes 70
+        ingredient "Step Loach" 1
+        ingredient "Run Barb" 2
+        ingredient "Step Taro" 1
+        ingredient "Salt" 1
+        step "boil"
+        servings 4
+        in-book "The Door House Board"
+    }
+
+    item "Cloud Tank Pot" {
+        rarity "common"
+        kind "food"
+        buy-price 15900
+        sell-price 3975
+    }
+    dish "Cloud Tank Pot" {
+        savour "fish"
+        price 15900
+    }
+
+    recipe "cloud-tank-pot" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Cloud Tank Pot" qty=1
+        difficulty 466
+        minutes 70
+        ingredient "Cloud Carp" 2
+        ingredient "Mist Minnow" 1
+        ingredient "Gully Radish" 1
+        ingredient "Salt" 1
+        servings 4
+        in-book "The Door House Board"
+    }
+
+    item "First Flush Rice" {
+        rarity "common"
+        kind "food"
+        buy-price 17600
+        sell-price 4400
+    }
+    dish "First Flush Rice" {
+        savour "grain"
+        price 17600
+    }
+
+    recipe "first-flush-rice" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "First Flush Rice" qty=1
+        difficulty 472
+        minutes 90
+        ingredient "Rice" 2
+        ingredient "Flush Leaf" 2
+        ingredient "Hill Orange" 1
+        ingredient "Salt" 1
+        servings 4
+        in-book "The Door House Board"
+    }
+
+    item "Four Mists Table" {
+        rarity "common"
+        kind "food"
+        buy-price 36800
+        sell-price 9200
+    }
+    dish "Four Mists Table" {
+        savour "fish"
+        price 36800
+    }
+
+    recipe "four-mists-table" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Four Mists Table" qty=1
+        difficulty 520
+        minutes 150
+        ingredient "The Day Carp" 1
+        ingredient "Longpole" 1
+        ingredient "Rice" 3
+        ingredient "Tea Seed Oil" 1
+        ingredient "Hill Orange" 2
+        servings 12
+        in-book "The Door House Board"
+    }
+
+    recipe "cardamom-grey" {
+        craft "mixing"
+        station "kitchen"
+        tier "common"
+        makes "Cardamom Grey" qty=1
+        difficulty 440
+        minutes 40
+        ingredient "Grey Tea" 1
+        ingredient "Shade Cardamom" 1
+        ingredient "Hill Orange" 1
+        in-book "Cups of the Four Mists"
+    }
+
+    recipe "fireleaf-gold" {
+        craft "mixing"
+        station "kitchen"
+        tier "common"
+        makes "Fireleaf Gold" qty=1
+        difficulty 440
+        minutes 40
+        ingredient "Gold Tea" 2
+        in-book "Cups of the Four Mists"
+    }
+
+    recipe "pale-cup" {
+        craft "mixing"
+        station "kitchen"
+        tier "common"
+        makes "Pale Cup" qty=1
+        difficulty 440
+        minutes 40
+        ingredient "Pale Tea" 2
+        in-book "Cups of the Four Mists"
+    }
+
+    recipe "rose-cup" {
+        craft "mixing"
+        station "kitchen"
+        tier "common"
+        makes "Rose Cup" qty=1
+        difficulty 440
+        minutes 40
+        ingredient "Rose Tea" 2
+        in-book "Cups of the Four Mists"
+    }
+
+}

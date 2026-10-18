@@ -44,7 +44,9 @@
         }
       ],
       "encounters_per_hour": 2,
-      "chests": [],
+      "chests": [
+        "withering-loft-tray-cord-box"
+      ],
       "holds": "The way on is behind the one row of trays that swings with nothing to move it, in the draught of the hoist shaft."
     },
     {
@@ -90,7 +92,9 @@
         }
       ],
       "encounters_per_hour": 2,
-      "chests": [],
+      "chests": [
+        "rolling-hall-dry-mat-box"
+      ],
       "holds": "The way on is the wall the trail of droppings and gnawed paper runs to across the dust."
     },
     {
@@ -186,7 +190,7 @@
     },
     {
       "card": "zone-ground",
-      "zone": "the-foot",
+      "zone": "foot-hollow",
       "ground": [
         "wooded",
         "loose-footing",

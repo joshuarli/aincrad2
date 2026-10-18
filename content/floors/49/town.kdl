@@ -8,6 +8,9 @@ floor-life "49" {
     weather "wind" 120
     weather-note "The weather is the Sheet's: a hundred metres of water falls on the north rim and breaks to spray, and the rim wind carries the spray over the hills as a mist that beads on every leaf and drips. At first light it glows from the rim end inward, by noon it thins to a veil on the terraces and a bank in the Foot, at dusk it climbs again; it is pale, gold, grey or rose by the quarter of the market city that rinsed last, and the Top Terrace, above it, stands in clear air whatever the hills are doing. Rain is the long wet that loosens the walls."
     scarce "wood"
+    tempering-key "Terrace Mother's Silk Glands"
+    tempering-key "Cinder Cobra's Hood"
+    tempering-key "Cloud Leopard's Dark Claw"
 }
 
 location "Myujen" {
@@ -91,6 +94,9 @@ vendor "myujen-grocer" {
     stock "Flour" price=70
     stock "Salt" price=210
     stock "Rice" price=1420
+    stock "Tea Seed Oil" price=410
+    stock "Wall Sorrel Seed" price=5
+    stock "Taro Sets" price=6
 }
 
 vendor "myujen-smith" {
@@ -108,6 +114,14 @@ vendor "myujen-general" {
     smith #false
     stock "Wire Snare" price=44
     stock "Hunting Bow" price=200
+    stock "Taro Mash Bait" price=1050
+    stock "Orange Cardamom Draught" price=34554
+    stock "Pole Bamboo Work" price=32200
+    stock "Pans and Pruning" price=46000
+    stock "Waxed Hemp and Slat" price=32200
+    stock "The Door House Board" price=27600
+    stock "Cups of the Four Mists" price=32200
+    stock "Run, Pool and Tank" price=18400
 }
 
 vendor "myujen-apothecary" {
@@ -128,4 +142,53 @@ vendor "fireleaf-grocer" {
     smith #false
     stock "Flour" price=72
     stock "Salt" price=216
+    stock "Tea Seed Oil" price=396
+    stock "Pale Tea" price=1120
+    stock "Gold Tea" price=1290
+    stock "Grey Tea" price=1190
+    stock "Rose Tea" price=1460
+    stock "Wall Sorrel Seed" price=5
+    stock "Taro Sets" price=6
+}
+
+vista "Milk in the Bowl" {
+    location "Top Terrace"
+    describe "At first light the mist lies below the parapet like milk in a bowl, filling every terrace to the brim, so that the hills stand out of it as dark islands with their tops combed in rows; beyond the rail the cloud under the castle runs flat and lit from the far side, and a quarter of an hour later the grey moths of the tea lift off the bushes in a second mist that moves against the wind."
+    best-at "dawn"
+}
+
+vista "The Sheet from the Slope" {
+    location "Fall Slope"
+    describe "The Sheet falls on its slope in a grey curtain a mile long, gold at its edges where the light reaches it, and almost none of it lands as water; the wind off the rim carries the spray in over the hills, and the whole of the slope is hung with it, and with the torn kites of the market city above, white on the slate."
+    best-at "clear"
+}
+
+errand "clapper-cord-for-the-fourth-bell" {
+    title "Clapper Cord for the Fourth Bell"
+    giver "Fireleaf"
+    summary "Four hand-bells hang under the capstones of the Top Terrace, a shade apart in pitch, and the broker strikes the one that matches the mist at first light; the fourth, the bell for the rose mist, has lost the cord of its clapper to the wet. The firers pay for langur hair, which does not rot in the mist, and for tortrix thread to whip the ends, and the broker adds the clapper he took off the cord that broke."
+    needs "Mist Langur Hair" 8
+    needs "Tea Tortrix Thread" 3
+    reward-key "Broker's Bell Clapper"
+    reward-col 124000
+}
+
+errand "shed-skins-for-the-chest-linings" {
+    title "Shed Skins for the Chest Linings"
+    giver "Myujen"
+    summary "The chest-makers line the lids of the dearest chests with the shed skin of a snake, which turns the damp, and the street has run short of skins since the wet weeks. The head of the shed pays in coin and in a twist of Oldleaf tea, black and bitter, that the old firers bring down from the wild gully each spring."
+    needs "Pit Viper Shed" 5
+    needs "Hood Cobra Shed" 4
+    reward-ingredient "Oldleaf Tea"
+    reward-col 118000
+}
+
+errand "whiskers-for-the-sieve-brushes" {
+    title "Whiskers for the Sieve Brushes"
+    giver "Fireleaf"
+    summary "Fired leaf is sieved over fine frames and brushed through with a cat's whisker, which does not bruise a bud, and the brushes of the sheds are bald. The pan-menders want whiskers by the bundle and the thread of the net-casters to bind them, and the head of the row pays with the carpenter's book of the longest rod on the floor."
+    needs "Leopard Cat Whisker" 6
+    needs "Net-Caster Silk" 4
+    reward-book "The Cloud Comb Rod"
+    reward-col 129000
 }

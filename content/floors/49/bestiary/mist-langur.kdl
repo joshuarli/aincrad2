@@ -1,5 +1,5 @@
 // Imported from content cards.
-// Mist Langur. A grey leaf-eater with a black face and a tail longer than its body, that goes in a troop of four along the tops of the terrace walls and raids the first flush for the bud. It throws nothing, and its whole fight is where it stands; it fears the shape of a hawk, which is why the pickers tie the least torn of the fallen kites to poles at the terrace corners.
+// Mist Langur. A grey leaf-eater with a black face and a tail longer than its body, that goes in a troop of four along the tops of the terrace walls and raids the first flush for the bud. It throws nothing, and its whole fight is where it stands. The pickers say it keeps four so that a wounded one can be rotated to the back, and it fears the shape of a hawk, which is why they tie the least torn of the fallen kites to poles at the terrace corners.
 
 world {
     monster "Mist Langur" {
@@ -66,7 +66,7 @@ battle {
         }
     }
 
-    // A hurt langur breaks off and a whole one stands in its place, so wounding one does not end the fight: the troop is beaten by the blows that take the front one before it can turn. The turn of its back is the opening, for it shows its back for a count when it cuffs backhand, and a blow into the turn is the one that takes. The tail is the part to break.
+    // The troop holds its ground and fights as four, so the blows that matter are the ones that go into the turn: it shows its back for a long count when it cuffs backhand, and a blow into that count is the one that takes. The tail is the part to break.
     species "mist-langur" body="tailed-quadruped" doctrine="warden" bulk=190 tags="beast tailed-quadruped guardian" mirrors-monster="Mist Langur" {
         attribute "might" 12
         attribute "agility" 15

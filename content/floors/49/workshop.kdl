@@ -194,6 +194,507 @@ world {
         sell-price 0
     }
 
+    key "Terrace Mother's Silk Glands" {
+        from how="boss-part" id="The Terrace Mother"
+        harvest part="abdomen" state="broken"
+        chance 1000
+    }
+
+    key "Cinder Cobra's Hood" {
+        from how="boss-part" id="The Cinder Cobra"
+        harvest part="neck" state="broken"
+        chance 1000
+    }
+
+    item "Cloud Leopard's Dark Claw" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Cloud Leopard's Dark Claw" {
+        from how="drop" id="Cloud Leopard"
+        harvest part="left-foreleg" state="broken"
+        chance 300
+    }
+
+    item "Mist Langur's Tail" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Mist Langur's Tail" {
+        from how="drop" id="Mist Langur"
+        harvest part="tail" state="broken"
+        chance 300
+    }
+
+    item "Day Carp's Mist-Scale" {
+        rarity "epic"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Day Carp's Mist-Scale" {
+        from how="fish" id="The Cloud Tank"
+        chance 1000
+    }
+
+    item "Longpole's Barbel" {
+        rarity "epic"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Longpole's Barbel" {
+        from how="fish" id="The Foot Pool"
+        chance 1000
+    }
+
+    key "Cloud Comb Joint" {
+        from how="chest" id="withering-loft-tray-cord-box"
+        chance 1000
+    }
+
+    key "Rolling Mat Tag" {
+        from how="chest" id="rolling-hall-dry-mat-box"
+        chance 1000
+    }
+
+    item "Broker's Bell Clapper" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Broker's Bell Clapper" {
+        from how="quest" id="clapper-cord-for-the-fourth-bell"
+        chance 1000
+    }
+
+    recipe "shape-pole-bamboo-haft" {
+        craft "carpentry"
+        station "bench"
+        tier "uncommon"
+        makes-part "haft" qty=1
+        difficulty 640
+        minutes 50
+        fuel "wood" 189
+        part "fittings" 1
+        in-book "Pole Bamboo Work"
+    }
+
+    recipe "fit-copper-fittings" {
+        craft "smithing"
+        station "forge"
+        tier "uncommon"
+        makes-part "fittings" qty=1
+        difficulty 640
+        minutes 60
+        fuel "metal" 283
+        in-book "Pans and Pruning"
+    }
+
+    recipe "make-pole-bamboo-staff" {
+        craft "carpentry"
+        station "bench"
+        tier "common"
+        makes "Pole Bamboo Staff" qty=1
+        difficulty 460
+        minutes 110
+        fuel "wood" 649
+        fuel "hide" 107
+        part "haft" 1
+        part "grip" 1
+        in-book "Pole Bamboo Work"
+    }
+
+    recipe "make-bone-picking-knife" {
+        craft "carpentry"
+        station "bench"
+        tier "common"
+        makes "Bone Picking Knife" qty=1
+        difficulty 460
+        minutes 110
+        fuel "bone" 640
+        fuel "fibre" 107
+        part "grip" 1
+        in-book "Pole Bamboo Work"
+    }
+
+    recipe "make-cane-cord-sling" {
+        craft "tailoring"
+        station "loom"
+        tier "uncommon"
+        makes "Cane Cord Sling" qty=1
+        difficulty 640
+        minutes 160
+        fuel "fibre" 614
+        fuel "hide" 214
+        part "fittings" 1
+        in-book "Waxed Hemp and Slat"
+    }
+
+    recipe "make-pan-menders-mallet" {
+        craft "smithing"
+        station "forge"
+        tier "uncommon"
+        makes "Pan-Mender's Mallet" qty=1
+        difficulty 640
+        minutes 160
+        fuel "metal" 760
+        fuel "bone" 214
+        part "grip" 1
+        in-book "Pans and Pruning"
+    }
+
+    recipe "make-pruning-pole-hook" {
+        craft "smithing"
+        station "forge"
+        tier "uncommon"
+        makes "Pruning Pole Hook" qty=1
+        difficulty 640
+        minutes 160
+        fuel "metal" 760
+        fuel "bone" 214
+        part "grip" 1
+        in-book "Pans and Pruning"
+    }
+
+    recipe "make-waxed-slat-jerkin" {
+        craft "tailoring"
+        station "curing-rack"
+        tier "common"
+        makes "Waxed Slat Jerkin" qty=1
+        difficulty 460
+        minutes 110
+        fuel "hide" 740
+        fuel "fibre" 120
+        part "fittings" 1
+        in-book "Waxed Hemp and Slat"
+    }
+
+    recipe "make-hemp-picking-hood" {
+        craft "tailoring"
+        station "loom"
+        tier "common"
+        makes "Hemp Picking Hood" qty=1
+        difficulty 460
+        minutes 110
+        fuel "hide" 440
+        fuel "fibre" 120
+        in-book "Waxed Hemp and Slat"
+    }
+
+    recipe "make-waxed-hemp-mitts" {
+        craft "tailoring"
+        station "loom"
+        tier "uncommon"
+        makes "Waxed Hemp Mitts" qty=1
+        difficulty 640
+        minutes 160
+        fuel "fibre" 700
+        fuel "hide" 260
+        part "fittings" 1
+        in-book "Waxed Hemp and Slat"
+    }
+
+    recipe "make-slat-plated-hood" {
+        craft "tailoring"
+        station "loom"
+        tier "uncommon"
+        makes "Slat-Plated Hood" qty=1
+        difficulty 640
+        minutes 160
+        fuel "fibre" 700
+        fuel "bone" 260
+        part "fittings" 1
+        in-book "Waxed Hemp and Slat"
+    }
+
+    item "Slat-Floor Table" {
+        rarity "uncommon"
+        kind "furnishing"
+        buy-price 0
+        sell-price 0
+    }
+    furnishing "Slat-Floor Table" {
+        kind "table"
+        comfort 2
+    }
+
+    recipe "make-slat-floor-table" {
+        craft "carpentry"
+        station "bench"
+        tier "uncommon"
+        makes "Slat-Floor Table" qty=1
+        difficulty 640
+        minutes 160
+        fuel "wood" 823
+        fuel "fibre" 118
+        part "fittings" 1
+        in-book "Pole Bamboo Work"
+    }
+
+    item "Charcoal Hook Lamp" {
+        rarity "uncommon"
+        kind "furnishing"
+        buy-price 0
+        sell-price 0
+    }
+    furnishing "Charcoal Hook Lamp" {
+        kind "lamp"
+        comfort 1
+    }
+
+    recipe "make-charcoal-hook-lamp" {
+        craft "smithing"
+        station "forge"
+        tier "uncommon"
+        makes "Charcoal Hook Lamp" qty=1
+        difficulty 640
+        minutes 160
+        fuel "metal" 823
+        fuel "bone" 118
+        part "fittings" 1
+        in-book "Pans and Pruning"
+    }
+
+    item "Terrace Net Rod" {
+        rarity "uncommon"
+        kind "tool"
+        buy-price 0
+        sell-price 0
+    }
+    tool "Terrace Net Rod" {
+        kind "rod"
+        grade-shift 0
+    }
+
+    recipe "make-terrace-net-rod" {
+        craft "carpentry"
+        station "bench"
+        tier "uncommon"
+        makes "Terrace Net Rod" qty=1
+        difficulty 640
+        minutes 160
+        fuel "wood" 614
+        fuel "fibre" 142
+        part "fittings" 1
+        in-book "Pole Bamboo Work"
+    }
+
+    item "Dark-Claw Picking Knife" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "knife"
+        attack 110
+        per-plus 4
+        max-plus 26
+        durability 360
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-dark-claw-picking-knife" {
+        craft "smithing"
+        station "forge"
+        tier "rare"
+        makes "Dark-Claw Picking Knife" qty=1
+        difficulty 840
+        minutes 270
+        fuel "metal" 919
+        fuel "bone" 215
+        part "grip" 1
+        key "Cloud Leopard's Dark Claw" 1
+        in-book "Under the Hood"
+    }
+
+    item "Gland-Silk Mantle" {
+        rarity "rare"
+        kind "armor"
+        armor-slot "torso"
+        defense 34
+        durability 440
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-gland-silk-mantle" {
+        craft "tailoring"
+        station "curing-rack"
+        tier "rare"
+        makes "Gland-Silk Mantle" qty=1
+        difficulty 840
+        minutes 270
+        fuel "hide" 1411
+        fuel "fibre" 353
+        part "fittings" 1
+        key "Terrace Mother's Silk Glands" 1
+        in-book "Mist and Silk"
+    }
+
+    item "Langur-Tail Hunting Bow" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "bow"
+        attack 110
+        per-plus 4
+        max-plus 26
+        durability 360
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-langur-tail-hunting-bow" {
+        craft "carpentry"
+        station "bench"
+        tier "rare"
+        makes "Langur-Tail Hunting Bow" qty=1
+        difficulty 840
+        minutes 270
+        fuel "wood" 919
+        fuel "fibre" 215
+        part "grip" 1
+        key "Mist Langur's Tail" 1
+        in-book "The Cloud Comb Rod"
+    }
+
+    item "Cloud Comb Rod" {
+        rarity "rare"
+        kind "tool"
+        buy-price 0
+        sell-price 0
+    }
+    tool "Cloud Comb Rod" {
+        kind "rod"
+        grade-shift 2
+        opens "The Day Carp"
+        opens "Longpole"
+    }
+
+    recipe "make-cloud-comb-rod" {
+        craft "carpentry"
+        station "bench"
+        tier "rare"
+        makes "Cloud Comb Rod" qty=1
+        difficulty 840
+        minutes 270
+        fuel "wood" 992
+        fuel "fibre" 142
+        part "fittings" 1
+        key "Cloud Comb Joint" 1
+        in-book "The Cloud Comb Rod"
+    }
+
+    item "Mat Tally Slate" {
+        rarity "rare"
+        kind "furnishing"
+        buy-price 0
+        sell-price 0
+    }
+    furnishing "Mat Tally Slate" {
+        kind "mantel-piece"
+        comfort 2
+    }
+
+    recipe "make-mat-tally-slate" {
+        craft "carpentry"
+        station "bench"
+        tier "rare"
+        makes "Mat Tally Slate" qty=1
+        difficulty 840
+        minutes 270
+        fuel "wood" 972
+        fuel "fibre" 162
+        part "fittings" 1
+        key "Rolling Mat Tag" 1
+        in-book "The Cloud Comb Rod"
+    }
+
+    item "Bell Rack" {
+        rarity "rare"
+        kind "furnishing"
+        buy-price 0
+        sell-price 0
+    }
+    furnishing "Bell Rack" {
+        kind "shelf"
+        comfort 2
+    }
+
+    recipe "make-bell-rack" {
+        craft "carpentry"
+        station "bench"
+        tier "rare"
+        makes "Bell Rack" qty=1
+        difficulty 840
+        minutes 270
+        fuel "wood" 972
+        fuel "fibre" 162
+        part "fittings" 1
+        key "Broker's Bell Clapper" 1
+        in-book "The Cloud Comb Rod"
+    }
+
+    item "Carp-Scale Salve" {
+        rarity "rare"
+        kind "consumable"
+        buy-price 0
+        sell-price 0
+    }
+    remedy "Carp-Scale Salve" {
+        kind "salve"
+        condition "salved"
+        potency 1500
+    }
+
+    recipe "make-carp-scale-salve" {
+        craft "mixing"
+        station "kitchen"
+        tier "rare"
+        makes "Carp-Scale Salve" qty=3
+        difficulty 840
+        minutes 90
+        ingredient "Hill Orange" 2
+        ingredient-of "greens" 3
+        key "Day Carp's Mist-Scale" 1
+        in-book "Cups of the Four Mists"
+    }
+
+    item "Second-Sway Hook" {
+        rarity "epic"
+        kind "weapon"
+        weapon-type "billhook"
+        attack 118
+        per-plus 4
+        max-plus 28
+        durability 380
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-second-sway-hook" {
+        craft "smithing"
+        station "forge"
+        tier "epic"
+        makes "Second-Sway Hook" qty=1
+        difficulty 950
+        minutes 480
+        fuel "metal" 1296
+        fuel "bone" 215
+        part "grip" 1
+        key "Cinder Cobra's Hood" 1
+        key "Longpole's Barbel" 1
+        in-book "The Long Cup"
+    }
+
 }
 
 battle {
@@ -216,6 +717,28 @@ battle {
     equipment "pruning-pole-hook" slot="main-hand" integrity=372 encumbrance=5 tags="able-to-parry" mirrors-item="Pruning Pole Hook" {
         weapon family="billhook" power=33 channel="slash" penetration=150 reach=0 hands=1 block=4
         modifier stat="accuracy" kind="flat" amount=1
+    }
+    equipment "dark-claw-picking-knife" slot="main-hand" integrity=360 encumbrance=2 tags="able-to-parry" mirrors-item="Dark-Claw Picking Knife" {
+        weapon family="knife" power=34 channel="pierce" penetration=220 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=4
+    }
+    equipment "langur-tail-hunting-bow" slot="main-hand" integrity=360 encumbrance=6 tags="able-to-parry" mirrors-item="Langur-Tail Hunting Bow" {
+        weapon family="bow" power=34 channel="pierce" penetration=220 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=3
+    }
+    equipment "second-sway-hook" slot="main-hand" integrity=380 encumbrance=5 tags="able-to-parry" mirrors-item="Second-Sway Hook" {
+        weapon family="billhook" power=37 channel="slash" penetration=240 reach=0 hands=1 block=4
+        modifier stat="accuracy" kind="flat" amount=3
+    }
+    equipment "gland-silk-mantle" slot="torso" integrity=440 encumbrance=8 mirrors-item="Gland-Silk Mantle" {
+        armor layer=1 {
+            covers "torso" 574
+            covers "arm" 328
+            protection "slash" 9
+            protection "pierce" 8
+            protection "blunt" 10
+            protection "fire" 1
+        }
     }
     equipment "waxed-slat-jerkin" slot="torso" integrity=420 encumbrance=6 mirrors-item="Waxed Slat Jerkin" {
         armor layer=1 {
@@ -259,6 +782,10 @@ text {
     term "equipment" "cane-cord-sling" "Cane Cord Sling"
     term "equipment" "pan-menders-mallet" "Pan-Mender's Mallet"
     term "equipment" "pruning-pole-hook" "Pruning Pole Hook"
+    term "equipment" "dark-claw-picking-knife" "Dark-Claw Picking Knife"
+    term "equipment" "langur-tail-hunting-bow" "Langur-Tail Hunting Bow"
+    term "equipment" "second-sway-hook" "Second-Sway Hook"
+    term "equipment" "gland-silk-mantle" "Gland-Silk Mantle"
     term "equipment" "waxed-slat-jerkin" "Waxed Slat Jerkin"
     term "equipment" "hemp-picking-hood" "Hemp Picking Hood"
     term "equipment" "waxed-hemp-mitts" "Waxed Hemp Mitts"

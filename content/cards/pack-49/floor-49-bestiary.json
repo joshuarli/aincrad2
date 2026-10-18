@@ -99,7 +99,7 @@
       "floor": 49,
       "zones": [
         "bamboo-gullies",
-        "the-foot"
+        "foot-hollow"
       ],
       "level": 57,
       "role": "elite",
@@ -227,9 +227,9 @@
       "behavior": {
         "doctrine": "warden",
         "boldness": 600,
-        "retreat_below": 450,
+        "retreat_below": 0,
         "focus": "nearest",
-        "notes": "Four go together. The one that is hurt falls back below half its strength and the next whole one steps up, and the fallen does not come back. It shoves the lane shut with the troop's weight and cuffs backhand with its back turned."
+        "notes": "Four go together and hold the ground they stand on. The troop shoves the lane shut with its weight when the party is bunched, and each langur cuffs backhand with its back turned to the party for the length of the swing."
       },
       "group_min": 3,
       "group_max": 4,
@@ -256,8 +256,8 @@
         "attack": 0,
         "defense": 0
       },
-      "lore": "A grey leaf-eater with a black face and a tail longer than its body, that goes in a troop of four along the tops of the terrace walls and raids the first flush for the bud. It throws nothing, and its whole fight is where it stands; it fears the shape of a hawk, which is why the pickers tie the least torn of the fallen kites to poles at the terrace corners.",
-      "tell": "A hurt langur breaks off and a whole one stands in its place, so wounding one does not end the fight: the troop is beaten by the blows that take the front one before it can turn. The turn of its back is the opening, for it shows its back for a count when it cuffs backhand, and a blow into the turn is the one that takes. The tail is the part to break.",
+      "lore": "A grey leaf-eater with a black face and a tail longer than its body, that goes in a troop of four along the tops of the terrace walls and raids the first flush for the bud. It throws nothing, and its whole fight is where it stands. The pickers say it keeps four so that a wounded one can be rotated to the back, and it fears the shape of a hawk, which is why they tie the least torn of the fallen kites to poles at the terrace corners.",
+      "tell": "The troop holds its ground and fights as four, so the blows that matter are the ones that go into the turn: it shows its back for a long count when it cuffs backhand, and a blow into that count is the one that takes. The tail is the part to break.",
       "verbs": [
         "cuffed",
         "clouted",
@@ -362,7 +362,7 @@
       "zones": [
         "fall-slope",
         "bamboo-gullies",
-        "the-foot",
+        "foot-hollow",
         "withering-loft"
       ],
       "level": 56,
@@ -543,7 +543,7 @@
       "floor": 49,
       "zones": [
         "top-terrace",
-        "the-foot",
+        "foot-hollow",
         "withering-loft"
       ],
       "level": 56,
@@ -628,7 +628,7 @@
       "floor": 49,
       "zones": [
         "picking-terraces",
-        "the-foot",
+        "foot-hollow",
         "withering-loft"
       ],
       "level": 57,
@@ -956,7 +956,7 @@
         "defense": 0
       },
       "lore": "A rat of the market city's drains as long as a forearm, that came down the stair and lives on its scraps and on the soaked, ruled paper that chokes the drains of the Rolling Hall. Here it is a stray in a drain; above, the same rat is a population with streets.",
-      "tell": "It bites at the leg and the bite bleeds, and it bolts when it is losing. The choked drains full of soaked paper are the first sign of it, and the paper is ruled in columns of marks nobody on the floor can read.",
+      "tell": "It comes in a handful at the weakest fighter and bolts when it is losing. The choked drains full of soaked paper are the first sign of it, and the paper is ruled in columns of marks nobody on the floor can read.",
       "verbs": [
         "gnawed at",
         "bit",
@@ -1044,7 +1044,7 @@
         "defense": 0
       },
       "lore": "A lone pariah dog on the landing of the Firing Room, thin and sand-coloured, that barks at the party and follows it. It lives on the factory's leaf-rot and on whatever comes down the stair from above, and nobody has asked it where it came from.",
-      "tell": "The bark comes first and rattles whoever hears it; the bite comes after, at the weakest, and the dog circles away before the answer. It keeps its distance until the party has turned its back.",
+      "tell": "The heavy bite goes in at the heel of the weakest and the dog circles away before the answer; the bark that rattles a fighter's nerve comes between bites.",
       "verbs": [
         "bit",
         "snapped at",
@@ -1056,14 +1056,14 @@
       "id": "the-terrace-mother",
       "title": "The Terrace Mother",
       "floor": 49,
-      "room": "the-foot",
+      "room": "foot-hollow",
       "creature": {
         "id": "the-terrace-mother",
         "name": "The Terrace Mother",
         "plural": "Terrace Mothers",
         "floor": 49,
         "zones": [
-          "the-foot"
+          "foot-hollow"
         ],
         "level": 56,
         "role": "field-boss",

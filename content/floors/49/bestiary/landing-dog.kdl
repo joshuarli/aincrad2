@@ -64,7 +64,7 @@ battle {
         }
     }
 
-    // The bark comes first and rattles whoever hears it; the bite comes after, at the weakest, and the dog circles away before the answer. It keeps its distance until the party has turned its back.
+    // The heavy bite goes in at the heel of the weakest and the dog circles away before the answer; the bark that rattles a fighter's nerve comes between bites.
     species "landing-dog" body="quadruped" doctrine="harry" bulk=600 tags="beast quadruped skirmisher" mirrors-monster="Landing Dog" {
         attribute "might" 11
         attribute "agility" 17

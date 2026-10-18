@@ -166,7 +166,7 @@
           "minutes": 40
         },
         {
-          "to": "the-foot",
+          "to": "foot-hollow",
           "minutes": 45
         }
       ],
@@ -251,8 +251,8 @@
     },
     {
       "card": "zone",
-      "id": "the-foot",
-      "name": "The Foot",
+      "id": "foot-hollow",
+      "name": "Foot Hollow",
       "floor": 49,
       "kind": "swamp",
       "safe": false,

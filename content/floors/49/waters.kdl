@@ -1,0 +1,268 @@
+pack "world"
+
+item "Step Loach" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 3560
+    sell-price 3560
+}
+
+fish "Step Loach" {
+}
+
+item "Run Barb" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 3750
+    sell-price 3750
+}
+
+fish "Run Barb" {
+}
+
+item "Green Barb" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 4090
+    sell-price 4090
+}
+
+fish "Green Barb" {
+}
+
+item "Cloud Carp" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 4200
+    sell-price 4200
+}
+
+fish "Cloud Carp" {
+}
+
+item "Mist Minnow" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 4330
+    sell-price 4330
+}
+
+fish "Mist Minnow" {
+}
+
+item "Longpole" {
+    rarity "epic"
+    kind "ingredient"
+    buy-price 438300
+    sell-price 438300
+}
+
+fish "Longpole" {
+    named #true
+    strength 950
+    lore "Said at the Foot to be a barb as long as a weighing pole, lying in the green under the cane where the Throat's breath is coldest, and to have bent a picker's pole into a hoop the year the first terrace was cut. Nobody has seen more of him than a long pale shadow turning."
+}
+
+item "The Day Carp" {
+    rarity "epic"
+    kind "ingredient"
+    buy-price 438300
+    sell-price 438300
+}
+
+fish "The Day Carp" {
+    named #true
+    strength 950
+    lore "Fireleaf says it is older than the sheds: a white carp as long as a forearm, so pale that it takes the colour of the water above it, and the Tank takes the colour of the day's mist, so that it is pale, gold, grey or rose by the quarter that rinsed last. Nobody has landed it."
+}
+
+water "The Terrace Runs" {
+    location "The Terrace Runs"
+    describe "The stone gutters at the foot of the terraces, fished from the lane with a hand-net held in the quick water below a chute. The runs are shallow and the colour of the day's mist, and the small fish in them come down from the chutes above and rest in the slack behind each stone."
+    stock-per-day 110
+    catch "Step Loach" weight=520 min-proficiency=0
+    catch "Run Barb" weight=480 min-proficiency=350
+}
+
+water "The Foot Pool" {
+    location "Foot Hollow"
+    describe "The deepest still water on the floor, green under overhanging cane, with the cold breath of the Throat lying over it, fished from the Mother Wall's end with a long line. The barbs hang in the green and the eels lie on the bottom, and what is hooked comes up slowly."
+    stock-per-day 90
+    named-fish "Longpole"
+    catch "Green Barb" weight=559 min-proficiency=0
+    catch "Throat Eel" weight=440 min-proficiency=450
+    catch "Longpole" weight=1 min-proficiency=950 from-hour=4 to-hour=9 weather="overcast" bait="Spiderling Bait"
+}
+
+water "The Cloud Tank" {
+    location "Fireleaf"
+    describe "A stone cistern at Fireleaf filled from rows of slender upright bamboo, the cloud combs, that stand on the crest and drip as the spray goes through them. It is kept for the pans' water and fished from its rim by the firers who are off their shift, with a line and a pinch of bait."
+    stock-per-day 70
+    named-fish "The Day Carp"
+    catch "Cloud Carp" weight=559 min-proficiency=0
+    catch "Mist Minnow" weight=440 min-proficiency=450
+    catch "The Day Carp" weight=1 min-proficiency=950 from-hour=5 to-hour=8 weather="fog" bait="Looper Grub Bait"
+}
+
+battle {
+    cue "day-carp-rises-pale-under-the-comb-drip"
+    status "work-day-carp-line-fouled" tags="work-mishap" { duration 180; lasting }
+    ability "work-day-carp-phase-1" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="day-carp-rises-pale-under-the-comb-drip" specificity=1
+        telegraph at=12 cue="day-carp-rises-pale-under-the-comb-drip" specificity=2
+        telegraph at=24 cue="day-carp-rises-pale-under-the-comb-drip" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-give-line-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-day-carp-line-fouled"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+    cue "day-carp-takes-the-colour-of-the-mist"
+    status "work-day-carp-line-snagged" tags="work-mishap" { duration 180; lasting }
+    ability "work-day-carp-phase-2" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="day-carp-takes-the-colour-of-the-mist" specificity=1
+        telegraph at=12 cue="day-carp-takes-the-colour-of-the-mist" specificity=2
+        telegraph at=24 cue="day-carp-takes-the-colour-of-the-mist" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-turn-the-fish-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-day-carp-line-snagged"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+    cue "day-carp-turns-gold-and-sounds"
+    status "work-day-carp-hook-slipped" tags="work-mishap" { duration 180; lasting }
+    ability "work-day-carp-phase-3" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="day-carp-turns-gold-and-sounds" specificity=1
+        telegraph at=12 cue="day-carp-turns-gold-and-sounds" specificity=2
+        telegraph at=24 cue="day-carp-turns-gold-and-sounds" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-strike-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-day-carp-hook-slipped"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+    species "work-day-carp" body="humanoid" doctrine="idle" tags="work-challenge" {
+        attribute "agility" 10
+        attribute "endurance" 10
+        attribute "will" 10
+        attribute "perception" 10
+        gauges "work-quality" "heat" "moisture" "patience" "morale"
+        ability "work-day-carp-phase-1"
+        ability "work-day-carp-phase-2"
+        ability "work-day-carp-phase-3"
+    }
+    work-bout "work-day-carp" kind="line" title="The Day Carp" worker="work-worker" challenge="work-day-carp" quality="work-quality" finish-ticks=150 read-attribute="perception" read-base=8 read-skill=20 trained-at=500 fish="The Day Carp" {
+        grades 30 50 70 90
+        phase "the carp rising pale under the drip of the combs" ability="work-day-carp-phase-1" response="work-give-line" cue="day-carp-rises-pale-under-the-comb-drip" mishap="work-day-carp-line-fouled"
+        phase "the carp taking the colour of the mist" ability="work-day-carp-phase-2" response="work-turn-the-fish" cue="day-carp-takes-the-colour-of-the-mist" mishap="work-day-carp-line-snagged"
+        phase "the carp turning and sounding in the tank" ability="work-day-carp-phase-3" response="work-strike" cue="day-carp-turns-gold-and-sounds" mishap="work-day-carp-hook-slipped"
+    }
+
+    cue "longpole-leans-the-cane-over-the-pool"
+    status "work-longpole-line-fouled" tags="work-mishap" { duration 180; lasting }
+    ability "work-longpole-phase-1" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="longpole-leans-the-cane-over-the-pool" specificity=1
+        telegraph at=12 cue="longpole-leans-the-cane-over-the-pool" specificity=2
+        telegraph at=24 cue="longpole-leans-the-cane-over-the-pool" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-give-line-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-longpole-line-fouled"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+    cue "longpole-hauls-for-the-throat"
+    status "work-longpole-line-snagged" tags="work-mishap" { duration 180; lasting }
+    ability "work-longpole-phase-2" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="longpole-hauls-for-the-throat" specificity=1
+        telegraph at=12 cue="longpole-hauls-for-the-throat" specificity=2
+        telegraph at=24 cue="longpole-hauls-for-the-throat" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-turn-the-fish-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-longpole-line-snagged"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+    cue "longpole-turns-long-and-pale-in-the-green"
+    status "work-longpole-hook-slipped" tags="work-mishap" { duration 180; lasting }
+    ability "work-longpole-phase-3" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="longpole-turns-long-and-pale-in-the-green" specificity=1
+        telegraph at=12 cue="longpole-turns-long-and-pale-in-the-green" specificity=2
+        telegraph at=24 cue="longpole-turns-long-and-pale-in-the-green" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-strike-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-longpole-hook-slipped"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+    species "work-longpole" body="humanoid" doctrine="idle" tags="work-challenge" {
+        attribute "agility" 10
+        attribute "endurance" 10
+        attribute "will" 10
+        attribute "perception" 10
+        gauges "work-quality" "heat" "moisture" "patience" "morale"
+        ability "work-longpole-phase-1"
+        ability "work-longpole-phase-2"
+        ability "work-longpole-phase-3"
+    }
+    work-bout "work-longpole" kind="line" title="Longpole" worker="work-worker" challenge="work-longpole" quality="work-quality" finish-ticks=150 read-attribute="perception" read-base=8 read-skill=20 trained-at=500 fish="Longpole" {
+        grades 30 50 70 90
+        phase "the cane leaning over the pool" ability="work-longpole-phase-1" response="work-give-line" cue="longpole-leans-the-cane-over-the-pool" mishap="work-longpole-line-fouled"
+        phase "the long shadow hauling for the Throat" ability="work-longpole-phase-2" response="work-turn-the-fish" cue="longpole-hauls-for-the-throat" mishap="work-longpole-line-snagged"
+        phase "the long pale flank turning in the green" ability="work-longpole-phase-3" response="work-strike" cue="longpole-turns-long-and-pale-in-the-green" mishap="work-longpole-hook-slipped"
+    }
+
+}

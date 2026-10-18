@@ -68,16 +68,16 @@ location "The Terrace Runs" {
 }
 
 // The hollow where the hills end, green-dark and still, where the mist never leaves and the water of every run stands as the Foot Pool under overhanging cane. The Mother Wall, a long bank of dry stone honeycombed with burrows, runs from the pool to the door of the old Firing House at the foot of the lowest terrace, and the only way to the door runs along it.
-location "The Foot" {
+location "Foot Hollow" {
     kind "field"
     safe #false
-    level-min 57
+    level-min 56
     level-max 57
     inn-price 0
     encounters-per-hour 3
     spawn-pool 60
     respawn-per-hour 15
-    encounter-table "The Foot"
+    encounter-table "Foot Hollow"
 }
 
 // The top of the old factory, a long brick hall under the hood of twelve ovens with a copper pan on each, green with damp, where the last firing is left banked on the twelfth: a pit of thorn charcoal burned down through its own ash. The pans over it stay as warm as a hearth at night, the soot on the others is unmarked, and the stair door stands at the end of a smooth dark road across the twelfth.
@@ -181,14 +181,14 @@ edge "floor-49-route-5" {
 
 edge "floor-49-route-6" {
     from "Bamboo Gullies"
-    to "The Foot"
+    to "Foot Hollow"
     minutes 45
     hidden #false
     encounter-rate 0
 }
 
 edge "floor-49-labyrinth-door" {
-    from "The Foot"
+    from "Foot Hollow"
     to "Withering Loft"
     minutes 15
     hidden #false
@@ -270,7 +270,7 @@ encounter-table "The Terrace Runs" {
     group "Mist Langur" count=4 weight=6
 }
 
-encounter-table "The Foot" {
+encounter-table "Foot Hollow" {
     group "Cloud Leopard" count=1 weight=25
     group "Net-Caster" count=1 weight=25
     group "Hill Pit Viper" count=1 weight=16

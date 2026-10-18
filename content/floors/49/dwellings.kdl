@@ -33,6 +33,7 @@ dwelling "The Pruner's House" {
     feature "kitchen"
     feature "curing-rack"
     feature "bench"
+    feature "garden"
     furnish-slots 6
     describe "A house of slate on bamboo rafters with its back to the wall of the terrace above, a kitchen on a charcoal stove, a rack under the eaves where the pruned shade-tree twigs are dried for the stove, a bench along the wall where the knives are whetted, and a strip of the terrace's loam between the door and the parapet that is the house's garden."
     drawback "The pruning knives are whetted on the bench every morning of the winter cut, and the house hears the stone through the wall."
@@ -48,6 +49,7 @@ dwelling "The Parapet Hall" {
     feature "cellar"
     feature "bench"
     feature "view"
+    feature "garden"
     furnish-slots 8
     describe "The hall of an old tea family on the outer edge of the middle terrace, its long room opening on a slate parapet with the bushes of the terrace below level with the sill, a kitchen on a charcoal stove, a cellar cut in the wall of the terrace for the chests, a bench in the window and a bed of loam along the parapet foot for the household's own sorrel."
     drawback "The mist comes in at the window by morning in every season, and the household keeps its hours by the colour on the sill."

@@ -51,7 +51,7 @@ battle {
         grants "drain-rat-sluice-rush"
     }
 
-    // It bites at the leg and the bite bleeds, and it bolts when it is losing. The choked drains full of soaked paper are the first sign of it, and the paper is ruled in columns of marks nobody on the floor can read.
+    // It comes in a handful at the weakest fighter and bolts when it is losing. The choked drains full of soaked paper are the first sign of it, and the paper is ruled in columns of marks nobody on the floor can read.
     species "drain-rat" body="tailed-quadruped" doctrine="wolf-pack" bulk=20 tags="beast tailed-quadruped fodder" mirrors-monster="Drain Rat" {
         attribute "might" 5
         attribute "agility" 13

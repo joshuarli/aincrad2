@@ -50,7 +50,7 @@ ground "The Terrace Runs" {
     note "A stone gutter an arm wide with a worn step at its side, under the wall of the terrace above; whatever stands on the wall's coping or the bushes of that terrace looks straight down on the run and the file in it."
 }
 
-ground "The Foot" {
+ground "Foot Hollow" {
     is "wooded"
     is "loose-footing"
     is "dark"

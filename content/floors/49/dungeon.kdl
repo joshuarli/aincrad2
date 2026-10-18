@@ -1,0 +1,179 @@
+pack "world"
+
+trap "capstone-spray-glaze" {
+    location "Top Terrace"
+    kind "pit"
+    difficulty 450
+    describe "A slate capstone at the foot of the parapet, glazed by the spray that drips from the stone all day, that looks like the dry capstones on either side and takes a heel off its sloping face toward the gap beneath the rail."
+}
+
+trap "kite-string-snare" {
+    location "Fall Slope"
+    kind "snare"
+    difficulty 500
+    describe "A kite string dressed with lac and grit, lying through the tussock where the rim wind dropped it, that wraps a boot and opens a bare palm that tries to lift it off the slate."
+}
+
+trap "ticking-wall-face" {
+    location "Picking Terraces"
+    kind "pit"
+    difficulty 500
+    describe "The face of a terrace that has been ticking in the slate for a night, bulging over the weeps at its foot with the bushes on it still green, that lets go under the weight of a boot set on the lane at its edge."
+}
+
+trap "moss-mat-sink" {
+    location "Bamboo Gullies"
+    kind "pit"
+    difficulty 550
+    describe "A mat of moss over the roots of the pole bamboo that looks as firm as the mat beside it and takes a step to the thigh in the wet, with a hollow of black water beneath that holds the leg."
+}
+
+trap "chute-lip-slick" {
+    location "The Terrace Runs"
+    kind "pit"
+    difficulty 550
+    describe "The stone lip of a chute where one run falls into the run of the terrace below, furred green and running with the drip of the wall above, that is passed on the dry step beside it by anyone who has been up the hill before."
+}
+
+trap "burrow-bank-cave" {
+    location "Foot Hollow"
+    kind "pit"
+    difficulty 600
+    describe "A stretch of the Mother Wall's bank where the burrows run close under the turf, so that the roof of one gives way under a boot and the leg goes down among the crickets and the silk."
+}
+
+trap "rotted-tray-cord" {
+    location "Withering Loft"
+    kind "snare"
+    difficulty 650
+    describe "A tray cord hanging from the rafters in the black of old leaf, rotted to a thread, that parts when the swung tray is shouldered and drops the tray and its century of leaf on whoever stands under it."
+}
+
+trap "furred-mat-spores" {
+    location "Rolling Hall"
+    kind "gas"
+    difficulty 700
+    describe "The one rolling mat in the hall that is not furred green is a mat that has been used, and the sixty beside it are furred with a mould that lifts in a grey cloud when a table is brushed and fills the throat and stings the eyes."
+}
+
+trap "cold-oven-flue" {
+    location "Firing Room"
+    kind "gas"
+    difficulty 750
+    describe "The flue over one of the eleven cold ovens, packed with the smoke of the last year the factory ran, that comes down in a black breath when a hand is laid on the hood to climb to the track above."
+}
+
+hidden-room "bell-niche" {
+    location "Top Terrace"
+    difficulty 1250
+    describe "A niche under the parapet capstones at the end of the lip where the four hand-bells hang, with a bench of slate worn smooth and a hook for a coat, where the broker sits to wait for the first light and the clear air is warm out of the wind."
+    rest
+}
+
+hidden-room "oldleaf-gully" {
+    location "Fall Slope"
+    difficulty 1200
+    describe "A gully cut into the slope north of the Top Terrace, too steep for a wall, where the wild tea stands as tall as a house with leaves the size of a hand and bark in grey plates, in a damp that is always cloud. The firers renew a rope down to it each spring."
+    quiet
+}
+
+hidden-room "paper-hollow" {
+    location "Fall Slope"
+    difficulty 1300
+    describe "A basin in the slope where the rim wind sets down what it carries, full to the knee with torn kites weathered to the colour of old bone, their strings tangled past undoing, smelling of old paste and rain; a pouch lies at the foot of one pole of ribs where a picker dropped it."
+    cache col=7400
+}
+
+hidden-room "viper-hollow" {
+    location "Foot Hollow"
+    difficulty 1400
+    describe "A dry hollow in the bank of the Mother Wall under a slab, warm to the hand from a seam of old charcoal ash, where the vipers of the Foot lie up in the cold weeks, black and green in a heap, and do not give the place up."
+    lair "Hill Pit Viper" count=2
+}
+
+chance-at "Top Terrace" {
+    happens "spring" odds=40
+    happens "cache" odds=25
+}
+
+chance-at "Fall Slope" {
+    happens "wounded-stranger" odds=40
+    happens "cache" odds=25
+}
+
+chance-at "Picking Terraces" {
+    happens "wounded-stranger" odds=40
+    happens "spring" odds=30
+}
+
+chance-at "Bamboo Gullies" {
+    happens "met-in-the-dark" odds=40
+    happens "spring" odds=30
+}
+
+chance-at "The Terrace Runs" {
+    happens "spring" odds=40
+    happens "cache" odds=25
+}
+
+chance-at "Foot Hollow" {
+    happens "met-in-the-dark" odds=50
+    happens "wounded-stranger" odds=30
+}
+
+chance-at "Withering Loft" {
+    happens "met-in-the-dark" odds=60
+    happens "collapsed-passage" odds=30
+}
+
+chance-at "Rolling Hall" {
+    happens "met-in-the-dark" odds=60
+    happens "wounded-stranger" odds=30
+    happens "collapsed-passage" odds=40
+}
+
+chance-at "Firing Room" {
+    happens "met-in-the-dark" odds=60
+    happens "cache" odds=30
+    happens "spring" odds=30
+}
+
+chest "fall-slope-kite-string-cache" {
+    location "Fall Slope"
+    describe "A bundle of kite paper rolled round a split-bamboo rib and tied with a lac-dressed string, left in a rock rib above the slate where the wind does not reach, with a hem of waxed hemp showing at one end."
+    searching-min 820
+    book "Mist and Silk"
+    col 24500
+}
+
+chest "the-foot-cane-box" {
+    location "Foot Hollow"
+    describe "A box of shade-tree board under the overhanging cane at the edge of the Foot Pool, tied with a cord of waxed hemp, left by a chest-maker who had been paid for it and never came back for the pay."
+    searching-min 700
+    book "Under the Hood"
+    col 17900
+}
+
+chest "withering-loft-tray-cord-box" {
+    location "Withering Loft"
+    describe "Behind the one row of trays that swings, on a shelf of the hoist shaft, a box of bamboo with a joint of cane lying in it, drilled through at its knuckle and worn bright on one side by a line."
+    searching-min 900
+    key "Cloud Comb Joint"
+    col 66700
+}
+
+chest "rolling-hall-dry-mat-box" {
+    location "Rolling Hall"
+    describe "Under the one rolling mat that is not furred green, a flat box of slate with a tag of waxed paper tied to the lid, left by the hand that kept the mat dry and has never come to open it."
+    searching-min 1000
+    key "Rolling Mat Tag"
+    col 85500
+}
+
+chest "top-terrace-capstone-cache" {
+    location "Top Terrace"
+    describe "A cache under a capstone of the parapet, in a hollow of the wall closed by a flat slab with a rag of waxed hemp knotted through a hole in it, where the spray that drips from the stone does not reach."
+    searching-min 1100
+    gear "Slat-Plated Hood"
+    col 104000
+}
