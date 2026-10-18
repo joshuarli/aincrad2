@@ -27,7 +27,8 @@ fn run()->Result<(),String> {
         "receipt" if args.len()==5=>print(&store.receipt(&args[2],&args[3],&args[4])?),
         "events" if args.len()==4=>print(&store.events(&args[2],&args[3],64)?),
         "events" if args.len()==6=>print(&store.events_since(&args[2],&args[3],args[4].parse().map_err(|_|"position must be decimal integer")?,args[5].parse().map_err(|_|"ordinal must be decimal integer")?,64)?),
-        "serve" if args.len()==5=>serve(RealmWriter::take_over(store,&args[2])?,args[3].parse().map_err(|_|"maximum lag must be integer milliseconds")?,Path::new(&args[4]),&args[2]),
+        "serve" if args.len()==4=>serve(RealmWriter::take_over(store,&args[2])?,args[3].parse().map_err(|_|"maximum lag must be integer milliseconds")?,None,&args[2]),
+        "serve" if args.len()==5=>serve(RealmWriter::take_over(store,&args[2])?,args[3].parse().map_err(|_|"maximum lag must be integer milliseconds")?,Some(Path::new(&args[4])),&args[2]),
         "writer" if args.len()==3=>{
             let mut writer=RealmWriter::take_over(store,&args[2])?;
             println!("{{\"ready\":true,\"epoch\":\"{}\"}}",writer.epoch());
@@ -59,11 +60,11 @@ fn run()->Result<(),String> {
 fn print(value:&impl serde::Serialize)->Result<(),String> {println!("{}",serde_json::to_string(value).map_err(|error|error.to_string())?);Ok(())}
 
 #[cfg(unix)]
-fn serve(mut writer:RealmWriter,max_lag_ms:u64,socket_path:&Path,realm:&str)->Result<(),String> {
+fn serve(mut writer:RealmWriter,max_lag_ms:u64,socket_path:Option<&Path>,realm:&str)->Result<(),String> {
     use std::sync::mpsc::{sync_channel,RecvTimeoutError};
     use std::time::{Duration,Instant};
     if max_lag_ms<100 {return Err("maximum lag must be at least 100 milliseconds".into());}
-    let bridge=bridge_socket::BridgeSocket::bind(socket_path,realm)?;
+    let mut bridge=socket_path.map(|path|bridge_socket::BridgeSocket::bind(path,realm)).transpose()?;
     let (send,receive)=sync_channel::<Result<String,String>>(64);
     std::thread::spawn(move|| {
         let mut input=io::stdin().lock();
@@ -84,9 +85,9 @@ fn serve(mut writer:RealmWriter,max_lag_ms:u64,socket_path:&Path,realm:&str)->Re
         let operation=if operator_open {receive.recv_timeout(Duration::from_millis(100))}else{std::thread::sleep(Duration::from_millis(100));Err(RecvTimeoutError::Timeout)};
         match operation {
             Ok(line)=>match line?.trim() {
-                "drain"=>{writer.drain()?;return Ok(());}
+                "drain"=>{writer.drain()?;if let Some(bridge)=&mut bridge {bridge.close()?;}return Ok(());}
                 "checkpoint"=>writer.checkpoint()?,
-                "pause"=>{writer.pause()?;return Ok(());}
+                "pause"=>{writer.pause()?;if let Some(bridge)=&mut bridge {bridge.close()?;}return Ok(());}
                 line if line.starts_with("claim ")=>{
                     let parts:Vec<_>=line.split_whitespace().collect();
                     if let ["claim",profile,actor]=parts.as_slice() {
@@ -99,15 +100,17 @@ fn serve(mut writer:RealmWriter,max_lag_ms:u64,socket_path:&Path,realm:&str)->Re
             Err(RecvTimeoutError::Disconnected)=>{operator_open=false;}
             Err(RecvTimeoutError::Timeout)=>{},
         }
-        while let Some(mut incoming)=bridge.try_receive() {
-            let response=match incoming.request {
-                Ok(request)=>writer.execute_bridge(request),
-                Err(error)=>a2_server::bridge::BridgeResponse {protocol:a2_server::bridge::BRIDGE_PROTOCOL,realm:realm.into(),result:Err(error)},
-            };
-            if let Err(error)=a2_server::bridge::write_frame(&mut incoming.stream,&response) {eprintln!("a2-server bridge: cannot reply to client: {error}");}
-            bridge.complete();
+        if let Some(bridge)=&mut bridge {
+            while let Some(mut incoming)=bridge.try_receive()? {
+                let response=match incoming.request {
+                    Ok(request)=>writer.execute_bridge(request),
+                    Err(error)=>a2_server::bridge::BridgeResponse {protocol:a2_server::bridge::BRIDGE_PROTOCOL,realm:realm.into(),result:Err(error)},
+                };
+                if let Err(error)=a2_server::bridge::write_frame(&mut incoming.stream,&response) {eprintln!("a2-server bridge: cannot reply to client: {error}");}
+                bridge.complete(incoming.id)?;
+            }
         }
-        if last.elapsed()>Duration::from_millis(max_lag_ms) {writer.pause()?;return Err("realm paused: monotonic pacing lag exceeded configured limit".into());}
+        if last.elapsed()>Duration::from_millis(max_lag_ms) {writer.pause()?;if let Some(bridge)=&mut bridge {bridge.close()?;}return Err("realm paused: monotonic pacing lag exceeded configured limit".into());}
         let elapsed=u64::try_from(anchor.elapsed().as_millis()).map_err(|_|"monotonic clock overflow")?;
         let total=base.checked_add(elapsed).ok_or("pacing horizon overflow")?;
         let horizon=SimInstant::new(SimTime(u32::try_from(total/60_000).map_err(|_|"pacing minute overflow")?),u16::try_from(total%60_000).expect("fraction fits"))?;
@@ -118,6 +121,6 @@ fn serve(mut writer:RealmWriter,max_lag_ms:u64,socket_path:&Path,realm:&str)->Re
 }
 
 #[cfg(not(unix))]
-fn serve(_writer:RealmWriter,_max_lag_ms:u64,_socket_path:&Path,_realm:&str)->Result<(),String> {
-    Err("Unix-domain writer RPC is supported on macOS and Linux".into())
+fn serve(_writer:RealmWriter,_max_lag_ms:u64,socket_path:Option<&Path>,_realm:&str)->Result<(),String> {
+    if socket_path.is_some() {Err("Unix-domain writer RPC is supported on macOS and Linux".into())} else {Err("paced serving is supported on macOS and Linux".into())}
 }
