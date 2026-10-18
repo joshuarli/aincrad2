@@ -1,0 +1,132 @@
+// Imported from content cards.
+// The weapons and armor of floor 85: the world's items, and for what is carried into a
+// fight, the piece it is there and what it is called.
+
+world {
+    // A kiln-rake of steel from the Dukhmalt forges on a long bristlecone shaft, its blade ground broad for drawing burnt lime out of a hot kiln mouth and kept oiled against the lime, carried by every household that burns.
+    item "Limeburner's Rake" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "halberd"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 366
+        buy-price 411000
+        sell-price 137000
+    }
+
+    // A steel hook on a pole of dead bristlecone, made for reaching a crab off a ledge of the pits and a person up out of one, and roped at the butt with a loop of plaited hair so that it is not lost over the lip.
+    item "Bristlecone Pit-Hook" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "billhook"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 352
+        buy-price 420000
+        sell-price 140000
+    }
+
+    // A hammer with a head of crab-claw chitin split from the great claw of an Elder Crab and a haft of dead bristlecone, wound with felt against the damp, that rings dull on a shield rim the way the claw did.
+    item "Shield-Cracker Hammer" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "hammer"
+        attack 110
+        per-plus 4
+        max-plus 5
+        durability 372
+        buy-price 0
+        sell-price 910000
+    }
+
+    // A breastplate laced of plates split from the dome of a dead tortoise, grey with lichen on the face and lined with felt against the cold of the Draw, that turns a blow the way the dome of the Old Grazer turns a blade.
+    item "Dome-Plate Cuirass" {
+        rarity "rare"
+        kind "armor"
+        armor-slot "torso"
+        defense 30
+        durability 430
+        buy-price 0
+        sell-price 560000
+    }
+
+    // Gauntlets of brown monitor hide from Drinkwater, stitched over felt and cut long at the wrist, that the Bowl Bench tells a stranger to buy first against the edge of the blades and the rope of a pit.
+    item "Monitor-Hide Gloves" {
+        rarity "common"
+        kind "armor"
+        armor-slot "arms"
+        defense 15
+        durability 400
+        buy-price 1422000
+        sell-price 474000
+    }
+
+    // Second soles of brown monitor hide cut to lace over a boot, thick enough to stand a day on the Blades, that Drinkwater sells up the stair by the pair and the Bowl Bench cuts to the foot.
+    item "Monitor-Hide Soles" {
+        rarity "common"
+        kind "armor"
+        armor-slot "legs"
+        defense 15
+        durability 396
+        buy-price 1476000
+        sell-price 492000
+    }
+
+}
+
+battle {
+    equipment "limeburners-rake" slot="main-hand" integrity=366 encumbrance=8 tags="able-to-parry" mirrors-item="Limeburner's Rake" {
+        weapon family="halberd" power=32 channel="slash" penetration=150 reach=1 hands=2 block=5
+    }
+
+    equipment "bristlecone-pit-hook" slot="main-hand" integrity=352 encumbrance=4 tags="able-to-parry" mirrors-item="Bristlecone Pit-Hook" {
+        weapon family="billhook" power=30 channel="slash" penetration=140 reach=0 hands=1 block=4
+        modifier stat="accuracy" kind="flat" amount=2
+    }
+
+    equipment "shield-cracker-hammer" slot="main-hand" integrity=372 encumbrance=9 tags="able-to-parry" mirrors-item="Shield-Cracker Hammer" {
+        weapon family="hammer" power=33 channel="blunt" penetration=200 reach=0 hands=1 block=7
+    }
+
+    equipment "dome-plate-cuirass" slot="torso" integrity=430 encumbrance=7 mirrors-item="Dome-Plate Cuirass" {
+        armor layer=2 {
+            covers "torso" 840
+            protection "slash" 9
+            protection "pierce" 9
+            protection "blunt" 10
+            protection "fire" 1
+        }
+    }
+
+    equipment "monitor-hide-gloves" slot="arms" integrity=400 encumbrance=4 mirrors-item="Monitor-Hide Gloves" {
+        armor layer=1 {
+            covers "arm" 790
+            protection "slash" 5
+            protection "pierce" 5
+            protection "blunt" 5
+            protection "fire" 1
+        }
+    }
+
+    equipment "monitor-hide-soles" slot="legs" integrity=396 encumbrance=5 mirrors-item="Monitor-Hide Soles" {
+        armor layer=1 {
+            covers "leg" 800
+            protection "slash" 5
+            protection "pierce" 5
+            protection "blunt" 5
+            protection "fire" 1
+        }
+    }
+}
+
+text {
+    term "equipment" "limeburners-rake" "Limeburner's Rake"
+    term "equipment" "bristlecone-pit-hook" "Bristlecone Pit-Hook"
+    term "equipment" "shield-cracker-hammer" "Shield-Cracker Hammer"
+    term "equipment" "dome-plate-cuirass" "Dome-Plate Cuirass"
+    term "equipment" "monitor-hide-gloves" "Monitor-Hide Gloves"
+    term "equipment" "monitor-hide-soles" "Monitor-Hide Soles"
+}
