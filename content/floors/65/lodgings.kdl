@@ -1,0 +1,156 @@
+pack "world"
+
+// Imported from content cards.
+// More rooms, houses and shops of floor 65 that can be lived in, for a world twice the
+// size the floor's first dwellings were written for.
+
+dwelling "Lamp Store Room" {
+    location "Porter's Lodge"
+    rung "let-room"
+    rent-weekly 188000
+    beds 2
+    comfort 2
+    furnish-slots 3
+    describe "The room off the Lodge passage where the lamps are kept that the Lodge lends by the head against a token, a rack of hooks along one wall with a lamp hung on each and a bench under them, let by the week to a lodger who does not mind sleeping beside the light."
+    drawback "Every lamp that leaves the rack is hung back on its own hook by the borrower, and the room is entered at all hours by people with tokens."
+}
+
+dwelling "Ward Slit Room" {
+    location "Porter's Lodge"
+    rung "let-room"
+    rent-weekly 231000
+    beds 2
+    comfort 3
+    feature "view"
+    furnish-slots 4
+    describe "A room in the wall of the Lodge court with a slit that looks out over the Outer Ward, where the sheep crop the turf by day and the rabbits come out of the Warren Bank at dusk, the slit glazed with horn scraped thin."
+    drawback "The wind off the Ward comes in at the slit in every season, and in the dry weeks the mortar ticks down on the sill."
+}
+
+dwelling "Wedge Shed Room" {
+    location "Porter's Lodge"
+    rung "let-room"
+    rent-weekly 285000
+    beds 3
+    comfort 2
+    feature "bench"
+    furnish-slots 4
+    describe "The shed at the back of the Lodge court where the yew wedges are cut to the gap of a leaf, a long room with a bench down one side, shavings in the corners and the red smell of the wood, let with the bench left in."
+    drawback "The wedges are cut in the room by day and the dust of the yew is a sickness, so the lodger keeps the door open and a cloth over his mouth."
+}
+
+dwelling "Fold Gate Room" {
+    location "Porter's Lodge"
+    rung "let-room"
+    rent-weekly 340000
+    beds 2
+    comfort 3
+    furnish-slots 4
+    describe "A room over the gate of the fold where the Row's sheep are shut in at the ring, floored in oak board with a sheepskin hung at the window and a door that opens onto the stair."
+    drawback "The sheep are driven in under the floor at dusk and out again at the grey, and the lodger is told the hour by the noise."
+}
+
+dwelling "Register Keeper's House" {
+    location "Porter's Lodge"
+    rung "lease"
+    rent-weekly 1450000
+    beds 6
+    comfort 3
+    feature "kitchen"
+    feature "bench"
+    feature "cellar"
+    furnish-slots 6
+    describe "The house of a Lodge-keeper beside the slope desk on which the register stands, two storeys of white block under lead with a cellar cut below the court, a kitchen on the hearth side, and a bench at the door where the book is brought out each morning to be ruled."
+    drawback "Whoever has the book asks at this door the hour a party went in and what it said, and the house is woken at any hour by a party come out to be ruled through."
+}
+
+dwelling "Goose Warden's House" {
+    location "Porter's Lodge"
+    rung "lease"
+    rent-weekly 1190000
+    beds 6
+    comfort 3
+    feature "kitchen"
+    feature "larder"
+    feature "bench"
+    furnish-slots 6
+    describe "A house against the goose run, with a larder cut into the cold wall for the eggs, a kitchen with a hearth-hood, and a bench along the street side where the gate of the run is mended."
+    drawback "The geese cry at anything that crosses the court after the ring, and the house is woken by them as the Lodge is."
+}
+
+dwelling "Cottage End Room" {
+    location "Verger's Row"
+    rung "let-room"
+    rent-weekly 172000
+    beds 3
+    comfort 2
+    feature "kitchen"
+    furnish-slots 4
+    describe "A room at the end of one of the Row's eleven cottages, of white block under slab, with no window on the yard side, a plank bed, a kitchen shelf and a hearth, and an iron bracket at its door with a hook for every soul under the roof and one over."
+    drawback "The lamps are lit on the hooks at dusk and the shutters closed on them, and the lodger who is out after that does not find the door open until the grey."
+}
+
+dwelling "Tallow Store Room" {
+    location "Verger's Row"
+    rung "let-room"
+    rent-weekly 214000
+    beds 2
+    comfort 2
+    feature "curing-rack"
+    furnish-slots 3
+    describe "A stone store behind the Chandlers' shed where the cakes of tallow are laid on racks in the cold to harden, with a plank bed set against the one dry wall."
+    drawback "The store smells of rendered fat in every season, and the cakes are carried in and out at the first light."
+}
+
+dwelling "Basin Garden Room" {
+    location "Verger's Row"
+    rung "let-room"
+    rent-weekly 252000
+    beds 2
+    comfort 3
+    feature "view"
+    furnish-slots 4
+    describe "A room on the garden side of the Row with a window on the privet hedge, over which the Gate Basin lies in view below the Water-gate, the clearest water on the floor."
+    drawback "The leather buckets of the Row go down to the Basin all morning and come back up the path under the window."
+}
+
+dwelling "Wash-House Room" {
+    location "Verger's Row"
+    rung "let-room"
+    rent-weekly 198000
+    beds 2
+    comfort 2
+    feature "bench"
+    furnish-slots 3
+    describe "The room beside the Line-washers' trough, where wall-meal is ground and soaked to a milk for the reach lines, with a bench along the wall where the brushes are tied."
+    drawback "The meal is ground at first light and the dust of it comes through the wall, white on the bedding."
+}
+
+dwelling "Stew-Keeper's House" {
+    location "Verger's Row"
+    rung "lease"
+    rent-weekly 1180000
+    beds 6
+    comfort 3
+    feature "kitchen"
+    feature "larder"
+    feature "cellar"
+    furnish-slots 6
+    describe "The house of a Stew-keeper at the edge of the wood, with a larder cut into the cold side for the fish, a kitchen with a clay oven for baking pike, a cellar under the floor and a rack by the door for the leather buckets."
+    drawback "Fish come in at all hours from the kerbs of the Stews and the step of the Basin, and the larder door is never closed on the smell."
+}
+
+dwelling "Line-Washer's House" {
+    location "Verger's Row"
+    rung "lease"
+    rent-weekly 1020000
+    beds 6
+    comfort 3
+    feature "kitchen"
+    feature "bench"
+    feature "cellar"
+    furnish-slots 6
+    describe "The house of one of the Line-washers, with a stone trough in the yard where the wall-meal is soaked, a bench along the wall where the brushes are tied up, a kitchen on the cold side and a cellar for the sacks."
+    drawback "The reach lines are washed from this door at each dawn, and the house is out of its beds before the sun."
+}
+

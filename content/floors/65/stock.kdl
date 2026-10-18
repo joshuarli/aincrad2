@@ -1,0 +1,28 @@
+pack "world"
+
+// Imported from content cards.
+// What the shops of floor 65 sell of the weapons, armor, remedies and field tools the cards bring.
+
+shelf "porters-lodge-apothecary" {
+    stock "Tallow Burn Dressing" price=54000
+    stock "Wall-Meal Lime Wash" price=61000
+    stock "Sloe Paste" price=88000
+    stock "Pennywort Leaf Wrap" price=72000
+    stock "Rush-Smoke Jar" price=58000
+    stock "Tallow Fire-Pot" price=66000
+}
+
+shelf "porters-lodge-armorer" {
+    stock "Quilted Wool Sleeves" price=528000
+    stock "Tawed Sheepskin Leggings" price=573000
+}
+
+shelf "porters-lodge-smith" {
+    stock "Wall Yew Bow" price=157500
+    stock "Iron-Shod Yew Staff" price=160500
+    stock "Shepherd's Lead Mace" price=163500
+    stock "Gate-Bar Maul" price=168000
+    stock "Selmburg Short Sword" price=172500
+    stock "Yew-Wright's Hatchet" price=165000
+}
+

@@ -41,7 +41,7 @@ item "Wool and Sheepskin" {
 }
 book "Wool and Sheepskin" {
     craft "tailoring"
-    teaches "make-shepherds-sling"
+    teaches "make-vergers-sling"
     teaches "make-three-fold-quilted-jerkin"
     teaches "make-tawed-sheepskin-hood"
     teaches "make-tawed-sheepskin-mitts"

@@ -108,7 +108,7 @@ world {
         sell-price 0
     }
 
-    item "Shepherd's Sling" {
+    item "Verger's Sling" {
         rarity "uncommon"
         kind "weapon"
         weapon-type "sling"
@@ -247,11 +247,11 @@ world {
         in-book "Yew Work"
     }
 
-    recipe "make-shepherds-sling" {
+    recipe "make-vergers-sling" {
         craft "tailoring"
         station "loom"
         tier "uncommon"
-        makes "Shepherd's Sling" qty=1
+        makes "Verger's Sling" qty=1
         difficulty 640
         minutes 160
         fuel "fibre" 614
@@ -389,7 +389,7 @@ battle {
         modifier stat="accuracy" kind="flat" amount=4
     }
 
-    equipment "shepherds-sling" slot="main-hand" integrity=372 encumbrance=2 tags="able-to-parry" mirrors-item="Shepherd's Sling" {
+    equipment "vergers-sling" slot="main-hand" integrity=372 encumbrance=2 tags="able-to-parry" mirrors-item="Verger's Sling" {
         weapon family="sling" power=31 channel="blunt" penetration=110 reach=1 hands=1 block=5
         modifier stat="accuracy" kind="flat" amount=3
     }
@@ -447,7 +447,7 @@ battle {
 text {
     term "equipment" "yew-pole" "Yew Pole"
     term "equipment" "chandlers-wick-knife" "Chandler's Wick Knife"
-    term "equipment" "shepherds-sling" "Shepherd's Sling"
+    term "equipment" "vergers-sling" "Verger's Sling"
     term "equipment" "row-lead-mace" "Row Lead Mace"
     term "equipment" "yew-wrights-billhook" "Yew-Wright's Billhook"
     term "equipment" "three-fold-quilted-jerkin" "Three-Fold Quilted Jerkin"

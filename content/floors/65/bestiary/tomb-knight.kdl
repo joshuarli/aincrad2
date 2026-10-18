@@ -1,0 +1,93 @@
+// Imported from content cards.
+// Tomb Knight. A knight in mail cut in a grey stone gone green in its creases, lying on a chest-tomb in the chapel with his hands folded, his helm for a pillow and a stone dog at his feet. Of the chapel's eleven tombs the four with knights sit up, and only when a hand is laid on the lid. A pin at the nape holds the figure together.
+
+world {
+    monster "Tomb Knight" {
+        level 77
+        col-min 260900
+        col-max 277700
+        drop "Effigy Chip" chance=600 quantity=1
+        drop "Stone Dog's Tooth" chance=220 quantity=1
+    }
+}
+
+battle {
+    cue "tomb-knight-hand-laid-on-the-lid"
+    cue "tomb-knight-folded-hands-coming-apart"
+    cue "tomb-knight-dog-head-turning-at-the-foot"
+
+    // The knight sits up on the slab and brings the sword round in one heavy cut at whoever stands at his side.
+    ability "tomb-knight-sword-from-the-slab" tags="melee heavy edged natural" {
+        intent "damage" "single"
+        phases startup=30 resolve=3 recovery=44
+        cost stamina=18
+        selector "enemy"
+        effect "damage" scale=3100 channel="slash" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=96
+            }
+        }
+        telegraph at=0 cue="tomb-knight-hand-laid-on-the-lid" specificity=1
+        telegraph at=15 cue="tomb-knight-folded-hands-coming-apart" specificity=3
+        interrupt by="stagger"
+        cooldown 340
+    }
+
+    // The carved dog at his feet turns its head and bites at the ankle of anyone standing at the foot of the tomb.
+    ability "tomb-knight-stone-dog" tags="melee skill pointed natural" {
+        intent "damage" "single"
+        phases startup=10 resolve=1 recovery=20
+        cost stamina=8
+        selector "enemy"
+        effect "damage" scale=1400 accuracy=2 channel="pierce" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=112
+            }
+        }
+        telegraph at=0 cue="tomb-knight-dog-head-turning-at-the-foot" specificity=2
+        interrupt by="stagger"
+        cooldown 100
+    }
+
+    equipment "tomb-knight-sword" slot="jaws" natural=#true {
+        weapon family="hedger-billhook" power=7 channel="slash" penetration=160 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "tomb-knight-sword-from-the-slab"
+        grants "tomb-knight-stone-dog"
+    }
+
+    equipment "tomb-knight-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 8
+            protection "pierce" 8
+            protection "blunt" 2
+            protection "fire" 3
+        }
+    }
+
+    // He sits up when a hand is laid on the tomb and fights from the slab without leaving it. The dog bites at anyone at the tomb's foot, and a fighter at the tomb's head, out of its reach, meets only the sword and is at the pin. Stone turns the cut and the thrust and gives under a weight. The pin, if it is broken, comes away whole.
+    species "tomb-knight" body="statue" doctrine="warden" bulk=1400 tags="statue guardian" mirrors-monster="Tomb Knight" {
+        attribute "might" 17
+        attribute "agility" 7
+        attribute "endurance" 19
+        attribute "perception" 8
+        attribute "experience" 20
+        attribute "will" 15
+        gauges "blood" "stamina" "shock" "poise"
+        natural "tomb-knight-sword"
+        natural "tomb-knight-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "tomb-knight-hand-laid-on-the-lid" "a hand laid on the lid of the tomb"
+    term "cue" "tomb-knight-folded-hands-coming-apart" "the folded hands coming apart on the sword"
+    term "cue" "tomb-knight-dog-head-turning-at-the-foot" "the stone dog's head turning at the tomb's foot"
+    term "ability" "tomb-knight-sword-from-the-slab" "sword from the slab"
+    term "ability" "tomb-knight-stone-dog" "stone dog"
+    term "equipment" "tomb-knight-sword" "sword"
+    term "species" "tomb-knight" "tomb knight" plural="tomb knights"
+}

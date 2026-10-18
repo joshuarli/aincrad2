@@ -1,0 +1,92 @@
+// Imported from content cards.
+// Postern Porter. A dead porter, brown and dry and as light as a hornets' nest, who keeps the arch of the Lower Gate in the household's grey wool worn to a net, with a staff at his back, the keys of the gate at his belt and the bar of the door across his chest. One leaf of yew and iron still hangs from its pins in the arch, a hand thick, and his hour is the gate shut.
+
+world {
+    monster "Postern Porter" {
+        level 77
+        col-min 255400
+        col-max 268900
+        drop "Porter Wool Net" chance=600 quantity=1
+        drop "Hinge Pin Iron" chance=220 quantity=1
+    }
+}
+
+battle {
+    cue "postern-porter-hinge-shrieking"
+    cue "postern-porter-leaf-swinging-from-the-jamb"
+    cue "postern-porter-bar-lowered-from-the-chest"
+
+    // The one leaf still on its pins comes round across the arch onto the front rank and shuts a fighter between its edge and the jamb.
+    ability "postern-porter-leaf-slam" tags="melee area blunt natural" {
+        intent "damage" "control" "area"
+        phases startup=26 resolve=3 recovery=40
+        cost stamina=16
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=1300 channel="blunt" {
+            on-hit {
+                effect "apply-status" "pinned" ticks=84
+            }
+        }
+        telegraph at=0 cue="postern-porter-hinge-shrieking" specificity=2
+        telegraph at=14 cue="postern-porter-leaf-swinging-from-the-jamb" specificity=3
+        interrupt by="stagger"
+        cooldown 300
+    }
+
+    // From behind the leaf he drives the end of the door-bar out along the line of the arch in a short hard jab.
+    ability "postern-porter-bar-thrust" tags="melee skill blunt natural" {
+        intent "damage" "single"
+        phases startup=12 resolve=2 recovery=24
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=1500 accuracy=2 channel="blunt" {
+            on-hit {
+                effect "apply-status" "off-balance" ticks=40
+            }
+        }
+        telegraph at=0 cue="postern-porter-bar-lowered-from-the-chest" specificity=2
+        interrupt by="stagger"
+        cooldown 120
+    }
+
+    equipment "postern-porter-door-bar" slot="jaws" natural=#true {
+        weapon family="door-bar" power=6 channel="blunt" penetration=90 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "postern-porter-leaf-slam"
+        grants "postern-porter-bar-thrust"
+    }
+
+    equipment "postern-porter-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 3
+            protection "pierce" 3
+            protection "blunt" 3
+        }
+    }
+
+    // The hinge shrieks a breath before the slam, and then the leaf comes round onto the front rank and pins it against the jamb. A wedge in the gap of the leaf leaves him the bar alone, and the Lodge sells wedges by the pair. He never leaves the arch, and the iron shoe of the bar, if the hand that holds it is broken, comes away whole.
+    species "postern-porter" body="skeletal-humanoid" doctrine="warden" bulk=900 tags="humanoid skeletal-humanoid guardian" mirrors-monster="Postern Porter" {
+        attribute "might" 16
+        attribute "agility" 8
+        attribute "endurance" 17
+        attribute "perception" 9
+        attribute "experience" 20
+        attribute "will" 14
+        gauges "blood" "stamina" "shock" "poise"
+        natural "postern-porter-door-bar"
+        natural "postern-porter-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "postern-porter-hinge-shrieking" "the hinge of the leaf shrieking on its pin"
+    term "cue" "postern-porter-leaf-swinging-from-the-jamb" "the leaf swinging round from the jamb"
+    term "cue" "postern-porter-bar-lowered-from-the-chest" "the bar lowered from his chest to the level"
+    term "ability" "postern-porter-leaf-slam" "leaf slam"
+    term "ability" "postern-porter-bar-thrust" "bar thrust"
+    term "equipment" "postern-porter-door-bar" "door-bar"
+    term "species" "postern-porter" "postern porter" plural="postern porters"
+}

@@ -1,0 +1,196 @@
+pack "world"
+
+// Imported from content cards.
+// How the remedies, field tools and plain gear that floor 65 gained are made, and the
+// pages that put each recipe in the floor's book of its craft.
+
+recipe "tallow-burn-dressing" {
+    craft "tailoring"
+    station "loom"
+    tier "common"
+    makes "Tallow Burn Dressing" qty=2
+    difficulty 400
+    minutes 45
+    ingredient-of "spice" 1
+    fuel "fibre" 6
+    fuel "hide" 2
+    in-book "Wool and Sheepskin"
+}
+
+recipe "wall-meal-lime-wash" {
+    craft "mixing"
+    station "kitchen"
+    tier "common"
+    makes "Wall-Meal Lime Wash" qty=2
+    difficulty 440
+    minutes 80
+    fuel "bone" 1
+    part "pot" 1
+}
+
+recipe "sloe-paste" {
+    craft "mixing"
+    station "still"
+    tier "common"
+    makes "Sloe Paste" qty=2
+    difficulty 460
+    minutes 60
+    ingredient-of "fruit" 2
+    fuel "bone" 1
+}
+
+recipe "pennywort-leaf-wrap" {
+    craft "mixing"
+    station "kitchen"
+    tier "common"
+    makes "Pennywort Leaf Wrap" qty=2
+    difficulty 500
+    minutes 70
+    ingredient-of "greens" 2
+    fuel "bone" 1
+}
+
+recipe "rush-smoke-jar" {
+    craft "mixing"
+    station "kitchen"
+    tier "common"
+    makes "Rush-Smoke Jar" qty=2
+    difficulty 400
+    minutes 40
+    fuel "fibre" 5
+    part "pot" 1
+}
+
+recipe "tallow-fire-pot" {
+    craft "mixing"
+    station "kitchen"
+    tier "common"
+    makes "Tallow Fire-Pot" qty=2
+    difficulty 420
+    minutes 40
+    ingredient-of "spice" 2
+    part "pot" 1
+}
+
+recipe "make-wall-yew-bow" {
+    craft "carpentry"
+    station "bench"
+    tier "common"
+    makes "Wall Yew Bow" qty=1
+    difficulty 460
+    minutes 110
+    fuel "bone" 640
+    fuel "fibre" 107
+    part "grip" 1
+    in-book "Yew Work"
+}
+
+recipe "make-iron-shod-yew-staff" {
+    craft "carpentry"
+    station "bench"
+    tier "common"
+    makes "Iron-Shod Yew Staff" qty=1
+    difficulty 460
+    minutes 110
+    fuel "wood" 649
+    fuel "hide" 107
+    part "haft" 1
+    part "grip" 1
+    in-book "Yew Work"
+}
+
+recipe "make-shepherds-lead-mace" {
+    craft "carpentry"
+    station "bench"
+    tier "common"
+    makes "Shepherd's Lead Mace" qty=1
+    difficulty 460
+    minutes 110
+    fuel "wood" 649
+    fuel "hide" 107
+    part "haft" 1
+    part "grip" 1
+    in-book "Yew Work"
+}
+
+recipe "make-gate-bar-maul" {
+    craft "carpentry"
+    station "bench"
+    tier "common"
+    makes "Gate-Bar Maul" qty=1
+    difficulty 460
+    minutes 110
+    fuel "bone" 640
+    fuel "fibre" 107
+    part "grip" 1
+    in-book "Yew Work"
+}
+
+recipe "make-selmburg-short-sword" {
+    craft "carpentry"
+    station "bench"
+    tier "common"
+    makes "Selmburg Short Sword" qty=1
+    difficulty 460
+    minutes 110
+    fuel "bone" 640
+    fuel "fibre" 107
+    part "grip" 1
+    in-book "Yew Work"
+}
+
+recipe "make-yew-wrights-hatchet" {
+    craft "carpentry"
+    station "bench"
+    tier "common"
+    makes "Yew-Wright's Hatchet" qty=1
+    difficulty 460
+    minutes 110
+    fuel "wood" 649
+    fuel "hide" 107
+    part "haft" 1
+    part "grip" 1
+    in-book "Yew Work"
+}
+
+recipe "make-quilted-wool-sleeves" {
+    craft "tailoring"
+    station "curing-rack"
+    tier "common"
+    makes "Quilted Wool Sleeves" qty=1
+    difficulty 460
+    minutes 110
+    fuel "hide" 740
+    fuel "fibre" 120
+    part "fittings" 1
+    in-book "Wool and Sheepskin"
+}
+
+recipe "make-tawed-sheepskin-leggings" {
+    craft "tailoring"
+    station "curing-rack"
+    tier "common"
+    makes "Tawed Sheepskin Leggings" qty=1
+    difficulty 460
+    minutes 110
+    fuel "hide" 740
+    fuel "fibre" 120
+    part "fittings" 1
+    in-book "Wool and Sheepskin"
+}
+
+pages "Wool and Sheepskin" {
+    teaches "tallow-burn-dressing"
+    teaches "make-quilted-wool-sleeves"
+    teaches "make-tawed-sheepskin-leggings"
+}
+
+pages "Yew Work" {
+    teaches "make-wall-yew-bow"
+    teaches "make-iron-shod-yew-staff"
+    teaches "make-shepherds-lead-mace"
+    teaches "make-gate-bar-maul"
+    teaches "make-selmburg-short-sword"
+    teaches "make-yew-wrights-hatchet"
+}
+
