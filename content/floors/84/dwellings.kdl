@@ -24,7 +24,7 @@ dwelling "The Hatch Shed Corner" {
     drawback "The keeper hangs a net across the hatch at night against the blown sand, and carriers who sleep round it in their cloaks come in at all hours."
 }
 
-dwelling "The Trough House" {
+dwelling "The Drip Rack House" {
     location "Netline"
     rung "lease"
     rent-weekly 3260000

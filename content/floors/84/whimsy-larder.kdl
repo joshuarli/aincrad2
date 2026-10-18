@@ -1,0 +1,152 @@
+pack "world"
+
+item "Gravel Leaf" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+item "Gall Leaf" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+item "Line Blossom" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Gravel Leaf" {
+    group "greens"
+    from how="forage" id="The Fields"
+    raw-risk "food-poisoned"
+    prepare "soak"
+}
+
+ingredient "Gall Leaf" {
+    group "greens"
+    from how="forage" id="The Fields"
+    raw-risk "violent-sickness"
+}
+
+ingredient "Line Blossom" {
+    group "spice"
+    from how="forage" id="The Fields"
+}
+
+find "Gravel Leaf" {
+    location "The Fields"
+    hours 0 23
+    rule "settles-stomach"
+    look-alike "Gall Leaf" cooked-as="Gall Leaf Fry" difficulty=560 chance=350 harm="violent-sickness" trained="Gravel Leaf curls in grey-green flakes the size of a palm, leathery and the same colour on both faces; Gall Leaf curls the same and is the same grey-green on top, and turned over it is yellow beneath."
+}
+
+find "Line Blossom" {
+    location "The Fields"
+    hours 4 11
+    rule "settles-stomach"
+}
+
+item "Soaked Gravel Leaf" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Soaked Gravel Leaf" {
+    savour "greens"
+    price 18
+}
+
+item "Steeped Line Blossom" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Steeped Line Blossom" {
+    savour "sweet"
+    price 18
+}
+
+item "Gall Leaf Fry" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Gall Leaf Fry" {
+    savour "greens"
+    price 18
+}
+
+fare-rule "Soaked Gravel Leaf" {
+    rule "fills-more" amount=2
+}
+
+fare-rule "Steeped Line Blossom" {
+    rule "settles-stomach"
+}
+
+recipe "soaked-gravel-leaf" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Soaked Gravel Leaf" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Gravel Leaf" 3
+    step "soak"
+    servings 2
+}
+
+recipe "steeped-line-blossom" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Steeped Line Blossom" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Line Blossom" 3
+    servings 2
+}
+
+recipe "gall-leaf-fry" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Gall Leaf Fry" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Gall Leaf" 1
+    ingredient "Salt" 1
+    servings 2
+}
+
+creature-taste "Sidewinder" {
+    loves "Field Hare" does="stops-to-eat"
+    hates "Black Pepper" does="driven-off"
+    note "A sidewinder on the damp sand will check its loop at a hare laid down on the lee side of a dune and stop to work at it for as long as it lasts. Black pepper scattered along the sand sends it back along its own track."
+}
+
+creature-taste "Fog Beetle" {
+    loves "Salt" does="stops-to-eat"
+    hates "Vinegar" does="driven-off"
+    note "A beetle on a crest will lower its head to a pinch of salt laid on the sand before it and work at the grains. Vinegar splashed on the crest sends the row down off the sand."
+}
+
+gift-rule "Line Blossom" {
+    welcome "sociability" 0
+}
+
+gift-rule "Gall Leaf" {
+    slight "curiosity" 0
+}

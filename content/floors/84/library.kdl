@@ -1,0 +1,165 @@
+pack "world"
+
+item "Bristlecone and Needle" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 140000
+    sell-price 35000
+}
+
+book "Bristlecone and Needle" {
+    craft "carpentry"
+    teaches "shape-net-pole-haft"
+    teaches "make-net-pole-staff"
+    teaches "make-palm-cord-sling"
+    teaches "make-forked-snake-pole"
+    teaches "make-net-pole-trestle"
+    teaches "make-net-bowl-rod"
+    min-proficiency 0
+    from how="shop" id="fog-netline-general"
+    price 140000
+}
+
+item "Hook and Awl" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 200000
+    sell-price 50000
+}
+
+book "Hook and Awl" {
+    craft "smithing"
+    teaches "fit-awl-fittings"
+    teaches "make-net-knife"
+    teaches "make-post-drivers-mace"
+    teaches "make-fulmar-fed-hanging-lamp"
+    min-proficiency 0
+    from how="shop" id="fog-netline-general"
+    price 200000
+}
+
+item "Felt and Sealskin" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 140000
+    sell-price 35000
+}
+
+book "Felt and Sealskin" {
+    craft "tailoring"
+    teaches "make-netters-felt-coat"
+    teaches "make-salt-wind-mesh-veil"
+    teaches "make-skin-bound-cuff"
+    teaches "make-tortoise-shell-round"
+    min-proficiency 0
+    from how="shop" id="fog-netline-general"
+    price 140000
+}
+
+item "The Board in Cups" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 120000
+    sell-price 30000
+}
+
+book "The Board in Cups" {
+    craft "cooking"
+    teaches "hare-stewed-with-gravel-leaf"
+    teaches "grey-leaf-porridge"
+    teaches "dune-stone-flatbread"
+    teaches "spitted-fog-lark"
+    teaches "seal-oil-fried-minnows"
+    min-proficiency 0
+    from how="shop" id="fog-netline-general"
+    price 120000
+}
+
+item "Tea at the Hatch" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 140000
+    sell-price 35000
+}
+
+book "Tea at the Hatch" {
+    craft "mixing"
+    teaches "hatch-shed-tea"
+    min-proficiency 0
+    from how="shop" id="fog-netline-general"
+    price 140000
+}
+
+item "Needle and Horn" {
+    rarity "rare"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+
+book "Needle and Horn" {
+    craft "smithing"
+    teaches "make-horn-scale-awl"
+    teaches "make-sting-barbed-spear"
+    teaches "make-adder-horn-pick"
+    teaches "make-needle-pin-lamp-stand"
+    min-proficiency 760
+    from how="chest" id="tall-dune-needle-cache"
+    copies 2
+}
+
+item "Pelt and Scale" {
+    rarity "rare"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+
+book "Pelt and Scale" {
+    craft "tailoring"
+    teaches "make-belly-plate-round"
+    teaches "make-hare-pelt-hood"
+    teaches "make-carp-scale-gaiters"
+    min-proficiency 760
+    from how="chest" id="fields-pole-foot-box"
+    copies 1
+}
+
+item "Quill and Pole" {
+    rarity "rare"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+
+book "Quill and Pole" {
+    craft "carpentry"
+    teaches "make-quill-fletched-bow"
+    teaches "make-tail-fin-harpoon"
+    teaches "make-cord-bowl-rod"
+    teaches "make-pink-grit-mantel-shelf"
+    min-proficiency 760
+    from how="quest" id="scutes-for-the-roofs"
+}
+
+item "Tank, Trough and Pans" {
+    rarity "common"
+    kind "book"
+    buy-price 80000
+    sell-price 20000
+}
+
+book "Tank, Trough and Pans" {
+    fact "The Tank is in Netline and begins a fresh day with one hundred catches."
+    fact "Tank minnow shoals in the cold deep of the cistern, and The Salt Carp takes tank dough bait in clear weather between hours 20 and 23."
+    fact "The Trough is in Netline and begins a fresh day with eighty catches."
+    fact "Trough bleak grazes the film in the stepped pools, and The Standing Fish takes trough film bait in fog between hours 4 and 7."
+    fact "The Edge Pans are in The Fields and begin a fresh day with seventy catches."
+    fact "Edge killifish lies in the shallows of the pans."
+    fact "Neither The Salt Carp nor The Standing Fish can be held on any rod but the Cord-Bowl Rod."
+    fact "Fog hare grazes the lichen of The Fields all year."
+    fact "Fog lark runs the lee faces of The Dunes in winter, and is taken only between hours 4 and 8."
+    min-proficiency 0
+    from how="shop" id="fog-netline-general"
+    price 80000
+}

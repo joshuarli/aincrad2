@@ -109,6 +109,66 @@ world {
         sell-price 0
     }
 
+    item "Horn-Scale Awl" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "knife"
+        attack 110
+        per-plus 4
+        max-plus 26
+        durability 360
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Sting-Barbed Spear" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "spear"
+        attack 110
+        per-plus 4
+        max-plus 26
+        durability 360
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Adder-Horn Pick" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "war-pick"
+        attack 110
+        per-plus 4
+        max-plus 26
+        durability 360
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Quill-Fletched Bow" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "bow"
+        attack 110
+        per-plus 4
+        max-plus 26
+        durability 360
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Tail-Fin Harpoon" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "harpoon"
+        attack 110
+        per-plus 4
+        max-plus 26
+        durability 360
+        buy-price 0
+        sell-price 0
+    }
+
     item "Netters' Felt Coat" {
         rarity "common"
         kind "armor"
@@ -149,6 +209,551 @@ world {
         sell-price 0
     }
 
+    item "Belly-Plate Round" {
+        rarity "rare"
+        kind "armor"
+        armor-slot "shield"
+        defense 30
+        durability 400
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Hare-Pelt Hood" {
+        rarity "rare"
+        kind "armor"
+        armor-slot "head"
+        defense 30
+        durability 400
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Carp-Scale Gaiters" {
+        rarity "rare"
+        kind "armor"
+        armor-slot "legs"
+        defense 30
+        durability 420
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Sidewinder's Horn-Scale" {
+        from how="drop" id="Sidewinder"
+        harvest part="left-eye" state="broken"
+        chance 300
+    }
+
+    key "Dune Scorpion's Sting" {
+        from how="drop" id="Dune Scorpion"
+        harvest part="tail" state="broken"
+        chance 300
+    }
+
+    key "Buried Adder's Horn" {
+        from how="boss-part" id="The Buried Adder"
+        harvest part="left-eye" state="broken"
+        chance 1000
+    }
+
+    key "Standing Beetle's Belly Plate" {
+        from how="boss-part" id="The Standing Beetle"
+        harvest part="abdomen" state="broken"
+        chance 1000
+    }
+
+    item "Fog Hare's Pelt" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Fog Hare's Pelt" {
+        from how="game" id="Fog Hare"
+        chance 300
+    }
+
+    item "Fog Lark's Quill" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Fog Lark's Quill" {
+        from how="game" id="Fog Lark"
+        chance 300
+    }
+
+    item "Salt Carp's Scale" {
+        rarity "epic"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Salt Carp's Scale" {
+        from how="fish" id="The Tank"
+        chance 1000
+    }
+
+    item "Standing Fish's Tail" {
+        rarity "epic"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Standing Fish's Tail" {
+        from how="fish" id="The Trough"
+        chance 1000
+    }
+
+    item "Dead Net Cord" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Dead Net Cord" {
+        from how="chest" id="net-floor-hem-box"
+        chance 1000
+    }
+
+    item "Pink Grit Slab" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Pink Grit Slab" {
+        from how="chest" id="pink-stair-tread-box"
+        chance 1000
+    }
+
+    item "Gallery Needle Bundle" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Gallery Needle Bundle" {
+        from how="chest" id="sand-gallery-groove-box"
+        chance 1000
+    }
+
+    recipe "shape-net-pole-haft" {
+        craft "carpentry"
+        station "bench"
+        tier "uncommon"
+        makes-part "haft" qty=1
+        difficulty 640
+        minutes 160
+        fuel "wood" 189
+        part "fittings" 1
+        in-book "Bristlecone and Needle"
+    }
+
+    recipe "fit-awl-fittings" {
+        craft "smithing"
+        station "forge"
+        tier "uncommon"
+        makes-part "fittings" qty=1
+        difficulty 640
+        minutes 160
+        fuel "metal" 283
+        in-book "Hook and Awl"
+    }
+
+    recipe "make-net-pole-staff" {
+        craft "carpentry"
+        station "bench"
+        tier "common"
+        makes "Net-Pole Staff" qty=1
+        difficulty 460
+        minutes 110
+        fuel "wood" 649
+        fuel "hide" 107
+        part "haft" 1
+        part "grip" 1
+        in-book "Bristlecone and Needle"
+    }
+
+    recipe "make-net-knife" {
+        craft "smithing"
+        station "forge"
+        tier "common"
+        makes "Net-Knife" qty=1
+        difficulty 460
+        minutes 110
+        fuel "metal" 640
+        fuel "fibre" 107
+        part "grip" 1
+        in-book "Hook and Awl"
+    }
+
+    recipe "make-palm-cord-sling" {
+        craft "carpentry"
+        station "bench"
+        tier "uncommon"
+        makes "Palm-Cord Sling" qty=1
+        difficulty 640
+        minutes 160
+        fuel "fibre" 614
+        fuel "bone" 214
+        part "fittings" 1
+        in-book "Bristlecone and Needle"
+    }
+
+    recipe "make-forked-snake-pole" {
+        craft "carpentry"
+        station "bench"
+        tier "uncommon"
+        makes "Forked Snake-Pole" qty=1
+        difficulty 640
+        minutes 160
+        fuel "wood" 760
+        fuel "bone" 214
+        part "haft" 1
+        in-book "Bristlecone and Needle"
+    }
+
+    recipe "make-post-drivers-mace" {
+        craft "smithing"
+        station "forge"
+        tier "uncommon"
+        makes "Post-Driver's Mace" qty=1
+        difficulty 640
+        minutes 160
+        fuel "metal" 760
+        fuel "bone" 214
+        part "grip" 1
+        in-book "Hook and Awl"
+    }
+
+    recipe "make-netters-felt-coat" {
+        craft "tailoring"
+        station "curing-rack"
+        tier "common"
+        makes "Netters' Felt Coat" qty=1
+        difficulty 460
+        minutes 110
+        fuel "fibre" 740
+        fuel "hide" 120
+        part "fittings" 1
+        in-book "Felt and Sealskin"
+    }
+
+    recipe "make-salt-wind-mesh-veil" {
+        craft "tailoring"
+        station "loom"
+        tier "common"
+        makes "Salt-Wind Mesh Veil" qty=1
+        difficulty 460
+        minutes 110
+        fuel "fibre" 440
+        fuel "hide" 120
+        in-book "Felt and Sealskin"
+    }
+
+    recipe "make-skin-bound-cuff" {
+        craft "tailoring"
+        station "loom"
+        tier "uncommon"
+        makes "Skin-Bound Cuff" qty=1
+        difficulty 640
+        minutes 160
+        fuel "hide" 700
+        fuel "fibre" 260
+        part "fittings" 1
+        in-book "Felt and Sealskin"
+    }
+
+    recipe "make-tortoise-shell-round" {
+        craft "tailoring"
+        station "loom"
+        tier "uncommon"
+        makes "Tortoise-Shell Round" qty=1
+        difficulty 640
+        minutes 160
+        fuel "bone" 700
+        fuel "fibre" 260
+        part "fittings" 1
+        in-book "Felt and Sealskin"
+    }
+
+    item "Net-Pole Trestle" {
+        rarity "uncommon"
+        kind "furnishing"
+        buy-price 0
+        sell-price 0
+    }
+
+    furnishing "Net-Pole Trestle" {
+        kind "table"
+        comfort 2
+    }
+
+    recipe "make-net-pole-trestle" {
+        craft "carpentry"
+        station "bench"
+        tier "uncommon"
+        makes "Net-Pole Trestle" qty=1
+        difficulty 640
+        minutes 160
+        fuel "wood" 823
+        fuel "fibre" 118
+        part "fittings" 1
+        in-book "Bristlecone and Needle"
+    }
+
+    item "Fulmar-Fed Hanging Lamp" {
+        rarity "uncommon"
+        kind "furnishing"
+        buy-price 0
+        sell-price 0
+    }
+
+    furnishing "Fulmar-Fed Hanging Lamp" {
+        kind "lamp"
+        comfort 1
+    }
+
+    recipe "make-fulmar-fed-hanging-lamp" {
+        craft "smithing"
+        station "forge"
+        tier "uncommon"
+        makes "Fulmar-Fed Hanging Lamp" qty=1
+        difficulty 640
+        minutes 160
+        fuel "metal" 823
+        fuel "bone" 118
+        part "fittings" 1
+        in-book "Hook and Awl"
+    }
+
+    item "Pink-Grit Mantel Shelf" {
+        rarity "rare"
+        kind "furnishing"
+        buy-price 0
+        sell-price 0
+    }
+
+    furnishing "Pink-Grit Mantel Shelf" {
+        kind "mantel-piece"
+        comfort 2
+    }
+
+    recipe "make-pink-grit-mantel-shelf" {
+        craft "carpentry"
+        station "bench"
+        tier "rare"
+        makes "Pink-Grit Mantel Shelf" qty=1
+        difficulty 840
+        minutes 270
+        fuel "wood" 972
+        fuel "fibre" 162
+        part "fittings" 1
+        key "Pink Grit Slab" 1
+        in-book "Quill and Pole"
+    }
+
+    item "Needle-Pin Lamp-Stand" {
+        rarity "rare"
+        kind "furnishing"
+        buy-price 0
+        sell-price 0
+    }
+
+    furnishing "Needle-Pin Lamp-Stand" {
+        kind "lamp"
+        comfort 2
+    }
+
+    recipe "make-needle-pin-lamp-stand" {
+        craft "smithing"
+        station "forge"
+        tier "rare"
+        makes "Needle-Pin Lamp-Stand" qty=1
+        difficulty 840
+        minutes 270
+        fuel "metal" 972
+        fuel "bone" 162
+        part "fittings" 1
+        key "Gallery Needle Bundle" 1
+        in-book "Needle and Horn"
+    }
+
+    item "Net-Bowl Rod" {
+        rarity "uncommon"
+        kind "tool"
+        buy-price 0
+        sell-price 0
+    }
+
+    tool "Net-Bowl Rod" {
+        kind "rod"
+        grade-shift 0
+    }
+
+    recipe "make-net-bowl-rod" {
+        craft "carpentry"
+        station "bench"
+        tier "uncommon"
+        makes "Net-Bowl Rod" qty=1
+        difficulty 640
+        minutes 160
+        fuel "wood" 614
+        fuel "fibre" 142
+        part "fittings" 1
+        in-book "Bristlecone and Needle"
+    }
+
+    item "Cord-Bowl Rod" {
+        rarity "rare"
+        kind "tool"
+        buy-price 0
+        sell-price 0
+    }
+
+    tool "Cord-Bowl Rod" {
+        kind "rod"
+        grade-shift 2
+        opens "The Salt Carp"
+        opens "The Standing Fish"
+    }
+
+    recipe "make-cord-bowl-rod" {
+        craft "carpentry"
+        station "bench"
+        tier "rare"
+        makes "Cord-Bowl Rod" qty=1
+        difficulty 840
+        minutes 270
+        fuel "wood" 992
+        fuel "fibre" 142
+        part "fittings" 1
+        key "Dead Net Cord" 1
+        in-book "Quill and Pole"
+    }
+
+    recipe "make-horn-scale-awl" {
+        craft "smithing"
+        station "forge"
+        tier "rare"
+        makes "Horn-Scale Awl" qty=1
+        difficulty 840
+        minutes 270
+        fuel "bone" 919
+        fuel "fibre" 215
+        part "grip" 1
+        key "Sidewinder's Horn-Scale" 1
+        in-book "Needle and Horn"
+    }
+
+    recipe "make-sting-barbed-spear" {
+        craft "smithing"
+        station "forge"
+        tier "rare"
+        makes "Sting-Barbed Spear" qty=1
+        difficulty 840
+        minutes 270
+        fuel "metal" 919
+        fuel "bone" 215
+        part "grip" 1
+        key "Dune Scorpion's Sting" 1
+        in-book "Needle and Horn"
+    }
+
+    recipe "make-adder-horn-pick" {
+        craft "smithing"
+        station "forge"
+        tier "rare"
+        makes "Adder-Horn Pick" qty=1
+        difficulty 840
+        minutes 270
+        fuel "metal" 919
+        fuel "bone" 215
+        part "grip" 1
+        key "Buried Adder's Horn" 1
+        in-book "Needle and Horn"
+    }
+
+    recipe "make-quill-fletched-bow" {
+        craft "carpentry"
+        station "bench"
+        tier "rare"
+        makes "Quill-Fletched Bow" qty=1
+        difficulty 840
+        minutes 270
+        fuel "wood" 919
+        fuel "bone" 215
+        part "fittings" 1
+        key "Fog Lark's Quill" 1
+        in-book "Quill and Pole"
+    }
+
+    recipe "make-tail-fin-harpoon" {
+        craft "carpentry"
+        station "bench"
+        tier "rare"
+        makes "Tail-Fin Harpoon" qty=1
+        difficulty 840
+        minutes 270
+        fuel "wood" 919
+        fuel "bone" 215
+        part "fittings" 1
+        key "Standing Fish's Tail" 1
+        in-book "Quill and Pole"
+    }
+
+    recipe "make-belly-plate-round" {
+        craft "tailoring"
+        station "loom"
+        tier "rare"
+        makes "Belly-Plate Round" qty=1
+        difficulty 840
+        minutes 270
+        fuel "hide" 1411
+        fuel "bone" 353
+        part "fittings" 1
+        key "Standing Beetle's Belly Plate" 1
+        in-book "Pelt and Scale"
+    }
+
+    recipe "make-hare-pelt-hood" {
+        craft "tailoring"
+        station "loom"
+        tier "rare"
+        makes "Hare-Pelt Hood" qty=1
+        difficulty 840
+        minutes 270
+        fuel "fibre" 1411
+        fuel "hide" 353
+        part "fittings" 1
+        key "Fog Hare's Pelt" 1
+        in-book "Pelt and Scale"
+    }
+
+    recipe "make-carp-scale-gaiters" {
+        craft "tailoring"
+        station "curing-rack"
+        tier "rare"
+        makes "Carp-Scale Gaiters" qty=1
+        difficulty 840
+        minutes 270
+        fuel "hide" 1411
+        fuel "fibre" 353
+        part "fittings" 1
+        key "Salt Carp's Scale" 1
+        in-book "Pelt and Scale"
+    }
+
 }
 
 battle {
@@ -156,22 +761,52 @@ battle {
         weapon family="staff" power=31 channel="blunt" penetration=60 reach=1 hands=2 block=5
         modifier stat="accuracy" kind="flat" amount=2
     }
+
     equipment "net-knife" slot="main-hand" integrity=352 encumbrance=2 tags="able-to-parry" mirrors-item="Net-Knife" {
         weapon family="billhook" power=31 channel="slash" penetration=140 reach=0 hands=1 block=4
         modifier stat="accuracy" kind="flat" amount=3
     }
+
     equipment "forked-snake-pole" slot="main-hand" integrity=372 encumbrance=6 tags="able-to-parry" mirrors-item="Forked Snake-Pole" {
         weapon family="loop-pole" power=32 channel="blunt" penetration=140 reach=1 hands=2 block=5
         modifier stat="accuracy" kind="flat" amount=2
     }
+
     equipment "post-drivers-mace" slot="main-hand" integrity=372 encumbrance=6 tags="able-to-parry" mirrors-item="Post-Driver's Mace" {
         weapon family="mace" power=32 channel="blunt" penetration=120 reach=0 hands=1 block=4
         modifier stat="accuracy" kind="flat" amount=0
     }
+
     equipment "palm-cord-sling" slot="main-hand" integrity=372 encumbrance=2 tags="able-to-parry" mirrors-item="Palm-Cord Sling" {
         weapon family="sling" power=31 channel="blunt" penetration=110 reach=1 hands=1 block=5
         modifier stat="accuracy" kind="flat" amount=3
     }
+
+    equipment "horn-scale-awl" slot="main-hand" integrity=360 encumbrance=2 tags="able-to-parry" mirrors-item="Horn-Scale Awl" {
+        weapon family="knife" power=34 channel="pierce" penetration=220 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=4
+    }
+
+    equipment "sting-barbed-spear" slot="main-hand" integrity=360 encumbrance=6 tags="able-to-parry" mirrors-item="Sting-Barbed Spear" {
+        weapon family="spear" power=34 channel="pierce" penetration=230 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=3
+    }
+
+    equipment "adder-horn-pick" slot="main-hand" integrity=360 encumbrance=8 tags="able-to-parry" mirrors-item="Adder-Horn Pick" {
+        weapon family="war-pick" power=34 channel="pierce" penetration=340 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=2
+    }
+
+    equipment "quill-fletched-bow" slot="main-hand" integrity=360 encumbrance=6 tags="able-to-parry" mirrors-item="Quill-Fletched Bow" {
+        weapon family="bow" power=34 channel="pierce" penetration=260 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=2
+    }
+
+    equipment "tail-fin-harpoon" slot="main-hand" integrity=360 encumbrance=6 tags="able-to-parry" mirrors-item="Tail-Fin Harpoon" {
+        weapon family="harpoon" power=34 channel="pierce" penetration=230 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=2
+    }
+
     equipment "netters-felt-coat" slot="torso" integrity=420 encumbrance=6 mirrors-item="Netters' Felt Coat" {
         armor layer=1 {
             covers "torso" 640
@@ -181,6 +816,7 @@ battle {
             protection "blunt" 5
         }
     }
+
     equipment "salt-wind-mesh-veil" slot="head" integrity=380 encumbrance=3 mirrors-item="Salt-Wind Mesh Veil" {
         armor layer=1 {
             covers "head" 800
@@ -189,6 +825,7 @@ battle {
             protection "blunt" 5
         }
     }
+
     equipment "skin-bound-cuff" slot="arms" integrity=410 encumbrance=4 mirrors-item="Skin-Bound Cuff" {
         armor layer=1 {
             covers "arm" 780
@@ -197,6 +834,7 @@ battle {
             protection "blunt" 6
         }
     }
+
     equipment "tortoise-shell-round" slot="off-hand" integrity=400 encumbrance=5 mirrors-item="Tortoise-Shell Round" {
         armor layer=2 {
             covers "arm" 400
@@ -206,6 +844,38 @@ battle {
             protection "blunt" 6
         }
     }
+
+    equipment "belly-plate-round" slot="off-hand" integrity=400 encumbrance=5 mirrors-item="Belly-Plate Round" {
+        armor layer=2 {
+            covers "arm" 400
+            covers "torso" 300
+            protection "slash" 8
+            protection "pierce" 7
+            protection "blunt" 8
+            protection "fire" 1
+        }
+    }
+
+    equipment "hare-pelt-hood" slot="head" integrity=400 encumbrance=4 mirrors-item="Hare-Pelt Hood" {
+        armor layer=2 {
+            covers "head" 840
+            protection "slash" 8
+            protection "pierce" 7
+            protection "blunt" 8
+            protection "fire" 1
+        }
+    }
+
+    equipment "carp-scale-gaiters" slot="legs" integrity=420 encumbrance=6 mirrors-item="Carp-Scale Gaiters" {
+        armor layer=2 {
+            covers "leg" 840
+            protection "slash" 8
+            protection "pierce" 8
+            protection "blunt" 9
+            protection "fire" 1
+        }
+    }
+
 }
 
 text {
@@ -214,8 +884,16 @@ text {
     term "equipment" "forked-snake-pole" "Forked Snake-Pole"
     term "equipment" "post-drivers-mace" "Post-Driver's Mace"
     term "equipment" "palm-cord-sling" "Palm-Cord Sling"
+    term "equipment" "horn-scale-awl" "Horn-Scale Awl"
+    term "equipment" "sting-barbed-spear" "Sting-Barbed Spear"
+    term "equipment" "adder-horn-pick" "Adder-Horn Pick"
+    term "equipment" "quill-fletched-bow" "Quill-Fletched Bow"
+    term "equipment" "tail-fin-harpoon" "Tail-Fin Harpoon"
     term "equipment" "netters-felt-coat" "Netters' Felt Coat"
     term "equipment" "salt-wind-mesh-veil" "Salt-Wind Mesh Veil"
     term "equipment" "skin-bound-cuff" "Skin-Bound Cuff"
     term "equipment" "tortoise-shell-round" "Tortoise-Shell Round"
+    term "equipment" "belly-plate-round" "Belly-Plate Round"
+    term "equipment" "hare-pelt-hood" "Hare-Pelt Hood"
+    term "equipment" "carp-scale-gaiters" "Carp-Scale Gaiters"
 }

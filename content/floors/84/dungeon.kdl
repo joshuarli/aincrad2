@@ -1,0 +1,115 @@
+pack "world"
+
+trap "dry-crest-slip" {
+    location "The Dunes"
+    kind "pit"
+    difficulty 500
+    describe "The crest of a crescent where the sand is soft and dry and runs from under a boot, so that a walker who steps near the edge goes down the slip face with a slide of sand after him. The sand is the same pale pink-white on the crest as it is a pace back from it."
+}
+
+trap "fogged-line-stone" {
+    location "The Fields"
+    kind "snare"
+    difficulty 500
+    describe "A stretch of the gravel between two stones of the Line where the lichen is a slick film in the fog and the stones roll under a boot, so that a foot put down between the stones turns and the walker sits down on the points of the gravel. The next stone cannot be seen from this one in the white."
+}
+
+trap "stiff-net-aisle" {
+    location "The Net Floor"
+    kind "snare"
+    difficulty 550
+    describe "An aisle where the dead nets are so old they hang as stiff as boards, with their cords fused to one another by salt, so that a walker brushing between two is caught by the sleeve and held while the boards swing. The nets of the other aisles give to a hand."
+}
+
+trap "salt-furred-tread" {
+    location "The Pink Stair"
+    kind "pit"
+    difficulty 600
+    describe "A tread of the stair furred white with salt from the fog that has come in at the west arches, whose edge is rounded by the soles of everyone before and glazed over, so that a boot set on it slides to the edge. The flights above it are scuffed pink."
+}
+
+trap "needle-bed" {
+    location "The Sand Gallery"
+    kind "snare"
+    difficulty 650
+    describe "A drift of sand at the foot of an arch with coral needles in it by the hundred, stuck point-up where the draught has blown them in and covered over by the sand again, so that a boot that goes through the sand comes down on the points. The groove runs clear along the middle."
+}
+
+hidden-room "bone-lee" {
+    location "The Dunes"
+    difficulty 1250
+    describe "A bowl in the horn of the second dune from the west, where the wind does not reach and the fog thins out above, so that nothing wets and nothing stands. It is deep in the husks of Fog Beetles, in drifts to the knee, carried there by the wind and left, and larks nest in it."
+    rest
+}
+
+hidden-room "rime-hollow" {
+    location "The Fields"
+    difficulty 1300
+    describe "A bowl in the east Gravel a pace deep, where the cold of the night's drainage pools before it spills over the Brink. The lichen on its floor is furred with frost on the cold mornings, the only frost on the floor, and the air in it is still and does not move."
+    quiet
+}
+
+chance-at "The Dunes" {
+    happens "cache" odds=40
+    happens "wounded-stranger" odds=25
+}
+
+chance-at "The Fields" {
+    happens "wounded-stranger" odds=40
+    happens "cache" odds=25
+}
+
+chance-at "The Net Floor" {
+    happens "met-in-the-dark" odds=50
+    happens "spring" odds=40
+}
+
+chance-at "The Pink Stair" {
+    happens "met-in-the-dark" odds=60
+    happens "collapsed-passage" odds=30
+}
+
+chance-at "The Sand Gallery" {
+    happens "met-in-the-dark" odds=60
+    happens "wounded-stranger" odds=20
+}
+
+chest "tall-dune-needle-cache" {
+    location "The Dunes"
+    describe "A bundle of coral needles lashed with palm cord and wrapped in a square of sealskin, wedged into the foot of a crescent where the sand is firm and damp, with a bristlecone peg driven beside it that has stood in the salt for a lifetime."
+    searching-min 820
+    book "Needle and Horn"
+    col 58000
+}
+
+chest "fields-pole-foot-box" {
+    location "The Fields"
+    describe "A box of dead bristlecone set under the foot of a net-pole at the far end of the Line, its lid tied down with cord and tarred, left under the pole of a net whose household has ended."
+    searching-min 700
+    book "Pelt and Scale"
+    col 30000
+}
+
+chest "net-floor-hem-box" {
+    location "The Net Floor"
+    describe "In the aisle whose nets are dark and limp at the hem, a box of sealskin under the oldest of the hanging nets, tied shut with a length of cord that is stiff as a board, left where the draught of the stair does not reach."
+    searching-min 900
+    key "Dead Net Cord"
+    col 85000
+}
+
+chest "pink-stair-tread-box" {
+    location "The Pink Stair"
+    describe "On the flight whose treads are scuffed pink, in the angle of the wall under the top tread, a flat box of dune-stone with a lid that slides, swept clean of the white salt that furs the rest of the flight."
+    searching-min 1000
+    key "Pink Grit Slab"
+    col 109000
+}
+
+chest "sand-gallery-groove-box" {
+    location "The Sand Gallery"
+    describe "At the end of the groove across the sand, against the wall beside the landing, a box of coral rock with a lid lipped by a groove, standing clear of the needles that lie thick on the floor round it."
+    searching-min 1100
+    key "Gallery Needle Bundle"
+    col 133000
+}

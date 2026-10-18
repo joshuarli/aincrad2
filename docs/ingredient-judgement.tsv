@@ -2098,5 +2098,16 @@ Trough Minnow	fish	75	safe-raw				Safe raw; no species-specific raw hazard beyon
 Trough Loach	fish	75	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
 The Drain Eel	fish	75	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
 The First Carp	fish	75	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Gravel Leaf	greens	84	dangerous-unless-prepared	food-poisoned		soak	the bitter acids of the leathery lichen are soaked out three days and boiled
+Gall Leaf	greens	84	poisonous-raw	violent-sickness		none	the grey lichen yellow beneath, taken for Gravel Leaf, whose acids no soaking removes
+Line Blossom	spice	84	safe-raw				Safe raw; analogue: chamomile
+Haulout Seal Oil	spice	84	safe-raw				Safe raw; analogue: rendered seal oil
+Tank Dough Bait	bait	84	safe-raw				Safe raw; analogue: flour-and-water dough bait
+Trough Film Bait	bait	84	safe-raw				Safe raw; analogue: pondweed
+Tank Minnow	fish	84	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Trough Bleak	fish	84	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Edge Killifish	fish	84	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+The Salt Carp	fish	84	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+The Standing Fish	fish	84	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
 ||||||| 86eb4489
 ||||||| fb75461c

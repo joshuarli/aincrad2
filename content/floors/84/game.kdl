@@ -1,0 +1,21 @@
+pack "world"
+
+game "Fog Hare" {
+    location "The Fields"
+    meat "Field Hare"
+    stock 11
+    regrow 3
+    wariness 180
+    hide 1
+}
+
+game "Fog Lark" {
+    location "The Dunes"
+    meat "Game Bird"
+    stock 8
+    regrow 2
+    wariness 260
+    season "winter"
+    from-hour 4
+    to-hour 8
+}
