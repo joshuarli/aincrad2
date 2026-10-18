@@ -1,0 +1,190 @@
+pack "world"
+
+item "Alder and Gutter Box" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 62000
+    sell-price 15500
+}
+
+book "Alder and Gutter Box" {
+    craft "carpentry"
+    teaches "shape-boathook-haft"
+    teaches "make-pile-alder-pole"
+    teaches "make-bone-gutting-spike"
+    teaches "make-plank-top-table"
+    teaches "make-pot-and-line-rod"
+    min-proficiency 0
+    from how="shop" id="tidewaiter-s-general"
+    price 62000
+}
+
+item "Iron at the Boathook" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 88000
+    sell-price 22000
+}
+
+book "Iron at the Boathook" {
+    craft "smithing"
+    teaches "fit-boathook-fittings"
+    teaches "make-pile-driver-s-maul"
+    teaches "make-hooked-gutter-pole"
+    teaches "make-eel-oil-lamp"
+    min-proficiency 0
+    from how="shop" id="tidewaiter-s-general"
+    price 88000
+}
+
+item "Sailcloth and Bead" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 62000
+    sell-price 15500
+}
+
+book "Sailcloth and Bead" {
+    craft "tailoring"
+    teaches "make-beaded-cord-sling"
+    teaches "make-oiled-sailcloth-jerkin"
+    teaches "make-eel-skin-hood"
+    teaches "make-sailcloth-mitts"
+    teaches "make-bead-studded-cap"
+    min-proficiency 0
+    from how="shop" id="tidewaiter-s-general"
+    price 62000
+}
+
+item "The Hatch Board" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 53000
+    sell-price 13250
+}
+
+book "The Hatch Board" {
+    craft "cooking"
+    teaches "smoked-eel"
+    teaches "mullet-in-grey-salt"
+    teaches "soft-crab-in-eel-fat"
+    teaches "boiling-house-mussels"
+    teaches "salted-roach"
+    teaches "flat-flounder-fry"
+    teaches "young-wort-and-lettuce"
+    teaches "beet-in-eel-fat"
+    teaches "reach-bread"
+    teaches "teal-and-pigeon-on-reed"
+    teaches "bass-baked-in-grey-salt"
+    teaches "mussel-and-eel-chowder"
+    teaches "the-lagoon-pot"
+    teaches "the-two-waters-table"
+    min-proficiency 0
+    from how="shop" id="tidewaiter-s-general"
+    price 53000
+}
+
+item "Wort Ash and Eel Oil" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 62000
+    sell-price 15500
+}
+
+book "Wort Ash and Eel Oil" {
+    craft "mixing"
+    teaches "row-ale"
+    teaches "make-gilt-scale-salve"
+    min-proficiency 0
+    from how="shop" id="tidewaiter-s-general"
+    price 62000
+}
+
+item "Lane, Pan and Fall" {
+    rarity "common"
+    kind "book"
+    buy-price 35000
+    sell-price 8750
+}
+
+book "Lane, Pan and Fall" {
+    fact "The Drowned Lanes are at Tidewaiter's Stair and begin a fresh day with one hundred catches."
+    fact "Step roach shoal at the water-stairs, and pile perch and door eel are taken only by an angler who knows the water."
+    fact "The Pans are at Pilot's Roost and begin a fresh day with eighty catches."
+    fact "Pan mullet graze the bloom, and silt flounder and pan bass are taken only by an angler who knows the water."
+    fact "The Tallyscale takes mussel bait under an overcast sky between hours 19 and 23."
+    fact "The Conservator's Fall is at Pilot's Roost and begins a fresh day with ninety catches."
+    fact "Fall dace feed on the drift, and gilt carp is taken only by an angler who knows the water."
+    fact "The Gilt Dowager takes reed grub bait in a fog between hours 5 and 9."
+    fact "Neither The Tallyscale nor The Gilt Dowager can be held on any rod but the Weighted Pan Rod."
+    fact "Roof pigeon lies in the lofts of the Ropewalk all year, and pan teal keeps to the Reed Flats in the winter."
+    min-proficiency 0
+    from how="shop" id="tidewaiter-s-general"
+    price 35000
+}
+
+item "Under the Pipe" {
+    rarity "rare"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+
+book "Under the Pipe" {
+    craft "smithing"
+    teaches "make-pontil-staff"
+    teaches "make-harbour-pane-lamp"
+    teaches "make-mooring-link-flail"
+    min-proficiency 760
+    from how="chest" id="the-drowned-streets-sill-box"
+    copies 2
+}
+
+item "Splinter and Scute" {
+    rarity "rare"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+
+book "Splinter and Scute" {
+    craft "tailoring"
+    teaches "make-net-cast-sling"
+    teaches "make-glass-splinter-gauntlets"
+    teaches "make-scute-greaves"
+    teaches "make-shed-skin-coat"
+    min-proficiency 760
+    from how="chest" id="examiners-row-cullet-bin"
+    copies 1
+}
+
+item "The Weighted Rod" {
+    rarity "rare"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+
+book "The Weighted Rod" {
+    craft "carpentry"
+    teaches "make-weighted-pan-rod"
+    teaches "make-stamped-standard-board"
+    teaches "make-cord-tally-rack"
+    min-proficiency 760
+    from how="quest" id="links-for-the-pan-lines"
+}
+
+item "The Last Link" {
+    rarity "epic"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+
+book "The Last Link" {
+    craft "smithing"
+    teaches "make-tallied-anchor-harpoon"
+    min-proficiency 890
+    from how="find" id="Tide Room"
+    copies 1
+}
