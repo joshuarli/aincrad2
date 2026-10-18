@@ -515,7 +515,4 @@ one the hands have worn.
   none.
 - **What the shop sells from below.** Rose Tea of floor 49 is on the counter of Algade's grocer, since Pepper Tea
   is black tea and the book has the city buying Myujen's tea; Squab is the grocer's own.
-- **The status `drawn` of the stratum page is not used:** the coin of the Counter taunts, because the import writes
-  `drawn` in the file of the floor whose move applies it first and floor 42 keeps it. `a2-cards check-cards` still
-  reports `the-long-coat-coin-held-out: taunted is not a status a move can put on its target`; the card is FLA's and
-  was left as it was.
+- **The coin of the Counter draws:** `coin held out` puts `drawn` on its target, the status the stratum page names; the card first used `taunted`, which no move may put on a target.

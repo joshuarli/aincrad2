@@ -1,0 +1,559 @@
+pack "world"
+
+item "Needle Seed" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+item "Smut Seed" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+item "Silverleaf Seed" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+item "Slope Pea Seed" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+item "Pit Tomato" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+item "Slab Nightshade" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+item "Gorge Fig" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+item "Gorge Onion" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+item "Gorge Squill" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+item "Band Sorrel" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+item "Gum Grub" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Needle Seed" {
+    group "grain"
+    from how="forage" id="The Diggings"
+    season "autumn"
+    season "winter"
+}
+
+ingredient "Smut Seed" {
+    group "grain"
+    from how="forage" id="The Diggings"
+    season "autumn"
+    season "winter"
+}
+
+ingredient "Silverleaf Seed" {
+    group "grain"
+    from how="forage" id="The Diggings"
+    raw-risk "food-poisoned"
+    season "autumn"
+}
+
+ingredient "Slope Pea Seed" {
+    group "grain"
+    from how="forage" id="The Diggings"
+    season "autumn"
+}
+
+ingredient "Pit Tomato" {
+    group "fruit"
+    from how="forage" id="The Diggings"
+    season "summer"
+    season "autumn"
+}
+
+ingredient "Slab Nightshade" {
+    group "fruit"
+    from how="forage" id="The Diggings"
+    season "summer"
+    season "autumn"
+}
+
+ingredient "Gorge Fig" {
+    group "fruit"
+    from how="forage" id="The Gorge Pools"
+    season "summer"
+    season "autumn"
+}
+
+ingredient "Gorge Onion" {
+    group "greens"
+    from how="forage" id="The Gorge Pools"
+    season "spring"
+    season "autumn"
+}
+
+ingredient "Gorge Squill" {
+    group "greens"
+    from how="forage" id="The Gorge Pools"
+    season "spring"
+    season "autumn"
+}
+
+ingredient "Band Sorrel" {
+    group "greens"
+    from how="forage" id="The Bins"
+    season "spring"
+    season "summer"
+}
+
+ingredient "Gum Grub" {
+    group "bait"
+    from how="forage" id="The Gorge Pools"
+    raw-risk "food-poisoned"
+}
+
+find "Needle Seed" {
+    location "The Diggings"
+    hours 6 20
+    rule "fills-more" amount=3
+    look-alike "Smut Seed" cooked-as="Smut Seed Cakes" difficulty=560 chance=350 harm="poisoning" trained="Needle Seed is the hard brown seed of the hummock and stays dry and brown when it is rubbed; Smut Seed is the black swollen seed of a sick hummock and rubs to a black smear on the thumb."
+}
+
+find "Silverleaf Seed" {
+    location "The Diggings"
+    hours 6 20
+    rule "keeps-walking" amount=240 condition="long-stride"
+    look-alike "Slope Pea Seed" cooked-as="Slope Pea Mash" difficulty=580 chance=350 harm="poisoning" trained="Silverleaf Seed comes from the grey scrub with leaves like coins and its flat pod is roasted before it is eaten; Slope Pea Seed comes from the plant growing beside it, whose leaves are no coins, in a pod of the same flat shape."
+}
+
+find "Pit Tomato" {
+    location "The Diggings"
+    hours 6 20
+    rule "lifts-table" condition="in-good-spirits"
+    look-alike "Slab Nightshade" cooked-as="Nightshade Slab Stew" difficulty=540 chance=350 harm="violent-sickness" trained="Pit Tomato is a wrinkled yellow-brown fruit, sweet when it has dried on the bush; Slab Nightshade bears a smooth berry of the same yellow that is not sweet."
+}
+
+find "Gorge Fig" {
+    location "The Gorge Pools"
+    hours 6 19
+    rule "sharpens-notice" amount=200 condition="keen-notice"
+}
+
+find "Gorge Onion" {
+    location "The Gorge Pools"
+    hours 5 20
+    rule "settles-stomach"
+    look-alike "Gorge Squill" cooked-as="Squill Mud Mash" difficulty=560 chance=350 harm="poisoning" trained="Gorge Onion is a bulb with a sharp green top that smells of onion when it is cut; Gorge Squill grows in the same mud and looks the same until it is pulled, and gives off no smell when it is cut."
+}
+
+find "Band Sorrel" {
+    location "The Bins"
+    hours 5 10
+    rule "wakes" amount=180 condition="alert"
+}
+
+find "Gum Grub" {
+    location "The Gorge Pools"
+    hours 0 23
+    rule "warms" amount=240 condition="warmed-through"
+}
+
+item "Parched Needle Seed" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Parched Needle Seed" {
+    savour "grain"
+    price 18
+}
+
+fare-rule "Parched Needle Seed" {
+    rule "fills-more" amount=3
+}
+
+recipe "parched-needle-seed" {
+    craft "cooking"
+    station "campfire"
+    tier "common"
+    makes "Parched Needle Seed" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Needle Seed" 3
+    servings 2
+}
+
+item "Smut Seed Cakes" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Smut Seed Cakes" {
+    savour "grain"
+    price 18
+}
+
+recipe "smut-seed-cakes" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Smut Seed Cakes" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Smut Seed" 2
+    ingredient "Salt" 1
+    servings 2
+}
+
+item "Roasted Silverleaf Seed" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Roasted Silverleaf Seed" {
+    savour "grain"
+    price 18
+}
+
+fare-rule "Roasted Silverleaf Seed" {
+    rule "keeps-walking" amount=240 condition="long-stride"
+}
+
+recipe "roasted-silverleaf-seed" {
+    craft "cooking"
+    station "campfire"
+    tier "common"
+    makes "Roasted Silverleaf Seed" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Silverleaf Seed" 3
+    servings 2
+}
+
+item "Slope Pea Mash" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Slope Pea Mash" {
+    savour "grain"
+    price 18
+}
+
+recipe "slope-pea-mash" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Slope Pea Mash" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Slope Pea Seed" 2
+    ingredient "Salt" 1
+    servings 2
+}
+
+item "Dried Pit Tomatoes" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Dried Pit Tomatoes" {
+    savour "sweet"
+    price 18
+}
+
+fare-rule "Dried Pit Tomatoes" {
+    rule "lifts-table" condition="in-good-spirits"
+}
+
+recipe "dried-pit-tomatoes" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Dried Pit Tomatoes" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Pit Tomato" 3
+    servings 2
+}
+
+item "Nightshade Slab Stew" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Nightshade Slab Stew" {
+    savour "sweet"
+    price 18
+}
+
+recipe "nightshade-slab-stew" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Nightshade Slab Stew" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Slab Nightshade" 2
+    ingredient "Salt" 1
+    servings 2
+}
+
+item "Dried Gorge Figs" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Dried Gorge Figs" {
+    savour "sweet"
+    price 18
+}
+
+fare-rule "Dried Gorge Figs" {
+    rule "sharpens-notice" amount=200 condition="keen-notice"
+}
+
+recipe "dried-gorge-figs" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Dried Gorge Figs" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Gorge Fig" 3
+    servings 2
+}
+
+item "Salted Gorge Onion" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Salted Gorge Onion" {
+    savour "greens"
+    price 18
+}
+
+fare-rule "Salted Gorge Onion" {
+    rule "settles-stomach"
+}
+
+recipe "salted-gorge-onion" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Salted Gorge Onion" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Gorge Onion" 2
+    ingredient "Salt" 1
+    servings 2
+}
+
+item "Squill Mud Mash" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Squill Mud Mash" {
+    savour "greens"
+    price 18
+}
+
+recipe "squill-mud-mash" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Squill Mud Mash" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Gorge Squill" 2
+    ingredient "Salt" 1
+    servings 2
+}
+
+item "Dew Sorrel Leaves" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Dew Sorrel Leaves" {
+    savour "greens"
+    price 18
+}
+
+fare-rule "Dew Sorrel Leaves" {
+    rule "wakes" amount=180 condition="alert"
+}
+
+recipe "dew-sorrel-leaves" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Dew Sorrel Leaves" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Band Sorrel" 3
+    servings 2
+}
+
+item "Coal-Roasted Gum Grubs" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Coal-Roasted Gum Grubs" {
+    savour "red-meat"
+    price 18
+}
+
+fare-rule "Coal-Roasted Gum Grubs" {
+    rule "warms" amount=240 condition="warmed-through"
+}
+
+recipe "coal-roasted-gum-grubs" {
+    craft "cooking"
+    station "campfire"
+    tier "common"
+    makes "Coal-Roasted Gum Grubs" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Gum Grub" 3
+    servings 2
+}
+
+creature-taste "Banded Chiton" {
+    loves "Salt" does="stops-to-eat"
+    hates "Vinegar" does="driven-off"
+    note "A chiton on a slab slides toward a pinch of salt left on the stone and rasps the slab bare round it. Vinegar poured on the slab sends it off the band."
+}
+
+creature-taste "Pit Borer" {
+    loves "Flour" does="leaves-fight"
+    hates "Black Pepper" does="driven-off"
+    note "A borer comes to the mouth of its hole for a handful of flour thrown down in front of it and forgets the line. Pepper blown into the hole shuts it away at the back of the wall."
+}
+
+creature-taste "Ochre Lizardman" {
+    loves "Pit Tomato" does="leaves-fight"
+    hates "Vinegar" does="driven-off"
+    note "A lizardman in a band lets his spear hang for a dried pit tomato laid on a slab and takes it back to the gallery. Vinegar on his crust sends the band off along the wall."
+}
+
+creature-taste "Ochre Smearer" {
+    loves "Gorge Fig" does="stops-to-eat"
+    hates "Black Pepper" does="driven-off"
+    note "A smearer behind the spears sets down his bag of paste for a gorge fig held out on a stick. Pepper in the paste sends him back to the galleries."
+}
+
+creature-taste "Hummock Skink" {
+    loves "Gum Grub" does="stops-to-eat"
+    hates "Gorge Onion" does="driven-off"
+    note "A skink puts its head out of the side of its clump for a grub dropped at the hole. A crushed onion rubbed on the needles drives it out of the hummock."
+}
+
+creature-taste "Iron Centipede" {
+    loves "Wind-Dried Hopper" does="stops-to-eat"
+    hates "Vinegar" does="driven-off"
+    note "A centipede lying along its band uncoils toward a strip of dried hopper laid on the slab. Vinegar on the band sends it sliding off the stone."
+}
+
+creature-taste "Ochre Beetle" {
+    loves "Band Sorrel" does="leaves-fight"
+    hates "Salt" does="driven-off"
+    note "A beetle at the edge of the Red leaves the ochre it was rolling for a handful of sorrel leaves and eats with its plate half made. Salt thrown on the wet bank sends it off the bank."
+}
+
+creature-taste "Ironstone Scorpion" {
+    loves "Beetle Pemmican Bait" does="stops-to-eat"
+    hates "Vinegar" does="driven-off"
+    note "A scorpion comes out from under its slab for a crumb of beetle pemmican left at the edge and eats with its tail down. Vinegar poured at the crescent of scraped dust sends it deeper under the stone."
+}
+
+creature-taste "Wash Worm" {
+    loves "Rust Grunter" does="stops-to-eat"
+    hates "Salt" does="driven-off"
+    note "A worm in its pan lifts its head out of the mud for a grunter thrown in from three steps away and eats it where it lies. Salt thrown on the water sends it down into the mud."
+}
+
+creature-taste "Pit Eagle" {
+    loves "Field Hare" does="leaves-fight"
+    hates "Black Pepper" does="driven-off"
+    note "An eagle comes down off its ledge for a hare laid out on a slab and carries it back up without a glance at the party. Pepper in the wind off the wall turns it back along the gorge."
+}
+
+creature-taste "Sun Falcon" {
+    loves "Game Bird" does="stops-to-eat"
+    hates "Vinegar" does="driven-off"
+    note "A falcon drops out of the sun to a pigeon laid on the scree and stops to eat it on the spot. Vinegar sprinkled on the slab sends it climbing away."
+}
+
+gift-rule "Gorge Fig" {
+    welcome "longing" 0
+}
+
+gift-rule "Band Sorrel" {
+    slight "sociability" 0
+}

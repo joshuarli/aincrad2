@@ -48,6 +48,11 @@ creature "Burrow Buck" {
     sign "A bald circle of beaten clay at a burrow mouth, a drift of sod flung back from it in two curved ridges, and rabbit droppings in heaps along the run."
     eats "Pipe Bed Greens" "Pipe Leek"
 }
+creature "Form Hare" {
+    says "A long grey-brown hare that lies pressed flat in a scrape of its own on the warren hills, ears laid along its back, and grazes the clover at dusk. Nothing hunts it but the hawk, and it fights only when a boot comes down beside its form: one kick from the scrape, a scrabble across the turf that can leave a fighter off his balance, and away. It comes back to the nearest fighter when its feet are ready. The left hind leg is worth breaking."
+    sign "A shallow oval scrape in the turf with the grass pressed flat, a scatter of round droppings at its edge, and the clover nibbled to a line at dusk."
+    eats "Clover Mat" "Pipe Bed Greens"
+}
 creature "Warren Swarm" {
     says "A year's rabbits come up out of the warren at once, forty over the grass like a flood, each one nothing: a bite, a scratch, a weight against the shin. The count is the damage, and it slows and unbalances whoever it reaches. The swarm has no hide to turn a cut and a blow that covers the front rank pays against it, and a ditch or a wall at a party's back lets the flood in a few at a time. In a year of plenty it does not wait for a thump."
     sign "A grey skin of moving backs on the sward at dusk, runs worn bare in the turf in every direction from the burrows, and the clover cropped to the clay."

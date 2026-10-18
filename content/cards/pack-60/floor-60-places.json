@@ -44,7 +44,7 @@
         }
       ],
       "encounters_per_hour": 2,
-      "chests": [],
+      "chests": ["the-lower-flue-bare-tread-box"],
       "holds": "The way on is the passage with a bare white tread, scalded clean by steam that moves."
     },
     {
@@ -90,7 +90,7 @@
         }
       ],
       "encounters_per_hour": 2,
-      "chests": [],
+      "chests": ["the-refuge-stair-niche-box"],
       "holds": "The way on is the stair that has niches in its walls at every turn, and the false stairs have none."
     },
     {
@@ -137,7 +137,7 @@
         }
       ],
       "encounters_per_hour": 2,
-      "chests": [],
+      "chests": ["the-court-stair-drift-box"],
       "holds": "The way on is the stair that carries the deepest drift of blossom, for the draught that brings it down comes from the flight."
     },
     {

@@ -1,0 +1,167 @@
+pack "world"
+
+moment "Hay along the Hayfall" {
+    title "Hay along the Hayfall"
+    describe "In long pale lines along the Hayfall, lying on the grey moss as they landed, wisps of hay with their flowers still on them have blown over the rim from the alp: sweet-smelling, a forearm long, a handful a day. The smell of cut grass lies over a field where nothing has ever been mown, and the wisps drift a little when the wind moves."
+    location "The Hayfall"
+    occasion "walk"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 8 16
+    days 0 65535
+    notice 400
+    keepsake "Alp Hay Wisp"
+}
+
+item "Alp Hay Wisp" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+moment "Four slabs, one warm" {
+    title "Four slabs, one warm"
+    describe "Four slabs of black lava stand in the thick moss beside a small vent, three on edge and a fourth laid across them at the height of a sitting man's elbow. The top is scored with wipes of a knife-point, every one on the same side, and the nearest upright is warm to the hand when it is laid flat on the stone."
+    location "The Hunters' Table"
+    occasion "walk"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 10 16
+    days 0 65535
+    notice 350
+}
+
+moment "The pillar of day" {
+    title "The pillar of day"
+    describe "At noon the sun comes straight down the hole of a fallen roof in one pale column, and the dusk of the middle lies round it like a wall. Moths turn in the column in slow rings, the crooked birch of the grove stand in it to their knees, and the warm breath of the tube below makes the air at its foot shiver."
+    location "The Skylights"
+    occasion "vista"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 11 13
+    days 0 65535
+    notice 450
+    weather "clear"
+}
+
+moment "Lamps along the Moss Rim" {
+    title "Lamps along the Moss Rim"
+    describe "The flow ends at the lip of the floor and the moss goes on over the edge in a fringe a body deep, green after rain with a drop on every tip. The low sun from the rim side lights each drop, so that the whole brink is hung with small lamps, and the cloud below has gone the blue of a plum. A person lying at the brink can lay a hand flat on the moss and feel it fill."
+    location "The Hayfall"
+    occasion "vista"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 17 20
+    days 0 65535
+    notice 450
+}
+
+moment "The field running" {
+    title "The field running"
+    describe "Kneel on the deep moss of the Wet Roof and lay an ear to it, and the whole field runs: a low continuous pouring from every side, like a house at night with the cisterns filling. It does not stop, and from the ridge it cannot be heard at all."
+    location "The Wet Roof"
+    occasion "walk"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 6 20
+    days 0 65535
+    notice 350
+}
+
+moment "Prods ringing on the cairns" {
+    title "Prods ringing on the cairns"
+    describe "A shepherd strikes the moss ahead at every step with the iron shoe of a prod, and on thick crust the sound is dull and on thin it is a drum. The line of knee-high cairns runs on across the field in sight of one another, and where the moss has swallowed one the shepherd stops and restacks it before going on."
+    location "The Hayfall"
+    occasion "walk"
+    flavour "resolve"
+    condition "inspired-resolve"
+    hours 7 17
+    days 0 65535
+    notice 400
+}
+
+moment "The lid lifted at the hour" {
+    title "The lid lifted at the hour"
+    describe "The drinkers of the Old Box sit round the slab lid in the middle of the floor, waiting, and at the hour the oldest hole is opened and the loaf comes out dark and steaming and is sold hot to whoever is nearest. The room fills with the smell of it, and nobody speaks until it is cut."
+    location "Pani"
+    occasion "evening"
+    flavour "appetite"
+    condition "inspired-appetite"
+    hours 17 22
+    days 0 65535
+    notice 350
+}
+
+moment "Forty lids at first light" {
+    title "Forty lids at first light"
+    describe "Across the steaming ground of the Bake Vent, forty slab lids stand in their rows, and at first light each household goes to its own and lifts it by the iron ring. The pots come up out of the dark holes still sealed, each one drawn according to the vent-keeper's book, and the steam rolls off them like the breath of an animal."
+    location "Pani"
+    occasion "walk"
+    flavour "craft"
+    condition "inspired-craft"
+    hours 5 8
+    days 0 65535
+    notice 400
+}
+
+moment "Dusk leaves the skylight" {
+    title "Dusk leaves the skylight"
+    describe "At dusk the bats come up out of the skylight in a stream, a dark thread that thickens and spreads until the sky over the hole is black for a count. The moths they hunt go up from the lichen at the same moment, and the first cold of the evening comes down on the moss as the last bat goes."
+    location "The Skylights"
+    occasion "walk"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 17 20
+    days 0 65535
+    notice 400
+    weather "clear"
+}
+
+moment "Dark rows without snow" {
+    title "Dark rows without snow"
+    describe "The beet rows of Ventbake lie black and crumbling and bare of snow on warm ground, with the white field running up to their edge on every side. The red stems stand in the rows, and a child with a barrow is working down between them with her sleeves rolled."
+    location "Ventbake"
+    occasion "walk"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 8 15
+    days 0 65535
+    notice 400
+}
+
+moment "Wool in four colours" {
+    title "Wool in four colours"
+    describe "The plucked fleece of the Moss Sheep lies sorted on slabs in the sun, black in one heap, grey in another, brown in a third and white in the last, none of them dyed. A grader turns a handful over in the light and lays it on its pile without a word."
+    location "Pani"
+    occasion "walk"
+    flavour "craft"
+    condition "inspired-craft"
+    hours 9 15
+    days 0 65535
+    notice 350
+}
+
+moment "The tubes breathing" {
+    title "The tubes breathing"
+    describe "At the mouth of a true tube the warm air comes out steadily, with a rime of frost on the stone at its lip, and a hand held up knows the weather from it. The moss round the mouth is nearly black with wet, and the air a little way off does not move at all."
+    location "The Core"
+    occasion "forage"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 6 18
+    days 0 65535
+    notice 350
+}
+
+moment "A clapper worn bright" {
+    title "A clapper worn bright"
+    describe "In a crack of the ledge under the drip lies an iron bell-clapper, worn bright and smooth by the water that brought it down, hanging on nothing. Wisps of hay are caught in the stone round it, and the water that runs past smells of sour milk."
+    location "The Weeping Hall"
+    occasion "walk"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 6 18
+    days 0 65535
+    notice 400
+}
