@@ -1,0 +1,501 @@
+{
+  "part": "floor-58-country",
+  "cards": [
+    {
+      "card": "zone",
+      "id": "rack-shore",
+      "name": "Rack Shore",
+      "floor": 58,
+      "kind": "field",
+      "safe": false,
+      "hidden": false,
+      "level_min": 67,
+      "level_max": 68,
+      "description": "The Shelf from the Head to the Dark Arm, a fathom above the water and fifteen paces wide, with the racks on the landward side and the cold water on the other, two men abreast on slick rock furred with salt where the Draw has dried it. The cod hang in pairs from every beam, turning in the wind with a sound like dry leaves, the heads are hung apart on the top bars for the gulls, and the shingle beneath is strewn with bones.",
+      "connects": [
+        {
+          "to": "stockfish",
+          "minutes": 20
+        },
+        {
+          "to": "the-skerries",
+          "minutes": 45
+        },
+        {
+          "to": "the-dark-arm",
+          "minutes": 50
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "rack-crab",
+          "count_min": 3,
+          "count_max": 4,
+          "weight": 30
+        },
+        {
+          "monster": "rack-climber",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 25
+        },
+        {
+          "monster": "sound-gull",
+          "count_min": 2,
+          "count_max": 3,
+          "weight": 25
+        },
+        {
+          "monster": "gut-knife",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 20
+        }
+      ],
+      "encounters_per_hour": 3,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "the-skerries",
+      "name": "The Skerries",
+      "floor": 58,
+      "kind": "water",
+      "safe": false,
+      "hidden": false,
+      "level_min": 67,
+      "level_max": 68,
+      "description": "The middle reaches of the sound, where the black humps of wall that broke off and stayed stand in the water from the middle of the sound to the Mouth, weeded below and white with gull above. The Line lies a fathom and a half under the keel, the seals haul out on the nearest humps, and the stones of the shallows are slick with weed and strewn with logs that the sound has no trees to explain.",
+      "connects": [
+        {
+          "to": "rack-shore",
+          "minutes": 45
+        },
+        {
+          "to": "salters-strand",
+          "minutes": 40
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "skerry-seal",
+          "count_min": 2,
+          "count_max": 3,
+          "weight": 30
+        },
+        {
+          "monster": "spider-crab",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 25
+        },
+        {
+          "monster": "haul-out-bull",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 25
+        },
+        {
+          "monster": "drift-log",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 20
+        }
+      ],
+      "encounters_per_hour": 3,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "cliff-heath",
+      "name": "Cliff Heath",
+      "floor": 58,
+      "kind": "field",
+      "safe": false,
+      "hidden": false,
+      "level_min": 67,
+      "level_max": 68,
+      "description": "A belt of open ground half a mile deep on top of the north cliff, reached from Salters' Strand by the Heath Stair, with dwarf birch in its hollows, cowberry on the dry rises and wick cotton in the wet. It is the only green ground on the floor; the hare and the ptarmigan live on it, the gulls come up from the Mouth over the edge, and the wind off the open side of the sound lies flat in the heather.",
+      "connects": [
+        {
+          "to": "salters-strand",
+          "minutes": 30
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "sound-gull",
+          "count_min": 2,
+          "count_max": 4,
+          "weight": 55
+        },
+        {
+          "monster": "black-back-gull",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 45
+        }
+      ],
+      "encounters_per_hour": 2,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "gull-ledges",
+      "name": "Gull Ledges",
+      "floor": 58,
+      "kind": "mountain",
+      "safe": false,
+      "hidden": false,
+      "level_min": 67,
+      "level_max": 68,
+      "description": "The shelves of the south cliff across the Mouth, white to the water with gulls, a crowd of Black-Backs to a shelf and the nests packed edge to edge, so that the stone is slick with guano and strewn with eggshell and the small bones of pups. The seals haul out on the skerries below and the red crabs come up the foot of the cliff; the highest ledge has only ever been stood on by the gulls.",
+      "connects": [
+        {
+          "to": "salters-strand",
+          "minutes": 35
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "black-back-gull",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 35
+        },
+        {
+          "monster": "sound-gull",
+          "count_min": 2,
+          "count_max": 4,
+          "weight": 30
+        },
+        {
+          "monster": "skerry-seal",
+          "count_min": 2,
+          "count_max": 3,
+          "weight": 20
+        },
+        {
+          "monster": "redshell-crab",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 15
+        }
+      ],
+      "encounters_per_hour": 3,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "the-dark-arm",
+      "name": "The Dark Arm",
+      "floor": 58,
+      "kind": "cave",
+      "safe": false,
+      "hidden": false,
+      "level_min": 67,
+      "level_max": 68,
+      "description": "A cleft in the north wall two miles from the Head, half a mile long and roofed by the walls leaning together, with a quiet black water in it and a shelf of its own along one side. The echo in it is close and loud, so that a footfall comes back as a second footfall behind the first, and the only light is a grey thread at its inner end where a crack in the roof lets a thread of water through. At that end is a beach of grey stones the size of a fist and a loaf, the Bull Shingle, and above it on a wide stone shelf the Four Racks, with a door cut square in the rock beside them: the Stair Foot.",
+      "connects": [
+        {
+          "to": "rack-shore",
+          "minutes": 50
+        },
+        {
+          "to": "vat-cellars",
+          "minutes": 25
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "lamp-fishman",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 30
+        },
+        {
+          "monster": "gut-knife",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 25
+        },
+        {
+          "monster": "haul-out-bull",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 25
+        },
+        {
+          "monster": "redshell-crab",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 20
+        }
+      ],
+      "encounters_per_hour": 3,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "the-ways",
+      "name": "The Ways",
+      "floor": 58,
+      "kind": "boss-room",
+      "safe": false,
+      "hidden": false,
+      "level_min": 68,
+      "level_max": 68,
+      "description": "A long vault at the level of the Line, half-flooded, floored on one side with stone slips and on the other with black water that comes in by the fish-men's gate. On the slips lies the hulk, built of the strakes of every boat the sound has taken, a plank at a time, each nailed with a different nail, on the stem of the first; the flight to the floor above begins at her stern, a long stair inside the wall for the whole height of the sound.",
+      "connects": [],
+      "encounters": [],
+      "encounters_per_hour": 0,
+      "inn_price": null
+    },
+    {
+      "card": "weapon",
+      "id": "birch-shafted-boat-hook",
+      "name": "Birch-Shafted Boat-Hook",
+      "type": "halberd",
+      "floor": 58,
+      "rarity": "common",
+      "power": 11,
+      "channel": "slash",
+      "accuracy": 1,
+      "penetration": 120,
+      "durability": 364,
+      "encumbrance": 7,
+      "upgrade_cap": 5,
+      "buy_price": 108000,
+      "sell_price": 36000,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "stockfish-smith"
+        }
+      ],
+      "flavor": "A long pole of Cliff Birch, one stick to a household in a year, with an iron hook at the head for fending a hull off a skerry and a thrusting point behind it, that a boatman keeps in the boat and a fisher in a fog keeps in his hands."
+    },
+    {
+      "card": "weapon",
+      "id": "sealers-iron-capped-club",
+      "name": "Sealer's Iron-Capped Club",
+      "type": "mace",
+      "floor": 58,
+      "rarity": "common",
+      "power": 11,
+      "channel": "blunt",
+      "accuracy": 0,
+      "penetration": 140,
+      "durability": 370,
+      "encumbrance": 6,
+      "upgrade_cap": 5,
+      "buy_price": 111000,
+      "sell_price": 37000,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "stockfish-smith"
+        }
+      ],
+      "flavor": "A birch stick the length of an arm with a cap of iron riveted on the end, that a sealer carries on the Strand and has never been allowed to use on a pup, and that a man who has lost his sword to the water is glad of."
+    },
+    {
+      "card": "weapon",
+      "id": "gutting-cleaver",
+      "name": "Gutting Cleaver",
+      "type": "hand-axe",
+      "floor": 58,
+      "rarity": "common",
+      "power": 11,
+      "channel": "slash",
+      "accuracy": 1,
+      "penetration": 130,
+      "durability": 360,
+      "encumbrance": 4,
+      "upgrade_cap": 5,
+      "buy_price": 114000,
+      "sell_price": 38000,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "stockfish-smith"
+        }
+      ],
+      "flavor": "The broad cleaver of the Cull House, ground thin on one edge for splitting a cod from throat to tail and heavy at the back for a head, with a haft of Cliff Birch worn pale and greasy by the hands of cullers who have worked it for a generation."
+    },
+    {
+      "card": "weapon",
+      "id": "fish-knife",
+      "name": "Fish Knife",
+      "type": "knife",
+      "floor": 58,
+      "rarity": "common",
+      "power": 11,
+      "channel": "pierce",
+      "accuracy": 4,
+      "penetration": 190,
+      "durability": 352,
+      "encumbrance": 2,
+      "upgrade_cap": 5,
+      "buy_price": 117000,
+      "sell_price": 39000,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "stockfish-smith"
+        }
+      ],
+      "flavor": "A narrow blade the length of a hand in a sheath of oiled sealskin, that opens a cod along the belly, takes out the liver and cuts the three notches of the Cull House, and that every boatman and racker on the Head wears on the left hip."
+    },
+    {
+      "card": "weapon",
+      "id": "beating-mallet",
+      "name": "Beating Mallet",
+      "type": "maul",
+      "floor": 58,
+      "rarity": "common",
+      "power": 11,
+      "channel": "blunt",
+      "accuracy": -1,
+      "penetration": 110,
+      "durability": 378,
+      "encumbrance": 8,
+      "upgrade_cap": 5,
+      "buy_price": 120000,
+      "sell_price": 40000,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "stockfish-smith"
+        }
+      ],
+      "flavor": "The mallet chained to its slab on the Beating Floor, a block of birch bound with an iron hoop on a short haft, with which a stockfish soaked three days in Skin water is beaten to flakes and a good deal else is beaten flat."
+    },
+    {
+      "card": "weapon",
+      "id": "seal-harpoon",
+      "name": "Seal Harpoon",
+      "type": "harpoon",
+      "floor": 58,
+      "rarity": "common",
+      "power": 11,
+      "channel": "pierce",
+      "accuracy": 2,
+      "penetration": 250,
+      "durability": 356,
+      "encumbrance": 6,
+      "upgrade_cap": 5,
+      "buy_price": 126000,
+      "sell_price": 42000,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "stockfish-smith"
+        }
+      ],
+      "flavor": "A barbed iron head on a birch shaft with a line of goat-hair rope that tightens when wet, thrown from the skerry edge at a seal in the water, and kept by the sealers of the Strand on a rack of its own in the Try-Works."
+    },
+    {
+      "card": "weapon",
+      "id": "racker-gaff",
+      "name": "Racker's Gaff",
+      "type": "billhook",
+      "floor": 58,
+      "rarity": "common",
+      "power": 11,
+      "channel": "slash",
+      "accuracy": 2,
+      "penetration": 100,
+      "durability": 366,
+      "encumbrance": 5,
+      "upgrade_cap": 5,
+      "buy_price": 132000,
+      "sell_price": 44000,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "stockfish-smith"
+        }
+      ],
+      "flavor": "An iron hook on a short birch shaft, the racker's tool for lifting a cod pair by the tails from the bar and for hauling a boat's gunwale in, and a fisher's weapon at the boarding of a hulk."
+    },
+    {
+      "card": "weapon",
+      "id": "skippers-anchor-flail",
+      "name": "Skipper's Anchor Flail",
+      "type": "flail",
+      "floor": 58,
+      "rarity": "rare",
+      "power": 12,
+      "channel": "blunt",
+      "accuracy": 1,
+      "penetration": 280,
+      "durability": 372,
+      "encumbrance": 8,
+      "upgrade_cap": 5,
+      "buy_price": null,
+      "sell_price": 150000,
+      "sources": [
+        {
+          "how": "boss-reward",
+          "from": "the-skipper"
+        }
+      ],
+      "flavor": "A small anchor of black iron, one fluke bent, shackled to a yard of the hulk's own chain and hung on a haft of strakes from the lost boats of the sound, each with a different nail still in it, that swings as the Skipper swung it and drags what it catches."
+    },
+    {
+      "card": "armor",
+      "id": "oiled-wool-sleeves",
+      "name": "Oiled Wool Sleeves",
+      "floor": 58,
+      "rarity": "common",
+      "slot": "arms",
+      "class": "hide",
+      "protection": {
+        "slash": 6,
+        "pierce": 5,
+        "blunt": 6,
+        "fire": 0
+      },
+      "coverage": 780,
+      "encumbrance": 4,
+      "durability": 410,
+      "buy_price": 366000,
+      "sell_price": 122000,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "stockfish-armorer"
+        }
+      ],
+      "flavor": "Sleeves of wool from Danac laid over sealskin and oiled in cod liver until the whole turns water, laced from wrist to elbow with strips of sealskin, that the boatmen of the Head wear against the cold of the line and that a hook skids off."
+    },
+    {
+      "card": "armor",
+      "id": "sealskin-leggings",
+      "name": "Sealskin Leggings",
+      "floor": 58,
+      "rarity": "common",
+      "slot": "legs",
+      "class": "hide",
+      "protection": {
+        "slash": 6,
+        "pierce": 6,
+        "blunt": 6,
+        "fire": 1
+      },
+      "coverage": 810,
+      "encumbrance": 5,
+      "durability": 404,
+      "buy_price": 417000,
+      "sell_price": 139000,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "stockfish-armorer"
+        }
+      ],
+      "flavor": "Leggings of the dark sealskin of the Strand, oiled each year and weighted at the hem with a seam of stones, that a sealer wears on the skerries and a racker wears on the Shingle, and that shed the Skin and the spray like a seal's own back."
+    }
+  ]
+}

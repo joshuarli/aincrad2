@@ -1,0 +1,95 @@
+// Imported from content cards.
+// Gut Knife. The big fish-man of the sound, as broad as a door, in an apron of wet sealskin that turns an edge, who comes up the Shelf behind the climbers with a gutting cleaver the length of his arm. He is slow, and what he cuts stays open.
+
+world {
+    monster "Gut Knife" {
+        level 68
+        col-min 182600
+        col-max 185400
+        drop "Gut Knife Apron-Hide" chance=550 quantity=1
+        drop "Gut Knife Cleaver-Edge" chance=230 quantity=1
+    }
+}
+
+battle {
+    cue "gut-knife-wet-apron-drawn-back"
+    cue "gut-knife-apron-flung-forward"
+    cue "gut-knife-cleaver-lifted-over-the-shoulder"
+
+    // The heavy wet apron flung off the chest with the whole arm behind it, a blunt slap that comes before the cleaver and leaves the fighter dazed.
+    ability "gut-knife-apron-slap" tags="melee heavy blunt natural" {
+        intent "damage" "single"
+        phases startup=22 resolve=3 recovery=36
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=2500 channel="blunt" {
+            on-hit {
+                effect "apply-status" "dazed" ticks=40
+            }
+        }
+        telegraph at=0 cue="gut-knife-wet-apron-drawn-back" specificity=1
+        telegraph at=10 cue="gut-knife-apron-flung-forward" specificity=2
+        interrupt by="stagger"
+        cooldown 280
+    }
+
+    // The cleaver brought over the shoulder and down in the long wide stroke that opens a cod from the throat, and every cut it makes keeps bleeding.
+    ability "gut-knife-gutting-swing" tags="melee heavy edged natural" {
+        intent "damage" "single"
+        phases startup=30 resolve=3 recovery=44
+        cost stamina=18
+        selector "enemy"
+        effect "damage" scale=3100 channel="slash" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=220
+            }
+        }
+        telegraph at=0 cue="gut-knife-wet-apron-drawn-back" specificity=1
+        telegraph at=16 cue="gut-knife-cleaver-lifted-over-the-shoulder" specificity=3
+        interrupt by="stagger"
+        cooldown 340
+    }
+
+    equipment "gut-knife-cleaver" slot="jaws" natural=#true {
+        weapon family="hedger-billhook" power=6 channel="slash" penetration=150 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "gut-knife-apron-slap"
+        grants "gut-knife-gutting-swing"
+    }
+
+    equipment "gut-knife-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 7
+            protection "pierce" 3
+            protection "blunt" 1
+        }
+    }
+
+    // The apron is drawn back across his chest before both his blows, and both are slow enough to be seen. The swing opens a wound that keeps bleeding, so he is fought quickly or from out of reach of the swing. His apron turns the cut and the thrust and does little against a mallet or a maul, so the blunt weapons go in first. A broken right hand may yield the cleaver.
+    species "gut-knife" body="humanoid" doctrine="mob" bulk=1800 tags="humanoid bruiser" mirrors-monster="Gut Knife" {
+        attribute "might" 19
+        attribute "agility" 10
+        attribute "endurance" 17
+        attribute "perception" 11
+        attribute "experience" 20
+        attribute "will" 13
+        gauges "blood" "stamina" "shock" "poise"
+        natural "gut-knife-cleaver"
+        natural "gut-knife-hide"
+        natural "fists"
+        ability "advance"
+        ability "guard"
+    }
+}
+
+text {
+    term "cue" "gut-knife-wet-apron-drawn-back" "the wet apron drawn back across the chest"
+    term "cue" "gut-knife-apron-flung-forward" "the apron flung forward on the arm"
+    term "cue" "gut-knife-cleaver-lifted-over-the-shoulder" "the cleaver lifted over the shoulder"
+    term "ability" "gut-knife-apron-slap" "apron slap"
+    term "ability" "gut-knife-gutting-swing" "gutting swing"
+    term "equipment" "gut-knife-cleaver" "cleaver"
+    term "species" "gut-knife" "gut knife" plural="gut knives"
+}

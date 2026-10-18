@@ -1,0 +1,206 @@
+// Imported from content cards.
+// The Rack Bull, the field boss of floor 58, whose fall opens the way into its labyrinth. The bull seal of the largest skerry in the mouth of the Dark Arm, as long as a boat and scarred across the back by the teeth of rivals, who holds the Bull Shingle below the Four Racks and the door of the Stair Foot. He is the reason nobody goes to the racks of the Arm but in the week of the run.
+
+world {
+    pattern "On the Shingle" {
+    }
+
+    pattern "At the Edge" {
+    }
+
+    pattern "The Roar Dive" {
+    }
+
+    boss "The Rack Bull" {
+        location "The Dark Arm"
+        sentinel "Skerry Seal"
+        reward "Bull Seal Cowl"
+        recommended-power 10880
+        xp 3372200
+        col 479280
+        raid-min-level 67
+        raid-min-size 1
+        phase 1 below-hp=1000 pattern="On the Shingle" hp=1934
+        phase 2 below-hp=450 pattern="At the Edge" hp=1582
+    }
+}
+
+battle {
+    cue "the-rack-bull-head-going-back-on-the-neck"
+    cue "the-rack-bull-flippers-planted-on-the-shingle"
+    cue "the-rack-bull-chest-swelling-before-the-roar"
+    cue "the-rack-bull-mouth-gaping-at-the-roof"
+    cue "the-rack-bull-roar-coming-back-off-the-roof"
+    cue "the-rack-bull-bull-going-down-the-shingle-to-the-water"
+    cue "the-rack-bull-flippers-wet-at-the-edge"
+
+    // He rears the front of his body and drops it on the fighter in front of him, slow to start, with the weight of a boat behind it.
+    ability "the-rack-bull-shingle-slam" tags="melee heavy blunt natural on-the-shingle" {
+        intent "damage" "single"
+        phases startup=34 resolve=3 recovery=44
+        cost stamina=18
+        selector "enemy"
+        effect "damage" scale=3300 channel="blunt" {
+            on-hit {
+                effect "push" bands=1
+                effect "apply-status" "off-balance" ticks=70
+            }
+        }
+        telegraph at=0 cue="the-rack-bull-head-going-back-on-the-neck" specificity=2
+        telegraph at=17 cue="the-rack-bull-flippers-planted-on-the-shingle" specificity=3
+        interrupt by="stagger"
+        cooldown 340
+    }
+
+    // The roar of a bull who holds a beach, loud enough to rattle the nerve of everyone in the Arm.
+    ability "the-rack-bull-nerve-roar" tags="melee area blunt natural on-the-shingle" {
+        intent "damage" "single"
+        phases startup=22 resolve=3 recovery=34
+        cost stamina=12
+        selector "enemy"
+        effect "damage" scale=1000 channel="blunt" {
+            on-hit {
+                effect "apply-status" "shaken" ticks=128
+            }
+        }
+        telegraph at=0 cue="the-rack-bull-chest-swelling-before-the-roar" specificity=2
+        telegraph at=11 cue="the-rack-bull-mouth-gaping-at-the-roof" specificity=3
+        interrupt by="stagger"
+        cooldown 300
+    }
+
+    // The roof of the Arm throws the roar back a breath later, and the party takes it a second time.
+    ability "the-rack-bull-roar-thrown-back" tags="melee area blunt natural on-the-shingle" {
+        intent "damage" "single"
+        phases startup=24 resolve=3 recovery=34
+        cost stamina=12
+        selector "enemy"
+        effect "damage" scale=1000 channel="blunt" {
+            on-hit {
+                effect "apply-status" "shaken" ticks=98
+            }
+        }
+        telegraph at=0 cue="the-rack-bull-roar-coming-back-off-the-roof" specificity=2
+        interrupt by="stagger"
+        cooldown 260
+    }
+
+    // At the water's edge the same slam comes quickly, along the line of the shore and not down the beach, and it carries whoever stands on the shore before it.
+    ability "the-rack-bull-edge-slam" tags="melee heavy blunt natural at-the-edge" {
+        intent "damage" "control" "single"
+        phases startup=24 resolve=3 recovery=38
+        cost stamina=18
+        selector "enemy"
+        effect "damage" scale=3400 channel="blunt" {
+            on-hit {
+                effect "push" bands=2
+                effect "apply-status" "stunned" ticks=60
+            }
+        }
+        telegraph at=0 cue="the-rack-bull-bull-going-down-the-shingle-to-the-water" specificity=2
+        telegraph at=12 cue="the-rack-bull-flippers-wet-at-the-edge" specificity=3
+        interrupt by="stagger"
+        cooldown 300
+    }
+
+    // The dive the crew believes it saw, the bull going down the shingle to the water and into it, and not along the edge.
+    ability "the-rack-bull-roar-dive" tags="melee heavy blunt natural the-roar-dive" {
+        intent "damage" "control" "single"
+        phases startup=24 resolve=3 recovery=38
+        cost stamina=18
+        selector "enemy"
+        effect "damage" scale=3400 channel="blunt" {
+            on-hit {
+                effect "push" bands=2
+                effect "apply-status" "stunned" ticks=60
+            }
+        }
+        telegraph at=0 cue="the-rack-bull-bull-going-down-the-shingle-to-the-water" specificity=2
+        telegraph at=12 cue="the-rack-bull-flippers-wet-at-the-edge" specificity=3
+        cooldown 300
+    }
+
+    equipment "the-rack-bull-body" slot="natural" natural=#true {
+        weapon family="slam" power=7 channel="blunt" penetration=230 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "the-rack-bull-shingle-slam"
+        grants "the-rack-bull-nerve-roar"
+        grants "the-rack-bull-roar-thrown-back"
+        grants "the-rack-bull-edge-slam"
+        grants "the-rack-bull-roar-dive"
+    }
+
+    equipment "the-rack-bull-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 6
+            protection "pierce" 5
+            protection "blunt" 4
+        }
+    }
+
+    // The head goes back before the slam, and in the first part of the fight the roar is thrown twice, the second a breath after the first from the roof of the Arm, so the nerve is taken twice. When he is hurt he goes down the shingle to the water, and there the slam comes quickly, along the shore and not down the beach. The crews who say he dives after the roar and can be left have not stood on the shore when it came. Break the left foreflipper and the claw may come away whole.
+    species "the-rack-bull" body="seal" doctrine="warden" bulk=4800 tags="beast seal boss fieldboss" {
+        attribute "might" 20
+        attribute "agility" 11
+        attribute "endurance" 19
+        attribute "perception" 13
+        attribute "experience" 20
+        attribute "will" 16
+        gauges "blood" "stamina" "shock" "poise"
+        scale "vitality" 1093
+        scale "blood" 819
+        scale "shock" 546
+        scale "poise" 546
+        natural "the-rack-bull-body"
+        natural "the-rack-bull-hide"
+        ability "advance"
+    }
+
+    // Heavy and slow on the dry shingle below the racks: the slam on whoever is in front of him, and the roar that rattles nerve, thrown back from the roof of the Arm so that the party takes it twice.
+    doctrine "the-rack-bull-phase-1" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="the-rack-bull-shingle-slam" target="highest(threat)"
+        rule do="the-rack-bull-nerve-roar" target="highest(threat)"
+        rule do="the-rack-bull-roar-thrown-back" target="highest(threat)"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=400 mobility=300 idle=10
+        boldness 1000
+    }
+
+    // Goes down the shingle to the water when he is hurt and fights along its edge, where the slam comes quickly and along the shore, while two seals of the haul-out come up out of the shallows beside him.
+    doctrine "the-rack-bull-phase-2" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="the-rack-bull-edge-slam" target="highest(threat)"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=200 mobility=300 idle=10
+        boldness 1000
+    }
+
+    boss mirrors-boss="The Rack Bull" species="the-rack-bull" sentinel="skerry-seal" {
+        phase below=1000 doctrine="the-rack-bull-phase-1"
+        phase below=450 doctrine="the-rack-bull-phase-2" adds=2
+        pattern "On the Shingle" tag="on-the-shingle"
+        pattern "At the Edge" tag="at-the-edge"
+        pattern "The Roar Dive" tag="the-roar-dive"
+        drop part="left-foreflipper" item="Rack Bull's Foreflipper Claw"
+    }
+}
+
+text {
+    term "cue" "the-rack-bull-head-going-back-on-the-neck" "the head going back on the scarred neck"
+    term "cue" "the-rack-bull-flippers-planted-on-the-shingle" "the foreflippers planted on the shingle"
+    term "cue" "the-rack-bull-chest-swelling-before-the-roar" "the chest swelling before the roar"
+    term "cue" "the-rack-bull-mouth-gaping-at-the-roof" "the mouth gaping at the roof of the Arm"
+    term "cue" "the-rack-bull-roar-coming-back-off-the-roof" "the roar coming back off the roof of the Arm"
+    term "cue" "the-rack-bull-bull-going-down-the-shingle-to-the-water" "the bull going down the shingle to the water"
+    term "cue" "the-rack-bull-flippers-wet-at-the-edge" "the flippers wet at the edge of the water"
+    term "ability" "the-rack-bull-shingle-slam" "shingle slam"
+    term "ability" "the-rack-bull-nerve-roar" "nerve roar"
+    term "ability" "the-rack-bull-roar-thrown-back" "roar thrown back"
+    term "ability" "the-rack-bull-edge-slam" "edge slam"
+    term "ability" "the-rack-bull-roar-dive" "roar dive"
+    term "equipment" "the-rack-bull-body" "body"
+    term "species" "the-rack-bull" "the rack bull" plural="rack bulls"
+}
