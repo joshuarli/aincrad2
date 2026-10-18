@@ -1,0 +1,81 @@
+pack "world"
+
+dwelling "The Wardrobe Row Loft" {
+    location "Selmburg"
+    rung "let-room"
+    rent-weekly 161000
+    beds 2
+    comfort 2
+    feature "bench"
+    furnish-slots 3
+    describe "A long upper room at the end of the looms on Wardrobe Row, floored in alder boards over a marble sill, where a drawboy's frame stands empty beside the bed and the cords of the last pattern still hang from it, tied up out of the way."
+    drawback "The looms run under the boards through the day, and the whole room beats with the shuttles."
+}
+
+dwelling "The Float Well Room" {
+    location "Selmburg"
+    rung "let-room"
+    rent-weekly 217000
+    beds 2
+    comfort 3
+    feature "view"
+    furnish-slots 4
+    describe "A narrow room over the quay stair beside the Bell-House, with a window on the lake that shows the Landing across the water as a white line, and the bed built against the wall that backs on the Float Well so that the cold of the well comes through the stone."
+    drawback "The bowl rings once on the jar's floor at every hour the lake gives, and the bell answers it at once, a wall away from the pillow."
+}
+
+dwelling "The Walnut Terrace House" {
+    location "Selmburg"
+    rung "lease"
+    rent-weekly 1094000
+    beds 5
+    comfort 3
+    feature "kitchen"
+    feature "curing-rack"
+    feature "bench"
+    feature "garden"
+    furnish-slots 6
+    describe "A house on the castle hill's flank with a marble-paved yard cut into the terraces below a walnut tree, a rack for cured fish under the eaves of the roof slabs, a hearth with a hood of dressed stone, and a bench along the south wall where the terrace beds are looked over."
+    drawback "The walnut over the yard drops husk and nut on the roof slabs all autumn, and the husk stains the paving brown for the winter."
+}
+
+dwelling "The Provost's Walk House" {
+    location "Selmburg"
+    rung "deed"
+    price 97620000
+    beds 5
+    comfort 5
+    feature "kitchen"
+    feature "cellar"
+    feature "bench"
+    feature "view"
+    feature "garden"
+    furnish-slots 8
+    describe "A house on the Walk a short climb below the castle gate, with a lime at its door, a front of dressed marble to the eaves and limewashed rubble between, a kitchen under a stone hood, a cellar cut in the white rock, a bench in the window that looks down the Walk to the water, and a trellised bed along the yard wall."
+    drawback "The post at the door is lit at the hour the lamps were lit, and the light comes in through the street shutters until the Walk is dark."
+}
+
+dwelling "The Hard Loft" {
+    location "Almoner's Landing"
+    rung "let-room"
+    rent-weekly 138500
+    beds 1
+    comfort 2
+    furnish-slots 3
+    describe "A loft over the dressers' shed above the Hard, where the quarry's blocks are squared, with a plank bed, a slit that looks across the water to the white city, and a floor that is always dusted white with the cut stone."
+    drawback "The dressers' mallets begin at first light on the stone below the bed, and the dust comes up between the boards."
+}
+
+dwelling "The Bargeman's House" {
+    location "Almoner's Landing"
+    rung "lease"
+    rent-weekly 931000
+    beds 4
+    comfort 3
+    feature "kitchen"
+    feature "bench"
+    feature "cellar"
+    furnish-slots 6
+    describe "A low house at the head of the Landing's quay with a kitchen that cooks over a split-alder fire, a cellar cut in the rock below the tide of the lake for the cheese, and a bench by the door where the barge poles are scraped and the barges are watched across the water."
+    drawback "A barge goes out low in the water at every light, and the house is woken by the crash of the block into the hull."
+}

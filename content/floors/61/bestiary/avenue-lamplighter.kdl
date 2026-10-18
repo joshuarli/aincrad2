@@ -1,0 +1,96 @@
+// Imported from content cards.
+// Avenue Lamplighter. A marble man in a lamplighter's long coat, the hem black with oil, with a pole on his shoulder that carries a wick at one end and a snuffing cap at the other. He comes along the Walk at the hour the lamps were lit and goes on to the next post, and a lit lamp beside a dark one is where he has been.
+
+world {
+    monster "Avenue Lamplighter" {
+        level 71
+        col-min 213600
+        col-max 217400
+        drop "Wick Cord Stub" chance=600 quantity=1
+        drop "Lamp Brass Burner" chance=220 quantity=1
+    }
+}
+
+battle {
+    cue "avenue-lamplighter-wick-end-swung-down"
+    cue "avenue-lamplighter-wick-flaring-at-the-tip"
+    cue "avenue-lamplighter-pole-turned-on-the-shoulder"
+    cue "avenue-lamplighter-cap-raised-toward-a-lamp"
+
+    // The pole comes off the shoulder and the lit wick end is laid against one fighter's cloak, and it is gone from that fighter before the cloak has caught.
+    ability "avenue-lamplighter-wick-to-a-cloak" tags="melee skill fire natural" {
+        intent "damage" "single"
+        phases startup=12 resolve=2 recovery=24
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=1400 channel="fire" {
+            on-hit {
+                effect "apply-status" "burning" ticks=128
+            }
+        }
+        telegraph at=0 cue="avenue-lamplighter-wick-end-swung-down" specificity=2
+        telegraph at=7 cue="avenue-lamplighter-wick-flaring-at-the-tip" specificity=3
+        interrupt by="stagger"
+        cooldown 140
+    }
+
+    // The snuffing cap comes down over the nearest lamp, or over the fighter nearest it, and the smoke of the put-out wick rolls over whoever stands there.
+    ability "avenue-lamplighter-cap-over-the-lamp" tags="melee heavy blunt natural" {
+        intent "damage" "single"
+        phases startup=26 resolve=2 recovery=38
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=2400 channel="blunt" {
+            on-hit {
+                effect "apply-status" "smoke-blind" ticks=160
+            }
+        }
+        telegraph at=0 cue="avenue-lamplighter-pole-turned-on-the-shoulder" specificity=2
+        telegraph at=13 cue="avenue-lamplighter-cap-raised-toward-a-lamp" specificity=3
+        interrupt by="stagger"
+        cooldown 320
+    }
+
+    equipment "avenue-lamplighter-pole" slot="jaws" natural=#true {
+        weapon family="fold-crook" power=4 channel="blunt" penetration=40 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "avenue-lamplighter-wick-to-a-cloak"
+        grants "avenue-lamplighter-cap-over-the-lamp"
+    }
+
+    equipment "avenue-lamplighter-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 7
+            protection "pierce" 6
+            protection "blunt" 2
+            protection "fire" 1
+        }
+    }
+
+    // A lit lamp standing beside a dark one means he has just gone by. The wick sets one fighter's cloak alight and the cap blinds whoever it comes down on, one after the other, and each waits out a long cooldown. His hide turns the edge and the point and does least against a hammer. The snuffing cap rides the arm that carries the pole, and a broken arm may yield the cap.
+    species "avenue-lamplighter" body="statue" doctrine="harry" bulk=2600 tags="statue skirmisher" mirrors-monster="Avenue Lamplighter" {
+        attribute "might" 13
+        attribute "agility" 13
+        attribute "endurance" 17
+        attribute "perception" 12
+        attribute "experience" 20
+        attribute "will" 12
+        gauges "blood" "stamina" "shock" "poise"
+        natural "avenue-lamplighter-pole"
+        natural "avenue-lamplighter-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "avenue-lamplighter-wick-end-swung-down" "the wick end of the pole swung down toward a cloak"
+    term "cue" "avenue-lamplighter-wick-flaring-at-the-tip" "the wick flaring at its tip"
+    term "cue" "avenue-lamplighter-pole-turned-on-the-shoulder" "the pole turned end for end on the shoulder"
+    term "cue" "avenue-lamplighter-cap-raised-toward-a-lamp" "the snuffing cap raised toward a lamp"
+    term "ability" "avenue-lamplighter-wick-to-a-cloak" "wick to a cloak"
+    term "ability" "avenue-lamplighter-cap-over-the-lamp" "cap over the lamp"
+    term "equipment" "avenue-lamplighter-pole" "lamp pole"
+    term "species" "avenue-lamplighter" "avenue lamplighter" plural="avenue lamplighters"
+}

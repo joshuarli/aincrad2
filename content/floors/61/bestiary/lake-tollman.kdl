@@ -1,0 +1,83 @@
+// Imported from content cards.
+// Lake Tollman. A pale, thick-skinned fish-man with a green back like the lake's weed, tall as a man and long in the arm, in boatmen's oilskin bought from the ferrymen with char. He sits with a measuring stick across his knees and asks his toll.
+
+world {
+    monster "Lake Tollman" {
+        level 71
+        col-min 215900
+        col-max 220100
+        drop "Tollman's Oilskin" chance=600 quantity=1
+        drop "Pile Alder Peg" chance=220 quantity=1
+    }
+}
+
+battle {
+    cue "lake-tollman-stick-lifted-across-the-body"
+    cue "lake-tollman-stick-drawn-back-after-the-meeting"
+
+    // The measuring stick comes across to meet the blow, and whatever follows it comes after the stick has taken the weight of the first.
+    ability "lake-tollman-meet-on-the-stick" tags="melee skill blunt natural" {
+        intent "damage" "single"
+        phases startup=12 resolve=2 recovery=24
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=1400 channel="blunt"
+        effect "apply-status" "parrying" ticks=80 who="actor"
+        telegraph at=0 cue="lake-tollman-stick-lifted-across-the-body" specificity=2
+        interrupt by="stagger"
+        cooldown 160
+    }
+
+    // The answer to a blow that has been met, made in the pause after it and with the stick held short.
+    ability "lake-tollman-answer-in-the-pause" tags="melee skill blunt natural" {
+        intent "damage" "single"
+        phases startup=10 resolve=2 recovery=20
+        cost stamina=8
+        selector "enemy"
+        effect "damage" scale=1700 accuracy=2 channel="blunt"
+        telegraph at=0 cue="lake-tollman-stick-drawn-back-after-the-meeting" specificity=2
+        interrupt by="stagger"
+    }
+
+    equipment "lake-tollman-measuring-stick" slot="jaws" natural=#true {
+        weapon family="elder-staff" power=4 channel="blunt" penetration=60 hands=0
+        modifier stat="accuracy" kind="flat" amount=-48
+        grants "lake-tollman-meet-on-the-stick"
+        grants "lake-tollman-answer-in-the-pause"
+    }
+
+    equipment "lake-tollman-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 4
+            protection "pierce" 3
+            protection "blunt" 4
+        }
+    }
+
+    // He meets a blow on the stick, answers in the pause after it, and yields rather than die: a beaten Tollman steps aside and lets the party by, which is all he asks, and a veteran who expects to be dragged off the step is not. His oilskin turns little. The stick is held in the right hand, and a broken hand may yield it.
+    species "lake-tollman" body="humanoid" doctrine="honorable" bulk=1100 tags="humanoid guardian" mirrors-monster="Lake Tollman" {
+        attribute "might" 14
+        attribute "agility" 13
+        attribute "endurance" 16
+        attribute "perception" 14
+        attribute "experience" 20
+        attribute "will" 16
+        gauges "blood" "stamina" "shock" "poise"
+        natural "lake-tollman-measuring-stick"
+        natural "lake-tollman-hide"
+        natural "fists"
+        ability "advance"
+        ability "guard"
+    }
+}
+
+text {
+    term "cue" "lake-tollman-stick-lifted-across-the-body" "the measuring stick lifted across the body"
+    term "cue" "lake-tollman-stick-drawn-back-after-the-meeting" "the stick drawn back after the meeting"
+    term "ability" "lake-tollman-meet-on-the-stick" "meet on the stick"
+    term "ability" "lake-tollman-answer-in-the-pause" "answer in the pause"
+    term "equipment" "lake-tollman-measuring-stick" "measuring stick"
+    term "species" "lake-tollman" "lake tollman" plural="lake tollmen"
+}

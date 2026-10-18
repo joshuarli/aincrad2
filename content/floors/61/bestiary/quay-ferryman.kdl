@@ -1,0 +1,94 @@
+// Imported from content cards.
+// Quay Ferryman. A marble boatman at the foot of the Water-Stairs with a pole and one hand held out for a fare, where the ferry puts in. The ferry boatmen leave the day's first coin in the hand, and it is still there at dusk.
+
+world {
+    monster "Quay Ferryman" {
+        level 72
+        col-min 219700
+        col-max 223800
+        drop "Pole Whipping Cord" chance=600 quantity=1
+        drop "Boat-Hook Iron" chance=220 quantity=1
+    }
+}
+
+battle {
+    cue "quay-ferryman-free-hand-held-out-for-a-fare"
+    cue "quay-ferryman-hand-closing-on-a-collar"
+    cue "quay-ferryman-hand-reaching-for-a-collar"
+
+    // The hand that was held out for a fare closes on a collar, and the fighter is carried two bands across the quay and set down, while the Ferryman stands on his pole for the walk back.
+    ability "quay-ferryman-collar-carry" tags="melee heavy blunt natural" {
+        intent "damage" "single"
+        phases startup=28 resolve=3 recovery=44
+        cost stamina=16
+        selector "enemy"
+        effect "damage" scale=2600 channel="blunt" {
+            on-hit {
+                effect "push" bands=2
+                effect "apply-status" "off-balance" ticks=90
+            }
+        }
+        telegraph at=0 cue="quay-ferryman-free-hand-held-out-for-a-fare" specificity=2
+        telegraph at=14 cue="quay-ferryman-hand-closing-on-a-collar" specificity=3
+        interrupt by="stagger"
+        cooldown 340
+    }
+
+    // A fighter taken by the collar and held at the pole's length, for as long as the Ferryman cares to keep him there.
+    ability "quay-ferryman-collar-grip" tags="melee skill blunt natural" {
+        intent "damage" "control" "single"
+        phases startup=12 resolve=2 recovery=26
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=1500 channel="blunt" {
+            on-hit {
+                effect "apply-status" "pinned" ticks=60
+            }
+        }
+        telegraph at=0 cue="quay-ferryman-hand-reaching-for-a-collar" specificity=2
+        interrupt by="stagger"
+        cooldown 160
+    }
+
+    equipment "quay-ferryman-pole" slot="jaws" natural=#true {
+        weapon family="carter-shove" power=4 channel="blunt" penetration=60 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "quay-ferryman-collar-carry"
+        grants "quay-ferryman-collar-grip"
+    }
+
+    equipment "quay-ferryman-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 8
+            protection "pierce" 8
+            protection "blunt" 3
+            protection "fire" 3
+        }
+    }
+
+    // A wet pole beside a dry stair is his sign. The hand held out for the fare is the tell for the carry, which sets a fighter down two bands away and leaves him off his balance, and the Ferryman rests on his pole after each crossing, which is the party's opening. His hide is poorest against a hammer. A broken arm may yield the pole-shoe.
+    species "quay-ferryman" body="statue" doctrine="warden" bulk=3000 tags="statue guardian" mirrors-monster="Quay Ferryman" {
+        attribute "might" 17
+        attribute "agility" 9
+        attribute "endurance" 18
+        attribute "perception" 11
+        attribute "experience" 20
+        attribute "will" 13
+        gauges "blood" "stamina" "shock" "poise"
+        natural "quay-ferryman-pole"
+        natural "quay-ferryman-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "quay-ferryman-free-hand-held-out-for-a-fare" "the free hand held out for a fare"
+    term "cue" "quay-ferryman-hand-closing-on-a-collar" "the hand closing on a collar"
+    term "cue" "quay-ferryman-hand-reaching-for-a-collar" "the hand reaching for a collar"
+    term "ability" "quay-ferryman-collar-carry" "carry"
+    term "ability" "quay-ferryman-collar-grip" "collar grip"
+    term "equipment" "quay-ferryman-pole" "ferry pole"
+    term "species" "quay-ferryman" "quay ferryman" plural="quay ferrymen"
+}
