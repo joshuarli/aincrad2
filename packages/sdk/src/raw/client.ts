@@ -90,6 +90,7 @@ export interface ProfileView {
 export interface ObservationView {
   readonly identity: BridgeIdentity;
   readonly observation: Observation;
+  readonly opportunities: ReadonlyArray<SessionOpportunity>;
 }
 
 export interface OpportunityView {

@@ -292,7 +292,17 @@ export class OfflineTransport implements SdkTransport {
     }
     if ("observe" in operation) {
       const response = await this.#observe();
-      return validateBridgePayloadWire({ observation: { identity: this.#requireIdentity(response), observation: expectObservation(response.result) } });
+      const observedIdentity = this.#requireIdentity(response);
+      const observation = expectObservation(response.result);
+      const opportunitiesResponse = await this.#exchange({ opportunities: { actor: this.actor } });
+      const opportunitiesIdentity = identity(opportunitiesResponse, expectIdentity(opportunitiesResponse));
+      if (!sameIdentity(observedIdentity, opportunitiesIdentity) || compareInstant(response.now, opportunitiesResponse.now) !== 0) {
+        throw malformedHarnessResponse("offline observation and opportunities changed identity or time without advancing");
+      }
+      const opportunities = expectArrayTag(opportunitiesResponse.result, "opportunities", validateSessionOpportunityWire);
+      this.#identity = opportunitiesIdentity;
+      this.#now = opportunitiesResponse.now;
+      return validateBridgePayloadWire({ observation: { identity: observedIdentity, observation, opportunities } });
     }
     if ("opportunities" in operation) {
       const response = await this.#exchange({ opportunities: { actor: this.actor } });
@@ -703,6 +713,10 @@ function identity(response: HarnessResponse, value: HarnessIdentity): BridgeIden
   validatePlayerIdWire(value.actor);
   const generation = validateAuthorityGenerationWire(value.generation);
   return { release: response.release, actor: value.actor, generation, position: value.position };
+}
+
+function sameIdentity(left: BridgeIdentity, right: BridgeIdentity): boolean {
+  return left.release === right.release && left.actor === right.actor && left.generation === right.generation && left.position === right.position;
 }
 
 function expectIdentity(response: HarnessResponse): HarnessIdentity {

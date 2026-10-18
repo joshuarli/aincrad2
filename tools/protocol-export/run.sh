@@ -82,6 +82,7 @@ CARGO_TARGET_DIR="$(work_path CARGO_TARGET_DIR "$work_root/tmp/sdk-server/protoc
 export TMPDIR CARGO_TARGET_DIR
 export CARGO_BUILD_JOBS=2
 export RUSTC_WRAPPER="$kache_bin"
+export A2_PROTOCOL_EXPORT_ROOT="$worktree_root"
 mkdir -p "$TMPDIR" "$CARGO_TARGET_DIR"
 
 manifest="$worktree_root/tools/protocol-export/Cargo.toml"

@@ -72,19 +72,14 @@ class JourneyTransport implements SdkTransport {
   readonly commands: Command[] = [];
   closed = false;
   #observations = [
-    payload<BridgePayload>({ observation: { identity: identity(3, "1"), observation: observation(0) } }),
-    payload<BridgePayload>({ observation: { identity: identity(3, "2"), observation: observation(1) } }),
-  ];
-  #opportunities = [
-    payload<BridgePayload>({ opportunities: { identity: identity(3, "1"), opportunities: [opportunity(10, 3, 0)] } }),
-    payload<BridgePayload>({ opportunities: { identity: identity(3, "2"), opportunities: [opportunity(11, 3, 1)] } }),
+    payload<BridgePayload>({ observation: { identity: identity(3, "1"), observation: observation(0), opportunities: [opportunity(10, 3, 0)] } }),
+    payload<BridgePayload>({ observation: { identity: identity(3, "2"), observation: observation(1), opportunities: [opportunity(11, 3, 1)] } }),
   ];
   #submissions = 0;
 
   async request(operation: BridgeOperation): Promise<BridgePayload> {
     this.requests.push(operation);
     if ("observe" in operation) return this.#observations.shift()!;
-    if ("opportunities" in operation) return this.#opportunities.shift()!;
     if ("submit-turn" in operation) {
       this.#submissions += 1;
       this.commands.push(operation["submit-turn"].command);
@@ -116,6 +111,7 @@ class EmptyTransport implements SdkTransport {
     if ("observe" in operation) return payload<BridgePayload>({ observation: {
       identity: identity(3, "1"),
       observation: observation(0),
+      opportunities: [],
     } });
     if ("opportunities" in operation) return payload<BridgePayload>({ opportunities: { identity: identity(3, "1"), opportunities: [] } });
     if ("events" in operation) return payload<BridgePayload>({ events: { identity: identity(3, "1"), events: [], cursor: null } });
@@ -131,22 +127,26 @@ class PositionRaceTransport implements SdkTransport {
   readonly requests: BridgeOperation[] = [];
   readonly commands: Command[] = [];
   closed = false;
-  #observations = 0;
-  #opportunities = 0;
+  #position = 0;
 
   async request(operation: BridgeOperation): Promise<BridgePayload> {
     this.requests.push(operation);
     if ("observe" in operation) {
-      this.#observations += 1;
-      const position = this.#observations === 1 ? "1" : "2";
-      return payload<BridgePayload>({ observation: { identity: { ...identity(3, position) }, observation: observation(this.#observations - 1) } });
+      this.#position += 1;
+      const minute = this.#position - 1;
+      return payload<BridgePayload>({ observation: {
+        identity: identity(3, String(this.#position)),
+        observation: observation(minute),
+        opportunities: [opportunity(9 + this.#position, 3, minute)],
+      } });
     }
     if ("opportunities" in operation) {
-      this.#opportunities += 1;
-      const position = this.#opportunities === 1 ? "2" : "2";
-      const id = this.#opportunities === 1 ? 10 : 11;
-      const minute = this.#opportunities === 1 ? 0 : 1;
-      return payload<BridgePayload>({ opportunities: { identity: { ...identity(3, position) }, opportunities: [opportunity(id, 3, minute)] } });
+      this.#position += 1;
+      const minute = this.#position - 1;
+      return payload<BridgePayload>({ opportunities: {
+        identity: identity(3, String(this.#position)),
+        opportunities: [opportunity(9 + this.#position, 3, minute)],
+      } });
     }
     if ("submit-turn" in operation) {
       this.commands.push(operation["submit-turn"].command);
@@ -155,9 +155,9 @@ class PositionRaceTransport implements SdkTransport {
         receipt: { request_id: operation["submit-turn"].request_id, state: "received", position: null, reason: null, result: null },
       } });
     }
-    if ("events" in operation) return payload<BridgePayload>({ events: { identity: identity(3, "2"), events: [{ id: "harbor:3:0", payload: { lifecycle: completedEvent(1, 11) } }], cursor: null } });
+    if ("events" in operation) return payload<BridgePayload>({ events: { identity: identity(3, "1"), events: [{ id: "harbor:3:0", payload: { lifecycle: completedEvent(1, 10) } }], cursor: null } });
     if ("get-receipt" in operation) return payload<BridgePayload>({ receipt: {
-      identity: identity(3, "2"),
+      identity: identity(3, "1"),
       receipt: { request_id: operation["get-receipt"].request_id, state: "applied", normalized_order: 1, position: "3", reason: null, result: null },
     } });
     throw new Error("unexpected operation");
@@ -181,6 +181,7 @@ class AdmittedPastDeadlineTransport implements SdkTransport {
       return payload<BridgePayload>({ observation: {
         identity: identity(3, this.#observations === 1 ? "1" : "2"),
         observation: observation(this.#observations === 1 ? 0 : 1),
+        opportunities: this.#observations === 1 ? [opportunity(12, 3, 0)] : [],
       } });
     }
     if ("opportunities" in operation) return payload<BridgePayload>({ opportunities: {
@@ -241,7 +242,7 @@ describe("character_runner", () => {
     expect(transport.closed).toBe(true);
   });
 
-  test("a position change between observation and opportunity forces a fresh decision", async () => {
+  test("runner uses the coherent observation opportunity while separate reads keep advancing", async () => {
     const transport = new PositionRaceTransport();
     const decisions: Array<{ minute: number; opportunity: number }> = [];
     const result = await runCharacter({
@@ -256,9 +257,11 @@ describe("character_runner", () => {
     });
 
     expect(result.status).toBe("max-steps");
-    expect(decisions).toEqual([{ minute: 1, opportunity: 11 }]);
+    expect(decisions).toEqual([{ minute: 0, opportunity: 10 }]);
     expect(transport.commands).toHaveLength(1);
-    expect((transport.commands[0]!.intent as { act: { opportunity: number } }).act.opportunity).toBe(11);
+    expect((transport.commands[0]!.intent as { act: { opportunity: number } }).act.opportunity).toBe(10);
+    expect(transport.requests.filter((request) => "observe" in request)).toHaveLength(1);
+    expect(transport.requests.filter((request) => "opportunities" in request)).toHaveLength(0);
     expect(transport.closed).toBe(true);
   });
 

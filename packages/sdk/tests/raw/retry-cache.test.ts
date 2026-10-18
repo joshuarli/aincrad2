@@ -28,7 +28,7 @@ class BoundedUncertainTransport implements SdkTransport {
   async request(operation: BridgeOperation): Promise<BridgePayload> {
     this.requests.push(operation);
     if ("profile" in operation) return { profile: { identity: identity(), active: true } };
-    if ("observe" in operation) return { observation: { identity: identity(4), observation: {} as never } };
+    if ("observe" in operation) return { observation: { identity: identity(4), observation: {} as never, opportunities: [] } };
     if ("submit-turn" in operation) {
       const requestId = operation["submit-turn"].request_id;
       const attempts = (this.attempts.get(requestId) ?? 0) + 1;

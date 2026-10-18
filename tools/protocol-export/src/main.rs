@@ -192,10 +192,7 @@ fn run() -> Result<()> {
     if env::args().nth(2).is_some() {
         return Err("unexpected extra argument".into());
     }
-    let root = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
-        .join("../..")
-        .canonicalize()
-        .map_err(|error| error.to_string())?;
+    let root = workspace_root_from(env::var_os("A2_PROTOCOL_EXPORT_ROOT"))?;
     let mut artifacts = generate(&root)?;
     let enum_fixture = root.join("tests/conformance/sdk-enum-variants.json");
     let existing_enum_fixture = fs::read_to_string(&enum_fixture).ok();
@@ -222,6 +219,40 @@ fn run() -> Result<()> {
         }
     }
     Ok(())
+}
+
+fn workspace_root_from(value: Option<std::ffi::OsString>) -> Result<PathBuf> {
+    let value = value.ok_or("A2_PROTOCOL_EXPORT_ROOT is required")?;
+    let root = PathBuf::from(value).canonicalize().map_err(|error| error.to_string())?;
+    if !root.is_dir() {
+        return Err(format!("protocol export root is not a directory: {}", root.display()));
+    }
+    Ok(root)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::workspace_root_from;
+    use std::ffi::OsString;
+    use std::path::PathBuf;
+
+    #[test]
+    fn workspace_root_uses_each_invocation_root() {
+        let first = PathBuf::from(std::env::var_os("A2_PROTOCOL_EXPORT_ROOT").expect("invocation root is set"));
+        let second = first.join(".work/tmp/sdk-server");
+        let selected_first = workspace_root_from(Some(OsString::from(first.to_string_lossy().as_ref())))
+            .expect("first invocation root resolves");
+        let selected_second = workspace_root_from(Some(OsString::from(second.to_string_lossy().as_ref())))
+            .expect("second invocation root resolves");
+        assert_eq!(selected_first, first.canonicalize().expect("first root canonicalizes"));
+        assert_eq!(selected_second, second.canonicalize().expect("second root canonicalizes"));
+        assert_ne!(selected_first, selected_second);
+    }
+
+    #[test]
+    fn workspace_root_fails_when_invocation_root_is_missing() {
+        assert_eq!(workspace_root_from(None).unwrap_err(), "A2_PROTOCOL_EXPORT_ROOT is required");
+    }
 }
 
 fn merge_enum_serializations(generated: &str, existing: Option<&str>, require_all: bool) -> Result<String> {

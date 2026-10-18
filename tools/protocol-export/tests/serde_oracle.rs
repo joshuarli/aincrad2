@@ -1,9 +1,21 @@
+use std::env;
+use std::fs;
+use std::path::PathBuf;
+
 include!("enum-oracle-generated.rs");
+
+fn read_fixture(name: &str) -> serde_json::Value {
+    let root = env::var_os("A2_PROTOCOL_EXPORT_ROOT")
+        .map(PathBuf::from)
+        .expect("A2_PROTOCOL_EXPORT_ROOT is required");
+    let path = root.join("tests/conformance").join(name);
+    serde_json::from_slice(&fs::read(&path).unwrap_or_else(|error| panic!("{}: {error}", path.display())))
+        .unwrap_or_else(|error| panic!("{}: {error}", path.display()))
+}
 
 #[test]
 fn generated_enum_witnesses_match_rust_serde() {
-    let corpus: serde_json::Value = serde_json::from_str(include_str!("../../../tests/conformance/sdk-enum-variants.json"))
-        .expect("generated enum fixture is valid JSON");
+    let corpus = read_fixture("sdk-enum-variants.json");
     let enums = corpus["enums"].as_array().expect("enum fixture has an enum array");
     let mut enum_count = 0;
     let mut variant_count = 0;
@@ -29,8 +41,7 @@ fn generated_enum_witnesses_match_rust_serde() {
 #[test]
 #[ignore]
 fn refresh_rust_serialized_enum_witnesses() {
-    let mut corpus: serde_json::Value = serde_json::from_str(include_str!("../../../tests/conformance/sdk-enum-variants.json"))
-        .expect("generated enum fixture is valid JSON");
+    let mut corpus = read_fixture("sdk-enum-variants.json");
     for definition in corpus["enums"].as_array_mut().expect("enum fixture has an enum array") {
         let name = definition["name"].as_str().expect("enum fixture has a name").to_owned();
         for variant in definition["variants"].as_array_mut().expect("enum fixture has variants") {
@@ -41,16 +52,17 @@ fn refresh_rust_serialized_enum_witnesses() {
             variant["serialized"] = serialized;
         }
     }
-    let path = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR"))
-        .join("../../tests/conformance/sdk-enum-variants.json");
+    let path = env::var_os("A2_PROTOCOL_EXPORT_ROOT")
+        .map(PathBuf::from)
+        .expect("A2_PROTOCOL_EXPORT_ROOT is required")
+        .join("tests/conformance/sdk-enum-variants.json");
     let rendered = serde_json::to_string_pretty(&corpus).expect("serialized enum fixture is valid JSON") + "\n";
     std::fs::write(path, rendered).expect("write Rust-serialized enum witnesses");
 }
 
 #[test]
 fn command_default_fixture_matches_rust_serde_normalization() {
-    let fixture: serde_json::Value = serde_json::from_str(include_str!("../../../tests/conformance/command-defaults.json"))
-        .expect("command-default fixture is valid JSON");
+    let fixture = read_fixture("command-defaults.json");
     let command: a2_server::Command = serde_json::from_value(fixture["input"].clone())
         .expect("Rust serde accepts the omission-bearing command");
     let normalized = serde_json::to_value(command).expect("Rust serde serializes the normalized command");

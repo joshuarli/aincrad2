@@ -40,7 +40,7 @@ class UncertainRetryTransport implements SdkTransport {
   async request(operation: BridgeOperation): Promise<BridgePayload> {
     this.requests.push(operation);
     if ("profile" in operation) return { profile: { identity: identity(), active: true } };
-    if ("observe" in operation) return { observation: { identity: identity(4), observation: {} as never } };
+    if ("observe" in operation) return { observation: { identity: identity(4), observation: {} as never, opportunities: [] } };
     if ("submit-turn" in operation) {
       this.#submissions += 1;
       if (this.#submissions === 1) throw new SdkError("transport", "response was lost", { retryable: true });
@@ -98,7 +98,7 @@ describe("raw_sdk", () => {
   test("join preserves admitted identity and requires an observation before acting", async () => {
     const transport = new ScriptedTransport([
       { join: { receipt: { admitted: { request_id: "join-1", identity: identity() } } } },
-      { observation: { identity: identity(), observation: {} as never } },
+      { observation: { identity: identity(), observation: {} as never, opportunities: [] } },
       { receipt: { identity: identity(), receipt: appliedReceipt("turn-after-join") } },
     ]);
     const sdk = new RawSdk({ transport, profile: "alice" });

@@ -1,6 +1,6 @@
 import type { SimInstant, SessionOpportunity, Turn } from "../raw/generated";
 import { validateSimInstantWire, wireLimits } from "../raw/generated";
-import { RawSdk, type CompletionResult, type ObservationView, type OpportunityView } from "../raw/client";
+import { RawSdk, type CompletionResult, type ObservationView } from "../raw/client";
 import { SdkError } from "../raw/errors";
 
 const MAX_CHARACTER_STEPS = 16;
@@ -106,25 +106,17 @@ async function runLoop(
     if (options.signal?.aborted) return result("aborted", steps, state);
     if (steps.length >= state.maxSteps) return result("max-steps", steps, state);
     let observed: ObservationView;
-    let opportunityView: OpportunityView;
     try {
       observed = await options.sdk.observe({ signal: options.signal });
       if (observed.observation.run_end !== null) return result("run-ended", steps, state);
       if (!observed.observation["self"].alive) return result("actor-dead", steps, state);
       if (expiredAtObservation(observed, options.expiresAt)) return result("expired", steps, state);
-      opportunityView = await options.sdk.opportunities({ signal: options.signal });
     } catch (error) {
       if (isAborted(error, options.signal)) return result("aborted", steps, state);
       if (error instanceof SdkError && error.category === "stale-control") continue;
       throw error;
     }
-    let current: SessionOpportunity | undefined;
-    try {
-      current = matchingOpportunity(opportunityView, observed);
-    } catch (error) {
-      if (error instanceof SdkError && error.category === "stale-control") continue;
-      throw error;
-    }
+    const current = matchingOpportunity(observed);
     if (current === undefined) {
       try {
         const page = await options.sdk.events({ cursor: state.cursor ?? undefined, limit: wireLimits.MAX_EVENT_PAGE, signal: options.signal });
@@ -264,11 +256,8 @@ async function waitForCompletion(
   }
 }
 
-function matchingOpportunity(view: OpportunityView, observed: ObservationView): SessionOpportunity | undefined {
-  if (view.identity.actor !== observed.identity.actor || view.identity.generation !== observed.identity.generation || view.identity.release !== observed.identity.release || view.identity.position !== observed.identity.position) {
-    throw new SdkError("stale-control", "observation and opportunity identities differ; read the current observation again");
-  }
-  const matches = view.opportunities.filter((opportunity) => opportunity.actor === observed.identity.actor && opportunity.generation === observed.identity.generation);
+function matchingOpportunity(observed: ObservationView): SessionOpportunity | undefined {
+  const matches = observed.opportunities.filter((opportunity) => opportunity.actor === observed.identity.actor && opportunity.generation === observed.identity.generation);
   if (matches.length > 1) throw new SdkError("malformed-response", "profile has multiple current decision opportunities");
   return matches[0];
 }

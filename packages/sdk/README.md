@@ -45,7 +45,7 @@ console.log(result.status, result.steps.length);
 
 Every `runCharacter` call requires `expiresAt`, a simulation instant. It does not use wall-clock time. Pass `signal` when you also need wall-clock cancellation. The runner closes the SDK after the run, including when the decision function throws.
 
-Base each decision on the `observation` and `opportunity` passed to `decide`. If the profile changes actor or authority generation, the runner reads a fresh observation before deciding again.
+Base each decision on the `observation` and `opportunity` passed to `decide`. `RawSdk.observe()` returns both the observation and its opportunities from one server snapshot, so a paced writer cannot move between those reads. If the profile changes actor or authority generation, the runner reads a fresh observation before deciding again.
 
 ## Use the subjective helpers
 

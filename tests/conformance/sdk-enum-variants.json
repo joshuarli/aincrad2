@@ -2684,7 +2684,8 @@
                   "day": 0,
                   "minute_of_day": 0
                 }
-              }
+              },
+              "opportunities": []
             }
           },
           "tag": "observation",
@@ -2849,7 +2850,8 @@
                   "day": 0,
                   "minute_of_day": 0
                 }
-              }
+              },
+              "opportunities": []
             }
           }
         },
