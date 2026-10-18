@@ -72,7 +72,7 @@ battle {
         }
     }
 
-    // A porter's load shifts as he steps and the hump never does, and the walker never answers a knock: a porter who gets no answer from the line ahead stops where he is and knocks again. It stops at the first turn and turns, and the two fighters nearest behind it are in reach of both arms.
+    // A porter's load shifts as he steps and the hump never does, and the walker never answers a knock: a porter who gets no answer from the line ahead stops where he is and knocks again. It stops at the first turn and turns, and the two fighters nearest behind it are in reach of both arms; in the fight it shoves with the hump and sweeps two with its arms in turn.
     species "pack-walker" body="giant" doctrine="warden" bulk=1200 tags="giant ambusher" mirrors-monster="Pack Walker" {
         attribute "might" 16
         attribute "agility" 9

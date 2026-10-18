@@ -33,21 +33,17 @@ battle {
     }
 
     // The cap lets go the whole of its smell at once, strong enough to reach the trunk tops, and whatever hunts by smell leaves the ridge and comes down to see.
-    ability "carrion-horn-calling-stink" tags="melee area blunt natural" {
-        intent "damage" "area"
+    ability "carrion-horn-calling-stink" tags="melee skill blunt natural" {
+        intent "control" "single"
         phases startup=16 resolve=3 recovery=30
         cost stamina=10
-        selector "enemy" shape="row(front)"
-        effect "damage" scale=900 channel="blunt" {
-            on-hit {
-                effect "apply-status" "fly-bitten" ticks=200
-            }
-        }
+        selector "enemy"
+        effect "apply-status" "fly-bitten" ticks=200
         effect "summon" species="windfall-wolf" count=1
         telegraph at=0 cue="carrion-horn-flies-standing" specificity=1
         telegraph at=10 cue="carrion-horn-stalk-swelling" specificity=3
         interrupt by="stagger"
-        cooldown 400
+        cooldown 600
     }
 
     equipment "carrion-horn-cap" slot="jaws" natural=#true {

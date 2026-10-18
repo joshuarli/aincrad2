@@ -127,7 +127,7 @@ battle {
         }
     }
 
-    // She never lands. Her shadow slides along the cliff before each drop, and she is lowest at the moment she lets go, a spear's length over the shelf, which is the moment to strike back. The bone bursts in a fan and cuts everyone on the stone, and the pebble finds the fighter she has picked whether he runs or stands, so there is no safe way to wait for it. Break the talons and she has nothing to drop, and the talon comes away whole.
+    // She never lands. Her shadow slides along the cliff before each drop. The bone bursts in a fan and cuts everyone on the stone, and the pebble stuns the fighter she has picked whether he runs or stands, so there is no safe way to wait for it. Break the talons and she has nothing to drop, and the talon comes away whole.
     species "stone-dropper" body="bird" doctrine="harry" bulk=2400 tags="bird boss fieldboss" {
         attribute "might" 16
         attribute "agility" 15
