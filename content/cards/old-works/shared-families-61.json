@@ -1,0 +1,85 @@
+{
+  "part": "shared",
+  "cards": [
+    {
+      "card": "weapon-type",
+      "id": "basking-jaws",
+      "name": "basking jaws",
+      "plural": "basking jaws",
+      "hands": 1,
+      "reach": "short",
+      "channels": [
+        "pierce"
+      ],
+      "identity": "A lizard's small even teeth in a wide dry mouth: a quick snap from a body that has warmed itself on stone, and a dart off the ledge once the bite is in.",
+      "basic_move": "sunlit-snap",
+      "moves": [
+        "sunlit-snap",
+        "basking-jaws-break-off"
+      ],
+      "first_floor": 61
+    },
+    {
+      "card": "move",
+      "id": "sunlit-snap",
+      "name": "sunlit snap",
+      "known_as": null,
+      "user": "basking-jaws",
+      "kind": "basic",
+      "channel": "pierce",
+      "damage": 950,
+      "accuracy": 2,
+      "startup": 9,
+      "active": 2,
+      "recovery": 15,
+      "stamina": 5,
+      "cooldown": 0,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": false,
+      "effects": [],
+      "tells": [],
+      "lookalike_of": null,
+      "verbs": [
+        "snapped",
+        "nipped",
+        "bit into"
+      ],
+      "description": "A lunge from a ledge in the warmth, the jaws shut on the first thing in reach and let go as quickly."
+    },
+    {
+      "card": "move",
+      "id": "basking-jaws-break-off",
+      "name": "off the ledge",
+      "known_as": null,
+      "user": "basking-jaws",
+      "kind": "utility",
+      "channel": null,
+      "damage": 0,
+      "accuracy": 0,
+      "startup": 3,
+      "active": 1,
+      "recovery": 12,
+      "stamina": 4,
+      "cooldown": 90,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": false,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "dodging",
+          "ticks": 60,
+          "on_self": true,
+          "chance": 1000
+        }
+      ],
+      "tells": [],
+      "lookalike_of": null,
+      "verbs": [],
+      "description": "The lizard drops from the ledge into a crack as flat as a coin, and what it bit is still stinging."
+    }
+  ]
+}

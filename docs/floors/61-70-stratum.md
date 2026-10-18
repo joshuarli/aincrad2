@@ -4,8 +4,7 @@ What the ten floors owe each other beyond the spine: who lives where, what each 
 offices and posts, which creature fills which role, and what the stratum asks of the shared arsenal
 and rules before any floor is written. [SPINE.md](SPINE.md) is law for the water, what falls, the
 sound, the edge, the day of the year, the traces and the tower rows; this page repeats them only where
-a roster or a trade depends on them. A floor book that departs from either says so at its end. Nothing
-here is built, and floors 61 to 70 stay out of `content/pack.kdl`. Levels and money are those of
+a roster or a trade depends on them. A floor book that departs from either says so at its end. Only the shared pieces of section 7 are built (`content/cards/old-works/`), and floors 61 to 70 stay out of `content/pack.kdl`. Levels and money are those of
 [LADDER.md](../LADDER.md): new levels 71 to 72 on floor 61, rising to 82 to 83 on floor 70.
 
 ## 1. The stratum in one view
@@ -637,57 +636,337 @@ above where it began and does not come home.
 
 ## 7. Shared pieces the stratum needs
 
-**Reuse first.** Everything not listed under New is met by an id that exists in `content/` or that an earlier
-sketch has already asked for. Items marked † are asked there and are not yet built; if that sketch changes,
-ask the integrator.
+The cards for these pieces are written and imported. `content/cards/old-works/shared.json` holds the one new body
+plan, and `shared-families-61.json` holds the one new weapon family; there are no other files because the
+stratum asks for nothing else (below). A floor's cards name the pieces by id and check with
+`a2-cards check-cards content/cards/marches content/cards/lakes content/cards/deep-woods content/cards/old-works
+content/cards/pack-<n> --world content --battle content`: the Old Works name statuses and families the Marches,
+the Lakes and the Deep Woods define, so their shared directories go in too, as for any floor pack. Reuse comes
+first: everything not listed here is met by an id that exists, in `content/arsenal/` (held weapon
+types), `content/arsenal/natural/` (natural weapons), the statuses of `content/rules/statuses/` and
+`content/rules/battle/statuses.kdl`, the doctrines of `content/rules/battle/doctrines.kdl` and the body plans of
+`body-plans.kdl`, `bodies.kdl` and `body-plans/`. Every item this page's sketch marked as asked of an earlier
+stratum is built except `held-under`, which is a card in the Deep Woods' `shared.json` (floor 38) and is marked
+† below until that stratum is merged.
 
-- Weapon types: sword (the Tomb Knight), spear and halberd (the Relief Guardian, the Castellan, the
-  Embrasure Pikeman's pike), hammer (the Line Walker's sounding hammer), mace (the Wall Rider), staff (the
-  Lamplighter's pole, the Warden's and the Castellan's staves), knife (the Carver). **flail** † (Marches,
-  16): the Leveller's plumb, the Thurifer's censer, the Turnkey's ring, the Chain-Master's chain, the Seneschal's
-  ring and the Troop King's chain of office; it is the example in `docs/battle/AUTHORING.md`, which compiles
-  into a copy of the tree, so that example must be renamed first. **billhook** † (Marches, 12): the Garden
-  Shearman. No weapon type is new, and the harpoon of the Lakes is not used: the Chainhand's chain is a
-  flail.
-- Natural families: bite, claw, sting, tail, beak, horn, slam and mandible (the centipedes' and the
-  worms' jaws), plus **hoof** † (Lakes, 21: Stage Buck and Cleft Billy, the Wall Rider's horse), **thrown stone**
-  † (Lakes, 25: the Troop King's heap, the Store Ape's jars) and **sucker** † (Lakes, 23: the Rain Leech). A creature's own technique, such as the Hall Cobra's spit or the
-  Herald's call, lives in its own file as the marsh toad's tongue does in `docs/battle/AUTHORING.md`.
-- Statuses: pinned, constricted, netted, hamstrung, armor-cracked, off-balance, dazed, stunned, staggered,
-  poisoned, bleeding, burning, slowed, smoke-blind, shaken, taunted, berserk, winded, disarmed, downed,
-  surprised, hasted; **soaked** † (Lakes, 21: the Herald's lake, the Nymph's jets, the Bridge Turtle, the
-  Channel Keeper), **bogged** † and **dust-choked** † (Marches, 14: the Voussoir Scorpion's hole and the
-  Caravan-Warden's court; the Louver Keeper's dust) and **held-under** † (Deep Woods, 38, which already names the drowned city of 63:
-  the Chainhand). The fight's zone state
-  `dim` is the Lamplighter's. No status is new.
-- Body plans: quadruped (the Lion, the Grim, the Wall Rider's horse, the Old Porcupine, the hounds), bird,
-  bat, insect (scorpions, centipedes, beetles), spider, serpent, turtle, lizard, plant, flowering-plant (the
-  Briar Rose), humanoid, skeletal-humanoid (the dead), giant, burrower (the worms), ox (the goats);
-  **swarm** † (Marches, 16: the Ropewalk Rat) and **effigy** † (Marches, 16: the
-  Yew Guard and the Green Peacock, which are the hedge and topiary figures that sketch names for floor 64).
-- Doctrines: **warden** † (Lakes, 21: fights only inside its ground, never pursues past it: every keeper and
-  every creature that holds one place), **lurk** † (Marches, 13: the Quay Egret, the Doorway Snake, the Root
-  Snake, the Root Python, the Cleft Viper, the Cover Snake, the Voussoir Scorpion, the Plug Lizard, the Niche
-  Spider, the Dead-End Weaver, the Wall Hornet), **harry** † (Lakes, 21: the Tower Peregrine, the Crag Eagles,
-  the Channel Skimmer, the Tiger Beetle), **thrower** † (Lakes, 22: the Store Ape, the Palm Squirrel), honorable (the Lake Tollman, who
-  yields), support (the Cupbearer and the Gallery Minstrel), mob (the Ropewalk Rat), captain and guard-when-low.
-  Where `warden` does not land, the keepers take `guard-when-low`, which floors 5 and 6 already give their
-  keepers, and lose only the rule that they never follow.
+### Player weapon types (none)
 
-**New**, each with the floor it first appears on:
+The sketch asked for none and none is written. The Line Walker's hammer, the Castellan's staff and halberd, the
+Carver's knife and the Tomb Knight's sword are held types that exist, but a keeper fights with a natural family
+(below), because a held type carries skills that would outrank a keeper's own moves. The flail and the billhook
+of the Marches are built; the Leveller's plumb, the Thurifer's censer, the Turnkey's ring and the Garden
+Shearman's hook are the plain families `weighted-cord`, `thresher-flail`, `keeper-chain` and `hedger-billhook`.
+The harpoon of the Lakes is not used. No aptitude trait is added: a new aptitude changes who is dealt what on
+floors 1 to 10, and no new held type needs one. `traits.kdl` is untouched.
 
-| Kind | Id | First | What it does | Why the stratum needs it |
+### Natural weapons (1 written, 45 shared that exist)
+
+| Family | First | Channel | Basic blow | Break-off | Why it is new |
+|---|---|---|---|---|---|
+| basking-jaws | 61 | pierce | sunlit snap (950 permille, startup 9) | off the ledge (dodging for 60 ticks, cooldown 90) | the five lizards (Landing, Sunward, Plug, Front Agama and Lintel Agama) have no plain family: the tree's jaws are a pike's, a mastiff's, a tiger's and a centipede's, and the Front Agama is a harrier and needs a break-off |
+
+One new family of the 256 the battle pack can number (`FamilyId` is a `u8`; see the blockers); 46 families serve the 98 creatures, 41 of them from the Marches and the Lakes, `bite` from the stock file and three from the Deep Woods. Every other
+creature of the roster takes a plain family that exists, so none has a family of its own; the table under
+'Creature weapon families' names which. The stock horn, hoof, wing, sucker, thrown-stone, tongue, beak, slam,
+tail and mandible families stay for the bosses, whose phase doctrines name their moves by id and are outranked by
+nothing.
+
+### Statuses (none)
+
+No status is written. `soaked`, `bogged`, `dust-choked`, `pinned`, `constricted`, `netted`, `hamstrung`,
+`off-balance`, `dazed`, `stunned`, `staggered`, `poisoned`, `bleeding`, `burning`, `slowed`, `smoke-blind`,
+`shaken`, `taunted`, `berserk`, `winded`, `disarmed`, `downed`, `surprised`, `hasted`, `armor-cracked` and
+`cornered` all exist. **held-under** † is the Deep Woods' card (a control status of 100 ticks with a drain); the
+Chainhand and the Chain-Master are the Old Works' only users, and their floor lane checks with the Deep Woods'
+directory in the command above. The fight's zone state `dim` is not a status; see the asks below.
+
+### Doctrines (none new)
+
+`warden`, `lurk`, `harry`, `thrower`, `honorable`, `skilled` and `mob` are all built; no doctrine word is missing.
+The sketch named a doctrine for some of the roster; the table settles the rest and departs from the sketch where
+its doctrine could not reach what the creature does.
+
+| Role | Doctrine | Fires |
+|---|---|---|
+| keeper that holds a post, caller | `warden` | heavy, area (two or more in reach), skill, basic |
+| ambusher, dropper, lurker, grappler | `lurk` | heavy, area, skill, basic |
+| harrier, skirmisher that breaks off | `harry` | utility (the family's break-off), heavy, skill; basic after a quiet spell |
+| thrower | `thrower` | heavy, skill, basic; closes only when the tide is 25 or more |
+| bruiser, swarm | `mob` | heavy, basic |
+| darter, drainer, tender | `skilled` | skill above 60% stamina, basic |
+| the fish-man who yields | `honorable` | skill, basic |
+
+Departures from the sketch: the Cupbearer and the Gallery Minstrel are not `support`, which fires basic only and
+would leave the pour and the tune seen only in the codex; the Cupbearer is `skilled` and the Minstrel a
+`thrower`, each with a skill that does to itself the nearest thing to what the sketch has it do to the others
+(below). The Quay Otter is `skilled` because its flurry is a skill with a long recovery for the roll, and
+`harry`'s break-off is a dodging stance and not an opening. The Yew Guard, the Rail Naga and the Fig Pillar are a
+rank, a rail and a pillar and are held to `lurk` or `warden`, which do not pursue. Every doctrine here reaches
+every own move listed in the table, and no own move is of kind basic.
+
+### Body plans (1 written)
+
+| Plan | First | What it does and why |
+|---|---|---|
+| statue | 61 | `torso` (vital), a severable `head` (vital, sense), severable `left-arm` and `right-arm`, severable `left-leg` and `right-leg`, and `pin` at the nape: a small part under the torso with 2000 per mille of vital share, so a blow that reaches it costs the figure twice its integrity in life. No blood and no breath; most of what a blow takes is a part. The import mounts every weapon but a claw on the head and a claw on the left leg, so a keeper with its head struck off has nothing to strike with |
+
+Reused: `quadruped` (the Chancery Lion, the Lychgate Grim, the hounds, the Teak Cub), `tailed-quadruped` (the otters),
+`bird` (the egrets, birds of prey, raven, jackdaw, peacock, eagles), `bat`, `insect` (beetles, wasps), `scorpion`
+(the Marches' plan, the scorpions), `spider`, `serpent` (snakes, cobra, python, leech), `turtle` (the crabs and the
+turtle), `lizard`, `plant` and `flowering-plant` (the ivy, hedge, curtain, the Briar Rose), `effigy` (the Yew Guard,
+the Green Peacock), `humanoid` (fish-men), `skeletal-humanoid` (the household dead), `giant` (the apes, the Fig
+Pillar, the Troop King), `burrower` (the worms), `ox` (the goats), `swarm` (the Ropewalk Rat). The Chancery Lion, the Rail Naga and the Seneschal's horse are not statue-shaped and keep their animal plans.
+
+**Tissue is not written.** The sketch declared six (lead, glass, bronze, iron, clay, wood) for the wound table to
+key on. A body-plan card has no field for a tissue (`BodyPart` has id, parent, weight, integrity, tags,
+`vital_share`, `severable`), the importer writes none, and no wound is authored for stone or for any of them. A
+keeper's material is therefore carried by its `hide` and by its book and codex, as the effigy's straw is. A
+floor lane must not claim a lead dust, a glass shard or a clay slump as a wound.
+
+### What the asks resolve to
+
+The sketch listed six entries that ask for a rule the tree may not have; the tree does not have them, and each
+takes the nearest effect a card can say. The floors' books and moves say the nearest, and the codex does not
+claim the rest.
+
+| Entry | Asked | Nearest a card can say |
+|---|---|---|
+| Quay Ferryman | carries a fighter a whole band and goes back for the next | a heavy `push` of two bands with off-balance, and a long recovery for the walk back; the fighter is moved, not taken out of the line |
+| Weigher | stores the damage it takes and gives the sum back | a heavy with a long startup and a clear tell whose damage is high; the sum is not stored |
+| Water-Reeve | strikes in the order the fighters came into the fight | three phases that differ in whom they pick (highest threat, then the weakest), not in entry order |
+| Avenue Lamplighter | changes the ground to `dim` | `smoke-blind` on whom the cap is brought down over; the zone state stays |
+| Mask Bearer | applies a status to whoever faces it | a skill with `apply-status` on a hit (`shaken`, then `berserk`) |
+| Turnkey | removes a fighter from the line until it is staggered | `pinned` for a long duration |
+| Cupbearer | pours the ewer over a fallen dead and it stands again, once | a skill that heals the Cupbearer itself |
+| Gallery Minstrel | the other dead of the hall move quicker for the tune | a skill that puts `hasted` on the Minstrel |
+| Prompter | the other keepers of the stage move on its cue | a skill that puts `hasted` on the Prompter |
+
+### Creature weapon families
+
+A family that carries a heavy, area or skill move outranks a creature's own move of that kind under any doctrine
+that asks for the kind, and the battle pack can number only 256 families. Every ordinary creature therefore takes
+a plain family: one whose moves are a basic blow and, for a harrier, a break-off (a `utility` technique that
+puts a dodging stance on its user for 60 ticks). A shared plain family outranks nothing but another basic move.
+The break-off is on every family used by a `harry` creature; a creature of another doctrine that shares such a
+family never throws it. † marks a family that the Deep Woods' shared files define (`plant-lash`, `treant-limbs`,
+`ape-fists`) and that is not in the tree until that stratum is merged; the Old Works' floors 63, 64, 66 and 67
+cannot be imported before then. The bosses are not listed: they ride the stock `claw`, `bite`, `slam`, `tail`,
+`beak`, `wing`, `horn`, `hoof`, `lash`, `mandible` and `thrown-stone` families, which carry heavy and area moves
+and cost the phase doctrines nothing, as in the Lakes.
+
+**Floor 60 (the strays of its tower, which this page owns)**
+
+| Creature | Role | Doctrine | Family | Own moves, by the kind the doctrine fires |
 |---|---|---|---|---|
-| Body plan | statue | 61 | A human-size figure of one hard material: head, torso, two arms and two legs, each a severable part, with no blood and no breath; it fights with what it holds, and the pin at its nape is the part that holds it together | Thirty-four keepers of this stratum, bosses included (6 on 61, 4 on 62, 2 on 63, 3 on 64, 1 on 65, 4 on 66, 2 on 67, 5 on 68, 3 on 69, 4 on 70), and floors 75 and 97 after. The tree's carved keepers (Stone Page, Red Stair Stoneguard, Block Warden) use `humanoid` and `giant` with a blood gauge, and `stone-giant` is a giant; none of them can be broken into pieces. The Chancery Lion uses `quadruped` with the same tissue |
-| Tissue | lead, glass, bronze, iron, clay, wood | 62, 63, 64, 66, 67, 70 | A tissue is a tag the wound table keys on. Lead dents and sheds a poisoning dust, glass cracks and throws shards, bronze dents, iron shears at a rivet, clay chips and slumps when wet, wood splits and burns | `stone` is named in the showcase body and no wound is authored for stone or for these; the first card lane authors each tissue's wounds. The crystal and glass of the Iron and Ice sketch want the same declaration, so glass is shared |
+| Basin Otter | skirmisher | skilled | `creel-otter-teeth` | short flurry (skill) |
+| Basin Egret | lurker | lurk | `crane-bill` | first thrust (heavy, surprised) |
 
-**Asks the engine may not meet.** Six entries ask for a rule the tree may not have, and each takes the
-nearest existing effect if it does not, with this page amended in the same change: the **Quay Ferryman**
-carries a fighter a whole band, where `push` moves one; the **Weigher** stores the damage it takes and gives
-the sum back; the **Water-Reeve** strikes in the order the fighters came into the fight; the **Avenue
-Lamplighter** changes the ground (`dim`) from an ability; the **Mask Bearer**
-applies a status to whoever faces it; and the **Turnkey** removes a fighter from the line until it is
-staggered, as `held-under` does for the Chainhand. None needs new content before the floors are written.
+**Floor 61**
+
+| Creature | Role | Doctrine | Family | Own moves, by the kind the doctrine fires |
+|---|---|---|---|---|
+| Avenue Lamplighter | skirmisher | harry | `fold-crook` | wick (skill, burning), snuffing cap (heavy, smoke-blind for the dim) |
+| Quay Bellman | warden | warden | `weighted-cord` | long third stroke (area, dazed), rope haul (skill) |
+| Gate Herald | warden | warden | `drumstick` | call (heavy, push one band, off-balance), third call (area, soaked, winded) |
+| Quay Ferryman | warden | warden | `carter-shove` | carry (heavy, push two bands, off-balance), collar grip (skill) |
+| Lake Tollman | honorable | honorable | `elder-staff` | meet on the stick (skill), answer in the pause (skill, second while the first cools) |
+| Quay Otter | skirmisher | skilled | `mink-teeth` | flurry of three (skill, a long recovery for the roll to dry) |
+| Quay Egret | lurker | lurk | `crane-bill` | unseen thrust (heavy, surprised), step and jab (skill) |
+| Tower Peregrine | harrier | harry | `saker-talons` | closed-foot stoop (heavy, stunned) |
+| Channel Bat | dropper | lurk | `gallery-bat-fangs` | drop under the arch (heavy) |
+| Landing Lizard | darter | skilled | `basking-jaws` | sunlit dart (skill) |
+
+**Floor 62**
+
+| Creature | Role | Doctrine | Family | Own moves, by the kind the doctrine fires |
+|---|---|---|---|---|
+| Line Walker | warden | warden | `tallyman-mace` | tap the armour (heavy, armor-cracked), second tap (skill) |
+| Leveller | warden | warden | `weighted-cord` | plumb drop (heavy, poisoned, a long startup for the hang) |
+| Pipe Layer | warden | warden | `bearer-cross` | pipe sweep (area, off-balance), pipe drop (heavy, poisoned) |
+| Spandrel Bat | dropper | lurk | `gallery-bat-fangs` | crown drop (heavy) |
+| Voussoir Scorpion | ambusher | lurk | `scorpion-sting` | hole sting (heavy, poisoned), stone tip (skill, bogged) |
+| Silt Centipede | ambusher | lurk | `centipede-jaws` | rake flurry (heavy, bleeding) |
+| Sunward Lizard | darter | skilled | `basking-jaws` | sun dart (skill) |
+| Rib Rat | drainer | skilled | `chisel-teeth` | strap drag (skill, armor-cracked) |
+| Landing Crab | grappler | lurk | `crab-pincer` | boot grip (heavy, pinned) |
+
+**Floor 63**
+
+| Creature | Role | Doctrine | Family | Own moves, by the kind the doctrine fires |
+|---|---|---|---|---|
+| Glass Gaffer | warden | warden | `bone-spear` | bubble burst (area, bleeding), pipe twirl (skill) |
+| Harbour Lantern | warden | warden | `elder-staff` | coat flare (area, dazed), pole strike (heavy) |
+| Chainhand | warden | warden | `keeper-chain` | loop and haul (heavy, held-under), post lean (skill) |
+| Bead Diver | thrower | thrower | `yearling-stones` | bead handful (heavy, off-balance), second handful (skill) |
+| Wrack Crab | ambusher | lurk | `crab-pincer` | splinter spray (area, bleeding), boot pinch (skill, pinned) |
+| Bridge Turtle | lurker | lurk | `turtle-neck` | span tip (area, downed, soaked) |
+| Ropewalk Rat | swarm | mob | `chisel-teeth` | climb and strip (heavy, armor-cracked) |
+| Doorway Snake | lurker | lurk | `bite` | lintel strike (heavy, poisoned) |
+| Stair Hedge | warden | warden | `plant-lash†` | ankle lash (skill, hamstrung) |
+| Clipping Spider | lurker | lurk | `raft-spider-fangs` | turn-back net (heavy, netted) |
+
+**Floor 64**
+
+| Creature | Role | Doctrine | Family | Own moves, by the kind the doctrine fires |
+|---|---|---|---|---|
+| Briar Rose | lurker | lurk | `plant-lash†` | cane hoop (area, cornered), thorn lash (skill) |
+| Statue Ivy | lurker | lurk | `plant-lash†` | arm catch (heavy, disarmed) |
+| Yew Guard | lurker | lurk | `plant-lash†` | rank sweep (area), front-two thrust (heavy) |
+| Parterre Peacock | drainer | skilled | `pecking-beak` | train dazzle (skill, dazed), scream (skill, second while the first cools) |
+| Fountain Nymph | warden | warden | `sluice-board` | jets under the rank (area, soaked, off-balance), urn pour (heavy, soaked) |
+| Garden Shearman | warden | warden | `hedger-billhook` | hook sweep (area, hamstrung), step-back cut (skill) |
+| Dial Keeper | warden | warden | `elder-staff` | hour-line strike (heavy), step to the next line (skill) |
+| Dead-End Weaver | lurker | lurk | `raft-spider-fangs` | web across the way out (heavy, netted) |
+| Yew Whelp | bruiser | mob | `mastiff-jaws` | ankle hang (heavy, pinned) |
+| Bone Spider | lurker | lurk | `raft-spider-fangs` | socket strike (heavy, poisoned) |
+
+**Floor 65**
+
+| Creature | Role | Doctrine | Family | Own moves, by the kind the doctrine fires |
+|---|---|---|---|---|
+| Postern Porter | warden | warden | `door-bar` | leaf slam (area, pinned), bar thrust (skill) |
+| Turnkey | warden | warden | `keeper-chain` | ring fling (heavy, pinned), grate shut (skill) |
+| Bier Bearers | bruiser | mob | `bearer-cross` | bier ram (heavy, downed) |
+| Thurifer | warden | warden | `thresher-flail` | smoke roll (area, slowed), censer swing (heavy) |
+| Tomb Knight | warden | warden | `hedger-billhook` | sword from the slab (heavy), stone dog (skill, bleeding) |
+| Vent Bat | dropper | lurk | `gallery-bat-fangs` | colony drop (area, dazed) |
+| Niche Spider | lurker | lurk | `raft-spider-fangs` | socket strike (heavy, poisoned) |
+| Yard Hound | harrier | harry | `scree-wolf-teeth` | drag out of the light (heavy, pinned) |
+| Slit Jackdaw | lurker | lurk | `chough-bills` | slit peck (heavy) |
+| Rag Bat | dropper | lurk | `gallery-bat-fangs` | banner dash (heavy, dazed) |
+
+**Floor 66**
+
+| Creature | Role | Doctrine | Family | Own moves, by the kind the doctrine fires |
+|---|---|---|---|---|
+| Embrasure Pikeman | warden | warden | `bone-spear` | full-length thrust (heavy), short withdraw (skill) |
+| Banner Harness | warden | warden | `scarecrow-pole` | banner sweep (area, smoke-blind), strike under the pole (skill) |
+| Drop-Hole Harness | warden | warden | `wall-slab` | block drop (heavy, stunned, a long cooldown for the haul) |
+| Cupbearer | tender | skilled | `weighted-cord` | pour the ewer (skill, heals itself) |
+| Carver | skirmisher | skilled | `shearer-knife` | knife carve (skill, disarmed), fork pin (skill, pinned, second while the first cools) |
+| Gallery Minstrel | thrower | thrower | `drumstick` | tune (skill, hasted on itself), pipe shriek (heavy) |
+| Wall Raven | harrier | harry | `track-raven-bill` | eye strike (heavy, dazed) |
+| Banner Bat | dropper | lurk | `gallery-bat-fangs` | cloak of wings (heavy, smoke-blind) |
+| Stair Macaque | thrower | thrower | `ape-fists†` | fig throw (skill, smoke-blind) |
+| Root Snake | lurker | lurk | `bite` | root strike (heavy, surprised, poisoned) |
+
+**Floor 67**
+
+| Creature | Role | Doctrine | Family | Own moves, by the kind the doctrine fires |
+|---|---|---|---|---|
+| Fig Pillar | warden | warden | `treant-limbs†` | root step (area, stunned), root lash (skill, pinned) |
+| Store Ape | thrower | thrower | `ape-fists†` | paste jar (heavy, slowed), oil jar (skill, off-balance) |
+| Hall Cobra | lurker | lurk | `bite` | hand bite (skill, disarmed), leg-and-breath bite (heavy, hamstrung then winded) |
+| Root Python | grappler | lurk | `snake-coil` | root coil (heavy, constricted) |
+| Root Curtain | lurker | lurk | `plant-lash†` | curtain close (heavy, pinned) |
+| Roll Reader | warden | warden | `elder-staff` | head of the list (heavy), lighter offices (skill) |
+| Rail Naga | warden | warden | `snake-coil` | seven heads (area), head strike (heavy) |
+| Seat Eaglet | harrier | harry | `gorge-eagle-talons` | single stoop (heavy, stunned) |
+| Seat Viper | lurker | lurk | `bite` | seat strike (heavy, poisoned) |
+
+**Floor 68**
+
+| Creature | Role | Doctrine | Family | Own moves, by the kind the doctrine fires |
+|---|---|---|---|---|
+| Stage Buck | warden | warden | `ibex-horns` | reek (area, winded), horn gore (heavy) |
+| Crag Eagles | harrier | harry | `gorge-eagle-talons` | paired stoop (heavy, stunned) |
+| Cleft Viper | lurker | lurk | `bite` | vapour strike (heavy, poisoned) |
+| Prompter | warden | warden | `drumstick` | cue (skill, hasted on itself), scroll rap (heavy) |
+| Mask Bearer | warden | warden | `scarecrow-pole` | weeping mask (skill, shaken), laughing mask (skill, berserk, second while the first cools) |
+| Bronze Charioteer | bruiser | mob | `carter-shove` | car charge (heavy, downed) |
+| Chorus Dancers | bruiser | mob | `dead-clutch` | ring pass (heavy, staggered) |
+| Drift Scorpion | ambusher | lurk | `scorpion-sting` | drift sting (heavy, slowed) |
+| Lintel Agama | darter | skilled | `basking-jaws` | lintel bite (skill, bleeding) |
+
+**Floor 69**
+
+| Creature | Role | Doctrine | Family | Own moves, by the kind the doctrine fires |
+|---|---|---|---|---|
+| Relief Guardian | warden | warden | `bone-spear` | spear from the front (heavy), shield rim (skill) |
+| Weigher | warden | warden | `sluice-board` | pans level (heavy, a long startup and the tell), beam swing (skill) |
+| Yellow Scorpion | bruiser | mob | `scorpion-sting` | bad sting (heavy, poisoned) |
+| Rock Centipede | ambusher | lurk | `centipede-jaws` | throat run (heavy, bleeding) |
+| Front Agama | harrier | harry | `basking-jaws` | display (skill, taunted) |
+| Plug Lizard | lurker | lurk | `basking-jaws` | tail club (heavy, bleeding) |
+| Slope Worm | lurker | lurk | `worm-maw` | face slide (area, downed, dazed), foot take (heavy, bleeding) |
+| Tiger Beetle | harrier | harry | `centipede-jaws` | pass bite (heavy, bleeding) |
+| Well Bat | dropper | lurk | `gallery-bat-fangs` | shaft shriek (skill, shaken) |
+| Well Wasp | lurker | lurk | `hornet-sting` | hand sting (heavy, downed) |
+
+**Floor 70**
+
+| Creature | Role | Doctrine | Family | Own moves, by the kind the doctrine fires |
+|---|---|---|---|---|
+| Bowl Keeper | warden | warden | `tallyman-mace` | ring blow (heavy, a long tell), random strike (skill) |
+| Channel Keeper | warden | warden | `sluice-board` | board lift (area, soaked, off-balance), gate-pole swing (heavy) |
+| Louver Keeper | warden | warden | `door-bar` | louvre gust (area, off-balance, dust-choked), shut (heavy, winded) |
+| Cover Snake | lurker | lurk | `bite` | drop through the coil (heavy, downed, constricted) |
+| Channel Skimmer | harrier | harry | `gallery-bat-fangs` | shin pass (heavy, hamstrung) |
+| Wall Hornet | lurker | lurk | `hornet-sting` | wall sting (area, poisoned) |
+| Palm Squirrel | thrower | thrower | `chisel-teeth` | date-stone spit (skill, dazed), stone volley (heavy) |
+| Teak Cub | harrier | harry | `hut-cat-claws` | pounce (heavy, downed) |
+| Rain Leech | grappler | lurk | `leech-sucker` | neck drain (heavy, bleeding) |
+
+
+### Bosses and the part a weapon rides
+
+The import grants all of a creature's own moves through its first natural weapon, so breaking the part that weapon
+rides removes every one of them and breaking any other part removes none. Where a natural weapon of each type
+rides, by body plan:
+
+| Body plan | `horn` | `tail` | `claw` | `slam` | any other |
+|---|---|---|---|---|---|
+| statue | head | none | left-leg | torso | head |
+| quadruped | head | body | body | body | head |
+| ox | horns | tail | forelegs | body | head |
+| serpent | head | tail | body | body | head |
+| turtle | head | body | forelegs | body | head |
+| giant | head | torso | left-leg | torso | head |
+| bird | head | body | legs | body | head |
+| insect | head | thorax | thorax | thorax | head |
+| burrower | snout | back | left-digger | back | snout |
+| humanoid | head | torso | torso | torso | head |
+
+A part not in a row carries no weapon of those types, so the book says only what breaking it does to the
+creature's movement or its drop. The `pin` of a statue carries nothing, and a figure loses no move to it; it dies of it if the blow lands. Every
+weapon of a statue rides its head, so a struck-off head removes every move and a struck-off arm removes none. The
+sketch's parts map onto the plan so: the Herald's horn is the `head`; the Bellman's rope-hand and the Roll
+Reader's pointer are the `right-arm`; the Bowl Keeper's bowl is the `left-arm`; the Turnkey's key and the Pipe
+Layer's pipe are an arm. `disables` is empty on every one, so the sketch's silent bell, the Reader who loses the
+list and the Bowl Keeper with no time to keep are not moves removed; their books say what the loss does to the
+figure (an arm gone cannot pull, point or hold) and no more.
+
+### What a card cannot say yet
+
+Each is a change to the card importer (`crates/cards/src/`) or the engine, not to content, and none is made here.
+
+- **A tissue.** See above. Six tissues are asked and no card can declare one.
+- **A creature's reach.** The thrown blows of the roster (the Bead Diver's beads, the Store Ape's and Stair
+  Macaque's throws, the Palm Squirrel's stones, the Gallery Minstrel's pipe) cannot select at `close`
+  until the importer writes a creature weapon's `reach`. `thrower` waits for the party to come to its band until
+  it does.
+- **An effect on an ally.** No card effect heals, hastes or raises another creature, and `apply-status` puts a
+  status on the one hit or on the user. The Cupbearer, the Minstrel and the Prompter take the nearest above.
+- **A step back.** No species holds `withdraw`, so a harrier's break-off is a dodging stance.
+- **A hold that ends on a blow to the holder** (the Chainhand's, the Chain-Master's), as the Deep Woods say: the
+  status ends by time.
+- **Terrain and order.** The zone state `dim`, a stored sum of damage, a strike in the order of entry and a
+  fighter removed from the line are not things a card says; the asks table gives the nearest.
+
+### Blockers
+
+1. **The battle pack numbers weapon families with a `u8`** (`define_id!(FamilyId(u8))`,
+   `crates/battle/src/ids.rs`), at most 256 in the whole tree; the import fails with `duplicate term` past that.
+   The Old Works therefore write one family and share 45 that exist, three of them (`plant-lash`, `treant-limbs`,
+   `ape-fists`) the Deep Woods' still unmerged. With the Deep Woods and this stratum, 199 are used and 57 remain for
+   what follows, before the Bloom and Iron and Ice take theirs. Widening
+   `FamilyId` to `u16` is an engine change and is not made here.
+2. **Floors 63, 64, 66 and 67 import only with the Deep Woods merged**, for the three families marked †; floor 63
+   also needs the Deep Woods' `held-under`.
+3. **The asks table**: a heal, haste or raise of another creature, a stored sum, an entry order, a `dim` ground
+   and a fighter removed from the line are engine or importer changes. None needs a doctrine word the file lacks.
+4. **`tests/battle/content/ids.lock`** is regenerated by the battle tests, which this lane did not run (no cargo);
+   `content/battle.ids.lock` and `content/text.ids.lock` are regenerated by the import.
 
 ## 8. What the towers show
 
