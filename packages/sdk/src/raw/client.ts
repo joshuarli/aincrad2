@@ -141,13 +141,14 @@ export class RawSdk {
       events: { profile: this.profile, cursor: options.cursor ?? null, limit },
     }, { signal: options.signal });
     const result = expectPayload(payload, "events");
-    this.#trackIdentity(result.identity, false);
+    this.#trackReadIdentity(result.identity);
     return result;
   }
 
   async close(): Promise<void> {
     if (this.#closed) return;
     this.#closed = true;
+    this.#uncertainCommands.clear();
     await this.#transport.close();
   }
 
@@ -157,6 +158,7 @@ export class RawSdk {
     command: Command,
     signal: AbortSignal | undefined,
   ): Promise<ReceiptView> {
+    if (signal?.aborted) throw new SdkError("aborted", "SDK operation was aborted", { cause: signal.reason });
     const wire = JSON.stringify(command);
     const previous = this.#uncertainCommands.get(requestId);
     let submitted: Command;
@@ -167,21 +169,33 @@ export class RawSdk {
       submitted = previous.command;
     } else {
       this.#assertCommandIdentity(command);
+      if (this.#uncertainCommands.size >= wireLimits.MAX_PENDING) {
+        throw new SdkError("busy", `uncertain command cache is full at ${wireLimits.MAX_PENDING} entries`, { retryable: true });
+      }
       submitted = JSON.parse(wire) as Command;
       this.#uncertainCommands.set(requestId, { operation, wire, command: submitted });
     }
     const body = operation === "submit-turn"
       ? { "submit-turn": { profile: this.profile, request_id: requestId, command: submitted } }
       : { "set-standing-plan": { profile: this.profile, request_id: requestId, command: submitted } };
-    const payload = await this.#request(body, { signal });
-    const result = expectPayload(payload, "receipt");
-    if (previous === undefined) {
-      this.#trackIdentity(result.identity, false);
-    } else {
+    try {
+      const payload = await this.#request(body, { signal });
+      const result = expectPayload(payload, "receipt");
       this.#trackReadIdentity(result.identity);
+      this.#uncertainCommands.delete(requestId);
+      return result;
+    } catch (error) {
+      if (!this.#isUncertainCommandFailure(error)) this.#uncertainCommands.delete(requestId);
+      throw error;
     }
-    this.#uncertainCommands.delete(requestId);
-    return result;
+  }
+
+  #isUncertainCommandFailure(error: unknown): boolean {
+    return error instanceof SdkError && (
+      (error.category === "transport" && error.retryable)
+      || error.category === "aborted"
+      || (error.category === "unavailable-writer" && error.retryable)
+    );
   }
 
   #assertCommandIdentity(command: Command): void {
