@@ -260,11 +260,23 @@ export class OfflineTransport implements SdkTransport {
       const generation = validateAuthorityGenerationWire(Number(initialIdentity.generation) + 1);
       const takeControl: SessionInput = validateSessionInputWire({ "take-control": { actor: this.actor, generation } });
       const admitted = await this.#submitInput(response.now, takeControl);
-      const advanceResponse = await this.#exchange({ advance: { through: response.now, budget: wireLimits.MAX_WORK } });
-      const bootstrap = expectAdvance(advanceResponse.result);
-      const controlOutcome = bootstrap.outcomes.find((outcome) => outcome.order === admitted.order);
-      if (controlOutcome?.stage !== "applied" || !isOkResult(controlOutcome.result) || controlOutcome.result.ok !== null) {
-        throw new SdkError("malformed-response", "offline session did not apply its operator control input");
+      let applied = false;
+      for (let work = 0; work < wireLimits.MAX_WORK; work += 1) {
+        const advanceResponse = await this.#exchange({ advance: { through: response.now, budget: 1 } });
+        const advance = expectAdvance(advanceResponse.result);
+        this.#now = advance.now;
+        const controlOutcome = advance.outcomes.find((outcome) => outcome.order === admitted.order);
+        if (controlOutcome !== undefined) {
+          if (controlOutcome.stage !== "applied" || !isOkResult(controlOutcome.result) || controlOutcome.result.ok !== null) {
+            throw new SdkError("malformed-response", "offline session did not apply its operator control input");
+          }
+          applied = true;
+          break;
+        }
+        if (!advance.more_due) break;
+      }
+      if (!applied) {
+        throw new SdkError("malformed-response", "offline session could not apply its operator control input within the work bound");
       }
       const controlled = await this.#exchange({ observe: { actor: this.actor } });
       const controlledIdentity = expectIdentity(controlled);

@@ -3,8 +3,8 @@ import { join, resolve } from "node:path";
 import { expect, test } from "bun:test";
 import { RawSdk } from "../../src/raw/client";
 import { OfflineTransport } from "../../src/transport/offline";
-import type { Command } from "../../src/raw/generated";
-import { validateSimInstantWire, wireLimits } from "../../src/raw/generated";
+import type { Command, Observation } from "../../src/raw/generated";
+import { validateAuthorityGenerationWire, validateObservationWire, validateSimInstantWire, wireLimits } from "../../src/raw/generated";
 import { chooseBattleMove } from "../../src/bot/combat";
 
 const worldlab = Bun.env.A2_WORLDLAB_BIN;
@@ -14,6 +14,48 @@ const battleCheckpoint = Bun.env.A2_BATTLE_CHECKPOINT;
 if (worldlab === undefined || release === undefined) {
   test.skip("offline session replays through the Rust worldlab harness", () => {});
 } else {
+  test("offline startup applies only control ingress before exposing the first cutoff", { timeout: 30_000 }, async () => {
+    const root = resolve(import.meta.dir, "../../../../");
+    const scratch = join(root, ".work/tmp/sdk-server");
+    await mkdir(scratch, { recursive: true });
+    const directory = await mkdtemp(join(scratch, "offline-sdk-startup-"));
+    const archive = join(directory, "archive");
+    let sdk: RawSdk | undefined;
+    try {
+      const initialObservation = await observeSeed(worldlab, release, "51", 0);
+      const transport = new OfflineTransport({
+        worldlab,
+        release,
+        seed: "51",
+        archive,
+        actor: 0,
+        profile: "offline-startup",
+      });
+      sdk = new RawSdk({ transport, profile: "offline-startup" });
+      const observed = await sdk.observe();
+      const now = observed.now;
+      const opportunity = observed.opportunities.find((item) => item.actor === observed.identity.actor);
+      expect(opportunity).toBeDefined();
+      expect(opportunity?.cutoff).toEqual(now);
+      expect(observed.identity.generation).toBe(validateAuthorityGenerationWire(1));
+      expect(opportunity?.generation).toBe(observed.identity.generation);
+      expect(observed.observation).toEqual(initialObservation);
+      await sdk.close();
+
+      const archiveLog = JSON.parse(await readFile(join(archive, "archive.json"), "utf8")) as {
+        readonly steps: ReadonlyArray<{
+          readonly input?: { readonly input: { readonly input: unknown } };
+        }>;
+      };
+      const normalizedInputs = archiveLog.steps.flatMap((step) => step.input === undefined ? [] : [step.input.input.input]);
+      expect(normalizedInputs).toEqual([{ "take-control": { actor: 0, generation: 1 } }]);
+      await verifyArchive(worldlab, archive);
+    } finally {
+      await sdk?.close();
+      await rm(directory, { recursive: true, force: true });
+    }
+  });
+
   test("offline session replays through the Rust worldlab harness", { timeout: 30_000 }, async () => {
     const root = resolve(import.meta.dir, "../../../../");
     const scratch = join(root, ".work/tmp/sdk-server");
@@ -227,6 +269,31 @@ if (worldlab === undefined || release === undefined) {
       }
     });
   }
+}
+
+async function observeSeed(worldlab: string, release: string, seed: string, actor: number): Promise<Observation> {
+  const child = Bun.spawn({
+    cmd: [worldlab, "sdk-session", "--release", release, "--seed", seed],
+    stdin: "pipe",
+    stdout: "pipe",
+    stderr: "pipe",
+  });
+  child.stdin.write([
+    JSON.stringify({ protocol: wireLimits.PROTOCOL_VERSION, operation: { observe: { actor } } }),
+    JSON.stringify({ protocol: wireLimits.PROTOCOL_VERSION, operation: { close: {} } }),
+  ].join("\n") + "\n");
+  child.stdin.end();
+  const [stdout, stderr, status] = await Promise.all([
+    new Response(child.stdout).text(),
+    new Response(child.stderr).text(),
+    child.exited,
+  ]);
+  if (status !== 0) throw new Error(`worldlab baseline observation failed: ${stderr}`);
+  const firstFrame = stdout.split("\n")[0];
+  if (firstFrame === undefined || firstFrame.length === 0) throw new Error("worldlab returned no baseline observation");
+  const response = JSON.parse(firstFrame) as { readonly result?: { readonly observation?: unknown } };
+  if (response.result?.observation === undefined) throw new Error("worldlab baseline response has no observation");
+  return validateObservationWire(response.result.observation);
 }
 
 function reorderKeys(value: unknown): unknown {
