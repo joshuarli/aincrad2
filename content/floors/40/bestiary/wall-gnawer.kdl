@@ -59,7 +59,7 @@ battle {
         }
     }
 
-    // One high yip in the wall and a lip of fresh mortar under a hole: it is in that hole, and so are the other two. Each comes out where the party has just passed, bites and goes in, and each is weak, so they are killed as they come rather than followed back into the wall.
+    // One high yip in the wall and a lip of fresh mortar under a hole: it is in that hole, and so are the other two. Each comes out at the party's side and nips, and each is weak, so they are killed as they come.
     species "wall-gnawer" body="tailed-quadruped" doctrine="harry" bulk=250 tags="beast tailed-quadruped fodder" mirrors-monster="Wall Gnawer" {
         attribute "might" 6
         attribute "agility" 14
