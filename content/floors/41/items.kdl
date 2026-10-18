@@ -1,0 +1,221 @@
+world {
+    item "Sod Sentry Pelt" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 9355
+    }
+
+    item "Burrow Biter Fur" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 9682
+    }
+
+    item "Bluestem Bull Hide" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 10009
+    }
+
+    item "Bachelor Bull Hair" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 10336
+    }
+
+    item "Cast Worm Skin" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 10663
+    }
+
+    item "Flint Coyote Pelt" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 10990
+    }
+
+    item "Prairie Falcon Feather" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 11317
+    }
+
+    item "Kettle Vulture Down" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 11644
+    }
+
+    item "Bullsnake Skin" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 11971
+    }
+
+    item "Hognose Skin" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 12298
+    }
+
+    item "Heap Termite Husk" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 12625
+    }
+
+    item "Stair Pangolin Scale" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 12952
+    }
+
+    item "Bluestem Bull Horn" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 14823
+    }
+
+    item "Bachelor Bull Hoof" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 15367
+    }
+
+    item "Cast Worm Bristle" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 15911
+    }
+
+    item "Flint Coyote Fang" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 16455
+    }
+
+    item "Prairie Falcon Talon" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 16999
+    }
+
+    item "Kettle Vulture Bill" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 17543
+    }
+
+    item "Stair Pangolin Claw" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 18087
+    }
+
+    item "Ash Bull's Horn" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 62670
+    }
+
+    item "Barking Elder's Windpipe Ring" {
+        rarity "epic"
+        kind "key"
+        buy-price 0
+        sell-price 116940
+    }
+
+    item "Kettle Vulture's Flight Feather" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Sod Sentry's Barking Tooth" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Burn-Week Draught" {
+        rarity "common"
+        kind "consumable"
+        buy-price 23388
+        sell-price 7796
+    }
+    remedy "Burn-Week Draught" {
+        kind "quick-draught"
+        heals 1560
+    }
+
+    item "Hump on a Spit" {
+        rarity "common"
+        kind "food"
+        buy-price 10600
+        sell-price 2650
+    }
+    dish "Hump on a Spit" {
+        savour "red-meat"
+        price 10600
+    }
+
+    item "Tongue Pot" {
+        rarity "common"
+        kind "food"
+        buy-price 10350
+        sell-price 2587
+    }
+    dish "Tongue Pot" {
+        savour "red-meat"
+        price 10350
+    }
+
+    item "Sumac Water" {
+        rarity "common"
+        kind "drink"
+        buy-price 250
+        sell-price 62
+    }
+    drink "Sumac Water" {
+        kind "soft"
+        strength 0
+    }
+
+    item "Wild Plum Wine" {
+        rarity "common"
+        kind "drink"
+        buy-price 1560
+        sell-price 390
+    }
+    drink "Wild Plum Wine" {
+        kind "wine"
+        strength 90
+    }
+}
+
+battle {
+    item "burn-week-draught" ability="drink-draught" mirrors-item="Burn-Week Draught"
+}

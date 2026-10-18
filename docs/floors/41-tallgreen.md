@@ -3,10 +3,10 @@
 Tallgrass over burrow-towns, burnt in a week and green in a day. Plain country, open to the sky and
 shut to the eye, and kept by a fire.
 
-Written ahead of its content: the floor has no directory in the tree yet and is not listed in
-`content/pack.kdl`. Words, cards and KDL follow this book. The floor's interfaces are in
-[SPINE.md](SPINE.md) and its roster in [41-50-stratum.md](41-50-stratum.md); this book keeps the
-design the content will not state.
+Built in `content/floors/41/` and `content/cards/pack-41/`, and not yet listed in `content/pack.kdl`. Words,
+cards and KDL follow this book, and the section "Where the content departs" says where they could not. The
+floor's interfaces are in [SPINE.md](SPINE.md) and its roster in [41-50-stratum.md](41-50-stratum.md); this
+book keeps the design the content will not state.
 
 ## The country
 
@@ -384,7 +384,7 @@ Design reasons the content does not state:
 - The keys that finish good gear come from fights read rightly: the Ash Bull's horn broken in his
   turn, the Elder's windpipe ring, a Sod Sentry taken before it speaks, a Kettle Vulture's flight
   feather, and the two fish of legend. The stratum's new pieces are first met here: the beater at
-  the Rack, the beset status from the first Burrow Biter, and the pile-on and lookout doctrines of
+  the Rack, the beset status from the first Burrow Biter, and the pile-on and sentinel doctrines of
   the biters and the sentry.
 
 **What the content is committed to.** Game, three, each stalked in an unsafe field near a town:
@@ -457,3 +457,34 @@ on their hearth.
   read as a Burrow Biter and a Prairie Falcon under other names. Every place named here beyond the
   sketch's zones, from the Black to the Swallet, is ours.
 - **Against the spine.** None.
+
+## Where the content departs
+
+What the card format and the engine could not say, floor 41's content says the nearest thing it can:
+
+- **The Sod Sentry's call reaches no group.** A speech act is KDL only, and a status moves stats, so the sentry has
+  two calls of kind utility under the `sentinel` doctrine: the thrust call puts `warned` (evasion and fleet up, a
+  status of this floor's own, in `content/cards/pack-41/shared-41.json`) on the sentry, and the swing call brings a
+  Burrow Biter up out of the clay. The calls for the feint and for the fighter gone round, and the wasted feint, are
+  not made.
+- **Pile-on follows the lowest vitality, not the bitten.** A doctrine cannot read another fighter's statuses, so
+  the Burrow Biters go for the fighter with the least left. They leave when the pile is thin.
+- **Four the most.** A group is four at most, so the dozen termites are three or four, the Kettle Vulture's kettle is
+  three or four and the sentries are one or two. The vulture is on `carrion` and waits until its side has the better
+  of the fight; it does not count to three, and a party of two or more that strikes it sends it up.
+- **The Bachelor Bull** breaks off when he is hurt past a third and not when a second fighter joins him; he squares
+  to the nearest fighter.
+- **The Prairie Falcon and the Hognose** act on what is within their reach and not on how a fighter moves or where
+  he looks: the falcon stoops at the nearest, the hognose bites whatever comes within reach of it.
+- **The Bullsnake's bluff** is a skill of the lowest damage with the longest tell on the floor, and the coil follows
+  it; a fighter who closes without flinching is touched like the rest.
+- **The heap is not a part.** The crawler plan has no part for it, so the Heap Termite's breakable is its abdomen.
+- **The Barking Elder** has the least bulk a floor boss may have (9,000), and breaking his throat is breaking his
+  head, which carries his calls and yields the ring of his windpipe.
+- **Six zones.** The Grass Rim, Copper Pasture, Gold Pasture, the Great Wallow, the Black and the hidden Empty Town
+  are the six open zones; the Wine, Buff, Rust and Pale pastures are not zones, and the Swallet is a hidden room of
+  Copper Pasture.
+- **Names.** The Bluestem house dish is the Tongue Pot, since floor 25 keeps a Kale and Turnip Pot; the bait of the
+  Fire Tank is Hopper Bait, since another floor keeps a Grasshopper Bait; the carpenter's rare book is The Creek
+  Rod, since floor 13 has a lodging named The Long Rod.
+- **Twelve moments**, not twenty-four, among them the wings of the rim and the five stones of Firstburn.

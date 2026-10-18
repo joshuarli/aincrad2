@@ -1,0 +1,227 @@
+pack "world"
+
+// Imported from content cards.
+// How the remedies, field tools and plain gear that floor 41 gained are made, and the
+// pages that put each recipe in the floor's book of its craft.
+
+recipe "honey-silk-burn-dressing" {
+    craft "tailoring"
+    station "loom"
+    tier "common"
+    makes "Honey-Silk Burn Dressing" qty=2
+    difficulty 420
+    minutes 50
+    ingredient-of "sweet" 1
+    fuel "fibre" 4
+    fuel "hide" 3
+    in-book "Hide and Wire"
+}
+
+recipe "tallow-and-plum-broth" {
+    craft "mixing"
+    station "kitchen"
+    tier "common"
+    makes "Tallow and Plum Broth" qty=2
+    difficulty 460
+    minutes 90
+    ingredient-of "red-meat" 1
+    ingredient-of "fruit" 1
+    fuel "bone" 2
+    in-book "Sumac and Plum"
+}
+
+recipe "coneflower-antidote" {
+    craft "mixing"
+    station "still"
+    tier "common"
+    makes "Coneflower Antidote" qty=2
+    difficulty 480
+    minutes 65
+    ingredient-of "greens" 1
+    ingredient-of "spice" 1
+    fuel "bone" 1
+    in-book "Sumac and Plum"
+}
+
+recipe "sumac-eye-tonic" {
+    craft "mixing"
+    station "kitchen"
+    tier "common"
+    makes "Sumac Eye Tonic" qty=2
+    difficulty 500
+    minutes 70
+    ingredient-of "spice" 1
+    ingredient-of "fruit" 1
+    fuel "bone" 1
+    in-book "Sumac and Plum"
+}
+
+recipe "wet-chip-smoke-pot" {
+    craft "mixing"
+    station "kitchen"
+    tier "common"
+    makes "Wet-Chip Smoke Pot" qty=2
+    difficulty 400
+    minutes 40
+    fuel "fibre" 6
+    part "pot" 1
+    in-book "Sumac and Plum"
+}
+
+recipe "tallow-brand-flask" {
+    craft "mixing"
+    station "kitchen"
+    tier "common"
+    makes "Tallow Brand Flask" qty=2
+    difficulty 440
+    minutes 45
+    fuel "bone" 3
+    part "pot" 1
+    in-book "Sumac and Plum"
+}
+
+recipe "make-brass-wired-beater" {
+    craft "carpentry"
+    station "bench"
+    tier "common"
+    makes "Brass-Wired Beater" qty=1
+    difficulty 460
+    minutes 110
+    fuel "wood" 560
+    fuel "bone" 160
+    part "grip" 1
+    in-book "Bur Oak and Hackberry"
+}
+
+recipe "make-flint-headed-lance" {
+    craft "carpentry"
+    station "bench"
+    tier "common"
+    makes "Flint-Headed Lance" qty=1
+    difficulty 460
+    minutes 110
+    fuel "wood" 649
+    fuel "hide" 107
+    part "haft" 1
+    part "grip" 1
+    in-book "Bur Oak and Hackberry"
+}
+
+recipe "make-bull-horn-maul" {
+    craft "carpentry"
+    station "bench"
+    tier "common"
+    makes "Bull-Horn Maul" qty=1
+    difficulty 460
+    minutes 110
+    fuel "wood" 649
+    fuel "hide" 107
+    part "haft" 1
+    part "grip" 1
+    in-book "Bur Oak and Hackberry"
+}
+
+recipe "make-flint-edged-hand-axe" {
+    craft "carpentry"
+    station "bench"
+    tier "common"
+    makes "Flint-Edged Hand-Axe" qty=1
+    difficulty 460
+    minutes 110
+    fuel "wood" 649
+    fuel "hide" 107
+    part "haft" 1
+    part "grip" 1
+    in-book "Bur Oak and Hackberry"
+}
+
+recipe "make-scrapers-knife" {
+    craft "carpentry"
+    station "bench"
+    tier "common"
+    makes "Scraper's Knife" qty=1
+    difficulty 460
+    minutes 110
+    fuel "wood" 560
+    fuel "bone" 160
+    part "grip" 1
+    in-book "Bur Oak and Hackberry"
+}
+
+recipe "make-hackberry-pole-staff" {
+    craft "carpentry"
+    station "bench"
+    tier "common"
+    makes "Hackberry Pole Staff" qty=1
+    difficulty 460
+    minutes 110
+    fuel "wood" 649
+    fuel "hide" 107
+    part "haft" 1
+    part "grip" 1
+    in-book "Bur Oak and Hackberry"
+}
+
+recipe "make-flint-whetted-sword" {
+    craft "carpentry"
+    station "bench"
+    tier "common"
+    makes "Flint-Whetted Sword" qty=1
+    difficulty 460
+    minutes 110
+    fuel "wood" 560
+    fuel "bone" 160
+    part "grip" 1
+    in-book "Bur Oak and Hackberry"
+}
+
+recipe "make-brain-tanned-bracers" {
+    craft "tailoring"
+    station "curing-rack"
+    tier "common"
+    makes "Brain-Tanned Bracers" qty=1
+    difficulty 460
+    minutes 110
+    fuel "hide" 740
+    fuel "fibre" 120
+    part "fittings" 1
+    in-book "Hide and Wire"
+}
+
+recipe "make-smoke-brown-leggings" {
+    craft "tailoring"
+    station "curing-rack"
+    tier "common"
+    makes "Smoke-Brown Leggings" qty=1
+    difficulty 460
+    minutes 110
+    fuel "hide" 740
+    fuel "fibre" 120
+    part "fittings" 1
+    in-book "Hide and Wire"
+}
+
+pages "Bur Oak and Hackberry" {
+    teaches "make-brass-wired-beater"
+    teaches "make-flint-headed-lance"
+    teaches "make-bull-horn-maul"
+    teaches "make-flint-edged-hand-axe"
+    teaches "make-scrapers-knife"
+    teaches "make-hackberry-pole-staff"
+    teaches "make-flint-whetted-sword"
+}
+
+pages "Hide and Wire" {
+    teaches "honey-silk-burn-dressing"
+    teaches "make-brain-tanned-bracers"
+    teaches "make-smoke-brown-leggings"
+}
+
+pages "Sumac and Plum" {
+    teaches "tallow-and-plum-broth"
+    teaches "coneflower-antidote"
+    teaches "sumac-eye-tonic"
+    teaches "wet-chip-smoke-pot"
+    teaches "tallow-brand-flask"
+}
+
