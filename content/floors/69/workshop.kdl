@@ -1,0 +1,260 @@
+world {
+    material "Relief Flake" {
+        stock "bone"
+        worth 140
+    }
+
+    material "Weigher's Pan Sand" {
+        stock "bone"
+        worth 142
+    }
+
+    material "Yellow Scorpion Husk" {
+        stock "hide"
+        worth 144
+    }
+
+    material "Banded Centipede Plate" {
+        stock "hide"
+        worth 146
+    }
+
+    material "Agama Skin" {
+        stock "hide"
+        worth 148
+    }
+
+    material "Plug Lizard Scale" {
+        stock "hide"
+        worth 150
+    }
+
+    material "Slope Worm Casing" {
+        stock "hide"
+        worth 152
+    }
+
+    material "Beetle Leg Spur" {
+        stock "bone"
+        worth 154
+    }
+
+    material "Well Bat Wing-Skin" {
+        stock "hide"
+        worth 156
+    }
+
+    material "Well Wasp Wing" {
+        stock "fibre"
+        worth 158
+    }
+
+    material "Carved Spear-Tip" {
+        stock "bone"
+        worth 236
+    }
+
+    material "Beam Pivot Pin" {
+        stock "metal"
+        worth 252
+    }
+
+    material "Centipede Leg-Hook" {
+        stock "bone"
+        worth 268
+    }
+
+    material "Beetle Mandible" {
+        stock "bone"
+        worth 284
+    }
+
+    material "Tail-Spine" {
+        stock "bone"
+        worth 300
+    }
+
+    material "Worm Tooth" {
+        stock "bone"
+        worth 316
+    }
+
+    item "Acacia Drover's Pole" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "staff"
+        attack 102
+        per-plus 4
+        max-plus 6
+        durability 358
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Bone Wedge Knife" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "knife"
+        attack 102
+        per-plus 4
+        max-plus 6
+        durability 352
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Gazelle Horn Bow" {
+        rarity "uncommon"
+        kind "weapon"
+        weapon-type "bow"
+        attack 106
+        per-plus 4
+        max-plus 9
+        durability 372
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Cutter's Wedge Maul" {
+        rarity "uncommon"
+        kind "weapon"
+        weapon-type "hammer"
+        attack 106
+        per-plus 4
+        max-plus 9
+        durability 372
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Salvage-Head Lance" {
+        rarity "uncommon"
+        kind "weapon"
+        weapon-type "spear"
+        attack 106
+        per-plus 4
+        max-plus 9
+        durability 372
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Quilted Row-Cloth Shirt" {
+        rarity "common"
+        kind "armor"
+        armor-slot "torso"
+        defense 22
+        durability 420
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Wound Dust Head-Cloth" {
+        rarity "common"
+        kind "armor"
+        armor-slot "head"
+        defense 12
+        durability 380
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Brine-Hardened Mitts" {
+        rarity "uncommon"
+        kind "armor"
+        armor-slot "arms"
+        defense 20
+        durability 410
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Centipede-Plate Cap" {
+        rarity "uncommon"
+        kind "armor"
+        armor-slot "head"
+        defense 20
+        durability 400
+        buy-price 0
+        sell-price 0
+    }
+
+}
+
+battle {
+    equipment "acacia-drover-s-pole" slot="main-hand" integrity=358 encumbrance=6 tags="able-to-parry" mirrors-item="Acacia Drover's Pole" {
+        weapon family="staff" power=31 channel="blunt" penetration=60 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=2
+    }
+
+    equipment "bone-wedge-knife" slot="main-hand" integrity=352 encumbrance=2 tags="able-to-parry" mirrors-item="Bone Wedge Knife" {
+        weapon family="knife" power=31 channel="pierce" penetration=170 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=4
+    }
+
+    equipment "gazelle-horn-bow" slot="main-hand" integrity=372 encumbrance=3 tags="able-to-parry" mirrors-item="Gazelle Horn Bow" {
+        weapon family="bow" power=32 channel="pierce" penetration=190 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=3
+    }
+
+    equipment "cutter-s-wedge-maul" slot="main-hand" integrity=372 encumbrance=6 tags="able-to-parry" mirrors-item="Cutter's Wedge Maul" {
+        weapon family="hammer" power=32 channel="blunt" penetration=120 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=0
+    }
+
+    equipment "salvage-head-lance" slot="main-hand" integrity=372 encumbrance=5 tags="able-to-parry" mirrors-item="Salvage-Head Lance" {
+        weapon family="spear" power=32 channel="pierce" penetration=150 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=1
+    }
+
+    equipment "quilted-row-cloth-shirt" slot="torso" integrity=420 encumbrance=6 mirrors-item="Quilted Row-Cloth Shirt" {
+        armor layer=1 {
+            covers "torso" 640
+            covers "arm" 300
+            protection "slash" 6
+            protection "pierce" 5
+            protection "blunt" 5
+        }
+    }
+
+    equipment "wound-dust-head-cloth" slot="head" integrity=380 encumbrance=3 mirrors-item="Wound Dust Head-Cloth" {
+        armor layer=1 {
+            covers "head" 800
+            protection "slash" 4
+            protection "pierce" 3
+            protection "blunt" 5
+        }
+    }
+
+    equipment "brine-hardened-mitts" slot="arms" integrity=410 encumbrance=4 mirrors-item="Brine-Hardened Mitts" {
+        armor layer=1 {
+            covers "arm" 780
+            protection "slash" 6
+            protection "pierce" 5
+            protection "blunt" 6
+        }
+    }
+
+    equipment "centipede-plate-cap" slot="head" integrity=400 encumbrance=4 mirrors-item="Centipede-Plate Cap" {
+        armor layer=2 {
+            covers "head" 820
+            protection "slash" 8
+            protection "pierce" 6
+            protection "blunt" 6
+            protection "fire" 1
+        }
+    }
+
+}
+
+text {
+    term "equipment" "acacia-drover-s-pole" "Acacia Drover's Pole"
+    term "equipment" "bone-wedge-knife" "Bone Wedge Knife"
+    term "equipment" "gazelle-horn-bow" "Gazelle Horn Bow"
+    term "equipment" "cutter-s-wedge-maul" "Cutter's Wedge Maul"
+    term "equipment" "salvage-head-lance" "Salvage-Head Lance"
+    term "equipment" "quilted-row-cloth-shirt" "Quilted Row-Cloth Shirt"
+    term "equipment" "wound-dust-head-cloth" "Wound Dust Head-Cloth"
+    term "equipment" "brine-hardened-mitts" "Brine-Hardened Mitts"
+    term "equipment" "centipede-plate-cap" "Centipede-Plate Cap"
+}

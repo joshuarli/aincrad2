@@ -1,0 +1,78 @@
+// Imported from content cards.
+// Well Wasp. A hornet of the date walls, with a nest of chewed frond in a hole in the wall of the well shaft; it came down the stair from the floor above and nested where the cool damp is. The wasps of the floor above sting the whole wall, and these have a hole and a ladder.
+
+world {
+    monster "Well Wasp" {
+        level 80
+        col-min 308500
+        col-max 311500
+        drop "Well Wasp Wing" chance=600 quantity=1
+    }
+}
+
+battle {
+    cue "well-wasp-amber-wings-in-the-shaft-mouth"
+    cue "well-wasp-sting-dropping-toward-the-hand"
+
+    // A hornet comes out of the hole at the bend of the shaft and drives its sting into the hand on the ladder, and the hand lets go.
+    ability "well-wasp-hand-sting" tags="melee heavy pointed natural" {
+        intent "damage" "single"
+        phases startup=18 resolve=2 recovery=34
+        cost stamina=12
+        selector "enemy"
+        effect "damage" scale=2400 accuracy=6 channel="pierce" {
+            on-hit {
+                effect "apply-status" "downed" ticks=80
+            }
+        }
+        telegraph at=0 cue="well-wasp-amber-wings-in-the-shaft-mouth" specificity=1
+        telegraph at=10 cue="well-wasp-sting-dropping-toward-the-hand" specificity=3
+        interrupt by="stagger"
+        cooldown 260
+    }
+
+    // A few hornets cross the shaft at the fighter's face with their stings out, rasping the air of the shaft and jabbing at what is nearest.
+    ability "well-wasp-frond-rasp" tags="melee skill pointed natural" {
+        intent "damage" "single"
+        phases startup=10 resolve=2 recovery=20
+        cost stamina=8
+        selector "enemy"
+        effect "damage" scale=1300 accuracy=6 channel="pierce" {
+            on-hit {
+                effect "apply-status" "poisoned" ticks=48
+            }
+        }
+        telegraph at=0 cue="well-wasp-amber-wings-in-the-shaft-mouth" specificity=1
+        interrupt by="stagger"
+        cooldown 140
+    }
+
+    equipment "well-wasp-sting" slot="jaws" natural=#true {
+        weapon family="hornet-sting" power=4 channel="pierce" penetration=90 hands=0
+        modifier stat="accuracy" kind="flat" amount=-44
+        grants "well-wasp-hand-sting"
+        grants "well-wasp-frond-rasp"
+    }
+
+    // A nest of chewed frond in a hole at the bend of the shaft is theirs. They go for the hands of a fighter on the ladder or the rope, and he lets go; a fighter on the stone stair is not their business, and they do not leave the shaft.
+    species "well-wasp" body="insect" doctrine="lurk" bulk=35 tags="insect ambusher" mirrors-monster="Well Wasp" {
+        attribute "might" 6
+        attribute "agility" 16
+        attribute "endurance" 7
+        attribute "perception" 15
+        attribute "experience" 20
+        attribute "will" 7
+        gauges "blood" "stamina" "shock" "poise"
+        natural "well-wasp-sting"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "well-wasp-amber-wings-in-the-shaft-mouth" "amber wings flickering at the mouth of the nest-hole"
+    term "cue" "well-wasp-sting-dropping-toward-the-hand" "the sting dropping toward a hand on the rope"
+    term "ability" "well-wasp-hand-sting" "hand sting"
+    term "ability" "well-wasp-frond-rasp" "frond rasp"
+    term "equipment" "well-wasp-sting" "sting"
+    term "species" "well-wasp" "well wasp" plural="well wasps"
+}

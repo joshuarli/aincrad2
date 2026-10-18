@@ -1,0 +1,287 @@
+pack "world"
+
+// Imported from content cards.
+
+// The straight pavement that runs from the Receiver's Arch along the foot of the Long Dune, gravel set so close and rubbed so smooth by the wind that it rings under a boot and keeps no print. The verges are thin with grey tussock where the hares sit, a well stands at each interval with a lamp-hook beside it, and halfway along the Reweigher's House stands back from the road with a figure in its door, so that travellers go wide.
+location "Receiver's Road" {
+    kind "field"
+    safe #false
+    level-min 80
+    level-max 81
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "Receiver's Road"
+}
+
+// The inland face of the wall above the Lower Fronts, where pilasters climb in pairs and hold pediments and every door has a framed figure on each side and a window over it, a second front stepped back above the first and a third above that. The wind has rounded the pilasters and taken the faces off the figures, and the rooms behind the doors run back as far as a family wanted, cool at noon, with roofs that something hangs from.
+location "Upper Fronts" {
+    kind "field"
+    safe #false
+    level-min 80
+    level-max 81
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "Upper Fronts"
+}
+
+// A white basin at the foot of the wall below the Cisterns, where their seep comes out of the rock, spreads in a skin and dries to a crust that cuts a bare foot and takes a boot to the ankle where it is thin. The salt is cut with iron saws in slabs the length of a forearm, a row of low rooms stands on soft ground at the edge, the red flakes lie thick under the wall, and the gazelle come to the margin of the crust at dusk.
+location "Saltmaster's Beds" {
+    kind "field"
+    safe #false
+    level-min 80
+    level-max 81
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "Saltmaster's Beds"
+}
+
+// The top of the wall, reached by a ledge and stair from the highest cistern: bright, hot in the long light and loud with wind, with the Conduit running down the face in steps from the roof over the north end, the cracks of the cliff ringed in polished stone, and the carved front of the outer face standing behind, whose middle door opens on the air. Nothing grows here but what clings to a crack and what the seep waters.
+location "Red Rim" {
+    kind "field"
+    safe #false
+    level-min 80
+    level-max 81
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "Red Rim"
+}
+
+// A ridge of red sand as long as the road and higher than the Fronts at the Head, gentle on the road side and steep on the other, with the Singing Slope along the middle of its far face, dry and loose and squeaking, so that the foot goes in to the shin and the sand complains. The Head is the end of it, where the dune climbs and lies across the mouth of the Warden's Gorge, and the first stair of the Treasury starts at its foot on the gorge side.
+location "Long Dune" {
+    kind "field"
+    safe #false
+    level-min 80
+    level-max 81
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "Long Dune"
+}
+
+// The top of the Treasury, a drifted court open to the roof's dark with the upper front standing at the end of it, taller than the door of any other front. The sand is ankle-deep over the whole of it, and in the middle lies one slab of firm stone, the stone the Caravan-Warden stood on to count the caravans in.
+location "Counting Court" {
+    kind "boss"
+    safe #false
+    level-min 81
+    level-max 81
+    inn-price 0
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+}
+
+// The room behind the lower front of the Treasury, a square hall with a ring of pillars cut from the rock and a floor drifted fine as flour. Four doors lead out of the back of it, and three are dry and warm to the hand while the fourth has a jamb that is cool and a little damp, for it breathes from the well.
+location "Receiving Hall" {
+    kind "labyrinth"
+    safe #false
+    level-min 80
+    level-max 81
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "Receiving Hall"
+}
+
+// A passage of cells with stone doors on pivots, sand packed against every door-foot, and a stair at the end of each row. There are three, and two have sharp-edged treads that nothing ever walked, while the third is worn into dishes.
+location "Strong Rooms" {
+    kind "labyrinth"
+    safe #false
+    level-min 80
+    level-max 81
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "Strong Rooms"
+}
+
+// A gallery climbing in a slant round the well shaft, which drops from the roof to the sink, its lip a stone curb with a rope groove in it. Where the slant breaks a ladder of notched teak hangs down the shaft wall with a hand-rope, and the shaft breathes a cool damp that smells of green stone and not of sand.
+location "Well Gallery" {
+    kind "labyrinth"
+    safe #false
+    level-min 80
+    level-max 81
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "Well Gallery"
+}
+
+edge "floor-69-route-0" {
+    from "Receiver's Road"
+    to "Weigher's Gate"
+    minutes 20
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-69-route-1" {
+    from "Receiver's Road"
+    to "Saltmaster's Beds"
+    minutes 30
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-69-route-2" {
+    from "Receiver's Road"
+    to "Well-Wardens' Stage"
+    minutes 40
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-69-route-3" {
+    from "Upper Fronts"
+    to "Weigher's Gate"
+    minutes 15
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-69-route-4" {
+    from "Red Rim"
+    to "Upper Fronts"
+    minutes 30
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-69-route-5" {
+    from "Saltmaster's Beds"
+    to "Weigher's Gate"
+    minutes 25
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-69-route-6" {
+    from "Long Dune"
+    to "Well-Wardens' Stage"
+    minutes 20
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-69-labyrinth-door" {
+    from "Long Dune"
+    to "Receiving Hall"
+    minutes 30
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-69-level-1-stair" {
+    from "Receiving Hall"
+    to "Strong Rooms"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+edge "floor-69-level-2-stair" {
+    from "Strong Rooms"
+    to "Well Gallery"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+edge "floor-69-level-3-stair" {
+    from "Counting Court"
+    to "Well Gallery"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+encounter-table "Receiver's Road" {
+    group "Tiger Beetle" count=1 weight=23
+    group "Tiger Beetle" count=2 weight=11
+    group "Yellow Scorpion" count=1 weight=20
+    group "Yellow Scorpion" count=2 weight=10
+    group "Weigher" count=1 weight=15
+    group "Front Agama" count=1 weight=13
+    group "Front Agama" count=2 weight=6
+}
+
+encounter-table "Upper Fronts" {
+    group "Relief Guardian" count=1 weight=30
+    group "Rock Centipede" count=1 weight=20
+    group "Rock Centipede" count=2 weight=10
+    group "Front Agama" count=1 weight=16
+    group "Front Agama" count=2 weight=8
+    group "Yellow Scorpion" count=1 weight=10
+    group "Yellow Scorpion" count=2 weight=5
+}
+
+encounter-table "Saltmaster's Beds" {
+    group "Yellow Scorpion" count=1 weight=20
+    group "Yellow Scorpion" count=2 weight=13
+    group "Yellow Scorpion" count=3 weight=6
+    group "Plug Lizard" count=1 weight=20
+    group "Plug Lizard" count=2 weight=10
+    group "Tiger Beetle" count=1 weight=20
+    group "Tiger Beetle" count=2 weight=10
+}
+
+encounter-table "Red Rim" {
+    group "Plug Lizard" count=1 weight=23
+    group "Plug Lizard" count=2 weight=11
+    group "Front Agama" count=1 weight=20
+    group "Front Agama" count=2 weight=10
+    group "Yellow Scorpion" count=1 weight=13
+    group "Yellow Scorpion" count=2 weight=6
+    group "Relief Guardian" count=1 weight=15
+}
+
+encounter-table "Long Dune" {
+    group "Slope Worm" count=1 weight=45
+    group "Tiger Beetle" count=1 weight=23
+    group "Tiger Beetle" count=2 weight=11
+    group "Yellow Scorpion" count=1 weight=13
+    group "Yellow Scorpion" count=2 weight=6
+}
+
+encounter-table "Receiving Hall" {
+    group "Yellow Scorpion" count=1 weight=20
+    group "Yellow Scorpion" count=2 weight=13
+    group "Yellow Scorpion" count=3 weight=6
+    group "Rock Centipede" count=1 weight=23
+    group "Rock Centipede" count=2 weight=11
+    group "Relief Guardian" count=1 weight=25
+}
+
+encounter-table "Strong Rooms" {
+    group "Rock Centipede" count=1 weight=26
+    group "Rock Centipede" count=2 weight=13
+    group "Relief Guardian" count=1 weight=30
+    group "Well Bat" count=1 weight=10
+    group "Well Bat" count=2 weight=6
+    group "Well Bat" count=3 weight=3
+    group "Yellow Scorpion" count=1 weight=6
+    group "Yellow Scorpion" count=2 weight=3
+}
+
+encounter-table "Well Gallery" {
+    group "Well Bat" count=1 weight=20
+    group "Well Bat" count=2 weight=13
+    group "Well Bat" count=3 weight=6
+    group "Well Wasp" count=2 weight=20
+    group "Well Wasp" count=3 weight=13
+    group "Well Wasp" count=4 weight=6
+    group "Rock Centipede" count=1 weight=13
+    group "Rock Centipede" count=2 weight=6
+}
+

@@ -1,0 +1,90 @@
+// Imported from content cards.
+// Rock Centipede. A centipede banded red and black, as long as a man, that lives in the roofs of the rock-cut rooms and hangs there by its hind legs. It has no hold but the man it drops on, and it is up his body to the throat in a count.
+
+world {
+    monster "Rock Centipede" {
+        level 81
+        col-min 314000
+        col-max 321000
+        drop "Banded Centipede Plate" chance=600 quantity=1
+        drop "Centipede Leg-Hook" chance=200 quantity=1
+    }
+}
+
+battle {
+    cue "rock-centipede-dry-rattle-on-the-roof"
+    cue "rock-centipede-legs-gathering-to-drop"
+    cue "rock-centipede-body-on-the-shoulders"
+
+    // It drops across a fighter's shoulders, runs up his body in a count and bites at the throat, and holds on while it works, so that the fighter has little breath to strike with.
+    ability "rock-centipede-throat-run" tags="melee heavy pointed natural" {
+        intent "damage" "single"
+        phases startup=26 resolve=3 recovery=40
+        cost stamina=16
+        selector "enemy"
+        effect "damage" scale=2700 accuracy=4 channel="pierce" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=180
+                effect "drain" gauge="stamina" amount=14
+            }
+        }
+        telegraph at=0 cue="rock-centipede-dry-rattle-on-the-roof" specificity=1
+        telegraph at=14 cue="rock-centipede-legs-gathering-to-drop" specificity=2
+        telegraph at=22 cue="rock-centipede-body-on-the-shoulders" specificity=3
+        interrupt by="stagger"
+        cooldown 320
+    }
+
+    // The centipede lets go of the roof by the hind legs and falls the length of its body on the nearest fighter, biting as it lands.
+    ability "rock-centipede-roof-drop" tags="melee skill pointed natural" {
+        intent "damage" "single"
+        phases startup=12 resolve=2 recovery=24
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=1500 accuracy=4 channel="pierce"
+        telegraph at=0 cue="rock-centipede-dry-rattle-on-the-roof" specificity=1
+        interrupt by="stagger"
+        cooldown 160
+    }
+
+    equipment "rock-centipede-jaws" slot="jaws" natural=#true {
+        weapon family="centipede-jaws" power=6 channel="pierce" penetration=120 hands=0
+        modifier stat="accuracy" kind="flat" amount=-46
+        grants "rock-centipede-throat-run"
+        grants "rock-centipede-roof-drop"
+    }
+
+    equipment "rock-centipede-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 2
+            protection "pierce" 2
+            protection "blunt" 1
+        }
+    }
+
+    // A dry rattle of legs on a roof comes before it drops. A fighter in a high collar is the one it cannot get at; the rest bleed from the bite at the throat, and while it is on him the fighter has little breath left to strike with. The forcipule, if the head is broken, comes away whole.
+    species "rock-centipede" body="insect" doctrine="lurk" bulk=230 tags="insect ambusher" mirrors-monster="Rock Centipede" {
+        attribute "might" 14
+        attribute "agility" 17
+        attribute "endurance" 12
+        attribute "perception" 15
+        attribute "experience" 20
+        attribute "will" 10
+        gauges "blood" "stamina" "shock" "poise"
+        natural "rock-centipede-jaws"
+        natural "rock-centipede-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "rock-centipede-dry-rattle-on-the-roof" "a dry rattle of legs on the roof overhead"
+    term "cue" "rock-centipede-legs-gathering-to-drop" "the long body gathering its legs to drop"
+    term "cue" "rock-centipede-body-on-the-shoulders" "the banded body landing across a fighter's shoulders"
+    term "ability" "rock-centipede-throat-run" "throat run"
+    term "ability" "rock-centipede-roof-drop" "roof drop"
+    term "equipment" "rock-centipede-jaws" "jaws"
+    term "species" "rock-centipede" "rock centipede" plural="rock centipedes"
+}

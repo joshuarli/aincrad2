@@ -1,0 +1,81 @@
+pack "world"
+
+dwelling "The Standards Loft" {
+    location "Weigher's Gate"
+    rung "let-room"
+    rent-weekly 237900
+    beds 2
+    comfort 2
+    feature "bench"
+    furnish-slots 3
+    describe "A loft built over the back of the Standards Room, with a ladder through the floor to the racks where the weights lie in the wall, one to a load: a skin, a man's burden, a beast's. The stair from the floor below comes up beside the ladder, and the bed is warm from the hearth of the room beneath."
+    drawback "The top steps of the stair are swept every morning before it is light, and the lodger lies and listens to the broom carry the red sand down the flights."
+}
+
+dwelling "The Window-Lamp Room" {
+    location "Weigher's Gate"
+    rung "let-room"
+    rent-weekly 321000
+    beds 2
+    comfort 3
+    feature "view"
+    furnish-slots 4
+    describe "A room behind a cut front of the Lower Fronts, with one window over the door looking down the pavement to the Receiver's Arch and a lamp-shelf in the sill. It is cool at noon, as the rooms are that go back into the rock, and the lamp is the household's own and is lit at dusk for the caravans."
+    drawback "The lamp must be lit at dusk and trimmed at midnight, and the lodger who forgets it is spoken to on the stair by the people of the next front."
+}
+
+dwelling "The Mallet Front House" {
+    location "Weigher's Gate"
+    rung "lease"
+    rent-weekly 1616700
+    beds 4
+    comfort 3
+    feature "kitchen"
+    feature "bench"
+    feature "cellar"
+    feature "garden"
+    furnish-slots 6
+    describe "A whole carved front, with its door, its window and two rooms behind, and a kitchen cut back into the rock at the end. The mortar plug and the acacia shutter in its sill-opening are knocked out once a year with the mallet that hangs on a peg inside the door, and a terrace of beds under the Cisterns goes with it."
+    drawback "The household of the front is bound to the great week, and the lease runs on the understanding that the sill is a stall on that day and not a window."
+}
+
+dwelling "The Trough Stair House" {
+    location "Weigher's Gate"
+    rung "deed"
+    price 144235000
+    beds 5
+    comfort 5
+    feature "kitchen"
+    feature "cellar"
+    feature "bench"
+    feature "view"
+    feature "garden"
+    furnish-slots 8
+    describe "A house of three rooms at the foot of the Trough Stair, with its back in the rock and a long terrace cut in front of it and watered from the lowest cistern, so that the kitchen window looks down on beds of green and the roofs of the Lower Fronts below. A cellar goes back under the first landing, as cold as the Trough Hall above."
+    drawback "The Trough Stair passes the kitchen door, and every beast that is led up to the Trough Hall to drink goes by the house, its bell sounding on the steps."
+}
+
+dwelling "The Bowl-Walker's Room" {
+    location "Well-Wardens' Stage"
+    rung "let-room"
+    rent-weekly 204600
+    beds 1
+    comfort 2
+    furnish-slots 3
+    describe "A small room at the end of the row of houses, built of red stone dressed with the Fronts' chisel marks, with a pallet and a peg for the shoes. The bowl-walker of the day sleeps in it the night before the walk, and keeps his sandals on the sill."
+    drawback "The bowl-walker wakes at first light to go up the road, and a lodger who sleeps in the bed has the door knocked and a hand put in for the sandals."
+}
+
+dwelling "The Herd-Keepers' House" {
+    location "Well-Wardens' Stage"
+    rung "lease"
+    rent-weekly 1376500
+    beds 4
+    comfort 3
+    feature "kitchen"
+    feature "bench"
+    feature "cellar"
+    furnish-slots 6
+    describe "The house of the household that keeps the herd of burden camels that the Stage and the Gate share, built against the foot of the dune on its silent side, with a kitchen over a stone hearth and a cellar for the skins of soured milk. The bench in the yard is where the saddles are mended."
+    drawback "The camels are brought in at dusk and the house is wakeful with them, and the milking is done in the dark before the first walk."
+}
