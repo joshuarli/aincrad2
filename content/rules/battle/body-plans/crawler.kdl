@@ -1,0 +1,28 @@
+pack "battle"
+
+// Imported from content cards.
+
+// A wingless six-legged insect of a crowd: a head with jaws, a thorax, an abdomen that is a part of its own and a left and a right set of legs. The jaws ride the head, so a head struck off takes the bite with it; the legs share the footing.
+body-plan "crawler" engage=2 {
+    part "thorax" weight=30 integrity=60 tags="vital torso" vital-share=1000 {
+        capacity "breath" 1000
+        slot "natural"
+        slot "hide"
+    }
+    part "head" source=0 parent="thorax" weight=12 integrity=36 tags="vital head sense" severable=#true vital-share=1500 {
+        capacity "vision" 1000
+        slot "jaws"
+    }
+    part "abdomen" parent="thorax" weight=24 integrity=50 tags="vital tail" severable=#true vital-share=800 {
+        slot "tail"
+    }
+    part "left-legs" parent="thorax" weight=14 integrity=30 tags="limb leg" severable=#true vital-share=300 side="left" {
+        capacity "mobility" 500
+        capacity "balance" 500
+        slot "claws"
+    }
+    part "right-legs" parent="thorax" weight=14 integrity=30 tags="limb leg" severable=#true vital-share=300 side="right" {
+        capacity "mobility" 500
+        capacity "balance" 500
+    }
+}

@@ -1,0 +1,35 @@
+// Imported from content cards.
+// The crowd bites, a weapon creatures are born with: its techniques, how they look coming, and the words for them.
+
+battle {
+    // A mouthful in a hundred mouths: each bite is a nip too small to feel by itself, and the count of them is the harm.
+    family "crowd-bites" {
+        ability "crowd-nip"
+    }
+
+    // One small bite among many, taken at whoever is already being bitten, so that each fighter it lands on is a little more beset than he was.
+    ability "crowd-nip" tags="melee basic pointed natural" {
+        intent "damage" "single"
+        phases startup=7 resolve=1 recovery=11
+        cost stamina=4
+        overdraw
+        selector "enemy"
+        effect "damage" scale=700 accuracy=3 channel="pierce" {
+            on-hit {
+                effect "apply-status" "beset" ticks=120
+            }
+        }
+    }
+}
+
+text {
+    term "family" "crowd-bites" "crowd bites"
+    term "ability" "crowd-nip" "nip from the crowd"
+    verbs "crowd-bites" family="crowd-bites" {
+        tier 0 "pricked" "grazed"
+        tier 1 "nipped" "worried" "bit at"
+        tier 2 "nipped" "worried" "bit at"
+        tier 3 "nipped" "worried" "bit at"
+        finisher "ran through" "felled"
+    }
+}

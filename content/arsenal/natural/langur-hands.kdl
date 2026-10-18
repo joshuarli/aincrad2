@@ -1,0 +1,42 @@
+// Imported from content cards.
+// The langur hands, a weapon creatures are born with: its techniques, how they look coming, and the words for them.
+
+battle {
+    // Long-fingered hands that grip a pole as readily as a fighter: a grab and a cuff, and then the hands are somewhere else.
+    family "langur-hands" {
+        ability "langur-cuff"
+        ability "langur-hands-break-off"
+    }
+
+    // A hand fastened on a sleeve or a strap and the other brought round open against the side of the head.
+    ability "langur-cuff" tags="melee basic blunt natural" {
+        intent "damage" "single"
+        phases startup=9 resolve=2 recovery=16
+        cost stamina=6
+        overdraw
+        selector "enemy"
+        effect "damage" scale=1000 accuracy=2 channel="blunt"
+    }
+
+    // The langur lets go and swings out along the nearest pole, wire or branch, and hangs there out of reach until it chooses to come again.
+    ability "langur-hands-break-off" tags="melee utility blunt natural" {
+        intent "defense"
+        phases startup=3 resolve=1 recovery=12
+        cost stamina=4
+        effect "apply-status" "dodging" ticks=60 who="actor"
+        cooldown 90
+    }
+}
+
+text {
+    term "family" "langur-hands" "langur hands"
+    term "ability" "langur-cuff" "grab and cuff"
+    term "ability" "langur-hands-break-off" "swing clear along the pole"
+    verbs "langur-hands" family="langur-hands" {
+        tier 0 "clipped" "glanced off"
+        tier 1 "cuffed" "caught and struck" "clouted"
+        tier 2 "cuffed" "caught and struck" "clouted"
+        tier 3 "cuffed" "caught and struck" "clouted"
+        finisher "struck down" "felled"
+    }
+}

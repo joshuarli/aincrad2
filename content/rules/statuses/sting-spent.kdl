@@ -1,0 +1,17 @@
+// Imported from content cards.
+// A state a pack of cards brought: spent with the sting left behind.
+
+battle {
+    status "sting-spent" tags="spent" {
+        duration 120
+        modifier stat="evasion" kind="permille" amount=-300 category="spent"
+        modifier stat="rate" kind="permille" amount=-200 category="spent"
+        every 20 {
+            effect "damage" power=8 channel="blunt" unavoidable=#true
+        }
+    }
+}
+
+text {
+    term "status" "sting-spent" "spent with the sting left behind"
+}

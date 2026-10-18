@@ -1,0 +1,63 @@
+// Imported from content cards.
+// The barb, a weapon creatures are born with: its techniques, how they look coming, and the words for them.
+
+battle {
+    cue "stinger-drawn-forward"
+    cue "abdomen-curled-under"
+    cue "barb-set-to-the-skin"
+
+    // A sting with a barbed shaft that stays in the wound when its owner pulls away: the poison goes on working in whoever was stung, and the one that stung is spent by it.
+    family "barb" {
+        ability "barb-jab"
+        ability "barbed-sting"
+    }
+
+    // The sting driven in and drawn out again before it can catch: a small hurt and nothing left behind.
+    ability "barb-jab" tags="melee basic pointed natural" {
+        intent "damage" "single"
+        phases startup=8 resolve=1 recovery=14
+        cost stamina=5
+        overdraw
+        selector "enemy"
+        effect "damage" scale=900 accuracy=4 channel="pierce"
+    }
+
+    // The whole body behind the sting and the barbs set, so that it cannot be drawn out again without tearing the one that carries it.
+    ability "barbed-sting" tags="melee heavy pointed natural" {
+        intent "damage" "single"
+        phases startup=16 resolve=1 recovery=22
+        cost stamina=12
+        selector "enemy"
+        effect "damage" scale=1500 accuracy=4 channel="pierce" {
+            on-hit {
+                effect "apply-status" "poisoned" ticks=360
+            }
+        }
+        effect "apply-status" "sting-spent" ticks=120 who="actor"
+        telegraph at=0 cue="stinger-drawn-forward" specificity=1
+        telegraph at=8 cue="abdomen-curled-under" specificity=2
+        telegraph at=13 cue="barb-set-to-the-skin" specificity=3
+        cooldown 120
+    }
+}
+
+text {
+    term "family" "barb" "barb"
+    term "ability" "barb-jab" "short jab of the sting"
+    term "ability" "barbed-sting" "sting driven home and left"
+    term "cue" "stinger-drawn-forward" "the stinger drawn forward"
+    term "cue" "abdomen-curled-under" "the abdomen curled under the body"
+    term "cue" "barb-set-to-the-skin" "the barb set against the skin"
+    verbs "barb" family="barb" {
+        tier 0 "pricked" "grazed"
+        tier 1 "jabbed" "pricked" "stung"
+        tier 2 "jabbed" "pricked" "stung"
+        tier 3 "set the barb in" "left the sting in" "drove the sting into"
+        finisher "ran through" "felled"
+    }
+    verbs "barbed-sting" ability="barbed-sting" {
+        tier 1 "set the barb in" "left the sting in" "drove the sting into"
+        tier 2 "set the barb in" "left the sting in" "drove the sting into"
+        tier 3 "set the barb in" "left the sting in" "drove the sting into"
+    }
+}

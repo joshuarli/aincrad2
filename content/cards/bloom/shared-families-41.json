@@ -1,0 +1,7 @@
+{
+  "part": "shared",
+  "cards": [
+    {"card": "weapon-type", "id": "crowd-bites", "name": "crowd bites", "plural": "crowd bites", "hands": 1, "reach": "short", "channels": ["pierce"], "identity": "A mouthful in a hundred mouths: each bite is a nip too small to feel by itself, and the count of them is the harm.", "basic_move": "crowd-nip", "moves": ["crowd-nip"], "first_floor": 41},
+    {"card": "move", "id": "crowd-nip", "name": "nip from the crowd", "known_as": null, "user": "crowd-bites", "kind": "basic", "channel": "pierce", "damage": 700, "accuracy": 3, "startup": 7, "active": 1, "recovery": 11, "stamina": 4, "cooldown": 0, "aimable": false, "area": false, "min_proficiency": 0, "interruptible": false, "effects": [{"effect": "apply-status", "status": "beset", "ticks": 120, "on_self": false, "chance": 1000}], "tells": [], "lookalike_of": null, "verbs": ["nipped", "worried", "bit at"], "description": "One small bite among many, taken at whoever is already being bitten, so that each fighter it lands on is a little more beset than he was."}
+  ]
+}
