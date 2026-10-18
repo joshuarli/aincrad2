@@ -1,0 +1,6 @@
+{
+  "part": "shared",
+  "cards": [
+    {"card": "body-plan", "id": "runner", "name": "runner", "notes": "A flightless bird: a body, a long neck, a head that carries the beak and two heavy legs, and no wings at all. The legs are the movement and the balance, so a leg struck off ends the run; the beak rides the head, so a head struck off takes the beak with it. The importer mounts a natural weapon on the head unless its type is claw, horn, tail, sting, tusk, lash or slam, so a kick rides the head (or the body, when the beak has the head) and not the legs.", "parts": [{"id": "body", "parent": null, "weight": 38, "integrity": 100, "tags": ["vital", "torso"], "vital_share": 1000, "severable": false}, {"id": "neck", "parent": "body", "weight": 8, "integrity": 50, "tags": ["vital", "limb"], "vital_share": 800, "severable": false}, {"id": "head", "parent": "neck", "weight": 8, "integrity": 40, "tags": ["vital", "head", "sense"], "vital_share": 1500, "severable": true}, {"id": "left-leg", "parent": "body", "weight": 18, "integrity": 80, "tags": ["limb", "leg"], "vital_share": 450, "severable": true}, {"id": "right-leg", "parent": "body", "weight": 18, "integrity": 80, "tags": ["limb", "leg"], "vital_share": 450, "severable": true}]}
+  ]
+}

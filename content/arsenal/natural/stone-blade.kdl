@@ -1,0 +1,31 @@
+// Imported from content cards.
+// The stone blade, a weapon creatures are born with: its techniques, how they look coming, and the words for them.
+
+battle {
+    // A sword cut from the same white stone as the figure that holds it: it has an edge of a kind, and a stroke from it is a falling weight more than a cut.
+    family "stone-blade" {
+        ability "stone-sword-cut"
+    }
+
+    // The carved arm swings the stone blade down in one even stroke, never faster or slower than the last.
+    ability "stone-sword-cut" tags="melee basic edged natural" {
+        intent "damage" "single"
+        phases startup=13 resolve=2 recovery=22
+        cost stamina=8
+        overdraw
+        selector "enemy"
+        effect "damage" scale=1150 channel="slash"
+    }
+}
+
+text {
+    term "family" "stone-blade" "stone blade"
+    term "ability" "stone-sword-cut" "cut of the stone sword"
+    verbs "stone-blade" family="stone-blade" {
+        tier 0 "nicked" "grazed" "scored"
+        tier 1 "cut" "struck with the stone sword" "brought the stone edge down on"
+        tier 2 "cut" "struck with the stone sword" "brought the stone edge down on"
+        tier 3 "cut" "struck with the stone sword" "brought the stone edge down on"
+        finisher "cut down" "felled"
+    }
+}

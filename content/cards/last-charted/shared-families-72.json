@@ -1,0 +1,7 @@
+{
+  "part": "shared",
+  "cards": [
+    {"card": "weapon-type", "id": "smith-hammer", "name": "smith hammer", "plural": "smith hammers", "hands": 1, "reach": "short", "channels": ["blunt"], "identity": "The long hammer of a smelter, made to knock a bloom out of a furnace: it comes round slowly and lands flat, and it does not care what it lands on.", "basic_move": "long-hammer-blow", "moves": ["long-hammer-blow"], "first_floor": 72},
+    {"card": "move", "id": "long-hammer-blow", "name": "swing of the long hammer", "known_as": null, "user": "smith-hammer", "kind": "basic", "channel": "blunt", "damage": 1250, "accuracy": -3, "startup": 14, "active": 2, "recovery": 24, "stamina": 9, "cooldown": 0, "aimable": false, "area": false, "min_proficiency": 0, "interruptible": false, "effects": [], "tells": [], "lookalike_of": null, "verbs": ["swung the hammer at", "hammered", "brought the hammer down on"], "description": "The long head carried up over the shoulder and let fall on whatever is under it: slow, and heavy for the want of any more skill than weight."}
+  ]
+}
