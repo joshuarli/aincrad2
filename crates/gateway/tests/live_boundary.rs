@@ -237,15 +237,22 @@ fn two_profiles_restart_without_duplicate_effects() {
     let alice_actor = serde_json::from_value(json!(0)).unwrap();
     let bob_actor = serde_json::from_value(json!(1)).unwrap();
     let alice_generation = writer.claim_profile("alice", alice_actor).unwrap();
-    writer.claim_profile("bob", bob_actor).unwrap();
-    let setup_opportunity = writer
+    let bob_generation = writer.claim_profile("bob", bob_actor).unwrap();
+    let setup_alice_opportunity = writer
         .opportunities("alice", alice_actor, alice_generation)
         .unwrap()
         .into_iter()
         .next()
         .expect("Alice has an open setup opportunity");
-    let cutoff_millis = u64::from(setup_opportunity.cutoff.minute.0) * 60_000
-        + u64::from(setup_opportunity.cutoff.subminute_millis);
+    let setup_bob_opportunity = writer
+        .opportunities("bob", bob_actor, bob_generation)
+        .unwrap()
+        .into_iter()
+        .next()
+        .expect("Bob has an open setup opportunity");
+    let alice_cutoff_millis = instant_millis(&serde_json::to_value(setup_alice_opportunity.cutoff).unwrap());
+    let bob_cutoff_millis = instant_millis(&serde_json::to_value(setup_bob_opportunity.cutoff).unwrap());
+    let cutoff_millis = alice_cutoff_millis.min(bob_cutoff_millis);
     let prepared_horizon_millis = cutoff_millis.checked_sub(5_000).expect("opportunity has a five-second setup margin");
     let prepared_horizon = serde_json::from_value(json!({
         "minute": prepared_horizon_millis / 60_000,
@@ -286,13 +293,13 @@ fn two_profiles_restart_without_duplicate_effects() {
         &format!("{alice_path}/opportunities"),
     );
     assert_eq!(opportunity_status, 200);
-    let (opportunity, opened, cutoff) = first_opportunity(opportunity_response, alice.actor.0);
+    let (opportunity, opened, _) = first_opportunity(opportunity_response, alice.actor.0);
     let (bob_opportunity_status, bob_opportunity_response) = get_json(
         first_gateway.address,
         &format!("{bob_path}/opportunities"),
     );
     assert_eq!(bob_opportunity_status, 200);
-    let (bob_opportunity, bob_opened, _) = first_opportunity(bob_opportunity_response, bob.actor.0);
+    let (bob_opportunity, bob_opened, bob_cutoff) = first_opportunity(bob_opportunity_response, bob.actor.0);
 
     let command_path = format!("{alice_path}/commands");
     let request_id = "restart-idempotency-key";
@@ -311,6 +318,22 @@ fn two_profiles_restart_without_duplicate_effects() {
     }))
     .unwrap();
     let command_body = serde_json::to_vec(&command).unwrap();
+    let actor_field = format!("\"actor\":{},", alice.actor.0);
+    let duplicate_actor_field = format!("\"actor\":{},\"actor\":{},", alice.actor.0, bob.actor.0);
+    let duplicate_body = String::from_utf8(command_body.clone())
+        .unwrap()
+        .replacen(&actor_field, &duplicate_actor_field, 1);
+    assert_ne!(duplicate_body.as_bytes(), command_body);
+    assert_error(
+        post_json(
+            first_gateway.address,
+            &command_path,
+            "duplicate-field-key",
+            duplicate_body.as_bytes(),
+        ),
+        400,
+        BridgeErrorCategory::InvalidInput,
+    );
     let (first_status, first_command_response) = post_json(
         first_gateway.address,
         &command_path,
@@ -330,7 +353,7 @@ fn two_profiles_restart_without_duplicate_effects() {
             "actor": bob.actor.0,
             "generation": bob.generation,
             "not_before": bob_opened,
-            "expires": null,
+            "expires": bob_cutoff,
             "intent": {"act": {
                 "opportunity": bob_opportunity,
                 "turn": {"acts": [], "action": {"wait": {"minutes": 1}}}
@@ -385,8 +408,6 @@ fn two_profiles_restart_without_duplicate_effects() {
         .get(0);
     assert_eq!(bob_order_count, 1, "Bob's applied action owns one causal order");
 
-    let cutoff_millis = cutoff["minute"].as_u64().unwrap() * 60_000
-        + cutoff["subminute_millis"].as_u64().unwrap();
     let until_cutoff = Duration::from_millis(cutoff_millis.saturating_sub(prepared_horizon_millis));
     let receipt_deadline = until_cutoff.saturating_sub(pace_started.elapsed()) + Duration::from_secs(5);
     let applied_receipt = wait_for_receipt_state(
@@ -731,6 +752,11 @@ fn first_opportunity(response: HttpEnvelope, actor: u32) -> (u32, Value, Value) 
         HttpResult::Ok(payload) => panic!("expected opportunities payload, got {payload:?}"),
         HttpResult::Err(error) => panic!("opportunities request failed: {:?}: {}", error.category, error.message),
     }
+}
+
+fn instant_millis(value: &Value) -> u64 {
+    value["minute"].as_u64().unwrap() * 60_000
+        + value["subminute_millis"].as_u64().unwrap()
 }
 
 fn assert_error(

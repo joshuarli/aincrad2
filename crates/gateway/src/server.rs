@@ -394,6 +394,9 @@ async fn dispatch(
             let bytes = body.ok_or_else(|| {
                 GatewayError::with_detail(BridgeErrorCategory::InvalidInput, "command body is required")
             })?;
+            let _: crate::GatewayCommand = serde_json::from_slice(&bytes).map_err(|error| {
+                GatewayError::with_source(BridgeErrorCategory::InvalidInput, error)
+            })?;
             let gateway_command: RawGatewayCommand = serde_json::from_slice(&bytes).map_err(|error| {
                 GatewayError::with_source(BridgeErrorCategory::InvalidInput, error)
             })?;
