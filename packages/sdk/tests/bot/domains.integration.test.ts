@@ -27,74 +27,77 @@ const fixtureBinary = Bun.env.A2_DOMAIN_FIXTURE_BIN
 if (worldlab === undefined || release === undefined || fixtureBinary === undefined) {
   test.skip("Rust-backed SDK domain decisions replay through the offline harness", () => {});
 } else {
-  test("subjective helpers produce replayable, actor-correlated outcomes across game domains", { timeout: 180_000 }, async () => {
-    const root = resolve(import.meta.dir, "../../../../");
-    const scratch = join(root, ".work/tmp/sdk-server");
-    await mkdir(scratch, { recursive: true });
-    const directory = await mkdtemp(join(scratch, "sdk-domains-"));
-    const fixtureDirectory = join(directory, "fixtures");
-    await mkdir(fixtureDirectory);
-    await emitFixtures(fixtureBinary, release, fixtureDirectory);
-    const checkpoint = join(fixtureDirectory, "sdk-domains.checkpoint");
+  for (const domain of ["knowledge", "navigation", "survival", "social", "economy", "crafting", "raid"] as const) {
+    test(`${domain} helper produces an actor-visible effect and replayable completion`, { timeout: 90_000 }, async () => {
+      const root = resolve(import.meta.dir, "../../../../");
+      const scratch = join(root, ".work/tmp/sdk-server");
+      await mkdir(scratch, { recursive: true });
+      const directory = await mkdtemp(join(scratch, `sdk-${domain}-`));
 
-    try {
-      for (const domain of ["knowledge", "navigation", "survival", "social", "economy", "crafting", "raid"] as const) {
+      try {
+        const fixtureDirectory = join(directory, "fixtures");
+        await mkdir(fixtureDirectory);
+        await emitFixtures(fixtureBinary, release, fixtureDirectory);
         const archive = join(directory, `${domain}.archive`);
         const transport = new OfflineTransport({
           worldlab,
           release,
-          checkpoint,
+          checkpoint: join(fixtureDirectory, "sdk-domains.checkpoint"),
           archive,
           actor: 0,
           profile: `sdk-${domain}`,
         });
         try {
-          const start = await transport.currentInstant();
-          const decisions: Array<BotResult<Turn, unknown>> = [];
-          const result = await runCharacter({
-            sdk: new RawSdk({ transport, profile: `sdk-${domain}` }),
-            maxSteps: 1,
-            expiresAt: addMinutes(start, 2_880),
-            createRequestId: () => `sdk-${domain}-decision`,
-            decide: ({ observation }) => {
-              const decision = chooseDomainAction(domain, observation);
-              decisions.push(decision);
-              if (decision.status === "refused") throw new Error(`${domain} helper refused: ${decision.failure.kind}`);
-              return decision.value;
+          const sdk = new RawSdk({ transport, profile: `sdk-${domain}` });
+          const before = await sdk.observe();
+          const decision = chooseDomainAction(domain, before.observation);
+          expect(decision.status).toBe("ready");
+          if (decision.status !== "ready") throw new Error(`${domain} helper refused: ${decision.failure.kind}`);
+          const opportunity = before.opportunities.find((candidate) =>
+            candidate.actor === before.identity.actor && candidate.generation === before.identity.generation,
+          );
+          if (opportunity === undefined) throw new Error(`${domain} fixture has no coherent actor opportunity`);
+          const requestId = `sdk-${domain}-decision`;
+          await sdk.submitTurn({
+            requestId,
+            command: {
+              actor: before.identity.actor,
+              generation: before.identity.generation,
+              not_before: opportunity.opened,
+              expires: null,
+              intent: { act: { opportunity: opportunity.id, turn: decision.value } },
             },
-            clock: advancingClock(transport),
           });
-
-          expect(result.status).toBe("max-steps");
-          expect(result.steps).toHaveLength(1);
-          expect(decisions).toHaveLength(1);
-          expect(decisions[0]?.status).toBe("ready");
-          const decision = decisions[0];
-          if (decision === undefined || decision.status !== "ready") throw new Error(`${domain} helper did not produce a ready decision`);
-          const step = result.steps[0]!;
-          expect(step.receipt.state).toBe("applied");
-          const normalizedOrder = step.receipt.normalized_order;
+          const completion = await completeOfflineAction(sdk, transport, requestId, decision.value, before.observation);
+          expect(completion.receipt.state).toBe("applied");
+          const normalizedOrder = completion.receipt.normalized_order;
           if (normalizedOrder == null) throw new Error(`${domain} applied receipt has no normalized order`);
-          if (step.completion.status === "completed") {
+          if (completion.status === "completed") {
             const expectedAction = decision.value.action;
-            if (typeof expectedAction === "string") expect(step.completion.evidence.action).toBe(expectedAction);
-            else expect(step.completion.evidence.action).toMatchObject(expectedAction);
-          } else if (step.completion.status === "immediate") {
-            expect(step.completion.report.act_failures).toEqual([]);
-          } else {
-            throw new Error(`${domain} helper ended as ${step.completion.status}`);
+            if (typeof expectedAction === "string") expect(completion.evidence.action).toBe(expectedAction);
+            else expect(completion.evidence.action).toMatchObject(expectedAction);
+            if (!("completed" in completion.event.outcome)) throw new Error(`${domain} event is not completed`);
+            expect(completion.event.outcome.completed.report.action_failure ?? null).toBeNull();
+            expect(completion.event.outcome.completed.report.act_failures).toEqual([]);
+          } else if (completion.status === "immediate") {
+            expect(completion.report.action_failure ?? null).toBeNull();
+            expect(completion.report.act_failures).toEqual([]);
           }
-          expect(Number(step.completion.event.actor)).toBe(0);
-          expect(step.completion.event.normalized_order).toBe(normalizedOrder);
+          expect(Number(completion.event.actor)).toBe(0);
+          expect(completion.event.normalized_order).toBe(normalizedOrder);
+          const after = domain === "social"
+            ? await waitForPartyMembership(sdk, transport, before.observation.self.id)
+            : (await sdk.observe()).observation;
+          expectDomainEffect(domain, before.observation, after, decision.value, completion);
         } finally {
           await transport.close();
         }
         await verifyArchive(worldlab, archive);
+      } finally {
+        await rm(directory, { recursive: true, force: true });
       }
-    } finally {
-      await rm(directory, { recursive: true, force: true });
-    }
-  });
+    });
+  }
 
   test("paired hidden beliefs preserve decisions and completion across pre-action reconnects", { timeout: 90_000 }, async () => {
     const root = resolve(import.meta.dir, "../../../../");
@@ -193,6 +196,139 @@ if (worldlab === undefined || release === undefined || fixtureBinary === undefin
       await rm(directory, { recursive: true, force: true });
     }
   });
+}
+
+async function completeOfflineAction(
+  sdk: RawSdk,
+  transport: OfflineTransport,
+  requestId: string,
+  turn: Turn,
+  observation: Observation,
+): Promise<Extract<Awaited<ReturnType<RawSdk["completed"]>>, { readonly status: "completed" | "immediate" }>> {
+  const increment = actionMinutes(turn, observation);
+  let completion = await sdk.completed(requestId);
+  for (let step = 0; completion.status === "pending" && step < 2_880; step += 1) {
+    const now = await transport.currentInstant();
+    const through = addMinutes(now, increment);
+    for (let work = 0; work < 8; work += 1) {
+      const result = await transport.advance({ through, budget: wireLimits.MAX_WORK });
+      if (!result.more_due) break;
+      if (work === 7) throw new Error("offline domain advance did not drain within its work bound");
+    }
+    completion = await sdk.completed(requestId, { afterSequence: completion.afterSequence });
+  }
+  if (completion.status === "pending") throw new Error("offline domain action did not complete within its simulation bound");
+  if (completion.status !== "completed" && completion.status !== "immediate") {
+    throw new Error(`offline domain action ended as ${completion.status}`);
+  }
+  return completion;
+}
+
+async function waitForPartyMembership(sdk: RawSdk, transport: OfflineTransport, actor: Observation["self"]["id"]): Promise<Observation> {
+  let observation = (await sdk.observe()).observation;
+  for (let minute = 0; minute < 2_880 && !observation.self.party?.members.includes(actor); minute += 1) {
+    const now = await transport.currentInstant();
+    const through = addMinutes(now, 1);
+    for (let work = 0; work < 8; work += 1) {
+      const result = await transport.advance({ through, budget: wireLimits.MAX_WORK });
+      if (!result.more_due) break;
+      if (work === 7) throw new Error("social membership advance did not drain within its work bound");
+    }
+    observation = (await sdk.observe()).observation;
+  }
+  if (!observation.self.party?.members.includes(actor)) throw new Error("accepted party invite did not become visible membership within the simulation bound");
+  return observation;
+}
+
+function actionMinutes(turn: Turn, observation: Observation): number {
+  const action = turn.action;
+  if (typeof action === "string") return 1;
+  if ("wait" in action) return Math.max(1, action.wait.minutes);
+  if ("travel" in action) {
+    return Math.max(1, observation.map.ways.find((way) => way.from === observation.self.location && way.to === action.travel.to)?.minutes ?? 1);
+  }
+  if ("rest" in action) return Math.max(1, action.rest.hours * 60);
+  if ("rest-to-heal" in action) return Math.max(1, action["rest-to-heal"].hours * 60);
+  return 1;
+}
+
+function expectDomainEffect(
+  domain: "knowledge" | "navigation" | "survival" | "social" | "economy" | "crafting" | "raid",
+  before: Observation,
+  after: Observation,
+  turn: Turn,
+  completion: Extract<Awaited<ReturnType<RawSdk["completed"]>>, { readonly status: "completed" | "immediate" }>,
+): void {
+  if (domain === "knowledge") {
+    if (completion.status === "immediate") expect(completion.report.act_failures).toEqual([]);
+    else {
+      const outcome = completion.event.outcome;
+      if (!("completed" in outcome)) throw new Error("knowledge lifecycle event has no completed report");
+      expect(outcome.completed.report.act_failures).toEqual([]);
+    }
+    return;
+  }
+  if (domain === "navigation") {
+    if (typeof turn.action === "string" || !("travel" in turn.action)) throw new Error("navigation helper did not choose travel");
+    if (after.self.location !== turn.action.travel.to) {
+      throw new Error(`travel from ${before.self.location} to ${turn.action.travel.to} left observation at ${after.self.location}: ${JSON.stringify(completion.event.outcome)}`);
+    }
+    return;
+  }
+  if (domain === "survival") {
+    expect(after.self.hp > before.self.hp || after.self.fatigue < before.self.fatigue).toBe(true);
+    return;
+  }
+  if (domain === "social") {
+    expect(after.self.party?.members).toContain(before.self.id);
+    expect(after.self.party?.members.length).toBeGreaterThanOrEqual(2);
+    return;
+  }
+  if (domain === "economy") {
+    const purchase = turn.acts.find((act) => typeof act !== "string" && "buy" in act);
+    if (purchase === undefined || typeof purchase === "string" || !("buy" in purchase)) throw new Error("economy helper did not choose a purchase");
+    expect(after.self.col).toBeLessThan(before.self.col);
+    expect(ownedQuantity(after)).toBeGreaterThan(ownedQuantity(before));
+    return;
+  }
+  if (domain === "crafting") {
+    const kinds = new Set([
+      ...before.self.inventory.map((item) => Number(item.kind)),
+      ...after.self.inventory.map((item) => Number(item.kind)),
+      ...before.self.larder.pantry.map((item) => Number(item.kind)),
+      ...after.self.larder.pantry.map((item) => Number(item.kind)),
+    ]);
+    expect([...kinds].some((kind) => edibleQuantity(after, kind) > edibleQuantity(before, kind))).toBe(true);
+    return;
+  }
+  const signup = after.commitments.find((commitment) =>
+    commitment.recipient === before.self.id
+      && typeof commitment.proposal !== "string"
+      && "raid-signup" in commitment.proposal,
+  );
+  if (signup === undefined) throw new Error("accepted raid invitation is absent from the actor's commitments");
+  expect(signup.state).toBe("active");
+  expect(signup.obligations).toContainEqual({ player: before.self.id, duty: "attend", state: "pending" });
+}
+
+function inventoryQuantity(observation: Observation, kind: number): number {
+  return observation.self.inventory
+    .filter((item) => Number(item.kind) === kind)
+    .reduce((total, item) => total + item.qty, 0);
+}
+
+function edibleQuantity(observation: Observation, kind: number): number {
+  return inventoryQuantity(observation, kind)
+    + observation.self.larder.pantry
+      .filter((item) => Number(item.kind) === kind)
+      .reduce((total, item) => total + item.qty, 0);
+}
+
+function ownedQuantity(observation: Observation): number {
+  return observation.self.inventory.reduce((total, item) => total + item.qty, 0)
+    + observation.self.larder.pantry.reduce((total, item) => total + item.qty, 0)
+    + observation.self.making.stocks.reduce((total, amount) => total + amount, 0)
+    + observation.self.making.parts.reduce((total, amount) => total + amount, 0);
 }
 
 function chooseDomainAction(
