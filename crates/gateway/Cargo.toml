@@ -22,5 +22,9 @@ serde.workspace = true
 serde_json.workspace = true
 smol = "2.0.2"
 
+[dev-dependencies]
+a2-release = { path = "../release" }
+a2-runtime = { path = "../runtime" }
+
 [lints]
 workspace = true
