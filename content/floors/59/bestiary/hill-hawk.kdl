@@ -1,0 +1,92 @@
+// Imported from content cards.
+// Hill Hawk. The hawk of the middle hills, brown over the back and pale beneath, that quarters the sward at a height and takes whoever has stopped to tie a boot. She strikes once and climbs.
+
+world {
+    monster "Hill Hawk" {
+        level 69
+        col-min 197000
+        col-max 204000
+        drop "Hill Hawk Feather" chance=600 quantity=1
+        drop "Hill Hawk Talon" chance=200 quantity=1
+    }
+}
+
+battle {
+    cue "hill-hawk-shadow-slides"
+    cue "hill-hawk-wings-fold-at-the-top"
+    cue "hill-hawk-talons-drop"
+
+    // She stoops once on the single fighter she has marked, with the talons first, and climbs again without waiting to see the result.
+    ability "hill-hawk-lone-stoop" tags="melee heavy pointed natural" {
+        intent "damage" "single"
+        phases startup=32 resolve=2 recovery=42
+        cost stamina=18
+        selector "enemy"
+        effect "damage" scale=3300 channel="pierce" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=80
+            }
+        }
+        telegraph at=0 cue="hill-hawk-shadow-slides" specificity=2
+        telegraph at=16 cue="hill-hawk-wings-fold-at-the-top" specificity=3
+        interrupt by="stagger"
+        cooldown 360
+    }
+
+    // As she climbs away from a stoop she rakes whoever she struck with the other foot.
+    ability "hill-hawk-climbing-rake" tags="melee skill pointed natural" {
+        intent "damage" "single"
+        phases startup=14 resolve=2 recovery=28
+        cost stamina=12
+        selector "enemy"
+        effect "damage" scale=1600 accuracy=2 channel="pierce" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=48
+            }
+        }
+        telegraph at=0 cue="hill-hawk-shadow-slides" specificity=2
+        telegraph at=7 cue="hill-hawk-talons-drop" specificity=3
+        interrupt by="stagger"
+        cooldown 160
+    }
+
+    equipment "hill-hawk-talons" slot="jaws" natural=#true {
+        weapon family="steppe-eagle-talons" power=6 channel="pierce" penetration=160 hands=0
+        modifier stat="accuracy" kind="flat" amount=-46
+        grants "hill-hawk-lone-stoop"
+        grants "hill-hawk-climbing-rake"
+    }
+
+    equipment "hill-hawk-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 1
+            protection "pierce" 1
+        }
+    }
+
+    // On the rim and the middle hills the tell is her shadow sliding along the sward and going still; under the roof the tell is every flock lifting its head at once and the tearing stopping. She presses on a lone fighter only, so two who walk together are left alone. Her bones are light and a wing broken brings her down.
+    species "hill-hawk" body="bird" doctrine="strays" bulk=110 tags="bird ambusher" mirrors-monster="Hill Hawk" {
+        attribute "might" 12
+        attribute "agility" 19
+        attribute "endurance" 10
+        attribute "perception" 20
+        attribute "experience" 20
+        attribute "will" 13
+        gauges "blood" "stamina" "shock" "poise"
+        natural "hill-hawk-talons"
+        natural "hill-hawk-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "hill-hawk-shadow-slides" "a shadow sliding along the sward and going still"
+    term "cue" "hill-hawk-wings-fold-at-the-top" "the wings folding at the top of the climb"
+    term "cue" "hill-hawk-talons-drop" "the talons dropping out of the feathers"
+    term "ability" "hill-hawk-lone-stoop" "lone stoop"
+    term "ability" "hill-hawk-climbing-rake" "climbing rake"
+    term "equipment" "hill-hawk-talons" "talons"
+    term "species" "hill-hawk" "hill hawk" plural="hill hawks"
+}

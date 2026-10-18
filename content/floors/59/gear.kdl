@@ -1,0 +1,226 @@
+// Imported from content cards.
+// The weapons and armor of floor 59: the world's items, and for what is carried into a
+// fight, the piece it is there and what it is called.
+
+world {
+    // The crook-staff of the shepherds, a pole of run alder cut by stint in the gullies and hooked at the end, shod at the foot with a ferrule of Hammerpond iron; it takes a ewe by the hind leg and turns a head, and it swings when something comes across the hill toward the man who holds it.
+    item "Run-Alder Crook" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "staff"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 346
+        buy-price 113700
+        sell-price 37900
+    }
+
+    // The hand-shears of the clip, two blades of Granzam steel on a bow of spring iron, ground on the stone so many times that the tips have gone to a knife's; a pair is handed down in a family with the thumbs worn into the bow.
+    item "Flock Shears" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "knife"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 352
+        buy-price 116820
+        sell-price 38940
+    }
+
+    // The hooked blade that cuts the stints of run alder for the hurdles and the hafts, short in the handle and kept greased with wool-fat, that a shepherd carries on the belt and draws against a bullock or a bramble with the same wrist.
+    item "Hurdle Billhook" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "billhook"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 358
+        buy-price 120540
+        sell-price 40180
+    }
+
+    // The hill sling of lambskin and plaited wool, a pouch of tawed hide on two cords that do not stretch in the wet, that sends a pebble of the spring-stone across a hollow at a hawk and a fox as a shepherd's lad has done on the hills since he could stand.
+    item "Plaited Hill Sling" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "sling"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 350
+        buy-price 124620
+        sell-price 41540
+    }
+
+    // A plain straight sword of steel that came up the stair from the floors below, one of the few on the hills, kept in a bed of wool-fat against the rust as the steel is wrapped at Granzam; a household that owns one lends it to the gang that goes up the ridge.
+    item "Greased Stair Sword" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "sword"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 368
+        buy-price 128100
+        sell-price 42700
+    }
+
+    // A short-hafted hammer with a flat face of Hammerpond iron, made to drive the hoops down on the pots and pans and the iron pipes of the main, that the Pipe Warden's household borrows when a length of the main sounds furred.
+    item "Hoop Hammer" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "hammer"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 360
+        buy-price 132660
+        sell-price 44220
+    }
+
+    // A leaf-headed spear of steel on a haft of run alder, hazel-straight where the gully has let the alder grow so, that the gang takes up the ridge in the clip weeks against the ram that comes at the pens.
+    item "Alder-Hafted Spear" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "spear"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 356
+        buy-price 136440
+        sell-price 45480
+    }
+
+    // A maul whose head is the broken tip of a ram's horn, grown in a curl and a half and bound at the neck with wool-fat and iron, so that it has the weight of ten years of fleece behind a blow and rings on whatever it hits.
+    item "Curl-Horn Maul" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "maul"
+        attack 110
+        per-plus 4
+        max-plus 5
+        durability 372
+        buy-price 0
+        sell-price 252690
+    }
+
+    // A cloak of lambskin tawed white in salt and wool-fat, with the long pinions of Old Hawk's wing laid over the shoulders in overlapping rows and stitched down with plaited wool, that sheds a thrust from above the way a roof sheds rain and turns pale in a fall of the yellow.
+    item "Hawk-Pinion Cloak" {
+        rarity "rare"
+        kind "armor"
+        armor-slot "torso"
+        defense 27
+        durability 400
+        buy-price 0
+        sell-price 150810
+    }
+
+    // Bracers of lambskin soaked in salt and wool-fat until it is soft and white, laced up the forearm with plaited wool and stiffened at the wrist with a strip of felt from the rough clip, that a shepherd wears from the Dip to the fold and that turn a horn a little.
+    item "Tawed Lambskin Bracers" {
+        rarity "common"
+        kind "armor"
+        armor-slot "arms"
+        defense 15
+        durability 400
+        buy-price 413100
+        sell-price 137700
+    }
+
+    // Leggings of shearling with the wool turned in against the skin, cut from the lambs of the winter and sewn at the knee with a gusset of tawed hide, that keep the warm of the stone in and a hoof or a rabbit's bite out.
+    item "Shearling Leggings" {
+        rarity "common"
+        kind "armor"
+        armor-slot "legs"
+        defense 15
+        durability 396
+        buy-price 444210
+        sell-price 148070
+    }
+
+}
+
+battle {
+    equipment "run-alder-crook" slot="main-hand" integrity=346 encumbrance=6 tags="able-to-parry" mirrors-item="Run-Alder Crook" {
+        weapon family="staff" power=31 channel="blunt" penetration=60 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=2
+    }
+
+    equipment "flock-shears" slot="main-hand" integrity=352 encumbrance=2 tags="able-to-parry" mirrors-item="Flock Shears" {
+        weapon family="knife" power=31 channel="pierce" penetration=170 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=4
+    }
+
+    equipment "hurdle-billhook" slot="main-hand" integrity=358 encumbrance=5 tags="able-to-parry" mirrors-item="Hurdle Billhook" {
+        weapon family="billhook" power=30 channel="slash" penetration=150 reach=0 hands=1 block=4
+        modifier stat="accuracy" kind="flat" amount=1
+    }
+
+    equipment "plaited-hill-sling" slot="main-hand" integrity=350 encumbrance=2 tags="able-to-parry" mirrors-item="Plaited Hill Sling" {
+        weapon family="sling" power=30 channel="blunt" penetration=110 reach=1 hands=1 block=5
+        modifier stat="accuracy" kind="flat" amount=3
+    }
+
+    equipment "greased-stair-sword" slot="main-hand" integrity=368 encumbrance=5 tags="able-to-parry" mirrors-item="Greased Stair Sword" {
+        weapon family="sword" power=31 channel="slash" penetration=110 reach=0 hands=1 block=7
+    }
+
+    equipment "hoop-hammer" slot="main-hand" integrity=360 encumbrance=6 tags="able-to-parry" mirrors-item="Hoop Hammer" {
+        weapon family="hammer" power=31 channel="blunt" penetration=120 reach=0 hands=1 block=7
+    }
+
+    equipment "alder-hafted-spear" slot="main-hand" integrity=356 encumbrance=5 tags="able-to-parry" mirrors-item="Alder-Hafted Spear" {
+        weapon family="spear" power=31 channel="pierce" penetration=130 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=1
+    }
+
+    equipment "curl-horn-maul" slot="main-hand" integrity=372 encumbrance=7 mirrors-item="Curl-Horn Maul" {
+        weapon family="maul" power=35 channel="blunt" penetration=260 reach=0 hands=2 block=4
+        modifier stat="accuracy" kind="flat" amount=2
+    }
+
+    equipment "hawk-pinion-cloak" slot="torso" integrity=400 encumbrance=4 mirrors-item="Hawk-Pinion Cloak" {
+        armor layer=1 {
+            covers "torso" 560
+            covers "arm" 320
+            protection "slash" 8
+            protection "pierce" 9
+            protection "blunt" 8
+        }
+    }
+
+    equipment "tawed-lambskin-bracers" slot="arms" integrity=400 encumbrance=4 mirrors-item="Tawed Lambskin Bracers" {
+        armor layer=1 {
+            covers "arm" 780
+            protection "slash" 5
+            protection "pierce" 4
+            protection "blunt" 5
+        }
+    }
+
+    equipment "shearling-leggings" slot="legs" integrity=396 encumbrance=5 mirrors-item="Shearling Leggings" {
+        armor layer=1 {
+            covers "leg" 800
+            protection "slash" 5
+            protection "pierce" 5
+            protection "blunt" 5
+            protection "fire" 1
+        }
+    }
+}
+
+text {
+    term "equipment" "run-alder-crook" "Run-Alder Crook"
+    term "equipment" "flock-shears" "Flock Shears"
+    term "equipment" "hurdle-billhook" "Hurdle Billhook"
+    term "equipment" "plaited-hill-sling" "Plaited Hill Sling"
+    term "equipment" "greased-stair-sword" "Greased Stair Sword"
+    term "equipment" "hoop-hammer" "Hoop Hammer"
+    term "equipment" "alder-hafted-spear" "Alder-Hafted Spear"
+    term "equipment" "curl-horn-maul" "Curl-Horn Maul"
+    term "equipment" "hawk-pinion-cloak" "Hawk-Pinion Cloak"
+    term "equipment" "tawed-lambskin-bracers" "Tawed Lambskin Bracers"
+    term "equipment" "shearling-leggings" "Shearling Leggings"
+}

@@ -1,0 +1,81 @@
+// Imported from content cards.
+// Warren Swarm. A year's rabbits come up out of the warren at once, forty over the grass like a flood, each one a bite, a scratch and a weight against the shin. The count is the damage.
+
+world {
+    monster "Warren Swarm" {
+        level 68
+        col-min 189300
+        col-max 191200
+        drop "Warren Swarm Fur" chance=640 quantity=1
+    }
+}
+
+battle {
+    cue "warren-swarm-sward-moves"
+    cue "warren-swarm-flood-reaches-the-boots"
+    cue "warren-swarm-bodies-pile-at-the-shin"
+
+    // The swarm comes over the grass like a flood and breaks on the shins, forty small bites to a leg.
+    ability "warren-swarm-shin-flood" tags="melee heavy pointed natural" {
+        intent "damage" "single"
+        phases startup=28 resolve=2 recovery=40
+        cost stamina=16
+        selector "enemy"
+        effect "damage" scale=2900 channel="pierce" {
+            on-hit {
+                effect "apply-status" "slowed" ticks=60
+            }
+        }
+        telegraph at=0 cue="warren-swarm-sward-moves" specificity=2
+        telegraph at=14 cue="warren-swarm-flood-reaches-the-boots" specificity=3
+        interrupt by="stagger"
+        cooldown 300
+    }
+
+    // The rabbits pile against the legs of whoever stands in the path of the rush, a weight that is nothing to one and a great deal to forty.
+    ability "warren-swarm-weight-against-the-shin" tags="melee heavy blunt natural" {
+        intent "damage" "single"
+        phases startup=24 resolve=2 recovery=38
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=2500 channel="blunt" {
+            on-hit {
+                effect "apply-status" "off-balance" ticks=60
+            }
+        }
+        telegraph at=0 cue="warren-swarm-sward-moves" specificity=2
+        telegraph at=12 cue="warren-swarm-bodies-pile-at-the-shin" specificity=3
+        interrupt by="stagger"
+        cooldown 220
+    }
+
+    equipment "warren-swarm-teeth" slot="natural" natural=#true {
+        weapon family="bite" power=2 channel="pierce" penetration=20 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "warren-swarm-shin-flood"
+        grants "warren-swarm-weight-against-the-shin"
+    }
+
+    // The sward moving ahead is the tell. The swarm slows and unbalances whoever it reaches, and it takes every cut and point with no hide to turn them, so a blow that covers the whole front rank pays against it. A ditch or a wall at a party's back lets it in a few at a time.
+    species "warren-swarm" body="swarm" doctrine="mob" bulk=700 tags="beast swarm swarm" mirrors-monster="Warren Swarm" {
+        attribute "might" 8
+        attribute "agility" 15
+        attribute "endurance" 9
+        attribute "perception" 11
+        attribute "experience" 20
+        attribute "will" 5
+        gauges "blood" "stamina" "shock" "poise"
+        natural "warren-swarm-teeth"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "warren-swarm-sward-moves" "the whole sward ahead moving with a grey-brown skin of backs"
+    term "cue" "warren-swarm-flood-reaches-the-boots" "the first of the forty reaching the boots"
+    term "cue" "warren-swarm-bodies-pile-at-the-shin" "bodies piling against the shin and climbing"
+    term "ability" "warren-swarm-shin-flood" "shin flood"
+    term "ability" "warren-swarm-weight-against-the-shin" "weight against the shin"
+    term "equipment" "warren-swarm-teeth" "teeth"
+    term "species" "warren-swarm" "warren swarm" plural="warren swarms"
+}

@@ -1,0 +1,696 @@
+{
+  "part": "floor-59-places",
+  "cards": [
+    {
+      "card": "level",
+      "id": "holding-pens",
+      "name": "Holding Pens",
+      "floor": 59,
+      "labyrinth": "holding-pens",
+      "order": 1,
+      "level_min": 68,
+      "level_max": 69,
+      "stair_difficulty": 540,
+      "barred_by": "old-hawk",
+      "describe": "The lowest loft of the Shed, rows of slatted pens floored with battens a finger apart so that the droppings fall through to the hill, with tags of wool caught in the slats everywhere and the air coming up between them from the open pens below.",
+      "ground": [
+        "narrow",
+        "loose-footing"
+      ],
+      "encounters": [
+        {
+          "monster": "cast-ewe",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 40
+        },
+        {
+          "monster": "hogget-flock",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 30
+        },
+        {
+          "monster": "hill-ram",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 30
+        }
+      ],
+      "encounters_per_hour": 2,
+      "chests": [],
+      "holds": "The way on is the way the tags lean: every tag in the slats stands up and leans toward the stair, lifted by the draught that climbs it."
+    },
+    {
+      "card": "level",
+      "id": "the-board",
+      "name": "The Board",
+      "floor": 59,
+      "labyrinth": "holding-pens",
+      "order": 2,
+      "level_min": 68,
+      "level_max": 69,
+      "stair_difficulty": 580,
+      "barred_by": null,
+      "describe": "The shearing floor, a long hall with twenty-four stands in a row, each with a post and a hook where the shears hang open and point down, and the hot pipes of the Board running up the wall of the stair, where a failed joint hisses and has grown a yellow crust.",
+      "ground": [
+        "open",
+        "overlooked"
+      ],
+      "encounters": [
+        {
+          "monster": "hill-ram",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 35
+        },
+        {
+          "monster": "board-adder",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 40
+        },
+        {
+          "monster": "hogget-flock",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 25
+        }
+      ],
+      "encounters_per_hour": 2,
+      "chests": [],
+      "holds": "The way on is behind the one stand where the shears hang closed with the thong looped twice."
+    },
+    {
+      "card": "level",
+      "id": "the-wool-room",
+      "name": "The Wool Room",
+      "floor": 59,
+      "labyrinth": "holding-pens",
+      "order": 3,
+      "level_min": 68,
+      "level_max": 69,
+      "stair_difficulty": 620,
+      "barred_by": null,
+      "describe": "The second loft, bale on bale of pressed fleece branded with the flock marks in red earth and blue, warm and dry, with a scour trough along one wall that runs yellow with sulphur and lime and a crust of both where its water dries.",
+      "ground": [
+        "narrow",
+        "dark"
+      ],
+      "encounters": [
+        {
+          "monster": "trough-newt",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 45
+        },
+        {
+          "monster": "lead-wether",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 30
+        },
+        {
+          "monster": "hill-ram",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 25
+        }
+      ],
+      "encounters_per_hour": 2,
+      "chests": [],
+      "holds": "The way on is behind the one bale that carries no flock mark."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "the-soft-rim",
+      "ground": [
+        "open",
+        "heights"
+      ],
+      "note": "The turf runs to a lip with no wall and no rail, and the bank beyond it is air; a fighter driven back across the clover goes toward the drop, and whatever stoops from above has the whole party in sight."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "the-netters-warren",
+      "ground": [
+        "loose-footing",
+        "open"
+      ],
+      "note": "The turf is hollow over the burrows and gives under a boot, with the netters' ditch and wall cut across the slope; a party with its back to either meets a swarm a few at a time, and one in the open meets all of it."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "the-cast-hollows",
+      "ground": [
+        "loose-footing",
+        "narrow"
+      ],
+      "note": "The hollows are deep enough that a ewe in one cannot climb out, and a fighter knocked into one has to climb the soft crumbling side; the ground between them is a ridge of turf no wider than a cart."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "the-beef-flat",
+      "ground": [
+        "open"
+      ],
+      "note": "The flat is level, short and open to the sky from edge to edge, with the dyke and the gully at one end and a swell at the other; a party standing between the bullock and the dyke has shut his way out."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "the-shearers-ridge",
+      "ground": [
+        "open",
+        "heights"
+      ],
+      "note": "The ridge is bare, high and open on every side, with the outcrop at the top and the ramp of the loading door at the foot; a hawk on the outcrop sees every fighter on the slope."
+    },
+    {
+      "card": "creature-kinds",
+      "floor": 59,
+      "of": [
+        {
+          "creature": "hill-ram",
+          "kinds": [
+            "beast"
+          ]
+        },
+        {
+          "creature": "cast-ewe",
+          "kinds": [
+            "beast"
+          ]
+        },
+        {
+          "creature": "hogget-flock",
+          "kinds": [
+            "beast",
+            "swarm"
+          ]
+        },
+        {
+          "creature": "lead-wether",
+          "kinds": [
+            "beast"
+          ]
+        },
+        {
+          "creature": "hill-bullock",
+          "kinds": [
+            "beast"
+          ]
+        },
+        {
+          "creature": "burrow-buck",
+          "kinds": [
+            "beast"
+          ]
+        },
+        {
+          "creature": "warren-swarm",
+          "kinds": [
+            "beast",
+            "swarm"
+          ]
+        },
+        {
+          "creature": "hill-hawk",
+          "kinds": [
+            "bird"
+          ]
+        },
+        {
+          "creature": "board-adder",
+          "kinds": [
+            "serpent"
+          ]
+        },
+        {
+          "creature": "trough-newt",
+          "kinds": [
+            "amphibian"
+          ]
+        },
+        {
+          "creature": "old-hawk",
+          "kinds": [
+            "bird"
+          ]
+        },
+        {
+          "creature": "the-unshorn-ram",
+          "kinds": [
+            "beast"
+          ]
+        }
+      ]
+    },
+    {
+      "card": "remedy",
+      "id": "red-clover-tea",
+      "name": "Red Clover Tea",
+      "floor": 59,
+      "rarity": "common",
+      "kind": "slow-draught",
+      "describe": "The dried heads of the rim's red clover steeped in the water of a warm run and drunk from a horn cup by a shepherd with a chest, as the tea of Danac is drunk. It mends a body slowly after a fall or a mauling, and leaves poison and open cuts to other remedies.",
+      "heals": 4310,
+      "over_ticks": 2400,
+      "treats": null,
+      "gives": null,
+      "lasts_ticks": null,
+      "price": 45230,
+      "sold_by": [
+        "danac-apothecary"
+      ],
+      "making": {
+        "craft": "mixing",
+        "station": "kitchen",
+        "difficulty": 440,
+        "minutes": 80,
+        "makes_qty": 2,
+        "ingredients": [
+          {
+            "id": null,
+            "group": "sweet",
+            "qty": 2
+          }
+        ],
+        "fuel": [
+          {
+            "stock": "fibre",
+            "amount": 2
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "remedy",
+      "id": "wool-fat-dressing",
+      "name": "Wool-Fat Dressing",
+      "floor": 59,
+      "rarity": "common",
+      "kind": "bandage",
+      "describe": "A strip of felt spread thick with wool-fat from the pans of the Fleece Weirs and bound over a split hand or a shear-nick. It closes a cut and stops its bleeding, and does nothing for venom or for a break.",
+      "heals": null,
+      "over_ticks": null,
+      "treats": "bleeding",
+      "gives": null,
+      "lasts_ticks": null,
+      "price": 39420,
+      "sold_by": [
+        "danac-apothecary"
+      ],
+      "making": {
+        "craft": "tailoring",
+        "station": "loom",
+        "difficulty": 420,
+        "minutes": 45,
+        "makes_qty": 2,
+        "ingredients": [
+          {
+            "id": null,
+            "group": "red-meat",
+            "qty": 1
+          }
+        ],
+        "fuel": [
+          {
+            "stock": "fibre",
+            "amount": 6
+          },
+          {
+            "stock": "hide",
+            "amount": 2
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "remedy",
+      "id": "sulphur-salve",
+      "name": "Sulphur Salve",
+      "floor": 59,
+      "rarity": "common",
+      "kind": "antidote",
+      "describe": "Wool-fat worked up with a spoon of the yellow dust swept from the Soft Rim, rubbed into a bite or a graze. It draws a poison out of the blood, and does nothing for a wound.",
+      "heals": null,
+      "over_ticks": null,
+      "treats": "poisoned",
+      "gives": null,
+      "lasts_ticks": 600,
+      "price": 66710,
+      "sold_by": [
+        "danac-apothecary"
+      ],
+      "making": {
+        "craft": "mixing",
+        "station": "kitchen",
+        "difficulty": 460,
+        "minutes": 60,
+        "makes_qty": 2,
+        "ingredients": [
+          {
+            "id": null,
+            "group": "red-meat",
+            "qty": 1
+          }
+        ],
+        "fuel": [
+          {
+            "stock": "bone",
+            "amount": 1
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "remedy",
+      "id": "clover-syrup-tonic",
+      "name": "Clover Syrup Tonic",
+      "floor": 59,
+      "rarity": "common",
+      "kind": "tonic",
+      "describe": "A spoon of the red-clover syrup that is boiled in the hot run, stirred into a cup of cold kale water and taken before a long walk across the hills. It quickens the feet for a stretch and clears a winded chest.",
+      "heals": null,
+      "over_ticks": null,
+      "treats": "winded",
+      "gives": "hasted",
+      "lasts_ticks": 600,
+      "price": 56350,
+      "sold_by": [
+        "danac-apothecary"
+      ],
+      "making": {
+        "craft": "mixing",
+        "station": "kitchen",
+        "difficulty": 500,
+        "minutes": 70,
+        "makes_qty": 2,
+        "ingredients": [
+          {
+            "id": null,
+            "group": "sweet",
+            "qty": 2
+          },
+          {
+            "id": null,
+            "group": "greens",
+            "qty": 1
+          }
+        ],
+        "fuel": [
+          {
+            "stock": "bone",
+            "amount": 1
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "field-tool",
+      "id": "hurdle-throw-net",
+      "name": "Hurdle Throw Net",
+      "floor": 59,
+      "rarity": "common",
+      "kind": "net",
+      "describe": "The rabbit-netters' hurdle net, plaited of wool, greased at the knots and weighted along its edge with spring-stone pebbles, folded small enough to carry in a fist. Cast, it wraps the legs of whatever stands under it and keeps them there for a while.",
+      "puts": "netted",
+      "lasts_ticks": 220,
+      "price": 42700,
+      "sold_by": [
+        "danac-apothecary"
+      ],
+      "making": {
+        "craft": "tailoring",
+        "station": "loom",
+        "difficulty": 420,
+        "minutes": 60,
+        "makes_qty": 1,
+        "ingredients": [],
+        "fuel": [
+          {
+            "stock": "fibre",
+            "amount": 10
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "field-tool",
+      "id": "yellow-dust-pot",
+      "name": "Yellow Dust Pot",
+      "floor": 59,
+      "rarity": "common",
+      "kind": "smoke-pot",
+      "describe": "A clay pot of the sulphur dust swept off the Soft Rim after a fall, packed round a wick of mutton fat and stopped with wool. Thrown, it breaks and smoulders, and its yellow smoke blinds whatever stands in it.",
+      "puts": "smoke-blind",
+      "lasts_ticks": 450,
+      "price": 46490,
+      "sold_by": [
+        "danac-apothecary"
+      ],
+      "making": {
+        "craft": "mixing",
+        "station": "kitchen",
+        "difficulty": 400,
+        "minutes": 40,
+        "makes_qty": 2,
+        "ingredients": [],
+        "fuel": [
+          {
+            "stock": "fibre",
+            "amount": 5
+          }
+        ],
+        "parts": [
+          {
+            "id": "pot",
+            "qty": 1
+          }
+        ]
+      }
+    },
+    {
+      "card": "dwelling",
+      "id": "danac-fold-wall-room",
+      "name": "Fold Wall Room",
+      "floor": 59,
+      "zone": "danac",
+      "rung": "let-room",
+      "rent_weekly": 116230,
+      "price": null,
+      "beds": 2,
+      "comfort": 2,
+      "features": [],
+      "furnish_slots": 3,
+      "describe": "A room built into the thick wall of the old fold, one step down from the street, with a bunk against each end and a pipe through the wall the height of the bed, so that the wall is warm on both sides and the lodger sleeps with the wet stone against his shoulder.",
+      "drawback": "The fold gate is on the other side of the wall and the flocks are counted through it at first light, with a shepherd's call to every ewe."
+    },
+    {
+      "card": "dwelling",
+      "id": "danac-dip-side-room",
+      "name": "Dip-Side Room",
+      "floor": 59,
+      "zone": "danac",
+      "rung": "let-room",
+      "rent_weekly": 137200,
+      "price": null,
+      "beds": 2,
+      "comfort": 3,
+      "features": [],
+      "furnish_slots": 4,
+      "describe": "A room at the bottom of the town below the Dip, reached by a stone stair down the slope, with a warm pipe in the wall and a window on the trench where the flocks are swum through the yellow, so that the household sees every fleece in the district go by.",
+      "drawback": "The Dip is downwind and its smell carries a mile; it arrives in this room with every shift of the air."
+    },
+    {
+      "card": "dwelling",
+      "id": "danac-weir-race-room",
+      "name": "Weir Race Room",
+      "floor": 59,
+      "zone": "danac",
+      "rung": "let-room",
+      "rent_weekly": 179900,
+      "price": null,
+      "beds": 3,
+      "comfort": 3,
+      "features": [
+        "view"
+      ],
+      "furnish_slots": 5,
+      "describe": "A room over the stepped race below the town, with a floor of alder poles and a window cut to the five weirs, where the fleeces go into the head pool on hurdles and come out three weirs down clean.",
+      "drawback": "The race is loud at every hour of the clip, and the grease that rises as a yellow scum is skimmed by a paddle that knocks on the wall."
+    },
+    {
+      "card": "dwelling",
+      "id": "danac-warden-walk-room",
+      "name": "Warden's Walk Room",
+      "floor": 59,
+      "zone": "danac",
+      "rung": "let-room",
+      "rent_weekly": 223400,
+      "price": null,
+      "beds": 3,
+      "comfort": 4,
+      "features": [
+        "bench"
+      ],
+      "furnish_slots": 5,
+      "describe": "A room at the head of the main's first terrace, on the length the Pipe Warden walks at dawn, with a bench under the window and the iron pipe at the height of a bed in the south wall.",
+      "drawback": "The hammer taps along the main under the window at first light and a furred length thuds with a note the whole street knows."
+    },
+    {
+      "card": "dwelling",
+      "id": "danac-terrace-row-house",
+      "name": "Terrace Row House",
+      "floor": 59,
+      "zone": "danac",
+      "rung": "lease",
+      "rent_weekly": 748000,
+      "price": null,
+      "beds": 6,
+      "comfort": 3,
+      "features": [
+        "kitchen",
+        "cellar",
+        "bench"
+      ],
+      "furnish_slots": 7,
+      "describe": "A long house at the end of the first terrace, walled in spring-stone sawn from the Springhead's crust and roofed in turf on alder poles, with a cook-well hour of its own, a cellar cut down to the warm rock and a bench along the wall where the household sits in a row.",
+      "drawback": "The house is a terrace's end, and the pipe passes the length of it and never leaves the bedrooms cool."
+    },
+    {
+      "card": "dwelling",
+      "id": "danac-fleece-washers-house",
+      "name": "Fleece-Washers' House",
+      "floor": 59,
+      "zone": "danac",
+      "rung": "lease",
+      "rent_weekly": 837600,
+      "price": null,
+      "beds": 5,
+      "comfort": 3,
+      "features": [
+        "kitchen",
+        "larder",
+        "curing-rack",
+        "shopfront"
+      ],
+      "furnish_slots": 7,
+      "describe": "The house of the family that tends the head pool, with a front room that opens on the street as a shop for scoured wool and wool-fat, a larder for the salted lamb, and a rack under the eaves where the washed fleeces are hung to firm.",
+      "drawback": "The household is up before light to carry the sweat-water in barrels up to the Pipe Beds, and no guest sleeps through it."
+    },
+    {
+      "card": "dwelling",
+      "id": "shearers-rest-cookhouse-corner-room",
+      "name": "Cookhouse Corner Room",
+      "floor": 59,
+      "zone": "shearers-rest",
+      "rung": "let-room",
+      "rent_weekly": 114200,
+      "price": null,
+      "beds": 2,
+      "comfort": 2,
+      "features": [],
+      "furnish_slots": 3,
+      "describe": "A corner of the gangs' cookhouse boarded off for a lodger, warmed on one side by the shed's own spring and on the other by the cook's pot, with two bunks and a hook for each coat.",
+      "drawback": "The cookhouse is the first room lit in the clip weeks and the lodger is woken by the sound of forty places being laid."
+    },
+    {
+      "card": "dwelling",
+      "id": "shearers-rest-wool-store-room",
+      "name": "Wool Store Room",
+      "floor": 59,
+      "zone": "shearers-rest",
+      "rung": "let-room",
+      "rent_weekly": 133400,
+      "price": null,
+      "beds": 2,
+      "comfort": 3,
+      "features": [],
+      "furnish_slots": 4,
+      "describe": "A narrow room at the end of the wool stores, floored with old tags and bales and warm and dry, with two bunks and a slit window on the yard of pens.",
+      "drawback": "The stores are opened before light and every bale that goes out is dragged past the lodger's door."
+    },
+    {
+      "card": "dwelling",
+      "id": "shearers-rest-pen-yard-room",
+      "name": "Pen Yard Room",
+      "floor": 59,
+      "zone": "shearers-rest",
+      "rung": "let-room",
+      "rent_weekly": 188200,
+      "price": null,
+      "beds": 3,
+      "comfort": 3,
+      "features": [
+        "view"
+      ],
+      "furnish_slots": 5,
+      "describe": "A room over the yard of pens with a window that looks across the flock waiting to be shorn, and the loading door of the Shed standing open on the ridge beyond.",
+      "drawback": "The pens are filled before dawn in the clip weeks and the bleating comes up through the floor."
+    },
+    {
+      "card": "dwelling",
+      "id": "shearers-rest-classers-stair-room",
+      "name": "Classer's Stair Room",
+      "floor": 59,
+      "zone": "shearers-rest",
+      "rung": "let-room",
+      "rent_weekly": 217000,
+      "price": null,
+      "beds": 3,
+      "comfort": 4,
+      "features": [
+        "bench"
+      ],
+      "furnish_slots": 5,
+      "describe": "A room on the stair that leads up to the Classer's rooms, with a bench under the window and a warm wall against the spring, where the buyers of the clip lodge in the weeks that the grading is argued.",
+      "drawback": "The grading is argued on the stair below the bench, and the argument goes on until the clip is sold."
+    },
+    {
+      "card": "dwelling",
+      "id": "shearers-rest-gang-masters-house",
+      "name": "Gang Master's House",
+      "floor": 59,
+      "zone": "shearers-rest",
+      "rung": "lease",
+      "rent_weekly": 729000,
+      "price": null,
+      "beds": 6,
+      "comfort": 3,
+      "features": [
+        "kitchen",
+        "cellar",
+        "bench"
+      ],
+      "furnish_slots": 7,
+      "describe": "The house of the master of a shearing gang, on turf and stone footings against the spring, with a kitchen that cooks for the gang, a cellar cut to the warm rock for the clover wine and a bench along the front where the hours of the board are settled.",
+      "drawback": "The gang's houseboys sleep in the kitchen in the clip weeks and the house is never quiet."
+    },
+    {
+      "card": "dwelling",
+      "id": "shearers-rest-clip-talliers-house",
+      "name": "Clip Tallier's House",
+      "floor": 59,
+      "zone": "shearers-rest",
+      "rung": "lease",
+      "rent_weekly": 783800,
+      "price": null,
+      "beds": 5,
+      "comfort": 3,
+      "features": [
+        "kitchen",
+        "larder",
+        "curing-rack"
+      ],
+      "furnish_slots": 6,
+      "describe": "The house of the man who tallies the clip, with a kitchen on the warm side, a larder for the lamb that is salted for the floor above, and a rack where the sample fleeces of every flock are hung to be matched.",
+      "drawback": "The tally is kept in chalk on the kitchen wall and nobody wipes it off until the Dyers' carters have been."
+    }
+  ]
+}

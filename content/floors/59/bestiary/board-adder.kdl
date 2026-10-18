@@ -1,0 +1,92 @@
+// Imported from content cards.
+// Board Adder. A small snake of the hot runs of the floor above, living badly in the warm duct under the Board, where a pipe keeps a hand's depth of water as hot as it knows. It lies with only its head out, and a cold hand does not find it until it has bitten twice and hissed.
+
+world {
+    monster "Board Adder" {
+        level 69
+        col-min 190500
+        col-max 194000
+        drop "Board Adder Skin" chance=620 quantity=1
+        drop "Board Adder Fang" chance=200 quantity=1
+    }
+}
+
+battle {
+    cue "board-adder-head-lifts-from-the-water"
+    cue "board-adder-neck-draws-back"
+    cue "board-adder-mouth-opens-hissing"
+
+    // A cold hand is bitten once and the snake bites again before it is drawn back, with the head out of the water only as far as it must.
+    ability "board-adder-second-bite" tags="melee skill pointed natural" {
+        intent "damage" "single"
+        phases startup=10 resolve=2 recovery=24
+        cost stamina=8
+        selector "enemy"
+        effect "damage" scale=1400 accuracy=2 channel="pierce" {
+            on-hit {
+                effect "apply-status" "poisoned" ticks=126
+            }
+        }
+        telegraph at=0 cue="board-adder-head-lifts-from-the-water" specificity=2
+        telegraph at=5 cue="board-adder-neck-draws-back" specificity=3
+        interrupt by="stagger"
+        cooldown 120
+    }
+
+    // The adder rises out of the warm water with a hiss and strikes in one long movement, the fangs going in deep.
+    ability "board-adder-hissing-strike" tags="melee heavy pointed natural" {
+        intent "damage" "single"
+        phases startup=26 resolve=2 recovery=38
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=2600 channel="pierce" {
+            on-hit {
+                effect "apply-status" "poisoned" ticks=100
+            }
+        }
+        telegraph at=0 cue="board-adder-head-lifts-from-the-water" specificity=2
+        telegraph at=13 cue="board-adder-mouth-opens-hissing" specificity=3
+        interrupt by="stagger"
+        cooldown 280
+    }
+
+    equipment "board-adder-fangs" slot="jaws" natural=#true {
+        weapon family="bite" power=4 channel="pierce" penetration=100 hands=0
+        modifier stat="accuracy" kind="flat" amount=-47
+        grants "board-adder-second-bite"
+        grants "board-adder-hissing-strike"
+    }
+
+    equipment "board-adder-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 1
+            protection "pierce" 1
+        }
+    }
+
+    // The small head lifting from the water is the only warning, and the second bite follows the first; the venom stays on the bitten. It is thin-skinned and a single cut kills it, but it is out of reach until it strikes. It does not come out of the shed.
+    species "board-adder" body="serpent" doctrine="lurk" bulk=60 tags="serpent ambusher" mirrors-monster="Board Adder" {
+        attribute "might" 9
+        attribute "agility" 16
+        attribute "endurance" 8
+        attribute "perception" 15
+        attribute "experience" 20
+        attribute "will" 9
+        gauges "blood" "stamina" "shock" "poise"
+        natural "board-adder-fangs"
+        natural "board-adder-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "board-adder-head-lifts-from-the-water" "a small head lifting from the water under the Board"
+    term "cue" "board-adder-neck-draws-back" "the neck drawing back in an s"
+    term "cue" "board-adder-mouth-opens-hissing" "the mouth opening on a long hiss"
+    term "ability" "board-adder-second-bite" "second bite"
+    term "ability" "board-adder-hissing-strike" "hissing strike"
+    term "equipment" "board-adder-fangs" "fangs"
+    term "species" "board-adder" "board adder" plural="board adders"
+}

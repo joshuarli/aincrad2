@@ -1,0 +1,155 @@
+pack "world"
+
+// Imported from content cards.
+// More rooms, houses and shops of floor 59 that can be lived in, for a world twice the
+// size the floor's first dwellings were written for.
+
+dwelling "Fold Wall Room" {
+    location "Danac"
+    rung "let-room"
+    rent-weekly 116230
+    beds 2
+    comfort 2
+    furnish-slots 3
+    describe "A room built into the thick wall of the old fold, one step down from the street, with a bunk against each end and a pipe through the wall the height of the bed, so that the wall is warm on both sides and the lodger sleeps with the wet stone against his shoulder."
+    drawback "The fold gate is on the other side of the wall and the flocks are counted through it at first light, with a shepherd's call to every ewe."
+}
+
+dwelling "Dip-Side Room" {
+    location "Danac"
+    rung "let-room"
+    rent-weekly 137200
+    beds 2
+    comfort 3
+    furnish-slots 4
+    describe "A room at the bottom of the town below the Dip, reached by a stone stair down the slope, with a warm pipe in the wall and a window on the trench where the flocks are swum through the yellow, so that the household sees every fleece in the district go by."
+    drawback "The Dip is downwind and its smell carries a mile; it arrives in this room with every shift of the air."
+}
+
+dwelling "Weir Race Room" {
+    location "Danac"
+    rung "let-room"
+    rent-weekly 179900
+    beds 3
+    comfort 3
+    feature "view"
+    furnish-slots 5
+    describe "A room over the stepped race below the town, with a floor of alder poles and a window cut to the five weirs, where the fleeces go into the head pool on hurdles and come out three weirs down clean."
+    drawback "The race is loud at every hour of the clip, and the grease that rises as a yellow scum is skimmed by a paddle that knocks on the wall."
+}
+
+dwelling "Warden's Walk Room" {
+    location "Danac"
+    rung "let-room"
+    rent-weekly 223400
+    beds 3
+    comfort 4
+    feature "bench"
+    furnish-slots 5
+    describe "A room at the head of the main's first terrace, on the length the Pipe Warden walks at dawn, with a bench under the window and the iron pipe at the height of a bed in the south wall."
+    drawback "The hammer taps along the main under the window at first light and a furred length thuds with a note the whole street knows."
+}
+
+dwelling "Terrace Row House" {
+    location "Danac"
+    rung "lease"
+    rent-weekly 748000
+    beds 6
+    comfort 3
+    feature "kitchen"
+    feature "cellar"
+    feature "bench"
+    furnish-slots 7
+    describe "A long house at the end of the first terrace, walled in spring-stone sawn from the Springhead's crust and roofed in turf on alder poles, with a cook-well hour of its own, a cellar cut down to the warm rock and a bench along the wall where the household sits in a row."
+    drawback "The house is a terrace's end, and the pipe passes the length of it and never leaves the bedrooms cool."
+}
+
+dwelling "Fleece-Washers' House" {
+    location "Danac"
+    rung "lease"
+    rent-weekly 837600
+    beds 5
+    comfort 3
+    feature "kitchen"
+    feature "larder"
+    feature "curing-rack"
+    feature "shopfront"
+    furnish-slots 7
+    describe "The house of the family that tends the head pool, with a front room that opens on the street as a shop for scoured wool and wool-fat, a larder for the salted lamb, and a rack under the eaves where the washed fleeces are hung to firm."
+    drawback "The household is up before light to carry the sweat-water in barrels up to the Pipe Beds, and no guest sleeps through it."
+}
+
+dwelling "Cookhouse Corner Room" {
+    location "Shearers' Rest"
+    rung "let-room"
+    rent-weekly 114200
+    beds 2
+    comfort 2
+    furnish-slots 3
+    describe "A corner of the gangs' cookhouse boarded off for a lodger, warmed on one side by the shed's own spring and on the other by the cook's pot, with two bunks and a hook for each coat."
+    drawback "The cookhouse is the first room lit in the clip weeks and the lodger is woken by the sound of forty places being laid."
+}
+
+dwelling "Wool Store Room" {
+    location "Shearers' Rest"
+    rung "let-room"
+    rent-weekly 133400
+    beds 2
+    comfort 3
+    furnish-slots 4
+    describe "A narrow room at the end of the wool stores, floored with old tags and bales and warm and dry, with two bunks and a slit window on the yard of pens."
+    drawback "The stores are opened before light and every bale that goes out is dragged past the lodger's door."
+}
+
+dwelling "Pen Yard Room" {
+    location "Shearers' Rest"
+    rung "let-room"
+    rent-weekly 188200
+    beds 3
+    comfort 3
+    feature "view"
+    furnish-slots 5
+    describe "A room over the yard of pens with a window that looks across the flock waiting to be shorn, and the loading door of the Shed standing open on the ridge beyond."
+    drawback "The pens are filled before dawn in the clip weeks and the bleating comes up through the floor."
+}
+
+dwelling "Classer's Stair Room" {
+    location "Shearers' Rest"
+    rung "let-room"
+    rent-weekly 217000
+    beds 3
+    comfort 4
+    feature "bench"
+    furnish-slots 5
+    describe "A room on the stair that leads up to the Classer's rooms, with a bench under the window and a warm wall against the spring, where the buyers of the clip lodge in the weeks that the grading is argued."
+    drawback "The grading is argued on the stair below the bench, and the argument goes on until the clip is sold."
+}
+
+dwelling "Gang Master's House" {
+    location "Shearers' Rest"
+    rung "lease"
+    rent-weekly 729000
+    beds 6
+    comfort 3
+    feature "kitchen"
+    feature "cellar"
+    feature "bench"
+    furnish-slots 7
+    describe "The house of the master of a shearing gang, on turf and stone footings against the spring, with a kitchen that cooks for the gang, a cellar cut to the warm rock for the clover wine and a bench along the front where the hours of the board are settled."
+    drawback "The gang's houseboys sleep in the kitchen in the clip weeks and the house is never quiet."
+}
+
+dwelling "Clip Tallier's House" {
+    location "Shearers' Rest"
+    rung "lease"
+    rent-weekly 783800
+    beds 5
+    comfort 3
+    feature "kitchen"
+    feature "larder"
+    feature "curing-rack"
+    furnish-slots 6
+    describe "The house of the man who tallies the clip, with a kitchen on the warm side, a larder for the lamb that is salted for the floor above, and a rack where the sample fleeces of every flock are hung to be matched."
+    drawback "The tally is kept in chalk on the kitchen wall and nobody wipes it off until the Dyers' carters have been."
+}
+

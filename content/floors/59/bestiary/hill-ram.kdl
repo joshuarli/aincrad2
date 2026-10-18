@@ -1,0 +1,94 @@
+// Imported from content cards.
+// Hill Ram. A wild ram of the open swells that has never been shorn, grazing alone on his ridge with a brown matted fleece down the ribs and horns grown to a curl and a half. A party crossing his hill is looked at once, from the far band, with the clover hanging out of his mouth.
+
+world {
+    monster "Hill Ram" {
+        level 69
+        col-min 190800
+        col-max 194600
+        drop "Hill Ram Fleece" chance=600 quantity=1
+        drop "Hill Ram Horn" chance=230 quantity=1
+    }
+}
+
+battle {
+    cue "hill-ram-stops-chewing"
+    cue "hill-ram-head-drops-to-the-run"
+    cue "hill-ram-walks-up-head-high"
+
+    // The ram stands off at the far band, drops his head and runs the whole of the gap at a single man, and the butt takes that man a band back with his feet leaving the ground.
+    ability "hill-ram-far-band-run" tags="melee heavy blunt natural" {
+        intent "damage" "single"
+        phases startup=32 resolve=2 recovery=42
+        cost stamina=18
+        selector "enemy"
+        effect "damage" scale=3200 channel="blunt" {
+            on-hit {
+                effect "push" bands=1
+                effect "apply-status" "off-balance" ticks=50
+            }
+        }
+        telegraph at=0 cue="hill-ram-stops-chewing" specificity=2
+        telegraph at=16 cue="hill-ram-head-drops-to-the-run" specificity=3
+        interrupt by="stagger"
+        cooldown 320
+    }
+
+    // When the man is still near the ram after the run, the ram steps up and brings the crown of the horns down once more, shorter than the run and just as flat.
+    ability "hill-ram-close-butt" tags="melee heavy blunt natural" {
+        intent "damage" "single"
+        phases startup=22 resolve=2 recovery=36
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=2600 accuracy=1 channel="blunt" {
+            on-hit {
+                effect "apply-status" "staggered" ticks=18
+            }
+        }
+        telegraph at=0 cue="hill-ram-stops-chewing" specificity=2
+        telegraph at=10 cue="hill-ram-walks-up-head-high" specificity=3
+        interrupt by="stagger"
+        cooldown 220
+    }
+
+    equipment "hill-ram-horns" slot="jaws" natural=#true {
+        weapon family="ram-horns" power=6 channel="blunt" penetration=90 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "hill-ram-far-band-run"
+        grants "hill-ram-close-butt"
+    }
+
+    equipment "hill-ram-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 3
+            protection "pierce" 6
+            protection "blunt" 2
+        }
+    }
+
+    // A ram that stops chewing has marked a fighter and will run at him from the far band; the butt carries a man a band back and often takes his feet from under him, and a shorter butt follows if the ram is still close. The matted fleece turns a thrust better than a cut, and a blow with weight goes in best; a broken horn may give up its tip.
+    species "hill-ram" body="ox" doctrine="mob" bulk=1300 tags="beast ox bruiser" mirrors-monster="Hill Ram" {
+        attribute "might" 18
+        attribute "agility" 12
+        attribute "endurance" 16
+        attribute "perception" 12
+        attribute "experience" 20
+        attribute "will" 14
+        gauges "blood" "stamina" "shock" "poise"
+        natural "hill-ram-horns"
+        natural "hill-ram-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "hill-ram-stops-chewing" "the ram's jaw stopping with the clover still hanging out of it"
+    term "cue" "hill-ram-head-drops-to-the-run" "the curled horns dropping level with a man's knee"
+    term "cue" "hill-ram-walks-up-head-high" "the ram stepping up to a man with the head held high"
+    term "ability" "hill-ram-far-band-run" "far-band run"
+    term "ability" "hill-ram-close-butt" "close butt"
+    term "equipment" "hill-ram-horns" "horns"
+    term "species" "hill-ram" "hill ram" plural="hill rams"
+}

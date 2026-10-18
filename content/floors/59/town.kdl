@@ -1,0 +1,129 @@
+pack "world"
+
+floor-life "59" {
+    weather "clear" 560
+    weather "overcast" 110
+    weather "fog" 120
+    weather "wind" 130
+    weather "rain" 80
+    weather-note "The best weather in the castle: under the roof of the core there is no wind, no frost and no heat, and mist stands in the hollows from dusk until the middle of the morning; at the rim a steady cool wind comes off the cloud, the sun is low and bright, and the only rain is the warm drip that sweats from the roof."
+    scarce "wood"
+}
+
+location "Danac" {
+    kind "town"
+    safe #true
+    level-min 68
+    level-max 68
+    inn-price 18762
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+    tavern-session 690 780
+    tavern-session 1080 1200
+    tavern-session 1200 1320
+}
+
+location "Shearers' Rest" {
+    kind "village"
+    safe #true
+    level-min 68
+    level-max 68
+    inn-price 18762
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+    tavern-session 660 750
+    tavern-session 1110 1290
+}
+
+edge "floor-59-stair" {
+    from "The Ways"
+    to "Danac"
+    minutes 10
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-59-saddle-road" {
+    from "Danac"
+    to "Shearers' Rest"
+    minutes 100
+    hidden #false
+    encounter-rate 0
+}
+
+town "Danac" {
+    tavern "The Tally Gate"
+    describe "Built across the old counting gate of the town's fold, a gap in a stone wall with a bar set in it, so that whoever comes in is counted through the gap as the sheep were; the clover wine is brought up from the warm cellars, the tea is made of the heads, and the broth is ladled from the pot in the well behind the bar, which is never emptied."
+    house-dish "Well Broth"
+    house-drink "Clover Wine"
+    kitchen-fee 8
+    market-day 2
+    grocer-lacks "Cream"
+    grocer-lacks "Milk"
+    grocer-lacks "Eggs"
+}
+
+town "Shearers' Rest" {
+    tavern "The Forty Table"
+    describe "The gangs' cookhouse, turf on stone footings and warmed by the shed's own spring, with one table down the middle long enough for forty, so that a gang sits down together and the cook ladles from the head of it to the foot; the room smells of mutton, kale and wet wool."
+    house-dish "Mutton and Kale"
+    house-drink "Clover Tea"
+    kitchen-fee 8
+    market-day 5
+    grocer-lacks "Cream"
+    grocer-lacks "Milk"
+    grocer-lacks "Eggs"
+}
+
+vendor "danac-tavern" {
+    location "Danac"
+    smith #false
+    stock "Small Beer" price=11
+    stock "Table Wine" price=130
+    stock "Clover Wine" price=3740
+}
+
+vendor "danac-grocer" {
+    location "Danac"
+    smith #false
+    stock "Flour" price=46
+    stock "Salt" price=96
+}
+
+vendor "danac-smith" {
+    location "Danac"
+    smith #true
+}
+
+vendor "danac-armorer" {
+    location "Danac"
+    smith #false
+}
+
+vendor "danac-general" {
+    location "Danac"
+    smith #false
+    stock "Springhead Draught" price=56286
+}
+
+vendor "danac-apothecary" {
+    location "Danac"
+    smith #false
+}
+
+vendor "shearers-rest-tavern" {
+    location "Shearers' Rest"
+    smith #false
+    stock "Small Beer" price=12
+    stock "Table Wine" price=136
+    stock "Clover Tea" price=606
+}
+
+vendor "shearers-rest-grocer" {
+    location "Shearers' Rest"
+    smith #false
+    stock "Flour" price=48
+    stock "Salt" price=100
+}
