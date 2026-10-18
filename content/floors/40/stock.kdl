@@ -1,0 +1,29 @@
+pack "world"
+
+// Imported from content cards.
+// What the shops of floor 40 sell of the weapons, armor, remedies and field tools the cards bring.
+
+shelf "jaileum-apothecary" {
+    stock "Tar Salve Dressing" price=15600
+    stock "Whey and Nut Broth" price=17900
+    stock "Curd Antidote" price=26400
+    stock "Crossing Tonic" price=22300
+    stock "Pen-Dung Smoke Jar" price=16900
+    stock "Goat-Hair Throw Net" price=18400
+}
+
+shelf "jaileum-armorer" {
+    stock "Tarred Hide Bracers" price=163500
+    stock "Goat-Hide Gaiters" price=175800
+}
+
+shelf "jaileum-smith" {
+    stock "Steel-Shod Ledge Staff" price=45000
+    stock "Gantry Cut-Axe" price=46230
+    stock "Goat-Hair Sling" price=47700
+    stock "Peg Hammer" price=49320
+    stock "Splicing Knife" price=50700
+    stock "Ledge Spear" price=52500
+    stock "Windlass-Bar Mace" price=54000
+}
+

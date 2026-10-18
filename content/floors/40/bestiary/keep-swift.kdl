@@ -1,0 +1,78 @@
+// Imported from content cards.
+// Keep Swift. Swifts that nest by the thousand in the cracks of the pillars, never landing, under a white stain of lime with a scream coming out of it that does not stop. A crack that is struck pours them out in a cloud.
+
+world {
+    monster "Keep Swift" {
+        level 46
+        col-min 74900
+        col-max 76400
+        drop "Keep Swift Down" chance=650 quantity=1
+    }
+}
+
+battle {
+    cue "keep-swift-scream-that-does-not-stop"
+    cue "keep-swift-crack-pouring-wings"
+
+    // The birds of a struck crack come out all at once in a cloud that fills the eyes and the aim of whoever stands in front of it.
+    ability "keep-swift-crack-pour" tags="melee heavy blunt natural" {
+        intent "damage" "single"
+        phases startup=20 resolve=3 recovery=34
+        cost stamina=12
+        selector "enemy"
+        effect "damage" scale=2400 accuracy=-4 channel="blunt" {
+            on-hit {
+                effect "apply-status" "smoke-blind" ticks=96
+            }
+        }
+        telegraph at=0 cue="keep-swift-scream-that-does-not-stop" specificity=1
+        telegraph at=10 cue="keep-swift-crack-pouring-wings" specificity=3
+        interrupt by="stagger"
+        cooldown 300
+    }
+
+    // The cloud holds together in front of the party for a moment, a wall of beating wings that clogs the footing as well as the sight.
+    ability "keep-swift-wall-of-wings" tags="melee heavy blunt natural" {
+        intent "damage" "single"
+        phases startup=16 resolve=3 recovery=30
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=2400 accuracy=-6 channel="blunt" {
+            on-hit {
+                effect "apply-status" "slowed" ticks=60
+            }
+        }
+        telegraph at=0 cue="keep-swift-scream-that-does-not-stop" specificity=1
+        interrupt by="stagger"
+        cooldown 220
+    }
+
+    equipment "keep-swift-wings" slot="natural" natural=#true {
+        weapon family="wing-buffet" power=2 channel="blunt" hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "keep-swift-crack-pour"
+        grants "keep-swift-wall-of-wings"
+    }
+
+    // The scream out of a crack thickens before the cloud comes, and what the cloud does is blind and slow more than wound. It is cut through and not waited out: a party that stands in it for the birds to thin is struck again by the next pour.
+    species "keep-swift" body="swarm" doctrine="mob" bulk=300 tags="bird swarm swarm" mirrors-monster="Keep Swift" {
+        attribute "might" 6
+        attribute "agility" 17
+        attribute "endurance" 8
+        attribute "perception" 12
+        attribute "experience" 20
+        attribute "will" 6
+        gauges "blood" "stamina" "shock" "poise"
+        natural "keep-swift-wings"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "keep-swift-scream-that-does-not-stop" "the scream out of a crack climbing and thickening"
+    term "cue" "keep-swift-crack-pouring-wings" "black wings pouring out of the crack in a cloud"
+    term "ability" "keep-swift-crack-pour" "crack pour"
+    term "ability" "keep-swift-wall-of-wings" "wall of wings"
+    term "equipment" "keep-swift-wings" "wings"
+    term "species" "keep-swift" "keep swift" plural="keep swifts"
+}

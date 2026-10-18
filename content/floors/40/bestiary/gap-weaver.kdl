@@ -1,0 +1,89 @@
+// Imported from content cards.
+// Gap Weaver. A grey-brown spider that strings a web across the gap between two pillar tops, so that there is a web where there is no floor, and sits in a crown on the far pillar. The web is not for holding: the weaver casts a line across to whoever stands on the next ledge.
+
+world {
+    monster "Gap Weaver" {
+        level 47
+        col-min 79400
+        col-max 81000
+        drop "Gap Weaver Silk" chance=600 quantity=1
+        drop "Gap Weaver Fang" chance=220 quantity=1
+    }
+}
+
+battle {
+    cue "gap-weaver-thread-singing-a-tone-high"
+    cue "gap-weaver-forelegs-drawing-in"
+
+    // The weaver casts a line across the gap to the fighter on the next ledge and hauls, and what comes over is wound in thread before it can stand.
+    ability "gap-weaver-thread-haul" tags="melee heavy pointed natural" {
+        intent "damage" "control" "single"
+        phases startup=26 resolve=3 recovery=40
+        cost stamina=16
+        selector "enemy"
+        effect "damage" scale=2800 accuracy=4 channel="pierce" {
+            on-hit {
+                effect "apply-status" "netted" ticks=180
+            }
+        }
+        telegraph at=0 cue="gap-weaver-thread-singing-a-tone-high" specificity=1
+        telegraph at=14 cue="gap-weaver-forelegs-drawing-in" specificity=3
+        interrupt by="stagger"
+        cooldown 340
+    }
+
+    // A bite taken from the middle of the web into whatever has been brought to it, with the weaver's poison in it.
+    ability "gap-weaver-web-bite" tags="melee skill pointed natural" {
+        intent "damage" "single"
+        phases startup=12 resolve=2 recovery=24
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=1500 accuracy=2 channel="pierce" {
+            on-hit {
+                effect "apply-status" "poisoned" ticks=100
+            }
+        }
+        telegraph at=0 cue="gap-weaver-thread-singing-a-tone-high" specificity=1
+        interrupt by="stagger"
+    }
+
+    equipment "gap-weaver-fangs" slot="jaws" natural=#true {
+        weapon family="spider-fangs" power=5 channel="pierce" penetration=130 hands=0
+        modifier stat="accuracy" kind="flat" amount=-46
+        grants "gap-weaver-thread-haul"
+        grants "gap-weaver-web-bite"
+    }
+
+    equipment "gap-weaver-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 2
+            protection "pierce" 1
+            protection "blunt" 1
+        }
+    }
+
+    // Its thread sings a tone above any rope and alone across the gap, and the keeps send the dawn basket out empty with a pole to clear it. When the forelegs draw in the thread is already cast: a fighter caught by it is netted and taken by the bite that follows. The spinneret, if the spinnerets are broken, comes away whole.
+    species "gap-weaver" body="spider" doctrine="lurk" bulk=130 tags="spider ambusher" mirrors-monster="Gap Weaver" {
+        attribute "might" 11
+        attribute "agility" 14
+        attribute "endurance" 10
+        attribute "perception" 17
+        attribute "experience" 20
+        attribute "will" 12
+        gauges "blood" "stamina" "shock" "poise"
+        natural "gap-weaver-fangs"
+        natural "gap-weaver-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "gap-weaver-thread-singing-a-tone-high" "a thread singing a tone above any rope"
+    term "cue" "gap-weaver-forelegs-drawing-in" "the forelegs drawing in one over the other"
+    term "ability" "gap-weaver-thread-haul" "thread haul"
+    term "ability" "gap-weaver-web-bite" "web bite"
+    term "equipment" "gap-weaver-fangs" "fangs"
+    term "species" "gap-weaver" "gap weaver" plural="gap weavers"
+}

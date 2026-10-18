@@ -1,0 +1,321 @@
+pack "world"
+
+// Imported from content cards.
+
+// The bare tableland on the floor's top, an hour's walk across from Jaileum, a skin of turf in the hollows and thorn in the lee of the rises, with the round pebbles of the old river showing through everywhere like the heads of a crowd. The goat pens and the Laying Walk lie behind, the hares sit out on the turf, and ahead the ground runs east to the lip, where the Fall is a white thread hung from the roof.
+location "The Cobbles" {
+    kind "field"
+    safe #false
+    level-min 46
+    level-max 47
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "The Cobbles"
+}
+
+// The round black basin under the Fall, where the creeks of the floor above come over the rim as one thread and the wind throws spray up the ravine, so that the air is wet and loud at the lip and the lowest pillars stand in cloud for most of the day. The net-keepers' keeps are the nearest roofs, and the water goes over the basin's lip and runs west under the pillars.
+location "The Drumhead" {
+    kind "field"
+    safe #false
+    level-min 46
+    level-max 47
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "The Drumhead"
+}
+
+// The face of the file of pillars in the middle of the ravine, where the goats have worn a ledge a body wide round every shoulder and polished it to glass, and the wind is cold on the left cheek and warm on the right. Every crown has its keep, the ropes sing between them, and the caves of the bats are black in the face of the stone below.
+location "Goat Ledges" {
+    kind "field"
+    safe #false
+    level-min 46
+    level-max 47
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "Goat Ledges"
+}
+
+// The gaps between the pillar tops, a few paces of nothing between one crown and the next, with a hoist rope hung taut across each and a web of grey thread spun across a third of them. The ropes hum at the note of their length and their lay, and at the bottom of every gap the cloud lies level and white.
+location "The Rope Gaps" {
+    kind "field"
+    safe #false
+    level-min 46
+    level-max 47
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "The Rope Gaps"
+}
+
+// A shelf in the face of the Great Pillar, level with the Cobbles and wide enough for a basket and four people, where the Long Hoist sets down. The outer rail looks east down the whole ravine, the salt for the goats is kept in a box in the wall, and the cloud lies level with the brim in the morning like milk in a trough.
+location "Hoist Landing" {
+    kind "field"
+    safe #false
+    level-min 46
+    level-max 47
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "Hoist Landing"
+}
+
+// A shelf thirty paces long at the head of the forty steps that climb the Great Pillar's face from the Landing, with the door of the Pillar Stair at its far end. The cliff overhangs the stair's head for the first few paces and the ledge of the vulture is above the overhang, so that the shelf is pale with bone shards and the rail, where there is one, is scored by falling stone.
+location "Door Ledge" {
+    kind "field"
+    safe #false
+    level-min 46
+    level-max 47
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "Door Ledge"
+}
+
+// The crown of the Great Pillar, a round floor of bare conglomerate thirty paces across, roofed by the castle's own ceiling a stone's throw up and open on every side to the ravine. A broken wall of pebble-stone rims it, a ring ledge runs a man's height and a half below, and across a gap of twelve paces the twin pillar shows its bare top; the stair up begins at the hall's far side.
+location "Footless Hall" {
+    kind "boss"
+    safe #false
+    level-min 47
+    level-max 47
+    inn-price 0
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+}
+
+// A spiral of worn steps round a square shaft cut the height of the pillar, where the tower's stores were once hauled, with three arches opening off every landing. Two lead into dead galleries that end at a slit and a drop, with goat pellets on the sill; the third has a haul line's groove worn across its sill.
+location "Shaft Stair" {
+    kind "labyrinth"
+    safe #false
+    level-min 46
+    level-max 47
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "Shaft Stair"
+}
+
+// Seven round store-rooms in a ring in the heart of the pillar. In six the old coils lie brown as meal under a skin of bast and the air is dust to the throat; in the seventh the coils are black and whole, the air is tar, and the floor is worn by the feet of those who keep it sound.
+location "Rope Lofts" {
+    kind "labyrinth"
+    safe #false
+    level-min 46
+    level-max 47
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "Rope Lofts"
+}
+
+// Three flights of upper stair side by side from the last loft. Two end in bricked doorways and hold dust and swift lime; the third climbs on with blades of dry grass on its treads, black flakes in the corners of the steps and a thin draught of smoke coming down it, and small round holes the size of a fist at the height of a knee pierce its mortar.
+location "Grass Flights" {
+    kind "labyrinth"
+    safe #false
+    level-min 46
+    level-max 47
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "Grass Flights"
+}
+
+edge "floor-40-route-0" {
+    from "Jaileum"
+    to "The Cobbles"
+    minutes 25
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-40-route-1" {
+    from "The Cobbles"
+    to "The Drumhead"
+    minutes 55
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-40-route-2" {
+    from "Goat Ledges"
+    to "The Drumhead"
+    minutes 45
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-40-route-3" {
+    from "Goat Ledges"
+    to "The Rope Gaps"
+    minutes 40
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-40-route-4" {
+    from "Hoist Landing"
+    to "The Rope Gaps"
+    minutes 45
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-40-route-5" {
+    from "Stairless"
+    to "The Rope Gaps"
+    minutes 30
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-40-route-6" {
+    from "Hoist Landing"
+    to "Jaileum"
+    minutes 30
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-40-route-7" {
+    from "Door Ledge"
+    to "Hoist Landing"
+    minutes 15
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-40-labyrinth-door" {
+    from "Door Ledge"
+    to "Shaft Stair"
+    minutes 20
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-40-level-1-stair" {
+    from "Rope Lofts"
+    to "Shaft Stair"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+edge "floor-40-level-2-stair" {
+    from "Grass Flights"
+    to "Rope Lofts"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+edge "floor-40-level-3-stair" {
+    from "Footless Hall"
+    to "Grass Flights"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+encounter-table "The Cobbles" {
+    group "Edge Eagle" count=1 weight=25
+    group "Keep Swift" count=2 weight=15
+    group "Keep Swift" count=3 weight=10
+    group "Keep Swift" count=4 weight=5
+    group "Rope Crow" count=1 weight=16
+    group "Rope Crow" count=2 weight=8
+    group "Bast Moth" count=2 weight=13
+    group "Bast Moth" count=3 weight=6
+}
+
+encounter-table "The Drumhead" {
+    group "Ravine Bat" count=2 weight=15
+    group "Ravine Bat" count=3 weight=10
+    group "Ravine Bat" count=4 weight=5
+    group "Keep Swift" count=2 weight=12
+    group "Keep Swift" count=3 weight=8
+    group "Keep Swift" count=4 weight=4
+    group "Edge Eagle" count=1 weight=25
+    group "Rope Crow" count=1 weight=13
+    group "Rope Crow" count=2 weight=6
+}
+
+encounter-table "Goat Ledges" {
+    group "Pillar Goat" count=2 weight=17
+    group "Pillar Goat" count=3 weight=11
+    group "Pillar Goat" count=4 weight=5
+    group "Ledge Ram" count=1 weight=20
+    group "Ledge Ram" count=2 weight=10
+    group "Edge Eagle" count=1 weight=15
+    group "Ravine Bat" count=2 weight=13
+    group "Ravine Bat" count=3 weight=6
+}
+
+encounter-table "The Rope Gaps" {
+    group "Gap Weaver" count=1 weight=30
+    group "Rope Spider" count=1 weight=20
+    group "Rope Spider" count=2 weight=10
+    group "Bast Moth" count=2 weight=13
+    group "Bast Moth" count=3 weight=6
+    group "Ravine Bat" count=2 weight=13
+    group "Ravine Bat" count=3 weight=6
+}
+
+encounter-table "Hoist Landing" {
+    group "Salt Goat" count=1 weight=15
+    group "Salt Goat" count=2 weight=10
+    group "Salt Goat" count=3 weight=5
+    group "Rope Spider" count=1 weight=16
+    group "Rope Spider" count=2 weight=8
+    group "Rope Crow" count=1 weight=16
+    group "Rope Crow" count=2 weight=8
+    group "Ledge Ram" count=1 weight=20
+}
+
+encounter-table "Door Ledge" {
+    group "Pillar Goat" count=1 weight=15
+    group "Pillar Goat" count=2 weight=10
+    group "Pillar Goat" count=3 weight=5
+    group "Salt Goat" count=1 weight=16
+    group "Salt Goat" count=2 weight=8
+    group "Edge Eagle" count=1 weight=25
+    group "Rope Crow" count=1 weight=13
+    group "Rope Crow" count=2 weight=6
+}
+
+encounter-table "Shaft Stair" {
+    group "Salt Goat" count=1 weight=26
+    group "Salt Goat" count=2 weight=13
+    group "Rope Spider" count=1 weight=20
+    group "Rope Spider" count=2 weight=10
+    group "Ravine Bat" count=2 weight=20
+    group "Ravine Bat" count=3 weight=10
+}
+
+encounter-table "Rope Lofts" {
+    group "Bast Moth" count=2 weight=22
+    group "Bast Moth" count=3 weight=15
+    group "Bast Moth" count=4 weight=7
+    group "Rope Spider" count=1 weight=20
+    group "Rope Spider" count=2 weight=10
+    group "Rope Crow" count=1 weight=16
+    group "Rope Crow" count=2 weight=8
+}
+
+encounter-table "Grass Flights" {
+    group "Wall Gnawer" count=3 weight=40
+    group "Smoke Hawk" count=1 weight=30
+    group "Keep Swift" count=2 weight=20
+    group "Keep Swift" count=3 weight=10
+}
+

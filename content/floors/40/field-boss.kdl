@@ -1,0 +1,190 @@
+// Imported from content cards.
+// Stone Dropper, the field boss of floor 40, whose fall opens the way into its labyrinth. A bearded vulture as wide across the wings as a doorway, nesting on the cliff over the Door Ledge, that carries the bones of the herds' dead up from the heaps and drops them on the stone to split them, and when the bones are done, the cliff's own pebbles. The door of the tower is below her ledge.
+
+world {
+    pattern "The Bones" {
+    }
+
+    pattern "The Stones" {
+    }
+
+    pattern "The Dropped Stone" {
+    }
+
+    boss "Stone Dropper" {
+        location "Door Ledge"
+        sentinel "Rope Crow"
+        reward "Dropper Quill-Vane Cowl"
+        recommended-power 7520
+        xp 179150
+        col 199150
+        raid-min-level 46
+        raid-min-size 1
+        phase 1 below-hp=1000 pattern="The Bones" hp=1328
+        phase 2 below-hp=450 pattern="The Stones" hp=1086
+    }
+}
+
+battle {
+    cue "stone-dropper-shadow-sliding-along-the-cliff"
+    cue "stone-dropper-pale-thing-let-go-at-the-top-of-the-glide"
+    cue "stone-dropper-talons-closing-on-a-pebble"
+    cue "stone-dropper-wings-lifting-over-the-shelf"
+
+    // A bone let go at the top of her glide, to burst on the stone of the ledge and spray its splinters across the fighters standing on it.
+    ability "stone-dropper-bone-fan" tags="melee area pointed natural the-bones" {
+        intent "damage" "single"
+        phases startup=22 resolve=3 recovery=34
+        cost stamina=12
+        selector "enemy"
+        effect "damage" scale=1400 channel="pierce" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=100
+            }
+        }
+        telegraph at=0 cue="stone-dropper-shadow-sliding-along-the-cliff" specificity=2
+        telegraph at=11 cue="stone-dropper-pale-thing-let-go-at-the-top-of-the-glide" specificity=3
+        interrupt by="stagger"
+        cooldown 280
+    }
+
+    // The same glide with the talons let down before the bone is dropped, so that she rakes whoever is nearest the cliff.
+    ability "stone-dropper-glide-rake" tags="melee skill edged natural the-bones" {
+        intent "damage" "single"
+        phases startup=12 resolve=2 recovery=24
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=1300 accuracy=2 channel="slash"
+        telegraph at=0 cue="stone-dropper-shadow-sliding-along-the-cliff" specificity=2
+        interrupt by="stagger"
+    }
+
+    // A pebble the size of a head let go from a spear's length above the shelf, aimed ahead of the place where the fighter is going to be.
+    ability "stone-dropper-stone-ahead" tags="melee heavy blunt natural the-stones" {
+        intent "damage" "control" "single"
+        phases startup=30 resolve=3 recovery=44
+        cost stamina=18
+        selector "enemy"
+        effect "damage" scale=3300 channel="blunt" {
+            on-hit {
+                effect "apply-status" "stunned" ticks=50
+            }
+        }
+        telegraph at=0 cue="stone-dropper-talons-closing-on-a-pebble" specificity=2
+        telegraph at=15 cue="stone-dropper-wings-lifting-over-the-shelf" specificity=3
+        interrupt by="stagger"
+        cooldown 320
+    }
+
+    // A pass along the Door Ledge at the height of a head, her wing beating the nearest fighter off his feet.
+    ability "stone-dropper-low-pass" tags="melee skill edged natural the-stones" {
+        intent "damage" "single"
+        phases startup=12 resolve=2 recovery=26
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=1500 accuracy=2 channel="slash" {
+            on-hit {
+                effect "apply-status" "off-balance" ticks=40
+            }
+        }
+        telegraph at=0 cue="stone-dropper-wings-lifting-over-the-shelf" specificity=3
+        interrupt by="stagger"
+    }
+
+    // The stone the party believes it knows, let go straight down onto the fighter who has stopped.
+    ability "stone-dropper-still-fighter-stone" tags="melee heavy blunt natural the-dropped-stone" {
+        intent "damage" "control" "single"
+        phases startup=30 resolve=3 recovery=44
+        cost stamina=18
+        selector "enemy"
+        effect "damage" scale=3300 channel="blunt" {
+            on-hit {
+                effect "apply-status" "stunned" ticks=50
+            }
+        }
+        telegraph at=0 cue="stone-dropper-talons-closing-on-a-pebble" specificity=2
+        telegraph at=15 cue="stone-dropper-wings-lifting-over-the-shelf" specificity=3
+        cooldown 320
+    }
+
+    equipment "stone-dropper-talons" slot="claws" natural=#true {
+        weapon family="claw" power=6 channel="pierce" penetration=200 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "stone-dropper-bone-fan"
+        grants "stone-dropper-glide-rake"
+        grants "stone-dropper-stone-ahead"
+        grants "stone-dropper-low-pass"
+        grants "stone-dropper-still-fighter-stone"
+    }
+
+    equipment "stone-dropper-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 4
+            protection "pierce" 4
+            protection "blunt" 3
+        }
+    }
+
+    // She never lands. Her shadow slides along the cliff before each drop, and she is lowest at the moment she lets go, a spear's length over the shelf, which is the moment to strike back. The bone bursts in a fan and cuts everyone on the stone; the pebble is let go ahead of where a fighter is going, not at where he stands. Break the talons and she has nothing to drop, and the talon comes away whole.
+    species "stone-dropper" body="bird" doctrine="harry" bulk=2400 tags="bird boss fieldboss" {
+        attribute "might" 16
+        attribute "agility" 15
+        attribute "endurance" 15
+        attribute "perception" 18
+        attribute "experience" 20
+        attribute "will" 14
+        gauges "blood" "stamina" "shock" "poise"
+        scale "vitality" 1093
+        scale "blood" 819
+        scale "shock" 546
+        scale "poise" 546
+        natural "stone-dropper-talons"
+        natural "stone-dropper-hide"
+        ability "advance"
+    }
+
+    // Glides along the cliff over the Door Ledge and lets go a bone at the top of each glide, to burst on the stone and spray splinters in a fan, while two crows that follow her down for the marrow work at the party's hands.
+    doctrine "stone-dropper-phase-1" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="stone-dropper-bone-fan" target="highest(threat)"
+        rule do="stone-dropper-glide-rake" target="highest(threat)"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=400 mobility=300 idle=10
+        boldness 1000
+    }
+
+    // Comes lower, a spear's length over the shelf at the moment she lets go, and drops the heavy pebbles of the cliff ahead of the step of whoever is moving.
+    doctrine "stone-dropper-phase-2" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="stone-dropper-stone-ahead" target="highest(threat)"
+        rule do="stone-dropper-low-pass" target="highest(threat)"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=200 mobility=300 idle=10
+        boldness 1000
+    }
+
+    boss mirrors-boss="Stone Dropper" species="stone-dropper" sentinel="rope-crow" {
+        phase below=1000 doctrine="stone-dropper-phase-1" adds=2
+        phase below=450 doctrine="stone-dropper-phase-2"
+        pattern "The Bones" tag="the-bones"
+        pattern "The Stones" tag="the-stones"
+        pattern "The Dropped Stone" tag="the-dropped-stone"
+        drop part="legs" item="Stone Dropper's Talon"
+    }
+}
+
+text {
+    term "cue" "stone-dropper-shadow-sliding-along-the-cliff" "a wide shadow sliding along the face of the cliff"
+    term "cue" "stone-dropper-pale-thing-let-go-at-the-top-of-the-glide" "something pale let go from the talons at the top of the glide"
+    term "cue" "stone-dropper-talons-closing-on-a-pebble" "the talons closing on a pebble from the cliff"
+    term "cue" "stone-dropper-wings-lifting-over-the-shelf" "the wings lifting over the shelf at its lowest"
+    term "ability" "stone-dropper-bone-fan" "bone fan"
+    term "ability" "stone-dropper-glide-rake" "glide rake"
+    term "ability" "stone-dropper-stone-ahead" "stone ahead"
+    term "ability" "stone-dropper-low-pass" "low pass"
+    term "ability" "stone-dropper-still-fighter-stone" "still-fighter stone"
+    term "equipment" "stone-dropper-talons" "talons"
+    term "species" "stone-dropper" "stone dropper" plural="stone droppers"
+}

@@ -1,0 +1,297 @@
+// Imported from content cards.
+// Ghorran The Pillar Ram, lord of floor 40. The old ram that stands apart on the crown of the Great Pillar, in the Footless Hall, where the floor is the top of the pillar and the edge is all round. He has fought the rams of the pillars across the gaps on every dawn of the rut for longer than the herds remember, and nothing has ever come to the crown that he did not turn from it.
+
+world {
+    pattern "The Stand" {
+    }
+
+    pattern "The Run (Ghorran The Pillar Ram)" {
+    }
+
+    pattern "The Leap" {
+    }
+
+    pattern "The Backed Ram" {
+    }
+
+    boss "Ghorran The Pillar Ram" {
+        location "Footless Hall"
+        sentinel "Ledge Ram"
+        reward "Pillar Ram's Knock Pick"
+        recommended-power 18800
+        xp 179150
+        col 497880
+        raid-min-level 47
+        raid-min-size 3
+        phase 1 below-hp=1000 pattern="The Stand" hp=3553
+        phase 2 below-hp=650 pattern="The Run (Ghorran The Pillar Ram)" hp=3553
+        phase 3 below-hp=300 pattern="The Leap" hp=3045
+    }
+}
+
+battle {
+    cue "ghorran-the-pillar-ram-shoulders-squared-to-the-nearest"
+    cue "ghorran-the-pillar-ram-hooves-set-wide"
+    cue "ghorran-the-pillar-ram-horn-knocked-on-the-stone"
+    cue "ghorran-the-pillar-ram-second-knock-on-the-stone"
+    cue "ghorran-the-pillar-ram-quarters-swinging-round"
+    cue "ghorran-the-pillar-ram-weight-gathered-at-the-rim"
+    cue "ghorran-the-pillar-ram-forefeet-leaving-the-stone"
+    cue "ghorran-the-pillar-ram-head-swinging-low-round-the-rim"
+
+    // He holds the middle of the hall and puts the whole weight of his shoulders into whoever is nearest, and the push is toward the rim.
+    ability "ghorran-the-pillar-ram-outward-shove" tags="melee heavy blunt natural the-stand" {
+        intent "damage" "single"
+        phases startup=28 resolve=3 recovery=42
+        cost stamina=18
+        selector "enemy"
+        effect "damage" scale=3100 channel="blunt" {
+            on-hit {
+                effect "push" bands=1
+                effect "apply-status" "off-balance" ticks=70
+            }
+        }
+        telegraph at=0 cue="ghorran-the-pillar-ram-shoulders-squared-to-the-nearest" specificity=2
+        telegraph at=14 cue="ghorran-the-pillar-ram-hooves-set-wide" specificity=3
+        interrupt by="stagger"
+        cooldown 260
+    }
+
+    // A short butt between shoves, with the horns turned flat, at whoever stands closest to the middle of the hall.
+    ability "ghorran-the-pillar-ram-nearest-butt" tags="melee skill blunt natural the-stand" {
+        intent "damage" "single"
+        phases startup=12 resolve=2 recovery=24
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=1500 accuracy=2 channel="blunt"
+        telegraph at=0 cue="ghorran-the-pillar-ram-shoulders-squared-to-the-nearest" specificity=2
+        interrupt by="stagger"
+    }
+
+    // Having backed the length of the hall and knocked twice, he runs it end to end at the raid, and whoever is in the line goes with him to the far rim.
+    ability "ghorran-the-pillar-ram-end-to-end-run" tags="melee heavy blunt natural the-run-ghorran-the-pillar-ram" {
+        intent "damage" "control" "single"
+        phases startup=30 resolve=3 recovery=44
+        cost stamina=18
+        selector "enemy"
+        effect "damage" scale=3500 channel="blunt" {
+            on-hit {
+                effect "push" bands=2
+                effect "apply-status" "stunned" ticks=84
+            }
+        }
+        telegraph at=0 cue="ghorran-the-pillar-ram-horn-knocked-on-the-stone" specificity=2
+        telegraph at=14 cue="ghorran-the-pillar-ram-second-knock-on-the-stone" specificity=3
+        interrupt by="stagger"
+        cooldown 340
+    }
+
+    // A swing of the head along the rim of the hall as he turns at the end of a run, with the horn tip dragged through whoever is in its arc.
+    ability "ghorran-the-pillar-ram-rim-gore" tags="melee skill pointed natural the-run-ghorran-the-pillar-ram" {
+        intent "damage" "single"
+        phases startup=12 resolve=2 recovery=24
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=1700 accuracy=2 channel="pierce" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=80
+            }
+        }
+        telegraph at=0 cue="ghorran-the-pillar-ram-horn-knocked-on-the-stone" specificity=2
+        interrupt by="stagger"
+        cooldown 100
+    }
+
+    // The ram wheels at the end of the hall on his hind legs and sweeps the ranks with his quarters before he sets off again.
+    ability "ghorran-the-pillar-ram-hall-turn" tags="melee area blunt natural the-run-ghorran-the-pillar-ram" {
+        intent "damage" "single"
+        phases startup=22 resolve=3 recovery=34
+        cost stamina=12
+        selector "enemy"
+        effect "damage" scale=1300 channel="blunt" {
+            on-hit {
+                effect "apply-status" "off-balance" ticks=40
+            }
+        }
+        telegraph at=0 cue="ghorran-the-pillar-ram-horn-knocked-on-the-stone" specificity=2
+        telegraph at=11 cue="ghorran-the-pillar-ram-quarters-swinging-round" specificity=3
+        interrupt by="stagger"
+        cooldown 260
+    }
+
+    // Having crossed to the twin pillar he turns and comes back over the gap onto whatever is left exposed, with the weight of the leap behind the horns.
+    ability "ghorran-the-pillar-ram-twin-pillar-leap" tags="melee heavy blunt natural the-leap" {
+        intent "damage" "control" "single"
+        phases startup=30 resolve=3 recovery=44
+        cost stamina=18
+        selector "enemy"
+        effect "damage" scale=3400 channel="blunt" {
+            on-hit {
+                effect "push" bands=1
+                effect "apply-status" "stunned" ticks=60
+            }
+        }
+        telegraph at=0 cue="ghorran-the-pillar-ram-weight-gathered-at-the-rim" specificity=2
+        telegraph at=15 cue="ghorran-the-pillar-ram-forefeet-leaving-the-stone" specificity=3
+        interrupt by="stagger"
+        cooldown 340
+    }
+
+    // He fights the dawn fights of the rut at the twin pillar's rim and hooks across the gap at whoever is nearest it.
+    ability "ghorran-the-pillar-ram-back-across-gore" tags="melee skill pointed natural the-leap" {
+        intent "damage" "single"
+        phases startup=12 resolve=2 recovery=24
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=1700 accuracy=2 channel="pierce" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=80
+            }
+        }
+        telegraph at=0 cue="ghorran-the-pillar-ram-weight-gathered-at-the-rim" specificity=2
+        interrupt by="stagger"
+        cooldown 100
+    }
+
+    // A low swing of the whole body round the rim that clears the footing of everyone standing on it.
+    ability "ghorran-the-pillar-ram-ring-ledge-sweep" tags="melee area blunt natural the-leap" {
+        intent "damage" "single"
+        phases startup=22 resolve=3 recovery=36
+        cost stamina=12
+        selector "enemy"
+        effect "damage" scale=1400 channel="blunt" {
+            on-hit {
+                effect "apply-status" "slowed" ticks=50
+            }
+        }
+        telegraph at=0 cue="ghorran-the-pillar-ram-weight-gathered-at-the-rim" specificity=2
+        telegraph at=11 cue="ghorran-the-pillar-ram-head-swinging-low-round-the-rim" specificity=3
+        interrupt by="stagger"
+        cooldown 280
+    }
+
+    // The leap the raid believes it knows, taken from the edge to the twin pillar and not turned back.
+    ability "ghorran-the-pillar-ram-edge-leap-and-go" tags="melee heavy blunt natural the-backed-ram" {
+        intent "damage" "control" "single"
+        phases startup=30 resolve=3 recovery=44
+        cost stamina=18
+        selector "enemy"
+        effect "damage" scale=3400 channel="blunt" {
+            on-hit {
+                effect "push" bands=1
+                effect "apply-status" "stunned" ticks=60
+            }
+        }
+        telegraph at=0 cue="ghorran-the-pillar-ram-weight-gathered-at-the-rim" specificity=2
+        telegraph at=15 cue="ghorran-the-pillar-ram-forefeet-leaving-the-stone" specificity=3
+        cooldown 340
+    }
+
+    equipment "ghorran-the-pillar-ram-horns" slot="horns" natural=#true {
+        weapon family="horn" power=7 channel="blunt" penetration=230 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "ghorran-the-pillar-ram-outward-shove"
+        grants "ghorran-the-pillar-ram-nearest-butt"
+        grants "ghorran-the-pillar-ram-end-to-end-run"
+        grants "ghorran-the-pillar-ram-rim-gore"
+        grants "ghorran-the-pillar-ram-hall-turn"
+        grants "ghorran-the-pillar-ram-twin-pillar-leap"
+        grants "ghorran-the-pillar-ram-back-across-gore"
+        grants "ghorran-the-pillar-ram-ring-ledge-sweep"
+        grants "ghorran-the-pillar-ram-edge-leap-and-go"
+    }
+
+    equipment "ghorran-the-pillar-ram-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 6
+            protection "pierce" 6
+            protection "blunt" 7
+            protection "fire" 1
+        }
+    }
+
+    // The second knock is the tell: a horn knocked once on the stone is the butt, and the horn knocked twice is the run, end to end, and the fighter in the line goes over the opposite edge unless he is out of it. His butts go toward the rim, so the raid is kept off the rim by its ranks and not by its backs. Break the horn he leads with and the horn comes away whole.
+    species "ghorran-the-pillar-ram" body="ox" doctrine="bold" bulk=11500 tags="beast ox boss fieldboss" {
+        attribute "might" 20
+        attribute "agility" 13
+        attribute "endurance" 19
+        attribute "perception" 14
+        attribute "experience" 20
+        attribute "will" 17
+        gauges "blood" "stamina" "shock" "poise"
+        scale "vitality" 4500
+        scale "blood" 3375
+        scale "shock" 2250
+        scale "poise" 2250
+        natural "ghorran-the-pillar-ram-horns"
+        natural "ghorran-the-pillar-ram-hide"
+        ability "advance"
+    }
+
+    // Holds the middle of the Footless Hall and butts outward at whoever is nearest, so that the raid is driven toward the rim by its own ranks.
+    doctrine "ghorran-the-pillar-ram-phase-1" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="ghorran-the-pillar-ram-outward-shove" target="highest(threat)"
+        rule do="ghorran-the-pillar-ram-nearest-butt" target="highest(threat)"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=400 mobility=300 idle=10
+        boldness 1000
+    }
+
+    // Backs the length of the hall, knocks his horn on the stone twice and runs it end to end at the raid, gores along the rim as he turns and wheels for the next run.
+    doctrine "ghorran-the-pillar-ram-phase-2" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="ghorran-the-pillar-ram-end-to-end-run" target="highest(threat)"
+        rule do="ghorran-the-pillar-ram-rim-gore" target="highest(threat)"
+        rule do="ghorran-the-pillar-ram-hall-turn" target="highest(threat)"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=200 mobility=300 idle=10
+        boldness 1000
+    }
+
+    // Goes to the rim and leaps to the twin pillar, twelve paces across the gap, and fights from there as rams do on the dawns of the rut, coming back over it onto whatever is exposed while two rams of the herd cross behind him.
+    doctrine "ghorran-the-pillar-ram-phase-3" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="ghorran-the-pillar-ram-twin-pillar-leap" target="highest(threat)"
+        rule do="ghorran-the-pillar-ram-back-across-gore" target="highest(threat)"
+        rule do="ghorran-the-pillar-ram-ring-ledge-sweep" target="highest(threat)"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=200 mobility=300 idle=10
+        boldness 1000
+    }
+
+    boss mirrors-boss="Ghorran The Pillar Ram" species="ghorran-the-pillar-ram" sentinel="ledge-ram" {
+        phase below=1000 doctrine="ghorran-the-pillar-ram-phase-1"
+        phase below=650 doctrine="ghorran-the-pillar-ram-phase-2"
+        phase below=300 doctrine="ghorran-the-pillar-ram-phase-3" adds=2
+        pattern "The Stand" tag="the-stand"
+        pattern "The Run (Ghorran The Pillar Ram)" tag="the-run-ghorran-the-pillar-ram"
+        pattern "The Leap" tag="the-leap"
+        pattern "The Backed Ram" tag="the-backed-ram"
+        drop part="horns" item="Ghorran's Horn"
+    }
+}
+
+text {
+    term "cue" "ghorran-the-pillar-ram-shoulders-squared-to-the-nearest" "the shoulders squared to the nearest fighter"
+    term "cue" "ghorran-the-pillar-ram-hooves-set-wide" "the hooves set wide on the bare stone"
+    term "cue" "ghorran-the-pillar-ram-horn-knocked-on-the-stone" "a horn knocked once on the stone"
+    term "cue" "ghorran-the-pillar-ram-second-knock-on-the-stone" "the horn knocked on the stone a second time"
+    term "cue" "ghorran-the-pillar-ram-quarters-swinging-round" "the quarters swinging round on the stone"
+    term "cue" "ghorran-the-pillar-ram-weight-gathered-at-the-rim" "the weight gathered at the rim"
+    term "cue" "ghorran-the-pillar-ram-forefeet-leaving-the-stone" "the forefeet leaving the stone at the rim"
+    term "cue" "ghorran-the-pillar-ram-head-swinging-low-round-the-rim" "the head swinging low round the rim"
+    term "ability" "ghorran-the-pillar-ram-outward-shove" "outward shove"
+    term "ability" "ghorran-the-pillar-ram-nearest-butt" "nearest butt"
+    term "ability" "ghorran-the-pillar-ram-end-to-end-run" "end-to-end run"
+    term "ability" "ghorran-the-pillar-ram-rim-gore" "rim gore"
+    term "ability" "ghorran-the-pillar-ram-hall-turn" "hall turn"
+    term "ability" "ghorran-the-pillar-ram-twin-pillar-leap" "twin-pillar leap"
+    term "ability" "ghorran-the-pillar-ram-back-across-gore" "back-across gore"
+    term "ability" "ghorran-the-pillar-ram-ring-ledge-sweep" "ring-ledge sweep"
+    term "ability" "ghorran-the-pillar-ram-edge-leap-and-go" "edge leap and go"
+    term "equipment" "ghorran-the-pillar-ram-horns" "horns"
+    term "species" "ghorran-the-pillar-ram" "ghorran the pillar ram" plural="pillar rams"
+}

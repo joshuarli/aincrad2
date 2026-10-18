@@ -1,0 +1,79 @@
+// Imported from content cards.
+// Ravine Bat. A bat of the caves in the pillars' faces that comes out as the cloud rises to meet the dusk, to hunt the grey moths of the ravine and the swifts, three or four in a stream. It roosts under a ledge and goes back under the rock after every pass.
+
+world {
+    monster "Ravine Bat" {
+        level 46
+        col-min 74900
+        col-max 76000
+        drop "Ravine Bat Wing-Skin" chance=600 quantity=1
+        drop "Ravine Bat Fang" chance=250 quantity=1
+    }
+}
+
+battle {
+    cue "ravine-bat-grey-dust-lifting-along-the-ledge"
+    cue "ravine-bat-dark-shapes-under-the-lip"
+
+    // A bite at the leg as the bat passes under the lip of the ledge, taken without slowing, and the bat gone under the rock again.
+    ability "ravine-bat-lip-bite" tags="melee skill pointed natural" {
+        intent "damage" "single"
+        phases startup=10 resolve=1 recovery=18
+        cost stamina=8
+        selector "enemy"
+        effect "damage" scale=1400 accuracy=4 channel="pierce" {
+            on-hit {
+                effect "apply-status" "hamstrung" ticks=60
+            }
+        }
+        telegraph at=0 cue="ravine-bat-grey-dust-lifting-along-the-ledge" specificity=1
+        telegraph at=6 cue="ravine-bat-dark-shapes-under-the-lip" specificity=3
+        interrupt by="stagger"
+        cooldown 100
+    }
+
+    // The bat comes up from below the ledge the party stands on and opens a leg in a single pass, from nowhere a fighter was watching.
+    ability "ravine-bat-under-pass" tags="melee heavy pointed natural" {
+        intent "damage" "single"
+        phases startup=20 resolve=2 recovery=34
+        cost stamina=12
+        selector "enemy"
+        effect "damage" scale=2400 accuracy=2 channel="pierce" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=140
+            }
+        }
+        telegraph at=0 cue="ravine-bat-grey-dust-lifting-along-the-ledge" specificity=1
+        interrupt by="stagger"
+        cooldown 280
+    }
+
+    equipment "ravine-bat-fangs" slot="jaws" natural=#true {
+        weapon family="bat-fangs" power=4 channel="pierce" penetration=80 hands=0
+        modifier stat="accuracy" kind="flat" amount=-46
+        grants "ravine-bat-lip-bite"
+        grants "ravine-bat-under-pass"
+    }
+
+    // The moths show it: a grey dust lifting out of the cloud along a ledge's face means a bat is behind it, driving it up. The bite at the legs hamstrings, and the second pass opens a cut that bleeds on, so the bandage is out before the next stream comes.
+    species "ravine-bat" body="bat" doctrine="harry" bulk=50 tags="bat skirmisher" mirrors-monster="Ravine Bat" {
+        attribute "might" 9
+        attribute "agility" 18
+        attribute "endurance" 8
+        attribute "perception" 15
+        attribute "experience" 20
+        attribute "will" 8
+        gauges "blood" "stamina" "shock" "poise"
+        natural "ravine-bat-fangs"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "ravine-bat-grey-dust-lifting-along-the-ledge" "a grey dust lifting out of the cloud along the face of the ledge"
+    term "cue" "ravine-bat-dark-shapes-under-the-lip" "dark shapes streaming under the lip of the ledge"
+    term "ability" "ravine-bat-lip-bite" "lip bite"
+    term "ability" "ravine-bat-under-pass" "under pass"
+    term "equipment" "ravine-bat-fangs" "fangs"
+    term "species" "ravine-bat" "ravine bat" plural="ravine bats"
+}
