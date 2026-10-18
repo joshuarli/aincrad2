@@ -79,7 +79,7 @@ pub async fn serve(socket_path: PathBuf, listen: SocketAddr) -> Result<(), Gatew
         .timer(AsyncIoTimer);
 
     let mut connections = Vec::with_capacity(a2_server::bridge::MAX_BRIDGE_REQUESTS);
-    let mut overloaded = None;
+    let mut overloaded: Option<smol::Task<()>> = None;
     let mut terminal_error = None;
 
     loop {
@@ -454,14 +454,7 @@ async fn call_bridge(
 
 fn map_bridge_error(error: BridgeError) -> GatewayError {
     let category = error.category;
-    GatewayError::with_source(
-        category,
-        BridgeCause {
-            category,
-            retryable: error.retryable,
-            message: error.message,
-        },
-    )
+    GatewayError::with_source(category, BridgeCause::from(error))
 }
 
 fn route_error_response(error: RouteError) -> HttpResponse {

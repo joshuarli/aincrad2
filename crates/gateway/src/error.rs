@@ -94,6 +94,16 @@ pub(crate) struct BridgeCause {
     message: String,
 }
 
+impl From<a2_server::bridge::BridgeError> for BridgeCause {
+    fn from(error: a2_server::bridge::BridgeError) -> Self {
+        Self {
+            category: error.category,
+            retryable: error.retryable,
+            message: error.message,
+        }
+    }
+}
+
 impl Display for BridgeCause {
     fn fmt(&self, formatter: &mut Formatter<'_>) -> fmt::Result {
         write!(formatter, "{:?} retryable={} {}", self.category, self.retryable, self.message)
