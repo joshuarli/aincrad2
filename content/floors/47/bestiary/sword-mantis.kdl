@@ -1,0 +1,83 @@
+// Imported from content cards.
+// Sword Mantis. A green-gold mantis as long as a forearm that stands upright on a stalk of cane with its forelimbs held up before its face. The ones that crouched in a flower were eaten by the spider wasps, so the ones that lived stood and fought.
+
+world {
+    monster "Sword Mantis" {
+        level 55
+        col-min 118000
+        col-max 131000
+        drop "Mantis Forelimb Chitin" chance=550 quantity=1
+        drop "Mantis Blade Spur" chance=220 quantity=1
+    }
+}
+
+battle {
+    cue "sword-mantis-forelimbs-lifting"
+    cue "sword-mantis-limb-dropping-edge-first"
+
+    // Both forelimbs are brought up before the face and held there, edge outward, so that a blow meets the edge of the limb before it meets the mantis.
+    ability "sword-mantis-guard-up" tags="melee skill edged natural" {
+        intent "defense"
+        phases startup=10 resolve=2 recovery=20
+        cost stamina=8
+        effect "apply-status" "parrying" ticks=120 who="actor"
+        telegraph at=0 cue="sword-mantis-forelimbs-lifting" specificity=2
+        cooldown 220
+    }
+
+    // A quick cut from the raised limb, the same lift as the guard and a stroke instead of a stop, put in before the fighter has drawn back.
+    ability "sword-mantis-answering-cut" tags="melee skill edged natural" {
+        intent "damage" "single"
+        phases startup=8 resolve=2 recovery=20
+        cost stamina=12
+        selector "enemy"
+        effect "damage" scale=1600 accuracy=4 channel="slash" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=64
+            }
+        }
+        telegraph at=0 cue="sword-mantis-forelimbs-lifting" specificity=2
+        telegraph at=5 cue="sword-mantis-limb-dropping-edge-first" specificity=3
+        cooldown 90
+    }
+
+    equipment "sword-mantis-forelimbs" slot="jaws" natural=#true {
+        weapon family="cat-claws" power=6 channel="slash" penetration=160 hands=0
+        modifier stat="accuracy" kind="flat" amount=-47
+        grants "sword-mantis-guard-up"
+        grants "sword-mantis-answering-cut"
+    }
+
+    equipment "sword-mantis-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 3
+            protection "pierce" 3
+            protection "blunt" 2
+        }
+    }
+
+    // It lifts both limbs before it does anything else, and while the guard is up it parries a blow with the edge of the limb; the cut that follows is quick and comes off the same lifting. Strike when the guard is down, and use a slow blow only on a mantis that is already open. The right forelimb is the guard limb and comes away whole.
+    species "sword-mantis" body="mantis" doctrine="duelist" bulk=120 tags="insect mantis elite" mirrors-monster="Sword Mantis" {
+        attribute "might" 12
+        attribute "agility" 18
+        attribute "endurance" 12
+        attribute "perception" 16
+        attribute "experience" 20
+        attribute "will" 13
+        gauges "blood" "stamina" "shock" "poise"
+        natural "sword-mantis-forelimbs"
+        natural "sword-mantis-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "sword-mantis-forelimbs-lifting" "both forelimbs lifting before the face"
+    term "cue" "sword-mantis-limb-dropping-edge-first" "the near forelimb dropping edge first"
+    term "ability" "sword-mantis-guard-up" "guard up"
+    term "ability" "sword-mantis-answering-cut" "answering cut"
+    term "equipment" "sword-mantis-forelimbs" "forelimbs"
+    term "species" "sword-mantis" "sword mantis" plural="sword mantises"
+}

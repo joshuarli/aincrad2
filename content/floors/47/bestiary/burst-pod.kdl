@@ -1,0 +1,88 @@
+// Imported from content cards.
+// Burst Pod. A dry green capsule on a stalk, the whole of the plant, that stands in stands on the windy margin of the meadow because it needs no scent and waits for a touch. The seed in it roots best where blood has fallen, and it is shot in a ring.
+
+world {
+    monster "Burst Pod" {
+        level 54
+        col-min 105900
+        col-max 107700
+        drop "Pod Husk" chance=650 quantity=1
+    }
+}
+
+battle {
+    cue "burst-pod-capsule-swelling"
+    cue "burst-pod-seam-splitting"
+
+    // The capsule splits along its seam and the seed goes out in a flat ring that cuts every fighter in the band.
+    ability "burst-pod-seed-ring" tags="melee area pointed natural" {
+        intent "damage" "area"
+        phases startup=14 resolve=2 recovery=30
+        cost stamina=10
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=1300 accuracy=2 channel="pierce" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=160
+            }
+        }
+        telegraph at=0 cue="burst-pod-capsule-swelling" specificity=2
+        telegraph at=8 cue="burst-pod-seam-splitting" specificity=3
+        interrupt by="stagger"
+        cooldown 240
+    }
+
+    // A single handful of the seed spat at the nearest fighter from a capsule that only half splits.
+    ability "burst-pod-near-shot" tags="melee skill pointed natural" {
+        intent "damage" "single"
+        phases startup=12 resolve=2 recovery=22
+        cost stamina=8
+        selector "enemy"
+        effect "damage" scale=1500 accuracy=3 channel="pierce" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=60
+            }
+        }
+        telegraph at=0 cue="burst-pod-capsule-swelling" specificity=2
+        cooldown 140
+    }
+
+    equipment "burst-pod-husk" slot="jaws" natural=#true {
+        weapon family="pitcher-leaves" power=3 channel="pierce" penetration=60 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "burst-pod-seed-ring"
+        grants "burst-pod-near-shot"
+    }
+
+    equipment "burst-pod-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 1
+            protection "pierce" 1
+            protection "blunt" 1
+        }
+    }
+
+    // A capsule swelling tight is about to split, and the ring of seed goes across the whole band; the single shot comes off the same swelling and is quicker, so do not read the swell as the ring until the seam opens. Keep a bandage ready, since the seed leaves a fighter bleeding.
+    species "burst-pod" body="plant" doctrine="lurk" bulk=100 tags="plant skirmisher" mirrors-monster="Burst Pod" {
+        attribute "might" 4
+        attribute "agility" 5
+        attribute "endurance" 8
+        attribute "perception" 8
+        attribute "experience" 20
+        attribute "will" 4
+        gauges "blood" "stamina" "shock" "poise"
+        natural "burst-pod-husk"
+        natural "burst-pod-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "burst-pod-capsule-swelling" "the dry green capsule swelling tight"
+    term "cue" "burst-pod-seam-splitting" "the seam of the capsule splitting open"
+    term "ability" "burst-pod-seed-ring" "seed ring"
+    term "ability" "burst-pod-near-shot" "near shot"
+    term "equipment" "burst-pod-husk" "husk"
+    term "species" "burst-pod" "burst pod" plural="burst pods"
+}

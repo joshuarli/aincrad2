@@ -1,0 +1,92 @@
+// Imported from content cards.
+// Midday Flower. A yellow disc the width of a plate ringed with petals as stiff and thin as knife blades, standing a hand above the sand on a grey stalk. It opens its ring only in direct sun, and it is the pickers' first care in the open meadow.
+
+world {
+    monster "Midday Flower" {
+        level 54
+        col-min 106400
+        col-max 108300
+        drop "Blade Petal" chance=600 quantity=1
+    }
+}
+
+battle {
+    cue "midday-flower-disc-turning-up"
+    cue "midday-flower-petals-standing-out"
+    cue "midday-flower-ring-whirling"
+
+    // The ring of petals flung out flat round the disc and swept once round, which cuts every fighter within its reach at the height of the shin.
+    ability "midday-flower-blade-ring" tags="melee area edged natural" {
+        intent "damage" "area"
+        phases startup=20 resolve=3 recovery=34
+        cost stamina=12
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=1300 channel="slash" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=80
+            }
+        }
+        telegraph at=0 cue="midday-flower-disc-turning-up" specificity=1
+        telegraph at=10 cue="midday-flower-petals-standing-out" specificity=3
+        interrupt by="stagger"
+        cooldown 260
+    }
+
+    // The whole ring spun on its stalk at full speed, a blade a hand wide going through whatever stands closest to the disc.
+    ability "midday-flower-full-sweep" tags="melee heavy edged natural" {
+        intent "damage" "single"
+        phases startup=28 resolve=3 recovery=42
+        cost stamina=16
+        selector "enemy"
+        effect "damage" scale=2700 accuracy=-1 channel="slash" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=140
+            }
+        }
+        telegraph at=0 cue="midday-flower-disc-turning-up" specificity=1
+        telegraph at=14 cue="midday-flower-ring-whirling" specificity=3
+        interrupt by="stagger"
+        cooldown 320
+    }
+
+    equipment "midday-flower-ring" slot="jaws" natural=#true {
+        weapon family="pitcher-leaves" power=4 channel="slash" penetration=120 hands=0
+        modifier stat="accuracy" kind="flat" amount=-49
+        grants "midday-flower-blade-ring"
+        grants "midday-flower-full-sweep"
+    }
+
+    equipment "midday-flower-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 1
+            protection "pierce" 1
+            protection "blunt" 2
+        }
+    }
+
+    // The disc turns up to face the sun before it does anything, and then the petals stand out flat; the ring goes round everyone in reach and the full sweep after it is the worse of the two. Stand out of the ring's reach, and strike the disc, which is the part to break.
+    species "midday-flower" body="flowering-plant" doctrine="warden" bulk=250 tags="plant flowering-plant skirmisher" mirrors-monster="Midday Flower" {
+        attribute "might" 12
+        attribute "agility" 9
+        attribute "endurance" 14
+        attribute "perception" 12
+        attribute "experience" 20
+        attribute "will" 8
+        gauges "blood" "stamina" "shock" "poise"
+        natural "midday-flower-ring"
+        natural "midday-flower-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "midday-flower-disc-turning-up" "the yellow disc turning up to the sun"
+    term "cue" "midday-flower-petals-standing-out" "the ring of petals standing out stiff and flat"
+    term "cue" "midday-flower-ring-whirling" "the whole ring whirling on its stalk"
+    term "ability" "midday-flower-blade-ring" "blade ring"
+    term "ability" "midday-flower-full-sweep" "full sweep"
+    term "equipment" "midday-flower-ring" "ring"
+    term "species" "midday-flower" "midday flower" plural="midday flowers"
+}

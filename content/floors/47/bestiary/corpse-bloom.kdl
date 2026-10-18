@@ -1,0 +1,94 @@
+// Imported from content cards.
+// Corpse Bloom. A flower the size of a cart wheel, dull red and flecked like raw meat, with a smell of carrion that carries across the water to the bank opposite. It takes nothing but what the flies lay on it and what the town throws.
+
+world {
+    monster "Corpse Bloom" {
+        level 55
+        col-min 107000
+        col-max 109200
+        drop "Carrion Petal" chance=600 quantity=1
+        drop "Corpse Bloom Carpel" chance=200 quantity=1
+    }
+}
+
+battle {
+    cue "corpse-bloom-flies-lifting"
+    cue "corpse-bloom-flower-leaning"
+    cue "corpse-bloom-reek-rolling-out"
+
+    // The flower tips over the fighter nearest to it and rests the weight of its head there, which is more than the weight of a man.
+    ability "corpse-bloom-own-weight" tags="melee heavy blunt natural" {
+        intent "damage" "single"
+        phases startup=30 resolve=3 recovery=44
+        cost stamina=18
+        selector "enemy"
+        effect "damage" scale=3100 accuracy=-2 channel="blunt" {
+            on-hit {
+                effect "apply-status" "off-balance" ticks=72
+            }
+        }
+        telegraph at=0 cue="corpse-bloom-flies-lifting" specificity=1
+        telegraph at=14 cue="corpse-bloom-flower-leaning" specificity=3
+        interrupt by="stagger"
+        cooldown 340
+    }
+
+    // A rot-smell that rolls out over every fighter in the band at once and brings the flies with it, which bite and draw the fighters in toward the flower.
+    ability "corpse-bloom-carrion-reek" tags="melee area pointed natural" {
+        intent "damage" "area"
+        phases startup=18 resolve=3 recovery=34
+        cost stamina=12
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=1000 channel="pierce" {
+            on-hit {
+                effect "apply-status" "drawn" ticks=80
+                effect "apply-status" "fly-bitten" ticks=96
+            }
+        }
+        telegraph at=0 cue="corpse-bloom-flies-lifting" specificity=1
+        telegraph at=9 cue="corpse-bloom-reek-rolling-out" specificity=2
+        interrupt by="stagger"
+        cooldown 260
+    }
+
+    equipment "corpse-bloom-petals" slot="jaws" natural=#true {
+        weapon family="pitcher-leaves" power=6 channel="blunt" penetration=100 hands=0
+        modifier stat="accuracy" kind="flat" amount=-52
+        grants "corpse-bloom-own-weight"
+        grants "corpse-bloom-carrion-reek"
+    }
+
+    equipment "corpse-bloom-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 3
+            protection "pierce" 3
+            protection "blunt" 6
+        }
+    }
+
+    // The flies lifting off the petals are the warning, and the reek follows them out over the whole band at once; once it has drawn you in, the flower leans and falls. It does not move and its smell ends at a distance, so stay outside it. Its petals turn a blow of weight better than a cut.
+    species "corpse-bloom" body="flowering-plant" doctrine="warden" bulk=2000 tags="plant flowering-plant bruiser" mirrors-monster="Corpse Bloom" {
+        attribute "might" 18
+        attribute "agility" 3
+        attribute "endurance" 19
+        attribute "perception" 9
+        attribute "experience" 20
+        attribute "will" 11
+        gauges "blood" "stamina" "shock" "poise"
+        natural "corpse-bloom-petals"
+        natural "corpse-bloom-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "corpse-bloom-flies-lifting" "a cloud of flies lifting off the dull red petals"
+    term "cue" "corpse-bloom-flower-leaning" "the whole flower leaning over the nearest fighter"
+    term "cue" "corpse-bloom-reek-rolling-out" "a thick rot-smell rolling out over the band"
+    term "ability" "corpse-bloom-own-weight" "own weight"
+    term "ability" "corpse-bloom-carrion-reek" "carrion reek"
+    term "equipment" "corpse-bloom-petals" "petals"
+    term "species" "corpse-bloom" "corpse bloom" plural="corpse blooms"
+}

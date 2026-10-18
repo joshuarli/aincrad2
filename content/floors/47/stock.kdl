@@ -1,0 +1,29 @@
+pack "world"
+
+// Imported from content cards.
+// What the shops of floor 47 sell of the weapons, armor, remedies and field tools the cards bring.
+
+shelf "floria-apothecary" {
+    stock "Pressed Petal Dressing" price=24400
+    stock "Syrup and Sand Broth" price=32300
+    stock "Thorn Charcoal Antidote" price=38700
+    stock "Night Stock Water" price=29800
+    stock "Cane Smoke Jar" price=25800
+    stock "Reeled-Silk Net" price=27700
+}
+
+shelf "floria-armorer" {
+    stock "Vat-Dyed Buck Gloves" price=252000
+    stock "Hare-Hide Chaps" price=270000
+}
+
+shelf "floria-smith" {
+    stock "Digger's Pick Hammer" price=72000
+    stock "Flower-Knife" price=63000
+    stock "Copper-Headed Cane Lance" price=67200
+    stock "Hooked Cane Pole" price=65100
+    stock "Coppersmith's Hammer" price=69000
+    stock "Lindarth Sword" price=78000
+    stock "Copper-Shod Cane Staff" price=64200
+}
+

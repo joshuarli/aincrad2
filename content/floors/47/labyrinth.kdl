@@ -1,0 +1,73 @@
+pack "world"
+
+// Imported from content cards.
+// The labyrinth of floor 47 as the chain of levels it is climbed by, and what the
+// ground of each of the floor's places is.
+
+labyrinth "Stem Foot" {
+    entrance "floor-47-labyrinth-door"
+    level "Stem Foot" stair="floor-47-level-1-stair" difficulty=540 barred-by="Pool Pitcher" {
+        describe "A round chamber at the bottom of the stalk ringed with galleries, drifted to the knee in pale sawdust from the bees' boring, with a stone cistern against the wall where a trickle from above ends. The sawdust is trodden into the mouths of all the galleries but one, which has been scoured down to the stone."
+        holds "The way on is the gallery scoured clean by the overflow of the cistern, where the others lie under sawdust."
+    }
+    level "The Pith" stair="floor-47-level-2-stair" difficulty=580 {
+        describe "A honeycomb of tunnels eaten through the stalk's pith by the violet bees, a hand's breadth of dry wall between one and the next, with a trickle running down a groove in the stone of the stair from somewhere above and a smell of sap and wet dust. The castle's own stair runs through it as the one clear way."
+        holds "The way on is the passage where blue-black scale lies glittering in the angles of the treads, and the rest hold none."
+    }
+    level "Stem Crown" stair="floor-47-level-3-stair" difficulty=620 {
+        describe "The ring of broken stalk at the head of the Stem, open to the roof, where the galleries end in drifts of black soil and rotted petal and the light from the floor's open side reaches in. A draught sweeps the floor of it, always the same way."
+        holds "The way on is the way the draught blows, toward the gap in the roof where the stair goes on."
+    }
+}
+
+ground "The Meadow Lip" {
+    is "open"
+    is "heights"
+    note "The last yard of sand is bare, bright and windy, with the drop an arm's length past the seed heads; whatever a fighter is pushed or drawn toward here is the rim, and there is no cover from the scent or from the wind on it."
+}
+
+ground "Bluefall" {
+    is "deep-water"
+    is "loose-footing"
+    note "The black drift of hammer scale slides under a boot like loose slate and is wet where the spray carries, and the pond beside it is deep and cold, so that a fighter driven off the drift goes into the water."
+}
+
+ground "Daisy Meadows" {
+    is "open"
+    is "loose-footing"
+    note "Red sand that takes a boot to the ankle and keeps the print, with glass mats that pop under a heel and leave the boot wet and sour; the whole of it is open to the eye, and the outcrops give the only lee."
+}
+
+ground "Copper Hill" {
+    is "heights"
+    is "loose-footing"
+    note "The spoil of the diggings lies in fans of loose green rock down the slope, and a fighter who loses his footing on it goes down the fan, while the warm bare scree above gives the ring lizards a slope to roll on."
+}
+
+ground "The Sample Ground" {
+    is "open"
+    is "narrow"
+    note "The walk between the kerbed beds is a body wide and the beds are soft to tread on, so a party keeps to the walk in file, and the kerbs of grey pebble roll underfoot."
+}
+
+ground "The Bowers" {
+    is "dark"
+    is "wooded"
+    note "The grey stalks stand close and the roof is low over them, so that the light is red and dim and the air hangs still; a scent stays where it was made, and between one great flower and the next there is almost no ground that is safe."
+}
+
+ground "Stem Foot" {
+    is "dark"
+    is "loose-footing"
+}
+
+ground "The Pith" {
+    is "narrow"
+    is "dark"
+}
+
+ground "Stem Crown" {
+    is "open"
+    is "heights"
+}
+

@@ -1,0 +1,211 @@
+// Imported from content cards.
+// Pool Pitcher, the field boss of floor 47, whose fall opens the way into its labyrinth. A pitcher as wide as a barn floor on the south shore at the foot of the Stem, with a lip slick with nectar and a lid half the height of a house. It is the pitcher bloom grown on the town's offal every bloom for as long as Floria has stood, and its cup is fed from the Pool through its root.
+
+world {
+    pattern "The Nectar Rim" {
+    }
+
+    pattern "The Drowned Floor" {
+    }
+
+    pattern "The Spent Cup" {
+    }
+
+    boss "Pool Pitcher" {
+        location "The Bowers"
+        sentinel "Pitcher Bloom"
+        reward "Pitcher Lid Targe"
+        recommended-power 8800
+        xp 548100
+        col 280210
+        raid-min-level 54
+        raid-min-size 1
+        phase 1 below-hp=1000 pattern="The Nectar Rim" hp=1559
+        phase 2 below-hp=450 pattern="The Drowned Floor" hp=1275
+    }
+}
+
+battle {
+    cue "pool-pitcher-nectar-glistening"
+    cue "pool-pitcher-sweet-warm-air"
+    cue "pool-pitcher-lip-sagging"
+    cue "pool-pitcher-lid-lifting-a-hand"
+    cue "pool-pitcher-cup-rocking-back"
+    cue "pool-pitcher-fluid-brimming"
+    cue "pool-pitcher-lid-swinging-over"
+    cue "pool-pitcher-cup-sagging-slack"
+    cue "pool-pitcher-lid-dropping-open"
+
+    // The sweet warm air rolls out over the whole raid and draws every fighter in it toward the lip of the cup, where the sand is wet and the footing goes.
+    ability "pool-pitcher-nectar-draw" tags="melee area blunt natural the-nectar-rim" {
+        intent "damage" "area"
+        phases startup=20 resolve=3 recovery=34
+        cost stamina=12
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=1200 channel="blunt" {
+            on-hit {
+                effect "apply-status" "drawn" ticks=90
+            }
+        }
+        telegraph at=0 cue="pool-pitcher-nectar-glistening" specificity=1
+        telegraph at=10 cue="pool-pitcher-sweet-warm-air" specificity=2
+        interrupt by="stagger"
+        cooldown 260
+    }
+
+    // The lip sags and wipes across the fighters standing at it, leaving the sand under them slick with nectar.
+    ability "pool-pitcher-slick-lip" tags="melee skill blunt natural the-nectar-rim" {
+        intent "damage" "single"
+        phases startup=14 resolve=2 recovery=26
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=1500 accuracy=1 channel="blunt" {
+            on-hit {
+                effect "apply-status" "off-balance" ticks=96
+            }
+        }
+        telegraph at=0 cue="pool-pitcher-nectar-glistening" specificity=1
+        telegraph at=8 cue="pool-pitcher-lip-sagging" specificity=2
+        cooldown 120
+    }
+
+    // The cup rocks back on its root and tips, and its fluid pours over the raid in a flood that opens armour at the joints and takes the breath.
+    ability "pool-pitcher-cup-tip" tags="melee heavy blunt natural the-drowned-floor" {
+        intent "damage" "single"
+        phases startup=34 resolve=3 recovery=44
+        cost stamina=18
+        selector "enemy"
+        effect "damage" scale=3200 channel="blunt" {
+            on-hit {
+                effect "apply-status" "armor-cracked" ticks=144
+                effect "apply-status" "winded" ticks=72
+            }
+        }
+        telegraph at=0 cue="pool-pitcher-lid-lifting-a-hand" specificity=2
+        telegraph at=14 cue="pool-pitcher-cup-rocking-back" specificity=2
+        telegraph at=26 cue="pool-pitcher-fluid-brimming" specificity=3
+        interrupt by="stagger"
+        cooldown 380
+    }
+
+    // The lid swings over on its hinge and comes down across the fighters at the lip, and holds them under it.
+    ability "pool-pitcher-lid-closing" tags="melee heavy blunt natural the-drowned-floor" {
+        intent "damage" "control" "single"
+        phases startup=30 resolve=3 recovery=42
+        cost stamina=16
+        selector "enemy"
+        effect "damage" scale=2900 channel="blunt" {
+            on-hit {
+                effect "apply-status" "pinned" ticks=112
+            }
+        }
+        telegraph at=0 cue="pool-pitcher-lid-lifting-a-hand" specificity=2
+        telegraph at=14 cue="pool-pitcher-lid-swinging-over" specificity=3
+        interrupt by="stagger"
+        cooldown 300
+    }
+
+    // The slack fall of a cup that has been bailed dry, which the raid believes follows the lid being cut; the real cup does not slump, because it is fed from the Pool.
+    ability "pool-pitcher-spent-cup-slump" tags="melee heavy blunt natural the-spent-cup" {
+        intent "damage" "single"
+        phases startup=34 resolve=3 recovery=44
+        cost stamina=16
+        selector "enemy"
+        effect "damage" scale=2800 channel="blunt" {
+            on-hit {
+                effect "apply-status" "winded" ticks=50
+            }
+        }
+        telegraph at=0 cue="pool-pitcher-lid-lifting-a-hand" specificity=2
+        telegraph at=14 cue="pool-pitcher-cup-sagging-slack" specificity=2
+        telegraph at=26 cue="pool-pitcher-lid-dropping-open" specificity=3
+        interrupt by="stagger"
+        cooldown 360
+    }
+
+    equipment "pool-pitcher-lip" slot="jaws" natural=#true {
+        weapon family="pitcher-leaves" power=7 channel="blunt" penetration=160 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "pool-pitcher-nectar-draw"
+        grants "pool-pitcher-slick-lip"
+        grants "pool-pitcher-cup-tip"
+        grants "pool-pitcher-lid-closing"
+        grants "pool-pitcher-spent-cup-slump"
+    }
+
+    equipment "pool-pitcher-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 4
+            protection "pierce" 3
+            protection "blunt" 6
+        }
+    }
+
+    // The lid lifting a hand's breadth is the tell, and it comes before the cup tips and before the lid closes alike; the tip fills the band with its fluid and opens armour, and the closing pins. The lid is the part to break, and its hinge comes away whole. A cup bailed dry is not a spent cup: the Pool fills it again as fast as it is bailed.
+    species "pool-pitcher" body="flowering-plant" doctrine="warden" bulk=5200 tags="plant flowering-plant boss fieldboss" {
+        attribute "might" 18
+        attribute "agility" 5
+        attribute "endurance" 19
+        attribute "perception" 11
+        attribute "experience" 20
+        attribute "will" 14
+        gauges "blood" "stamina" "shock" "poise"
+        scale "vitality" 1093
+        scale "blood" 819
+        scale "shock" 546
+        scale "poise" 546
+        natural "pool-pitcher-lip"
+        natural "pool-pitcher-hide"
+        ability "advance"
+    }
+
+    // The lip of the cup draws the raid to the edge of the south shore and slicks the sand under it, so that the raid is standing where the cup can reach it by its own footing.
+    doctrine "pool-pitcher-phase-1" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="pool-pitcher-slick-lip" target="highest(threat)"
+        rule do="pool-pitcher-nectar-draw"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=400 mobility=300 idle=10
+        boldness 1000
+    }
+
+    // The lid lifts and the cup tips or the lid shuts, one after the other, and the small pitchers of the hollows behind it open as the fluid pours.
+    doctrine "pool-pitcher-phase-2" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="pool-pitcher-cup-tip" target="highest(threat)"
+        rule do="pool-pitcher-lid-closing" target="highest(threat)"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=200 mobility=300 idle=10
+        boldness 1000
+    }
+
+    boss mirrors-boss="Pool Pitcher" species="pool-pitcher" sentinel="pitcher-bloom" {
+        phase below=1000 doctrine="pool-pitcher-phase-1"
+        phase below=450 doctrine="pool-pitcher-phase-2" adds=2
+        pattern "The Nectar Rim" tag="the-nectar-rim"
+        pattern "The Drowned Floor" tag="the-drowned-floor"
+        pattern "The Spent Cup" tag="the-spent-cup"
+        drop part="bloom" item="Pool Pitcher's Lid Hinge"
+    }
+}
+
+text {
+    term "cue" "pool-pitcher-nectar-glistening" "nectar welling and shining along the lip"
+    term "cue" "pool-pitcher-sweet-warm-air" "a warm sweet air rolling out over the sand"
+    term "cue" "pool-pitcher-lip-sagging" "the slick lip sagging toward the nearest fighter"
+    term "cue" "pool-pitcher-lid-lifting-a-hand" "the lid lifting a hand's breadth off the cup"
+    term "cue" "pool-pitcher-cup-rocking-back" "the whole cup rocking back on its root"
+    term "cue" "pool-pitcher-fluid-brimming" "the fluid brimming over the lip"
+    term "cue" "pool-pitcher-lid-swinging-over" "the lid swinging over from its hinge"
+    term "cue" "pool-pitcher-cup-sagging-slack" "the cup sagging slack with its fluid low"
+    term "cue" "pool-pitcher-lid-dropping-open" "the lid dropping open on its hinge"
+    term "ability" "pool-pitcher-nectar-draw" "nectar draw"
+    term "ability" "pool-pitcher-slick-lip" "slick lip"
+    term "ability" "pool-pitcher-cup-tip" "cup tip"
+    term "ability" "pool-pitcher-lid-closing" "lid closing"
+    term "ability" "pool-pitcher-spent-cup-slump" "spent cup slump"
+    term "equipment" "pool-pitcher-lip" "lip"
+    term "species" "pool-pitcher" "pool pitcher" plural="pool pitchers"
+}

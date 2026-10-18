@@ -1,0 +1,89 @@
+// Imported from content cards.
+// Stair Crayfish. A crayfish of the chalk beds of the floor above, shut in the trickle of the Pith's wall and the cistern at its foot with nothing to hunt but what falls in. Its claw is made to hold a trout against the current, and it holds a shin the same way.
+
+world {
+    monster "Stair Crayfish" {
+        level 54
+        col-min 105700
+        col-max 107500
+        drop "Stair Crayfish Shell" chance=550 quantity=1
+        drop "Stair Crayfish Claw" chance=240 quantity=1
+    }
+}
+
+battle {
+    cue "stair-crayfish-claw-held-wide"
+    cue "stair-crayfish-claw-sweeping-low"
+
+    // The big claw closes on the shin of the nearest fighter and keeps closing, a serrated edge that holds on.
+    ability "stair-crayfish-leg-pin" tags="melee heavy pointed natural" {
+        intent "damage" "control" "single"
+        phases startup=24 resolve=3 recovery=40
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=2600 accuracy=1 channel="pierce" {
+            on-hit {
+                effect "apply-status" "pinned" ticks=112
+            }
+        }
+        telegraph at=0 cue="stair-crayfish-claw-held-wide" specificity=2
+        telegraph at=12 cue="stair-crayfish-claw-sweeping-low" specificity=3
+        interrupt by="stagger"
+        cooldown 300
+    }
+
+    // A quick snap of the lesser claw as the body shoots backward through the water, there and gone before the answer lands.
+    ability "stair-crayfish-tail-back-snap" tags="melee skill pointed natural" {
+        intent "damage" "single"
+        phases startup=12 resolve=2 recovery=24
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=1500 accuracy=2 channel="pierce" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=70
+            }
+        }
+        telegraph at=0 cue="stair-crayfish-claw-held-wide" specificity=2
+        cooldown 160
+    }
+
+    equipment "stair-crayfish-claws" slot="jaws" natural=#true {
+        weapon family="crayfish-claws" power=5 channel="pierce" penetration=140 hands=0
+        modifier stat="accuracy" kind="flat" amount=-49
+        grants "stair-crayfish-leg-pin"
+        grants "stair-crayfish-tail-back-snap"
+    }
+
+    equipment "stair-crayfish-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 6
+            protection "pierce" 5
+            protection "blunt" 4
+        }
+    }
+
+    // A claw held wide over the water pins the leg it closes on, and the snap that shares its first moment is the lighter one; a claw sweeping low at the shins is the pin. The shell turns an edge and a point and gives to a hammer, and the forelegs are the part to break.
+    species "stair-crayfish" body="turtle" doctrine="warden" bulk=120 tags="turtle skirmisher" mirrors-monster="Stair Crayfish" {
+        attribute "might" 13
+        attribute "agility" 6
+        attribute "endurance" 17
+        attribute "perception" 10
+        attribute "experience" 20
+        attribute "will" 8
+        gauges "blood" "stamina" "shock" "poise"
+        natural "stair-crayfish-claws"
+        natural "stair-crayfish-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "stair-crayfish-claw-held-wide" "one claw held wide over the water"
+    term "cue" "stair-crayfish-claw-sweeping-low" "the claw sweeping low toward the shins"
+    term "ability" "stair-crayfish-leg-pin" "leg pin"
+    term "ability" "stair-crayfish-tail-back-snap" "tail-back snap"
+    term "equipment" "stair-crayfish-claws" "claws"
+    term "species" "stair-crayfish" "stair crayfish" plural="stair crayfish"
+}
