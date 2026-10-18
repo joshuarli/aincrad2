@@ -1,0 +1,31 @@
+pack "world"
+
+game "Scrub Hare" {
+    location "Daisy Meadows"
+    meat "Field Hare"
+    stock 12
+    regrow 3
+    wariness 150
+    hide 1
+}
+
+game "Dawn Grouse" {
+    location "Bluefall"
+    meat "Game Bird"
+    stock 9
+    regrow 2
+    wariness 220
+    from-hour 5
+    to-hour 8
+}
+
+game "Bloom Buck" {
+    location "Copper Hill"
+    meat "Venison"
+    stock 6
+    regrow 1
+    wariness 420
+    season "winter"
+    hide 3
+    bone 2
+}

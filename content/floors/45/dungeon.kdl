@@ -1,0 +1,165 @@
+pack "world"
+
+trap "sluice-plank-gap" {
+    location "The Dyke End"
+    kind "pit"
+    difficulty 450
+    describe "A plank laid over the last sluice before the lip with its far end rotted through to a skin of bark, that holds a hand's weight and gives under a boot into the channel and the black water a waist deep over mud."
+}
+
+trap "gum-slick-outfall-bank" {
+    location "The Milk Ponds"
+    kind "pit"
+    difficulty 500
+    describe "The bank at an outfall glazed with the gum the boiling rooms give back, white-green and slick as soap, that slides a boot out from under its owner and tips him into water warm to the thigh over a bottom he cannot see."
+}
+
+trap "drowned-reed-loop" {
+    location "The Rustwater"
+    kind "snare"
+    difficulty 500
+    describe "A loop of green reed laid across the flat stones of a path down to the water and covered by a skin of floating leaf, that closes on a foot as it is set down and drags the leg toward the pond."
+}
+
+trap "greased-clay-edge" {
+    location "The South Rows"
+    kind "pit"
+    difficulty 550
+    describe "The edge of a pond rim trodden smooth by deer and glazed on top with a wet morning, with a soft place under the glaze that takes a boot to the thigh and holds it as the clay sets."
+}
+
+trap "husk-rattle-thread" {
+    location "The Long Dyke"
+    kind "alarm"
+    difficulty 600
+    describe "A thread of old web stretched across the dyke at the height of a shin and hung with the dry husks of cocoons, that rattle at a touch, so that the knock goes down the bank and every sleeper in the trees turns toward it."
+}
+
+trap "leaf-mould-hollow" {
+    location "Hoarbank"
+    kind "gas"
+    difficulty 650
+    describe "A hollow between two roots filled with a century of fallen leaf gone to a grey mould, that breathes a sour cloud out of itself when the crust over it is trodden and holds the throat for a count."
+}
+
+trap "dust-drift-under-the-racks" {
+    location "Stifling Floor"
+    kind "gas"
+    difficulty 700
+    describe "A drift of moth dust heaped under the low racks of the stifling hall as deep as a sleeper, that rises in a white cloud off the flags at the first disturbance and fills the lungs with flour."
+}
+
+trap "hatch-over-a-dry-basin" {
+    location "Reeling Floor"
+    kind "pit"
+    difficulty 700
+    describe "A hatch of boards over a basin that is not the wet one, rimed white with scale so that it looks like the floor around it, that drops a climber into a stone basin the depth of his waist and the hall's only sound."
+}
+
+trap "cocoon-drift-over-the-gap" {
+    location "Cocoon Loft"
+    kind "pit"
+    difficulty 750
+    describe "A knee-deep drift of empty cocoons laid across a gap between two beams, that holds like the rest of the floor until a boot goes in, and goes down with the climber to the hall below."
+}
+
+hidden-room "the-dry-pond" {
+    location "The South Rows"
+    difficulty 1250
+    describe "A pond whose sill broke and was never put back, its bed drawn down and cracked into plates of pale marl that rock a little underfoot, with wild pigeonberry grown over the dyke round it and the hares lying in the plates. Six can lie in the lee of the bank out of the wind."
+    rest
+}
+
+hidden-room "hollowbough" {
+    location "Hoarbank"
+    difficulty 1400
+    describe "The hollow of the oldest tree on the bank, opening only on the pond side through a gap in the roots, with hundreds of wild cocoons hung from the walls in layers, the oldest gone to paper. The rasp of the grove does not come in, and the air is still."
+    quiet
+}
+
+chance-at "The Dyke End" {
+    happens "wounded-stranger" odds=40
+    happens "spring" odds=25
+}
+
+chance-at "The Milk Ponds" {
+    happens "cache" odds=40
+    happens "spring" odds=25
+}
+
+chance-at "The Rustwater" {
+    happens "met-in-the-dark" odds=40
+    happens "wounded-stranger" odds=25
+}
+
+chance-at "The South Rows" {
+    happens "spring" odds=40
+    happens "cache" odds=25
+}
+
+chance-at "The Long Dyke" {
+    happens "met-in-the-dark" odds=40
+    happens "collapsed-passage" odds=25
+}
+
+chance-at "Hoarbank" {
+    happens "cache" odds=40
+    happens "met-in-the-dark" odds=30
+}
+
+chance-at "Stifling Floor" {
+    happens "met-in-the-dark" odds=60
+    happens "wounded-stranger" odds=30
+}
+
+chance-at "Reeling Floor" {
+    happens "met-in-the-dark" odds=60
+    happens "collapsed-passage" odds=30
+    happens "cache" odds=40
+}
+
+chance-at "Cocoon Loft" {
+    happens "met-in-the-dark" odds=60
+    happens "wounded-stranger" odds=30
+    happens "spring" odds=30
+}
+
+chest "the-dyke-end-lip-box" {
+    location "The Dyke End"
+    describe "A box of mulberry plank pushed under the white stone of the bench beside the Lip Sluice and tied round with a cord of waste silk, left by someone who sat there at dawn with the moths going over and forgot to take it up."
+    searching-min 820
+    book "The Brass Scale"
+    col 37300
+}
+
+chest "the-milk-ponds-gum-box" {
+    location "The Milk Ponds"
+    describe "A box of pond brick dug into the bank of a drained corner, sealed on its lid with a crust of the white-green gum, that has sat under the outfall long enough for the gum to harden over the hinge."
+    searching-min 700
+    book "The Quilted Gland"
+    col 19500
+}
+
+chest "stifling-floor-straw-mount-box" {
+    location "Stifling Floor"
+    describe "Under a straw mount at the back of the hall, lashed to a rack with a cord of braided straw gone grey with moth dust, a flat box of mulberry plank whose lid has been wiped clean by a hand."
+    searching-min 900
+    key "Straw Mount Tie"
+    col 54800
+}
+
+chest "reeling-floor-basin-box" {
+    location "Reeling Floor"
+    describe "At the foot of a reel in the last row, the dry basin beneath it lidded and rimed to look like the others, a stone box set in the floor with a plug of white stone in the corner of its lid."
+    searching-min 1000
+    key "Reel Basin Plug"
+    col 70200
+}
+
+chest "the-long-dyke-veil-box" {
+    location "The Long Dyke"
+    describe "In the roots of a willow at a pond corner halfway along the dyke, a wicker case tied shut with a thread of old web, wrapped in a square of gauze that has been washed many times."
+    searching-min 1100
+    gear "Picker's Dust Veil"
+    col 85600
+}

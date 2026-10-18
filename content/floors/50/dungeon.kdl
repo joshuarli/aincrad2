@@ -1,0 +1,179 @@
+pack "world"
+
+trap "plank-between-roofs" {
+    location "Kite Roof"
+    kind "pit"
+    difficulty 450
+    describe "A plank laid from the rim house to the next roof, white with the night's lime like the planks either side of it, that has been cut half through on its underside and gives under the first heel set on its middle."
+}
+
+trap "pepper-dust-pocket" {
+    location "Pepper Row"
+    kind "gas"
+    difficulty 500
+    describe "A drift of cleaned pepper swept into the corner of a courtyard behind a stack of sacks, that lies as flat as the husks round it and goes up in a red and yellow cloud when a boot goes through it, and fills the nose and eyes."
+}
+
+trap "boarded-vat-sink" {
+    location "Indigo Row"
+    kind "pit"
+    difficulty 500
+    describe "A vat sunk to its lip in a dye yard and covered over with a board and a skin of rejected cloth for the length of a drying, that looks like the stone round it and lets a fighter down into the warm blue to the chest."
+}
+
+trap "resin-smoke-pocket" {
+    location "Lac Row"
+    kind "gas"
+    difficulty 550
+    describe "A reed-roofed lane where a brazier has been banked and left, so that the sweet brown smoke of the lac stands in the low end of it under the reed and is breathed before it is smelled."
+}
+
+trap "outfall-silt-sink" {
+    location "The Bund"
+    kind "pit"
+    difficulty 550
+    describe "The soft black silt at the foot of the embankment where a drain comes out, crusted over like the firm ground beside it and taking a boot to the thigh, with the water of the drain running warm underneath."
+}
+
+trap "awning-cord-snare" {
+    location "Cold Court"
+    kind "snare"
+    difficulty 600
+    describe "A cord that holds up an awning across a lane of the oldest quarter, slack in the dim under the cloth, that takes a fighter by the ankle when the awning above it is brought down by a hand on its pole."
+}
+
+trap "numbered-cell-grate" {
+    location "Vault"
+    kind "pit"
+    difficulty 650
+    describe "An iron grate in the floor of a numbered cell that carries the same number as the cells on either side of it, rusted through at its hinge, that opens on the black drain beneath under the weight of a lamp-bearer who steps on it."
+}
+
+trap "toppled-ledger-bay" {
+    location "Ledger Floor"
+    kind "snare"
+    difficulty 700
+    describe "A bay of shelves gnawed to ribbons and leaning on the bay beside it, packed with rotted ledgers, that comes down in a slide of damp paper on whoever shoulders past it in the track worn by the rats."
+}
+
+trap "tilted-balance-pan" {
+    location "Weighing Room"
+    kind "snare"
+    difficulty 750
+    describe "One of the hundred balances hanging from the tilted beams, its pans loaded with a weight of old lead, that swings low into the aisle when the cord that steadies it is touched and takes a fighter across the chest."
+}
+
+hidden-room "old-cote" {
+    location "Pepper Row"
+    difficulty 1300
+    describe "A pigeon loft on a Pepper Row roof three roofs across from any street and reached by a plank that is taken in at night, with the oldest perches in the city worn smooth and a few birds that are not any house's sitting on them, quiet in the straw."
+    quiet
+}
+
+hidden-room "underbrick" {
+    location "Cold Court"
+    difficulty 1400
+    describe "The oldest drain of the city, a brick vault under the quarter the height of a man, from which every drain branches, wet to the springing of the arch and loud with water, where the rats of the drains come up out of the dark in waves."
+    lair "Drain Tide" count=2
+}
+
+hidden-room "pool-behind-the-red-steps" {
+    location "Kite Roof"
+    difficulty 1250
+    describe "A stone pool at the back of the Red Steps where the last tank overflows, warm and red with the ironstone and still under a rim of steam in the cold months, with a bench of Ridge stone worn smooth along one side of it."
+    rest
+}
+
+hidden-room "sluice-sill-recess" {
+    location "The Bund"
+    difficulty 1200
+    describe "A recess in the wet stone under the gates of the Sluice Yard where the spray never stops, hung with moss, and a pouch hung from a nail in the roof of it by a sweeper who never came back for the pay."
+    cache col=7400
+}
+
+chance-at "Kite Roof" {
+    happens "spring" odds=40
+    happens "cache" odds=25
+}
+
+chance-at "Pepper Row" {
+    happens "wounded-stranger" odds=40
+    happens "cache" odds=25
+}
+
+chance-at "Indigo Row" {
+    happens "spring" odds=40
+    happens "wounded-stranger" odds=30
+}
+
+chance-at "Lac Row" {
+    happens "met-in-the-dark" odds=40
+    happens "wounded-stranger" odds=30
+}
+
+chance-at "The Bund" {
+    happens "spring" odds=40
+    happens "cache" odds=25
+}
+
+chance-at "Cold Court" {
+    happens "met-in-the-dark" odds=50
+    happens "wounded-stranger" odds=30
+}
+
+chance-at "Vault" {
+    happens "met-in-the-dark" odds=60
+    happens "collapsed-passage" odds=30
+}
+
+chance-at "Ledger Floor" {
+    happens "met-in-the-dark" odds=60
+    happens "wounded-stranger" odds=30
+    happens "collapsed-passage" odds=40
+}
+
+chance-at "Weighing Room" {
+    happens "met-in-the-dark" odds=60
+    happens "cache" odds=30
+    happens "spring" odds=30
+}
+
+chest "pepper-row-parapet-box" {
+    location "Pepper Row"
+    describe "A box of neem board pushed under the parapet of a warehouse roof and tied with a cord of dyed hemp, where a smith of the Row left it to be fetched after the price came back and did not come for it."
+    searching-min 700
+    book "Lane and Courtyard"
+    col 17900
+}
+
+chest "lac-row-brazier-cache" {
+    location "Lac Row"
+    describe "A roll of lacquered leather tied with a string of red lac and wedged under the iron of a cold brazier, with a hem of vat-dyed cloth showing at one end of it and a smell of old resin."
+    searching-min 820
+    book "Lac and Bell"
+    col 24500
+}
+
+chest "vault-banded-cell-box" {
+    location "Vault"
+    describe "In a cell whose iron door stands open, behind a plank door that does not ring, a small box banded in the same hand as the cell numbers, with a ring of brass lying in it that hung from a balance."
+    searching-min 900
+    key "Balance Ring"
+    col 66700
+}
+
+chest "ledger-floor-whole-bay-box" {
+    location "Ledger Floor"
+    describe "On the one shelf of the one whole bay, which the rats have not touched, a flat box of cedar with a clasp of brass lying beside it, left where the draught of the stair behind keeps the paper dry."
+    searching-min 1000
+    key "Ledger Bay Clasp"
+    col 85500
+}
+
+chest "cold-court-lantern-niche-cache" {
+    location "Cold Court"
+    describe "A niche in a wall of the oldest quarter where a lamp is kept, closed by a flat slab with a rag of dyed cloth knotted through a hole in it, behind a lamp that has not been lit since the awnings were hung over it."
+    searching-min 1100
+    gear "Lacquer-Plated Hood"
+    col 104000
+}

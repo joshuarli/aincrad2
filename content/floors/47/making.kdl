@@ -14,6 +14,7 @@ recipe "pressed-petal-dressing" {
     ingredient-of "greens" 1
     fuel "fibre" 6
     fuel "hide" 2
+    in-book "Vat and Cord"
 }
 
 recipe "syrup-and-sand-broth" {
@@ -26,6 +27,7 @@ recipe "syrup-and-sand-broth" {
     ingredient-of "sweet" 1
     ingredient-of "grain" 1
     fuel "bone" 2
+    in-book "Still and Cellar"
 }
 
 recipe "thorn-charcoal-antidote" {
@@ -38,6 +40,7 @@ recipe "thorn-charcoal-antidote" {
     ingredient-of "spice" 1
     ingredient-of "greens" 1
     fuel "bone" 1
+    in-book "Still and Cellar"
 }
 
 recipe "night-stock-water" {
@@ -50,6 +53,7 @@ recipe "night-stock-water" {
     ingredient-of "spice" 1
     ingredient-of "sweet" 1
     fuel "bone" 1
+    in-book "Still and Cellar"
 }
 
 recipe "cane-smoke-jar" {
@@ -61,6 +65,7 @@ recipe "cane-smoke-jar" {
     minutes 40
     fuel "fibre" 5
     part "pot" 1
+    in-book "Still and Cellar"
 }
 
 recipe "reeled-silk-net" {
@@ -71,5 +76,154 @@ recipe "reeled-silk-net" {
     difficulty 430
     minutes 60
     fuel "fibre" 10
+    in-book "Vat and Cord"
+}
+
+recipe "make-diggers-pick-hammer" {
+    craft "carpentry"
+    station "bench"
+    tier "common"
+    makes "Digger's Pick Hammer" qty=1
+    difficulty 460
+    minutes 110
+    fuel "wood" 649
+    fuel "fibre" 107
+    part "haft" 1
+    part "grip" 1
+    in-book "Cane and Copper"
+}
+
+recipe "make-flower-knife" {
+    craft "smithing"
+    station "forge"
+    tier "common"
+    makes "Flower-Knife" qty=1
+    difficulty 460
+    minutes 110
+    fuel "metal" 560
+    fuel "bone" 160
+    part "grip" 1
+    in-book "Copper and Steel"
+}
+
+recipe "make-copper-headed-cane-lance" {
+    craft "carpentry"
+    station "bench"
+    tier "common"
+    makes "Copper-Headed Cane Lance" qty=1
+    difficulty 460
+    minutes 110
+    fuel "wood" 649
+    fuel "fibre" 107
+    part "haft" 1
+    part "grip" 1
+    in-book "Cane and Copper"
+}
+
+recipe "make-hooked-cane-pole" {
+    craft "smithing"
+    station "forge"
+    tier "common"
+    makes "Hooked Cane Pole" qty=1
+    difficulty 460
+    minutes 110
+    fuel "metal" 560
+    fuel "bone" 160
+    part "grip" 1
+    in-book "Copper and Steel"
+}
+
+recipe "make-coppersmiths-hammer" {
+    craft "carpentry"
+    station "bench"
+    tier "common"
+    makes "Coppersmith's Hammer" qty=1
+    difficulty 460
+    minutes 110
+    fuel "wood" 649
+    fuel "fibre" 107
+    part "haft" 1
+    part "grip" 1
+    in-book "Cane and Copper"
+}
+
+recipe "make-lindarth-sword" {
+    craft "smithing"
+    station "forge"
+    tier "common"
+    makes "Lindarth Sword" qty=1
+    difficulty 460
+    minutes 110
+    fuel "metal" 560
+    fuel "bone" 160
+    part "grip" 1
+    in-book "Copper and Steel"
+}
+
+recipe "make-copper-shod-cane-staff" {
+    craft "carpentry"
+    station "bench"
+    tier "common"
+    makes "Copper-Shod Cane Staff" qty=1
+    difficulty 460
+    minutes 110
+    fuel "wood" 649
+    fuel "fibre" 107
+    part "haft" 1
+    part "grip" 1
+    in-book "Cane and Copper"
+}
+
+recipe "make-vat-dyed-buck-gloves" {
+    craft "tailoring"
+    station "curing-rack"
+    tier "common"
+    makes "Vat-Dyed Buck Gloves" qty=1
+    difficulty 460
+    minutes 110
+    fuel "hide" 740
+    fuel "fibre" 120
+    part "fittings" 1
+    in-book "Vat and Cord"
+}
+
+recipe "make-hare-hide-chaps" {
+    craft "tailoring"
+    station "curing-rack"
+    tier "common"
+    makes "Hare-Hide Chaps" qty=1
+    difficulty 460
+    minutes 110
+    fuel "hide" 740
+    fuel "fibre" 120
+    part "fittings" 1
+    in-book "Vat and Cord"
+}
+
+pages "Cane and Copper" {
+    teaches "make-diggers-pick-hammer"
+    teaches "make-copper-headed-cane-lance"
+    teaches "make-coppersmiths-hammer"
+    teaches "make-copper-shod-cane-staff"
+}
+
+pages "Copper and Steel" {
+    teaches "make-flower-knife"
+    teaches "make-hooked-cane-pole"
+    teaches "make-lindarth-sword"
+}
+
+pages "Still and Cellar" {
+    teaches "syrup-and-sand-broth"
+    teaches "thorn-charcoal-antidote"
+    teaches "night-stock-water"
+    teaches "cane-smoke-jar"
+}
+
+pages "Vat and Cord" {
+    teaches "pressed-petal-dressing"
+    teaches "reeled-silk-net"
+    teaches "make-vat-dyed-buck-gloves"
+    teaches "make-hare-hide-chaps"
 }
 

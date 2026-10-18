@@ -53,3 +53,44 @@ plot "Burners' Green allotment 3" {
     area 3
     soil "clay"
 }
+
+item "Gill Garlic Sets" {
+    rarity "common"
+    kind "seed"
+    buy-price 8
+    sell-price 1
+}
+
+item "Pitstead Sorrel Seed" {
+    rarity "common"
+    kind "seed"
+    buy-price 6
+    sell-price 1
+}
+
+crop "Gill Garlic" {
+    seed "Gill Garlic Sets"
+    days 70
+    yield 3
+    season "spring" yield=1000
+    season "summer" yield=500
+    season "autumn" yield=700
+    season "winter" yield=300
+    hardy #true
+    thirst 3
+    blight 4
+    stray "Gill Bluebell" chance=120
+}
+
+crop "Pitstead Sorrel" {
+    seed "Pitstead Sorrel Seed"
+    days 50
+    yield 3
+    season "spring" yield=900
+    season "summer" yield=1000
+    season "autumn" yield=800
+    season "winter" yield=200
+    hardy #true
+    thirst 2
+    blight 4
+}

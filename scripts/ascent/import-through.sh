@@ -1,5 +1,5 @@
 #!/bin/zsh
-cd /Users/josh/d/aincrad2
+cd "$(git rev-parse --show-toplevel)" || exit 1
 mkdir -p .work/tmp
 export A2_BIN=${A2_BIN:-$PWD/target/release} TMPDIR=$PWD/.work/tmp
 N=$1
