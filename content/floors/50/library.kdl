@@ -1,0 +1,179 @@
+pack "world"
+
+item "Neem and Bamboo" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 32200
+    sell-price 8050
+}
+book "Neem and Bamboo" {
+    craft "carpentry"
+    teaches "shape-lane-pole-haft"
+    teaches "make-bamboo-lane-pole"
+    teaches "make-rat-bone-skewer"
+    teaches "make-lane-plank-table"
+    teaches "make-reaches-net-rod"
+    min-proficiency 0
+    from how="shop" id="algade-general"
+    price 32200
+}
+
+item "Brass and Hammer" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 46000
+    sell-price 11500
+}
+book "Brass and Hammer" {
+    craft "smithing"
+    teaches "fit-brass-lane-fittings"
+    teaches "make-brass-banded-maul"
+    teaches "make-awning-pole-hook"
+    teaches "make-brass-pigeon-lamp"
+    min-proficiency 0
+    from how="shop" id="algade-general"
+    price 46000
+}
+
+item "Dye and Lac" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 32200
+    sell-price 8050
+}
+book "Dye and Lac" {
+    craft "tailoring"
+    teaches "make-braided-hemp-sling"
+    teaches "make-lacquered-hide-jerkin"
+    teaches "make-vat-cloth-hood"
+    teaches "make-lac-bound-mitts"
+    teaches "make-lacquer-plated-hood"
+    min-proficiency 0
+    from how="shop" id="algade-general"
+    price 32200
+}
+
+item "The Slip House Board" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 27600
+    sell-price 6900
+}
+book "The Slip House Board" {
+    craft "cooking"
+    teaches "pepper-fried-squab"
+    teaches "gourd-and-lotus-stew"
+    teaches "clay-roast-squab"
+    teaches "chilli-garden-hare"
+    teaches "lime-wall-partridge"
+    teaches "pepper-sluice-pork"
+    teaches "chilli-fried-loach"
+    teaches "chilli-fried-catfish"
+    teaches "basin-barb-in-lime"
+    teaches "sluice-mullet-pot"
+    teaches "fig-and-lotus-cake"
+    teaches "rich-mans-table"
+    min-proficiency 0
+    from how="shop" id="algade-general"
+    price 27600
+}
+
+item "Cups of the Rows" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 32200
+    sell-price 8050
+}
+book "Cups of the Rows" {
+    craft "mixing"
+    teaches "pepper-tea"
+    teaches "lime-water"
+    teaches "lotus-seed-milk"
+    teaches "make-red-scale-salve"
+    min-proficiency 0
+    from how="shop" id="algade-general"
+    price 32200
+}
+
+item "Basin, Reach and Sluice" {
+    rarity "common"
+    kind "book"
+    buy-price 18400
+    sell-price 4600
+}
+book "Basin, Reach and Sluice" {
+    fact "The Head Basin is in Algade and begins a fresh day with one hundred and ten catches."
+    fact "Red carp feeds in the weed of the Basin, and basin barb takes what the cascades bring down and is taken only by an angler who knows the water."
+    fact "The Basin Mother takes lotus paste bait under an overcast sky between hours 5 and 9."
+    fact "The Reaches is in Greenwall and begins a fresh day with ninety catches."
+    fact "Lane loach works the bottom under the bridges, and dye catfish takes the scraps below the vats and is taken only by an angler who knows the water."
+    fact "The Sluice Pool is in The Bund and begins a fresh day with seventy catches."
+    fact "Grate mullet crowds the grates in the cool of the evening, and sluice murrel hunts them and is taken only by an angler who knows the water."
+    fact "Longdrain takes rat offal bait in the rain between hours 18 and 22."
+    fact "Neither The Basin Mother nor Longdrain can be held on any rod but the Sluice-Cane Rod."
+    fact "Garden hare lies out on the beds of The Bund all day and all year, and wall partridge keeps to The Bund in autumn and winter."
+    fact "Sluice pig roots the marsh of The Bund all year, and wants the Boar Spear."
+    min-proficiency 0
+    from how="shop" id="algade-general"
+    price 18400
+}
+
+item "Lane and Courtyard" {
+    rarity "rare"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+book "Lane and Courtyard" {
+    craft "smithing"
+    teaches "make-lead-fang-lane-knife"
+    teaches "make-courtyard-chain-flail"
+    min-proficiency 760
+    from how="chest" id="pepper-row-parapet-box"
+    copies 2
+}
+
+item "Lac and Bell" {
+    rarity "rare"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+book "Lac and Bell" {
+    craft "tailoring"
+    teaches "make-cut-string-bracers"
+    teaches "make-bell-brass-helm"
+    min-proficiency 760
+    from how="chest" id="lac-row-brazier-cache"
+    copies 1
+}
+
+item "The Sluice-Cane Rod" {
+    rarity "rare"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+book "The Sluice-Cane Rod" {
+    craft "carpentry"
+    teaches "make-sluice-cane-rod"
+    teaches "make-flight-feather-hunting-bow"
+    teaches "make-ledger-bay-shelf"
+    teaches "make-lent-bird-perch"
+    min-proficiency 760
+    from how="quest" id="cord-for-the-roof-keepers"
+}
+
+item "The Weighman's Coat" {
+    rarity "epic"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+book "The Weighman's Coat" {
+    craft "tailoring"
+    teaches "make-weighmans-counter-coat"
+    min-proficiency 890
+    from how="find" id="Counter Bay"
+    copies 1
+}

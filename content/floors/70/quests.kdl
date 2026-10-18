@@ -1,0 +1,8 @@
+pack "world"
+
+quest "The Gatewright's Quill Flail" {
+    location "Boardkeeper's Garden"
+    needs "Old Porcupine's Rattle"
+    quantity 1
+    reward "Quill-Rattle Flail"
+}

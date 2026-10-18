@@ -1,0 +1,316 @@
+pack "world"
+
+moment "The Orchard Wall at morning" {
+    title "The Orchard Wall at morning"
+    describe "The sun comes up along the rim and lays the shadows of the last garden's palms back across it in long bars, and the cloud below is lit from underneath so that the fronds stand black against it. A very long way down a line of red shows where the rock of another floor takes the first light."
+    location "The Orchard Wall"
+    occasion "vista"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 5 8
+    days 0 65535
+    notice 450
+    weather "clear"
+}
+
+moment "Teak leaves on the coping" {
+    title "Teak leaves on the coping"
+    describe "A leaf the size of a door lies flat on the pale clay coping of the last wall, green and wet-shining, with the edge beginning to curl and grey. It has come over the rim in the night from a forest nobody here has seen, and the boy who keeps the Tail Pool turns it over with his foot to see if there is another under it."
+    location "The Orchard Wall"
+    occasion "walk"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 6 11
+    days 14 65535
+    notice 450
+    keepsake "Teak leaf"
+}
+
+item "Teak leaf" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+moment "The wet roof over the tower" {
+    title "The wet roof over the tower"
+    describe "Over the sunk court the roof sweats in a ring round the tower and shines like a glazed dish, and the five bores breathe a warm draught down on a hand held up in the cold. The stone smells of wet slate, and a drop falls now and then from a height too great to be seen."
+    location "The Mother Well"
+    occasion "vista"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 10 14
+    days 28 65535
+    notice 450
+}
+
+moment "The flower at the foot of the board" {
+    title "The flower at the foot of the board"
+    describe "Where the leak of a gate keeps the clay wet, a flat mat of small hairy leaves holds one blue-violet flower on a bare thread a finger tall. It is open while the board is up and shut when it comes down, and the gatewrights have a leaf of it in a cup under every bench."
+    location "The Channel"
+    occasion "forage"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 6 10
+    days 56 65535
+    notice 500
+    keepsake "Blue-violet thread flower"
+}
+
+item "Blue-violet thread flower" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+moment "A frond heard to move" {
+    title "A frond heard to move"
+    describe "In the still hour before dawn the knocking of the fronds dies away, and a single frond can be heard to move on its own, once and then again, somewhere down the line of the walls. Every garden listens to it."
+    location "The Garden Walls"
+    occasion "walk"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 4 6
+    days 0 65535
+    notice 350
+}
+
+moment "The bowl sinks at the vessel" {
+    title "The bowl sinks at the vessel"
+    describe "At the stone vessel in the middle of the sunk court a copper bowl with a hole in its base floats on the water, tilts, fills and goes down, and rings once, small and bright, when it touches the bottom. A hand that nobody sees sets it afloat again."
+    location "The Mother Well"
+    occasion "walk"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 9 12
+    days 14 65535
+    notice 350
+}
+
+moment "Tanks under their leaves" {
+    title "Tanks under their leaves"
+    describe "The household tanks of the first garden lie green and still under a covering of teak leaves laid edge to edge, and the water beneath is dark and does not move. A dozen leaves on a tank stop the loss, and the weed grows under them in the shade."
+    location "Boardkeeper's Garden"
+    occasion "walk"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 14 17
+    days 28 65535
+    notice 350
+}
+
+moment "Noon in the cool rooms" {
+    title "Noon in the cool rooms"
+    describe "At noon a draught comes up the Stair Well through every vaulted room under the gate-house, and a guest who lies down in the heat of the day pulls a blanket over himself. The loud air above the court is far off and does not come down the steps."
+    location "Boardkeeper's Garden"
+    occasion "walk"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 12 14
+    days 42 65535
+    notice 350
+    weather "heat"
+}
+
+moment "Two palms at the Mouth" {
+    title "Two palms at the Mouth"
+    describe "Two palms stand one each side of the arch where the water comes into the day, closer than palms should grow, the taller leaning away from the shorter, with their lower fronds interleaved. They are older than the wall that bends round them and taller than any palm in the oasis."
+    location "Boardkeeper's Garden"
+    occasion "walk"
+    flavour "resolve"
+    condition "inspired-resolve"
+    hours 6 18
+    days 0 65535
+    notice 400
+    keepsake "Mouth palm frond"
+}
+
+item "Mouth palm frond" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+moment "The knife goes down the boards" {
+    title "The knife goes down the boards"
+    describe "At every ring of the bowl a boy of the household walks the gate-house wall with a knife and shaves one notch from each of the twenty-one tamarisk boards, quick and without looking up. The board with none left is the garden whose turn it is."
+    location "Boardkeeper's Garden"
+    occasion "walk"
+    flavour "resolve"
+    condition "inspired-resolve"
+    hours 5 19
+    days 14 65535
+    notice 400
+}
+
+moment "Beds worked at first light" {
+    title "Beds worked at first light"
+    describe "Before the sun is on the brick the gardeners are in the beds with spade and basket, and by the time the wall begins to sing they are out of it. Nobody sets a ladder to a wall that has the sun on it."
+    location "The Garden Walls"
+    occasion "walk"
+    flavour "resolve"
+    condition "inspired-resolve"
+    hours 5 7
+    days 28 65535
+    notice 400
+}
+
+moment "Sand on a cover" {
+    title "Sand on a cover"
+    describe "A sinker crossing the Line takes a handful of sand and throws it on the next cover before he sets his foot there, and looks at where it falls. The sand that stays is the answer; the sand that slides is not stepped on."
+    location "The Sinker's Line"
+    occasion "walk"
+    flavour "resolve"
+    condition "inspired-resolve"
+    hours 8 17
+    days 42 65535
+    notice 400
+}
+
+moment "Skimmers out of the arch" {
+    title "Skimmers out of the arch"
+    describe "At dusk the Channel Skimmers come out of the arch of the Mouth in a smoke, long-winged and the colour of dry clay, and follow the water down the line of the gardens with the midges rising ahead of them. The bed rings with the small clicks they make."
+    location "The Channel"
+    occasion "evening"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 18 20
+    days 0 65535
+    notice 400
+}
+
+moment "Gazelle at the Tail Pool" {
+    title "Gazelle at the Tail Pool"
+    describe "In the dry months the Sand Gazelle come in over the plain at the end of the day and stand at the lip of the Tail Pool with their heads down, one always lifting its head to the wind. They drink for as long as the light holds and are gone with it."
+    location "The Orchard Wall"
+    occasion "walk"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 17 19
+    days 14 65535
+    notice 400
+}
+
+moment "Partridges going up" {
+    title "Partridges going up"
+    describe "As the light goes the Sand Partridges call from the thorn of the plain and go up into the crowns of the walls one after another, with a whirr of wings that rattles the fronds. The palms are loud with them for the length of a long breath and then still."
+    location "The Garden Walls"
+    occasion "evening"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 18 20
+    days 42 65535
+    notice 400
+}
+
+moment "Bread under a palm" {
+    title "Bread under a palm"
+    describe "People come up to the last wall at first light with bread in a cloth and sit with their backs to a trunk to watch the line of red a long way down. A boy keeps the dust off the pool with a frond."
+    location "The Orchard Wall"
+    occasion "walk"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 5 8
+    days 28 65535
+    notice 400
+}
+
+moment "A slab out of its groove" {
+    title "A slab out of its groove"
+    describe "A fired gate-slab a hand thick is lifted out of the groove in its marble sill on a pole put through the hole in its top, and walked across the Row to be mended. The marble stays where it is, grooved smooth by years of the slab's going up and down."
+    location "Gatewright's Row"
+    occasion "walk"
+    flavour "craft"
+    condition "inspired-craft"
+    hours 8 15
+    days 0 65535
+    notice 400
+}
+
+moment "Silt carts to the pits" {
+    title "Silt carts to the pits"
+    describe "A donkey cart of fine grey clay comes down the street of the Row from the raking of the channel and tips its load into the settling beds, and the donkey is walked back for the next. The silt of the water is the only fine clay on the floor."
+    location "Gatewright's Row"
+    occasion "walk"
+    flavour "craft"
+    condition "inspired-craft"
+    hours 7 12
+    days 14 65535
+    notice 400
+}
+
+moment "Stones broken in the yard" {
+    title "Stones broken in the yard"
+    describe "In a yard behind the coping the stoners crack the year's dates open on a flat rock, one blow to a stone, and sweep the stones to the lip with a broom. The brown polished heap along the foot of the wall goes over a few at a time."
+    location "The Orchard Wall"
+    occasion "walk"
+    flavour "craft"
+    condition "inspired-craft"
+    hours 8 15
+    days 28 65535
+    notice 400
+}
+
+moment "Kilns fed with date stones" {
+    title "Kilns fed with date stones"
+    describe "The kiln mouths of the Row are fed with date stones and frond-butts, there being no timber, and burn with a smoky red fire. A drawn slab is stood on its edge to cool beside the old sills laid along the street."
+    location "Gatewright's Row"
+    occasion "walk"
+    flavour "craft"
+    condition "inspired-craft"
+    hours 6 11
+    days 42 65535
+    notice 400
+}
+
+moment "Bream out of the clay" {
+    title "Bream out of the clay"
+    describe "A fish in a jacket of the Row's own clay is raked out of the embers at the kiln step and cracked with the back of a hoe, and the skin comes away with the clay in one piece. The steam smells of the channel and of smoke."
+    location "Gatewright's Row"
+    occasion "evening"
+    flavour "appetite"
+    condition "inspired-appetite"
+    hours 17 21
+    days 0 65535
+    notice 400
+}
+
+moment "Syrup boiling in the vats" {
+    title "Syrup boiling in the vats"
+    describe "In the weeks of the boiling the copper vats along the wall of the Syrup House stand over their fires, and the smell of cooked dates goes up the street and down the steps into the Cool Rooms."
+    location "Boardkeeper's Garden"
+    occasion "evening"
+    flavour "appetite"
+    condition "inspired-appetite"
+    hours 17 21
+    days 14 65535
+    notice 400
+}
+
+moment "Hare stewed with pomegranate" {
+    title "Hare stewed with pomegranate"
+    describe "A hare from the margins of the beds goes into a covered pot with the seeds of a pomegranate, an onion and a pinch of salt, and the pot is set in the embers to stand. The sourness of the fruit comes through the fat."
+    location "Boardkeeper's Garden"
+    occasion "evening"
+    flavour "appetite"
+    condition "inspired-appetite"
+    hours 17 21
+    days 28 65535
+    notice 400
+}
+
+moment "Pomegranates split in the shade" {
+    title "Pomegranates split in the shade"
+    describe "The pomegranates under the palms split on the branch in the autumn, red and full, and a hand reaching up for one comes away with the seeds in the palm and the bitter rind in the fingers. Eaten on the spot they are cool, though the day is hot."
+    location "The Garden Walls"
+    occasion "forage"
+    flavour "appetite"
+    condition "inspired-appetite"
+    hours 8 17
+    days 42 65535
+    notice 400
+    weather "clear"
+}
