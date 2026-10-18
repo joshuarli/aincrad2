@@ -193,7 +193,7 @@ mod tests {
         let left = scratch.join("left");
         let right = scratch.join("right");
         for (root, source) in [(&left, b"pub const RULE:u32=1;\n".as_slice()), (&right, b"pub const RULE:u32=2;\n".as_slice())] {
-            for name in CAUSAL_CRATES {
+            for name in CAUSAL_CRATES.iter().chain(PRODUCER_CRATES) {
                 let source_directory = root.join("crates").join(name).join("src");
                 std::fs::create_dir_all(&source_directory).unwrap();
                 let bytes = if *name == "sim" { source } else { b"pub const RULE:u32=1;\n".as_slice() };
