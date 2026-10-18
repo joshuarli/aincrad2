@@ -1,0 +1,699 @@
+{
+  "part": "floor-67-places",
+  "cards": [
+    {
+      "card": "level",
+      "id": "root-stair",
+      "name": "The Root Stair",
+      "floor": 67,
+      "labyrinth": "root-stair",
+      "order": 1,
+      "level_min": 78,
+      "level_max": 79,
+      "stair_difficulty": 520,
+      "barred_by": "troop-king",
+      "describe": "The first stair of the Muniment Tower, where the Great Fig's roots have taken the steps and are the steps: ridged, bark-grey, as thick as a cart-horse, laid one over another up the shaft in the dark. Most are alive with a weight lying along them; the one root that is bare, its bark worn off and the wood polished the colour of a saddle, is the way up.",
+      "ground": [
+        "narrow",
+        "loose-footing"
+      ],
+      "encounters": [
+        {
+          "monster": "root-python",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 45
+        },
+        {
+          "monster": "root-curtain",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 35
+        },
+        {
+          "monster": "hall-cobra",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 20
+        }
+      ],
+      "encounters_per_hour": 2,
+      "chests": [],
+      "holds": "The way on is the one bare root, its bark worn off and the wood polished the colour of a saddle, where the others are grey and ridged."
+    },
+    {
+      "card": "level",
+      "id": "muniment-rooms",
+      "name": "The Muniment Rooms",
+      "floor": 67,
+      "labyrinth": "root-stair",
+      "order": 2,
+      "level_min": 78,
+      "level_max": 79,
+      "stair_difficulty": 560,
+      "barred_by": null,
+      "describe": "A passage of five doors, each a single slab of sandstone on a stone pivot and cut with a sign of one of the offices. Four open on rooms of stone chests, lid by lid, dry and grey with dust; the fifth stands a hand's breadth open on nothing but a stair.",
+      "ground": [
+        "narrow",
+        "dark"
+      ],
+      "encounters": [
+        {
+          "monster": "hall-cobra",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 45
+        },
+        {
+          "monster": "root-python",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 30
+        },
+        {
+          "monster": "root-curtain",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 25
+        }
+      ],
+      "encounters_per_hour": 2,
+      "chests": [],
+      "holds": "The way on is the fifth door, which rings hollow when it is knocked with a knuckle where the other four ring dull."
+    },
+    {
+      "card": "level",
+      "id": "waiting-stair",
+      "name": "The Waiting Stair",
+      "floor": 67,
+      "labyrinth": "root-stair",
+      "order": 3,
+      "level_min": 78,
+      "level_max": 79,
+      "stair_difficulty": 600,
+      "barred_by": null,
+      "describe": "A shaft where the offices sat to be called, its two walls cut in banked seats from the floor to the roof with the sign of an office on the front of each, and flights of stairs leaving it at several levels. A slot in the east wall lets in a bar of the axis light at morning, and the seats under it keep the warmth into the evening.",
+      "ground": [
+        "overlooked",
+        "heights"
+      ],
+      "encounters": [
+        {
+          "monster": "seat-viper",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 40
+        },
+        {
+          "monster": "seat-eaglet",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 35
+        },
+        {
+          "monster": "hall-cobra",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 25
+        }
+      ],
+      "encounters_per_hour": 2,
+      "chests": [],
+      "holds": "The way on is the flight whose signs run in the order of the stele, the Steward's at the top; the others were lifted by the roots and put back wrong."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "the-open-hall",
+      "ground": [
+        "open",
+        "heights"
+      ],
+      "note": "The nave is flat slab between two rows of columns with no cover but a column, and ends at a broken lip with the cloud beyond it; whatever stands in the open between the columns is seen from the whole length of the hall, and a fighter driven back goes toward the edge."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "the-bridgewards-causeway",
+      "ground": [
+        "narrow",
+        "deep-water"
+      ],
+      "note": "The causeway is three paces of paving with the Moat on either side, whole balustrade on the left and a row of stumps on the right; there is no room to go round anything on it, and the apron below is a pace wide at the water."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "the-store-courts",
+      "ground": [
+        "narrow",
+        "loose-footing"
+      ],
+      "note": "The jars stand in rows ten deep with an aisle between the rows, and the paving in the aisles is strewn with shards and slick with oil and paste where jars have been thrown."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "the-remembrancers-gallery",
+      "ground": [
+        "wooded",
+        "narrow"
+      ],
+      "note": "The gallery is a cloister under the trees of the garth, a pace of dry paving between the arches and the leaf, with the fig roots over the lintels and a curtain of them across every few arches."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "the-cornice-heap",
+      "ground": [
+        "loose-footing",
+        "overlooked"
+      ],
+      "note": "The court's north end is rubble and fallen carved stone, heaved into hummocks by the roots, with the heap standing over it; everything that comes down off the heap comes in sight of the whole party."
+    },
+    {
+      "card": "creature-kinds",
+      "floor": 67,
+      "of": [
+        {
+          "creature": "fig-pillar",
+          "kinds": [
+            "plant"
+          ]
+        },
+        {
+          "creature": "store-ape",
+          "kinds": [
+            "beast"
+          ]
+        },
+        {
+          "creature": "hall-cobra",
+          "kinds": [
+            "serpent"
+          ]
+        },
+        {
+          "creature": "root-python",
+          "kinds": [
+            "serpent"
+          ]
+        },
+        {
+          "creature": "root-curtain",
+          "kinds": [
+            "plant"
+          ]
+        },
+        {
+          "creature": "roll-reader",
+          "kinds": [
+            "statue"
+          ]
+        },
+        {
+          "creature": "rail-naga",
+          "kinds": [
+            "serpent"
+          ]
+        },
+        {
+          "creature": "seat-eaglet",
+          "kinds": [
+            "bird"
+          ]
+        },
+        {
+          "creature": "seat-viper",
+          "kinds": [
+            "serpent"
+          ]
+        },
+        {
+          "creature": "troop-king",
+          "kinds": [
+            "beast"
+          ]
+        },
+        {
+          "creature": "fig-steward",
+          "kinds": [
+            "plant"
+          ]
+        }
+      ]
+    },
+    {
+      "card": "remedy",
+      "id": "bast-ash-dressing",
+      "name": "Bast Ash Dressing",
+      "floor": 67,
+      "rarity": "common",
+      "kind": "bandage",
+      "describe": "The ash of burnt bast, sifted and mixed with a spoon of lard, spread on a strip of bast cloth and bound over a sore or a cut by a twister whose hands the strands have opened. It closes a cut and stops its bleeding, and does nothing for venom or for a break.",
+      "heals": null,
+      "over_ticks": null,
+      "treats": "bleeding",
+      "gives": null,
+      "lasts_ticks": null,
+      "price": 58242,
+      "sold_by": [
+        "bailiffs-hall-apothecary"
+      ],
+      "making": {
+        "craft": "tailoring",
+        "station": "loom",
+        "difficulty": 400,
+        "minutes": 45,
+        "makes_qty": 2,
+        "ingredients": [
+          {
+            "id": null,
+            "group": "spice",
+            "qty": 1
+          }
+        ],
+        "fuel": [
+          {
+            "stock": "fibre",
+            "amount": 6
+          },
+          {
+            "stock": "hide",
+            "amount": 2
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "remedy",
+      "id": "fig-steep",
+      "name": "Fig Steep",
+      "floor": 67,
+      "rarity": "common",
+      "kind": "slow-draught",
+      "describe": "Dried figs steeped in hot water until the water is thick and red, drunk warm from a wooden cup by someone who has come in from a fall or a mauling. It mends a body slowly, and leaves poison and open cuts to other remedies.",
+      "heals": 4870,
+      "over_ticks": 2400,
+      "treats": null,
+      "gives": null,
+      "lasts_ticks": null,
+      "price": 66829,
+      "sold_by": [
+        "bailiffs-hall-apothecary"
+      ],
+      "making": {
+        "craft": "mixing",
+        "station": "kitchen",
+        "difficulty": 440,
+        "minutes": 80,
+        "makes_qty": 2,
+        "ingredients": [
+          {
+            "id": null,
+            "group": "fruit",
+            "qty": 1
+          },
+          {
+            "id": null,
+            "group": "greens",
+            "qty": 1
+          }
+        ],
+        "fuel": [
+          {
+            "stock": "bone",
+            "amount": 2
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "remedy",
+      "id": "galangal-draught",
+      "name": "Galangal Draught",
+      "floor": 67,
+      "rarity": "common",
+      "kind": "antidote",
+      "describe": "The rhizome of the court galangal, bruised and steeped in warm water and drunk bitter for a bad belly. It draws a poison out of the blood, and does nothing for a wound.",
+      "heals": null,
+      "over_ticks": null,
+      "treats": "poisoned",
+      "gives": null,
+      "lasts_ticks": 600,
+      "price": 98563,
+      "sold_by": [
+        "bailiffs-hall-apothecary"
+      ],
+      "making": {
+        "craft": "mixing",
+        "station": "still",
+        "difficulty": 460,
+        "minutes": 60,
+        "makes_qty": 2,
+        "ingredients": [
+          {
+            "id": null,
+            "group": "spice",
+            "qty": 1
+          },
+          {
+            "id": null,
+            "group": "fruit",
+            "qty": 1
+          }
+        ],
+        "fuel": [
+          {
+            "stock": "bone",
+            "amount": 1
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "remedy",
+      "id": "laurel-steam-cup",
+      "name": "Laurel Steam Cup",
+      "floor": 67,
+      "rarity": "common",
+      "kind": "tonic",
+      "describe": "A cup of hot water with a laurel leaf held over it, breathed in until the chest opens, for a picker who has been winded on a root-ladder. It eases the breath and braces the chest for a long climb.",
+      "heals": null,
+      "over_ticks": null,
+      "treats": "winded",
+      "gives": "braced",
+      "lasts_ticks": 700,
+      "price": 83256,
+      "sold_by": [
+        "bailiffs-hall-apothecary"
+      ],
+      "making": {
+        "craft": "mixing",
+        "station": "kitchen",
+        "difficulty": 500,
+        "minutes": 70,
+        "makes_qty": 2,
+        "ingredients": [
+          {
+            "id": null,
+            "group": "spice",
+            "qty": 1
+          },
+          {
+            "id": null,
+            "group": "greens",
+            "qty": 1
+          }
+        ],
+        "fuel": [
+          {
+            "stock": "bone",
+            "amount": 1
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "field-tool",
+      "id": "oven-smoke-jar",
+      "name": "Oven-Smoke Jar",
+      "floor": 67,
+      "rarity": "common",
+      "kind": "smoke-pot",
+      "describe": "A clay jar of green fig-wood and bast packed round a coal from the ovens and stopped with a plug of leaf, of the kind the bakers set at the mouth of an oven that draws badly. Thrown, it breaks and smoulders, and its heavy smoke blinds whatever stands in it.",
+      "puts": "smoke-blind",
+      "lasts_ticks": 450,
+      "price": 63095,
+      "sold_by": [
+        "bailiffs-hall-apothecary"
+      ],
+      "making": {
+        "craft": "mixing",
+        "station": "kitchen",
+        "difficulty": 400,
+        "minutes": 40,
+        "makes_qty": 2,
+        "ingredients": [],
+        "fuel": [
+          {
+            "stock": "fibre",
+            "amount": 5
+          }
+        ],
+        "parts": [
+          {
+            "id": "pot",
+            "qty": 1
+          }
+        ]
+      }
+    },
+    {
+      "card": "field-tool",
+      "id": "bast-throw-net",
+      "name": "Bast Throw Net",
+      "floor": 67,
+      "rarity": "common",
+      "kind": "net",
+      "describe": "A net of hanging-root bast twisted tight on the rope-walk and weighted at the corners with pebbles of laterite, the picker's net for a cluster that will not be cut. It wraps the legs of whatever it is thrown on and holds them for a good while.",
+      "puts": "netted",
+      "lasts_ticks": 220,
+      "price": 68695,
+      "sold_by": [
+        "bailiffs-hall-apothecary"
+      ],
+      "making": {
+        "craft": "tailoring",
+        "station": "loom",
+        "difficulty": 420,
+        "minutes": 60,
+        "makes_qty": 1,
+        "ingredients": [],
+        "fuel": [
+          {
+            "stock": "fibre",
+            "amount": 10
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "dwelling",
+      "id": "bailiffs-niche-nineteen",
+      "name": "Niche Nineteen",
+      "floor": 67,
+      "zone": "bailiff-s-hall",
+      "rung": "let-room",
+      "rent_weekly": 171739,
+      "price": null,
+      "beds": 2,
+      "comfort": 2,
+      "features": [],
+      "furnish_slots": 3,
+      "describe": "A numbered niche in the north aisle, a bed of floss on a stone shelf with a bast curtain across its arch, one of the sixty cells that the Bailiff's clerks kept and one of the twenty that the Hall lets by the week to people who have stopped being guests.",
+      "drawback": "The niche is numbered over its arch and the Hall reads its numbers, so the lodger is counted on the mornings of the roll with the other tenants."
+    },
+    {
+      "card": "dwelling",
+      "id": "bailiffs-niche-thirty-four",
+      "name": "Niche Thirty-Four",
+      "floor": 67,
+      "zone": "bailiff-s-hall",
+      "rung": "let-room",
+      "rent_weekly": 202727,
+      "price": null,
+      "beds": 2,
+      "comfort": 3,
+      "features": [],
+      "furnish_slots": 4,
+      "describe": "The niche beside the door of the stair-house at the north-east corner of the hall, where the stair from 66 comes up, with a deeper shelf and a bast curtain that the draught from the stair moves.",
+      "drawback": "Everyone who comes up the stair passes the curtain, and the lodger learns the hour of each arrival by the draught."
+    },
+    {
+      "card": "dwelling",
+      "id": "bailiffs-pig-hollow-loft",
+      "name": "Pig Hollow Loft",
+      "floor": 67,
+      "zone": "bailiff-s-hall",
+      "rung": "let-room",
+      "rent_weekly": 265822,
+      "price": null,
+      "beds": 3,
+      "comfort": 3,
+      "features": [
+        "view"
+      ],
+      "furnish_slots": 5,
+      "describe": "A loft of teak poles over the root hollows at the north-west corner where the Hall's pigs live, warm from the animals below, with a slit in the wall that looks along the outside of the hall between its walls and the roots.",
+      "drawback": "The pigs are fed at first light and the loft is woken by them, and the smell of the pen comes up through the poles."
+    },
+    {
+      "card": "dwelling",
+      "id": "bailiffs-great-door-bench-room",
+      "name": "Great Door Bench Room",
+      "floor": 67,
+      "zone": "bailiff-s-hall",
+      "rung": "let-room",
+      "rent_weekly": 330038,
+      "price": null,
+      "beds": 3,
+      "comfort": 4,
+      "features": [
+        "bench"
+      ],
+      "furnish_slots": 5,
+      "describe": "A room against the inside of the great door of the hall, with a bench along the wall under the left-hand door-post and a hook for the bar, the best-kept lodging in the hall.",
+      "drawback": "The door is barred at dusk and unbarred at dawn by everyone who is up, and the lodger sleeps through the bar and wakes at its fall."
+    },
+    {
+      "card": "dwelling",
+      "id": "bailiffs-rope-walk-house",
+      "name": "Rope-Walk House",
+      "floor": 67,
+      "zone": "bailiff-s-hall",
+      "rung": "lease",
+      "rent_weekly": 1105106,
+      "price": null,
+      "beds": 6,
+      "comfort": 3,
+      "features": [
+        "kitchen",
+        "cellar",
+        "bench"
+      ],
+      "furnish_slots": 7,
+      "describe": "The rope-walk's own house on the north side of Doorward's Court, a long low building with the walk running past its door and a kitchen under a stone hood, a cellar cut down to keep the figs cool and a bench by the door where the twisters rest.",
+      "drawback": "The walk is a hundred paces of stretched rope and the house has to be gone round it, and the cellar floods in the wet weeks."
+    },
+    {
+      "card": "dwelling",
+      "id": "bailiffs-sawyers-stint-house",
+      "name": "Sawyers' Stint House",
+      "floor": 67,
+      "zone": "bailiff-s-hall",
+      "rung": "lease",
+      "rent_weekly": 1237644,
+      "price": null,
+      "beds": 5,
+      "comfort": 3,
+      "features": [
+        "kitchen",
+        "larder",
+        "curing-rack",
+        "shopfront"
+      ],
+      "furnish_slots": 7,
+      "describe": "The house of the sawyers who work the fallen beams, a pit-house with the saw-pit under its floor and a shopfront on the court where a stint of plank is sold, a kitchen with a stone hood and a rack under the eaves for cured pork.",
+      "drawback": "The pit is used from first light and the saw is felt through the floor, and the shopfront is open to the court whatever the weather."
+    },
+    {
+      "card": "dwelling",
+      "id": "pantlers-well-side-cell",
+      "name": "Well-Side Cell",
+      "floor": 67,
+      "zone": "pantler-s-court",
+      "rung": "let-room",
+      "rent_weekly": 168752,
+      "price": null,
+      "beds": 2,
+      "comfort": 2,
+      "features": [],
+      "furnish_slots": 3,
+      "describe": "A cell against the wall of the shaft of the Pantler's Well, plastered with lime and floored with swept clay, where the cold comes through the wall at the foot of the bed and the sound of a bucket in the roots comes through at the head.",
+      "drawback": "The court's children fish the well from the lip with bent pins, and the lodger hears them from first light."
+    },
+    {
+      "card": "dwelling",
+      "id": "pantlers-fourth-oven-alcove",
+      "name": "Fourth Oven Alcove",
+      "floor": 67,
+      "zone": "pantler-s-court",
+      "rung": "let-room",
+      "rent_weekly": 197127,
+      "price": null,
+      "beds": 2,
+      "comfort": 3,
+      "features": [],
+      "furnish_slots": 4,
+      "describe": "An alcove beside the fourth oven of the nine, a bed built into the thickness of the oven wall and a shelf for a lamp, warm enough to sleep in in the wet weeks without a blanket.",
+      "drawback": "The oven is raked out at dawn and the alcove fills with the dust of the ash, and the lodger rises with the baker."
+    },
+    {
+      "card": "dwelling",
+      "id": "pantlers-kitchen-garret",
+      "name": "Kitchen Garret",
+      "floor": 67,
+      "zone": "pantler-s-court",
+      "rung": "let-room",
+      "rent_weekly": 278143,
+      "price": null,
+      "beds": 3,
+      "comfort": 3,
+      "features": [
+        "view"
+      ],
+      "furnish_slots": 5,
+      "describe": "A garret over the old kitchens' south range with a window in the gable that looks across the court to the wall of the Great Fig's crown, dark green and always dripping.",
+      "drawback": "The drip from the crown is heard on the roof tiles all night, and the garret is cold in the dry weeks when the ovens are let down."
+    },
+    {
+      "card": "dwelling",
+      "id": "pantlers-bakehouse-bench-room",
+      "name": "Bakehouse Bench Room",
+      "floor": 67,
+      "zone": "pantler-s-court",
+      "rung": "let-room",
+      "rent_weekly": 320704,
+      "price": null,
+      "beds": 3,
+      "comfort": 4,
+      "features": [
+        "bench"
+      ],
+      "furnish_slots": 5,
+      "describe": "A room beside the bakehouse floor with a bench along the wall where the loaves are set to cool, floury to the touch and smelling of the ovens at every hour.",
+      "drawback": "The loaves are carried through the room at all hours and the lodger is asked to move his feet."
+    },
+    {
+      "card": "dwelling",
+      "id": "pantlers-under-kitchen",
+      "name": "Pantler's Under-Kitchen",
+      "floor": 67,
+      "zone": "pantler-s-court",
+      "rung": "lease",
+      "rent_weekly": 1077105,
+      "price": null,
+      "beds": 6,
+      "comfort": 3,
+      "features": [
+        "kitchen",
+        "cellar",
+        "bench"
+      ],
+      "furnish_slots": 7,
+      "describe": "The vaulted under-kitchen of the Pantler's own range, with a hearth that draws and a cellar cut below it for the pork and the figs, and a bench along the vault where the bakers sit between batches.",
+      "drawback": "The vault carries every sound of the court to the bed, and the cellar is deep and the stair to it steep and wet."
+    },
+    {
+      "card": "dwelling",
+      "id": "pantlers-spice-loft-house",
+      "name": "Spice Loft House",
+      "floor": 67,
+      "zone": "pantler-s-court",
+      "rung": "lease",
+      "rent_weekly": 1158121,
+      "price": null,
+      "beds": 5,
+      "comfort": 3,
+      "features": [
+        "kitchen",
+        "larder",
+        "curing-rack"
+      ],
+      "furnish_slots": 6,
+      "describe": "A house built into the loft where the Spicer's goods were weighed, a long room under the roof of the old kitchens with a kitchen at one end, a larder cut in the thickness of the wall and a rack under the rafters for the dried figs.",
+      "drawback": "The loft is reached by a ladder from the court and all the house's goods are carried up it."
+    }
+  ]
+}
