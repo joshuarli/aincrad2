@@ -14,6 +14,7 @@ recipe "limed-bast-dressing" {
     ingredient-of "greens" 1
     fuel "fibre" 6
     fuel "hide" 2
+    in-book "Bast and Brocade"
 }
 
 recipe "hip-syrup-draught" {
@@ -26,6 +27,7 @@ recipe "hip-syrup-draught" {
     ingredient-of "fruit" 1
     ingredient-of "spice" 1
     fuel "bone" 2
+    in-book "Hip and Hyssop"
 }
 
 recipe "lime-flower-antidote" {
@@ -38,6 +40,7 @@ recipe "lime-flower-antidote" {
     ingredient-of "spice" 1
     ingredient-of "greens" 1
     fuel "bone" 1
+    in-book "Hip and Hyssop"
 }
 
 recipe "hyssop-tonic" {
@@ -50,6 +53,7 @@ recipe "hyssop-tonic" {
     ingredient-of "spice" 1
     ingredient-of "fruit" 1
     fuel "bone" 1
+    in-book "Hip and Hyssop"
 }
 
 recipe "box-faggot-smoke-jar" {
@@ -61,6 +65,7 @@ recipe "box-faggot-smoke-jar" {
     minutes 40
     fuel "fibre" 5
     part "pot" 1
+    in-book "Hip and Hyssop"
 }
 
 recipe "pleach-twine-net" {
@@ -71,5 +76,137 @@ recipe "pleach-twine-net" {
     difficulty 420
     minutes 60
     fuel "fibre" 10
+    in-book "Bast and Brocade"
+}
+
+recipe "make-lodge-billhook" {
+    craft "smithing"
+    station "forge"
+    tier "common"
+    makes "Lodge Billhook" qty=1
+    difficulty 460
+    minutes 110
+    fuel "metal" 640
+    fuel "fibre" 107
+    part "grip" 1
+    in-book "Billhook and Mallet"
+}
+
+recipe "make-long-hedge-shears" {
+    craft "smithing"
+    station "forge"
+    tier "common"
+    makes "Long Hedge-Shears" qty=1
+    difficulty 460
+    minutes 110
+    fuel "metal" 640
+    fuel "fibre" 107
+    part "grip" 1
+    in-book "Billhook and Mallet"
+}
+
+recipe "make-steel-pruning-knife" {
+    craft "smithing"
+    station "forge"
+    tier "common"
+    makes "Steel Pruning Knife" qty=1
+    difficulty 460
+    minutes 110
+    fuel "metal" 640
+    fuel "fibre" 107
+    part "grip" 1
+    in-book "Billhook and Mallet"
+}
+
+recipe "make-hooked-lopping-pole" {
+    craft "carpentry"
+    station "bench"
+    tier "common"
+    makes "Hooked Lopping Pole" qty=1
+    difficulty 460
+    minutes 110
+    fuel "wood" 649
+    fuel "hide" 107
+    part "haft" 1
+    part "grip" 1
+    in-book "Limewood by Stint"
+}
+
+recipe "make-rim-hedge-yew-bow" {
+    craft "smithing"
+    station "forge"
+    tier "common"
+    makes "Rim-Hedge Yew Bow" qty=1
+    difficulty 460
+    minutes 110
+    fuel "metal" 640
+    fuel "fibre" 107
+    part "grip" 1
+    in-book "Billhook and Mallet"
+}
+
+recipe "make-under-gardeners-sword" {
+    craft "smithing"
+    station "forge"
+    tier "common"
+    makes "Under-Gardener's Sword" qty=1
+    difficulty 460
+    minutes 110
+    fuel "metal" 640
+    fuel "fibre" 107
+    part "grip" 1
+    in-book "Billhook and Mallet"
+}
+
+recipe "make-brocade-faced-gauntlets" {
+    craft "tailoring"
+    station "curing-rack"
+    tier "common"
+    makes "Brocade-Faced Gauntlets" qty=1
+    difficulty 460
+    minutes 110
+    fuel "hide" 740
+    fuel "fibre" 120
+    part "fittings" 1
+    in-book "Bast and Brocade"
+}
+
+recipe "make-limed-hare-skin-gaiters" {
+    craft "tailoring"
+    station "curing-rack"
+    tier "common"
+    makes "Limed Hare-Skin Gaiters" qty=1
+    difficulty 460
+    minutes 110
+    fuel "hide" 740
+    fuel "fibre" 120
+    part "fittings" 1
+    in-book "Bast and Brocade"
+}
+
+pages "Bast and Brocade" {
+    teaches "limed-bast-dressing"
+    teaches "pleach-twine-net"
+    teaches "make-brocade-faced-gauntlets"
+    teaches "make-limed-hare-skin-gaiters"
+}
+
+pages "Billhook and Mallet" {
+    teaches "make-lodge-billhook"
+    teaches "make-long-hedge-shears"
+    teaches "make-steel-pruning-knife"
+    teaches "make-rim-hedge-yew-bow"
+    teaches "make-under-gardeners-sword"
+}
+
+pages "Hip and Hyssop" {
+    teaches "hip-syrup-draught"
+    teaches "lime-flower-antidote"
+    teaches "hyssop-tonic"
+    teaches "box-faggot-smoke-jar"
+}
+
+pages "Limewood by Stint" {
+    teaches "make-hooked-lopping-pole"
 }
 
