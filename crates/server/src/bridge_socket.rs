@@ -12,6 +12,8 @@ use std::time::Duration;
 use a2_server::bridge::{BridgeError, BridgeErrorCategory, BridgeRequest, BridgeResponse, BRIDGE_DEADLINE_MILLIS, BRIDGE_PROTOCOL, MAX_BRIDGE_REQUESTS};
 
 const READERS: usize = 4;
+const WRITERS: usize = 4;
+const REPLY_QUEUE: usize = MAX_BRIDGE_REQUESTS;
 
 struct QueuedStream {
     id: u64,
@@ -33,12 +35,21 @@ pub struct BridgeSocket {
     active: Arc<Mutex<BTreeMap<u64, UnixStream>>>,
     listener: Option<JoinHandle<()>>,
     readers: Vec<JoinHandle<()>>,
+    reply_sender: Option<mpsc::SyncSender<ReplyWork>>,
+    writers: Vec<JoinHandle<()>>,
     received: Option<mpsc::Receiver<IncomingRequest>>,
     listener_errors: mpsc::Receiver<String>,
     #[cfg(test)]
     accepted: mpsc::Receiver<u64>,
     #[cfg(test)]
     reading: mpsc::Receiver<u64>,
+}
+
+struct ReplyWork {
+    id: u64,
+    stream: UnixStream,
+    response: BridgeResponse,
+    pending_counted: bool,
 }
 
 impl BridgeSocket {
@@ -81,10 +92,34 @@ impl BridgeSocket {
         let (streams, stream_receiver) = mpsc::sync_channel::<QueuedStream>(MAX_BRIDGE_REQUESTS);
         let stream_receiver = Arc::new(Mutex::new(stream_receiver));
         let (responses, received) = mpsc::sync_channel::<IncomingRequest>(MAX_BRIDGE_REQUESTS);
+        let (reply_sender, reply_receiver) = mpsc::sync_channel::<ReplyWork>(REPLY_QUEUE);
+        let reply_receiver = Arc::new(Mutex::new(reply_receiver));
         let (listener_error_sender, listener_errors) = mpsc::channel();
         let stopping = Arc::new(AtomicBool::new(false));
         let pending = Arc::new(AtomicUsize::new(0));
         let active = Arc::new(Mutex::new(BTreeMap::new()));
+        let mut writers = Vec::with_capacity(WRITERS);
+        for _ in 0..WRITERS {
+            let reply_receiver = Arc::clone(&reply_receiver);
+            let active = Arc::clone(&active);
+            let pending = Arc::clone(&pending);
+            let stopping = Arc::clone(&stopping);
+            writers.push(thread::spawn(move || loop {
+                let work = match reply_receiver.lock().expect("bridge reply queue is not poisoned").recv() {
+                    Ok(work) => work,
+                    Err(_) => return,
+                };
+                let ReplyWork { id, mut stream, response, pending_counted } = work;
+                if !stopping.load(Ordering::Acquire) {
+                    if let Err(error) = a2_server::bridge::write_frame(&mut stream, &response) {
+                        eprintln!("a2-server bridge: cannot reply to client: {error}");
+                    }
+                }
+                if let Err(error) = finish_reply(&active, &pending, id, pending_counted) {
+                    eprintln!("a2-server bridge: cannot complete client reply: {error}");
+                }
+            }));
+        }
         #[cfg(test)]
         let (accepted_sender, accepted) = mpsc::channel();
         #[cfg(not(test))]
@@ -131,6 +166,7 @@ impl BridgeSocket {
         let listener_stopping = Arc::clone(&stopping);
         let listener_pending = Arc::clone(&pending);
         let listener_active = Arc::clone(&active);
+        let listener_reply_sender = reply_sender.clone();
         let next_id = Arc::new(AtomicU64::new(0));
         let listener_next_id = Arc::clone(&next_id);
         let listener_realm = realm.to_owned();
@@ -168,8 +204,7 @@ impl BridgeSocket {
                         drop(active);
                         let available = listener_pending.try_update(Ordering::AcqRel, Ordering::Acquire, |current| (current < MAX_BRIDGE_REQUESTS).then_some(current + 1)).is_ok();
                         if !available {
-                            reply_busy(stream, &listener_realm);
-                            listener_active.lock().expect("bridge active stream map is not poisoned").remove(&id);
+                            reply_busy(&listener_reply_sender, &listener_active, &listener_pending, id, stream, &listener_realm, false);
                             continue;
                         }
                         match streams.try_send(QueuedStream { id, stream }) {
@@ -179,9 +214,7 @@ impl BridgeSocket {
                                 }
                             }
                             Err(mpsc::TrySendError::Full(queued)) => {
-                                listener_active.lock().expect("bridge active stream map is not poisoned").remove(&id);
-                                listener_pending.fetch_sub(1, Ordering::AcqRel);
-                                reply_busy(queued.stream, &listener_realm);
+                                reply_busy(&listener_reply_sender, &listener_active, &listener_pending, id, queued.stream, &listener_realm, true);
                             }
                             Err(mpsc::TrySendError::Disconnected(queued)) => {
                                 listener_active.lock().expect("bridge active stream map is not poisoned").remove(&id);
@@ -210,6 +243,8 @@ impl BridgeSocket {
             active,
             listener: Some(listener),
             readers,
+            reply_sender: Some(reply_sender),
+            writers,
             received: Some(received),
             listener_errors,
             #[cfg(test)]
@@ -232,13 +267,22 @@ impl BridgeSocket {
         }
     }
 
-    pub fn complete(&self, id: u64) -> Result<(), String> {
-        let removed = self.active.lock().map_err(|_| "bridge active stream map is poisoned")?.remove(&id);
-        if removed.is_none() {
-            return Err("completed bridge request has no active connection".into());
+    pub fn respond(&self, id: u64, stream: UnixStream, response: BridgeResponse) -> Result<(), String> {
+        let work = ReplyWork { id, stream, response, pending_counted: true };
+        match self.reply_sender.as_ref().ok_or("bridge reply queue is closed")?.try_send(work) {
+            Ok(()) => Ok(()),
+            Err(mpsc::TrySendError::Full(work)) => {
+                eprintln!("a2-server bridge: reply queue is full; closing client connection");
+                finish_reply(&self.active, &self.pending, work.id, work.pending_counted)?;
+                drop(work);
+                Ok(())
+            }
+            Err(mpsc::TrySendError::Disconnected(work)) => {
+                finish_reply(&self.active, &self.pending, work.id, work.pending_counted)?;
+                drop(work);
+                Err("bridge reply workers stopped unexpectedly".into())
+            }
         }
-        self.pending.try_update(Ordering::AcqRel, Ordering::Acquire, |current| current.checked_sub(1)).map_err(|_| "bridge pending request count underflowed")?;
-        Ok(())
     }
 
     pub fn close(&mut self) -> Result<(), String> {
@@ -266,6 +310,12 @@ impl BridgeSocket {
                 failure = Some("bridge request reader panicked".into());
             }
         }
+        self.reply_sender.take();
+        for writer in self.writers.drain(..) {
+            if writer.join().is_err() && failure.is_none() {
+                failure = Some("bridge reply writer panicked".to_string());
+            }
+        }
         match fs::symlink_metadata(&self.path) {
             Ok(metadata) if metadata.file_type().is_socket() && metadata.dev() == self.device && metadata.ino() == self.inode => {
                 if let Err(error) = fs::remove_file(&self.path) {
@@ -290,15 +340,41 @@ impl BridgeSocket {
     }
 }
 
-fn reply_busy(mut stream: UnixStream, realm: &str) {
+fn reply_busy(
+    sender: &mpsc::SyncSender<ReplyWork>,
+    active: &Arc<Mutex<BTreeMap<u64, UnixStream>>>,
+    pending: &Arc<AtomicUsize>,
+    id: u64,
+    stream: UnixStream,
+    realm: &str,
+    pending_counted: bool,
+) {
     let response = BridgeResponse {
         protocol: BRIDGE_PROTOCOL,
         realm: realm.into(),
         result: Err(BridgeError::new(BridgeErrorCategory::Busy, "bridge request queue is full; retry")),
     };
-    if let Err(error) = a2_server::bridge::write_frame(&mut stream, &response) {
-        eprintln!("a2-server bridge: cannot reply to saturated client: {error}");
+    let work = ReplyWork { id, stream, response, pending_counted };
+    match sender.try_send(work) {
+        Ok(()) => {}
+        Err(mpsc::TrySendError::Full(work) | mpsc::TrySendError::Disconnected(work)) => {
+            if let Err(error) = finish_reply(active, pending, work.id, pending_counted) {
+                eprintln!("a2-server bridge: cannot close saturated client: {error}");
+            }
+            drop(work);
+        }
     }
+}
+
+fn finish_reply(active: &Mutex<BTreeMap<u64, UnixStream>>, pending: &AtomicUsize, id: u64, pending_counted: bool) -> Result<(), String> {
+    let removed = active.lock().map_err(|_| "bridge active stream map is poisoned")?.remove(&id);
+    if removed.is_none() {
+        return Err("completed bridge request has no active connection".into());
+    }
+    if pending_counted {
+        pending.try_update(Ordering::AcqRel, Ordering::Acquire, |current| current.checked_sub(1)).map_err(|_| "bridge pending request count underflowed")?;
+    }
+    Ok(())
 }
 
 impl Drop for BridgeSocket {
@@ -315,11 +391,15 @@ mod tests {
     use std::io::Write;
     use std::os::unix::net::UnixStream;
     use std::sync::mpsc;
+    use std::time::Instant;
+
+    static SOCKET_PATH_ID: AtomicU64 = AtomicU64::new(0);
 
     fn socket_path() -> PathBuf {
-        let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../.work/tmp/sdk-server/engine");
+        let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../.work/tmp/sdk-server/service");
         fs::create_dir_all(&root).unwrap();
-        root.canonicalize().unwrap().join(format!("bridge-socket-{}.sock", std::process::id()))
+        let id = SOCKET_PATH_ID.fetch_add(1, Ordering::Relaxed);
+        root.canonicalize().unwrap().join(format!("bridge-socket-{}-{id}.sock", std::process::id()))
     }
 
     #[test]
@@ -344,6 +424,99 @@ mod tests {
         assert!(!path.exists());
         for client in &mut clients {
             let _ = client.write_all(&[0, 0, 0, 1, b'{']);
+        }
+    }
+
+    #[test]
+    fn nonreading_large_response_does_not_block_another_client_or_shutdown() {
+        let path = socket_path();
+        let _ = fs::remove_file(&path);
+        let mut bridge = BridgeSocket::bind(&path, "harbor").unwrap();
+        let mut stalled = UnixStream::connect(&path).unwrap();
+        stalled.set_read_timeout(Some(Duration::from_secs(2))).unwrap();
+        a2_server::bridge::write_request_frame(&mut stalled, &BridgeRequest {
+            protocol: BRIDGE_PROTOCOL,
+            realm: "harbor".into(),
+            operation: a2_server::bridge::BridgeOperation::Profile { profile: "alice".into() },
+        }).unwrap();
+        let first = receive_request(&bridge);
+        let mut controller = UnixStream::connect(&path).unwrap();
+        controller.set_read_timeout(Some(Duration::from_secs(2))).unwrap();
+        a2_server::bridge::write_request_frame(&mut controller, &BridgeRequest {
+            protocol: BRIDGE_PROTOCOL,
+            realm: "harbor".into(),
+            operation: a2_server::bridge::BridgeOperation::Profile { profile: "alice".into() },
+        }).unwrap();
+        let second = receive_request(&bridge);
+        let large = BridgeResponse {
+            protocol: BRIDGE_PROTOCOL,
+            realm: "harbor".into(),
+            result: Err(BridgeError::new(
+                BridgeErrorCategory::Internal,
+                "x".repeat(a2_server::bridge::MAX_BRIDGE_FRAME_BYTES - 1024),
+            )),
+        };
+        let start = Instant::now();
+        bridge.respond(first.id, first.stream, large).unwrap();
+        assert!(start.elapsed() < Duration::from_millis(250));
+        bridge.respond(second.id, second.stream, BridgeResponse {
+            protocol: BRIDGE_PROTOCOL,
+            realm: "harbor".into(),
+            result: Err(BridgeError::new(BridgeErrorCategory::InvalidInput, "normal response")),
+        }).unwrap();
+        let normal = BridgeResponse::read_frame(&mut controller).unwrap();
+        assert!(matches!(normal.result, Err(BridgeError { category: BridgeErrorCategory::InvalidInput, .. })));
+        let deadline = Instant::now() + Duration::from_secs(2);
+        while bridge.pending.load(Ordering::Acquire) != 1 && Instant::now() < deadline {
+            thread::sleep(Duration::from_millis(5));
+        }
+        assert_eq!(bridge.pending.load(Ordering::Acquire), 1);
+        let start = Instant::now();
+        bridge.close().unwrap();
+        assert!(start.elapsed() < Duration::from_secs(1));
+    }
+
+    #[test]
+    fn request_overload_returns_a_typed_busy_response() {
+        let path = socket_path();
+        let mut bridge = BridgeSocket::bind(&path, "harbor").unwrap();
+        let mut clients = Vec::with_capacity(MAX_BRIDGE_REQUESTS);
+        for _ in 0..MAX_BRIDGE_REQUESTS {
+            let mut client = UnixStream::connect(&path).unwrap();
+            client.set_read_timeout(Some(Duration::from_secs(2))).unwrap();
+            a2_server::bridge::write_request_frame(&mut client, &BridgeRequest {
+                protocol: BRIDGE_PROTOCOL,
+                realm: "harbor".into(),
+                operation: a2_server::bridge::BridgeOperation::Profile { profile: "alice".into() },
+            }).unwrap();
+            clients.push(client);
+        }
+        for _ in 0..MAX_BRIDGE_REQUESTS {
+            bridge.accepted.recv_timeout(Duration::from_secs(2)).unwrap();
+        }
+        assert_eq!(bridge.pending.load(Ordering::Acquire), MAX_BRIDGE_REQUESTS);
+        let mut overloaded = UnixStream::connect(&path).unwrap();
+        overloaded.set_read_timeout(Some(Duration::from_secs(2))).unwrap();
+        a2_server::bridge::write_request_frame(&mut overloaded, &BridgeRequest {
+            protocol: BRIDGE_PROTOCOL,
+            realm: "harbor".into(),
+            operation: a2_server::bridge::BridgeOperation::Profile { profile: "alice".into() },
+        }).unwrap();
+        let response = BridgeResponse::read_frame(&mut overloaded).unwrap();
+        assert!(matches!(response.result, Err(BridgeError { category: BridgeErrorCategory::Busy, .. })));
+        assert_eq!(bridge.pending.load(Ordering::Acquire), MAX_BRIDGE_REQUESTS);
+        bridge.close().unwrap();
+        clients.clear();
+    }
+
+    fn receive_request(bridge: &BridgeSocket) -> IncomingRequest {
+        let deadline = Instant::now() + Duration::from_secs(2);
+        loop {
+            if let Some(request) = bridge.try_receive().unwrap() {
+                return request;
+            }
+            assert!(Instant::now() < deadline, "bridge did not receive the framed request");
+            thread::sleep(Duration::from_millis(5));
         }
     }
 }

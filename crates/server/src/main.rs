@@ -63,6 +63,7 @@ fn print(value:&impl serde::Serialize)->Result<(),String> {println!("{}",serde_j
 fn serve(mut writer:RealmWriter,max_lag_ms:u64,socket_path:Option<&Path>,realm:&str)->Result<(),String> {
     use std::sync::mpsc::{sync_channel,RecvTimeoutError};
     use std::time::{Duration,Instant};
+    const BRIDGE_REQUESTS_PER_ROUND: usize = 8;
     if max_lag_ms<100 {return Err("maximum lag must be at least 100 milliseconds".into());}
     let mut bridge=socket_path.map(|path|bridge_socket::BridgeSocket::bind(path,realm)).transpose()?;
     let (send,receive)=sync_channel::<Result<String,String>>(64);
@@ -101,13 +102,13 @@ fn serve(mut writer:RealmWriter,max_lag_ms:u64,socket_path:Option<&Path>,realm:&
             Err(RecvTimeoutError::Timeout)=>{},
         }
         if let Some(bridge)=&mut bridge {
-            while let Some(mut incoming)=bridge.try_receive()? {
+            for _ in 0..BRIDGE_REQUESTS_PER_ROUND {
+                let Some(incoming)=bridge.try_receive()? else {break};
                 let response=match incoming.request {
                     Ok(request)=>writer.execute_bridge(request),
                     Err(error)=>a2_server::bridge::BridgeResponse {protocol:a2_server::bridge::BRIDGE_PROTOCOL,realm:realm.into(),result:Err(error)},
                 };
-                if let Err(error)=a2_server::bridge::write_frame(&mut incoming.stream,&response) {eprintln!("a2-server bridge: cannot reply to client: {error}");}
-                bridge.complete(incoming.id)?;
+                bridge.respond(incoming.id,incoming.stream,response)?;
             }
         }
         if last.elapsed()>Duration::from_millis(max_lag_ms) {writer.pause()?;if let Some(bridge)=&mut bridge {bridge.close()?;}return Err("realm paused: monotonic pacing lag exceeded configured limit".into());}

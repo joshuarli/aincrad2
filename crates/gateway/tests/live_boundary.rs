@@ -10,12 +10,17 @@ use std::io::{BufRead, BufReader, Read, Write};
 use std::net::{SocketAddr, TcpStream};
 use std::os::unix::ffi::OsStrExt;
 use std::path::{Path, PathBuf};
-use std::process::{Child, ChildStdout, Command as Process, Stdio};
+use std::process::{Child, Command as Process, Stdio};
+use std::sync::mpsc::{self, Receiver};
+use std::sync::{Arc, Mutex};
+use std::thread::JoinHandle;
 use std::thread;
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
 const GATEWAY_SHUTDOWN_DEADLINE: Duration = Duration::from_secs(5);
 const HTTP_IO_DEADLINE: Duration = Duration::from_secs(10);
+const CHILD_STARTUP_DEADLINE: Duration = Duration::from_secs(10);
+const CHILD_DIAGNOSTIC_LIMIT: usize = 16 * 1024;
 
 struct TemporaryDirectory(PathBuf);
 
@@ -45,19 +50,100 @@ impl Drop for TemporaryDirectory {
 
 struct ChildProcess {
     child: Child,
-    stdout: BufReader<ChildStdout>,
+    process_name: &'static str,
+    startup: Receiver<Result<String, String>>,
+    stderr_capture: Arc<Mutex<Vec<u8>>>,
+    stderr_output: Option<String>,
+    stdout_reader: Option<JoinHandle<()>>,
+    stderr_reader: Option<JoinHandle<()>>,
 }
 
 impl ChildProcess {
+    fn new(mut child: Child, process_name: &'static str) -> Self {
+        let stdout = child.stdout.take().expect("child stdout is piped");
+        let stderr = child.stderr.take().expect("child stderr is piped");
+        let (startup_sender, startup) = mpsc::sync_channel(1);
+        let stdout_reader = thread::spawn(move || {
+            let mut stdout = BufReader::new(stdout);
+            let mut line = String::new();
+            let result = stdout.read_line(&mut line)
+                .map(|_| line)
+                .map_err(|error| error.to_string());
+            let _ = startup_sender.send(result);
+            let _ = std::io::copy(&mut stdout, &mut std::io::sink());
+        });
+        let stderr_capture = Arc::new(Mutex::new(Vec::with_capacity(CHILD_DIAGNOSTIC_LIMIT)));
+        let stderr_target = Arc::clone(&stderr_capture);
+        let stderr_reader = thread::spawn(move || {
+            let mut stderr = stderr;
+            let mut buffer = [0; 1024];
+            loop {
+                match stderr.read(&mut buffer) {
+                    Ok(0) | Err(_) => break,
+                    Ok(read) => {
+                        let mut captured = stderr_target.lock().expect("stderr buffer is not poisoned");
+                        let remaining = CHILD_DIAGNOSTIC_LIMIT.saturating_sub(captured.len());
+                        captured.extend_from_slice(&buffer[..read.min(remaining)]);
+                    }
+                }
+            }
+        });
+        Self {
+            child,
+            process_name,
+            startup,
+            stderr_capture,
+            stderr_output: None,
+            stdout_reader: Some(stdout_reader),
+            stderr_reader: Some(stderr_reader),
+        }
+    }
+
     fn read_startup_line(&mut self) -> String {
-        let mut line = String::new();
-        self.stdout.read_line(&mut line).unwrap();
-        assert!(!line.is_empty(), "child exited before announcing readiness");
-        line
+        match self.startup.recv_timeout(CHILD_STARTUP_DEADLINE) {
+            Ok(Ok(line)) if !line.is_empty() => line,
+            Ok(Ok(_)) => self.fail_startup("child exited before announcing readiness"),
+            Ok(Err(error)) => self.fail_startup(&format!("cannot read child readiness: {error}")),
+            Err(mpsc::RecvTimeoutError::Timeout) => self.fail_startup("readiness exceeded ten seconds"),
+            Err(mpsc::RecvTimeoutError::Disconnected) => self.fail_startup("readiness reader stopped"),
+        }
+    }
+
+    fn fail_startup(&mut self, reason: &str) -> ! {
+        let stderr = self.stop_now();
+        let status = self.child.try_wait().ok().flatten();
+        panic!("{} {reason}; child status {status:?}; stderr: {stderr}", self.process_name)
+    }
+
+    fn finish_readers(&mut self) -> String {
+        if let Some(reader) = self.stdout_reader.take() {
+            let _ = reader.join();
+        }
+        if self.stderr_output.is_none() {
+            if let Some(reader) = self.stderr_reader.take() {
+                let _ = reader.join();
+            }
+            self.stderr_output = Some(self.stderr_snapshot());
+        }
+        self.stderr_output.clone().expect("stderr capture is complete")
+    }
+
+    fn stderr_snapshot(&self) -> String {
+        let captured = self.stderr_capture.lock().expect("stderr buffer is not poisoned");
+        String::from_utf8_lossy(&captured).into_owned()
+    }
+
+    fn status_after_failure(&mut self) -> (Option<std::process::ExitStatus>, String) {
+        match self.child.try_wait().unwrap() {
+            Some(status) => (Some(status), self.finish_readers()),
+            None => (None, self.stderr_snapshot()),
+        }
     }
 
     fn stop_with_sigterm(&mut self) {
-        if self.child.try_wait().unwrap().is_some() {
+        if let Some(status) = self.child.try_wait().unwrap() {
+            let stderr = self.finish_readers();
+            assert!(status.success(), "child exited before SIGTERM with {status}; stderr: {stderr}");
             return;
         }
         let pid = self.child.id().to_string();
@@ -66,25 +152,32 @@ impl ChildProcess {
         let deadline = Instant::now() + GATEWAY_SHUTDOWN_DEADLINE;
         loop {
             if let Some(status) = self.child.try_wait().unwrap() {
-                assert!(status.success(), "gateway did not shut down cleanly");
+                let stderr = self.finish_readers();
+                assert!(status.success(), "gateway did not shut down cleanly: {stderr}");
                 return;
             }
             if Instant::now() >= deadline {
                 let _ = self.child.kill();
                 let _ = self.child.wait();
-                panic!("gateway shutdown exceeded five seconds");
+                let stderr = self.finish_readers();
+                panic!("gateway shutdown exceeded five seconds: {stderr}");
             }
             thread::sleep(Duration::from_millis(20));
         }
+    }
+
+    fn stop_now(&mut self) -> String {
+        if self.child.try_wait().ok().flatten().is_none() {
+            let _ = self.child.kill();
+        }
+        let _ = self.child.wait();
+        self.finish_readers()
     }
 }
 
 impl Drop for ChildProcess {
     fn drop(&mut self) {
-        if self.child.try_wait().ok().flatten().is_none() {
-            let _ = self.child.kill();
-            let _ = self.child.wait();
-        }
+        let _ = self.stop_now();
     }
 }
 
@@ -119,7 +212,7 @@ struct ReceiptSnapshot {
 
 #[test]
 #[ignore = "requires A2_SERVER_TEST_DATABASE, A2_SERVER_TEST_RELEASE and A2_SERVER_TEST_SERVER_BINARY"]
-fn two_profiles_keep_identity_and_command_dedupe_across_gateway_restart() {
+fn two_profiles_restart_without_duplicate_effects() {
     let database_url = std::env::var("A2_SERVER_TEST_DATABASE").expect("set A2_SERVER_TEST_DATABASE");
     let release_path = PathBuf::from(std::env::var_os("A2_SERVER_TEST_RELEASE").expect("set A2_SERVER_TEST_RELEASE"));
     let server_binary = PathBuf::from(std::env::var_os("A2_SERVER_TEST_SERVER_BINARY").expect("set A2_SERVER_TEST_SERVER_BINARY"));
@@ -138,12 +231,31 @@ fn two_profiles_keep_identity_and_command_dedupe_across_gateway_restart() {
         &realm,
     )
     .unwrap();
-    writer.claim_profile("alice", serde_json::from_value(json!(0)).unwrap()).unwrap();
-    writer.claim_profile("bob", serde_json::from_value(json!(1)).unwrap()).unwrap();
+    let alice_actor = serde_json::from_value(json!(0)).unwrap();
+    let bob_actor = serde_json::from_value(json!(1)).unwrap();
+    let alice_generation = writer.claim_profile("alice", alice_actor).unwrap();
+    writer.claim_profile("bob", bob_actor).unwrap();
+    let setup_opportunity = writer
+        .opportunities("alice", alice_actor, alice_generation)
+        .unwrap()
+        .into_iter()
+        .next()
+        .expect("Alice has an open setup opportunity");
+    let cutoff_millis = u64::from(setup_opportunity.cutoff.minute.0) * 60_000
+        + u64::from(setup_opportunity.cutoff.subminute_millis);
+    let prepared_horizon_millis = cutoff_millis.checked_sub(5_000).expect("opportunity has a five-second setup margin");
+    let prepared_horizon = serde_json::from_value(json!({
+        "minute": prepared_horizon_millis / 60_000,
+        "subminute_millis": prepared_horizon_millis % 60_000
+    }))
+    .unwrap();
+    writer.advance(prepared_horizon).unwrap();
+    writer.checkpoint().unwrap();
     drop(writer);
 
-    let mut writer_process = start_writer(&server_binary, &database_url, &realm, &socket_path);
     let first_gateway = start_gateway(&gateway_binary, &socket_path);
+    let pace_started = Instant::now();
+    let mut writer_process = start_writer(&server_binary, &database_url, &realm, &socket_path);
     let alice_path = format!("/v1/realms/{realm}/profiles/alice");
     let bob_path = format!("/v1/realms/{realm}/profiles/bob");
     let (alice_status, alice_response) = get_json(first_gateway.address, &alice_path);
@@ -161,12 +273,70 @@ fn two_profiles_keep_identity_and_command_dedupe_across_gateway_restart() {
     assert_eq!(alice.release, bob.release);
     assert!(!alice.position.is_empty());
     assert!(!bob.position.is_empty());
+    let alice_events_path = format!("{alice_path}/events");
+    let (events_status, events_response) = get_json(first_gateway.address, &alice_events_path);
+    assert_eq!(events_status, 200);
+    let initial_events = events_snapshot(events_response);
+    let resume_cursor = initial_events.cursor.clone().expect("profile claim publishes a resumable event cursor");
+    let (opportunity_status, opportunity_response) = get_json(
+        first_gateway.address,
+        &format!("{alice_path}/opportunities"),
+    );
+    assert_eq!(opportunity_status, 200);
+    let (opportunity, opened, cutoff) = first_opportunity(opportunity_response, alice.actor.0);
+
+    let command_path = format!("{alice_path}/commands");
+    let request_id = "restart-idempotency-key";
+    let command: GatewayCommand = serde_json::from_value(json!({
+        "protocol": a2_protocol::PROTOCOL_VERSION,
+        "command": {
+            "actor": alice.actor.0,
+            "generation": alice.generation,
+            "not_before": opened.clone(),
+            "expires": null,
+            "intent": {"act": {
+                "opportunity": opportunity,
+                "turn": {"acts": [], "action": {"wait": {"minutes": 2}}}
+            }}
+        }
+    }))
+    .unwrap();
+    let command_body = serde_json::to_vec(&command).unwrap();
+    let (first_status, first_command_response) = post_json(
+        first_gateway.address,
+        &command_path,
+        request_id,
+        &command_body,
+    );
+    assert_eq!(first_status, 200);
+    assert_eq!(receipt_snapshot(first_command_response).request_id, request_id);
+    let cutoff_millis = cutoff["minute"].as_u64().unwrap() * 60_000
+        + cutoff["subminute_millis"].as_u64().unwrap();
+    let until_cutoff = Duration::from_millis(cutoff_millis.saturating_sub(prepared_horizon_millis));
+    let receipt_deadline = until_cutoff.saturating_sub(pace_started.elapsed()) + Duration::from_secs(5);
+    let applied_receipt = wait_for_receipt_state(
+        first_gateway.address,
+        &format!("{command_path}/{request_id}"),
+        ReceiptState::Applied,
+        receipt_deadline,
+        &mut writer_process,
+        &database_url,
+        &server_binary,
+        &realm,
+    );
+    assert!(applied_receipt.position.is_some());
+    assert!(applied_receipt.has_turn_report);
+
+    assert_error(
+        get_json(first_gateway.address, &format!("/v1/realms/{realm}/profiles/missing")),
+        404,
+        BridgeErrorCategory::MissingProfile,
+    );
+
     for (path, actor) in [
         (format!("{alice_path}/observation"), alice.actor.0),
         (format!("{bob_path}/observation"), bob.actor.0),
-        (format!("{alice_path}/opportunities"), alice.actor.0),
         (format!("{bob_path}/opportunities"), bob.actor.0),
-        (format!("{alice_path}/events"), alice.actor.0),
         (format!("{bob_path}/events"), bob.actor.0),
     ] {
         let (status, response) = get_json(first_gateway.address, &path);
@@ -174,7 +344,32 @@ fn two_profiles_keep_identity_and_command_dedupe_across_gateway_restart() {
         assert_eq!(response_identity_actor(response), actor);
     }
 
-    let command: GatewayCommand = serde_json::from_value(json!({
+    let malformed_body = serde_json::to_vec(&json!({
+        "protocol": a2_protocol::PROTOCOL_VERSION,
+        "command": {"actor": alice.actor.0}
+    }))
+    .unwrap();
+    let (malformed_status, malformed_response) = post_json(
+        first_gateway.address,
+        &command_path,
+        "malformed-command",
+        &malformed_body,
+    );
+    assert_error_response(malformed_status, malformed_response, 400, BridgeErrorCategory::InvalidInput);
+    let incompatible_body = serde_json::to_vec(&json!({
+        "protocol": a2_protocol::PROTOCOL_VERSION + 1,
+        "command": {}
+    }))
+    .unwrap();
+    let (incompatible_status, incompatible_response) = post_json(
+        first_gateway.address,
+        &command_path,
+        "incompatible-command",
+        &incompatible_body,
+    );
+    assert_error_response(incompatible_status, incompatible_response, 426, BridgeErrorCategory::IncompatibleVersion);
+
+    let rejected_command: GatewayCommand = serde_json::from_value(json!({
         "protocol": a2_protocol::PROTOCOL_VERSION,
         "command": {
             "actor": alice.actor.0,
@@ -188,29 +383,43 @@ fn two_profiles_keep_identity_and_command_dedupe_across_gateway_restart() {
         }
     }))
     .unwrap();
-    let command_body = serde_json::to_vec(&command).unwrap();
-    let request_id = "restart-idempotency-key";
-    let command_path = format!("/v1/realms/{realm}/profiles/alice/commands");
-    let (first_status, first_command_response) = post_json(
+    let rejected_body = serde_json::to_vec(&rejected_command).unwrap();
+    let rejected_id = "rejected-opportunity";
+    let (rejected_status, rejected_response) = post_json(
         first_gateway.address,
         &command_path,
-        request_id,
-        &command_body,
+        rejected_id,
+        &rejected_body,
     );
-    assert_eq!(first_status, 200);
-    let first_receipt = receipt_snapshot(first_command_response);
-    assert_eq!(first_receipt.request_id, request_id);
-    assert_eq!(first_receipt.state, ReceiptState::Received);
-    let terminal_receipt = wait_for_rejected_receipt(
+    assert_eq!(rejected_status, 200);
+    assert_eq!(receipt_snapshot(rejected_response).request_id, rejected_id);
+    let rejected_receipt = wait_for_receipt_state(
         first_gateway.address,
-        &format!("{command_path}/{request_id}"),
+        &format!("{command_path}/{rejected_id}"),
+        ReceiptState::Rejected,
+        HTTP_IO_DEADLINE,
+        &mut writer_process,
+        &database_url,
+        &server_binary,
+        &realm,
     );
-    assert!(terminal_receipt.position.is_some());
-    assert!(terminal_receipt.reason.as_ref().is_some_and(|reason| !reason.is_empty()));
-    assert!(!terminal_receipt.has_turn_report);
+    assert!(rejected_receipt.position.is_some());
+    assert!(rejected_receipt.reason.as_ref().is_some_and(|reason| !reason.is_empty()));
+    assert!(!rejected_receipt.has_turn_report);
 
     let mut first_gateway = first_gateway.process;
     first_gateway.stop_with_sigterm();
+    writer_process.stop_now();
+    let unavailable_gateway = start_gateway(&gateway_binary, &socket_path);
+    assert_error(
+        get_json(unavailable_gateway.address, &alice_path),
+        503,
+        BridgeErrorCategory::UnavailableWriter,
+    );
+    let mut unavailable_gateway = unavailable_gateway.process;
+    unavailable_gateway.stop_with_sigterm();
+
+    let mut restarted_writer = start_writer(&server_binary, &database_url, &realm, &socket_path);
     let second_gateway = start_gateway(&gateway_binary, &socket_path);
     let (alice_after_restart_status, alice_after_restart) = get_json(second_gateway.address, &alice_path);
     let (bob_after_restart_status, bob_after_restart) = get_json(second_gateway.address, &bob_path);
@@ -221,16 +430,16 @@ fn two_profiles_keep_identity_and_command_dedupe_across_gateway_restart() {
     assert_eq!(alice_after_restart.actor.0, alice.actor.0);
     assert_eq!(alice_after_restart.generation, alice.generation);
     assert_eq!(alice_after_restart.release, alice.release);
-    assert!(!alice_after_restart.position.is_empty());
+    assert!(alice_after_restart.position.parse::<u64>().unwrap() >= alice.position.parse::<u64>().unwrap());
     assert_eq!(bob_after_restart.actor.0, bob.actor.0);
     assert_eq!(bob_after_restart.generation, bob.generation);
     assert_eq!(bob_after_restart.release, bob.release);
-    assert!(!bob_after_restart.position.is_empty());
+    assert!(bob_after_restart.position.parse::<u64>().unwrap() >= bob.position.parse::<u64>().unwrap());
 
     let receipt_path = format!("{command_path}/{request_id}");
     let (receipt_status, receipt_response) = get_json(second_gateway.address, &receipt_path);
     assert_eq!(receipt_status, 200);
-    assert_eq!(receipt_snapshot(receipt_response), terminal_receipt);
+    assert_eq!(receipt_snapshot(receipt_response), applied_receipt);
     let (replay_status, replay_response) = post_json(
         second_gateway.address,
         &command_path,
@@ -238,7 +447,16 @@ fn two_profiles_keep_identity_and_command_dedupe_across_gateway_restart() {
         &command_body,
     );
     assert_eq!(replay_status, 200);
-    assert_eq!(receipt_snapshot(replay_response), terminal_receipt);
+    assert_eq!(receipt_snapshot(replay_response), applied_receipt);
+
+    let bob_position = bob_after_restart.position.parse::<u64>().unwrap();
+    wait_for_profile_position_after(second_gateway.address, &bob_path, bob_position);
+    let resumed_events_path = format!("{alice_events_path}?cursor={}", resume_cursor.replace(':', "%3A"));
+    let (resumed_status, resumed_response) = get_json(second_gateway.address, &resumed_events_path);
+    assert_eq!(resumed_status, 200);
+    let resumed_events = events_snapshot(resumed_response);
+    assert!(!resumed_events.ids.is_empty(), "events after Alice's disconnected cursor are retained");
+    assert!(resumed_events.ids.iter().all(|id| !initial_events.ids.contains(id)));
 
     let mut database = a2_server::pg::Client::connect(
         &database_url,
@@ -254,10 +472,26 @@ fn two_profiles_keep_identity_and_command_dedupe_across_gateway_restart() {
         .unwrap()
         .get(0);
     assert_eq!(receipt_count, 1);
+    let normalized_order: Option<i64> = database
+        .query_one(
+            "SELECT normalized_order FROM command_requests WHERE realm=$1 AND principal=$2 AND request_id=$3",
+            &[&realm, &"alice", &request_id],
+        )
+        .unwrap()
+        .get(0);
+    let normalized_order = normalized_order.expect("one applied request owns one normalized causal order");
+    let causal_rows: i64 = database
+        .query_one(
+            "SELECT count(*) FROM command_requests WHERE realm=$1 AND normalized_order=$2",
+            &[&realm, &normalized_order],
+        )
+        .unwrap()
+        .get(0);
+    assert_eq!(causal_rows, 1, "replaying the request does not allocate a second causal order");
 
     let mut second_gateway = second_gateway.process;
     second_gateway.stop_with_sigterm();
-    writer_process.stop_now();
+    restarted_writer.stop_now();
 }
 
 struct GatewayProcess {
@@ -266,28 +500,27 @@ struct GatewayProcess {
 }
 
 fn start_gateway(binary: &Path, socket_path: &Path) -> GatewayProcess {
-    let mut child = Process::new(binary)
+    let child = Process::new(binary)
         .arg(socket_path)
         .arg("127.0.0.1:0")
         .stdin(Stdio::null())
         .stdout(Stdio::piped())
-        .stderr(Stdio::null())
+        .stderr(Stdio::piped())
         .spawn()
         .unwrap();
-    let stdout = BufReader::new(child.stdout.take().unwrap());
-    let mut process = ChildProcess { stdout, child };
+    let mut process = ChildProcess::new(child, "gateway");
     let line = process.read_startup_line();
     let address = line
         .trim()
         .strip_prefix("a2-gateway listening on http://")
-        .unwrap()
+        .unwrap_or_else(|| process.fail_startup("gateway readiness line has an unexpected shape"))
         .parse()
-        .unwrap();
+        .unwrap_or_else(|error| process.fail_startup(&format!("gateway readiness address is invalid: {error}")));
     GatewayProcess { process, address }
 }
 
 fn start_writer(binary: &Path, database_url: &str, realm: &str, socket_path: &Path) -> ChildProcess {
-    let mut child = Process::new(binary)
+    let child = Process::new(binary)
         .arg("serve")
         .arg(database_url)
         .arg(realm)
@@ -295,23 +528,17 @@ fn start_writer(binary: &Path, database_url: &str, realm: &str, socket_path: &Pa
         .arg(socket_path)
         .stdin(Stdio::null())
         .stdout(Stdio::piped())
-        .stderr(Stdio::null())
+        .stderr(Stdio::piped())
         .spawn()
         .unwrap();
-    let stdout = BufReader::new(child.stdout.take().unwrap());
-    let mut process = ChildProcess { stdout, child };
-    let ready: Value = serde_json::from_str(&process.read_startup_line()).unwrap();
-    assert_eq!(ready["ready"], true);
-    process
-}
-
-impl ChildProcess {
-    fn stop_now(&mut self) {
-        if self.child.try_wait().unwrap().is_none() {
-            self.child.kill().unwrap();
-            self.child.wait().unwrap();
-        }
+    let mut process = ChildProcess::new(child, "writer");
+    let line = process.read_startup_line();
+    let ready: Value = serde_json::from_str(&line)
+        .unwrap_or_else(|error| process.fail_startup(&format!("writer readiness JSON is invalid: {error}")));
+    if ready["ready"] != true {
+        process.fail_startup("writer readiness did not confirm ready state");
     }
+    process
 }
 
 fn profile_identity(response: HttpEnvelope) -> BridgeIdentity {
@@ -339,18 +566,126 @@ fn receipt_snapshot(response: HttpEnvelope) -> ReceiptSnapshot {
     }
 }
 
-fn wait_for_rejected_receipt(address: SocketAddr, path: &str) -> ReceiptSnapshot {
+fn wait_for_receipt_state(
+    address: SocketAddr,
+    path: &str,
+    expected: ReceiptState,
+    timeout: Duration,
+    writer: &mut ChildProcess,
+    database_url: &str,
+    server_binary: &Path,
+    realm: &str,
+) -> ReceiptSnapshot {
+    let deadline = Instant::now() + timeout;
+    loop {
+        let (status, response) = get_json(address, path);
+        if status != 200 {
+            let (writer_status, stderr) = writer.status_after_failure();
+            let (category, message) = match response.result {
+                HttpResult::Err(error) => (Some(error.category), error.message),
+                HttpResult::Ok(payload) => (None, format!("unexpected successful payload {payload:?}")),
+            };
+            let health = writer_health(database_url, server_binary, realm);
+            let transient = status == 503
+                && matches!(category, Some(BridgeErrorCategory::Busy | BridgeErrorCategory::UnavailableWriter))
+                && writer_status.is_none()
+                && health.as_ref().is_ok_and(|health| health.mode == "running");
+            if transient && Instant::now() < deadline {
+                thread::sleep(Duration::from_millis(50));
+                continue;
+            }
+            let health_detail = health.map_or_else(|error| format!("health query failed: {error}"), |health| format!("{health:?}"));
+            panic!("receipt lookup returned HTTP {status} ({category:?}: {message}); writer status {writer_status:?}; health: {health_detail}; stderr: {stderr}");
+        }
+        let receipt = receipt_snapshot(response);
+        if receipt.state == expected {
+            return receipt;
+        }
+        assert!(
+            matches!(receipt.state, ReceiptState::Received | ReceiptState::Accepted),
+            "receipt ended in {:?}, expected {expected:?}",
+            receipt.state
+        );
+        assert!(Instant::now() < deadline, "writer did not reach {expected:?} in time");
+        thread::sleep(Duration::from_millis(50));
+    }
+}
+
+fn writer_health(database_url: &str, server_binary: &Path, realm: &str) -> Result<a2_server::Health, String> {
+    Store::connect_nominated_build(database_url, server_binary)
+        .and_then(|mut store| store.health(realm))
+}
+
+struct EventsSnapshot {
+    ids: Vec<String>,
+    cursor: Option<String>,
+}
+
+fn events_snapshot(response: HttpEnvelope) -> EventsSnapshot {
+    match response.result {
+        HttpResult::Ok(BridgePayload::Events { events, cursor, .. }) => EventsSnapshot {
+            ids: events.into_iter().map(|event| event.id).collect(),
+            cursor: cursor.map(|cursor| cursor.0),
+        },
+        HttpResult::Ok(payload) => panic!("expected events payload, got {payload:?}"),
+        HttpResult::Err(error) => panic!("events request failed: {:?}: {}", error.category, error.message),
+    }
+}
+
+fn first_opportunity(response: HttpEnvelope, actor: u32) -> (u32, Value, Value) {
+    match response.result {
+        HttpResult::Ok(BridgePayload::Opportunities { opportunities, .. }) => {
+            let opportunity = opportunities
+                .into_iter()
+                .find(|opportunity| opportunity.actor.0 == actor)
+                .expect("Alice has an open decision opportunity");
+            (
+                opportunity.id,
+                serde_json::to_value(opportunity.opened).unwrap(),
+                serde_json::to_value(opportunity.cutoff).unwrap(),
+            )
+        }
+        HttpResult::Ok(payload) => panic!("expected opportunities payload, got {payload:?}"),
+        HttpResult::Err(error) => panic!("opportunities request failed: {:?}: {}", error.category, error.message),
+    }
+}
+
+fn wait_for_profile_position_after(address: SocketAddr, path: &str, previous: u64) {
     let deadline = Instant::now() + HTTP_IO_DEADLINE;
     loop {
         let (status, response) = get_json(address, path);
         assert_eq!(status, 200);
-        let receipt = receipt_snapshot(response);
-        if receipt.state == ReceiptState::Rejected {
-            return receipt;
+        let identity = profile_identity(response);
+        if identity.position.parse::<u64>().unwrap() > previous {
+            return;
         }
-        assert_eq!(receipt.state, ReceiptState::Received);
-        assert!(Instant::now() < deadline, "writer did not reject the invalid opportunity in time");
+        assert!(Instant::now() < deadline, "Bob's committed writer position did not advance");
         thread::sleep(Duration::from_millis(50));
+    }
+}
+
+fn assert_error(
+    response: (u16, HttpEnvelope),
+    expected_status: u16,
+    expected_category: BridgeErrorCategory,
+) {
+    assert_error_response(response.0, response.1, expected_status, expected_category);
+}
+
+fn assert_error_response(
+    status: u16,
+    response: HttpEnvelope,
+    expected_status: u16,
+    expected_category: BridgeErrorCategory,
+) {
+    assert_eq!(status, expected_status);
+    assert_eq!(response.protocol, a2_protocol::PROTOCOL_VERSION);
+    match response.result {
+        HttpResult::Err(error) => {
+            assert_eq!(error.category, expected_category);
+            assert!(!error.message.is_empty());
+        }
+        HttpResult::Ok(payload) => panic!("expected {expected_category:?}, got {payload:?}"),
     }
 }
 
