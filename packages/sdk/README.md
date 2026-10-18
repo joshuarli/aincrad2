@@ -64,9 +64,10 @@ Helpers cover combat, crafting, economy, knowledge, navigation, raids, social ac
 
 ## Use an offline session
 
-Use `OfflineTransport` for a deterministic local session driven by `worldlab sdk-session`. Provide either a seed or a checkpoint, a compiled release, a worldlab binary, an actor, and a profile.
+Use `OfflineTransport` under Bun for a deterministic local session driven by `worldlab sdk-session`. Provide either a seed or a checkpoint, a compiled release, a worldlab binary, an actor, and a profile.
 
 ```ts
+import { writeFile } from "node:fs/promises";
 import { OfflineTransport, RawSdk, validatePlayerIdWire } from "@aincrad/sdk";
 
 const transport = new OfflineTransport({
@@ -78,9 +79,18 @@ const transport = new OfflineTransport({
   archive: "/path/to/archive",
 });
 const sdk = new RawSdk({ transport, profile: "local-agent" });
+
+try {
+  const observed = await sdk.observe();
+  const checkpointHex = await transport.checkpoint();
+  await writeFile("agent.checkpoint", Buffer.from(checkpointHex, "hex"));
+  console.log(observed.observation.time, "checkpoint saved");
+} finally {
+  await sdk.close();
+}
 ```
 
-Offline sessions do not advance on wall-clock time. Call `transport.advance({ through })` to advance the simulation. Call `transport.checkpoint()` to save a checkpoint, and close the SDK when the session ends.
+Offline sessions do not advance on wall-clock time. Call `transport.advance({ through })` to advance the simulation. `transport.checkpoint()` returns a hex-encoded checkpoint; decode it to bytes before writing the checkpoint file. To resume, pass that file as `checkpoint` instead of `seed`. Close the SDK when the session ends.
 
 ## Check the SDK
 

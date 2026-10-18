@@ -19,9 +19,15 @@ Construct `RawSdk` with a transport and profile name. Every operation uses that 
 | `completed(requestId, { cursor, afterSequence, expiresAt })` | `CompletionResult` | Read one bounded page and correlate terminal lifecycle evidence with the receipt's normalized order. |
 | `close()` | `void` | Close the underlying transport. |
 
-`submitTurn` and `setStandingPlan` return admission receipts. A receipt state of `applied` means the runtime accepted and applied the command. It does not mean a longer activity has finished. Use `completed` with a `submitTurn` request ID; standing-plan changes do not produce lifecycle events. It returns `pending` with its next cursor until the matching lifecycle event appears; terminal results preserve completed action evidence, immediate turn reports, refusal reasons, or interruption reasons. Expired receipts and unavailable offline history have distinct statuses. It reads at most one event page per call.
+`submitTurn` and `setStandingPlan` return admission receipts. A receipt state of `applied` means the runtime accepted and applied the command. It does not mean a longer activity has finished. Use `completed` with a `submitTurn` request ID; standing-plan changes do not produce lifecycle events. It returns `pending` with its next cursor until the matching lifecycle event appears; terminal results preserve completed action evidence, immediate turn reports, refusal reasons, or interruption reasons. Expired receipts and unavailable offline history have distinct statuses. It reads at most one bounded lifecycle or event page per call.
 
 `join` returns a typed `admitted` or `refused` receipt. After admission, call `observe` before submitting a command. Offline sessions choose their actor at startup and do not support profile joining.
+
+```ts
+const admission = await sdk.join({ requestId: "agent-join-1" });
+if ("refused" in admission.receipt) throw new Error("profile admission was refused");
+const observed = await sdk.observe();
+```
 
 Every method that reads or writes the realm accepts an optional `AbortSignal` through its options or input object. `expiresAt` bounds admission while the receipt is still `received`; a command with a normalized order is already admitted and can finish after that deadline. `RawSdk.completed` can continue reading that command's outcome after admission. `runCharacter` applies its own run boundary: when a fresh observation reaches `expiresAt` before lifecycle evidence arrives, it returns `expired` with the request ID in `pendingRequestId`. The command may continue in the realm, and callers can resume tracking it with that ID. `RawSdk` tracks release, actor, and authority generation. A changed generation requires a fresh observation before a new command ID can be submitted. If delivery was uncertain, retry the same request ID with the exact original command; the SDK preserves those bytes and lets server idempotency return the original receipt. Receipt reads can reveal a changed generation and make new commands require a fresh observation.
 
@@ -35,14 +41,14 @@ Optional `fetch` and `retryClock` fields let tests provide deterministic network
 
 ## OfflineTransport
 
-Construct `OfflineTransport` with a `worldlab` binary, release path, actor, and profile. Choose exactly one startup source:
+Construct `OfflineTransport` under Bun with a `worldlab` binary, release path, actor, and profile. Choose exactly one startup source:
 
 - `seed` starts a new deterministic session.
 - `checkpoint` restores an existing session.
 
 Set `archive` to record a replayable session archive. The transport applies an operator control grant to the configured actor during startup. Player methods do not expose control, pause, or restore operations.
 
-Offline methods include `advance({ through, budget })`, `currentInstant()`, and `checkpoint()`. Advance the simulation explicitly. `close()` closes the framed worldlab process and waits for it to exit.
+Offline methods include `advance({ through, budget })`, `currentInstant()`, and `checkpoint()`. Advance the simulation explicitly. `checkpoint()` returns a hex-encoded checkpoint; decode it to bytes before writing a file for a later `checkpoint` startup. `close()` closes the framed worldlab process and waits for it to exit.
 
 ## runCharacter
 
