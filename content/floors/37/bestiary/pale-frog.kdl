@@ -1,0 +1,96 @@
+// Imported from content cards.
+// Pale Frog. A blind frog as white as the inside of a shell, that sits in the black water of the Sump and the sumps of the lesser pits, where it hears everything. It eats the pale shrimp and the young of the crab, and nothing eats it but the crab, which cannot hear it.
+
+world {
+    monster "Pale Frog" {
+        level 42
+        col-min 64700
+        col-max 66100
+        drop "Pale Frog Skin" chance=600 quantity=1
+    }
+}
+
+battle {
+    cue "pale-frog-throat-swelling"
+    cue "pale-frog-head-turning-to-the-sound"
+    cue "pale-frog-hind-legs-bunching"
+    cue "pale-frog-tick-from-the-water"
+    cue "pale-frog-tongue-tip-showing"
+
+    // The frog shoots out of the water at the last sound it heard and strikes whatever made it, a fighter or a pebble, with its whole weight.
+    ability "pale-frog-last-sound-strike" tags="melee heavy blunt natural" {
+        intent "damage" "single"
+        phases startup=24 resolve=2 recovery=38
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=2600 accuracy=4 channel="blunt" {
+            on-hit {
+                effect "apply-status" "dazed" ticks=48
+            }
+        }
+        telegraph at=0 cue="pale-frog-throat-swelling" specificity=1
+        telegraph at=14 cue="pale-frog-head-turning-to-the-sound" specificity=2
+        telegraph at=20 cue="pale-frog-hind-legs-bunching" specificity=3
+        interrupt by="stagger"
+        cooldown 300
+    }
+
+    // The frog answers a noise with a flick of its tongue that catches the fighter across the knee.
+    ability "pale-frog-answering-tick" tags="melee skill blunt natural" {
+        intent "damage" "single"
+        phases startup=12 resolve=2 recovery=24
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=1400 accuracy=3 channel="blunt" {
+            on-hit {
+                effect "apply-status" "off-balance" ticks=42
+            }
+        }
+        telegraph at=0 cue="pale-frog-tick-from-the-water" specificity=1
+        telegraph at=7 cue="pale-frog-tongue-tip-showing" specificity=2
+        interrupt by="stagger"
+    }
+
+    equipment "pale-frog-tongue" slot="jaws" natural=#true {
+        weapon family="frog-strike" power=4 channel="blunt" penetration=40 hands=0
+        modifier stat="accuracy" kind="flat" amount=-46
+        grants "pale-frog-last-sound-strike"
+        grants "pale-frog-answering-tick"
+    }
+
+    equipment "pale-frog-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 1
+            protection "pierce" 1
+            protection "blunt" 1
+        }
+    }
+
+    // A click from the water that answers a click is the frog: knock two stones on the rim and a tick comes back out of the dark. It strikes at the sound it last heard, so a fighter who acts without a noise, on guard or watching or waiting, is not struck, and a pebble thrown to the far side draws its blow to the pebble.
+    species "pale-frog" body="amphibian" doctrine="lurk" bulk=500 tags="amphibian ambusher" mirrors-monster="Pale Frog" {
+        attribute "might" 9
+        attribute "agility" 12
+        attribute "endurance" 9
+        attribute "perception" 20
+        attribute "experience" 19
+        attribute "will" 8
+        gauges "blood" "stamina" "shock" "poise"
+        natural "pale-frog-tongue"
+        natural "pale-frog-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "pale-frog-throat-swelling" "the pale throat swelling in the black water"
+    term "cue" "pale-frog-head-turning-to-the-sound" "the pale head turning toward the last sound made"
+    term "cue" "pale-frog-hind-legs-bunching" "the hind legs bunching under the surface"
+    term "cue" "pale-frog-tick-from-the-water" "a click out of the water that answers a click"
+    term "cue" "pale-frog-tongue-tip-showing" "the pale tongue-tip showing between the lips"
+    term "ability" "pale-frog-last-sound-strike" "last-sound strike"
+    term "ability" "pale-frog-answering-tick" "answering tick"
+    term "equipment" "pale-frog-tongue" "tongue"
+    term "species" "pale-frog" "pale frog" plural="pale frogs"
+}

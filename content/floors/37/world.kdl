@@ -1,0 +1,291 @@
+pack "world"
+
+// Imported from content cards.
+
+// The wood on the floor of the Great Pit, three or four kinds of big evergreen that nobody has troubled to tell apart, with fern under them to the shoulder and a fig that fruits in every month. The lip cannot be seen from it and the sky only as a pale lid; the light is the green of the inside of a leaf, the mist of the falls glows in it, and the black soil takes a boot to the ankle without a sound.
+location "Lipless" {
+    kind "field"
+    safe #false
+    level-min 42
+    level-max 43
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "Lipless"
+}
+
+// The ledges up the Roost Wall above the Dry Bench, where the droppings of the roost lie as deep as a man is tall and are dug out by the shelf men by day, in silence, with the hum of the colony overhead. Roaches run in the dung, a rope hangs from a peg at every ledge, and the rock above sweats.
+location "Roost Shelves" {
+    kind "field"
+    safe #false
+    level-min 42
+    level-max 43
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "Roost Shelves"
+}
+
+// The low arch in the foot of the south wall of the Great Pit where the Floor Pool goes under the rock, with black water to the knee in the shallows and the roar of the falls dulled to a hum in the dark behind. The silt is trodden with the stones of picked fruit and the fish-bones of the crab's table, and a cold air comes out of the arch with the smell of wet stone.
+location "Sump Mouth" {
+    kind "field"
+    safe #false
+    level-min 42
+    level-max 43
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "Sump Mouth"
+}
+
+// The ledge before the door of the Pit Stair, at the west end of the Dry Bench, where the West Fall comes down beside the doorway and a vine as thick as a thigh lies across the sill in coils. The wall above is hung with lesser vines and dry-wall pitchers in the cracks, the spray cools the air on one side, and the stone underfoot is polished by the ropes that have been dragged over it.
+location "Coil Ledge" {
+    kind "field"
+    safe #false
+    level-min 42
+    level-max 43
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "Coil Ledge"
+}
+
+// The laid road across the bare pavement, a line of flat slabs washed with lime across cracks that take a boot to the knee, that runs from the head of the Steps past the lesser pits to Pitless. The limestone gives back the light from below and the lichen on the blocks is slick when wet and flakes when dry; a snail's bright trail runs across the slabs at every few hundred paces.
+location "Slab Road" {
+    kind "field"
+    safe #false
+    level-min 42
+    level-max 43
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "Slab Road"
+}
+
+// The outermost pit on the floor, a half-pit whose outer wall has gone, where the pavement ends at a sill of rock knee-high with a knotted rope hanging from a peg in it and the crowns of the wood a long way below. Beyond the last of the trees the cloud lies level with the sill, and the lip stones round the pit are washed with lime and smeared grey at the height of a hand.
+location "The Pit Lip" {
+    kind "field"
+    safe #false
+    level-min 42
+    level-max 43
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "The Pit Lip"
+}
+
+// A gallery as long as a street cut into the upper cliff of the Great Pit, open to the pit on one side behind a low parapet of fallen blocks and roofed by the pavement's rock, with the colony hanging from the roof in clusters and a drift of dung on the floor. The air hums, grit falls from the roof, and the stair up begins at the far end of the hall.
+location "Roost Hall" {
+    kind "boss"
+    safe #false
+    level-min 43
+    level-max 43
+    inn-price 0
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+}
+
+// Flights cut up the face of the Roost Wall in the path of the West Fall, so that in a run the spray flies across half of them and the rest stay dry; the dry flights are clean-cut and the wet ones are cracks the fall has opened since, green with moss and slick as soap.
+location "Spray Stair" {
+    kind "labyrinth"
+    safe #false
+    level-min 42
+    level-max 43
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "Spray Stair"
+}
+
+// Narrow stairs in the rock behind the Shelves, each the width of one body, every one alike, with a grey grease on the walls at the height of a wing and the hum of the colony coming through the stone from above.
+location "Cracks" {
+    kind "labyrinth"
+    safe #false
+    level-min 42
+    level-max 43
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "Cracks"
+}
+
+// The stairs near the roof where the water of the throats finds the cracks of the rock, with black water standing on the treads of most, drowned limbs of a dark wood with knobs on them jammed in the corners and moss hanging from the roofs as it hangs nowhere on this floor.
+location "Seep Flights" {
+    kind "labyrinth"
+    safe #false
+    level-min 42
+    level-max 43
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "Seep Flights"
+}
+
+edge "floor-37-route-0" {
+    from "Farrim"
+    to "Lipless"
+    minutes 20
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-37-route-1" {
+    from "Lipless"
+    to "Sump Mouth"
+    minutes 25
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-37-route-2" {
+    from "Farrim"
+    to "Roost Shelves"
+    minutes 25
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-37-route-3" {
+    from "Coil Ledge"
+    to "Roost Shelves"
+    minutes 30
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-37-labyrinth-door" {
+    from "Coil Ledge"
+    to "Spray Stair"
+    minutes 20
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-37-route-4" {
+    from "Farrim"
+    to "Slab Road"
+    minutes 60
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-37-route-5" {
+    from "Pitless"
+    to "Slab Road"
+    minutes 40
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-37-route-6" {
+    from "Slab Road"
+    to "The Pit Lip"
+    minutes 50
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-37-level-1-stair" {
+    from "Cracks"
+    to "Spray Stair"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+edge "floor-37-level-2-stair" {
+    from "Cracks"
+    to "Seep Flights"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+edge "floor-37-level-3-stair" {
+    from "Roost Hall"
+    to "Seep Flights"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+encounter-table "Lipless" {
+    group "Pit Ape" count=3 weight=26
+    group "Pit Ape" count=4 weight=13
+    group "False Rope" count=1 weight=30
+    group "Pit Bat" count=2 weight=20
+    group "Pit Bat" count=3 weight=10
+}
+
+encounter-table "Roost Shelves" {
+    group "Pit Bat" count=3 weight=26
+    group "Pit Bat" count=4 weight=13
+    group "Cliff Pitcher" count=1 weight=30
+    group "Pit Ape" count=2 weight=20
+    group "Pit Ape" count=3 weight=10
+}
+
+encounter-table "Sump Mouth" {
+    group "Sump Crab" count=1 weight=26
+    group "Sump Crab" count=2 weight=13
+    group "Pale Frog" count=1 weight=26
+    group "Pale Frog" count=2 weight=13
+    group "Pit Bat" count=2 weight=13
+    group "Pit Bat" count=3 weight=6
+}
+
+encounter-table "Coil Ledge" {
+    group "False Rope" count=1 weight=35
+    group "Cliff Pitcher" count=1 weight=35
+    group "Pit Bat" count=2 weight=20
+    group "Pit Bat" count=3 weight=10
+}
+
+encounter-table "Slab Road" {
+    group "Pavement Snail" count=1 weight=35
+    group "Dart Snail" count=1 weight=20
+    group "Dart Snail" count=2 weight=10
+    group "Shaft Weaver" count=1 weight=15
+    group "Rope Ape" count=1 weight=20
+}
+
+encounter-table "The Pit Lip" {
+    group "Rope Ape" count=1 weight=40
+    group "Dart Snail" count=1 weight=23
+    group "Dart Snail" count=2 weight=11
+    group "Shaft Weaver" count=1 weight=25
+}
+
+encounter-table "Spray Stair" {
+    group "Dart Snail" count=1 weight=23
+    group "Dart Snail" count=2 weight=11
+    group "Pale Frog" count=1 weight=23
+    group "Pale Frog" count=2 weight=11
+    group "False Rope" count=1 weight=30
+}
+
+encounter-table "Cracks" {
+    group "Pit Bat" count=2 weight=26
+    group "Pit Bat" count=3 weight=13
+    group "Pit Ape" count=2 weight=20
+    group "Pit Ape" count=3 weight=10
+    group "Cliff Pitcher" count=1 weight=30
+}
+
+encounter-table "Seep Flights" {
+    group "Puddle Leech" count=1 weight=40
+    group "Puddle Bullfrog" count=1 weight=26
+    group "Puddle Bullfrog" count=2 weight=13
+    group "Dart Snail" count=1 weight=20
+}
+

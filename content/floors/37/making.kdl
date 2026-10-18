@@ -1,0 +1,73 @@
+pack "world"
+
+// Imported from content cards.
+// How the remedies, field tools and plain gear that floor 37 gained are made, and the
+// pages that put each recipe in the floor's book of its craft.
+
+recipe "lichen-pad" {
+    craft "tailoring"
+    station "loom"
+    tier "common"
+    makes "Lichen Pad" qty=2
+    difficulty 400
+    minutes 50
+    ingredient-of "greens" 1
+    fuel "fibre" 4
+}
+
+recipe "taro-duck-broth" {
+    craft "mixing"
+    station "kitchen"
+    tier "common"
+    makes "Taro Duck Broth" qty=2
+    difficulty 440
+    minutes 90
+    ingredient-of "fowl" 1
+    ingredient-of "greens" 1
+    fuel "bone" 2
+}
+
+recipe "heartleaf-juice" {
+    craft "mixing"
+    station "still"
+    tier "common"
+    makes "Heartleaf Juice" qty=2
+    difficulty 460
+    minutes 65
+    ingredient-of "greens" 2
+    fuel "bone" 1
+}
+
+recipe "star-pod-tonic" {
+    craft "mixing"
+    station "kitchen"
+    tier "common"
+    makes "Star Pod Tonic" qty=2
+    difficulty 500
+    minutes 70
+    ingredient-of "spice" 1
+    ingredient-of "fruit" 1
+    fuel "bone" 1
+}
+
+recipe "hangmoss-smudge" {
+    craft "mixing"
+    station "kitchen"
+    tier "common"
+    makes "Hangmoss Smudge" qty=2
+    difficulty 380
+    minutes 40
+    fuel "fibre" 5
+    part "pot" 1
+}
+
+recipe "bamboo-fibre-net" {
+    craft "tailoring"
+    station "loom"
+    tier "common"
+    makes "Bamboo Fibre Net" qty=1
+    difficulty 420
+    minutes 60
+    fuel "fibre" 10
+}
+

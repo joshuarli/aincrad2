@@ -1,0 +1,94 @@
+// Imported from content cards.
+// Puddle Leech. A hull leech of the swamp above, lying in the black water that stands on a step of the Seep Flights and living badly here, where the puddle is a puddle and not a country. It drinks what wades the stair.
+
+world {
+    monster "Puddle Leech" {
+        level 42
+        col-min 64650
+        col-max 66000
+        drop "Puddle Leech Skin" chance=600 quantity=1
+    }
+}
+
+battle {
+    cue "puddle-leech-water-skin-rippling"
+    cue "puddle-leech-body-arching"
+    cue "puddle-leech-body-swelling"
+    cue "puddle-leech-sucker-flexing"
+
+    // The leech rises out of the puddle and fastens on the fighter's calf, and its ring of teeth goes in.
+    ability "puddle-leech-leg-latch" tags="melee heavy pointed natural" {
+        intent "damage" "single"
+        phases startup=28 resolve=3 recovery=42
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=2500 accuracy=2 channel="pierce" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=128
+                effect "apply-status" "slowed" ticks=40
+            }
+        }
+        telegraph at=0 cue="puddle-leech-water-skin-rippling" specificity=1
+        telegraph at=16 cue="puddle-leech-body-arching" specificity=2
+        interrupt by="stagger"
+        cooldown 300
+    }
+
+    // The leech already on the leg draws a long pull of blood.
+    ability "puddle-leech-draw" tags="melee skill pointed natural" {
+        intent "damage" "single"
+        phases startup=14 resolve=2 recovery=28
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=1400 accuracy=3 channel="pierce" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=70
+            }
+        }
+        telegraph at=0 cue="puddle-leech-body-swelling" specificity=1
+        telegraph at=8 cue="puddle-leech-sucker-flexing" specificity=2
+        interrupt by="stagger"
+    }
+
+    equipment "puddle-leech-sucker" slot="jaws" natural=#true {
+        weapon family="leech-sucker" power=3 channel="pierce" hands=0
+        modifier stat="accuracy" kind="flat" amount=-46
+        grants "puddle-leech-leg-latch"
+        grants "puddle-leech-draw"
+    }
+
+    equipment "puddle-leech-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 1
+            protection "pierce" 1
+            protection "blunt" 1
+        }
+    }
+
+    // Where the water on a tread has a skin of green and no sheen, it is the leech's step. It is slow to take hold and slow to let go, so a fighter wading the step should wade it fast and have a friend ready to cut it off.
+    species "puddle-leech" body="serpent" doctrine="lurk" bulk=400 tags="serpent ambusher" mirrors-monster="Puddle Leech" {
+        attribute "might" 8
+        attribute "agility" 7
+        attribute "endurance" 11
+        attribute "perception" 8
+        attribute "experience" 19
+        attribute "will" 6
+        gauges "blood" "stamina" "shock" "poise"
+        natural "puddle-leech-sucker"
+        natural "puddle-leech-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "puddle-leech-water-skin-rippling" "the green skin on the step rippling"
+    term "cue" "puddle-leech-body-arching" "a dark body arching out of the puddle"
+    term "cue" "puddle-leech-body-swelling" "the dark body swelling on the leg"
+    term "cue" "puddle-leech-sucker-flexing" "the sucker flexing on the skin"
+    term "ability" "puddle-leech-leg-latch" "leg latch"
+    term "ability" "puddle-leech-draw" "draw"
+    term "equipment" "puddle-leech-sucker" "sucker"
+    term "species" "puddle-leech" "puddle leech" plural="puddle leeches"
+}

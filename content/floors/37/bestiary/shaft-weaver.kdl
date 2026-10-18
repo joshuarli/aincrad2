@@ -1,0 +1,97 @@
+// Imported from content cards.
+// Shaft Weaver. A brown orb spider with a body the size of a fist that hangs a web as wide as a barn door across a lesser pit, at the depth the noon light reaches, where the moths cross to the lip. A ladder runs through the web, and the weaver eats the moths and, now and then, a bat.
+
+world {
+    monster "Shaft Weaver" {
+        level 43
+        col-min 66300
+        col-max 67700
+        drop "Shaft Weaver Silk" chance=600 quantity=1
+        drop "Shaft Weaver Fang" chance=220 quantity=1
+    }
+}
+
+battle {
+    cue "shaft-weaver-front-legs-gathering"
+    cue "shaft-weaver-thread-whirling"
+    cue "shaft-weaver-bead-glinting-in-the-shaft"
+    cue "shaft-weaver-thread-going-taut"
+    cue "shaft-weaver-legs-hauling"
+
+    // The weaver whirls a bead of glue on a thread and lets it go at one fighter, and it strikes an arm and sticks.
+    ability "shaft-weaver-bead-throw" tags="melee heavy blunt natural" {
+        intent "damage" "control" "single"
+        phases startup=28 resolve=2 recovery=36
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=2500 accuracy=4 channel="blunt" {
+            on-hit {
+                effect "apply-status" "pinned" ticks=90
+            }
+        }
+        telegraph at=0 cue="shaft-weaver-front-legs-gathering" specificity=1
+        telegraph at=16 cue="shaft-weaver-thread-whirling" specificity=2
+        telegraph at=24 cue="shaft-weaver-bead-glinting-in-the-shaft" specificity=3
+        interrupt by="stagger"
+        cooldown 300
+    }
+
+    // The weaver hauls the thread back with the bead on it and whatever the bead is stuck to, so that the fighter is dragged off his stance.
+    ability "shaft-weaver-bead-reel" tags="melee skill blunt natural" {
+        intent "damage" "single"
+        phases startup=14 resolve=2 recovery=26
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=1400 accuracy=2 channel="blunt" {
+            on-hit {
+                effect "apply-status" "slowed" ticks=70
+            }
+        }
+        telegraph at=0 cue="shaft-weaver-thread-going-taut" specificity=1
+        telegraph at=8 cue="shaft-weaver-legs-hauling" specificity=2
+        interrupt by="stagger"
+    }
+
+    equipment "shaft-weaver-fangs" slot="jaws" natural=#true {
+        weapon family="spider-fangs" power=4 channel="pierce" penetration=80 hands=0
+        modifier stat="accuracy" kind="flat" amount=-46
+        grants "shaft-weaver-bead-throw"
+        grants "shaft-weaver-bead-reel"
+    }
+
+    equipment "shaft-weaver-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 2
+            protection "pierce" 2
+            protection "blunt" 2
+        }
+    }
+
+    // The glint of the web at the depth where the light lies, and under it on the rungs the dry husks of moths and a drift of little bones, mark the pit. It whirls a bead of glue on a thread at one fighter and pins an arm, then reels the bead back to throw again, so keep out of its line or close with it between throws.
+    species "shaft-weaver" body="spider" doctrine="thrower" bulk=800 tags="spider ambusher" mirrors-monster="Shaft Weaver" {
+        attribute "might" 9
+        attribute "agility" 15
+        attribute "endurance" 10
+        attribute "perception" 16
+        attribute "experience" 20
+        attribute "will" 11
+        gauges "blood" "stamina" "shock" "poise"
+        natural "shaft-weaver-fangs"
+        natural "shaft-weaver-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "shaft-weaver-front-legs-gathering" "the front legs gathering a bead of glue"
+    term "cue" "shaft-weaver-thread-whirling" "the thread whirling over the hub"
+    term "cue" "shaft-weaver-bead-glinting-in-the-shaft" "the bead glinting as it comes into the light"
+    term "cue" "shaft-weaver-thread-going-taut" "the thread going taut"
+    term "cue" "shaft-weaver-legs-hauling" "the weaver's legs hauling hand over hand"
+    term "ability" "shaft-weaver-bead-throw" "bead throw"
+    term "ability" "shaft-weaver-bead-reel" "bead reel"
+    term "equipment" "shaft-weaver-fangs" "fangs"
+    term "species" "shaft-weaver" "shaft weaver" plural="shaft weavers"
+}

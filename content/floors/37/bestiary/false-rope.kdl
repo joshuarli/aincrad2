@@ -1,0 +1,95 @@
+// Imported from content cards.
+// False Rope. A vine as thick as a wrist, the colour of old tarred rope, with a hitch of leaf at the top that looks like a knot, hanging down a pit wall from a root in a crack at the lip. It passes for the rope someone left for the next, which is what a climber looks for at a lip.
+
+world {
+    monster "False Rope" {
+        level 42
+        col-min 64800
+        col-max 66200
+        drop "False Rope Bast" chance=600 quantity=1
+    }
+}
+
+battle {
+    cue "false-rope-leaf-hitch-shifting"
+    cue "false-rope-lay-loosening"
+    cue "false-rope-wall-creaking"
+    cue "false-rope-coil-drawing-in"
+
+    // The vine turns twice round the fighter who took it and hauls him up the wall toward its root, holding him there against the stone.
+    ability "false-rope-haul-up" tags="melee heavy blunt natural" {
+        intent "damage" "control" "single"
+        phases startup=26 resolve=3 recovery=40
+        cost stamina=16
+        selector "enemy"
+        effect "damage" scale=2800 accuracy=2 channel="blunt" {
+            on-hit {
+                effect "apply-status" "constricted" ticks=108
+                effect "apply-status" "pinned" ticks=42
+            }
+        }
+        telegraph at=0 cue="false-rope-leaf-hitch-shifting" specificity=1
+        telegraph at=14 cue="false-rope-lay-loosening" specificity=2
+        telegraph at=22 cue="false-rope-wall-creaking" specificity=3
+        interrupt by="stagger"
+        cooldown 300
+    }
+
+    // The coil already round the fighter draws in a turn and squeezes.
+    ability "false-rope-hitch-tightening" tags="melee skill blunt natural" {
+        intent "damage" "single"
+        phases startup=14 resolve=2 recovery=26
+        cost stamina=11
+        selector "enemy"
+        effect "damage" scale=1500 accuracy=2 channel="blunt" {
+            on-hit {
+                effect "apply-status" "constricted" ticks=56
+            }
+        }
+        telegraph at=0 cue="false-rope-leaf-hitch-shifting" specificity=1
+        telegraph at=8 cue="false-rope-coil-drawing-in" specificity=2
+        interrupt by="stagger"
+    }
+
+    equipment "false-rope-vine" slot="jaws" natural=#true {
+        weapon family="plant-lash" power=5 channel="blunt" penetration=20 hands=0
+        modifier stat="accuracy" kind="flat" amount=-48
+        grants "false-rope-haul-up"
+        grants "false-rope-hitch-tightening"
+    }
+
+    equipment "false-rope-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 3
+            protection "pierce" 3
+            protection "blunt" 2
+        }
+    }
+
+    // A rope has a lay, three strands twisted, and the vine has leaf scars in a spiral; a real rope swings in the draught from the wells and the vine hangs still; and the Rope Ape, which takes every rope on the floor, has never taken this one. A fighter who takes it is wrapped and hauled toward the lip, and the party's work is to cut him down.
+    species "false-rope" body="plant" doctrine="lurk" bulk=1100 tags="plant ambusher" mirrors-monster="False Rope" {
+        attribute "might" 13
+        attribute "agility" 8
+        attribute "endurance" 13
+        attribute "perception" 9
+        attribute "experience" 19
+        attribute "will" 7
+        gauges "blood" "stamina" "shock" "poise"
+        natural "false-rope-vine"
+        natural "false-rope-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "false-rope-leaf-hitch-shifting" "the hitch of leaf at the top shifting on the wall"
+    term "cue" "false-rope-lay-loosening" "the strands of the lay loosening round the fighter's wrist"
+    term "cue" "false-rope-wall-creaking" "the vine creaking as it takes weight"
+    term "cue" "false-rope-coil-drawing-in" "the coil drawing in on the fighter's arm"
+    term "ability" "false-rope-haul-up" "haul up"
+    term "ability" "false-rope-hitch-tightening" "hitch tightening"
+    term "equipment" "false-rope-vine" "vine"
+    term "species" "false-rope" "false rope" plural="false ropes"
+}

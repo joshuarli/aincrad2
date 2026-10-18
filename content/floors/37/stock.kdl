@@ -1,0 +1,29 @@
+pack "world"
+
+// Imported from content cards.
+// What the shops of floor 37 sell of the weapons, armor, remedies and field tools the cards bring.
+
+shelf "farrim-apothecary" {
+    stock "Lichen Pad" price=14170
+    stock "Taro Duck Broth" price=13520
+    stock "Heartleaf Juice" price=25735
+    stock "Star Pod Tonic" price=31630
+    stock "Hangmoss Smudge" price=13800
+    stock "Bamboo Fibre Net" price=15815
+}
+
+shelf "farrim-armorer" {
+    stock "Limed Muntjac Bracers" price=135003
+    stock "Camphor-Tanned Leggings" price=148506
+}
+
+shelf "farrim-smith" {
+    stock "Ledge Pick" price=38802
+    stock "Peg Hammer" price=39690
+    stock "Cane Knife" price=40578
+    stock "Cane-Cutter's Hand-Axe" price=41466
+    stock "Fibre-Strung Bamboo Bow" price=42354
+    stock "Hauler's Staff" price=43242
+    stock "Tufa Fish-Harpoon" price=44130
+}
+
