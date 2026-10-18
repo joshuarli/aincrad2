@@ -149,6 +149,10 @@ fn committed_reads_survive_takeover() {
     let request=|operation|BridgeRequest {protocol:BRIDGE_PROTOCOL,realm:realm.clone(),operation};
     let observed=first.execute_bridge(request(BridgeOperation::Observe {profile:"alice".into()})).result.unwrap();
     let opportunities=first.execute_bridge(request(BridgeOperation::Opportunities {profile:"alice".into()})).result.unwrap();
+    match (&observed,&opportunities) {
+        (BridgePayload::Observation {identity:observed_identity,opportunities:observed_opportunities,..},BridgePayload::Opportunities {identity,opportunities})=>{assert_eq!(observed_identity,identity);assert_eq!(observed_opportunities,opportunities);},
+        _=>panic!("coherent observation did not include its opportunities"),
+    }
     let position=first.position().to_string();
     for payload in [&observed,&opportunities] {
         let identity=match payload {BridgePayload::Observation {identity,..}|BridgePayload::Opportunities {identity,..}=>identity,_=>panic!("unexpected bridge payload")};
