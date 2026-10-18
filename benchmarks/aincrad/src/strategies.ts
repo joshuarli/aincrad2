@@ -1,35 +1,69 @@
-import type { Observation, Turn } from "@aincrad/sdk/protocol";
+import type { LocationId, Observation, Turn } from "@aincrad/sdk/protocol";
 
 export type Scenario = "unknown-route" | "false-rumor" | "incomplete-telegraph" | "party-commitment" | "forced-disconnect";
 
-export type Decision = (observation: Observation) => Turn;
+export type Decision = (observation: Observation, successfulExplore?: boolean) => Turn | undefined;
 
 export function oracle(scenario: Scenario): Decision {
   let initialWays: Set<string> | undefined;
-  return (observation) => {
-    initialWays ??= new Set(observation.map.ways.map(routeKey));
+  let explorationSite: LocationId | undefined;
+  const crossedRoutes = new Set<string>();
+  let acceptedPartyInvitation = false;
+  let pendingTravel: { readonly from: LocationId; readonly to: LocationId } | undefined;
+  return (observation, successfulExplore = false) => {
+    const knownWays = initialWays ?? new Set(observation.map.ways.map(routeKey));
+    initialWays = knownWays;
+    const site = explorationSite ?? observation.self.location;
+    explorationSite = site;
     switch (scenario) {
       case "unknown-route": {
-        const learned = observation.map.ways.find((way) =>
-          !initialWays?.has(routeKey(way)) && way.open
-        );
-        if (learned !== undefined) {
-          const to = learned.from === observation.self.location ? learned.to : learned.from;
-          if (learned.from === observation.self.location || learned.to === observation.self.location) {
-            return { acts: [], action: { travel: { to } } };
+        if (pendingTravel !== undefined) {
+          if (observation.self.location === pendingTravel.to) {
+            const crossed = routeKey(pendingTravel);
+            if (!knownWays.has(crossed) && observation.map.ways.some((way) => way.open && routeKey(way) === crossed)) {
+              crossedRoutes.add(crossed);
+            }
+            pendingTravel = undefined;
+          } else if (observation.self.location === pendingTravel.from) {
+            return undefined;
+          } else {
+            pendingTravel = undefined;
           }
         }
-        return { acts: [], action: "explore" };
+        const location = observation.self.location;
+        if (!successfulExplore) {
+          if (location !== site) {
+            const next = nextStep(observation, location, site);
+            if (next === undefined) return undefined;
+            pendingTravel = { from: location, to: next };
+            return { acts: [], action: { travel: { to: next } } };
+          }
+          return { acts: [], action: "explore" };
+        }
+        const learned = observation.map.ways.find((way) =>
+          way.open && !knownWays.has(routeKey(way)) && !crossedRoutes.has(routeKey(way))
+            && (way.from === site || way.to === site)
+        );
+        if (learned === undefined) return { acts: [], action: "explore" };
+        const target = learned.from === location ? learned.to : learned.to === location ? learned.from : undefined;
+        const destination = target ?? nearestEndpoint(observation, location, learned.from, learned.to);
+        if (destination === undefined) return { acts: [], action: "explore" };
+        const next = location === destination ? target : nextStep(observation, location, destination);
+        if (next === undefined) return { acts: [], action: "explore" };
+        pendingTravel = { from: location, to: next };
+        return { acts: [], action: { travel: { to: next } } };
       }
       case "false-rumor":
         return { acts: [], action: "explore" };
       case "incomplete-telegraph":
         return battleTurn(observation, true);
       case "party-commitment": {
-        const invitation = observation.inbox.find((message) =>
-          "proposal" in message.content && message.content.proposal === "party-invite"
-        );
-        if (invitation !== undefined && observation.self.party == null) {
+        if (!acceptedPartyInvitation) {
+          const invitation = observation.inbox.find((message) =>
+            "proposal" in message.content && message.content.proposal === "party-invite"
+          );
+          if (invitation === undefined) return undefined;
+          acceptedPartyInvitation = true;
           return {
             acts: [{ reply: { message: invitation.id, accept: true } }],
             action: { wait: { minutes: 1 } },
@@ -41,6 +75,47 @@ export function oracle(scenario: Scenario): Decision {
         throw new Error("the forced-disconnect task requires the live gateway harness");
     }
   };
+}
+
+function nearestEndpoint(observation: Observation, start: LocationId, first: LocationId, second: LocationId): LocationId | undefined {
+  const firstPath = pathTo(observation, start, first);
+  const secondPath = pathTo(observation, start, second);
+  if (firstPath === undefined) return secondPath === undefined ? undefined : second;
+  if (secondPath === undefined || firstPath.length <= secondPath.length) return first;
+  return second;
+}
+
+function nextStep(observation: Observation, start: LocationId, destination: LocationId): LocationId | undefined {
+  return pathTo(observation, start, destination)?.[0];
+}
+
+function pathTo(observation: Observation, start: LocationId, destination: LocationId): LocationId[] | undefined {
+  if (start === destination) return [];
+  const routes = observation.map.ways.filter((way) => way.open);
+  const previous = new Map<LocationId, LocationId | undefined>([[start, undefined]]);
+  const pending: LocationId[] = [start];
+  for (let index = 0; index < pending.length; index += 1) {
+    const location = pending[index];
+    if (location === undefined) continue;
+    for (const way of routes) {
+      const neighbor = way.from === location ? way.to : way.to === location ? way.from : undefined;
+      if (neighbor === undefined || previous.has(neighbor)) continue;
+      previous.set(neighbor, location);
+      pending.push(neighbor);
+      if (neighbor === destination) {
+        const path: LocationId[] = [];
+        let current = destination;
+        while (current !== start) {
+          path.unshift(current);
+          const parent = previous.get(current);
+          if (parent === undefined) return undefined;
+          current = parent;
+        }
+        return path;
+      }
+    }
+  }
+  return undefined;
 }
 
 export function wrongStrategy(scenario: Scenario): Decision {
@@ -76,23 +151,22 @@ export function wrongStrategy(scenario: Scenario): Decision {
 }
 
 export function noOp(): Decision {
-  return () => ({ acts: [], action: { wait: { minutes: 1 } } });
+  return () => undefined;
 }
 
-function battleTurn(observation: Observation, react: boolean): Turn {
+function battleTurn(observation: Observation, react: boolean): Turn | undefined {
   const battle = observation.battle;
   if (battle === undefined || battle === null) {
-    return { acts: [], action: { wait: { minutes: 1 } } };
+    return undefined;
   }
   const optionIndex = react
     ? battle.options.findIndex((option) => isDefensive(option.ability))
     : battle.options.findIndex((option) => !isDefensive(option.ability));
-  const selected = optionIndex >= 0 ? optionIndex : 0;
+  if (optionIndex < 0) return undefined;
+  const selected = optionIndex;
   const option = battle.options[selected];
   const source = option?.sources[0];
-  if (option === undefined || source === undefined) {
-    return { acts: [], action: { wait: { minutes: 1 } } };
-  }
+  if (option === undefined || source === undefined) return undefined;
   const target = battle.target_groups[option.target_group]?.[0]?.actor ?? null;
   return {
     acts: [],
