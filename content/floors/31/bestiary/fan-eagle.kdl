@@ -1,0 +1,91 @@
+// Imported from content cards.
+// Fan Eagle. A pale-breasted eagle, long in the wing, that rides the air off the fans and hunts the shallows for grayling and the thicket edge for a calf. It makes one stoop at a party and is out of reach again for a long count.
+
+world {
+    monster "Fan Eagle" {
+        level 35
+        col-min 49500
+        col-max 50900
+        drop "Fan Eagle Pinion" chance=600 quantity=1
+        drop "Fan Eagle Talon" chance=200 quantity=1
+    }
+}
+
+battle {
+    cue "fan-eagle-wheeling-over-the-shallows"
+    cue "fan-eagle-wings-folding"
+    cue "fan-eagle-dropping-on-the-rear-rank"
+
+    // The eagle folds its wings and falls on the weakest of the party, a grip of both feet in the shoulder, and is up and out of reach on the rising air off the fans.
+    ability "fan-eagle-rear-rank-stoop" tags="melee heavy pointed natural" {
+        intent "damage" "single"
+        phases startup=26 resolve=3 recovery=36
+        cost stamina=16
+        selector "enemy"
+        effect "damage" scale=2800 accuracy=2 channel="pierce" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=50
+            }
+        }
+        telegraph at=0 cue="fan-eagle-wheeling-over-the-shallows" specificity=1
+        telegraph at=14 cue="fan-eagle-wings-folding" specificity=2
+        telegraph at=22 cue="fan-eagle-dropping-on-the-rear-rank" specificity=3
+        interrupt by="stagger"
+        cooldown 400
+    }
+
+    // A pass across the face with the edge of a wing and the talons trailing, to send a fighter's head round before the next stoop.
+    ability "fan-eagle-wing-edge-strike" tags="melee skill edged natural" {
+        intent "damage" "single"
+        phases startup=10 resolve=1 recovery=22
+        cost stamina=8
+        selector "enemy"
+        effect "damage" scale=1400 channel="slash" {
+            on-hit {
+                effect "apply-status" "dazed" ticks=18
+            }
+        }
+        interrupt by="stagger"
+        cooldown 120
+    }
+
+    equipment "fan-eagle-talons" slot="jaws" natural=#true {
+        weapon family="harrier-talons" power=5 channel="pierce" penetration=160 hands=0
+        modifier stat="accuracy" kind="flat" amount=-48
+        grants "fan-eagle-rear-rank-stoop"
+        grants "fan-eagle-wing-edge-strike"
+    }
+
+    equipment "fan-eagle-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 1
+            protection "pierce" 1
+        }
+    }
+
+    // The eagle wheels high first, then folds its wings, and the stoop falls on the weakest fighter, so cover the wounded. After the one stoop it is out of reach for a long count; the broken left wing yields a flight feather whole.
+    species "fan-eagle" body="bird" doctrine="harry" bulk=80 tags="bird skirmisher" mirrors-monster="Fan Eagle" {
+        attribute "might" 12
+        attribute "agility" 18
+        attribute "endurance" 12
+        attribute "perception" 19
+        attribute "experience" 20
+        attribute "will" 11
+        gauges "blood" "stamina" "shock" "poise"
+        natural "fan-eagle-talons"
+        natural "fan-eagle-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "fan-eagle-wheeling-over-the-shallows" "an eagle wheeling high over the shallows"
+    term "cue" "fan-eagle-wings-folding" "the long wings folding back"
+    term "cue" "fan-eagle-dropping-on-the-rear-rank" "the body dropping toward the weakest of the party"
+    term "ability" "fan-eagle-rear-rank-stoop" "rear-rank stoop"
+    term "ability" "fan-eagle-wing-edge-strike" "wing-edge strike"
+    term "equipment" "fan-eagle-talons" "talons"
+    term "species" "fan-eagle" "fan eagle" plural="fan eagles"
+}

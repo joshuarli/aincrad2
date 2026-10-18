@@ -1,0 +1,96 @@
+// Imported from content cards.
+// Moose Dam. A cow moose the colour of the shade she lies in, with a calf folded down in the willow beside her where the thicket meets the open bar. She does not stir for a party that stays clear of the willow.
+
+world {
+    monster "Moose Dam" {
+        level 35
+        col-min 50400
+        col-max 51800
+        drop "Moose Dam Hair" chance=600 quantity=1
+        drop "Moose Dam Hoof" chance=190 quantity=1
+    }
+}
+
+battle {
+    cue "moose-dam-ears-laid-back"
+    cue "moose-dam-haunches-dropping"
+    cue "moose-dam-forehoof-lifting"
+    cue "moose-dam-head-swinging-to-the-calf"
+
+    // The cow plants her hind legs and throws a forehoof at the fighter before her, then a hind hoof at the one behind, so that a fighter on either side of her is in reach of the blow.
+    ability "moose-dam-front-and-back-kick" tags="melee heavy blunt natural" {
+        intent "damage" "single"
+        phases startup=26 resolve=3 recovery=42
+        cost stamina=16
+        selector "enemy"
+        effect "damage" scale=3000 channel="blunt" {
+            on-hit {
+                effect "push" bands=1
+                effect "apply-status" "off-balance" ticks=45
+            }
+        }
+        telegraph at=0 cue="moose-dam-ears-laid-back" specificity=1
+        telegraph at=14 cue="moose-dam-haunches-dropping" specificity=2
+        telegraph at=22 cue="moose-dam-forehoof-lifting" specificity=3
+        interrupt by="stagger"
+        cooldown 300
+    }
+
+    // She puts herself between the calf and the nearest fighter and stamps down hard on the gravel before him, close enough to break a foot and loud enough to ring the head.
+    ability "moose-dam-calf-stamp" tags="melee skill blunt natural" {
+        intent "damage" "single"
+        phases startup=14 resolve=2 recovery=30
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=1500 channel="blunt" {
+            on-hit {
+                effect "apply-status" "dazed" ticks=32
+            }
+        }
+        telegraph at=0 cue="moose-dam-head-swinging-to-the-calf" specificity=1
+        interrupt by="stagger"
+        cooldown 90
+    }
+
+    equipment "moose-dam-hooves" slot="jaws" natural=#true {
+        weapon family="deer-hooves" power=5 channel="blunt" penetration=60 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "moose-dam-front-and-back-kick"
+        grants "moose-dam-calf-stamp"
+    }
+
+    equipment "moose-dam-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 2
+            protection "pierce" 2
+            protection "blunt" 2
+        }
+    }
+
+    // Keep out of reach of the cow lying in the willow and she stays where she is. Inside her reach she kicks front and back in one stroke, so a fighter on each side of her takes a hoof; her ears go back flat first, and her stamp comes between the kicks.
+    species "moose-dam" body="ox" doctrine="warden" bulk=3000 tags="beast ox guardian" mirrors-monster="Moose Dam" {
+        attribute "might" 16
+        attribute "agility" 11
+        attribute "endurance" 16
+        attribute "perception" 14
+        attribute "experience" 20
+        attribute "will" 13
+        gauges "blood" "stamina" "shock" "poise"
+        natural "moose-dam-hooves"
+        natural "moose-dam-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "moose-dam-ears-laid-back" "the ears laid back along the neck"
+    term "cue" "moose-dam-haunches-dropping" "the haunches dropping over the hind legs"
+    term "cue" "moose-dam-forehoof-lifting" "a forehoof lifting clear of the gravel"
+    term "cue" "moose-dam-head-swinging-to-the-calf" "the head swinging round toward the willow where the calf lies"
+    term "ability" "moose-dam-front-and-back-kick" "front-and-back kick"
+    term "ability" "moose-dam-calf-stamp" "calf stamp"
+    term "equipment" "moose-dam-hooves" "hooves"
+    term "species" "moose-dam" "moose dam" plural="moose dams"
+}

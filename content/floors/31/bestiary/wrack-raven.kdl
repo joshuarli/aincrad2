@@ -1,0 +1,86 @@
+// Imported from content cards.
+// Wrack Raven. A black bird as big as a cat that walks the drift line after a shift for what the water left: fish, drowned moose and the leavings of the bears. It is loud in the Old Willows until the cold comes.
+
+world {
+    monster "Wrack Raven" {
+        level 36
+        col-min 49900
+        col-max 51300
+        drop "Wrack Raven Quill" chance=600 quantity=1
+    }
+}
+
+battle {
+    cue "wrack-raven-walking-the-drift-line"
+    cue "wrack-raven-head-turning-to-the-wound"
+
+    // The raven goes for the wound of whoever is bleeding, hopping in at the cut and driving its beak into it as it would into a drowned beast.
+    ability "wrack-raven-bleeder-pick" tags="melee heavy pointed natural" {
+        intent "damage" "single"
+        phases startup=22 resolve=2 recovery=36
+        cost stamina=12
+        selector "enemy"
+        effect "damage" scale=2500 channel="pierce" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=96
+            }
+        }
+        telegraph at=0 cue="wrack-raven-walking-the-drift-line" specificity=1
+        telegraph at=12 cue="wrack-raven-head-turning-to-the-wound" specificity=2
+        interrupt by="stagger"
+        cooldown 300
+    }
+
+    // A pass over a fighter's head at the height of his hat with the claws down, that turns him round.
+    ability "wrack-raven-line-rake" tags="melee skill edged natural" {
+        intent "damage" "single"
+        phases startup=10 resolve=1 recovery=22
+        cost stamina=8
+        selector "enemy"
+        effect "damage" scale=1300 channel="slash" {
+            on-hit {
+                effect "apply-status" "shaken" ticks=30
+            }
+        }
+        interrupt by="stagger"
+        cooldown 90
+    }
+
+    equipment "wrack-raven-beak" slot="jaws" natural=#true {
+        weapon family="pecking-beak" power=4 channel="pierce" penetration=150 hands=0
+        modifier stat="accuracy" kind="flat" amount=-49
+        grants "wrack-raven-bleeder-pick"
+        grants "wrack-raven-line-rake"
+    }
+
+    equipment "wrack-raven-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "pierce" 1
+        }
+    }
+
+    // It keeps off while the party is whole and comes in on the weakest once blood is on the gravel, then takes that one fighter alone. Bind the bleeding and put a shield over the wounded; when more than one fighter turns on it, it goes.
+    species "wrack-raven" body="bird" doctrine="carrion" bulk=50 tags="bird skirmisher" mirrors-monster="Wrack Raven" {
+        attribute "might" 10
+        attribute "agility" 17
+        attribute "endurance" 11
+        attribute "perception" 18
+        attribute "experience" 20
+        attribute "will" 12
+        gauges "blood" "stamina" "shock" "poise"
+        natural "wrack-raven-beak"
+        natural "wrack-raven-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "wrack-raven-walking-the-drift-line" "a black bird walking the drift line with its head down"
+    term "cue" "wrack-raven-head-turning-to-the-wound" "the head turning toward the one who is bleeding"
+    term "ability" "wrack-raven-bleeder-pick" "bleeder pick"
+    term "ability" "wrack-raven-line-rake" "line rake"
+    term "equipment" "wrack-raven-beak" "beak"
+    term "species" "wrack-raven" "wrack raven" plural="wrack ravens"
+}

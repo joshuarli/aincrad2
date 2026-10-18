@@ -1,0 +1,209 @@
+// Imported from content cards.
+// Stake Bull, the field boss of floor 31, whose fall opens the way into its labyrinth. The oldest bull of the Braid Moose, the size of a cart, who stands apart from the herds in the shallows below the first flight of the Wrack Stair and has stood there longer than any herd has used the channel. He has rubbed his rack on ferry stakes until the tines carry a ferry bell, a loop of line and the iron cap of a stake, and he moves with a noise of rope and iron.
+
+world {
+    pattern "The Sweep" {
+    }
+
+    pattern "The Stream" {
+    }
+
+    pattern "The Shed Rack" {
+    }
+
+    boss "Stake Bull" {
+        location "Back Channel"
+        sentinel "Bar Otter"
+        reward "Bull-Rope Cloak"
+        recommended-power 5760
+        xp 38500
+        col 128370
+        raid-min-level 35
+        raid-min-size 1
+        phase 1 below-hp=1000 pattern="The Sweep" hp=1010
+        phase 2 below-hp=450 pattern="The Stream" hp=826
+    }
+}
+
+battle {
+    cue "stake-bull-bell-ringing"
+    cue "stake-bull-head-swinging-low"
+    cue "stake-bull-rack-coming-flat"
+    cue "stake-bull-line-loop-swinging"
+    cue "stake-bull-forelegs-planting-in-the-stream"
+    cue "stake-bull-water-heaping-at-the-chest"
+    cue "stake-bull-head-shaking-hard"
+    cue "stake-bull-ropes-slackening-on-the-tines"
+
+    // The bell rings, the head swings low and the whole rack comes round flat across the width of a channel, rope and iron and tines together, taking the rank that stands in it.
+    ability "stake-bull-channel-sweep" tags="melee heavy pointed area natural the-sweep" {
+        intent "damage" "area"
+        phases startup=28 resolve=3 recovery=44
+        cost stamina=18
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=2800 channel="pierce" {
+            on-hit {
+                effect "drain" gauge="poise" amount=140
+                effect "apply-status" "off-balance" ticks=54
+            }
+        }
+        telegraph at=0 cue="stake-bull-bell-ringing" specificity=1
+        telegraph at=16 cue="stake-bull-head-swinging-low" specificity=2
+        telegraph at=24 cue="stake-bull-rack-coming-flat" specificity=3
+        interrupt by="stagger"
+        cooldown 300
+    }
+
+    // A tine with a loop of ferry line hung on it hooks at the nearest fighter and drags the line across his arms.
+    ability "stake-bull-rope-hook" tags="melee skill pointed natural the-sweep" {
+        intent "damage" "control" "single"
+        phases startup=14 resolve=2 recovery=28
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=1600 accuracy=2 channel="pierce" {
+            on-hit {
+                effect "apply-status" "netted" ticks=24
+            }
+        }
+        telegraph at=0 cue="stake-bull-line-loop-swinging" specificity=1
+        interrupt by="stagger"
+    }
+
+    // Standing in the back channel the bull rears his forequarters out of the stream and brings both forefeet down beside the nearest fighter, and the water and the gravel under it close over the legs.
+    ability "stake-bull-stream-trample" tags="melee heavy blunt natural the-stream" {
+        intent "damage" "single"
+        phases startup=30 resolve=3 recovery=44
+        cost stamina=18
+        selector "enemy"
+        effect "damage" scale=3000 channel="blunt" {
+            on-hit {
+                effect "apply-status" "bogged" ticks=128
+                effect "apply-status" "off-balance" ticks=45
+            }
+        }
+        telegraph at=0 cue="stake-bull-bell-ringing" specificity=1
+        telegraph at=18 cue="stake-bull-forelegs-planting-in-the-stream" specificity=2
+        telegraph at=26 cue="stake-bull-water-heaping-at-the-chest" specificity=3
+        interrupt by="stagger"
+        cooldown 320
+    }
+
+    // A forefoot comes down on the bed of the stream to a stroke of the bell and sends the water over the nearest fighter's boots.
+    ability "stake-bull-bell-stamp" tags="melee skill blunt natural the-stream" {
+        intent "damage" "single"
+        phases startup=14 resolve=2 recovery=28
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=1600 channel="blunt" {
+            on-hit {
+                effect "apply-status" "off-balance" ticks=45
+            }
+        }
+        telegraph at=0 cue="stake-bull-bell-ringing" specificity=1
+        interrupt by="stagger"
+    }
+
+    // The head is shaken hard, the lashings on the tines let go, and the whole rack comes down in a sweep with its ropes and iron loose: the shed is the stroke.
+    ability "stake-bull-rack-shed-fall" tags="melee heavy pointed natural the-shed-rack" {
+        intent "damage" "single"
+        phases startup=28 resolve=3 recovery=44
+        cost stamina=18
+        selector "enemy"
+        effect "damage" scale=3000 channel="pierce" {
+            on-hit {
+                effect "apply-status" "off-balance" ticks=54
+            }
+        }
+        telegraph at=0 cue="stake-bull-bell-ringing" specificity=1
+        telegraph at=16 cue="stake-bull-head-shaking-hard" specificity=2
+        telegraph at=24 cue="stake-bull-ropes-slackening-on-the-tines" specificity=3
+        interrupt by="stagger"
+        cooldown 300
+    }
+
+    equipment "stake-bull-rack" slot="horns" natural=#true {
+        weapon family="horn" power=6 channel="pierce" penetration=220 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "stake-bull-channel-sweep"
+        grants "stake-bull-rope-hook"
+        grants "stake-bull-stream-trample"
+        grants "stake-bull-bell-stamp"
+        grants "stake-bull-rack-shed-fall"
+    }
+
+    equipment "stake-bull-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 5
+            protection "pierce" 5
+            protection "blunt" 6
+            protection "fire" 1
+        }
+    }
+
+    // The bell rings before every sweep of the rack, so count the strokes and break your rank when it sounds. On the bar he sweeps the width of a channel; once he stands in the running back channel the ground gives under whoever closes. Break the rack and the iron cap comes away whole, and he has nothing left to fight with.
+    species "stake-bull" body="ox" doctrine="bold" bulk=4800 tags="beast ox boss fieldboss" {
+        attribute "might" 19
+        attribute "agility" 12
+        attribute "endurance" 19
+        attribute "perception" 14
+        attribute "experience" 20
+        attribute "will" 17
+        gauges "blood" "stamina" "shock" "poise"
+        scale "vitality" 1093
+        scale "blood" 819
+        scale "shock" 546
+        scale "poise" 546
+        natural "stake-bull-rack"
+        natural "stake-bull-hide"
+        ability "advance"
+    }
+
+    // Stands on the bar at the foot of the stair with the rack low; the ferry bell rings in the tines before each sweep of the head across the width of a channel, and between sweeps he hooks at the nearest fighter with the loop of line on his rack.
+    doctrine "stake-bull-phase-1" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="stake-bull-channel-sweep"
+        rule do="stake-bull-rope-hook" target="highest(threat)"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=400 mobility=300 idle=10
+        boldness 1000
+    }
+
+    // Steps into the running water of the back channel and stands there with the stream round his legs, where a fighter who closes is bogged to the knee; two otters come up the channel round him as he does, and the bell rings before each stroke as before.
+    doctrine "stake-bull-phase-2" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="stake-bull-stream-trample" target="highest(threat)"
+        rule do="stake-bull-bell-stamp" target="highest(threat)"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=200 mobility=300 idle=10
+        boldness 1000
+    }
+
+    boss mirrors-boss="Stake Bull" species="stake-bull" sentinel="bar-otter" {
+        phase below=1000 doctrine="stake-bull-phase-1"
+        phase below=450 doctrine="stake-bull-phase-2" adds=2
+        pattern "The Sweep" tag="the-sweep"
+        pattern "The Stream" tag="the-stream"
+        pattern "The Shed Rack" tag="the-shed-rack"
+        drop part="horns" item="Stake Bull's Iron Cap"
+    }
+}
+
+text {
+    term "cue" "stake-bull-bell-ringing" "the ferry bell ringing in the tines"
+    term "cue" "stake-bull-head-swinging-low" "the great head swinging low toward one side of the line"
+    term "cue" "stake-bull-rack-coming-flat" "the rack coming flat across the width of the channel"
+    term "cue" "stake-bull-line-loop-swinging" "the loop of ferry line swinging from a tine"
+    term "cue" "stake-bull-forelegs-planting-in-the-stream" "the forelegs planting in the running water"
+    term "cue" "stake-bull-water-heaping-at-the-chest" "the water heaping up at his chest"
+    term "cue" "stake-bull-head-shaking-hard" "the head shaken hard from side to side"
+    term "cue" "stake-bull-ropes-slackening-on-the-tines" "the ropes slackening on the tines"
+    term "ability" "stake-bull-channel-sweep" "channel sweep"
+    term "ability" "stake-bull-rope-hook" "rope hook"
+    term "ability" "stake-bull-stream-trample" "stream trample"
+    term "ability" "stake-bull-bell-stamp" "bell stamp"
+    term "ability" "stake-bull-rack-shed-fall" "rack shed"
+    term "equipment" "stake-bull-rack" "rack"
+    term "species" "stake-bull" "stake bull" plural="stake bulls"
+}

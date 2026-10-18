@@ -1,0 +1,89 @@
+// Imported from content cards.
+// Bar Otter. A dark, long otter as broad across the shoulders as a hound that hunts the shallows of the braids for grayling and sculpin, and for the blackfish of any pool the bear is not holding. It goes under after each bite and comes up a pace from where it went down.
+
+world {
+    monster "Bar Otter" {
+        level 35
+        col-min 49600
+        col-max 51000
+        drop "Bar Otter Pelt" chance=600 quantity=1
+        drop "Bar Otter Claw" chance=210 quantity=1
+    }
+}
+
+battle {
+    cue "bar-otter-ripple-crossing-behind"
+    cue "bar-otter-dark-back-rising"
+
+    // The otter goes under the water at a fighter's knees and bites from beneath as it passes, so that the wet comes up with the teeth.
+    ability "bar-otter-under-bite" tags="melee skill pointed natural" {
+        intent "damage" "single"
+        phases startup=10 resolve=1 recovery=24
+        cost stamina=8
+        selector "enemy"
+        effect "damage" scale=1400 channel="pierce" {
+            on-hit {
+                effect "apply-status" "soaked" ticks=48
+            }
+        }
+        interrupt by="stagger"
+        cooldown 70
+    }
+
+    // It comes up a pace behind the fighter it bit, out of the water it went down in, and rakes his back with both hind claws as it rolls.
+    ability "bar-otter-surfacing-rake" tags="melee heavy edged natural" {
+        intent "damage" "single"
+        phases startup=22 resolve=2 recovery=38
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=2500 channel="slash" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=60
+            }
+        }
+        telegraph at=0 cue="bar-otter-ripple-crossing-behind" specificity=1
+        telegraph at=12 cue="bar-otter-dark-back-rising" specificity=2
+        interrupt by="stagger"
+        cooldown 260
+    }
+
+    equipment "bar-otter-teeth" slot="jaws" natural=#true {
+        weapon family="bar-otter-teeth" power=5 channel="pierce" penetration=110 hands=0
+        modifier stat="accuracy" kind="flat" amount=-49
+        grants "bar-otter-under-bite"
+        grants "bar-otter-surfacing-rake"
+    }
+
+    equipment "bar-otter-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 2
+            protection "pierce" 1
+            protection "blunt" 1
+        }
+    }
+
+    // A ripple that crosses the shallows behind a fighter is the otter coming up in his rear, and its bite from below leaves a fighter soaked. It breaks off into the water after every blow and comes again when its heavy is ready, so spend the quiet between on a ranged blow or a draught, not on a chase.
+    species "bar-otter" body="tailed-quadruped" doctrine="harry" bulk=400 tags="beast tailed-quadruped skirmisher" mirrors-monster="Bar Otter" {
+        attribute "might" 13
+        attribute "agility" 17
+        attribute "endurance" 13
+        attribute "perception" 14
+        attribute "experience" 20
+        attribute "will" 11
+        gauges "blood" "stamina" "shock" "poise"
+        natural "bar-otter-teeth"
+        natural "bar-otter-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "bar-otter-ripple-crossing-behind" "a ripple crossing the shallows behind the fighter"
+    term "cue" "bar-otter-dark-back-rising" "a dark back rising a pace behind him"
+    term "ability" "bar-otter-under-bite" "under bite"
+    term "ability" "bar-otter-surfacing-rake" "surfacing rake"
+    term "equipment" "bar-otter-teeth" "teeth"
+    term "species" "bar-otter" "bar otter" plural="bar otters"
+}

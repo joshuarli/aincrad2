@@ -1,0 +1,86 @@
+// Imported from content cards.
+// Roof Bat. A cloud bat of the floor above, carried down the stairwell on the draught and roosting in its roof, three or four together. A scout hears them ticking in the roof before the first of them drops.
+
+world {
+    monster "Roof Bat" {
+        level 35
+        col-min 48400
+        col-max 49800
+        drop "Roof Bat Membrane" chance=600 quantity=1
+    }
+}
+
+battle {
+    cue "roof-bat-ticking-in-the-roof"
+    cue "roof-bat-wings-folding-over-the-last-fighter"
+
+    // A bat lets go of the roof and drops with its wings folded onto the weakest fighter on the stair, bites at the neck and goes up again.
+    ability "roof-bat-last-man-drop" tags="melee heavy pointed natural" {
+        intent "damage" "single"
+        phases startup=22 resolve=2 recovery=34
+        cost stamina=12
+        selector "enemy"
+        effect "damage" scale=2400 channel="pierce" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=50
+            }
+        }
+        telegraph at=0 cue="roof-bat-ticking-in-the-roof" specificity=1
+        telegraph at=12 cue="roof-bat-wings-folding-over-the-last-fighter" specificity=2
+        interrupt by="stagger"
+        cooldown 300
+    }
+
+    // A quick nip at an ear as the bat passes below the arch, and away into the dark of the roof.
+    ability "roof-bat-ceiling-nip" tags="melee skill pointed natural" {
+        intent "damage" "single"
+        phases startup=10 resolve=1 recovery=22
+        cost stamina=8
+        selector "enemy"
+        effect "damage" scale=1300 channel="pierce" {
+            on-hit {
+                effect "apply-status" "shaken" ticks=30
+            }
+        }
+        interrupt by="stagger"
+        cooldown 80
+    }
+
+    equipment "roof-bat-fangs" slot="jaws" natural=#true {
+        weapon family="bat-fangs" power=4 channel="pierce" penetration=100 hands=0
+        modifier stat="accuracy" kind="flat" amount=-49
+        grants "roof-bat-last-man-drop"
+        grants "roof-bat-ceiling-nip"
+    }
+
+    equipment "roof-bat-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "pierce" 1
+        }
+    }
+
+    // The ticking in the roof comes before the drop, and the drop falls on the weakest fighter, so keep the wounded in the middle of the file. Neither bat nor frog is dangerous alone; each is what the floor above is like.
+    species "roof-bat" body="bat" doctrine="harry" bulk=30 tags="bat swarm" mirrors-monster="Roof Bat" {
+        attribute "might" 8
+        attribute "agility" 17
+        attribute "endurance" 9
+        attribute "perception" 17
+        attribute "experience" 20
+        attribute "will" 10
+        gauges "blood" "stamina" "shock" "poise"
+        natural "roof-bat-fangs"
+        natural "roof-bat-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "roof-bat-ticking-in-the-roof" "a ticking in the roof of the stairwell"
+    term "cue" "roof-bat-wings-folding-over-the-last-fighter" "wings folding over the weakest fighter on the stair"
+    term "ability" "roof-bat-last-man-drop" "last-man drop"
+    term "ability" "roof-bat-ceiling-nip" "ceiling nip"
+    term "equipment" "roof-bat-fangs" "fangs"
+    term "species" "roof-bat" "roof bat" plural="roof bats"
+}

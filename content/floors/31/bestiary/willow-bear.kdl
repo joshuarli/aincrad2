@@ -1,0 +1,96 @@
+// Imported from content cards.
+// Willow Bear. A long-armed grey-brown bear that lies up in the willow over a ford, where a shift strands fish and a bear can lie still, and eats the bark of the felt willow when the braids give it nothing. It takes no notice of a party until one of them stands on the bank above its cover.
+
+world {
+    monster "Willow Bear" {
+        level 35
+        col-min 50800
+        col-max 52000
+        drop "Willow Bear Pelt" chance=600 quantity=1
+        drop "Willow Bear Claw" chance=220 quantity=1
+    }
+}
+
+battle {
+    cue "willow-bear-leaves-laid-flat"
+    cue "willow-bear-shoulder-rising"
+    cue "willow-bear-forearm-drawn-back"
+    cue "willow-bear-forepaw-lifting-slow"
+
+    // From the stems above the ford one forearm comes round wide and flat at whoever is nearest the water, with the whole shoulder behind it, and the blow carries its target off the gravel and into the channel.
+    ability "willow-bear-bank-swat" tags="melee heavy edged natural" {
+        intent "damage" "single"
+        phases startup=30 resolve=3 recovery=44
+        cost stamina=18
+        selector "enemy"
+        effect "damage" scale=3000 accuracy=2 channel="slash" {
+            on-hit {
+                effect "push" bands=2
+                effect "apply-status" "soaked" ticks=60
+            }
+        }
+        telegraph at=0 cue="willow-bear-leaves-laid-flat" specificity=1
+        telegraph at=16 cue="willow-bear-shoulder-rising" specificity=2
+        telegraph at=24 cue="willow-bear-forearm-drawn-back" specificity=3
+        interrupt by="stagger"
+        cooldown 340
+    }
+
+    // Once it has swatted, the bear stays where it stands and trades claw for claw at the pace of a beast with nowhere to be, each stroke long in coming and heavy when it lands.
+    ability "willow-bear-slow-trade" tags="melee skill edged natural" {
+        intent "damage" "single"
+        phases startup=16 resolve=2 recovery=38
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=1500 channel="slash" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=40
+            }
+        }
+        telegraph at=0 cue="willow-bear-forepaw-lifting-slow" specificity=1
+        interrupt by="stagger"
+        cooldown 80
+    }
+
+    equipment "willow-bear-paws" slot="jaws" natural=#true {
+        weapon family="bear-paws" power=6 channel="slash" penetration=130 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "willow-bear-bank-swat"
+        grants "willow-bear-slow-trade"
+    }
+
+    equipment "willow-bear-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 3
+            protection "pierce" 3
+            protection "blunt" 2
+        }
+    }
+
+    // A bank of willow with its leaves laid flat and not one bird in it has a bear lying under it. It swats once, wide, at whoever is nearest the water and the blow carries that fighter into the channel; keep back from the edge of a ford, and after the swat expect slow blows and no chase.
+    species "willow-bear" body="quadruped" doctrine="lurk" bulk=2200 tags="beast quadruped ambusher" mirrors-monster="Willow Bear" {
+        attribute "might" 17
+        attribute "agility" 11
+        attribute "endurance" 16
+        attribute "perception" 13
+        attribute "experience" 20
+        attribute "will" 12
+        gauges "blood" "stamina" "shock" "poise"
+        natural "willow-bear-paws"
+        natural "willow-bear-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "willow-bear-leaves-laid-flat" "the willow leaves laid flat along the bank and no bird in them"
+    term "cue" "willow-bear-shoulder-rising" "a grey-brown shoulder rising out of the stems"
+    term "cue" "willow-bear-forearm-drawn-back" "a forearm drawn back wide behind the willow"
+    term "cue" "willow-bear-forepaw-lifting-slow" "a forepaw lifted slowly out of the gravel"
+    term "ability" "willow-bear-bank-swat" "bank swat"
+    term "ability" "willow-bear-slow-trade" "slow trade"
+    term "equipment" "willow-bear-paws" "paws"
+    term "species" "willow-bear" "willow bear" plural="willow bears"
+}

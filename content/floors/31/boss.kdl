@@ -1,0 +1,319 @@
+// Imported from content cards.
+// Hurrod The Drift Bear, lord of floor 31. A bear as big as a boat that has dragged the floor's drift into a heap at the top of the Wrack Stair, in the Spill Hall, where the river comes down the steps and the gravel shifts under whoever stands in it. His coat is matted with silt and hung with moss, and he is the one thing on the floor that nothing hunts.
+
+world {
+    pattern "The Heap" {
+    }
+
+    pattern "The Shallows" {
+    }
+
+    pattern "The Risen River" {
+    }
+
+    pattern "The Flood Retreat" {
+    }
+
+    boss "Hurrod The Drift Bear" {
+        location "Spill Hall"
+        sentinel "Wrack Raven"
+        reward "Drift-Beam Maul"
+        recommended-power 14400
+        xp 38500
+        col 320920
+        raid-min-level 36
+        raid-min-size 3
+        phase 1 below-hp=1000 pattern="The Heap" hp=2721
+        phase 2 below-hp=650 pattern="The Shallows" hp=2721
+        phase 3 below-hp=300 pattern="The Risen River" hp=2332
+    }
+}
+
+battle {
+    cue "hurrod-heap-creaking"
+    cue "hurrod-timber-shifting-under-him"
+    cue "hurrod-forepaws-leaving-the-top"
+    cue "hurrod-water-parting-on-the-step"
+    cue "hurrod-head-dropping-to-the-water"
+    cue "hurrod-haunches-driving"
+    cue "hurrod-forepaw-dragging-the-gravel"
+    cue "hurrod-gravel-lifting-with-the-water"
+    cue "hurrod-water-lifting-round-his-paws"
+    cue "hurrod-shoulders-settling-in-the-flood"
+    cue "hurrod-weight-coming-forward"
+    cue "hurrod-river-piling-against-his-flank"
+    cue "hurrod-forepaws-cutting-the-current"
+    cue "hurrod-hindquarters-turning-to-the-drift"
+    cue "hurrod-claws-going-into-the-timber"
+
+    // The heap creaks, the logs shift, and the bear drops from the top of it with both forepaws onto the fighter who has climbed furthest, his whole weight and the fall behind them.
+    ability "hurrod-drift-drop" tags="melee heavy blunt natural the-heap" {
+        intent "damage" "control" "single"
+        phases startup=32 resolve=3 recovery=44
+        cost stamina=20
+        selector "enemy"
+        effect "damage" scale=3500 channel="blunt" {
+            on-hit {
+                effect "apply-status" "stunned" ticks=20
+                effect "apply-status" "armor-cracked" ticks=120
+            }
+        }
+        telegraph at=0 cue="hurrod-heap-creaking" specificity=1
+        telegraph at=18 cue="hurrod-timber-shifting-under-him" specificity=2
+        telegraph at=28 cue="hurrod-forepaws-leaving-the-top" specificity=3
+        interrupt by="stagger"
+        cooldown 340
+    }
+
+    // A forepaw swung down off the edge of the heap at whoever has reached the lower logs, with the claws trailing through the bark.
+    ability "hurrod-heap-claw" tags="melee skill edged natural the-heap" {
+        intent "damage" "single"
+        phases startup=14 resolve=2 recovery=30
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=1600 channel="slash" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=50
+            }
+        }
+        telegraph at=0 cue="hurrod-heap-creaking" specificity=1
+        interrupt by="stagger"
+    }
+
+    // He comes down the steps in a low pounce with the river parting round him and lands claws first on the nearest fighter, where the gravel will not hold a boot.
+    ability "hurrod-step-pounce" tags="melee heavy edged natural the-shallows" {
+        intent "damage" "single"
+        phases startup=30 resolve=3 recovery=44
+        cost stamina=18
+        selector "enemy"
+        effect "damage" scale=3300 channel="slash" {
+            on-hit {
+                effect "apply-status" "off-balance" ticks=72
+            }
+        }
+        telegraph at=0 cue="hurrod-water-parting-on-the-step" specificity=1
+        telegraph at=16 cue="hurrod-head-dropping-to-the-water" specificity=2
+        telegraph at=24 cue="hurrod-haunches-driving" specificity=3
+        interrupt by="stagger"
+        cooldown 320
+    }
+
+    // Fighting low in the water on the step, he rakes at a fighter's legs with one forepaw and comes back through the stream with the other.
+    ability "hurrod-low-rake" tags="melee skill edged natural the-shallows" {
+        intent "damage" "single"
+        phases startup=12 resolve=2 recovery=26
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=1700 channel="slash" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=60
+            }
+        }
+        telegraph at=0 cue="hurrod-water-parting-on-the-step" specificity=1
+        interrupt by="stagger"
+        cooldown 100
+    }
+
+    // A forepaw drawn through the bed throws the moving gravel and the river with it across the whole party and takes the footing from under everyone in reach.
+    ability "hurrod-gravel-sweep" tags="melee area edged natural the-shallows" {
+        intent "damage" "single"
+        phases startup=22 resolve=3 recovery=36
+        cost stamina=12
+        selector "enemy"
+        effect "damage" scale=1400 channel="slash" {
+            on-hit {
+                effect "drain" gauge="poise" amount=160
+                effect "apply-status" "off-balance" ticks=54
+            }
+        }
+        telegraph at=0 cue="hurrod-forepaw-dragging-the-gravel" specificity=1
+        telegraph at=12 cue="hurrod-gravel-lifting-with-the-water" specificity=2
+        interrupt by="stagger"
+        cooldown 280
+    }
+
+    // In the risen water he lets his weight come forward over the nearest fighter and bears down with both forepaws, so that the river and the bear go over him together.
+    ability "hurrod-flood-crush" tags="melee heavy blunt natural the-risen-river" {
+        intent "damage" "control" "single"
+        phases startup=32 resolve=3 recovery=44
+        cost stamina=20
+        selector "enemy"
+        effect "damage" scale=3500 channel="blunt" {
+            on-hit {
+                effect "apply-status" "stunned" ticks=24
+                effect "push" bands=2
+            }
+        }
+        telegraph at=0 cue="hurrod-water-lifting-round-his-paws" specificity=1
+        telegraph at=18 cue="hurrod-shoulders-settling-in-the-flood" specificity=2
+        telegraph at=28 cue="hurrod-weight-coming-forward" specificity=3
+        interrupt by="stagger"
+        cooldown 360
+    }
+
+    // Standing easy in the flood with the river to his shoulders, he swats at whoever is nearest the way a bear swats at fish.
+    ability "hurrod-at-ease-claw" tags="melee skill edged natural the-risen-river" {
+        intent "damage" "single"
+        phases startup=12 resolve=2 recovery=26
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=1700 channel="slash" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=60
+            }
+        }
+        telegraph at=0 cue="hurrod-water-lifting-round-his-paws" specificity=1
+        interrupt by="stagger"
+        cooldown 120
+    }
+
+    // Both forepaws cut across the current and drive the river over the whole party at once, a wall of cold water with the bear's claws in it.
+    ability "hurrod-current-sweep" tags="melee area edged natural the-risen-river" {
+        intent "damage" "single"
+        phases startup=22 resolve=3 recovery=36
+        cost stamina=12
+        selector "enemy"
+        effect "damage" scale=1500 channel="slash" {
+            on-hit {
+                effect "drain" gauge="poise" amount=160
+                effect "apply-status" "soaked" ticks=84
+            }
+        }
+        telegraph at=0 cue="hurrod-river-piling-against-his-flank" specificity=1
+        telegraph at=12 cue="hurrod-forepaws-cutting-the-current" specificity=2
+        interrupt by="stagger"
+        cooldown 300
+    }
+
+    // The water rises round his paws and he turns for the heap and climbs it as if to get clear, and from the top of it comes down again with both paws on whoever followed him in.
+    ability "hurrod-retreat-drop" tags="melee heavy blunt natural the-flood-retreat" {
+        intent "damage" "control" "single"
+        phases startup=32 resolve=3 recovery=44
+        cost stamina=20
+        selector "enemy"
+        effect "damage" scale=3500 channel="blunt" {
+            on-hit {
+                effect "apply-status" "stunned" ticks=24
+            }
+        }
+        telegraph at=0 cue="hurrod-water-lifting-round-his-paws" specificity=1
+        telegraph at=14 cue="hurrod-hindquarters-turning-to-the-drift" specificity=2
+        telegraph at=24 cue="hurrod-claws-going-into-the-timber" specificity=3
+        interrupt by="stagger"
+        cooldown 360
+    }
+
+    equipment "hurrod-the-drift-bear-claws" slot="claws" natural=#true {
+        weapon family="claw" power=6 channel="slash" penetration=210 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "hurrod-drift-drop"
+        grants "hurrod-heap-claw"
+        grants "hurrod-step-pounce"
+        grants "hurrod-low-rake"
+        grants "hurrod-gravel-sweep"
+        grants "hurrod-flood-crush"
+        grants "hurrod-at-ease-claw"
+        grants "hurrod-current-sweep"
+        grants "hurrod-retreat-drop"
+    }
+
+    equipment "hurrod-the-drift-bear-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 5
+            protection "pierce" 5
+            protection "blunt" 4
+        }
+    }
+
+    // The heap creaks before he drops, as timber settles, so watch the logs and not the bear. He drops on whoever has climbed furthest, comes down into the water on the steps to fight low where the gravel moves under everyone but him, and in the flood stands at ease; do not follow him up the heap when he climbs. Break the left forepaw, where his claws are mounted, and he has nothing left to fight with, and the long claw comes away whole.
+    species "hurrod-the-drift-bear" body="tailed-quadruped" doctrine="bold" bulk=12500 tags="beast tailed-quadruped boss fieldboss" {
+        attribute "might" 20
+        attribute "agility" 12
+        attribute "endurance" 20
+        attribute "perception" 14
+        attribute "experience" 20
+        attribute "will" 18
+        gauges "blood" "stamina" "shock" "poise"
+        scale "vitality" 4500
+        scale "blood" 3375
+        scale "shock" 2250
+        scale "poise" 2250
+        natural "hurrod-the-drift-bear-claws"
+        natural "hurrod-the-drift-bear-hide"
+        ability "advance"
+    }
+
+    // Fights from the top of the drift, a stack of timber the raid must climb to reach him; the heap creaks as the logs settle, and he drops from it with both forepaws on whoever has come furthest up.
+    doctrine "hurrod-the-drift-bear-phase-1" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="hurrod-drift-drop" target="highest(threat)"
+        rule do="hurrod-heap-claw" target="highest(threat)"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=400 mobility=300 idle=10
+        boldness 1000
+    }
+
+    // Comes down off the heap into the water running over the steps and fights low, pouncing from step to step with the gravel moving under everyone in the hall but him.
+    doctrine "hurrod-the-drift-bear-phase-2" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="hurrod-step-pounce" target="highest(threat)"
+        rule do="hurrod-low-rake" target="highest(threat)"
+        rule do="hurrod-gravel-sweep" target="highest(threat)"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=200 mobility=300 idle=10
+        boldness 1000
+    }
+
+    // The river rises in the hall and he stands in it at ease with the current to his shoulders, driving it over the raid; the ravens of the drift line come in over the water for whoever bleeds.
+    doctrine "hurrod-the-drift-bear-phase-3" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="hurrod-flood-crush" target="highest(threat)"
+        rule do="hurrod-at-ease-claw" target="highest(threat)"
+        rule do="hurrod-current-sweep" target="highest(threat)"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=200 mobility=300 idle=10
+        boldness 1000
+    }
+
+    boss mirrors-boss="Hurrod The Drift Bear" species="hurrod-the-drift-bear" sentinel="wrack-raven" {
+        phase below=1000 doctrine="hurrod-the-drift-bear-phase-1"
+        phase below=650 doctrine="hurrod-the-drift-bear-phase-2"
+        phase below=300 doctrine="hurrod-the-drift-bear-phase-3" adds=2
+        pattern "The Heap" tag="the-heap"
+        pattern "The Shallows" tag="the-shallows"
+        pattern "The Risen River" tag="the-risen-river"
+        pattern "The Flood Retreat" tag="the-flood-retreat"
+        drop part="left-foreleg" item="Hurrod's Long Claw"
+    }
+}
+
+text {
+    term "cue" "hurrod-heap-creaking" "the heap of timber creaking as it settles"
+    term "cue" "hurrod-timber-shifting-under-him" "the top logs shifting under his weight"
+    term "cue" "hurrod-forepaws-leaving-the-top" "both forepaws leaving the top of the heap"
+    term "cue" "hurrod-water-parting-on-the-step" "the water parting on the step above"
+    term "cue" "hurrod-head-dropping-to-the-water" "the head dropping level with the water"
+    term "cue" "hurrod-haunches-driving" "the haunches driving off the step"
+    term "cue" "hurrod-forepaw-dragging-the-gravel" "a forepaw dragging a furrow through the gravel"
+    term "cue" "hurrod-gravel-lifting-with-the-water" "the gravel lifting in the water round the party"
+    term "cue" "hurrod-water-lifting-round-his-paws" "the water lifting round his paws"
+    term "cue" "hurrod-shoulders-settling-in-the-flood" "the shoulders settling low in the rising river"
+    term "cue" "hurrod-weight-coming-forward" "his whole weight coming forward through the water"
+    term "cue" "hurrod-river-piling-against-his-flank" "the river piling against his flank"
+    term "cue" "hurrod-forepaws-cutting-the-current" "both forepaws cutting across the current"
+    term "cue" "hurrod-hindquarters-turning-to-the-drift" "the hindquarters turning toward the drift"
+    term "cue" "hurrod-claws-going-into-the-timber" "the claws going into the timber of the heap"
+    term "ability" "hurrod-drift-drop" "drift drop"
+    term "ability" "hurrod-heap-claw" "heap claw"
+    term "ability" "hurrod-step-pounce" "step pounce"
+    term "ability" "hurrod-low-rake" "low rake"
+    term "ability" "hurrod-gravel-sweep" "gravel sweep"
+    term "ability" "hurrod-flood-crush" "flood crush"
+    term "ability" "hurrod-at-ease-claw" "at-ease claw"
+    term "ability" "hurrod-current-sweep" "current sweep"
+    term "ability" "hurrod-retreat-drop" "retreat drop"
+    term "equipment" "hurrod-the-drift-bear-claws" "claws"
+    term "species" "hurrod-the-drift-bear" "hurrod the drift bear" plural="drift bears"
+}
