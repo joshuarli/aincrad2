@@ -1,0 +1,128 @@
+pack "world"
+
+floor-life "39" {
+    weather "fog" 300
+    weather "clear" 230
+    weather "overcast" 210
+    weather "rain" 140
+    weather "wind" 80
+    weather "snow" 40
+    weather-note "The weather is a matter of the river and the light: at dawn a mist lies along the lawns no higher than a knee, white and level, with the pollards standing out of it like posts out of a flood, and by the middle of the morning it has burned to a clear low sun that lays each tree's shadow ten trees long over the turf; the rain comes in across the lip from the north-west on a gust and wets the park for an hour, and snow, when it falls, falls only in the weeks of the lopping."
+    scarce "wood"
+}
+
+location "Nolfret" {
+    kind "town"
+    safe #true
+    level-min 44
+    level-max 44
+    inn-price 7071
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+    tavern-session 690 780
+    tavern-session 1080 1200
+    tavern-session 1200 1380
+}
+
+location "Wallless" {
+    kind "village"
+    safe #true
+    level-min 44
+    level-max 44
+    inn-price 7071
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+    tavern-session 720 780
+    tavern-session 1080 1260
+}
+
+edge "floor-39-stair" {
+    from "Low Hall"
+    to "Nolfret"
+    minutes 12
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-39-ring-road" {
+    from "Nolfret"
+    to "Wallless"
+    minutes 250
+    hidden #false
+    encounter-rate 0
+}
+
+town "Nolfret" {
+    tavern "The Bell Table"
+    describe "A table the length of the room, planked in cypress that came up the stair, built against the inside of the south gate tower, with a bench along each side worn to a dip and the day's hind carried in on a board and set at its head every evening; the reeve of the cull stands at the foot to see that the cut goes round the table the way the book has it."
+    house-dish "Bell Table Hind"
+    house-drink "Acorn Roast"
+    kitchen-fee 7
+    market-day 3
+    grocer-lacks "Cream"
+    grocer-lacks "Butter"
+    grocer-lacks "Milk"
+}
+
+town "Wallless" {
+    tavern "The Horn"
+    describe "The house of the eldest forester, a low room of pole and clay with a hearth at one end and a row of pegs along the other, where the antler horns hang by length from the shortest to the one that carries across the park, and the first horn of the relay is taken down from the step outside before the lopping."
+    house-dish "Wallless Ham"
+    house-drink "Sloe Cordial"
+    kitchen-fee 7
+    market-day 6
+    grocer-lacks "Cream"
+    grocer-lacks "Butter"
+    grocer-lacks "Milk"
+}
+
+vendor "nolfret-tavern" {
+    location "Nolfret"
+    smith #false
+    stock "Acorn Roast" price=990
+}
+
+vendor "nolfret-grocer" {
+    location "Nolfret"
+    smith #false
+    stock "Flour" price=40
+    stock "Salt" price=46
+}
+
+vendor "nolfret-smith" {
+    location "Nolfret"
+    smith #true
+}
+
+vendor "nolfret-armorer" {
+    location "Nolfret"
+    smith #false
+}
+
+vendor "nolfret-general" {
+    location "Nolfret"
+    smith #false
+    stock "Oakgall Draught" price=21214
+    stock "Wire Snare" price=30
+    stock "Hunting Bow" price=140
+}
+
+vendor "nolfret-apothecary" {
+    location "Nolfret"
+    smith #false
+}
+
+vendor "wallless-tavern" {
+    location "Wallless"
+    smith #false
+    stock "Sloe Cordial" price=1780
+}
+
+vendor "wallless-grocer" {
+    location "Wallless"
+    smith #false
+    stock "Flour" price=42
+    stock "Salt" price=48
+}

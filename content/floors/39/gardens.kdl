@@ -1,0 +1,55 @@
+pack "world"
+
+plot "The Leat House" {
+    dwelling "The Leat House"
+    area 3
+    soil "loam"
+}
+
+plot "The Old Mast Store" {
+    dwelling "The Old Mast Store"
+    area 4
+    soil "loam"
+}
+
+plot "Nolfret allotment 1" {
+    location "Nolfret"
+    rent 6
+    area 2
+    soil "loam"
+}
+
+plot "Nolfret allotment 2" {
+    location "Nolfret"
+    rent 9
+    area 2
+    soil "loam"
+}
+
+plot "Nolfret allotment 3" {
+    location "Nolfret"
+    rent 9
+    area 3
+    soil "sand"
+}
+
+plot "Wallless allotment 1" {
+    location "Wallless"
+    rent 6
+    area 2
+    soil "sand"
+}
+
+plot "Wallless allotment 2" {
+    location "Wallless"
+    rent 9
+    area 2
+    soil "stony"
+}
+
+plot "Wallless allotment 3" {
+    location "Wallless"
+    rent 9
+    area 3
+    soil "sand"
+}

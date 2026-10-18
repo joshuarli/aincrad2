@@ -1,0 +1,82 @@
+pack "world"
+
+dwelling "The Faggot Loft" {
+    location "Nolfret"
+    rung "let-room"
+    rent-weekly 60100
+    beds 2
+    comfort 2
+    feature "curing-rack"
+    furnish-slots 3
+    describe "A loft over the faggot store at the end of a lane, where the tied bundles of hazel rod and hornbeam pole for the lopping year are stacked to the rafters, with a pole of ash across the beams for hanging a wet cloak and the smell of cut green wood over everything."
+    drawback "The faggots are carted out through the floor hatch on the morning of the lopping, and the bed is stood on its end to let them by."
+}
+
+dwelling "The Arch Wall Room" {
+    location "Nolfret"
+    rung "let-room"
+    rent-weekly 77300
+    beds 2
+    comfort 3
+    feature "view"
+    furnish-slots 4
+    describe "A room built into the thickness of the pale beside the arch, with a slit on the river side from which the water-gate and its grid can be watched at all hours, and the frame that holds the cull-book hanging open on its chain a few paces below the sill."
+    drawback "The bell on the arch is rung at dawn once for every head the park gave, and the rope runs down through the corner of the room."
+}
+
+dwelling "The Leat House" {
+    location "Nolfret"
+    rung "lease"
+    rent-weekly 374200
+    beds 5
+    comfort 3
+    feature "kitchen"
+    feature "bench"
+    feature "cellar"
+    feature "garden"
+    furnish-slots 6
+    describe "A house on the bank of the leat above the town, framed in pollard poles and limed white, with a kitchen window that looks down on the first of the Stew Ponds, a cellar dug into the gravel and a bench along the wall where the sluice-keeper's tallies are cut, and a yard behind it between the leat and the lane."
+    drawback "The sluices are raised and dropped at all hours by the stew-keeper, and the whole house hears the water change its note."
+}
+
+dwelling "The Old Mast Store" {
+    location "Nolfret"
+    rung "deed"
+    price 33370000
+    beds 5
+    comfort 5
+    feature "kitchen"
+    feature "cellar"
+    feature "bench"
+    feature "view"
+    feature "garden"
+    furnish-slots 8
+    describe "The oldest barn in the lane, a frame of pollard pole with a roof of cleft oak that has been re-laid in every spring but one, floored in cypress over a cellar dug in the gravel and fitted with a kitchen at the south end and a bench in the window that looks over the roofs to the Verge, with a yard walled in dry sandstone at the gable."
+    drawback "The acorn that was stored there for a hundred autumns is in the beams, and the house smells of oak after rain."
+}
+
+dwelling "The Forester's Token House" {
+    location "Wallless"
+    rung "lease"
+    rent-weekly 338500
+    beds 4
+    comfort 3
+    feature "kitchen"
+    feature "bench"
+    feature "cellar"
+    furnish-slots 6
+    describe "A house at the edge of the hamlet toward the Ring, of pollard pole and clay with a hollow stump let into the yard wall for a store, thatched in bracken, with a kitchen that shares the long hearth's chimney, a cellar cut in the dry red earth and a bench where the foresters' billhooks are laid to be ground."
+    drawback "The token that opens the long house is hung from a nail by the door, and a forester who wants it comes for it at any hour."
+}
+
+dwelling "The Boundary Stump Room" {
+    location "Wallless"
+    rung "let-room"
+    rent-weekly 81900
+    beds 1
+    comfort 2
+    feature "stable"
+    furnish-slots 3
+    describe "A room partitioned off the end of a pony shed against the hamlet's last wall, with the pegs of the foresters' cord-tying gear along one board and a hollow stump let into the floor for the pony's fodder."
+    drawback "The pony is fed before first grey and the shed has no door that keeps the whole of the cold out."
+}
