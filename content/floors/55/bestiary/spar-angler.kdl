@@ -1,0 +1,89 @@
+// Imported from content cards.
+// Spar Angler. A flat grey animal, mostly mouth, that lies sunk in the stone of a vug the hermits have emptied, with a hair-fine stalk standing up and on its end a lump of clear crystal that is the angler's own flesh. It is the one thing in the mountain that eats what looks like what the dragon eats.
+
+world {
+    monster "Spar Angler" {
+        level 64
+        col-min 155800
+        col-max 159800
+        drop "Spar Angler Skin" chance=600 quantity=1
+    }
+}
+
+battle {
+    cue "spar-angler-flawless-crystal-in-the-vug"
+    cue "spar-angler-stalk-shivering-toward-the-hand"
+
+    // Whoever reaches for the crystal is taken by the mouth under it, and the angler holds what it has taken against the floor of the vug.
+    ability "spar-angler-lure-snap" tags="melee heavy pointed natural" {
+        intent "damage" "control" "single"
+        phases startup=24 resolve=2 recovery=40
+        cost stamina=16
+        selector "enemy"
+        effect "damage" scale=3000 channel="pierce" {
+            on-hit {
+                effect "apply-status" "pinned" ticks=144
+            }
+        }
+        telegraph at=0 cue="spar-angler-flawless-crystal-in-the-vug" specificity=1
+        telegraph at=10 cue="spar-angler-stalk-shivering-toward-the-hand" specificity=3
+        interrupt by="stagger"
+        cooldown 340
+    }
+
+    // The angler bites out of its hole at whoever stands over the vug, and draws back into the stone.
+    ability "spar-angler-vug-bite" tags="melee skill pointed natural" {
+        intent "damage" "single"
+        phases startup=12 resolve=2 recovery=24
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=1500 channel="pierce" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=60
+            }
+        }
+        telegraph at=0 cue="spar-angler-flawless-crystal-in-the-vug" specificity=1
+        interrupt by="stagger"
+        cooldown 120
+    }
+
+    equipment "spar-angler-maw" slot="jaws" natural=#true {
+        weapon family="lure-maw" power=6 channel="pierce" penetration=160 hands=0
+        modifier stat="accuracy" kind="flat" amount=-48
+        grants "spar-angler-lure-snap"
+        grants "spar-angler-vug-bite"
+    }
+
+    equipment "spar-angler-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 4
+            protection "pierce" 5
+            protection "blunt" 3
+        }
+    }
+
+    // A crystal with no flaw in a vug is a mouth: real quartz carries a rime of frost on a cold morning, and flaws, and a bruise of iron, while the lure is warm and clean and takes no frost. Cut the stalk, which is the neck, and it is a mouth in a hole.
+    species "spar-angler" body="serpent" doctrine="lurk" bulk=900 tags="serpent ambusher" mirrors-monster="Spar Angler" {
+        attribute "might" 14
+        attribute "agility" 8
+        attribute "endurance" 15
+        attribute "perception" 16
+        attribute "experience" 20
+        attribute "will" 10
+        gauges "blood" "stamina" "shock" "poise"
+        natural "spar-angler-maw"
+        natural "spar-angler-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "spar-angler-flawless-crystal-in-the-vug" "a lump of clear crystal with no flaw in it, standing in a vug"
+    term "cue" "spar-angler-stalk-shivering-toward-the-hand" "the hair-fine stalk shivering toward a reaching hand"
+    term "ability" "spar-angler-lure-snap" "mouth under the crystal"
+    term "ability" "spar-angler-vug-bite" "bite from the vug"
+    term "equipment" "spar-angler-maw" "maw"
+    term "species" "spar-angler" "spar angler" plural="spar anglers"
+}
