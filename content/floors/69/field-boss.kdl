@@ -1,0 +1,210 @@
+// Imported from content cards.
+// The Dune Worm, the field boss of floor 69, whose fall opens the way into its labyrinth. A worm as long as the dune itself, lying under the Head where the dune lies across the mouth of the gorge, so that the first stair of the Treasury begins at its foot and the dune is the door. The note of the sliding sand is its voice, and the sand running down its collar is what draws the face together.
+
+world {
+    pattern "The Turn (The Dune Worm)" {
+    }
+
+    pattern "The Foot" {
+    }
+
+    pattern "The Crest Holds" {
+    }
+
+    boss "The Dune Worm" {
+        location "Long Dune"
+        sentinel "Slope Worm"
+        reward "Ribbed Worm-Hide Coat"
+        recommended-power 12960
+        xp 20748400
+        col 819730
+        raid-min-level 80
+        raid-min-size 1
+        phase 1 below-hp=1000 pattern="The Turn (The Dune Worm)" hp=2310
+        phase 2 below-hp=450 pattern="The Foot" hp=1890
+    }
+}
+
+battle {
+    cue "dune-worm-sand-running-down-the-collar"
+    cue "dune-worm-collar-rearing-clear-of-the-sand"
+    cue "dune-worm-note-climbing-for-a-long-count"
+    cue "dune-worm-note-higher-and-thinner"
+    cue "dune-worm-note-stops"
+    cue "dune-worm-sand-heaving-at-the-foot"
+    cue "dune-worm-sand-ringed-and-sinking"
+    cue "dune-worm-maw-opening-at-the-foot"
+    cue "dune-worm-collar-bowing-to-the-foot"
+    cue "dune-worm-note-dropping-below-the-crest"
+
+    // The collar rears clear of the drift and comes down in one piece on whoever is nearest the Head, with all the weight of the dune behind it.
+    ability "the-dune-worm-collar-heave" tags="melee heavy blunt natural the-turn-the-dune-worm" {
+        intent "damage" "single"
+        phases startup=26 resolve=3 recovery=40
+        cost stamina=16
+        selector "enemy"
+        effect "damage" scale=2600 channel="blunt"
+        telegraph at=0 cue="dune-worm-sand-running-down-the-collar" specificity=2
+        telegraph at=16 cue="dune-worm-collar-rearing-clear-of-the-sand" specificity=3
+        interrupt by="stagger"
+        cooldown 320
+    }
+
+    // The worm turns once and the whole face goes from the crest to the gorge floor on the stopped note, and everyone on it goes with it, downed and stunned by the boom.
+    ability "the-dune-worm-face-turn" tags="melee area blunt natural the-turn-the-dune-worm" {
+        intent "damage" "area"
+        phases startup=36 resolve=3 recovery=44
+        cost stamina=18
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=1500 channel="blunt" {
+            on-hit {
+                effect "apply-status" "downed" ticks=140
+                effect "apply-status" "dazed" ticks=108
+            }
+        }
+        telegraph at=0 cue="dune-worm-note-climbing-for-a-long-count" specificity=1
+        telegraph at=20 cue="dune-worm-note-higher-and-thinner" specificity=2
+        telegraph at=32 cue="dune-worm-note-stops" specificity=3
+        interrupt by="stagger"
+        cooldown 400
+    }
+
+    // It comes up at the foot of the slide with its ring of teeth open, and shuts on the fighter the slide has left lying there.
+    ability "the-dune-worm-foot-rise" tags="melee heavy pointed natural the-foot" {
+        intent "damage" "single"
+        phases startup=30 resolve=3 recovery=44
+        cost stamina=18
+        selector "enemy"
+        effect "damage" scale=3200 channel="pierce" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=198
+            }
+        }
+        telegraph at=0 cue="dune-worm-sand-heaving-at-the-foot" specificity=1
+        telegraph at=18 cue="dune-worm-sand-ringed-and-sinking" specificity=2
+        telegraph at=26 cue="dune-worm-maw-opening-at-the-foot" specificity=3
+        interrupt by="stagger"
+        cooldown 400
+    }
+
+    // The collar bows to the foot and the mouth takes what is lying there, one fighter and then the next, without waiting for the sand to settle.
+    ability "the-dune-worm-fallen-take" tags="melee skill pointed natural the-foot" {
+        intent "damage" "single"
+        phases startup=14 resolve=2 recovery=26
+        cost stamina=12
+        selector "enemy"
+        effect "damage" scale=1700 channel="pierce" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=220
+            }
+        }
+        telegraph at=0 cue="dune-worm-collar-bowing-to-the-foot" specificity=2
+        interrupt by="stagger"
+    }
+
+    // A turn that takes the slope and leaves the crest standing: the face goes below the line of the ridge and a fighter on the crest is not moved.
+    ability "the-dune-worm-slope-only-turn" tags="melee area blunt natural the-crest-holds" {
+        intent "damage" "area"
+        phases startup=36 resolve=3 recovery=44
+        cost stamina=18
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=1500 channel="blunt" {
+            on-hit {
+                effect "apply-status" "downed" ticks=140
+            }
+        }
+        telegraph at=0 cue="dune-worm-note-climbing-for-a-long-count" specificity=1
+        telegraph at=20 cue="dune-worm-note-higher-and-thinner" specificity=2
+        telegraph at=32 cue="dune-worm-note-dropping-below-the-crest" specificity=3
+        interrupt by="stagger"
+        cooldown 400
+    }
+
+    equipment "the-dune-worm-collar" slot="torso" natural=#true {
+        weapon family="slam" power=7 channel="blunt" penetration=220 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "the-dune-worm-collar-heave"
+        grants "the-dune-worm-face-turn"
+        grants "the-dune-worm-foot-rise"
+        grants "the-dune-worm-fallen-take"
+        grants "the-dune-worm-slope-only-turn"
+    }
+
+    equipment "the-dune-worm-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 5
+            protection "pierce" 5
+            protection "blunt" 7
+            protection "fire" 1
+        }
+    }
+
+    // The note climbs for a long count and then stops, and the face goes in the silence: a fighter on the slope or the crest goes down with it to the gorge floor, and the worm comes up at the foot and takes what the slide has brought. The crest is not firm. Break the collar and it has nothing to draw the face together with, and the collar comes away whole.
+    species "the-dune-worm" body="burrower" doctrine="lurk" bulk=5400 tags="burrower boss fieldboss" {
+        attribute "might" 20
+        attribute "agility" 6
+        attribute "endurance" 19
+        attribute "perception" 14
+        attribute "experience" 20
+        attribute "will" 15
+        gauges "blood" "stamina" "shock" "poise"
+        scale "vitality" 1093
+        scale "blood" 819
+        scale "shock" 546
+        scale "poise" 546
+        natural "the-dune-worm-collar"
+        natural "the-dune-worm-hide"
+        ability "advance"
+    }
+
+    // Lies under the Head with the gorge behind it and turns once, so that the face of the dune goes from the crest to the gorge floor and carries the party with it, between the heaves of its collar.
+    doctrine "the-dune-worm-phase-1" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="the-dune-worm-collar-heave" target="highest(threat)"
+        rule do="the-dune-worm-face-turn"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=400 mobility=300 idle=10
+        boldness 1000
+    }
+
+    // Comes up at the foot of the slide and takes what the slide brought down, one fighter and then the next, while two worms of the Singing Slope come up beside it.
+    doctrine "the-dune-worm-phase-2" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="the-dune-worm-foot-rise" target="highest(threat)"
+        rule do="the-dune-worm-fallen-take" target="highest(threat)"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=200 mobility=300 idle=10
+        boldness 1000
+    }
+
+    boss mirrors-boss="The Dune Worm" species="the-dune-worm" sentinel="slope-worm" {
+        phase below=1000 doctrine="the-dune-worm-phase-1"
+        phase below=450 doctrine="the-dune-worm-phase-2" adds=2
+        pattern "The Turn (The Dune Worm)" tag="the-turn-the-dune-worm"
+        pattern "The Foot" tag="the-foot"
+        pattern "The Crest Holds" tag="the-crest-holds"
+        drop part="back" item="The Dune Worm's Collar"
+    }
+}
+
+text {
+    term "cue" "dune-worm-sand-running-down-the-collar" "sand running down a ridged collar in a thin stream"
+    term "cue" "dune-worm-collar-rearing-clear-of-the-sand" "the collar rearing clear of the sand"
+    term "cue" "dune-worm-note-climbing-for-a-long-count" "the note of the sand climbing for a long count"
+    term "cue" "dune-worm-note-higher-and-thinner" "the note higher and thinner still"
+    term "cue" "dune-worm-note-stops" "the note stopping, and the whole face quiet"
+    term "cue" "dune-worm-sand-heaving-at-the-foot" "the sand heaving at the foot of the face"
+    term "cue" "dune-worm-sand-ringed-and-sinking" "the heave ringed and the sand sinking in the ring"
+    term "cue" "dune-worm-maw-opening-at-the-foot" "the ring of the mouth opening at the foot"
+    term "cue" "dune-worm-collar-bowing-to-the-foot" "the collar bowing down toward the foot of the face"
+    term "cue" "dune-worm-note-dropping-below-the-crest" "the note dropping away below the crest"
+    term "ability" "the-dune-worm-collar-heave" "collar heave"
+    term "ability" "the-dune-worm-face-turn" "face turn"
+    term "ability" "the-dune-worm-foot-rise" "foot rise"
+    term "ability" "the-dune-worm-fallen-take" "fallen take"
+    term "ability" "the-dune-worm-slope-only-turn" "slope-only turn"
+    term "equipment" "the-dune-worm-collar" "collar"
+    term "species" "the-dune-worm" "the dune worm" plural="dune worms"
+}

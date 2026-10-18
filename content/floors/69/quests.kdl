@@ -1,0 +1,8 @@
+pack "world"
+
+quest "The Gate's Collar Coat" {
+    location "Weigher's Gate"
+    needs "The Dune Worm's Collar"
+    quantity 1
+    reward "Collar-Ringed Coat"
+}

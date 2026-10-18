@@ -1395,4 +1395,23 @@ Carrier Eel	fish	48	dangerous-unless-prepared	violent-sickness	400	cook-through	
 Carrier Tench	fish	48	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
 The Meadow Trout	fish	48	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
 The Sill Grayling	fish	48	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Camel Milk	dairy	69	safe-raw				Safe raw; analogue: camel milk
+Camel Curd	dairy	69	safe-raw				Safe raw; analogue: soured milk curd
+Stored Date	fruit	69	safe-raw				Safe raw; analogue: dried date
+Cistern Midge Bait	bait	69	safe-raw				Safe raw; analogue: bloodworm
+Shaft Grub Bait	bait	69	dangerous-unless-prepared	food-poisoned		cook-through	Raw grubs from the wasp cells carry gut germs and are not eaten uncooked.
+Cistern Jujube	fruit	69	safe-raw				Safe raw; analogue: jujube
+Pan Saltbush	greens	69	safe-raw				Safe raw; analogue: saltbush
+Dune Truffle	mushroom	69	dangerous-unless-prepared	food-poisoned		cook-through	Raw, the truffle holds grit that gripes the gut, and only cooking right through makes it good.
+Sand Ball	mushroom	69	poisonous-raw	violent-sickness		none	Sand Ball is a look-alike of the Dune Truffle that sickens violently whether it is eaten raw or roasted, and no fire spoils the sickness.
+Cistern Chickpea	grain	69	safe-raw				Safe raw; analogue: chickpea
+Cistern Barley	grain	69	safe-raw				Safe raw; analogue: barley
+Cistern Mint	spice	69	safe-raw				Safe raw; analogue: spearmint
+Cistern Barb	fish	69	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Cistern Carp	fish	69	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Conduit Loach	fish	69	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Conduit Dace	fish	69	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Well Catfish	fish	69	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+The Weighed Carp	fish	69	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+The Heavy Catfish	fish	69	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
 ||||||| 0c206013

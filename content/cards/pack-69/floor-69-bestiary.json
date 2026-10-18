@@ -1,0 +1,2822 @@
+{
+  "part": "floor-69-bestiary",
+  "cards": [
+    {
+      "card": "monster",
+      "id": "relief-guardian",
+      "name": "Relief Guardian",
+      "plural": "Relief Guardians",
+      "floor": 69,
+      "zones": [
+        "upper-fronts",
+        "red-rim",
+        "receiving-hall"
+      ],
+      "level": 81,
+      "role": "guardian",
+      "body": "statue",
+      "bulk": 1900,
+      "attributes": {
+        "might": 18,
+        "agility": 8,
+        "endurance": 18,
+        "perception": 10,
+        "will": 14,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "relief-guardian-spear",
+          "name": "spear",
+          "type": "bone-spear",
+          "power": 7,
+          "channel": "pierce",
+          "accuracy": 0,
+          "penetration": 160
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 6,
+        "pierce": 7,
+        "blunt": 2,
+        "fire": 1
+      },
+      "moves": [
+        "relief-guardian-front-spear",
+        "relief-guardian-shield-rim"
+      ],
+      "behavior": {
+        "doctrine": "warden",
+        "boldness": 700,
+        "retreat_below": 0,
+        "focus": "nearest",
+        "notes": "Stays in its door and meets whoever stands before it, a half-pace out of the stone and no farther; it does not follow a fighter along the front."
+      },
+      "group_min": 1,
+      "group_max": 1,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "torso",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "relief-flake",
+          "chance": 600,
+          "quantity": 1
+        },
+        {
+          "item": "carved-spear-tip",
+          "chance": 200,
+          "quantity": 1
+        }
+      ],
+      "col_min": 329000,
+      "col_max": 339500,
+      "world": {
+        "hp": 3888,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A man cut in relief at the door of a rock-cut front, standing proud of the stone from the knee up with a spear and a round shield and joined to the cliff along the whole of his back; the figure carved on the other side of the door is only carving. He steps out as far as his back will let him and meets whoever stands before the door.",
+      "tell": "A hand of fresh pale dust on the step under a figure shows that it has stepped, and a party that keeps off that step has not been fought. The long thrust comes level and straight after the spear is drawn back, and the rim of the shield follows at the chest as a shorter blow; the back-stone, where the figure is joined to the cliff, is the part to break, and it comes away whole.",
+      "verbs": [
+        "speared",
+        "thrust at",
+        "struck with the rim"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "weigher",
+      "name": "Weigher",
+      "plural": "Weighers",
+      "floor": 69,
+      "zones": [
+        "receivers-road"
+      ],
+      "level": 81,
+      "role": "guardian",
+      "body": "statue",
+      "bulk": 2100,
+      "attributes": {
+        "might": 17,
+        "agility": 6,
+        "endurance": 20,
+        "perception": 12,
+        "will": 16,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "weigher-beam",
+          "name": "beam",
+          "type": "sluice-board",
+          "power": 7,
+          "channel": "blunt",
+          "accuracy": 0,
+          "penetration": 100
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 6,
+        "pierce": 7,
+        "blunt": 2,
+        "fire": 1
+      },
+      "moves": [
+        "weigher-pans-level",
+        "weigher-beam-swing"
+      ],
+      "behavior": {
+        "doctrine": "warden",
+        "boldness": 650,
+        "retreat_below": 0,
+        "focus": "threat",
+        "notes": "Stands in the door of the Reweigher's House and never leaves it; its long blow is aimed at the fighter who has been dealing the most."
+      },
+      "group_min": 1,
+      "group_max": 1,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "right-arm",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "weigher-s-pan-sand",
+          "chance": 600,
+          "quantity": 1
+        },
+        {
+          "item": "beam-pivot-pin",
+          "chance": 200,
+          "quantity": 1
+        }
+      ],
+      "col_min": 327000,
+      "col_max": 337000,
+      "world": {
+        "hp": 3888,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A figure of red stone standing in the door of the Reweigher's House with a beam balance in each hand and a pan of red sand hung from each beam, in a front cut where the road is halfway. A little red sand runs from a wound into the pans.",
+      "tell": "The pans coming level with a click of stone is the tell, and the blow takes a long count to land after it; a party that stops striking when it sees the beams is struck all the same, for nothing. The blow goes to the fighter it counts the greatest threat. It never leaves the door, and a beam, if the arm is broken, comes away whole.",
+      "verbs": [
+        "brought the pans down on",
+        "swung the beam into",
+        "weighed out a blow to"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "yellow-scorpion",
+      "name": "Yellow Scorpion",
+      "plural": "Yellow Scorpions",
+      "floor": 69,
+      "zones": [
+        "receivers-road",
+        "upper-fronts",
+        "saltmasters-beds",
+        "red-rim",
+        "receiving-hall",
+        "long-dune"
+      ],
+      "level": 80,
+      "role": "bruiser",
+      "body": "scorpion",
+      "bulk": 150,
+      "attributes": {
+        "might": 12,
+        "agility": 18,
+        "endurance": 8,
+        "perception": 13,
+        "will": 10,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "yellow-scorpion-sting",
+          "name": "sting",
+          "type": "scorpion-sting",
+          "power": 7,
+          "channel": "pierce",
+          "accuracy": 6,
+          "penetration": 150
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 1,
+        "pierce": 1,
+        "blunt": 0,
+        "fire": 0
+      },
+      "moves": [
+        "yellow-scorpion-first-sting",
+        "yellow-scorpion-straw-claw-pinch"
+      ],
+      "behavior": {
+        "doctrine": "mob",
+        "boldness": 900,
+        "retreat_below": 0,
+        "focus": "nearest",
+        "notes": "Opens with the sting before the party has formed up, and has little left but a nip once the first exchange is over; it is a husk that one stroke settles."
+      },
+      "group_min": 1,
+      "group_max": 3,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "tail",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "yellow-scorpion-husk",
+          "chance": 600,
+          "quantity": 1
+        }
+      ],
+      "col_min": 308500,
+      "col_max": 313000,
+      "world": {
+        "hp": 3840,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A thin scorpion the colour of dry straw, with weak claws and a tail that is nearly all of it, living under the red flakes at the foot of the wall. It stings first and well, and its body gives way like a husk to a single blow.",
+      "tell": "The tail comes up flat over its back a breath before the sting, and a fighter who has seen that keeps his shield high. The fight is the first exchange, since one stroke settles it after; the sting, left unwashed, kills, and the sting is washed at once.",
+      "verbs": [
+        "stung",
+        "pricked",
+        "pinched"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "rock-centipede",
+      "name": "Rock Centipede",
+      "plural": "Rock Centipedes",
+      "floor": 69,
+      "zones": [
+        "upper-fronts",
+        "receiving-hall"
+      ],
+      "level": 81,
+      "role": "ambusher",
+      "body": "insect",
+      "bulk": 230,
+      "attributes": {
+        "might": 14,
+        "agility": 17,
+        "endurance": 12,
+        "perception": 15,
+        "will": 10,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "rock-centipede-jaws",
+          "name": "jaws",
+          "type": "centipede-jaws",
+          "power": 7,
+          "channel": "pierce",
+          "accuracy": 4,
+          "penetration": 120
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 2,
+        "pierce": 2,
+        "blunt": 1,
+        "fire": 0
+      },
+      "moves": [
+        "rock-centipede-throat-run",
+        "rock-centipede-roof-drop"
+      ],
+      "behavior": {
+        "doctrine": "lurk",
+        "boldness": 700,
+        "retreat_below": 0,
+        "focus": "nearest",
+        "notes": "Hangs in the roof of a rock-cut room until a fighter is under it, drops and goes for the throat; it has no hold but the man."
+      },
+      "group_min": 1,
+      "group_max": 2,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "head",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "banded-centipede-plate",
+          "chance": 600,
+          "quantity": 1
+        },
+        {
+          "item": "centipede-leg-hook",
+          "chance": 200,
+          "quantity": 1
+        }
+      ],
+      "col_min": 314000,
+      "col_max": 321000,
+      "world": {
+        "hp": 3888,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A centipede banded red and black, as long as a man, that lives in the roofs of the rock-cut rooms and hangs there by its hind legs. It has no hold but the man it drops on, and it is up his body to the throat in a count.",
+      "tell": "A dry rattle of legs on a roof comes before it drops. The bite at the throat bleeds, and while it is on him the fighter has little breath left to strike with. The forcipule, if the head is broken, comes away whole.",
+      "verbs": [
+        "bit at the throat of",
+        "dropped on",
+        "fastened on"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "front-agama",
+      "name": "Front Agama",
+      "plural": "Front Agamas",
+      "floor": 69,
+      "zones": [
+        "receivers-road",
+        "upper-fronts",
+        "red-rim"
+      ],
+      "level": 80,
+      "role": "skirmisher",
+      "body": "lizard",
+      "bulk": 60,
+      "attributes": {
+        "might": 7,
+        "agility": 17,
+        "endurance": 8,
+        "perception": 16,
+        "will": 9,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "front-agama-jaws",
+          "name": "jaws",
+          "type": "basking-jaws",
+          "power": 5,
+          "channel": "pierce",
+          "accuracy": 4,
+          "penetration": 80
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 1,
+        "pierce": 1,
+        "blunt": 0,
+        "fire": 0
+      },
+      "moves": [
+        "front-agama-throat-flush",
+        "front-agama-ledge-snap"
+      ],
+      "behavior": {
+        "doctrine": "harry",
+        "boldness": 650,
+        "retreat_below": 300,
+        "focus": "nearest",
+        "notes": "Bobs on the ledge of a carved front to be chased; it flees along the ledge while the party's line stands open to whatever waits above it."
+      },
+      "group_min": 1,
+      "group_max": 2,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "head",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "agama-skin",
+          "chance": 600,
+          "quantity": 1
+        }
+      ],
+      "col_min": 309500,
+      "col_max": 313500,
+      "world": {
+        "hp": 3840,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A blue-headed lizard that bobs on the ledge of a carved front and flushes red along the throat. Its work is to be chased: it draws a fighter after it along the ledge and flees, and meanwhile the line behind him is open.",
+      "tell": "The head bobs, and then the throat flushes red from the chin down: a fighter who follows the colour is drawn off balance along the ledge and leaves the line open to whatever waits in the roof. Let it go. If it must be struck, strike it where it has stopped and not while it runs. The crest, if the head is broken, comes away whole.",
+      "verbs": [
+        "snapped at",
+        "bit",
+        "lured"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "plug-lizard",
+      "name": "Plug Lizard",
+      "plural": "Plug Lizards",
+      "floor": 69,
+      "zones": [
+        "saltmasters-beds",
+        "red-rim"
+      ],
+      "level": 81,
+      "role": "ambusher",
+      "body": "lizard",
+      "bulk": 130,
+      "attributes": {
+        "might": 12,
+        "agility": 9,
+        "endurance": 16,
+        "perception": 10,
+        "will": 8,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "plug-lizard-horned-tail",
+          "name": "horned tail",
+          "type": "basking-jaws",
+          "power": 6,
+          "channel": "blunt",
+          "accuracy": 2,
+          "penetration": 100
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 4,
+        "pierce": 3,
+        "blunt": 3,
+        "fire": 0
+      },
+      "moves": [
+        "plug-lizard-tail-club",
+        "plug-lizard-spine-fan"
+      ],
+      "behavior": {
+        "doctrine": "lurk",
+        "boldness": 500,
+        "retreat_below": 0,
+        "focus": "nearest",
+        "notes": "Fights from its crack tail first, with the head behind the tail; a party that leaves a crack with a ring of polished stone round its mouth is not struck."
+      },
+      "group_min": 1,
+      "group_max": 2,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "tail",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "plug-lizard-scale",
+          "chance": 600,
+          "quantity": 1
+        },
+        {
+          "item": "tail-spine",
+          "chance": 200,
+          "quantity": 1
+        }
+      ],
+      "col_min": 316000,
+      "col_max": 323000,
+      "world": {
+        "hp": 3888,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A spiny-tailed lizard as long as an arm that lives in a crack of the cliff and stops the mouth of it with its tail. A crack with a ring of polished stone round its mouth and a dark plug in it is a lizard's, and a party that leaves it is not struck.",
+      "tell": "It fights tail first: the plug turns in the crack, the spines stand, and the club comes out like a mace of horn, or the whole tail sweeps sideways with its spines out; the first cue is the same for both. The head lies behind the tail. Of the roster it alone eats leaf, and the club, if the tail is broken, comes away whole.",
+      "verbs": [
+        "clubbed",
+        "raked with its spines",
+        "struck with its tail"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "slope-worm",
+      "name": "Slope Worm",
+      "plural": "Slope Worms",
+      "floor": 69,
+      "zones": [
+        "long-dune"
+      ],
+      "level": 81,
+      "role": "ambusher",
+      "body": "burrower",
+      "bulk": 1700,
+      "attributes": {
+        "might": 17,
+        "agility": 6,
+        "endurance": 17,
+        "perception": 14,
+        "will": 9,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "slope-worm-maw",
+          "name": "maw",
+          "type": "worm-maw",
+          "power": 7,
+          "channel": "pierce",
+          "accuracy": 2,
+          "penetration": 100
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 2,
+        "pierce": 2,
+        "blunt": 3,
+        "fire": 0
+      },
+      "moves": [
+        "slope-worm-face-slide",
+        "slope-worm-foot-take"
+      ],
+      "behavior": {
+        "doctrine": "lurk",
+        "boldness": 550,
+        "retreat_below": 0,
+        "focus": "nearest",
+        "notes": "Lies under the middle of the Singing Slope and turns once the party is on the face; it takes whoever is left at the foot."
+      },
+      "group_min": 1,
+      "group_max": 1,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "back",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "slope-worm-casing",
+          "chance": 600,
+          "quantity": 1
+        },
+        {
+          "item": "worm-tooth",
+          "chance": 200,
+          "quantity": 1
+        }
+      ],
+      "col_min": 322000,
+      "col_max": 328000,
+      "world": {
+        "hp": 3888,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A pale ridged worm as long as a cart-pole, living under the slip face of the Long Dune, and the thing the sand sings for: the note is its going about. When it turns the whole face slides.",
+      "tell": "The note climbs before the face goes, and it is the tell; the children of the Stage run when it rises. Every fighter on the slope is carried to the foot, downed and dazed under the boom, and the worm takes the fallen there. The ridge, if the back is broken, comes away whole.",
+      "verbs": [
+        "carried down",
+        "took at the foot",
+        "closed on"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "tiger-beetle",
+      "name": "Tiger Beetle",
+      "plural": "Tiger Beetles",
+      "floor": 69,
+      "zones": [
+        "receivers-road",
+        "saltmasters-beds",
+        "long-dune"
+      ],
+      "level": 80,
+      "role": "skirmisher",
+      "body": "insect",
+      "bulk": 190,
+      "attributes": {
+        "might": 11,
+        "agility": 20,
+        "endurance": 10,
+        "perception": 12,
+        "will": 8,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "tiger-beetle-mandibles",
+          "name": "mandibles",
+          "type": "centipede-jaws",
+          "power": 6,
+          "channel": "pierce",
+          "accuracy": 4,
+          "penetration": 100
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 3,
+        "pierce": 2,
+        "blunt": 1,
+        "fire": 0
+      },
+      "moves": [
+        "tiger-beetle-pass-bite",
+        "tiger-beetle-stop-nip"
+      ],
+      "behavior": {
+        "doctrine": "harry",
+        "boldness": 850,
+        "retreat_below": 0,
+        "focus": "nearest",
+        "notes": "Hunts the road and nothing else; it runs through the line, stops to look back, and runs again."
+      },
+      "group_min": 1,
+      "group_max": 2,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "left-wing",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "beetle-leg-spur",
+          "chance": 600,
+          "quantity": 1
+        },
+        {
+          "item": "beetle-mandible",
+          "chance": 200,
+          "quantity": 1
+        }
+      ],
+      "col_min": 311000,
+      "col_max": 316000,
+      "world": {
+        "hp": 3840,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A red tiger beetle the size of a hound's head, the fastest runner in the stratum, that hunts the road and nothing else. It is blind at speed, so it sprints through a line, stops to look back and sprints again.",
+      "tell": "It bites as it passes and bleeds a fighter, then stops and turns, and the stop is the window: a fighter who strikes as it halts, and not as it comes, takes it. The wing case, if the wing is broken, comes away whole.",
+      "verbs": [
+        "bit in passing",
+        "tore at",
+        "nipped"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "well-bat",
+      "name": "Well Bat",
+      "plural": "Well Bats",
+      "floor": 69,
+      "zones": [
+        "receiving-hall"
+      ],
+      "level": 81,
+      "role": "ambusher",
+      "body": "bat",
+      "bulk": 45,
+      "attributes": {
+        "might": 8,
+        "agility": 18,
+        "endurance": 8,
+        "perception": 16,
+        "will": 9,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "well-bat-fangs",
+          "name": "fangs",
+          "type": "gallery-bat-fangs",
+          "power": 5,
+          "channel": "pierce",
+          "accuracy": 4,
+          "penetration": 80
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 0,
+        "pierce": 0,
+        "blunt": 0,
+        "fire": 0
+      },
+      "moves": [
+        "well-bat-shaft-shriek",
+        "well-bat-lamp-drop"
+      ],
+      "behavior": {
+        "doctrine": "lurk",
+        "boldness": 650,
+        "retreat_below": 0,
+        "focus": "nearest",
+        "notes": "Hangs down the shaft by its feet and shrieks at whoever stands at the top; it does not leave the tower."
+      },
+      "group_min": 1,
+      "group_max": 3,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "left-wing",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "well-bat-wing-skin",
+          "chance": 600,
+          "quantity": 1
+        }
+      ],
+      "col_min": 309000,
+      "col_max": 312000,
+      "world": {
+        "hp": 3888,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A bat of the date gardens, come down the stair to hang by its feet in the shaft of the Well Gallery. Its cousin on the floor above skims a channel at the shin of a wader, and a shaft has no wader, only the lamp-bearer at the top of it.",
+      "tell": "It hangs still until its throat swells, and then the shriek comes up the shaft and shakes whoever is at the top. The stones it drops are the date stones on the true treads of the stair above the ladder.",
+      "verbs": [
+        "shrieked at",
+        "dropped on",
+        "bit"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "well-wasp",
+      "name": "Well Wasp",
+      "plural": "Well Wasps",
+      "floor": 69,
+      "zones": [
+        "receiving-hall"
+      ],
+      "level": 80,
+      "role": "ambusher",
+      "body": "insect",
+      "bulk": 35,
+      "attributes": {
+        "might": 6,
+        "agility": 16,
+        "endurance": 7,
+        "perception": 15,
+        "will": 7,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "well-wasp-sting",
+          "name": "sting",
+          "type": "hornet-sting",
+          "power": 5,
+          "channel": "pierce",
+          "accuracy": 6,
+          "penetration": 90
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 0,
+        "pierce": 0,
+        "blunt": 0,
+        "fire": 0
+      },
+      "moves": [
+        "well-wasp-hand-sting",
+        "well-wasp-frond-rasp"
+      ],
+      "behavior": {
+        "doctrine": "lurk",
+        "boldness": 700,
+        "retreat_below": 0,
+        "focus": "nearest",
+        "notes": "A few hornets from a nest-hole in the shaft wall, and nothing out of the shaft; they sting the hands of whoever is on the ladder or the rope."
+      },
+      "group_min": 2,
+      "group_max": 4,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "left-wing",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "well-wasp-wing",
+          "chance": 600,
+          "quantity": 1
+        }
+      ],
+      "col_min": 308500,
+      "col_max": 311500,
+      "world": {
+        "hp": 3840,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A hornet of the date walls, with a nest of chewed frond in a hole in the wall of the well shaft; it came down the stair from the floor above and nested where the cool damp is. The wasps of the floor above sting the whole wall, and these have a hole and a ladder.",
+      "tell": "A nest of chewed frond in a hole at the bend of the shaft is theirs. They go for the hands of a fighter on the ladder or the rope, and he lets go; a fighter on the stone stair is not their business, and they do not leave the shaft.",
+      "verbs": [
+        "stung the hand of",
+        "jabbed",
+        "stung"
+      ]
+    },
+    {
+      "card": "armor",
+      "id": "ribbed-worm-hide-coat",
+      "name": "Ribbed Worm-Hide Coat",
+      "floor": 69,
+      "rarity": "rare",
+      "slot": "torso",
+      "class": "hide",
+      "protection": {
+        "slash": 9,
+        "pierce": 9,
+        "blunt": 10,
+        "fire": 1
+      },
+      "coverage": 840,
+      "encumbrance": 7,
+      "durability": 420,
+      "buy_price": null,
+      "sell_price": 245700,
+      "sources": [
+        {
+          "how": "boss-reward",
+          "from": "the-dune-worm"
+        }
+      ],
+      "flavor": "A coat of camel hide hardened in brine and ribbed down the back and breast with strips of the Dune Worm's ridged skin, each ridge laid across the last, so that a blow meets a ridge and slides off it as sand slides off the face of a dune; the shoulders are bound with cord from the Stage's herd."
+    },
+    {
+      "card": "boss",
+      "id": "the-dune-worm",
+      "title": "The Dune Worm",
+      "floor": 69,
+      "room": "long-dune",
+      "creature": {
+        "id": "the-dune-worm",
+        "name": "The Dune Worm",
+        "plural": "Dune Worms",
+        "floor": 69,
+        "zones": [
+          "long-dune"
+        ],
+        "level": 80,
+        "role": "field-boss",
+        "body": "burrower",
+        "bulk": 5400,
+        "attributes": {
+          "might": 20,
+          "agility": 6,
+          "endurance": 19,
+          "perception": 14,
+          "will": 15,
+          "experience": 20
+        },
+        "natural_weapons": [
+          {
+            "id": "the-dune-worm-collar",
+            "name": "collar",
+            "type": "slam",
+            "power": 9,
+            "channel": "blunt",
+            "accuracy": 0,
+            "penetration": 220
+          }
+        ],
+        "wears": [],
+        "hide": {
+          "slash": 5,
+          "pierce": 5,
+          "blunt": 7,
+          "fire": 1
+        },
+        "moves": [
+          "the-dune-worm-collar-heave",
+          "the-dune-worm-face-turn",
+          "the-dune-worm-foot-rise",
+          "the-dune-worm-fallen-take",
+          "the-dune-worm-slope-only-turn"
+        ],
+        "behavior": {
+          "doctrine": "lurk",
+          "boldness": 800,
+          "retreat_below": 0,
+          "focus": "threat",
+          "notes": "Lies under the Head across the mouth of the gorge, turns the whole face once, and when it is hurt comes up at the foot among those the slide has brought down; it does not leave the dune."
+        },
+        "group_min": 1,
+        "group_max": 1,
+        "resists": [],
+        "weak_to": [],
+        "breakable": [
+          {
+            "part": "back",
+            "drop": "the-dune-worm-s-collar",
+            "disables": []
+          }
+        ],
+        "drops": [],
+        "col_min": 0,
+        "col_max": 0,
+        "world": {
+          "hp": 13440,
+          "attack": 0,
+          "defense": 0
+        },
+        "lore": "A worm as long as the dune itself, lying under the Head where the dune lies across the mouth of the gorge, so that the first stair of the Treasury begins at its foot and the dune is the door. The note of the sliding sand is its voice, and the sand running down its collar is what draws the face together.",
+        "tell": "The note climbs for a long count and then stops, and the face goes in the silence: a fighter on the slope or the crest goes down with it to the gorge floor, and the worm comes up at the foot and takes what the slide has brought. The crest is not firm. Break the collar and it has nothing to draw the face together with, and the collar comes away whole.",
+        "verbs": [
+          "carried to the gorge floor",
+          "came up under",
+          "heaved"
+        ]
+      },
+      "phases": [
+        {
+          "below": 1000,
+          "pattern": "The Turn",
+          "moves": [
+            "the-dune-worm-collar-heave",
+            "the-dune-worm-face-turn"
+          ],
+          "adds": null,
+          "status": null,
+          "behavior": "Lies under the Head with the gorge behind it and turns once, so that the face of the dune goes from the crest to the gorge floor and carries the party with it, between the heaves of its collar."
+        },
+        {
+          "below": 450,
+          "pattern": "The Foot",
+          "moves": [
+            "the-dune-worm-foot-rise",
+            "the-dune-worm-fallen-take"
+          ],
+          "adds": {
+            "monster": "slope-worm",
+            "count": 2,
+            "per_raiders": 0
+          },
+          "status": null,
+          "behavior": "Comes up at the foot of the slide and takes what the slide brought down, one fighter and then the next, while two worms of the Singing Slope come up beside it."
+        }
+      ],
+      "rumor": {
+        "phase": 1,
+        "believed": "The Crest Holds",
+        "moves": [
+          "the-dune-worm-slope-only-turn"
+        ]
+      },
+      "reward": "ribbed-worm-hide-coat",
+      "recommended_party": 8,
+      "recommended_level": 81
+    },
+    {
+      "card": "boss",
+      "id": "the-caravan-warden",
+      "title": "The Caravan-Warden",
+      "floor": 69,
+      "room": "counting-court",
+      "creature": {
+        "id": "the-caravan-warden",
+        "name": "The Caravan-Warden",
+        "plural": "Caravan-Wardens",
+        "floor": 69,
+        "zones": [
+          "counting-court"
+        ],
+        "level": 81,
+        "role": "field-boss",
+        "body": "statue",
+        "bulk": 12500,
+        "attributes": {
+          "might": 20,
+          "agility": 10,
+          "endurance": 20,
+          "perception": 14,
+          "will": 18,
+          "experience": 20
+        },
+        "natural_weapons": [
+          {
+            "id": "the-caravan-warden-staff",
+            "name": "staff",
+            "type": "slam",
+            "power": 9,
+            "channel": "blunt",
+            "accuracy": 0,
+            "penetration": 230
+          }
+        ],
+        "wears": [],
+        "hide": {
+          "slash": 8,
+          "pierce": 8,
+          "blunt": 5,
+          "fire": 2
+        },
+        "moves": [
+          "the-caravan-warden-edge-sweep",
+          "the-caravan-warden-bell-count",
+          "the-caravan-warden-staff-plant",
+          "the-caravan-warden-sand-tide",
+          "the-caravan-warden-slab-stamp",
+          "the-caravan-warden-gate-stride",
+          "the-caravan-warden-court-sweep",
+          "the-caravan-warden-bell-at-the-belt",
+          "the-caravan-warden-slab-held-plant"
+        ],
+        "behavior": {
+          "doctrine": "bold",
+          "boldness": 850,
+          "retreat_below": 0,
+          "focus": "threat",
+          "notes": "Stands on the slab of firm stone in the drifted court and fights in three: the bell and the staff along the slab's edge, the staff planted while the sand rises, and a walk off the slab across the court."
+        },
+        "group_min": 1,
+        "group_max": 1,
+        "resists": [],
+        "weak_to": [],
+        "breakable": [
+          {
+            "part": "right-arm",
+            "drop": "the-caravan-warden-s-staff",
+            "disables": []
+          }
+        ],
+        "drops": [],
+        "col_min": 0,
+        "col_max": 0,
+        "world": {
+          "hp": 34992,
+          "attack": 0,
+          "defense": 0
+        },
+        "lore": "A sandstone figure that steps out of the upper front at the head of the Treasury's rock-cut stair, taller than the door he stood in, with the staff of his office in one hand and a bell on a cord at his belt. The Counting Court before him is drift sand, ankle-deep, and in the middle of it lies the one slab of firm stone he stood on to count the caravans in.",
+        "tell": "The bell rings once for each fighter he reaches. When the staff is planted the sand rises round the slab like a tide, and when he leaves the front altogether and walks out across the court the raid is bogged and he is not. The slab is his, and standing on it does not keep the raid from the blow. The staff comes away whole if the arm is broken.",
+        "verbs": [
+          "swept along the slab edge",
+          "planted the staff on",
+          "strode over"
+        ]
+      },
+      "phases": [
+        {
+          "below": 1000,
+          "pattern": "Count",
+          "moves": [
+            "the-caravan-warden-edge-sweep",
+            "the-caravan-warden-bell-count"
+          ],
+          "adds": {
+            "monster": "well-bat",
+            "count": 2,
+            "per_raiders": 0
+          },
+          "status": null,
+          "behavior": "Stands on the slab with the bell and the staff along its edge, ringing once for each fighter he reaches, while the bell wakes two bats from the dark of the roof over the court."
+        },
+        {
+          "below": 650,
+          "pattern": "Halt",
+          "moves": [
+            "the-caravan-warden-staff-plant",
+            "the-caravan-warden-sand-tide",
+            "the-caravan-warden-slab-stamp"
+          ],
+          "adds": null,
+          "status": null,
+          "behavior": "Plants the staff on the slab and the sand rises round it like a tide, the blow coming down on whoever stands on the stone."
+        },
+        {
+          "below": 300,
+          "pattern": "Gate",
+          "moves": [
+            "the-caravan-warden-gate-stride",
+            "the-caravan-warden-court-sweep",
+            "the-caravan-warden-bell-at-the-belt"
+          ],
+          "adds": null,
+          "status": null,
+          "behavior": "Leaves the front altogether and walks out across the court on the drift, bogging the raid and not himself."
+        }
+      ],
+      "rumor": {
+        "phase": 2,
+        "believed": "The Firm Ground",
+        "moves": [
+          "the-caravan-warden-slab-held-plant"
+        ]
+      },
+      "reward": "bell-cord-mace",
+      "recommended_party": 20,
+      "recommended_level": 81
+    },
+    {
+      "card": "move",
+      "id": "relief-guardian-front-spear",
+      "name": "front spear",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 2800,
+      "accuracy": 2,
+      "startup": 26,
+      "active": 3,
+      "recovery": 40,
+      "stamina": 16,
+      "cooldown": 320,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "relief-guardian-pale-dust-on-the-step",
+          "looks_like": "a hand of fresh pale dust on the step below the figure",
+          "specificity": 1
+        },
+        {
+          "at": 14,
+          "cue": "relief-guardian-spear-drawn-back-level",
+          "looks_like": "the spear drawn back level out of the stone",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "speared",
+        "drove the spear into",
+        "thrust through"
+      ],
+      "description": "The haft is drawn back level and the spear goes straight out of the stone at whoever stands before the door."
+    },
+    {
+      "card": "move",
+      "id": "relief-guardian-shield-rim",
+      "name": "shield rim",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1500,
+      "accuracy": 2,
+      "startup": 12,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 10,
+      "cooldown": 160,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 80,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "relief-guardian-round-shield-lifting",
+          "looks_like": "the round shield lifting from the chest",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "struck with the rim",
+        "shoved with the shield",
+        "rapped"
+      ],
+      "description": "The round shield comes up off the chest and the rim of it is driven into the fighter who is closest, hard enough to turn his feet."
+    },
+    {
+      "card": "move",
+      "id": "weigher-pans-level",
+      "name": "pans level",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 3400,
+      "accuracy": 0,
+      "startup": 36,
+      "active": 3,
+      "recovery": 44,
+      "stamina": 18,
+      "cooldown": 400,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "weigher-sand-trickling-into-the-pans",
+          "looks_like": "red sand trickling into the two pans",
+          "specificity": 1
+        },
+        {
+          "at": 22,
+          "cue": "weigher-beams-coming-level",
+          "looks_like": "the two beams swinging toward level",
+          "specificity": 2
+        },
+        {
+          "at": 32,
+          "cue": "weigher-click-of-stone",
+          "looks_like": "a click of stone as the beams come level",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "brought the pans down on",
+        "dropped the weighed sum on",
+        "struck with the whole beam"
+      ],
+      "description": "The beams come level with a click and both pans are brought down together on one fighter, the full weight of both pans."
+    },
+    {
+      "card": "move",
+      "id": "weigher-beam-swing",
+      "name": "beam swing",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1450,
+      "accuracy": 0,
+      "startup": 12,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 10,
+      "cooldown": 140,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "weigher-beam-lifting-in-one-hand",
+          "looks_like": "a beam lifting in one hand",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "swung the beam into",
+        "caught with the pan",
+        "struck"
+      ],
+      "description": "One beam is lifted and swung flat from the hand with its pan trailing, and the sand in the pan comes after it in a red spray."
+    },
+    {
+      "card": "move",
+      "id": "yellow-scorpion-first-sting",
+      "name": "first sting",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 2600,
+      "accuracy": 6,
+      "startup": 10,
+      "active": 2,
+      "recovery": 36,
+      "stamina": 14,
+      "cooldown": 400,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "poisoned",
+          "ticks": 240,
+          "on_self": false,
+          "chance": 1000
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "yellow-scorpion-tail-flat-over-its-back",
+          "looks_like": "the tail laid flat over the back",
+          "specificity": 2
+        },
+        {
+          "at": 5,
+          "cue": "yellow-scorpion-tail-point-dropping",
+          "looks_like": "the point of the tail dropping onto the fighter",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "stung",
+        "drove its sting into",
+        "pricked"
+      ],
+      "description": "The tail comes down flat over the back and the sting goes in before the fighter has set his feet, quick and deep, with the venom behind it."
+    },
+    {
+      "card": "move",
+      "id": "yellow-scorpion-straw-claw-pinch",
+      "name": "straw claw pinch",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 2400,
+      "accuracy": 0,
+      "startup": 18,
+      "active": 2,
+      "recovery": 30,
+      "stamina": 12,
+      "cooldown": 200,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "yellow-scorpion-claws-opening-wide",
+          "looks_like": "both thin claws opening wide",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "pinched",
+        "nipped",
+        "closed its claw on"
+      ],
+      "description": "Both weak claws close on the fighter's arm like a pair of tongs, a nip and nothing more, while the tail goes over to take its aim."
+    },
+    {
+      "card": "move",
+      "id": "rock-centipede-throat-run",
+      "name": "throat run",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 2700,
+      "accuracy": 4,
+      "startup": 26,
+      "active": 3,
+      "recovery": 40,
+      "stamina": 16,
+      "cooldown": 320,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 200,
+          "on_self": false,
+          "chance": 900
+        },
+        {
+          "effect": "drain",
+          "gauge": "stamina",
+          "amount": 14
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "rock-centipede-dry-rattle-on-the-roof",
+          "looks_like": "a dry rattle of legs on the roof overhead",
+          "specificity": 1
+        },
+        {
+          "at": 14,
+          "cue": "rock-centipede-legs-gathering-to-drop",
+          "looks_like": "the long body gathering its legs to drop",
+          "specificity": 2
+        },
+        {
+          "at": 22,
+          "cue": "rock-centipede-body-on-the-shoulders",
+          "looks_like": "the banded body landing across a fighter's shoulders",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "bit at the throat of",
+        "ran up and bit",
+        "fastened on"
+      ],
+      "description": "It drops across a fighter's shoulders, runs up his body in a count and bites at the throat, and holds on while it works, so that the fighter has little breath to strike with."
+    },
+    {
+      "card": "move",
+      "id": "rock-centipede-roof-drop",
+      "name": "roof drop",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1500,
+      "accuracy": 4,
+      "startup": 12,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 10,
+      "cooldown": 160,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "rock-centipede-dry-rattle-on-the-roof",
+          "looks_like": "a dry rattle of legs on the roof overhead",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "dropped on",
+        "fell across",
+        "raked with its legs"
+      ],
+      "description": "The centipede lets go of the roof by the hind legs and falls the length of its body on the nearest fighter, biting as it lands."
+    },
+    {
+      "card": "move",
+      "id": "front-agama-throat-flush",
+      "name": "throat flush",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1300,
+      "accuracy": 4,
+      "startup": 12,
+      "active": 2,
+      "recovery": 22,
+      "stamina": 10,
+      "cooldown": 160,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 120,
+          "on_self": false,
+          "chance": 900
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "front-agama-head-bobbing-on-the-ledge",
+          "looks_like": "a blue head bobbing on the ledge of a carved front",
+          "specificity": 1
+        },
+        {
+          "at": 8,
+          "cue": "front-agama-throat-flushing-red",
+          "looks_like": "the throat flushing red from the chin down",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "drew",
+        "flushed at",
+        "lured"
+      ],
+      "description": "The blue head bobs and the throat flushes red, and the fighter who looks at the colour finds his feet going after it along the ledge, and stumbles on the lip of the ledge."
+    },
+    {
+      "card": "move",
+      "id": "front-agama-ledge-snap",
+      "name": "ledge snap",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 2400,
+      "accuracy": 4,
+      "startup": 20,
+      "active": 2,
+      "recovery": 34,
+      "stamina": 12,
+      "cooldown": 260,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 160,
+          "on_self": false,
+          "chance": 400
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "front-agama-forelegs-braced-on-the-ledge",
+          "looks_like": "the forelegs braced on the lip of the ledge",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "snapped at",
+        "bit",
+        "nipped"
+      ],
+      "description": "Cornered on its ledge it throws itself at the nearest hand with its small even teeth, bites and is gone again before the blow comes back."
+    },
+    {
+      "card": "move",
+      "id": "plug-lizard-tail-club",
+      "name": "tail club",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 2800,
+      "accuracy": 2,
+      "startup": 26,
+      "active": 3,
+      "recovery": 40,
+      "stamina": 16,
+      "cooldown": 320,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 160,
+          "on_self": false,
+          "chance": 700
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "plug-lizard-tail-turning-in-the-crack",
+          "looks_like": "the dark plug of a tail turning in its crack",
+          "specificity": 1
+        },
+        {
+          "at": 14,
+          "cue": "plug-lizard-spines-lifting-on-the-tail",
+          "looks_like": "the spines standing up along the tail",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "clubbed",
+        "struck with its tail",
+        "laid the horn on"
+      ],
+      "description": "The tail comes out of the crack like a mace of horn, the spines standing, and is brought down on the fighter in front of the crack."
+    },
+    {
+      "card": "move",
+      "id": "plug-lizard-spine-fan",
+      "name": "spine fan",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "pierce",
+      "damage": 1200,
+      "accuracy": 2,
+      "startup": 18,
+      "active": 3,
+      "recovery": 30,
+      "stamina": 12,
+      "cooldown": 260,
+      "aimable": false,
+      "area": true,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 120,
+          "on_self": false,
+          "chance": 400
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "plug-lizard-tail-turning-in-the-crack",
+          "looks_like": "the dark plug of a tail turning in its crack",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": "plug-lizard-tail-club",
+      "verbs": [
+        "raked with its spines",
+        "swept",
+        "fanned its spines over"
+      ],
+      "description": "The tail is swept sideways out of the crack with every spine on it standing, and takes everyone in front of the crack alike."
+    },
+    {
+      "card": "move",
+      "id": "slope-worm-face-slide",
+      "name": "face slide",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "blunt",
+      "damage": 1400,
+      "accuracy": 2,
+      "startup": 30,
+      "active": 3,
+      "recovery": 44,
+      "stamina": 16,
+      "cooldown": 400,
+      "aimable": false,
+      "area": true,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "downed",
+          "ticks": 120,
+          "on_self": false,
+          "chance": 1000
+        },
+        {
+          "effect": "apply-status",
+          "status": "dazed",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 800
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "slope-worm-note-climbing-on-the-face",
+          "looks_like": "the note of the sand climbing on the far face",
+          "specificity": 1
+        },
+        {
+          "at": 18,
+          "cue": "slope-worm-note-still-climbing",
+          "looks_like": "the note still climbing, and thinner",
+          "specificity": 2
+        },
+        {
+          "at": 28,
+          "cue": "slope-worm-note-stopped",
+          "looks_like": "the note stopped, and the face quiet",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "carried down the face",
+        "slid onto",
+        "rolled to the foot"
+      ],
+      "description": "The whole face goes at once on a boom that stuns, and every fighter on it is carried to the foot with the sand."
+    },
+    {
+      "card": "move",
+      "id": "slope-worm-foot-take",
+      "name": "foot take",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 2800,
+      "accuracy": 2,
+      "startup": 24,
+      "active": 3,
+      "recovery": 40,
+      "stamina": 16,
+      "cooldown": 320,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 200,
+          "on_self": false,
+          "chance": 900
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "slope-worm-sand-heaving-at-the-foot",
+          "looks_like": "the sand heaving in a ring at the foot of the slope",
+          "specificity": 2
+        },
+        {
+          "at": 16,
+          "cue": "slope-worm-ring-of-teeth-showing",
+          "looks_like": "a ring of pale teeth showing in the heave",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "took at the foot",
+        "closed on",
+        "dragged under"
+      ],
+      "description": "The ring of the mouth opens at the foot of the slope under whoever the slide has left there, and shuts on him."
+    },
+    {
+      "card": "move",
+      "id": "tiger-beetle-pass-bite",
+      "name": "pass bite",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 2600,
+      "accuracy": 4,
+      "startup": 14,
+      "active": 2,
+      "recovery": 36,
+      "stamina": 14,
+      "cooldown": 300,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 200,
+          "on_self": false,
+          "chance": 800
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "tiger-beetle-red-streak-along-the-road",
+          "looks_like": "a red streak coming along the pavement",
+          "specificity": 2
+        },
+        {
+          "at": 6,
+          "cue": "tiger-beetle-mandibles-opening",
+          "looks_like": "the red mandibles opening wide",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "bit in passing",
+        "ran through and bit",
+        "tore at"
+      ],
+      "description": "It sprints through the line with its jaws open and bites whoever it passes, and does not stop for the bite."
+    },
+    {
+      "card": "move",
+      "id": "tiger-beetle-stop-nip",
+      "name": "stop nip",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1400,
+      "accuracy": 4,
+      "startup": 10,
+      "active": 2,
+      "recovery": 28,
+      "stamina": 8,
+      "cooldown": 160,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "tiger-beetle-halting-to-look-back",
+          "looks_like": "the beetle halting short and turning its head to look back",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "nipped",
+        "snapped at",
+        "bit"
+      ],
+      "description": "It halts, blind at speed, and turns to find what it ran past, and nips at the first thing it feels in front of its jaws."
+    },
+    {
+      "card": "move",
+      "id": "well-bat-shaft-shriek",
+      "name": "shaft shriek",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1300,
+      "accuracy": 4,
+      "startup": 12,
+      "active": 2,
+      "recovery": 22,
+      "stamina": 10,
+      "cooldown": 160,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "shaken",
+          "ticks": 160,
+          "on_self": false,
+          "chance": 900
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "well-bat-hanging-by-its-feet-in-the-shaft",
+          "looks_like": "a bat hanging by its feet in the dark of the shaft",
+          "specificity": 1
+        },
+        {
+          "at": 8,
+          "cue": "well-bat-throat-swelling",
+          "looks_like": "the small throat swelling under the chin",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "shrieked at",
+        "shook",
+        "cried down on"
+      ],
+      "description": "The shriek goes down the shaft and comes back off the curb of it, and the fighter at the top is shaken by his own head."
+    },
+    {
+      "card": "move",
+      "id": "well-bat-lamp-drop",
+      "name": "lamp drop",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 2500,
+      "accuracy": 4,
+      "startup": 22,
+      "active": 3,
+      "recovery": 36,
+      "stamina": 14,
+      "cooldown": 300,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 160,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "well-bat-hanging-by-its-feet-in-the-shaft",
+          "looks_like": "a bat hanging by its feet in the dark of the shaft",
+          "specificity": 1
+        },
+        {
+          "at": 14,
+          "cue": "well-bat-wings-closing-to-fall",
+          "looks_like": "the wings closing close against the body to fall",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "dropped on",
+        "fell on",
+        "bit"
+      ],
+      "description": "It lets go of the shaft wall and falls upon the lamp-bearer at the top, biting on the way down."
+    },
+    {
+      "card": "move",
+      "id": "well-wasp-hand-sting",
+      "name": "hand sting",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 2400,
+      "accuracy": 6,
+      "startup": 18,
+      "active": 2,
+      "recovery": 34,
+      "stamina": 12,
+      "cooldown": 260,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "downed",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 800
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "well-wasp-amber-wings-in-the-shaft-mouth",
+          "looks_like": "amber wings flickering at the mouth of the nest-hole",
+          "specificity": 1
+        },
+        {
+          "at": 10,
+          "cue": "well-wasp-sting-dropping-toward-the-hand",
+          "looks_like": "the sting dropping toward a hand on the rope",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "stung the hand of",
+        "stung",
+        "drove its sting into"
+      ],
+      "description": "A hornet comes out of the hole at the bend of the shaft and drives its sting into the hand on the ladder, and the hand lets go."
+    },
+    {
+      "card": "move",
+      "id": "well-wasp-frond-rasp",
+      "name": "frond rasp",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1300,
+      "accuracy": 6,
+      "startup": 10,
+      "active": 2,
+      "recovery": 20,
+      "stamina": 8,
+      "cooldown": 140,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "poisoned",
+          "ticks": 120,
+          "on_self": false,
+          "chance": 400
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "well-wasp-amber-wings-in-the-shaft-mouth",
+          "looks_like": "amber wings flickering at the mouth of the nest-hole",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "rasped at",
+        "stung",
+        "jabbed"
+      ],
+      "description": "A few hornets cross the shaft at the fighter's face with their stings out, rasping the air of the shaft and jabbing at what is nearest."
+    },
+    {
+      "card": "move",
+      "id": "the-dune-worm-collar-heave",
+      "name": "collar heave",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 2600,
+      "accuracy": 0,
+      "startup": 26,
+      "active": 3,
+      "recovery": 40,
+      "stamina": 16,
+      "cooldown": 320,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "dune-worm-sand-running-down-the-collar",
+          "looks_like": "sand running down a ridged collar in a thin stream",
+          "specificity": 2
+        },
+        {
+          "at": 16,
+          "cue": "dune-worm-collar-rearing-clear-of-the-sand",
+          "looks_like": "the collar rearing clear of the sand",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "heaved",
+        "drove the collar into",
+        "struck with the collar"
+      ],
+      "description": "The collar rears clear of the drift and comes down in one piece on whoever is nearest the Head, with all the weight of the dune behind it."
+    },
+    {
+      "card": "move",
+      "id": "the-dune-worm-face-turn",
+      "name": "face turn",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "blunt",
+      "damage": 1500,
+      "accuracy": 0,
+      "startup": 36,
+      "active": 3,
+      "recovery": 44,
+      "stamina": 18,
+      "cooldown": 400,
+      "aimable": false,
+      "area": true,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "downed",
+          "ticks": 140,
+          "on_self": false,
+          "chance": 1000
+        },
+        {
+          "effect": "apply-status",
+          "status": "dazed",
+          "ticks": 120,
+          "on_self": false,
+          "chance": 900
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "dune-worm-note-climbing-for-a-long-count",
+          "looks_like": "the note of the sand climbing for a long count",
+          "specificity": 1
+        },
+        {
+          "at": 20,
+          "cue": "dune-worm-note-higher-and-thinner",
+          "looks_like": "the note higher and thinner still",
+          "specificity": 2
+        },
+        {
+          "at": 32,
+          "cue": "dune-worm-note-stops",
+          "looks_like": "the note stopping, and the whole face quiet",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "carried to the gorge floor",
+        "slid down onto",
+        "buried"
+      ],
+      "description": "The worm turns once and the whole face goes from the crest to the gorge floor on the stopped note, and everyone on it goes with it, downed and stunned by the boom."
+    },
+    {
+      "card": "move",
+      "id": "the-dune-worm-foot-rise",
+      "name": "foot rise",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 3200,
+      "accuracy": 0,
+      "startup": 30,
+      "active": 3,
+      "recovery": 44,
+      "stamina": 18,
+      "cooldown": 400,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 220,
+          "on_self": false,
+          "chance": 900
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "dune-worm-sand-heaving-at-the-foot",
+          "looks_like": "the sand heaving at the foot of the face",
+          "specificity": 1
+        },
+        {
+          "at": 18,
+          "cue": "dune-worm-sand-ringed-and-sinking",
+          "looks_like": "the heave ringed and the sand sinking in the ring",
+          "specificity": 2
+        },
+        {
+          "at": 26,
+          "cue": "dune-worm-maw-opening-at-the-foot",
+          "looks_like": "the ring of the mouth opening at the foot",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "came up under",
+        "closed on",
+        "took at the foot"
+      ],
+      "description": "It comes up at the foot of the slide with its ring of teeth open, and shuts on the fighter the slide has left lying there."
+    },
+    {
+      "card": "move",
+      "id": "the-dune-worm-fallen-take",
+      "name": "fallen take",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1700,
+      "accuracy": 0,
+      "startup": 14,
+      "active": 2,
+      "recovery": 26,
+      "stamina": 12,
+      "cooldown": 0,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 220,
+          "on_self": false,
+          "chance": 1000
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "dune-worm-collar-bowing-to-the-foot",
+          "looks_like": "the collar bowing down toward the foot of the face",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "took",
+        "dragged under",
+        "snapped up"
+      ],
+      "description": "The collar bows to the foot and the mouth takes what is lying there, one fighter and then the next, without waiting for the sand to settle."
+    },
+    {
+      "card": "move",
+      "id": "the-dune-worm-slope-only-turn",
+      "name": "slope-only turn",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "blunt",
+      "damage": 1500,
+      "accuracy": 0,
+      "startup": 36,
+      "active": 3,
+      "recovery": 44,
+      "stamina": 18,
+      "cooldown": 400,
+      "aimable": false,
+      "area": true,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "downed",
+          "ticks": 140,
+          "on_self": false,
+          "chance": 1000
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "dune-worm-note-climbing-for-a-long-count",
+          "looks_like": "the note of the sand climbing for a long count",
+          "specificity": 1
+        },
+        {
+          "at": 20,
+          "cue": "dune-worm-note-higher-and-thinner",
+          "looks_like": "the note higher and thinner still",
+          "specificity": 2
+        },
+        {
+          "at": 32,
+          "cue": "dune-worm-note-dropping-below-the-crest",
+          "looks_like": "the note dropping away below the crest",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": "the-dune-worm-face-turn",
+      "verbs": [
+        "carried down the slope",
+        "slid onto",
+        "rolled"
+      ],
+      "description": "A turn that takes the slope and leaves the crest standing: the face goes below the line of the ridge and a fighter on the crest is not moved."
+    },
+    {
+      "card": "move",
+      "id": "the-caravan-warden-edge-sweep",
+      "name": "edge sweep",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "blunt",
+      "damage": 1500,
+      "accuracy": 0,
+      "startup": 28,
+      "active": 3,
+      "recovery": 42,
+      "stamina": 16,
+      "cooldown": 400,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "dazed",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 600
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "caravan-warden-bell-swinging-on-its-cord",
+          "looks_like": "a bell swinging on its cord at the belt",
+          "specificity": 1
+        },
+        {
+          "at": 18,
+          "cue": "caravan-warden-staff-drawn-along-the-slab-edge",
+          "looks_like": "the staff drawn back along the edge of the slab",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "swept along the slab edge",
+        "rang the bell over",
+        "struck at the edge"
+      ],
+      "description": "The staff is drawn along the edge of the slab and the bell rings once for each fighter it reaches, and everyone on the edge is struck."
+    },
+    {
+      "card": "move",
+      "id": "the-caravan-warden-bell-count",
+      "name": "bell count",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1400,
+      "accuracy": 0,
+      "startup": 12,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 10,
+      "cooldown": 0,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "shaken",
+          "ticks": 140,
+          "on_self": false,
+          "chance": 800
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "caravan-warden-bell-swinging-on-its-cord",
+          "looks_like": "a bell swinging on its cord at the belt",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "rang the bell at",
+        "counted",
+        "struck with the bell"
+      ],
+      "description": "The bell at his belt is swung once on its cord at the nearest fighter, a clear note that rings in the head after it has stopped in the air."
+    },
+    {
+      "card": "move",
+      "id": "the-caravan-warden-staff-plant",
+      "name": "staff plant",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 3000,
+      "accuracy": 0,
+      "startup": 30,
+      "active": 3,
+      "recovery": 44,
+      "stamina": 18,
+      "cooldown": 400,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bogged",
+          "ticks": 160,
+          "on_self": false,
+          "chance": 900
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "caravan-warden-staff-lifting-clear",
+          "looks_like": "the staff lifting clear of the stone",
+          "specificity": 1
+        },
+        {
+          "at": 18,
+          "cue": "caravan-warden-staff-held-over-the-slab",
+          "looks_like": "the staff held upright over the slab",
+          "specificity": 2
+        },
+        {
+          "at": 28,
+          "cue": "caravan-warden-staff-point-above-the-stone",
+          "looks_like": "the point of the staff turned down over the stone",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "planted the staff on",
+        "drove the staff down on",
+        "halted"
+      ],
+      "description": "The staff is planted point-down on the slab, and the blow lands on whoever is standing there while the sand round it begins to rise."
+    },
+    {
+      "card": "move",
+      "id": "the-caravan-warden-sand-tide",
+      "name": "sand tide",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "blunt",
+      "damage": 1350,
+      "accuracy": 0,
+      "startup": 28,
+      "active": 3,
+      "recovery": 40,
+      "stamina": 16,
+      "cooldown": 360,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bogged",
+          "ticks": 200,
+          "on_self": false,
+          "chance": 1000
+        },
+        {
+          "effect": "apply-status",
+          "status": "slowed",
+          "ticks": 140,
+          "on_self": false,
+          "chance": 600
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "caravan-warden-staff-lifting-clear",
+          "looks_like": "the staff lifting clear of the stone",
+          "specificity": 1
+        },
+        {
+          "at": 20,
+          "cue": "caravan-warden-sand-lifting-at-the-slab-edge",
+          "looks_like": "the sand lifting in a ring at the edge of the slab",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "raised the sand round",
+        "bogged",
+        "drowned the feet of"
+      ],
+      "description": "The sand rises round the slab like a tide and takes the feet of everyone in the court who is not on the stone."
+    },
+    {
+      "card": "move",
+      "id": "the-caravan-warden-slab-stamp",
+      "name": "slab stamp",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1300,
+      "accuracy": 0,
+      "startup": 12,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 10,
+      "cooldown": 0,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "dazed",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "caravan-warden-heel-lifting-from-the-slab",
+          "looks_like": "a heel lifting from the face of the slab",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "stamped on",
+        "struck from the slab",
+        "shook"
+      ],
+      "description": "A stamp of the heel on the slab that shakes the stone, and the fighter who stands on it with it."
+    },
+    {
+      "card": "move",
+      "id": "the-caravan-warden-gate-stride",
+      "name": "gate stride",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 3200,
+      "accuracy": 0,
+      "startup": 32,
+      "active": 3,
+      "recovery": 44,
+      "stamina": 18,
+      "cooldown": 400,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bogged",
+          "ticks": 200,
+          "on_self": false,
+          "chance": 1000
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "caravan-warden-figure-turning-from-the-front",
+          "looks_like": "the figure turning from the upper front",
+          "specificity": 1
+        },
+        {
+          "at": 16,
+          "cue": "caravan-warden-first-step-off-the-slab",
+          "looks_like": "the first step taken off the slab onto the drift",
+          "specificity": 2
+        },
+        {
+          "at": 28,
+          "cue": "caravan-warden-bell-and-staff-swinging-wide",
+          "looks_like": "the bell and the staff swinging wide together",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "strode over",
+        "walked down on",
+        "trod"
+      ],
+      "description": "He leaves the slab and walks out across the court, and the drift takes the raid to the knee at each of his steps and takes him not at all."
+    },
+    {
+      "card": "move",
+      "id": "the-caravan-warden-court-sweep",
+      "name": "court sweep",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "blunt",
+      "damage": 1400,
+      "accuracy": 0,
+      "startup": 28,
+      "active": 3,
+      "recovery": 40,
+      "stamina": 16,
+      "cooldown": 360,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bogged",
+          "ticks": 160,
+          "on_self": false,
+          "chance": 800
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "caravan-warden-figure-turning-from-the-front",
+          "looks_like": "the figure turning from the upper front",
+          "specificity": 1
+        },
+        {
+          "at": 18,
+          "cue": "caravan-warden-staff-trailing-through-the-drift",
+          "looks_like": "the staff trailing through the drift behind him",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "swept the court",
+        "raked",
+        "cleared"
+      ],
+      "description": "The staff is swept low across the drift of the court and carries the sand and everyone standing in it."
+    },
+    {
+      "card": "move",
+      "id": "the-caravan-warden-bell-at-the-belt",
+      "name": "bell at the belt",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1300,
+      "accuracy": 0,
+      "startup": 12,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 10,
+      "cooldown": 0,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "shaken",
+          "ticks": 160,
+          "on_self": false,
+          "chance": 800
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "caravan-warden-bell-swinging-on-its-cord",
+          "looks_like": "a bell swinging on its cord at the belt",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "rang the bell at",
+        "counted",
+        "struck with the bell"
+      ],
+      "description": "The bell comes up on its cord and is rung into the face of the nearest fighter as he floundered in the drift."
+    },
+    {
+      "card": "move",
+      "id": "the-caravan-warden-slab-held-plant",
+      "name": "slab-held plant",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 3000,
+      "accuracy": 0,
+      "startup": 30,
+      "active": 3,
+      "recovery": 44,
+      "stamina": 18,
+      "cooldown": 400,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bogged",
+          "ticks": 160,
+          "on_self": false,
+          "chance": 900
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "caravan-warden-staff-lifting-clear",
+          "looks_like": "the staff lifting clear of the stone",
+          "specificity": 1
+        },
+        {
+          "at": 18,
+          "cue": "caravan-warden-staff-held-over-the-slab",
+          "looks_like": "the staff held upright over the slab",
+          "specificity": 2
+        },
+        {
+          "at": 28,
+          "cue": "caravan-warden-staff-point-beside-the-slab",
+          "looks_like": "the point of the staff turned down beside the slab",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": "the-caravan-warden-staff-plant",
+      "verbs": [
+        "planted the staff beside",
+        "halted",
+        "drove the staff down by"
+      ],
+      "description": "A plant that comes down beside the slab and spares it: the sand rises round the stone and the raid on it stands in the one place the blow does not fall."
+    }
+  ]
+}

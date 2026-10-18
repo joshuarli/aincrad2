@@ -1,0 +1,90 @@
+// Imported from content cards.
+// Front Agama. A blue-headed lizard that bobs on the ledge of a carved front and flushes red along the throat. Its work is to be chased: it draws a fighter after it along the ledge and flees, and meanwhile the line behind him is open.
+
+world {
+    monster "Front Agama" {
+        level 80
+        col-min 309500
+        col-max 313500
+        drop "Agama Skin" chance=600 quantity=1
+    }
+}
+
+battle {
+    cue "front-agama-head-bobbing-on-the-ledge"
+    cue "front-agama-throat-flushing-red"
+    cue "front-agama-forelegs-braced-on-the-ledge"
+
+    // The blue head bobs and the throat flushes red, and the fighter who looks at the colour finds his feet going after it along the ledge, and stumbles on the lip of the ledge.
+    ability "front-agama-throat-flush" tags="melee skill pointed natural" {
+        intent "damage" "single"
+        phases startup=12 resolve=2 recovery=22
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=1300 accuracy=4 channel="pierce" {
+            on-hit {
+                effect "apply-status" "off-balance" ticks=108
+            }
+        }
+        telegraph at=0 cue="front-agama-head-bobbing-on-the-ledge" specificity=1
+        telegraph at=8 cue="front-agama-throat-flushing-red" specificity=3
+        interrupt by="stagger"
+        cooldown 160
+    }
+
+    // Cornered on its ledge it throws itself at the nearest hand with its small even teeth, bites and is gone again before the blow comes back.
+    ability "front-agama-ledge-snap" tags="melee heavy pointed natural" {
+        intent "damage" "single"
+        phases startup=20 resolve=2 recovery=34
+        cost stamina=12
+        selector "enemy"
+        effect "damage" scale=2400 accuracy=4 channel="pierce" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=64
+            }
+        }
+        telegraph at=0 cue="front-agama-forelegs-braced-on-the-ledge" specificity=2
+        interrupt by="stagger"
+        cooldown 260
+    }
+
+    equipment "front-agama-jaws" slot="jaws" natural=#true {
+        weapon family="basking-jaws" power=4 channel="pierce" penetration=80 hands=0
+        modifier stat="accuracy" kind="flat" amount=-46
+        grants "front-agama-throat-flush"
+        grants "front-agama-ledge-snap"
+    }
+
+    equipment "front-agama-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 1
+            protection "pierce" 1
+        }
+    }
+
+    // The head bobs, and then the throat flushes red from the chin down: a fighter who follows the colour is drawn off balance along the ledge and leaves the line open to whatever waits in the roof. Let it go. If it must be struck, strike it where it has stopped and not while it runs. The crest, if the head is broken, comes away whole.
+    species "front-agama" body="lizard" doctrine="harry" bulk=60 tags="lizard skirmisher" mirrors-monster="Front Agama" {
+        attribute "might" 7
+        attribute "agility" 17
+        attribute "endurance" 8
+        attribute "perception" 16
+        attribute "experience" 20
+        attribute "will" 9
+        gauges "blood" "stamina" "shock" "poise"
+        natural "front-agama-jaws"
+        natural "front-agama-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "front-agama-head-bobbing-on-the-ledge" "a blue head bobbing on the ledge of a carved front"
+    term "cue" "front-agama-throat-flushing-red" "the throat flushing red from the chin down"
+    term "cue" "front-agama-forelegs-braced-on-the-ledge" "the forelegs braced on the lip of the ledge"
+    term "ability" "front-agama-throat-flush" "throat flush"
+    term "ability" "front-agama-ledge-snap" "ledge snap"
+    term "equipment" "front-agama-jaws" "jaws"
+    term "species" "front-agama" "front agama" plural="front agamas"
+}

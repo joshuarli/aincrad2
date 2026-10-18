@@ -1,0 +1,201 @@
+pack "world"
+
+floor-life "69" {
+    weather "clear" 390
+    weather "wind" 260
+    weather "heat" 210
+    weather "overcast" 140
+    weather-note "The sun lies along the floor from the open rim and does not climb, so the foot of the wall is hot in the long light and the sand beyond it is cold within an hour of its going; the wind sits in the west for days together and lifts a red veil off the Fronts that leans out over the rim, and the Long Dune sings on warm still afternoons and in the hour after dark. No rain falls on the floor: what wets it comes down the conduit from the floor above, in the wet half of the year in full and in the dry half thin."
+    scarce "wood"
+    tempering-key "The Dune Worm's Collar"
+    tempering-key "The Caravan-Warden's Staff"
+    tempering-key "Weigher's Beam"
+}
+
+location "Weigher's Gate" {
+    kind "town"
+    safe #true
+    level-min 80
+    level-max 80
+    inn-price 30562
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+    tavern-session 690 780
+    tavern-session 1140 1260
+    tavern-session 1260 1380
+}
+
+location "Well-Wardens' Stage" {
+    kind "village"
+    safe #true
+    level-min 80
+    level-max 80
+    inn-price 30562
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+}
+
+edge "floor-69-stair" {
+    from "Tripod Platform"
+    to "Weigher's Gate"
+    minutes 10
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-69-caravan-road" {
+    from "Weigher's Gate"
+    to "Well-Wardens' Stage"
+    minutes 60
+    hidden #false
+    encounter-rate 0
+}
+
+town "Weigher's Gate" {
+    tavern "The Weighmen's Room"
+    describe "A long room over the weigh-house with a small beam hung from its ceiling and a standard weight in a rack beside the bar, where a drink is poured into the pan against the standard and the price is what it weighs. The weighmen who keep the Gate's morning loads sit under the beam at dusk, and a guest who disputes the pour is invited to put the cup on the pan himself."
+    house-dish "Gazelle on the Stone"
+    house-drink "Jujube Wine"
+    kitchen-fee 8
+    market-day 3
+    grocer-lacks "Cream"
+    grocer-lacks "Butter"
+    grocer-lacks "Eggs"
+}
+
+town "Well-Wardens' Stage" {
+    tavern "The Shelter Hall"
+    describe "The long rock-cut hall open on one side that the Stage keeps for the caravans that halt before the shoulder, with stalls along the back, a trough at the well and a board down the middle where the wardens lay out mint tea and soured milk for whoever has come in. It is a shelter and not a tavern, and the wardens take no price for the water."
+    house-dish "Slab Flatbread"
+    house-drink "Mint Tea"
+    kitchen-fee 8
+    market-day 6
+    grocer-lacks "Cream"
+    grocer-lacks "Butter"
+    grocer-lacks "Eggs"
+}
+
+vendor "gate-tavern" {
+    location "Weigher's Gate"
+    smith #false
+    stock "Soured Camel Milk" price=5400
+    stock "Mint Tea" price=960
+    stock "Jujube Wine" price=5200
+}
+
+vendor "gate-grocer" {
+    location "Weigher's Gate"
+    smith #false
+    stock "Flour" price=50
+    stock "Salt" price=30
+    stock "Camel Milk" price=840
+    stock "Camel Curd" price=2150
+    stock "Stored Date" price=1420
+    stock "Cistern Chickpea Seed" price=5
+    stock "Cistern Barley Seed" price=5
+    stock "Cistern Mint Sets" price=7
+    stock "Hoops and Hinges" price=180
+    stock "Straight Seams" price=180
+    stock "The Joiner's Rule" price=220
+    stock "The Common Pot" price=150
+    stock "Small Beer and Better" price=200
+    stock "On Keeping House" price=60
+}
+
+vendor "gate-smith" {
+    location "Weigher's Gate"
+    smith #true
+}
+
+vendor "gate-armorer" {
+    location "Weigher's Gate"
+    smith #false
+}
+
+vendor "gate-general" {
+    location "Weigher's Gate"
+    smith #false
+    stock "Cistern Mint Draught" price=91690
+    stock "Wire Snare" price=30
+    stock "Hunting Bow" price=140
+    stock "Cistern Midge Bait" price=2800
+    stock "Acacia Work" price=85600
+    stock "Wedge and Salvage" price=122200
+    stock "Brine and Row-Cloth" price=85600
+    stock "The Weighmen's Board" price=73300
+    stock "Mint and Milk" price=85600
+    stock "Cistern, Conduit and Well" price=49000
+}
+
+vendor "gate-apothecary" {
+    location "Weigher's Gate"
+    smith #false
+}
+
+vendor "stage-shelter" {
+    location "Well-Wardens' Stage"
+    smith #false
+    stock "Soured Camel Milk" price=5600
+    stock "Mint Tea" price=980
+}
+
+vendor "stage-grocer" {
+    location "Well-Wardens' Stage"
+    smith #false
+    stock "Flour" price=52
+    stock "Salt" price=32
+    stock "Camel Milk" price=860
+    stock "Stored Date" price=1460
+    stock "Cistern Chickpea Seed" price=5
+    stock "Cistern Barley Seed" price=5
+    stock "Hoops and Hinges" price=180
+    stock "Straight Seams" price=180
+    stock "The Joiner's Rule" price=220
+    stock "The Common Pot" price=150
+    stock "Small Beer and Better" price=200
+    stock "On Keeping House" price=60
+}
+
+vista "The Red Rim at Sunset" {
+    location "Red Rim"
+    describe "At the hour the sun is level with the sill the light goes down into the cloud framed in the pillared doorway, and the wall behind turns red, then rose, then the colour of a coal going grey, one front after another as the light leaves it. Far under the sill the thread of the Notch shows as a white hair in the air, falling."
+    best-at "sunset"
+}
+
+vista "The Long Dune Singing" {
+    location "Long Dune"
+    describe "On a warm still afternoon the face of the Singing Slope gives a low level note, just under the pitch of a man's voice, like the rim of a great glass rubbed with a wet finger, and the children of the Stage hum along with it. The Head answers a fifth below, which is felt in the breastbone before it is heard."
+    best-at "dusk"
+}
+
+errand "grit-for-the-selmburg-whetstones" {
+    title "Grit for the Selmburg Whetstones"
+    giver "Weigher's Gate"
+    summary "The Cut sends a load of whetstones down to Selmburg every wet half of the year, and the masons there want them gritted from the figures' own stone, which wears evenly. The overseer of the Cut pays by the count for flakes from the carved faces and for the red sand out of a Weigher's pans, and adds a ration of dates."
+    needs "Relief Flake" 10
+    needs "Weigher's Pan Sand" 4
+    reward-ingredient "Stored Date"
+    reward-col 61200
+}
+
+errand "counters-for-the-childrens-board" {
+    title "Counters for the Children's Board"
+    giver "Weigher's Gate"
+    summary "The Gate's children play their counter game on a scratched board, five points to a side, and the stones that were date stones are worn smooth and lost one by one. A cutter of the Quarrymaster's Cut wants spurs of the Tiger Beetle to scribe new counters and the teeth of a Slope Worm to polish them, and pays with the board itself."
+    needs "Beetle Leg Spur" 6
+    needs "Worm Tooth" 2
+    reward-key "Scratched Board"
+    reward-col 58200
+}
+
+errand "wing-skins-for-the-wind-lamps" {
+    title "Wing-Skins for the Wind Lamps"
+    giver "Well-Wardens' Stage"
+    summary "The Stage keeps a lamp at each of the three wells and the wind takes the lids off them faster than the wardens can replace them. They want the wing-skin of the Well Bat to stretch over the hoops and the wing of the Well Wasp to pick out as a vent, and give the keeper's book of the longest line in return."
+    needs "Well Bat Wing-Skin" 5
+    needs "Well Wasp Wing" 3
+    reward-book "Rod and Rung"
+    reward-col 64800
+}

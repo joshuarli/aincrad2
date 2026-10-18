@@ -1,0 +1,83 @@
+// Imported from content cards.
+// The shelf of floor 69: its remedies and its field tools, each one thing in the
+// world and one thing in a fight.
+
+world {
+    item "Mint Gut Draught" {
+        rarity "common"
+        kind "consumable"
+        buy-price 73700
+        sell-price 18425
+    }
+
+    remedy "Mint Gut Draught" {
+        kind "slow-draught"
+        heals 5010
+    }
+
+    item "Jujube Throat Syrup" {
+        rarity "common"
+        kind "consumable"
+        buy-price 91700
+        sell-price 22925
+    }
+
+    remedy "Jujube Throat Syrup" {
+        kind "tonic"
+    }
+
+    item "Salted Hare-Skin Dressing" {
+        rarity "common"
+        kind "consumable"
+        buy-price 64300
+        sell-price 16075
+    }
+
+    remedy "Salted Hare-Skin Dressing" {
+        kind "bandage"
+        condition "dressed"
+    }
+
+    item "Brine Sting Wash" {
+        rarity "common"
+        kind "consumable"
+        buy-price 108700
+        sell-price 27175
+    }
+
+    remedy "Brine Sting Wash" {
+        kind "antidote"
+    }
+
+    item "Tamarisk Smoke Pot" {
+        rarity "common"
+        kind "consumable"
+        buy-price 69500
+        sell-price 17375
+    }
+
+    remedy "Tamarisk Smoke Pot" {
+        kind "smoke-pot"
+    }
+
+    item "Camel-Hair Throw Net" {
+        rarity "common"
+        kind "consumable"
+        buy-price 75700
+        sell-price 18925
+    }
+
+    remedy "Camel-Hair Throw Net" {
+        kind "net"
+    }
+
+}
+
+battle {
+    item "mint-gut-draught" ability="drink-slow-draught" mirrors-item="Mint Gut Draught"
+    item "jujube-throat-syrup" ability="drink-tonic" mirrors-item="Jujube Throat Syrup"
+    item "salted-hare-skin-dressing" ability="bind-wound" mirrors-item="Salted Hare-Skin Dressing"
+    item "brine-sting-wash" ability="drink-antidote" mirrors-item="Brine Sting Wash"
+    item "tamarisk-smoke-pot" ability="throw-smoke" mirrors-item="Tamarisk Smoke Pot"
+    item "camel-hair-throw-net" ability="throw-net" mirrors-item="Camel-Hair Throw Net"
+}

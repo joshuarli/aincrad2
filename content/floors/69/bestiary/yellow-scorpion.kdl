@@ -1,0 +1,86 @@
+// Imported from content cards.
+// Yellow Scorpion. A thin scorpion the colour of dry straw, with weak claws and a tail that is nearly all of it, living under the red flakes at the foot of the wall. It stings first and well, and its body gives way like a husk to a single blow.
+
+world {
+    monster "Yellow Scorpion" {
+        level 80
+        col-min 308500
+        col-max 313000
+        drop "Yellow Scorpion Husk" chance=600 quantity=1
+    }
+}
+
+battle {
+    cue "yellow-scorpion-tail-flat-over-its-back"
+    cue "yellow-scorpion-tail-point-dropping"
+    cue "yellow-scorpion-claws-opening-wide"
+
+    // The tail comes down flat over the back and the sting goes in before the fighter has set his feet, quick and deep, with the venom behind it.
+    ability "yellow-scorpion-first-sting" tags="melee heavy pointed natural" {
+        intent "damage" "single"
+        phases startup=10 resolve=2 recovery=36
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=2600 accuracy=6 channel="pierce" {
+            on-hit {
+                effect "apply-status" "poisoned" ticks=240
+            }
+        }
+        telegraph at=0 cue="yellow-scorpion-tail-flat-over-its-back" specificity=2
+        telegraph at=5 cue="yellow-scorpion-tail-point-dropping" specificity=3
+        interrupt by="stagger"
+        cooldown 400
+    }
+
+    // Both weak claws close on the fighter's arm like a pair of tongs, a nip and nothing more, while the tail goes over to take its aim.
+    ability "yellow-scorpion-straw-claw-pinch" tags="melee heavy blunt natural" {
+        intent "damage" "single"
+        phases startup=18 resolve=2 recovery=30
+        cost stamina=12
+        selector "enemy"
+        effect "damage" scale=2400 channel="blunt"
+        telegraph at=0 cue="yellow-scorpion-claws-opening-wide" specificity=1
+        interrupt by="stagger"
+        cooldown 200
+    }
+
+    equipment "yellow-scorpion-sting" slot="jaws" natural=#true {
+        weapon family="scorpion-sting" power=6 channel="pierce" penetration=150 hands=0
+        modifier stat="accuracy" kind="flat" amount=-44
+        grants "yellow-scorpion-first-sting"
+        grants "yellow-scorpion-straw-claw-pinch"
+    }
+
+    equipment "yellow-scorpion-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 1
+            protection "pierce" 1
+        }
+    }
+
+    // The tail comes up flat over its back a breath before the sting, and a fighter who has seen that keeps his shield high. The fight is the first exchange, since one stroke settles it after; the sting, left unwashed, kills, and the sting is washed at once.
+    species "yellow-scorpion" body="scorpion" doctrine="mob" bulk=150 tags="insect scorpion bruiser" mirrors-monster="Yellow Scorpion" {
+        attribute "might" 12
+        attribute "agility" 18
+        attribute "endurance" 8
+        attribute "perception" 13
+        attribute "experience" 20
+        attribute "will" 10
+        gauges "blood" "stamina" "shock" "poise"
+        natural "yellow-scorpion-sting"
+        natural "yellow-scorpion-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "yellow-scorpion-tail-flat-over-its-back" "the tail laid flat over the back"
+    term "cue" "yellow-scorpion-tail-point-dropping" "the point of the tail dropping onto the fighter"
+    term "cue" "yellow-scorpion-claws-opening-wide" "both thin claws opening wide"
+    term "ability" "yellow-scorpion-first-sting" "first sting"
+    term "ability" "yellow-scorpion-straw-claw-pinch" "straw claw pinch"
+    term "equipment" "yellow-scorpion-sting" "sting"
+    term "species" "yellow-scorpion" "yellow scorpion" plural="yellow scorpions"
+}

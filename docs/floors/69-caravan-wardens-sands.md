@@ -3,9 +3,9 @@
 Red sand under the iron roof, a wall of carved rock along the rim and a caravan road that keeps its wells. Plain country,
 hard on the unprepared, with its danger in the footing of a dune, the roofs of rock-cut rooms and the doors of the posts.
 
-This book comes before the floor's content: there is no directory for floor 69 in the tree and `content/pack.kdl` does not
-list it. Its interfaces are fixed in [SPINE.md](SPINE.md) and its roster in [61-70-stratum.md](61-70-stratum.md); the
-words, cards and KDL are written from here, and this page keeps the design reasons they will not state.
+The floor's content is `content/floors/69` and `content/cards/pack-69`; `content/pack.kdl` does not list it yet. Its
+interfaces are fixed in [SPINE.md](SPINE.md) and its roster in [61-70-stratum.md](61-70-stratum.md); the words, cards and
+KDL were written from here, and this page keeps the design reasons they do not state.
 
 ## The country
 
@@ -458,3 +458,36 @@ dropped. Then they went on down the road, and the Gate kept the stones and added
 - **Against the spine.** None. The date stones are the oasis's and the rose sand is the Fronts' own dust.
 - **Against the books of 68 and 70.** None. Rock salt for the brine, the bells, the lintel and the sand that falls as paint
   are as 68 has them; the conduit and its stones and fish, the dates, the pepper and the cheese are as 70 has them.
+
+## Where the content departs from this book
+
+- **Five open zones, not six.** The volume table asks for five. They are Receiver's Road (the pavement and the Reweigher's
+  House, where the Weigher stands), Upper Fronts (the carved fronts, the Quarrymaster's Cut and the Blind Front), Saltmaster's
+  Beds, Red Rim (the Conduit's falls and the carved front of the outer face) and Long Dune (the Singing Slope and the Head). The
+  Cisterns are reached from Weigher's Gate and are the water fished there. The two hidden rooms are the Dry Cistern, behind the
+  Blind Front in Upper Fronts, and the Beacon Stair, in Red Rim.
+- **The stair comes from The Platform.** That is the boss room of floor 68's book; no floor 68 was in the tree, so the checks
+  ran against a one-room stub that is not committed. If floor 68 spells its boss room otherwise, `floor-69-stair` in `town.kdl`
+  follows it.
+- **The Stage has no tavern, but the importer wants one.** A `town` block must name a tavern, a house dish and a house drink, so
+  the Stage's long hall is named the Shelter Hall, with Slab Flatbread and Mint Tea, and it has no tavern sessions.
+- **No `taunted` on a move.** A move cannot put it on a target, so the Front Agama's display puts `off-balance` on the fighter
+  who follows the colour along the ledge.
+- **What the engine does not do.** An ordinary creature has no phases, so the Relief Guardian does not come off the cliff
+  heavier and slower when its back is broken; the Weigher does not store what it takes (its long blow is a heavy aimed at the
+  fighter it counts the greatest threat), and a beam broken from its hand does not spill a pan; a Slope Worm's slide takes
+  everyone in reach, not only those on the face; the Rock Centipede's high-collar rule is not carried; the Caravan-Warden's
+  staff, taken from his right arm, does not stop the sand from rising, and the slab does not make a blow fall on those who
+  stand on it. The codex and the tells say only what the moves do.
+- **Reinforcements.** The Warden's Count phase brings two Well Bats down from the dark of the roof when the bell is rung, and the
+  Dune Worm's second phase brings two Slope Worms up at the foot of the slide; the book names neither.
+- **Game hours.** The Rim Gazelle is at dawn and dusk all year; the compiler can give one window, hours 4 to 9. The Cistern
+  Sandgrouse is taken in winter between 4 and 8.
+- **Recipes.** The cooks' list is the book's, each as its own dish, with Carp in a Salt Crust taking any fish beside the carp so
+  that every fish can be cooked; the dates are the Gate's year's store, bought by weight as Stored Date, and the sour milk of
+  the dish is Camel Curd, since a dish cannot take a drink. The medicines are a mint draught, a jujube syrup, a hare-skin
+  dressing (the book gives the gum to the cough, which no card kind carries) and a brine wash for the sting.
+- **Names given here.** The second named key of the fish is the Heavy Catfish's barbel; the flower of the wall's foot is the
+  keepsake Curled grey ball and has no name; the cairn keepsake is a pebble.
+- **Extra judgement rows.** Beside the book's rows, Camel Milk, Camel Curd, Stored Date, Cistern Midge Bait and Shaft Grub Bait
+  have rows in `docs/ingredient-judgement.tsv`.
