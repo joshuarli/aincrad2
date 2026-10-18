@@ -5,7 +5,7 @@ world {
     pattern "Quartering" {
     }
 
-    pattern "Stoop" {
+    pattern "Stoop (Old Hawk)" {
     }
 
     pattern "The Close Pair" {
@@ -21,7 +21,7 @@ world {
         raid-min-level 68
         raid-min-size 1
         phase 1 below-hp=1000 pattern="Quartering" hp=1890
-        phase 2 below-hp=450 pattern="Stoop" hp=1546
+        phase 2 below-hp=450 pattern="Stoop (Old Hawk)" hp=1546
     }
 }
 
@@ -181,7 +181,7 @@ battle {
         phase below=1000 doctrine="old-hawk-phase-1" adds=1
         phase below=450 doctrine="old-hawk-phase-2"
         pattern "Quartering" tag="quartering"
-        pattern "Stoop" tag="stoop"
+        pattern "Stoop (Old Hawk)" tag="stoop"
         pattern "The Close Pair" tag="the-close-pair"
         drop part="left-wing" item="Old Hawk's Pinion"
     }
@@ -194,7 +194,7 @@ text {
     term "cue" "old-hawk-shadow-stops" "her shadow stopping on the sward"
     term "cue" "old-hawk-wings-folded-at-the-top" "the wings folding at the top of the climb"
     term "cue" "old-hawk-wing-tips-tilt" "the wing tips tilting up"
-    term "ability" "old-hawk-shin-pass" "shin pass"
+    term "ability" "old-hawk-shin-pass" "heel-high pass"
     term "ability" "old-hawk-trailing-rake" "trailing rake"
     term "ability" "old-hawk-stoop-on-the-one-apart" "stoop on the one apart"
     term "ability" "old-hawk-climbing-turn" "climbing turn"

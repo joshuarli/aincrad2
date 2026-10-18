@@ -292,8 +292,8 @@
     },
     {
       "card": "remedy",
-      "id": "wool-fat-dressing",
-      "name": "Wool-Fat Dressing",
+      "id": "mutton-fat-dressing",
+      "name": "Mutton-Fat Dressing",
       "floor": 59,
       "rarity": "common",
       "kind": "bandage",

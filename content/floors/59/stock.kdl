@@ -5,7 +5,7 @@ pack "world"
 
 shelf "danac-apothecary" {
     stock "Red Clover Tea" price=45230
-    stock "Wool-Fat Dressing" price=39420
+    stock "Mutton-Fat Dressing" price=39420
     stock "Sulphur Salve" price=66710
     stock "Clover Syrup Tonic" price=56350
     stock "Hurdle Throw Net" price=42700

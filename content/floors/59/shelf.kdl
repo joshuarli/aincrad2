@@ -15,14 +15,14 @@ world {
         heals 4310
     }
 
-    item "Wool-Fat Dressing" {
+    item "Mutton-Fat Dressing" {
         rarity "common"
         kind "consumable"
         buy-price 39420
         sell-price 9855
     }
 
-    remedy "Wool-Fat Dressing" {
+    remedy "Mutton-Fat Dressing" {
         kind "bandage"
         condition "dressed"
     }
@@ -75,7 +75,7 @@ world {
 
 battle {
     item "red-clover-tea" ability="drink-slow-draught" mirrors-item="Red Clover Tea"
-    item "wool-fat-dressing" ability="bind-wound" mirrors-item="Wool-Fat Dressing"
+    item "mutton-fat-dressing" ability="bind-wound" mirrors-item="Mutton-Fat Dressing"
     item "sulphur-salve" ability="drink-antidote" mirrors-item="Sulphur Salve"
     item "clover-syrup-tonic" ability="drink-tonic" mirrors-item="Clover Syrup Tonic"
     item "hurdle-throw-net" ability="throw-net" mirrors-item="Hurdle Throw Net"

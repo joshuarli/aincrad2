@@ -16,11 +16,11 @@ recipe "red-clover-tea" {
     in-book "Clover and Cellar"
 }
 
-recipe "wool-fat-dressing" {
+recipe "mutton-fat-dressing" {
     craft "tailoring"
     station "loom"
     tier "common"
-    makes "Wool-Fat Dressing" qty=2
+    makes "Mutton-Fat Dressing" qty=2
     difficulty 420
     minutes 45
     ingredient-of "red-meat" 1
@@ -218,7 +218,7 @@ pages "Pipe and Hoop" {
 }
 
 pages "Tawed and Felted" {
-    teaches "wool-fat-dressing"
+    teaches "mutton-fat-dressing"
     teaches "hurdle-throw-net"
     teaches "make-tawed-lambskin-bracers"
     teaches "make-shearling-leggings"

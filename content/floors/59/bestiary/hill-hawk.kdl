@@ -86,7 +86,7 @@ text {
     term "cue" "hill-hawk-wings-fold-at-the-top" "the wings folding at the top of the climb"
     term "cue" "hill-hawk-talons-drop" "the talons dropping out of the feathers"
     term "ability" "hill-hawk-lone-stoop" "lone stoop"
-    term "ability" "hill-hawk-climbing-rake" "climbing rake"
+    term "ability" "hill-hawk-climbing-rake" "lifting rake"
     term "equipment" "hill-hawk-talons" "talons"
     term "species" "hill-hawk" "hill hawk" plural="hill hawks"
 }

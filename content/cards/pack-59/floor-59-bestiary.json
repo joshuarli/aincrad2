@@ -1913,7 +1913,7 @@
     {
       "card": "move",
       "id": "hill-hawk-climbing-rake",
-      "name": "climbing rake",
+      "name": "lifting rake",
       "known_as": null,
       "user": "natural",
       "kind": "skill",
@@ -1963,7 +1963,7 @@
     {
       "card": "move",
       "id": "board-adder-second-bite",
-      "name": "second bite",
+      "name": "doubled bite",
       "known_as": null,
       "user": "natural",
       "kind": "skill",
@@ -2163,7 +2163,7 @@
     {
       "card": "move",
       "id": "old-hawk-shin-pass",
-      "name": "shin pass",
+      "name": "heel-high pass",
       "known_as": null,
       "user": "natural",
       "kind": "heavy",

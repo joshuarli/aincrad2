@@ -85,7 +85,7 @@ text {
     term "cue" "board-adder-head-lifts-from-the-water" "a small head lifting from the water under the Board"
     term "cue" "board-adder-neck-draws-back" "the neck drawing back in an s"
     term "cue" "board-adder-mouth-opens-hissing" "the mouth opening on a long hiss"
-    term "ability" "board-adder-second-bite" "second bite"
+    term "ability" "board-adder-second-bite" "doubled bite"
     term "ability" "board-adder-hissing-strike" "hissing strike"
     term "equipment" "board-adder-fangs" "fangs"
     term "species" "board-adder" "board adder" plural="board adders"
