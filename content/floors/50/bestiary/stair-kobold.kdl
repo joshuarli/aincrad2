@@ -1,0 +1,93 @@
+// Imported from content cards.
+// Stair Kobold. A grey kobold from the slag hills of the floor above, with a charcoal basket on its back, that came down the stair of the market city after the sacks on the hoists. It keeps a stair turn between itself and anyone on the flight below.
+
+world {
+    monster "Stair Kobold" {
+        level 58
+        col-min 122800
+        col-max 126000
+        drop "Stair Kobold Hide" chance=600 quantity=1
+    }
+}
+
+battle {
+    cue "stair-kobold-arm-going-into-the-charcoal-basket"
+    cue "stair-kobold-green-black-lump-rising-from-behind-the-turn"
+    cue "stair-kobold-basket-swung-round-from-the-back"
+
+    // A lump of hot slag out of the basket, thrown from behind a stair turn so that the kobold is gone before it lands.
+    ability "stair-kobold-clinker-throw" tags="melee heavy fire natural" {
+        intent "damage" "single"
+        phases startup=20 resolve=3 recovery=34
+        cost stamina=12
+        selector "enemy"
+        effect "damage" scale=2500 accuracy=2 channel="fire" {
+            on-hit {
+                effect "apply-status" "burning" ticks=63
+            }
+        }
+        telegraph at=0 cue="stair-kobold-arm-going-into-the-charcoal-basket" specificity=1
+        telegraph at=10 cue="stair-kobold-green-black-lump-rising-from-behind-the-turn" specificity=3
+        interrupt by="stagger"
+        cooldown 280
+    }
+
+    // The whole basket swung round by its strap, spilling live charcoal across the steps.
+    ability "stair-kobold-basket-heave" tags="melee skill blunt natural" {
+        intent "damage" "single"
+        phases startup=12 resolve=2 recovery=22
+        cost stamina=9
+        selector "enemy"
+        effect "damage" scale=1400 channel="blunt" {
+            on-hit {
+                effect "apply-status" "burning" ticks=24
+            }
+        }
+        telegraph at=0 cue="stair-kobold-basket-swung-round-from-the-back" specificity=2
+        interrupt by="stagger"
+        cooldown 140
+    }
+
+    equipment "stair-kobold-clinker" slot="jaws" natural=#true {
+        weapon family="thrown-lamp" power=4 channel="fire" hands=0
+        modifier stat="accuracy" kind="flat" amount=-46
+        grants "stair-kobold-clinker-throw"
+        grants "stair-kobold-basket-heave"
+    }
+
+    equipment "stair-kobold-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 1
+            protection "pierce" 1
+            protection "blunt" 1
+        }
+    }
+
+    // It throws hot clinker from behind a stair turn and leaves a fighter burning, and what it throws is slag out of its own basket, which it can fill again only from the stairs of its own floor.
+    species "stair-kobold" body="humanoid" doctrine="thrower" bulk=450 tags="humanoid skirmisher" mirrors-monster="Stair Kobold" {
+        attribute "might" 10
+        attribute "agility" 16
+        attribute "endurance" 10
+        attribute "perception" 14
+        attribute "experience" 20
+        attribute "will" 10
+        gauges "blood" "stamina" "shock" "poise"
+        natural "stair-kobold-clinker"
+        natural "stair-kobold-hide"
+        natural "fists"
+        ability "advance"
+        ability "guard"
+    }
+}
+
+text {
+    term "cue" "stair-kobold-arm-going-into-the-charcoal-basket" "an arm going into the charcoal basket"
+    term "cue" "stair-kobold-green-black-lump-rising-from-behind-the-turn" "a green-black lump rising from behind the stair turn"
+    term "cue" "stair-kobold-basket-swung-round-from-the-back" "the charcoal basket swung round from the back"
+    term "ability" "stair-kobold-clinker-throw" "clinker throw"
+    term "ability" "stair-kobold-basket-heave" "basket heave"
+    term "equipment" "stair-kobold-clinker" "clinker"
+    term "species" "stair-kobold" "stair kobold" plural="stair kobolds"
+}

@@ -1,0 +1,94 @@
+// Imported from content cards.
+// Drain Tide. The rats of the city's drains, that come up in a body whenever the Sluice Yard opens a gate and the channels run, a grey roll of backs the width of a lane. To meet one is to stand in a lane that is a floor of rats for a count of twenty, and then to see the next wave come out of the grate.
+
+world {
+    monster "Drain Tide" {
+        level 58
+        col-min 122000
+        col-max 123500
+        drop "Tide Rat Fur" chance=650 quantity=1
+    }
+}
+
+battle {
+    cue "drain-tide-grate-breathing"
+    cue "drain-tide-channel-water-shivering"
+    cue "drain-tide-wave-drawing-back-into-the-grate"
+    cue "drain-tide-second-wave-bunching"
+
+    // A wave of rats comes out of the drain mouth in one grey roll and goes over the first fighter in the lane before it breaks.
+    ability "drain-tide-wave-over" tags="melee heavy pointed natural" {
+        intent "damage" "single"
+        phases startup=20 resolve=3 recovery=34
+        cost stamina=12
+        selector "enemy"
+        effect "damage" scale=2400 channel="pierce" {
+            on-hit {
+                effect "apply-status" "beset" ticks=108
+            }
+        }
+        telegraph at=0 cue="drain-tide-grate-breathing" specificity=1
+        telegraph at=11 cue="drain-tide-channel-water-shivering" specificity=3
+        interrupt by="stagger"
+        cooldown 300
+    }
+
+    // A wave that has gone back into the drain comes out again at the party's heels, so that the lane is never clear behind.
+    ability "drain-tide-returning-wave" tags="melee heavy pointed natural" {
+        intent "damage" "single"
+        phases startup=16 resolve=3 recovery=30
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=2400 channel="pierce" {
+            on-hit {
+                effect "apply-status" "beset" ticks=72
+                effect "apply-status" "off-balance" ticks=32
+            }
+        }
+        telegraph at=0 cue="drain-tide-wave-drawing-back-into-the-grate" specificity=2
+        telegraph at=8 cue="drain-tide-second-wave-bunching" specificity=3
+        interrupt by="stagger"
+        cooldown 220
+    }
+
+    equipment "drain-tide-teeth" slot="natural" natural=#true {
+        weapon family="crowd-bites" power=2 channel="pierce" penetration=40 hands=0
+        modifier stat="accuracy" kind="flat" amount=-47
+        grants "drain-tide-wave-over"
+        grants "drain-tide-returning-wave"
+    }
+
+    equipment "drain-tide-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "pierce" 1
+            protection "blunt" 1
+        }
+    }
+
+    // A wave leaves whoever it reaches beset with bites that pile on one another to four, and each wave is a whole cluster that is hit a bite at a time. The front of the swarm is the part that feels the way ahead, and it is the part to break.
+    species "drain-tide" body="swarm" doctrine="mob" bulk=800 tags="beast swarm fodder" mirrors-monster="Drain Tide" {
+        attribute "might" 8
+        attribute "agility" 15
+        attribute "endurance" 10
+        attribute "perception" 11
+        attribute "experience" 20
+        attribute "will" 6
+        gauges "blood" "stamina" "shock" "poise"
+        natural "drain-tide-teeth"
+        natural "drain-tide-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "drain-tide-grate-breathing" "the drain grate breathing out a cold wet draught"
+    term "cue" "drain-tide-channel-water-shivering" "the water in the channel shivering all at once"
+    term "cue" "drain-tide-wave-drawing-back-into-the-grate" "the tail of a wave drawing back into the grate"
+    term "cue" "drain-tide-second-wave-bunching" "a second wave bunching behind the grate"
+    term "ability" "drain-tide-wave-over" "wave over"
+    term "ability" "drain-tide-returning-wave" "returning wave"
+    term "equipment" "drain-tide-teeth" "teeth"
+    term "species" "drain-tide" "drain tide" plural="drain tides"
+}

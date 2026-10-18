@@ -468,3 +468,21 @@ one the hands have worn.
   cake to Floria, the zinc earth to Lindarth (taken from Hammerpond's flues, which the Iron and Ice
   sketch should adopt) and the gum for ink follow the books of 47, 48 and 43.
 - **Against the spine.** None.
+- **Against the cards (floor data, FLA).** The second settlement is Greenwall, a village on the low ground; the six
+  open zones are Kite Roof, Pepper Row, Indigo Row, Lac Row, The Bund (the embankment, the gardens' beds and the
+  marsh at the Sluice Yard's foot, where the hare, the partridge and the pig will be stalked) and Cold Court (the
+  High Roofs, Lenders' Gate and the Weigh Lane, where the Hired Langur holds); the Sluice Yard and the Red Steps
+  are places inside those zones and not zones. The Counting Tower's three levels are the Vault, the Ledger Floor and
+  the Weighing Room, and the boss room is Counter Bay, the end of the Weighing Room behind the counter. The stair
+  comes up from floor 49's boss room, The Twelfth Oven.
+- **Names.** The tower's strays are the Stair Kobold and the Cinder Boar, not the Clinker Kobold and the Coppice
+  Boar: floor 51's cards already hold creatures with those ids, and the stratum page left it to floor 51 to adopt or
+  rename them.
+- **What a card cannot say.** The card format has no `support` role, so the Chilli Macaque is a skirmisher. A
+  move cannot put `disarmed` on its target, so the Black Kite's dive and the Long Coat's bite leave the hand
+  `shaken`; a move cannot put `winded` on its user, so the Mad Dog's rush is a heavy with the longest recovery the
+  check allows. A crowd of five is not a group (at most four), so the House Crow is three or four. The Pariah
+  Dog's pack breaks off when hurt past a third and does not sit down when the lead bitch falls. The Chain Dog is
+  a warden that holds its ring, and a broken head leaves it with no jaws; nothing makes it loose and quick. The
+  Hired Langur's collar is his neck and the whistle's hold on him is not modelled. A heavy or area move of a
+  boss cools down for 200 ticks at least, so the Langur's drop and the Long Coat's bite come every 200 ticks.

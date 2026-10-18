@@ -1,0 +1,84 @@
+// Imported from content cards.
+// Mad Dog. A pariah dog that drank at a drain mouth in a bad year and caught the fever the water carries, with its coat in tufts and its jaws wet. It lies up where it can, and the lanes it keeps have been empty for a season when anyone thinks to ask why.
+
+world {
+    monster "Mad Dog" {
+        level 59
+        col-min 124500
+        col-max 127800
+        drop "Mad Dog Pelt" chance=600 quantity=1
+        drop "Mad Dog Fang" chance=230 quantity=1
+    }
+}
+
+battle {
+    cue "mad-dog-foam-at-the-corner-of-the-mouth"
+    cue "mad-dog-jaws-going-wide-without-a-growl"
+    cue "mad-dog-head-down-with-no-aim-in-it"
+    cue "mad-dog-forelegs-gathering-for-the-run"
+
+    // The dog goes for the arm or the throat with its jaws open, and what it leaves in the bite ticks in the blood long after.
+    ability "mad-dog-fever-bite" tags="melee heavy pointed natural" {
+        intent "damage" "single"
+        phases startup=22 resolve=3 recovery=36
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=2800 channel="pierce" {
+            on-hit {
+                effect "apply-status" "poisoned" ticks=216
+            }
+        }
+        telegraph at=0 cue="mad-dog-foam-at-the-corner-of-the-mouth" specificity=2
+        telegraph at=11 cue="mad-dog-jaws-going-wide-without-a-growl" specificity=3
+        interrupt by="stagger"
+        cooldown 300
+    }
+
+    // The dog throws all of itself at whatever is nearest, and has nothing left to stand on when it has done it.
+    ability "mad-dog-headlong-rush" tags="melee heavy blunt natural" {
+        intent "damage" "single"
+        phases startup=26 resolve=3 recovery=44
+        cost stamina=18
+        selector "enemy"
+        effect "damage" scale=3000 accuracy=-2 channel="blunt" {
+            on-hit {
+                effect "apply-status" "off-balance" ticks=50
+            }
+        }
+        telegraph at=0 cue="mad-dog-head-down-with-no-aim-in-it" specificity=1
+        telegraph at=13 cue="mad-dog-forelegs-gathering-for-the-run" specificity=3
+        interrupt by="stagger"
+        cooldown 240
+    }
+
+    equipment "mad-dog-jaws" slot="jaws" natural=#true {
+        weapon family="bite" power=6 channel="pierce" penetration=130 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "mad-dog-fever-bite"
+        grants "mad-dog-headlong-rush"
+    }
+
+    // It has no guard at all, and it hits as hard as anything in the lanes. Stay out of its reach and it spends itself on its rushes and is left winded; its bite is a fever that ticks in the blood.
+    species "mad-dog" body="quadruped" doctrine="mob" bulk=700 tags="beast quadruped bruiser" mirrors-monster="Mad Dog" {
+        attribute "might" 17
+        attribute "agility" 16
+        attribute "endurance" 12
+        attribute "perception" 12
+        attribute "experience" 20
+        attribute "will" 14
+        gauges "blood" "stamina" "shock" "poise"
+        natural "mad-dog-jaws"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "mad-dog-foam-at-the-corner-of-the-mouth" "foam at the corner of the mouth"
+    term "cue" "mad-dog-jaws-going-wide-without-a-growl" "the jaws going wide with no growl"
+    term "cue" "mad-dog-head-down-with-no-aim-in-it" "the head down and no aim in it"
+    term "cue" "mad-dog-forelegs-gathering-for-the-run" "the forelegs gathering for the run"
+    term "ability" "mad-dog-fever-bite" "fever bite"
+    term "ability" "mad-dog-headlong-rush" "headlong rush"
+    term "equipment" "mad-dog-jaws" "jaws"
+    term "species" "mad-dog" "mad dog" plural="mad dogs"
+}
