@@ -1,0 +1,265 @@
+world {
+    material "Chiton Plate Flake" {
+        stock "bone"
+        worth 96
+    }
+
+    material "Borer Grey Hide" {
+        stock "hide"
+        worth 98
+    }
+
+    material "Ochre-Crusted Scale" {
+        stock "hide"
+        worth 100
+    }
+
+    material "Smearer's Paste Sack" {
+        stock "hide"
+        worth 102
+    }
+
+    material "Skink Hide" {
+        stock "hide"
+        worth 104
+    }
+
+    material "Centipede Banded Plate" {
+        stock "bone"
+        worth 106
+    }
+
+    material "Beetle Ochre Plate" {
+        stock "bone"
+        worth 108
+    }
+
+    material "Scorpion Banded Shell" {
+        stock "bone"
+        worth 110
+    }
+
+    material "Wash Worm Ring" {
+        stock "hide"
+        worth 112
+    }
+
+    material "Pit Eagle Feather" {
+        stock "fibre"
+        worth 114
+    }
+
+    material "Sun Falcon Feather" {
+        stock "fibre"
+        worth 116
+    }
+
+    material "Chiton Rasp Tooth" {
+        stock "bone"
+        worth 170
+    }
+
+    material "Borer Ring Tooth" {
+        stock "bone"
+        worth 186
+    }
+
+    material "Spear Barb of Bone" {
+        stock "bone"
+        worth 202
+    }
+
+    material "Banded Centipede Fang" {
+        stock "bone"
+        worth 218
+    }
+
+    material "Scorpion Tail Barb" {
+        stock "bone"
+        worth 234
+    }
+
+    material "Worm Mouth Plate" {
+        stock "bone"
+        worth 250
+    }
+
+    material "Pit Eagle Talon" {
+        stock "bone"
+        worth 266
+    }
+
+    material "Sun Falcon Talon" {
+        stock "bone"
+        worth 282
+    }
+
+    item "Iron Digging Bar" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "staff"
+        attack 102
+        per-plus 4
+        max-plus 6
+        durability 358
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Washer's Awl" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "knife"
+        attack 102
+        per-plus 4
+        max-plus 6
+        durability 352
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Needle-Gum Spear" {
+        rarity "uncommon"
+        kind "weapon"
+        weapon-type "spear"
+        attack 106
+        per-plus 4
+        max-plus 9
+        durability 372
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Gum-Hafted Pit Pick" {
+        rarity "uncommon"
+        kind "weapon"
+        weapon-type "war-pick"
+        attack 106
+        per-plus 4
+        max-plus 9
+        durability 372
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Stamp-Shoe Maul" {
+        rarity "uncommon"
+        kind "weapon"
+        weapon-type "maul"
+        attack 106
+        per-plus 4
+        max-plus 9
+        durability 372
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Red Hopper Jerkin" {
+        rarity "common"
+        kind "armor"
+        armor-slot "torso"
+        defense 22
+        durability 420
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Hopper-Hide Cap" {
+        rarity "common"
+        kind "armor"
+        armor-slot "head"
+        defense 12
+        durability 380
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Hummock Sleeves" {
+        rarity "uncommon"
+        kind "armor"
+        armor-slot "arms"
+        defense 20
+        durability 410
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Banded Plate Cap" {
+        rarity "uncommon"
+        kind "armor"
+        armor-slot "head"
+        defense 20
+        durability 400
+        buy-price 0
+        sell-price 0
+    }
+}
+
+battle {
+    equipment "iron-digging-bar" slot="main-hand" integrity=358 encumbrance=6 tags="able-to-parry" mirrors-item="Iron Digging Bar" {
+        weapon family="staff" power=31 channel="blunt" penetration=60 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=2
+    }
+    equipment "washers-awl" slot="main-hand" integrity=352 encumbrance=2 tags="able-to-parry" mirrors-item="Washer's Awl" {
+        weapon family="knife" power=31 channel="pierce" penetration=170 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=4
+    }
+    equipment "needle-gum-spear" slot="main-hand" integrity=372 encumbrance=5 tags="able-to-parry" mirrors-item="Needle-Gum Spear" {
+        weapon family="spear" power=32 channel="pierce" penetration=150 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=1
+    }
+    equipment "gum-hafted-pit-pick" slot="main-hand" integrity=372 encumbrance=5 tags="able-to-parry" mirrors-item="Gum-Hafted Pit Pick" {
+        weapon family="war-pick" power=32 channel="pierce" penetration=280 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=1
+    }
+    equipment "stamp-shoe-maul" slot="main-hand" integrity=372 encumbrance=8 tags="able-to-parry" mirrors-item="Stamp-Shoe Maul" {
+        weapon family="maul" power=33 channel="blunt" penetration=150 reach=0 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=0
+    }
+    equipment "red-hopper-jerkin" slot="torso" integrity=420 encumbrance=6 mirrors-item="Red Hopper Jerkin" {
+        armor layer=1 {
+            covers "torso" 640
+            covers "arm" 300
+            protection "slash" 6
+            protection "pierce" 5
+            protection "blunt" 5
+        }
+    }
+    equipment "hopper-hide-cap" slot="head" integrity=380 encumbrance=3 mirrors-item="Hopper-Hide Cap" {
+        armor layer=1 {
+            covers "head" 800
+            protection "slash" 4
+            protection "pierce" 3
+            protection "blunt" 5
+        }
+    }
+    equipment "hummock-sleeves" slot="arms" integrity=410 encumbrance=4 mirrors-item="Hummock Sleeves" {
+        armor layer=1 {
+            covers "arm" 780
+            protection "slash" 6
+            protection "pierce" 5
+            protection "blunt" 6
+        }
+    }
+    equipment "banded-plate-cap" slot="head" integrity=400 encumbrance=4 mirrors-item="Banded Plate Cap" {
+        armor layer=2 {
+            covers "head" 820
+            protection "slash" 8
+            protection "pierce" 6
+            protection "blunt" 6
+            protection "fire" 1
+        }
+    }
+}
+
+text {
+    term "equipment" "iron-digging-bar" "Iron Digging Bar"
+    term "equipment" "washers-awl" "Washer's Awl"
+    term "equipment" "needle-gum-spear" "Needle-Gum Spear"
+    term "equipment" "gum-hafted-pit-pick" "Gum-Hafted Pit Pick"
+    term "equipment" "stamp-shoe-maul" "Stamp-Shoe Maul"
+    term "equipment" "red-hopper-jerkin" "Red Hopper Jerkin"
+    term "equipment" "hopper-hide-cap" "Hopper-Hide Cap"
+    term "equipment" "hummock-sleeves" "Hummock Sleeves"
+    term "equipment" "banded-plate-cap" "Banded Plate Cap"
+}
