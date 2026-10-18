@@ -1414,3 +1414,23 @@ Conduit Dace	fish	69	safe-raw				Safe raw; no species-specific raw hazard beyond
 Well Catfish	fish	69	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
 The Weighed Carp	fish	69	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
 The Heavy Catfish	fish	69	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Date Syrup	sweet	70	safe-raw				Safe raw; analogue: date syrup
+Channel Midge Bait	bait	70	safe-raw				Safe raw; analogue: bloodworm
+Drowned Beetle Bait	bait	70	safe-raw				Safe raw; analogue: mealworm
+Rim Date	fruit	70	safe-raw				Safe raw; analogue: date
+Garden Date	fruit	70	safe-raw				Safe raw; analogue: date
+Garden Pomegranate	fruit	70	safe-raw				Safe raw; analogue: pomegranate
+Bed Melon	fruit	70	safe-raw				Safe raw; analogue: melon
+Gravel Gourd	fruit	70	poisonous-raw	violent-sickness		none	Gravel Gourd is a look-alike of the Bed Melon that sickens violently whether it is eaten raw or cooked, and no cooking spoils the sickness.
+Bed Onion	greens	70	safe-raw				Safe raw; analogue: onion
+Bed Bean	greens	70	dangerous-unless-prepared	food-poisoned		boil	Bed beans hold a lectin that upsets the gut, and they are boiled hard before they are eaten.
+Bed Sesame	grain	70	safe-raw				Safe raw; analogue: sesame
+Channel Mint	spice	70	safe-raw				Safe raw; analogue: spearmint
+Channel Toothcarp	fish	70	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Channel Dace	fish	70	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Channel Loach	fish	70	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Tank Bream	fish	70	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Tank Barb	fish	70	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Gallery Blindfish	fish	70	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+The Sill Carp	fish	70	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+The Mother Blindfish	fish	70	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
