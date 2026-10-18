@@ -1,0 +1,318 @@
+pack "world"
+
+moment "Black flakes on the tar" {
+    title "Black flakes on the tar"
+    describe "Light curled flakes come down out of the sky over the lip, black as leaves and some of them still warm to the hand, and settle on the wet stone and on the tar of the ropes, where they stick. The sky to the east is brown at the edge and smells sour."
+    location "The Drumhead"
+    occasion "vista"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 6 11
+    days 0 65535
+    notice 450
+    keepsake "Tarleaf"
+}
+
+item "Tarleaf" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+moment "The ravine at the brim" {
+    title "The ravine at the brim"
+    describe "The cloud lies level with the brim of the ravine from wall to wall like milk in a trough, and out of it the pillars stand in their file with a keep on every top, and the sun comes down the length of it and lays the cloud gold. The ropes between the pillars show as bright slants where the wet is on them."
+    location "Hoist Landing"
+    occasion "vista"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 6 10
+    days 14 65535
+    notice 450
+    weather "clear"
+}
+
+moment "Foxfire behind the cloud" {
+    title "Foxfire behind the cloud"
+    describe "The cloud has risen to meet the dusk, and the jars of foxfire on the hooks of the keeps light it from within, so that every pillar is a lamp behind a curtain and a grey smoke of moths goes up between them in the lit white."
+    location "The Rope Gaps"
+    occasion "evening"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 19 23
+    days 28 65535
+    notice 350
+}
+
+moment "The blue bell under the ledge" {
+    title "The blue bell under the ledge"
+    describe "On the underside of a ledge at the height the morning cloud reaches, where the lime crusts from the drip, one blue-grey bell the size of a thumbnail stands open on a stalk like a hair. It is shut by the time the cloud has burned off."
+    location "Goat Ledges"
+    occasion "forage"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 6 10
+    days 56 65535
+    notice 500
+    weather "fog"
+    keepsake "Pressed bell"
+}
+
+item "Pressed bell" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+moment "Every rope at its note" {
+    title "Every rope at its note"
+    describe "From the street of the Gate Pillar the hoist ropes hang across the wind in a fan, each humming its own note, and for the length of a breath they sit together in a chord that no household has laid on purpose."
+    location "Jaileum"
+    occasion "walk"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 12 15
+    days 0 65535
+    notice 350
+}
+
+moment "The cloud takes the Fall" {
+    title "The cloud takes the Fall"
+    describe "The Fall is a white thread hung from the roof a mile off, and where the cloud rolls up over the lip it takes the roar entirely, so that the thread falls in silence and the only sound on the tableland is the pebbles under a boot."
+    location "The Cobbles"
+    occasion "walk"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 7 9
+    days 14 65535
+    notice 350
+    weather "fog"
+}
+
+moment "A basket lowered into the white" {
+    title "A basket lowered into the white"
+    describe "A guest's basket is paid out from the Landing into the white, and the rope goes slack on the singing note, and one knock comes from inside the wheel house and is answered by the board on the post. Nobody on the shelf says anything until it has landed."
+    location "Hoist Landing"
+    occasion "walk"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 15 18
+    days 28 65535
+    notice 350
+}
+
+moment "Smoke straight up from the kettles" {
+    title "Smoke straight up from the kettles"
+    describe "The kettles of the tar-keep are drawn at the day's end and the smoke goes straight up from the cold charcoal into the evening, and the keepers sit along the rail with their ladles across their knees and look along the line of the one rope into the white."
+    location "Stairless"
+    occasion "evening"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 16 19
+    days 42 65535
+    notice 350
+}
+
+moment "Five stubs in the rock" {
+    title "Five stubs in the rock"
+    describe "In the face of the Great Pillar beside the stair that climbs from the Landing are five iron pegs a body's length apart, each bent a little down and out and worn to a stub two fingers proud, and the rock round each is stained rust-red in a streak. They are older than any yarn on the floor."
+    location "Door Ledge"
+    occasion "walk"
+    flavour "resolve"
+    condition "inspired-resolve"
+    hours 6 18
+    days 0 65535
+    notice 400
+    keepsake "Peg rust"
+}
+
+item "Peg rust" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+moment "The stranger's cot" {
+    title "The stranger's cot"
+    describe "A household that was on the wrong side of a gap at dusk sleeps in a keep it has never entered, on a cot kept for the purpose, under a blanket of goat hair and with a jar of foxfire on the hook, and is not asked why."
+    location "Jaileum"
+    occasion "evening"
+    flavour "resolve"
+    condition "inspired-resolve"
+    hours 18 23
+    days 14 65535
+    notice 400
+}
+
+moment "The cut-axe on its peg" {
+    title "The cut-axe on its peg"
+    describe "Beside the one rope's gantry hangs a short hand-axe on a peg, its edge whetted so that it shows white, and every keeper who goes by touches the haft without looking at it, as a man touches his own door."
+    location "Stairless"
+    occasion "walk"
+    flavour "resolve"
+    condition "inspired-resolve"
+    hours 8 17
+    days 28 65535
+    notice 400
+}
+
+moment "A pole across the gap" {
+    title "A pole across the gap"
+    describe "The first basket of the day goes out empty with a long pole in it, and the walker in the basket clears the cast threads off the gap with the pole's hooked end, one after another, while the cloud is still blue about his knees."
+    location "The Rope Gaps"
+    occasion "walk"
+    flavour "resolve"
+    condition "inspired-resolve"
+    hours 5 8
+    days 42 65535
+    notice 400
+}
+
+moment "A kid hauled up the Gate Pillar" {
+    title "A kid hauled up the Gate Pillar"
+    describe "A kid of the first month goes up the face of the pillar in a basket by itself with its head over the rim, bleating at the whole street, to a roof yard where it will live until it is a goat, and it never walks a slope again."
+    location "Jaileum"
+    occasion "walk"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 8 16
+    days 0 65535
+    notice 400
+}
+
+moment "Whose rope was it" {
+    title "Whose rope was it"
+    describe "A child carried across the gap for the first time is given the haul line to hold, and when the basket lands is asked whose rope it was. The child names a rope, loudly, and is wrong, and the whole landing nods and says nothing."
+    location "Jaileum"
+    occasion "walk"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 9 15
+    days 14 65535
+    notice 400
+}
+
+moment "Swifts screaming themselves quiet" {
+    title "Swifts screaming themselves quiet"
+    describe "At the dusk the swifts come back to the cracks of the pillars in a streaming rope of black wings, and each crack takes them with a scream that rises as they go in and falls away as they find their places, until the last crack has stopped and the sky over the ravine is quiet."
+    location "The Cobbles"
+    occasion "walk"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 17 20
+    days 28 65535
+    notice 400
+    weather "clear"
+}
+
+moment "Goats at the salt" {
+    title "Goats at the salt"
+    describe "The goats of the landing stand in a row at the salt box in the wall with their tongues out, each one working at its own corner of the stone, and look round together at whoever comes along the shelf with the same long yellow stare."
+    location "Hoist Landing"
+    occasion "walk"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 16 19
+    days 42 65535
+    notice 400
+}
+
+moment "Tar laid on a new rope" {
+    title "Tar laid on a new rope"
+    describe "The coil is drawn through the kettle hand over hand, black and steaming, and laid on a rack of poles to drip, and the tar-keeper runs it through his palm to feel where it has taken and where the strand is still dry."
+    location "Stairless"
+    occasion "walk"
+    flavour "craft"
+    condition "inspired-craft"
+    hours 8 15
+    days 0 65535
+    notice 400
+}
+
+moment "A strand spliced into the master cord" {
+    title "A strand spliced into the master cord"
+    describe "In the Cord House a strand of one household's rope is opened with a spike and tucked into a strand of another's, with its day knotted at the end in the yarn of both, and the splice is pulled to its full length against the cord to be heard."
+    location "Jaileum"
+    occasion "walk"
+    flavour "craft"
+    condition "inspired-craft"
+    hours 9 16
+    days 14 65535
+    notice 400
+}
+
+moment "Bast out of the lye" {
+    title "Bast out of the lye"
+    describe "Hanks of the drift willow's bast come up out of the lye tubs of the Laying Walk limp and white, and are beaten on the stone and combed through with a hook until they lie in a fine grey hair that spins into yarn without a break."
+    location "Jaileum"
+    occasion "walk"
+    flavour "craft"
+    condition "inspired-craft"
+    hours 8 14
+    days 28 65535
+    notice 400
+}
+
+moment "A hook set in the cliff" {
+    title "A hook set in the cliff"
+    describe "A rope-layer on a ledge sets a hook in the face of a pillar with a peg hammer, tapping the point into the cement between two round stones until the note of it changes, and then swings his whole weight out on it over the cloud."
+    location "Goat Ledges"
+    occasion "walk"
+    flavour "craft"
+    condition "inspired-craft"
+    hours 8 16
+    days 42 65535
+    notice 400
+}
+
+moment "Cheese on the hot stone" {
+    title "Cheese on the hot stone"
+    describe "A round of the hard cheese is grated over a flat loaf on a stone heated in the hearth, and the cheese goes glassy and brown at the edges and runs into the crust, and the whole table leans in over it together."
+    location "Jaileum"
+    occasion "evening"
+    flavour "appetite"
+    condition "inspired-appetite"
+    hours 17 20
+    days 0 65535
+    notice 400
+}
+
+moment "Figs in the crack" {
+    title "Figs in the crack"
+    describe "A fig roots in the wall below a twisted pine and bears a few hard small fruits that have gone soft on the sunny side, sweet and seedy and warm from the stone, picked by the reach of an arm from the edge of the ledge."
+    location "Door Ledge"
+    occasion "forage"
+    flavour "appetite"
+    condition "inspired-appetite"
+    hours 8 17
+    days 14 65535
+    notice 400
+    weather "clear"
+}
+
+moment "Kid in its own whey" {
+    title "Kid in its own whey"
+    describe "A kid is stewed whole in the whey it was fed on, with savory pushed into the cuts, and the pot is carried to the table by two and set down on a board over the drum, which hums."
+    location "Jaileum"
+    occasion "evening"
+    flavour "appetite"
+    condition "inspired-appetite"
+    hours 17 21
+    days 28 65535
+    notice 400
+}
+
+moment "Grayling dried on the line" {
+    title "Grayling dried on the line"
+    describe "Split grayling hang by the tail from lines stretched between the gantry and the rail, turning in the wind off the ravine until they are stiff and pale and rattle against one another, and a keeper pulls one down and breaks it for whoever is passing."
+    location "Stairless"
+    occasion "walk"
+    flavour "appetite"
+    condition "inspired-appetite"
+    hours 10 15
+    days 42 65535
+    notice 400
+}
