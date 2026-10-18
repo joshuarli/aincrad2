@@ -1002,3 +1002,30 @@ Fell Char	fish	30	safe-raw				Safe raw; no species-specific raw hazard beyond th
 The Sail Fin	fish	30	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
 The Blind Char	fish	30	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
 Winter Burbot	fish	30	dangerous-unless-prepared	violent-sickness	400	dress	Burbot liver and roe sicken violently and are cut out and thrown away before the fish is cooked.
+Hind Loin	red-meat	39	dangerous-unless-prepared	violent-sickness	400	cook-through	A hind's loin carries fluke cysts from the wet fords of the lawn, and the meat has to be cooked through.
+Pannage Loin	red-meat	39	dangerous-unless-prepared	violent-sickness	400	cook-through	Pork from a pig that has run the swine walks carries worm cysts in the muscle and is cooked until no pink is left.
+Rook Breast	fowl	39	dangerous-unless-prepared	food-poisoned		cook-through	Rook flesh carries gut germs from the rookery's leavings and is cooked before it is eaten.
+Pannage Bacon	red-meat	39	safe-raw				Safe raw; analogue: cured bacon
+Cured Ham	red-meat	39	safe-raw				Safe raw; analogue: cured ham
+Pannage Lard	spice	39	safe-raw				Safe raw; analogue: rendered lard
+Mast Mill Meal	grain	39	safe-raw				Safe raw; analogue: acorn meal leached in several waters (already prepared)
+Stew Offal Bait	bait	39	dangerous-unless-prepared	food-poisoned		cook-through	Offal off the stew-keeper's knife carries gut germs and is not eaten uncooked.
+Pollard Borer Bait	bait	39	safe-raw				Safe raw; analogue: wood grub bait
+Park Acorn	grain	39	dangerous-unless-prepared	food-poisoned		soak	Park acorn holds so much tannin that it gripes the gut raw, and it is leached in changes of water for a week before it is eaten.
+Ride Hazel	grain	39	safe-raw				Safe raw; analogue: hazel nut
+Lawn Sorrel	greens	39	safe-raw				Safe raw; analogue: wood sorrel
+Ride Garlic	greens	39	safe-raw				Safe raw; analogue: ramsons
+Ride Arum	greens	39	poisonous-raw	violent-sickness		none	Ride arum is a look-alike of ride garlic whose leaf holds needle crystals that sicken violently, raw or cooked, and no cooking takes them out.
+Lawn Cap	mushroom	39	safe-raw				Safe raw; analogue: fairy-ring champignon
+Lawn Veil	mushroom	39	poisonous-raw	poisoning		none	Lawn veil is a look-alike of the lawn cap whose poison survives any cooking, and it poisons whoever eats it raw or fried.
+Pollard Tongue	mushroom	39	safe-raw				Safe raw; analogue: beefsteak fungus
+Pollard Shelf	mushroom	39	dangerous-unless-prepared	food-poisoned		cook-through	A raw pollard shelf is tough with a bitter resin that sours the gut, and only a long cooking through makes it fit to eat.
+Pale Sloe	fruit	39	safe-raw				Safe raw; analogue: sloe
+Fall Bullhead	fish	39	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Fall Grayling	fish	39	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Reach Roach	fish	39	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Reach Chub	fish	39	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+The Gate Pike	fish	39	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+The Stew Mother	fish	39	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Stew Carp	fish	39	dangerous-unless-prepared	food-poisoned		soak	Stew carp feeds on offal and holds the taste of the pond mud that sickens the gut raw, so it is steeped in clean water overnight and only then cooked.
+Stew Tench	fish	39	dangerous-unless-prepared	food-poisoned		soak	Stew tench lies in the warm mud of the pond bottom and its slime sickens the gut raw, so it is held a night in a pail of clean water before the pan.

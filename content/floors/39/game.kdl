@@ -1,0 +1,34 @@
+pack "world"
+
+game "Park Fallow" {
+    location "Treeless"
+    meat "Venison"
+    stock 10
+    regrow 2
+    wariness 380
+    hide 3
+    bone 2
+    from-hour 4
+    to-hour 9
+}
+
+game "Lawn Hare" {
+    location "The Verge"
+    meat "Field Hare"
+    stock 12
+    regrow 3
+    wariness 150
+    hide 1
+}
+
+game "Ride Woodcock" {
+    location "The Verge"
+    meat "Game Bird"
+    stock 9
+    regrow 2
+    wariness 220
+    from-hour 17
+    to-hour 21
+    season "autumn"
+    season "winter"
+}

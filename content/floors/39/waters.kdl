@@ -1,0 +1,280 @@
+pack "world"
+
+item "Fall Bullhead" {
+    rarity "poor"
+    kind "ingredient"
+    buy-price 282
+    sell-price 282
+}
+
+fish "Fall Bullhead" {
+}
+
+item "Fall Grayling" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 2274
+    sell-price 2274
+}
+
+fish "Fall Grayling" {
+}
+
+item "Reach Roach" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 2515
+    sell-price 2515
+}
+
+fish "Reach Roach" {
+}
+
+item "Reach Chub" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 2830
+    sell-price 2830
+}
+
+fish "Reach Chub" {
+}
+
+item "Stew Carp" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 9603
+    sell-price 9603
+}
+
+fish "Stew Carp" {
+    raw-risk "food-poisoned"
+    prepare "soak"
+}
+
+item "Stew Tench" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 11295
+    sell-price 11295
+}
+
+fish "Stew Tench" {
+    raw-risk "food-poisoned"
+    prepare "soak"
+}
+
+item "The Gate Pike" {
+    rarity "epic"
+    kind "ingredient"
+    buy-price 269300
+    sell-price 269300
+}
+
+fish "The Gate Pike" {
+    named #true
+    strength 950
+    lore "Nolfret says it lies in the shadow of the grid under the arch, as long as a hind's neck, and has taken ducklings, a hound and the gate-keeper's boot."
+}
+
+item "The Stew Mother" {
+    rarity "epic"
+    kind "ingredient"
+    buy-price 269300
+    sell-price 269300
+}
+
+fish "The Stew Mother" {
+    named #true
+    strength 950
+    lore "The stew-keeper says she was in the oldest pond before the wall was built, as long as a man's arm and gold at the belly, and that she has eaten more of her own kind than any pond holds."
+}
+
+water "The Fall Pool" {
+    location "Wallless"
+    describe "The pool of grey rock under the Roof Fall, cold and clear to the gravel of its bottom, where the stream from the ravine above comes down through a crack in the roof and grates on the lip. The grayling hold in the quick water at the tail, and the bullheads lie under the stones."
+    stock-per-day 90
+    catch "Fall Grayling" weight=520 min-proficiency=0
+    catch "Fall Bullhead" weight=480 min-proficiency=350
+}
+
+water "The Lawn Reach" {
+    location "Treeless"
+    describe "The park river across the great lawn, brown over silt in its loops, wide as a road and knee deep over gravel in the fords, where the herds drink at the same stones every morning. The roach feed in the shallows, the chub hold under the banks, and the river runs on past the lawn to the shadow of the grid."
+    stock-per-day 100
+    named-fish "The Gate Pike"
+    catch "Reach Roach" weight=520 min-proficiency=0
+    catch "Reach Chub" weight=479 min-proficiency=480
+    catch "The Gate Pike" weight=1 min-proficiency=950 from-hour=5 to-hour=9 weather="overcast" bait="Stew Offal Bait"
+}
+
+water "The Stew Ponds" {
+    location "Nolfret"
+    describe "The three dug ponds of the leat above the town, each with its sluice, kept by the stew-keeper and stocked with what is thrown to them: the carp and the tench lie in the warm mud, and the oldest pond, the one in the middle, has never been drained."
+    stock-per-day 80
+    named-fish "The Stew Mother"
+    catch "Stew Carp" weight=600 min-proficiency=0
+    catch "Stew Tench" weight=399 min-proficiency=550
+    catch "The Stew Mother" weight=1 min-proficiency=950 from-hour=16 to-hour=20 weather="clear" bait="Pollard Borer Bait"
+}
+
+battle {
+    cue "gate-pike-slides-out-of-the-grid-shadow"
+    status "work-the-gate-pike-line-fouled" tags="work-mishap" { duration 180; lasting }
+    ability "work-the-gate-pike-phase-1" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="gate-pike-slides-out-of-the-grid-shadow" specificity=1
+        telegraph at=12 cue="gate-pike-slides-out-of-the-grid-shadow" specificity=2
+        telegraph at=24 cue="gate-pike-slides-out-of-the-grid-shadow" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-give-line-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-the-gate-pike-line-fouled"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+    cue "gate-pike-runs-for-the-water-gate"
+    status "work-the-gate-pike-line-snagged" tags="work-mishap" { duration 180; lasting }
+    ability "work-the-gate-pike-phase-2" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="gate-pike-runs-for-the-water-gate" specificity=1
+        telegraph at=12 cue="gate-pike-runs-for-the-water-gate" specificity=2
+        telegraph at=24 cue="gate-pike-runs-for-the-water-gate" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-turn-the-fish-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-the-gate-pike-line-snagged"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+    cue "gate-pike-rolls-over-on-the-ford-gravel"
+    status "work-the-gate-pike-hook-slipped" tags="work-mishap" { duration 180; lasting }
+    ability "work-the-gate-pike-phase-3" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="gate-pike-rolls-over-on-the-ford-gravel" specificity=1
+        telegraph at=12 cue="gate-pike-rolls-over-on-the-ford-gravel" specificity=2
+        telegraph at=24 cue="gate-pike-rolls-over-on-the-ford-gravel" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-strike-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-the-gate-pike-hook-slipped"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+    species "work-the-gate-pike" body="humanoid" doctrine="idle" tags="work-challenge" {
+        attribute "agility" 10
+        attribute "endurance" 10
+        attribute "will" 10
+        attribute "perception" 10
+        gauges "work-quality" "heat" "moisture" "patience" "morale"
+        ability "work-the-gate-pike-phase-1"
+        ability "work-the-gate-pike-phase-2"
+        ability "work-the-gate-pike-phase-3"
+    }
+    work-bout "work-the-gate-pike" kind="line" title="The Gate Pike" worker="work-worker" challenge="work-the-gate-pike" quality="work-quality" finish-ticks=150 read-attribute="perception" read-base=8 read-skill=20 trained-at=500 fish="The Gate Pike" {
+        grades 30 50 70 90
+        phase "the pike sliding out of the shadow of the grid" ability="work-the-gate-pike-phase-1" response="work-give-line" cue="gate-pike-slides-out-of-the-grid-shadow" mishap="work-the-gate-pike-line-fouled"
+        phase "the pike running for the water-gate under the arch" ability="work-the-gate-pike-phase-2" response="work-turn-the-fish" cue="gate-pike-runs-for-the-water-gate" mishap="work-the-gate-pike-line-snagged"
+        phase "the pike rolling over on the gravel of the ford" ability="work-the-gate-pike-phase-3" response="work-strike" cue="gate-pike-rolls-over-on-the-ford-gravel" mishap="work-the-gate-pike-hook-slipped"
+    }
+    cue "stew-mother-shows-her-gold-belly"
+    status "work-the-stew-mother-line-fouled" tags="work-mishap" { duration 180; lasting }
+    ability "work-the-stew-mother-phase-1" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="stew-mother-shows-her-gold-belly" specificity=1
+        telegraph at=12 cue="stew-mother-shows-her-gold-belly" specificity=2
+        telegraph at=24 cue="stew-mother-shows-her-gold-belly" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-give-line-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-the-stew-mother-line-fouled"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+    cue "stew-mother-bores-into-the-weed"
+    status "work-the-stew-mother-line-snagged" tags="work-mishap" { duration 180; lasting }
+    ability "work-the-stew-mother-phase-2" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="stew-mother-bores-into-the-weed" specificity=1
+        telegraph at=12 cue="stew-mother-bores-into-the-weed" specificity=2
+        telegraph at=24 cue="stew-mother-bores-into-the-weed" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-turn-the-fish-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-the-stew-mother-line-snagged"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+    cue "stew-mother-rolls-under-the-sluice"
+    status "work-the-stew-mother-hook-slipped" tags="work-mishap" { duration 180; lasting }
+    ability "work-the-stew-mother-phase-3" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="stew-mother-rolls-under-the-sluice" specificity=1
+        telegraph at=12 cue="stew-mother-rolls-under-the-sluice" specificity=2
+        telegraph at=24 cue="stew-mother-rolls-under-the-sluice" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-strike-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-the-stew-mother-hook-slipped"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+    species "work-the-stew-mother" body="humanoid" doctrine="idle" tags="work-challenge" {
+        attribute "agility" 10
+        attribute "endurance" 10
+        attribute "will" 10
+        attribute "perception" 10
+        gauges "work-quality" "heat" "moisture" "patience" "morale"
+        ability "work-the-stew-mother-phase-1"
+        ability "work-the-stew-mother-phase-2"
+        ability "work-the-stew-mother-phase-3"
+    }
+    work-bout "work-the-stew-mother" kind="line" title="The Stew Mother" worker="work-worker" challenge="work-the-stew-mother" quality="work-quality" finish-ticks=150 read-attribute="perception" read-base=8 read-skill=20 trained-at=500 fish="The Stew Mother" {
+        grades 30 50 70 90
+        phase "the carp showing her gold belly in the black water" ability="work-the-stew-mother-phase-1" response="work-give-line" cue="stew-mother-shows-her-gold-belly" mishap="work-the-stew-mother-line-fouled"
+        phase "the carp boring into the weed of the oldest pond" ability="work-the-stew-mother-phase-2" response="work-turn-the-fish" cue="stew-mother-bores-into-the-weed" mishap="work-the-stew-mother-line-snagged"
+        phase "the carp rolling under the sluice" ability="work-the-stew-mother-phase-3" response="work-strike" cue="stew-mother-rolls-under-the-sluice" mishap="work-the-stew-mother-hook-slipped"
+    }
+}

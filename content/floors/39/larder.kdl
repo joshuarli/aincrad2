@@ -1,0 +1,415 @@
+world {
+
+    item "Hind Loin" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 1443
+        sell-price 360
+    }
+
+    ingredient "Hind Loin" {
+        group "red-meat"
+        from how="drop" id="Hind"
+        raw-risk "violent-sickness" chance=400
+    }
+
+    item "Pannage Loin" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 1380
+        sell-price 345
+    }
+
+    ingredient "Pannage Loin" {
+        group "red-meat"
+        from how="drop" id="Pannage Pig"
+        raw-risk "violent-sickness" chance=400
+    }
+
+    item "Rook Breast" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 790
+        sell-price 197
+    }
+
+    ingredient "Rook Breast" {
+        group "fowl"
+        from how="drop" id="Park Rook"
+        raw-risk "food-poisoned"
+    }
+
+    item "Pannage Bacon" {
+        rarity "uncommon"
+        kind "ingredient"
+        buy-price 1877
+        sell-price 469
+    }
+
+    ingredient "Pannage Bacon" {
+        group "red-meat"
+        from how="shop" id="nolfret-grocer"
+    }
+
+    item "Cured Ham" {
+        rarity "uncommon"
+        kind "ingredient"
+        buy-price 1950
+        sell-price 487
+    }
+
+    ingredient "Cured Ham" {
+        group "red-meat"
+        from how="shop" id="wallless-grocer"
+    }
+
+    item "Pannage Lard" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 217
+        sell-price 54
+    }
+
+    ingredient "Pannage Lard" {
+        group "spice"
+        from how="shop" id="nolfret-grocer"
+    }
+
+    item "Mast Mill Meal" {
+        rarity "uncommon"
+        kind "ingredient"
+        buy-price 590
+        sell-price 147
+    }
+
+    ingredient "Mast Mill Meal" {
+        group "grain"
+        from how="quest" id="meal-for-the-mill-bench"
+    }
+
+    item "Stew Offal Bait" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 652
+        sell-price 163
+    }
+
+    ingredient "Stew Offal Bait" {
+        group "bait"
+        from how="shop" id="nolfret-general"
+        raw-risk "food-poisoned"
+    }
+
+    item "Pollard Borer Bait" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 652
+        sell-price 163
+    }
+
+    ingredient "Pollard Borer Bait" {
+        group "bait"
+        from how="forage" id="Ring Walks"
+    }
+
+    recipe "bell-table-hind" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Bell Table Hind" qty=1
+        difficulty 470
+        minutes 80
+        ingredient "Hind Loin" 2
+        ingredient "Pannage Lard" 1
+        ingredient "Salt" 1
+        servings 4
+        in-book "The Bell Table Board"
+    }
+
+    recipe "wallless-ham" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Wallless Ham" qty=1
+        difficulty 468
+        minutes 70
+        ingredient "Cured Ham" 2
+        ingredient "Pannage Lard" 1
+        ingredient "Salt" 1
+        servings 4
+        in-book "The Bell Table Board"
+    }
+
+    item "Smoked Venison" {
+        rarity "common"
+        kind "food"
+        buy-price 9540
+        sell-price 2385
+    }
+
+    dish "Smoked Venison" {
+        savour "red-meat"
+        price 9540
+        keeps #true
+    }
+
+    recipe "smoked-venison" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Smoked Venison" qty=1
+        difficulty 466
+        minutes 60
+        ingredient "Venison" 2
+        ingredient "Pannage Lard" 1
+        ingredient "Salt" 1
+        servings 3
+        in-book "The Bell Table Board"
+    }
+
+    item "Bacon Slab" {
+        rarity "common"
+        kind "food"
+        buy-price 9100
+        sell-price 2275
+    }
+
+    dish "Bacon Slab" {
+        savour "red-meat"
+        price 9100
+        keeps #true
+    }
+
+    recipe "bacon-slab" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Bacon Slab" qty=1
+        difficulty 462
+        minutes 60
+        ingredient "Pannage Bacon" 2
+        ingredient "Salt" 1
+        servings 3
+        in-book "The Bell Table Board"
+    }
+
+    item "Acorn Cakes" {
+        rarity "common"
+        kind "food"
+        buy-price 9060
+        sell-price 2265
+    }
+
+    dish "Acorn Cakes" {
+        savour "grain"
+        price 9060
+        keeps #true
+    }
+
+    recipe "park-acorn-cakes" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Acorn Cakes" qty=1
+        difficulty 462
+        minutes 70
+        ingredient "Park Acorn" 3
+        ingredient "Pannage Lard" 1
+        ingredient "Salt" 1
+        step "soak"
+        servings 4
+        in-book "The Bell Table Board"
+    }
+
+    item "Acorn Porridge with Sloe" {
+        rarity "common"
+        kind "food"
+        buy-price 9300
+        sell-price 2325
+    }
+
+    dish "Acorn Porridge with Sloe" {
+        savour "grain"
+        price 9300
+    }
+
+    recipe "acorn-porridge-with-sloe" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Acorn Porridge with Sloe" qty=1
+        difficulty 464
+        minutes 70
+        ingredient "Park Acorn" 2
+        ingredient "Pale Sloe" 2
+        ingredient "Salt" 1
+        step "soak"
+        servings 4
+        in-book "The Bell Table Board"
+    }
+
+    item "Hare and Sorrel Stew" {
+        rarity "common"
+        kind "food"
+        buy-price 9340
+        sell-price 2335
+    }
+
+    dish "Hare and Sorrel Stew" {
+        savour "red-meat"
+        price 9340
+    }
+
+    recipe "hare-and-sorrel-stew" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Hare and Sorrel Stew" qty=1
+        difficulty 470
+        minutes 80
+        ingredient "Field Hare" 2
+        ingredient "Lawn Sorrel" 2
+        ingredient "Pannage Lard" 1
+        ingredient "Salt" 1
+        servings 3
+        in-book "The Bell Table Board"
+    }
+
+    item "Rook Pasty" {
+        rarity "common"
+        kind "food"
+        buy-price 9410
+        sell-price 2352
+    }
+
+    dish "Rook Pasty" {
+        savour "red-meat"
+        price 9410
+    }
+
+    recipe "rook-pasty" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Rook Pasty" qty=1
+        difficulty 466
+        minutes 90
+        ingredient "Rook Breast" 2
+        ingredient "Flour" 2
+        ingredient "Pannage Lard" 1
+        ingredient "Salt" 1
+        servings 3
+        in-book "The Bell Table Board"
+    }
+
+    item "Woodcock in Its Feathers" {
+        rarity "uncommon"
+        kind "food"
+        buy-price 29670
+        sell-price 7417
+    }
+
+    dish "Woodcock in Its Feathers" {
+        savour "red-meat"
+        price 29670
+    }
+
+    recipe "woodcock-in-its-feathers" {
+        craft "cooking"
+        station "campfire"
+        tier "uncommon"
+        makes "Woodcock in Its Feathers" qty=1
+        difficulty 650
+        minutes 50
+        ingredient "Game Bird" 2
+        ingredient "Ride Garlic" 1
+        ingredient "Pannage Lard" 1
+        ingredient "Salt" 1
+        servings 3
+        in-book "The Bell Table Board"
+    }
+
+    item "Carp Baked in Clay" {
+        rarity "uncommon"
+        kind "food"
+        buy-price 27890
+        sell-price 6972
+    }
+
+    dish "Carp Baked in Clay" {
+        savour "fish"
+        price 27890
+    }
+
+    recipe "carp-baked-in-clay" {
+        craft "cooking"
+        station "kitchen"
+        tier "uncommon"
+        makes "Carp Baked in Clay" qty=1
+        difficulty 655
+        minutes 100
+        ingredient "Stew Carp" 2
+        ingredient "Ride Garlic" 1
+        ingredient "Pannage Lard" 1
+        ingredient "Salt" 1
+        step "soak"
+        servings 4
+        in-book "The Bell Table Board"
+    }
+
+    item "The Lopping Table" {
+        rarity "epic"
+        kind "food"
+        buy-price 47240
+        sell-price 11810
+    }
+
+    dish "The Lopping Table" {
+        savour "red-meat"
+        price 47240
+    }
+
+    recipe "the-lopping-table" {
+        craft "cooking"
+        station "kitchen"
+        tier "epic"
+        makes "The Lopping Table" qty=1
+        difficulty 950
+        minutes 100
+        ingredient "The Gate Pike" 1
+        ingredient "The Stew Mother" 1
+        ingredient "Hind Loin" 3
+        ingredient "Pannage Bacon" 2
+        ingredient "Lawn Sorrel" 2
+        ingredient "Pale Sloe" 2
+        servings 12
+        in-book "The Bell Table Board"
+    }
+
+    recipe "acorn-roast" {
+        craft "mixing"
+        station "kitchen"
+        tier "common"
+        makes "Acorn Roast" qty=1
+        difficulty 452
+        minutes 25
+        ingredient "Park Acorn" 3
+        step "soak"
+        in-book "Acorn and Sloe"
+    }
+
+    recipe "sloe-cordial" {
+        craft "mixing"
+        station "cellar"
+        tier "uncommon"
+        makes "Sloe Cordial" qty=1
+        difficulty 640
+        minutes 60
+        ingredient "Pale Sloe" 7
+        batch-days 10
+        ages #true
+        needs-cask #true
+        in-book "Acorn and Sloe"
+    }
+
+}
