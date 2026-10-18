@@ -1,0 +1,21 @@
+pack "world"
+
+game "Lava Dove" {
+    location "Grey Flats"
+    meat "Game Bird"
+    stock 9
+    regrow 2
+    wariness 150
+    from-hour 5
+    to-hour 19
+}
+
+game "Lagoon Pintail" {
+    location "Lagoon"
+    meat "Game Bird"
+    stock 7
+    regrow 1
+    wariness 250
+    from-hour 4
+    to-hour 9
+}

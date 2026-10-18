@@ -1,0 +1,91 @@
+// Imported from content cards.
+// Wall Guillemot. A black-and-white seabird that sits shoulder to shoulder with its row on the bare lower faces of the Wall, each on one pear-shaped egg laid on stone, and whose fathers walk the Foot below. The row fights from the ledge it holds.
+
+world {
+    monster "Wall Guillemot" {
+        level 90
+        col-min 554000
+        col-max 562000
+        drop "Guillemot Breast-Skin" chance=600 quantity=1
+        drop "Guillemot Dagger-Bill" chance=250 quantity=1
+    }
+}
+
+battle {
+    cue "wall-guillemot-row-leaning-in"
+    cue "wall-guillemot-shoulders-squaring"
+
+    // A quick stab with the pointed bill from a row that leans in as one.
+    ability "wall-guillemot-row-stab" tags="melee skill pointed natural" {
+        intent "damage" "single"
+        phases startup=12 resolve=2 recovery=20
+        cost stamina=8
+        selector "enemy"
+        effect "damage" scale=1500 accuracy=2 channel="pierce" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=28
+            }
+        }
+        telegraph at=0 cue="wall-guillemot-row-leaning-in" specificity=1
+        interrupt by="stagger"
+        cooldown 90
+    }
+
+    // The bird drives its shoulder into a fighter who has cornered it, with the weight of the row behind it, and thrusts him back a step.
+    ability "wall-guillemot-shouldered-shove" tags="melee heavy blunt natural" {
+        intent "damage" "single"
+        phases startup=22 resolve=3 recovery=34
+        cost stamina=12
+        selector "enemy"
+        effect "damage" scale=2400 accuracy=1 channel="blunt" {
+            on-hit {
+                effect "apply-status" "off-balance" ticks=63
+                effect "push" bands=1
+            }
+        }
+        telegraph at=0 cue="wall-guillemot-row-leaning-in" specificity=2
+        telegraph at=10 cue="wall-guillemot-shoulders-squaring" specificity=3
+        interrupt by="stagger"
+        cooldown 280
+    }
+
+    equipment "wall-guillemot-bill" slot="jaws" natural=#true {
+        weapon family="grebe-bills" power=4 channel="pierce" penetration=130 hands=0
+        modifier stat="accuracy" kind="flat" amount=-47
+        grants "wall-guillemot-row-stab"
+        grants "wall-guillemot-shouldered-shove"
+    }
+
+    equipment "wall-guillemot-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 1
+            protection "pierce" 1
+            protection "blunt" 1
+        }
+    }
+
+    // The row leans in together before it stabs. A guillemot shoves only when it is alone or cornered, and the whole row breaks off as soon as one of them is down.
+    species "wall-guillemot" body="bird" doctrine="herd" bulk=80 tags="bird packhunter" mirrors-monster="Wall Guillemot" {
+        attribute "might" 9
+        attribute "agility" 14
+        attribute "endurance" 12
+        attribute "perception" 14
+        attribute "experience" 20
+        attribute "will" 9
+        gauges "blood" "stamina" "shock" "poise"
+        natural "wall-guillemot-bill"
+        natural "wall-guillemot-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "wall-guillemot-row-leaning-in" "the whole row leaning in on the shelf"
+    term "cue" "wall-guillemot-shoulders-squaring" "the shoulders squaring up shoulder to shoulder"
+    term "ability" "wall-guillemot-row-stab" "row stab"
+    term "ability" "wall-guillemot-shouldered-shove" "shouldered shove"
+    term "equipment" "wall-guillemot-bill" "pointed bill"
+    term "species" "wall-guillemot" "wall guillemot" plural="wall guillemots"
+}

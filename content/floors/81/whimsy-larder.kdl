@@ -1,0 +1,228 @@
+pack "world"
+
+item "Turf Sorrel" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+item "Ledge Cress" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+item "Wall Chive" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+item "Wall Squill" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Turf Sorrel" {
+    group "greens"
+    from how="forage" id="The Turf"
+}
+
+find "Turf Sorrel" {
+    location "The Turf"
+    hours 5 18
+    rule "wakes" amount=180 condition="alert"
+}
+
+ingredient "Ledge Cress" {
+    group "greens"
+    from how="forage" id="The Turf"
+}
+
+find "Ledge Cress" {
+    location "The Turf"
+    hours 6 18
+    rule "settles-stomach"
+}
+
+ingredient "Wall Chive" {
+    group "spice"
+    from how="forage" id="The Turf"
+}
+
+ingredient "Wall Squill" {
+    group "spice"
+    from how="forage" id="The Turf"
+    raw-risk "violent-sickness"
+}
+
+find "Wall Chive" {
+    location "The Turf"
+    hours 6 18
+    rule "warms" amount=240 condition="warmed-through"
+    look-alike "Wall Squill" cooked-as="Squill Stew" difficulty=560 chance=350 harm="violent-sickness" trained="Wall Chive is the thin round leaf of the Turf's lip and smells of onion where a blade is nipped; Wall Squill grows beside it with a flat strap leaf, and smells of nothing at all."
+}
+
+item "Sorrel Wad" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Sorrel Wad" {
+    savour "greens"
+    price 18
+}
+
+fare-rule "Sorrel Wad" {
+    rule "wakes" amount=180 condition="alert"
+}
+
+recipe "sorrel-wad" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Sorrel Wad" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Turf Sorrel" 3
+    servings 2
+}
+
+item "Cress Bowl" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Cress Bowl" {
+    savour "greens"
+    price 18
+}
+
+fare-rule "Cress Bowl" {
+    rule "settles-stomach"
+}
+
+recipe "cress-bowl" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Cress Bowl" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Ledge Cress" 3
+    servings 2
+}
+
+item "Chive Broth Cup" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Chive Broth Cup" {
+    savour "greens"
+    price 18
+}
+
+fare-rule "Chive Broth Cup" {
+    rule "warms" amount=240 condition="warmed-through"
+}
+
+recipe "chive-broth-cup" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Chive Broth Cup" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Wall Chive" 3
+    servings 2
+}
+
+item "Squill Stew" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Squill Stew" {
+    savour "greens"
+    price 18
+}
+
+recipe "squill-stew" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Squill Stew" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Wall Squill" 1
+    ingredient "Salt" 1
+    servings 2
+}
+
+item "Soaked Foot Minnow" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Soaked Foot Minnow" {
+    savour "fish"
+    price 18
+}
+
+fare-rule "Soaked Foot Minnow" {
+    rule "fills-more" amount=2
+}
+
+recipe "soaked-foot-minnow" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Soaked Foot Minnow" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Foot Minnow" 3
+    step "soak"
+    servings 2
+}
+
+creature-taste "Ledge Fulmar" {
+    loves "Venison" does="stops-to-eat"
+    hates "Black Pepper" does="driven-off"
+    note "A bird of a ledge will stop on its shelf for a strip of carcass thrown down in front of it and work at it for as long as it lasts. Pepper in the air of the ledge sends the colony off the rock."
+}
+
+creature-taste "Stack Gannet" {
+    loves "Foot Minnow" does="leaves-fight"
+    hates "Vinegar" does="driven-off"
+    note "A gannet hanging over a party will turn from the fighter it has chosen for a minnow thrown out over the Foot, and go down after it. Vinegar splashed on the stone where it lands sends it up and away from the stacks."
+}
+
+creature-taste "Turf Puffin" {
+    loves "Ribbon Stickleback" does="stops-to-eat"
+    hates "Vinegar" does="driven-off"
+    note "A puffin at its burrow mouth will stop for a stickleback laid down on the turf, and carry it in crosswise in the bill. Vinegar poured down a burrow turns the whole hole out of the ground."
+}
+
+gift-rule "Turf Sorrel" {
+    welcome "sociability" 0
+}
+
+gift-rule "Wall Squill" {
+    slight "curiosity" 0
+}

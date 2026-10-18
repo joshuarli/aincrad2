@@ -1,0 +1,212 @@
+// Imported from content cards.
+// The Tide Leopard, the field boss of floor 83, whose fall opens the way into its labyrinth. A leopard seal as long as a boat, grey above and white below with dark spots, a head like a snake's and a gape that opens past the ears. It holds the Leopard Pool behind the Sill because the penguins' file must come to the one shelf of rock to reach the water.
+
+world {
+    pattern "At the Lip (The Tide Leopard)" {
+    }
+
+    pattern "Across the Sand" {
+    }
+
+    pattern "The Ten Paces" {
+    }
+
+    boss "The Tide Leopard" {
+        location "The Leopard Pool"
+        sentinel "Kelp Shrimp"
+        reward "Tooth-Studded Sealskin Cap"
+        recommended-power 14720
+        xp 96529600
+        col 1623040
+        raid-min-level 91
+        raid-min-size 1
+        phase 1 below-hp=1000 pattern="At the Lip (The Tide Leopard)" hp=2627
+        phase 2 below-hp=450 pattern="Across the Sand" hp=2149
+    }
+}
+
+battle {
+    cue "tide-leopard-eyes-lifting-out-of-the-brown-water"
+    cue "tide-leopard-wake-running-at-the-lip"
+    cue "tide-leopard-gape-opening-past-the-ears"
+    cue "tide-leopard-body-sliding-off-the-shelf"
+    cue "tide-leopard-foreflippers-planted-on-the-wet-sand"
+    cue "tide-leopard-long-body-humping-forward"
+    cue "tide-leopard-head-swinging-low"
+    cue "tide-leopard-head-held-short-of-the-lip"
+
+    // The leopard rises out of the pool at the lip, takes the nearest fighter in its jaws and flings him across the wet sand as it flings a penguin.
+    ability "tide-leopard-jaws-at-the-lip" tags="melee heavy pointed natural at-the-lip-the-tide-leopard" {
+        intent "damage" "single"
+        phases startup=26 resolve=3 recovery=40
+        cost stamina=24
+        selector "enemy"
+        effect "damage" scale=3200 accuracy=2 channel="pierce" {
+            on-hit {
+                effect "apply-status" "off-balance" ticks=120
+                effect "push" bands=2
+            }
+        }
+        telegraph at=0 cue="tide-leopard-eyes-lifting-out-of-the-brown-water" specificity=1
+        telegraph at=12 cue="tide-leopard-wake-running-at-the-lip" specificity=2
+        telegraph at=20 cue="tide-leopard-gape-opening-past-the-ears" specificity=3
+        interrupt by="stagger"
+        cooldown 340
+    }
+
+    // The leopard slides back down the shelf into the water, and its teeth rake whoever is nearest on the way.
+    ability "tide-leopard-slide-back" tags="melee skill pointed natural at-the-lip-the-tide-leopard" {
+        intent "damage" "single"
+        phases startup=12 resolve=2 recovery=24
+        cost stamina=8
+        selector "enemy"
+        effect "damage" scale=1500 accuracy=3 channel="pierce" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=40
+            }
+        }
+        telegraph at=0 cue="tide-leopard-eyes-lifting-out-of-the-brown-water" specificity=1
+        telegraph at=8 cue="tide-leopard-body-sliding-off-the-shelf" specificity=2
+        interrupt by="stagger"
+        cooldown 140
+    }
+
+    // Hauled out, the leopard crosses the wet sand at a run on its foreflippers and puts its whole length into the fighter in front.
+    ability "tide-leopard-run-on-the-sand" tags="melee heavy blunt natural across-the-sand" {
+        intent "damage" "single"
+        phases startup=24 resolve=3 recovery=38
+        cost stamina=22
+        selector "enemy"
+        effect "damage" scale=3000 channel="blunt" {
+            on-hit {
+                effect "apply-status" "off-balance" ticks=80
+            }
+        }
+        telegraph at=0 cue="tide-leopard-foreflippers-planted-on-the-wet-sand" specificity=2
+        telegraph at=12 cue="tide-leopard-long-body-humping-forward" specificity=3
+        interrupt by="stagger"
+        cooldown 320
+    }
+
+    // The leopard drives with the foreflippers and swings its head low across the legs of the raid.
+    ability "tide-leopard-flipper-drive" tags="melee skill blunt natural across-the-sand" {
+        intent "damage" "single"
+        phases startup=14 resolve=2 recovery=26
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=1600 accuracy=2 channel="blunt" {
+            on-hit {
+                effect "apply-status" "slowed" ticks=32
+            }
+        }
+        telegraph at=0 cue="tide-leopard-foreflippers-planted-on-the-wet-sand" specificity=1
+        telegraph at=8 cue="tide-leopard-head-swinging-low" specificity=2
+        interrupt by="stagger"
+        cooldown 160
+    }
+
+    // A snap that rises at the lip and goes no farther, which is the pool-bound leopard the Haulout children are taught.
+    ability "tide-leopard-pool-snap" tags="melee heavy pointed natural the-ten-paces" {
+        intent "damage" "single"
+        phases startup=26 resolve=3 recovery=40
+        cost stamina=20
+        selector "enemy"
+        effect "damage" scale=2600 channel="pierce"
+        telegraph at=0 cue="tide-leopard-eyes-lifting-out-of-the-brown-water" specificity=1
+        telegraph at=12 cue="tide-leopard-head-held-short-of-the-lip" specificity=2
+        interrupt by="stagger"
+        cooldown 340
+    }
+
+    equipment "the-tide-leopard-jaws" slot="jaws" natural=#true {
+        weapon family="bite" power=7 channel="pierce" penetration=260 hands=0
+        modifier stat="accuracy" kind="flat" amount=-48
+        grants "tide-leopard-jaws-at-the-lip"
+        grants "tide-leopard-slide-back"
+        grants "tide-leopard-run-on-the-sand"
+        grants "tide-leopard-flipper-drive"
+        grants "tide-leopard-pool-snap"
+    }
+
+    equipment "the-tide-leopard-flippers" slot="natural" natural=#true {
+        weapon family="slam" power=6 channel="blunt" penetration=120 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+    }
+
+    equipment "the-tide-leopard-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 3
+            protection "pierce" 2
+            protection "blunt" 4
+        }
+    }
+
+    // It lies under the brown water with its eyes up and takes anyone within ten paces of the lip, flinging him across the sand as it flings a penguin. Hurt, it hauls out and runs on the wet sand. The tooth is taken from a broken head. The story that it cannot leave the water is only a story, and the first slide on the sand is as far as ten paces.
+    species "the-tide-leopard" body="seal" doctrine="harry" bulk=4200 tags="beast seal boss fieldboss" {
+        attribute "might" 18
+        attribute "agility" 17
+        attribute "endurance" 17
+        attribute "perception" 16
+        attribute "experience" 20
+        attribute "will" 14
+        gauges "blood" "stamina" "shock" "poise"
+        scale "vitality" 1093
+        scale "blood" 819
+        scale "shock" 546
+        scale "poise" 546
+        natural "the-tide-leopard-jaws"
+        natural "the-tide-leopard-flippers"
+        natural "the-tide-leopard-hide"
+        ability "advance"
+    }
+
+    // Lies in the pool with only its eyes up, takes the nearest fighter at the lip in its jaws and flings him across the sand, and slides back into the water between takes.
+    doctrine "the-tide-leopard-phase-1" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="tide-leopard-jaws-at-the-lip" target="highest(threat)"
+        rule do="tide-leopard-slide-back" target="highest(threat)"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=400 mobility=300 idle=10
+        boldness 1000
+    }
+
+    // Hauls out onto the wet sand and crosses it at a run on its foreflippers, and the shrimp of the churned wrack spring up round the raid's feet.
+    doctrine "the-tide-leopard-phase-2" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="tide-leopard-run-on-the-sand" target="highest(threat)"
+        rule do="tide-leopard-flipper-drive" target="highest(threat)"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=200 mobility=300 idle=10
+        boldness 1000
+    }
+
+    boss mirrors-boss="The Tide Leopard" species="the-tide-leopard" sentinel="kelp-shrimp" {
+        phase below=1000 doctrine="the-tide-leopard-phase-1"
+        phase below=450 doctrine="the-tide-leopard-phase-2" adds=3
+        pattern "At the Lip (The Tide Leopard)" tag="at-the-lip-the-tide-leopard"
+        pattern "Across the Sand" tag="across-the-sand"
+        pattern "The Ten Paces" tag="the-ten-paces"
+        drop part="head" item="Tide Leopard's Tooth"
+    }
+}
+
+text {
+    term "cue" "tide-leopard-eyes-lifting-out-of-the-brown-water" "two eyes lifting out of the brown water"
+    term "cue" "tide-leopard-wake-running-at-the-lip" "a wake running straight at the lip"
+    term "cue" "tide-leopard-gape-opening-past-the-ears" "a gape opening past the ears"
+    term "cue" "tide-leopard-body-sliding-off-the-shelf" "a long grey body sliding off the shelf"
+    term "cue" "tide-leopard-foreflippers-planted-on-the-wet-sand" "foreflippers planted on the wet sand"
+    term "cue" "tide-leopard-long-body-humping-forward" "a long body humping forward"
+    term "cue" "tide-leopard-head-swinging-low" "the head swinging low"
+    term "cue" "tide-leopard-head-held-short-of-the-lip" "the head held short of the lip"
+    term "ability" "tide-leopard-jaws-at-the-lip" "jaws at the lip"
+    term "ability" "tide-leopard-slide-back" "slide back"
+    term "ability" "tide-leopard-run-on-the-sand" "run on the sand"
+    term "ability" "tide-leopard-flipper-drive" "flipper drive"
+    term "ability" "tide-leopard-pool-snap" "snap from the pool"
+    term "equipment" "the-tide-leopard-jaws" "gape"
+    term "equipment" "the-tide-leopard-flippers" "foreflippers"
+    term "species" "the-tide-leopard" "the tide leopard" plural="tide leopards"
+}

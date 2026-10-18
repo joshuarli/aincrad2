@@ -1,0 +1,80 @@
+pack "world"
+
+// Imported from content cards.
+// More rooms, houses and shops of floor 81 that can be lived in, for a world twice the
+// size the floor's first dwellings were written for.
+
+dwelling "Store Back Bunk" {
+    location "Ropehead"
+    rung "let-room"
+    rent-weekly 342000
+    beds 2
+    comfort 2
+    furnish-slots 3
+    describe "A bunk in the back of a Store whose walls are laid open to the wind, with a sheepskin on the stone and a niche for a lamp, and the notches of its household cut in the lintel over the door."
+    drawback "The wind goes through the stones of the Store by design, and the lodger sleeps in the draught of it every night."
+}
+
+dwelling "Rope Shed Attic" {
+    location "Ropehead"
+    rung "let-room"
+    rent-weekly 368000
+    beds 2
+    comfort 2
+    furnish-slots 3
+    describe "A loft over the Rope Shed at the end of the Rope Walk, where the fathoms of rope hang from the rafters coiled for cutting and the smell of wet hair and sinew comes up through the boards."
+    drawback "Rope is cut by the fathom from first light, and the lodger sleeps over the sound of the knife on the block."
+}
+
+dwelling "Capstan Lean-To" {
+    location "Ropehead"
+    rung "let-room"
+    rent-weekly 424000
+    beds 3
+    comfort 3
+    feature "view"
+    furnish-slots 4
+    describe "A lean-to built on the lee side of the bank a few steps from the Haul, with a window cut toward the lip and the Notch, through which the capstan and the iron ring can be seen."
+    drawback "The four households that turn the capstan turn it whenever the net is up, and the whole lean-to hums with the bar."
+}
+
+dwelling "Row Back Room" {
+    location "Ropehead"
+    rung "let-room"
+    rent-weekly 488000
+    beds 3
+    comfort 3
+    feature "bench"
+    furnish-slots 4
+    describe "A room behind the eleventh door of the Row, double-walled with turf and old guano, with a bench along its one wall where a rope's strands are laid out for plaiting."
+    drawback "Every door of the Row faces away from the Wall, and the household whose back wall this is hears the lodger through the guano."
+}
+
+dwelling "Bank End House" {
+    location "Ropehead"
+    rung "lease"
+    rent-weekly 2060000
+    beds 6
+    comfort 3
+    feature "kitchen"
+    feature "cellar"
+    feature "bench"
+    furnish-slots 7
+    describe "The last house of the Row, where the bank stops the wind, with a turf roof over its kitchen, a cellar cut into the foot of the bank and a bench along the lee wall."
+    drawback "The house is the last before the Turf's open end, and the skuas' nesting weeks bring their cries to its door."
+}
+
+dwelling "Tarn-Side Store House" {
+    location "Ropehead"
+    rung "lease"
+    rent-weekly 2310000
+    beds 5
+    comfort 3
+    feature "kitchen"
+    feature "larder"
+    feature "curing-rack"
+    furnish-slots 7
+    describe "A house at the Turf's low end near the Tarn's gutter with a larder in the rock, a kitchen and a rack in the open for the year's salted birds."
+    drawback "The gutter that brings the Tarn's water down runs under the floor, and the cold of it is in the house with the sound."
+}
+

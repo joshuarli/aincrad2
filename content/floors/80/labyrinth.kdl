@@ -1,0 +1,62 @@
+pack "world"
+
+// Imported from content cards.
+// The labyrinth of floor 80 as the chain of levels it is climbed by, and what the
+// ground of each of the floor's places is.
+
+labyrinth "Cinder Foot" {
+    entrance "floor-80-labyrinth-door"
+    level "Cinder Foot" stair="floor-80-level-1-stair" difficulty=540 barred-by="The Lagoon Bull" {
+        describe "A round hall at the foot of the Cone's stair, glazed grey and dry, with five bores leading off it and the floor of each drifted with fine grey cinder. The crater draws the air up the inside of the Cone like a flue, and the hall is never still."
+        holds "Four of the bores hold cinder that nothing has walked. In the fifth a thread of water runs from a seam in the wall along the floor, white at its edges where it dries, and the stair goes up beside that bore."
+    }
+    level "Whitewash" stair="floor-80-level-2-stair" difficulty=580 {
+        describe "A gallery curving round the inside of the Cone, with ledges in its wall at the height of a hand and a bore opening off it every few paces. The cinder of the wall is red under a grey glaze, and the smell of old fish oil lies on the whole length of it."
+        holds "Every bore is black but one, which is whitewashed to the floor with droppings and streaked yellow with oil, and the stair goes up behind the white."
+    }
+    level "Crater Stair" stair="floor-80-level-3-stair" difficulty=620 {
+        describe "A straight flight of broad steps in the red cinder with the warm air coming down it from the bowl. The south wall is streaked white and the steps carry a pale crust where oil has dried, and loose feathers lie on every one of them."
+        holds "Over the last step of the bore that leads on, one feather stands in the air at the height of a head, turning, and does not fall."
+    }
+}
+
+ground "Grey Flats" {
+    is "open"
+    is "loose-footing"
+    note "The plates are cracked and tilted and the lichen is a greasy skin in the fog, so a boot slips and a heavy fighter turning on them is a breath slower; there is nothing taller than a knee to stand behind, and a tortoise's shell is the only lee."
+}
+
+ground "Lichen Reach" {
+    is "open"
+    is "heights"
+    note "The Reach is bare and bright with the rim a stone's throw behind it, and the wind that comes over the Lava Brink pushes at a fighter's side; the ground is damp and the lichen crunches at noon."
+}
+
+ground "Black Rock" {
+    is "loose-footing"
+    is "narrow"
+    note "Clinker lies in ridges of black cinder-glass that rolls under a boot and cuts through hide, and the ropy flow between the ridges is slick at dawn and hot through a sole at noon; a fighter who falls bleeds."
+}
+
+ground "Lagoon" {
+    is "open"
+    is "deep-water"
+    is "loose-footing"
+    note "The sand above the wet line is soft, and a fighter turning in it is a breath slower than one on firm ground; the Lagoon is thigh-deep with a crust of salt at its edges that holds a boot until it does not."
+}
+
+ground "Cinder Foot" {
+    is "dark"
+    is "narrow"
+}
+
+ground "Whitewash" {
+    is "dark"
+    is "overlooked"
+}
+
+ground "Crater Stair" {
+    is "narrow"
+    is "heights"
+}
+

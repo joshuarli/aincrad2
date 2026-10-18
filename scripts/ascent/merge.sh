@@ -19,4 +19,5 @@ if [ -s .work/tmp/u.txt ]; then
   if rg -q '^(<<<<<<<|>>>>>>>)' docs/ingredient-judgement.tsv content/rules/battle/work-stalking.kdl; then echo MARKERS; exit 1; fi
   git commit -q --no-edit && echo committed
 fi
+sed -i '' '/^||||||| /d' docs/ingredient-judgement.tsv
 if [ -n "$n" ]; then scripts/floor-check.sh $n >.work/tmp/fc.txt 2>&1; echo "floor $n exit $? $(head -1 .work/tmp/fc.txt | cut -c1-200)"; fi

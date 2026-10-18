@@ -1,0 +1,8 @@
+pack "world"
+
+quest "The Tally Shed's Skinner" {
+    location "Haulout"
+    needs "Tide Leopard's Tooth"
+    quantity 1
+    reward "Leopard-Tooth Skinner"
+}

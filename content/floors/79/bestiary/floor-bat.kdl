@@ -1,0 +1,79 @@
+// Imported from content cards.
+// Floor Bat. A small dark bat that walks with its wings folded, on its knuckles, because there was nothing else to take the floor. It runs the leaf litter at dusk and bites at ankles from under the leaves, and each one is nothing.
+
+world {
+    monster "Floor Bat" {
+        level 89
+        col-min 501800
+        col-max 509000
+        drop "Bat Knuckle-Leather" chance=600 quantity=1
+        drop "Bat Walking-Claw" chance=230 quantity=1
+    }
+}
+
+battle {
+    cue "floor-bat-bulge-moving-in-the-litter"
+    cue "floor-bat-chirp-gone-quiet"
+
+    // The bat comes up out of the litter at a fighter's ankle and closes its small jaws on the tendon and does not let go for a breath.
+    ability "floor-bat-ankle-gnaw" tags="melee heavy pointed natural" {
+        intent "damage" "single"
+        phases startup=14 resolve=2 recovery=26
+        cost stamina=9
+        selector "enemy"
+        effect "damage" scale=2400 accuracy=2 channel="pierce" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=96
+            }
+        }
+        telegraph at=0 cue="floor-bat-bulge-moving-in-the-litter" specificity=2
+        telegraph at=8 cue="floor-bat-chirp-gone-quiet" specificity=3
+        interrupt by="stagger"
+        cooldown 220
+    }
+
+    // A scuttle across the litter at a fighter's feet, the hooked wing-claws raking the leg on the way over.
+    ability "floor-bat-litter-rush" tags="melee heavy edged natural" {
+        intent "damage" "single"
+        phases startup=12 resolve=2 recovery=24
+        cost stamina=8
+        selector "enemy"
+        effect "damage" scale=2400 accuracy=1 channel="slash" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=40
+            }
+        }
+        telegraph at=0 cue="floor-bat-bulge-moving-in-the-litter" specificity=2
+        interrupt by="stagger"
+        cooldown 220
+    }
+
+    equipment "floor-bat-fangs" slot="jaws" natural=#true {
+        weapon family="bat-fangs" power=2 channel="pierce" penetration=100 hands=0
+        modifier stat="accuracy" kind="flat" amount=-48
+        grants "floor-bat-ankle-gnaw"
+        grants "floor-bat-litter-rush"
+    }
+
+    // A bulge in the litter that moves against the slope, a smell of over-ripe fruit and a thin chirping at dusk. They come in numbers and go for the ankles, and the bites bleed; a blow that catches several pays. A broken wing gives up a strip of wing-skin whole.
+    species "floor-bat" body="bat" doctrine="mob" bulk=4 tags="bat swarm" mirrors-monster="Floor Bat" {
+        attribute "might" 7
+        attribute "agility" 17
+        attribute "endurance" 6
+        attribute "perception" 14
+        attribute "experience" 19
+        attribute "will" 6
+        gauges "blood" "stamina" "shock" "poise"
+        natural "floor-bat-fangs"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "floor-bat-bulge-moving-in-the-litter" "the bulge moving in the litter against the slope"
+    term "cue" "floor-bat-chirp-gone-quiet" "the thin chirping gone quiet"
+    term "ability" "floor-bat-ankle-gnaw" "ankle gnaw"
+    term "ability" "floor-bat-litter-rush" "litter rush"
+    term "equipment" "floor-bat-fangs" "fangs"
+    term "species" "floor-bat" "floor bat" plural="floor bats"
+}

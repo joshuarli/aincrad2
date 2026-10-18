@@ -1,0 +1,140 @@
+pack "world"
+
+trap "split-berry-slick" {
+    location "The Berry Belt"
+    kind "pit"
+    difficulty 450
+    describe "A stretch of turf under a Cliff Berry where the fruit has fallen and split, red and wet, and a skin of juice lies over the moss. The ground beneath it is the edge of a fold in the limestone, and a heel that finds it goes through the moss to the knee."
+}
+
+trap "bitten-height-gap" {
+    location "The Fern Flats"
+    kind "snare"
+    difficulty 500
+    describe "A gap between two tree ferns where the fronds on either side have been bitten to one height and the dead skirts hang to the ground, and a net of wiry old stem lies across it at the height of a shin under the moss. The way round it is a track the birds have beaten bare."
+}
+
+trap "bowl-in-the-moss" {
+    location "The Old Ground"
+    kind "pit"
+    difficulty 550
+    describe "A bowl scraped long ago and filled with moss until it is level with the ground, so that it looks like the moss round it. The first foot goes in to the knee and the second finds the bare earth of the bowl's rim."
+}
+
+trap "star-mouth-roof-thread" {
+    location "The Star Mouths"
+    kind "snare"
+    difficulty 600
+    describe "A thread let down from the roof of a cave mouth across the way in, too fine to see except against a bead, and sticky along the length of it. It takes a hand or a face as a person ducks under the roots and winds on the way back."
+}
+
+trap "tapped-rail-hollow" {
+    location "The Root Colonnade"
+    kind "pit"
+    difficulty 650
+    describe "A rail of one of the stairs that has rotted hollow inside and keeps its bark, so that it looks like the others. A hand laid on it for the climb crumbles the bark and the weight goes through, and the stair beside it goes down in a drop."
+}
+
+trap "cold-rail-tread" {
+    location "The Warm Flight"
+    kind "alarm"
+    difficulty 700
+    describe "A tread of one of the false flights of the tunnel, worn smooth in the middle and dusted with black threads of glass, with a rail that stays cold to the hand. It gives a ring under a boot that carries down the tunnel to everything that lies along the warm rail."
+}
+
+trap "green-light-gap" {
+    location "The Lamp Stair"
+    kind "pit"
+    difficulty 750
+    describe "A tread of the chimney stair that is dark where the green light of the beads lies on the treads either side, rotted through along its middle by the wet. A climber looking up the chimney at the beads steps on it and goes through to the flight below."
+}
+
+hidden-room "dry-caves-behind-the-slab" {
+    location "The Star Mouths"
+    difficulty 1250
+    describe "A small mouth on the east flank of the Rise, with no beads hung in the dark of it, stopped with a slab. The air behind the slab is dry and still, the floor is swept flat, and flax-wrapped shapes lie along the wall with their heads toward the north."
+    rest
+}
+
+hidden-room "bone-sink-under-the-fern-crown" {
+    location "The Fern Flats"
+    difficulty 1300
+    describe "A limestone sink beside the Long Track, its mouth grown over with a crown of fern so that the track bends round it. Its floor is deep in the bones of birds, pale and loose, and the walls are close and dry."
+    quiet
+}
+
+chance-at "The Berry Belt" {
+    happens "cache" odds=40
+    happens "wounded-stranger" odds=25
+}
+
+chance-at "The Fern Flats" {
+    happens "wounded-stranger" odds=40
+    happens "spring" odds=25
+}
+
+chance-at "The Old Ground" {
+    happens "wounded-stranger" odds=40
+    happens "cache" odds=25
+}
+
+chance-at "The Star Mouths" {
+    happens "met-in-the-dark" odds=40
+    happens "spring" odds=30
+}
+
+chance-at "The Root Colonnade" {
+    happens "met-in-the-dark" odds=50
+    happens "spring" odds=40
+}
+
+chance-at "The Warm Flight" {
+    happens "met-in-the-dark" odds=60
+    happens "collapsed-passage" odds=30
+}
+
+chance-at "The Lamp Stair" {
+    happens "met-in-the-dark" odds=60
+    happens "collapsed-passage" odds=30
+    happens "wounded-stranger" odds=20
+}
+
+chest "the-berry-belt-roots-cache" {
+    location "The Berry Belt"
+    describe "A bundle of oiled flax cloth pushed into a hollow between the roots of a Cliff Berry on the drop side of the belt, tied with a cord of runner sinew and left by a cloak-maker who could not carry what she had written any farther."
+    searching-min 820
+    book "Scale and Wing"
+    col 36300
+}
+
+chest "the-fern-flats-fallen-pine-cache" {
+    location "The Fern Flats"
+    describe "A pouch of runner hide hung from a stub of the fallen pine that made a Falcon Gap, closed with a cord that has a feather knotted in it, put where a snare-setter could reach it from the track."
+    searching-min 700
+    book "Shank and Claw"
+    col 19000
+}
+
+chest "the-root-colonnade-ringing-rail-box" {
+    location "The Root Colonnade"
+    describe "Wedged in the angle of the true stair's first tread and the root that runs whole from the forest above, a box of stalk pine with a lid held by a peg, set where a hand on the rail would pass it."
+    searching-min 900
+    key "Ringing Rail Pin"
+    col 53500
+}
+
+chest "the-warm-flight-rail-box" {
+    location "The Warm Flight"
+    describe "Under the warm rail at the turn of the tunnel, behind the root where the spring runs, a box of black wood with a lid that slides, dusted with black threads of glass."
+    searching-min 1000
+    key "Warm Rail Splinter"
+    col 68500
+}
+
+chest "the-lamp-stair-green-tread-box" {
+    location "The Lamp Stair"
+    describe "Set into a gap in the wall of the chimney beside the tread where the green light is brightest, a box of root-wood with a lid held by a loop of cord, hung where only a climber looking at the treads would find it."
+    searching-min 1100
+    key "Green Tread Chip"
+    col 83500
+}

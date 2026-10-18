@@ -1,0 +1,186 @@
+pack "world"
+
+item "Rib and Hoop" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 146367
+    sell-price 36591
+}
+
+book "Rib and Hoop" {
+    craft "carpentry"
+    teaches "shape-rib-haft"
+    teaches "make-black-glass-skinning-knife"
+    teaches "make-rib-trestle-table"
+    teaches "make-tube-dipper-rod"
+    min-proficiency 0
+    from how="shop" id="kamapar-general"
+    price 146367
+}
+
+item "Scraper and Gaff" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 209100
+    sell-price 52275
+}
+
+book "Scraper and Gaff" {
+    craft "smithing"
+    teaches "fit-gaff-hook-fittings"
+    teaches "make-rib-pole-gaff"
+    teaches "make-rib-shafted-fishing-spear"
+    teaches "make-clinker-beating-mallet"
+    teaches "make-mullet-oil-lamp"
+    min-proficiency 0
+    from how="shop" id="kamapar-general"
+    price 209100
+}
+
+item "Quilt and Sole" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 146367
+    sell-price 36591
+}
+
+book "Quilt and Sole" {
+    craft "tailoring"
+    teaches "make-pad-fibre-sling"
+    teaches "make-quilted-reptile-hide-coat"
+    teaches "make-pad-fibre-hat"
+    teaches "make-ring-plate-bracers"
+    teaches "make-dome-plate-cap"
+    min-proficiency 0
+    from how="shop" id="kamapar-general"
+    price 146367
+}
+
+item "The Dusk Fire Board" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 125458
+    sell-price 31364
+}
+
+book "The Dusk Fire Board" {
+    craft "cooking"
+    teaches "pad-and-tomato-stew"
+    teaches "dried-killifish-on-flatbread"
+    teaches "dusk-stone-flatbread"
+    teaches "mullet-grilled-on-a-rib"
+    teaches "crab-boiled-in-lagoon-water"
+    teaches "dove-with-saltbush"
+    teaches "pintail-on-a-rib-spit"
+    min-proficiency 0
+    from how="shop" id="kamapar-general"
+    price 125458
+}
+
+item "Gel and Salt" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 146367
+    sell-price 36591
+}
+
+book "Gel and Salt" {
+    craft "mixing"
+    teaches "red-pad-wine"
+    teaches "make-eel-skin-salve"
+    min-proficiency 0
+    from how="shop" id="kamapar-general"
+    price 146367
+}
+
+item "Tooth and Pinion" {
+    rarity "rare"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+
+book "Tooth and Pinion" {
+    craft "smithing"
+    teaches "make-tooth-barbed-harpoon"
+    teaches "make-nape-spine-dirk"
+    teaches "make-pinion-hilted-rapier"
+    teaches "make-awl-beak-pick"
+    teaches "make-bill-edged-hatchet"
+    teaches "make-glazed-cinder-hearth"
+    teaches "make-fulmar-oil-lamp"
+    min-proficiency 760
+    from how="chest" id="lichen-reach-quill-pouch"
+    copies 2
+}
+
+item "Hide and Crown" {
+    rarity "rare"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+
+book "Hide and Crown" {
+    craft "tailoring"
+    teaches "make-crown-plate-shield"
+    teaches "make-coal-claw-vambraces"
+    teaches "make-neck-hide-cuirass"
+    min-proficiency 760
+    from how="chest" id="grey-flats-bend-box"
+    copies 1
+}
+
+item "Rib and Reed" {
+    rarity "rare"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+
+book "Rib and Reed" {
+    craft "carpentry"
+    teaches "make-feather-dipper-rod"
+    teaches "make-ledge-shelf"
+    teaches "make-rib-counter"
+    min-proficiency 760
+    from how="quest" id="quills-for-the-sweepers"
+}
+
+item "The Elder's Plate" {
+    rarity "epic"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+
+book "The Elder's Plate" {
+    craft "carpentry"
+    teaches "make-bowl-plate-maul"
+    min-proficiency 890
+    from how="find" id="Nesting Bowl"
+    copies 1
+}
+
+item "Lagoon, Gullies and Well" {
+    rarity "common"
+    kind "book"
+    buy-price 83640
+    sell-price 20910
+}
+
+book "Lagoon, Gullies and Well" {
+    fact "The Lagoon is in the Lagoon and begins a fresh day with one hundred and ten catches."
+    fact "Lagoon mullet grazes the film on the sand, and lagoon killifish shoals over the Weed Ledges for an angler who knows the water."
+    fact "The Glass Mullet takes brine shrimp bait in clear weather between hours 11 and 13."
+    fact "The White Gullies is in Black Rock and begins a fresh day with ninety catches."
+    fact "Gully goby sits in the pools under the Drizzle, and gully darter holds in the run below them."
+    fact "The Tube Well is in Kamapar and begins a fresh day with seventy catches."
+    fact "Tube shiner lives in the tube, and tube dace takes any bait let down the steps."
+    fact "The Tube Eel takes tube shrimp bait under a fog between hours 4 and 6."
+    fact "Neither The Glass Mullet nor The Tube Eel can be held on any rod but the Feather Dipper Rod."
+    fact "Lava dove keeps to the Grey Flats between hours 5 and 19, and lagoon pintail to the Lagoon between hours 4 and 9."
+    min-proficiency 0
+    from how="shop" id="kamapar-general"
+    price 83640
+}

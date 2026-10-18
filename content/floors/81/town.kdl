@@ -1,0 +1,143 @@
+pack "world"
+
+floor-life "81" {
+    weather "wind" 400
+    weather "fog" 260
+    weather "clear" 200
+    weather "overcast" 140
+    weather-note "The wind comes in at the Notch low and level, strikes the Wall and climbs it, so that fulmars hang on the face without a wingbeat and a hat lifted from the lip goes up and not out; at the Foot a hair does not stir. The cloud climbs the castle's flank at night and lies on the Turf until the sun takes it, and the grass beads and the beads run down the tilt of the Turf into the Tarn. There is no rain: water comes down from the floor above in the wet weeks as the Ribbon, brown and cold, and runs white off the ledges."
+    scarce "wood"
+    tempering-key "Heavy Gull's Flight Feather"
+    tempering-key "Old Fulmar's Bill Tube"
+    tempering-key "Ledge Fulmar's Oil Gland"
+}
+
+location "Ropehead" {
+    kind "village"
+    safe #true
+    level-min 90
+    level-max 90
+    inn-price 54886
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+    tavern-session 450 540
+    tavern-session 1050 1230
+}
+
+edge "floor-81-stair" {
+    from "Nesting Bowl"
+    to "Ropehead"
+    minutes 30
+    hidden #false
+    encounter-rate 0
+}
+
+town "Ropehead" {
+    tavern "The Ring Bench"
+    describe "The bank of turf round the iron ring on the lip, where the households meet each morning to read the Cry, and where in the evening a pot of fulmar broth hangs over seven wicks on an iron frame, the one place in Ropehead that burns oil freely. The stranger sits on the turf with a bowl and is handed a heel of bannock baked on a hot stone."
+    house-dish "Fulmar Broth"
+    house-drink "Sour Sorrel Water"
+    kitchen-fee 8
+    market-day 4
+    grocer-lacks "Cream"
+    grocer-lacks "Butter"
+    grocer-lacks "Milk"
+}
+
+vendor "ropehead-tavern" {
+    location "Ropehead"
+    smith #false
+    stock "Small Beer" price=40
+    stock "Table Wine" price=380
+    stock "Sour Sorrel Water" price=2800
+}
+
+vendor "ropehead-grocer" {
+    location "Ropehead"
+    smith #false
+    stock "Flour" price=520
+    stock "Salt" price=380
+    stock "Turf Sorrel Seed" price=5
+    stock "Ledge Cress Seed" price=5
+    stock "Wall Chive Sets" price=6
+    stock "Hoops and Hinges" price=180
+    stock "Straight Seams" price=180
+    stock "The Joiner's Rule" price=220
+    stock "The Common Pot" price=150
+    stock "Small Beer and Better" price=200
+    stock "On Keeping House" price=60
+}
+
+vendor "ropehead-smith" {
+    location "Ropehead"
+    smith #true
+}
+
+vendor "ropehead-armorer" {
+    location "Ropehead"
+    smith #false
+}
+
+vendor "ropehead-general" {
+    location "Ropehead"
+    smith #false
+    stock "Cress Juice Draught" price=163400
+    stock "Wire Snare" price=30
+    stock "Hunting Bow" price=140
+    stock "Cut Midge Bait" price=4980
+    stock "Tarn Shrimp Bait" price=4980
+    stock "Spar and Gaff" price=154000
+    stock "Hook and Steel" price=220000
+    stock "Down and Neck-Skin" price=154000
+    stock "The Ring Bench Slate" price=132000
+    stock "Cress and Oil" price=154000
+    stock "The Cut, the Tarn and the Pools" price=88200
+}
+
+vendor "ropehead-apothecary" {
+    location "Ropehead"
+    smith #false
+}
+
+vista "The Fowler's Ledge at Dawn" {
+    location "The Turf"
+    describe "The shelf of bare rock where the Wall stops, a cart wide with an iron post at either end and the ropes of three households going over it. The sun comes through the Notch low and gold along the Wall, and the birds wheel below the watcher's feet, small and white, with the Stacks standing out of the shade; gannets leave in lines for the cloud, and the Cry swells as the ledges wake."
+    best-at "dawn"
+}
+
+vista "The Stacks at Noon" {
+    location "The Foot Shingle"
+    describe "For one hour the sun comes down into the bowl and the Foot has its light: the shingle goes from grey to white, the three Stacks stand out of it with the Second white from its crown halfway down, and the needle of the Third ends a stone's throw under the roof. Nothing moves on the shingle but the shadow of a skua along the Wall."
+    best-at "noon"
+}
+
+errand "down-for-the-quilting" {
+    title "Down for the Quilting"
+    giver "Ropehead"
+    summary "Armour in Ropehead is a quilt of down faced with gannet-neck skin, and the quilting wants more down than the ledges moult in a season. The Rope Shed asks for what is plucked from the fulmars and the gannets, and pays in flour, which comes up the Cone from Lindarth and is dear."
+    needs "Ledge Fulmar Down" 6
+    needs "Gannet Breast-Down" 4
+    reward-ingredient "Flour"
+    reward-col 160200
+}
+
+errand "strips-for-the-whipping" {
+    title "Strips for the Whipping"
+    giver "Ropehead"
+    summary "The Rope Shed sells gaffs and lances and knives and buys bone by the piece for them, and the fulmars' tube-bills and the skuas' hooked bills are what it has run short of. It pays in a strip of the skin that falls at the rim, the kind that whips the end of a rope."
+    needs "Fulmar Tube-Bill" 4
+    needs "Skua Hooked-Bill" 3
+    reward-key "Sloughed Skin Strip"
+    reward-col 151700
+}
+
+errand "pelts-for-the-soles" {
+    title "Pelts for the Soles"
+    giver "Ropehead"
+    summary "The Rope Shed sells soles of gannet-neck skin and has run short of skins to cut them from. It asks for the pelts of the puffins and the breast-skin of the guillemots, and pays with the book of its bench."
+    needs "Turf Puffin Pelt" 6
+    needs "Guillemot Breast-Skin" 4
+    reward-book "Gaff and Quill"
+    reward-col 167300
+}

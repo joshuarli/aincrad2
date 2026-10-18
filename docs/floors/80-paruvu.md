@@ -451,3 +451,35 @@ had never heard of this, for the ground, and called the first house the first.
 - **Against the spine.** None. The ledge streams of 81 come through the roof and the lava gives the water back through
   the roof as springs on 79, the feathers fall at the rim, the glass goes over it, the tower shows feathers, droppings
   and a crust, the day is the hatching and the trace is the print.
+- **Against this book, in the build.** The labyrinth is three levels and the boss room, as the ladder asks, and the book's tower is cut
+  as it describes it: the **Cinder Foot**, the **Whitewash** and the **Crater Stair** are levels one, two and three, and the **Nesting
+  Bowl** is the boss room, the floor boss's, to which floor 81's stair is written from. The four open zones the ladder asks for are the
+  Grey Flats, the Lichen Reach, the Black Rock and the Lagoon, which is the field boss's. The Shell Road, the Spur, the Weed Ledges,
+  the Roost Rocks, the Long Sand and the Bachelor Sand are places within the zones the book puts them in, the White Gullies a water
+  fished from the Black Rock and the Tube Well one fished from Kamapar. The Look, the Warm Sand, the Dung Beds, the Pad Wood and the
+  Tube Well's steps are places of the camp and have no card of their own. The Glass Cave is a hidden room of the Grey Flats and the
+  Cleft Tree one of the Black Rock. The stair of floor 80 comes up from floor 79's boss room, **The Lamp Dome**, which is the dome at
+  the head of the Root Cave; floor 79 was not in the tree when this was built, so the checks ran against an uncommitted stub of that
+  room and of the chain edge to it.
+- **Additions the book does not name.** **Paruka**, the second settlement the card check asks for and the book does not give: a
+  few households of the camp who sweep the Brink Path at the Lichen Reach, joined to Kamapar by the Shell Road, with the Moult Bench
+  for a tavern. The Roost Gannet, the eighth ordinary creature, which the book's food web already holds (the gannets of the floor
+  above that fish the Lagoon and roost on the Roost Rocks) and which the roster of seven did not name. The grocers sell flour and salt and
+  seed for the tomato and the pad, and nothing else of the staples the other floors sell.
+- **What the engine cannot say.** The cards say only what the fight does. The six natives share the `unafraid` doctrine, so each
+  fights what stands in its reach or has struck it, never advances, and none follows a party; but none reads a stance, a crouch, the
+  water, the wet line or a bleeding wound. The Dome Tortoise's wall is its hide, which turns edges and points and lets a blunt blow
+  through; it is a wall at every moment and not only after a blow. The Brink Hawk strikes whoever is in reach with both feet, not on a
+  second passing. The Blood Finch settles on whoever is in reach and puts bleeding on the one it lands on; it is not held off a fighter
+  who is not bleeding. The Stair Fulmar's oil makes the front fighter lose his footing and cannot make him drop what he holds, since a
+  move cannot put `disarmed` on a target. The Bachelor Sea Lions charge and bite wherever the fight is, not only in the water, and the
+  Lagoon Bull's charge is not tied to the wet line or to the soft sand above it: the Lagoon is `loose-footing` ground, the nearest
+  thing the cards can say to the zone state `soft`, and the false story of the wet line is the look-alike move and nothing more. The
+  Elder Tortoise's foreleg is out before the hiss in the order of her tells (the foreleg planting at the start, the hiss after it), and
+  breaking it gives up its plate and is not a switch on her moves. No part of any creature disables a move; a broken part gives up
+  its key. The Lagoon Bull's neck hide is taken from his head, since the seal plan has no neck.
+- **Parts the card or the tree cannot hold.** The Lava Dove is stalked from the fifth hour to the nineteenth, the nearest the game
+  block can say to all day; the Lagoon Pintail is stalked from the fourth hour to the ninth, the cool of the morning, since the block
+  cannot say the cool months. The false story of the Drawn Head is the Elder's flank-settling move, a heavy that does not do what the
+  raid thinks. The floor's one flower stays unnamed and no find or hidden room is made of it; the oldest Dome Tortoise on the Shell Road
+  and the depth of the tube under the Cone stay unwritten.

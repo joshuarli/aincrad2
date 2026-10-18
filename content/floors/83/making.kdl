@@ -1,0 +1,151 @@
+pack "world"
+
+// Imported from content cards.
+// How the remedies, field tools and plain gear that floor 83 gained are made, and the
+// pages that put each recipe in the floor's book of its craft.
+
+recipe "peat-moss-binding" {
+    craft "mixing"
+    station "kitchen"
+    tier "common"
+    makes "Peat Moss Binding" qty=2
+    difficulty 400
+    minutes 45
+    ingredient-of "greens" 1
+    fuel "fibre" 6
+    fuel "hide" 2
+    in-book "Run and Berry"
+}
+
+recipe "seal-fat-salve" {
+    craft "mixing"
+    station "kitchen"
+    tier "common"
+    makes "Seal Fat Salve" qty=2
+    difficulty 440
+    minutes 80
+    ingredient-of "red-meat" 1
+    fuel "bone" 2
+    in-book "Run and Berry"
+}
+
+recipe "kelp-ash-lye-wash" {
+    craft "mixing"
+    station "still"
+    tier "common"
+    makes "Kelp-Ash Lye Wash" qty=2
+    difficulty 460
+    minutes 60
+    ingredient-of "greens" 1
+    ingredient-of "spice" 1
+    fuel "bone" 1
+    in-book "Run and Berry"
+}
+
+recipe "peat-berry-tonic" {
+    craft "mixing"
+    station "kitchen"
+    tier "common"
+    makes "Peat Berry Tonic" qty=2
+    difficulty 500
+    minutes 70
+    ingredient-of "fruit" 1
+    ingredient-of "greens" 1
+    fuel "bone" 1
+    in-book "Run and Berry"
+}
+
+recipe "cushion-peat-smoke-pot" {
+    craft "mixing"
+    station "kitchen"
+    tier "common"
+    makes "Cushion-Peat Smoke Pot" qty=2
+    difficulty 400
+    minutes 40
+    fuel "fibre" 5
+    part "pot" 1
+    in-book "Run and Berry"
+}
+
+recipe "hair-rope-throw-net" {
+    craft "tailoring"
+    station "loom"
+    tier "common"
+    makes "Hair-Rope Throw Net" qty=1
+    difficulty 420
+    minutes 60
+    fuel "fibre" 10
+    in-book "Skin and Hoop"
+}
+
+recipe "make-barbed-sealing-harpoon" {
+    craft "carpentry"
+    station "bench"
+    tier "common"
+    makes "Barbed Sealing Harpoon" qty=1
+    difficulty 460
+    minutes 110
+    fuel "bone" 640
+    fuel "fibre" 107
+    part "grip" 1
+    in-book "Stem and Seal"
+}
+
+recipe "make-flensing-knife" {
+    craft "carpentry"
+    station "bench"
+    tier "common"
+    makes "Flensing Knife" qty=1
+    difficulty 460
+    minutes 110
+    fuel "bone" 640
+    fuel "fibre" 107
+    part "grip" 1
+    in-book "Stem and Seal"
+}
+
+recipe "make-soled-sealskin-boots" {
+    craft "tailoring"
+    station "curing-rack"
+    tier "common"
+    makes "Soled Sealskin Boots" qty=1
+    difficulty 460
+    minutes 110
+    fuel "fibre" 740
+    fuel "hide" 120
+    part "fittings" 1
+    in-book "Skin and Hoop"
+}
+
+recipe "make-oiled-sealskin-mittens" {
+    craft "tailoring"
+    station "curing-rack"
+    tier "common"
+    makes "Oiled Sealskin Mittens" qty=1
+    difficulty 460
+    minutes 110
+    fuel "fibre" 740
+    fuel "hide" 120
+    part "fittings" 1
+    in-book "Skin and Hoop"
+}
+
+pages "Run and Berry" {
+    teaches "peat-moss-binding"
+    teaches "seal-fat-salve"
+    teaches "kelp-ash-lye-wash"
+    teaches "peat-berry-tonic"
+    teaches "cushion-peat-smoke-pot"
+}
+
+pages "Skin and Hoop" {
+    teaches "hair-rope-throw-net"
+    teaches "make-soled-sealskin-boots"
+    teaches "make-oiled-sealskin-mittens"
+}
+
+pages "Stem and Seal" {
+    teaches "make-barbed-sealing-harpoon"
+    teaches "make-flensing-knife"
+}
+

@@ -1,0 +1,84 @@
+pack "world"
+
+plot "The Bank House" {
+    dwelling "The Bank House"
+    area 3
+    soil "loam"
+}
+
+plot "Ropehead allotment 1" {
+    location "Ropehead"
+    rent 6
+    area 2
+    soil "loam"
+}
+
+plot "Ropehead allotment 2" {
+    location "Ropehead"
+    rent 9
+    area 2
+    soil "loam"
+}
+
+plot "Ropehead allotment 3" {
+    location "Ropehead"
+    rent 9
+    area 3
+    soil "loam"
+}
+
+item "Turf Sorrel Seed" {
+    rarity "common"
+    kind "seed"
+    buy-price 5
+    sell-price 1
+}
+
+item "Ledge Cress Seed" {
+    rarity "common"
+    kind "seed"
+    buy-price 5
+    sell-price 1
+}
+
+item "Wall Chive Sets" {
+    rarity "common"
+    kind "seed"
+    buy-price 6
+    sell-price 1
+}
+
+crop "Turf Sorrel" {
+    seed "Turf Sorrel Seed"
+    days 45
+    yield 3
+    season "spring" yield=1000
+    season "summer" yield=800
+    season "autumn" yield=900
+    thirst 4
+    blight 4
+}
+
+crop "Ledge Cress" {
+    seed "Ledge Cress Seed"
+    days 40
+    yield 3
+    season "spring" yield=900
+    season "autumn" yield=1000
+    season "winter" yield=800
+    hardy #true
+    thirst 3
+    blight 4
+}
+
+crop "Wall Chive" {
+    seed "Wall Chive Sets"
+    days 50
+    yield 3
+    season "spring" yield=1000
+    season "summer" yield=800
+    season "autumn" yield=900
+    thirst 5
+    blight 4
+    stray "Wall Squill" chance=120
+}

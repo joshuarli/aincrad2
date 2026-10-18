@@ -1,0 +1,83 @@
+// Imported from content cards.
+// The shelf of floor 79: its remedies and its field tools, each one thing in the
+// world and one thing in a fight.
+
+world {
+    item "Flax Gel Pad" {
+        rarity "common"
+        kind "consumable"
+        buy-price 106000
+        sell-price 26500
+    }
+
+    remedy "Flax Gel Pad" {
+        kind "bandage"
+        condition "dressed"
+    }
+
+    item "Rendered Fat Broth" {
+        rarity "common"
+        kind "consumable"
+        buy-price 124000
+        sell-price 31000
+    }
+
+    remedy "Rendered Fat Broth" {
+        kind "slow-draught"
+        heals 5710
+    }
+
+    item "Pepper Leaf Steep" {
+        rarity "common"
+        kind "consumable"
+        buy-price 164000
+        sell-price 41000
+    }
+
+    remedy "Pepper Leaf Steep" {
+        kind "antidote"
+    }
+
+    item "Pine-Tip Tonic" {
+        rarity "common"
+        kind "consumable"
+        buy-price 140000
+        sell-price 35000
+    }
+
+    remedy "Pine-Tip Tonic" {
+        kind "tonic"
+    }
+
+    item "Fat-Lamp Smoke Pot" {
+        rarity "common"
+        kind "consumable"
+        buy-price 113500
+        sell-price 28375
+    }
+
+    remedy "Fat-Lamp Smoke Pot" {
+        kind "smoke-pot"
+    }
+
+    item "Run Flax Throw Net" {
+        rarity "common"
+        kind "consumable"
+        buy-price 123500
+        sell-price 30875
+    }
+
+    remedy "Run Flax Throw Net" {
+        kind "net"
+    }
+
+}
+
+battle {
+    item "flax-gel-pad" ability="bind-wound" mirrors-item="Flax Gel Pad"
+    item "rendered-fat-broth" ability="drink-slow-draught" mirrors-item="Rendered Fat Broth"
+    item "pepper-leaf-steep" ability="drink-antidote" mirrors-item="Pepper Leaf Steep"
+    item "pine-tip-tonic" ability="drink-tonic" mirrors-item="Pine-Tip Tonic"
+    item "fat-lamp-smoke-pot" ability="throw-smoke" mirrors-item="Fat-Lamp Smoke Pot"
+    item "run-flax-throw-net" ability="throw-net" mirrors-item="Run Flax Throw Net"
+}

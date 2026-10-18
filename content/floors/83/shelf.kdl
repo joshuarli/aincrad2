@@ -1,0 +1,83 @@
+// Imported from content cards.
+// The shelf of floor 83: its remedies and its field tools, each one thing in the
+// world and one thing in a fight.
+
+world {
+    item "Peat Moss Binding" {
+        rarity "common"
+        kind "consumable"
+        buy-price 129200
+        sell-price 32300
+    }
+
+    remedy "Peat Moss Binding" {
+        kind "bandage"
+        condition "dressed"
+    }
+
+    item "Seal Fat Salve" {
+        rarity "common"
+        kind "consumable"
+        buy-price 151100
+        sell-price 37775
+    }
+
+    remedy "Seal Fat Salve" {
+        kind "slow-draught"
+        heals 5990
+    }
+
+    item "Kelp-Ash Lye Wash" {
+        rarity "common"
+        kind "consumable"
+        buy-price 199500
+        sell-price 49875
+    }
+
+    remedy "Kelp-Ash Lye Wash" {
+        kind "antidote"
+    }
+
+    item "Peat Berry Tonic" {
+        rarity "common"
+        kind "consumable"
+        buy-price 170000
+        sell-price 42500
+    }
+
+    remedy "Peat Berry Tonic" {
+        kind "tonic"
+    }
+
+    item "Cushion-Peat Smoke Pot" {
+        rarity "common"
+        kind "consumable"
+        buy-price 137700
+        sell-price 34425
+    }
+
+    remedy "Cushion-Peat Smoke Pot" {
+        kind "smoke-pot"
+    }
+
+    item "Hair-Rope Throw Net" {
+        rarity "common"
+        kind "consumable"
+        buy-price 150000
+        sell-price 37500
+    }
+
+    remedy "Hair-Rope Throw Net" {
+        kind "net"
+    }
+
+}
+
+battle {
+    item "peat-moss-binding" ability="bind-wound" mirrors-item="Peat Moss Binding"
+    item "seal-fat-salve" ability="drink-slow-draught" mirrors-item="Seal Fat Salve"
+    item "kelp-ash-lye-wash" ability="drink-antidote" mirrors-item="Kelp-Ash Lye Wash"
+    item "peat-berry-tonic" ability="drink-tonic" mirrors-item="Peat Berry Tonic"
+    item "cushion-peat-smoke-pot" ability="throw-smoke" mirrors-item="Cushion-Peat Smoke Pot"
+    item "hair-rope-throw-net" ability="throw-net" mirrors-item="Hair-Rope Throw Net"
+}
