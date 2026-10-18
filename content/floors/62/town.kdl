@@ -8,6 +8,9 @@ floor-life "62" {
     weather "rain" 60
     weather-note "The sky is a roof of dressed stone a hundred metres up and the only weather is the wind that crosses it: clear and still through the dry mornings, hard from noon, when every vent on the line gives its note, and gusting out of the Gulf at dusk. Rain falls in one place, over the Receiver's Basin on the south rim, where the Spill breaks to drizzle, and the heat is the pale tufa giving back the morning in the afternoon."
     scarce "wood"
+    tempering-key "Curator's Jointed Rod"
+    tempering-key "Keystone Roller's Hind-Leg Claw"
+    tempering-key "Spandrel Bat's Pinion"
 }
 
 location "Overseer's Cistern" {
@@ -87,6 +90,10 @@ vendor "cistern-grocer" {
     smith #false
     stock "Flour" price=135
     stock "Salt" price=140
+    stock "Cooking Oil" price=330
+    stock "Pier Pea Seed" price=11
+    stock "Pier Lettuce Seed" price=10
+    stock "Pier Thistle Crowns" price=12
     stock "Hoops and Hinges" price=180
     stock "Straight Seams" price=180
     stock "The Joiner's Rule" price=220
@@ -111,6 +118,13 @@ vendor "cistern-general" {
     stock "Pipe Water Draught" price=65160
     stock "Wire Snare" price=30
     stock "Hunting Bow" price=140
+    stock "Basin Midge Bait" price=1960
+    stock "Lentisk Joinery" price=61100
+    stock "Sheet and Solder" price=87300
+    stock "Quilt and Lead" price=61100
+    stock "The Tap House Board" price=52300
+    stock "Lime-Water and Tea" price=61100
+    stock "Basin, Eye and Brack" price=35000
 }
 
 vendor "cistern-apothecary" {
@@ -130,10 +144,53 @@ vendor "row-grocer" {
     smith #false
     stock "Flour" price=140
     stock "Salt" price=146
+    stock "Pier Pea Seed" price=11
+    stock "Pier Lettuce Seed" price=10
     stock "Hoops and Hinges" price=180
     stock "Straight Seams" price=180
     stock "The Joiner's Rule" price=220
     stock "The Common Pot" price=150
     stock "Small Beer and Better" price=200
     stock "On Keeping House" price=60
+}
+
+vista "The Last Arch at Noon" {
+    location "The Last Arch"
+    describe "From the channel walk over the crown of the arch, with the sun over the rim and the shadow of the arch falling straight down its piers, the water spreads over the apron of the Outfall a finger deep and goes over the lip as a veil, clear as glass for the first fathoms and then white. The flakes it carries turn over in it and go down in a slow glitter toward the lake a hundred metres below, standing under a cloud of its own making."
+    best-at "noon"
+}
+
+vista "The Line at Dusk" {
+    location "Pier Fields"
+    describe "At the end of the light the bats leave every pier at once, string after string out of the hollows of the arches, and the line smokes along its whole length as far north as the Castellum. The vents give their notes a third lower than at noon, and the piers stand in the grit with the sunward faces still warm."
+    best-at "dusk"
+}
+
+errand "sheet-for-the-stamper" {
+    title "Sheet for the Stamper"
+    giver "Overseer's Cistern"
+    summary "The hearth of the Stamper's Yard is fired for lead the gleaners bring out of the dead pipe-lanes, and the lead the keepers shed on their rounds goes into the pot with it. The stamper pays for walkers' sheet by the five and pipe solder by the three, in coin and in the book of the siphon rod."
+    needs "Walker's Lead Sheet" 5
+    needs "Pipe Solder" 3
+    reward-book "The Siphon Rod"
+    reward-col 41000
+}
+
+errand "flanges-for-the-marker" {
+    title "Flanges for the Marker"
+    giver "Overseer's Cistern"
+    summary "The Marker cuts the measures and tries every household's nozzle against a bead, and a measure is cut from pipe flange and a blank from hammer-face lead. The eldest of the gatekeepers pays for three flanges and two faces with a jar of thistle hearts from the store of the fourth hall."
+    needs "Pipe Flange" 3
+    needs "Hammer Face Lead" 2
+    reward-ingredient "Jarred Thistle Hearts"
+    reward-col 39000
+}
+
+errand "skins-for-the-row" {
+    title "Skins for the Row"
+    giver "Leveller's Row"
+    summary "The Row lays its ring to the pace of the Leveller's cord and keeps its sieve poles, caps and sacks in repair against the day the beads fall thick. The houses buy lizard skin by the four and the wing-cases of the pier beetles by the four, and pay in coin."
+    needs "Sunward Lizard Skin" 4
+    needs "Pier Beetle Wing-Case" 4
+    reward-col 37000
 }

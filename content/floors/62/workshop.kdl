@@ -183,6 +183,433 @@ world {
         buy-price 0
         sell-price 0
     }
+
+    recipe "shape-lentisk-haft" {
+        craft "carpentry"
+        station "bench"
+        tier "uncommon"
+        makes-part "haft" qty=1
+        difficulty 640
+        minutes 50
+        fuel "wood" 189
+        part "fittings" 1
+        in-book "Lentisk Joinery"
+    }
+
+    recipe "fit-lead-fittings" {
+        craft "smithing"
+        station "forge"
+        tier "uncommon"
+        makes-part "fittings" qty=1
+        difficulty 640
+        minutes 60
+        fuel "metal" 283
+        in-book "Sheet and Solder"
+    }
+
+    recipe "make-lentisk-vent-rod" {
+        craft "carpentry"
+        station "bench"
+        tier "common"
+        makes "Lentisk Vent-Rod" qty=1
+        difficulty 460
+        minutes 110
+        fuel "wood" 649
+        fuel "fibre" 107
+        part "haft" 1
+        part "grip" 1
+        in-book "Lentisk Joinery"
+    }
+
+    recipe "make-sinter-chip-knife" {
+        craft "carpentry"
+        station "bench"
+        tier "common"
+        makes "Sinter-Chip Knife" qty=1
+        difficulty 460
+        minutes 110
+        fuel "wood" 560
+        fuel "bone" 160
+        part "grip" 1
+        in-book "Lentisk Joinery"
+    }
+
+    recipe "make-plumb-weighted-sling" {
+        craft "tailoring"
+        station "loom"
+        tier "uncommon"
+        makes "Plumb-Weighted Sling" qty=1
+        difficulty 640
+        minutes 160
+        fuel "fibre" 614
+        fuel "hide" 214
+        part "fittings" 1
+        in-book "Quilt and Lead"
+    }
+
+    recipe "make-brick-setters-hammer" {
+        craft "smithing"
+        station "forge"
+        tier "uncommon"
+        makes "Brick-Setter's Hammer" qty=1
+        difficulty 640
+        minutes 160
+        fuel "metal" 760
+        fuel "bone" 214
+        part "grip" 1
+        in-book "Sheet and Solder"
+    }
+
+    recipe "make-lentisk-stint-hook" {
+        craft "smithing"
+        station "forge"
+        tier "uncommon"
+        makes "Lentisk Stint Hook" qty=1
+        difficulty 640
+        minutes 160
+        fuel "metal" 760
+        fuel "bone" 214
+        part "grip" 1
+        in-book "Sheet and Solder"
+    }
+
+    recipe "make-quilted-arch-menders-coat" {
+        craft "tailoring"
+        station "curing-rack"
+        tier "common"
+        makes "Quilted Arch-Mender's Coat" qty=1
+        difficulty 460
+        minutes 110
+        fuel "hide" 740
+        fuel "fibre" 120
+        part "fittings" 1
+        in-book "Quilt and Lead"
+    }
+
+    recipe "make-menders-quilted-cap" {
+        craft "tailoring"
+        station "loom"
+        tier "common"
+        makes "Mender's Quilted Cap" qty=1
+        difficulty 460
+        minutes 110
+        fuel "hide" 440
+        fuel "fibre" 120
+        in-book "Quilt and Lead"
+    }
+
+    recipe "make-lead-sheet-cuffs" {
+        craft "tailoring"
+        station "loom"
+        tier "uncommon"
+        makes "Lead-Sheet Cuffs" qty=1
+        difficulty 640
+        minutes 160
+        fuel "fibre" 700
+        fuel "hide" 260
+        part "fittings" 1
+        in-book "Quilt and Lead"
+    }
+
+    recipe "make-sheet-lined-cap" {
+        craft "tailoring"
+        station "loom"
+        tier "uncommon"
+        makes "Sheet-Lined Cap" qty=1
+        difficulty 640
+        minutes 160
+        fuel "fibre" 700
+        fuel "bone" 260
+        part "fittings" 1
+        in-book "Quilt and Lead"
+    }
+
+    item "Lentisk Trestle Table" {
+        rarity "uncommon"
+        kind "furnishing"
+        buy-price 0
+        sell-price 0
+    }
+
+    furnishing "Lentisk Trestle Table" {
+        kind "table"
+        comfort 2
+    }
+
+    recipe "make-lentisk-trestle-table" {
+        craft "carpentry"
+        station "bench"
+        tier "uncommon"
+        makes "Lentisk Trestle Table" qty=1
+        difficulty 640
+        minutes 160
+        fuel "wood" 823
+        fuel "fibre" 118
+        part "fittings" 1
+        in-book "Lentisk Joinery"
+    }
+
+    item "Lead Hood Lamp" {
+        rarity "uncommon"
+        kind "furnishing"
+        buy-price 0
+        sell-price 0
+    }
+
+    furnishing "Lead Hood Lamp" {
+        kind "lamp"
+        comfort 1
+    }
+
+    recipe "make-lead-hood-lamp" {
+        craft "smithing"
+        station "forge"
+        tier "uncommon"
+        makes "Lead Hood Lamp" qty=1
+        difficulty 640
+        minutes 160
+        fuel "metal" 823
+        fuel "bone" 118
+        part "fittings" 1
+        in-book "Sheet and Solder"
+    }
+
+    key "Line Walker's Hammer-Head" {
+        from how="drop" id="Line Walker"
+        harvest part="right-arm" state="broken"
+        chance 300
+    }
+
+    key "Leveller's Plumb-Bob" {
+        from how="drop" id="Leveller"
+        harvest part="left-arm" state="broken"
+        chance 300
+    }
+
+    key "Pipe Layer's Stamp" {
+        from how="drop" id="Pipe Layer"
+        harvest part="left-arm" state="broken"
+        chance 300
+    }
+
+    key "Spandrel Bat's Pinion" {
+        from how="drop" id="Spandrel Bat"
+        harvest part="left-wing" state="broken"
+        chance 300
+    }
+
+    key "Voussoir Scorpion's Sting" {
+        from how="drop" id="Voussoir Scorpion"
+        harvest part="tail" state="broken"
+        chance 300
+    }
+
+    key "Keystone Roller's Hind-Leg Claw" {
+        from how="boss-part" id="Keystone Roller"
+        harvest part="left-legs" state="broken"
+        chance 1000
+    }
+
+    key "Curator's Jointed Rod" {
+        from how="boss-part" id="Curator"
+        harvest part="right-arm" state="broken"
+        chance 1000
+    }
+
+    item "Lead Sluice Spindle" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Lead Sluice Spindle" {
+        from how="chest" id="the-sluice-gallery-spindle-box"
+        chance 1000
+    }
+
+    item "Ringing Maul" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "hammer"
+        attack 110
+        per-plus 4
+        max-plus 26
+        durability 360
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-ringing-maul" {
+        craft "smithing"
+        station "forge"
+        tier "rare"
+        makes "Ringing Maul" qty=1
+        difficulty 840
+        minutes 270
+        fuel "metal" 919
+        fuel "bone" 215
+        part "grip" 1
+        key "Line Walker's Hammer-Head" 1
+        in-book "Ringing and Stinging"
+    }
+
+    item "Hanging Plumb Line" {
+        rarity "rare"
+        kind "furnishing"
+        buy-price 0
+        sell-price 0
+    }
+
+    furnishing "Hanging Plumb Line" {
+        kind "mantel-piece"
+        comfort 2
+    }
+
+    recipe "make-hanging-plumb-line" {
+        craft "carpentry"
+        station "bench"
+        tier "rare"
+        makes "Hanging Plumb Line" qty=1
+        difficulty 840
+        minutes 270
+        fuel "wood" 972
+        fuel "fibre" 162
+        part "fittings" 1
+        key "Leveller's Plumb-Bob" 1
+        in-book "The Siphon Rod"
+    }
+
+    item "Stamped Sheet Cuirass" {
+        rarity "rare"
+        kind "armor"
+        armor-slot "torso"
+        defense 34
+        durability 440
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-stamped-sheet-cuirass" {
+        craft "tailoring"
+        station "curing-rack"
+        tier "rare"
+        makes "Stamped Sheet Cuirass" qty=1
+        difficulty 840
+        minutes 270
+        fuel "hide" 1411
+        fuel "fibre" 353
+        part "fittings" 1
+        key "Pipe Layer's Stamp" 1
+        in-book "Sheet Over Wool"
+    }
+
+    item "Pinion Siphon Rod" {
+        rarity "rare"
+        kind "tool"
+        buy-price 0
+        sell-price 0
+    }
+
+    tool "Pinion Siphon Rod" {
+        kind "rod"
+        grade-shift 2
+        opens "The Pipe Eel"
+        opens "The Eye Pike"
+    }
+
+    recipe "make-pinion-siphon-rod" {
+        craft "carpentry"
+        station "bench"
+        tier "rare"
+        makes "Pinion Siphon Rod" qty=1
+        difficulty 840
+        minutes 270
+        fuel "wood" 992
+        fuel "fibre" 142
+        part "fittings" 1
+        key "Spandrel Bat's Pinion" 1
+        in-book "The Siphon Rod"
+    }
+
+    item "Sting-Barb Dirk" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "knife"
+        attack 110
+        per-plus 4
+        max-plus 26
+        durability 360
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-sting-barb-dirk" {
+        craft "smithing"
+        station "forge"
+        tier "rare"
+        makes "Sting-Barb Dirk" qty=1
+        difficulty 840
+        minutes 270
+        fuel "metal" 919
+        fuel "bone" 215
+        part "grip" 1
+        key "Voussoir Scorpion's Sting" 1
+        in-book "Ringing and Stinging"
+    }
+
+    item "Hind-Claw Pick" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "war-pick"
+        attack 110
+        per-plus 4
+        max-plus 26
+        durability 366
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-hind-claw-pick" {
+        craft "smithing"
+        station "forge"
+        tier "rare"
+        makes "Hind-Claw Pick" qty=1
+        difficulty 840
+        minutes 270
+        fuel "metal" 919
+        fuel "bone" 215
+        part "grip" 1
+        key "Keystone Roller's Hind-Leg Claw" 1
+        in-book "Ringing and Stinging"
+    }
+
+    item "Jointed Measuring Staff" {
+        rarity "epic"
+        kind "weapon"
+        weapon-type "staff"
+        attack 118
+        per-plus 4
+        max-plus 28
+        durability 380
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-jointed-measuring-staff" {
+        craft "smithing"
+        station "forge"
+        tier "epic"
+        makes "Jointed Measuring Staff" qty=1
+        difficulty 950
+        minutes 480
+        fuel "metal" 1296
+        fuel "bone" 215
+        part "grip" 1
+        key "Curator's Jointed Rod" 1
+        key "Lead Sluice Spindle" 1
+        in-book "The Nine Joints"
+    }
 }
 
 battle {
@@ -240,6 +667,32 @@ battle {
             protection "fire" 1
         }
     }
+
+    equipment "ringing-maul" slot="main-hand" integrity=360 encumbrance=6 tags="able-to-parry" mirrors-item="Ringing Maul" {
+        weapon family="hammer" power=34 channel="blunt" penetration=180 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=1
+    }
+    equipment "stamped-sheet-cuirass" slot="torso" integrity=440 encumbrance=8 mirrors-item="Stamped Sheet Cuirass" {
+        armor layer=2 {
+            covers "torso" 840
+            protection "slash" 10
+            protection "pierce" 9
+            protection "blunt" 11
+            protection "fire" 1
+        }
+    }
+    equipment "sting-barb-dirk" slot="main-hand" integrity=360 encumbrance=2 tags="able-to-parry" mirrors-item="Sting-Barb Dirk" {
+        weapon family="knife" power=34 channel="pierce" penetration=230 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=4
+    }
+    equipment "hind-claw-pick" slot="main-hand" integrity=366 encumbrance=6 tags="able-to-parry" mirrors-item="Hind-Claw Pick" {
+        weapon family="war-pick" power=34 channel="pierce" penetration=280 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=1
+    }
+    equipment "jointed-measuring-staff" slot="main-hand" integrity=380 encumbrance=7 tags="able-to-parry" mirrors-item="Jointed Measuring Staff" {
+        weapon family="staff" power=37 channel="blunt" penetration=100 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=3
+    }
 }
 
 text {
@@ -252,4 +705,9 @@ text {
     term "equipment" "menders-quilted-cap" "Mender's Quilted Cap"
     term "equipment" "lead-sheet-cuffs" "Lead-Sheet Cuffs"
     term "equipment" "sheet-lined-cap" "Sheet-Lined Cap"
+    term "equipment" "ringing-maul" "Ringing Maul"
+    term "equipment" "stamped-sheet-cuirass" "Stamped Sheet Cuirass"
+    term "equipment" "sting-barb-dirk" "Sting-Barb Dirk"
+    term "equipment" "hind-claw-pick" "Hind-Claw Pick"
+    term "equipment" "jointed-measuring-staff" "Jointed Measuring Staff"
 }
