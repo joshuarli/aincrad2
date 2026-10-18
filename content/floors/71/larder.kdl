@@ -1,0 +1,234 @@
+pack "world"
+
+item "Frog Bait" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 3090
+    sell-price 772
+}
+
+ingredient "Frog Bait" {
+    group "bait"
+    from how="shop" id="kamthal-general"
+}
+
+item "Ash Insect Bait" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 3090
+    sell-price 772
+}
+
+ingredient "Ash Insect Bait" {
+    group "bait"
+    from how="shop" id="kamthal-general"
+}
+
+item "Leaf Rice" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 137800
+    sell-price 34450
+}
+
+dish "Leaf Rice" {
+    savour "grain"
+    price 137800
+}
+
+recipe "leaf-rice" {
+    craft "cooking"
+    station "kitchen"
+    tier "uncommon"
+    makes "Leaf Rice" qty=1
+    difficulty 652
+    minutes 70
+    ingredient "Rice" 2
+    ingredient "Black Pepper" 1
+    ingredient "Salt" 1
+    servings 3
+    in-book "The Panel Shed Board"
+}
+
+recipe "scalded-fish-stew" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Scalded Fish Stew" qty=1
+    difficulty 466
+    minutes 80
+    ingredient-of "fish" 2
+    ingredient "Black Pepper" 1
+    ingredient "Salt" 1
+    servings 3
+    in-book "The Panel Shed Board"
+}
+
+item "Leaf-Steamed Fish" {
+    rarity "common"
+    kind "food"
+    buy-price 42700
+    sell-price 10675
+}
+
+dish "Leaf-Steamed Fish" {
+    savour "fish"
+    price 42700
+}
+
+recipe "leaf-steamed-fish" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Leaf-Steamed Fish" qty=1
+    difficulty 470
+    minutes 60
+    ingredient-of "fish" 2
+    ingredient "Rim Cinnamon" 1
+    ingredient "Salt" 1
+    servings 3
+    in-book "The Panel Shed Board"
+}
+
+recipe "twice-boiled-yam" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Twice-Boiled Yam" qty=1
+    difficulty 464
+    minutes 90
+    ingredient "Rise Yam" 3
+    ingredient "Rise Jackfruit" 1
+    ingredient "Salt" 1
+    step "soak"
+    servings 3
+    in-book "The Panel Shed Board"
+}
+
+item "Hare in its Skin" {
+    rarity "common"
+    kind "food"
+    buy-price 44500
+    sell-price 11125
+}
+
+dish "Hare in its Skin" {
+    savour "red-meat"
+    price 44500
+}
+
+recipe "hare-in-its-skin" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Hare in its Skin" qty=1
+    difficulty 470
+    minutes 90
+    ingredient "Field Hare" 2
+    ingredient "Black Pepper" 1
+    ingredient "Salt" 1
+    servings 3
+    in-book "The Panel Shed Board"
+}
+
+item "Flood Greens and Salt Fish" {
+    rarity "common"
+    kind "food"
+    buy-price 41200
+    sell-price 10300
+}
+
+dish "Flood Greens and Salt Fish" {
+    savour "greens"
+    price 41200
+}
+
+recipe "flood-greens-and-salt-fish" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Flood Greens and Salt Fish" qty=1
+    difficulty 462
+    minutes 60
+    ingredient "Flood Greens" 3
+    ingredient-of "fish" 1
+    ingredient "Salt" 1
+    step "boil"
+    servings 3
+    in-book "The Panel Shed Board"
+}
+
+item "Pepper Fowl" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 141500
+    sell-price 35375
+}
+
+dish "Pepper Fowl" {
+    savour "red-meat"
+    price 141500
+}
+
+recipe "pepper-fowl" {
+    craft "cooking"
+    station "kitchen"
+    tier "uncommon"
+    makes "Pepper Fowl" qty=1
+    difficulty 655
+    minutes 100
+    ingredient "Game Bird" 2
+    ingredient "Black Pepper" 2
+    ingredient "Salt" 1
+    servings 3
+    in-book "The Panel Shed Board"
+}
+
+item "Roasted Jackfruit Seeds" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 138200
+    sell-price 34550
+}
+
+dish "Roasted Jackfruit Seeds" {
+    savour "sweet"
+    price 138200
+    keeps #true
+}
+
+recipe "roasted-jackfruit-seeds" {
+    craft "cooking"
+    station "kitchen"
+    tier "uncommon"
+    makes "Roasted Jackfruit Seeds" qty=1
+    difficulty 650
+    minutes 60
+    ingredient "Rise Jackfruit" 3
+    servings 4
+    in-book "The Panel Shed Board"
+}
+
+recipe "cinnamon-date-water" {
+    craft "mixing"
+    station "kitchen"
+    tier "common"
+    makes "Cinnamon Date-Water" qty=1
+    difficulty 440
+    minutes 20
+    ingredient "Rim Cinnamon" 2
+    ingredient-of "sweet" 1
+    in-book "Bark and Date"
+}
+
+recipe "cold-cinnamon-water" {
+    craft "mixing"
+    station "kitchen"
+    tier "common"
+    makes "Cold Cinnamon Water" qty=1
+    difficulty 440
+    minutes 20
+    ingredient "Rim Cinnamon" 2
+    in-book "Bark and Date"
+}
+

@@ -1,0 +1,8 @@
+pack "world"
+
+quest "The Edge Shop's Hook Pick" {
+    location "Kamthal"
+    needs "Sulphur Boar's Tusk"
+    quantity 1
+    reward "Tusk-Hook Pick"
+}

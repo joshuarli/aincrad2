@@ -1,0 +1,284 @@
+pack "world"
+
+item "Flood Minnow" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 10400
+    sell-price 10400
+}
+
+fish "Flood Minnow" {
+}
+
+item "Flat Catfish" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 11100
+    sell-price 11100
+}
+
+fish "Flat Catfish" {
+}
+
+item "Flat Murrel" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 12600
+    sell-price 12600
+}
+
+fish "Flat Murrel" {
+}
+
+item "Post Barb" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 11500
+    sell-price 11500
+}
+
+fish "Post Barb" {
+}
+
+item "Grey Loach" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 10900
+    sell-price 10900
+}
+
+fish "Grey Loach" {
+}
+
+item "Gate Eel" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 45800
+    sell-price 45800
+}
+
+fish "Gate Eel" {
+    raw-risk "violent-sickness" chance=400
+}
+
+item "The Post Mahseer" {
+    rarity "epic"
+    kind "ingredient"
+    buy-price 1283000
+    sell-price 1283000
+}
+
+fish "The Post Mahseer" {
+    named #true
+    strength 950
+    lore "Said of the Grey to be a mahseer as long as a log, with scales the size of a palm, that lies in the pool under the upstream post of the Ford with a hook of the first fellers in its jaw; nobody has landed it."
+}
+
+item "The Old Murrel" {
+    rarity "epic"
+    kind "ingredient"
+    buy-price 1283000
+    sell-price 1283000
+}
+
+fish "The Old Murrel" {
+    named #true
+    strength 950
+    lore "Said of the flats to be a murrel that crossed the whole flood in a night, over the Causeway, in three hands of water; nobody has landed it."
+}
+
+water "The Flood Flats" {
+    location "The Flood Flats"
+    describe "The brown sheet of warm water that stands over the flats in the wet half and, after it, the tea-coloured pools the drained floor leaves, still under the rattan. The murrel lies in the weed with its snout at the surface, the catfish walks the mud between the pools and the minnow shoals in the shallows; when the flats drain the households go out with baskets and draw the pools by hand."
+    stock-per-day 110
+    named-fish "The Old Murrel"
+    catch "Flood Minnow" weight=400 min-proficiency=0
+    catch "Flat Catfish" weight=300 min-proficiency=380
+    catch "Flat Murrel" weight=299 min-proficiency=420
+    catch "The Old Murrel" weight=1 min-proficiency=950 from-hour=22 to-hour=3 weather="rain" bait="Frog Bait"
+}
+
+water "The Grey" {
+    location "Khorsen"
+    describe "The ash-pale river in its straight channel of its own cutting, quick over the shingle at the Ford and warm as milk. The barb takes the insects the ash-fall brings down on the water, the loach turns the black sand of the bar for worms, and the pool under the upstream post is deeper than the rest."
+    stock-per-day 90
+    named-fish "The Post Mahseer"
+    catch "Post Barb" weight=520 min-proficiency=0
+    catch "Grey Loach" weight=479 min-proficiency=450
+    catch "The Post Mahseer" weight=1 min-proficiency=950 from-hour=5 to-hour=8 weather="clear" bait="Ash Insect Bait"
+}
+
+water "The Sink" {
+    location "Gate Ring"
+    describe "The pit in the floor of the Gate Ring below the notches, where the water drops into the shaft: cold, black and loud. The eel lies along the bars of the gates and takes what the flood has washed against them, and the line is let down to it from the lowest landing with a frog on the hook."
+    stock-per-day 60
+    catch "Gate Eel" weight=1000 min-proficiency=500 bait="Frog Bait"
+}
+
+battle {
+    cue "old-murrel-snout-breaking-the-surface"
+    status "work-the-old-murrel-line-fouled" tags="work-mishap" { duration 180; lasting }
+    ability "work-the-old-murrel-phase-1" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="old-murrel-snout-breaking-the-surface" specificity=1
+        telegraph at=12 cue="old-murrel-snout-breaking-the-surface" specificity=2
+        telegraph at=24 cue="old-murrel-snout-breaking-the-surface" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-give-line-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-the-old-murrel-line-fouled"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+
+    cue "old-murrel-wake-running-over-the-causeway"
+    status "work-the-old-murrel-line-snagged" tags="work-mishap" { duration 180; lasting }
+    ability "work-the-old-murrel-phase-2" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="old-murrel-wake-running-over-the-causeway" specificity=1
+        telegraph at=12 cue="old-murrel-wake-running-over-the-causeway" specificity=2
+        telegraph at=24 cue="old-murrel-wake-running-over-the-causeway" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-turn-the-fish-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-the-old-murrel-line-snagged"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+
+    cue "old-murrel-back-showing-in-three-hands-of-water"
+    status "work-the-old-murrel-hook-slipped" tags="work-mishap" { duration 180; lasting }
+    ability "work-the-old-murrel-phase-3" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="old-murrel-back-showing-in-three-hands-of-water" specificity=1
+        telegraph at=12 cue="old-murrel-back-showing-in-three-hands-of-water" specificity=2
+        telegraph at=24 cue="old-murrel-back-showing-in-three-hands-of-water" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-strike-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-the-old-murrel-hook-slipped"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+
+    species "work-the-old-murrel" body="humanoid" doctrine="idle" tags="work-challenge" {
+        attribute "agility" 10
+        attribute "endurance" 10
+        attribute "will" 10
+        attribute "perception" 10
+        gauges "work-quality" "heat" "moisture" "patience" "morale"
+        ability "work-the-old-murrel-phase-1"
+        ability "work-the-old-murrel-phase-2"
+        ability "work-the-old-murrel-phase-3"
+    }
+    work-bout "work-the-old-murrel" kind="line" title="The Old Murrel" worker="work-worker" challenge="work-the-old-murrel" quality="work-quality" finish-ticks=150 read-attribute="perception" read-base=8 read-skill=20 trained-at=500 fish="The Old Murrel" {
+        grades 30 50 70 90
+        phase "the murrel lying with its snout at the surface of the flood" ability="work-the-old-murrel-phase-1" response="work-give-line" cue="old-murrel-snout-breaking-the-surface" mishap="work-the-old-murrel-line-fouled"
+        phase "the murrel's wake running across the flood and over the Causeway" ability="work-the-old-murrel-phase-2" response="work-turn-the-fish" cue="old-murrel-wake-running-over-the-causeway" mishap="work-the-old-murrel-line-snagged"
+        phase "the old fish's back showing in three hands of water" ability="work-the-old-murrel-phase-3" response="work-strike" cue="old-murrel-back-showing-in-three-hands-of-water" mishap="work-the-old-murrel-hook-slipped"
+    }
+
+    cue "post-mahseer-lipping-the-ash-insect-under-the-post"
+    status "work-the-post-mahseer-line-fouled" tags="work-mishap" { duration 180; lasting }
+    ability "work-the-post-mahseer-phase-1" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="post-mahseer-lipping-the-ash-insect-under-the-post" specificity=1
+        telegraph at=12 cue="post-mahseer-lipping-the-ash-insect-under-the-post" specificity=2
+        telegraph at=24 cue="post-mahseer-lipping-the-ash-insect-under-the-post" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-give-line-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-the-post-mahseer-line-fouled"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+
+    cue "post-mahseer-palm-scales-flashing-over-the-shingle"
+    status "work-the-post-mahseer-line-snagged" tags="work-mishap" { duration 180; lasting }
+    ability "work-the-post-mahseer-phase-2" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="post-mahseer-palm-scales-flashing-over-the-shingle" specificity=1
+        telegraph at=12 cue="post-mahseer-palm-scales-flashing-over-the-shingle" specificity=2
+        telegraph at=24 cue="post-mahseer-palm-scales-flashing-over-the-shingle" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-turn-the-fish-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-the-post-mahseer-line-snagged"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+
+    cue "post-mahseer-rising-with-an-old-hook-in-the-jaw"
+    status "work-the-post-mahseer-hook-slipped" tags="work-mishap" { duration 180; lasting }
+    ability "work-the-post-mahseer-phase-3" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="post-mahseer-rising-with-an-old-hook-in-the-jaw" specificity=1
+        telegraph at=12 cue="post-mahseer-rising-with-an-old-hook-in-the-jaw" specificity=2
+        telegraph at=24 cue="post-mahseer-rising-with-an-old-hook-in-the-jaw" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-strike-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-the-post-mahseer-hook-slipped"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+
+    species "work-the-post-mahseer" body="humanoid" doctrine="idle" tags="work-challenge" {
+        attribute "agility" 10
+        attribute "endurance" 10
+        attribute "will" 10
+        attribute "perception" 10
+        gauges "work-quality" "heat" "moisture" "patience" "morale"
+        ability "work-the-post-mahseer-phase-1"
+        ability "work-the-post-mahseer-phase-2"
+        ability "work-the-post-mahseer-phase-3"
+    }
+    work-bout "work-the-post-mahseer" kind="line" title="The Post Mahseer" worker="work-worker" challenge="work-the-post-mahseer" quality="work-quality" finish-ticks=150 read-attribute="perception" read-base=8 read-skill=20 trained-at=500 fish="The Post Mahseer" {
+        grades 30 50 70 90
+        phase "the mahseer lipping the bait under the upstream post" ability="work-the-post-mahseer-phase-1" response="work-give-line" cue="post-mahseer-lipping-the-ash-insect-under-the-post" mishap="work-the-post-mahseer-line-fouled"
+        phase "the palm-sized scales flashing over the shingle of the bar" ability="work-the-post-mahseer-phase-2" response="work-turn-the-fish" cue="post-mahseer-palm-scales-flashing-over-the-shingle" mishap="work-the-post-mahseer-line-snagged"
+        phase "the great fish rising with an old hook in its jaw" ability="work-the-post-mahseer-phase-3" response="work-strike" cue="post-mahseer-rising-with-an-old-hook-in-the-jaw" mishap="work-the-post-mahseer-hook-slipped"
+    }
+}

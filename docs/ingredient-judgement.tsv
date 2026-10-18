@@ -1847,6 +1847,21 @@ Milkmouth	fish	53	safe-raw				Safe raw; no species-specific raw hazard beyond th
 Hole Perch	fish	53	dangerous-unless-prepared	food-poisoned	500	cook-through	Hole perch feed in the weed beds under the cut holes and carry gut germs that only cooking right through drives out.
 Channel Trout	fish	53	dangerous-unless-prepared	food-poisoned	500	cook-through	Channel trout feed on the perch of the weed bed and carry gut germs that only cooking right through drives out.
 Gale Perch	fish	53	dangerous-unless-prepared	food-poisoned	500	cook-through	Gale perch feed on the windward shelf where the bottom is stirred and carry gut germs that only cooking right through drives out.
+Rise Yam	grain	71	dangerous-unless-prepared	food-poisoned		soak	A raw Rise Yam holds a bitter starch that sickens the gut, and only a soak and a long boiling make it fit to eat.
+Glory Lily	grain	71	poisonous-raw	poisoning		none	Glory Lily wears the yam's long brown tuber, but its flesh holds a poison that no cooking drives out, so raw and boiled it harms alike.
+Rise Jackfruit	fruit	71	safe-raw				Safe raw; analogue: jackfruit
+Rim Cinnamon	spice	71	safe-raw				Safe raw; analogue: cinnamon
+Flood Greens	greens	71	dangerous-unless-prepared	food-poisoned		boil	Raw flood greens carry in their hollow stems what the water holds and sicken the gut, and they are boiled before they are eaten.
+Frog Bait	bait	71	safe-raw				Safe raw; analogue: frog
+Ash Insect Bait	bait	71	safe-raw				Safe raw; analogue: dried flies
+Flood Minnow	fish	71	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Flat Catfish	fish	71	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Flat Murrel	fish	71	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Post Barb	fish	71	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Grey Loach	fish	71	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+The Post Mahseer	fish	71	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+The Old Murrel	fish	71	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Gate Eel	fish	71	dangerous-unless-prepared	violent-sickness	400	cook-through	Raw eel blood holds a toxin that sickens, which cooking breaks down, so an eel is never eaten raw.
 Hall Fig	fruit	67	safe-raw				Safe raw; analogue: fig
 Laurel Leaf	spice	67	safe-raw				Safe raw; analogue: bay leaf
 Hall Straw	mushroom	67	safe-raw				Safe raw; analogue: paddy straw mushroom
