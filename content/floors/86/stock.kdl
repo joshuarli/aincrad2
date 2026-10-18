@@ -1,0 +1,24 @@
+pack "world"
+
+// Imported from content cards.
+// What the shops of floor 86 sell of the weapons, armor, remedies and field tools the cards bring.
+
+shelf "drywood-apothecary" {
+    stock "Resin Seal Dressing" price=152000
+    stock "Sick-Room Nest Broth" price=175000
+    stock "Resin-Needle Steep" price=231000
+    stock "Needle Tip Tonic" price=197000
+    stock "Resin Smoke Pot" price=160000
+    stock "Hair-Cord Hoop Net" price=174000
+}
+
+shelf "drywood-armorer" {
+    stock "Resin-Gloved Deer-Hide Sleeves" price=1590000
+    stock "Felt-Lined Hide Gaiters" price=1704000
+}
+
+shelf "drywood-smith" {
+    stock "Bristlecone Shaft Spear" price=462000
+    stock "Cutters' Yard Adze" price=489000
+}
+

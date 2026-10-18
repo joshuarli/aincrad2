@@ -1,0 +1,233 @@
+{
+  "part": "floor-86-country",
+  "cards": [
+    {
+      "card": "zone",
+      "id": "the-wet-rim",
+      "name": "The Wet Rim",
+      "floor": 86,
+      "kind": "field",
+      "safe": false,
+      "hidden": false,
+      "level_min": 93,
+      "level_max": 94,
+      "description": "The belt of pavement along the rim, a long bowshot deep and the only green ground on the floor: moss ankle-deep in the lee of every clint, young trees with dark needles and almost whole bark, and the Rain drifting over one stretch of it as a cold curtain of heavy drops that never reaches the stone as a fall. The limestone is honeycombed with grikes that drink what the Rain lays, the moss on their lips is slick, and the air smells of wet stone and, under that, of a loft where birds roost.",
+      "connects": [
+        {
+          "to": "the-silver-ground",
+          "minutes": 100
+        },
+        {
+          "to": "drywood",
+          "minutes": 150
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "grike-root",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 55
+        },
+        {
+          "monster": "cache-raven",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 45
+        }
+      ],
+      "encounters_per_hour": 3,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "the-silver-ground",
+      "name": "The Silver Ground",
+      "floor": 86,
+      "kind": "forest",
+      "safe": false,
+      "hidden": false,
+      "level_min": 93,
+      "level_max": 94,
+      "description": "The middle of the floor, white stone and grey trees without a clearing: trunks as thick as a cart, silver and split, a few boughs of green among them, and the pavement between so bright the eye shuts. The wind goes through every hollow trunk at once and keens like a crowd of voices a long way off, a flake of frost-split limestone rocks under a boot and the grike beside it takes the ankle, and along its inner edge the Beck comes down from the Swell in a groove of its own cutting, with midges standing over its pools.",
+      "connects": [
+        {
+          "to": "the-wet-rim",
+          "minutes": 100
+        },
+        {
+          "to": "drywood",
+          "minutes": 30
+        },
+        {
+          "to": "gorge-foot",
+          "minutes": 35
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "grike-root",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 30
+        },
+        {
+          "monster": "cache-raven",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 35
+        },
+        {
+          "monster": "beck-midge",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 35
+        }
+      ],
+      "encounters_per_hour": 3,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "the-hold",
+      "name": "The Hold",
+      "floor": 86,
+      "kind": "boss-room",
+      "safe": false,
+      "hidden": false,
+      "level_min": 94,
+      "level_max": 94,
+      "description": "The round chamber at the head of the Cleft where the stair ends, so thick with root that the stair is a path between two walls of it. The roots come in from every side, wet and grey, with a bead of resin at the end of each, and in the roof above the last step hangs a swelling of resin and root as big as a cask, with a faint green light showing from above behind it.",
+      "connects": [],
+      "encounters": [],
+      "encounters_per_hour": 0,
+      "inn_price": null
+    },
+    {
+      "card": "weapon",
+      "id": "bristlecone-shaft-spear",
+      "name": "Bristlecone Shaft Spear",
+      "type": "spear",
+      "floor": 86,
+      "rarity": "common",
+      "power": 11,
+      "channel": "pierce",
+      "accuracy": 3,
+      "penetration": 190,
+      "durability": 348,
+      "encumbrance": 5,
+      "upgrade_cap": 5,
+      "buy_price": 462000,
+      "sell_price": 154000,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "drywood-smith"
+        }
+      ],
+      "flavor": "A spear with a shaft of dead bristlecone, straight in the grain and polished silver by the blown dust, and an iron head carried up the stair and wound at the socket with cord. The shaft does not warp, split or rot, and it is the one part of the spear that was never bought."
+    },
+    {
+      "card": "weapon",
+      "id": "cutters-yard-adze",
+      "name": "Cutters' Yard Adze",
+      "type": "hand-axe",
+      "floor": 86,
+      "rarity": "common",
+      "power": 11,
+      "channel": "slash",
+      "accuracy": 1,
+      "penetration": 150,
+      "durability": 360,
+      "encumbrance": 4,
+      "upgrade_cap": 5,
+      "buy_price": 489000,
+      "sell_price": 163000,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "drywood-smith"
+        }
+      ],
+      "flavor": "An adze with a head of steel from the forges of Dukhmalt on a bent haft of dead bristlecone, carried up the stair in the cutters' packs and kept sharp on the edge of the Slab."
+    },
+    {
+      "card": "weapon",
+      "id": "hold-root-maul",
+      "name": "Hold-Root Maul",
+      "type": "maul",
+      "floor": 86,
+      "rarity": "rare",
+      "power": 12,
+      "channel": "blunt",
+      "accuracy": 0,
+      "penetration": 160,
+      "durability": 372,
+      "encumbrance": 9,
+      "upgrade_cap": 5,
+      "buy_price": null,
+      "sell_price": 960000,
+      "sources": [
+        {
+          "how": "boss-reward",
+          "from": "the-taproot"
+        }
+      ],
+      "flavor": "A maul whose head is a knot of the Taproot's own root, hard with resin and heavy as the closing of the Hold, set on a haft of dead bristlecone and bound at the neck with a strip of living bark."
+    },
+    {
+      "card": "armor",
+      "id": "resin-gloved-deer-hide-sleeves",
+      "name": "Resin-Gloved Deer-Hide Sleeves",
+      "floor": 86,
+      "rarity": "common",
+      "slot": "arms",
+      "class": "hide",
+      "protection": {
+        "slash": 5,
+        "pierce": 5,
+        "blunt": 5,
+        "fire": 1
+      },
+      "coverage": 790,
+      "encumbrance": 4,
+      "durability": 400,
+      "buy_price": 1590000,
+      "sell_price": 530000,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "drywood-armorer"
+        }
+      ],
+      "flavor": "Sleeves of deer hide that came up the stair from Drinkwater, cut long to the shoulder and ending in gloves that are rubbed with resin to a grip, worn by the gatherers who put a hand into a crack or against a trunk."
+    },
+    {
+      "card": "armor",
+      "id": "felt-lined-hide-gaiters",
+      "name": "Felt-Lined Hide Gaiters",
+      "floor": 86,
+      "rarity": "common",
+      "slot": "legs",
+      "class": "hide",
+      "protection": {
+        "slash": 5,
+        "pierce": 5,
+        "blunt": 5,
+        "fire": 1
+      },
+      "coverage": 800,
+      "encumbrance": 5,
+      "durability": 396,
+      "buy_price": 1704000,
+      "sell_price": 568000,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "drywood-armorer"
+        }
+      ],
+      "flavor": "Gaiters of deer hide lined with the felt of Lipside and strapped under the knee over a second pair of boot-soles, for a walker who crosses the clints and the planks every day."
+    }
+  ]
+}

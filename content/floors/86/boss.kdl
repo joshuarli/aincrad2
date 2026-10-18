@@ -1,0 +1,303 @@
+// Imported from content cards.
+// The Taproot, lord of floor 86. The root the whole Grove shares, filling the Hold at the head of the Cleft where the stair ends: the living strip of every tree that has died by strips has grown down through the cracks into it, and it comes into the chamber from every side and holds the stair as a root holds a crack. It hunts nothing and has never taken what it was not given.
+
+world {
+    pattern "Grip" {
+    }
+
+    pattern "Close" {
+    }
+
+    pattern "The Sap Beat" {
+    }
+
+    pattern "The Living Strip" {
+    }
+
+    boss "The Taproot" {
+        location "The Hold"
+        sentinel "Grike Root"
+        reward "Hold-Root Maul"
+        recommended-power 37600
+        xp 127660350
+        col 4697180
+        raid-min-level 94
+        raid-min-size 3
+        phase 1 below-hp=1000 pattern="Grip" hp=7309
+        phase 2 below-hp=640 pattern="Close" hp=6903
+        phase 3 below-hp=300 pattern="The Sap Beat" hp=6091
+    }
+}
+
+battle {
+    cue "taproot-bead-of-resin-at-a-root-end"
+    cue "taproot-root-lifting-from-the-wall"
+    cue "taproot-sap-beat-in-the-walls"
+    cue "taproot-walls-leaning-inward"
+    cue "taproot-roots-drawing-tight-round-the-steps"
+    cue "taproot-gall-swelling-in-the-roof"
+    cue "taproot-every-root-lifting"
+    cue "taproot-resin-running-down-the-roots"
+
+    // A root comes off the wall and closes on the steps and the feet that stand on them, and the pull runs back through the walls.
+    ability "taproot-grip-the-steps" tags="melee heavy blunt natural grip" {
+        intent "damage" "control" "single"
+        phases startup=30 resolve=3 recovery=42
+        cost stamina=20
+        selector "enemy"
+        effect "damage" scale=3000 channel="blunt" {
+            on-hit {
+                effect "apply-status" "pinned" ticks=108
+            }
+        }
+        telegraph at=0 cue="taproot-bead-of-resin-at-a-root-end" specificity=2
+        telegraph at=16 cue="taproot-root-lifting-from-the-wall" specificity=3
+        interrupt by="stagger"
+        cooldown 360
+    }
+
+    // A bead forms and the root pulls once, short of the grip, and drags the fighter off his footing.
+    ability "taproot-bead-and-pull" tags="melee skill blunt natural grip" {
+        intent "damage" "single"
+        phases startup=14 resolve=2 recovery=26
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=1500 channel="blunt" {
+            on-hit {
+                effect "apply-status" "off-balance" ticks=35
+                effect "drain" gauge="stamina" amount=40
+            }
+        }
+        telegraph at=0 cue="taproot-bead-of-resin-at-a-root-end" specificity=1
+        interrupt by="stagger"
+        cooldown 130
+    }
+
+    // A root that was lying against the wall swings out across the stair, at the height of a knee.
+    ability "taproot-wall-root-lash" tags="melee skill blunt natural grip" {
+        intent "damage" "single"
+        phases startup=12 resolve=2 recovery=24
+        cost stamina=8
+        selector "enemy"
+        effect "damage" scale=1400 channel="blunt" {
+            on-hit {
+                effect "apply-status" "slowed" ticks=21
+            }
+        }
+        telegraph at=0 cue="taproot-bead-of-resin-at-a-root-end" specificity=1
+        interrupt by="stagger"
+        cooldown 90
+    }
+
+    // On the beat of the sap the walls of root lean in over the stair together, and everyone on it is pressed between them.
+    ability "taproot-walls-draw-in" tags="melee area blunt natural close" {
+        intent "damage" "area"
+        phases startup=30 resolve=3 recovery=44
+        cost stamina=24
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=1300 channel="blunt" {
+            on-hit {
+                effect "apply-status" "slowed" ticks=70
+            }
+        }
+        telegraph at=0 cue="taproot-sap-beat-in-the-walls" specificity=2
+        telegraph at=14 cue="taproot-walls-leaning-inward" specificity=3
+        interrupt by="stagger"
+        cooldown 320
+    }
+
+    // The roots round the steps draw tight at the top of the beat and hold one fighter between them until the beat lets go.
+    ability "taproot-closing-squeeze" tags="melee heavy blunt natural close" {
+        intent "damage" "control" "single"
+        phases startup=32 resolve=3 recovery=44
+        cost stamina=24
+        selector "enemy"
+        effect "damage" scale=3200 channel="blunt" {
+            on-hit {
+                effect "apply-status" "pinned" ticks=60
+                effect "drain" gauge="stamina" amount=60
+            }
+        }
+        telegraph at=0 cue="taproot-sap-beat-in-the-walls" specificity=1
+        telegraph at=16 cue="taproot-roots-drawing-tight-round-the-steps" specificity=3
+        interrupt by="stagger"
+        cooldown 380
+    }
+
+    // Every root of the walls works at once, and the stair is swept from one side to the other.
+    ability "taproot-every-root-at-once" tags="melee area blunt natural the-sap-beat" {
+        intent "damage" "single"
+        phases startup=28 resolve=3 recovery=42
+        cost stamina=26
+        selector "enemy"
+        effect "damage" scale=1500 channel="blunt" {
+            on-hit {
+                effect "apply-status" "off-balance" ticks=64
+                effect "drain" gauge="morale" amount=40
+            }
+        }
+        telegraph at=0 cue="taproot-gall-swelling-in-the-roof" specificity=2
+        telegraph at=14 cue="taproot-every-root-lifting" specificity=3
+        interrupt by="stagger"
+        cooldown 300
+    }
+
+    // The Gall in the roof swells and gives its beat to every root at once, and the force comes down the stair as one blow.
+    ability "taproot-gall-throb" tags="melee heavy blunt natural the-sap-beat" {
+        intent "damage" "single"
+        phases startup=34 resolve=3 recovery=44
+        cost stamina=26
+        selector "enemy"
+        effect "damage" scale=3400 channel="blunt" {
+            on-hit {
+                effect "apply-status" "dazed" ticks=42
+            }
+        }
+        telegraph at=0 cue="taproot-gall-swelling-in-the-roof" specificity=2
+        telegraph at=18 cue="taproot-resin-running-down-the-roots" specificity=3
+        interrupt by="stagger"
+        cooldown 360
+    }
+
+    // A bead of resin lets go from the end of a root overhead and spreads on the shoulders of the fighter beneath.
+    ability "taproot-resin-drop" tags="melee skill blunt natural the-sap-beat" {
+        intent "damage" "single"
+        phases startup=14 resolve=2 recovery=26
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=1400 channel="blunt" {
+            on-hit {
+                effect "apply-status" "tarred" ticks=50
+            }
+        }
+        telegraph at=0 cue="taproot-gall-swelling-in-the-roof" specificity=1
+        interrupt by="stagger"
+        cooldown 120
+    }
+
+    // A root droops where it was cut and the others do not follow, and a bead forms at the nearest end just the same.
+    ability "taproot-strip-cut-slack" tags="melee skill blunt natural the-living-strip" {
+        intent "damage" "single"
+        phases startup=14 resolve=2 recovery=24
+        cost stamina=8
+        selector "enemy"
+        effect "damage" scale=1300 channel="blunt"
+        telegraph at=0 cue="taproot-bead-of-resin-at-a-root-end" specificity=1
+        interrupt by="stagger"
+        cooldown 130
+    }
+
+    equipment "the-taproot-limbs" slot="jaws" natural=#true {
+        weapon family="treant-limbs" power=7 channel="blunt" penetration=160 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "taproot-grip-the-steps"
+        grants "taproot-bead-and-pull"
+        grants "taproot-wall-root-lash"
+        grants "taproot-walls-draw-in"
+        grants "taproot-closing-squeeze"
+        grants "taproot-every-root-at-once"
+        grants "taproot-gall-throb"
+        grants "taproot-resin-drop"
+        grants "taproot-strip-cut-slack"
+    }
+
+    equipment "the-taproot-walls" slot="torso" natural=#true {
+        weapon family="slam" power=6 channel="blunt" penetration=120 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+    }
+
+    equipment "the-taproot-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 6
+            protection "pierce" 5
+            protection "blunt" 4
+        }
+    }
+
+    // A bead of resin forms at the end of a root a breath before it pulls. In the first part it grips the steps and the fighters on them; in the second the walls draw in on the beat of the sap; in the third every root works at once and two Grike Roots come down the walls to join them. The Gall, a swelling of resin and root as big as a cask in the roof above the last step, is the part: it carries every move the Taproot has of its own, and with it broken only the plain shove and crush of the walls are left.
+    species "the-taproot" body="plant" doctrine="warden" bulk=12000 tags="plant boss fieldboss" {
+        attribute "might" 20
+        attribute "agility" 6
+        attribute "endurance" 20
+        attribute "perception" 14
+        attribute "experience" 20
+        attribute "will" 16
+        gauges "blood" "stamina" "shock" "poise"
+        scale "vitality" 4500
+        scale "blood" 3375
+        scale "shock" 2250
+        scale "poise" 2250
+        natural "the-taproot-limbs"
+        natural "the-taproot-walls"
+        natural "the-taproot-hide"
+        ability "advance"
+    }
+
+    // The roots lift from the walls and take the steps and the fighters on them, a bead of resin at the end of each a breath before it pulls.
+    doctrine "the-taproot-phase-1" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="taproot-grip-the-steps" target="highest(threat)"
+        rule do="taproot-bead-and-pull" target="highest(threat)"
+        rule do="taproot-wall-root-lash" target="highest(threat)"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=400 mobility=300 idle=10
+        boldness 1000
+    }
+
+    // The walls draw in on the beat of the sap and the roots round the steps draw tight, and fighters are held between them until the beat lets go.
+    doctrine "the-taproot-phase-2" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="taproot-closing-squeeze" target="highest(threat)"
+        rule do="taproot-walls-draw-in"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=200 mobility=300 idle=10
+        boldness 1000
+    }
+
+    // Every root works at once, the Gall throbs in the roof and drips resin on the stair, and two Grike Roots come down the walls to join it.
+    doctrine "the-taproot-phase-3" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="taproot-gall-throb" target="highest(threat)"
+        rule do="taproot-every-root-at-once" target="highest(threat)"
+        rule do="taproot-resin-drop" target="highest(threat)"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=200 mobility=300 idle=10
+        boldness 1000
+    }
+
+    boss mirrors-boss="The Taproot" species="the-taproot" sentinel="grike-root" {
+        phase below=1000 doctrine="the-taproot-phase-1"
+        phase below=640 doctrine="the-taproot-phase-2"
+        phase below=300 doctrine="the-taproot-phase-3" adds=2
+        pattern "Grip" tag="grip"
+        pattern "Close" tag="close"
+        pattern "The Sap Beat" tag="the-sap-beat"
+        pattern "The Living Strip" tag="the-living-strip"
+        drop part="bulb" item="Taproot's Gall-Resin"
+    }
+}
+
+text {
+    term "cue" "taproot-bead-of-resin-at-a-root-end" "a bead of resin forming at the end of a root"
+    term "cue" "taproot-root-lifting-from-the-wall" "a root lifting from the wall toward the steps"
+    term "cue" "taproot-sap-beat-in-the-walls" "a beat in the walls like a pulse"
+    term "cue" "taproot-walls-leaning-inward" "the walls of root leaning in over the stair"
+    term "cue" "taproot-roots-drawing-tight-round-the-steps" "roots drawing tight round the steps"
+    term "cue" "taproot-gall-swelling-in-the-roof" "the swelling in the roof of the Hold swelling and slackening"
+    term "cue" "taproot-every-root-lifting" "every root of the walls lifting together"
+    term "cue" "taproot-resin-running-down-the-roots" "resin running down the roots toward the steps"
+    term "ability" "taproot-grip-the-steps" "grip the steps"
+    term "ability" "taproot-bead-and-pull" "bead and pull"
+    term "ability" "taproot-wall-root-lash" "wall root lash"
+    term "ability" "taproot-walls-draw-in" "walls draw in"
+    term "ability" "taproot-closing-squeeze" "closing squeeze"
+    term "ability" "taproot-every-root-at-once" "every root at once"
+    term "ability" "taproot-gall-throb" "gall throb"
+    term "ability" "taproot-resin-drop" "resin drop"
+    term "ability" "taproot-strip-cut-slack" "strip cut slack"
+    term "equipment" "the-taproot-limbs" "roots"
+    term "equipment" "the-taproot-walls" "walls of root"
+    term "species" "the-taproot" "the taproot" plural="taproots"
+}

@@ -1,0 +1,285 @@
+pack "world"
+
+item "Rain Loach" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 21800
+    sell-price 21800
+}
+
+fish "Rain Loach" {
+}
+
+item "Rain Chub" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 22900
+    sell-price 22900
+}
+
+fish "Rain Chub" {
+}
+
+item "Cleft Eel" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 25200
+    sell-price 25200
+}
+
+fish "Cleft Eel" {
+    raw-risk "violent-sickness" chance=400
+}
+
+item "Cleft Blindfish" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 24300
+    sell-price 24300
+}
+
+fish "Cleft Blindfish" {
+}
+
+item "Beck Minnow" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 21000
+    sell-price 21000
+}
+
+fish "Beck Minnow" {
+}
+
+item "Beck Bullhead" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 22300
+    sell-price 22300
+}
+
+fish "Beck Bullhead" {
+}
+
+item "The Rain Carp" {
+    rarity "epic"
+    kind "ingredient"
+    buy-price 2668000
+    sell-price 2668000
+}
+
+fish "The Rain Carp" {
+    named #true
+    strength 950
+    lore "Said to have come down the Rain from the cave: a carp as long as an oar and white as the stone, never seen to feed. Nobody has landed it."
+}
+
+item "The Cleft Burbot" {
+    rarity "epic"
+    kind "ingredient"
+    buy-price 2668000
+    sell-price 2668000
+}
+
+fish "The Cleft Burbot" {
+    named #true
+    strength 950
+    lore "Said to lie in the black water under the root-curtain, a burbot the length of an arm and thick as a man's thigh, and to rise to a bait that has a swiftlet's feather on it. Nobody has landed it."
+}
+
+water "The Rain Pool" {
+    location "The Wet Rim"
+    describe "The basin the Rain has worn in a clint without a grike, twenty paces across and kept brimming, fished from the moss on its lip with a line and a scoop net on the day after a rise of the river. The loach picks the bottom for what the Rain has brought down, and the chub takes what floats on it."
+    stock-per-day 90
+    named-fish "The Rain Carp"
+    catch "Rain Loach" weight=520 min-proficiency=0
+    catch "Rain Chub" weight=479 min-proficiency=400
+    catch "The Rain Carp" weight=1 min-proficiency=950 from-hour=6 to-hour=9 weather="rain" bait="Nest Scrap Bait"
+}
+
+water "The Cleft Pool" {
+    location "The Gorge Foot"
+    describe "The black, deep, always cold spring at the foot of the Swell, fished from the floor of the gorge with a baited line let down through the root-curtain. The eel and the blindfish are white, and come out of the dark of the stone with the water."
+    stock-per-day 70
+    named-fish "The Cleft Burbot"
+    catch "Cleft Eel" weight=450 min-proficiency=400
+    catch "Cleft Blindfish" weight=549 min-proficiency=480
+    catch "The Cleft Burbot" weight=1 min-proficiency=950 from-hour=18 to-hour=22 weather="clear" bait="Swiftlet Feather Bait"
+}
+
+water "Drywood Beck" {
+    location "Drywood"
+    describe "The stream that runs out of the Cleft Pool over the clints in a groove of its own cutting, a hand deep and a stride wide, fished by the children from the pools beside the Slab with a thorn hook and a bit of hare. The minnow lies in the shallows over the midge larvae and the bullhead lies under the stones."
+    stock-per-day 110
+    catch "Beck Minnow" weight=520 min-proficiency=0
+    catch "Beck Bullhead" weight=480 min-proficiency=400
+}
+
+battle {
+    cue "rain-carp-turns-white-under-the-drift"
+    status "work-the-rain-carp-line-fouled" tags="work-mishap" { duration 180; lasting }
+    ability "work-the-rain-carp-phase-1" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="rain-carp-turns-white-under-the-drift" specificity=1
+        telegraph at=12 cue="rain-carp-turns-white-under-the-drift" specificity=2
+        telegraph at=24 cue="rain-carp-turns-white-under-the-drift" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-give-line-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-the-rain-carp-line-fouled"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+
+    cue "rain-carp-rolls-along-the-pool-wall"
+    status "work-the-rain-carp-line-snagged" tags="work-mishap" { duration 180; lasting }
+    ability "work-the-rain-carp-phase-2" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="rain-carp-rolls-along-the-pool-wall" specificity=1
+        telegraph at=12 cue="rain-carp-rolls-along-the-pool-wall" specificity=2
+        telegraph at=24 cue="rain-carp-rolls-along-the-pool-wall" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-turn-the-fish-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-the-rain-carp-line-snagged"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+
+    cue "rain-carp-breaks-the-curtain-of-drops"
+    status "work-the-rain-carp-hook-slipped" tags="work-mishap" { duration 180; lasting }
+    ability "work-the-rain-carp-phase-3" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="rain-carp-breaks-the-curtain-of-drops" specificity=1
+        telegraph at=12 cue="rain-carp-breaks-the-curtain-of-drops" specificity=2
+        telegraph at=24 cue="rain-carp-breaks-the-curtain-of-drops" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-strike-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-the-rain-carp-hook-slipped"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+
+    species "work-the-rain-carp" body="humanoid" doctrine="idle" tags="work-challenge" {
+        attribute "agility" 10
+        attribute "endurance" 10
+        attribute "will" 10
+        attribute "perception" 10
+        gauges "work-quality" "heat" "moisture" "patience" "morale"
+        ability "work-the-rain-carp-phase-1"
+        ability "work-the-rain-carp-phase-2"
+        ability "work-the-rain-carp-phase-3"
+    }
+    work-bout "work-the-rain-carp" kind="line" title="The Rain Carp" worker="work-worker" challenge="work-the-rain-carp" quality="work-quality" finish-ticks=150 read-attribute="perception" read-base=8 read-skill=20 trained-at=500 fish="The Rain Carp" {
+        grades 30 50 70 90
+        phase "the carp turning white under the drift of the Rain" ability="work-the-rain-carp-phase-1" response="work-give-line" cue="rain-carp-turns-white-under-the-drift" mishap="work-the-rain-carp-line-fouled"
+        phase "the carp rolling along the wall of the pool" ability="work-the-rain-carp-phase-2" response="work-turn-the-fish" cue="rain-carp-rolls-along-the-pool-wall" mishap="work-the-rain-carp-line-snagged"
+        phase "the pale back breaking through the falling drops" ability="work-the-rain-carp-phase-3" response="work-strike" cue="rain-carp-breaks-the-curtain-of-drops" mishap="work-the-rain-carp-hook-slipped"
+    }
+
+    cue "cleft-burbot-mouths-the-feather-in-the-black"
+    status "work-the-cleft-burbot-line-fouled" tags="work-mishap" { duration 180; lasting }
+    ability "work-the-cleft-burbot-phase-1" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="cleft-burbot-mouths-the-feather-in-the-black" specificity=1
+        telegraph at=12 cue="cleft-burbot-mouths-the-feather-in-the-black" specificity=2
+        telegraph at=24 cue="cleft-burbot-mouths-the-feather-in-the-black" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-give-line-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-the-cleft-burbot-line-fouled"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+
+    cue "cleft-burbot-runs-for-the-root-curtain"
+    status "work-the-cleft-burbot-line-snagged" tags="work-mishap" { duration 180; lasting }
+    ability "work-the-cleft-burbot-phase-2" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="cleft-burbot-runs-for-the-root-curtain" specificity=1
+        telegraph at=12 cue="cleft-burbot-runs-for-the-root-curtain" specificity=2
+        telegraph at=24 cue="cleft-burbot-runs-for-the-root-curtain" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-turn-the-fish-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-the-cleft-burbot-line-snagged"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+
+    cue "cleft-burbot-comes-up-through-the-spring"
+    status "work-the-cleft-burbot-hook-slipped" tags="work-mishap" { duration 180; lasting }
+    ability "work-the-cleft-burbot-phase-3" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="cleft-burbot-comes-up-through-the-spring" specificity=1
+        telegraph at=12 cue="cleft-burbot-comes-up-through-the-spring" specificity=2
+        telegraph at=24 cue="cleft-burbot-comes-up-through-the-spring" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-strike-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-the-cleft-burbot-hook-slipped"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+
+    species "work-the-cleft-burbot" body="humanoid" doctrine="idle" tags="work-challenge" {
+        attribute "agility" 10
+        attribute "endurance" 10
+        attribute "will" 10
+        attribute "perception" 10
+        gauges "work-quality" "heat" "moisture" "patience" "morale"
+        ability "work-the-cleft-burbot-phase-1"
+        ability "work-the-cleft-burbot-phase-2"
+        ability "work-the-cleft-burbot-phase-3"
+    }
+    work-bout "work-the-cleft-burbot" kind="line" title="The Cleft Burbot" worker="work-worker" challenge="work-the-cleft-burbot" quality="work-quality" finish-ticks=150 read-attribute="perception" read-base=8 read-skill=20 trained-at=500 fish="The Cleft Burbot" {
+        grades 30 50 70 90
+        phase "the burbot mouthing the feather in the black water" ability="work-the-cleft-burbot-phase-1" response="work-give-line" cue="cleft-burbot-mouths-the-feather-in-the-black" mishap="work-the-cleft-burbot-line-fouled"
+        phase "the burbot running for the root-curtain" ability="work-the-cleft-burbot-phase-2" response="work-turn-the-fish" cue="cleft-burbot-runs-for-the-root-curtain" mishap="work-the-cleft-burbot-line-snagged"
+        phase "the long body coming up through the spring" ability="work-the-cleft-burbot-phase-3" response="work-strike" cue="cleft-burbot-comes-up-through-the-spring" mishap="work-the-cleft-burbot-hook-slipped"
+    }
+
+}

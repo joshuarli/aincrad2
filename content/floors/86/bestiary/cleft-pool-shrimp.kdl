@@ -1,0 +1,93 @@
+// Imported from content cards.
+// Cleft Pool Shrimp. A white blind shrimp of the Cleft Pool, no longer than a hand, that eats what the spring brings and crowds the shallows at the foot of the gorge. It sees nothing and goes for the boot that shakes the gravel.
+
+world {
+    monster "Cleft Pool Shrimp" {
+        level 93
+        col-min 730000
+        col-max 750000
+        drop "Pale Shrimp Shell" chance=600 quantity=1
+        drop "Cleft Tail-Spine" chance=250 quantity=1
+    }
+}
+
+battle {
+    cue "cleft-shrimp-gravel-stirring-at-the-pool-edge"
+    cue "cleft-shrimp-white-backs-bunching"
+    cue "cleft-shrimp-tails-curling-under"
+
+    // The shrimp of the shallows rise together out of the gravel at one fighter's legs and hang on by their claws.
+    ability "cleft-pool-shrimp-spring-from-the-gravel" tags="melee heavy pointed natural" {
+        intent "damage" "single"
+        phases startup=16 resolve=2 recovery=26
+        cost stamina=12
+        selector "enemy"
+        effect "damage" scale=2400 accuracy=2 channel="pierce" {
+            on-hit {
+                effect "apply-status" "beset" ticks=108
+            }
+        }
+        telegraph at=0 cue="cleft-shrimp-gravel-stirring-at-the-pool-edge" specificity=2
+        telegraph at=8 cue="cleft-shrimp-white-backs-bunching" specificity=3
+        interrupt by="stagger"
+        cooldown 240
+    }
+
+    // The shrimp double up and straighten, and the tails come against the shins and the ankles.
+    ability "cleft-pool-shrimp-tail-snap" tags="melee heavy blunt natural" {
+        intent "damage" "single"
+        phases startup=20 resolve=2 recovery=30
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=2500 channel="blunt" {
+            on-hit {
+                effect "apply-status" "off-balance" ticks=40
+            }
+        }
+        telegraph at=0 cue="cleft-shrimp-gravel-stirring-at-the-pool-edge" specificity=1
+        telegraph at=10 cue="cleft-shrimp-tails-curling-under" specificity=2
+        interrupt by="stagger"
+        cooldown 360
+    }
+
+    equipment "cleft-pool-shrimp-nips" slot="jaws" natural=#true {
+        weapon family="crowd-bites" power=2 channel="pierce" penetration=20 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "cleft-pool-shrimp-spring-from-the-gravel"
+        grants "cleft-pool-shrimp-tail-snap"
+    }
+
+    equipment "cleft-pool-shrimp-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 2
+            protection "pierce" 1
+            protection "blunt" 1
+        }
+    }
+
+    // The gravel stirs at the edge of the pool before they come. The spring from the shallows is their heavy blow, a pinch that holds on, and the snap of the tail is the other; they come in threes and fours at whoever stands nearest.
+    species "cleft-pool-shrimp" body="crawler" doctrine="mob" bulk=120 tags="crawler fodder" mirrors-monster="Cleft Pool Shrimp" {
+        attribute "might" 7
+        attribute "agility" 14
+        attribute "endurance" 9
+        attribute "perception" 5
+        attribute "experience" 14
+        attribute "will" 6
+        gauges "blood" "stamina" "shock" "poise"
+        natural "cleft-pool-shrimp-nips"
+        natural "cleft-pool-shrimp-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "cleft-shrimp-gravel-stirring-at-the-pool-edge" "gravel stirring at the edge of the pool"
+    term "cue" "cleft-shrimp-white-backs-bunching" "white backs bunching to spring"
+    term "cue" "cleft-shrimp-tails-curling-under" "pale tails curling under the bodies"
+    term "ability" "cleft-pool-shrimp-spring-from-the-gravel" "spring from the gravel"
+    term "ability" "cleft-pool-shrimp-tail-snap" "snap of the tail"
+    term "equipment" "cleft-pool-shrimp-nips" "claws"
+    term "species" "cleft-pool-shrimp" "cleft pool shrimp" plural="cleft pool shrimp"
+}

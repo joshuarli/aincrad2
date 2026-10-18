@@ -1,0 +1,116 @@
+pack "world"
+
+trap "moss-slick-grike-lip" {
+    location "The Wet Rim"
+    kind "pit"
+    difficulty 450
+    describe "The lip of a grike under the Rain's drift, furred green and glistening, running across the path in a crack a hand wide with no bottom that a lantern shows. The moss on the stone either side is cushioned and dry, and the moss on the lip is slick under the thumb."
+}
+
+trap "rocking-frost-flake" {
+    location "The Silver Ground"
+    kind "pit"
+    difficulty 520
+    describe "A flake of frost-split limestone the size of a table lying on the pavement beside a grike, level with the clean stone round it and bedded on nothing at one edge. A boot set on the loose end tips it, and the boot goes into the grike beside it to the ankle."
+}
+
+trap "gorge-floor-fallen-slab" {
+    location "The Gorge Foot"
+    kind "alarm"
+    difficulty 650
+    describe "A slab of white stone from the gorge wall, lying on the bay floor in a drift of its own fallen chips, which a step shifts on the chips with a grind that carries up the Cleft. The fall that threw it has left a pale scar high in the wall above, where the roots hang thin."
+}
+
+trap "cupped-tread-drip" {
+    location "The Turning Well"
+    kind "snare"
+    difficulty 700
+    describe "A tread of the wrong flight, worn into a cup by a drip that has fallen on the same place longer than the stair has been cut, and filled to the brim and clear. The cup is a hand deep, the rim is wet, and a foot that comes down on it skates off the rim into the wall."
+}
+
+trap "resin-tear-tread" {
+    location "The Root Walls"
+    kind "snare"
+    difficulty 750
+    describe "A bead of resin on the stair as big as a hen's egg, hard on the surface, set where the roots lean close, and soft under the skin. A boot that comes down on it sinks to the sole and is stuck there fast, and the root that dropped it hangs over the step."
+}
+
+hidden-room "cold-grike-hare-hole" {
+    location "The Gorge Foot"
+    difficulty 1250
+    describe "A hole cut in the wall of a grike at the Swell's foot, beside the Cleft, where cold comes out along the floor even in the heat of the day and smells of wet stone. Hares and fish hang in it on hooks of dead wood, and the air in it is still."
+    quiet
+}
+
+hidden-room "master-trunk-plinth" {
+    location "The Silver Ground"
+    difficulty 1300
+    describe "A fallen bristlecone lying with its heart against the pavement on a plinth of white rock a thumb higher than the stone round it, its cut end sanded and rubbed with lime so that every ring stands out in the wood. Nobody walks across to it, and no flake of the stone beside it has been turned."
+    rest
+}
+
+chance-at "The Wet Rim" {
+    happens "spring" odds=40
+    happens "cache" odds=25
+}
+
+chance-at "The Silver Ground" {
+    happens "wounded-stranger" odds=35
+    happens "cache" odds=30
+}
+
+chance-at "The Gorge Foot" {
+    happens "met-in-the-dark" odds=40
+    happens "spring" odds=40
+}
+
+chance-at "The Turning Well" {
+    happens "met-in-the-dark" odds=60
+    happens "collapsed-passage" odds=25
+}
+
+chance-at "The Root Walls" {
+    happens "met-in-the-dark" odds=60
+    happens "collapsed-passage" odds=30
+    happens "wounded-stranger" odds=20
+}
+
+chest "wet-rim-nest-basket-cache" {
+    location "The Wet Rim"
+    describe "A box of bark strips stood upright in a hollow of the clint at the Rim, lidded with a plate of bark and furred green, in the place where the children's baskets are set down after a rise of the river. The join of the lid is closed over with moss and has not been broken since."
+    searching-min 820
+    book "Silver and Ring"
+    col 52000
+}
+
+chest "silver-ground-pipe-crown-box" {
+    location "The Silver Ground"
+    describe "At the foot of a split trunk of the ring round the Pipe Tree, in a drift of needle mould, a box of silver wood no bigger than a loaf, with a lid cut from the same trunk and a peg of dead pine through the hasp. It stands where no Way comes and the pavement round it is unmarked."
+    searching-min 980
+    key "Pipe Tree Crown Shard"
+    col 76000
+}
+
+chest "gorge-foot-bare-mouth-box" {
+    location "The Gorge Foot"
+    describe "At the mouth of the one crack off the bay that has no moss on its lip, in the draught that fans the dust out along the floor, a box of grey stone with a slid lid, sitting in a pocket of the wall at the height of a hand and swept clean by the cold air."
+    searching-min 900
+    key "Gorge Dust Flint"
+    col 98000
+}
+
+chest "turning-well-cup-tread-box" {
+    location "The Turning Well"
+    describe "In the flight whose treads are worn into cups, at the foot of the wall beside the second cup from the well, a box of black wood bound with a strip of green bronze, wet to the touch, set where the drip falls past it and has darkened the stone beneath."
+    searching-min 1000
+    key "Drip-Cup Stone"
+    col 120000
+}
+
+chest "root-walls-green-glow-box" {
+    location "The Root Walls"
+    describe "Between the two walls of root, where the stair narrows to a path and the green light shows from above, a small box of dead wood hung from the root-curtain on a cord of twisted bark, its lid furred with a pale growth that gives a little light of its own."
+    searching-min 1100
+    key "Glow-Moss Tuft"
+    col 142000
+}

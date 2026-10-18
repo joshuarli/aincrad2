@@ -1,0 +1,512 @@
+{
+  "part": "floor-86-places",
+  "cards": [
+    {
+      "card": "level",
+      "id": "gorge-foot",
+      "name": "The Gorge Foot",
+      "floor": 86,
+      "labyrinth": "gorge-foot",
+      "order": 1,
+      "level_min": 93,
+      "level_max": 94,
+      "stair_difficulty": 540,
+      "barred_by": "the-keening-raven",
+      "describe": "The floor of the gorge behind the Cleft Pool, a bay of fallen white stone with five cracks leading off it, all furred with moss at the mouth but one. The walls go up hung with roots from lip to floor like a curtain, and the roots are wet.",
+      "ground": [
+        "narrow",
+        "dark"
+      ],
+      "encounters": [
+        {
+          "monster": "cleft-pool-shrimp",
+          "count_min": 3,
+          "count_max": 4,
+          "weight": 50
+        },
+        {
+          "monster": "beck-midge",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 50
+        }
+      ],
+      "encounters_per_hour": 2,
+      "chests": [
+        "gorge-foot-bare-mouth-box"
+      ],
+      "holds": "The way on is the stair that begins in the one crack with no moss at its mouth, where a cold damp air comes out along the floor and fans the dust."
+    },
+    {
+      "card": "level",
+      "id": "turning-well",
+      "name": "The Turning Well",
+      "floor": 86,
+      "labyrinth": "gorge-foot",
+      "order": 2,
+      "level_min": 93,
+      "level_max": 94,
+      "stair_difficulty": 580,
+      "barred_by": null,
+      "describe": "A well in the rock where the stair turns on itself under a roof of roots, the cliff hung with the swiftlets' niches and the air full of their clicking and of a drip that falls from the roof. Three flights leave the well, and two of them end in blind niches.",
+      "ground": [
+        "narrow",
+        "overlooked"
+      ],
+      "encounters": [
+        {
+          "monster": "stair-swiftlet",
+          "count_min": 2,
+          "count_max": 4,
+          "weight": 45
+        },
+        {
+          "monster": "cleft-pool-shrimp",
+          "count_min": 3,
+          "count_max": 4,
+          "weight": 25
+        },
+        {
+          "monster": "grike-root",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 30
+        }
+      ],
+      "encounters_per_hour": 2,
+      "chests": [
+        "turning-well-cup-tread-box"
+      ],
+      "holds": "The way on is the flight that has a cup worn in each tread under the drip, where the water has fallen on the same place for longer than the stair has been cut."
+    },
+    {
+      "card": "level",
+      "id": "root-walls",
+      "name": "The Root Walls",
+      "floor": 86,
+      "labyrinth": "gorge-foot",
+      "order": 3,
+      "level_min": 93,
+      "level_max": 94,
+      "stair_difficulty": 620,
+      "barred_by": null,
+      "describe": "The last flight of the Cleft, a path between two walls of root so thick that the stair has no room but its own width, wet and grey, with a bead of resin at the end of each root. At the head of the path, behind the roots, a faint green glow shows from above.",
+      "ground": [
+        "narrow",
+        "dark"
+      ],
+      "encounters": [
+        {
+          "monster": "stair-swiftlet",
+          "count_min": 2,
+          "count_max": 4,
+          "weight": 55
+        },
+        {
+          "monster": "grike-root",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 45
+        }
+      ],
+      "encounters_per_hour": 2,
+      "chests": [
+        "root-walls-green-glow-box"
+      ],
+      "holds": "The way on is the path toward the faint green glow behind the roots, which is the only light in the gorge that is not a lamp's or the white stone's."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "the-wet-rim",
+      "ground": [
+        "open",
+        "loose-footing"
+      ],
+      "note": "The rim is green and bright with nothing between the walker and the cloud but the young trees, and the moss on the lip of every grike is slick, so that a fighter who is driven back is driven toward a crack."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "the-silver-ground",
+      "ground": [
+        "wooded",
+        "loose-footing"
+      ],
+      "note": "The trunks stand silver and split on bare white stone with no cover but their own width, and the flakes of frost-split limestone rock under a boot with a grike beside every one, so that a step taken blind goes down to the ankle."
+    },
+    {
+      "card": "creature-kinds",
+      "floor": 86,
+      "of": [
+        {
+          "creature": "grike-root",
+          "kinds": [
+            "plant"
+          ]
+        },
+        {
+          "creature": "cache-raven",
+          "kinds": [
+            "bird"
+          ]
+        },
+        {
+          "creature": "stair-swiftlet",
+          "kinds": [
+            "bird"
+          ]
+        },
+        {
+          "creature": "beck-midge",
+          "kinds": [
+            "insect"
+          ]
+        },
+        {
+          "creature": "cleft-pool-shrimp",
+          "kinds": [
+            "crawler"
+          ]
+        },
+        {
+          "creature": "the-keening-raven",
+          "kinds": [
+            "bird"
+          ]
+        },
+        {
+          "creature": "the-taproot",
+          "kinds": [
+            "plant"
+          ]
+        }
+      ]
+    },
+    {
+      "card": "remedy",
+      "id": "resin-seal-dressing",
+      "name": "Resin Seal Dressing",
+      "floor": 86,
+      "rarity": "common",
+      "kind": "bandage",
+      "describe": "Felt cut in strips and painted with the resin that runs from the join of a living strip and its dead wood, laid on a wound and wrapped with a turn of hair cord. The resin sets over the cut in a skin. It closes a bleeding and nothing else.",
+      "heals": null,
+      "over_ticks": null,
+      "treats": "bleeding",
+      "gives": null,
+      "lasts_ticks": null,
+      "price": 152000,
+      "sold_by": [
+        "drywood-apothecary"
+      ],
+      "making": {
+        "craft": "mixing",
+        "station": "kitchen",
+        "difficulty": 400,
+        "minutes": 45,
+        "makes_qty": 2,
+        "ingredients": [],
+        "fuel": [
+          {
+            "stock": "fibre",
+            "amount": 6
+          },
+          {
+            "stock": "wood",
+            "amount": 2
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "remedy",
+      "id": "sick-room-nest-broth",
+      "name": "Sick-Room Nest Broth",
+      "floor": 86,
+      "rarity": "common",
+      "kind": "slow-draught",
+      "describe": "A swiftlet nest soaked soft and simmered in water to a thin sweet broth, drunk slowly out of the nest itself, that mends a little at a time and is given to the old and the sick.",
+      "heals": 6200,
+      "over_ticks": 2400,
+      "treats": null,
+      "gives": null,
+      "lasts_ticks": null,
+      "price": 175000,
+      "sold_by": [
+        "drywood-apothecary"
+      ],
+      "making": {
+        "craft": "mixing",
+        "station": "kitchen",
+        "difficulty": 440,
+        "minutes": 80,
+        "makes_qty": 2,
+        "ingredients": [
+          {
+            "id": null,
+            "group": "sweet",
+            "qty": 1
+          }
+        ],
+        "fuel": [
+          {
+            "stock": "bone",
+            "amount": 2
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "remedy",
+      "id": "resin-needle-steep",
+      "name": "Resin-Needle Steep",
+      "floor": 86,
+      "rarity": "common",
+      "kind": "antidote",
+      "describe": "A pinch of dark needles and a bead of resin left in a cup of hot water until it smells like a struck tree, sipped against venom. It clears a poisoning, and for a time after the next sting does not hold.",
+      "heals": null,
+      "over_ticks": null,
+      "treats": "poisoned",
+      "gives": null,
+      "lasts_ticks": 600,
+      "price": 231000,
+      "sold_by": [
+        "drywood-apothecary"
+      ],
+      "making": {
+        "craft": "mixing",
+        "station": "still",
+        "difficulty": 460,
+        "minutes": 60,
+        "makes_qty": 2,
+        "ingredients": [
+          {
+            "id": null,
+            "group": "greens",
+            "qty": 1
+          }
+        ],
+        "fuel": [
+          {
+            "stock": "wood",
+            "amount": 1
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "remedy",
+      "id": "needle-tip-tonic",
+      "name": "Needle Tip Tonic",
+      "floor": 86,
+      "rarity": "common",
+      "kind": "tonic",
+      "describe": "Pale bristlecone tips pounded together with houseleek and strained cold, sharp enough to clear the chest. It eases a winded fighter at once and sets him braced for a while.",
+      "heals": null,
+      "over_ticks": null,
+      "treats": "winded",
+      "gives": "braced",
+      "lasts_ticks": 700,
+      "price": 197000,
+      "sold_by": [
+        "drywood-apothecary"
+      ],
+      "making": {
+        "craft": "mixing",
+        "station": "kitchen",
+        "difficulty": 500,
+        "minutes": 70,
+        "makes_qty": 2,
+        "ingredients": [
+          {
+            "id": null,
+            "group": "greens",
+            "qty": 2
+          }
+        ],
+        "fuel": [
+          {
+            "stock": "bone",
+            "amount": 1
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "field-tool",
+      "id": "resin-smoke-pot",
+      "name": "Resin Smoke Pot",
+      "floor": 86,
+      "rarity": "common",
+      "kind": "smoke-pot",
+      "describe": "A lump of resin set on a live coal in a clay pot with a lid. Dropped and broken, it smoulders at once into a thick black smoke that blinds anyone standing in it.",
+      "puts": "smoke-blind",
+      "lasts_ticks": 450,
+      "price": 160000,
+      "sold_by": [
+        "drywood-apothecary"
+      ],
+      "making": {
+        "craft": "mixing",
+        "station": "kitchen",
+        "difficulty": 400,
+        "minutes": 40,
+        "makes_qty": 2,
+        "ingredients": [],
+        "fuel": [
+          {
+            "stock": "wood",
+            "amount": 5
+          }
+        ],
+        "parts": [
+          {
+            "id": "pot",
+            "qty": 1
+          }
+        ]
+      }
+    },
+    {
+      "card": "field-tool",
+      "id": "hair-cord-hoop-net",
+      "name": "Hair-Cord Hoop Net",
+      "floor": 86,
+      "rarity": "common",
+      "kind": "net",
+      "describe": "Hair cord from Ropehead knotted into a net of hand-wide mesh and bound to a hoop of bent dead wood, with flakes of limestone sewn into the rim. Thrown over a fighter, it wraps the limbs and holds him for a few moments.",
+      "puts": "netted",
+      "lasts_ticks": 220,
+      "price": 174000,
+      "sold_by": [
+        "drywood-apothecary"
+      ],
+      "making": {
+        "craft": "tailoring",
+        "station": "loom",
+        "difficulty": 420,
+        "minutes": 60,
+        "makes_qty": 1,
+        "ingredients": [],
+        "fuel": [
+          {
+            "stock": "fibre",
+            "amount": 10
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "dwelling",
+      "id": "drywood-slab-end-back-room",
+      "name": "Slab-End Back Room",
+      "floor": 86,
+      "zone": "drywood",
+      "rung": "let-room",
+      "rent_weekly": 430000,
+      "price": null,
+      "beds": 2,
+      "comfort": 2,
+      "features": [],
+      "furnish_slots": 3,
+      "describe": "A room at the back of a frame house at the west end of the Slab, on four posts set in sockets in the stone, with a bed-shelf, a window the width of a hand and a floor that is the pavement itself, scrubbed bare.",
+      "drawback": "The Cutters' Yard is on the other side of the wall, and the saws start at first light."
+    },
+    {
+      "card": "dwelling",
+      "id": "drywood-clamp-side-loft",
+      "name": "Clamp-Side Loft",
+      "floor": 86,
+      "zone": "drywood",
+      "rung": "let-room",
+      "rent_weekly": 470000,
+      "price": null,
+      "beds": 2,
+      "comfort": 2,
+      "features": [],
+      "furnish_slots": 3,
+      "describe": "A loft over a Burners' store in the second row, under plates of bark, where the charcoal sacks are stacked below on the stone and the smell of the Clamps comes in with the wind from beyond the Slab.",
+      "drawback": "The stacks are shifted every night at the same hour, and the sacks go past the foot of the bed."
+    },
+    {
+      "card": "dwelling",
+      "id": "drywood-tappers-line-room",
+      "name": "Tappers' Line Room",
+      "floor": 86,
+      "zone": "drywood",
+      "rung": "let-room",
+      "rent_weekly": 620000,
+      "price": null,
+      "beds": 3,
+      "comfort": 3,
+      "features": [
+        "view"
+      ],
+      "furnish_slots": 4,
+      "describe": "A room at the Tappers' end of the Slab with its window turned to the west edge of the Silver Ground, where the posts of the Line stand in rows with a nest hung under each.",
+      "drawback": "The Tappers go out with the nests before light, and the whole row rattles with the cups."
+    },
+    {
+      "card": "dwelling",
+      "id": "drywood-stair-hut-bunk-room",
+      "name": "Stair Hut Bunk Room",
+      "floor": 86,
+      "zone": "drywood",
+      "rung": "let-room",
+      "rent_weekly": 780000,
+      "price": null,
+      "beds": 3,
+      "comfort": 3,
+      "features": [
+        "bench"
+      ],
+      "furnish_slots": 4,
+      "describe": "A long room beside the Stair Hut with a bench along each wall, where the light of the seal-oil lamp kept burning in the hut next door comes through the chinks of the wall, so that the room is never quite dark.",
+      "drawback": "Whoever comes up the stair, at whatever hour, passes the door on the way out of the hut."
+    },
+    {
+      "card": "dwelling",
+      "id": "drywood-carriers-row-house",
+      "name": "Carriers' Row House",
+      "floor": 86,
+      "zone": "drywood",
+      "rung": "lease",
+      "rent_weekly": 2880000,
+      "price": null,
+      "beds": 6,
+      "comfort": 3,
+      "features": [
+        "kitchen",
+        "cellar",
+        "bench"
+      ],
+      "furnish_slots": 6,
+      "describe": "A long frame house at the end of the first row, on posts set in the stone, with a kitchen under a bark hood, a cellar cut down into the Slab for the winter's stock and a bench the length of the inland wall, built for a household of Carriers and the loads they leave overnight.",
+      "drawback": "The cellar floor is the Slab's own rock and is always cold, and the whole house hears the stair take a Carrier's step."
+    },
+    {
+      "card": "dwelling",
+      "id": "drywood-nest-store-house",
+      "name": "Nest-Store House",
+      "floor": 86,
+      "zone": "drywood",
+      "rung": "lease",
+      "rent_weekly": 3720000,
+      "price": null,
+      "beds": 5,
+      "comfort": 3,
+      "features": [
+        "kitchen",
+        "larder",
+        "shopfront"
+      ],
+      "furnish_slots": 6,
+      "describe": "A frame house with its front to the first row, where the Tappers' nests are counted in and sold as they come, a kitchen under a bark hood, a larder cut into the edge of the Slab and a counter in the front window.",
+      "drawback": "Nests are stacked to the ridge-beam in the season, and the house smells of resin from the first stack to the last."
+    }
+  ]
+}

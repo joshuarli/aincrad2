@@ -4,8 +4,8 @@ Bristlecone pines on a pavement of white stone, most of them dead and every one 
 by the years in it. The quiet floor of the Islands: nothing here hunts a party, and the danger is the stone underfoot and
 one bird that has learnt the sound of boots.
 
-This book comes before the floor's content: there is no directory for floor 86 in the tree and `content/pack.kdl` does not
-list it. Its interfaces are fixed in [SPINE.md](SPINE.md) and its roster in [81-90-stratum.md](81-90-stratum.md); the words,
+The floor's cards are in `content/cards/pack-86` and its KDL in `content/floors/86`, and `content/pack.kdl` does not list it
+yet. Its interfaces are fixed in [SPINE.md](SPINE.md) and its roster in [81-90-stratum.md](81-90-stratum.md); the words,
 cards and KDL are written from here, and this page keeps the design reasons they will not state.
 
 ## The country
@@ -432,3 +432,35 @@ one. The count is one. The book says no more, and does not say what became of th
   the nests fall at the rim, the cones go over it, the tower shows calls, drip, air that moves and a green light, the sound
   is the wind in the dead wood, the edge is the Elder Tree at noon, the day is the new needles and the trace is the hollow.
   The spine's cell for what went on reads one, and this book keeps it: the sitter is the one that was left.
+- **In the cards.** The volume table asks five ordinary creatures and the book gives three, so two are added from its own food web: the
+  Beck Midge, which the swiftlets eat, and the shrimp of the Cleft Pool, written as the **Cleft Pool Shrimp** because the id `cleft-shrimp`
+  is the ingredient's. The floor has one settlement, Drywood, and two open zones, the Wet Rim and the Silver Ground; the Elder Tree and the
+  Rain Pool are at the Wet Rim, and the Pipe Tree, the Tappers' Line, the Cache Stretches, the Beck and the Master Trunk are in the Silver
+  Ground. The Cleft has three levels besides its boss room, the Gorge Foot, the **Turning Well** (the book's Turn, renamed because "The Turn"
+  is a boss pattern of floor 15) and the **Root Walls**, the path between two walls of root, which the book folds into the Hold; the boss room
+  is the Hold, the round chamber at the head of the stair. The Keening Raven bars the Gorge Foot from the Silver Ground, where the Pipe Tree
+  stands. The stair into the floor starts from the Wellhead, floor 85's boss room, as that book names it. The Taproot has three phases where the
+  book names two, because the importer asks for three: Grip, Close and a third, the Sap Beat, in which two Grike Roots come down the walls; the
+  Keening Raven's second phase calls two Cache Ravens of the nearest stretches, because each boss needs one phase of reinforcements.
+- **In what the engine does.** A creature's own moves are granted through its first natural weapon, which the importer mounts on the part
+  that carries the jaws: the knot (`bulb`) of a Grike Root and the Gall (`bulb`) of the Taproot, and the head of the Keening Raven. Breaking
+  one takes away every move the creature has of its own, and it is the part the key is taken from. The Cache Raven's pinion and the Swiftlet's
+  wing-claw are parts that carry no move. No encounter table reads a crack, so the Grike Root is met in the zones and the Cleft whether or not
+  the party stands over a grike, and its withdrawal for the day, the Cache Raven's walking off after the stone, the lamp that keeps the
+  swiftlets three paces away, the hooked pole worked from four paces and a root cut short of the Gall slackening only itself are in the tells,
+  the lore and the sign and not in the moves. The Stair Swiftlet is a flock met two to four at a time, with two heavy blows, the flurry and the
+  turn at the tail, because `mob` throws nothing else. The Keening Raven's crown is not a part of its body, so its key is the throat-feather from
+  its head, and the shard of the crown is a key from a chest at the Pipe Tree. The Silent Raid is a peck that looks like the first step thrown;
+  the Living Strip is a droop that looks like the grip.
+- **In the words, the larder and the rest.** The house dish is flatbread baked on the hot floor, and the house drink is needle tea. The
+  Clint Hare and the Seed Grouse are stalked in the Silver Ground; the compiler cannot say the grouse's dawn and dusk, so it has one window from
+  hour 5 to hour 9, in autumn and winter. Cone Seed is a find in the Silver Ground and Needle Tip, Rain Cap, Drip Cap and Swiftlet Nest are finds
+  at the Wet Rim, with the Drip Cap the Rain Cap's look-alike; the Clint Houseleek and the Grike Tongue are crops of the Trough-Row House and the
+  allotments, and the Cleft Shrimp is left by the Cleft Pool Shrimp. The Swiftlet Nest's judgement row was already in the table for floors 86
+  and 87, and its ingredient is written here. The water of the Beck is **Drywood Beck**, because floor 17 has a water called The Beck. The Cold
+  Grike and the Master Trunk are the two hidden rooms. The four remedies are resin on a cut, nest broth, a steep of resin and needles against a
+  venom, which the book does not give and the four kinds ask, and a tonic of needle tips; the nets of hair rope are from Ropehead. The weapons of
+  the shops are the spear with the shaft of dead bristlecone and the adze; the felling pole, the wedge-maul as a mace, the hooked cache-pole as a
+  halberd, the knife and a billhook are the benches'. The Keening Raven's throat-feather goes into a banded pole, which the Wedge Store's quest
+  also gives, the Pipe Tree's shard into a hook-pole, the Taproot's gall-resin into a round, and the carp's scale and the burbot's ear-stone
+  into a spear. No moment names the day of the year or says what the floor has wrong.

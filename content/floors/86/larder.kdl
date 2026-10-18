@@ -1,0 +1,179 @@
+pack "world"
+
+item "Nest Scrap Bait" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 5000
+    sell-price 1250
+}
+
+ingredient "Nest Scrap Bait" {
+    group "bait"
+    from how="shop" id="drywood-general"
+}
+
+item "Swiftlet Feather Bait" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 5000
+    sell-price 1250
+}
+
+ingredient "Swiftlet Feather Bait" {
+    group "bait"
+    from how="shop" id="drywood-general"
+}
+
+item "Houseleek-Braised Hare" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 281000
+    sell-price 70250
+}
+
+dish "Houseleek-Braised Hare" {
+    savour "red-meat"
+    price 281000
+}
+
+item "Grouse on Old Wood" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 276000
+    sell-price 69000
+}
+
+dish "Grouse on Old Wood" {
+    savour "red-meat"
+    price 276000
+}
+
+item "Boiled Grike Tongue" {
+    rarity "common"
+    kind "food"
+    buy-price 88700
+    sell-price 22175
+}
+
+dish "Boiled Grike Tongue" {
+    savour "greens"
+    price 88700
+}
+
+item "Cone-Seed Cakes" {
+    rarity "common"
+    kind "food"
+    buy-price 90500
+    sell-price 22625
+}
+
+dish "Cone-Seed Cakes" {
+    savour "sweet"
+    price 90500
+    keeps #true
+}
+
+item "Rain Cap Stew" {
+    rarity "common"
+    kind "food"
+    buy-price 91200
+    sell-price 22800
+}
+
+dish "Rain Cap Stew" {
+    savour "greens"
+    price 91200
+}
+
+recipe "floor-baked-flatbread" {
+    craft "cooking"
+    station "campfire"
+    tier "common"
+    makes "Floor-Baked Flatbread" qty=1
+    difficulty 466
+    minutes 40
+    ingredient "Flour" 2
+    ingredient "Cone Seed" 1
+    servings 3
+    in-book "The Slow Fire Slate"
+}
+
+recipe "houseleek-braised-hare" {
+    craft "cooking"
+    station "kitchen"
+    tier "uncommon"
+    makes "Houseleek-Braised Hare" qty=1
+    difficulty 655
+    minutes 100
+    ingredient "Field Hare" 2
+    ingredient "Clint Houseleek" 2
+    ingredient "Flour" 1
+    ingredient "Salt" 1
+    servings 3
+    in-book "The Slow Fire Slate"
+}
+
+recipe "grouse-on-old-wood" {
+    craft "cooking"
+    station "campfire"
+    tier "uncommon"
+    makes "Grouse on Old Wood" qty=1
+    difficulty 650
+    minutes 80
+    ingredient "Game Bird" 2
+    ingredient "Cone Seed" 1
+    ingredient "Salt" 1
+    servings 3
+    in-book "The Slow Fire Slate"
+}
+
+recipe "boiled-grike-tongue" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Boiled Grike Tongue" qty=1
+    difficulty 462
+    minutes 60
+    ingredient "Grike Tongue" 3
+    ingredient "Salt" 1
+    step "boil"
+    servings 3
+    in-book "The Slow Fire Slate"
+}
+
+recipe "cone-seed-cakes" {
+    craft "cooking"
+    station "campfire"
+    tier "common"
+    makes "Cone-Seed Cakes" qty=1
+    difficulty 470
+    minutes 50
+    ingredient "Cone Seed" 3
+    ingredient "Flour" 1
+    servings 4
+    in-book "The Slow Fire Slate"
+}
+
+recipe "rain-cap-stew" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Rain Cap Stew" qty=1
+    difficulty 470
+    minutes 70
+    ingredient "Rain Cap" 3
+    ingredient "Salt" 1
+    servings 3
+    in-book "The Slow Fire Slate"
+}
+
+recipe "needle-tea" {
+    craft "mixing"
+    station "kitchen"
+    tier "common"
+    makes "Needle Tea" qty=1
+    difficulty 440
+    minutes 20
+    ingredient "Needle Tip" 2
+    in-book "Steep and Strain"
+}
