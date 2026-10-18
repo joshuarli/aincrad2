@@ -83,6 +83,14 @@ fn committed_reads_survive_takeover() {
     let mut second=RealmWriter::take_over(Store::connect_nominated_build(&url,binary).unwrap(),&realm).unwrap();
     let fenced=first.execute_bridge(request(BridgeOperation::Observe {profile:"alice".into()})).result.unwrap_err();
     assert_eq!(fenced.category,BridgeErrorCategory::UnavailableWriter);
+    for operation in [
+        BridgeOperation::Profile {profile:"alice".into()},
+        BridgeOperation::GetReceipt {profile:"alice".into(),request_id:"missing".into()},
+        BridgeOperation::Events {profile:"alice".into(),cursor:None,limit:1},
+    ] {
+        let error=first.execute_bridge(request(operation)).result.unwrap_err();
+        assert_eq!(error.category,BridgeErrorCategory::UnavailableWriter);
+    }
     let restored=second.execute_bridge(request(BridgeOperation::Observe {profile:"alice".into()})).result.unwrap();
     assert!(matches!(restored,BridgePayload::Observation {identity,..} if identity.actor==PlayerId(0)&&identity.generation==generation&&identity.position==second.position().to_string()));
 
@@ -90,6 +98,32 @@ fn committed_reads_survive_takeover() {
     assert!(replacement>generation);
     let stale_command=Command {actor:PlayerId(0),generation,not_before:second.now().unwrap(),expires:None,intent:Intent::Act {opportunity:u32::MAX,turn:Turn {acts:Vec::new(),action:Action::Wait {minutes:2}}}};
     let stale=second.execute_bridge(request(BridgeOperation::SubmitTurn {profile:"alice".into(),request_id:"stale-generation".into(),command:stale_command})).result.unwrap_err();
+    assert_eq!(stale.category,BridgeErrorCategory::StaleControl);
+}
+
+#[test]
+#[ignore="requires explicit local PostgreSQL and compiled release"]
+fn bridge_submission_is_idempotent_across_control_generation() {
+    let (url,realm,_)=fixture();
+    let binary=std::path::Path::new(env!("CARGO_BIN_EXE_a2-server"));
+    let mut writer=RealmWriter::take_over(Store::connect_nominated_build(&url,binary).unwrap(),&realm).unwrap();
+    let generation=writer.claim_profile("alice",PlayerId(0)).unwrap();
+    let command=Command {actor:PlayerId(0),generation,not_before:writer.now().unwrap(),expires:None,intent:Intent::Act {opportunity:u32::MAX,turn:Turn {acts:Vec::new(),action:Action::Wait {minutes:2}}}};
+    let request=|request_id:&str|BridgeRequest {protocol:BRIDGE_PROTOCOL,realm:realm.clone(),operation:BridgeOperation::SubmitTurn {profile:"alice".into(),request_id:request_id.into(),command:command.clone()}};
+    let first=writer.execute_bridge(request("stable-id")).result.unwrap();
+    let first=match first {BridgePayload::Receipt {receipt,..}=>receipt,_=>panic!("unexpected bridge payload")};
+    writer.control("alice",PlayerId(0),false).unwrap();
+    let replacement=writer.control("alice",PlayerId(0),true).unwrap();
+    let replayed=writer.execute_bridge(request("stable-id")).result.unwrap();
+    match replayed {
+        BridgePayload::Receipt {identity,receipt}=>{
+            assert_eq!(identity.generation,replacement);
+            assert_eq!(receipt.request_id,first.request_id);
+            assert_eq!(receipt.state,first.state);
+        }
+        _=>panic!("unexpected bridge payload"),
+    }
+    let stale=writer.execute_bridge(request("new-stale-id")).result.unwrap_err();
     assert_eq!(stale.category,BridgeErrorCategory::StaleControl);
 }
 #[test]

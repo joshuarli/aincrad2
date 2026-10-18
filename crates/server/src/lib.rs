@@ -111,33 +111,45 @@ impl Store {
     }
     pub fn profile(&mut self,realm:&str,profile:&str)->Result<Option<ControllerProfile>> {
         identity(profile)?;
-        self.client.query_opt("SELECT p.actor,g.generation,g.active,g.principal FROM controller_profiles p LEFT JOIN control_grants g ON g.realm=p.realm AND g.actor=p.actor WHERE p.realm=$1 AND p.profile=$2",&[&realm,&profile]).map_err(db)?.map(|row|Ok(ControllerProfile {
-            profile:profile.into(),
-            actor:PlayerId(u32::try_from(row.get::<i64>(0)).map_err(|_|"profile actor is outside PlayerId range")?),
-            generation:row.get::<Option<i64>>(1).map(|value|u32::try_from(value).map(AuthorityGeneration).map_err(|_|"profile generation is outside u32 range")).transpose()?,
-            active:row.get::<Option<bool>>(2).unwrap_or(false),
-            principal:row.get(3),
-        })).transpose()
+        self.client.query_opt("SELECT p.actor,g.generation,g.active,g.principal FROM controller_profiles p LEFT JOIN control_grants g ON g.realm=p.realm AND g.actor=p.actor WHERE p.realm=$1 AND p.profile=$2",&[&realm,&profile]).map_err(db)?.map(|row|profile_record(profile,row)).transpose()
     }
     pub fn submit(&mut self, realm: &str, principal: &str, request_id: &str, bytes: &[u8]) -> Result<Receipt> {
         identity(principal)?; identity(request_id)?;
         if bytes.len()>MAX_COMMAND_BYTES { return Err("command body exceeds 65536 bytes".into()); }
         let command: Command = a2_release::decode_json(bytes,"command").map_err(|error|error.to_string())?;
-        reject_unknown_fields(&serde_json::from_slice(bytes).map_err(|error|error.to_string())?,&serde_json::to_value(&command).map_err(|error|error.to_string())?)?;
-        let canonical = a2_release::canonical_json(&command).map_err(|error|error.to_string())?;
-        if canonical.len()>MAX_COMMAND_BYTES{return Err("canonical command body exceeds 65536 bytes".into());}
-        let digest = Digest::of(&canonical).bytes().to_vec();
-        let mut tx = self.client.transaction().map_err(db)?;
-        let head = tx.query_one("SELECT mode FROM realm_head WHERE realm=$1 FOR UPDATE", &[&realm]).map_err(db)?;
-        if let Some(row) = tx.query_opt("SELECT request_id,state,position,reason,result,payload_digest FROM command_requests WHERE realm=$1 AND principal=$2 AND request_id=$3", &[&realm,&principal,&request_id]).map_err(db)? {
-            if row.get::<Vec<u8>>(5)!=digest { return Err("request-id conflict: original payload differs".into()); }
-            return receipt(&row);
+        let source:serde_json::Value=serde_json::from_slice(bytes).map_err(|error|error.to_string())?;
+        bridge::validate_command_json(&source).map_err(|error|error.message)?;
+        self.submit_command(realm,principal,request_id,&command,None).map_err(|error|error.message)
+    }
+    pub(crate) fn submit_command(&mut self,realm:&str,principal:&str,request_id:&str,command:&Command,writer_fence:Option<(i64,i64)>)->std::result::Result<Receipt,bridge::BridgeError> {
+        bridge::validate_identity(principal)?;
+        bridge::validate_identity(request_id)?;
+        let canonical=a2_release::canonical_json(command).map_err(|error|bridge::BridgeError::new(bridge::BridgeErrorCategory::InvalidInput,error.to_string()))?;
+        if canonical.len()>MAX_COMMAND_BYTES {return Err(bridge::BridgeError::new(bridge::BridgeErrorCategory::InvalidInput,"canonical command body exceeds 65536 bytes"));}
+        let digest=Digest::of(&canonical).bytes().to_vec();
+        let mut tx=self.client.transaction().map_err(|error|bridge::BridgeError::new(bridge::BridgeErrorCategory::Internal,db(error)))?;
+        let head=if let Some((epoch,position))=writer_fence {
+            fence(&mut tx,realm,epoch,position).map_err(|_|bridge::BridgeError::new(bridge::BridgeErrorCategory::UnavailableWriter,"realm writer is fenced or its committed position changed"))?
+        } else {
+            tx.query_opt("SELECT mode FROM realm_head WHERE realm=$1 FOR UPDATE",&[&realm]).map_err(|error|bridge::BridgeError::new(bridge::BridgeErrorCategory::Internal,db(error)))?.ok_or_else(||bridge::BridgeError::new(bridge::BridgeErrorCategory::UnavailableWriter,"realm is not available to the writer"))?
+        };
+        if let Some(row)=tx.query_opt("SELECT request_id,state,position,reason,result,payload_digest FROM command_requests WHERE realm=$1 AND principal=$2 AND request_id=$3",&[&realm,&principal,&request_id]).map_err(|error|bridge::BridgeError::new(bridge::BridgeErrorCategory::Internal,db(error)))? {
+            if row.get::<Vec<u8>>(5)!=digest {return Err(bridge::BridgeError::new(bridge::BridgeErrorCategory::Conflict,"request-id conflict: original payload differs"));}
+            return receipt(&row).map_err(|error|bridge::BridgeError::new(bridge::BridgeErrorCategory::Internal,error));
         }
-        if head.get::<String>(0)!="running" { return Err("realm is paused, recovering, or draining".into()); }
-        require_grant(&mut tx, realm, principal, command.actor, command.generation)?;
-        if count(&mut tx,"SELECT count(*) FROM command_requests WHERE realm=$1 AND state IN ('received','accepted')",realm)? >= MAX_PENDING { return Err("command ingress full; retry with the same request-id".into()); }
-        tx.execute("INSERT INTO command_requests (realm,principal,request_id,payload_digest,payload,state) VALUES ($1,$2,$3,$4,$5,'received')", &[&realm,&principal,&request_id,&digest,&canonical]).map_err(db)?;
-        tx.commit().map_err(db)?;
+        if head.get::<String>(0)!="running" {return Err(bridge::BridgeError::new(bridge::BridgeErrorCategory::UnavailableWriter,"realm is paused, recovering, or draining"));}
+        if writer_fence.is_some() {
+            let profile_actor=tx.query_opt("SELECT actor FROM controller_profiles WHERE realm=$1 AND profile=$2",&[&realm,&principal]).map_err(|error|bridge::BridgeError::new(bridge::BridgeErrorCategory::Internal,db(error)))?.ok_or_else(||bridge::BridgeError::new(bridge::BridgeErrorCategory::MissingProfile,"profile has no actor in this realm"))?.get::<i64>(0);
+            if profile_actor!=i64::from(command.actor.0) || !grant_matches(&mut tx,realm,principal,command.actor,command.generation).map_err(|error|bridge::BridgeError::new(bridge::BridgeErrorCategory::Internal,error))? {
+                return Err(bridge::BridgeError::new(bridge::BridgeErrorCategory::StaleControl,"command actor or generation differs from the current profile control"));
+            }
+        } else if !grant_matches(&mut tx,realm,principal,command.actor,command.generation).map_err(|error|bridge::BridgeError::new(bridge::BridgeErrorCategory::Internal,error))? {
+            return Err(bridge::BridgeError::new(bridge::BridgeErrorCategory::StaleControl,"control grant revoked or belongs to another principal"));
+        }
+        let pending:i64=tx.query_one("SELECT count(*) FROM command_requests WHERE realm=$1 AND state IN ('received','accepted')",&[&realm]).map_err(|error|bridge::BridgeError::new(bridge::BridgeErrorCategory::Internal,db(error)))?.get(0);
+        if pending>=MAX_PENDING {return Err(bridge::BridgeError::new(bridge::BridgeErrorCategory::Busy,"command ingress full; retry with the same request-id"));}
+        tx.execute("INSERT INTO command_requests (realm,principal,request_id,payload_digest,payload,state) VALUES ($1,$2,$3,$4,$5,'received')",&[&realm,&principal,&request_id,&digest,&canonical]).map_err(|error|bridge::BridgeError::new(bridge::BridgeErrorCategory::Internal,db(error)))?;
+        tx.commit().map_err(|error|bridge::BridgeError::new(bridge::BridgeErrorCategory::UnavailableWriter,format!("command acknowledgement is uncertain: {}",db(error))))?;
         Ok(Receipt {request_id:request_id.into(),state:ReceiptState::Received,position:None,reason:None,result:None})
     }
     /// Delivery acknowledgements never mutate gameplay. A lost acknowledgement
@@ -161,6 +173,21 @@ impl Store {
         if count!=1 { return Err("event not found for principal".into()); }
         Ok(())
     }
+}
+
+pub(crate) fn profile_in(tx:&mut Transaction<'_>,realm:&str,profile:&str)->Result<Option<ControllerProfile>> {
+    identity(profile)?;
+    tx.query_opt("SELECT p.actor,g.generation,g.active,g.principal FROM controller_profiles p LEFT JOIN control_grants g ON g.realm=p.realm AND g.actor=p.actor WHERE p.realm=$1 AND p.profile=$2",&[&realm,&profile]).map_err(db)?.map(|row|profile_record(profile,row)).transpose()
+}
+
+fn profile_record(profile:&str,row:Row)->Result<ControllerProfile> {
+    Ok(ControllerProfile {
+        profile:profile.into(),
+        actor:PlayerId(u32::try_from(row.get::<i64>(0)).map_err(|_|"profile actor is outside PlayerId range")?),
+        generation:row.get::<Option<i64>>(1).map(|value|u32::try_from(value).map(AuthorityGeneration).map_err(|_|"profile generation is outside u32 range")).transpose()?,
+        active:row.get::<Option<bool>>(2).unwrap_or(false),
+        principal:row.get(3),
+    })
 }
 
 #[derive(Serialize, Deserialize)]

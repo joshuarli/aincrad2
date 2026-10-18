@@ -6,7 +6,7 @@ use a2_base::ids::PlayerId;
 use a2_protocol::Observation;
 use a2_release::Digest;
 use a2_runtime::{AuthorityGeneration, Opportunity};
-use crate::{Command, ControllerProfile, Event, Intent, Receipt, ReceiptState, RealmWriter, Store, MAX_COMMAND_BYTES, MAX_EVENT_PAGE};
+use crate::{Command, ControllerProfile, Event, Intent, Receipt, RealmWriter, Store, MAX_COMMAND_BYTES, MAX_EVENT_PAGE};
 
 pub const BRIDGE_PROTOCOL: u16 = 1;
 pub const MAX_BRIDGE_FRAME_BYTES: usize = 8 * 1024 * 1024;
@@ -22,7 +22,7 @@ pub struct BridgeRequest {
 }
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
-#[serde(rename_all = "kebab-case")]
+#[serde(rename_all = "kebab-case", deny_unknown_fields)]
 pub enum BridgeOperation {
     Profile { profile: String },
     Observe { profile: String },
@@ -98,6 +98,28 @@ pub fn validate_identity(value: &str) -> Result<(), BridgeError> {
     crate::identity(value).map_err(|message|BridgeError::new(BridgeErrorCategory::InvalidInput,message))
 }
 
+pub fn validate_command_json(source:&serde_json::Value)->Result<Command,BridgeError> {
+    let bytes=serde_json::to_vec(source).map_err(|error|BridgeError::new(BridgeErrorCategory::InvalidInput,error.to_string()))?;
+    if bytes.len()>MAX_COMMAND_BYTES {return Err(BridgeError::new(BridgeErrorCategory::InvalidInput,"command body exceeds 65536 bytes"));}
+    let command:Command=serde_json::from_value(source.clone()).map_err(|error|BridgeError::new(BridgeErrorCategory::InvalidInput,error.to_string()))?;
+    let typed=serde_json::to_value(&command).map_err(|error|BridgeError::new(BridgeErrorCategory::Internal,error.to_string()))?;
+    crate::reject_unknown_fields(source,&typed).map_err(|message|BridgeError::new(BridgeErrorCategory::InvalidInput,message))?;
+    let canonical=a2_release::canonical_json(&command).map_err(|error|BridgeError::new(BridgeErrorCategory::InvalidInput,error.to_string()))?;
+    if canonical.len()>MAX_COMMAND_BYTES {return Err(BridgeError::new(BridgeErrorCategory::InvalidInput,"canonical command body exceeds 65536 bytes"));}
+    Ok(command)
+}
+
+fn decode_request(bytes:&[u8])->Result<BridgeRequest,BridgeError> {
+    let source:serde_json::Value=serde_json::from_slice(bytes).map_err(|error|BridgeError::new(BridgeErrorCategory::InvalidInput,error.to_string()))?;
+    if let Some(operations)=source.get("operation").and_then(serde_json::Value::as_object) {
+        if operations.len()==1 {
+            let operation=operations.values().next().expect("one operation exists");
+            if let Some(command)=operation.get("command") {validate_command_json(command)?;}
+        }
+    }
+    serde_json::from_value(source).map_err(|error|BridgeError::new(BridgeErrorCategory::InvalidInput,error.to_string()))
+}
+
 impl BridgeRequest {
     pub fn read_frame(reader: &mut impl Read) -> io::Result<Self> {
         let mut header = [0; 4];
@@ -108,7 +130,7 @@ impl BridgeRequest {
         }
         let mut bytes = vec![0; length];
         reader.read_exact(&mut bytes)?;
-        serde_json::from_slice(&bytes).map_err(|error| io::Error::new(io::ErrorKind::InvalidData, error))
+        decode_request(&bytes).map_err(|error| io::Error::new(io::ErrorKind::InvalidData, error.message))
     }
 }
 
@@ -168,27 +190,8 @@ pub fn write_frame(writer: &mut impl Write, response: &BridgeResponse) -> io::Re
 }
 
 impl Store {
-    pub fn submit_bridge(&mut self, realm: &str, profile: &str, request_id: &str, command: &Command) -> Result<Receipt, BridgeError> {
-        validate_identity(profile)?;
-        validate_identity(request_id)?;
-        let canonical = a2_release::canonical_json(command).map_err(|error|BridgeError::new(BridgeErrorCategory::InvalidInput,error.to_string()))?;
-        if canonical.len()>MAX_COMMAND_BYTES {return Err(BridgeError::new(BridgeErrorCategory::InvalidInput,"command body exceeds 65536 bytes"));}
-        let digest = Digest::of(&canonical).bytes().to_vec();
-        let mut tx = self.client.transaction().map_err(|error|BridgeError::new(BridgeErrorCategory::Internal,error.to_string()))?;
-        let head = tx.query_opt("SELECT mode FROM realm_head WHERE realm=$1 FOR UPDATE", &[&realm]).map_err(|error|BridgeError::new(BridgeErrorCategory::Internal,error.to_string()))?.ok_or_else(||BridgeError::new(BridgeErrorCategory::UnavailableWriter,"realm is not available to the writer"))?;
-        if let Some(row) = tx.query_opt("SELECT request_id,state,position,reason,result,payload_digest FROM command_requests WHERE realm=$1 AND principal=$2 AND request_id=$3", &[&realm,&profile,&request_id]).map_err(|error|BridgeError::new(BridgeErrorCategory::Internal,error.to_string()))? {
-            if row.get::<Vec<u8>>(5)!=digest {return Err(BridgeError::new(BridgeErrorCategory::Conflict,"request id already names a different command"));}
-            return crate::receipt(&row).map_err(|error|BridgeError::new(BridgeErrorCategory::Internal,error));
-        }
-        if head.get::<String>(0)!="running" {return Err(BridgeError::new(BridgeErrorCategory::UnavailableWriter,"realm is paused, recovering, or draining"));}
-        if !crate::grant_matches(&mut tx,realm,profile,command.actor,command.generation).map_err(|error|BridgeError::new(BridgeErrorCategory::Internal,error))? {
-            return Err(BridgeError::new(BridgeErrorCategory::StaleControl,"command actor or generation differs from the current profile control"));
-        }
-        let pending:i64=tx.query_one("SELECT count(*) FROM command_requests WHERE realm=$1 AND state IN ('received','accepted')",&[&realm]).map_err(|error|BridgeError::new(BridgeErrorCategory::Internal,error.to_string()))?.get(0);
-        if pending>=crate::MAX_PENDING {return Err(BridgeError::new(BridgeErrorCategory::Busy,"command ingress is full; retry with the same request id"));}
-        tx.execute("INSERT INTO command_requests (realm,principal,request_id,payload_digest,payload,state) VALUES ($1,$2,$3,$4,$5,'received')", &[&realm,&profile,&request_id,&digest,&canonical]).map_err(|error|BridgeError::new(BridgeErrorCategory::Internal,error.to_string()))?;
-        tx.commit().map_err(|error|BridgeError::new(BridgeErrorCategory::UnavailableWriter,format!("command acknowledgement is uncertain: {error}")))?;
-        Ok(Receipt {request_id:request_id.into(),state:ReceiptState::Received,position:None,reason:None,result:None})
+    pub(crate) fn submit_bridge(&mut self, realm: &str, profile: &str, request_id: &str, command: &Command, epoch:i64, position:i64) -> Result<Receipt, BridgeError> {
+        self.submit_command(realm,profile,request_id,command,Some((epoch,position)))
     }
 }
 
@@ -202,6 +205,7 @@ impl RealmWriter {
     fn execute_bridge_operation(&mut self, request: &BridgeRequest) -> Result<BridgePayload, BridgeError> {
         if request.protocol!=BRIDGE_PROTOCOL {return Err(BridgeError::new(BridgeErrorCategory::IncompatibleVersion,"bridge protocol version is unsupported"));}
         if request.realm!=self.realm {return Err(BridgeError::new(BridgeErrorCategory::InvalidInput,"request realm does not match this writer"));}
+        if self.session.is_none() {return Err(BridgeError::new(BridgeErrorCategory::UnavailableWriter,"writer requires recovery"));}
         match &request.operation {
             BridgeOperation::Profile {profile} => {
                 let record=self.bridge_profile(profile)?;
@@ -222,32 +226,27 @@ impl RealmWriter {
                 Ok(BridgePayload::Opportunities {identity,opportunities})
             }
             BridgeOperation::SubmitTurn {profile,request_id,command} => {
-                self.validate_bridge_command(profile,command,true)?;
-                let record=self.bridge_active_profile(profile)?;
+                let record=self.validate_bridge_command(profile,command,true)?;
                 let identity=self.bridge_identity(&record)?;
-                let receipt=self.store.submit_bridge(&self.realm,profile,request_id,command)?;
+                let receipt=self.store.submit_bridge(&self.realm,profile,request_id,command,self.epoch,self.position)?;
                 Ok(BridgePayload::Receipt {identity,receipt})
             }
             BridgeOperation::SetStandingPlan {profile,request_id,command} => {
-                self.validate_bridge_command(profile,command,false)?;
-                let record=self.bridge_active_profile(profile)?;
+                let record=self.validate_bridge_command(profile,command,false)?;
                 let identity=self.bridge_identity(&record)?;
-                let receipt=self.store.submit_bridge(&self.realm,profile,request_id,command)?;
+                let receipt=self.store.submit_bridge(&self.realm,profile,request_id,command,self.epoch,self.position)?;
                 Ok(BridgePayload::Receipt {identity,receipt})
             }
             BridgeOperation::GetReceipt {profile,request_id} => {
-                crate::identity(request_id).map_err(|message|BridgeError::new(BridgeErrorCategory::InvalidInput,message))?;
-                let record=self.bridge_profile(profile)?;
+                let (record,receipt)=self.bridge_receipt(profile,request_id)?;
                 let identity=self.bridge_identity(&record)?;
-                let receipt=self.store.client.query_opt("SELECT request_id,state,position,reason,result FROM command_requests WHERE realm=$1 AND principal=$2 AND request_id=$3", &[&self.realm,&profile.as_str(),&request_id.as_str()]).map_err(|error|BridgeError::new(BridgeErrorCategory::Internal,error.to_string()))?.as_ref().ok_or_else(||BridgeError::new(BridgeErrorCategory::MissingResource,"command receipt was not found for this profile")).and_then(|row|crate::receipt(row).map_err(|error|BridgeError::new(BridgeErrorCategory::Internal,error)))?;
                 Ok(BridgePayload::Receipt {identity,receipt})
             }
             BridgeOperation::Events {profile,cursor,limit} => {
                 if *limit==0 || *limit>MAX_EVENT_PAGE {return Err(BridgeError::new(BridgeErrorCategory::InvalidInput,format!("event limit must be 1..={MAX_EVENT_PAGE}")));}
-                let record=self.bridge_profile(profile)?;
-                let identity=self.bridge_identity(&record)?;
                 let (position,ordinal)=cursor.as_ref().map(parse_cursor).transpose()?.unwrap_or((0,-1));
-                let events=self.store.events_since(&self.realm,profile,position,ordinal,*limit).map_err(|error|BridgeError::new(BridgeErrorCategory::Internal,error))?;
+                let (record,events)=self.bridge_events(profile,position,ordinal,*limit)?;
+                let identity=self.bridge_identity(&record)?;
                 let next_cursor=events.last().map(|event|event_cursor(&self.realm,&event.id).map(EventCursor)).transpose()?.or_else(||cursor.clone());
                 Ok(BridgePayload::Events {identity,events,cursor:next_cursor})
             }
@@ -256,7 +255,34 @@ impl RealmWriter {
 
     fn bridge_profile(&mut self, profile: &str) -> Result<ControllerProfile, BridgeError> {
         validate_identity(profile)?;
-        self.store.profile(&self.realm,profile).map_err(|error|BridgeError::new(BridgeErrorCategory::Internal,error))?.ok_or_else(||BridgeError::new(BridgeErrorCategory::MissingProfile,"profile has no actor in this realm"))
+        let mut tx=self.store.client.transaction().map_err(|error|BridgeError::new(BridgeErrorCategory::Internal,error.to_string()))?;
+        crate::fence(&mut tx,&self.realm,self.epoch,self.position).map_err(|_|BridgeError::new(BridgeErrorCategory::UnavailableWriter,"realm writer is fenced or its committed position changed"))?;
+        let record=crate::profile_in(&mut tx,&self.realm,profile).map_err(|error|BridgeError::new(BridgeErrorCategory::Internal,error))?.ok_or_else(||BridgeError::new(BridgeErrorCategory::MissingProfile,"profile has no actor in this realm"))?;
+        tx.commit().map_err(|error|BridgeError::new(BridgeErrorCategory::UnavailableWriter,error.to_string()))?;
+        Ok(record)
+    }
+
+    fn bridge_receipt(&mut self,profile:&str,request_id:&str)->Result<(ControllerProfile,Receipt),BridgeError> {
+        validate_identity(profile)?;
+        validate_identity(request_id)?;
+        let mut tx=self.store.client.transaction().map_err(|error|BridgeError::new(BridgeErrorCategory::Internal,error.to_string()))?;
+        crate::fence(&mut tx,&self.realm,self.epoch,self.position).map_err(|_|BridgeError::new(BridgeErrorCategory::UnavailableWriter,"realm writer is fenced or its committed position changed"))?;
+        let record=crate::profile_in(&mut tx,&self.realm,profile).map_err(|error|BridgeError::new(BridgeErrorCategory::Internal,error))?.ok_or_else(||BridgeError::new(BridgeErrorCategory::MissingProfile,"profile has no actor in this realm"))?;
+        let row=tx.query_opt("SELECT request_id,state,position,reason,result FROM command_requests WHERE realm=$1 AND principal=$2 AND request_id=$3",&[&self.realm,&profile,&request_id]).map_err(|error|BridgeError::new(BridgeErrorCategory::Internal,error.to_string()))?.ok_or_else(||BridgeError::new(BridgeErrorCategory::MissingResource,"command receipt was not found for this profile"))?;
+        let receipt=crate::receipt(&row).map_err(|error|BridgeError::new(BridgeErrorCategory::Internal,error))?;
+        tx.commit().map_err(|error|BridgeError::new(BridgeErrorCategory::UnavailableWriter,error.to_string()))?;
+        Ok((record,receipt))
+    }
+
+    fn bridge_events(&mut self,profile:&str,position:i64,ordinal:i32,limit:u32)->Result<(ControllerProfile,Vec<Event>),BridgeError> {
+        validate_identity(profile)?;
+        let mut tx=self.store.client.transaction().map_err(|error|BridgeError::new(BridgeErrorCategory::Internal,error.to_string()))?;
+        crate::fence(&mut tx,&self.realm,self.epoch,self.position).map_err(|_|BridgeError::new(BridgeErrorCategory::UnavailableWriter,"realm writer is fenced or its committed position changed"))?;
+        let record=crate::profile_in(&mut tx,&self.realm,profile).map_err(|error|BridgeError::new(BridgeErrorCategory::Internal,error))?.ok_or_else(||BridgeError::new(BridgeErrorCategory::MissingProfile,"profile has no actor in this realm"))?;
+        let rows=tx.query("SELECT position,ordinal,payload FROM outbox WHERE realm=$1 AND principal=$2 AND (position,ordinal)>($3,$4) ORDER BY position,ordinal LIMIT $5",&[&self.realm,&profile,&position,&ordinal,&i64::from(limit)]).map_err(|error|BridgeError::new(BridgeErrorCategory::Internal,error.to_string()))?;
+        let events=rows.into_iter().map(|row|Ok(Event{id:format!("{}:{}:{}",self.realm,row.get::<i64>(0),row.get::<i32>(1)),payload:crate::decode(&row.get::<Vec<u8>>(2)).map_err(|error|BridgeError::new(BridgeErrorCategory::Internal,error))?})).collect::<Result<Vec<_>,BridgeError>>()?;
+        tx.commit().map_err(|error|BridgeError::new(BridgeErrorCategory::UnavailableWriter,error.to_string()))?;
+        Ok((record,events))
     }
 
     fn bridge_active_profile(&mut self, profile: &str) -> Result<ControllerProfile, BridgeError> {
@@ -272,15 +298,15 @@ impl RealmWriter {
         Ok(BridgeIdentity {release:self.release.id(),actor:record.actor,generation,position:self.position.to_string()})
     }
 
-    fn validate_bridge_command(&mut self, profile: &str, command: &Command, turn: bool) -> Result<(), BridgeError> {
-        let record=self.bridge_active_profile(profile)?;
-        if command.actor!=record.actor || Some(command.generation)!=record.generation {
-            return Err(BridgeError::new(BridgeErrorCategory::StaleControl,"command actor or generation differs from the observed profile"));
-        }
+    fn validate_bridge_command(&mut self, profile: &str, command: &Command, turn: bool) -> Result<ControllerProfile, BridgeError> {
         if turn!=matches!(&command.intent,Intent::Act {..}) {
             return Err(BridgeError::new(BridgeErrorCategory::InvalidInput,"command variant does not match the bridge operation"));
         }
-        Ok(())
+        let record=self.bridge_profile(profile)?;
+        if command.actor!=record.actor {
+            return Err(BridgeError::new(BridgeErrorCategory::StaleControl,"command actor differs from the claimed profile actor"));
+        }
+        Ok(record)
     }
 }
 
@@ -300,6 +326,7 @@ fn event_cursor(realm: &str, event_id: &str) -> Result<String,BridgeError> {
 mod tests {
     use super::*;
     use std::io::Cursor;
+    use serde_json::json;
 
     #[test]
     fn bridge_operation_tags_and_frames_keep_the_declared_wire_shape() {
@@ -325,5 +352,25 @@ mod tests {
         assert_eq!(BridgeRequest::read_frame(&mut oversized).unwrap_err().kind(),io::ErrorKind::InvalidData);
         let mut truncated=Cursor::new([0,0,0,4,b'{']);
         assert_eq!(BridgeRequest::read_frame(&mut truncated).unwrap_err().kind(),io::ErrorKind::UnexpectedEof);
+    }
+
+    #[test]
+    fn framed_commands_reject_unknown_fields_that_typed_deserialization_ignores() {
+        let command=json!({
+            "actor":0,
+            "generation":0,
+            "not_before":{"minute":0,"subminute_millis":0},
+            "expires":null,
+            "intent":{"act":{"opportunity":0,"turn":{"acts":[],"action":"explore"}}}
+        });
+        assert!(validate_command_json(&command).is_ok());
+        let mut invalid=command;
+        invalid["not_before"]["ignored"]=json!(true);
+        assert_eq!(validate_command_json(&invalid).unwrap_err().category,BridgeErrorCategory::InvalidInput);
+        let request=json!({"protocol":1,"realm":"harbor","operation":{"submit-turn":{"profile":"alice","request_id":"r1","command":invalid}}});
+        let payload=serde_json::to_vec(&request).unwrap();
+        let mut frame=u32::try_from(payload.len()).unwrap().to_be_bytes().to_vec();
+        frame.extend(payload);
+        assert_eq!(BridgeRequest::read_frame(&mut Cursor::new(frame)).unwrap_err().kind(),io::ErrorKind::InvalidData);
     }
 }
