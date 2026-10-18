@@ -67,13 +67,13 @@ Helpers cover combat, crafting, economy, knowledge, navigation, raids, social ac
 Use `OfflineTransport` for a deterministic local session driven by `worldlab sdk-session`. Provide either a seed or a checkpoint, a compiled release, a worldlab binary, an actor, and a profile.
 
 ```ts
-import { OfflineTransport, RawSdk } from "@aincrad/sdk";
+import { OfflineTransport, RawSdk, validatePlayerIdWire } from "@aincrad/sdk";
 
 const transport = new OfflineTransport({
   worldlab: "/path/to/worldlab",
   release: "/path/to/release",
   seed: "51",
-  actor: 0,
+  actor: validatePlayerIdWire(0),
   profile: "local-agent",
   archive: "/path/to/archive",
 });
@@ -87,7 +87,15 @@ Offline sessions do not advance on wall-clock time. Call `transport.advance({ th
 Run the package checks from `packages/sdk`:
 
 ```sh
-bun run typecheck
+bun --bun run typecheck
 bun test
 bun run protocol:check
+```
+
+When changing Rust wire types, regenerate the TypeScript and enum witnesses from the repository root, refresh Rust-serialized enum cases, then check determinism:
+
+```sh
+cargo run --manifest-path tools/protocol-export/Cargo.toml -- --write
+cargo test --manifest-path tools/protocol-export/Cargo.toml --test serde_oracle -- --ignored refresh_rust_serialized_enum_witnesses --exact
+cargo run --manifest-path tools/protocol-export/Cargo.toml -- --check
 ```

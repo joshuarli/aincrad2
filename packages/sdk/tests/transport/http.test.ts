@@ -182,7 +182,7 @@ describe("http_transport", () => {
   });
 
   test("protocol and realm mismatches are typed failures", async () => {
-    const wrongVersion = transport(async () => new Response(JSON.stringify({ protocol: 42, realm, result: { ok: receiptPayload() } })));
+    const wrongVersion = transport(async () => new Response(JSON.stringify({ protocol: 1, realm, result: { ok: receiptPayload() } })));
     await expect(wrongVersion.request({ profile: { profile } })).rejects.toMatchObject({ category: "incompatible-version" });
 
     const wrongRealm = transport(async () => gatewayResponse({ ok: { profile: { identity: { release, actor, generation, position: "12" }, active: true } } }, 200, "other"));

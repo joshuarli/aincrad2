@@ -19,7 +19,7 @@ Construct `RawSdk` with a transport and profile name. Every operation uses that 
 
 `submitTurn` and `setStandingPlan` return admission receipts. A receipt state of `applied` means the runtime accepted and applied the command. It does not mean a longer activity has finished. Query events for later outcomes.
 
-Every method that reads or writes the realm accepts an optional `AbortSignal` through its options or input object. `RawSdk` tracks release, actor, and authority generation. A changed generation requires a new observation before the next command.
+Every method that reads or writes the realm accepts an optional `AbortSignal` through its options or input object. `RawSdk` tracks release, actor, and authority generation. A changed generation requires a fresh observation before a new command ID can be submitted. If delivery was uncertain, retry the same request ID with the exact original command; the SDK preserves those bytes and lets server idempotency return the original receipt. Receipt reads can reveal a changed generation and make new commands require a fresh observation.
 
 ## HttpTransport
 
@@ -65,6 +65,6 @@ Each decision returns `status: "ready"` with a `Turn` and evidence, or `status: 
 
 ## Wire types and errors
 
-The public wire types and `validate*Wire` decoders are in [`src/raw/generated.ts`](../src/raw/generated.ts). The protocol exporter generates this file from the Rust serde contract. Run `bun run protocol:check` to detect stale output.
+The public wire types and `validate*Wire` decoders are in [`src/raw/generated.ts`](../src/raw/generated.ts). The protocol exporter generates this file from the Rust serde contract. Run `bun run protocol:check` to detect stale output. For Rust wire changes, run the generator with `--write`, refresh the Rust-serialized enum witnesses with the ignored `refresh_rust_serialized_enum_witnesses` oracle test, then run `--check` and the normal Rust oracle test. The normal oracle test compares every generated input witness with Rust serde's actual serialized output.
 
 SDK failures use `SdkError`. Its `category` identifies the failure, `retryable` says whether the transport may retry the command, and `status` holds an HTTP status when available.

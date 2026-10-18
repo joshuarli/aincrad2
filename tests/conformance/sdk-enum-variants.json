@@ -4,6 +4,11 @@
       "name": "Act",
       "variants": [
         {
+          "serialized": {
+            "set-support-availability": {
+              "available": false
+            }
+          },
           "tag": "set-support-availability",
           "wire": {
             "set-support-availability": {
@@ -12,6 +17,11 @@
           }
         },
         {
+          "serialized": {
+            "set-romantic-preference": {
+              "preference": "any"
+            }
+          },
           "tag": "set-romantic-preference",
           "wire": {
             "set-romantic-preference": {
@@ -20,6 +30,14 @@
           }
         },
         {
+          "serialized": {
+            "lift": {
+              "from": 0,
+              "goods": {
+                "goods": []
+              }
+            }
+          },
           "tag": "lift",
           "wire": {
             "lift": {
@@ -31,6 +49,16 @@
           }
         },
         {
+          "serialized": {
+            "steal": {
+              "goods": {
+                "goods": []
+              },
+              "target": {
+                "home": 0
+              }
+            }
+          },
           "tag": "steal",
           "wire": {
             "steal": {
@@ -44,6 +72,14 @@
           }
         },
         {
+          "serialized": {
+            "rob": {
+              "from": 0,
+              "goods": {
+                "goods": []
+              }
+            }
+          },
           "tag": "rob",
           "wire": {
             "rob": {
@@ -55,6 +91,16 @@
           }
         },
         {
+          "serialized": {
+            "accuse": {
+              "fact": {
+                "a": 0,
+                "b": 0,
+                "kind": 0
+              },
+              "person": 0
+            }
+          },
           "tag": "accuse",
           "wire": {
             "accuse": {
@@ -68,6 +114,12 @@
           }
         },
         {
+          "serialized": {
+            "answer-posting": {
+              "facts": [],
+              "posting": 0
+            }
+          },
           "tag": "answer-posting",
           "wire": {
             "answer-posting": {
@@ -77,6 +129,12 @@
           }
         },
         {
+          "serialized": {
+            "attack-player": {
+              "situation": "defense",
+              "target": 0
+            }
+          },
           "tag": "attack-player",
           "wire": {
             "attack-player": {
@@ -86,6 +144,12 @@
           }
         },
         {
+          "serialized": {
+            "post-bounty": {
+              "amount": 0,
+              "target": 0
+            }
+          },
           "tag": "post-bounty",
           "wire": {
             "post-bounty": {
@@ -95,6 +159,12 @@
           }
         },
         {
+          "serialized": {
+            "name-moment": {
+              "moment": 0,
+              "name": ""
+            }
+          },
           "tag": "name-moment",
           "wire": {
             "name-moment": {
@@ -104,6 +174,12 @@
           }
         },
         {
+          "serialized": {
+            "give-keepsake": {
+              "item": 0,
+              "to": 0
+            }
+          },
           "tag": "give-keepsake",
           "wire": {
             "give-keepsake": {
@@ -113,6 +189,17 @@
           }
         },
         {
+          "serialized": {
+            "give-gift": {
+              "gift": {
+                "food": {
+                  "grade": 0,
+                  "kind": 0
+                }
+              },
+              "to": 0
+            }
+          },
           "tag": "give-gift",
           "wire": {
             "give-gift": {
@@ -127,6 +214,13 @@
           }
         },
         {
+          "serialized": {
+            "throw-treat": {
+              "grade": 0,
+              "kind": 0,
+              "monster": 0
+            }
+          },
           "tag": "throw-treat",
           "wire": {
             "throw-treat": {
@@ -137,6 +231,12 @@
           }
         },
         {
+          "serialized": {
+            "enter-cook-off": {
+              "grade": 0,
+              "kind": 0
+            }
+          },
           "tag": "enter-cook-off",
           "wire": {
             "enter-cook-off": {
@@ -146,6 +246,13 @@
           }
         },
         {
+          "serialized": {
+            "buy": {
+              "item": 0,
+              "qty": 0,
+              "vendor": 0
+            }
+          },
           "tag": "buy",
           "wire": {
             "buy": {
@@ -156,6 +263,13 @@
           }
         },
         {
+          "serialized": {
+            "sell": {
+              "item": 0,
+              "qty": 0,
+              "vendor": 0
+            }
+          },
           "tag": "sell",
           "wire": {
             "sell": {
@@ -166,6 +280,11 @@
           }
         },
         {
+          "serialized": {
+            "take-quest": {
+              "quest": 0
+            }
+          },
           "tag": "take-quest",
           "wire": {
             "take-quest": {
@@ -174,6 +293,11 @@
           }
         },
         {
+          "serialized": {
+            "turn-in": {
+              "quest": 0
+            }
+          },
           "tag": "turn-in",
           "wire": {
             "turn-in": {
@@ -182,6 +306,11 @@
           }
         },
         {
+          "serialized": {
+            "equip": {
+              "item": 0
+            }
+          },
           "tag": "equip",
           "wire": {
             "equip": {
@@ -190,6 +319,11 @@
           }
         },
         {
+          "serialized": {
+            "light": {
+              "kind": 0
+            }
+          },
           "tag": "light",
           "wire": {
             "light": {
@@ -198,6 +332,13 @@
           }
         },
         {
+          "serialized": {
+            "use": {
+              "grade": 0,
+              "kind": 0,
+              "on": null
+            }
+          },
           "tag": "use",
           "wire": {
             "use": {
@@ -207,6 +348,11 @@
           }
         },
         {
+          "serialized": {
+            "read": {
+              "item": 0
+            }
+          },
           "tag": "read",
           "wire": {
             "read": {
@@ -215,6 +361,12 @@
           }
         },
         {
+          "serialized": {
+            "set-skill-slot": {
+              "skill": 0,
+              "slot": 0
+            }
+          },
           "tag": "set-skill-slot",
           "wire": {
             "set-skill-slot": {
@@ -224,6 +376,19 @@
           }
         },
         {
+          "serialized": {
+            "set-policy": {
+              "policy": {
+                "encounters": "avoid-stronger",
+                "fights": "habit",
+                "lodging": "rough",
+                "potion_below": 0,
+                "retreat_below": 0,
+                "share": "open",
+                "tavern_talk": 0
+              }
+            }
+          },
           "tag": "set-policy",
           "wire": {
             "set-policy": {
@@ -240,6 +405,14 @@
           }
         },
         {
+          "serialized": {
+            "tell": {
+              "facts": [],
+              "incidents": [],
+              "to": 0,
+              "via": null
+            }
+          },
           "tag": "tell",
           "wire": {
             "tell": {
@@ -250,6 +423,23 @@
           }
         },
         {
+          "serialized": {
+            "propose": {
+              "proposal": {
+                "duel": {
+                  "at": 0,
+                  "public": false,
+                  "terms": "first-blood",
+                  "window": {
+                    "end": 0,
+                    "start": 0
+                  }
+                }
+              },
+              "to": 0,
+              "via": null
+            }
+          },
           "tag": "propose",
           "wire": {
             "propose": {
@@ -269,6 +459,12 @@
           }
         },
         {
+          "serialized": {
+            "reply": {
+              "accept": false,
+              "message": 0
+            }
+          },
           "tag": "reply",
           "wire": {
             "reply": {
@@ -278,6 +474,11 @@
           }
         },
         {
+          "serialized": {
+            "withdraw": {
+              "commitment": 0
+            }
+          },
           "tag": "withdraw",
           "wire": {
             "withdraw": {
@@ -286,14 +487,26 @@
           }
         },
         {
+          "serialized": "leave-party",
           "tag": "leave-party",
           "wire": "leave-party"
         },
         {
+          "serialized": "ask-turn-back",
           "tag": "ask-turn-back",
           "wire": "ask-turn-back"
         },
         {
+          "serialized": {
+            "announce-raid": {
+              "at": 0,
+              "boss": 0,
+              "window": {
+                "end": 0,
+                "start": 0
+              }
+            }
+          },
           "tag": "announce-raid",
           "wire": {
             "announce-raid": {
@@ -307,6 +520,17 @@
           }
         },
         {
+          "serialized": {
+            "npc-service": {
+              "item": 0,
+              "service": {
+                "upgrade": {
+                  "plus": 0
+                }
+              },
+              "vendor": 0
+            }
+          },
           "tag": "npc-service",
           "wire": {
             "npc-service": {
@@ -321,6 +545,12 @@
           }
         },
         {
+          "serialized": {
+            "consume": {
+              "grade": 0,
+              "kind": 0
+            }
+          },
           "tag": "consume",
           "wire": {
             "consume": {
@@ -330,6 +560,11 @@
           }
         },
         {
+          "serialized": {
+            "rent": {
+              "dwelling": 0
+            }
+          },
           "tag": "rent",
           "wire": {
             "rent": {
@@ -338,10 +573,16 @@
           }
         },
         {
+          "serialized": "move-out",
           "tag": "move-out",
           "wire": "move-out"
         },
         {
+          "serialized": {
+            "furnish": {
+              "item": 0
+            }
+          },
           "tag": "furnish",
           "wire": {
             "furnish": {
@@ -350,6 +591,13 @@
           }
         },
         {
+          "serialized": {
+            "stow": {
+              "goods": {
+                "goods": []
+              }
+            }
+          },
           "tag": "stow",
           "wire": {
             "stow": {
@@ -360,6 +608,13 @@
           }
         },
         {
+          "serialized": {
+            "take": {
+              "goods": {
+                "goods": []
+              }
+            }
+          },
           "tag": "take",
           "wire": {
             "take": {
@@ -370,12 +625,22 @@
           }
         },
         {
+          "serialized": {
+            "name-heir": {
+              "heir": null
+            }
+          },
           "tag": "name-heir",
           "wire": {
             "name-heir": {}
           }
         },
         {
+          "serialized": {
+            "collect": {
+              "batch": 0
+            }
+          },
           "tag": "collect",
           "wire": {
             "collect": {
@@ -384,6 +649,13 @@
           }
         },
         {
+          "serialized": {
+            "buy-stock": {
+              "amount": 0,
+              "stock": "hide",
+              "vendor": 0
+            }
+          },
           "tag": "buy-stock",
           "wire": {
             "buy-stock": {
@@ -394,6 +666,13 @@
           }
         },
         {
+          "serialized": {
+            "sell-stock": {
+              "amount": 0,
+              "stock": "hide",
+              "vendor": 0
+            }
+          },
           "tag": "sell-stock",
           "wire": {
             "sell-stock": {
@@ -404,6 +683,11 @@
           }
         },
         {
+          "serialized": {
+            "belt": {
+              "places": []
+            }
+          },
           "tag": "belt",
           "wire": {
             "belt": {
@@ -412,6 +696,11 @@
           }
         },
         {
+          "serialized": {
+            "practise": {
+              "open": false
+            }
+          },
           "tag": "practise",
           "wire": {
             "practise": {
@@ -420,6 +709,11 @@
           }
         },
         {
+          "serialized": {
+            "end-apprenticeship": {
+              "with": 0
+            }
+          },
           "tag": "end-apprenticeship",
           "wire": {
             "end-apprenticeship": {
@@ -428,6 +722,11 @@
           }
         },
         {
+          "serialized": {
+            "guild-constitution": {
+              "rule": "founder"
+            }
+          },
           "tag": "guild-constitution",
           "wire": {
             "guild-constitution": {
@@ -436,6 +735,12 @@
           }
         },
         {
+          "serialized": {
+            "guild-attack-order": {
+              "target": 0,
+              "to": 0
+            }
+          },
           "tag": "guild-attack-order",
           "wire": {
             "guild-attack-order": {
@@ -445,6 +750,11 @@
           }
         },
         {
+          "serialized": {
+            "set-guild-combat-order": {
+              "order": "focus-target"
+            }
+          },
           "tag": "set-guild-combat-order",
           "wire": {
             "set-guild-combat-order": {
@@ -453,6 +763,12 @@
           }
         },
         {
+          "serialized": {
+            "guild-bounty": {
+              "amount": 0,
+              "target": 0
+            }
+          },
           "tag": "guild-bounty",
           "wire": {
             "guild-bounty": {
@@ -462,6 +778,11 @@
           }
         },
         {
+          "serialized": {
+            "register-guild": {
+              "rule": "founder"
+            }
+          },
           "tag": "register-guild",
           "wire": {
             "register-guild": {
@@ -470,10 +791,16 @@
           }
         },
         {
+          "serialized": "raise-guild-level",
           "tag": "raise-guild-level",
           "wire": "raise-guild-level"
         },
         {
+          "serialized": {
+            "let-go": {
+              "member": 0
+            }
+          },
           "tag": "let-go",
           "wire": {
             "let-go": {
@@ -482,6 +809,12 @@
           }
         },
         {
+          "serialized": {
+            "appoint": {
+              "member": 0,
+              "power": "treasurer"
+            }
+          },
           "tag": "appoint",
           "wire": {
             "appoint": {
@@ -491,6 +824,13 @@
           }
         },
         {
+          "serialized": {
+            "guild-policy": {
+              "open_admission": false,
+              "probation_days": 0,
+              "shelter": false
+            }
+          },
           "tag": "guild-policy",
           "wire": {
             "guild-policy": {
@@ -501,6 +841,11 @@
           }
         },
         {
+          "serialized": {
+            "name-guild-heir": {
+              "heir": 0
+            }
+          },
           "tag": "name-guild-heir",
           "wire": {
             "name-guild-heir": {
@@ -509,6 +854,11 @@
           }
         },
         {
+          "serialized": {
+            "lease-hall": {
+              "dwelling": 0
+            }
+          },
           "tag": "lease-hall",
           "wire": {
             "lease-hall": {
@@ -517,6 +867,11 @@
           }
         },
         {
+          "serialized": {
+            "pool": {
+              "facts": []
+            }
+          },
           "tag": "pool",
           "wire": {
             "pool": {
@@ -525,10 +880,17 @@
           }
         },
         {
+          "serialized": "consult-pool",
           "tag": "consult-pool",
           "wire": "consult-pool"
         },
         {
+          "serialized": {
+            "build-work": {
+              "hall": 0,
+              "work": "mess"
+            }
+          },
           "tag": "build-work",
           "wire": {
             "build-work": {
@@ -538,6 +900,12 @@
           }
         },
         {
+          "serialized": {
+            "choose-standard": {
+              "replace": null,
+              "standard": "shield-wall"
+            }
+          },
           "tag": "choose-standard",
           "wire": {
             "choose-standard": {
@@ -546,6 +914,12 @@
           }
         },
         {
+          "serialized": {
+            "form-squad": {
+              "captain": 0,
+              "members": []
+            }
+          },
           "tag": "form-squad",
           "wire": {
             "form-squad": {
@@ -555,12 +929,27 @@
           }
         },
         {
+          "serialized": {
+            "set-aim": {
+              "aim": null
+            }
+          },
           "tag": "set-aim",
           "wire": {
             "set-aim": {}
           }
         },
         {
+          "serialized": {
+            "guild-order": {
+              "at": 0,
+              "to": 0,
+              "window": {
+                "end": 0,
+                "start": 0
+              }
+            }
+          },
           "tag": "guild-order",
           "wire": {
             "guild-order": {
@@ -574,6 +963,11 @@
           }
         },
         {
+          "serialized": {
+            "call-meeting": {
+              "challenger": 0
+            }
+          },
           "tag": "call-meeting",
           "wire": {
             "call-meeting": {
@@ -582,6 +976,11 @@
           }
         },
         {
+          "serialized": {
+            "guild-vote": {
+              "support": false
+            }
+          },
           "tag": "guild-vote",
           "wire": {
             "guild-vote": {
@@ -590,6 +989,11 @@
           }
         },
         {
+          "serialized": {
+            "guild-schism": {
+              "members": []
+            }
+          },
           "tag": "guild-schism",
           "wire": {
             "guild-schism": {
@@ -598,6 +1002,13 @@
           }
         },
         {
+          "serialized": {
+            "set-stance": {
+              "group": 0,
+              "stance": "neutral",
+              "until": 0
+            }
+          },
           "tag": "set-stance",
           "wire": {
             "set-stance": {
@@ -608,6 +1019,11 @@
           }
         },
         {
+          "serialized": {
+            "cast-out": {
+              "member": 0
+            }
+          },
           "tag": "cast-out",
           "wire": {
             "cast-out": {
@@ -616,6 +1032,11 @@
           }
         },
         {
+          "serialized": {
+            "found-band": {
+              "to": 0
+            }
+          },
           "tag": "found-band",
           "wire": {
             "found-band": {
@@ -624,6 +1045,11 @@
           }
         },
         {
+          "serialized": {
+            "leave-group": {
+              "reason": "cost"
+            }
+          },
           "tag": "leave-group",
           "wire": {
             "leave-group": {
@@ -632,6 +1058,12 @@
           }
         },
         {
+          "serialized": {
+            "group-policy": {
+              "dues": 0,
+              "loot": "by-turn"
+            }
+          },
           "tag": "group-policy",
           "wire": {
             "group-policy": {
@@ -641,6 +1073,11 @@
           }
         },
         {
+          "serialized": {
+            "give-purse": {
+              "amount": 0
+            }
+          },
           "tag": "give-purse",
           "wire": {
             "give-purse": {
@@ -649,6 +1086,12 @@
           }
         },
         {
+          "serialized": {
+            "pay-from-purse": {
+              "amount": 0,
+              "to": 0
+            }
+          },
           "tag": "pay-from-purse",
           "wire": {
             "pay-from-purse": {
@@ -658,6 +1101,13 @@
           }
         },
         {
+          "serialized": {
+            "group-stow": {
+              "goods": {
+                "goods": []
+              }
+            }
+          },
           "tag": "group-stow",
           "wire": {
             "group-stow": {
@@ -668,6 +1118,13 @@
           }
         },
         {
+          "serialized": {
+            "group-take": {
+              "goods": {
+                "goods": []
+              }
+            }
+          },
           "tag": "group-take",
           "wire": {
             "group-take": {
@@ -678,10 +1135,19 @@
           }
         },
         {
+          "serialized": "separate",
           "tag": "separate",
           "wire": "separate"
         },
         {
+          "serialized": {
+            "tell-affair": {
+              "accused": 0,
+              "claim": false,
+              "lover": 0,
+              "to": 0
+            }
+          },
           "tag": "tell-affair",
           "wire": {
             "tell-affair": {
@@ -693,6 +1159,12 @@
           }
         },
         {
+          "serialized": {
+            "accuse-affair": {
+              "accused": 0,
+              "lover": 0
+            }
+          },
           "tag": "accuse-affair",
           "wire": {
             "accuse-affair": {
@@ -702,6 +1174,13 @@
           }
         },
         {
+          "serialized": {
+            "answer-accusation": {
+              "confess": false,
+              "lover": 0,
+              "to": 0
+            }
+          },
           "tag": "answer-accusation",
           "wire": {
             "answer-accusation": {
@@ -712,6 +1191,11 @@
           }
         },
         {
+          "serialized": {
+            "forgive-incident": {
+              "incident": 0
+            }
+          },
           "tag": "forgive-incident",
           "wire": {
             "forgive-incident": {
@@ -720,6 +1204,16 @@
           }
         },
         {
+          "serialized": {
+            "admit-fabrication": {
+              "fact": {
+                "a": 0,
+                "b": 0,
+                "kind": 0
+              },
+              "to": 0
+            }
+          },
           "tag": "admit-fabrication",
           "wire": {
             "admit-fabrication": {
@@ -733,6 +1227,12 @@
           }
         },
         {
+          "serialized": {
+            "open-counter": {
+              "kind": "house",
+              "menu": []
+            }
+          },
           "tag": "open-counter",
           "wire": {
             "open-counter": {
@@ -742,6 +1242,11 @@
           }
         },
         {
+          "serialized": {
+            "post-menu": {
+              "menu": []
+            }
+          },
           "tag": "post-menu",
           "wire": {
             "post-menu": {
@@ -750,10 +1255,18 @@
           }
         },
         {
+          "serialized": "close-counter",
           "tag": "close-counter",
           "wire": "close-counter"
         },
         {
+          "serialized": {
+            "order": {
+              "grade": 0,
+              "keeper": 0,
+              "kind": 0
+            }
+          },
           "tag": "order",
           "wire": {
             "order": {
@@ -764,14 +1277,21 @@
           }
         },
         {
+          "serialized": "keep-tavern",
           "tag": "keep-tavern",
           "wire": "keep-tavern"
         },
         {
+          "serialized": "leave-tavern",
           "tag": "leave-tavern",
           "wire": "leave-tavern"
         },
         {
+          "serialized": {
+            "tavern-credit": {
+              "patrons": []
+            }
+          },
           "tag": "tavern-credit",
           "wire": {
             "tavern-credit": {
@@ -780,6 +1300,11 @@
           }
         },
         {
+          "serialized": {
+            "run-tab": {
+              "amount": 0
+            }
+          },
           "tag": "run-tab",
           "wire": {
             "run-tab": {
@@ -788,6 +1313,11 @@
           }
         },
         {
+          "serialized": {
+            "tavern-guild": {
+              "guild": false
+            }
+          },
           "tag": "tavern-guild",
           "wire": {
             "tavern-guild": {
@@ -796,6 +1326,11 @@
           }
         },
         {
+          "serialized": {
+            "post-rumours": {
+              "rumours": []
+            }
+          },
           "tag": "post-rumours",
           "wire": {
             "post-rumours": {
@@ -804,6 +1339,16 @@
           }
         },
         {
+          "serialized": {
+            "buy-rumour": {
+              "fact": {
+                "a": 0,
+                "b": 0,
+                "kind": 0
+              },
+              "keeper": 0
+            }
+          },
           "tag": "buy-rumour",
           "wire": {
             "buy-rumour": {
@@ -817,6 +1362,12 @@
           }
         },
         {
+          "serialized": {
+            "make-song": {
+              "deed": 0,
+              "subject": 0
+            }
+          },
           "tag": "make-song",
           "wire": {
             "make-song": {
@@ -826,6 +1377,11 @@
           }
         },
         {
+          "serialized": {
+            "review": {
+              "keeper": 0
+            }
+          },
           "tag": "review",
           "wire": {
             "review": {
@@ -839,6 +1395,11 @@
       "name": "Action",
       "variants": [
         {
+          "serialized": {
+            "travel": {
+              "to": 0
+            }
+          },
           "tag": "travel",
           "wire": {
             "travel": {
@@ -847,6 +1408,11 @@
           }
         },
         {
+          "serialized": {
+            "rest": {
+              "hours": 0
+            }
+          },
           "tag": "rest",
           "wire": {
             "rest": {
@@ -855,6 +1421,11 @@
           }
         },
         {
+          "serialized": {
+            "hunt": {
+              "hours": 0
+            }
+          },
           "tag": "hunt",
           "wire": {
             "hunt": {
@@ -863,10 +1434,16 @@
           }
         },
         {
+          "serialized": "explore",
           "tag": "explore",
           "wire": "explore"
         },
         {
+          "serialized": {
+            "hang-out": {
+              "slot": 0
+            }
+          },
           "tag": "hang-out",
           "wire": {
             "hang-out": {
@@ -875,6 +1452,11 @@
           }
         },
         {
+          "serialized": {
+            "repair": {
+              "item": 0
+            }
+          },
           "tag": "repair",
           "wire": {
             "repair": {
@@ -883,6 +1465,11 @@
           }
         },
         {
+          "serialized": {
+            "write-guide": {
+              "facts": []
+            }
+          },
           "tag": "write-guide",
           "wire": {
             "write-guide": {
@@ -891,6 +1478,11 @@
           }
         },
         {
+          "serialized": {
+            "copy-guide": {
+              "item": 0
+            }
+          },
           "tag": "copy-guide",
           "wire": {
             "copy-guide": {
@@ -899,10 +1491,16 @@
           }
         },
         {
+          "serialized": "fight-boss",
           "tag": "fight-boss",
           "wire": "fight-boss"
         },
         {
+          "serialized": {
+            "wait": {
+              "minutes": 0
+            }
+          },
           "tag": "wait",
           "wire": {
             "wait": {
@@ -911,6 +1509,12 @@
           }
         },
         {
+          "serialized": {
+            "treat": {
+              "care": "own",
+              "patient": 0
+            }
+          },
           "tag": "treat",
           "wire": {
             "treat": {
@@ -919,6 +1523,11 @@
           }
         },
         {
+          "serialized": {
+            "forage": {
+              "hours": 0
+            }
+          },
           "tag": "forage",
           "wire": {
             "forage": {
@@ -927,6 +1536,11 @@
           }
         },
         {
+          "serialized": {
+            "rest-to-heal": {
+              "hours": 0
+            }
+          },
           "tag": "rest-to-heal",
           "wire": {
             "rest-to-heal": {
@@ -935,6 +1549,14 @@
           }
         },
         {
+          "serialized": {
+            "battle-move": {
+              "aim": null,
+              "instance": 0,
+              "option": 0,
+              "target": null
+            }
+          },
           "tag": "battle-move",
           "wire": {
             "battle-move": {
@@ -944,6 +1566,14 @@
           }
         },
         {
+          "serialized": {
+            "make": {
+              "commission": null,
+              "item": null,
+              "patient": null,
+              "recipe": 0
+            }
+          },
           "tag": "make",
           "wire": {
             "make": {
@@ -952,6 +1582,12 @@
           }
         },
         {
+          "serialized": {
+            "fish": {
+              "hours": 0,
+              "water": 0
+            }
+          },
           "tag": "fish",
           "wire": {
             "fish": {
@@ -961,6 +1597,12 @@
           }
         },
         {
+          "serialized": {
+            "relax": {
+              "hours": 0,
+              "pastime": 0
+            }
+          },
           "tag": "relax",
           "wire": {
             "relax": {
@@ -970,6 +1612,14 @@
           }
         },
         {
+          "serialized": {
+            "picnic": {
+              "food": 0,
+              "grade": 0,
+              "moment": 0,
+              "with": 0
+            }
+          },
           "tag": "picnic",
           "wire": {
             "picnic": {
@@ -981,6 +1631,11 @@
           }
         },
         {
+          "serialized": {
+            "confide": {
+              "to": 0
+            }
+          },
           "tag": "confide",
           "wire": {
             "confide": {
@@ -989,6 +1644,11 @@
           }
         },
         {
+          "serialized": {
+            "keep-wake": {
+              "dead": 0
+            }
+          },
           "tag": "keep-wake",
           "wire": {
             "keep-wake": {
@@ -997,6 +1657,11 @@
           }
         },
         {
+          "serialized": {
+            "relationship": {
+              "commitment": 0
+            }
+          },
           "tag": "relationship",
           "wire": {
             "relationship": {
@@ -1005,10 +1670,16 @@
           }
         },
         {
+          "serialized": "care-for-spouse",
           "tag": "care-for-spouse",
           "wire": "care-for-spouse"
         },
         {
+          "serialized": {
+            "stalk": {
+              "hours": 0
+            }
+          },
           "tag": "stalk",
           "wire": {
             "stalk": {
@@ -1017,6 +1688,16 @@
           }
         },
         {
+          "serialized": {
+            "garden": {
+              "plot": 0,
+              "work": {
+                "sow": {
+                  "seed": 0
+                }
+              }
+            }
+          },
           "tag": "garden",
           "wire": {
             "garden": {
@@ -1030,6 +1711,11 @@
           }
         },
         {
+          "serialized": {
+            "keep-counter": {
+              "hours": 0
+            }
+          },
           "tag": "keep-counter",
           "wire": {
             "keep-counter": {
@@ -1043,22 +1729,27 @@
       "name": "ActivityCategory",
       "variants": [
         {
+          "serialized": "rest",
           "tag": "rest",
           "wire": "rest"
         },
         {
+          "serialized": "travel",
           "tag": "travel",
           "wire": "travel"
         },
         {
+          "serialized": "combat",
           "tag": "combat",
           "wire": "combat"
         },
         {
+          "serialized": "work",
           "tag": "work",
           "wire": "work"
         },
         {
+          "serialized": "social",
           "tag": "social",
           "wire": "social"
         }
@@ -1068,10 +1759,16 @@
       "name": "AffairSource",
       "variants": [
         {
+          "serialized": "participant",
           "tag": "participant",
           "wire": "participant"
         },
         {
+          "serialized": {
+            "observation": {
+              "event": 0
+            }
+          },
           "tag": "observation",
           "wire": {
             "observation": {
@@ -1080,6 +1777,12 @@
           }
         },
         {
+          "serialized": {
+            "disclosure": {
+              "event": 0,
+              "speaker": 0
+            }
+          },
           "tag": "disclosure",
           "wire": {
             "disclosure": {
@@ -1089,6 +1792,12 @@
           }
         },
         {
+          "serialized": {
+            "rumor": {
+              "event": 0,
+              "speaker": 0
+            }
+          },
           "tag": "rumor",
           "wire": {
             "rumor": {
@@ -1103,34 +1812,42 @@
       "name": "AttackSituation",
       "variants": [
         {
+          "serialized": "defense",
           "tag": "defense",
           "wire": "defense"
         },
         {
+          "serialized": "vengeance",
           "tag": "vengeance",
           "wire": "vengeance"
         },
         {
+          "serialized": "witness",
           "tag": "witness",
           "wire": "witness"
         },
         {
+          "serialized": "desperation",
           "tag": "desperation",
           "wire": "desperation"
         },
         {
+          "serialized": "order",
           "tag": "order",
           "wire": "order"
         },
         {
+          "serialized": "break",
           "tag": "break",
           "wire": "break"
         },
         {
+          "serialized": "bounty",
           "tag": "bounty",
           "wire": "bounty"
         },
         {
+          "serialized": "evil",
           "tag": "evil",
           "wire": "evil"
         }
@@ -1140,14 +1857,17 @@
       "name": "BattleCondition",
       "variants": [
         {
+          "serialized": "wounded",
           "tag": "wounded",
           "wire": "wounded"
         },
         {
+          "serialized": "crippled",
           "tag": "crippled",
           "wire": "crippled"
         },
         {
+          "serialized": "gone",
           "tag": "gone",
           "wire": "gone"
         }
@@ -1157,24 +1877,34 @@
       "name": "BattleOrderKind",
       "variants": [
         {
+          "serialized": {
+            "focus-target": 0
+          },
           "tag": "focus-target",
           "wire": {
             "focus-target": 0
           }
         },
         {
+          "serialized": {
+            "focus-part": ""
+          },
           "tag": "focus-part",
           "wire": {
             "focus-part": ""
           }
         },
         {
+          "serialized": {
+            "retreat-at": -2147483648
+          },
           "tag": "retreat-at",
           "wire": {
             "retreat-at": -2147483648
           }
         },
         {
+          "serialized": "hold-rear",
           "tag": "hold-rear",
           "wire": "hold-rear"
         }
@@ -1184,10 +1914,12 @@
       "name": "BattleOrderScope",
       "variants": [
         {
+          "serialized": "side",
           "tag": "side",
           "wire": "side"
         },
         {
+          "serialized": "recipients",
           "tag": "recipients",
           "wire": "recipients"
         }
@@ -1197,10 +1929,16 @@
       "name": "BeliefSource",
       "variants": [
         {
+          "serialized": "observed",
           "tag": "observed",
           "wire": "observed"
         },
         {
+          "serialized": {
+            "registry": {
+              "location": 0
+            }
+          },
           "tag": "registry",
           "wire": {
             "registry": {
@@ -1209,6 +1947,11 @@
           }
         },
         {
+          "serialized": {
+            "told": {
+              "source": 0
+            }
+          },
           "tag": "told",
           "wire": {
             "told": {
@@ -1217,6 +1960,12 @@
           }
         },
         {
+          "serialized": {
+            "guide": {
+              "author": 0,
+              "item": 0
+            }
+          },
           "tag": "guide",
           "wire": {
             "guide": {
@@ -1231,6 +1980,13 @@
       "name": "BoundStep",
       "variants": [
         {
+          "serialized": {
+            "action": {
+              "travel": {
+                "to": 0
+              }
+            }
+          },
           "tag": "action",
           "wire": {
             "action": {
@@ -1241,6 +1997,18 @@
           }
         },
         {
+          "serialized": {
+            "repeat": {
+              "action": {
+                "travel": {
+                  "to": 0
+                }
+              },
+              "goal": 0,
+              "target": -2147483648,
+              "until": "boss-defeated"
+            }
+          },
           "tag": "repeat",
           "wire": {
             "repeat": {
@@ -1256,6 +2024,13 @@
           }
         },
         {
+          "serialized": {
+            "act": {
+              "set-support-availability": {
+                "available": false
+              }
+            }
+          },
           "tag": "act",
           "wire": {
             "act": {
@@ -1266,6 +2041,11 @@
           }
         },
         {
+          "serialized": {
+            "attend": {
+              "commitment": 0
+            }
+          },
           "tag": "attend",
           "wire": {
             "attend": {
@@ -1274,6 +2054,14 @@
           }
         },
         {
+          "serialized": {
+            "pending": {
+              "goal": 0,
+              "method": 0,
+              "step": 0,
+              "target": -2147483648
+            }
+          },
           "tag": "pending",
           "wire": {
             "pending": {
@@ -1290,6 +2078,15 @@
       "name": "BribePurpose",
       "variants": [
         {
+          "serialized": {
+            "silence": {
+              "fact": {
+                "a": 0,
+                "b": 0,
+                "kind": 0
+              }
+            }
+          },
           "tag": "silence",
           "wire": {
             "silence": {
@@ -1302,6 +2099,16 @@
           }
         },
         {
+          "serialized": {
+            "false-witness": {
+              "fact": {
+                "a": 0,
+                "b": 0,
+                "kind": 0
+              },
+              "value": -2147483648
+            }
+          },
           "tag": "false-witness",
           "wire": {
             "false-witness": {
@@ -1315,6 +2122,12 @@
           }
         },
         {
+          "serialized": {
+            "vote": {
+              "candidate": 0,
+              "group": 0
+            }
+          },
           "tag": "vote",
           "wire": {
             "vote": {
@@ -1324,6 +2137,11 @@
           }
         },
         {
+          "serialized": {
+            "blind-eye": {
+              "group": 0
+            }
+          },
           "tag": "blind-eye",
           "wire": {
             "blind-eye": {
@@ -1337,42 +2155,52 @@
       "name": "BridgeErrorCategory",
       "variants": [
         {
+          "serialized": "invalid-input",
           "tag": "invalid-input",
           "wire": "invalid-input"
         },
         {
+          "serialized": "missing-profile",
           "tag": "missing-profile",
           "wire": "missing-profile"
         },
         {
+          "serialized": "stale-control",
           "tag": "stale-control",
           "wire": "stale-control"
         },
         {
+          "serialized": "conflict",
           "tag": "conflict",
           "wire": "conflict"
         },
         {
+          "serialized": "expired-opportunity",
           "tag": "expired-opportunity",
           "wire": "expired-opportunity"
         },
         {
+          "serialized": "incompatible-version",
           "tag": "incompatible-version",
           "wire": "incompatible-version"
         },
         {
+          "serialized": "busy",
           "tag": "busy",
           "wire": "busy"
         },
         {
+          "serialized": "unavailable-writer",
           "tag": "unavailable-writer",
           "wire": "unavailable-writer"
         },
         {
+          "serialized": "missing-resource",
           "tag": "missing-resource",
           "wire": "missing-resource"
         },
         {
+          "serialized": "internal",
           "tag": "internal",
           "wire": "internal"
         }
@@ -1382,6 +2210,11 @@
       "name": "BridgeOperation",
       "variants": [
         {
+          "serialized": {
+            "profile": {
+              "profile": ""
+            }
+          },
           "tag": "profile",
           "wire": {
             "profile": {
@@ -1390,6 +2223,11 @@
           }
         },
         {
+          "serialized": {
+            "observe": {
+              "profile": ""
+            }
+          },
           "tag": "observe",
           "wire": {
             "observe": {
@@ -1398,6 +2236,11 @@
           }
         },
         {
+          "serialized": {
+            "opportunities": {
+              "profile": ""
+            }
+          },
           "tag": "opportunities",
           "wire": {
             "opportunities": {
@@ -1406,6 +2249,34 @@
           }
         },
         {
+          "serialized": {
+            "submit-turn": {
+              "command": {
+                "actor": 0,
+                "expires": null,
+                "generation": 0,
+                "intent": {
+                  "act": {
+                    "opportunity": 0,
+                    "turn": {
+                      "action": {
+                        "travel": {
+                          "to": 0
+                        }
+                      },
+                      "acts": []
+                    }
+                  }
+                },
+                "not_before": {
+                  "minute": 0,
+                  "subminute_millis": 0
+                }
+              },
+              "profile": "",
+              "request_id": ""
+            }
+          },
           "tag": "submit-turn",
           "wire": {
             "submit-turn": {
@@ -1436,6 +2307,34 @@
           }
         },
         {
+          "serialized": {
+            "set-standing-plan": {
+              "command": {
+                "actor": 0,
+                "expires": null,
+                "generation": 0,
+                "intent": {
+                  "act": {
+                    "opportunity": 0,
+                    "turn": {
+                      "action": {
+                        "travel": {
+                          "to": 0
+                        }
+                      },
+                      "acts": []
+                    }
+                  }
+                },
+                "not_before": {
+                  "minute": 0,
+                  "subminute_millis": 0
+                }
+              },
+              "profile": "",
+              "request_id": ""
+            }
+          },
           "tag": "set-standing-plan",
           "wire": {
             "set-standing-plan": {
@@ -1466,6 +2365,12 @@
           }
         },
         {
+          "serialized": {
+            "get-receipt": {
+              "profile": "",
+              "request_id": ""
+            }
+          },
           "tag": "get-receipt",
           "wire": {
             "get-receipt": {
@@ -1475,6 +2380,13 @@
           }
         },
         {
+          "serialized": {
+            "events": {
+              "cursor": null,
+              "limit": 0,
+              "profile": ""
+            }
+          },
           "tag": "events",
           "wire": {
             "events": {
@@ -1489,6 +2401,17 @@
       "name": "BridgePayload",
       "variants": [
         {
+          "serialized": {
+            "profile": {
+              "active": false,
+              "identity": {
+                "actor": 0,
+                "generation": 0,
+                "position": "",
+                "release": "0000000000000000000000000000000000000000000000000000000000000000"
+              }
+            }
+          },
           "tag": "profile",
           "wire": {
             "profile": {
@@ -1503,6 +2426,252 @@
           }
         },
         {
+          "serialized": {
+            "observation": {
+              "identity": {
+                "actor": 0,
+                "generation": 0,
+                "position": "",
+                "release": "0000000000000000000000000000000000000000000000000000000000000000"
+              },
+              "observation": {
+                "battle": null,
+                "beliefs": [],
+                "commitments": [],
+                "failures": [],
+                "here": {
+                  "barred": [],
+                  "crime": {
+                    "accused": [],
+                    "attempted_today": false,
+                    "postings": [],
+                    "thefts": [],
+                    "wanted": []
+                  },
+                  "inn": null,
+                  "landmarks": [],
+                  "life": {
+                    "care": {
+                      "healer": null,
+                      "practices": []
+                    },
+                    "counters": [],
+                    "game": [],
+                    "housing": {
+                      "beds": [],
+                      "dwellings": [],
+                      "estate": []
+                    },
+                    "leisure": {
+                      "at_leisure": [],
+                      "cook_off": null,
+                      "feast": null,
+                      "market_day": false,
+                      "pastimes": [],
+                      "withdrawn": []
+                    },
+                    "market": null,
+                    "songs": [],
+                    "soup_kitchens": [],
+                    "stations": [],
+                    "tavern": null,
+                    "waters": [],
+                    "weather": "clear"
+                  },
+                  "location": 0,
+                  "players": [],
+                  "quest_givers": [],
+                  "routes": [],
+                  "vendors": []
+                },
+                "inbox": [],
+                "last_outcome": null,
+                "map": {
+                  "places": [],
+                  "ways": []
+                },
+                "mind": {
+                  "candidate_career": null,
+                  "candidate_reviews": 0,
+                  "career": null,
+                  "career_since": 0,
+                  "goals": [],
+                  "intention": null,
+                  "last_review_day": null,
+                  "recent_shock": null,
+                  "traits": [],
+                  "unproductive_training": []
+                },
+                "opportunities": [],
+                "protocol": 0,
+                "relationships": [],
+                "run_end": null,
+                "self": {
+                  "alive": false,
+                  "armor": {
+                    "arms": null,
+                    "head": null,
+                    "legs": null,
+                    "shield": null,
+                    "torso": null
+                  },
+                  "col": 0,
+                  "conditions": [],
+                  "counter": null,
+                  "explored_locations": [],
+                  "fame_rung": "unknown",
+                  "fatigue": 0,
+                  "gender": "man",
+                  "group": null,
+                  "habits": [],
+                  "heir": null,
+                  "home": null,
+                  "hp": 0,
+                  "hp_max": 0,
+                  "id": 0,
+                  "impressions": [],
+                  "incidents": [],
+                  "injuries": [],
+                  "inventory": [],
+                  "keeps": null,
+                  "knowledge_sales_this_week": 0,
+                  "larder": {
+                    "drunk_today": 0,
+                    "houses": [],
+                    "last_counter": null,
+                    "last_meals": [],
+                    "pantry": [],
+                    "remembered": [],
+                    "signature": null
+                  },
+                  "leisure": {
+                    "asked_day": null,
+                    "lifestyle": [],
+                    "minutes_today": 0,
+                    "mourning_until": null,
+                    "outing": null,
+                    "recent": [],
+                    "withdrawn_until": null
+                  },
+                  "level": 0,
+                  "location": 0,
+                  "making": {
+                    "apprenticeships": [],
+                    "batches": [],
+                    "handed_down": [],
+                    "parts": [
+                      0,
+                      0,
+                      0,
+                      0,
+                      0
+                    ],
+                    "plots": [],
+                    "recipes": [],
+                    "stocks": [
+                      0,
+                      0,
+                      0,
+                      0,
+                      0
+                    ]
+                  },
+                  "mark": "clear",
+                  "medicine": {
+                    "hand": 0,
+                    "kit": null,
+                    "practice": null
+                  },
+                  "name": "",
+                  "nerve": {
+                    "armed": 0,
+                    "asked_turnback": false,
+                    "background_loss_until": 0,
+                    "breaks": [
+                      0,
+                      0,
+                      0,
+                      0,
+                      0
+                    ],
+                    "collapse_until": null,
+                    "confided_day": null,
+                    "highest": 0,
+                    "holds": [
+                      0,
+                      0,
+                      0,
+                      0,
+                      0
+                    ],
+                    "level": 0,
+                    "light_until": null,
+                    "losses": [],
+                    "marks": [],
+                    "no_rest_until": null,
+                    "poor_sleep_until": null,
+                    "support_available": false,
+                    "unfed_until": null,
+                    "wandering_until": null
+                  },
+                  "pack": {
+                    "belt": [],
+                    "belt_places": 0,
+                    "packed": false,
+                    "places": 0,
+                    "style": null,
+                    "used": 0
+                  },
+                  "party": null,
+                  "policy": {
+                    "encounters": "avoid-stronger",
+                    "fights": "habit",
+                    "lodging": "rough",
+                    "potion_below": 0,
+                    "retreat_below": 0,
+                    "share": "open",
+                    "tavern_talk": 0
+                  },
+                  "quests": [],
+                  "raid": null,
+                  "registry": null,
+                  "romance": {
+                    "asked_day": null,
+                    "courtships": [],
+                    "episode": null,
+                    "evidence": [],
+                    "last_care": null,
+                    "marriage": null,
+                    "preference": "any",
+                    "previous": []
+                  },
+                  "sheet": {
+                    "age": 0,
+                    "background": 0,
+                    "budget": 0,
+                    "comfort_food": 0,
+                    "traits": []
+                  },
+                  "skills": [],
+                  "stress": 0,
+                  "stress_shaken": 0,
+                  "weapon": null,
+                  "whimsy": {
+                    "journal": [],
+                    "keepsakes": [],
+                    "moments": [],
+                    "ways": []
+                  },
+                  "xp": 0,
+                  "xp_next": 0
+                },
+                "time": {
+                  "day": 0,
+                  "minute_of_day": 0
+                }
+              }
+            }
+          },
           "tag": "observation",
           "wire": {
             "observation": {
@@ -1670,6 +2839,17 @@
           }
         },
         {
+          "serialized": {
+            "opportunities": {
+              "identity": {
+                "actor": 0,
+                "generation": 0,
+                "position": "",
+                "release": "0000000000000000000000000000000000000000000000000000000000000000"
+              },
+              "opportunities": []
+            }
+          },
           "tag": "opportunities",
           "wire": {
             "opportunities": {
@@ -1684,6 +2864,24 @@
           }
         },
         {
+          "serialized": {
+            "receipt": {
+              "identity": {
+                "actor": 0,
+                "generation": 0,
+                "position": "",
+                "release": "0000000000000000000000000000000000000000000000000000000000000000"
+              },
+              "receipt": {
+                "normalized_order": null,
+                "position": null,
+                "reason": null,
+                "request_id": "",
+                "result": null,
+                "state": "received"
+              }
+            }
+          },
           "tag": "receipt",
           "wire": {
             "receipt": {
@@ -1701,6 +2899,18 @@
           }
         },
         {
+          "serialized": {
+            "events": {
+              "cursor": null,
+              "events": [],
+              "identity": {
+                "actor": 0,
+                "generation": 0,
+                "position": "",
+                "release": "0000000000000000000000000000000000000000000000000000000000000000"
+              }
+            }
+          },
           "tag": "events",
           "wire": {
             "events": {
@@ -1720,10 +2930,16 @@
       "name": "Care",
       "variants": [
         {
+          "serialized": "own",
           "tag": "own",
           "wire": "own"
         },
         {
+          "serialized": {
+            "medic": {
+              "medic": 0
+            }
+          },
           "tag": "medic",
           "wire": {
             "medic": {
@@ -1732,6 +2948,7 @@
           }
         },
         {
+          "serialized": "town",
           "tag": "town",
           "wire": "town"
         }
@@ -1741,34 +2958,42 @@
       "name": "CommitmentState",
       "variants": [
         {
+          "serialized": "proposed",
           "tag": "proposed",
           "wire": "proposed"
         },
         {
+          "serialized": "accepted",
           "tag": "accepted",
           "wire": "accepted"
         },
         {
+          "serialized": "active",
           "tag": "active",
           "wire": "active"
         },
         {
+          "serialized": "kept",
           "tag": "kept",
           "wire": "kept"
         },
         {
+          "serialized": "broken",
           "tag": "broken",
           "wire": "broken"
         },
         {
+          "serialized": "withdrawn",
           "tag": "withdrawn",
           "wire": "withdrawn"
         },
         {
+          "serialized": "refused",
           "tag": "refused",
           "wire": "refused"
         },
         {
+          "serialized": "expired",
           "tag": "expired",
           "wire": "expired"
         }
@@ -1778,94 +3003,117 @@
       "name": "Condition",
       "variants": [
         {
+          "serialized": "boss-defeated",
           "tag": "boss-defeated",
           "wire": "boss-defeated"
         },
         {
+          "serialized": "craft-unslotted",
           "tag": "craft-unslotted",
           "wire": "craft-unslotted"
         },
         {
+          "serialized": "creel-full",
           "tag": "creel-full",
           "wire": "creel-full"
         },
         {
+          "serialized": "fatigue-high",
           "tag": "fatigue-high",
           "wire": "fatigue-high"
         },
         {
+          "serialized": "friend-unavailable",
           "tag": "friend-unavailable",
           "wire": "friend-unavailable"
         },
         {
+          "serialized": "knowledge-sales-at-least",
           "tag": "knowledge-sales-at-least",
           "wire": "knowledge-sales-at-least"
         },
         {
+          "serialized": "known-locations-at-least",
           "tag": "known-locations-at-least",
           "wire": "known-locations-at-least"
         },
         {
+          "serialized": "level-at-least",
           "tag": "level-at-least",
           "wire": "level-at-least"
         },
         {
+          "serialized": "location-known",
           "tag": "location-known",
           "wire": "location-known"
         },
         {
+          "serialized": "no-profitable-trade",
           "tag": "no-profitable-trade",
           "wire": "no-profitable-trade"
         },
         {
+          "serialized": "no-safe-hunting-zone",
           "tag": "no-safe-hunting-zone",
           "wire": "no-safe-hunting-zone"
         },
         {
+          "serialized": "no-upgrade-path",
           "tag": "no-upgrade-path",
           "wire": "no-upgrade-path"
         },
         {
+          "serialized": "nothing-sellable",
           "tag": "nothing-sellable",
           "wire": "nothing-sellable"
         },
         {
+          "serialized": "ongoing",
           "tag": "ongoing",
           "wire": "ongoing"
         },
         {
+          "serialized": "owns-target-item",
           "tag": "owns-target-item",
           "wire": "owns-target-item"
         },
         {
+          "serialized": "proficiency-at-least",
           "tag": "proficiency-at-least",
           "wire": "proficiency-at-least"
         },
         {
+          "serialized": "quest-items-owned",
           "tag": "quest-items-owned",
           "wire": "quest-items-owned"
         },
         {
+          "serialized": "raid-level-ready",
           "tag": "raid-level-ready",
           "wire": "raid-level-ready"
         },
         {
+          "serialized": "source-exhausted",
           "tag": "source-exhausted",
           "wire": "source-exhausted"
         },
         {
+          "serialized": "upgrade-materials-owned",
           "tag": "upgrade-materials-owned",
           "wire": "upgrade-materials-owned"
         },
         {
+          "serialized": "wallet-at-least",
           "tag": "wallet-at-least",
           "wire": "wallet-at-least"
         },
         {
+          "serialized": "weapon-plus-at-least",
           "tag": "weapon-plus-at-least",
           "wire": "weapon-plus-at-least"
         },
         {
+          "serialized": "game-bag-full",
           "tag": "game-bag-full",
           "wire": "game-bag-full"
         }
@@ -1875,14 +3123,17 @@
       "name": "CounterKind",
       "variants": [
         {
+          "serialized": "house",
           "tag": "house",
           "wire": "house"
         },
         {
+          "serialized": "stall",
           "tag": "stall",
           "wire": "stall"
         },
         {
+          "serialized": "bar",
           "tag": "bar",
           "wire": "bar"
         }
@@ -1892,14 +3143,17 @@
       "name": "DuelTerms",
       "variants": [
         {
+          "serialized": "first-blood",
           "tag": "first-blood",
           "wire": "first-blood"
         },
         {
+          "serialized": "half",
           "tag": "half",
           "wire": "half"
         },
         {
+          "serialized": "death",
           "tag": "death",
           "wire": "death"
         }
@@ -1909,14 +3163,17 @@
       "name": "EncounterPolicy",
       "variants": [
         {
+          "serialized": "avoid-stronger",
           "tag": "avoid-stronger",
           "wire": "avoid-stronger"
         },
         {
+          "serialized": "take-weaker",
           "tag": "take-weaker",
           "wire": "take-weaker"
         },
         {
+          "serialized": "always-fight",
           "tag": "always-fight",
           "wire": "always-fight"
         }
@@ -1926,66 +3183,82 @@
       "name": "Failure",
       "variants": [
         {
+          "serialized": "target-unavailable",
           "tag": "target-unavailable",
           "wire": "target-unavailable"
         },
         {
+          "serialized": "not-at-location",
           "tag": "not-at-location",
           "wire": "not-at-location"
         },
         {
+          "serialized": "not-allowed-here",
           "tag": "not-allowed-here",
           "wire": "not-allowed-here"
         },
         {
+          "serialized": "unknown-route",
           "tag": "unknown-route",
           "wire": "unknown-route"
         },
         {
+          "serialized": "insufficient-col",
           "tag": "insufficient-col",
           "wire": "insufficient-col"
         },
         {
+          "serialized": "missing-items",
           "tag": "missing-items",
           "wire": "missing-items"
         },
         {
+          "serialized": "missing-skill",
           "tag": "missing-skill",
           "wire": "missing-skill"
         },
         {
+          "serialized": "weapon-broken",
           "tag": "weapon-broken",
           "wire": "weapon-broken"
         },
         {
+          "serialized": "party-full",
           "tag": "party-full",
           "wire": "party-full"
         },
         {
+          "serialized": "boss-engaged",
           "tag": "boss-engaged",
           "wire": "boss-engaged"
         },
         {
+          "serialized": "lie-not-allowed",
           "tag": "lie-not-allowed",
           "wire": "lie-not-allowed"
         },
         {
+          "serialized": "invalid-params",
           "tag": "invalid-params",
           "wire": "invalid-params"
         },
         {
+          "serialized": "no-room",
           "tag": "no-room",
           "wire": "no-room"
         },
         {
+          "serialized": "boss-fallen",
           "tag": "boss-fallen",
           "wire": "boss-fallen"
         },
         {
+          "serialized": "route-barred",
           "tag": "route-barred",
           "wire": "route-barred"
         },
         {
+          "serialized": "harmful-food",
           "tag": "harmful-food",
           "wire": "harmful-food"
         }
@@ -1995,18 +3268,22 @@
       "name": "FameRung",
       "variants": [
         {
+          "serialized": "unknown",
           "tag": "unknown",
           "wire": "unknown"
         },
         {
+          "serialized": "heard-of-here",
           "tag": "heard-of-here",
           "wire": "heard-of-here"
         },
         {
+          "serialized": "known-on-floor",
           "tag": "known-on-floor",
           "wire": "known-on-floor"
         },
         {
+          "serialized": "known-everywhere",
           "tag": "known-everywhere",
           "wire": "known-everywhere"
         }
@@ -2016,10 +3293,12 @@
       "name": "FightMode",
       "variants": [
         {
+          "serialized": "habit",
           "tag": "habit",
           "wire": "habit"
         },
         {
+          "serialized": "by-hand",
           "tag": "by-hand",
           "wire": "by-hand"
         }
@@ -2029,6 +3308,11 @@
       "name": "GardenWork",
       "variants": [
         {
+          "serialized": {
+            "sow": {
+              "seed": 0
+            }
+          },
           "tag": "sow",
           "wire": {
             "sow": {
@@ -2037,10 +3321,12 @@
           }
         },
         {
+          "serialized": "tend",
           "tag": "tend",
           "wire": "tend"
         },
         {
+          "serialized": "harvest",
           "tag": "harvest",
           "wire": "harvest"
         }
@@ -2050,6 +3336,19 @@
       "name": "GatewayResult",
       "variants": [
         {
+          "serialized": {
+            "ok": {
+              "profile": {
+                "active": false,
+                "identity": {
+                  "actor": 0,
+                  "generation": 0,
+                  "position": "",
+                  "release": "0000000000000000000000000000000000000000000000000000000000000000"
+                }
+              }
+            }
+          },
           "tag": "ok",
           "wire": {
             "ok": {
@@ -2066,6 +3365,12 @@
           }
         },
         {
+          "serialized": {
+            "err": {
+              "category": "invalid-input",
+              "message": ""
+            }
+          },
           "tag": "err",
           "wire": {
             "err": {
@@ -2080,10 +3385,12 @@
       "name": "Gender",
       "variants": [
         {
+          "serialized": "man",
           "tag": "man",
           "wire": "man"
         },
         {
+          "serialized": "woman",
           "tag": "woman",
           "wire": "woman"
         }
@@ -2093,6 +3400,12 @@
       "name": "Gift",
       "variants": [
         {
+          "serialized": {
+            "food": {
+              "grade": 0,
+              "kind": 0
+            }
+          },
           "tag": "food",
           "wire": {
             "food": {
@@ -2102,6 +3415,11 @@
           }
         },
         {
+          "serialized": {
+            "keepsake": {
+              "item": 0
+            }
+          },
           "tag": "keepsake",
           "wire": {
             "keepsake": {
@@ -2115,24 +3433,36 @@
       "name": "GoalOrigin",
       "variants": [
         {
+          "serialized": {
+            "career": 0
+          },
           "tag": "career",
           "wire": {
             "career": 0
           }
         },
         {
+          "serialized": {
+            "event": 0
+          },
           "tag": "event",
           "wire": {
             "event": 0
           }
         },
         {
+          "serialized": {
+            "commitment": 0
+          },
           "tag": "commitment",
           "wire": {
             "commitment": 0
           }
         },
         {
+          "serialized": {
+            "relationship": 0
+          },
           "tag": "relationship",
           "wire": {
             "relationship": 0
@@ -2144,6 +3474,11 @@
       "name": "Good",
       "variants": [
         {
+          "serialized": {
+            "col": {
+              "amount": 0
+            }
+          },
           "tag": "col",
           "wire": {
             "col": {
@@ -2152,6 +3487,12 @@
           }
         },
         {
+          "serialized": {
+            "items": {
+              "kind": 0,
+              "qty": 0
+            }
+          },
           "tag": "items",
           "wire": {
             "items": {
@@ -2161,6 +3502,11 @@
           }
         },
         {
+          "serialized": {
+            "item": {
+              "item": 0
+            }
+          },
           "tag": "item",
           "wire": {
             "item": {
@@ -2169,6 +3515,15 @@
           }
         },
         {
+          "serialized": {
+            "fact": {
+              "fact": {
+                "a": 0,
+                "b": 0,
+                "kind": 0
+              }
+            }
+          },
           "tag": "fact",
           "wire": {
             "fact": {
@@ -2181,6 +3536,12 @@
           }
         },
         {
+          "serialized": {
+            "stock": {
+              "amount": 0,
+              "stock": "hide"
+            }
+          },
           "tag": "stock",
           "wire": {
             "stock": {
@@ -2190,6 +3551,13 @@
           }
         },
         {
+          "serialized": {
+            "graded": {
+              "grade": 0,
+              "kind": 0,
+              "qty": 0
+            }
+          },
           "tag": "graded",
           "wire": {
             "graded": {
@@ -2200,6 +3568,12 @@
           }
         },
         {
+          "serialized": {
+            "parts": {
+              "part": "haft",
+              "qty": 0
+            }
+          },
           "tag": "parts",
           "wire": {
             "parts": {
@@ -2214,30 +3588,37 @@
       "name": "GroupLeaveReason",
       "variants": [
         {
+          "serialized": "cost",
           "tag": "cost",
           "wire": "cost"
         },
         {
+          "serialized": "leader",
           "tag": "leader",
           "wire": "leader"
         },
         {
+          "serialized": "company",
           "tag": "company",
           "wire": "company"
         },
         {
+          "serialized": "fear",
           "tag": "fear",
           "wire": "fear"
         },
         {
+          "serialized": "death",
           "tag": "death",
           "wire": "death"
         },
         {
+          "serialized": "dismissed",
           "tag": "dismissed",
           "wire": "dismissed"
         },
         {
+          "serialized": "dissolved",
           "tag": "dissolved",
           "wire": "dissolved"
         }
@@ -2247,14 +3628,17 @@
       "name": "GroupLoot",
       "variants": [
         {
+          "serialized": "by-turn",
           "tag": "by-turn",
           "wire": "by-turn"
         },
         {
+          "serialized": "by-claim",
           "tag": "by-claim",
           "wire": "by-claim"
         },
         {
+          "serialized": "to-the-store",
           "tag": "to-the-store",
           "wire": "to-the-store"
         }
@@ -2264,24 +3648,36 @@
       "name": "GuildAim",
       "variants": [
         {
+          "serialized": {
+            "boss": 0
+          },
           "tag": "boss",
           "wire": {
             "boss": 0
           }
         },
         {
+          "serialized": {
+            "chart": 0
+          },
           "tag": "chart",
           "wire": {
             "chart": 0
           }
         },
         {
+          "serialized": {
+            "purse": 0
+          },
           "tag": "purse",
           "wire": {
             "purse": 0
           }
         },
         {
+          "serialized": {
+            "recruits": 0
+          },
           "tag": "recruits",
           "wire": {
             "recruits": 0
@@ -2293,14 +3689,19 @@
       "name": "GuildCombatOrder",
       "variants": [
         {
+          "serialized": "focus-target",
           "tag": "focus-target",
           "wire": "focus-target"
         },
         {
+          "serialized": "hold-rear",
           "tag": "hold-rear",
           "wire": "hold-rear"
         },
         {
+          "serialized": {
+            "retreat-at": 0
+          },
           "tag": "retreat-at",
           "wire": {
             "retreat-at": 0
@@ -2312,26 +3713,32 @@
       "name": "GuildPower",
       "variants": [
         {
+          "serialized": "treasurer",
           "tag": "treasurer",
           "wire": "treasurer"
         },
         {
+          "serialized": "quartermaster",
           "tag": "quartermaster",
           "wire": "quartermaster"
         },
         {
+          "serialized": "recruiter",
           "tag": "recruiter",
           "wire": "recruiter"
         },
         {
+          "serialized": "marshal",
           "tag": "marshal",
           "wire": "marshal"
         },
         {
+          "serialized": "loremaster",
           "tag": "loremaster",
           "wire": "loremaster"
         },
         {
+          "serialized": "steward",
           "tag": "steward",
           "wire": "steward"
         }
@@ -2341,22 +3748,27 @@
       "name": "GuildRank",
       "variants": [
         {
+          "serialized": "leader",
           "tag": "leader",
           "wire": "leader"
         },
         {
+          "serialized": "officer",
           "tag": "officer",
           "wire": "officer"
         },
         {
+          "serialized": "captain",
           "tag": "captain",
           "wire": "captain"
         },
         {
+          "serialized": "member",
           "tag": "member",
           "wire": "member"
         },
         {
+          "serialized": "recruit",
           "tag": "recruit",
           "wire": "recruit"
         }
@@ -2366,18 +3778,22 @@
       "name": "GuildRule",
       "variants": [
         {
+          "serialized": "founder",
           "tag": "founder",
           "wire": "founder"
         },
         {
+          "serialized": "council",
           "tag": "council",
           "wire": "council"
         },
         {
+          "serialized": "assembly",
           "tag": "assembly",
           "wire": "assembly"
         },
         {
+          "serialized": "blade",
           "tag": "blade",
           "wire": "blade"
         }
@@ -2387,18 +3803,22 @@
       "name": "GuildStance",
       "variants": [
         {
+          "serialized": "neutral",
           "tag": "neutral",
           "wire": "neutral"
         },
         {
+          "serialized": "pact",
           "tag": "pact",
           "wire": "pact"
         },
         {
+          "serialized": "feud",
           "tag": "feud",
           "wire": "feud"
         },
         {
+          "serialized": "merger",
           "tag": "merger",
           "wire": "merger"
         }
@@ -2408,50 +3828,62 @@
       "name": "GuildStandard",
       "variants": [
         {
+          "serialized": "shield-wall",
           "tag": "shield-wall",
           "wire": "shield-wall"
         },
         {
+          "serialized": "switch-drill",
           "tag": "switch-drill",
           "wire": "switch-drill"
         },
         {
+          "serialized": "no-one-left-behind",
           "tag": "no-one-left-behind",
           "wire": "no-one-left-behind"
         },
         {
+          "serialized": "scouts-eyes",
           "tag": "scouts-eyes",
           "wire": "scouts-eyes"
         },
         {
+          "serialized": "one-voice",
           "tag": "one-voice",
           "wire": "one-voice"
         },
         {
+          "serialized": "quartermaster",
           "tag": "quartermaster",
           "wire": "quartermaster"
         },
         {
+          "serialized": "iron-discipline",
           "tag": "iron-discipline",
           "wire": "iron-discipline"
         },
         {
+          "serialized": "fellowship",
           "tag": "fellowship",
           "wire": "fellowship"
         },
         {
+          "serialized": "hunters",
           "tag": "hunters",
           "wire": "hunters"
         },
         {
+          "serialized": "long-road",
           "tag": "long-road",
           "wire": "long-road"
         },
         {
+          "serialized": "open-hand",
           "tag": "open-hand",
           "wire": "open-hand"
         },
         {
+          "serialized": "blood-oath",
           "tag": "blood-oath",
           "wire": "blood-oath"
         }
@@ -2461,66 +3893,82 @@
       "name": "GuildWork",
       "variants": [
         {
+          "serialized": "mess",
           "tag": "mess",
           "wire": "mess"
         },
         {
+          "serialized": "dormitory",
           "tag": "dormitory",
           "wire": "dormitory"
         },
         {
+          "serialized": "bathhouse",
           "tag": "bathhouse",
           "wire": "bathhouse"
         },
         {
+          "serialized": "infirmary",
           "tag": "infirmary",
           "wire": "infirmary"
         },
         {
+          "serialized": "forge",
           "tag": "forge",
           "wire": "forge"
         },
         {
+          "serialized": "workshop",
           "tag": "workshop",
           "wire": "workshop"
         },
         {
+          "serialized": "kitchen",
           "tag": "kitchen",
           "wire": "kitchen"
         },
         {
+          "serialized": "still-room",
           "tag": "still-room",
           "wire": "still-room"
         },
         {
+          "serialized": "library",
           "tag": "library",
           "wire": "library"
         },
         {
+          "serialized": "yard",
           "tag": "yard",
           "wire": "yard"
         },
         {
+          "serialized": "vault",
           "tag": "vault",
           "wire": "vault"
         },
         {
+          "serialized": "war-room",
           "tag": "war-room",
           "wire": "war-room"
         },
         {
+          "serialized": "memorial",
           "tag": "memorial",
           "wire": "memorial"
         },
         {
+          "serialized": "trophy-hall",
           "tag": "trophy-hall",
           "wire": "trophy-hall"
         },
         {
+          "serialized": "cellar",
           "tag": "cellar",
           "wire": "cellar"
         },
         {
+          "serialized": "soup-kitchen",
           "tag": "soup-kitchen",
           "wire": "soup-kitchen"
         }
@@ -2530,14 +3978,21 @@
       "name": "IncidentSource",
       "variants": [
         {
+          "serialized": "took-part",
           "tag": "took-part",
           "wire": "took-part"
         },
         {
+          "serialized": "saw",
           "tag": "saw",
           "wire": "saw"
         },
         {
+          "serialized": {
+            "told": {
+              "by": 0
+            }
+          },
           "tag": "told",
           "wire": {
             "told": {
@@ -2546,6 +4001,11 @@
           }
         },
         {
+          "serialized": {
+            "read": {
+              "item": 0
+            }
+          },
           "tag": "read",
           "wire": {
             "read": {
@@ -2554,6 +4014,11 @@
           }
         },
         {
+          "serialized": {
+            "board": {
+              "location": 0
+            }
+          },
           "tag": "board",
           "wire": {
             "board": {
@@ -2567,14 +4032,17 @@
       "name": "IncidentStatus",
       "variants": [
         {
+          "serialized": "held",
           "tag": "held",
           "wire": "held"
         },
         {
+          "serialized": "contested",
           "tag": "contested",
           "wire": "contested"
         },
         {
+          "serialized": "withdrawn",
           "tag": "withdrawn",
           "wire": "withdrawn"
         }
@@ -2584,18 +4052,22 @@
       "name": "InputStage",
       "variants": [
         {
+          "serialized": "scheduled",
           "tag": "scheduled",
           "wire": "scheduled"
         },
         {
+          "serialized": "applied",
           "tag": "applied",
           "wire": "applied"
         },
         {
+          "serialized": "rejected",
           "tag": "rejected",
           "wire": "rejected"
         },
         {
+          "serialized": "superseded",
           "tag": "superseded",
           "wire": "superseded"
         }
@@ -2605,6 +4077,19 @@
       "name": "Intent",
       "variants": [
         {
+          "serialized": {
+            "act": {
+              "opportunity": 0,
+              "turn": {
+                "action": {
+                  "travel": {
+                    "to": 0
+                  }
+                },
+                "acts": []
+              }
+            }
+          },
           "tag": "act",
           "wire": {
             "act": {
@@ -2621,6 +4106,37 @@
           }
         },
         {
+          "serialized": {
+            "set-plan": {
+              "plan": {
+                "allowed_activities": [],
+                "allowed_acts": [],
+                "combat": {
+                  "encounters": "avoid-stronger",
+                  "fights": "habit",
+                  "lodging": "rough",
+                  "potion_below": 0,
+                  "retreat_below": 0,
+                  "share": "open",
+                  "tavern_talk": 0
+                },
+                "commitments": [],
+                "destinations": [],
+                "expires": {
+                  "minute": 0,
+                  "subminute_millis": 0
+                },
+                "fallback": {
+                  "travel": {
+                    "to": 0
+                  }
+                },
+                "mode": "live-intervention",
+                "resources": [],
+                "spending_limit": 0
+              }
+            }
+          },
           "tag": "set-plan",
           "wire": {
             "set-plan": {
@@ -2660,42 +4176,63 @@
       "name": "JournalSubject",
       "variants": [
         {
+          "serialized": {
+            "moment": 0
+          },
           "tag": "moment",
           "wire": {
             "moment": 0
           }
         },
         {
+          "serialized": {
+            "dish": 0
+          },
           "tag": "dish",
           "wire": {
             "dish": 0
           }
         },
         {
+          "serialized": {
+            "fish": 0
+          },
           "tag": "fish",
           "wire": {
             "fish": 0
           }
         },
         {
+          "serialized": {
+            "plant": 0
+          },
           "tag": "plant",
           "wire": {
             "plant": 0
           }
         },
         {
+          "serialized": {
+            "place": 0
+          },
           "tag": "place",
           "wire": {
             "place": 0
           }
         },
         {
+          "serialized": {
+            "song": 0
+          },
           "tag": "song",
           "wire": {
             "song": 0
           }
         },
         {
+          "serialized": {
+            "keepsake": 0
+          },
           "tag": "keepsake",
           "wire": {
             "keepsake": 0
@@ -2704,17 +4241,221 @@
       ]
     },
     {
+      "name": "LifecycleInterruption",
+      "variants": [
+        {
+          "serialized": "activity-interrupted",
+          "tag": "activity-interrupted",
+          "wire": "activity-interrupted"
+        },
+        {
+          "serialized": "death",
+          "tag": "death",
+          "wire": "death"
+        }
+      ]
+    },
+    {
+      "name": "LifecycleOutcome",
+      "variants": [
+        {
+          "serialized": {
+            "started": {
+              "episode": 0,
+              "participants": [],
+              "report": {
+                "act_failures": [],
+                "action_failure": null
+              }
+            }
+          },
+          "tag": "started",
+          "wire": {
+            "started": {
+              "episode": 0,
+              "participants": [],
+              "report": {
+                "act_failures": []
+              }
+            }
+          }
+        },
+        {
+          "serialized": {
+            "completed": {
+              "episode": 0,
+              "evidence": {
+                "action": {
+                  "travel": {
+                    "to": 0
+                  }
+                },
+                "col": -2147483648,
+                "damage_taken": 0,
+                "encounters_won": 0,
+                "events": [],
+                "learned": [],
+                "loot": [],
+                "minutes": 0,
+                "remedies_used": 0,
+                "xp": 0
+              },
+              "participants": [],
+              "report": {
+                "act_failures": [],
+                "action_failure": null
+              }
+            }
+          },
+          "tag": "completed",
+          "wire": {
+            "completed": {
+              "episode": 0,
+              "evidence": {
+                "action": {
+                  "travel": {
+                    "to": 0
+                  }
+                },
+                "col": -2147483648,
+                "damage_taken": 0,
+                "encounters_won": 0,
+                "events": [],
+                "learned": [],
+                "loot": [],
+                "minutes": 0,
+                "remedies_used": 0,
+                "xp": 0
+              },
+              "participants": [],
+              "report": {
+                "act_failures": []
+              }
+            }
+          }
+        },
+        {
+          "serialized": {
+            "interrupted": {
+              "episode": 0,
+              "participants": [],
+              "reason": "activity-interrupted",
+              "report": {
+                "act_failures": [],
+                "action_failure": null
+              }
+            }
+          },
+          "tag": "interrupted",
+          "wire": {
+            "interrupted": {
+              "episode": 0,
+              "participants": [],
+              "reason": "activity-interrupted",
+              "report": {
+                "act_failures": []
+              }
+            }
+          }
+        },
+        {
+          "serialized": {
+            "immediate": {
+              "episode": null,
+              "report": {
+                "act_failures": [],
+                "action_failure": null
+              }
+            }
+          },
+          "tag": "immediate",
+          "wire": {
+            "immediate": {
+              "report": {
+                "act_failures": []
+              }
+            }
+          }
+        },
+        {
+          "serialized": {
+            "refused": {
+              "reason": {
+                "input": {
+                  "reason": ""
+                }
+              }
+            }
+          },
+          "tag": "refused",
+          "wire": {
+            "refused": {
+              "reason": {
+                "input": {
+                  "reason": ""
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "LifecycleRefusal",
+      "variants": [
+        {
+          "serialized": {
+            "input": {
+              "reason": ""
+            }
+          },
+          "tag": "input",
+          "wire": {
+            "input": {
+              "reason": ""
+            }
+          }
+        },
+        {
+          "serialized": {
+            "turn": {
+              "report": {
+                "act_failures": [],
+                "action_failure": null
+              }
+            }
+          },
+          "tag": "turn",
+          "wire": {
+            "turn": {
+              "report": {
+                "act_failures": []
+              }
+            }
+          }
+        },
+        {
+          "serialized": "superseded",
+          "tag": "superseded",
+          "wire": "superseded"
+        }
+      ]
+    },
+    {
       "name": "Lodging",
       "variants": [
         {
+          "serialized": "rough",
           "tag": "rough",
           "wire": "rough"
         },
         {
+          "serialized": "bunk",
           "tag": "bunk",
           "wire": "bunk"
         },
         {
+          "serialized": "room",
           "tag": "room",
           "wire": "room"
         }
@@ -2724,14 +4465,17 @@
       "name": "Mark",
       "variants": [
         {
+          "serialized": "clear",
           "tag": "clear",
           "wire": "clear"
         },
         {
+          "serialized": "orange",
           "tag": "orange",
           "wire": "orange"
         },
         {
+          "serialized": "red",
           "tag": "red",
           "wire": "red"
         }
@@ -2741,10 +4485,12 @@
       "name": "MarriageEnd",
       "variants": [
         {
+          "serialized": "separation",
           "tag": "separation",
           "wire": "separation"
         },
         {
+          "serialized": "death",
           "tag": "death",
           "wire": "death"
         }
@@ -2754,6 +4500,11 @@
       "name": "MealMemory",
       "variants": [
         {
+          "serialized": {
+            "with-loved": {
+              "loved": 0
+            }
+          },
           "tag": "with-loved",
           "wire": {
             "with-loved": {
@@ -2762,6 +4513,11 @@
           }
         },
         {
+          "serialized": {
+            "after-boss": {
+              "boss": 0
+            }
+          },
           "tag": "after-boss",
           "wire": {
             "after-boss": {
@@ -2770,6 +4526,11 @@
           }
         },
         {
+          "serialized": {
+            "cook-off-won": {
+              "feast": 0
+            }
+          },
           "tag": "cook-off-won",
           "wire": {
             "cook-off-won": {
@@ -2783,6 +4544,19 @@
       "name": "MessageContent",
       "variants": [
         {
+          "serialized": {
+            "proposal": {
+              "duel": {
+                "at": 0,
+                "public": false,
+                "terms": "first-blood",
+                "window": {
+                  "end": 0,
+                  "start": 0
+                }
+              }
+            }
+          },
           "tag": "proposal",
           "wire": {
             "proposal": {
@@ -2799,12 +4573,21 @@
           }
         },
         {
+          "serialized": {
+            "information": []
+          },
           "tag": "information",
           "wire": {
             "information": []
           }
         },
         {
+          "serialized": {
+            "reply": {
+              "accept": false,
+              "message": 0
+            }
+          },
           "tag": "reply",
           "wire": {
             "reply": {
@@ -2819,6 +4602,11 @@
       "name": "NpcService",
       "variants": [
         {
+          "serialized": {
+            "upgrade": {
+              "plus": 0
+            }
+          },
           "tag": "upgrade",
           "wire": {
             "upgrade": {
@@ -2827,6 +4615,7 @@
           }
         },
         {
+          "serialized": "repair",
           "tag": "repair",
           "wire": "repair"
         }
@@ -2836,6 +4625,12 @@
       "name": "NpcServiceQuote",
       "variants": [
         {
+          "serialized": {
+            "repair": {
+              "fee": 0,
+              "item": 0
+            }
+          },
           "tag": "repair",
           "wire": {
             "repair": {
@@ -2845,6 +4640,15 @@
           }
         },
         {
+          "serialized": {
+            "upgrade": {
+              "fee": 0,
+              "item": 0,
+              "plus": 0,
+              "recipe": 0,
+              "success": 0
+            }
+          },
           "tag": "upgrade",
           "wire": {
             "upgrade": {
@@ -2862,6 +4666,12 @@
       "name": "ObligationDuty",
       "variants": [
         {
+          "serialized": {
+            "guild-backing": {
+              "challenger": 0,
+              "group": 0
+            }
+          },
           "tag": "guild-backing",
           "wire": {
             "guild-backing": {
@@ -2871,6 +4681,11 @@
           }
         },
         {
+          "serialized": {
+            "guild-pact": {
+              "group": 0
+            }
+          },
           "tag": "guild-pact",
           "wire": {
             "guild-pact": {
@@ -2879,6 +4694,11 @@
           }
         },
         {
+          "serialized": {
+            "membership": {
+              "group": 0
+            }
+          },
           "tag": "membership",
           "wire": {
             "membership": {
@@ -2887,6 +4707,12 @@
           }
         },
         {
+          "serialized": {
+            "dues": {
+              "amount": 0,
+              "group": 0
+            }
+          },
           "tag": "dues",
           "wire": {
             "dues": {
@@ -2896,10 +4722,18 @@
           }
         },
         {
+          "serialized": "attend",
           "tag": "attend",
           "wire": "attend"
         },
         {
+          "serialized": {
+            "give": {
+              "goods": {
+                "goods": []
+              }
+            }
+          },
           "tag": "give",
           "wire": {
             "give": {
@@ -2910,6 +4744,12 @@
           }
         },
         {
+          "serialized": {
+            "make": {
+              "item": null,
+              "recipe": 0
+            }
+          },
           "tag": "make",
           "wire": {
             "make": {
@@ -2918,10 +4758,16 @@
           }
         },
         {
+          "serialized": "deliver",
           "tag": "deliver",
           "wire": "deliver"
         },
         {
+          "serialized": {
+            "return": {
+              "item": 0
+            }
+          },
           "tag": "return",
           "wire": {
             "return": {
@@ -2930,6 +4776,11 @@
           }
         },
         {
+          "serialized": {
+            "escort": {
+              "to": 0
+            }
+          },
           "tag": "escort",
           "wire": {
             "escort": {
@@ -2938,6 +4789,7 @@
           }
         },
         {
+          "serialized": "raid-signup",
           "tag": "raid-signup",
           "wire": "raid-signup"
         }
@@ -2947,22 +4799,27 @@
       "name": "ObligationState",
       "variants": [
         {
+          "serialized": "pending",
           "tag": "pending",
           "wire": "pending"
         },
         {
+          "serialized": "kept",
           "tag": "kept",
           "wire": "kept"
         },
         {
+          "serialized": "broken",
           "tag": "broken",
           "wire": "broken"
         },
         {
+          "serialized": "withdrawn",
           "tag": "withdrawn",
           "wire": "withdrawn"
         },
         {
+          "serialized": "cancelled",
           "tag": "cancelled",
           "wire": "cancelled"
         }
@@ -2972,22 +4829,27 @@
       "name": "Part",
       "variants": [
         {
+          "serialized": "haft",
           "tag": "haft",
           "wire": "haft"
         },
         {
+          "serialized": "grip",
           "tag": "grip",
           "wire": "grip"
         },
         {
+          "serialized": "fittings",
           "tag": "fittings",
           "wire": "fittings"
         },
         {
+          "serialized": "cask",
           "tag": "cask",
           "wire": "cask"
         },
         {
+          "serialized": "pot",
           "tag": "pot",
           "wire": "pot"
         }
@@ -2997,14 +4859,17 @@
       "name": "PlanMode",
       "variants": [
         {
+          "serialized": "live-intervention",
           "tag": "live-intervention",
           "wire": "live-intervention"
         },
         {
+          "serialized": "authorized-autonomy",
           "tag": "authorized-autonomy",
           "wire": "authorized-autonomy"
         },
         {
+          "serialized": "seek-safety",
           "tag": "seek-safety",
           "wire": "seek-safety"
         }
@@ -3014,6 +4879,16 @@
       "name": "PresumedWhat",
       "variants": [
         {
+          "serialized": {
+            "fact": {
+              "fact": {
+                "a": 0,
+                "b": 0,
+                "kind": 0
+              },
+              "value": -2147483648
+            }
+          },
           "tag": "fact",
           "wire": {
             "fact": {
@@ -3027,6 +4902,16 @@
           }
         },
         {
+          "serialized": {
+            "incident": {
+              "incident": {
+                "day": 0,
+                "doer": 0,
+                "kind": 0,
+                "target": null
+              }
+            }
+          },
           "tag": "incident",
           "wire": {
             "incident": {
@@ -3044,6 +4929,17 @@
       "name": "Proposal",
       "variants": [
         {
+          "serialized": {
+            "duel": {
+              "at": 0,
+              "public": false,
+              "terms": "first-blood",
+              "window": {
+                "end": 0,
+                "start": 0
+              }
+            }
+          },
           "tag": "duel",
           "wire": {
             "duel": {
@@ -3058,6 +4954,25 @@
           }
         },
         {
+          "serialized": {
+            "bribe": {
+              "amount": 0,
+              "at": 0,
+              "purpose": {
+                "silence": {
+                  "fact": {
+                    "a": 0,
+                    "b": 0,
+                    "kind": 0
+                  }
+                }
+              },
+              "window": {
+                "end": 0,
+                "start": 0
+              }
+            }
+          },
           "tag": "bribe",
           "wire": {
             "bribe": {
@@ -3080,6 +4995,21 @@
           }
         },
         {
+          "serialized": {
+            "exchange": {
+              "at": 0,
+              "give": {
+                "goods": []
+              },
+              "want": {
+                "goods": []
+              },
+              "window": {
+                "end": 0,
+                "start": 0
+              }
+            }
+          },
           "tag": "exchange",
           "wire": {
             "exchange": {
@@ -3098,6 +5028,23 @@
           }
         },
         {
+          "serialized": {
+            "commission": {
+              "at": 0,
+              "item": null,
+              "materials": {
+                "goods": []
+              },
+              "payment": {
+                "goods": []
+              },
+              "recipe": 0,
+              "window": {
+                "end": 0,
+                "start": 0
+              }
+            }
+          },
           "tag": "commission",
           "wire": {
             "commission": {
@@ -3117,6 +5064,16 @@
           }
         },
         {
+          "serialized": {
+            "pay": {
+              "amount": 0,
+              "at": 0,
+              "window": {
+                "end": 0,
+                "start": 0
+              }
+            }
+          },
           "tag": "pay",
           "wire": {
             "pay": {
@@ -3130,6 +5087,15 @@
           }
         },
         {
+          "serialized": {
+            "meet": {
+              "at": 0,
+              "window": {
+                "end": 0,
+                "start": 0
+              }
+            }
+          },
           "tag": "meet",
           "wire": {
             "meet": {
@@ -3142,6 +5108,18 @@
           }
         },
         {
+          "serialized": {
+            "escort": {
+              "payment": {
+                "goods": []
+              },
+              "to": 0,
+              "window": {
+                "end": 0,
+                "start": 0
+              }
+            }
+          },
           "tag": "escort",
           "wire": {
             "escort": {
@@ -3157,6 +5135,11 @@
           }
         },
         {
+          "serialized": {
+            "guild-attack-order": {
+              "target": 0
+            }
+          },
           "tag": "guild-attack-order",
           "wire": {
             "guild-attack-order": {
@@ -3165,6 +5148,12 @@
           }
         },
         {
+          "serialized": {
+            "guild-backing": {
+              "bribe": 0,
+              "challenger": 0
+            }
+          },
           "tag": "guild-backing",
           "wire": {
             "guild-backing": {
@@ -3174,6 +5163,12 @@
           }
         },
         {
+          "serialized": {
+            "guild-pact": {
+              "group": 0,
+              "until": 0
+            }
+          },
           "tag": "guild-pact",
           "wire": {
             "guild-pact": {
@@ -3183,6 +5178,11 @@
           }
         },
         {
+          "serialized": {
+            "guild-merger": {
+              "group": 0
+            }
+          },
           "tag": "guild-merger",
           "wire": {
             "guild-merger": {
@@ -3191,6 +5191,15 @@
           }
         },
         {
+          "serialized": {
+            "guild-order": {
+              "at": 0,
+              "window": {
+                "end": 0,
+                "start": 0
+              }
+            }
+          },
           "tag": "guild-order",
           "wire": {
             "guild-order": {
@@ -3203,18 +5212,26 @@
           }
         },
         {
+          "serialized": "membership",
           "tag": "membership",
           "wire": "membership"
         },
         {
+          "serialized": "party-invite",
           "tag": "party-invite",
           "wire": "party-invite"
         },
         {
+          "serialized": "friend",
           "tag": "friend",
           "wire": "friend"
         },
         {
+          "serialized": {
+            "raid-signup": {
+              "boss": 0
+            }
+          },
           "tag": "raid-signup",
           "wire": {
             "raid-signup": {
@@ -3223,6 +5240,17 @@
           }
         },
         {
+          "serialized": {
+            "lesson": {
+              "at": 0,
+              "fee": 0,
+              "recipe": 0,
+              "window": {
+                "end": 0,
+                "start": 0
+              }
+            }
+          },
           "tag": "lesson",
           "wire": {
             "lesson": {
@@ -3237,6 +5265,18 @@
           }
         },
         {
+          "serialized": {
+            "apprenticeship": {
+              "at": 0,
+              "days": 0,
+              "fee": 0,
+              "skill": 0,
+              "window": {
+                "end": 0,
+                "start": 0
+              }
+            }
+          },
           "tag": "apprenticeship",
           "wire": {
             "apprenticeship": {
@@ -3252,6 +5292,16 @@
           }
         },
         {
+          "serialized": {
+            "outing": {
+              "at": 0,
+              "pastime": 0,
+              "window": {
+                "end": 0,
+                "start": 0
+              }
+            }
+          },
           "tag": "outing",
           "wire": {
             "outing": {
@@ -3265,6 +5315,15 @@
           }
         },
         {
+          "serialized": {
+            "spar": {
+              "at": 0,
+              "window": {
+                "end": 0,
+                "start": 0
+              }
+            }
+          },
           "tag": "spar",
           "wire": {
             "spar": {
@@ -3277,6 +5336,11 @@
           }
         },
         {
+          "serialized": {
+            "tenancy": {
+              "dwelling": 0
+            }
+          },
           "tag": "tenancy",
           "wire": {
             "tenancy": {
@@ -3285,6 +5349,16 @@
           }
         },
         {
+          "serialized": {
+            "loan": {
+              "at": 0,
+              "item": 0,
+              "window": {
+                "end": 0,
+                "start": 0
+              }
+            }
+          },
           "tag": "loan",
           "wire": {
             "loan": {
@@ -3298,6 +5372,15 @@
           }
         },
         {
+          "serialized": {
+            "date": {
+              "at": 0,
+              "window": {
+                "end": 0,
+                "start": 0
+              }
+            }
+          },
           "tag": "date",
           "wire": {
             "date": {
@@ -3310,6 +5393,16 @@
           }
         },
         {
+          "serialized": {
+            "marriage": {
+              "at": 0,
+              "exclusive": false,
+              "window": {
+                "end": 0,
+                "start": 0
+              }
+            }
+          },
           "tag": "marriage",
           "wire": {
             "marriage": {
@@ -3323,6 +5416,15 @@
           }
         },
         {
+          "serialized": {
+            "intimacy": {
+              "at": 0,
+              "window": {
+                "end": 0,
+                "start": 0
+              }
+            }
+          },
           "tag": "intimacy",
           "wire": {
             "intimacy": {
@@ -3335,6 +5437,16 @@
           }
         },
         {
+          "serialized": {
+            "reconcile": {
+              "at": 0,
+              "incident": 0,
+              "window": {
+                "end": 0,
+                "start": 0
+              }
+            }
+          },
           "tag": "reconcile",
           "wire": {
             "reconcile": {
@@ -3348,6 +5460,16 @@
           }
         },
         {
+          "serialized": {
+            "meal": {
+              "at": 0,
+              "dish": 0,
+              "window": {
+                "end": 0,
+                "start": 0
+              }
+            }
+          },
           "tag": "meal",
           "wire": {
             "meal": {
@@ -3366,22 +5488,27 @@
       "name": "ProposalClass",
       "variants": [
         {
+          "serialized": "commercial",
           "tag": "commercial",
           "wire": "commercial"
         },
         {
+          "serialized": "practical",
           "tag": "practical",
           "wire": "practical"
         },
         {
+          "serialized": "social",
           "tag": "social",
           "wire": "social"
         },
         {
+          "serialized": "information",
           "tag": "information",
           "wire": "information"
         },
         {
+          "serialized": "command",
           "tag": "command",
           "wire": "command"
         }
@@ -3391,6 +5518,16 @@
       "name": "PublicationPayload",
       "variants": [
         {
+          "serialized": {
+            "receipt": {
+              "normalized_order": null,
+              "position": null,
+              "reason": null,
+              "request_id": "",
+              "result": null,
+              "state": "received"
+            }
+          },
           "tag": "receipt",
           "wire": {
             "receipt": {
@@ -3400,6 +5537,14 @@
           }
         },
         {
+          "serialized": {
+            "projection-ref": {
+              "actor": 0,
+              "generation": 0,
+              "position": "",
+              "release": "0000000000000000000000000000000000000000000000000000000000000000"
+            }
+          },
           "tag": "projection-ref",
           "wire": {
             "projection-ref": {
@@ -3409,6 +5554,54 @@
               "release": "0000000000000000000000000000000000000000000000000000000000000000"
             }
           }
+        },
+        {
+          "serialized": {
+            "lifecycle": {
+              "actor": 0,
+              "at": {
+                "minute": 0,
+                "subminute_millis": 0
+              },
+              "generation": 0,
+              "normalized_order": 0,
+              "opportunity": 0,
+              "outcome": {
+                "started": {
+                  "episode": 0,
+                  "participants": [],
+                  "report": {
+                    "act_failures": [],
+                    "action_failure": null
+                  }
+                }
+              },
+              "sequence": 0
+            }
+          },
+          "tag": "lifecycle",
+          "wire": {
+            "lifecycle": {
+              "actor": 0,
+              "at": {
+                "minute": 0,
+                "subminute_millis": 0
+              },
+              "generation": 0,
+              "normalized_order": 0,
+              "opportunity": 0,
+              "outcome": {
+                "started": {
+                  "episode": 0,
+                  "participants": [],
+                  "report": {
+                    "act_failures": []
+                  }
+                }
+              },
+              "sequence": 0
+            }
+          }
         }
       ]
     },
@@ -3416,6 +5609,12 @@
       "name": "ReasonRef",
       "variants": [
         {
+          "serialized": {
+            "consideration": {
+              "id": 0,
+              "name": ""
+            }
+          },
           "tag": "consideration",
           "wire": {
             "consideration": {
@@ -3425,6 +5624,13 @@
           }
         },
         {
+          "serialized": {
+            "belief": {
+              "a": 0,
+              "b": 0,
+              "kind": 0
+            }
+          },
           "tag": "belief",
           "wire": {
             "belief": {
@@ -3435,6 +5641,12 @@
           }
         },
         {
+          "serialized": {
+            "memory": {
+              "about": 0,
+              "slot": 0
+            }
+          },
           "tag": "memory",
           "wire": {
             "memory": {
@@ -3444,36 +5656,57 @@
           }
         },
         {
+          "serialized": {
+            "commitment": 0
+          },
           "tag": "commitment",
           "wire": {
             "commitment": 0
           }
         },
         {
+          "serialized": {
+            "event": 0
+          },
           "tag": "event",
           "wire": {
             "event": 0
           }
         },
         {
+          "serialized": {
+            "trait": 0
+          },
           "tag": "trait",
           "wire": {
             "trait": 0
           }
         },
         {
+          "serialized": {
+            "appeal": 0
+          },
           "tag": "appeal",
           "wire": {
             "appeal": 0
           }
         },
         {
+          "serialized": {
+            "condition": 0
+          },
           "tag": "condition",
           "wire": {
             "condition": 0
           }
         },
         {
+          "serialized": {
+            "impression": {
+              "about": 0,
+              "impression": 0
+            }
+          },
           "tag": "impression",
           "wire": {
             "impression": {
@@ -3483,6 +5716,12 @@
           }
         },
         {
+          "serialized": {
+            "expected-answer": {
+              "class": "commercial",
+              "of": 0
+            }
+          },
           "tag": "expected-answer",
           "wire": {
             "expected-answer": {
@@ -3497,26 +5736,32 @@
       "name": "ReceiptState",
       "variants": [
         {
+          "serialized": "received",
           "tag": "received",
           "wire": "received"
         },
         {
+          "serialized": "accepted",
           "tag": "accepted",
           "wire": "accepted"
         },
         {
+          "serialized": "applied",
           "tag": "applied",
           "wire": "applied"
         },
         {
+          "serialized": "rejected",
           "tag": "rejected",
           "wire": "rejected"
         },
         {
+          "serialized": "superseded",
           "tag": "superseded",
           "wire": "superseded"
         },
         {
+          "serialized": "expired",
           "tag": "expired",
           "wire": "expired"
         }
@@ -3526,18 +5771,22 @@
       "name": "RomanticPreference",
       "variants": [
         {
+          "serialized": "any",
           "tag": "any",
           "wire": "any"
         },
         {
+          "serialized": "men",
           "tag": "men",
           "wire": "men"
         },
         {
+          "serialized": "women",
           "tag": "women",
           "wire": "women"
         },
         {
+          "serialized": "none",
           "tag": "none",
           "wire": "none"
         }
@@ -3547,14 +5796,17 @@
       "name": "RunEnd",
       "variants": [
         {
+          "serialized": "floor-cleared",
           "tag": "floor-cleared",
           "wire": "floor-cleared"
         },
         {
+          "serialized": "all-dead",
           "tag": "all-dead",
           "wire": "all-dead"
         },
         {
+          "serialized": "stalled",
           "tag": "stalled",
           "wire": "stalled"
         }
@@ -3564,6 +5816,12 @@
       "name": "SessionInput",
       "variants": [
         {
+          "serialized": {
+            "take-control": {
+              "actor": 0,
+              "generation": 0
+            }
+          },
           "tag": "take-control",
           "wire": {
             "take-control": {
@@ -3573,6 +5831,12 @@
           }
         },
         {
+          "serialized": {
+            "revoke-control": {
+              "actor": 0,
+              "generation": 0
+            }
+          },
           "tag": "revoke-control",
           "wire": {
             "revoke-control": {
@@ -3582,6 +5846,39 @@
           }
         },
         {
+          "serialized": {
+            "set-plan": {
+              "actor": 0,
+              "generation": 0,
+              "plan": {
+                "allowed_activities": [],
+                "allowed_acts": [],
+                "combat": {
+                  "encounters": "avoid-stronger",
+                  "fights": "habit",
+                  "lodging": "rough",
+                  "potion_below": 0,
+                  "retreat_below": 0,
+                  "share": "open",
+                  "tavern_talk": 0
+                },
+                "commitments": [],
+                "destinations": [],
+                "expires": {
+                  "minute": 0,
+                  "subminute_millis": 0
+                },
+                "fallback": {
+                  "travel": {
+                    "to": 0
+                  }
+                },
+                "mode": "live-intervention",
+                "resources": [],
+                "spending_limit": 0
+              }
+            }
+          },
           "tag": "set-plan",
           "wire": {
             "set-plan": {
@@ -3618,6 +5915,21 @@
           }
         },
         {
+          "serialized": {
+            "act": {
+              "actor": 0,
+              "generation": 0,
+              "opportunity": 0,
+              "turn": {
+                "action": {
+                  "travel": {
+                    "to": 0
+                  }
+                },
+                "acts": []
+              }
+            }
+          },
           "tag": "act",
           "wire": {
             "act": {
@@ -3636,6 +5948,11 @@
           }
         },
         {
+          "serialized": {
+            "pause": {
+              "paused": false
+            }
+          },
           "tag": "pause",
           "wire": {
             "pause": {
@@ -3649,14 +5966,17 @@
       "name": "ShareMode",
       "variants": [
         {
+          "serialized": "open",
           "tag": "open",
           "wire": "open"
         },
         {
+          "serialized": "guarded",
           "tag": "guarded",
           "wire": "guarded"
         },
         {
+          "serialized": "secretive",
           "tag": "secretive",
           "wire": "secretive"
         }
@@ -3666,34 +5986,42 @@
       "name": "Station",
       "variants": [
         {
+          "serialized": "forge",
           "tag": "forge",
           "wire": "forge"
         },
         {
+          "serialized": "bench",
           "tag": "bench",
           "wire": "bench"
         },
         {
+          "serialized": "loom",
           "tag": "loom",
           "wire": "loom"
         },
         {
+          "serialized": "curing-rack",
           "tag": "curing-rack",
           "wire": "curing-rack"
         },
         {
+          "serialized": "kitchen",
           "tag": "kitchen",
           "wire": "kitchen"
         },
         {
+          "serialized": "campfire",
           "tag": "campfire",
           "wire": "campfire"
         },
         {
+          "serialized": "still",
           "tag": "still",
           "wire": "still"
         },
         {
+          "serialized": "cellar",
           "tag": "cellar",
           "wire": "cellar"
         }
@@ -3703,22 +6031,27 @@
       "name": "Stock",
       "variants": [
         {
+          "serialized": "hide",
           "tag": "hide",
           "wire": "hide"
         },
         {
+          "serialized": "metal",
           "tag": "metal",
           "wire": "metal"
         },
         {
+          "serialized": "wood",
           "tag": "wood",
           "wire": "wood"
         },
         {
+          "serialized": "fibre",
           "tag": "fibre",
           "wire": "fibre"
         },
         {
+          "serialized": "bone",
           "tag": "bone",
           "wire": "bone"
         }
@@ -3728,12 +6061,18 @@
       "name": "StoreTarget",
       "variants": [
         {
+          "serialized": {
+            "home": 0
+          },
           "tag": "home",
           "wire": {
             "home": 0
           }
         },
         {
+          "serialized": {
+            "group": 0
+          },
           "tag": "group",
           "wire": {
             "group": 0
@@ -3745,18 +6084,27 @@
       "name": "TheftTarget",
       "variants": [
         {
+          "serialized": {
+            "person": 0
+          },
           "tag": "person",
           "wire": {
             "person": 0
           }
         },
         {
+          "serialized": {
+            "home": 0
+          },
           "tag": "home",
           "wire": {
             "home": 0
           }
         },
         {
+          "serialized": {
+            "group": 0
+          },
           "tag": "group",
           "wire": {
             "group": 0
@@ -3768,30 +6116,37 @@
       "name": "Weather",
       "variants": [
         {
+          "serialized": "clear",
           "tag": "clear",
           "wire": "clear"
         },
         {
+          "serialized": "overcast",
           "tag": "overcast",
           "wire": "overcast"
         },
         {
+          "serialized": "rain",
           "tag": "rain",
           "wire": "rain"
         },
         {
+          "serialized": "fog",
           "tag": "fog",
           "wire": "fog"
         },
         {
+          "serialized": "snow",
           "tag": "snow",
           "wire": "snow"
         },
         {
+          "serialized": "wind",
           "tag": "wind",
           "wire": "wind"
         },
         {
+          "serialized": "heat",
           "tag": "heat",
           "wire": "heat"
         }

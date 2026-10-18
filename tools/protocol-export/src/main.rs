@@ -196,7 +196,14 @@ fn run() -> Result<()> {
         .join("../..")
         .canonicalize()
         .map_err(|error| error.to_string())?;
-    let artifacts = generate(&root)?;
+    let mut artifacts = generate(&root)?;
+    let enum_fixture = root.join("tests/conformance/sdk-enum-variants.json");
+    let existing_enum_fixture = fs::read_to_string(&enum_fixture).ok();
+    artifacts.enum_cases = merge_enum_serializations(
+        &artifacts.enum_cases,
+        existing_enum_fixture.as_deref(),
+        mode == "--check",
+    )?;
     for (relative, rendered) in [
         ("packages/sdk/src/raw/generated.ts", artifacts.typescript),
         ("tests/conformance/sdk-enum-variants.json", artifacts.enum_cases),
@@ -215,6 +222,47 @@ fn run() -> Result<()> {
         }
     }
     Ok(())
+}
+
+fn merge_enum_serializations(generated: &str, existing: Option<&str>, require_all: bool) -> Result<String> {
+    let mut generated: serde_json::Value = serde_json::from_str(generated).map_err(|error| error.to_string())?;
+    let existing: Option<serde_json::Value> = existing
+        .map(serde_json::from_str)
+        .transpose()
+        .map_err(|error| format!("existing enum fixture is invalid JSON: {error}"))?;
+    let mut serialized_by_variant = BTreeMap::new();
+    if let Some(existing) = existing {
+        for definition in existing["enums"].as_array().ok_or("existing enum fixture has no enums array")? {
+            let name = definition["name"].as_str().ok_or("existing enum fixture has an unnamed enum")?;
+            for variant in definition["variants"].as_array().ok_or("existing enum fixture has a variantless enum")? {
+                let tag = variant["tag"].as_str().ok_or("existing enum fixture has an untagged variant")?;
+                if let Some(serialized) = variant.get("serialized") {
+                    serialized_by_variant.insert((name.to_owned(), tag.to_owned()), serialized.clone());
+                }
+            }
+        }
+    }
+    let mut missing = Vec::new();
+    for definition in generated["enums"].as_array_mut().ok_or("generated enum fixture has no enums array")? {
+        let name = definition["name"].as_str().ok_or("generated enum fixture has an unnamed enum")?.to_owned();
+        for variant in definition["variants"].as_array_mut().ok_or("generated enum fixture has a variantless enum")? {
+            let tag = variant["tag"].as_str().ok_or("generated enum fixture has an untagged variant")?.to_owned();
+            if let Some(serialized) = serialized_by_variant.get(&(name.clone(), tag.clone())) {
+                variant["serialized"] = serialized.clone();
+            } else {
+                missing.push(format!("{name}::{tag}"));
+            }
+        }
+    }
+    if require_all && !missing.is_empty() {
+        return Err(format!(
+            "Rust-serialized enum witnesses are missing for {}; run the Rust refresh test after --write",
+            missing.join(", ")
+        ));
+    }
+    serde_json::to_string_pretty(&generated)
+        .map(|value| value + "\n")
+        .map_err(|error| error.to_string())
 }
 
 fn generate(root: &Path) -> Result<GeneratedArtifacts> {
@@ -308,7 +356,13 @@ fn generate_enum_cases(model: &WireModel) -> Result<String> {
         let Schema::Enum { variants, .. } = schema else { return Err(format!("{} did not export an enum schema", definition.name)); };
         let mut cases = Vec::new();
         for (tag, variant) in variants {
-            let wire = json_for_variant(&tag, &variant, &model.selected, &model.constants, &mut BTreeSet::new())?;
+            let wire = json_for_variant(
+                &tag,
+                &variant,
+                &model.selected,
+                &model.constants,
+                &mut BTreeSet::new(),
+            )?;
             cases.push(json!({ "tag": tag, "wire": wire }));
         }
         enums.push(json!({ "name": definition.name, "variants": cases }));
@@ -319,22 +373,22 @@ fn generate_enum_cases(model: &WireModel) -> Result<String> {
 }
 
 fn generate_rust_oracle(model: &WireModel) -> Result<String> {
-    let mut rendered = String::from("pub fn validate_enum_case(name: &str, wire: serde_json::Value) -> Result<(), String> {\n    match name {\n");
+    let mut rendered = String::from("pub fn serialize_enum_case(name: &str, wire: serde_json::Value) -> Result<serde_json::Value, String> {\n    match name {\n");
     for definition in model.selected.values() {
         if !matches!(definition.kind, DefinitionKind::Enum { .. }) { continue; }
         if definition.name == "GatewayResult" {
-            rendered.push_str("        \"GatewayResult\" => validate_gateway_result(wire),\n");
+            rendered.push_str("        \"GatewayResult\" => serialize_gateway_result(wire),\n");
             continue;
         }
         let path = rust_type_path(definition)?;
         rendered.push_str(&format!(
-            "        {:?} => serde_json::from_value::<{}>(wire).map(|_| ()).map_err(|error| error.to_string()),\n",
+            "        {:?} => {{\n            let decoded = serde_json::from_value::<{}>(wire).map_err(|error| error.to_string())?;\n            serde_json::to_value(decoded).map_err(|error| error.to_string())\n        }},\n",
             definition.name, path
         ));
     }
     rendered.push_str("        _ => Err(format!(\"no Rust serde oracle for {name}\")),\n    }\n}\n\n");
     rendered.push_str(
-        "fn validate_gateway_result(wire: serde_json::Value) -> Result<(), String> {\n    let variants = wire.as_object().ok_or(\"gateway result is not an object\")?;\n    if variants.len() != 1 { return Err(\"gateway result must have one variant\".into()); }\n    let (tag, payload) = variants.iter().next().ok_or(\"gateway result is empty\")?;\n    let (result, category, message) = match tag.as_str() {\n        \"ok\" => {\n            let payload = serde_json::from_value::<a2_server::bridge::BridgePayload>(payload.clone()).map_err(|error| error.to_string())?;\n            (a2_gateway::GatewayResult::Ok(payload), None, None)\n        }\n        \"err\" => {\n            let category = serde_json::from_value::<a2_server::bridge::BridgeErrorCategory>(payload.get(\"category\").cloned().ok_or(\"gateway error has no category\")?).map_err(|error| error.to_string())?;\n            let message = payload.get(\"message\").and_then(serde_json::Value::as_str).ok_or(\"gateway error has no string message\")?;\n            (a2_gateway::GatewayResult::Err(a2_gateway::GatewayFailure { category, message: \"\" }), Some(category), Some(message))\n        }\n        _ => return Err(format!(\"unknown gateway result variant {tag}\")),\n    };\n    let encoded = serde_json::to_value(result).map_err(|error| error.to_string())?;\n    if encoded.get(tag).is_none() { return Err(format!(\"gateway result serialized with a different tag: {encoded}\")); }\n    if let Some(category) = category {\n        let expected = serde_json::to_value(category).map_err(|error| error.to_string())?;\n        if encoded.get(\"err\").and_then(|value| value.get(\"category\")) != Some(&expected) { return Err(\"gateway error category changed during Rust serialization\".into()); }\n        if message != Some(\"\") { return Err(\"generated gateway error witness did not use the static empty message\".into()); }\n    }\n    Ok(())\n}\n",
+        "fn serialize_gateway_result(wire: serde_json::Value) -> Result<serde_json::Value, String> {\n    let variants = wire.as_object().ok_or(\"gateway result is not an object\")?;\n    if variants.len() != 1 { return Err(\"gateway result must have one variant\".into()); }\n    let (tag, payload) = variants.iter().next().ok_or(\"gateway result is empty\")?;\n    let result = match tag.as_str() {\n        \"ok\" => {\n            let payload = serde_json::from_value::<a2_server::bridge::BridgePayload>(payload.clone()).map_err(|error| error.to_string())?;\n            a2_gateway::GatewayResult::Ok(payload)\n        }\n        \"err\" => {\n            let category = serde_json::from_value::<a2_server::bridge::BridgeErrorCategory>(payload.get(\"category\").cloned().ok_or(\"gateway error has no category\")?).map_err(|error| error.to_string())?;\n            let message = payload.get(\"message\").and_then(serde_json::Value::as_str).ok_or(\"gateway error has no string message\")?;\n            if message != \"\" { return Err(\"generated gateway error witness did not use the static empty message\".into()); }\n            a2_gateway::GatewayResult::Err(a2_gateway::GatewayFailure { category, message: \"\" })\n        }\n        _ => return Err(format!(\"unknown gateway result variant {tag}\")),\n    };\n    let encoded = serde_json::to_value(result).map_err(|error| error.to_string())?;\n    if encoded == wire { Ok(encoded) } else { Err(format!(\"Rust serde changed the GatewayResult witness: {encoded}\")) }\n}\n",
     );
     Ok(rendered)
 }
@@ -568,7 +622,7 @@ fn resolve_type_aliases(ty: &mut Type, aliases: &BTreeMap<String, String>) {
 
 fn select_definitions(all: &BTreeMap<String, Definition>, constants: &BTreeMap<String, Expr>) -> Result<BTreeMap<String, Definition>> {
     let mut selected = BTreeSet::new();
-    let protocol_roots = ["Observation", "Turn", "NormalizedInput", "SessionInput"];
+    let protocol_roots = ["Observation", "Turn", "NormalizedInput", "SessionInput", "LifecyclePage"];
     let runtime_roots = ["AdvanceResult"];
     let server_roots = [
         "Command", "Intent", "ReceiptState", "Receipt", "Event", "PublicationPayload",

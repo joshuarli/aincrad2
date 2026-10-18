@@ -1,1 +1,9 @@
-{"protocol":1,"realm":"harbor","operation":{"profile":{"profile":"alice"}}}
+{
+  "protocol": 44,
+  "realm": "harbor",
+  "operation": {
+    "profile": {
+      "profile": "alice"
+    }
+  }
+}

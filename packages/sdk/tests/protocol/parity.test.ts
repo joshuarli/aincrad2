@@ -48,7 +48,7 @@ function expectWire(validated: unknown, source: unknown): void {
 }
 
 describe("protocol_parity", () => {
-  test("every generated enum variant has a Rust serde witness accepted by TypeScript", async () => {
+  test("every generated enum variant round-trips through Rust serde and TypeScript", async () => {
     const corpus = object(await fixture("sdk-enum-variants.json"));
     for (const definition of corpus["enums"] as unknown[]) {
       const item = object(definition);
@@ -59,6 +59,9 @@ describe("protocol_parity", () => {
         const witness = object(variant);
         const wire = witness["wire"];
         expect((validator as (value: unknown) => unknown)(wire)).toEqual(wire);
+        const serialized = witness["serialized"];
+        expect(serialized).toBeDefined();
+        expect((validator as (value: unknown) => unknown)(serialized)).toEqual(serialized);
       }
     }
   });
