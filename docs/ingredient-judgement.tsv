@@ -1933,3 +1933,22 @@ Terrace Rudd	fish	60	dangerous-unless-prepared	food-poisoned	600	cook-through	Ru
 Dye Tench	fish	60	dangerous-unless-prepared	food-poisoned	600	soak	Tench that feed on the scourings of the wool taste of the vats and must be soaked in clean water.
 The Kettle Carp	fish	60	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
 The Downgoer	fish	60	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Slot Chive	greens	76	safe-raw				Safe raw; analogue: chives
+Slot Camas	greens	76	poisonous-raw	poisoning		none	Slot Camas is a look-alike of the Slot Chive that poisons whether it is eaten raw or cooked, and no cooking spoils the poison.
+Trough Kale	greens	76	safe-raw				Safe raw; analogue: kale
+Trough Turnip	greens	76	safe-raw				Safe raw; analogue: turnip
+Rosette Heart	greens	76	safe-raw				Safe raw; analogue: lettuce heart
+Shelf Tripe	greens	76	dangerous-unless-prepared	food-poisoned	600	soak	Shelf tripe holds acids that only a long soak in clean water leaches out, so it is soaked before it is eaten.
+Heath Leaf	spice	76	safe-raw				Safe raw; analogue: bay leaf
+Cleft Honey	sweet	76	safe-raw				Safe raw; analogue: honey
+Stair Wheat	grain	76	safe-raw				Safe raw; analogue: wheat grain
+Pool Midge Bait	bait	76	safe-raw				Safe raw; analogue: bloodworm
+Slot Beetle Bait	bait	76	safe-raw				Safe raw; analogue: mealworm
+Slot Eel	fish	76	dangerous-unless-prepared	violent-sickness	400	cook-through	Raw eel blood holds a toxin that sickens, which cooking breaks down, so an eel is never eaten raw.
+Pool Tetra	fish	76	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Pool Darter	fish	76	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Slot Loach	fish	76	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Brink Chub	fish	76	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Brink Sucker	fish	76	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+The Cord Eel	fish	76	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+The Climbing Chub	fish	76	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)

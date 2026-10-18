@@ -1,0 +1,231 @@
+pack "world"
+
+item "Pool Midge Bait" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 3940
+    sell-price 985
+}
+
+ingredient "Pool Midge Bait" {
+    group "bait"
+    from how="shop" id="kamarai-general"
+}
+
+item "Slot Beetle Bait" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 3940
+    sell-price 985
+}
+
+ingredient "Slot Beetle Bait" {
+    group "bait"
+    from how="shop" id="kamarai-general"
+}
+
+item "Cleft Honey" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 3030
+    sell-price 757
+}
+
+ingredient "Cleft Honey" {
+    group "sweet"
+    from how="shop" id="kamarai-grocer"
+}
+
+item "Stair Wheat" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 150
+    sell-price 37
+}
+
+ingredient "Stair Wheat" {
+    group "grain"
+    from how="shop" id="kamarai-grocer"
+}
+
+recipe "cavy-and-chive" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Cavy and Chive" qty=1
+    difficulty 470
+    minutes 80
+    ingredient "Field Hare" 2
+    ingredient "Slot Chive" 2
+    ingredient "Salt" 1
+    servings 3
+    in-book "The Black Kettle Board"
+}
+
+recipe "tea-wheat" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Tea Wheat" qty=1
+    difficulty 462
+    minutes 60
+    ingredient "Stair Wheat" 3
+    ingredient "Heath Leaf" 1
+    ingredient "Salt" 1
+    servings 3
+    in-book "The Black Kettle Board"
+}
+
+item "Bone Kale" {
+    rarity "common"
+    kind "food"
+    buy-price 53800
+    sell-price 13450
+}
+
+dish "Bone Kale" {
+    savour "greens"
+    price 53800
+}
+
+recipe "bone-kale" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Bone Kale" qty=1
+    difficulty 466
+    minutes 70
+    ingredient "Trough Kale" 3
+    ingredient "Field Hare" 1
+    ingredient "Salt" 1
+    servings 3
+    in-book "The Black Kettle Board"
+}
+
+item "Ash Turnip" {
+    rarity "common"
+    kind "food"
+    buy-price 52000
+    sell-price 13000
+}
+
+dish "Ash Turnip" {
+    savour "greens"
+    price 52000
+}
+
+recipe "ash-turnip" {
+    craft "cooking"
+    station "campfire"
+    tier "common"
+    makes "Ash Turnip" qty=1
+    difficulty 462
+    minutes 60
+    ingredient "Trough Turnip" 3
+    ingredient "Salt" 1
+    servings 3
+    in-book "The Black Kettle Board"
+}
+
+item "Shelf Tripe Jelly" {
+    rarity "common"
+    kind "food"
+    buy-price 54300
+    sell-price 13575
+}
+
+dish "Shelf Tripe Jelly" {
+    savour "greens"
+    price 54300
+    keeps #true
+}
+
+recipe "shelf-tripe-jelly" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Shelf Tripe Jelly" qty=1
+    difficulty 468
+    minutes 90
+    ingredient "Shelf Tripe" 3
+    ingredient "Salt" 1
+    step "soak"
+    servings 3
+    in-book "The Black Kettle Board"
+}
+
+item "Quail on a Slab" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 180600
+    sell-price 45150
+}
+
+dish "Quail on a Slab" {
+    savour "red-meat"
+    price 180600
+}
+
+recipe "quail-on-a-slab" {
+    craft "cooking"
+    station "kitchen"
+    tier "uncommon"
+    makes "Quail on a Slab" qty=1
+    difficulty 655
+    minutes 100
+    ingredient "Game Bird" 2
+    ingredient "Rosette Heart" 1
+    ingredient "Salt" 1
+    servings 3
+    in-book "The Black Kettle Board"
+}
+
+item "Wedge Honey Cakes" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 175800
+    sell-price 43950
+}
+
+dish "Wedge Honey Cakes" {
+    savour "sweet"
+    price 175800
+    keeps #true
+}
+
+recipe "wedge-honey-cakes" {
+    craft "cooking"
+    station "kitchen"
+    tier "uncommon"
+    makes "Wedge Honey Cakes" qty=1
+    difficulty 650
+    minutes 70
+    ingredient "Flour" 2
+    ingredient "Cleft Honey" 1
+    ingredient "Stair Wheat" 1
+    servings 4
+    in-book "The Black Kettle Board"
+}
+
+recipe "heath-tea" {
+    craft "mixing"
+    station "kitchen"
+    tier "common"
+    makes "Heath Tea" qty=1
+    difficulty 440
+    minutes 20
+    ingredient "Heath Leaf" 3
+    in-book "Heath and Honey"
+}
+
+recipe "raikora-tea" {
+    craft "mixing"
+    station "kitchen"
+    tier "common"
+    makes "Raikora Tea" qty=1
+    difficulty 440
+    minutes 20
+    ingredient "Heath Leaf" 2
+    ingredient "Cleft Honey" 1
+    in-book "Heath and Honey"
+}
