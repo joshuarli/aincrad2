@@ -163,7 +163,7 @@ battle {
         modifier stat="accuracy" kind="flat" amount=1
     }
 
-    equipment "palebank-beater" slot="main-hand" integrity=360 encumbrance=4 mirrors-item="Palebank Beater" {
+    equipment "palebank-beater" slot="main-hand" integrity=360 encumbrance=4 tags="able-to-parry" mirrors-item="Palebank Beater" {
         weapon family="beater" power=30 channel="blunt" penetration=60 reach=0 hands=1 block=4
         modifier stat="accuracy" kind="flat" amount=2
     }

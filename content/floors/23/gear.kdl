@@ -156,7 +156,7 @@ world {
 }
 
 battle {
-    equipment "cracked-helve-harpoon" slot="main-hand" integrity=360 encumbrance=6 mirrors-item="Cracked Helve Harpoon" {
+    equipment "cracked-helve-harpoon" slot="main-hand" integrity=360 encumbrance=6 tags="able-to-parry" mirrors-item="Cracked Helve Harpoon" {
         weapon family="harpoon" power=32 channel="pierce" penetration=150 reach=1 hands=2 block=5
     }
 
@@ -194,7 +194,7 @@ battle {
         modifier stat="accuracy" kind="flat" amount=2
     }
 
-    equipment "tithe-harpoon" slot="main-hand" integrity=372 encumbrance=8 mirrors-item="Tithe Harpoon" {
+    equipment "tithe-harpoon" slot="main-hand" integrity=372 encumbrance=8 tags="able-to-parry" mirrors-item="Tithe Harpoon" {
         weapon family="harpoon" power=34 channel="pierce" penetration=220 reach=1 hands=2 block=5
         modifier stat="accuracy" kind="flat" amount=4
     }
