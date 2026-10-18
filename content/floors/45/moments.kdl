@@ -1,0 +1,318 @@
+pack "world"
+
+moment "Moths over the lip" {
+    title "Moths over the lip"
+    describe "White moths come off the leaves in the first warmth, a handful and then a cloud, and drift toward the open side like steam off the water. They go over the lip one after another and the cloud takes them, and below the pour falls pale against the cliffs of the floor beneath and loses itself in white."
+    location "The Dyke End"
+    occasion "vista"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 5 8
+    days 0 65535
+    notice 450
+    keepsake "Drift scale"
+}
+
+item "Drift scale" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+moment "The grove going pale" {
+    title "The grove going pale"
+    describe "The wind turns a whole row of mulberries at once and every leaf shows its underside, so that the pale runs from one end of the row to the other in a breath and then comes back green. A dyke that was dark with leaf is white for as long as it takes to look."
+    location "The South Rows"
+    occasion "walk"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 8 17
+    days 14 65535
+    notice 400
+    weather "wind"
+}
+
+moment "Six threads of rust" {
+    title "Six threads of rust"
+    describe "Water falls from the lip of the roof in a thread no wider than a door, rust-red with the clay of the hill above, and spreads across the head pond in a stain that lies on the grey water for a hundred paces before it clears. The clay under the fall is red to the knee."
+    location "The Rustwater"
+    occasion "walk"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 7 16
+    days 28 65535
+    notice 350
+    keepsake "Rust clay"
+}
+
+item "Rust clay" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+moment "Lamps behind paper" {
+    title "Lamps behind paper"
+    describe "Every lamp on the Broad Dyke is shuttered behind a lattice of paper, and the town is softly knocked at all night by moths that find the paper and cannot find the flame. The lattices glow pale green and white, house after house, down the length of the dyke."
+    location "Palebank"
+    occasion "evening"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 19 23
+    days 42 65535
+    notice 350
+}
+
+moment "Rain that is not rain" {
+    title "Rain that is not rain"
+    describe "From the boughs of the old trees comes a sound of rain, soft and dry and level, with no drop in it and no leaf moving. It carries a long way over the black ponds, and the person who stops to listen cannot tell which tree it comes from."
+    location "Hoarbank"
+    occasion "vista"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 16 20
+    days 0 65535
+    notice 350
+}
+
+moment "The silence in the white hall" {
+    title "The silence in the white hall"
+    describe "The white stone keeps every sound of the floor out, and in the long rows of dry reels there is none left: a boot on the flags is loud, a breath is loud, and the drip into the one wet basin by the hatch is the only thing the hall says. A scout who has slept to the rasp all his life hears nothing and finds it worse."
+    location "Reeling Floor"
+    occasion "walk"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 0 23
+    days 14 65535
+    notice 400
+}
+
+moment "Mist on the dyke tops" {
+    title "Mist on the dyke tops"
+    describe "The ponds breathe at dawn and the mist lies on the dyke top until the sun has dried the leaf, so that the way runs between two blind sheets of water and the tree ahead is a tree without a root. The wet is cold on the face and the boots are quiet in it."
+    location "The Long Dyke"
+    occasion "walk"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 5 8
+    days 28 65535
+    notice 350
+    weather "fog"
+}
+
+moment "Round after round" {
+    title "Round after round"
+    describe "At the first grey the frogs begin at one pond and the next takes up the round, pond by pond down the chain, each round ending in one long croak, and the whole warm white water answers. When the last pond has finished the first begins again."
+    location "The Milk Ponds"
+    occasion "evening"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 18 22
+    days 42 65535
+    notice 350
+}
+
+moment "Five spindles on one beam" {
+    title "Five spindles on one beam"
+    describe "In the oldest reeling house at the inner end of the dyke, five drop spindles hang from the tie-beam a stride apart, each on its own cord, with whorls of fired pond clay. Four are wound with a thick, uneven hank and the fifth with a fine one. The beam is dished by the cords, and nobody takes them down."
+    location "Palebank"
+    occasion "walk"
+    flavour "resolve"
+    condition "inspired-resolve"
+    hours 8 18
+    days 0 65535
+    notice 400
+}
+
+moment "The dyke-sweep's pole" {
+    title "The dyke-sweep's pole"
+    describe "At first light a man goes along the dyke with a mulberry pole hooked at the end and ragged with old web, lifting down the webs the orbs strung across the way in the night, before the pickers come. A stranger without a pole goes forward behind him with a hand before his face."
+    location "The Long Dyke"
+    occasion "walk"
+    flavour "resolve"
+    condition "inspired-resolve"
+    hours 5 7
+    days 14 65535
+    notice 400
+}
+
+moment "Four boards in the slot" {
+    title "Four boards in the slot"
+    describe "The keeper sets the boards one over another in the slot between the two black posts, a knock for each, and sits down on the white bench to watch the last pond fill against them. The office is held for life, and he does not look up at the party."
+    location "The Dyke End"
+    occasion "walk"
+    flavour "resolve"
+    condition "inspired-resolve"
+    hours 5 9
+    days 28 65535
+    notice 400
+}
+
+moment "The test tray" {
+    title "The test tray"
+    describe "A new picker's first basket of leaf does not go to a real tray. It is carried to a single tray set apart at the dyke head, and the pickers stand and watch the worms eat it, and nobody speaks until the last leaf is rasped to lace."
+    location "Palebank"
+    occasion "walk"
+    flavour "resolve"
+    condition "inspired-resolve"
+    hours 6 10
+    days 42 65535
+    notice 400
+}
+
+moment "Tallies in the bowl" {
+    title "Tallies in the bowl"
+    describe "At Cocoon Row a reeler drops a round green disc in the bowl by the scales for every hundred cocoons weighed. The discs are a palm across, cut clean with a bite-shaped scallop at the edge, from a leaf thicker and darker than a mulberry's, and nobody at the scales can say what leaf."
+    location "Palebank"
+    occasion "walk"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 5 9
+    days 0 65535
+    notice 400
+    keepsake "Tally disc"
+}
+
+item "Tally disc" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+moment "Coins on the pond" {
+    title "Coins on the pond"
+    describe "Round green discs lie on the skin of the last pond like coins, hundreds of them, each with a bite-shaped scallop at the edge. A carp rises to one, takes it in its mouth and spits it out, and the ring spreads over the others."
+    location "The Dyke End"
+    occasion "walk"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 7 17
+    days 14 65535
+    notice 400
+    weather "wind"
+}
+
+moment "Ducks on the milk" {
+    title "Ducks on the milk"
+    describe "Ducks sit on the white-green water in rows, a household's to a row, and dabble where the pupa waste goes in. A drake rides an outfall like a boat on a weir, turned bill to the current, and lets the water carry him round and round."
+    location "The Milk Ponds"
+    occasion "walk"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 7 17
+    days 28 65535
+    notice 400
+    weather "clear"
+}
+
+moment "A toad in the path" {
+    title "A toad in the path"
+    describe "A broad brown toad sits in the middle of the dyke swollen to the width of the path, and the people ahead of the party have stopped to widen the way with a spade rather than push past. When the party has waited the flanks fall, and it hops once into the grass."
+    location "The South Rows"
+    occasion "walk"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 9 17
+    days 42 65535
+    notice 400
+}
+
+moment "The thread found with a twig" {
+    title "The thread found with a twig"
+    describe "In a drying loft at the pond side a woman puts a cocoon into the kettle, brushes the floss with a twig until the end of the thread catches on it, and draws it off to the reel. The cocoon turns in the water, giving up its length, and the thread never once goes slack."
+    location "Palebank"
+    occasion "walk"
+    flavour "craft"
+    condition "inspired-craft"
+    hours 8 15
+    days 0 65535
+    notice 400
+}
+
+moment "Mud for the roots" {
+    title "Mud for the roots"
+    describe "A line of diggers comes up the dyke from the Pit Pond with baskets of fresh mud on their backs and goes along the rows dressing the roots of the mulberries. It must be done the same day, since the mud sours in one night, and the whole village smells sweet of boiled leaf."
+    location "Sweetmud"
+    occasion "walk"
+    flavour "craft"
+    condition "inspired-craft"
+    hours 7 12
+    days 14 65535
+    notice 400
+}
+
+moment "A pollard cut to a table" {
+    title "A pollard cut to a table"
+    describe "The oldest stumps in the rows have been cut back so often that the cut is a table, flat as a board and a hand across, with the new whips standing round it in a crown. A man takes the head down with a hatchet in four strokes and sets the whips in a heap."
+    location "The South Rows"
+    occasion "walk"
+    flavour "craft"
+    condition "inspired-craft"
+    hours 8 16
+    days 28 65535
+    notice 400
+}
+
+moment "Bark in the lime" {
+    title "Bark in the lime"
+    describe "At Whitebark the bark of the pruned boughs is stripped and put to steep in the lime pits, and the pits give off a sharp chalky breath that stings the nose. The paper is lifted from the vats in sheets and hung on lines, and the wind off the dyke rattles them."
+    location "Palebank"
+    occasion "walk"
+    flavour "craft"
+    condition "inspired-craft"
+    hours 9 16
+    days 42 65535
+    notice 400
+}
+
+moment "Carp in pupa oil" {
+    title "Carp in pupa oil"
+    describe "In the Egg Cellar a carp is boiling in pupa oil with pond shield, and the cold vault is warm and sweet with it. The regulars sit on the long stone shelves where the egg cards were kept, and the pot goes from hand to hand."
+    location "Palebank"
+    occasion "evening"
+    flavour "appetite"
+    condition "inspired-appetite"
+    hours 18 22
+    days 0 65535
+    notice 400
+}
+
+moment "Mulberry fruit off the bough" {
+    title "Mulberry fruit off the bough"
+    describe "The new flush has set and the fruit hangs dark and honey-sweet on the low thick trees, and a picker eats it from the bough as she goes. The fingers are purple to the wrist before the basket is half full."
+    location "The Rustwater"
+    occasion "forage"
+    flavour "appetite"
+    condition "inspired-appetite"
+    hours 6 12
+    days 14 65535
+    notice 400
+    weather "clear"
+}
+
+moment "Pupae in the pan" {
+    title "Pupae in the pan"
+    describe "Pupae come out of the kettle by the dozen and go into a pan on the campfire at the far end of the Broad Dyke, away from the trays, since the smell of frying sickens the worms. They crack and spit and are eaten hot with salt."
+    location "Palebank"
+    occasion "evening"
+    flavour "appetite"
+    condition "inspired-appetite"
+    hours 17 21
+    days 28 65535
+    notice 400
+}
+
+moment "A duck's egg in the reed" {
+    title "A duck's egg in the reed"
+    describe "In the rim reeds a wild duck has laid in a scrape lined with her own down, ten greenish eggs, larger than a hen's, and she watches from the water with her head low. The nest is warm, and the whole bed smells of wet stalk."
+    location "The Dyke End"
+    occasion "forage"
+    flavour "appetite"
+    condition "inspired-appetite"
+    hours 5 9
+    days 42 65535
+    notice 400
+}
