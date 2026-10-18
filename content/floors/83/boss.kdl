@@ -44,7 +44,7 @@ battle {
     cue "beachmaster-forebody-held-high"
 
     // The bull blows a roar through the trunk of his nose that carries the length of the beach, and the fighter standing tallest is shaken by it.
-    ability "beachmaster-roar-down-the-beach" tags="melee utility blunt natural the-chest" {
+    ability "beachmaster-roar-down-the-beach" tags="melee heavy blunt natural the-chest" {
         intent "control" "single"
         phases startup=16 resolve=3 recovery=24
         cost stamina=10

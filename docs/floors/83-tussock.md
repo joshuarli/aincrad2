@@ -5,9 +5,10 @@ their backs to. The plain floor of the Islands: cold, wet and loud with seals, w
 off the sand, the wallows and the penguins' water. The sea here is a bay held in by a ridge of rock, the rain comes
 down a hundred metres in threads, and what the floor shows of the one above is a stair with dry air in it.
 
-This book comes before the floor's content: there is no directory for floor 83 in the tree and `content/pack.kdl` does
-not list it. Its interfaces are fixed in [SPINE.md](SPINE.md) and its roster in [81-90-stratum.md](81-90-stratum.md);
-the words, cards and KDL are written from here, and this page keeps the design reasons they will not state.
+The floor's content in `content/floors/83/` and `content/cards/pack-83/` is written from this book, and `content/pack.kdl`
+does not list the floor. Its interfaces are fixed in [SPINE.md](SPINE.md) and its roster in
+[81-90-stratum.md](81-90-stratum.md); this page keeps the design reasons the content does not state, and its last section
+says where the build departs from it.
 
 ## The country
 
@@ -405,3 +406,24 @@ one thread and one needle, and the stitching has never been mended.
   which leaves over the rim as the stream to Drinkwater's waterhole; the lichen balls fall at the rim, the kelp straps
   go over it, the tower shows dry air and lichen, the day is the pupping and the trace is the boat. The company
   is one walker here, as on every floor from 73 to 86.
+- **What the build departs on.**
+  - *Five creatures.* The card check asks for five ordinary creatures and the book gives three. The **Wallow Midge**, a
+    cloud of biting flies that breeds in the wallows, the tarns and the Run, and the **Kelp Shrimp**, the hoppers of
+    the wrack line, come from the book's own food web and fight as `harry` and `mob`.
+  - *Two open zones.* The check asks for two. **The Tussock Bank** holds the bank, the Bank Walk, the Head, the
+    wallows, the tarns, the Skua Mounds and the shingle below; **The Leopard Pool** holds the Colony, the Penguin
+    Stair, the Sill, the Brink and the Pool, and is the field boss's room. The Warm Tarn and the Bone Gully are hidden
+    rooms of the Bank, and the Run is fished from Haulout.
+  - *The boss room.* The engine puts the boss room after the tower's three levels, so **The Harem Sand** is reached
+    from the Dry Flight, where the book has the Beachmaster before the sea cave at the foot of the stair. The first
+    level, the Surge Cave, is barred by the Tide Leopard.
+  - *Three phases.* A floor boss has three. The Beachmaster's are The Chest, The Bank and **Spent on the Bank**, in
+    which two Tussock Skuas, who eat what is left at a flensing, come down to the fight; the Tide Leopard's second
+    phase calls three Kelp Shrimp from the wrack it churns.
+  - *What a card cannot say.* A move cannot apply `taunted` or pull a fighter, so the skua's lure and the Beachmaster's
+    roar apply `shaken` and hold nobody. `soft` ground comes from rain in the engine and not from a wallow, so the
+    pile's mud is a stamina drain in its heave. A penguin line has no middle to cut, a status given at a chance is
+    given always and for the shorter time, and the Bay cannot be closed for the pupping.
+  - *Medicine and cooks.* The four remedies are a bandage of Peat Moss, a salve of seal fat, a lye wash of kelp ash
+    and a tonic of the black berry, and the hand-written quick draught is raw cabbage. Haulout's grocer sells floor
+    58's **Seal Oil** and **Seal Meat**, the fat of the stickleback and the pith and the boiled bachelor of the cooks.
