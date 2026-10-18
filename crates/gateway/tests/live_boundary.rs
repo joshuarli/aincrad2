@@ -1470,12 +1470,14 @@ struct O1Sample {
 }
 
 #[test]
-#[ignore = "requires P2 approval and A2_SERVER_TEST_DATABASE, A2_SERVER_TEST_RELEASE, A2_SERVER_TEST_SERVER_BINARY and A2_O1_WRITER_BINARY"]
+#[ignore = "requires P2 approval and A2_SERVER_TEST_DATABASE, A2_SERVER_TEST_RELEASE, A2_SERVER_TEST_SERVER_BINARY, A2_SERVER_TEST_GATEWAY_BINARY and A2_O1_WRITER_BINARY"]
 fn polling_paths_preserve_digest_at_one_and_sixteen_controllers() {
     let database_url = std::env::var("A2_SERVER_TEST_DATABASE").expect("set A2_SERVER_TEST_DATABASE");
     let release_path = PathBuf::from(std::env::var_os("A2_SERVER_TEST_RELEASE").expect("set A2_SERVER_TEST_RELEASE"));
     let server_binary = PathBuf::from(std::env::var_os("A2_SERVER_TEST_SERVER_BINARY").expect("set A2_SERVER_TEST_SERVER_BINARY"));
-    let gateway_binary = PathBuf::from(env!("CARGO_BIN_EXE_a2-gateway"));
+    let gateway_binary = std::env::var_os("A2_SERVER_TEST_GATEWAY_BINARY")
+        .map(PathBuf::from)
+        .unwrap_or_else(|| PathBuf::from(env!("CARGO_BIN_EXE_a2-gateway")));
     let writer_binary = PathBuf::from(std::env::var_os("A2_O1_WRITER_BINARY").expect("set A2_O1_WRITER_BINARY"));
     let clock_ticks_per_second = Process::new("getconf").arg("CLK_TCK").output().unwrap();
     assert!(clock_ticks_per_second.status.success());
