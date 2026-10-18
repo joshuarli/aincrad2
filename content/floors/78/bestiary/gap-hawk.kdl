@@ -83,7 +83,7 @@ text {
     term "cue" "gap-hawk-brightness-opening-in-the-bank" "a brightness opening in the bank above a man's head"
     term "cue" "gap-hawk-shadow-in-the-gap" "a shadow in the brightness, growing"
     term "ability" "gap-hawk-stoop-through-the-gap" "stoop through the gap"
-    term "ability" "gap-hawk-second-stoop" "second stoop"
+    term "ability" "gap-hawk-second-stoop" "shallow stoop"
     term "equipment" "gap-hawk-talons" "talons"
     term "species" "gap-hawk" "gap hawk" plural="gap hawks"
 }

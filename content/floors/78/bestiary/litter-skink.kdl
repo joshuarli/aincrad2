@@ -80,7 +80,7 @@ battle {
 text {
     term "cue" "litter-skink-litter-shivering-like-a-pot" "the litter under the crown shivering like a pot about to boil"
     term "ability" "litter-skink-carpet-roll" "carpet roll"
-    term "ability" "litter-skink-tail-drop" "tail drop"
+    term "ability" "litter-skink-tail-drop" "skink drop"
     term "equipment" "litter-skink-body" "body"
     term "species" "litter-skink" "litter skink" plural="litter skinks"
 }

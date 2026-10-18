@@ -80,7 +80,7 @@ battle {
 text {
     term "cue" "fog-gecko-flat-wet-clack" "a flat wet clack, like a tongue let go from a palate, from one side"
     term "cue" "fog-gecko-mist-moving-on-the-rock-face" "the mist along a rock face moving a breath before it comes"
-    term "ability" "fog-gecko-leg-take" "leg take"
+    term "ability" "fog-gecko-leg-take" "heel catch"
     term "ability" "fog-gecko-wet-clack" "wet clack"
     term "equipment" "fog-gecko-jaws" "jaws"
     term "species" "fog-gecko" "fog gecko" plural="fog geckos"

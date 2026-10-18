@@ -819,7 +819,7 @@
     {
       "card": "move",
       "id": "crown-goat-crown-shake",
-      "name": "crown shake",
+      "name": "crown rocking",
       "known_as": null,
       "user": "natural",
       "kind": "heavy",
@@ -876,7 +876,7 @@
     {
       "card": "move",
       "id": "crown-goat-resin-drip",
-      "name": "resin drip",
+      "name": "tuft drip",
       "known_as": null,
       "user": "natural",
       "kind": "skill",
@@ -920,7 +920,7 @@
     {
       "card": "move",
       "id": "fog-gecko-leg-take",
-      "name": "leg take",
+      "name": "heel catch",
       "known_as": null,
       "user": "natural",
       "kind": "heavy",
@@ -1058,7 +1058,7 @@
     {
       "card": "move",
       "id": "litter-skink-tail-drop",
-      "name": "tail drop",
+      "name": "skink drop",
       "known_as": null,
       "user": "natural",
       "kind": "heavy",
@@ -1347,7 +1347,7 @@
     {
       "card": "move",
       "id": "gap-hawk-second-stoop",
-      "name": "second stoop",
+      "name": "shallow stoop",
       "known_as": null,
       "user": "natural",
       "kind": "skill",
@@ -1441,7 +1441,7 @@
     {
       "card": "move",
       "id": "stair-boomer-standing-kick",
-      "name": "standing kick",
+      "name": "roost kick",
       "known_as": null,
       "user": "natural",
       "kind": "skill",
@@ -1723,7 +1723,7 @@
     {
       "card": "move",
       "id": "basin-gecko-wall-take",
-      "name": "wall take",
+      "name": "slat take",
       "known_as": null,
       "user": "natural",
       "kind": "heavy",
@@ -1817,7 +1817,7 @@
     {
       "card": "move",
       "id": "basin-gecko-wall-run",
-      "name": "wall run",
+      "name": "slat run",
       "known_as": null,
       "user": "natural",
       "kind": "skill",
@@ -1911,7 +1911,7 @@
     {
       "card": "move",
       "id": "basin-gecko-slow-snap",
-      "name": "slow snap",
+      "name": "floor snap",
       "known_as": null,
       "user": "natural",
       "kind": "skill",
@@ -2051,7 +2051,7 @@
     {
       "card": "move",
       "id": "basin-gecko-pad-slap",
-      "name": "pad slap",
+      "name": "pad press",
       "known_as": null,
       "user": "natural",
       "kind": "skill",

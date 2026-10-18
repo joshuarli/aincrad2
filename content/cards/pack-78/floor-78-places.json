@@ -38,7 +38,9 @@
         }
       ],
       "encounters_per_hour": 2,
-      "chests": [],
+      "chests": [
+        "foot-basin-sweating-bay-box"
+      ],
       "holds": "The way on is the stair behind the one bay that sweats in separate beads, where the cold of its well sweats the stone."
     },
     {
@@ -78,7 +80,9 @@
         }
       ],
       "encounters_per_hour": 2,
-      "chests": [],
+      "chests": [
+        "middle-basin-feather-box"
+      ],
       "holds": "The way on is the flight at whose foot the long feather lies, which the bird on the landing above has shed."
     },
     {
@@ -118,7 +122,9 @@
         }
       ],
       "encounters_per_hour": 2,
-      "chests": [],
+      "chests": [
+        "feather-landing-wet-flight-box"
+      ],
       "holds": "The way on is the flight to the Crown Basin that is wet down its middle, where the mist from the shutters above beads and runs down the treads."
     },
     {
@@ -482,7 +488,7 @@
     {
       "card": "dwelling",
       "id": "rahtala-basket-loft",
-      "name": "Basket Loft",
+      "name": "Basket-Row Loft",
       "floor": 78,
       "zone": "rahtala",
       "rung": "let-room",

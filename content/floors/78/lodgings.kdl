@@ -15,7 +15,7 @@ dwelling "Parapet Cell" {
     drawback "The household above spreads its tears on the roof floor at first light and the lodger hears the cloth drawn out over his head."
 }
 
-dwelling "Basket Loft" {
+dwelling "Basket-Row Loft" {
     location "Rahtala"
     rung "let-room"
     rent-weekly 316000

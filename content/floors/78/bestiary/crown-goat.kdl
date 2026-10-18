@@ -84,8 +84,8 @@ battle {
 text {
     term "cue" "crown-goat-crown-moving-in-still-air" "a crown moving in still air"
     term "cue" "crown-goat-patter-on-the-leaves-with-no-rain" "a patter on the leaves like rain on cloth, from a sky with none"
-    term "ability" "crown-goat-crown-shake" "crown shake"
-    term "ability" "crown-goat-resin-drip" "resin drip"
+    term "ability" "crown-goat-crown-shake" "crown rocking"
+    term "ability" "crown-goat-resin-drip" "tuft drip"
     term "equipment" "crown-goat-horns" "horns"
     term "species" "crown-goat" "crown goat" plural="crown goats"
 }

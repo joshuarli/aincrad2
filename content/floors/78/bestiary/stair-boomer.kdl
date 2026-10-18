@@ -80,7 +80,7 @@ text {
     term "cue" "stair-boomer-dust-sifting-from-the-vault" "dust sifting from the vault"
     term "cue" "stair-boomer-rings-on-the-water-below" "the water of the basin below shivering in rings"
     term "ability" "stair-boomer-hollow-boom" "hollow boom"
-    term "ability" "stair-boomer-standing-kick" "standing kick"
+    term "ability" "stair-boomer-standing-kick" "roost kick"
     term "equipment" "stair-boomer-feet" "feet"
     term "species" "stair-boomer" "stair boomer" plural="stair boomers"
 }
