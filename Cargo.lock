@@ -131,6 +131,7 @@ dependencies = [
  "a2-release",
  "a2-runtime",
  "a2-server",
+ "a2-sim",
  "async-io",
  "async-net",
  "async-signal",

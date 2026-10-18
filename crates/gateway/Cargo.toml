@@ -25,6 +25,7 @@ smol = "2.0.2"
 [dev-dependencies]
 a2-release = { path = "../release" }
 a2-runtime = { path = "../runtime" }
+a2-sim = { path = "../sim" }
 
 [lints]
 workspace = true
