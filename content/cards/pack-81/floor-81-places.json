@@ -38,7 +38,9 @@
         }
       ],
       "encounters_per_hour": 2,
-      "chests": [],
+      "chests": [
+        "the-low-hall-sixth-mouth-box"
+      ],
       "holds": "The way on is the sixth stair-mouth, in whose corners lie dry brown blades of grass, bleached and bent, where no grass grows."
     },
     {
@@ -78,7 +80,9 @@
         }
       ],
       "encounters_per_hour": 2,
-      "chests": [],
+      "chests": [
+        "the-bridge-gallery-hanging-skin-box"
+      ],
       "holds": "The way on is the fifth stair-mouth, over which a skin the length of an arm hangs by its toe-caps from a peg in the niche and turns in the draught."
     },
     {
@@ -118,7 +122,9 @@
         }
       ],
       "encounters_per_hour": 2,
-      "chests": [],
+      "chests": [
+        "the-chimney-stair-warm-flight-box"
+      ],
       "holds": "The way on is the warm flight drifted with grey scale-dust, which comes out on the Landing; the wet flight ends at a ledge over the drop."
     },
     {
@@ -384,8 +390,8 @@
     },
     {
       "card": "field-tool",
-      "id": "hair-rope-throw-net",
-      "name": "Hair-Rope Throw Net",
+      "id": "plaited-hair-throw-net",
+      "name": "Plaited Hair Throw Net",
       "floor": 81,
       "rarity": "common",
       "kind": "net",

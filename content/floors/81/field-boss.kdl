@@ -5,7 +5,7 @@ world {
     pattern "The Glide" {
     }
 
-    pattern "On the Ledge" {
+    pattern "On the Shelf" {
     }
 
     pattern "The Grounded Wing" {
@@ -21,7 +21,7 @@ world {
         raid-min-level 90
         raid-min-size 1
         phase 1 below-hp=1000 pattern="The Glide" hp=2598
-        phase 2 below-hp=450 pattern="On the Ledge" hp=2126
+        phase 2 below-hp=450 pattern="On the Shelf" hp=2126
     }
 }
 
@@ -65,7 +65,7 @@ battle {
     }
 
     // On the shelf the gull walks up to a fighter and brings its great beak down on him like a hammer.
-    ability "heavy-gull-hammering-beak" tags="melee heavy blunt natural on-the-ledge" {
+    ability "heavy-gull-hammering-beak" tags="melee heavy blunt natural on-the-shelf" {
         intent "damage" "single"
         phases startup=26 resolve=3 recovery=38
         cost stamina=16
@@ -82,7 +82,7 @@ battle {
     }
 
     // A short peck of the great beak in passing, struck from the same drawn-back head.
-    ability "heavy-gull-ledge-peck" tags="melee skill pointed natural on-the-ledge" {
+    ability "heavy-gull-ledge-peck" tags="melee skill pointed natural on-the-shelf" {
         intent "damage" "single"
         phases startup=10 resolve=2 recovery=20
         cost stamina=9
@@ -181,7 +181,7 @@ battle {
         phase below=1000 doctrine="the-heavy-gull-phase-1"
         phase below=450 doctrine="the-heavy-gull-phase-2" adds=2
         pattern "The Glide" tag="the-glide"
-        pattern "On the Ledge" tag="on-the-ledge"
+        pattern "On the Shelf" tag="on-the-shelf"
         pattern "The Grounded Wing" tag="the-grounded-wing"
         drop part="left-wing" item="Heavy Gull's Flight Feather"
     }

@@ -13,6 +13,7 @@ recipe "down-wad-dressing" {
     minutes 45
     fuel "fibre" 8
     fuel "hide" 2
+    in-book "Cress and Oil"
 }
 
 recipe "cress-broth-draught" {
@@ -24,6 +25,7 @@ recipe "cress-broth-draught" {
     minutes 80
     ingredient-of "greens" 2
     fuel "bone" 2
+    in-book "Cress and Oil"
 }
 
 recipe "sorrel-steep-antidote" {
@@ -36,6 +38,7 @@ recipe "sorrel-steep-antidote" {
     ingredient-of "greens" 1
     ingredient-of "spice" 1
     fuel "bone" 1
+    in-book "Cress and Oil"
 }
 
 recipe "fulmar-oil-rub" {
@@ -47,6 +50,7 @@ recipe "fulmar-oil-rub" {
     minutes 70
     ingredient-of "red-meat" 1
     fuel "bone" 1
+    in-book "Cress and Oil"
 }
 
 recipe "smouldering-turf-pot" {
@@ -58,15 +62,90 @@ recipe "smouldering-turf-pot" {
     minutes 40
     fuel "fibre" 5
     part "pot" 1
+    in-book "Cress and Oil"
 }
 
-recipe "hair-rope-throw-net" {
+recipe "plaited-hair-throw-net" {
     craft "tailoring"
     station "loom"
     tier "common"
-    makes "Hair-Rope Throw Net" qty=1
+    makes "Plaited Hair Throw Net" qty=1
     difficulty 420
     minutes 60
     fuel "fibre" 10
+    in-book "Down and Neck-Skin"
+}
+
+recipe "make-fowlers-gaff" {
+    craft "carpentry"
+    station "bench"
+    tier "common"
+    makes "Fowler's Gaff" qty=1
+    difficulty 460
+    minutes 110
+    fuel "wood" 649
+    fuel "hide" 107
+    part "haft" 1
+    part "grip" 1
+    in-book "Spar and Gaff"
+}
+
+recipe "make-sheep-bone-lance" {
+    craft "carpentry"
+    station "bench"
+    tier "common"
+    makes "Sheep-Bone Lance" qty=1
+    difficulty 460
+    minutes 110
+    fuel "wood" 649
+    fuel "hide" 107
+    part "haft" 1
+    part "grip" 1
+    in-book "Spar and Gaff"
+}
+
+recipe "make-down-faced-sleeves" {
+    craft "tailoring"
+    station "curing-rack"
+    tier "common"
+    makes "Down-Faced Sleeves" qty=1
+    difficulty 460
+    minutes 110
+    fuel "fibre" 740
+    fuel "hide" 120
+    part "fittings" 1
+    in-book "Down and Neck-Skin"
+}
+
+recipe "make-neck-skin-boots" {
+    craft "tailoring"
+    station "curing-rack"
+    tier "common"
+    makes "Neck-Skin Boots" qty=1
+    difficulty 460
+    minutes 110
+    fuel "fibre" 740
+    fuel "hide" 120
+    part "fittings" 1
+    in-book "Down and Neck-Skin"
+}
+
+pages "Cress and Oil" {
+    teaches "down-wad-dressing"
+    teaches "cress-broth-draught"
+    teaches "sorrel-steep-antidote"
+    teaches "fulmar-oil-rub"
+    teaches "smouldering-turf-pot"
+}
+
+pages "Down and Neck-Skin" {
+    teaches "plaited-hair-throw-net"
+    teaches "make-down-faced-sleeves"
+    teaches "make-neck-skin-boots"
+}
+
+pages "Spar and Gaff" {
+    teaches "make-fowlers-gaff"
+    teaches "make-sheep-bone-lance"
 }
 

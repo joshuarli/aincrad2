@@ -1,0 +1,204 @@
+pack "world"
+
+item "Cut Midge Bait" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 4980
+    sell-price 1245
+}
+
+ingredient "Cut Midge Bait" {
+    group "bait"
+    from how="shop" id="ropehead-general"
+}
+
+item "Tarn Shrimp Bait" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 4980
+    sell-price 1245
+}
+
+ingredient "Tarn Shrimp Bait" {
+    group "bait"
+    from how="shop" id="ropehead-general"
+}
+
+item "Hot Stone Bannock" {
+    rarity "common"
+    kind "food"
+    buy-price 65800
+    sell-price 16450
+}
+
+dish "Hot Stone Bannock" {
+    savour "grain"
+    price 65800
+}
+
+item "Mutton and Chive" {
+    rarity "common"
+    kind "food"
+    buy-price 68800
+    sell-price 17200
+}
+
+dish "Mutton and Chive" {
+    savour "red-meat"
+    price 68800
+}
+
+item "Tarn-Boiled Eggs" {
+    rarity "common"
+    kind "food"
+    buy-price 64300
+    sell-price 16075
+}
+
+dish "Tarn-Boiled Eggs" {
+    savour "red-meat"
+    price 64300
+}
+
+item "Fulmar and Sorrel" {
+    rarity "common"
+    kind "food"
+    buy-price 67100
+    sell-price 16775
+}
+
+dish "Fulmar and Sorrel" {
+    savour "red-meat"
+    price 67100
+}
+
+item "Salted Gannet and Meal" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 220400
+    sell-price 55100
+}
+
+dish "Salted Gannet and Meal" {
+    savour "red-meat"
+    price 220400
+    keeps #true
+}
+
+item "Puffin in Its Fat" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 216400
+    sell-price 54100
+}
+
+dish "Puffin in Its Fat" {
+    savour "red-meat"
+    price 216400
+}
+
+recipe "hot-stone-bannock" {
+    craft "cooking"
+    station "campfire"
+    tier "common"
+    makes "Hot Stone Bannock" qty=1
+    difficulty 466
+    minutes 40
+    ingredient "Flour" 3
+    ingredient "Salt" 1
+    servings 3
+    in-book "The Ring Bench Slate"
+}
+
+recipe "mutton-and-chive" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Mutton and Chive" qty=1
+    difficulty 470
+    minutes 90
+    ingredient "Venison" 2
+    ingredient "Wall Chive" 2
+    ingredient "Salt" 1
+    servings 3
+    in-book "The Ring Bench Slate"
+}
+
+recipe "tarn-boiled-eggs" {
+    craft "cooking"
+    station "campfire"
+    tier "common"
+    makes "Tarn-Boiled Eggs" qty=1
+    difficulty 462
+    minutes 30
+    ingredient "Eggs" 3
+    ingredient "Salt" 1
+    servings 3
+    in-book "The Ring Bench Slate"
+}
+
+recipe "fulmar-and-sorrel" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Fulmar and Sorrel" qty=1
+    difficulty 470
+    minutes 80
+    ingredient "Game Bird" 2
+    ingredient "Turf Sorrel" 1
+    ingredient "Salt" 1
+    servings 3
+    in-book "The Ring Bench Slate"
+}
+
+recipe "salted-gannet-and-meal" {
+    craft "cooking"
+    station "kitchen"
+    tier "uncommon"
+    makes "Salted Gannet and Meal" qty=1
+    difficulty 655
+    minutes 100
+    ingredient "Game Bird" 2
+    ingredient "Flour" 1
+    ingredient "Salt" 2
+    servings 3
+    in-book "The Ring Bench Slate"
+}
+
+recipe "puffin-in-its-fat" {
+    craft "cooking"
+    station "kitchen"
+    tier "uncommon"
+    makes "Puffin in Its Fat" qty=1
+    difficulty 650
+    minutes 70
+    ingredient "Game Bird" 3
+    ingredient "Salt" 1
+    servings 4
+    in-book "The Ring Bench Slate"
+}
+
+recipe "fulmar-broth" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Fulmar Broth" qty=1
+    difficulty 466
+    minutes 60
+    ingredient "Game Bird" 2
+    ingredient "Wall Chive" 1
+    ingredient "Salt" 1
+    servings 3
+    in-book "The Ring Bench Slate"
+}
+
+recipe "sour-sorrel-water" {
+    craft "mixing"
+    station "kitchen"
+    tier "common"
+    makes "Sour Sorrel Water" qty=1
+    difficulty 440
+    minutes 20
+    ingredient "Turf Sorrel" 3
+    in-book "Cress and Oil"
+}

@@ -1,5 +1,5 @@
 // Imported from content cards.
-// Turf Puffin. A pied, heavy-billed bird, black above and white below, with a deep bill banded red and grey and orange feet, whose holes have undercut the lower Turf until it rings hollow. They come up out of the ground round a party's feet, several at once.
+// Turf Puffin. A pied, heavy-billed bird, black above and white below, with a deep bill banded red and grey, and orange feet, whose holes have undercut the lower Turf until it rings hollow. They come up out of the ground round a party's feet, several at once.
 
 world {
     monster "Turf Puffin" {

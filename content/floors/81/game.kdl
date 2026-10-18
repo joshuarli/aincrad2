@@ -1,0 +1,21 @@
+pack "world"
+
+game "Island Sheep" {
+    location "The Turf"
+    meat "Venison"
+    stock 8
+    regrow 2
+    wariness 300
+    hide 3
+    bone 2
+}
+
+game "Wall Dove" {
+    location "The Turf"
+    meat "Game Bird"
+    stock 9
+    regrow 2
+    wariness 220
+    season "autumn"
+    season "winter"
+}

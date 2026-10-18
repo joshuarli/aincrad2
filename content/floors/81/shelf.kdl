@@ -60,14 +60,14 @@ world {
         kind "smoke-pot"
     }
 
-    item "Hair-Rope Throw Net" {
+    item "Plaited Hair Throw Net" {
         rarity "common"
         kind "consumable"
         buy-price 132500
         sell-price 33125
     }
 
-    remedy "Hair-Rope Throw Net" {
+    remedy "Plaited Hair Throw Net" {
         kind "net"
     }
 
@@ -79,5 +79,5 @@ battle {
     item "sorrel-steep-antidote" ability="drink-antidote" mirrors-item="Sorrel Steep Antidote"
     item "fulmar-oil-rub" ability="drink-tonic" mirrors-item="Fulmar Oil Rub"
     item "smouldering-turf-pot" ability="throw-smoke" mirrors-item="Smouldering Turf Pot"
-    item "hair-rope-throw-net" ability="throw-net" mirrors-item="Hair-Rope Throw Net"
+    item "plaited-hair-throw-net" ability="throw-net" mirrors-item="Plaited Hair Throw Net"
 }

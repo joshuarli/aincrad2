@@ -2046,3 +2046,17 @@ Brink Chub	fish	76	safe-raw				Safe raw; no species-specific raw hazard beyond t
 Brink Sucker	fish	76	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
 The Cord Eel	fish	76	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
 The Climbing Chub	fish	76	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Turf Sorrel	greens	81	safe-raw				Safe raw; analogue: sorrel
+Ledge Cress	greens	81	safe-raw				Safe raw; analogue: cress
+Wall Chive	spice	81	safe-raw				Safe raw; analogue: chives
+Wall Squill	spice	81	poisonous-raw	violent-sickness		none	The chive's double: the flat strap-leaf that grows among the Wall Chive with no onion smell, and its bulb is poison raw or cooked.
+Cut Midge Bait	bait	81	safe-raw				Safe raw; analogue: midge larvae
+Tarn Shrimp Bait	bait	81	safe-raw				Safe raw; analogue: freshwater shrimp
+Ribbon Dace	fish	81	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Ribbon Stickleback	fish	81	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Dew Char	fish	81	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Dew Perch	fish	81	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Foot Minnow	fish	81	dangerous-unless-prepared	food-poisoned	350	soak	The pools are fed by the Wall's droppings and the fish take their taste and what they carry, and are soaked a night in clean water.
+Foot Flounder	fish	81	dangerous-unless-prepared	food-poisoned	350	soak	The pools are fed by the Wall's droppings and the fish take their taste and what they carry, and are soaked a night in clean water.
+The Salt Dace	fish	81	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+The Long Char	fish	81	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)

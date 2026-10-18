@@ -148,6 +148,645 @@ world {
         buy-price 0
         sell-price 0
     }
+
+    key "Ledge Fulmar's Oil Gland" {
+        from how="drop" id="Ledge Fulmar"
+        harvest part="body" state="broken"
+        chance 300
+    }
+
+    key "Turf Puffin's Bill Sheath" {
+        from how="drop" id="Turf Puffin"
+        harvest part="head" state="broken"
+        chance 300
+    }
+
+    key "Stack Gannet's Neck Skin" {
+        from how="drop" id="Stack Gannet"
+        harvest part="head" state="broken"
+        chance 300
+    }
+
+    key "Stack Skua's Pinion" {
+        from how="drop" id="Stack Skua"
+        harvest part="left-wing" state="broken"
+        chance 300
+    }
+
+    key "Wall Guillemot's Wing-Bone" {
+        from how="drop" id="Wall Guillemot"
+        harvest part="left-wing" state="broken"
+        chance 300
+    }
+
+    key "Heavy Gull's Flight Feather" {
+        from how="boss-part" id="The Heavy Gull"
+        harvest part="left-wing" state="broken"
+        chance 1000
+    }
+
+    key "Old Fulmar's Bill Tube" {
+        from how="boss-part" id="The Old Fulmar"
+        harvest part="head" state="broken"
+        chance 1000
+    }
+
+    item "Salt Dace's Scale" {
+        rarity "epic"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Salt Dace's Scale" {
+        from how="fish" id="The Ribbon Cut"
+        chance 1000
+    }
+
+    item "Long Char's Fin" {
+        rarity "epic"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Long Char's Fin" {
+        from how="fish" id="The Tarn"
+        chance 1000
+    }
+
+    item "Bleached Grass Blade" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Bleached Grass Blade" {
+        from how="chest" id="the-low-hall-sixth-mouth-box"
+        chance 1000
+    }
+
+    item "Skin Toe-Cap" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Skin Toe-Cap" {
+        from how="chest" id="the-bridge-gallery-hanging-skin-box"
+        chance 1000
+    }
+
+    item "Sloughed Scale Plate" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Sloughed Scale Plate" {
+        from how="chest" id="the-chimney-stair-warm-flight-box"
+        chance 1000
+    }
+
+    item "Sloughed Skin Strip" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Sloughed Skin Strip" {
+        from how="quest" id="strips-for-the-whipping"
+        chance 1000
+    }
+
+    recipe "shape-bristlecone-haft" {
+        craft "carpentry"
+        station "bench"
+        tier "uncommon"
+        makes-part "haft" qty=1
+        difficulty 640
+        minutes 160
+        fuel "wood" 189
+        part "fittings" 1
+        in-book "Spar and Gaff"
+    }
+
+    recipe "fit-gaff-fittings" {
+        craft "smithing"
+        station "forge"
+        tier "uncommon"
+        makes-part "fittings" qty=1
+        difficulty 640
+        minutes 60
+        fuel "metal" 283
+        in-book "Hook and Steel"
+    }
+
+    recipe "make-spar-pole" {
+        craft "carpentry"
+        station "bench"
+        tier "common"
+        makes "Spar Pole" qty=1
+        difficulty 460
+        minutes 110
+        fuel "wood" 649
+        fuel "hide" 107
+        part "haft" 1
+        part "grip" 1
+        in-book "Spar and Gaff"
+    }
+
+    recipe "make-fowlers-knife" {
+        craft "carpentry"
+        station "bench"
+        tier "common"
+        makes "Fowler's Knife" qty=1
+        difficulty 460
+        minutes 110
+        fuel "bone" 640
+        fuel "fibre" 107
+        part "grip" 1
+        in-book "Spar and Gaff"
+    }
+
+    recipe "make-sinew-sling" {
+        craft "carpentry"
+        station "bench"
+        tier "uncommon"
+        makes "Sinew Sling" qty=1
+        difficulty 640
+        minutes 160
+        fuel "fibre" 614
+        fuel "bone" 214
+        part "fittings" 1
+        in-book "Spar and Gaff"
+    }
+
+    recipe "make-ledge-peg-maul" {
+        craft "smithing"
+        station "forge"
+        tier "uncommon"
+        makes "Ledge Peg Maul" qty=1
+        difficulty 640
+        minutes 160
+        fuel "metal" 760
+        fuel "bone" 214
+        part "grip" 1
+        in-book "Hook and Steel"
+    }
+
+    recipe "make-lip-billhook" {
+        craft "smithing"
+        station "forge"
+        tier "uncommon"
+        makes "Lip Billhook" qty=1
+        difficulty 640
+        minutes 160
+        fuel "metal" 760
+        fuel "bone" 214
+        part "grip" 1
+        in-book "Hook and Steel"
+    }
+
+    recipe "make-down-quilted-coat" {
+        craft "tailoring"
+        station "curing-rack"
+        tier "common"
+        makes "Down-Quilted Coat" qty=1
+        difficulty 460
+        minutes 110
+        fuel "fibre" 740
+        fuel "hide" 120
+        part "fittings" 1
+        in-book "Down and Neck-Skin"
+    }
+
+    recipe "make-gannet-skin-cap" {
+        craft "tailoring"
+        station "loom"
+        tier "common"
+        makes "Gannet-Skin Cap" qty=1
+        difficulty 460
+        minutes 110
+        fuel "fibre" 440
+        fuel "hide" 120
+        in-book "Down and Neck-Skin"
+    }
+
+    recipe "make-neck-skin-cuffs" {
+        craft "tailoring"
+        station "loom"
+        tier "uncommon"
+        makes "Neck-Skin Cuffs" qty=1
+        difficulty 640
+        minutes 160
+        fuel "hide" 700
+        fuel "fibre" 260
+        part "fittings" 1
+        in-book "Down and Neck-Skin"
+    }
+
+    recipe "make-rope-round" {
+        craft "tailoring"
+        station "loom"
+        tier "uncommon"
+        makes "Rope Round" qty=1
+        difficulty 640
+        minutes 160
+        fuel "fibre" 700
+        fuel "bone" 260
+        part "fittings" 1
+        in-book "Down and Neck-Skin"
+    }
+
+    item "Bristlecone Trestle" {
+        rarity "uncommon"
+        kind "furnishing"
+        buy-price 0
+        sell-price 0
+    }
+
+    furnishing "Bristlecone Trestle" {
+        kind "table"
+        comfort 2
+    }
+
+    recipe "make-bristlecone-trestle" {
+        craft "carpentry"
+        station "bench"
+        tier "uncommon"
+        makes "Bristlecone Trestle" qty=1
+        difficulty 640
+        minutes 160
+        fuel "wood" 823
+        fuel "fibre" 118
+        part "fittings" 1
+        in-book "Spar and Gaff"
+    }
+
+    item "Pith-Wick Lamp" {
+        rarity "uncommon"
+        kind "furnishing"
+        buy-price 0
+        sell-price 0
+    }
+
+    furnishing "Pith-Wick Lamp" {
+        kind "lamp"
+        comfort 1
+    }
+
+    recipe "make-pith-wick-lamp" {
+        craft "smithing"
+        station "forge"
+        tier "uncommon"
+        makes "Pith-Wick Lamp" qty=1
+        difficulty 640
+        minutes 160
+        fuel "metal" 823
+        fuel "bone" 118
+        part "fittings" 1
+        in-book "Hook and Steel"
+    }
+
+    item "Hair-Cord Rod" {
+        rarity "uncommon"
+        kind "tool"
+        buy-price 0
+        sell-price 0
+    }
+
+    tool "Hair-Cord Rod" {
+        kind "rod"
+        grade-shift 0
+    }
+
+    recipe "make-hair-cord-rod" {
+        craft "carpentry"
+        station "bench"
+        tier "uncommon"
+        makes "Hair-Cord Rod" qty=1
+        difficulty 640
+        minutes 160
+        fuel "wood" 614
+        fuel "fibre" 142
+        part "fittings" 1
+        in-book "Spar and Gaff"
+    }
+
+    item "Gland-Fed Lamp" {
+        rarity "rare"
+        kind "furnishing"
+        buy-price 0
+        sell-price 0
+    }
+
+    furnishing "Gland-Fed Lamp" {
+        kind "lamp"
+        comfort 2
+    }
+
+    recipe "make-gland-fed-lamp" {
+        craft "smithing"
+        station "forge"
+        tier "rare"
+        makes "Gland-Fed Lamp" qty=1
+        difficulty 840
+        minutes 270
+        fuel "metal" 972
+        fuel "bone" 162
+        part "fittings" 1
+        key "Ledge Fulmar's Oil Gland" 1
+        in-book "Gland and Sheath"
+    }
+
+    item "Bill-Sheath Dirk" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "knife"
+        attack 110
+        per-plus 4
+        max-plus 26
+        durability 360
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-bill-sheath-dirk" {
+        craft "smithing"
+        station "forge"
+        tier "rare"
+        makes "Bill-Sheath Dirk" qty=1
+        difficulty 840
+        minutes 270
+        fuel "metal" 919
+        fuel "bone" 215
+        part "grip" 1
+        key "Turf Puffin's Bill Sheath" 1
+        in-book "Gland and Sheath"
+    }
+
+    item "Neck-Skin Jerkin" {
+        rarity "rare"
+        kind "armor"
+        armor-slot "torso"
+        defense 34
+        durability 440
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-neck-skin-jerkin" {
+        craft "tailoring"
+        station "curing-rack"
+        tier "rare"
+        makes "Neck-Skin Jerkin" qty=1
+        difficulty 840
+        minutes 270
+        fuel "fibre" 1411
+        fuel "hide" 353
+        part "fittings" 1
+        key "Stack Gannet's Neck Skin" 1
+        in-book "Skin and Pinion"
+    }
+
+    item "Skua-Pinion Cap" {
+        rarity "rare"
+        kind "armor"
+        armor-slot "head"
+        defense 30
+        durability 400
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-skua-pinion-cap" {
+        craft "tailoring"
+        station "loom"
+        tier "rare"
+        makes "Skua-Pinion Cap" qty=1
+        difficulty 840
+        minutes 270
+        fuel "fibre" 1411
+        fuel "hide" 353
+        part "fittings" 1
+        key "Stack Skua's Pinion" 1
+        in-book "Skin and Pinion"
+    }
+
+    item "Salt-Scale Round" {
+        rarity "rare"
+        kind "armor"
+        armor-slot "shield"
+        defense 30
+        durability 400
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-salt-scale-round" {
+        craft "tailoring"
+        station "loom"
+        tier "rare"
+        makes "Salt-Scale Round" qty=1
+        difficulty 840
+        minutes 270
+        fuel "hide" 1411
+        fuel "fibre" 353
+        part "fittings" 1
+        key "Salt Dace's Scale" 1
+        in-book "Skin and Pinion"
+    }
+
+    item "Grass-Blade Rug" {
+        rarity "rare"
+        kind "furnishing"
+        buy-price 0
+        sell-price 0
+    }
+
+    furnishing "Grass-Blade Rug" {
+        kind "rug"
+        comfort 2
+    }
+
+    recipe "make-grass-blade-rug" {
+        craft "tailoring"
+        station "loom"
+        tier "rare"
+        makes "Grass-Blade Rug" qty=1
+        difficulty 840
+        minutes 270
+        fuel "fibre" 1411
+        fuel "hide" 353
+        part "fittings" 1
+        key "Bleached Grass Blade" 1
+        in-book "Skin and Pinion"
+    }
+
+    item "Skin-Toe Curtains" {
+        rarity "rare"
+        kind "furnishing"
+        buy-price 0
+        sell-price 0
+    }
+
+    furnishing "Skin-Toe Curtains" {
+        kind "curtains"
+        comfort 2
+    }
+
+    recipe "make-skin-toe-curtains" {
+        craft "tailoring"
+        station "loom"
+        tier "rare"
+        makes "Skin-Toe Curtains" qty=1
+        difficulty 840
+        minutes 270
+        fuel "hide" 1411
+        fuel "fibre" 353
+        part "fittings" 1
+        key "Skin Toe-Cap" 1
+        in-book "Skin and Pinion"
+    }
+
+    item "Wing-Bone Gaff" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "halberd"
+        attack 110
+        per-plus 4
+        max-plus 26
+        durability 360
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-wing-bone-gaff" {
+        craft "carpentry"
+        station "bench"
+        tier "rare"
+        makes "Wing-Bone Gaff" qty=1
+        difficulty 840
+        minutes 270
+        fuel "wood" 919
+        fuel "bone" 215
+        part "haft" 1
+        part "grip" 1
+        key "Wall Guillemot's Wing-Bone" 1
+        in-book "Gaff and Quill"
+    }
+
+    item "Flight-Feather Bow" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "bow"
+        attack 110
+        per-plus 4
+        max-plus 26
+        durability 360
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-flight-feather-bow" {
+        craft "carpentry"
+        station "bench"
+        tier "rare"
+        makes "Flight-Feather Bow" qty=1
+        difficulty 840
+        minutes 270
+        fuel "wood" 919
+        fuel "bone" 215
+        part "fittings" 1
+        key "Heavy Gull's Flight Feather" 1
+        in-book "Gaff and Quill"
+    }
+
+    item "Scale-Float Rod" {
+        rarity "rare"
+        kind "tool"
+        buy-price 0
+        sell-price 0
+    }
+
+    tool "Scale-Float Rod" {
+        kind "rod"
+        grade-shift 2
+        opens "The Salt Dace"
+        opens "The Long Char"
+    }
+
+    recipe "make-scale-float-rod" {
+        craft "carpentry"
+        station "bench"
+        tier "rare"
+        makes "Scale-Float Rod" qty=1
+        difficulty 840
+        minutes 270
+        fuel "wood" 992
+        fuel "fibre" 142
+        part "fittings" 1
+        key "Sloughed Scale Plate" 1
+        in-book "Gaff and Quill"
+    }
+
+    item "Whipped Rope Shelf" {
+        rarity "rare"
+        kind "furnishing"
+        buy-price 0
+        sell-price 0
+    }
+
+    furnishing "Whipped Rope Shelf" {
+        kind "shelf"
+        comfort 2
+    }
+
+    recipe "make-whipped-rope-shelf" {
+        craft "carpentry"
+        station "bench"
+        tier "rare"
+        makes "Whipped Rope Shelf" qty=1
+        difficulty 840
+        minutes 270
+        fuel "wood" 972
+        fuel "fibre" 162
+        part "fittings" 1
+        key "Sloughed Skin Strip" 1
+        in-book "Gaff and Quill"
+    }
+
+    item "Bill-Tube Lance" {
+        rarity "epic"
+        kind "weapon"
+        weapon-type "spear"
+        attack 118
+        per-plus 4
+        max-plus 28
+        durability 380
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-bill-tube-lance" {
+        craft "carpentry"
+        station "bench"
+        tier "epic"
+        makes "Bill-Tube Lance" qty=1
+        difficulty 950
+        minutes 480
+        fuel "wood" 1296
+        fuel "bone" 215
+        part "grip" 1
+        key "Old Fulmar's Bill Tube" 1
+        key "Long Char's Fin" 1
+        in-book "Egg and Tube"
+    }
 }
 
 battle {
@@ -205,6 +844,58 @@ battle {
             protection "blunt" 6
         }
     }
+
+    equipment "bill-sheath-dirk" slot="main-hand" integrity=360 encumbrance=2 tags="able-to-parry" mirrors-item="Bill-Sheath Dirk" {
+        weapon family="knife" power=34 channel="pierce" penetration=220 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=4
+    }
+
+    equipment "wing-bone-gaff" slot="main-hand" integrity=360 encumbrance=8 tags="able-to-parry" mirrors-item="Wing-Bone Gaff" {
+        weapon family="halberd" power=34 channel="slash" penetration=190 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=2
+    }
+
+    equipment "flight-feather-bow" slot="main-hand" integrity=360 encumbrance=6 tags="able-to-parry" mirrors-item="Flight-Feather Bow" {
+        weapon family="bow" power=34 channel="pierce" penetration=260 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=2
+    }
+
+    equipment "bill-tube-lance" slot="main-hand" integrity=380 encumbrance=7 tags="able-to-parry" mirrors-item="Bill-Tube Lance" {
+        weapon family="spear" power=37 channel="pierce" penetration=290 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=4
+    }
+
+    equipment "salt-scale-round" slot="off-hand" integrity=400 encumbrance=5 mirrors-item="Salt-Scale Round" {
+        armor layer=2 {
+            covers "arm" 400
+            covers "torso" 300
+            protection "slash" 8
+            protection "pierce" 7
+            protection "blunt" 8
+            protection "fire" 1
+        }
+    }
+
+    equipment "skua-pinion-cap" slot="head" integrity=400 encumbrance=4 mirrors-item="Skua-Pinion Cap" {
+        armor layer=2 {
+            covers "head" 840
+            protection "slash" 8
+            protection "pierce" 7
+            protection "blunt" 8
+            protection "fire" 1
+        }
+    }
+
+    equipment "neck-skin-jerkin" slot="torso" integrity=440 encumbrance=8 mirrors-item="Neck-Skin Jerkin" {
+        armor layer=1 {
+            covers "torso" 574
+            covers "arm" 328
+            protection "slash" 9
+            protection "pierce" 8
+            protection "blunt" 10
+            protection "fire" 1
+        }
+    }
 }
 
 text {
@@ -217,4 +908,11 @@ text {
     term "equipment" "gannet-skin-cap" "Gannet-Skin Cap"
     term "equipment" "neck-skin-cuffs" "Neck-Skin Cuffs"
     term "equipment" "rope-round" "Rope Round"
+    term "equipment" "bill-sheath-dirk" "Bill-Sheath Dirk"
+    term "equipment" "wing-bone-gaff" "Wing-Bone Gaff"
+    term "equipment" "flight-feather-bow" "Flight-Feather Bow"
+    term "equipment" "bill-tube-lance" "Bill-Tube Lance"
+    term "equipment" "salt-scale-round" "Salt-Scale Round"
+    term "equipment" "skua-pinion-cap" "Skua-Pinion Cap"
+    term "equipment" "neck-skin-jerkin" "Neck-Skin Jerkin"
 }

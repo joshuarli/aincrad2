@@ -9,7 +9,7 @@ shelf "ropehead-apothecary" {
     stock "Sorrel Steep Antidote" price=176500
     stock "Fulmar Oil Rub" price=150500
     stock "Smouldering Turf Pot" price=121500
-    stock "Hair-Rope Throw Net" price=132500
+    stock "Plaited Hair Throw Net" price=132500
 }
 
 shelf "ropehead-armorer" {

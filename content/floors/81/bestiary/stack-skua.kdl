@@ -84,7 +84,7 @@ text {
     term "cue" "stack-skua-shadow-sliding-along-the-wall" "a dark shadow sliding along the face of the wall"
     term "cue" "stack-skua-cry-gone-silent-in-a-patch" "the Cry gone silent in a patch of the wall"
     term "ability" "stack-skua-wall-pass" "wall pass"
-    term "ability" "stack-skua-second-pass" "second pass"
+    term "ability" "stack-skua-second-pass" "far-side pass"
     term "equipment" "stack-skua-wings" "pinions"
     term "species" "stack-skua" "stack skua" plural="stack skuas"
 }

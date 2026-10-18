@@ -1,0 +1,8 @@
+pack "world"
+
+quest "The Rope Shed's Flight-Feather Bow" {
+    location "Ropehead"
+    needs "Heavy Gull's Flight Feather"
+    quantity 1
+    reward "Flight-Feather Bow"
+}

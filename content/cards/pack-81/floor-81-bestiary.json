@@ -171,7 +171,7 @@
         "attack": 0,
         "defense": 0
       },
-      "lore": "A pied, heavy-billed bird, black above and white below, with a deep bill banded red and grey and orange feet, whose holes have undercut the lower Turf until it rings hollow. They come up out of the ground round a party's feet, several at once.",
+      "lore": "A pied, heavy-billed bird, black above and white below, with a deep bill banded red and grey, and orange feet, whose holes have undercut the lower Turf until it rings hollow. They come up out of the ground round a party's feet, several at once.",
       "tell": "A ring of bleached droppings round dark holes and a hollow knock under the heel mean puffins close below. A bite that takes hold pins the fighter, and a leg through a burrow roof is off balance.",
       "verbs": [
         "pecked",
@@ -788,7 +788,7 @@
     {
       "card": "move",
       "id": "stack-skua-second-pass",
-      "name": "second pass",
+      "name": "far-side pass",
       "known_as": null,
       "user": "natural",
       "kind": "skill",
@@ -1705,7 +1705,7 @@
         },
         {
           "below": 450,
-          "pattern": "On the Ledge",
+          "pattern": "On the Shelf",
           "moves": [
             "heavy-gull-hammering-beak",
             "heavy-gull-ledge-peck"

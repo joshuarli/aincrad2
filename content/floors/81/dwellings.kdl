@@ -33,8 +33,9 @@ dwelling "The Bank House" {
     feature "kitchen"
     feature "larder"
     feature "bench"
+    feature "garden"
     furnish-slots 6
-    describe "A double-walled house at the west end of the Row, packed between its walls with turf and old guano, with a kitchen under a turf roof, a larder cut into the foot of the bank where the wind does not reach and a bench along the lee wall."
+    describe "A double-walled house at the west end of the Row, packed between its walls with turf and old guano, with a kitchen under a turf roof, a larder cut into the foot of the bank where the wind does not reach and a bench along the lee wall, and boxes of cut turf and old guano behind the bank for the greens."
     drawback "Every door of the Row faces away from the Wall, and the lodger's door opens on the bank and the draught that comes round the end of it."
 }
 
