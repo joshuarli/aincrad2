@@ -1,0 +1,14 @@
+battle {
+    status "drawn" tags="lure" {
+        duration 60
+        modifier stat="fleet" kind="permille" amount=-400 category="lure"
+        modifier stat="guard" kind="permille" amount=-200 category="lure"
+        modifier stat="evasion" kind="permille" amount=-150 category="lure"
+        bias "compel" "mobility"
+        control immunity=120
+    }
+}
+
+text {
+    term "status" "drawn" "drawn on toward the bait"
+}
