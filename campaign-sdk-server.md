@@ -509,6 +509,8 @@ Integrated behavior checks (a lane pass remains distinct from parent verificatio
 | Historical lifecycle cursors fail explicitly after retention | `lifecycle_history_is_actor_scoped_bounded_and_reports_unavailable_cursors` | Engine lane pass |
 | Admitted activity can outlive its request deadline while the runner stops at its own deadline | Raw completion and runner expiry tests | Parent SDK pass at `458a0a48` |
 | Fresh admission is replayable and preserves seeded construction | Focused sim/runtime admission checks | Engine lane pass; 200-actor three-day PG advance blocked pending profiling |
+| Observation and opportunities describe one committed position | Protocol-45 runner and real PG committed reads | Parent SDK pass; engine PG lane pass |
+| One exporter binary selects each invoking worktree | `one_exporter_binary_reads_and_writes_each_invocation_root` | Parent exporter regression pass |
 | Build-script identity follows the invoking Cargo workspace | `invocation_manifest_directory_selects_source_identity` | Service lane pass; actual build-script entry invoked under two roots |
 
 Append one line per phase with passed commands, failed/parked gates, and remaining deliverables.
@@ -619,6 +621,14 @@ that list. Session 3 and save 78 are unchanged. Parent SDK verification at `24e9
 passed 54 tests (2,878 assertions) and TypeScript checking. Protocol-45 native artifacts,
 live reruns, Harbor rewards and final gates remain pending. Earlier protocol-44 offline
 world/battle archives passed Rust replay; they do not substitute for the final rerun.
+2026-10-18: protocol-45 setup regeneration passed. Parent exporter checks passed four
+Rust tests with one intentionally ignored fixture-refresh test. The SDK lane's final
+offline world and battle tests passed with 36 assertions and Rust archive replay.
+All four offline Harbor oracle tasks reached the verifier but failed final checkpoint
+restoration. Archive inspection found completed fights inserted before earlier
+expedition departures; a minimal simulation regression reproduces the ordering defect.
+The engine fix and matching artifact regeneration are pending. These oracle failures
+do not establish task success or a model result; provider calls remain zero.
 
 ## For the owner afterwards
 
