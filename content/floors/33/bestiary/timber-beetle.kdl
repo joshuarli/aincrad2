@@ -1,0 +1,92 @@
+// Imported from content cards.
+// Timber Beetle. A wood-borer the size of a fist, its wing cases ridged like bark, that lives in felled butt logs and eats the sapwood and leaves a fine red dust. Its bite goes through a haft.
+
+world {
+    monster "Timber Beetle" {
+        level 38
+        col-min 55600
+        col-max 56800
+        drop "Timber Beetle Husk" chance=600 quantity=1
+        drop "Timber Beetle Mandible" chance=230 quantity=1
+    }
+}
+
+battle {
+    cue "timber-beetle-red-dust-under-the-butt"
+    cue "timber-beetle-cases-lifting"
+    cue "timber-beetle-head-lowering"
+
+    // The jaws close on a haft or a plate as they close on sapwood, and go through.
+    ability "timber-beetle-haft-bite" tags="melee heavy pointed natural" {
+        intent "damage" "single"
+        phases startup=24 resolve=3 recovery=40
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=2500 accuracy=1 channel="pierce" {
+            on-hit {
+                effect "apply-status" "armor-cracked" ticks=96
+            }
+        }
+        telegraph at=0 cue="timber-beetle-red-dust-under-the-butt" specificity=1
+        telegraph at=14 cue="timber-beetle-cases-lifting" specificity=3
+        interrupt by="stagger"
+        cooldown 240
+    }
+
+    // The beetle lowers its head and drives its ridged body against a fighter's legs like a log rolling.
+    ability "timber-beetle-case-ram" tags="melee heavy blunt natural" {
+        intent "damage" "single"
+        phases startup=22 resolve=3 recovery=36
+        cost stamina=12
+        selector "enemy"
+        effect "damage" scale=2400 channel="blunt" {
+            on-hit {
+                effect "push" bands=1
+            }
+        }
+        telegraph at=0 cue="timber-beetle-red-dust-under-the-butt" specificity=1
+        telegraph at=10 cue="timber-beetle-head-lowering" specificity=2
+        cooldown 200
+    }
+
+    equipment "timber-beetle-mandibles" slot="jaws" natural=#true {
+        weapon family="mandible-grind" power=5 channel="pierce" penetration=140 hands=0
+        modifier stat="accuracy" kind="flat" amount=-49
+        grants "timber-beetle-haft-bite"
+        grants "timber-beetle-case-ram"
+    }
+
+    equipment "timber-beetle-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 6
+            protection "pierce" 6
+            protection "blunt" 3
+        }
+    }
+
+    // A line of fine red dust under a butt log gives it away. The cases turn an edge and a point and give to a heavy blunt blow, and a case struck off in the fight can be taken home.
+    species "timber-beetle" body="insect" doctrine="mob" bulk=200 tags="insect bruiser" mirrors-monster="Timber Beetle" {
+        attribute "might" 11
+        attribute "agility" 9
+        attribute "endurance" 16
+        attribute "perception" 10
+        attribute "experience" 20
+        attribute "will" 8
+        gauges "blood" "stamina" "shock" "poise"
+        natural "timber-beetle-mandibles"
+        natural "timber-beetle-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "timber-beetle-red-dust-under-the-butt" "a line of fine red dust under a butt log"
+    term "cue" "timber-beetle-cases-lifting" "the ridged wing-cases lifting off the back"
+    term "cue" "timber-beetle-head-lowering" "the head lowering like a driven wedge"
+    term "ability" "timber-beetle-haft-bite" "haft bite"
+    term "ability" "timber-beetle-case-ram" "case ram"
+    term "equipment" "timber-beetle-mandibles" "mandibles"
+    term "species" "timber-beetle" "timber beetle" plural="timber beetles"
+}

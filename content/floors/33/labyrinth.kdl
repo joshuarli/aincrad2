@@ -1,0 +1,73 @@
+pack "world"
+
+// Imported from content cards.
+// The labyrinth of floor 33 as the chain of levels it is climbed by, and what the
+// ground of each of the floor's places is.
+
+labyrinth "Buttress Vaults" {
+    entrance "floor-33-labyrinth-door"
+    level "Buttress Vaults" stair="floor-33-level-1-stair" difficulty=540 barred-by="Great Fern Leech" {
+        describe "A ring of alcoves between the roots of the Stump, each floored with an inch of amber water and hung with pale fern, and every one a dead end but the one the way goes on from; the roots overhead are as thick as a house and drip, and the cold of the rot breathes out of the dry vaults."
+        holds "The way on is the one vault from which a thread of water runs out across the flags, since the stair above is wet and the rest are dry."
+    }
+    level "Borer Galleries" stair="floor-33-level-2-stair" difficulty=580 {
+        describe "The outer wood of the Stump, honeycombed with round tunnels that end in punk and soft beams that crumble under a thumb, with pale sawdust drifted along every floor; the rot is not the stump's own, and a Beam Conk grows on every third beam."
+        holds "The way on is the one passage that is square, since a borer bores round and a stair is cut."
+    }
+    level "The Bell" stair="floor-33-level-3-stair" difficulty=620 {
+        describe "A great hollow where the heart of the Stump rotted, shaped like a bell and as high, with a door on every side of it; along the walls of one stair grey-brown brackets a hand wide stand out in rows, and brown dust lies on its treads and hangs in the air above them."
+        holds "The way on is the door whose stair has brackets of fungus along its walls and brown dust on its treads, since the draught that feeds the brackets and carries the dust comes down that stair alone."
+    }
+}
+
+ground "The Fern Lip" {
+    is "open"
+    is "heights"
+    note "The rim is a ledge of clay with cedar rails at the height of a leaning chest and nothing beyond them but the drop; where a rail is gone a fighter driven back along the ledge goes over, and the wind off the fall wets everything on it."
+}
+
+ground "The Groves" {
+    is "wooded"
+    is "overlooked"
+    note "The trunks stand close and the crowns meet overhead, so that nothing is seen far, and whatever hangs in the fronds sees the whole of the ground below it; the litter is soft and knee-deep and hides the roots."
+}
+
+ground "The Long Ridge" {
+    is "narrow"
+    is "wooded"
+    note "The track is two rows of cedar bolts a pace and a half apart, slick as soap in the wet, with the gully lip a pace from one rail; a fighter pushed off the bolts lands in the litter or goes over the rope."
+}
+
+ground "The Long Gully" {
+    is "loose-footing"
+    is "deep-water"
+    note "The floor of every crossing is clay and scoured stone under running water to the knee, loose and slick, and the stream falls in steps between; a fighter knocked down in a pool is knocked down among whatever lives in it."
+}
+
+ground "The Stump" {
+    is "deep-water"
+    is "dark"
+    note "The buttress roots stand above the Pool as footholds and the Pool is waist-deep amber water over a floor of rot that gives under a boot; the cedars hold the light off, and a fighter who is off a root is in the water."
+}
+
+ground "Old Cuttings" {
+    is "open"
+    is "loose-footing"
+    note "The stumps stand a pace apart with a fern grown out of each, and the clay between them is slick under a skin of litter, with nothing overhead to give cover or to fall from."
+}
+
+ground "Buttress Vaults" {
+    is "dark"
+    is "loose-footing"
+}
+
+ground "Borer Galleries" {
+    is "narrow"
+    is "dark"
+}
+
+ground "The Bell" {
+    is "dark"
+    is "overlooked"
+}
+

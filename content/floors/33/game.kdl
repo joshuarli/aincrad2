@@ -1,0 +1,33 @@
+pack "world"
+
+game "Yard Hare" {
+    location "The Long Ridge"
+    meat "Field Hare"
+    stock 12
+    regrow 3
+    wariness 150
+    hide 1
+}
+
+game "Fern Hen" {
+    location "The Groves"
+    meat "Game Bird"
+    stock 9
+    regrow 2
+    wariness 220
+    season "autumn"
+    from-hour 5
+    to-hour 8
+}
+
+game "Gully Pig" {
+    location "The Long Ridge"
+    meat "Wild Pork"
+    stock 6
+    regrow 1
+    wariness 430
+    hide 3
+    bone 2
+    from-hour 17
+    to-hour 21
+}

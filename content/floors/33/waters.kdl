@@ -1,0 +1,258 @@
+pack "world"
+
+item "Spray Climber" {
+    rarity "poor"
+    kind "ingredient"
+    buy-price 211
+    sell-price 211
+}
+
+fish "Spray Climber" {
+}
+
+item "Lip Whitebait" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 1697
+    sell-price 1697
+}
+
+fish "Lip Whitebait" {
+}
+
+item "Gully Blackfish" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 1876
+    sell-price 1876
+}
+
+fish "Gully Blackfish" {
+    raw-risk "food-poisoned" chance=450
+}
+
+item "Amber Eel" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 7165
+    sell-price 7165
+}
+
+fish "Amber Eel" {
+    raw-risk "violent-sickness" chance=400
+}
+
+item "The Deep Eel" {
+    rarity "epic"
+    kind "ingredient"
+    buy-price 200950
+    sell-price 200950
+}
+
+fish "The Deep Eel" {
+    named #true
+    strength 950
+    lore "Underfern says it lies in the deepest head with its tail under the clay and its head at the surface, and that it is not an amber eel; the people who take eels know it by the line it leaves, which comes up bitten through at the height of a thigh."
+}
+
+item "The Lip Leaper" {
+    rarity "epic"
+    kind "ingredient"
+    buy-price 200950
+    sell-price 200950
+}
+
+fish "The Lip Leaper" {
+    named #true
+    strength 950
+    lore "The Lip Pool says it goes up through the spray at first light and does not come down, and that a net let down for whitebait has come up with the mesh stretched round a space the size of a barrel."
+}
+
+water "The Heads" {
+    location "The Stump"
+    describe "The six amber pools at the heads of the gullies, beside the great stump, black at the middle and so deep that a line let down them is paid out by the arm; the seep drips into them from the roof all year, and the cedars overhead keep the light off. The eels come to the line at night."
+    stock-per-day 80
+    named-fish "The Deep Eel"
+    catch "Amber Eel" weight=600 min-proficiency=350 from-hour=19 to-hour=5 bait="Butt Grub Bait"
+    catch "Gully Blackfish" weight=399 min-proficiency=500
+    catch "The Deep Eel" weight=1 min-proficiency=950 from-hour=21 to-hour=3 weather="rain" bait="Stream Leech Bait"
+}
+
+water "The Long Water" {
+    location "The Long Gully"
+    describe "The stream of the Long Gully in its runs and clay steps, fished from the lip landings on a line let down a hundred feet through the tree fern to the pools below. The small fish that climb its falls take anything, and the blackfish lie under the stones."
+    stock-per-day 100
+    catch "Spray Climber" weight=520 min-proficiency=0
+    catch "Gully Blackfish" weight=480 min-proficiency=480
+}
+
+water "The Lip Pool" {
+    location "The Fern Lip"
+    describe "The broad slow reach of the stream above the Fern Lip, where it gathers before it leaps, with a rail of cedar on its near bank from which the shoals of whitebait that come into the shallows in the first spray are netted."
+    stock-per-day 90
+    named-fish "The Lip Leaper"
+    catch "Lip Whitebait" weight=600 min-proficiency=0 from-hour=5 to-hour=9
+    catch "Spray Climber" weight=399 min-proficiency=350
+    catch "The Lip Leaper" weight=1 min-proficiency=950 from-hour=5 to-hour=7 weather="clear" bait="Spray Midge Bait"
+}
+
+battle {
+    cue "deep-eel-lifts-its-head-at-the-black"
+    status "work-the-deep-eel-line-fouled" tags="work-mishap" { duration 180; lasting }
+    ability "work-the-deep-eel-phase-1" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="deep-eel-lifts-its-head-at-the-black" specificity=1
+        telegraph at=12 cue="deep-eel-lifts-its-head-at-the-black" specificity=2
+        telegraph at=24 cue="deep-eel-lifts-its-head-at-the-black" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-give-line-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-the-deep-eel-line-fouled"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+    cue "deep-eel-sets-its-tail-in-the-clay"
+    status "work-the-deep-eel-line-snagged" tags="work-mishap" { duration 180; lasting }
+    ability "work-the-deep-eel-phase-2" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="deep-eel-sets-its-tail-in-the-clay" specificity=1
+        telegraph at=12 cue="deep-eel-sets-its-tail-in-the-clay" specificity=2
+        telegraph at=24 cue="deep-eel-sets-its-tail-in-the-clay" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-turn-the-fish-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-the-deep-eel-line-snagged"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+    cue "deep-eel-rolls-over-the-line"
+    status "work-the-deep-eel-hook-slipped" tags="work-mishap" { duration 180; lasting }
+    ability "work-the-deep-eel-phase-3" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="deep-eel-rolls-over-the-line" specificity=1
+        telegraph at=12 cue="deep-eel-rolls-over-the-line" specificity=2
+        telegraph at=24 cue="deep-eel-rolls-over-the-line" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-strike-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-the-deep-eel-hook-slipped"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+    species "work-the-deep-eel" body="humanoid" doctrine="idle" tags="work-challenge" {
+        attribute "agility" 10
+        attribute "endurance" 10
+        attribute "will" 10
+        attribute "perception" 10
+        gauges "work-quality" "heat" "moisture" "patience" "morale"
+        ability "work-the-deep-eel-phase-1"
+        ability "work-the-deep-eel-phase-2"
+        ability "work-the-deep-eel-phase-3"
+    }
+    work-bout "work-the-deep-eel" kind="line" title="The Deep Eel" worker="work-worker" challenge="work-the-deep-eel" quality="work-quality" finish-ticks=150 read-attribute="perception" read-base=8 read-skill=20 trained-at=500 fish="The Deep Eel" {
+        grades 30 50 70 90
+        phase "the head lifting at the black of the head" ability="work-the-deep-eel-phase-1" response="work-give-line" cue="deep-eel-lifts-its-head-at-the-black" mishap="work-the-deep-eel-line-fouled"
+        phase "the tail wound into the clay" ability="work-the-deep-eel-phase-2" response="work-turn-the-fish" cue="deep-eel-sets-its-tail-in-the-clay" mishap="work-the-deep-eel-line-snagged"
+        phase "the thigh-thick roll" ability="work-the-deep-eel-phase-3" response="work-strike" cue="deep-eel-rolls-over-the-line" mishap="work-the-deep-eel-hook-slipped"
+    }
+    cue "lip-leaper-shows-in-the-spray"
+    status "work-the-lip-leaper-line-fouled" tags="work-mishap" { duration 180; lasting }
+    ability "work-the-lip-leaper-phase-1" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="lip-leaper-shows-in-the-spray" specificity=1
+        telegraph at=12 cue="lip-leaper-shows-in-the-spray" specificity=2
+        telegraph at=24 cue="lip-leaper-shows-in-the-spray" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-give-line-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-the-lip-leaper-line-fouled"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+    cue "lip-leaper-goes-up-through-the-spray"
+    status "work-the-lip-leaper-line-snagged" tags="work-mishap" { duration 180; lasting }
+    ability "work-the-lip-leaper-phase-2" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="lip-leaper-goes-up-through-the-spray" specificity=1
+        telegraph at=12 cue="lip-leaper-goes-up-through-the-spray" specificity=2
+        telegraph at=24 cue="lip-leaper-goes-up-through-the-spray" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-turn-the-fish-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-the-lip-leaper-line-snagged"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+    cue "lip-leaper-hangs-at-the-top-of-the-leap"
+    status "work-the-lip-leaper-hook-slipped" tags="work-mishap" { duration 180; lasting }
+    ability "work-the-lip-leaper-phase-3" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="lip-leaper-hangs-at-the-top-of-the-leap" specificity=1
+        telegraph at=12 cue="lip-leaper-hangs-at-the-top-of-the-leap" specificity=2
+        telegraph at=24 cue="lip-leaper-hangs-at-the-top-of-the-leap" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-strike-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-the-lip-leaper-hook-slipped"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+    species "work-the-lip-leaper" body="humanoid" doctrine="idle" tags="work-challenge" {
+        attribute "agility" 10
+        attribute "endurance" 10
+        attribute "will" 10
+        attribute "perception" 10
+        gauges "work-quality" "heat" "moisture" "patience" "morale"
+        ability "work-the-lip-leaper-phase-1"
+        ability "work-the-lip-leaper-phase-2"
+        ability "work-the-lip-leaper-phase-3"
+    }
+    work-bout "work-the-lip-leaper" kind="line" title="The Lip Leaper" worker="work-worker" challenge="work-the-lip-leaper" quality="work-quality" finish-ticks=150 read-attribute="perception" read-base=8 read-skill=20 trained-at=500 fish="The Lip Leaper" {
+        grades 30 50 70 90
+        phase "the shape under the spray" ability="work-the-lip-leaper-phase-1" response="work-give-line" cue="lip-leaper-shows-in-the-spray" mishap="work-the-lip-leaper-line-fouled"
+        phase "the rise through the mist" ability="work-the-lip-leaper-phase-2" response="work-turn-the-fish" cue="lip-leaper-goes-up-through-the-spray" mishap="work-the-lip-leaper-line-snagged"
+        phase "the hang at the top" ability="work-the-lip-leaper-phase-3" response="work-strike" cue="lip-leaper-hangs-at-the-top-of-the-leap" mishap="work-the-lip-leaper-hook-slipped"
+    }
+}

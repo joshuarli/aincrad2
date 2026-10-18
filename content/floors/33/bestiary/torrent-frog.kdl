@@ -1,0 +1,86 @@
+// Imported from content cards.
+// Torrent Frog. A frog of the wet rock in the gully runs, with suckers on its feet, born as a small frog in the moss of the spray because there is no still water for it to breed in. It lands once on the path from the rock above with all its weight and throws itself downstream.
+
+world {
+    monster "Torrent Frog" {
+        level 37
+        col-min 54000
+        col-max 55000
+        drop "Torrent Frog Skin" chance=620 quantity=1
+    }
+}
+
+battle {
+    cue "torrent-frog-sucker-prints-on-the-rock"
+    cue "torrent-frog-hind-legs-gathering"
+
+    // The frog comes down on the path from the wet rock with the whole of its small weight behind it and takes the legs from under whoever stands there.
+    ability "torrent-frog-rock-weight" tags="melee heavy blunt natural" {
+        intent "damage" "single"
+        phases startup=20 resolve=3 recovery=36
+        cost stamina=12
+        selector "enemy"
+        effect "damage" scale=2500 accuracy=3 channel="blunt" {
+            on-hit {
+                effect "push" bands=1
+                effect "apply-status" "off-balance" ticks=72
+            }
+        }
+        telegraph at=0 cue="torrent-frog-sucker-prints-on-the-rock" specificity=1
+        telegraph at=12 cue="torrent-frog-hind-legs-gathering" specificity=3
+        interrupt by="stagger"
+        cooldown 220
+    }
+
+    // After the first blow it throws itself off the rock and down the run, with a kick at whatever is nearest on the way.
+    ability "torrent-frog-downstream-throw" tags="melee skill blunt natural" {
+        intent "damage" "single"
+        phases startup=10 resolve=2 recovery=20
+        cost stamina=6
+        selector "enemy"
+        effect "damage" scale=1300 accuracy=2 channel="blunt"
+        effect "apply-status" "dodging" ticks=60 who="actor"
+        telegraph at=0 cue="torrent-frog-hind-legs-gathering" specificity=3
+        cooldown 90
+    }
+
+    equipment "torrent-frog-body" slot="jaws" natural=#true {
+        weapon family="frog-strike" power=4 channel="blunt" penetration=40 hands=0
+        modifier stat="accuracy" kind="flat" amount=-47
+        grants "torrent-frog-rock-weight"
+        grants "torrent-frog-downstream-throw"
+    }
+
+    equipment "torrent-frog-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 1
+            protection "pierce" 1
+            protection "blunt" 1
+        }
+    }
+
+    // Round pale sucker prints in a ring on the face of a rock above the track, where nothing else could have climbed, show where one sits. The blow comes from overhead, so be clear of the rock before the legs gather.
+    species "torrent-frog" body="amphibian" doctrine="harry" bulk=120 tags="amphibian skirmisher" mirrors-monster="Torrent Frog" {
+        attribute "might" 9
+        attribute "agility" 15
+        attribute "endurance" 9
+        attribute "perception" 13
+        attribute "experience" 20
+        attribute "will" 8
+        gauges "blood" "stamina" "shock" "poise"
+        natural "torrent-frog-body"
+        natural "torrent-frog-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "torrent-frog-sucker-prints-on-the-rock" "round sucker prints in a ring on the face of a rock above the track"
+    term "cue" "torrent-frog-hind-legs-gathering" "the hind legs gathering on the wet rock"
+    term "ability" "torrent-frog-rock-weight" "rock weight"
+    term "ability" "torrent-frog-downstream-throw" "downstream throw"
+    term "equipment" "torrent-frog-body" "body"
+    term "species" "torrent-frog" "torrent frog" plural="torrent frogs"
+}

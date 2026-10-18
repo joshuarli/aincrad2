@@ -3,7 +3,7 @@
 Fern gullies under a wall of cedar, tree ferns, leeches and the splitting of timber. Plain
 country, wet and green-dark, and cut by gullies whose floors nobody sees.
 
-Written ahead of its content: the floor has no directory in the tree yet and is not listed in
+Built in `content/floors/33/` and `content/cards/pack-33/`, and not yet listed in
 `content/pack.kdl`. Its interfaces are in [SPINE.md](SPINE.md) and its roster in
 [31-40-stratum.md](31-40-stratum.md). Words, cards and KDL follow this book, which keeps the
 design they will not state.
@@ -451,3 +451,21 @@ head, and nobody remembers an older.
   game, and a day of the year whose first strike is made by a deaf sweeper.
 - **Against the spine.** None. The water is the amber seep of 34, the spray over the rim, the smoke
   and the fronds, the stair of rot, and the six wedges as the spine has them.
+- **In the content, where the cards and the compiler cannot say what the book says.** The floor holds
+  six zones and the Bore: the Fern Lip, the Groves, the Long Ridge, the Long Gully, the Stump and Old Cuttings
+  (the ridges past the cutting front). The Stump zone is the core, the Pool and the Heads beside it; the Heads
+  are a water fished from the Stump, the Long Water from the Long Gully and the Lip Pool from the Fern Lip,
+  since a water has one place. Gullyless is a hidden room of the Long Ridge, and the Wedge Log is no place of
+  its own: the six wedges are a moment of the Long Gully, whose crossing it is. The ridge road is 260 minutes by
+  the hand road and about 250 by the zones. A game has one range of hours, so the Gully Pig is a pig of the
+  dusk (17 to 21) and not of dawn and dusk. The engine has no terrain and no hold that ends on a blow, so the
+  Catch Spider fights wherever it is met, the Stream Leech does not let go of a fighter who leaves the water,
+  the Frond Constrictor's coil is a restraint that runs its time, and peeling a Drop Leech is not an action. A
+  move cannot put a status on its user that only slows it, so the Gully Viper's slowness after its bite is a long
+  recovery and a long cooldown. Sarvan rides his jaws on the head, so the tail pair struck off yields the
+  hooked claw and does not end the strike from behind; the Great Fern Leech's ring is on her head, and
+  breaking it takes all of her moves with it. The false stories are two moves that look like a true one
+  and are never thrown. The Frond Scorpion has the scorpion body; the Beam Conk and the Beam Borer are met in
+  the Borer Galleries and the Bell, the Stream Leech and the Fern Fly in the Buttress Vaults as well. Sarvan's
+  loose half is a Splinter Centipede that joins the third phase, and the Great Fern Leech brings one Stream
+  Leech to the Pool. The stair into the floor starts from Top Hall, the boss room of floor 32.

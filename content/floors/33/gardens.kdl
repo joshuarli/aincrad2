@@ -1,0 +1,94 @@
+pack "world"
+
+plot "The Paling House" {
+    dwelling "The Paling House"
+    area 4
+    soil "clay"
+}
+
+plot "The Landing Yard House" {
+    dwelling "The Landing Yard House"
+    area 3
+    soil "clay"
+}
+
+plot "Underfern allotment 1" {
+    location "Underfern"
+    rent 7
+    area 2
+    soil "clay"
+}
+
+plot "Underfern allotment 2" {
+    location "Underfern"
+    rent 10
+    area 2
+    soil "clay"
+}
+
+plot "Underfern allotment 3" {
+    location "Underfern"
+    rent 10
+    area 3
+    soil "clay"
+}
+
+plot "Floorless allotment 1" {
+    location "Floorless"
+    rent 7
+    area 2
+    soil "clay"
+}
+
+plot "Floorless allotment 2" {
+    location "Floorless"
+    rent 10
+    area 2
+    soil "clay"
+}
+
+plot "Floorless allotment 3" {
+    location "Floorless"
+    rent 10
+    area 3
+    soil "clay"
+}
+
+item "Gully Pepper Cuttings" {
+    rarity "common"
+    kind "seed"
+    buy-price 6
+    sell-price 1
+}
+
+item "Gully Currant Cuttings" {
+    rarity "common"
+    kind "seed"
+    buy-price 5
+    sell-price 1
+}
+
+crop "Gully Pepper" {
+    seed "Gully Pepper Cuttings"
+    days 80
+    yield 3
+    season "spring" yield=800
+    season "summer" yield=1000
+    season "autumn" yield=900
+    hardy #true
+    thirst 4
+    blight 6
+    stray "Mock Pepper" chance=110
+}
+
+crop "Gully Currant" {
+    seed "Gully Currant Cuttings"
+    days 65
+    yield 3
+    season "spring" yield=700
+    season "summer" yield=1000
+    season "autumn" yield=900
+    hardy #true
+    thirst 3
+    blight 5
+}
