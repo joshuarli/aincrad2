@@ -45,13 +45,19 @@ For setup from a separate clean clone while the main fixture is running, set
 `AINCRAD_PG_CONTAINER=sdk-server-baseline-clean`. This uses an independent
 `.work/tmp/sdk-server/baseline-clean` data directory and avoids reusing the main fixture.
 
-Run setup once and save its shell exports under `.work/`. Source that file in each shell that runs
-Harbor commands:
+Run setup once in the shell that will run Harbor. The command prints only shell exports and
+also saves them to `.work/tmp/sdk-server/aincradbench/setup.env`:
 
 ```sh
 set -euo pipefail
 setup_exports="$(make aincradbench-setup)"
 eval "$setup_exports"
+```
+
+In later shells, source the saved exports instead of rebuilding and restaging the fixture:
+
+```sh
+source .work/tmp/sdk-server/aincradbench/setup.env
 ```
 
 Run deterministic trials with Harbor's standard runner. Each strategy is staged as an
