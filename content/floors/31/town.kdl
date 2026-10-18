@@ -175,7 +175,7 @@ vista "Six Stakes at Dusk" {
 errand "quills-for-the-tally" {
     title "Quills for the Tally"
     giver "Farbank"
-    summary "The Ferry Office weighs and tallies every load bound up the Wrack Stair, because Skyless takes its toll by the load, and the tally is kept in ink on strips of bark cloth that cannot be scraped clean. The clerk pays for raven quills to write it with and for the hair of moose cows to bind into the brush that marks the weights."
+    summary "The Ferry Office weighs and tallies every load bound up the Wrack Stair, because Skyless takes its toll by the load, and the tally is kept in willow charcoal on strips of bark cloth. The clerk pays for raven quills, split to hold the charcoal, and for the hair of moose cows, bound into the brush that dusts a strip clean."
     needs "Wrack Raven Quill" 6
     needs "Moose Dam Hair" 4
     reward-key "Ferry Office Tally"
