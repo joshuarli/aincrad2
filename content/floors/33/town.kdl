@@ -95,6 +95,7 @@ vendor "underfern-grocer" {
     stock "Salt" price=39
     stock "Fern Pith" price=160
     stock "Gully Pepper" price=18
+    stock "Pig Lard" price=140
     stock "Gully Pepper Cuttings" price=6
     stock "Gully Currant Cuttings" price=5
     stock "Hoops and Hinges" price=180
@@ -151,6 +152,7 @@ vendor "floorless-grocer" {
     stock "Salt" price=42
     stock "Fern Pith" price=160
     stock "Gully Pepper" price=18
+    stock "Pig Lard" price=140
     stock "Gully Pepper Cuttings" price=6
     stock "Gully Currant Cuttings" price=5
     stock "Hoops and Hinges" price=180
@@ -196,9 +198,9 @@ errand "salt-for-the-grooves" {
 errand "resin-cups-for-the-yards" {
     title "Resin Cups for the Yards"
     giver "Underfern"
-    summary "Every yard lights its resin cups at dusk, and the cup-maker burns cut resin with lard in a clay cup on a wick of felt from the stair beams, with husks ground into the clay to keep it from cracking in the heat. He pays for the felt and the husks in coin and in a crock of lard."
+    summary "Every yard lights its resin cups at dusk, and the cup-maker burns cut resin with lard in a clay cup on a wick of felt from the stair beams, with husks ground into the clay to keep it from cracking in the heat. He pays for the felt and the husks in coin and in the cured cheek of the pigs he renders his lard from."
     needs "Beam Conk Felt" 6
     needs "Splinter Centipede Husk" 5
-    reward-ingredient "Pig Lard"
+    reward-ingredient "Cured Pig Cheek"
     reward-col 7900
 }

@@ -1019,3 +1019,4 @@ The Deep Eel	fish	33	safe-raw				Safe raw; no species-specific raw hazard beyond
 The Lip Leaper	fish	33	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
 Gully Blackfish	fish	33	dangerous-unless-prepared	food-poisoned	450	cook-through	A raw blackfish carries a gut parasite from the stones of the runs and is cooked through.
 Amber Eel	fish	33	dangerous-unless-prepared	violent-sickness	400	cook-through	Raw eel blood sickens violently, and the eel is cooked through.
+Cured Pig Cheek	red-meat	33	safe-raw				Safe raw; analogue: cured pork jowl

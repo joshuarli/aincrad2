@@ -22,6 +22,18 @@ world {
 
     ingredient "Pig Lard" {
         group "spice"
+        from how="shop" id="underfern-grocer"
+    }
+
+    item "Cured Pig Cheek" {
+        rarity "uncommon"
+        kind "ingredient"
+        buy-price 380
+        sell-price 95
+    }
+
+    ingredient "Cured Pig Cheek" {
+        group "red-meat"
         from how="quest" id="resin-cups-for-the-yards"
     }
 
