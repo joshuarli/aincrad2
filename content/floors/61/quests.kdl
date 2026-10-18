@@ -1,0 +1,8 @@
+pack "world"
+
+quest "The Smith's Rope-Hand Maul" {
+    location "Selmburg"
+    needs "Bellman's Rope-Hand"
+    quantity 1
+    reward "Rope-Hand Maul"
+}

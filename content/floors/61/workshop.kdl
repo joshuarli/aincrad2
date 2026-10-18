@@ -199,6 +199,673 @@ world {
         sell-price 0
     }
 
+    item "Marble Pike Gill-Plate" {
+        rarity "epic"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Night Char Scale" {
+        rarity "epic"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Float Chain Link" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Sluice Board Pin" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Drawboy's Pattern Card" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Chancery Lion's Mane Tuft" {
+        from how="boss-part" id="The Chancery Lion"
+        harvest part="head" state="broken"
+        chance 1000
+    }
+
+    key "Chancellor's Seal Matrix" {
+        from how="boss-part" id="The Chancellor"
+        harvest part="right-arm" state="broken"
+        chance 1000
+    }
+
+    key "Lamplighter's Snuffing Cap" {
+        from how="drop" id="Avenue Lamplighter"
+        harvest part="right-arm" state="broken"
+        chance 300
+    }
+
+    key "Bellman's Rope-Hand" {
+        from how="drop" id="Quay Bellman"
+        harvest part="right-arm" state="broken"
+        chance 300
+    }
+
+    key "Herald's Horn" {
+        from how="drop" id="Gate Herald"
+        harvest part="head" state="broken"
+        chance 300
+    }
+
+    key "Ferryman's Pole-Shoe" {
+        from how="drop" id="Quay Ferryman"
+        harvest part="left-arm" state="broken"
+        chance 300
+    }
+
+    key "Tollman's Measuring Stick" {
+        from how="drop" id="Lake Tollman"
+        harvest part="right-hand" state="broken"
+        chance 300
+    }
+
+    key "Quay Otter's Pelt" {
+        from how="drop" id="Quay Otter"
+        harvest part="tail" state="broken"
+        chance 300
+    }
+
+    key "Peregrine's Flight Feather" {
+        from how="drop" id="Tower Peregrine"
+        harvest part="left-wing" state="broken"
+        chance 300
+    }
+
+    key "Marble Pike Gill-Plate" {
+        from how="fish" id="The Lake"
+        chance 1000
+    }
+
+    key "Night Char Scale" {
+        from how="fish" id="The Canals"
+        chance 1000
+    }
+
+    key "Float Chain Link" {
+        from how="chest" id="the-ledgers-float-chain-box"
+        chance 1000
+    }
+
+    key "Sluice Board Pin" {
+        from how="chest" id="the-writs-sluice-pin-box"
+        chance 1000
+    }
+
+    key "Drawboy's Pattern Card" {
+        from how="quest" id="skin-for-the-pattern-cards"
+        chance 1000
+    }
+
+    recipe "shape-lake-alder-haft" {
+        craft "carpentry"
+        station "bench"
+        tier "uncommon"
+        makes-part "haft" qty=1
+        difficulty 640
+        minutes 50
+        fuel "wood" 189
+        part "fittings" 1
+        in-book "Alder and Brass"
+    }
+
+    recipe "fit-gilt-fittings" {
+        craft "smithing"
+        station "forge"
+        tier "uncommon"
+        makes-part "fittings" qty=1
+        difficulty 640
+        minutes 60
+        fuel "metal" 283
+        in-book "Salvage and Leaf"
+    }
+
+    recipe "make-oar-loom-staff" {
+        craft "carpentry"
+        station "bench"
+        tier "common"
+        makes "Oar-Loom Staff" qty=1
+        difficulty 460
+        minutes 110
+        fuel "wood" 649
+        fuel "hide" 107
+        part "haft" 1
+        part "grip" 1
+        in-book "Alder and Brass"
+    }
+
+    recipe "make-salvage-iron-pike" {
+        craft "smithing"
+        station "forge"
+        tier "common"
+        makes "Salvage-Iron Pike" qty=1
+        difficulty 460
+        minutes 110
+        fuel "metal" 560
+        fuel "wood" 160
+        part "grip" 1
+        in-book "Salvage and Leaf"
+    }
+
+    recipe "make-dressers-mallet" {
+        craft "smithing"
+        station "forge"
+        tier "uncommon"
+        makes "Dresser's Mallet" qty=1
+        difficulty 640
+        minutes 160
+        fuel "metal" 760
+        fuel "wood" 214
+        part "grip" 1
+        in-book "Salvage and Leaf"
+    }
+
+    recipe "make-quarry-halberd" {
+        craft "smithing"
+        station "forge"
+        tier "uncommon"
+        makes "Quarry Halberd" qty=1
+        difficulty 640
+        minutes 160
+        fuel "metal" 760
+        fuel "wood" 214
+        part "haft" 1
+        in-book "Salvage and Leaf"
+    }
+
+    recipe "make-assay-yard-short-sword" {
+        craft "smithing"
+        station "forge"
+        tier "uncommon"
+        makes "Assay Yard Short Sword" qty=1
+        difficulty 640
+        minutes 160
+        fuel "metal" 760
+        fuel "bone" 214
+        part "grip" 1
+        in-book "Salvage and Leaf"
+    }
+
+    recipe "make-brocade-arming-coat" {
+        craft "tailoring"
+        station "loom"
+        tier "common"
+        makes "Brocade Arming Coat" qty=1
+        difficulty 460
+        minutes 110
+        fuel "fibre" 740
+        fuel "hide" 120
+        part "fittings" 1
+        in-book "Brocade and Gilt"
+    }
+
+    recipe "make-gilded-kid-hood" {
+        craft "tailoring"
+        station "loom"
+        tier "common"
+        makes "Gilded Kid Hood" qty=1
+        difficulty 460
+        minutes 110
+        fuel "hide" 440
+        fuel "fibre" 120
+        in-book "Brocade and Gilt"
+    }
+
+    recipe "make-salvage-plate-brigandine" {
+        craft "tailoring"
+        station "curing-rack"
+        tier "uncommon"
+        makes "Salvage-Plate Brigandine" qty=1
+        difficulty 640
+        minutes 160
+        fuel "hide" 700
+        fuel "metal" 260
+        part "fittings" 1
+        in-book "Brocade and Gilt"
+    }
+
+    recipe "make-gilded-alder-shield" {
+        craft "carpentry"
+        station "bench"
+        tier "uncommon"
+        makes "Gilded Alder Shield" qty=1
+        difficulty 640
+        minutes 160
+        fuel "wood" 700
+        fuel "hide" 260
+        part "fittings" 1
+        in-book "Alder and Brass"
+    }
+
+    item "Alder Pole Rod" {
+        rarity "uncommon"
+        kind "tool"
+        buy-price 0
+        sell-price 0
+    }
+
+    tool "Alder Pole Rod" {
+        kind "rod"
+        grade-shift 0
+    }
+
+    recipe "make-alder-pole-rod" {
+        craft "carpentry"
+        station "bench"
+        tier "uncommon"
+        makes "Alder Pole Rod" qty=1
+        difficulty 640
+        minutes 160
+        fuel "wood" 614
+        fuel "fibre" 142
+        part "fittings" 1
+        in-book "Alder and Brass"
+    }
+
+    item "Alder Slab Table" {
+        rarity "uncommon"
+        kind "furnishing"
+        buy-price 0
+        sell-price 0
+    }
+
+    furnishing "Alder Slab Table" {
+        kind "table"
+        comfort 2
+    }
+
+    recipe "make-alder-slab-table" {
+        craft "carpentry"
+        station "bench"
+        tier "uncommon"
+        makes "Alder Slab Table" qty=1
+        difficulty 640
+        minutes 160
+        fuel "wood" 823
+        fuel "fibre" 118
+        part "fittings" 1
+        in-book "Alder and Brass"
+    }
+
+    item "Walnut-Oil Lamp" {
+        rarity "uncommon"
+        kind "furnishing"
+        buy-price 0
+        sell-price 0
+    }
+
+    furnishing "Walnut-Oil Lamp" {
+        kind "lamp"
+        comfort 1
+    }
+
+    recipe "make-walnut-oil-lamp" {
+        craft "smithing"
+        station "forge"
+        tier "uncommon"
+        makes "Walnut-Oil Lamp" qty=1
+        difficulty 640
+        minutes 160
+        fuel "metal" 823
+        fuel "bone" 118
+        part "fittings" 1
+        in-book "Salvage and Leaf"
+    }
+
+    item "Rope-Hand Maul" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "hammer"
+        attack 110
+        per-plus 4
+        max-plus 26
+        durability 360
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-rope-hand-maul" {
+        craft "smithing"
+        station "forge"
+        tier "rare"
+        makes "Rope-Hand Maul" qty=1
+        difficulty 840
+        minutes 270
+        fuel "metal" 919
+        fuel "bone" 215
+        part "grip" 1
+        key "Bellman's Rope-Hand" 1
+        in-book "Under the Hour"
+    }
+
+    item "Tufted Partisan" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "spear"
+        attack 110
+        per-plus 4
+        max-plus 26
+        durability 360
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-tufted-partisan" {
+        craft "smithing"
+        station "forge"
+        tier "rare"
+        makes "Tufted Partisan" qty=1
+        difficulty 840
+        minutes 270
+        fuel "metal" 919
+        fuel "bone" 215
+        part "grip" 1
+        key "Chancery Lion's Mane Tuft" 1
+        in-book "Under the Hour"
+    }
+
+    item "Snuffer Lamp" {
+        rarity "rare"
+        kind "furnishing"
+        buy-price 0
+        sell-price 0
+    }
+
+    furnishing "Snuffer Lamp" {
+        kind "lamp"
+        comfort 2
+    }
+
+    recipe "make-snuffer-lamp" {
+        craft "smithing"
+        station "forge"
+        tier "rare"
+        makes "Snuffer Lamp" qty=1
+        difficulty 840
+        minutes 270
+        fuel "metal" 972
+        fuel "bone" 162
+        part "fittings" 1
+        key "Lamplighter's Snuffing Cap" 1
+        in-book "Under the Hour"
+    }
+
+    item "Otter-Pelt Mantle" {
+        rarity "rare"
+        kind "armor"
+        armor-slot "torso"
+        defense 34
+        durability 440
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-otter-pelt-mantle" {
+        craft "tailoring"
+        station "curing-rack"
+        tier "rare"
+        makes "Otter-Pelt Mantle" qty=1
+        difficulty 840
+        minutes 270
+        fuel "hide" 1411
+        fuel "fibre" 353
+        part "fittings" 1
+        key "Quay Otter's Pelt" 1
+        in-book "Pelt and Plume"
+    }
+
+    item "Stoop-Feather Hood" {
+        rarity "rare"
+        kind "armor"
+        armor-slot "head"
+        defense 28
+        durability 410
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-stoop-feather-hood" {
+        craft "tailoring"
+        station "loom"
+        tier "rare"
+        makes "Stoop-Feather Hood" qty=1
+        difficulty 840
+        minutes 270
+        fuel "fibre" 1011
+        fuel "hide" 353
+        part "fittings" 1
+        key "Peregrine's Flight Feather" 1
+        in-book "Pelt and Plume"
+    }
+
+    item "Pattern-Card Hanging" {
+        rarity "rare"
+        kind "furnishing"
+        buy-price 0
+        sell-price 0
+    }
+
+    furnishing "Pattern-Card Hanging" {
+        kind "shelf"
+        comfort 2
+    }
+
+    recipe "make-pattern-card-hanging" {
+        craft "tailoring"
+        station "loom"
+        tier "rare"
+        makes "Pattern-Card Hanging" qty=1
+        difficulty 840
+        minutes 270
+        fuel "fibre" 972
+        fuel "hide" 162
+        part "fittings" 1
+        key "Drawboy's Pattern Card" 1
+        in-book "Pelt and Plume"
+    }
+
+    item "Pole-Shoe Boat-Hook" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "loop-pole"
+        attack 110
+        per-plus 4
+        max-plus 26
+        durability 360
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-pole-shoe-boat-hook" {
+        craft "carpentry"
+        station "bench"
+        tier "rare"
+        makes "Pole-Shoe Boat-Hook" qty=1
+        difficulty 840
+        minutes 270
+        fuel "wood" 919
+        fuel "metal" 215
+        part "haft" 1
+        part "grip" 1
+        key "Ferryman's Pole-Shoe" 1
+        in-book "The Float Rod"
+    }
+
+    item "Tollbook Rule-Staff" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "staff"
+        attack 110
+        per-plus 4
+        max-plus 26
+        durability 360
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-tollbook-rule-staff" {
+        craft "carpentry"
+        station "bench"
+        tier "rare"
+        makes "Tollbook Rule-Staff" qty=1
+        difficulty 840
+        minutes 270
+        fuel "wood" 919
+        fuel "bone" 215
+        part "haft" 1
+        part "grip" 1
+        key "Tollman's Measuring Stick" 1
+        in-book "The Float Rod"
+    }
+
+    item "Gate Horn Mantel" {
+        rarity "rare"
+        kind "furnishing"
+        buy-price 0
+        sell-price 0
+    }
+
+    furnishing "Gate Horn Mantel" {
+        kind "mantel-piece"
+        comfort 2
+    }
+
+    recipe "make-gate-horn-mantel" {
+        craft "carpentry"
+        station "bench"
+        tier "rare"
+        makes "Gate Horn Mantel" qty=1
+        difficulty 840
+        minutes 270
+        fuel "wood" 972
+        fuel "fibre" 162
+        part "fittings" 1
+        key "Herald's Horn" 1
+        in-book "The Float Rod"
+    }
+
+    item "Sluice-Board Table" {
+        rarity "rare"
+        kind "furnishing"
+        buy-price 0
+        sell-price 0
+    }
+
+    furnishing "Sluice-Board Table" {
+        kind "table"
+        comfort 2
+    }
+
+    recipe "make-sluice-board-table" {
+        craft "carpentry"
+        station "bench"
+        tier "rare"
+        makes "Sluice-Board Table" qty=1
+        difficulty 840
+        minutes 270
+        fuel "wood" 972
+        fuel "fibre" 162
+        part "fittings" 1
+        key "Sluice Board Pin" 1
+        in-book "The Float Rod"
+    }
+
+    item "Spoon-Line Rod" {
+        rarity "rare"
+        kind "tool"
+        buy-price 0
+        sell-price 0
+    }
+
+    tool "Spoon-Line Rod" {
+        kind "rod"
+        grade-shift 2
+        opens "The Marble Pike"
+        opens "The Night Char"
+    }
+
+    recipe "make-spoon-line-rod" {
+        craft "carpentry"
+        station "bench"
+        tier "rare"
+        makes "Spoon-Line Rod" qty=1
+        difficulty 840
+        minutes 270
+        fuel "wood" 992
+        fuel "fibre" 142
+        part "fittings" 1
+        key "Float Chain Link" 1
+        in-book "The Float Rod"
+    }
+
+    item "Pike-Gill Salve" {
+        rarity "rare"
+        kind "consumable"
+        buy-price 0
+        sell-price 0
+    }
+
+    remedy "Pike-Gill Salve" {
+        kind "salve"
+        condition "salved"
+        potency 1500
+    }
+
+    recipe "make-pike-gill-salve" {
+        craft "mixing"
+        station "kitchen"
+        tier "rare"
+        makes "Pike-Gill Salve" qty=3
+        difficulty 840
+        minutes 90
+        ingredient "Walnut Oil" 2
+        ingredient-of "greens" 3
+        key "Marble Pike Gill-Plate" 1
+        in-book "Lime and Marl"
+    }
+
+    item "Great-Seal Sword" {
+        rarity "epic"
+        kind "weapon"
+        weapon-type "sword"
+        attack 118
+        per-plus 4
+        max-plus 28
+        durability 380
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-great-seal-sword" {
+        craft "smithing"
+        station "forge"
+        tier "epic"
+        makes "Great-Seal Sword" qty=1
+        difficulty 950
+        minutes 480
+        fuel "metal" 1296
+        fuel "bone" 215
+        part "grip" 1
+        key "Chancellor's Seal Matrix" 1
+        key "Night Char Scale" 1
+        in-book "The Hundred Holes"
+    }
 }
 
 battle {
@@ -258,6 +925,45 @@ battle {
             protection "blunt" 8
         }
     }
+    equipment "rope-hand-maul" slot="main-hand" integrity=360 encumbrance=6 tags="able-to-parry" mirrors-item="Rope-Hand Maul" {
+        weapon family="hammer" power=34 channel="blunt" penetration=180 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=1
+    }
+    equipment "tufted-partisan" slot="main-hand" integrity=360 encumbrance=5 tags="able-to-parry" mirrors-item="Tufted Partisan" {
+        weapon family="spear" power=34 channel="pierce" penetration=230 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=2
+    }
+    equipment "pole-shoe-boat-hook" slot="main-hand" integrity=360 encumbrance=6 tags="able-to-parry" mirrors-item="Pole-Shoe Boat-Hook" {
+        weapon family="loop-pole" power=34 channel="blunt" penetration=140 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=2
+    }
+    equipment "tollbook-rule-staff" slot="main-hand" integrity=360 encumbrance=6 tags="able-to-parry" mirrors-item="Tollbook Rule-Staff" {
+        weapon family="staff" power=34 channel="blunt" penetration=110 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=3
+    }
+    equipment "otter-pelt-mantle" slot="torso" integrity=440 encumbrance=8 mirrors-item="Otter-Pelt Mantle" {
+        armor layer=1 {
+            covers "torso" 574
+            covers "arm" 328
+            protection "slash" 9
+            protection "pierce" 8
+            protection "blunt" 10
+            protection "fire" 1
+        }
+    }
+    equipment "stoop-feather-hood" slot="head" integrity=410 encumbrance=4 mirrors-item="Stoop-Feather Hood" {
+        armor layer=2 {
+            covers "head" 840
+            protection "slash" 9
+            protection "pierce" 7
+            protection "blunt" 7
+            protection "fire" 1
+        }
+    }
+    equipment "great-seal-sword" slot="main-hand" integrity=380 encumbrance=4 tags="able-to-parry" mirrors-item="Great-Seal Sword" {
+        weapon family="sword" power=37 channel="slash" penetration=300 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=3
+    }
 }
 
 text {
@@ -270,4 +976,11 @@ text {
     term "equipment" "gilded-kid-hood" "Gilded Kid Hood"
     term "equipment" "salvage-plate-brigandine" "Salvage-Plate Brigandine"
     term "equipment" "gilded-alder-shield" "Gilded Alder Shield"
+    term "equipment" "rope-hand-maul" "Rope-Hand Maul"
+    term "equipment" "tufted-partisan" "Tufted Partisan"
+    term "equipment" "pole-shoe-boat-hook" "Pole-Shoe Boat-Hook"
+    term "equipment" "tollbook-rule-staff" "Tollbook Rule-Staff"
+    term "equipment" "otter-pelt-mantle" "Otter-Pelt Mantle"
+    term "equipment" "stoop-feather-hood" "Stoop-Feather Hood"
+    term "equipment" "great-seal-sword" "Great-Seal Sword"
 }

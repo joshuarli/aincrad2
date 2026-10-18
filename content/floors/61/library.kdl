@@ -1,0 +1,193 @@
+pack "world"
+
+item "Alder and Brass" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 57800
+    sell-price 14450
+}
+
+book "Alder and Brass" {
+    craft "carpentry"
+    teaches "shape-lake-alder-haft"
+    teaches "make-oar-loom-staff"
+    teaches "make-gilded-alder-shield"
+    teaches "make-alder-pole-rod"
+    teaches "make-alder-slab-table"
+    min-proficiency 0
+    from how="shop" id="selmburg-general"
+    price 57800
+}
+
+item "Salvage and Leaf" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 82500
+    sell-price 20625
+}
+
+book "Salvage and Leaf" {
+    craft "smithing"
+    teaches "fit-gilt-fittings"
+    teaches "make-salvage-iron-pike"
+    teaches "make-dressers-mallet"
+    teaches "make-quarry-halberd"
+    teaches "make-assay-yard-short-sword"
+    teaches "make-walnut-oil-lamp"
+    min-proficiency 0
+    from how="shop" id="selmburg-general"
+    price 82500
+}
+
+item "Brocade and Gilt" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 57800
+    sell-price 14450
+}
+
+book "Brocade and Gilt" {
+    craft "tailoring"
+    teaches "make-brocade-arming-coat"
+    teaches "make-gilded-kid-hood"
+    teaches "make-salvage-plate-brigandine"
+    min-proficiency 0
+    from how="shop" id="selmburg-general"
+    price 57800
+}
+
+item "The Cofferer's Board" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 49500
+    sell-price 12375
+}
+
+book "The Cofferer's Board" {
+    craft "cooking"
+    teaches "char-baked-in-butter-and-walnut-oil"
+    teaches "char-head-stew"
+    teaches "whitefish-poached-in-lake-water"
+    teaches "perch-fried-in-walnut-oil"
+    teaches "crayfish-with-onion"
+    teaches "onion-and-pea-stew"
+    teaches "hare-with-walnuts"
+    teaches "teal-with-pears"
+    teaches "roe-with-pears"
+    teaches "walnut-bread"
+    teaches "potted-char"
+    teaches "pears-with-goat-cheese"
+    teaches "tench-and-trout-pot"
+    teaches "the-cofferers-spread"
+    min-proficiency 0
+    from how="shop" id="selmburg-general"
+    price 49500
+}
+
+item "Lime and Marl" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 57800
+    sell-price 14450
+}
+
+book "Lime and Marl" {
+    craft "mixing"
+    teaches "lime-flower-tea"
+    teaches "terrace-perry"
+    teaches "make-pike-gill-salve"
+    min-proficiency 0
+    from how="shop" id="selmburg-general"
+    price 57800
+}
+
+item "Lake, Cut and Race" {
+    rarity "common"
+    kind "book"
+    buy-price 33000
+    sell-price 8250
+}
+
+book "Lake, Cut and Race" {
+    fact "The Lake is fished from a boat at Almoner's Landing and begins a fresh day with one hundred and ten catches."
+    fact "Marl whitefish lie on the shelves, and deep char is taken only by an angler who knows the water."
+    fact "The Marble Pike takes marl snail bait between hours 5 and 8 under a clear sky."
+    fact "The Canals are fished from the bridges of Selmburg and begin a fresh day with ninety catches."
+    fact "Canal roach take bread at the bridges, and canal perch and canal crayfish are taken only by an angler who knows the water."
+    fact "The Night Char takes lamp midge bait between hours 20 and 23 under a clear sky."
+    fact "The Gate Race is fished from the Gate wing wall at Selmburg and begins a fresh day with seventy catches."
+    fact "Race trout hold in the fast water under the boards, and race bleak and sluice barbel are taken only by an angler who knows the water."
+    fact "Neither The Marble Pike nor The Night Char can be held on any rod but the Spoon-Line Rod."
+    fact "Spoil hare lies out on the Landing Shore all year, and reed teal keeps to the Landing reeds in the cold weeks."
+    fact "Terrace roe is taken on the Castle Hill terraces between hours 5 and 9."
+    min-proficiency 0
+    from how="shop" id="selmburg-general"
+    price 33000
+}
+
+item "Under the Hour" {
+    rarity "rare"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+
+book "Under the Hour" {
+    craft "smithing"
+    teaches "make-rope-hand-maul"
+    teaches "make-tufted-partisan"
+    teaches "make-snuffer-lamp"
+    min-proficiency 760
+    from how="chest" id="cut-quay-rail-box"
+    copies 2
+}
+
+item "Pelt and Plume" {
+    rarity "rare"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+
+book "Pelt and Plume" {
+    craft "tailoring"
+    teaches "make-otter-pelt-mantle"
+    teaches "make-stoop-feather-hood"
+    teaches "make-pattern-card-hanging"
+    min-proficiency 760
+    from how="chest" id="landing-shore-spoil-box"
+    copies 1
+}
+
+item "The Float Rod" {
+    rarity "rare"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+
+book "The Float Rod" {
+    craft "carpentry"
+    teaches "make-spoon-line-rod"
+    teaches "make-pole-shoe-boat-hook"
+    teaches "make-tollbook-rule-staff"
+    teaches "make-gate-horn-mantel"
+    teaches "make-sluice-board-table"
+    min-proficiency 760
+    from how="quest" id="pegs-for-the-barge-builders"
+}
+
+item "The Hundred Holes" {
+    rarity "epic"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+
+book "The Hundred Holes" {
+    craft "smithing"
+    teaches "make-great-seal-sword"
+    min-proficiency 890
+    from how="find" id="Sealing Room"
+    copies 1
+}
