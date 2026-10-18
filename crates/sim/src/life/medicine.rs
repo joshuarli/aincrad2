@@ -618,19 +618,18 @@ impl World {
     /// still standing who were not driven off take up what they found, as good as
     /// their eye for it, and may have come on a hidden way out of a place where
     /// something grows.
-    pub(crate) fn complete_forage(&mut self,id:PlayerId,minutes:u32,episode:EpisodeId)->u16 {
+    pub(crate) fn complete_forage(&mut self,id:PlayerId,minutes:u32,episode:EpisodeId,members:&[PlayerId])->u16 {
         let content=std::sync::Arc::clone(&self.content);
         let rules=&content.medicine;
         let location=self.players[id.index()].body.location;
         let place=&content.locations[location.index()];
         let rate=u16::try_from(mul_div(i64::from(place.encounters_per_hour),i64::from(rules.forage_encounters),1000)).expect("a share of a rate fits");
         let encounter=self.encounters(id,location,minutes,rate,episode);
-        let members=self.group_members(id);
         let grows=self.countryside_forageable(location);
         let tiring=content.runtime.verb(VerbName::Forage).map_or(0,|verb|content.verbs[verb.index()].fatigue_per_hour);
         let step=i64::from(content.angling.grade_step.max(1))*i64::from(content.world_physics.forage_grade_skill_divisor);
         let mut found=0u16;
-        for &member in &members {
+        for &member in members {
             if !self.players[member.index()].is_alive() {continue;}
             self.fatigue(member,minutes,tiring);
             let tally=&mut self.players[member.index()].medicine.tally;tally.forage_minutes=tally.forage_minutes.saturating_add(minutes);
@@ -663,7 +662,7 @@ impl World {
             self.grow_skill(member,SkillName::Foraging,u16::try_from(mul_div(i64::from(rules.forage_gain),i64::from(minutes),60).min(1000)).expect("a gain fits"),SkillLearningSource::Foraging,Some(minutes));
             self.observe_facts(member);
         }
-        self.record(Receipt::Forage {foragers:(members).into_iter().collect(),gathered:i32::from(found)},location);
+        self.record(Receipt::Forage {foragers:members.iter().copied().collect(),gathered:i32::from(found)},location);
         encounter.wins
     }
 

@@ -638,7 +638,7 @@ impl World {
         let Some(activity)=self.players[id.index()].activity.clone()else{return;};
         if let Some(episode)=self.live_episodes.iter().find(|episode|episode.activity.id==activity.id&&episode.finished_work.is_some()).cloned() {return self.finish_episode(id,activity,episode.finished_work.expect("completed work recorded"),episode.wins,episode.before);}
         if let Action::Relationship {commitment}=activity.action {self.complete_romantic(commitment);return;}
-        let members=self.picnic_members(id,&activity.action);let minutes=self.live_work_minutes(activity.id).unwrap_or(self.time.0-activity.started.0);
+        let members:Vec<_>=self.picnic_members(id,&activity.action).into_iter().filter(|member|self.players[member.index()].activity.as_ref().is_some_and(|held|held.id==activity.id)).collect();let minutes=self.live_work_minutes(activity.id).unwrap_or(self.time.0-activity.started.0);
         let before:Vec<_>=self.live_episodes.iter().find(|episode|episode.activity.id==activity.id).map_or_else(||members.iter().map(|&id|{let p=&self.players[id.index()];EpisodeBefore {id,event_start:u32::try_from(self.chronicle.len()).expect("chronicle fits"),col:p.wallet,xp:p.body.xp,level:p.body.level,inventory:p.inventory.iter().map(|(&kind,&qty)|(kind,qty)).collect(),beliefs:p.beliefs.iter().map(|b|(b.key,b.value)).collect()}}).collect(),|episode|episode.before.clone());
         let mut wins=0u16;let location=self.players[id.index()].body.location;
         self.nerve_party_choice(id,&activity.action);
@@ -679,8 +679,8 @@ impl World {
                 self.record_with_decision(Receipt::Explore {explorers:members.iter().copied().collect()},location,id);},
             Action::Repair {item}=>{if self.items[item.index()].owner!=ItemOwner::Player(id){self.note_completion(&Err(Failure::MissingItems));self.players[id.index()].failures.push(Failure::MissingItems);}else{self.note_completion(&Ok(()));self.mend_item(item,Some(id));let craft=self.content.runtime.skill(SkillName::Smithing).expect("repair needs smithing");let tier=self.content.items[self.items[item.index()].kind.index()].rarity;self.grow_craft(id,craft,tier,self.content.tuning.smithing_skill_gain,SkillLearningSource::Repair,Some(minutes));self.record(Receipt::Repair {owner:id,piece:item,service:crate::world::MENDED_BY_HAND},location);}},
             Action::Treat {patient,care}=>{let result=self.complete_treat(id,patient,care);self.tallies.note(crate::instrumentation::Stage::TreatmentCompleted,None,result.as_ref().map(|_|()).map_err(crate::instrumentation::Reason::from));self.note_completion(&result);if let Err(failure)=result{self.players[id.index()].failures.push(failure);}},
-            Action::Forage {..}=>{wins=self.complete_forage(id,minutes,activity.id);},
-            Action::Stalk {..}=>{wins=self.complete_stalk(id,minutes,activity.id);},
+            Action::Forage {..}=>{wins=self.complete_forage(id,minutes,activity.id,&members);},
+            Action::Stalk {..}=>{wins=self.complete_stalk(id,minutes,activity.id,&members);},
             Action::RestToHeal {..}=>{
                 self.rest(&members,minutes);self.slept(&members,minutes);
                 for &member in &members {let eased=self.convalesce(member,minutes);self.record(Receipt::Convalesced {patient:member,stress_eased:i32::from(eased)},location);}
@@ -728,6 +728,7 @@ impl World {
             let continuation=self.live_episodes.iter_mut().find(|episode|episode.activity.id==activity.id).expect("interrupted activity continuation exists");
             continuation.finished_work=Some(minutes);return;
         }
+        let before:Vec<_>=before.into_iter().filter(|prior|self.players[prior.id.index()].activity.as_ref().is_some_and(|held|held.id==activity.id)).collect();
         let reported_minutes=if self.live_episode_outcome(activity.id).is_some() {self.time.0-activity.started.0} else {minutes};
         self.live_episodes.retain(|episode|episode.activity.id!=activity.id);
         self.active_encounters.retain(|encounter|encounter.id.episode!=activity.id);
@@ -862,6 +863,38 @@ mod tests {
 
     use super::*;
     use a2_content::{FactKindDef, FactType};
+
+    #[test]
+    fn completing_a_former_group_episode_preserves_replacement_work() {
+        for resolve in [false,true] {
+            let content=crate::tests::fixture();
+            let mut world=World::new(&content,&a2_battle::BattlePack::default(),7);
+            world.queue.clear();world.enable_lifecycle_capture();world.live_encounters=true;
+            let activity=Activity {id:EpisodeId(0),action:Action::Rest {hours:1},started:SimTime::ZERO,ends:SimTime(60),attribution:Default::default(),expedition:None};
+            for player in &mut world.players[..2] {player.activity=Some(activity.clone());player.body.hp=100;player.body.fatigue=600;}
+            let before=(0..2).map(|raw|{let id=PlayerId(raw);let p=&world.players[id.index()];EpisodeBefore {id,event_start:u32::try_from(world.chronicle.len()).unwrap(),col:p.wallet,xp:p.body.xp,level:p.body.level,inventory:p.inventory.iter().map(|(&kind,&qty)|(kind,qty)).collect(),beliefs:p.beliefs.iter().map(|b|(b.key,b.value)).collect()}}).collect();
+            world.time=SimTime(60);
+            let replacement=Activity {id:EpisodeId(1),action:Action::Hunt {hours:2},started:world.time,ends:SimTime(180),attribution:Default::default(),expedition:None};
+            world.players[1].activity=Some(replacement.clone());world.next_episode=2;
+            world.begin_live_episode(PlayerId(1));
+            let generation=world.players[1].wake_gen;
+            world.schedule(replacement.ends,EventKind::Wake {player:PlayerId(1),generation});
+            let continuation=world.live_episodes.clone();let queue=world.queue.clone();
+            world.parties.push(Party {id:PartyId(0),leader:PlayerId(0),members:vec![PlayerId(0),PlayerId(1)],pending_members:Vec::new(),active:true,suspended:false,hunts:0,loot_cursor:0});
+            for player in &mut world.players[..2] {player.party=Some(PartyId(0));}
+            let replacement_player=world.players[1].clone();
+            if resolve {world.complete_episode(PlayerId(0));} else {world.finish_episode(PlayerId(0),activity,60,0,before);}
+            assert_eq!(world.players[1].activity,Some(replacement));
+            assert_eq!(world.players[1],replacement_player);
+            assert_eq!(world.live_episodes,continuation);assert_eq!(world.queue,queue);
+            assert!(world.players[0].activity.is_none());
+            assert_eq!(world.players[0].last_outcome.as_ref().unwrap().minutes,60);
+            if resolve {assert!(world.players[0].body.hp>100);assert!(world.players[0].body.fatigue<600);}
+            assert_eq!(world.decision_queue,vec![PlayerId(0)]);
+            let transitions=world.take_episode_transitions();
+            assert_eq!(transitions.len(),1);assert_eq!(transitions[0].player,PlayerId(0));assert_eq!(transitions[0].episode,EpisodeId(0));
+        }
+    }
 
     #[test]
     fn believed_travel_preserves_routes_from_the_projected_origin() {
