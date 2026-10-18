@@ -1,0 +1,93 @@
+// Imported from content cards.
+// Kelp Shrimp. A grey hopping shrimp the length of a hand that lives in the rot of the wrack line and eats it. A stride of shingle shifts under a boot and the weed comes alive.
+
+world {
+    monster "Kelp Shrimp" {
+        level 91
+        col-min 620000
+        col-max 636000
+        drop "Shrimp Shell-Husk" chance=600 quantity=1
+        drop "Shrimp Tail-Fan" chance=250 quantity=1
+    }
+}
+
+battle {
+    cue "kelp-shrimp-wrack-stirring-at-the-boots"
+    cue "kelp-shrimp-grey-backs-bunching"
+    cue "kelp-shrimp-tails-curling-under"
+
+    // The shrimp of the wrack line spring up all together at one fighter's legs and hang on by their claws.
+    ability "kelp-shrimp-wrack-spring" tags="melee heavy pointed natural" {
+        intent "damage" "single"
+        phases startup=16 resolve=2 recovery=26
+        cost stamina=12
+        selector "enemy"
+        effect "damage" scale=2400 accuracy=2 channel="pierce" {
+            on-hit {
+                effect "apply-status" "beset" ticks=108
+            }
+        }
+        telegraph at=0 cue="kelp-shrimp-wrack-stirring-at-the-boots" specificity=2
+        telegraph at=8 cue="kelp-shrimp-grey-backs-bunching" specificity=3
+        interrupt by="stagger"
+        cooldown 240
+    }
+
+    // The shrimp bend double and straighten with a flick of the tail, and the blow lands on the shins and ankles.
+    ability "kelp-shrimp-tail-flick" tags="melee heavy blunt natural" {
+        intent "damage" "single"
+        phases startup=20 resolve=2 recovery=30
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=2500 channel="blunt" {
+            on-hit {
+                effect "apply-status" "slowed" ticks=50
+            }
+        }
+        telegraph at=0 cue="kelp-shrimp-wrack-stirring-at-the-boots" specificity=1
+        telegraph at=10 cue="kelp-shrimp-tails-curling-under" specificity=2
+        interrupt by="stagger"
+        cooldown 360
+    }
+
+    equipment "kelp-shrimp-nips" slot="jaws" natural=#true {
+        weapon family="crowd-bites" power=2 channel="pierce" penetration=20 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "kelp-shrimp-wrack-spring"
+        grants "kelp-shrimp-tail-flick"
+    }
+
+    equipment "kelp-shrimp-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 2
+            protection "pierce" 1
+            protection "blunt" 1
+        }
+    }
+
+    // They spring from the wrack all at once and hang on to the legs, and between springs they flick the tail at the shins. A fighter bitten many times is beset and slowed.
+    species "kelp-shrimp" body="crawler" doctrine="mob" bulk=120 tags="insect crawler fodder" mirrors-monster="Kelp Shrimp" {
+        attribute "might" 8
+        attribute "agility" 15
+        attribute "endurance" 9
+        attribute "perception" 10
+        attribute "experience" 15
+        attribute "will" 6
+        gauges "blood" "stamina" "shock" "poise"
+        natural "kelp-shrimp-nips"
+        natural "kelp-shrimp-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "kelp-shrimp-wrack-stirring-at-the-boots" "the wrack stirring at the boots"
+    term "cue" "kelp-shrimp-grey-backs-bunching" "grey backs bunching to spring"
+    term "cue" "kelp-shrimp-tails-curling-under" "tails curling under the bodies"
+    term "ability" "kelp-shrimp-wrack-spring" "spring from the wrack"
+    term "ability" "kelp-shrimp-tail-flick" "flick of the tail"
+    term "equipment" "kelp-shrimp-nips" "claws"
+    term "species" "kelp-shrimp" "kelp shrimp" plural="kelp shrimp"
+}

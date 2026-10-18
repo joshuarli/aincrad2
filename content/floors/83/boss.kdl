@@ -1,0 +1,310 @@
+// Imported from content cards.
+// The Beachmaster, lord of floor 83. The oldest bull of the Harem Sand, twice the weight of any other, who lies before the sea cave where the stair begins and has held the beach longer than the hamlet has stood by it. He does not charge a party. He answers whoever stands tallest.
+
+world {
+    pattern "The Chest" {
+    }
+
+    pattern "The Bank" {
+    }
+
+    pattern "Spent on the Bank" {
+    }
+
+    pattern "The Raised Arms" {
+    }
+
+    boss "The Beachmaster" {
+        location "The Harem Sand"
+        sentinel "Tussock Skua"
+        reward "Bull-Skull Maul"
+        recommended-power 36800
+        xp 96529600
+        col 4057610
+        raid-min-level 92
+        raid-min-size 3
+        phase 1 below-hp=1000 pattern="The Chest" hp=7153
+        phase 2 below-hp=640 pattern="The Bank" hp=6756
+        phase 3 below-hp=300 pattern="Spent on the Bank" hp=5961
+    }
+}
+
+battle {
+    cue "beachmaster-chest-swelling-and-trunk-lifting"
+    cue "beachmaster-trunk-blown-out-to-a-roar"
+    cue "beachmaster-forebody-rearing-up"
+    cue "beachmaster-full-weight-tipping-forward"
+    cue "beachmaster-foreflipper-lifted-clear"
+    cue "beachmaster-bull-turning-from-the-water"
+    cue "beachmaster-bulk-surging-up-the-slope"
+    cue "beachmaster-flippers-churning-the-sand"
+    cue "beachmaster-head-coming-down"
+    cue "beachmaster-bulk-sagging-and-dropping"
+    cue "beachmaster-chest-working-like-a-bellows"
+    cue "beachmaster-forebody-held-high"
+
+    // The bull blows a roar through the trunk of his nose that carries the length of the beach, and the fighter standing tallest is shaken by it.
+    ability "beachmaster-roar-down-the-beach" tags="melee utility blunt natural the-chest" {
+        intent "control" "single"
+        phases startup=16 resolve=3 recovery=24
+        cost stamina=10
+        selector "enemy"
+        effect "apply-status" "shaken" ticks=160
+        telegraph at=0 cue="beachmaster-chest-swelling-and-trunk-lifting" specificity=2
+        telegraph at=10 cue="beachmaster-trunk-blown-out-to-a-roar" specificity=3
+        interrupt by="stagger"
+        cooldown 300
+    }
+
+    // The bull rears to his full height and falls forward onto the fighter he has answered, chest to chest.
+    ability "beachmaster-chest-to-chest" tags="melee heavy blunt natural the-chest" {
+        intent "damage" "single"
+        phases startup=28 resolve=3 recovery=42
+        cost stamina=26
+        selector "enemy"
+        effect "damage" scale=3200 channel="blunt" {
+            on-hit {
+                effect "apply-status" "off-balance" ticks=90
+            }
+        }
+        telegraph at=0 cue="beachmaster-forebody-rearing-up" specificity=2
+        telegraph at=14 cue="beachmaster-full-weight-tipping-forward" specificity=3
+        interrupt by="stagger"
+        cooldown 340
+    }
+
+    // Between rearings the bull rakes at whoever is beside the held fighter with a foreflipper, its nails dragging.
+    ability "beachmaster-flipper-rake" tags="melee skill blunt natural the-chest" {
+        intent "damage" "single"
+        phases startup=12 resolve=2 recovery=24
+        cost stamina=8
+        selector "enemy"
+        effect "damage" scale=1500 accuracy=2 channel="blunt" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=32
+            }
+        }
+        telegraph at=0 cue="beachmaster-forebody-rearing-up" specificity=1
+        telegraph at=6 cue="beachmaster-foreflipper-lifted-clear" specificity=2
+        interrupt by="stagger"
+        cooldown 140
+    }
+
+    // The bull leaves the sand and comes up the slope at the whole raid, and what he runs into is pressed under him.
+    ability "beachmaster-up-the-slope" tags="melee heavy blunt natural the-bank" {
+        intent "damage" "control" "single"
+        phases startup=24 resolve=3 recovery=36
+        cost stamina=28
+        selector "enemy"
+        effect "damage" scale=3400 channel="blunt" {
+            on-hit {
+                effect "apply-status" "pinned" ticks=36
+            }
+        }
+        telegraph at=0 cue="beachmaster-bull-turning-from-the-water" specificity=2
+        telegraph at=12 cue="beachmaster-bulk-surging-up-the-slope" specificity=3
+        interrupt by="stagger"
+        cooldown 320
+    }
+
+    // On the slope he does not stop for any one fighter but goes through the ranks side to side and leaves them winded.
+    ability "beachmaster-trample-the-ranks" tags="melee area blunt natural the-bank" {
+        intent "damage" "area"
+        phases startup=26 resolve=3 recovery=38
+        cost stamina=24
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=1300 accuracy=-2 channel="blunt" {
+            on-hit {
+                effect "apply-status" "off-balance" ticks=63
+                effect "drain" gauge="stamina" amount=30
+            }
+        }
+        telegraph at=0 cue="beachmaster-bull-turning-from-the-water" specificity=1
+        telegraph at=12 cue="beachmaster-flippers-churning-the-sand" specificity=2
+        interrupt by="stagger"
+        cooldown 260
+    }
+
+    // He swings his head down onto a shield or a shoulder and drives the blow home with the weight of his neck.
+    ability "beachmaster-bank-rake" tags="melee skill blunt natural the-bank" {
+        intent "damage" "single"
+        phases startup=14 resolve=2 recovery=26
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=1700 accuracy=2 channel="blunt" {
+            on-hit {
+                effect "apply-status" "armor-cracked" ticks=54
+            }
+        }
+        telegraph at=0 cue="beachmaster-bull-turning-from-the-water" specificity=1
+        telegraph at=8 cue="beachmaster-head-coming-down" specificity=2
+        interrupt by="stagger"
+        cooldown 160
+    }
+
+    // Spent, he does not charge but lets his whole weight drop on the line, and the fighters under it cannot rise.
+    ability "beachmaster-fall-on-the-line" tags="melee heavy blunt natural spent-on-the-bank" {
+        intent "damage" "control" "single"
+        phases startup=28 resolve=3 recovery=44
+        cost stamina=30
+        selector "enemy"
+        effect "damage" scale=3500 channel="blunt" {
+            on-hit {
+                effect "apply-status" "pinned" ticks=42
+                effect "drain" gauge="stamina" amount=30
+            }
+        }
+        telegraph at=0 cue="beachmaster-bull-turning-from-the-water" specificity=1
+        telegraph at=14 cue="beachmaster-bulk-sagging-and-dropping" specificity=3
+        interrupt by="stagger"
+        cooldown 380
+    }
+
+    // He heaves in great breaths with his chest working and throws his shoulder out between them.
+    ability "beachmaster-wheeze-and-heave" tags="melee skill blunt natural spent-on-the-bank" {
+        intent "damage" "single"
+        phases startup=12 resolve=2 recovery=28
+        cost stamina=8
+        selector "enemy"
+        effect "damage" scale=1400 channel="blunt" {
+            on-hit {
+                effect "apply-status" "winded" ticks=48
+            }
+        }
+        telegraph at=0 cue="beachmaster-bull-turning-from-the-water" specificity=1
+        telegraph at=8 cue="beachmaster-chest-working-like-a-bellows" specificity=2
+        interrupt by="stagger"
+        cooldown 180
+    }
+
+    // A rearing that does not fall, as a young bull's does when the sealers of Haulout stand their ground, and not the Beachmaster's.
+    ability "beachmaster-young-bull-bluff" tags="melee skill blunt natural the-raised-arms" {
+        intent "damage" "single"
+        phases startup=28 resolve=3 recovery=40
+        cost stamina=12
+        selector "enemy"
+        effect "damage" scale=1400 channel="blunt"
+        telegraph at=0 cue="beachmaster-forebody-rearing-up" specificity=1
+        telegraph at=14 cue="beachmaster-forebody-held-high" specificity=2
+        interrupt by="stagger"
+        cooldown 340
+    }
+
+    equipment "the-beachmaster-chest" slot="natural" natural=#true {
+        weapon family="slam" power=7 channel="blunt" penetration=160 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "beachmaster-roar-down-the-beach"
+        grants "beachmaster-chest-to-chest"
+        grants "beachmaster-flipper-rake"
+        grants "beachmaster-up-the-slope"
+        grants "beachmaster-trample-the-ranks"
+        grants "beachmaster-bank-rake"
+        grants "beachmaster-fall-on-the-line"
+        grants "beachmaster-wheeze-and-heave"
+        grants "beachmaster-young-bull-bluff"
+    }
+
+    equipment "the-beachmaster-jaws" slot="jaws" natural=#true {
+        weapon family="bite" power=6 channel="pierce" penetration=140 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+    }
+
+    equipment "the-beachmaster-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 5
+            protection "pierce" 4
+            protection "blunt" 6
+        }
+    }
+
+    // He roars through the trunk of his nose at the tallest fighter and shakes him, then fights that one chest to chest with his cows round him. Hurt, he leaves the sand and comes up the slope at the whole raid. The trunk skin is taken from a broken head. Raised arms and a held ground do not stop him: he accepts them as the challenge.
+    species "the-beachmaster" body="seal" doctrine="bold" bulk=12000 tags="beast seal boss fieldboss" {
+        attribute "might" 20
+        attribute "agility" 9
+        attribute "endurance" 20
+        attribute "perception" 14
+        attribute "experience" 20
+        attribute "will" 17
+        gauges "blood" "stamina" "shock" "poise"
+        scale "vitality" 4500
+        scale "blood" 3375
+        scale "shock" 2250
+        scale "poise" 2250
+        natural "the-beachmaster-chest"
+        natural "the-beachmaster-jaws"
+        natural "the-beachmaster-hide"
+        ability "advance"
+    }
+
+    // Lies on the sand with his cows round him and answers whoever stands tallest, shaking him with a roar and rearing and falling on him chest to chest.
+    doctrine "the-beachmaster-phase-1" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="beachmaster-chest-to-chest" target="highest(threat)"
+        rule do="beachmaster-flipper-rake" target="highest(threat)"
+        rule do="beachmaster-roar-down-the-beach" target="highest(threat)"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=400 mobility=300 idle=10
+        boldness 1000
+    }
+
+    // Leaves the sand and comes up the slope at the whole raid while the cows go into the water, trampling the ranks side to side and hammering a shield or a shoulder.
+    doctrine "the-beachmaster-phase-2" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="beachmaster-up-the-slope" target="highest(threat)"
+        rule do="beachmaster-bank-rake" target="highest(threat)"
+        rule do="beachmaster-trample-the-ranks"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=200 mobility=300 idle=10
+        boldness 1000
+    }
+
+    // Winded on the bank, he lets his weight drop on the line rather than charge, and the skuas that follow the flensing come down to the fight.
+    doctrine "the-beachmaster-phase-3" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="beachmaster-fall-on-the-line" target="highest(threat)"
+        rule do="beachmaster-wheeze-and-heave" target="highest(threat)"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=200 mobility=300 idle=10
+        boldness 1000
+    }
+
+    boss mirrors-boss="The Beachmaster" species="the-beachmaster" sentinel="tussock-skua" {
+        phase below=1000 doctrine="the-beachmaster-phase-1"
+        phase below=640 doctrine="the-beachmaster-phase-2"
+        phase below=300 doctrine="the-beachmaster-phase-3" adds=2
+        pattern "The Chest" tag="the-chest"
+        pattern "The Bank" tag="the-bank"
+        pattern "Spent on the Bank" tag="spent-on-the-bank"
+        pattern "The Raised Arms" tag="the-raised-arms"
+        drop part="head" item="Beachmaster's Trunk Skin"
+    }
+}
+
+text {
+    term "cue" "beachmaster-chest-swelling-and-trunk-lifting" "the chest swelling and the trunk lifting"
+    term "cue" "beachmaster-trunk-blown-out-to-a-roar" "the trunk blown out into a roar"
+    term "cue" "beachmaster-forebody-rearing-up" "the forebody rearing up"
+    term "cue" "beachmaster-full-weight-tipping-forward" "the full weight tipping forward"
+    term "cue" "beachmaster-foreflipper-lifted-clear" "a foreflipper lifted clear of the sand"
+    term "cue" "beachmaster-bull-turning-from-the-water" "the bull turning from the water"
+    term "cue" "beachmaster-bulk-surging-up-the-slope" "the bulk surging up the slope"
+    term "cue" "beachmaster-flippers-churning-the-sand" "the flippers churning the sand"
+    term "cue" "beachmaster-head-coming-down" "the head coming down"
+    term "cue" "beachmaster-bulk-sagging-and-dropping" "the bulk sagging and dropping"
+    term "cue" "beachmaster-chest-working-like-a-bellows" "the chest working like a bellows"
+    term "cue" "beachmaster-forebody-held-high" "the forebody held high and not falling"
+    term "ability" "beachmaster-roar-down-the-beach" "roar down the beach"
+    term "ability" "beachmaster-chest-to-chest" "chest to chest"
+    term "ability" "beachmaster-flipper-rake" "rake of the foreflipper"
+    term "ability" "beachmaster-up-the-slope" "up the slope"
+    term "ability" "beachmaster-trample-the-ranks" "trample of the ranks"
+    term "ability" "beachmaster-bank-rake" "rake on the bank"
+    term "ability" "beachmaster-fall-on-the-line" "fall on the line"
+    term "ability" "beachmaster-wheeze-and-heave" "wheeze and heave"
+    term "ability" "beachmaster-young-bull-bluff" "young bull's bluff"
+    term "equipment" "the-beachmaster-chest" "chest and foreflippers"
+    term "equipment" "the-beachmaster-jaws" "canines"
+    term "species" "the-beachmaster" "the beachmaster" plural="beachmasters"
+}

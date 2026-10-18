@@ -1,0 +1,132 @@
+// Imported from content cards.
+// The weapons and armor of floor 83: the world's items, and for what is carried into a
+// fight, the piece it is there and what it is called.
+
+world {
+    // A stem shaft with a barbed steel head on a plaited line, the steel come up from the forges of Dukhmalt and the shaft a dried kelp stem rubbed with seal oil, of the kind the sealers carry on the Bachelor Strand.
+    item "Barbed Sealing Harpoon" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "harpoon"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 352
+        buy-price 390600
+        sell-price 130200
+    }
+
+    // A long steel blade in a bone grip, ground for the long cut down a skin and worn on the belt by every sealer who renders in the Render.
+    item "Flensing Knife" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "knife"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 350
+        buy-price 415500
+        sell-price 138500
+    }
+
+    // A maul with a stem shaft and a head of a bull's skull bone as big as a man's chest, hooped with steel, whose weight comes down the way the Beachmaster's does when he falls.
+    item "Bull-Skull Maul" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "maul"
+        attack 110
+        per-plus 4
+        max-plus 5
+        durability 372
+        buy-price 0
+        sell-price 829600
+    }
+
+    // A cap of oiled sealskin over deer hide with a row of the Tide Leopard's small teeth set along the brow in a ridge of seal fat and left to harden, so that a blow glances off the forehead the way a penguin's bill glances off the wet rock of the Pool.
+    item "Tooth-Studded Sealskin Cap" {
+        rarity "rare"
+        kind "armor"
+        armor-slot "head"
+        defense 30
+        durability 410
+        buy-price 0
+        sell-price 486300
+    }
+
+    // Boots of oiled sealskin soled in monitor hide from Drinkwater, quilted inside with flax and strapped under the knee, that the sealers wear on the shingle and in the gullies of the tussock.
+    item "Soled Sealskin Boots" {
+        rarity "common"
+        kind "armor"
+        armor-slot "legs"
+        defense 15
+        durability 396
+        buy-price 1370700
+        sell-price 456900
+    }
+
+    // Mittens of sealskin worked with seal oil until they shed the wet, laced to the elbow, that a sealer wears to hold a flensing knife in the cold and to put a hand into the wrack.
+    item "Oiled Sealskin Mittens" {
+        rarity "common"
+        kind "armor"
+        armor-slot "arms"
+        defense 15
+        durability 400
+        buy-price 1290300
+        sell-price 430100
+    }
+
+}
+
+battle {
+    equipment "barbed-sealing-harpoon" slot="main-hand" integrity=352 encumbrance=6 tags="able-to-parry" mirrors-item="Barbed Sealing Harpoon" {
+        weapon family="harpoon" power=32 channel="pierce" penetration=190 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=2
+    }
+
+    equipment "flensing-knife" slot="main-hand" integrity=350 encumbrance=2 tags="able-to-parry" mirrors-item="Flensing Knife" {
+        weapon family="knife" power=31 channel="slash" penetration=130 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=4
+    }
+
+    equipment "bull-skull-maul" slot="main-hand" integrity=372 encumbrance=9 tags="able-to-parry" mirrors-item="Bull-Skull Maul" {
+        weapon family="maul" power=35 channel="blunt" penetration=160 reach=0 hands=2 block=4
+    }
+
+    equipment "tooth-studded-sealskin-cap" slot="head" integrity=410 encumbrance=5 mirrors-item="Tooth-Studded Sealskin Cap" {
+        armor layer=1 {
+            covers "head" 800
+            protection "slash" 9
+            protection "pierce" 10
+            protection "blunt" 8
+        }
+    }
+
+    equipment "soled-sealskin-boots" slot="legs" integrity=396 encumbrance=5 mirrors-item="Soled Sealskin Boots" {
+        armor layer=1 {
+            covers "leg" 800
+            protection "slash" 5
+            protection "pierce" 5
+            protection "blunt" 5
+            protection "fire" 1
+        }
+    }
+
+    equipment "oiled-sealskin-mittens" slot="arms" integrity=400 encumbrance=4 mirrors-item="Oiled Sealskin Mittens" {
+        armor layer=1 {
+            covers "arm" 790
+            protection "slash" 5
+            protection "pierce" 5
+            protection "blunt" 5
+            protection "fire" 1
+        }
+    }
+}
+
+text {
+    term "equipment" "barbed-sealing-harpoon" "Barbed Sealing Harpoon"
+    term "equipment" "flensing-knife" "Flensing Knife"
+    term "equipment" "bull-skull-maul" "Bull-Skull Maul"
+    term "equipment" "tooth-studded-sealskin-cap" "Tooth-Studded Sealskin Cap"
+    term "equipment" "soled-sealskin-boots" "Soled Sealskin Boots"
+    term "equipment" "oiled-sealskin-mittens" "Oiled Sealskin Mittens"
+}
