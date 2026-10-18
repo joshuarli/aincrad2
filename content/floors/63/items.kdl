@@ -1,0 +1,249 @@
+world {
+    item "Gaffer Cullet" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 27367
+    }
+
+    item "Lantern Glass Chip" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 28323
+    }
+
+    item "Chainhand Leather Strip" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 29278
+    }
+
+    item "Bead Diver Net Cord" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 30233
+    }
+
+    item "Wrack Crab Dried Wrack" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 31189
+    }
+
+    item "Bridge Turtle Hide" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 32144
+    }
+
+    item "Ropewalk Rat Pelt" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 33099
+    }
+
+    item "Doorway Snake Skin" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 34055
+    }
+
+    item "Stair Hedge Box Sprig" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 35010
+    }
+
+    item "Clipping Spider Silk" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 35965
+    }
+
+    item "Gaffer Red Core" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 43361
+    }
+
+    item "Lantern Frame Ring" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 44952
+    }
+
+    item "Chainhand Chain Link" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 46543
+    }
+
+    item "Bead Diver Seed Beads" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 48134
+    }
+
+    item "Wrack Crab Claw" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 49725
+    }
+
+    item "Bridge Turtle Scute Plate" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 51316
+    }
+
+    item "Doorway Snake Fang" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 52907
+    }
+
+    item "Clipping Spider Fang" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 54498
+    }
+
+    item "Roof Serpent's Shed Skin" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 183360
+    }
+
+    item "Chain-Master's Anchor Link" {
+        rarity "epic"
+        kind "key"
+        buy-price 0
+        sell-price 342090
+    }
+
+    item "Glass Gaffer's Pipe" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Harbour Lantern's Pane" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Chainhand's Link" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Bead Diver's Net" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Wrack Crab's Splinters" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Bridge Turtle's Scute" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Smoked Eel" {
+        rarity "common"
+        kind "food"
+        buy-price 31000
+        sell-price 7750
+    }
+
+    dish "Smoked Eel" {
+        savour "fish"
+        price 31000
+        keeps #true
+    }
+
+    item "Mullet in Grey Salt" {
+        rarity "common"
+        kind "food"
+        buy-price 30400
+        sell-price 7600
+    }
+
+    dish "Mullet in Grey Salt" {
+        savour "fish"
+        price 30400
+    }
+
+    item "Row Ale" {
+        rarity "common"
+        kind "drink"
+        buy-price 4560
+        sell-price 1140
+    }
+
+    drink "Row Ale" {
+        kind "ale"
+        strength 80
+    }
+
+    item "Sweet Water" {
+        rarity "common"
+        kind "drink"
+        buy-price 740
+        sell-price 185
+    }
+
+    drink "Sweet Water" {
+        kind "soft"
+        strength 0
+    }
+
+    item "Wort Ash Draught" {
+        rarity "common"
+        kind "consumable"
+        buy-price 68418
+        sell-price 22806
+    }
+
+    remedy "Wort Ash Draught" {
+        kind "quick-draught"
+        heals 2295
+    }
+
+}
+
+battle {
+    item "wort-ash-draught" ability="drink-draught" mirrors-item="Wort Ash Draught"
+}

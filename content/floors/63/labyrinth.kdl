@@ -1,0 +1,67 @@
+pack "world"
+
+// Imported from content cards.
+// The labyrinth of floor 63 as the chain of levels it is climbed by, and what the
+// ground of each of the floor's places is.
+
+labyrinth "Tidewaiters' Gallery" {
+    entrance "floor-63-labyrinth-door"
+    level "Tidewaiters' Gallery" stair="floor-63-level-1-stair" difficulty=540 barred-by="Roof Serpent" {
+        describe "An iron-railed gallery round the flooded Long Room of the Custom House, with the water below black and still and the old counters standing awash in it. A line of bright, scored iron runs across the gallery floor from the window to the stair that goes on, and a hedge of box fills the stair with a path cut through it the width of one body."
+        holds "The way on is the line of bright, scored iron across the gallery floor, where chain has been dragged over the stone for as long as the gang has hauled it up."
+    }
+    level "Bond Loft" stair="floor-63-level-2-stair" difficulty=580 {
+        describe "The store where goods lay under seal: lattice cages in tiers hung with lead seals, and casks gone to staves. Split sacks of seed beads have drifted against the walls, and clipped leaves lie in the angles of the cages."
+        holds "The way on is the lane across the middle of the loft where the spilt beads have been walked to a fine blue-white powder that glitters in a lamp, from the stair-foot to the stair-head."
+    }
+    level "Searchers' Stair" stair="floor-63-level-3-stair" difficulty=620 {
+        describe "The stair from the Loft to the Tide Room, winding up inside the wall of the tower in turns that the customs searchers climbed with a lamp, its treads worn dished in the middle. A web hangs across the second turn, and the clipped leaves lie thicker on every step."
+        holds "The way on is the stair that turns twice and has a grey web hung across the second turn, with the smell of box strong at the top."
+    }
+}
+
+ground "The Drowned Streets" {
+    is "deep-water"
+    is "overlooked"
+    note "The floor of a lane is silt the colour of ash that keeps a footprint for a day and is gritty with glass, with the old bank under it thigh-deep and the pans opening beside it over a man's head, so that a fighter driven off the bank goes through the sweet water into the brine."
+}
+
+ground "The Long Bridge" {
+    is "narrow"
+    is "deep-water"
+    note "The planks are oak pegged to the boat hulls, black and slick, with the pegs standing proud, and a span is one plank wide; a fighter pushed off it is in the lane, and nobody on the span can get round another."
+}
+
+ground "Examiner's Row" {
+    is "open"
+    is "loose-footing"
+    note "The yards between the furnace-houses are brick laid in sand and spread thick with cullet, which rolls and cuts underfoot, and the cold furnaces at the far end give their fighters a wall to put their backs to."
+}
+
+ground "The Reed Flats" {
+    is "open"
+    is "loose-footing"
+    note "White sand and fine gravel give under a boot on the Walk Bar, and the reed stands higher than a man between the bar and the Pool, so that nothing is seen across the Flats until it is a few paces off."
+}
+
+ground "The Ropewalk" {
+    is "narrow"
+    is "heights"
+    note "The walk is a plank wide, laid along the tie-beams under the roof tiles with the post-heads beside it, and below it is the long drowned floor of the shed; a fighter who goes off the walk falls into the water."
+}
+
+ground "Tidewaiters' Gallery" {
+    is "narrow"
+    is "deep-water"
+}
+
+ground "Bond Loft" {
+    is "dark"
+    is "loose-footing"
+}
+
+ground "Searchers' Stair" {
+    is "narrow"
+    is "dark"
+}
+

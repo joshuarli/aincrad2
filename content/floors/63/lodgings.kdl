@@ -1,0 +1,160 @@
+pack "world"
+
+// Imported from content cards.
+// More rooms, houses and shops of floor 63 that can be lived in, for a world twice the
+// size the floor's first dwellings were written for.
+
+dwelling "Skiff Loft" {
+    location "Tidewaiter's Stair"
+    rung "let-room"
+    rent-weekly 142000
+    beds 2
+    comfort 2
+    furnish-slots 3
+    describe "A loft over a boat-house at the foot of the Stair, with a plank bed under the rafters and the slap of the water-gate coming up through the floor. A skiff hangs from the beam over the bed, and the lodger sleeps with the keel at his feet."
+    drawback "The skiff is lowered at first light for the household below, and the lodger is woken by its blocks."
+}
+
+dwelling "Smoke Loft Room" {
+    location "Tidewaiter's Stair"
+    rung "let-room"
+    rent-weekly 168500
+    beds 2
+    comfort 3
+    furnish-slots 4
+    describe "A room under the roofs of the Smoke Lofts, where the reed smoke of the eel racks comes through the boards and the beams have gone the colour of a ham. The bed is built into the wall above the flue, warm in every weather."
+    drawback "The racks are fed from before dawn, and the lodger smells of eel for the whole of his stay."
+}
+
+dwelling "Plank Store Room" {
+    location "Tidewaiter's Stair"
+    rung "let-room"
+    rent-weekly 231000
+    beds 3
+    comfort 3
+    feature "view"
+    furnish-slots 5
+    describe "A room over the shed where the bridge planks are stacked when the Roost rings the bell, with a window that looks along the whole length of the Long Bridge to the furnaces of the Row. The planks are numbered in white on their ends, and the lodger counts them in."
+    drawback "Every plank is drawn in by the households at dusk, and the stack is moved through the lodger's room before the bell has done."
+}
+
+dwelling "High Berth Room" {
+    location "Tidewaiter's Stair"
+    rung "let-room"
+    rent-weekly 318500
+    beds 3
+    comfort 4
+    feature "bench"
+    furnish-slots 5
+    describe "The top tier of the Wharfinger's Berth let by the week, with a sailcloth curtain on a rail, a bench along the wall for the lodger's own work and a window under the roof-tiles. It is priced by its height above the water, and nothing on the Stair is higher."
+    drawback "Every sound in the loft climbs to the top tier, and a lodger there learns the Stair's business by ear."
+}
+
+dwelling "Ferry Slip House" {
+    location "Tidewaiter's Stair"
+    rung "lease"
+    rent-weekly 962000
+    beds 6
+    comfort 3
+    feature "kitchen"
+    feature "cellar"
+    feature "dock"
+    feature "bench"
+    furnish-slots 7
+    describe "A brick house on its piles beside the Ferry House, with a boat-house for the ground room and a water-gate that takes two skiffs, a kitchen up the steps and a cellar cut in the quay-stone for the household's eel. A bench runs along the landing for the nets."
+    drawback "The ground room floods to the second step in a hard rain, and the household bails it before the stair is dry."
+}
+
+dwelling "Lumpers' Yard House" {
+    location "Tidewaiter's Stair"
+    rung "lease"
+    rent-weekly 1041000
+    beds 5
+    comfort 3
+    feature "kitchen"
+    feature "larder"
+    feature "curing-rack"
+    feature "shopfront"
+    furnish-slots 7
+    describe "The house against the wall of the Bonded Shed, with a hatch on the steps for the sale of smoked eel and salted roach, a rack under the beams where the eels hang, and a larder in the footings that is dry in all but the high water."
+    drawback "The lumpers come to the hatch at the change of the tide that the Reach does not have, and it is never shut before dark."
+}
+
+dwelling "Bell Rope Room" {
+    location "Pilot's Roost"
+    rung "let-room"
+    rent-weekly 146500
+    beds 2
+    comfort 2
+    furnish-slots 3
+    describe "A narrow room at the foot of the bell tower with the rope coming down the wall beside the bed, worn dark at the height of a hand. The ringer on duty takes it from the lodger's doorway, and the room hums a little after the dusk bell."
+    drawback "The bell is rung at first light by turns, and the lodger's door is the way to the rope."
+}
+
+dwelling "Arch Room" {
+    location "Pilot's Roost"
+    rung "let-room"
+    rent-weekly 174000
+    beds 2
+    comfort 3
+    feature "view"
+    furnish-slots 4
+    describe "A room built over the main channel where the water runs under the Roost's arch, with a hatch in the floor to the black water below. The window looks down the Reach to the roofs of the Stair."
+    drawback "The water under the floor talks all night, and the lodger can tell wind from rise by it before he is awake."
+}
+
+dwelling "Reed Loft" {
+    location "Pilot's Roost"
+    rung "let-room"
+    rent-weekly 236500
+    beds 3
+    comfort 3
+    feature "bench"
+    furnish-slots 5
+    describe "A loft stacked to the roof with the pilots' cut reed in bundles, with a bench for the binding of thatch and a gap in the stack for a bed. The reed gives the room a green smell, and the dry leaf rustles at every step."
+    drawback "The bundles are carried out for the furnaces at the turn of every week, and the lodger sleeps behind a wall that gets lower."
+}
+
+dwelling "Pilots' Chart Room" {
+    location "Pilot's Roost"
+    rung "let-room"
+    rent-weekly 322000
+    beds 3
+    comfort 4
+    feature "view"
+    feature "bench"
+    furnish-slots 6
+    describe "The upper room of the Roost where the pilots read the lane for the grey-pink stain of the brine, with a long bench under the window and the lagoon laid out in front of it. Nobody has drawn a chart on its walls, but the stains of the old ones are there."
+    drawback "The pilots come up to read the lane at dawn and again at dusk, and the lodger shares the bench."
+}
+
+dwelling "Channel Arch House" {
+    location "Pilot's Roost"
+    rung "lease"
+    rent-weekly 925000
+    beds 6
+    comfort 3
+    feature "kitchen"
+    feature "cellar"
+    feature "dock"
+    feature "bench"
+    furnish-slots 7
+    describe "A house built on both sides of the main channel with its dock under the arch, a kitchen on the Roost side and a cellar cut in the tower's footing, cool as a well. A bench on the arch carries the boats' gear."
+    drawback "The channel runs under the kitchen floor, and the cook cooks to the sound of it."
+}
+
+dwelling "Cutters' Lodging" {
+    location "Pilot's Roost"
+    rung "lease"
+    rent-weekly 988000
+    beds 5
+    comfort 3
+    feature "kitchen"
+    feature "larder"
+    feature "loom"
+    feature "curing-rack"
+    furnish-slots 6
+    describe "The long low lodging of the reed-cutters' households with a loom for the thatch-cloth in the end bay, a rack for the day's fish and a kitchen with a reed fire. It is the nearest house to the Flats' boats."
+    drawback "The reed boats come in at dusk and are unloaded through the front room."
+}
+
