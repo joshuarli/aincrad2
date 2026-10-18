@@ -1,0 +1,165 @@
+pack "world"
+
+trap "swath-over-the-drain" {
+    location "The Mowings"
+    kind "pit"
+    difficulty 450
+    describe "A swath of cut hay laid across the mouth of an old drain channel in the Mowings, flat and thick and green on top, that holds the weight of a cow and gives under a boot to the knee, with the hay going down after the leg."
+}
+
+trap "juniper-root-loop" {
+    location "Juniper Slopes"
+    kind "snare"
+    difficulty 500
+    describe "A loop of juniper root that has grown up out of the turf and back in across a hare run at the height of an ankle, so tight to the ground that it cannot be seen against the brash, and that takes a boot and holds it."
+}
+
+trap "run-bank-undercut" {
+    location "The Alp"
+    kind "pit"
+    difficulty 550
+    describe "The turf lip of one of the Runs where the water has washed the black grit out from under it, leaving a shelf of grass with nothing below that bears a boot at the edge and drops a walker to the hip in the cold."
+}
+
+trap "sweating-slab" {
+    location "The Ledges"
+    kind "pit"
+    difficulty 600
+    describe "A slab of the goat-path that has sweated for years, dark and slick, with a skin of grit on it that looks like footing and a smear of green beneath, that takes a boot out from under a walker and sends him down the slope toward the next ledge."
+}
+
+trap "yard-gateway-gap" {
+    location "The Sorting Yard"
+    kind "alarm"
+    difficulty 600
+    describe "A cord at the height of a shin laid across a gateway of the drystone ring, hung with the iron bells of a fold gate, that rings through the yard when anything walks it and brings every head on the wall round."
+}
+
+trap "shelf-niche-collapse" {
+    location "Old Cellar"
+    kind "pit"
+    difficulty 650
+    describe "A shelf in the rock that the first dairy cut for its wheels and left, its lip soft with age, where a black wheel sits that looks sound and a hand laid on the rind finds the rock behind it crumbling, so that shelf and wheel come down together."
+}
+
+trap "hook-beam-pull" {
+    location "Hay Gallery"
+    kind "snare"
+    difficulty 700
+    describe "A rope that hangs in a loop from one of the five beams with a hook, rotted nearly through at the hook, so that a hand that takes it for a rail goes with the rope down the drop to the Rap Walk when it parts."
+}
+
+trap "scree-shelf" {
+    location "Wall Walk"
+    kind "pit"
+    difficulty 750
+    describe "A ledge off the cut path that is nothing but loose scree heaped against the face, which holds the prints of goats and a short way in begins to travel, carrying the walker and the whole heap down the face together."
+}
+
+hidden-room "burnt-dairy-hearth" {
+    location "The Alp"
+    difficulty 1250
+    describe "A ring of fallen slabs on the Alp round a hearth with a kettle still on it and a black skin of curd in the kettle, found by the yellow flower that has come up through the ash and nowhere else on the pasture. The kettle has been there more than a summer, and no one has moved it."
+    cache col=3000
+}
+
+hidden-room "warm-fold" {
+    location "Juniper Slopes"
+    difficulty 1200
+    describe "A ring of low walls on the slope round a spring that does not freeze, found in snow by a round patch of green at the middle of the white. The roe lie in it in the cold half, and the ground is warm to the hand and trodden with their beds."
+    rest
+}
+
+hidden-room "goat-scrape-hollow" {
+    location "The Ledges"
+    difficulty 1350
+    describe "A hollow in the face reached by a goat-path with the droppings heaped thick across the mouth, floored with trodden scree and rubbed bright on the walls at the height of a goat's horn; the big goats lie up here out of the wind and do not give the place up."
+    lair "High Goat" count=2
+}
+
+hidden-room "black-aisle-niche" {
+    location "Old Cellar"
+    difficulty 1300
+    describe "A niche behind the last shelf of the bare aisle, cut deeper than the rest and fitted with a slab, where the first dairy kept its tally-stones in rows, each notched with the weight of a wheel and none of them read by anyone alive."
+    cache col=6400
+}
+
+chance-at "The Mowings" {
+    happens "wounded-stranger" odds=40
+    happens "cache" odds=25
+}
+
+chance-at "Juniper Slopes" {
+    happens "spring" odds=40
+    happens "met-in-the-dark" odds=25
+}
+
+chance-at "The Alp" {
+    happens "spring" odds=40
+    happens "cache" odds=25
+}
+
+chance-at "The Ledges" {
+    happens "wounded-stranger" odds=40
+    happens "collapsed-passage" odds=25
+}
+
+chance-at "The Sorting Yard" {
+    happens "met-in-the-dark" odds=40
+    happens "cache" odds=25
+}
+
+chance-at "Old Cellar" {
+    happens "met-in-the-dark" odds=60
+    happens "collapsed-passage" odds=30
+}
+
+chance-at "Hay Gallery" {
+    happens "wounded-stranger" odds=60
+    happens "cache" odds=30
+}
+
+chance-at "Wall Walk" {
+    happens "spring" odds=50
+    happens "collapsed-passage" odds=30
+}
+
+chest "five-hut-fold-box" {
+    location "The Alp"
+    describe "A box of juniper plank lashed up under the eaves of the fifth summer hut on the Alp, above a fold gate, tied with a cord that smells of brine and has a knot in it that no milker uses."
+    searching-min 700
+    book "The Rank and the Ring"
+    col 24000
+}
+
+chest "ledge-cave-mouth-cache" {
+    location "The Ledges"
+    describe "A pouch of tawed hide pushed into a crack of the Spur's face above the cave doors, closed with a thong, left where a goat cannot reach and a man hanging on a rope can."
+    searching-min 820
+    book "The Black Pelt and the Plate"
+    col 41000
+}
+
+chest "old-cellar-first-shelf-box" {
+    location "Old Cellar"
+    describe "A box of black juniper at the back of the first shelf of the bare aisle, shut with a wedge, with a cod head laid on the lid worn smooth and dark by a knuckle over many years."
+    searching-min 900
+    key "First Cellarer's Rapper"
+    col 56000
+}
+
+chest "hay-gallery-hookless-beam-box" {
+    location "Hay Gallery"
+    describe "A box set in the angle of the hookless beam and the wall, tied up with a coil of old hoisting rope laid on top, the strands of it gone grey and stiff with salt."
+    searching-min 1000
+    key "Hoist-Rope Spool"
+    col 70000
+}
+
+chest "wall-walk-pool-ledge-cache" {
+    location "Wall Walk"
+    describe "A flat stone set over a hollow in the rock above the pool at the turn of the path, with a rag of tawed hide pushed through a hole in it and the wet of the face run down the front."
+    searching-min 1100
+    gear "Horn-Rowed Cap"
+    col 84000
+}
