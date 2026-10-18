@@ -1,0 +1,674 @@
+{
+  "part": "floor-76-places",
+  "cards": [
+    {
+      "card": "level",
+      "id": "weeping-flight",
+      "name": "Weeping Flight",
+      "floor": 76,
+      "labyrinth": "weeping-flight",
+      "order": 1,
+      "level_min": 88,
+      "level_max": 89,
+      "stair_difficulty": 540,
+      "barred_by": "the-great-cairn",
+      "describe": "The lowest flight, a stair in a gutter on the lee face of the Needle where the cloud condenses and runs, with a door to a blind recess on nearly every landing. The treads of one flight are worn to hollows by feet and each holds a cupful of black water ringed by drips; the treads of the other flights are flat and shed theirs.",
+      "ground": [
+        "narrow",
+        "loose-footing"
+      ],
+      "encounters": [
+        {
+          "monster": "roll-frog",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 35
+        },
+        {
+          "monster": "maze-spider",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 35
+        },
+        {
+          "monster": "lure-pitcher",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 30
+        }
+      ],
+      "encounters_per_hour": 2,
+      "chests": [],
+      "holds": "The way on is the flight whose treads are worn into hollows that each hold a cup of black water ringed by drips; the flights with flat treads shed theirs and lead to blind recesses."
+    },
+    {
+      "card": "level",
+      "id": "spine-flight",
+      "name": "Spine Flight",
+      "floor": 76,
+      "labyrinth": "weeping-flight",
+      "order": 2,
+      "level_min": 88,
+      "level_max": 89,
+      "stair_difficulty": 580,
+      "barred_by": null,
+      "describe": "The second flight, a stair in a slit of the rock, cold and dim, where the pale spines of the floor above lie in the corners of the treads. Among them lie brown husks the size of a fist, and a boot that lands on the wrong one cracks it.",
+      "ground": [
+        "narrow",
+        "dark"
+      ],
+      "encounters": [
+        {
+          "monster": "spine-pod",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 40
+        },
+        {
+          "monster": "maze-spider",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 30
+        },
+        {
+          "monster": "corkscrew-weed",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 30
+        }
+      ],
+      "encounters_per_hour": 2,
+      "chests": [],
+      "holds": "The way on is the flight where the pale spines lie thick in the tread corners, as in a loft where a sack has been shaken out; the flights that are clean of them lead nowhere."
+    },
+    {
+      "card": "level",
+      "id": "cloud-chimney",
+      "name": "Cloud Chimney",
+      "floor": 76,
+      "labyrinth": "weeping-flight",
+      "order": 3,
+      "level_min": 88,
+      "level_max": 89,
+      "stair_difficulty": 620,
+      "barred_by": null,
+      "describe": "The top flight, a stair up the inside of the Needle's head with the cloud pouring down it from the open top as a cold white stream that lies on the treads like flour. The air is still and clear on every flight but one, and the sound of the frogs comes down the shaft from the Round.",
+      "ground": [
+        "narrow",
+        "heights"
+      ],
+      "encounters": [
+        {
+          "monster": "maze-spider",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 40
+        },
+        {
+          "monster": "lure-pitcher",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 30
+        },
+        {
+          "monster": "corkscrew-weed",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 30
+        }
+      ],
+      "encounters_per_hour": 2,
+      "chests": [],
+      "holds": "The way on is the flight the cloud comes down, white on the treads like flour; the flights that are still and clear of it lead nowhere."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "gate-slots",
+      "ground": [
+        "loose-footing",
+        "narrow"
+      ],
+      "note": "The passages are floored with packed white sand under a crust that breaks like sugar, with a block of rock the height of a barn on either hand and the same sand and the same blocks at both ends; a fighter driven back finds the way behind him no different from the way ahead."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "dry-shelves",
+      "ground": [
+        "open",
+        "overlooked"
+      ],
+      "note": "The benches are bare rock that rings under a heel, slick with algae in the hollows, with the cloud lifted far enough to see thirty paces; every pool has a ledge over it, and whatever sits on a ledge has the party below in sight."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "black-pools",
+      "ground": [
+        "deep-water",
+        "narrow"
+      ],
+      "note": "The way is a line of stepping stones across the sedge bog between pools, with black water on both sides that shows nothing below the first hand; a fighter who leaves the stones stands in water, and a pool's lip is soft where the sedge has rotted."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "needle-slots",
+      "ground": [
+        "narrow",
+        "dark"
+      ],
+      "note": "The slots are tall and dark with the cloud lying on the walls like wool, and a crack in the sand of nearly every one; a fighter can see six paces, and a step to either side is a step into a wall."
+    },
+    {
+      "card": "creature-kinds",
+      "floor": 76,
+      "of": [
+        {
+          "creature": "corkscrew-weed",
+          "kinds": [
+            "plant"
+          ]
+        },
+        {
+          "creature": "lure-pitcher",
+          "kinds": [
+            "plant"
+          ]
+        },
+        {
+          "creature": "maze-spider",
+          "kinds": [
+            "spider"
+          ]
+        },
+        {
+          "creature": "water-spider",
+          "kinds": [
+            "spider"
+          ]
+        },
+        {
+          "creature": "roll-frog",
+          "kinds": [
+            "amphibian"
+          ]
+        },
+        {
+          "creature": "tarn-skin",
+          "kinds": [
+            "ooze"
+          ]
+        },
+        {
+          "creature": "cairn-thing",
+          "kinds": [
+            "statue"
+          ]
+        },
+        {
+          "creature": "spine-pod",
+          "kinds": [
+            "plant"
+          ]
+        },
+        {
+          "creature": "the-great-cairn",
+          "kinds": [
+            "statue"
+          ]
+        },
+        {
+          "creature": "the-diving-matron",
+          "kinds": [
+            "spider"
+          ]
+        }
+      ]
+    },
+    {
+      "card": "remedy",
+      "id": "pitcher-wash-dressing",
+      "name": "Pitcher Wash Dressing",
+      "floor": 76,
+      "rarity": "common",
+      "kind": "bandage",
+      "describe": "A strip of flax cloth rinsed in the clean water of a sealed green pitcher and bound over a cut with black cord, as the guides dress a wound on the path. It stops a bleeding, and does nothing for venom or for a break.",
+      "heals": null,
+      "over_ticks": null,
+      "treats": "bleeding",
+      "gives": null,
+      "lasts_ticks": null,
+      "price": 90300,
+      "sold_by": [
+        "kamarai-apothecary"
+      ],
+      "making": {
+        "craft": "tailoring",
+        "station": "loom",
+        "difficulty": 400,
+        "minutes": 45,
+        "makes_qty": 2,
+        "ingredients": [],
+        "fuel": [
+          {
+            "stock": "fibre",
+            "amount": 6
+          },
+          {
+            "stock": "hide",
+            "amount": 2
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "remedy",
+      "id": "rosette-heart-posset",
+      "name": "Rosette Heart Posset",
+      "floor": 76,
+      "rarity": "common",
+      "kind": "slow-draught",
+      "describe": "Cup-rosette hearts boiled soft in heath tea with a spoonful of honey, ladled warm into a bowl for anyone with a sour belly or a bruising from a fall. It mends the body bit by bit over a long while and does nothing for poison or for an open cut.",
+      "heals": 5500,
+      "over_ticks": 2400,
+      "treats": null,
+      "gives": null,
+      "lasts_ticks": null,
+      "price": 103700,
+      "sold_by": [
+        "kamarai-apothecary"
+      ],
+      "making": {
+        "craft": "mixing",
+        "station": "kitchen",
+        "difficulty": 440,
+        "minutes": 80,
+        "makes_qty": 2,
+        "ingredients": [
+          {
+            "id": null,
+            "group": "greens",
+            "qty": 1
+          },
+          {
+            "id": null,
+            "group": "sweet",
+            "qty": 1
+          }
+        ],
+        "fuel": [
+          {
+            "stock": "bone",
+            "amount": 2
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "remedy",
+      "id": "heath-leaf-decoction",
+      "name": "Heath Leaf Decoction",
+      "floor": 76,
+      "rarity": "common",
+      "kind": "antidote",
+      "describe": "Heath leaves simmered in a pot until the water is as black as the pools and sour with tannin, given to anyone with the flux. It clears poison from the blood, and a wound gets no help from it.",
+      "heals": null,
+      "over_ticks": null,
+      "treats": "poisoned",
+      "gives": null,
+      "lasts_ticks": 600,
+      "price": 152900,
+      "sold_by": [
+        "kamarai-apothecary"
+      ],
+      "making": {
+        "craft": "mixing",
+        "station": "still",
+        "difficulty": 460,
+        "minutes": 60,
+        "makes_qty": 2,
+        "ingredients": [
+          {
+            "id": null,
+            "group": "spice",
+            "qty": 2
+          }
+        ],
+        "fuel": [
+          {
+            "stock": "bone",
+            "amount": 1
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "remedy",
+      "id": "honeyed-heath-cordial",
+      "name": "Honeyed Heath Cordial",
+      "floor": 76,
+      "rarity": "common",
+      "kind": "tonic",
+      "describe": "Heath tea steeped to the colour of a pool and sweetened with a spoon of honey, drunk hot by a party that has come in out of the cloud. It clears the breath for a long walk and steadies the footing.",
+      "heals": null,
+      "over_ticks": null,
+      "treats": "winded",
+      "gives": "braced",
+      "lasts_ticks": 700,
+      "price": 129200,
+      "sold_by": [
+        "kamarai-apothecary"
+      ],
+      "making": {
+        "craft": "mixing",
+        "station": "kitchen",
+        "difficulty": 500,
+        "minutes": 70,
+        "makes_qty": 2,
+        "ingredients": [
+          {
+            "id": null,
+            "group": "spice",
+            "qty": 1
+          },
+          {
+            "id": null,
+            "group": "sweet",
+            "qty": 1
+          }
+        ],
+        "fuel": [
+          {
+            "stock": "bone",
+            "amount": 1
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "field-tool",
+      "id": "peat-smoke-jar",
+      "name": "Peat-Smoke Jar",
+      "floor": 76,
+      "rarity": "common",
+      "kind": "smoke-pot",
+      "describe": "Cut peat dried hard and packed round a live coal inside a clay jar sealed with a clay plug. When it is thrown and breaks, the peat smoulders into a thick brown smoke, and anyone in it cannot see.",
+      "puts": "smoke-blind",
+      "lasts_ticks": 450,
+      "price": 97900,
+      "sold_by": [
+        "kamarai-apothecary"
+      ],
+      "making": {
+        "craft": "mixing",
+        "station": "kitchen",
+        "difficulty": 400,
+        "minutes": 40,
+        "makes_qty": 2,
+        "ingredients": [],
+        "fuel": [
+          {
+            "stock": "fibre",
+            "amount": 5
+          }
+        ],
+        "parts": [
+          {
+            "id": "pot",
+            "qty": 1
+          }
+        ]
+      }
+    },
+    {
+      "card": "field-tool",
+      "id": "black-cord-throw-net",
+      "name": "Black-Cord Throw Net",
+      "floor": 76,
+      "rarity": "common",
+      "kind": "net",
+      "describe": "Baobab-bark cord dyed black in the Steep and greased with bird fat, knotted wide and hung round its edge with chips of white quartz so that it flies open. Thrown over a creature it wraps the legs and stays wrapped for a good while.",
+      "puts": "netted",
+      "lasts_ticks": 220,
+      "price": 106600,
+      "sold_by": [
+        "kamarai-apothecary"
+      ],
+      "making": {
+        "craft": "tailoring",
+        "station": "loom",
+        "difficulty": 420,
+        "minutes": 60,
+        "makes_qty": 1,
+        "ingredients": [],
+        "fuel": [
+          {
+            "stock": "fibre",
+            "amount": 10
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "dwelling",
+      "id": "kamarai-door-arch-room",
+      "name": "Door Arch Room",
+      "floor": 76,
+      "zone": "kamarai",
+      "rung": "let-room",
+      "rent_weekly": 265300,
+      "price": null,
+      "beds": 2,
+      "comfort": 2,
+      "features": [],
+      "furnish_slots": 3,
+      "describe": "A room of dry stone beside the low arch the guides call the Door, where the stair from the floor below comes up through the back wall of the cleft, with a plank bed and a shutter of goat hide on a heath frame.",
+      "drawback": "Every party from the floor below walks past the door on its first morning, and the lodger hears each one ask for a guide."
+    },
+    {
+      "card": "dwelling",
+      "id": "kamarai-cistern-back-room",
+      "name": "Cistern Back Room",
+      "floor": 76,
+      "zone": "kamarai",
+      "rung": "let-room",
+      "rent_weekly": 286800,
+      "price": null,
+      "beds": 2,
+      "comfort": 2,
+      "features": [],
+      "furnish_slots": 3,
+      "describe": "A narrow room behind the Wedge House against the cistern where the Raikora ends, floored with heath lath and cool through the wall from the water.",
+      "drawback": "The Raikora runs into the cistern at every hour the nets are shaken, and the lodger sleeps to the sound of the trough."
+    },
+    {
+      "card": "dwelling",
+      "id": "kamarai-cord-peg-room",
+      "name": "Cord Peg Room",
+      "floor": 76,
+      "zone": "kamarai",
+      "rung": "let-room",
+      "rent_weekly": 332300,
+      "price": null,
+      "beds": 3,
+      "comfort": 3,
+      "features": [
+        "view"
+      ],
+      "furnish_slots": 4,
+      "describe": "A room off the long room of the Wedge House with a window along the pegs where the Long Cord hangs, and a bed built into the wall under a roof slab as wide as a door.",
+      "drawback": "The Cord Reader says the knots aloud at the mouth of the cleft as each party comes in, and the lodger knows the count of every crossing before breakfast."
+    },
+    {
+      "card": "dwelling",
+      "id": "kamarai-steep-edge-room",
+      "name": "Steep Edge Room",
+      "floor": 76,
+      "zone": "kamarai",
+      "rung": "let-room",
+      "rent_weekly": 387300,
+      "price": null,
+      "beds": 3,
+      "comfort": 3,
+      "features": [
+        "bench"
+      ],
+      "furnish_slots": 4,
+      "describe": "A room at the edge of the Steep, the pool in the cleft floor where cords and hides are soaked, with a bench under the window and the drip from the slab running by the door.",
+      "drawback": "The black water is boiled down to tannin at the pool's edge, and the room smells of it to the bedclothes."
+    },
+    {
+      "card": "dwelling",
+      "id": "kamarai-hide-rack-house",
+      "name": "Hide Rack House",
+      "floor": 76,
+      "zone": "kamarai",
+      "rung": "lease",
+      "rent_weekly": 1827800,
+      "price": null,
+      "beds": 5,
+      "comfort": 3,
+      "features": [
+        "kitchen",
+        "larder",
+        "curing-rack"
+      ],
+      "furnish_slots": 7,
+      "describe": "A dry-stone house in the upper row of the lane with a rack under the slab where the hides limed in the Steep are hung to stiffen, a hearth that burns cut peat, and a larder cut into the rock of the cleft.",
+      "drawback": "The hides drip tannin on the floor beneath them, and the house is stained black to the height of a man."
+    },
+    {
+      "card": "dwelling",
+      "id": "kamarai-slab-side-house",
+      "name": "Slab Side House",
+      "floor": 76,
+      "zone": "kamarai",
+      "rung": "lease",
+      "rent_weekly": 1656000,
+      "price": null,
+      "beds": 6,
+      "comfort": 3,
+      "features": [
+        "kitchen",
+        "cellar",
+        "bench"
+      ],
+      "furnish_slots": 7,
+      "describe": "A long house built against the side of the fallen slab, roofed by it, with a kitchen under a stone hood, a cellar cut into the rock and a heath bench the length of the room.",
+      "drawback": "The slab ticks and settles in the cold hours, and the household wakes to it as to a footstep."
+    },
+    {
+      "card": "dwelling",
+      "id": "netline-gutter-head-room",
+      "name": "Gutter Head Room",
+      "floor": 76,
+      "zone": "net-line",
+      "rung": "let-room",
+      "rent_weekly": 274700,
+      "price": null,
+      "beds": 2,
+      "comfort": 2,
+      "features": [],
+      "furnish_slots": 3,
+      "describe": "A room at the head of the gutter where the first net empties, floored in heath lath over bare rock, with a plank bed and a hide shutter.",
+      "drawback": "The gutter fills with the nets' water at first light, and the lodger is woken by it every morning there is cloud."
+    },
+    {
+      "card": "dwelling",
+      "id": "netline-net-pole-loft",
+      "name": "Net Pole Loft",
+      "floor": 76,
+      "zone": "net-line",
+      "rung": "let-room",
+      "rent_weekly": 309500,
+      "price": null,
+      "beds": 2,
+      "comfort": 3,
+      "features": [
+        "view"
+      ],
+      "furnish_slots": 4,
+      "describe": "A loft of heath lath built on two of the net poles, with a window of hide that looks along the line of nets to the lip and out over the cloud.",
+      "drawback": "The poles shake in every wind that comes up the brink, and the lodger feels the whole line of nets in his bed."
+    },
+    {
+      "card": "dwelling",
+      "id": "netline-lip-bench-room",
+      "name": "Lip Bench Room",
+      "floor": 76,
+      "zone": "net-line",
+      "rung": "let-room",
+      "rent_weekly": 351100,
+      "price": null,
+      "beds": 3,
+      "comfort": 3,
+      "features": [
+        "view"
+      ],
+      "furnish_slots": 5,
+      "describe": "A room a few paces back from the lip with a window on the bench where the children sit while the gutter fills, and a bed under the slab roof.",
+      "drawback": "The children sit on the bench from the first hour and the lodger hears every word they say about the cloud."
+    },
+    {
+      "card": "dwelling",
+      "id": "netline-beaded-wall-room",
+      "name": "Beaded Wall Room",
+      "floor": 76,
+      "zone": "net-line",
+      "rung": "let-room",
+      "rent_weekly": 396600,
+      "price": null,
+      "beds": 3,
+      "comfort": 3,
+      "features": [
+        "bench"
+      ],
+      "furnish_slots": 4,
+      "describe": "A room of dry stone whose seaward wall is hung with beads of cloud from first light, with a bench along it and a stove of peat in a hollow stone.",
+      "drawback": "The wall sweats on the inside as well, and nothing in the room is quite dry."
+    },
+    {
+      "card": "dwelling",
+      "id": "netline-trough-side-house",
+      "name": "Trough Side House",
+      "floor": 76,
+      "zone": "net-line",
+      "rung": "lease",
+      "rent_weekly": 1782200,
+      "price": null,
+      "beds": 5,
+      "comfort": 3,
+      "features": [
+        "kitchen",
+        "larder",
+        "curing-rack"
+      ],
+      "furnish_slots": 6,
+      "describe": "A dry-stone house along the first reach of the Raikora with a rack under the eaves for cords and cloaks, a hearth of peat and a larder cut into the rock.",
+      "drawback": "The trough runs the length of the house and the wall at its side is green with algae to the roof."
+    },
+    {
+      "card": "dwelling",
+      "id": "netline-net-pole-house",
+      "name": "Net Pole House",
+      "floor": 76,
+      "zone": "net-line",
+      "rung": "lease",
+      "rent_weekly": 1632000,
+      "price": null,
+      "beds": 6,
+      "comfort": 3,
+      "features": [
+        "kitchen",
+        "cellar",
+        "bench"
+      ],
+      "furnish_slots": 7,
+      "describe": "A house at the foot of the first pole of the Net Line with a kitchen under a stone hood, a cellar cut into the brink rock and a long bench in the lee of the wall.",
+      "drawback": "The wind from the lip gets round every corner of it, and the household lives in cloaks."
+    }
+  ]
+}
