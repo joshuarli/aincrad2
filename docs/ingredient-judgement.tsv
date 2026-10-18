@@ -1442,6 +1442,27 @@ Conduit Dace	fish	69	safe-raw				Safe raw; no species-specific raw hazard beyond
 Well Catfish	fish	69	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
 The Weighed Carp	fish	69	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
 The Heavy Catfish	fish	69	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Soda Wort	greens	63	safe-raw				Safe raw; analogue: marsh samphire
+Pan Horsetail	greens	63	poisonous-raw	food-poisoned		none	Pan horsetail is a look-alike of the soda wort, grey-green and jointed but stiffer and ribbed, and it sickens whoever eats it, raw or cooked.
+Roof Beet	greens	63	safe-raw				Safe raw; analogue: chard
+Quay Pokeweed	greens	63	poisonous-raw	violent-sickness		none	Quay pokeweed is a look-alike of the roof beet, a landing weed with a red stem and leaf that turns the gut violently whether it is eaten raw or cooked.
+Pan Lettuce	greens	63	safe-raw				Safe raw; analogue: sea lettuce
+Pile Mussel	fish	63	dangerous-unless-prepared	food-poisoned	500	boil	Raw pile mussels carry gut germs from the piles and must be boiled before they are eaten.
+Step Crab Meat	fish	63	dangerous-unless-prepared	food-poisoned	500	cook-through	Raw step crab trimmings carry gut germs and must be cooked through.
+Door Eel	fish	63	dangerous-unless-prepared	violent-sickness	400	cook-through	Raw door eel blood sickens the gut violently, and only cooking right through takes it out of the meat.
+Boiling House Salt	spice	63	safe-raw				Safe raw; analogue: grey sea salt
+Eel Fat	spice	63	safe-raw				Safe raw; analogue: rendered fish oil
+Mussel Bait	bait	63	safe-raw				Safe raw; analogue: shellfish bait
+Reed Grub Bait	bait	63	dangerous-unless-prepared	food-poisoned		cook-through	Raw reed grubs carry the gut germs of the Flats' mud and are not eaten uncooked.
+Step Roach	fish	63	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Pile Perch	fish	63	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Pan Mullet	fish	63	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Silt Flounder	fish	63	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Pan Bass	fish	63	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Gilt Carp	fish	63	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Fall Dace	fish	63	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+The Tallyscale	fish	63	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+The Gilt Dowager	fish	63	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
 Merlon Rocket	greens	66	safe-raw				Safe raw; analogue: wall rocket
 Merlon Groundsel	greens	66	poisonous-raw	poisoning		none	Groundsel holds alkaloids that poison the liver, and no cooking spoils them.
 Gutter Cress	greens	66	safe-raw				Safe raw; analogue: watercress

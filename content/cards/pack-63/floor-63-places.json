@@ -44,7 +44,9 @@
         }
       ],
       "encounters_per_hour": 2,
-      "chests": [],
+      "chests": [
+        "tidewaiters-gallery-lead-seal-box"
+      ],
       "holds": "The way on is the line of bright, scored iron across the gallery floor, where chain has been dragged over the stone for as long as the gang has hauled it up."
     },
     {
@@ -90,7 +92,9 @@
         }
       ],
       "encounters_per_hour": 2,
-      "chests": [],
+      "chests": [
+        "bond-loft-stamp-die-box"
+      ],
       "holds": "The way on is the lane across the middle of the loft where the spilt beads have been walked to a fine blue-white powder that glitters in a lamp, from the stair-foot to the stair-head."
     },
     {
@@ -440,7 +444,7 @@
       "floor": 63,
       "rarity": "common",
       "kind": "smoke-pot",
-      "describe": "A clay jar packed with wet reed round a live coal and stopped with a bung of oakum, such as the furnace-houses keep by the door for a flue fire. Thrown, it breaks and smoulders, and its thick grey smoke blinds whatever stands in it.",
+      "describe": "The jar the furnace-houses keep by the door for a flue fire: wet reed rammed round a live coal in a stoppered pot of the Row's red clay. Thrown, it breaks and smoulders, and the thick grey smoke blinds whatever stands in it.",
       "puts": "smoke-blind",
       "lasts_ticks": 450,
       "price": 51900,
