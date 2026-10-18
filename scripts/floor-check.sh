@@ -2,8 +2,11 @@
 set -u
 
 n=${1:-}
+own=${2:-}
 case $n in
-''|*[!0-9]*|0) echo "usage: floor-check.sh N" >&2; exit 2 ;; esac
+''|*[!0-9]*|0) echo "usage: floor-check.sh N [--own]" >&2; exit 2 ;; esac
+case $own in
+''|--own) ;; *) echo "usage: floor-check.sh N [--own]" >&2; exit 2 ;; esac
 
 root=$(git rev-parse --show-toplevel) || exit 2
 cd "$root" || exit 2
@@ -38,6 +41,18 @@ problem() { echo "floor-check: $*"; status=1; }
   { problem "check-bridge failed: $(tail -n 1 "$validate/bridge.out")"; }
 
 "$cardinal" codex-gaps "$validate" >"$validate/gaps.out" 2>&1
+if [ "$own" = --own ]; then
+  : >"$validate/gaps.own"
+  while IFS= read -r line; do
+    case $line in "0 unsaid") continue ;; esac
+    name=${line#* }
+    if grep -rqF -- "\"$name\"" "content/floors/$n" "content/cards/pack-$n" 2>/dev/null; then
+      printf '%s\n' "$line" >>"$validate/gaps.own"
+    fi
+  done <"$validate/gaps.out"
+  [ -s "$validate/gaps.own" ] || echo "0 unsaid" >"$validate/gaps.own"
+  mv "$validate/gaps.own" "$validate/gaps.out"
+fi
 gaps=$(wc -l <"$validate/gaps.out" | tr -d ' ')
 if [ "$(tail -n 1 "$validate/gaps.out")" != "0 unsaid" ] || [ "$gaps" != 1 ]; then
   problem "codex-gaps is not clean: $(tail -n 1 "$validate/gaps.out") ($gaps lines in $validate/gaps.out)"
