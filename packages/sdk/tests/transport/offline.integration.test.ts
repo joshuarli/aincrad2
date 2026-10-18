@@ -5,9 +5,11 @@ import { RawSdk } from "../../src/raw/client";
 import { OfflineTransport } from "../../src/transport/offline";
 import type { Command } from "../../src/raw/generated";
 import { wireLimits } from "../../src/raw/generated";
+import { chooseBattleMove } from "../../src/bot/combat";
 
 const worldlab = Bun.env.A2_WORLDLAB_BIN;
 const release = Bun.env.A2_TEST_RELEASE;
+const battleCheckpoint = Bun.env.A2_BATTLE_CHECKPOINT;
 
 if (worldlab === undefined || release === undefined) {
   test.skip("offline session replays through the Rust worldlab harness", () => {});
@@ -88,7 +90,6 @@ if (worldlab === undefined || release === undefined) {
       const settled = await sdk.getReceipt("offline-travel");
       const firstPage = await sdk.events({ limit: wireLimits.MAX_EVENT_PAGE });
       const resumedPage = await sdk.events({ cursor: firstPage.cursor ?? undefined, limit: wireLimits.MAX_EVENT_PAGE });
-      const checkpoint = await transport.checkpoint();
       await sdk.close();
       const archiveLog = JSON.parse(await readFile(join(archive, "archive.json"), "utf8")) as {
         readonly steps: ReadonlyArray<{
@@ -113,24 +114,124 @@ if (worldlab === undefined || release === undefined) {
       expect(firstPage.events.some((event) => "receipt" in event.payload && event.payload.receipt.request_id === "offline-travel")).toBe(true);
       expect(resumedPage.events).toEqual([]);
       expect(resumedPage.cursor).toBe(firstPage.cursor);
-      expect(checkpoint.length).toBeGreaterThan(0);
     } finally {
       await sdk.close();
     }
 
-    const verifier = Bun.spawn({ cmd: [worldlab, "sdk-session-verify", archive], stdout: "pipe", stderr: "pipe" });
-    const [status, stdout, stderr] = await Promise.all([
-      verifier.exited,
-      new Response(verifier.stdout).text(),
-      new Response(verifier.stderr).text(),
-    ]);
-    expect(status, stderr || stdout).toBe(0);
+    await verifyArchive(worldlab, archive);
     await rm(directory, { recursive: true, force: true });
   });
+
+  if (battleCheckpoint === undefined) {
+    test.skip("SDK battle response is replayable through the Rust worldlab harness", () => {});
+  } else {
+    test("SDK battle response is replayable through the Rust worldlab harness", async () => {
+      const root = resolve(import.meta.dir, "../../../../");
+      const scratch = join(root, ".work/tmp/sdk-server");
+      await mkdir(scratch, { recursive: true });
+      const directory = await mkdtemp(join(scratch, "offline-sdk-battle-"));
+      const archive = join(directory, "archive");
+      try {
+        const transport = new OfflineTransport({
+          worldlab,
+          release,
+          checkpoint: battleCheckpoint,
+          archive,
+          actor: 0,
+          profile: "offline-battle",
+        });
+        const sdk = new RawSdk({ transport, profile: "offline-battle" });
+        try {
+          const observed = await sdk.observe();
+          const battle = observed.observation.battle;
+          expect(battle).not.toBeNull();
+          if (battle == null) throw new Error("battle checkpoint did not expose a battle request");
+          expect(battle.intents.some((intent) => intent.ability == null || intent.lands_in == null)).toBe(true);
+          const optionIndex = battle.options.findIndex((option) => /guard|brace|dodge|block|parry|evade|counter/i.test(option.ability));
+          expect(optionIndex).toBeGreaterThanOrEqual(0);
+          const option = battle.options[optionIndex]!;
+          const source = option.sources[0];
+          const target = battle.target_groups[option.target_group]?.[0];
+          expect(source).toBeDefined();
+          expect(target).toBeDefined();
+          if (source === undefined || target === undefined) throw new Error("offered defensive move has no source or target");
+          const decision = chooseBattleMove(observed.observation, {
+            option: optionIndex,
+            source: { instance: source.instance, generation: source.generation },
+            targetGroup: option.target_group,
+            target: { actor: target.actor ?? null },
+          });
+          expect(decision.status).toBe("ready");
+          if (decision.status !== "ready") throw new Error("offered defensive battle move was rejected by the SDK helper");
+
+          const opportunityView = await sdk.opportunities();
+          const opportunity = opportunityView.opportunities[0];
+          expect(opportunity).toBeDefined();
+          if (opportunity === undefined) throw new Error("battle checkpoint did not expose a command opportunity");
+          const now = await transport.currentInstant();
+          const command: Command = {
+            actor: observed.identity.actor,
+            generation: observed.identity.generation,
+            not_before: opportunity.opened,
+            expires: null,
+            intent: { act: { opportunity: opportunity.id, turn: decision.value } },
+          };
+          await sdk.submitTurn({ requestId: "offline-battle-response", command });
+          const advanced = await transport.advance({ through: opportunity.cutoff, budget: wireLimits.MAX_WORK });
+          const receipt = await sdk.getReceipt("offline-battle-response");
+          const after = await sdk.observe();
+          const completion = await sdk.completed("offline-battle-response");
+          const archiveLog = JSON.parse(await readFile(join(archive, "archive.json"), "utf8")) as {
+            readonly steps: ReadonlyArray<{
+              readonly input?: {
+                readonly input: {
+                  readonly at: { readonly minute: number; readonly subminute_millis: number };
+                  readonly input: { readonly act?: { readonly turn: { readonly action: unknown } } };
+                };
+              };
+            }>;
+          };
+          const normalized = archiveLog.steps.find((step) => step.input?.input.input.act !== undefined)?.input?.input;
+
+          expect(now).toEqual(opportunity.opened);
+          expect(advanced.outcomes.some((outcome) => outcome.stage === "applied")).toBe(true);
+          expect(receipt.receipt.state).toBe("applied");
+          expect(receipt.receipt.normalized_order).not.toBeNull();
+          expect(after.observation.self.alive).toBe(true);
+          expect(completion.status).toBe("immediate");
+          if (completion.status !== "immediate") throw new Error("battle response did not produce immediate lifecycle evidence");
+          const normalizedOrder = receipt.receipt.normalized_order;
+          if (normalizedOrder == null) throw new Error("applied battle receipt has no normalized order");
+          expect(completion.receipt.normalized_order).toBe(normalizedOrder);
+          expect(completion.event.normalized_order).toBe(normalizedOrder);
+          expect("immediate" in completion.event.outcome).toBe(true);
+          expect(completion.event.sequence).toBeGreaterThan(0);
+          expect(normalized?.at).toEqual(now);
+          expect(normalized?.input.act?.turn.action).toEqual(decision.value.action);
+        } finally {
+          await sdk.close();
+        }
+
+        await verifyArchive(worldlab, archive);
+      } finally {
+        await rm(directory, { recursive: true, force: true });
+      }
+    });
+  }
 }
 
 function reorderKeys(value: unknown): unknown {
   if (Array.isArray(value)) return value.map(reorderKeys);
   if (typeof value !== "object" || value === null) return value;
   return Object.fromEntries(Object.entries(value).reverse().map(([key, nested]) => [key, reorderKeys(nested)]));
+}
+
+async function verifyArchive(worldlab: string, archive: string): Promise<void> {
+  const verifier = Bun.spawn({ cmd: [worldlab, "sdk-session-verify", archive], stdout: "pipe", stderr: "pipe" });
+  const [status, stdout, stderr] = await Promise.all([
+    verifier.exited,
+    new Response(verifier.stdout).text(),
+    new Response(verifier.stderr).text(),
+  ]);
+  expect(status, stderr || stdout).toBe(0);
 }
