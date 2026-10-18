@@ -1,0 +1,3247 @@
+{
+  "part": "floor-35-bestiary",
+  "cards": [
+    {
+      "card": "monster",
+      "id": "cedar-ape",
+      "name": "Cedar Ape",
+      "plural": "Cedar Apes",
+      "floor": 35,
+      "zones": [
+        "cone-stand",
+        "first-glade",
+        "hall-roof"
+      ],
+      "level": 40,
+      "role": "skirmisher",
+      "body": "giant",
+      "bulk": 1100,
+      "attributes": {
+        "might": 14,
+        "agility": 15,
+        "endurance": 13,
+        "perception": 14,
+        "will": 11,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "cedar-ape-limbs",
+          "name": "limbs",
+          "type": "thrown-limb",
+          "power": 6,
+          "channel": "blunt",
+          "accuracy": 2,
+          "penetration": 60
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 2,
+        "pierce": 2,
+        "blunt": 2,
+        "fire": 0
+      },
+      "moves": [
+        "cedar-ape-rotten-limb-heave",
+        "cedar-ape-cone-fall"
+      ],
+      "behavior": {
+        "doctrine": "thrower",
+        "boldness": 400,
+        "retreat_below": 250,
+        "focus": "threat",
+        "notes": "Keeps to its bough and throws from behind the bole at whoever is in reach, and comes down to the moss only when its side has the better of the fight; hurt, it goes up out of reach."
+      },
+      "group_min": 2,
+      "group_max": 4,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [],
+      "drops": [
+        {
+          "item": "chewed-cedar-bark",
+          "chance": 600,
+          "quantity": 1
+        },
+        {
+          "item": "cedar-ape-canine",
+          "chance": 230,
+          "quantity": 1
+        }
+      ],
+      "col_min": 58700,
+      "col_max": 60000,
+      "world": {
+        "hp": 1920,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "The common ape of a troop, grey-brown and long in the arm, that keeps a heap of green cones, rotten limb-ends and wet bark in the fork of its bough. A party that comes under the bough is pelted from the far side of the trunk by something it did not see thrown.",
+      "tell": "Look under the bough: a white fan of cone scales and chewed bark on the moss, wet where the troop is at home, means a dark heap in the fork above. It throws from behind its bole at whoever is in reach and does not come down while its side is losing, so a party that wins the fight under the bough finds the apes coming to the moss with their hands. A limb-end lifted out of the fork is the heavy throw.",
+      "verbs": [
+        "pelted",
+        "hurled a limb at",
+        "brained"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "lookout-ape",
+      "name": "Lookout Ape",
+      "plural": "Lookout Apes",
+      "floor": 35,
+      "zones": [
+        "hall-roof",
+        "roe-rims",
+        "the-last-glade"
+      ],
+      "level": 40,
+      "role": "guardian",
+      "body": "giant",
+      "bulk": 1500,
+      "attributes": {
+        "might": 13,
+        "agility": 13,
+        "endurance": 12,
+        "perception": 17,
+        "will": 14,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "lookout-ape-fists",
+          "name": "fists",
+          "type": "ape-fists",
+          "power": 4,
+          "channel": "blunt",
+          "accuracy": 0,
+          "penetration": 40
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 2,
+        "pierce": 2,
+        "blunt": 2,
+        "fire": 0
+      },
+      "moves": [
+        "lookout-ape-full-call",
+        "lookout-ape-struck-scream"
+      ],
+      "behavior": {
+        "doctrine": "warden",
+        "boldness": 300,
+        "retreat_below": 600,
+        "focus": "threat",
+        "notes": "Holds the top of its cedar and gives its glade's call whenever the call is ready; it cuffs only what is within its reach and does not come down to follow anyone."
+      },
+      "group_min": 1,
+      "group_max": 1,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [],
+      "drops": [
+        {
+          "item": "lookout-ape-hair",
+          "chance": 600,
+          "quantity": 1
+        }
+      ],
+      "col_min": 59000,
+      "col_max": 60500,
+      "world": {
+        "hp": 1920,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "The troop's sentry, a male at the top of the tallest cedar of a glade, who gives the glade's call at first light and again whenever a stranger walks onto the moss. He does not fight for himself; he calls, and an ape of the troop swings in from the next bough.",
+      "tell": "Hear the call out: given whole it brings one cedar ape in from the next bough, and the sentry gives it again when it is ready, so kill the ape that arrives and not the one that called. His scream drains nerve across the whole line and brings nothing with it. He holds the top of his cedar and does not follow a party off the glade.",
+      "verbs": [
+        "cuffed",
+        "grabbed",
+        "struck"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "elder-ape",
+      "name": "Elder Ape",
+      "plural": "Elder Apes",
+      "floor": 35,
+      "zones": [
+        "first-glade",
+        "hall-roof"
+      ],
+      "level": 41,
+      "role": "bruiser",
+      "body": "giant",
+      "bulk": 2200,
+      "attributes": {
+        "might": 18,
+        "agility": 10,
+        "endurance": 17,
+        "perception": 12,
+        "will": 15,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "elder-ape-fists",
+          "name": "fists",
+          "type": "ape-fists",
+          "power": 7,
+          "channel": "blunt",
+          "accuracy": 0,
+          "penetration": 80
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 3,
+        "pierce": 3,
+        "blunt": 3,
+        "fire": 0
+      },
+      "moves": [
+        "elder-ape-slow-club-limb",
+        "elder-ape-row-sweep"
+      ],
+      "behavior": {
+        "doctrine": "warden",
+        "boldness": 500,
+        "retreat_below": 0,
+        "focus": "threat",
+        "notes": "Sits on his boulder and fights what comes within his reach with a limb-club, the heavy blow first and a sweep once two are in reach; he never leaves his ground to follow a party."
+      },
+      "group_min": 1,
+      "group_max": 1,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [],
+      "drops": [
+        {
+          "item": "elder-ape-mane",
+          "chance": 600,
+          "quantity": 1
+        },
+        {
+          "item": "elder-ape-wrist-bone",
+          "chance": 230,
+          "quantity": 1
+        }
+      ],
+      "col_min": 62400,
+      "col_max": 63900,
+      "world": {
+        "hp": 1968,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "The old male of a troop, who sits apart on a boulder in a ring of bare earth and is fed by the troop with a heap of cones set at the edge of it each morning. He fights with a dead limb as long as a spear, one slow blow or a sweep along the row.",
+      "tell": "Read his ground: the only bare earth in a glade, a ring round one stone, with the troop's offering of cones heaped at its edge at first light; a heap still whole at noon says he is not there to eat it. His club is slow and the tell is long, so step out of the line of the swing, and the sweep takes everyone in a row at once. He holds to his ground and does not follow a party that goes.",
+      "verbs": [
+        "clubbed",
+        "swept",
+        "crushed"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "glade-wolf",
+      "name": "Glade Wolf",
+      "plural": "Glade Wolves",
+      "floor": 35,
+      "zones": [
+        "roe-rims",
+        "the-last-glade",
+        "uncounted-glades"
+      ],
+      "level": 41,
+      "role": "pack-hunter",
+      "body": "quadruped",
+      "bulk": 700,
+      "attributes": {
+        "might": 13,
+        "agility": 15,
+        "endurance": 12,
+        "perception": 16,
+        "will": 11,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "glade-wolf-jaws",
+          "name": "jaws",
+          "type": "bite",
+          "power": 6,
+          "channel": "pierce",
+          "accuracy": 2,
+          "penetration": 110
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 2,
+        "pierce": 2,
+        "blunt": 1,
+        "fire": 0
+      },
+      "moves": [
+        "glade-wolf-ring-close",
+        "glade-wolf-heel-snap"
+      ],
+      "behavior": {
+        "doctrine": "wolf-pack",
+        "boldness": 600,
+        "retreat_below": 300,
+        "focus": "weakest",
+        "notes": "Four to a pack, each at a cedar of his own on the rim of the glade, giving tongue all the while; the pack comes in together on the weakest fighter with the plain bite."
+      },
+      "group_min": 3,
+      "group_max": 4,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [],
+      "drops": [
+        {
+          "item": "glade-wolf-pelt",
+          "chance": 600,
+          "quantity": 1
+        },
+        {
+          "item": "glade-wolf-fang",
+          "chance": 230,
+          "quantity": 1
+        }
+      ],
+      "col_min": 61000,
+      "col_max": 62400,
+      "world": {
+        "hp": 1968,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A grey wolf of the glade rims, four to a pack, each lying at the foot of a cedar of his own on the one open ground where a deer is seen coming. They give tongue all the while at a long throw's distance, and the noise is the same on the tenth glade as on the first.",
+      "tell": "A row of scratches at one height on each trunk of the ring, bright in the red, says the rim is held. The baying stops in every throat at once a breath before they close, so stop what you are doing when the noise stops. In a fight only the plain bite is thrown, and the pack shares the weakest fighter between them, so put the weakest in the middle and do not turn your back.",
+      "verbs": [
+        "bit",
+        "ran down",
+        "tore at"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "tail-wolf",
+      "name": "Tail Wolf",
+      "plural": "Tail Wolves",
+      "floor": 35,
+      "zones": [
+        "first-glade",
+        "roe-rims",
+        "tie-hall"
+      ],
+      "level": 40,
+      "role": "skirmisher",
+      "body": "quadruped",
+      "bulk": 800,
+      "attributes": {
+        "might": 13,
+        "agility": 16,
+        "endurance": 12,
+        "perception": 16,
+        "will": 12,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "tail-wolf-jaws",
+          "name": "jaws",
+          "type": "trail-wolf-fangs",
+          "power": 6,
+          "channel": "pierce",
+          "accuracy": 4,
+          "penetration": 120
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 2,
+        "pierce": 2,
+        "blunt": 1,
+        "fire": 0
+      },
+      "moves": [
+        "tail-wolf-last-in-file-take",
+        "tail-wolf-hock-snap"
+      ],
+      "behavior": {
+        "doctrine": "harry",
+        "boldness": 400,
+        "retreat_below": 300,
+        "focus": "weakest",
+        "notes": "A single wolf that keeps behind a party and comes up on the weakest of it, takes one bite and breaks off at once; it returns when the bite is ready, and it leaves when hurt."
+      },
+      "group_min": 1,
+      "group_max": 1,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [],
+      "drops": [
+        {
+          "item": "tail-wolf-pelt",
+          "chance": 600,
+          "quantity": 1
+        },
+        {
+          "item": "tail-wolf-dewclaw",
+          "chance": 230,
+          "quantity": 1
+        }
+      ],
+      "col_min": 60800,
+      "col_max": 62100,
+      "world": {
+        "hp": 1920,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "One wolf, of no glade, that lies at the edge of the court at dusk and follows a party out of Mishe by day and by night, and eats what it leaves. It never walks with the party in order.",
+      "tell": "A silence behind the party that stops a breath after the party does is the wolf. It takes one bite at the weakest of the file and breaks off at once to come again when the bite is ready, so the count from the front and the last man's number are what a guide waits for. Keep the weakest out of the tail and turn on it when it comes in.",
+      "verbs": [
+        "snapped at",
+        "took by the heel",
+        "bit"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "glade-weaver",
+      "name": "Glade Weaver",
+      "plural": "Glade Weavers",
+      "floor": 35,
+      "zones": [
+        "roe-rims",
+        "tie-hall",
+        "uncounted-glades"
+      ],
+      "level": 41,
+      "role": "ambusher",
+      "body": "spider",
+      "bulk": 900,
+      "attributes": {
+        "might": 13,
+        "agility": 15,
+        "endurance": 12,
+        "perception": 15,
+        "will": 13,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "glade-weaver-fangs",
+          "name": "fangs",
+          "type": "spider-fangs",
+          "power": 6,
+          "channel": "pierce",
+          "accuracy": 4,
+          "penetration": 120
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 3,
+        "pierce": 3,
+        "blunt": 2,
+        "fire": 0
+      },
+      "moves": [
+        "glade-weaver-silk-rope-drop",
+        "glade-weaver-bite-down-the-rope"
+      ],
+      "behavior": {
+        "doctrine": "lurk",
+        "boldness": 500,
+        "retreat_below": 300,
+        "focus": "threat",
+        "notes": "Hangs in the crown of a cedar of the ring over a web the width of the glade, and drops on a rope of silk onto the first fighter to walk into it; the heavy drop first, then the bite."
+      },
+      "group_min": 1,
+      "group_max": 1,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [],
+      "drops": [
+        {
+          "item": "weaver-orb-silk",
+          "chance": 600,
+          "quantity": 1
+        },
+        {
+          "item": "glade-weaver-fang",
+          "chance": 230,
+          "quantity": 1
+        }
+      ],
+      "col_min": 60600,
+      "col_max": 62000,
+      "world": {
+        "hp": 1968,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A spider as big as a shield that strings an orb web at head height from cedar to cedar of a ring and hangs in the crown of one. The web is the whole crossing, and a party that walks the moss walks into it.",
+      "tell": "The moss of a glade where a weaver hangs is clean of everything that falls, no cone scale, no leaf, no moth wing, and one dead leaf hangs in the air at head height on a thread nobody sees. The drop comes first and nets whoever is under it, and the bite follows down the rope, so cut the net off the fighter it fell on before the bite lands.",
+      "verbs": [
+        "dropped on",
+        "bit",
+        "wrapped"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "standing-cedar",
+      "name": "Standing Cedar",
+      "plural": "Standing Cedars",
+      "floor": 35,
+      "zones": [
+        "cone-stand",
+        "uncounted-glades"
+      ],
+      "level": 40,
+      "role": "guardian",
+      "body": "plant",
+      "bulk": 3500,
+      "attributes": {
+        "might": 17,
+        "agility": 6,
+        "endurance": 18,
+        "perception": 11,
+        "will": 14,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "standing-cedar-limbs",
+          "name": "limbs",
+          "type": "treant-limbs",
+          "power": 7,
+          "channel": "blunt",
+          "accuracy": -2,
+          "penetration": 80
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 4,
+        "pierce": 3,
+        "blunt": 4,
+        "fire": 0
+      },
+      "moves": [
+        "standing-cedar-pace-and-blow",
+        "standing-cedar-bough-fall"
+      ],
+      "behavior": {
+        "doctrine": "warden",
+        "boldness": 500,
+        "retreat_below": 0,
+        "focus": "threat",
+        "notes": "Stands in the ring and strikes what comes within its reach, the heavy blow first; it takes no step toward a party and fights on until it is felled."
+      },
+      "group_min": 1,
+      "group_max": 1,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [],
+      "drops": [
+        {
+          "item": "peeled-pale-bark",
+          "chance": 600,
+          "quantity": 1
+        }
+      ],
+      "col_min": 59800,
+      "col_max": 61100,
+      "world": {
+        "hp": 1920,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A cedar that stands where there was none the day before, among the cedars of a ring, in bark as pale and clean as a peeled stick. It feeds on the husk, dung and bone a troop leaves at the foot of its lookout cedar and on nothing else.",
+      "tell": "Every real cedar's root-flare breaks the moss into ridges; this one stands on an unbroken lawn with no strings on it and no beard. Its blow comes slowly and lands on whoever is in reach, so keep out of its reach rather than trusting your eye to hold on it, and count the ring aloud at dusk and at dawn.",
+      "verbs": [
+        "swung at",
+        "struck",
+        "bore down on"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "nurse-log",
+      "name": "Nurse Log",
+      "plural": "Nurse Logs",
+      "floor": 35,
+      "zones": [
+        "cone-stand",
+        "first-glade",
+        "tie-hall"
+      ],
+      "level": 41,
+      "role": "guardian",
+      "body": "plant",
+      "bulk": 5000,
+      "attributes": {
+        "might": 17,
+        "agility": 5,
+        "endurance": 19,
+        "perception": 10,
+        "will": 13,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "nurse-log-limbs",
+          "name": "limbs",
+          "type": "treant-limbs",
+          "power": 7,
+          "channel": "blunt",
+          "accuracy": -2,
+          "penetration": 90
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 4,
+        "pierce": 3,
+        "blunt": 4,
+        "fire": 0
+      },
+      "moves": [
+        "nurse-log-drag-over",
+        "nurse-log-seedling-pin"
+      ],
+      "behavior": {
+        "doctrine": "warden",
+        "boldness": 400,
+        "retreat_below": 0,
+        "focus": "threat",
+        "notes": "Lies where it is and drags its length only onto what is within reach, the heavy blow first and the pinning roots when two or more are in reach."
+      },
+      "group_min": 1,
+      "group_max": 1,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [],
+      "drops": [
+        {
+          "item": "seedling-root-mat",
+          "chance": 600,
+          "quantity": 1
+        },
+        {
+          "item": "nurse-log-heartwood",
+          "chance": 230,
+          "quantity": 1
+        }
+      ],
+      "col_min": 61400,
+      "col_max": 62800,
+      "world": {
+        "hp": 1968,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A fallen cedar with a row of seedlings along its back that drags itself on their roots, slowly, and drinks through them whatever falls on the moss. The roots reach out from the seedlings and take hold of the ground on both sides of the trunk.",
+      "tell": "A real nurse log's seedlings come in every year's height and it lies in a bed that matches it; this one's are all one height and it lies in a trough of torn moss its own length. The seedlings are the target and not the log, and the pinning roots reach everyone within a stride of the trunk, so fight from beyond the roots' reach and keep one fighter free of them.",
+      "verbs": [
+        "dragged itself over",
+        "struck",
+        "pinned"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "crier",
+      "name": "Crier",
+      "plural": "Criers",
+      "floor": 35,
+      "zones": [
+        "cone-stand",
+        "hall-roof",
+        "the-last-glade",
+        "tie-hall"
+      ],
+      "level": 40,
+      "role": "ambusher",
+      "body": "bird",
+      "bulk": 900,
+      "attributes": {
+        "might": 12,
+        "agility": 13,
+        "endurance": 11,
+        "perception": 15,
+        "will": 12,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "crier-beak",
+          "name": "beak",
+          "type": "pecking-beak",
+          "power": 6,
+          "channel": "pierce",
+          "accuracy": 2,
+          "penetration": 150
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 1,
+        "pierce": 2,
+        "blunt": 1,
+        "fire": 0
+      },
+      "moves": [
+        "crier-bare-neck-stab",
+        "crier-false-cry"
+      ],
+      "behavior": {
+        "doctrine": "warden",
+        "boldness": 400,
+        "retreat_below": 0,
+        "focus": "threat",
+        "notes": "Stands at the foot of a cedar and does not move; it stabs what comes within its reach and cries its one phrase when the cry is ready."
+      },
+      "group_min": 1,
+      "group_max": 1,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [],
+      "drops": [
+        {
+          "item": "crier-neck-quill",
+          "chance": 600,
+          "quantity": 1
+        },
+        {
+          "item": "crier-foot-bone",
+          "chance": 230,
+          "quantity": 1
+        }
+      ],
+      "col_min": 59400,
+      "col_max": 60800,
+      "world": {
+        "hp": 1920,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A tall pale carrion bird with a bare neck that stands at the foot of a cedar and has learned one phrase in a man's voice, because the lost walk toward it: Over here. Help me. It understands none of it, and eats what the wolves leave and the lost.",
+      "tell": "A man calling for help calls again louder and then hoarse; the Crier's second call is the first again, in the same breath at the same pitch, and it never calls from two trees running. Its cry fixes the fighter who hears it on the bird, so do not go to the voice alone: the rest of the party should come with him. The stab is the heavy blow and comes first.",
+      "verbs": [
+        "stabbed",
+        "pecked",
+        "struck at"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "tie-worm",
+      "name": "Tie Worm",
+      "plural": "Tie Worms",
+      "floor": 35,
+      "zones": [
+        "the-last-glade",
+        "tie-hall",
+        "uncounted-glades"
+      ],
+      "level": 41,
+      "role": "ambusher",
+      "body": "serpent",
+      "bulk": 300,
+      "attributes": {
+        "might": 11,
+        "agility": 12,
+        "endurance": 10,
+        "perception": 13,
+        "will": 10,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "tie-worm-mouth",
+          "name": "mouth",
+          "type": "bite",
+          "power": 5,
+          "channel": "pierce",
+          "accuracy": 2,
+          "penetration": 100
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 1,
+        "pierce": 1,
+        "blunt": 1,
+        "fire": 0
+      },
+      "moves": [
+        "tie-worm-hand-grip",
+        "tie-worm-drink"
+      ],
+      "behavior": {
+        "doctrine": "lurk",
+        "boldness": 450,
+        "retreat_below": 300,
+        "focus": "threat",
+        "notes": "Hangs where it is and takes the one fighter who comes within its reach, the heavy grip first and then the drink; hurt, it lets go and drops."
+      },
+      "group_min": 1,
+      "group_max": 2,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [],
+      "drops": [
+        {
+          "item": "tie-worm-silk",
+          "chance": 600,
+          "quantity": 1
+        }
+      ],
+      "col_min": 59200,
+      "col_max": 60500,
+      "world": {
+        "hp": 1968,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A grub as long as a forearm, pale as cloth, that hangs on a thread beneath a blaze at the height where a guide ties a strip of bark cloth. It drinks at the weeping edge of the cut and has found that a hand reaches for the tie beneath.",
+      "tell": "A real tie is knotted; the worm hangs plumb from a thread with none, and a tie that is whiter than the year is a worm. It grips the hand that reaches and drains it, and it hurts only the one it holds, so whoever is near can kill it. Do not reach for a tie that has no knot.",
+      "verbs": [
+        "gripped",
+        "drank from",
+        "bit"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "lane-spider",
+      "name": "Lane Spider",
+      "plural": "Lane Spiders",
+      "floor": 35,
+      "zones": [
+        "tie-hall"
+      ],
+      "level": 40,
+      "role": "ambusher",
+      "body": "spider",
+      "bulk": 800,
+      "attributes": {
+        "might": 12,
+        "agility": 14,
+        "endurance": 11,
+        "perception": 14,
+        "will": 12,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "lane-spider-fangs",
+          "name": "fangs",
+          "type": "spider-fangs",
+          "power": 5,
+          "channel": "pierce",
+          "accuracy": 4,
+          "penetration": 110
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 2,
+        "pierce": 2,
+        "blunt": 2,
+        "fire": 0
+      },
+      "moves": [
+        "lane-spider-sheet-drop",
+        "lane-spider-wall-bite"
+      ],
+      "behavior": {
+        "doctrine": "lurk",
+        "boldness": 450,
+        "retreat_below": 300,
+        "focus": "threat",
+        "notes": "Waits on the wall of the leaf-lined turn and strikes the first fighter into reach, the sheet first and then the bite; once the file is past it has nothing to wait for."
+      },
+      "group_min": 1,
+      "group_max": 1,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [],
+      "drops": [
+        {
+          "item": "lane-spider-silk",
+          "chance": 600,
+          "quantity": 1
+        },
+        {
+          "item": "lane-spider-fang",
+          "chance": 230,
+          "quantity": 1
+        }
+      ],
+      "col_min": 59600,
+      "col_max": 60900,
+      "world": {
+        "hp": 1920,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A sheet spider of the floor above that has strung the leaf-lined turn of the stair and bites from the wall. Out of its country it has only the one turn to hunt and no moth to eat, and it lives on the mice that the leaf draws in.",
+      "tell": "A few curled leaves hang in the air at head height before it. It nets the leader of a file and bites from the wall, and it has nothing for the fighters past it, so let the leader be a fighter with a knife to cut the net and keep the file moving.",
+      "verbs": [
+        "dropped on",
+        "bit",
+        "wrapped"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "leaf-adder",
+      "name": "Leaf Adder",
+      "plural": "Leaf Adders",
+      "floor": 35,
+      "zones": [
+        "tie-hall"
+      ],
+      "level": 40,
+      "role": "ambusher",
+      "body": "serpent",
+      "bulk": 500,
+      "attributes": {
+        "might": 12,
+        "agility": 16,
+        "endurance": 10,
+        "perception": 15,
+        "will": 11,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "leaf-adder-fangs",
+          "name": "fangs",
+          "type": "bite",
+          "power": 6,
+          "channel": "pierce",
+          "accuracy": 4,
+          "penetration": 130
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 2,
+        "pierce": 1,
+        "blunt": 1,
+        "fire": 0
+      },
+      "moves": [
+        "leaf-adder-hand-strike",
+        "leaf-adder-flat-lunge"
+      ],
+      "behavior": {
+        "doctrine": "lurk",
+        "boldness": 500,
+        "retreat_below": 300,
+        "focus": "threat",
+        "notes": "Lies along the wall of the stair under the leaf and strikes once at whatever comes within its reach, the heavy blow first; it rests between strikes while the fighter comes on."
+      },
+      "group_min": 1,
+      "group_max": 1,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [],
+      "drops": [
+        {
+          "item": "leaf-adder-skin",
+          "chance": 600,
+          "quantity": 1
+        },
+        {
+          "item": "leaf-adder-fang",
+          "chance": 230,
+          "quantity": 1
+        }
+      ],
+      "col_min": 59500,
+      "col_max": 60800,
+      "world": {
+        "hp": 1920,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A green wall viper of the floor above that lies flat on the leaf along the wall of the stair and strikes a hand laid on the wall. It eats the mice the leaf draws in and the sheet spider's leavings.",
+      "tell": "One leaf lies flat among the curled ones, and the strike comes at the hand that steadies on the wall, so keep the hands off the wall of the leaf stair. It strikes once with all it has and then is slow to strike again.",
+      "verbs": [
+        "struck",
+        "bit",
+        "lunged at"
+      ]
+    },
+    {
+      "card": "boss",
+      "id": "great-lookout",
+      "title": "Great Lookout",
+      "floor": 35,
+      "room": "hall-roof",
+      "creature": {
+        "id": "great-lookout",
+        "name": "Great Lookout",
+        "plural": "Great Lookouts",
+        "floor": 35,
+        "zones": [
+          "hall-roof"
+        ],
+        "level": 40,
+        "role": "field-boss",
+        "body": "giant",
+        "bulk": 3600,
+        "attributes": {
+          "might": 19,
+          "agility": 12,
+          "endurance": 18,
+          "perception": 17,
+          "will": 18,
+          "experience": 20
+        },
+        "natural_weapons": [
+          {
+            "id": "great-lookout-fists",
+            "name": "fists",
+            "type": "ape-fists",
+            "power": 8,
+            "channel": "blunt",
+            "accuracy": 0,
+            "penetration": 120
+          }
+        ],
+        "wears": [],
+        "hide": {
+          "slash": 5,
+          "pierce": 5,
+          "blunt": 5,
+          "fire": 0
+        },
+        "moves": [
+          "great-lookout-limb-drum",
+          "great-lookout-near-call",
+          "great-lookout-far-drum",
+          "great-lookout-far-call",
+          "great-lookout-third-call"
+        ],
+        "behavior": {
+          "doctrine": "bold",
+          "boldness": 800,
+          "retreat_below": 0,
+          "focus": "threat",
+          "notes": "Sits in the crown of the cedar over the Hall's door and fights from there, drumming on the dead limb with her fists and calling the troops in; she does not leave the crown, and she is not driven off."
+        },
+        "group_min": 1,
+        "group_max": 1,
+        "resists": [],
+        "weak_to": [],
+        "breakable": [
+          {
+            "part": "right-arm",
+            "drop": "great-lookout-s-call-limb",
+            "disables": []
+          }
+        ],
+        "drops": [],
+        "col_min": 0,
+        "col_max": 0,
+        "world": {
+          "hp": 6720,
+          "attack": 0,
+          "defense": 0
+        },
+        "lore": "The oldest female of the forest, grey to the shoulder, who sits in the crown of the cedar over the Hall's door and whose call every troop within hearing answers. She asks a party and not a raid, and she drums on a dead hollow limb with her fists so that the call carries across the floor.",
+        "tell": "A long breath with her fists together comes before every call and before every drum, so the breath is the warning and the blow or the call is what follows it. Her right arm is the one that drums on the Call Limb: break it and the limb comes away whole, a hollow log that rings. She does not come down, and the party fights from the roof.",
+        "verbs": [
+          "drummed on",
+          "cuffed",
+          "brought her fists down on"
+        ]
+      },
+      "phases": [
+        {
+          "below": 1000,
+          "pattern": "The Near Call",
+          "moves": [
+            "great-lookout-limb-drum",
+            "great-lookout-near-call"
+          ],
+          "adds": {
+            "monster": "cedar-ape",
+            "count": 4,
+            "per_raiders": 0
+          },
+          "status": null,
+          "behavior": "Calls twice from the crown, a long breath and the fists together before each, and the nearest troops come in behind the calls: cedar apes throwing from the boughs and the roof's edge, a lookout barking from the crown. Between calls she drums on the Call Limb with both fists onto the roof where the limb comes within reach."
+        },
+        {
+          "below": 450,
+          "pattern": "The Far Call",
+          "moves": [
+            "great-lookout-far-drum",
+            "great-lookout-far-call"
+          ],
+          "adds": null,
+          "status": null,
+          "behavior": "Calls a third time, and then is quiet for as long as the first two took to answer, with the crown gone still; then a troop answers from across the court, behind the party, and the roof is open on that side. The drum on the limb goes on beneath it."
+        }
+      ],
+      "rumor": {
+        "phase": 2,
+        "believed": "The Third Call",
+        "moves": [
+          "great-lookout-third-call"
+        ]
+      },
+      "reward": "great-lookouts-grey-drum-wraps",
+      "recommended_party": 6,
+      "recommended_level": 41
+    },
+    {
+      "card": "boss",
+      "id": "ouran-the-answerer",
+      "title": "Ouran The Answerer",
+      "floor": 35,
+      "room": "hanging-hall",
+      "creature": {
+        "id": "ouran-the-answerer",
+        "name": "Ouran The Answerer",
+        "plural": "Ouran Answerers",
+        "floor": 35,
+        "zones": [
+          "hanging-hall"
+        ],
+        "level": 41,
+        "role": "field-boss",
+        "body": "bird",
+        "bulk": 9500,
+        "attributes": {
+          "might": 17,
+          "agility": 17,
+          "endurance": 17,
+          "perception": 19,
+          "will": 20,
+          "experience": 20
+        },
+        "natural_weapons": [
+          {
+            "id": "ouran-the-answerer-beak",
+            "name": "beak",
+            "type": "pecking-beak",
+            "power": 8,
+            "channel": "pierce",
+            "accuracy": 0,
+            "penetration": 200
+          }
+        ],
+        "wears": [],
+        "hide": {
+          "slash": 4,
+          "pierce": 5,
+          "blunt": 3,
+          "fire": 0
+        },
+        "moves": [
+          "ouran-half-call-stoop",
+          "ouran-echoed-order",
+          "ouran-ring-lunge",
+          "ouran-still-blow",
+          "ouran-dragged-wing",
+          "ouran-lost-voices",
+          "ouran-one-phrase",
+          "ouran-last-rake",
+          "ouran-wolf-crouch-rush"
+        ],
+        "behavior": {
+          "doctrine": "bold",
+          "boldness": 800,
+          "retreat_below": 0,
+          "focus": "threat",
+          "notes": "Hangs by its claws from the roof trunk above the stair and fights from there, then drops to the floor in the second answer; it is not driven off, and it begins each blow with the tell of another creature."
+        },
+        "group_min": 1,
+        "group_max": 1,
+        "resists": [],
+        "weak_to": [],
+        "breakable": [
+          {
+            "part": "head",
+            "drop": "ouran-s-throat-bone",
+            "disables": []
+          }
+        ],
+        "drops": [],
+        "col_min": 0,
+        "col_max": 0,
+        "world": {
+          "hp": 17712,
+          "attack": 0,
+          "defense": 0
+        },
+        "lore": "A pale hanging thing in the top hall of the tower, a tall carrion bird grown beyond a Crier, with a neck like a rope. It has answered every sound it has heard in the forest, the calls of apes, the howl of wolves, the barks of lookouts and the cries of the lost.",
+        "tell": "Each blow opens with the tell of one of the floor's creatures and ends with the same swelling of the throat, so a raid that has learned the ordinary creatures is wrong about it in the way it expects; wait for the throat and not for the first sign. Break the head and the voices stop with it, and the throat bone comes away whole, pale and hollow, and rings when it is struck.",
+        "verbs": [
+          "stooped on",
+          "stabbed",
+          "raked"
+        ]
+      },
+      "phases": [
+        {
+          "below": 1000,
+          "pattern": "The First Answer",
+          "moves": [
+            "ouran-half-call-stoop",
+            "ouran-echoed-order"
+          ],
+          "adds": null,
+          "status": null,
+          "behavior": "Hangs by its claws from the roof trunk above the stair and gives back every sound the raid makes a breath late and from above, so that an order called in the hall is called twice; it stoops behind a lookout's half-call, which the raid takes for a troop on its way in, and no troop comes."
+        },
+        {
+          "below": 650,
+          "pattern": "The Second Answer",
+          "moves": [
+            "ouran-ring-lunge",
+            "ouran-still-blow",
+            "ouran-dragged-wing"
+          ],
+          "adds": null,
+          "status": null,
+          "behavior": "Drops to the floor and circles as a glade wolf rings, stands still as a standing cedar does while it is watched, and drags a wing as a nurse log drags; each opens with a different blow behind it, so that a raid that waits for the wolf's close gets the stillness's blow."
+        },
+        {
+          "below": 300,
+          "pattern": "The Last Answer",
+          "moves": [
+            "ouran-one-phrase",
+            "ouran-lost-voices",
+            "ouran-last-rake"
+          ],
+          "adds": {
+            "monster": "crier",
+            "count": 2,
+            "per_raiders": 0
+          },
+          "status": null,
+          "behavior": "Hurt, it gives back what it has heard before, the voices of the lost and the one phrase, and Criers answer it from the feet of the roof trunks; every fighter who turns toward a voice is struck."
+        }
+      ],
+      "rumor": {
+        "phase": 2,
+        "believed": "The Wolf Crouch",
+        "moves": [
+          "ouran-wolf-crouch-rush"
+        ]
+      },
+      "reward": "roof-trunk-hanging-hook",
+      "recommended_party": 20,
+      "recommended_level": 41
+    },
+    {
+      "card": "move",
+      "id": "cedar-ape-rotten-limb-heave",
+      "name": "rotten limb heave",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 2600,
+      "accuracy": 2,
+      "startup": 28,
+      "active": 2,
+      "recovery": 40,
+      "stamina": 14,
+      "cooldown": 280,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "dazed",
+          "ticks": 60,
+          "on_self": false,
+          "chance": 450
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "cedar-ape-dropping-behind-the-bole",
+          "looks_like": "the ape dropping behind the trunk",
+          "specificity": 1
+        },
+        {
+          "at": 14,
+          "cue": "cedar-ape-arm-cocked-round-the-trunk",
+          "looks_like": "an arm cocked round the side of the trunk",
+          "specificity": 2
+        },
+        {
+          "at": 22,
+          "cue": "cedar-ape-rotten-limb-lifted-from-the-fork",
+          "looks_like": "a rotten limb-end lifted out of the fork",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "hurled a limb at",
+        "brained",
+        "felled"
+      ],
+      "description": "From behind the bole the ape heaves a limb-end as long as a leg at the head of whoever stands in the open of the glade, and ducks back behind the trunk."
+    },
+    {
+      "card": "move",
+      "id": "cedar-ape-cone-fall",
+      "name": "cone fall",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1400,
+      "accuracy": 3,
+      "startup": 10,
+      "active": 1,
+      "recovery": 20,
+      "stamina": 8,
+      "cooldown": 90,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 54,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "cedar-ape-hand-in-the-heap",
+          "looks_like": "a hand going into the heap in the fork",
+          "specificity": 1
+        },
+        {
+          "at": 6,
+          "cue": "cedar-ape-cone-turned-in-the-fingers",
+          "looks_like": "a green cone turned over in the fingers",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "pelted",
+        "stung",
+        "knocked askew"
+      ],
+      "description": "A fistful of green cones and bark flakes thrown overarm in a spatter, hard enough to knock a fighter's weight off one foot."
+    },
+    {
+      "card": "move",
+      "id": "lookout-ape-full-call",
+      "name": "full call",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": null,
+      "damage": 0,
+      "accuracy": 0,
+      "startup": 14,
+      "active": 1,
+      "recovery": 24,
+      "stamina": 6,
+      "cooldown": 480,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "summon",
+          "monster": "cedar-ape",
+          "count": 1
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "lookout-ape-chest-filling-in-the-top-fork",
+          "looks_like": "the chest filling at the top of the tallest cedar",
+          "specificity": 1
+        },
+        {
+          "at": 8,
+          "cue": "lookout-ape-mouth-opening-on-the-glade-call",
+          "looks_like": "the mouth opening on the glade's three or four notes",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "called",
+        "barked",
+        "gave tongue"
+      ],
+      "description": "The sentry gives his glade's phrase whole from the crown of the tallest cedar, and a cedar ape of the troop swings in from the next bough."
+    },
+    {
+      "card": "move",
+      "id": "lookout-ape-struck-scream",
+      "name": "struck scream",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": null,
+      "damage": 0,
+      "accuracy": 0,
+      "startup": 18,
+      "active": 2,
+      "recovery": 30,
+      "stamina": 8,
+      "cooldown": 400,
+      "aimable": false,
+      "area": true,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "drain",
+          "gauge": "morale",
+          "amount": 50
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "lookout-ape-lip-curling-back-from-the-teeth",
+          "looks_like": "the lip curling back from the teeth",
+          "specificity": 2
+        },
+        {
+          "at": 6,
+          "cue": "lookout-ape-scream-rising-over-the-glade",
+          "looks_like": "a scream rising over the whole glade",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "screamed at",
+        "shrieked at",
+        "unnerved"
+      ],
+      "description": "Struck, the sentry throws back his head and screams over the glade, a note that goes through the whole line of fighters at once and takes the heart out of them."
+    },
+    {
+      "card": "move",
+      "id": "elder-ape-slow-club-limb",
+      "name": "slow club-limb",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 3100,
+      "accuracy": 0,
+      "startup": 34,
+      "active": 3,
+      "recovery": 44,
+      "stamina": 16,
+      "cooldown": 300,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "armor-cracked",
+          "ticks": 120,
+          "on_self": false,
+          "chance": 400
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "elder-ape-rising-from-the-boulder",
+          "looks_like": "the old male getting up from his boulder",
+          "specificity": 1
+        },
+        {
+          "at": 16,
+          "cue": "elder-ape-club-limb-lifted-in-both-hands",
+          "looks_like": "the limb-club lifted in both hands",
+          "specificity": 2
+        },
+        {
+          "at": 26,
+          "cue": "elder-ape-club-head-hanging-over-the-shoulder",
+          "looks_like": "the head of the club hanging over the shoulder",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "clubbed",
+        "crushed",
+        "brought the limb down on"
+      ],
+      "description": "The old male stands, takes the dead limb in both hands and brings it down once on the fighter before him, with all the slow weight of his shoulders."
+    },
+    {
+      "card": "move",
+      "id": "elder-ape-row-sweep",
+      "name": "row sweep",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "blunt",
+      "damage": 1300,
+      "accuracy": 0,
+      "startup": 24,
+      "active": 3,
+      "recovery": 36,
+      "stamina": 12,
+      "cooldown": 220,
+      "aimable": false,
+      "area": true,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 60,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "elder-ape-club-trailing-along-the-moss",
+          "looks_like": "the club trailing along the moss",
+          "specificity": 2
+        },
+        {
+          "at": 12,
+          "cue": "elder-ape-hip-turning-to-the-line",
+          "looks_like": "the hip turning to the line of fighters",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "swept",
+        "clubbed",
+        "knocked down"
+      ],
+      "description": "The limb comes round low and flat along the whole row of fighters before him, and takes the feet of the ones it reaches."
+    },
+    {
+      "card": "move",
+      "id": "glade-wolf-ring-close",
+      "name": "ring close",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 2700,
+      "accuracy": 4,
+      "startup": 24,
+      "active": 2,
+      "recovery": 36,
+      "stamina": 15,
+      "cooldown": 280,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 80,
+          "on_self": false,
+          "chance": 600
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "glade-wolf-giving-tongue-from-the-rim",
+          "looks_like": "the baying going on from every cedar of the rim",
+          "specificity": 1
+        },
+        {
+          "at": 12,
+          "cue": "glade-wolf-baying-stopping-in-every-throat",
+          "looks_like": "the baying stopping in every throat at once",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "bit",
+        "tore at",
+        "bore down"
+      ],
+      "description": "The noise stops, and the pack comes in off the rim together onto the fighter who turned his back, the first bite at the shoulder and the others at the legs."
+    },
+    {
+      "card": "move",
+      "id": "glade-wolf-heel-snap",
+      "name": "heel snap",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1400,
+      "accuracy": 2,
+      "startup": 10,
+      "active": 1,
+      "recovery": 20,
+      "stamina": 8,
+      "cooldown": 90,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "hamstrung",
+          "ticks": 120,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "glade-wolf-giving-tongue-from-the-rim",
+          "looks_like": "the baying going on from every cedar of the rim",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "snapped at",
+        "hamstrung",
+        "nipped"
+      ],
+      "description": "A wolf of the ring runs the last few paces and snaps at the back of a knee, then is back at his cedar before the fighter has turned."
+    },
+    {
+      "card": "move",
+      "id": "tail-wolf-last-in-file-take",
+      "name": "last-in-file take",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 3000,
+      "accuracy": 4,
+      "startup": 26,
+      "active": 2,
+      "recovery": 38,
+      "stamina": 15,
+      "cooldown": 240,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 80,
+          "on_self": false,
+          "chance": 700
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "tail-wolf-silence-behind-the-party",
+          "looks_like": "the quiet behind the party stopping a breath after it",
+          "specificity": 1
+        },
+        {
+          "at": 12,
+          "cue": "tail-wolf-weight-settling-on-the-hind-legs",
+          "looks_like": "the weight settling onto the hind legs",
+          "specificity": 2
+        },
+        {
+          "at": 18,
+          "cue": "tail-wolf-lip-lifting-at-the-rear",
+          "looks_like": "the lip lifting off the teeth at the rear of the file",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "bit",
+        "took",
+        "tore at"
+      ],
+      "description": "The wolf that has followed all day comes up the last few paces on the fighter who is last in the file and takes him once at the shoulder, then is gone."
+    },
+    {
+      "card": "move",
+      "id": "tail-wolf-hock-snap",
+      "name": "hock snap",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1300,
+      "accuracy": 2,
+      "startup": 10,
+      "active": 1,
+      "recovery": 20,
+      "stamina": 8,
+      "cooldown": 90,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "hamstrung",
+          "ticks": 140,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "tail-wolf-silence-behind-the-party",
+          "looks_like": "the quiet behind the party stopping a breath after it",
+          "specificity": 1
+        },
+        {
+          "at": 6,
+          "cue": "tail-wolf-head-low-at-the-heels",
+          "looks_like": "the head carried low at the heels of the file",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "snapped at",
+        "hamstrung",
+        "nipped"
+      ],
+      "description": "From behind the wolf snaps at the back of a hock and is a pace off again, so that the one it bit falls behind the file."
+    },
+    {
+      "card": "move",
+      "id": "glade-weaver-silk-rope-drop",
+      "name": "silk-rope drop",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 2700,
+      "accuracy": 2,
+      "startup": 30,
+      "active": 2,
+      "recovery": 40,
+      "stamina": 14,
+      "cooldown": 300,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "netted",
+          "ticks": 120,
+          "on_self": false,
+          "chance": 800
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "glade-weaver-dead-leaf-hanging-in-the-air",
+          "looks_like": "one dead leaf hanging in the air at head height",
+          "specificity": 1
+        },
+        {
+          "at": 14,
+          "cue": "glade-weaver-thread-paying-out-from-the-crown",
+          "looks_like": "a thread paying out from the crown of a cedar",
+          "specificity": 2
+        },
+        {
+          "at": 24,
+          "cue": "glade-weaver-body-dropping-on-its-rope",
+          "looks_like": "the spider's body dropping on its rope",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "dropped on",
+        "wrapped",
+        "bit"
+      ],
+      "description": "The weaver lets go from the crown on a rope of silk and comes down on the fighter who has walked into the web, wrapping him as he falls."
+    },
+    {
+      "card": "move",
+      "id": "glade-weaver-bite-down-the-rope",
+      "name": "bite down the rope",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1500,
+      "accuracy": 4,
+      "startup": 12,
+      "active": 1,
+      "recovery": 24,
+      "stamina": 9,
+      "cooldown": 100,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "poisoned",
+          "ticks": 120,
+          "on_self": false,
+          "chance": 600
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "glade-weaver-rope-swaying-over-the-moss",
+          "looks_like": "the rope swaying over the moss",
+          "specificity": 2
+        },
+        {
+          "at": 8,
+          "cue": "glade-weaver-fangs-lowering-on-the-rope",
+          "looks_like": "the fangs lowering on the rope",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "bit",
+        "stung",
+        "poisoned"
+      ],
+      "description": "Hanging head down on the same rope, the spider bites the netted fighter once and draws up again."
+    },
+    {
+      "card": "move",
+      "id": "standing-cedar-pace-and-blow",
+      "name": "pace and blow",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 3100,
+      "accuracy": 0,
+      "startup": 32,
+      "active": 3,
+      "recovery": 44,
+      "stamina": 16,
+      "cooldown": 320,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "armor-cracked",
+          "ticks": 120,
+          "on_self": false,
+          "chance": 400
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "standing-cedar-trunk-a-pace-nearer",
+          "looks_like": "the pale trunk standing a pace nearer than it did",
+          "specificity": 2
+        },
+        {
+          "at": 18,
+          "cue": "standing-cedar-lowest-bough-swinging-out",
+          "looks_like": "the lowest bough swinging out from the trunk",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "struck",
+        "bore down on",
+        "crushed"
+      ],
+      "description": "The pale cedar is a pace nearer, and the bough comes round once onto the fighter who looked away."
+    },
+    {
+      "card": "move",
+      "id": "standing-cedar-bough-fall",
+      "name": "bough fall",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1500,
+      "accuracy": 0,
+      "startup": 14,
+      "active": 2,
+      "recovery": 26,
+      "stamina": 9,
+      "cooldown": 110,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "dazed",
+          "ticks": 60,
+          "on_self": false,
+          "chance": 450
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "standing-cedar-lowest-bough-dipping",
+          "looks_like": "the lowest bough dipping toward the moss",
+          "specificity": 2
+        },
+        {
+          "at": 8,
+          "cue": "standing-cedar-bark-peeling-from-the-bough",
+          "looks_like": "a strip of pale bark peeling from the bough",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "swung at",
+        "struck",
+        "dropped a bough on"
+      ],
+      "description": "A dead bough as thick as a thigh drops from the trunk onto the nearest fighter's head and shoulders."
+    },
+    {
+      "card": "move",
+      "id": "nurse-log-drag-over",
+      "name": "drag over",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 3200,
+      "accuracy": -2,
+      "startup": 34,
+      "active": 3,
+      "recovery": 44,
+      "stamina": 16,
+      "cooldown": 300,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 80,
+          "on_self": false,
+          "chance": 600
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "nurse-log-seedlings-trembling-along-its-back",
+          "looks_like": "the row of seedlings trembling along its back",
+          "specificity": 1
+        },
+        {
+          "at": 18,
+          "cue": "nurse-log-trough-of-torn-moss-filling",
+          "looks_like": "the trough of torn moss filling with the log's weight",
+          "specificity": 2
+        },
+        {
+          "at": 28,
+          "cue": "nurse-log-whole-length-rolling-forward",
+          "looks_like": "the whole length rolling forward on its roots",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "dragged itself over",
+        "crushed",
+        "rolled over"
+      ],
+      "description": "The log hauls itself forward on its roots in one long drag, and the length of it goes over the fighter in its path."
+    },
+    {
+      "card": "move",
+      "id": "nurse-log-seedling-pin",
+      "name": "seedling pin",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "blunt",
+      "damage": 900,
+      "accuracy": 0,
+      "startup": 20,
+      "active": 2,
+      "recovery": 32,
+      "stamina": 10,
+      "cooldown": 260,
+      "aimable": false,
+      "area": true,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "pinned",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 700
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "nurse-log-seedling-roots-lifting-from-the-moss",
+          "looks_like": "the seedling roots lifting out of the moss",
+          "specificity": 2
+        },
+        {
+          "at": 10,
+          "cue": "nurse-log-roots-reaching-both-sides-of-the-trunk",
+          "looks_like": "the roots reaching out on both sides of the trunk",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "pinned",
+        "took hold of",
+        "held down"
+      ],
+      "description": "The roots of the seedlings come out of the moss on both sides of the trunk and take hold of the feet of every fighter within the stride of it."
+    },
+    {
+      "card": "move",
+      "id": "crier-bare-neck-stab",
+      "name": "bare-neck stab",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 2700,
+      "accuracy": 2,
+      "startup": 26,
+      "active": 2,
+      "recovery": 40,
+      "stamina": 14,
+      "cooldown": 320,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 80,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "crier-neck-drawn-back-at-the-foot-of-the-cedar",
+          "looks_like": "the bare neck drawn back at the foot of the cedar",
+          "specificity": 1
+        },
+        {
+          "at": 14,
+          "cue": "crier-beak-leveling-at-the-throat",
+          "looks_like": "the beak levelling at a fighter's throat",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "stabbed",
+        "ran through",
+        "speared"
+      ],
+      "description": "The bird that has stood still all this while drives its beak out on the full stretch of its bare neck at the throat of the nearest fighter."
+    },
+    {
+      "card": "move",
+      "id": "crier-false-cry",
+      "name": "false cry",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": null,
+      "damage": 0,
+      "accuracy": 0,
+      "startup": 16,
+      "active": 1,
+      "recovery": 24,
+      "stamina": 6,
+      "cooldown": 360,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "shaken",
+          "ticks": 90,
+          "on_self": false,
+          "chance": 800
+        },
+        {
+          "effect": "drain",
+          "gauge": "morale",
+          "amount": 60
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "crier-neck-stretching-up-the-trunk",
+          "looks_like": "the bare neck stretching up the trunk",
+          "specificity": 1
+        },
+        {
+          "at": 8,
+          "cue": "crier-beak-opening-on-a-mans-voice",
+          "looks_like": "the beak opening on a man's voice",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "called to",
+        "cried at",
+        "unnerved"
+      ],
+      "description": "From the foot of the cedar a man's voice cries Over here. Help me, and the fighter who hears it is unnerved and turned toward the bird."
+    },
+    {
+      "card": "move",
+      "id": "tie-worm-hand-grip",
+      "name": "hand grip",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 2400,
+      "accuracy": 2,
+      "startup": 22,
+      "active": 2,
+      "recovery": 36,
+      "stamina": 12,
+      "cooldown": 260,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "pinned",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 900
+        },
+        {
+          "effect": "drain",
+          "gauge": "stamina",
+          "amount": 60
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "tie-worm-pale-strip-hanging-plumb-from-a-thread",
+          "looks_like": "a pale strip hanging plumb from a thread",
+          "specificity": 1
+        },
+        {
+          "at": 12,
+          "cue": "tie-worm-strip-turning-toward-the-reaching-hand",
+          "looks_like": "the strip turning toward the reaching hand",
+          "specificity": 2
+        },
+        {
+          "at": 18,
+          "cue": "tie-worm-mouth-opening-under-the-cut",
+          "looks_like": "a mouth opening in the strip under the cut",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "gripped",
+        "fastened on",
+        "clung to"
+      ],
+      "description": "The pale strip closes round the hand that reaches for it, and the mouth in its end fastens on the wrist."
+    },
+    {
+      "card": "move",
+      "id": "tie-worm-drink",
+      "name": "drink",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1300,
+      "accuracy": 0,
+      "startup": 12,
+      "active": 1,
+      "recovery": 24,
+      "stamina": 8,
+      "cooldown": 100,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "drain",
+          "gauge": "stamina",
+          "amount": 50
+        },
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 60,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "tie-worm-pale-strip-hanging-plumb-from-a-thread",
+          "looks_like": "a pale strip hanging plumb from a thread",
+          "specificity": 1
+        },
+        {
+          "at": 6,
+          "cue": "tie-worm-strip-swelling-on-the-wrist",
+          "looks_like": "the strip swelling on the wrist it holds",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "drank from",
+        "drained",
+        "sapped"
+      ],
+      "description": "Fastened on the wrist, the worm drinks, and the fighter it holds grows slow and cold as the strip grows fat."
+    },
+    {
+      "card": "move",
+      "id": "lane-spider-sheet-drop",
+      "name": "sheet drop",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 2500,
+      "accuracy": 2,
+      "startup": 28,
+      "active": 2,
+      "recovery": 38,
+      "stamina": 13,
+      "cooldown": 280,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "netted",
+          "ticks": 110,
+          "on_self": false,
+          "chance": 800
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "lane-spider-curled-leaves-hanging-at-head-height",
+          "looks_like": "a few curled leaves hanging in the air at head height",
+          "specificity": 1
+        },
+        {
+          "at": 14,
+          "cue": "lane-spider-sheet-sagging-over-the-leader",
+          "looks_like": "the sheet sagging over the leader of the file",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "dropped on",
+        "wrapped",
+        "netted"
+      ],
+      "description": "The sheet over the turn of the stair comes down over the leader of the file, and the spider with it."
+    },
+    {
+      "card": "move",
+      "id": "lane-spider-wall-bite",
+      "name": "wall bite",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1500,
+      "accuracy": 4,
+      "startup": 12,
+      "active": 1,
+      "recovery": 24,
+      "stamina": 9,
+      "cooldown": 100,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "poisoned",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 550
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "lane-spider-shadow-moving-on-the-wall",
+          "looks_like": "a shadow moving on the wall of the turn",
+          "specificity": 2
+        },
+        {
+          "at": 8,
+          "cue": "lane-spider-fangs-turning-out-from-the-wall",
+          "looks_like": "the fangs turning out from the wall",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "bit",
+        "stung",
+        "poisoned"
+      ],
+      "description": "From the wall of the turn the spider bites the fighter in the net once and goes back along the wall."
+    },
+    {
+      "card": "move",
+      "id": "leaf-adder-hand-strike",
+      "name": "hand strike",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 3000,
+      "accuracy": 4,
+      "startup": 14,
+      "active": 2,
+      "recovery": 44,
+      "stamina": 14,
+      "cooldown": 400,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": false,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "poisoned",
+          "ticks": 120,
+          "on_self": false,
+          "chance": 800
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "leaf-adder-one-leaf-lying-flat-among-the-curled",
+          "looks_like": "one leaf lying flat among the curled ones",
+          "specificity": 1
+        },
+        {
+          "at": 8,
+          "cue": "leaf-adder-neck-drawing-in-along-the-wall",
+          "looks_like": "the neck drawing in along the wall",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "struck",
+        "bit",
+        "lunged at"
+      ],
+      "description": "The green neck draws back along the wall and strikes the hand that was laid on it, once, with the whole length of the body behind it."
+    },
+    {
+      "card": "move",
+      "id": "leaf-adder-flat-lunge",
+      "name": "flat lunge",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1300,
+      "accuracy": 2,
+      "startup": 10,
+      "active": 1,
+      "recovery": 22,
+      "stamina": 8,
+      "cooldown": 100,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 60,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "leaf-adder-one-leaf-lying-flat-among-the-curled",
+          "looks_like": "one leaf lying flat among the curled ones",
+          "specificity": 1
+        },
+        {
+          "at": 6,
+          "cue": "leaf-adder-coil-loosening-on-the-leaf",
+          "looks_like": "the coil loosening on the leaf",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "lunged at",
+        "bit",
+        "slid at"
+      ],
+      "description": "Flat along the leaf the adder slides a body's length at the ankle of the fighter who comes on, and bites."
+    },
+    {
+      "card": "move",
+      "id": "great-lookout-limb-drum",
+      "name": "limb drum",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 3000,
+      "accuracy": 0,
+      "startup": 30,
+      "active": 3,
+      "recovery": 44,
+      "stamina": 18,
+      "cooldown": 300,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "dazed",
+          "ticks": 80,
+          "on_self": false,
+          "chance": 600
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "great-lookout-long-breath-with-the-fists-together",
+          "looks_like": "a long breath drawn with the fists together",
+          "specificity": 2
+        },
+        {
+          "at": 16,
+          "cue": "great-lookout-fists-rising-over-the-limb",
+          "looks_like": "both fists rising over the hollow limb",
+          "specificity": 2
+        },
+        {
+          "at": 24,
+          "cue": "great-lookout-fists-falling-on-the-hollow-limb",
+          "looks_like": "the fists falling on the hollow limb",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "drummed on",
+        "brought her fists down on",
+        "crushed"
+      ],
+      "description": "Both fists come down together on the dead limb over the roof, and the boom of it goes through every fighter standing on the stones beneath."
+    },
+    {
+      "card": "move",
+      "id": "great-lookout-near-call",
+      "name": "near call",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": null,
+      "damage": 0,
+      "accuracy": 0,
+      "startup": 36,
+      "active": 1,
+      "recovery": 30,
+      "stamina": 8,
+      "cooldown": 600,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "summon",
+          "monster": "lookout-ape",
+          "count": 1
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "great-lookout-long-breath-with-the-fists-together",
+          "looks_like": "a long breath drawn with the fists together",
+          "specificity": 2
+        },
+        {
+          "at": 26,
+          "cue": "great-lookout-mouth-opening-on-the-near-call",
+          "looks_like": "the mouth opening on a call that carries a glade",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "called",
+        "cried out",
+        "gave tongue"
+      ],
+      "description": "She calls from the crown, a call that carries a glade, and a lookout of the nearest troop answers it from the boughs over the roof."
+    },
+    {
+      "card": "move",
+      "id": "great-lookout-far-drum",
+      "name": "far drum",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 3300,
+      "accuracy": 0,
+      "startup": 30,
+      "active": 3,
+      "recovery": 44,
+      "stamina": 18,
+      "cooldown": 340,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "dazed",
+          "ticks": 80,
+          "on_self": false,
+          "chance": 600
+        },
+        {
+          "effect": "push",
+          "bands": 1
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "great-lookout-long-breath-with-the-fists-together",
+          "looks_like": "a long breath drawn with the fists together",
+          "specificity": 2
+        },
+        {
+          "at": 16,
+          "cue": "great-lookout-fists-rising-over-the-limb",
+          "looks_like": "both fists rising over the hollow limb",
+          "specificity": 2
+        },
+        {
+          "at": 24,
+          "cue": "great-lookout-fists-falling-on-the-hollow-limb",
+          "looks_like": "the fists falling on the hollow limb",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "drummed on",
+        "brought her fists down on",
+        "crushed"
+      ],
+      "description": "The drum falls harder with the troops behind it, and the stones of the roof ring under the whole width of it."
+    },
+    {
+      "card": "move",
+      "id": "great-lookout-far-call",
+      "name": "far call",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": null,
+      "damage": 0,
+      "accuracy": 0,
+      "startup": 36,
+      "active": 1,
+      "recovery": 44,
+      "stamina": 8,
+      "cooldown": 600,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "summon",
+          "monster": "cedar-ape",
+          "count": 2
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "great-lookout-long-breath-with-the-fists-together",
+          "looks_like": "a long breath drawn with the fists together",
+          "specificity": 2
+        },
+        {
+          "at": 16,
+          "cue": "great-lookout-crown-gone-quiet",
+          "looks_like": "the whole crown gone quiet after the call",
+          "specificity": 2
+        },
+        {
+          "at": 30,
+          "cue": "great-lookout-mouth-opening-on-the-far-call",
+          "looks_like": "the mouth opening on a call that crosses the floor",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "called",
+        "cried out",
+        "gave tongue"
+      ],
+      "description": "She calls a third time and is silent for as long as the first two took to be answered; then a troop answers from across the court, and comes in behind the party."
+    },
+    {
+      "card": "move",
+      "id": "great-lookout-third-call",
+      "name": "third call",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": null,
+      "damage": 0,
+      "accuracy": 0,
+      "startup": 36,
+      "active": 1,
+      "recovery": 44,
+      "stamina": 8,
+      "cooldown": 600,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": false,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "great-lookout-long-breath-with-the-fists-together",
+          "looks_like": "a long breath drawn with the fists together",
+          "specificity": 2
+        },
+        {
+          "at": 16,
+          "cue": "great-lookout-crown-gone-quiet",
+          "looks_like": "the whole crown gone quiet after the call",
+          "specificity": 2
+        },
+        {
+          "at": 30,
+          "cue": "great-lookout-mouth-opening-on-the-far-call",
+          "looks_like": "the mouth opening on a call that crosses the floor",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": "great-lookout-far-call",
+      "verbs": [
+        "called",
+        "cried out",
+        "gave tongue"
+      ],
+      "description": "The third call as the old story has it, after which nobody answers; it looks like the far call until the troop does not come."
+    },
+    {
+      "card": "move",
+      "id": "ouran-half-call-stoop",
+      "name": "half-call stoop",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 3100,
+      "accuracy": 0,
+      "startup": 30,
+      "active": 3,
+      "recovery": 44,
+      "stamina": 17,
+      "cooldown": 300,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 80,
+          "on_self": false,
+          "chance": 600
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "ouran-lookout-call-cut-off-after-its-half",
+          "looks_like": "a lookout's call cut off after its first half",
+          "specificity": 1
+        },
+        {
+          "at": 22,
+          "cue": "ouran-throat-swelling",
+          "looks_like": "the throat swelling before a borrowed voice",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "stooped on",
+        "stabbed",
+        "ran through"
+      ],
+      "description": "Behind a lookout's half-call that brings no troop, the bird lets go of the roof trunk and stoops on the fighter who looked toward the door."
+    },
+    {
+      "card": "move",
+      "id": "ouran-echoed-order",
+      "name": "echoed order",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1500,
+      "accuracy": 2,
+      "startup": 12,
+      "active": 1,
+      "recovery": 24,
+      "stamina": 9,
+      "cooldown": 100,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "shaken",
+          "ticks": 90,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "ouran-order-called-again-from-above",
+          "looks_like": "an order called again from above, a breath late",
+          "specificity": 2
+        },
+        {
+          "at": 8,
+          "cue": "ouran-throat-swelling",
+          "looks_like": "the throat swelling before a borrowed voice",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "stabbed",
+        "struck at",
+        "pecked"
+      ],
+      "description": "The last order the raid called comes back from the roof trunk a breath late, and the beak comes down behind it on the fighter who obeyed it twice."
+    },
+    {
+      "card": "move",
+      "id": "ouran-ring-lunge",
+      "name": "ring lunge",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 3400,
+      "accuracy": 0,
+      "startup": 30,
+      "active": 3,
+      "recovery": 44,
+      "stamina": 18,
+      "cooldown": 400,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 80,
+          "on_self": false,
+          "chance": 700
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "ouran-baying-all-round-a-glade",
+          "looks_like": "baying going up all round a glade rim",
+          "specificity": 1
+        },
+        {
+          "at": 22,
+          "cue": "ouran-throat-swelling",
+          "looks_like": "the throat swelling before a borrowed voice",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "lunged at",
+        "stabbed",
+        "bore down on"
+      ],
+      "description": "The bird circles on the flags as a ring of wolves does, and when the noise stops it lunges the length of the hall at the fighter who turned his back."
+    },
+    {
+      "card": "move",
+      "id": "ouran-still-blow",
+      "name": "still blow",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 3300,
+      "accuracy": 0,
+      "startup": 30,
+      "active": 3,
+      "recovery": 44,
+      "stamina": 18,
+      "cooldown": 320,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "armor-cracked",
+          "ticks": 120,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "ouran-baying-all-round-a-glade",
+          "looks_like": "baying going up all round a glade rim",
+          "specificity": 1
+        },
+        {
+          "at": 12,
+          "cue": "ouran-pale-trunk-standing-a-pace-nearer",
+          "looks_like": "a pale trunk standing a pace nearer than it did",
+          "specificity": 2
+        },
+        {
+          "at": 22,
+          "cue": "ouran-throat-swelling",
+          "looks_like": "the throat swelling before a borrowed voice",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": "ouran-ring-lunge",
+      "verbs": [
+        "struck",
+        "stabbed",
+        "ran through"
+      ],
+      "description": "The bird stands as still as a cedar while it is watched; the moment the raid looks away from it, it has moved, and the beak is in the one who turned."
+    },
+    {
+      "card": "move",
+      "id": "ouran-dragged-wing",
+      "name": "dragged wing",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1600,
+      "accuracy": 0,
+      "startup": 12,
+      "active": 2,
+      "recovery": 26,
+      "stamina": 9,
+      "cooldown": 100,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 80,
+          "on_self": false,
+          "chance": 600
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "ouran-seedlings-trembling-along-a-trailing-wing",
+          "looks_like": "a row of seedlings trembling along a trailing wing",
+          "specificity": 1
+        },
+        {
+          "at": 8,
+          "cue": "ouran-throat-swelling",
+          "looks_like": "the throat swelling before a borrowed voice",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "swept",
+        "dragged a wing over",
+        "knocked down"
+      ],
+      "description": "One wing trails on the flags as a nurse log trails its roots, and comes round across the feet of the nearest fighters."
+    },
+    {
+      "card": "move",
+      "id": "ouran-one-phrase",
+      "name": "one phrase",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 3500,
+      "accuracy": 0,
+      "startup": 30,
+      "active": 3,
+      "recovery": 44,
+      "stamina": 18,
+      "cooldown": 400,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 80,
+          "on_self": false,
+          "chance": 700
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "ouran-voice-beginning-over-here",
+          "looks_like": "a man's voice beginning Over here",
+          "specificity": 2
+        },
+        {
+          "at": 22,
+          "cue": "ouran-throat-swelling",
+          "looks_like": "the throat swelling before a borrowed voice",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "stabbed",
+        "ran through",
+        "speared"
+      ],
+      "description": "The bird gives back the one phrase it has, Over here, help me, in the voice of the fighter who is nearest, and strikes at whoever turns to it."
+    },
+    {
+      "card": "move",
+      "id": "ouran-lost-voices",
+      "name": "lost voices",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "pierce",
+      "damage": 1500,
+      "accuracy": 0,
+      "startup": 24,
+      "active": 3,
+      "recovery": 36,
+      "stamina": 12,
+      "cooldown": 260,
+      "aimable": false,
+      "area": true,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "shaken",
+          "ticks": 90,
+          "on_self": false,
+          "chance": 600
+        },
+        {
+          "effect": "drain",
+          "gauge": "morale",
+          "amount": 40
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "ouran-bare-neck-stretching-up-a-trunk",
+          "looks_like": "a bare neck stretching up a trunk",
+          "specificity": 1
+        },
+        {
+          "at": 10,
+          "cue": "ouran-throat-swelling",
+          "looks_like": "the throat swelling before a borrowed voice",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "cried at",
+        "struck",
+        "unnerved"
+      ],
+      "description": "Every voice the forest has lost comes out of its throat at once, and every fighter who turns toward one is struck by the beak behind it."
+    },
+    {
+      "card": "move",
+      "id": "ouran-last-rake",
+      "name": "last rake",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "slash",
+      "damage": 1700,
+      "accuracy": 0,
+      "startup": 12,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 10,
+      "cooldown": 100,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 60,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "ouran-throat-swelling",
+          "looks_like": "the throat swelling before a borrowed voice",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "raked",
+        "clawed",
+        "slashed"
+      ],
+      "description": "Hurt and hanging by one foot, the bird rakes with the other at the nearest fighter, the claw coming out of the middle of the cry."
+    },
+    {
+      "card": "move",
+      "id": "ouran-wolf-crouch-rush",
+      "name": "wolf-crouch rush",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 3400,
+      "accuracy": 0,
+      "startup": 30,
+      "active": 3,
+      "recovery": 44,
+      "stamina": 18,
+      "cooldown": 400,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": false,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 80,
+          "on_self": false,
+          "chance": 700
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "ouran-baying-all-round-a-glade",
+          "looks_like": "baying going up all round a glade rim",
+          "specificity": 1
+        },
+        {
+          "at": 22,
+          "cue": "ouran-throat-swelling",
+          "looks_like": "the throat swelling before a borrowed voice",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": "ouran-ring-lunge",
+      "verbs": [
+        "rushed",
+        "stabbed",
+        "bore down on"
+      ],
+      "description": "The wolf's crouch as the old story has it, and the rush that is said to follow it into the rear rank; the bird never makes it."
+    },
+    {
+      "card": "armor",
+      "id": "great-lookouts-grey-drum-wraps",
+      "name": "Great Lookout's Grey Drum Wraps",
+      "floor": 35,
+      "rarity": "rare",
+      "slot": "arms",
+      "class": "hide",
+      "protection": {
+        "slash": 9,
+        "pierce": 8,
+        "blunt": 10,
+        "fire": 1
+      },
+      "coverage": 840,
+      "encumbrance": 6,
+      "durability": 440,
+      "buy_price": null,
+      "sell_price": 48900,
+      "sources": [
+        {
+          "how": "boss-reward",
+          "from": "great-lookout"
+        }
+      ],
+      "flavor": "Wraps of the grey hair she sheds on the Call Limb, felted with resin on a backing of bark cloth and bound up the forearm in long turns; they take the jar out of a blow as the moss takes a step, and ring faintly when struck."
+    }
+  ]
+}
