@@ -1,0 +1,55 @@
+pack "world"
+
+dwelling "The Door-Stem Room" {
+    location "Haulout"
+    rung "let-room"
+    rent-weekly 474800
+    beds 2
+    comfort 2
+    feature "bench"
+    furnish-slots 3
+    describe "A room at the inland end of a house cut into the peat to its eaves, with a door barred by a stem of dried kelp, a flat stone from the shingle worn hollow for a stoop, and one window that looks out over the tussock to the Spade Face. The blind wall to the beach is a pace thick and keeps out every sound of the sand but the bulls."
+    drawback "The bar is a hollow stem that rattles in its brackets whenever the wind turns, and the household next door lifts it at first light to go out and count the beach."
+}
+
+dwelling "The Kelp-Stem Loft" {
+    location "Haulout"
+    rung "let-room"
+    rent-weekly 639400
+    beds 2
+    comfort 3
+    feature "view"
+    furnish-slots 4
+    describe "A loft under the turf roof of a house on the bank top, on a frame of dried kelp stem rubbed with seal oil, with its window on the inland side looking along the Bank Walk toward the Skua Mounds. The turf over the rafters keeps in the heat of the room below."
+    drawback "The lamps of the row are shaded to the inland side and the loft's window is the brightest of them, so that the skuas on the nearest mound mark it at dusk."
+}
+
+dwelling "The Bank Plot House" {
+    location "Haulout"
+    rung "lease"
+    rent-weekly 3165000
+    beds 5
+    comfort 3
+    feature "kitchen"
+    feature "larder"
+    feature "bench"
+    feature "garden"
+    furnish-slots 6
+    describe "A house at the upper end of the row with a kitchen under a turf hood, a larder cut down into the dry peat, a bench along the inland wall and a walled bed of its own on the south slope behind, dressed with rotted kelp from the wrack line where the cabbage is grown against the soft gum."
+    drawback "The bed is dressed in the weeks of the wrack, and the whole house smells of rot until the rain has washed the kelp into the peat."
+}
+
+dwelling "The Eaves Row House" {
+    location "Haulout"
+    rung "deed"
+    price 284600000
+    beds 5
+    comfort 5
+    feature "kitchen"
+    feature "cellar"
+    feature "bench"
+    feature "view"
+    furnish-slots 8
+    describe "The house at the head of the row, with its eaves at the level of the bank top, a kitchen under a hood of turf, a cellar cut down beside the Dry Store for the winter's stock, a bench against the inland wall and a window that looks the length of the Bank Walk. Its door posts are dead bristlecone set in the peat, which nothing else outlasts."
+    drawback "The house stands nearest the Stair Stone, and the draught that runs all day into the door at its foot makes every lamp in the house lean toward the stair."
+}

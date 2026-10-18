@@ -1,0 +1,90 @@
+pack "world"
+
+plot "The Bank Plot House" {
+    dwelling "The Bank Plot House"
+    area 4
+    soil "loam"
+}
+
+plot "Haulout allotment 1" {
+    location "Haulout"
+    rent 6
+    area 2
+    soil "loam"
+}
+
+plot "Haulout allotment 2" {
+    location "Haulout"
+    rent 9
+    area 2
+    soil "loam"
+}
+
+plot "Haulout allotment 3" {
+    location "Haulout"
+    rent 9
+    area 3
+    soil "stony"
+}
+
+item "Bank Cabbage Seed" {
+    rarity "common"
+    kind "seed"
+    buy-price 5
+    sell-price 1
+}
+
+item "Peat Berry Cuttings" {
+    rarity "common"
+    kind "seed"
+    buy-price 19
+    sell-price 4
+}
+
+item "Bank Cabbage" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 7
+    sell-price 1
+}
+
+ingredient "Bank Cabbage" {
+    group "greens"
+    from how="garden"
+}
+
+item "Peat Berry" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 11
+    sell-price 2
+}
+
+ingredient "Peat Berry" {
+    group "fruit"
+    from how="garden"
+}
+
+crop "Bank Cabbage" {
+    seed "Bank Cabbage Seed"
+    days 80
+    yield 4
+    season "spring" yield=900
+    season "summer" yield=1000
+    season "autumn" yield=900
+    season "winter" yield=500
+    hardy #true
+    thirst 3
+    blight 4
+}
+
+crop "Peat Berry" {
+    seed "Peat Berry Cuttings"
+    days 130
+    yield 3
+    season "summer" yield=1000
+    season "autumn" yield=900
+    hardy #true
+    thirst 3
+    blight 5
+}

@@ -1,0 +1,90 @@
+pack "world"
+
+floor-life "83" {
+    weather "rain" 300
+    weather "overcast" 260
+    weather "wind" 240
+    weather "fog" 100
+    weather "clear" 100
+    weather-note "The Wet Wall is the floor's weather: the lichen drip of the floor above falls a hundred metres onto the inner end and is shaken sideways by the wind, so that the Head and the Bluff are wet all day while the bank top is only damp, and the rim, where the wind never stops, is the driest ground there is. The cold is not the sea's but the roof's: it drains off the edge at night and lies in the hollows like water in a bowl, and the bank top where the houses stand stays a few degrees above it."
+    scarce "wood"
+}
+
+location "Haulout" {
+    kind "town"
+    safe #true
+    level-min 91
+    level-max 91
+    inn-price 60512
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+    tavern-session 660 780
+    tavern-session 1080 1200
+    tavern-session 1200 1380
+}
+
+edge "floor-83-stair" {
+    from "The Nests"
+    to "Haulout"
+    minutes 10
+    hidden #false
+    encounter-rate 0
+}
+
+town "Haulout" {
+    tavern "The Render"
+    describe "The longest house of the row, at its outer end where the wind carries the smoke away, a stone shed with a hearth of black stone and three iron pots on it that came up the stair on porters' backs. In the cold months the pots render the year's oil out of blubber, and in the others they boil the households' stew, and every household brings its own bowl and a peat brick for the fire. The pupping cords hang from its back wall."
+    house-dish "Peat-Ash Goose"
+    house-drink "Berry Run Water"
+    kitchen-fee 8
+    market-day 4
+    grocer-lacks "Cream"
+    grocer-lacks "Eggs"
+    grocer-lacks "Milk"
+    grocer-lacks "Butter"
+}
+
+vendor "haulout-tavern" {
+    location "Haulout"
+    smith #false
+    stock "Small Beer" price=46
+    stock "Table Wine" price=430
+    stock "Berry Run Water" price=2600
+}
+
+vendor "haulout-grocer" {
+    location "Haulout"
+    smith #false
+    stock "Flour" price=152
+    stock "Salt" price=300
+    stock "Hoops and Hinges" price=180
+    stock "Straight Seams" price=180
+    stock "The Joiner's Rule" price=220
+    stock "The Common Pot" price=150
+    stock "Small Beer and Better" price=200
+    stock "On Keeping House" price=60
+}
+
+vendor "haulout-smith" {
+    location "Haulout"
+    smith #true
+}
+
+vendor "haulout-armorer" {
+    location "Haulout"
+    smith #false
+}
+
+vendor "haulout-general" {
+    location "Haulout"
+    smith #false
+    stock "Wire Snare" price=30
+    stock "Hunting Bow" price=140
+    stock "Bank Cabbage Draught" price=180200
+}
+
+vendor "haulout-apothecary" {
+    location "Haulout"
+    smith #false
+}
