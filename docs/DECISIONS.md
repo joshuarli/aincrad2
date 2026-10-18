@@ -361,6 +361,11 @@ client and scripted inputs), and nothing checks the simulation compiles for a br
 *Revisit:* when the observer starts, bring back the browser build, generated contracts and a native-versus-browser
 hash comparison together, and decide then whether an MCP server returns.
 
+Revision, 2026-10-18: `packages/sdk` is a Bun TypeScript client of the native realm server.
+`tools/protocol-export` generates its declarations and runtime validators from Rust wire types.
+Shared Rust fixtures and deterministic session replay check the client contract. Generation stays
+in development tooling. The browser simulation, WASM build and MCP server remain retired.
+
 ### D54 — Three dependencies gone: clap, kdl, miette
 `clap` is replaced by `lexopt` and hand-written usage text in each tool; the `kdl` crate by Cardinal's own
 reader (`crates/cardinal/src/kdl.rs`); `miette` by one-line errors (`path:line: message`, syntax errors
@@ -666,6 +671,10 @@ schema, the card schema, `cards-schema`) are removed; D53 records the earlier re
 Validation lives in Rust (`Calibrator::validate`, the checks in `a2-cards`), and the card format the pack prompt
 shows is `docs/content/card-format.md`, kept by hand and tested against the card types. Reason: nothing consumed
 the schemas and each cost a build step. *Revisit:* if a second implementation of a contract appears.
+
+Revision, 2026-10-18: the native server now has a TypeScript consumer. Its SDK uses generated
+declarations and runtime validators, revising D53 and D88 for the game wire contract only.
+The exporter does not generate JSON Schema or restore calibration and card schemas.
 
 ### D89 — The report hides nothing: no dropdowns
 Owner decision, 2026-10-10. The history report has no `<details>`, collapsed sections or click-to-expand
