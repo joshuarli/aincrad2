@@ -1,0 +1,189 @@
+pack "world"
+
+item "Ash and Hornbeam" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 35640
+    sell-price 8910
+}
+
+book "Ash and Hornbeam" {
+    craft "carpentry"
+    teaches "shape-hornbeam-haft"
+    teaches "make-ash-helve-pole"
+    teaches "make-trestle-board-table"
+    teaches "make-hazel-pole-rod"
+    min-proficiency 0
+    from how="shop" id="hammerpond-general"
+    price 35640
+}
+
+item "Forge and Quench" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 50900
+    sell-price 12725
+}
+
+book "Forge and Quench" {
+    craft "smithing"
+    teaches "fit-nail-iron-fittings"
+    teaches "make-nailers-punch"
+    teaches "make-pond-beetle"
+    teaches "make-coppice-hook"
+    teaches "make-charcoal-sledge"
+    teaches "make-burners-pole-lantern"
+    min-proficiency 0
+    from how="shop" id="hammerpond-general"
+    price 50900
+}
+
+item "Quilt and Nail-Head" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 35640
+    sell-price 8910
+}
+
+book "Quilt and Nail-Head" {
+    craft "tailoring"
+    teaches "make-black-deerskin-jerkin"
+    teaches "make-waste-wool-quilt-hood"
+    teaches "make-iron-liquor-mitts"
+    teaches "make-nail-head-cap"
+    min-proficiency 0
+    from how="shop" id="hammerpond-general"
+    price 35640
+}
+
+item "The Burner's Board" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 30500
+    sell-price 7625
+}
+
+book "The Burner's Board" {
+    craft "cooking"
+    teaches "burners-loaf"
+    teaches "eel-and-sorrel-pot"
+    teaches "trout-and-garlic"
+    teaches "carp-in-sorrel"
+    teaches "loach-and-bullhead-fry"
+    teaches "hare-with-garlic"
+    teaches "parched-chestnuts"
+    teaches "pike-and-hazelnut"
+    teaches "woodcock-on-a-trencher"
+    teaches "fallow-with-sloe"
+    teaches "dried-honeycaps"
+    teaches "pond-pot"
+    teaches "the-founders-table"
+    min-proficiency 0
+    from how="shop" id="hammerpond-general"
+    price 30500
+}
+
+item "Hop and Gill" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 35640
+    sell-price 8910
+}
+
+book "Hop and Gill" {
+    craft "mixing"
+    teaches "wild-hop-beer"
+    teaches "make-scale-glue-salve"
+    min-proficiency 0
+    from how="shop" id="hammerpond-general"
+    price 35640
+}
+
+item "Pond, Gill and Feeder" {
+    rarity "common"
+    kind "book"
+    buy-price 20400
+    sell-price 5100
+}
+
+book "Pond, Gill and Feeder" {
+    fact "The Feeder is in Hammerpond and begins a fresh day with ninety catches."
+    fact "Feeder loach lies in the silt along the edge, and feeder eel is taken only by an angler who knows the water."
+    fact "The Hammer Pond is in Hammerpond and begins a fresh day with one hundred and ten catches."
+    fact "Pen carp and wheel roach keep to the pen and the wheel, pen tench is taken by a practised hand, and dam pike is taken only by an angler who knows the water."
+    fact "The Sow takes roach livebait in a fog between hours 5 and 9."
+    fact "The Spill Pond is in Hammerpond and begins a fresh day with seventy catches."
+    fact "Wheel roach rise to anything that falls, and pen tench is taken only by an angler who knows the water."
+    fact "The Founder's Carp takes malt mash bait under an overcast sky between hours 18 and 23."
+    fact "Neither The Sow nor The Founder's Carp can be held on any rod but the Long Bay Rod."
+    fact "The Cold Gill is in Burners' Green and begins a fresh day with one hundred catches."
+    fact "Gill minnow and gill bullhead keep to the shallows and the stones, and gill trout is taken only by an angler who knows the water."
+    fact "Ride hare lies out on the Gill Round all year, and gill woodcock keeps to the leaf mould of the Long Gill in winter."
+    fact "Paling fallow grazes the paling of the Mine Round and is taken only between hours 5 and 9."
+    min-proficiency 0
+    from how="shop" id="hammerpond-general"
+    price 20400
+}
+
+item "Under the Glaze" {
+    rarity "rare"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+
+book "Under the Glaze" {
+    craft "smithing"
+    teaches "make-glass-lensed-maul"
+    teaches "make-rake-tine-billhook"
+    teaches "make-pig-chain-mace"
+    min-proficiency 760
+    from how="chest" id="the-long-gill-flue-cache"
+    copies 2
+}
+
+item "Wool and Glass" {
+    rarity "rare"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+
+book "Wool and Glass" {
+    craft "tailoring"
+    teaches "make-glass-wool-mantle"
+    min-proficiency 760
+    from how="chest" id="the-feed-shingle-bacon-box"
+    copies 1
+}
+
+item "The Bay Rod" {
+    rarity "rare"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+
+book "The Bay Rod" {
+    craft "carpentry"
+    teaches "make-long-bay-rod"
+    teaches "make-splint-lintel-board"
+    teaches "make-round-stake-shelf"
+    min-proficiency 760
+    from how="quest" id="glass-wool-for-the-rod-whipping"
+}
+
+item "The Last Tapping" {
+    rarity "epic"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+
+book "The Last Tapping" {
+    craft "smithing"
+    teaches "make-throat-bar-halberd"
+    min-proficiency 890
+    from how="find" id="The Throat Room"
+    copies 1
+}

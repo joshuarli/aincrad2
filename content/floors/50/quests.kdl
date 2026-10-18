@@ -1,0 +1,8 @@
+pack "world"
+
+quest "The Armourer's Bell Helm" {
+    location "Algade"
+    needs "Hired Langur's Collar"
+    quantity 1
+    reward "Bell-Brass Helm"
+}

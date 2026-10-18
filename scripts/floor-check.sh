@@ -43,9 +43,11 @@ problem() { echo "floor-check: $*"; status=1; }
 "$cardinal" codex-gaps "$validate" >"$validate/gaps.out" 2>&1
 if [ "$own" = --own ]; then
   : >"$validate/gaps.own"
+  below=$(sed -n '/^edge "floor-'"$n"'-stair"/,/^}/s/^ *from "\(.*\)"$/\1/p' "content/floors/$n/town.kdl" 2>/dev/null | head -n 1)
   while IFS= read -r line; do
     case $line in "0 unsaid") continue ;; esac
     name=${line#* }
+    [ "$name" = "$below" ] && continue
     if grep -rqF -- "\"$name\"" "content/floors/$n" "content/cards/pack-$n" 2>/dev/null; then
       printf '%s\n' "$line" >>"$validate/gaps.own"
     fi

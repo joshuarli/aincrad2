@@ -1,6 +1,6 @@
 #!/bin/zsh
 # usage: merge.sh <branch> <floor-to-check>
-cd /Users/josh/d/aincrad2
+cd "$(git rev-parse --show-toplevel)" || exit 1
 export A2_BIN=${A2_BIN:-$PWD/target/release}; mkdir -p .work/tmp
 b=$1; n=$2
 git merge --no-edit lane/$b >.work/tmp/m.txt 2>&1
