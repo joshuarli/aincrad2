@@ -1,6 +1,6 @@
 # Campaign: local TypeScript SDK, realm gateway, and AincradBench
 
-Status: executing. Preflight baseline: `2d6b25b2`, 2026-10-18.
+Status: complete. Preflight baseline: `2d6b25b2`, verified 2026-10-18.
 Owner authorized execution and local commits on 2026-10-18. No pushes or paid model calls.
 
 Build a trusted local interface to the existing persistent realm, a Bun TypeScript SDK,
@@ -709,13 +709,62 @@ The checked-in two-profile demo passed after correcting relative Unix-socket par
 handling and BusyBox timeout options. Both profiles had clean Applied receipts;
 a fresh actor joined and retried with one identity; checkpoint/takeover digests
 matched. The SDK runner reported pending Travel at its documented expiry.
-2026-10-18: P3 is running. The normal causal runtime dependency closure matches
-baseline `2d6b25b2`, and all three Rust lockfiles exclude Tokio. A fresh adversarial
-review found no remaining P1/P2 issue. Completed engine and SDK worktrees were
-removed after integration and artifact checks. Final release binary/resource,
-clean-build CPU and warm-loop gates remain open; overlapping build timings were
-discarded. Unrelated host integration tests are still consuming CPU. Provider and
-model evaluation calls remain zero; no push has occurred.
+2026-10-18: P3 passed. The normal causal runtime dependency closure matches baseline
+`2d6b25b2`, and all three Rust lockfiles exclude Tokio. Final adversarial review found
+no remaining P1/P2 issue. No provider or model evaluation calls occurred. No push occurred.
+
+The final release load comparison used the matching `f65d74b2` release, seed 17,
+all 200 characters, and ten simulated minutes. Five interleaved samples per path and
+polling width passed all 20 cases. Each case completed 208 observations, 32 resumed
+event pages, and all 16 admitted Wait1 commands. Every case produced digest
+`6e295d2339f04e99fbbb43eeefce96d22116297493de830975da27759a70ed1e`.
+The scout now admits only its selected controllers when checking command completion.
+Exact replay established that an earlier cohort's interruption was an intentional
+NPC party invitation, covered by the existing proposal-interruption tests.
+
+| Release measurement | Direct writer | Gateway path | Gate |
+| --- | --- | --- | --- |
+| One poller, median read p95, range | 11.471 ms, 11.224–13.030 | 11.407 ms, 11.290–13.982 | Below 250 ms |
+| Sixteen pollers, median read p95, range | 63.540 ms, 60.467–64.448 | 62.307 ms, 60.492–69.494 | Below 250 ms |
+| One poller, median writer CPU, range | 100 ms, 90–120 | 100 ms, 90–110 | Below 20% added writer CPU |
+| Sixteen pollers, median writer CPU, range | 70 ms, 60–70 | 70 ms, 70–80 | Below 20% added writer CPU |
+| Peak writer RSS | 56,564 KiB | 56,584 KiB | Existing focused memory/census checks passed |
+| Peak gateway RSS | — | 6,216 KiB | Below 256 MiB |
+| Peak pending requests / active sockets / reply dispatch | 16 / 16 / 1 | 16 / 16 / 1 | At most 64 / 133 / 70 |
+
+CPU counters have 10 ms resolution. Writer CPU medians matched at both widths.
+Minimum-of-five writer overhead estimates were 0% and 16.7%; the latter difference
+was within the observed 20 ms combined spread. Gateway CPU was separately measured
+at a median 70 ms per case. These results do not claim a total-process CPU reduction.
+The driver used at most 6.9% of one core, with 32 cores available and 48 request slots
+free at peak concurrency. Low CPU utilization and the bridge's 10 ms idle accept
+polling indicate that fresh-connection waiting limits this workload.
+
+Two uncached release builds per side alternated baseline and candidate, using empty
+target directories, `KACHE_DISABLED=1`, the kache wrapper, and two Cargo jobs.
+Both sides built only `a2-server --bin a2-server` with the unchanged release profile.
+Baseline CPU samples were 389.76 and 417.92 seconds; candidate samples were 413.41
+and 419.06 seconds. Minimum CPU cost increased 6.1%, below the 25% limit and within
+the baseline's observed spread. Maximum compiler-child RSS was 2,049,940 KiB.
+Server executable sizes were 147,754,176 and 157,951,000 bytes, including debug information.
+The packaged gateway is 7,281,200 bytes, below 30 MiB. `make gateway-release` reproduces
+that artifact by removing gateway DWARF while retaining its symbol table and causal identity.
+
+Five guarded source-edit leaf checks took 0.28–0.35 seconds. Protocol checks took
+0.28–0.30 seconds. SDK typechecking plus 58 focused tests and 2,910 assertions took
+0.17–0.24 seconds. Every reported time gate had successful readiness checks before
+and immediately after measurement. Earlier timings overlapping campaign builds were discarded.
+Full workspace CI and optional model trials were not run. The real Harbor matrix,
+clean setup/demo, admission, recovery, and focused engine/SDK tests passed as recorded above.
+
+All registered campaign worktrees were removed after integration and artifact checks.
+The old baseline's capture helpers were removed only after their author confirmed
+that their outputs matched the three committed goldens and had no remaining consumers.
+The independent clean-checkout fixture and matching native artifacts remain disposable
+under `.work/`; setup recreates them. The two preexisting owner worktrees under
+`.claude/worktrees/` remain unchanged. The closeout helper cannot exempt those paths
+because its allowances require `.work/`. Campaign cleanup was checked manually,
+and its marker was canceled without moving or deleting owner worktrees.
 
 ## For the owner afterwards
 
