@@ -1427,10 +1427,12 @@ struct O1WriterReport {
     writer_max_rss_kib: u64,
     bridge_peak_pending: usize,
     bridge_peak_active: usize,
-    bridge_peak_reply_queue: usize,
+    bridge_peak_reply_pending_or_reserved: usize,
     bridge_request_capacity: usize,
     bridge_active_capacity: usize,
-    bridge_reply_capacity: usize,
+    bridge_reply_queue_capacity: usize,
+    bridge_reply_producer_reservations: usize,
+    bridge_reply_pending_capacity: usize,
 }
 
 #[derive(Serialize)]
@@ -1451,10 +1453,12 @@ struct O1Sample {
     writer_max_rss_kib: u64,
     bridge_peak_pending: usize,
     bridge_peak_active: usize,
-    bridge_peak_reply_queue: usize,
+    bridge_peak_reply_pending_or_reserved: usize,
     bridge_request_capacity: usize,
     bridge_active_capacity: usize,
-    bridge_reply_capacity: usize,
+    bridge_reply_queue_capacity: usize,
+    bridge_reply_producer_reservations: usize,
+    bridge_reply_pending_capacity: usize,
     client_in_flight_peak: usize,
     client_headroom: usize,
     gateway_cpu_ticks: Option<u64>,
@@ -1562,7 +1566,9 @@ fn polling_paths_preserve_digest_at_one_and_sixteen_controllers() {
             assert_eq!(report.event_pages, O1_EVENT_READS);
             assert_eq!(report.connections_opened, O1_READS + O1_EVENT_READS);
             assert_eq!(report.bridge_request_capacity, MAX_BRIDGE_REQUESTS);
-            assert_eq!(report.bridge_reply_capacity, MAX_BRIDGE_REQUESTS);
+            assert_eq!(report.bridge_reply_queue_capacity, MAX_BRIDGE_REQUESTS);
+            assert_eq!(report.bridge_reply_producer_reservations, 2);
+            assert_eq!(report.bridge_reply_pending_capacity, MAX_BRIDGE_REQUESTS + 2);
             assert_eq!(report.bridge_active_capacity, MAX_BRIDGE_REQUESTS * 2 + 5);
             assert_eq!(report.applied_commands, O1_ACTORS);
             assert_eq!(report.completed_actions, O1_ACTORS);
@@ -1577,7 +1583,7 @@ fn polling_paths_preserve_digest_at_one_and_sixteen_controllers() {
             assert!(client_in_flight_peak > 0 && client_in_flight_peak <= MAX_BRIDGE_REQUESTS);
             assert!(report.bridge_peak_pending <= report.bridge_request_capacity);
             assert!(report.bridge_peak_active <= report.bridge_active_capacity);
-            assert!(report.bridge_peak_reply_queue <= report.bridge_reply_capacity);
+            assert!(report.bridge_peak_reply_pending_or_reserved <= report.bridge_reply_pending_capacity);
             if let Some(digest) = &expected_digest {
                 assert_eq!(&report.digest, digest, "all polling paths and widths preserve the same final session digest");
             } else {
@@ -1611,10 +1617,12 @@ fn polling_paths_preserve_digest_at_one_and_sixteen_controllers() {
                 writer_max_rss_kib: report.writer_max_rss_kib,
                 bridge_peak_pending: report.bridge_peak_pending,
                 bridge_peak_active: report.bridge_peak_active,
-                bridge_peak_reply_queue: report.bridge_peak_reply_queue,
+                bridge_peak_reply_pending_or_reserved: report.bridge_peak_reply_pending_or_reserved,
                 bridge_request_capacity: report.bridge_request_capacity,
                 bridge_active_capacity: report.bridge_active_capacity,
-                bridge_reply_capacity: report.bridge_reply_capacity,
+                bridge_reply_queue_capacity: report.bridge_reply_queue_capacity,
+                bridge_reply_producer_reservations: report.bridge_reply_producer_reservations,
+                bridge_reply_pending_capacity: report.bridge_reply_pending_capacity,
                 client_in_flight_peak,
                 client_headroom: MAX_BRIDGE_REQUESTS - client_in_flight_peak,
                 gateway_cpu_ticks,
