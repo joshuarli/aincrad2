@@ -469,3 +469,15 @@ the floor above.
 - **Basin Otter and Basin Egret** are not in this floor's cards: they stand in the tower of floor 60 and are floor 60's creatures, their fights as the stratum page gives them.
 - **Plain armor.** The shop's two armor cards are an arm and a leg piece (the check allows no other plain armor); the brigandine, the arming coat and the alder shield are the workshop's models instead.
 - **The stair `from`** is written as `The Throat Court`, the book of floor 60's name for the top of the Boiler Stair; floor 60's lane may spell it otherwise.
+
+## Where the build departs
+
+- **Names taken elsewhere.** The Race Barbel is the **Sluice Barbel**, because floor 16 holds the first name, and the water the book calls the Race is **The Gate Race**, because floor 23 holds The Race. The haft recipe is `shape-lake-alder-haft` for the same reason.
+- **Where the three waters are fished from.** The Lake is fished from Almoner's Landing, where the boat goes out, and the Canals and the Gate Race from Selmburg, off the bridges and the Gate wing wall. The Marble Pike is in the Lake and the Night Char in the Canals, each taken only with the Spoon-Line Rod. The compiler cannot say the lantern night or the dry months, so the Night Char is taken from hour 20 to hour 23 under a clear sky and the waters stand the same in every month.
+- **Game.** The Terrace Roe is stalked on Castle Hill from hour 5 to hour 9, since a game takes one stretch of hours and dawn and dusk cannot both be said; the Reed Teal is stalked on Landing Shore in winter only, the Spoil Hare all day and all year.
+- **Hidden rooms.** Four: the Marks (a quiet room at the foot of the Float Well, under Lake Gate Quay), the Sunk Mole's steps (a cache off Landing Shore), the otter holt (a lair of one Quay Otter, in the quay wall) and a hollow in the quarry spoil (a place to rest, not in the book).
+- **Lime flowers.** The limes are neither cut nor picked, and the book has the flowers lie until the Slide takes them; the Walk Lime Flower is therefore gathered from the paving, in summer, and a player can brew the lime-flower tea from it, where the book has the tea come up from the Walks of floor 64.
+- **No recipe for the house water.** Clear Lake Water is dipped from the lake and has none.
+- **The Throat Court has no codex line here.** The stair's `from` names a place floor 60 builds, so floor 60's words describe it and this floor's do not.
+- **Bosses and the codex.** The codex carries lines for the ten ordinary creatures; the Chancery Lion and the Chancellor are boss cards, not creatures of the world pack, and are told in the places and the keys.
+- **Keys.** Fourteen: the Lion's mane tuft and the Chancellor's seal matrix from broken parts of the two bosses, seven drops from the keepers, the Tollman, the Otter and the Peregrine, one from each legend, two from chests in the Ledgers and the Writs, and one from the Row's errand. The Great-Seal Sword takes the matrix and the Night Char's scale.
