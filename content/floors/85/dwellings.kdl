@@ -1,0 +1,55 @@
+pack "world"
+
+dwelling "The Shell-Roof Room" {
+    location "Limeburn"
+    rung "let-room"
+    rent-weekly 523500
+    beds 2
+    comfort 2
+    feature "bench"
+    furnish-slots 3
+    describe "A room in a limewashed drum of cut block whose one roof is a tortoise dome set mouth-down, the underside of the shell showing between the rafters in its plates, with a bed-shelf along the wall and a window the width of a hand on the lane to the Cut Pits."
+    drawback "The dome rings when the rain comes, and a dead tortoise's roof is older than the walls: the lodger sleeps under a shell that has been a household's cap for longer than the household has had a name."
+}
+
+dwelling "The Yard-Wall Loft" {
+    location "Limeburn"
+    rung "let-room"
+    rent-weekly 705000
+    beds 2
+    comfort 3
+    feature "view"
+    furnish-slots 4
+    describe "A loft over a household's sack store against the back wall of the Slaking Yard, floored in planks of dead bristlecone, with a shutter on the yard and the slaking beds boiling below it for a day after every drawing."
+    drawback "The beds below give off a damp heat and a smell of burnt lime for a day after each drawing, and the shutter has to be opened for air and shut against the grit."
+}
+
+dwelling "The Kiln-Lip House" {
+    location "Limeburn"
+    rung "lease"
+    rent-weekly 3489000
+    beds 5
+    comfort 3
+    feature "kitchen"
+    feature "larder"
+    feature "bench"
+    feature "garden"
+    furnish-slots 6
+    describe "A drum of cut block on the lip of a Cut Pit, with a kitchen under a hood of baked clay, a larder cut down into the soft rock where the lens keeps it cool, a bench along the pit side and a walled bed behind, dressed with dung from the Turf and watered from the pit by hand."
+    drawback "The pit is under the window, and the household's rope and mark are on the lip; a crab that has taken the pit for its own is a neighbour the lodger learns to keep a stride from."
+}
+
+dwelling "The First Row House" {
+    location "Limeburn"
+    rung "deed"
+    price 313800000
+    beds 5
+    comfort 5
+    feature "kitchen"
+    feature "cellar"
+    feature "bench"
+    feature "view"
+    furnish-slots 8
+    describe "The house at the head of the first row, by the arch where the Fog Stair comes up, with a cellar cut into the rock and a kitchen under a clay hood, a bench on the Flat side and a window that looks across the Cut Pits to the Neck. The shell on its roof is the broadest in the row."
+    drawback "The stair's draught comes through the arch into the door at the foot of the house, damp and smelling of lichen, and every lamp in the house leans toward it."
+}
