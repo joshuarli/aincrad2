@@ -9,6 +9,9 @@ floor-life "55" {
     weather "rain" 40
     weather-note "Snow lies on the dome all year down to the ledge line and the day is made by the light on it: on the Foot the sun comes in low and so bright off the drifts that a walker wears a strip of dark cloth across the eyes, on the Shelf the snow of the streets is grey from the first morning, and from the middle of the afternoon the dome throws its shadow over the city, so that the lamps of the High Tier are lit before the furnaces are tapped and a glass roof goes from white to black in a minute."
     scarce "wood"
+    tempering-key "Old Vug's Amethyst Lining"
+    tempering-key "Dragon's Crest"
+    tempering-key "Spar Wyvern's Wing-Shard"
 }
 
 location "Granzam" {
@@ -91,6 +94,15 @@ vendor "granzam-grocer" {
     smith #false
     stock "Flour" price=60
     stock "Salt" price=130
+    stock "Carted Lamb" price=3270
+    stock "Cold Drift Cheese" price=4230
+    stock "Drift Stockfish" price=3900
+    stock "Carted Onion" price=650
+    stock "Shelf Rowan Berry" price=900
+    stock "Frame Turnip" price=700
+    stock "Shaft Cress Seed" price=8
+    stock "Adit Sorrel Seed" price=8
+    stock "Frame Turnip Seed" price=8
 }
 
 vendor "granzam-smith" {
@@ -109,6 +121,14 @@ vendor "granzam-general" {
     stock "Shaft Cress Draught" price=46308
     stock "Wire Snare" price=30
     stock "Hunting Bow" price=140
+    stock "Pond Midge Bait" price=1460
+    stock "Water Louse Bait" price=1460
+    stock "Rowan Helve and Wedge" price=43680
+    stock "Ore Steel and Coal" price=62380
+    stock "Hide, Scale and Mitt" price=43680
+    stock "The Buffer Board" price=37380
+    stock "Cress and Rowan" price=43680
+    stock "Pond, Cut and Tarn" price=25000
 }
 
 vendor "granzam-apothecary" {
@@ -129,4 +149,51 @@ vendor "shaftfoot-grocer" {
     smith #false
     stock "Flour" price=62
     stock "Salt" price=134
+    stock "Cold Drift Cheese" price=4290
+    stock "Drift Stockfish" price=3960
+    stock "Carted Onion" price=660
+    stock "Shaft Cress Seed" price=8
+    stock "Adit Sorrel Seed" price=8
+}
+
+vista "The Crystal Ledge at Dawn" {
+    location "The Foot"
+    describe "On the bench cut in the shoulder of the dome, with the iron rail black under the hand, the sun comes in along the rim and reaches the seam of clear quartz before it reaches anything else on the floor, and the whole face lights white to the top at once, like a window with the lamp behind it. Below is the cloud, and to the south the orange lip of the Iron Fall."
+    best-at "dawn"
+}
+
+vista "The Sparkle off the Cliff" {
+    location "Shaftfoot"
+    describe "From the fence above the Portals, after the lamps of the Shelf are lit and the Horn Posts burning below, a pale sparkle falls a long way down the face of the Cliff from the Vein Mouth and is gone before the eye has it, and the Bear Watch on the fence stops to look and then goes on walking."
+    best-at "dusk"
+}
+
+errand "hide-for-the-lap-wheel" {
+    title "Hide for the Lap Wheel"
+    giver "Granzam"
+    summary "The cutters of the Lap Wheel face their laps with hide before the ochre from Ochre Row goes on, so that the stone takes the polish and not the scratch. The master of the Glass Tier pays by the five for the coat of a rail hound and by the three for the skin of a spar angler, and in the book in which the lining of a geode is cut into a hood."
+    needs "Rail Hound Coat" 5
+    needs "Spar Angler Skin" 3
+    reward-book "Lens and Lining"
+    reward-col 28800
+}
+
+errand "fur-for-the-bear-doors" {
+    title "Fur for the Bear Doors"
+    giver "Shaftfoot"
+    summary "Every slab house at the Portals has a bear-door, a plank shutter that bars from inside, and the planks are padded with fur against the cold that comes under them. The tallyman of the Lamp Hall pays for adit bear fur by the four and snow bear fur by the three, and gives a haunch of reindeer cured over coal smoke, the best meat in the village."
+    needs "Adit Bear Fur" 4
+    needs "Snow Bear Fur" 3
+    reward-ingredient "Coal-Cured Reindeer"
+    reward-col 27800
+}
+
+errand "pelts-for-the-fence-watch" {
+    title "Pelts for the Fence Watch"
+    giver "Shaftfoot"
+    summary "The Bear Watch walks the fence at night in coats lined with pelt, and a coat that has gone through a winter is thin at the shoulder. The watch pays for vug bear pelt by the three and spoil wolf pelt by the four, in coin and in the book in which the rod of the tarn is worked."
+    needs "Vug Bear Pelt" 3
+    needs "Spoil Wolf Pelt" 4
+    reward-book "The Tarn Rod"
+    reward-col 29600
 }
