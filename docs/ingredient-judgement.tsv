@@ -1873,3 +1873,26 @@ Well Minnow	fish	67	safe-raw				Safe raw; no species-specific raw hazard beyond 
 Well Prawn	fish	67	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
 The Bridgeward's Catfish	fish	67	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
 The Steward's Carp	fish	67	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Needle Seed	grain	52	safe-raw				Safe raw; analogue: grass seed ground for flour
+Smut Seed	grain	52	poisonous-raw	poisoning		none	Smut seed is the black swollen seed of a sick hummock that is taken for the sound seed, and it poisons whoever eats it, raw or cooked.
+Silverleaf Seed	grain	52	dangerous-unless-prepared	food-poisoned		cook-through	Raw silverleaf seed upsets the gut and is roasted before it is eaten.
+Slope Pea Seed	grain	52	poisonous-raw	poisoning		none	Slope pea seed is the look-alike of the silverleaf seed, in a pod of the same flat shape, and it poisons whoever eats it, raw or roasted.
+Pit Tomato	fruit	52	safe-raw				Safe raw; analogue: bush tomato (sweet when dried on the bush)
+Slab Nightshade	fruit	52	poisonous-raw	violent-sickness		none	Slab nightshade bears a berry of the same yellow as the pit tomato and is taken for it, and it sickens violently, raw or cooked.
+Gorge Fig	fruit	52	safe-raw				Safe raw; analogue: wild rock fig
+Gorge Onion	greens	52	safe-raw				Safe raw; analogue: wild onion
+Gorge Squill	greens	52	poisonous-raw	poisoning		none	Gorge squill is the onion's double in the same mud, with no smell when it is cut, and it poisons whoever eats it, raw or cooked.
+Band Sorrel	greens	52	safe-raw				Safe raw; analogue: sorrel
+Gum Grub	bait	52	dangerous-unless-prepared	food-poisoned		cook-through	Raw grubs carry gut germs and are roasted before eating.
+Beetle Pemmican Bait	bait	52	safe-raw				Safe raw; analogue: dried meat bait
+Wind-Dried Hopper	red-meat	52	safe-raw				Safe raw; analogue: dried kangaroo jerky
+Milk Char	fish	52	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Flour Dace	fish	52	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Rust Grunter	fish	52	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Red Minnow	fish	52	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Slab Catfish	fish	52	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Pale Goby	fish	52	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Shade Perch	fish	52	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Cold Loach	fish	52	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Old Slab	fish	52	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+The Flood Char	fish	52	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)

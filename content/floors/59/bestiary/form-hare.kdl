@@ -1,0 +1,89 @@
+// Imported from content cards.
+// Form Hare. A long grey-brown hare that lies out on the warren hills in a scrape of its own, ears laid along its back, and grazes the clover at dusk. It is not hunted by anything but the hawk and fights only when a foot comes down beside its form.
+
+world {
+    monster "Form Hare" {
+        level 68
+        col-min 190400
+        col-max 194000
+        drop "Warren Swarm Fur" chance=600 quantity=1
+    }
+}
+
+battle {
+    cue "form-hare-ears-lift-from-the-turf"
+    cue "form-hare-haunches-bunch"
+    cue "form-hare-forefeet-drum"
+    cue "form-hare-turf-flies-up"
+
+    // The hare bursts out of its scrape and drives both hind feet into the nearest fighter as it goes.
+    ability "form-hare-kick-from-the-form" tags="melee heavy blunt natural" {
+        intent "damage" "single"
+        phases startup=12 resolve=2 recovery=26
+        cost stamina=8
+        selector "enemy"
+        effect "damage" scale=2400 channel="blunt"
+        telegraph at=0 cue="form-hare-ears-lift-from-the-turf" specificity=2
+        telegraph at=6 cue="form-hare-haunches-bunch" specificity=3
+        interrupt by="stagger"
+        cooldown 200
+    }
+
+    // The hare doubles back across the sward and rakes the turf from under the nearest fighter's feet.
+    ability "form-hare-sward-scrabble" tags="melee skill blunt natural" {
+        intent "damage" "single"
+        phases startup=9 resolve=2 recovery=20
+        cost stamina=6
+        selector "enemy"
+        effect "damage" scale=1300 channel="blunt" {
+            on-hit {
+                effect "apply-status" "off-balance" ticks=17
+            }
+        }
+        telegraph at=0 cue="form-hare-forefeet-drum" specificity=2
+        telegraph at=5 cue="form-hare-turf-flies-up" specificity=3
+        interrupt by="stagger"
+        cooldown 150
+    }
+
+    equipment "form-hare-feet" slot="jaws" natural=#true {
+        weapon family="jerboa-feet" power=3 channel="blunt" penetration=30 hands=0
+        modifier stat="accuracy" kind="flat" amount=-48
+        grants "form-hare-kick-from-the-form"
+        grants "form-hare-sward-scrabble"
+    }
+
+    equipment "form-hare-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 1
+            protection "pierce" 1
+        }
+    }
+
+    // The ears lifting out of the turf a stride ahead of the party is the tell, and the hare is gone across the sward a breath later. It kicks once from the form and again as it passes, and it comes back to the nearest fighter; strike it in the moment it settles. The left hind leg is the part to break.
+    species "form-hare" body="quadruped" doctrine="harry" bulk=300 tags="beast quadruped skirmisher" mirrors-monster="Form Hare" {
+        attribute "might" 8
+        attribute "agility" 18
+        attribute "endurance" 9
+        attribute "perception" 17
+        attribute "experience" 20
+        attribute "will" 7
+        gauges "blood" "stamina" "shock" "poise"
+        natural "form-hare-feet"
+        natural "form-hare-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "form-hare-ears-lift-from-the-turf" "the long ears lifting out of the turf"
+    term "cue" "form-hare-haunches-bunch" "the haunches bunching under the fur"
+    term "cue" "form-hare-forefeet-drum" "the forefeet drumming once on the turf"
+    term "cue" "form-hare-turf-flies-up" "turf flying up behind the hare"
+    term "ability" "form-hare-kick-from-the-form" "kick from the form"
+    term "ability" "form-hare-sward-scrabble" "sward scrabble"
+    term "equipment" "form-hare-feet" "feet"
+    term "species" "form-hare" "form hare" plural="form hares"
+}

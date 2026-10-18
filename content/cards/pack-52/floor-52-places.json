@@ -44,7 +44,9 @@
         }
       ],
       "encounters_per_hour": 2,
-      "chests": [],
+      "chests": [
+        "the-bins-chute-box"
+      ],
       "holds": "Follow the red dust to the chute that every drift is drawn toward."
     },
     {
@@ -90,7 +92,9 @@
         }
       ],
       "encounters_per_hour": 2,
-      "chests": [],
+      "chests": [
+        "the-battery-sixteenth-box"
+      ],
       "holds": "The sixteenth plate is missing, and that box is the door."
     },
     {

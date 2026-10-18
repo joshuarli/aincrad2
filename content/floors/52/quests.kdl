@@ -1,0 +1,8 @@
+pack "world"
+
+quest "The Smith's Ford Spear" {
+    location "Ochre Row"
+    needs "Ochre Chief's Spearhead"
+    quantity 1
+    reward "Chief's Ford Spear"
+}
