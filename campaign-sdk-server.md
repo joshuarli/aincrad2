@@ -638,6 +638,14 @@ archive replay. Parent verification of the future-cutoff runner regression passe
 required an entrypoint supervisor for forced-disconnect startup; syntax checks passed,
 and the actual Harbor rerun remains pending. Advance intentions require protocol 46
 and session format 4; implementation and final matching artifacts remain open.
+2026-10-18: advance intentions integrated at `6085b83c`: protocol 46, session 4,
+save 79. The runtime is the sole queued-intention owner; actual native consumption
+supplies applied or typed combat-fallback refusal. The atomic observation now includes
+exact simulation time, avoiding the displayed clock's 18:00 origin and lost milliseconds.
+The engine lane passed all 27 runtime, 10 encounter, 11 expedition, 26 memory/census,
+6 bridge tests and the pure current-knowledge projection regression. Parent reviewed
+the reducer/ownership change; final SDK regeneration, matching native artifacts,
+real PG replay/admission, paced HTTP and Harbor verification remain open.
 
 ## For the owner afterwards
 

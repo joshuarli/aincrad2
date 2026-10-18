@@ -113,7 +113,7 @@ enrollment key:
 ```sh
 curl --fail-with-body -X POST \
   -H 'Content-Type: application/json' -H 'Idempotency-Key: first-entry' \
-  --data '{"protocol":45}' \
+  --data '{"protocol":46}' \
   http://127.0.0.1:8080/v1/realms/local/profiles/new-player/join
 ```
 
@@ -251,8 +251,9 @@ the archived binary.
 Back up with `pg_dump` and copy the exact release directories and executable archives
 the database names. Restore into an isolated database with `pg_restore`, start the
 archived executable, and require checkpoint and journal verification plus receipt and
-outbox inspection before trusting the backup. Protocol 45, session format 3 and world
-save format 78 add lifecycle state and reject older formats. Keep an initialized
+outbox inspection before trusting the backup. Protocol 46, session format 4 and world
+save format 79 include lifecycle state and advance battle intentions, and reject older
+formats. Keep an initialized
 older realm's executable, release and database together until an operator selects a
 migration; the setup tool uses separate disposable databases. An application crash with PostgreSQL
 intact keeps every committed effect; database loss follows the backup or replication

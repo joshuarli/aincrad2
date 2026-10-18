@@ -1238,5 +1238,10 @@ binding and current legality after applying intervening boundaries. Only actual 
 consumption can produce an applied receipt. Missing or invalid intentions use doctrine,
 and a rejected intention reports refusal rather than claiming the selected move ran.
 Other combat and world work retain their timing. No encounter pause or future-state
-projection is introduced. *Reversed by* an owner-selected combat timing contract with
+projection is introduced. Protocol 46 requires readiness clock bindings and exact
+simulation `now` in an atomic observation; the display clock cannot establish a
+deadline. Session format 4 owns canonical queued intentions, and save format 79 removes
+the superseded world-level queue. Older formats are explicitly incompatible, with
+initialized realms and their matching artifacts preserved. *Reversed by* an
+owner-selected combat timing contract with
 deterministic replay and explicit treatment of world events during encounter pauses.

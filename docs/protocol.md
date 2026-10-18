@@ -377,6 +377,9 @@ is the fine instant of [architecture.md](architecture.md#1-time); world calendar
 activity durations stay in integer minutes, and a retained encounter runs at the
 calibrated `battle_tick_millis`.
 
+Live observations carry exact `now: SimInstant`. Use it for deadlines; the displayed
+`Clock` starts at day 0, 18:00 and omits subminute precision.
+
 **Inputs.** A `NormalizedInput` records `at`, a strictly increasing ingress `order`, and
 `after`, the session's cumulative causal work ordinal assigned by authoritative ingress
 (clients never assign it; virtual scenarios may use `after: 0`, replays keep the
@@ -392,6 +395,20 @@ execution. `InputOutcome.stage` is `scheduled`, `applied`, `rejected` or `supers
 for rejection (capitalized tags are rejected; postcard indices are unchanged). Resolver
 failures stay in applied reports, and standing decisions and fallbacks are kept in the
 session's decision log.
+
+**Battle intentions.** An encounter opportunity binds its episode, index, generation,
+actor and readiness clock (`clock`, `clock_generation`, `ready_tick`). Its opening is
+the current session instant and its cutoff is the projected readiness instant.
+`Battle::upcoming_choice` builds choices from current subjective knowledge without
+executing future occurrences. A newly opened or immediately ready clock can still have
+no positive response window.
+
+Admission stores the canonical native intention in the runtime. At ordinary readiness,
+the encounter reducer applies intervening boundaries and attempts that intention.
+Only successful engine consumption produces `applied` and `immediate` evidence.
+Changed legality produces `refused` with `combat-fallback` and doctrine takes the
+choice. An invalidated clock or authority rejects the stale opportunity. Missing
+intentions also use doctrine, preserving combat timing and independent world progress.
 
 **Standing plans.** A `StandingPlan` has an expiry, permitted activity categories and
 destinations, exact permitted instant acts, named commitments, a cumulative spending
@@ -440,7 +457,8 @@ writer's private Unix socket. A controller profile is a local gameplay identity.
 has no credentials, and its durable actor and generation must match the active grant.
 The gateway returns the committed writer position with each actor response. It owns
 no simulation and publishes no global world view. The observation response includes the
-actor's currently offered opportunities under the same identity and committed position.
+actor's exact simulation `now` and currently offered opportunities under the same
+identity and committed position.
 A controller can decide from that response while the writer continues pacing; separate
 observation and opportunity requests can span different commits.
 
@@ -450,7 +468,7 @@ Observations, offered battle sources, quoted prices and held beliefs are the onl
 inputs to those helpers. A receipt describes command processing; later activity
 completion requires correlated outcome evidence.
 
-Protocol 45 includes `LifecycleEvent`. Its `normalized_order` links it to a command
+Protocol 46 includes `LifecycleEvent`. Its `normalized_order` links it to a command
 receipt, and its outcome is `started`, `completed`, `interrupted`, `immediate` or
 `refused`. Completion carries the originating actor's resolver evidence; it reveals
 no other participant's private gains. The complete session retains a global ring of
