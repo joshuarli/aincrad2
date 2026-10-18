@@ -438,10 +438,14 @@ fn check_incomplete_telegraph(
     final_session: &GameSession,
     actor: PlayerId,
 ) -> Result<(), Box<dyn Error>> {
-    let (encounter_id, encounter_generation, request) = initial
+    let offered = initial
         .world
         .live_battle_request(actor)?
         .ok_or("initial fixture has no live battle request")?;
+    let encounter_id = a2_sim::encounters::EncounterId {
+        episode: offered.context.episode,
+        index: offered.context.index,
+    };
     let initial_battle = initial.observe(actor)?.battle.ok_or("initial fixture has no battle")?;
     if !initial_battle.intents.iter().any(|intent| intent.ability.is_none() || intent.lands_in.is_none()) {
         return Err("initial battle has no incomplete telegraph".into());
@@ -458,22 +462,31 @@ fn check_incomplete_telegraph(
     )).ok_or("archive has no task actor control bootstrap")?;
     let mut controlled = initial.clone();
     controlled.submit_normalized(bootstrap.clone())?;
-    loop {
-        let result = controlled.advance_through(bootstrap.at, 1024)?;
-        if !result.more_due {
+    let mut control_applied = false;
+    for _ in 0..4096 {
+        let result = controlled.advance_through(bootstrap.at, 1)?;
+        if let Some(outcome) = result.outcomes.iter().find(|outcome| outcome.order == bootstrap.order) {
+            if outcome.stage != a2_protocol::InputStage::Applied || outcome.result.is_err() {
+                return Err("task control bootstrap was not applied during replay".into());
+            }
+            control_applied = true;
             break;
         }
         if result.work == 0 {
             return Err("control bootstrap replay made no progress while work remained".into());
         }
+        if !result.more_due {
+            break;
+        }
+    }
+    if !control_applied {
+        return Err("control bootstrap replay exceeded its work bound".into());
     }
     let initial_opportunity = controlled.slots().into_iter().find_map(|slot| {
-        let context = slot.opportunity.encounter.as_ref()?;
         (slot.opportunity.actor == actor
             && slot.opportunity.generation == AuthorityGeneration(1)
-            && context.episode == encounter_id.episode
-            && context.index == encounter_id.index
-            && context.generation == encounter_generation)
+            && slot.opportunity.cutoff == offered.cutoff
+            && slot.opportunity.encounter.as_ref() == Some(&offered.context))
             .then_some(slot.opportunity.id)
     }).ok_or("task control bootstrap did not retain the initial battle opportunity")?;
     for input in additional_inputs {
@@ -483,45 +496,21 @@ fn check_incomplete_telegraph(
         if *input_actor != actor || *generation != AuthorityGeneration(1) || *opportunity != initial_opportunity {
             continue;
         }
-        let Action::BattleMove { option, instance, target, aim } = &turn.action else {
+        let Action::BattleMove { option, .. } = &turn.action else {
             continue;
         };
-        let Some(offered) = usize::try_from(*option).ok().and_then(|index| request.options.get(index)) else {
+        let Some(offered_option) = usize::try_from(*option).ok()
+            .and_then(|index| offered.request.options.get(index)) else {
             continue;
         };
-        if !offered.sources.iter().any(|source| source.instance == *instance)
-            || !request.target_groups.get(offered.target_group as usize).is_some_and(|targets| {
-                targets.iter().any(|candidate| {
-                    candidate.actor == *target
-                        && aim.as_ref().is_none_or(|aim| candidate.aims.contains(aim))
-                })
-            })
-        {
-            continue;
-        }
-        let Some(ability) = initial.world.battle.abilities.iter().find(|ability| ability.name == offered.ability) else {
+        let Some(ability) = initial.world.battle.abilities.iter()
+            .find(|ability| ability.name == offered_option.ability) else {
             continue;
         };
         if !ability.intents.contains(&a2_battle::pack::IntentKind::Defense) {
             continue;
         }
-        let mut expected_world = initial.world.clone();
-        if expected_world.queue_live_battle_move(
-            encounter_id,
-            encounter_generation,
-            actor,
-            *option,
-            *instance,
-            *target,
-            aim.as_deref(),
-        ).is_err() {
-            continue;
-        }
-        let Some(expected_intent) = expected_world.active_encounters.iter()
-            .find(|encounter| encounter.id == encounter_id)
-            .and_then(|encounter| encounter.queued.iter().find(|(queued_actor, _)| *queued_actor == actor))
-            .map(|(_, intent)| intent)
-        else {
+        let Ok(expected_intent) = initial.world.live_battle_intent(actor, &offered.context, turn) else {
             continue;
         };
         let input_applied = outcomes.iter().any(|outcome| {
@@ -540,8 +529,8 @@ fn check_incomplete_telegraph(
             && world_has_battle_choice(
                 &final_session.world,
                 encounter_id,
-                a2_battle::ActorId(request.actor),
-                expected_intent,
+                a2_battle::ActorId(offered.request.actor),
+                &expected_intent,
             )
         {
             return Ok(());
@@ -850,9 +839,9 @@ fn incomplete_telegraph(
         return Err("authored hunt did not admit a live encounter".into());
     }
     for _ in 0..512 {
-        if let Some((_, _, request)) = world.live_battle_request(actor)? {
-            let incomplete = request.intents.iter().any(|intent| intent.ability.is_none() || intent.lands_in.is_none());
-            let defensive = request.options.iter().any(|option| world.battle.abilities.iter().any(|ability| {
+        if let Some(offered) = world.live_battle_request(actor)? {
+            let incomplete = offered.request.intents.iter().any(|intent| intent.ability.is_none() || intent.lands_in.is_none());
+            let defensive = offered.request.options.iter().any(|option| world.battle.abilities.iter().any(|ability| {
                 ability.name == option.ability
                     && ability.intents.contains(&a2_battle::pack::IntentKind::Defense)
             }));
@@ -882,7 +871,8 @@ mod tests {
         let battle = release.packs().battle();
         let actor = PlayerId(0);
         let initial = incomplete_telegraph(content, battle, 6103, actor).unwrap();
-        let (encounter_id, encounter_generation, request) = initial.world.live_battle_request(actor).unwrap().unwrap();
+        let offered = initial.world.live_battle_request(actor).unwrap().unwrap();
+        let request = &offered.request;
         let (option_index, option) = request.options.iter().enumerate().find(|(_, option)| {
             initial.world.battle.abilities.iter().any(|ability| {
                 ability.name == option.ability
@@ -911,11 +901,9 @@ mod tests {
                 outcome.order == 1 && outcome.stage == a2_protocol::InputStage::Applied
             }));
             let opportunity = final_session.slots().into_iter().find_map(|slot| {
-                let context = slot.opportunity.encounter.as_ref()?;
                 (slot.opportunity.actor == actor
-                    && context.episode == encounter_id.episode
-                    && context.index == encounter_id.index
-                    && context.generation == encounter_generation)
+                    && slot.opportunity.cutoff == offered.cutoff
+                    && slot.opportunity.encounter.as_ref() == Some(&offered.context))
                     .then_some(slot.opportunity.id)
             }).expect("control bootstrap must retain the initial battle opportunity");
             let (instance, target) = match invalid {
@@ -955,10 +943,8 @@ mod tests {
                     && outcome.stage == a2_protocol::InputStage::Rejected
                     && outcome.result.is_err()
             }));
-            assert!(decisions.iter().any(|decision| {
-                decision.opportunity == Some(opportunity)
-                    && !decision.standing
-                    && decision.result.is_err()
+            assert!(!decisions.iter().any(|decision| {
+                decision.opportunity == Some(opportunity) && !decision.standing
             }));
             assert!(check_incomplete_telegraph(&initial, &final_session, actor).is_err());
         }
@@ -973,7 +959,8 @@ mod tests {
         let battle = release.packs().battle();
         let actor = PlayerId(0);
         let initial = incomplete_telegraph(content, battle, 6103, actor).unwrap();
-        let (encounter_id, encounter_generation, request) = initial.world.live_battle_request(actor).unwrap().unwrap();
+        let offered = initial.world.live_battle_request(actor).unwrap().unwrap();
+        let request = &offered.request;
         let (option_index, option) = request.options.iter().enumerate().find(|(_, option)| {
             initial.world.battle.abilities.iter().any(|ability| {
                 ability.name == option.ability
@@ -996,14 +983,14 @@ mod tests {
                 generation: AuthorityGeneration(1),
             },
         }).unwrap();
-        let bootstrap = final_session.advance_through(at, 1024).unwrap();
-        assert!(!bootstrap.more_due);
+        let bootstrap = final_session.advance_through(at, 1).unwrap();
+        assert!(bootstrap.outcomes.iter().any(|outcome| {
+            outcome.order == 1 && outcome.stage == a2_protocol::InputStage::Applied
+        }));
         let opportunity = final_session.slots().into_iter().find_map(|slot| {
-            let context = slot.opportunity.encounter.as_ref()?;
             (slot.opportunity.actor == actor
-                && context.episode == encounter_id.episode
-                && context.index == encounter_id.index
-                && context.generation == encounter_generation)
+                && slot.opportunity.cutoff == offered.cutoff
+                && slot.opportunity.encounter.as_ref() == Some(&offered.context))
                 .then_some(slot.opportunity.id)
         }).expect("control bootstrap must retain the initial battle opportunity");
         final_session.submit_normalized(NormalizedInput {
