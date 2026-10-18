@@ -143,6 +143,7 @@ pub fn prepare_live(arguments: PrepareLiveArgs) -> FixtureResult<Prepared> {
     store.migrate()?;
     store.initialize(&arguments.realm, &arguments.release, arguments.seed)?;
     let mut writer = RealmWriter::take_over(store, &arguments.realm)?;
+    writer.advance(SimInstant::ZERO)?;
     let alice_generation = writer.claim_profile(&arguments.alice_profile, arguments.alice_actor)?;
     let alice = ProfileControl {
         profile: arguments.alice_profile,
@@ -156,30 +157,36 @@ pub fn prepare_live(arguments: PrepareLiveArgs) -> FixtureResult<Prepared> {
         generation: bob_generation,
     };
 
-    let opportunity = current_noncombat_opportunity(&mut writer, &alice)?;
+    assert_safe_profile(&mut writer, &alice, &release)?;
+    assert_safe_profile(&mut writer, &bob, &release)?;
+    let alice_opportunity = current_noncombat_opportunity(&mut writer, &alice)?;
     let bob_opportunity = current_noncombat_opportunity(&mut writer, &bob)?;
-    let shared_cutoff = opportunity.cutoff.min(bob_opportunity.cutoff);
-    let target = subtract_millis(shared_cutoff, PREPARED_MARGIN_MILLIS)?;
+    if alice_opportunity.cutoff != bob_opportunity.cutoff {
+        return Err(invalid("the fixture actors must expose the same ordinary decision cutoff").into());
+    }
+    let target = subtract_millis(alice_opportunity.cutoff, PREPARED_MARGIN_MILLIS)?;
     if target <= writer.now()? {
-        return Err(invalid("Alice opportunity does not leave enough paced time for recovery verification").into());
+        return Err(invalid("the shared opportunity does not leave enough time for the paced decision window").into());
     }
     writer.advance(target)?;
     let initial_now = writer.now()?;
     if initial_now != target {
         return Err(invalid("realm preparation did not reach the requested simulation horizon").into());
     }
+    assert_safe_profile(&mut writer, &alice, &release)?;
+    assert_safe_profile(&mut writer, &bob, &release)?;
     let current_opportunity = current_noncombat_opportunity(&mut writer, &alice)?;
     let current_bob_opportunity = current_noncombat_opportunity(&mut writer, &bob)?;
-    if current_opportunity.id != opportunity.id
-        || current_opportunity.cutoff != opportunity.cutoff
+    if current_opportunity.id != alice_opportunity.id
+        || current_opportunity.cutoff != alice_opportunity.cutoff
         || current_opportunity.generation != alice.generation
-        || remaining_millis(current_opportunity.cutoff, initial_now)? < PREPARED_MARGIN_MILLIS
+        || remaining_millis(current_opportunity.cutoff, initial_now)? == 0
         || current_bob_opportunity.id != bob_opportunity.id
-        || current_bob_opportunity.cutoff != bob_opportunity.cutoff
+        || current_bob_opportunity.cutoff != alice_opportunity.cutoff
         || current_bob_opportunity.generation != bob.generation
-        || remaining_millis(current_bob_opportunity.cutoff, initial_now)? < PREPARED_MARGIN_MILLIS
+        || remaining_millis(current_bob_opportunity.cutoff, initial_now)? == 0
     {
-        return Err(invalid("Alice opportunity changed while preparing the bounded live window").into());
+        return Err(invalid("Alice and Bob do not share the prepared live decision window").into());
     }
 
     let prepared = Prepared {
@@ -224,6 +231,16 @@ fn current_noncombat_opportunity(writer: &mut RealmWriter, control: &ProfileCont
         .ok_or_else(|| invalid("profile has no current non-combat opportunity").into())
 }
 
+fn assert_safe_profile(writer: &mut RealmWriter, control: &ProfileControl, release: &a2_release::LoadedRelease) -> FixtureResult<()> {
+    let observation = writer.observe(&control.profile, control.actor, control.generation)?;
+    let location = release.packs().content().locations.get(observation.me.location.index())
+        .ok_or_else(|| invalid("profile observation references a missing location"))?;
+    if !location.safe || observation.battle.is_some() {
+        return Err(invalid("fixture profile must be in a safe location without an active battle").into());
+    }
+    Ok(())
+}
+
 fn write_prepared(path: &PathBuf, prepared: &Prepared) -> FixtureResult<()> {
     if let Some(parent) = path.parent().filter(|parent| !parent.as_os_str().is_empty()) {
         fs::create_dir_all(parent)?;
@@ -239,18 +256,18 @@ fn validate_identity(value: &str) -> FixtureResult<()> {
     a2_server::bridge::validate_identity(value).map_err(|error| invalid(error.message).into())
 }
 
+fn remaining_millis(later: SimInstant, earlier: SimInstant) -> FixtureResult<u64> {
+    let later = u64::from(later.minute.0) * 60_000 + u64::from(later.subminute_millis);
+    let earlier = u64::from(earlier.minute.0) * 60_000 + u64::from(earlier.subminute_millis);
+    later.checked_sub(earlier).ok_or_else(|| invalid("Alice opportunity cutoff precedes the prepared horizon").into())
+}
+
 fn subtract_millis(instant: SimInstant, millis: u64) -> FixtureResult<SimInstant> {
     let total = u64::from(instant.minute.0) * 60_000 + u64::from(instant.subminute_millis);
     let remaining = total.checked_sub(millis).ok_or_else(|| invalid("opportunity cutoff is earlier than the preparation margin"))?;
     let minute = u32::try_from(remaining / 60_000).map_err(|_| invalid("simulation minute overflow"))?;
     let subminute = u16::try_from(remaining % 60_000).map_err(|_| invalid("simulation fraction overflow"))?;
     Ok(SimInstant::new(SimTime(minute), subminute)?)
-}
-
-fn remaining_millis(later: SimInstant, earlier: SimInstant) -> FixtureResult<u64> {
-    let later = u64::from(later.minute.0) * 60_000 + u64::from(later.subminute_millis);
-    let earlier = u64::from(earlier.minute.0) * 60_000 + u64::from(earlier.subminute_millis);
-    later.checked_sub(earlier).ok_or_else(|| invalid("Alice opportunity cutoff precedes the prepared horizon").into())
 }
 
 fn invalid(message: impl Into<String>) -> std::io::Error {

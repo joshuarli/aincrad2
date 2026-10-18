@@ -397,15 +397,18 @@ async fn dispatch(
             let bytes = body.ok_or_else(|| {
                 GatewayError::with_detail(BridgeErrorCategory::InvalidInput, "command body is required")
             })?;
+            let header: GatewayCommandHeader = serde_json::from_slice(&bytes).map_err(|error| {
+                GatewayError::with_source(BridgeErrorCategory::InvalidInput, error)
+            })?;
+            if header.protocol != a2_protocol::PROTOCOL_VERSION {
+                return Err(GatewayError::new(BridgeErrorCategory::IncompatibleVersion));
+            }
             let _: crate::GatewayCommand = serde_json::from_slice(&bytes).map_err(|error| {
                 GatewayError::with_source(BridgeErrorCategory::InvalidInput, error)
             })?;
             let gateway_command: RawGatewayCommand = serde_json::from_slice(&bytes).map_err(|error| {
                 GatewayError::with_source(BridgeErrorCategory::InvalidInput, error)
             })?;
-            if gateway_command.protocol != a2_protocol::PROTOCOL_VERSION {
-                return Err(GatewayError::new(BridgeErrorCategory::IncompatibleVersion));
-            }
             let command = a2_server::bridge::validate_command_json(&gateway_command.command)
                 .map_err(map_bridge_error)?;
             let is_turn = matches!(&command.intent, a2_server::Intent::Act { .. });
@@ -467,8 +470,17 @@ async fn dispatch(
 
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
-struct RawGatewayCommand {
+struct GatewayCommandHeader {
     protocol: u32,
+    #[serde(rename = "command")]
+    _command: serde::de::IgnoredAny,
+}
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct RawGatewayCommand {
+    #[serde(rename = "protocol")]
+    _protocol: u32,
     command: serde_json::Value,
 }
 

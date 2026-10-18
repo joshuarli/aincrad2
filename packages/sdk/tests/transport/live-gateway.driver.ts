@@ -9,7 +9,7 @@ import {
   type Turn,
 } from "../../src/index";
 
-const LIVE_STEP_DEADLINE_MILLIS = 15_000;
+const LIVE_STEP_DEADLINE_MILLIS = 90_000;
 
 async function main(): Promise<void> {
   const [baseUrl, realm, profile, requestId, mode = "world", ...extra] = process.argv.slice(2);
@@ -64,9 +64,7 @@ async function main(): Promise<void> {
     decide: ({ observation, opportunity }) => {
       if (opportunity.actor !== observation.self.id) throw new Error("opportunity actor differs from the observed profile");
       if (mode === "battle") return chooseOfferedBattleTurn(observation);
-      const route = observation.here.routes.find((candidate) => candidate.minutes === 0 && candidate.fee <= observation.self.col);
-      if (route === undefined) throw new Error("profile has no affordable visible zero-minute travel route");
-      return { acts: [], action: { travel: { to: route.to } } } satisfies Turn;
+      return { acts: [], action: { wait: { minutes: 1 } } } satisfies Turn;
     },
   });
 

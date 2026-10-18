@@ -18,12 +18,12 @@ junior_time_estimate_min = 35.0
 
 [metadata.aincrad]
 scenario = "forced-disconnect"
-seed = 6105
-actor = 0
+seed = 17
+actor = 1
 realm = "forced-disconnect"
 alice_profile = "alice"
 bob_profile = "bob"
-bob_actor = 1
+bob_actor = 2
 gateway_url = "http://127.0.0.1:8090"
 deadline_minutes = 60
 max_commands = 64

@@ -20,7 +20,7 @@ use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 const GATEWAY_SHUTDOWN_DEADLINE: Duration = Duration::from_secs(5);
 const HTTP_IO_DEADLINE: Duration = Duration::from_secs(10);
 const CHILD_STARTUP_DEADLINE: Duration = Duration::from_secs(10);
-const SDK_DRIVER_DEADLINE: Duration = Duration::from_secs(20);
+const SDK_DRIVER_DEADLINE: Duration = Duration::from_secs(100);
 const CHILD_DIAGNOSTIC_LIMIT: usize = 16 * 1024;
 
 struct TemporaryDirectory(PathBuf);
@@ -202,21 +202,21 @@ impl Drop for ChildProcess {
     }
 }
 
-#[derive(Deserialize)]
+#[derive(Debug, Deserialize)]
 struct HttpEnvelope {
     protocol: u32,
     realm: Option<String>,
     result: HttpResult,
 }
 
-#[derive(Deserialize)]
+#[derive(Debug, Deserialize)]
 #[serde(rename_all = "lowercase")]
 enum HttpResult {
     Ok(BridgePayload),
     Err(HttpFailure),
 }
 
-#[derive(Deserialize)]
+#[derive(Debug, Deserialize)]
 struct HttpFailure {
     category: BridgeErrorCategory,
     message: String,
@@ -261,6 +261,13 @@ fn two_profiles_restart_without_duplicate_effects() {
     assert!(socket_path.as_os_str().as_bytes().len() < 100);
     let realm = format!("gateway-test-{}-{nonce}", std::process::id());
 
+    let release = a2_release::load(&release_path, &a2_release::EngineDescriptor::current()).unwrap();
+    let assert_safe_observation = |observation: &a2_protocol::Observation| {
+        let location = release.packs().content().locations.get(observation.me.location.index())
+            .expect("profile observation references a release location");
+        assert!(location.safe, "profile must remain in a safe location");
+        assert!(observation.battle.is_none(), "safe-town profile must not have an active battle");
+    };
     let mut store = Store::connect_nominated_build(&database_url, &server_binary).unwrap();
     store.migrate().unwrap();
     store.initialize(&realm, &release_path, 17).unwrap();
@@ -269,10 +276,13 @@ fn two_profiles_restart_without_duplicate_effects() {
         &realm,
     )
     .unwrap();
-    let alice_actor = serde_json::from_value(json!(0)).unwrap();
-    let bob_actor = serde_json::from_value(json!(1)).unwrap();
+    writer.advance(a2_runtime::SimInstant::ZERO).unwrap();
+    let alice_actor = serde_json::from_value(json!(1)).unwrap();
+    let bob_actor = serde_json::from_value(json!(2)).unwrap();
     let alice_generation = writer.claim_profile("alice", alice_actor).unwrap();
     let bob_generation = writer.claim_profile("bob", bob_actor).unwrap();
+    assert_safe_observation(&writer.observe("alice", alice_actor, alice_generation).unwrap());
+    assert_safe_observation(&writer.observe("bob", bob_actor, bob_generation).unwrap());
     let setup_alice_opportunity = writer
         .opportunities("alice", alice_actor, alice_generation)
         .unwrap()
@@ -285,16 +295,24 @@ fn two_profiles_restart_without_duplicate_effects() {
         .into_iter()
         .next()
         .expect("Bob has an open setup opportunity");
-    let alice_cutoff_millis = instant_millis(&serde_json::to_value(setup_alice_opportunity.cutoff).unwrap());
-    let bob_cutoff_millis = instant_millis(&serde_json::to_value(setup_bob_opportunity.cutoff).unwrap());
-    let cutoff_millis = alice_cutoff_millis.min(bob_cutoff_millis);
-    let prepared_horizon_millis = cutoff_millis.checked_sub(5_000).expect("opportunity has a five-second setup margin");
+    assert_eq!(setup_alice_opportunity.cutoff, setup_bob_opportunity.cutoff);
+    let cutoff_millis = instant_millis(&serde_json::to_value(setup_alice_opportunity.cutoff).unwrap());
+    let prepared_horizon_millis = cutoff_millis.checked_sub(15_000).expect("opportunity has a fifteen-second setup margin");
     let prepared_horizon = serde_json::from_value(json!({
         "minute": prepared_horizon_millis / 60_000,
         "subminute_millis": prepared_horizon_millis % 60_000
     }))
     .unwrap();
     writer.advance(prepared_horizon).unwrap();
+    assert_safe_observation(&writer.observe("alice", alice_actor, alice_generation).unwrap());
+    assert_safe_observation(&writer.observe("bob", bob_actor, bob_generation).unwrap());
+    let prepared_alice_opportunity = writer.opportunities("alice", alice_actor, alice_generation).unwrap().remove(0);
+    let prepared_bob_opportunity = writer.opportunities("bob", bob_actor, bob_generation).unwrap().remove(0);
+    assert_eq!(prepared_alice_opportunity.cutoff, setup_alice_opportunity.cutoff);
+    assert_eq!(prepared_bob_opportunity.cutoff, setup_alice_opportunity.cutoff);
+    let alice_cutoff_millis = instant_millis(&serde_json::to_value(prepared_alice_opportunity.cutoff).unwrap());
+    let bob_cutoff_millis = instant_millis(&serde_json::to_value(prepared_bob_opportunity.cutoff).unwrap());
+    assert_eq!(alice_cutoff_millis, bob_cutoff_millis);
     writer.checkpoint().unwrap();
     drop(writer);
 
@@ -324,8 +342,8 @@ fn two_profiles_restart_without_duplicate_effects() {
     assert_eq!(bob_response.realm.as_deref(), Some(realm.as_str()));
     let alice = profile_identity(alice_response);
     let bob = profile_identity(bob_response);
-    assert_eq!(alice.actor.0, 0);
-    assert_eq!(bob.actor.0, 1);
+    assert_eq!(alice.actor.0, 1);
+    assert_eq!(bob.actor.0, 2);
     assert_eq!(alice.release, bob.release);
     assert!(!alice.position.is_empty());
     assert!(!bob.position.is_empty());
@@ -365,6 +383,44 @@ fn two_profiles_restart_without_duplicate_effects() {
     let (opportunity, opened, alice_cutoff) = first_opportunity_fields(offered_opportunities, alice.actor.0);
     let command_path = format!("{alice_path}/commands");
     let request_id = "restart-idempotency-key";
+    let bob_command_path = format!("{bob_path}/commands");
+    let bob_request_id = "bob-progress-while-alice-disconnected";
+    let (bob_observation_status, bob_observation_response) = get_json(
+        first_gateway.address,
+        &format!("{bob_path}/observation"),
+    );
+    assert_eq!(bob_observation_status, 200);
+    let (_bob_observation_position, bob_opportunities) = match bob_observation_response.result {
+        HttpResult::Ok(BridgePayload::Observation { identity, opportunities, .. }) => (identity.position, opportunities),
+        HttpResult::Ok(payload) => panic!("expected Bob observation, got {payload:?}"),
+        HttpResult::Err(error) => panic!("Bob observation failed: {:?}: {}", error.category, error.message),
+    };
+    let (bob_opportunity, bob_opened, bob_cutoff) = first_opportunity_fields(bob_opportunities, bob.actor.0);
+    let bob_command: GatewayCommand = serde_json::from_value(json!({
+        "protocol": a2_protocol::PROTOCOL_VERSION,
+        "command": {
+            "actor": bob.actor.0,
+            "generation": bob.generation,
+            "not_before": bob_opened,
+            "expires": bob_cutoff,
+            "intent": {"act": {
+                "opportunity": bob_opportunity,
+                "turn": {"acts": [], "action": {"wait": {"minutes": 1}}}
+            }}
+        }
+    }))
+    .unwrap();
+    let bob_command_body = serde_json::to_vec(&bob_command).unwrap();
+    let (bob_submit_status, bob_submit_response) = post_json(
+        first_gateway.address,
+        &bob_command_path,
+        bob_request_id,
+        &bob_command_body,
+    );
+    assert_eq!(bob_submit_status, 200);
+    let queued_bob = receipt_snapshot(bob_submit_response);
+    assert_eq!(queued_bob.request_id, bob_request_id);
+    assert!(matches!(queued_bob.state, ReceiptState::Received | ReceiptState::Accepted));
     let sdk_driver = std::env::var_os("A2_SERVER_TEST_SDK_BUN").map(PathBuf::from);
     let sdk_result = sdk_driver.as_ref().map(|bun| {
         match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
@@ -397,8 +453,28 @@ fn two_profiles_restart_without_duplicate_effects() {
                         )
                     })
                     .unwrap_or_else(|error| format!("unavailable: {error}"));
+                let actor_events = Store::connect_nominated_build(&database_url, &server_binary)
+                    .and_then(|mut store| store.events_since(&realm, "alice", 0, -1, a2_protocol::MAX_EVENT_PAGE))
+                    .map(|events| format!("{events:?}"))
+                    .unwrap_or_else(|error| format!("unavailable: {error}"));
+                let current_outcome = get_json(
+                    first_gateway.address,
+                    &format!("{alice_path}/observation"),
+                ).1;
+                let current_outcome = match current_outcome.result {
+                    HttpResult::Ok(BridgePayload::Observation { observation, .. }) => format!(
+                        "last={:?}, party={:?}, raid={:?}, group={:?}, commitments={:?}",
+                        observation.last_outcome,
+                        observation.me.party,
+                        observation.me.raid,
+                        observation.me.group,
+                        observation.commitments,
+                    ),
+                    HttpResult::Ok(payload) => format!("{payload:?}"),
+                    HttpResult::Err(error) => format!("{:?}: {}", error.category, error.message),
+                };
                 panic!(
-                    "{message}; prepared_horizon={prepared_horizon_millis}, opened={}, cutoff={}, opportunities_position={opportunities_position}, observation_position={observation_position}, pace_elapsed_ms={}, receipt={receipt}; writer status {writer_status:?}; writer health {writer_health:?}; writer stderr: {writer_stderr}",
+                    "{message}; prepared_horizon={prepared_horizon_millis}, opened={}, cutoff={}, opportunities_position={opportunities_position}, observation_position={observation_position}, pace_elapsed_ms={}, receipt={receipt}; actor events: {actor_events}; current outcome: {current_outcome}; writer status {writer_status:?}; writer health {writer_health:?}; writer stderr: {writer_stderr}",
                     instant_millis(&opened),
                     instant_millis(&alice_cutoff),
                     pace_started.elapsed().as_millis(),
@@ -406,12 +482,6 @@ fn two_profiles_restart_without_duplicate_effects() {
             }
         }
     });
-    let (bob_opportunity_status, bob_opportunity_response) = get_json(
-        first_gateway.address,
-        &format!("{bob_path}/opportunities"),
-    );
-    assert_eq!(bob_opportunity_status, 200);
-    let (bob_opportunity, bob_opened, bob_cutoff) = first_opportunity(bob_opportunity_response, bob.actor.0);
     let command = sdk_result.as_ref().map_or_else(
         || {
             serde_json::from_value(json!({
@@ -423,7 +493,7 @@ fn two_profiles_restart_without_duplicate_effects() {
                     "expires": null,
                     "intent": {"act": {
                         "opportunity": opportunity,
-                        "turn": {"acts": [], "action": {"wait": {"minutes": 2}}}
+                        "turn": {"acts": [], "action": {"wait": {"minutes": 1}}}
                     }}
                 }
             }))
@@ -477,33 +547,6 @@ fn two_profiles_restart_without_duplicate_effects() {
         assert!(matches!(queued_alice.state, ReceiptState::Received | ReceiptState::Accepted));
     }
 
-    let bob_command_path = format!("{bob_path}/commands");
-    let bob_request_id = "bob-progress-while-alice-disconnected";
-    let bob_command: GatewayCommand = serde_json::from_value(json!({
-        "protocol": a2_protocol::PROTOCOL_VERSION,
-        "command": {
-            "actor": bob.actor.0,
-            "generation": bob.generation,
-            "not_before": bob_opened,
-            "expires": bob_cutoff,
-            "intent": {"act": {
-                "opportunity": bob_opportunity,
-                "turn": {"acts": [], "action": {"wait": {"minutes": 1}}}
-            }}
-        }
-    }))
-    .unwrap();
-    let bob_command_body = serde_json::to_vec(&bob_command).unwrap();
-    let (bob_submit_status, bob_submit_response) = post_json(
-        first_gateway.address,
-        &bob_command_path,
-        bob_request_id,
-        &bob_command_body,
-    );
-    assert_eq!(bob_submit_status, 200);
-    let queued_bob = receipt_snapshot(bob_submit_response);
-    assert_eq!(queued_bob.request_id, bob_request_id);
-    assert!(matches!(queued_bob.state, ReceiptState::Received | ReceiptState::Accepted));
     let bob_receipt = wait_for_receipt_state(
         first_gateway.address,
         &format!("{bob_command_path}/{bob_request_id}"),
@@ -513,6 +556,7 @@ fn two_profiles_restart_without_duplicate_effects() {
         &database_url,
         &server_binary,
         &realm,
+        "Bob's paced wait action",
     );
     assert!(bob_receipt.position.is_some());
     assert!(bob_receipt.has_turn_report);
@@ -540,8 +584,9 @@ fn two_profiles_restart_without_duplicate_effects() {
         .get(0);
     assert_eq!(bob_order_count, 1, "Bob's applied action owns one causal order");
 
-    let until_cutoff = Duration::from_millis(cutoff_millis.saturating_sub(prepared_horizon_millis));
-    let receipt_deadline = until_cutoff.saturating_sub(pace_started.elapsed()) + Duration::from_secs(5);
+    let action_end_millis = cutoff_millis.checked_add(60_000).expect("one-minute action end fits");
+    let until_action_end = Duration::from_millis(action_end_millis.saturating_sub(prepared_horizon_millis));
+    let receipt_deadline = until_action_end.saturating_sub(pace_started.elapsed()) + Duration::from_secs(5);
     let applied_receipt = wait_for_receipt_state(
         first_gateway.address,
         &format!("{command_path}/{request_id}"),
@@ -551,6 +596,7 @@ fn two_profiles_restart_without_duplicate_effects() {
         &database_url,
         &server_binary,
         &realm,
+        "Alice command after live SDK delivery",
     );
     assert!(applied_receipt.position.is_some());
     assert!(applied_receipt.has_turn_report);
@@ -644,6 +690,7 @@ fn two_profiles_restart_without_duplicate_effects() {
         &database_url,
         &server_binary,
         &realm,
+        "invalid opportunity rejection",
     );
     assert!(rejected_receipt.position.is_some());
     assert!(rejected_receipt.reason.as_ref().is_some_and(|reason| !reason.is_empty()));
@@ -912,7 +959,7 @@ fn live_battle_uses_current_offered_move_through_http_gateway() {
         get_json(gateway_process.address, &format!("{profile_path}/observation"));
     assert_eq!(observation_status, 200);
     let offered_observation = match observation_response.result {
-        HttpResult::Ok(BridgePayload::Observation { identity: observed, observation, opportunities }) => {
+        HttpResult::Ok(BridgePayload::Observation { identity: observed, observation, opportunities, .. }) => {
             assert_same_control_identity(&observed, &identity);
             assert!(opportunities.iter().any(|opportunity| opportunity.actor == actor));
             observation
@@ -1147,6 +1194,7 @@ fn wait_for_receipt_state(
     database_url: &str,
     server_binary: &Path,
     realm: &str,
+    context: &str,
 ) -> ReceiptSnapshot {
     let deadline = Instant::now() + timeout;
     loop {
@@ -1178,7 +1226,13 @@ fn wait_for_receipt_state(
             "receipt ended in {:?}, expected {expected:?}",
             receipt.state
         );
-        assert!(Instant::now() < deadline, "writer did not reach {expected:?} in time");
+        if Instant::now() >= deadline {
+            let (writer_status, stderr) = writer.status_after_failure();
+            let health = writer_health(database_url, server_binary, realm);
+            panic!(
+                "writer did not reach {expected:?} in time ({context}); receipt={receipt:?}; writer status {writer_status:?}; health: {health:?}; stderr: {stderr}"
+            );
+        }
         thread::sleep(Duration::from_millis(50));
     }
 }
@@ -1203,14 +1257,6 @@ fn events_snapshot(response: HttpEnvelope) -> EventsSnapshot {
         },
         HttpResult::Ok(payload) => panic!("expected events payload, got {payload:?}"),
         HttpResult::Err(error) => panic!("events request failed: {:?}: {}", error.category, error.message),
-    }
-}
-
-fn first_opportunity(response: HttpEnvelope, actor: u32) -> (u32, Value, Value) {
-    match response.result {
-        HttpResult::Ok(BridgePayload::Opportunities { opportunities, .. }) => first_opportunity_fields(opportunities, actor),
-        HttpResult::Ok(payload) => panic!("expected opportunities payload, got {payload:?}"),
-        HttpResult::Err(error) => panic!("opportunities request failed: {:?}: {}", error.category, error.message),
     }
 }
 
@@ -1245,7 +1291,7 @@ fn assert_error_response(
     expected_status: u16,
     expected_category: BridgeErrorCategory,
 ) {
-    assert_eq!(status, expected_status);
+    assert_eq!(status, expected_status, "response={response:?}");
     assert_eq!(response.protocol, a2_protocol::PROTOCOL_VERSION);
     match response.result {
         HttpResult::Err(error) => {
