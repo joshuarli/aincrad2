@@ -174,14 +174,14 @@ world {
         sell-price 0
     }
 
-    item "Fig Syrup Draught" {
+    item "Hall Fig Draught" {
         rarity "common"
         kind "consumable"
         buy-price 83163
         sell-price 27721
     }
 
-    remedy "Fig Syrup Draught" {
+    remedy "Hall Fig Draught" {
         kind "quick-draught"
         heals 2435
     }
@@ -237,5 +237,5 @@ world {
 }
 
 battle {
-    item "fig-syrup-draught" ability="drink-draught" mirrors-item="Fig Syrup Draught"
+    item "hall-fig-draught" ability="drink-draught" mirrors-item="Hall Fig Draught"
 }

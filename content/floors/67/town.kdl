@@ -104,7 +104,7 @@ vendor "bailiffs-hall-armorer" {
 vendor "bailiffs-hall-general" {
     location "Bailiff's Hall"
     smith #false
-    stock "Fig Syrup Draught" price=83163
+    stock "Hall Fig Draught" price=83163
     stock "Wire Snare" price=30
     stock "Hunting Bow" price=140
 }
