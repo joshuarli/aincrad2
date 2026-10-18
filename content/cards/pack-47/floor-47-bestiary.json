@@ -9,8 +9,8 @@
       "floor": 47,
       "zones": [
         "sample-ground",
-        "the-bowers",
-        "the-foot"
+        "stem-foot",
+        "the-bowers"
       ],
       "level": 54,
       "role": "ambusher",
@@ -531,8 +531,8 @@
       "floor": 47,
       "zones": [
         "daisy-meadows",
+        "stem-foot",
         "the-bowers",
-        "the-foot",
         "the-meadow-lip"
       ],
       "level": 54,
@@ -623,7 +623,7 @@
       "zones": [
         "bluefall",
         "copper-hill",
-        "the-foot",
+        "stem-foot",
         "the-meadow-lip"
       ],
       "level": 54,
@@ -714,7 +714,7 @@
       "zones": [
         "copper-hill",
         "sample-ground",
-        "the-foot"
+        "stem-foot"
       ],
       "level": 55,
       "role": "skirmisher",
@@ -885,7 +885,7 @@
       "plural": "Seep Voles",
       "floor": 47,
       "zones": [
-        "the-foot"
+        "stem-foot"
       ],
       "level": 54,
       "role": "skirmisher",
@@ -968,7 +968,7 @@
       "plural": "Stair Crayfish",
       "floor": 47,
       "zones": [
-        "the-foot"
+        "stem-foot"
       ],
       "level": 54,
       "role": "skirmisher",
