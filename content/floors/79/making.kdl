@@ -14,6 +14,7 @@ recipe "flax-gel-pad" {
     ingredient-of "greens" 1
     fuel "fibre" 6
     fuel "hide" 2
+    in-book "Flax and Plume"
 }
 
 recipe "rendered-fat-broth" {
@@ -26,6 +27,7 @@ recipe "rendered-fat-broth" {
     ingredient-of "fish" 2
     ingredient-of "greens" 1
     fuel "bone" 1
+    in-book "Pine Tea and Currant"
 }
 
 recipe "pepper-leaf-steep" {
@@ -38,6 +40,7 @@ recipe "pepper-leaf-steep" {
     ingredient-of "spice" 2
     ingredient-of "greens" 1
     fuel "bone" 1
+    in-book "Pine Tea and Currant"
 }
 
 recipe "pine-tip-tonic" {
@@ -50,6 +53,7 @@ recipe "pine-tip-tonic" {
     ingredient-of "spice" 1
     ingredient-of "fruit" 1
     fuel "bone" 1
+    in-book "Pine Tea and Currant"
 }
 
 recipe "fat-lamp-smoke-pot" {
@@ -61,6 +65,7 @@ recipe "fat-lamp-smoke-pot" {
     minutes 40
     fuel "fibre" 5
     part "pot" 1
+    in-book "Pine Tea and Currant"
 }
 
 recipe "run-flax-throw-net" {
@@ -71,5 +76,123 @@ recipe "run-flax-throw-net" {
     difficulty 420
     minutes 60
     fuel "fibre" 10
+    in-book "Flax and Plume"
+}
+
+recipe "make-crossbar-stop-spear" {
+    craft "carpentry"
+    station "bench"
+    tier "common"
+    makes "Crossbar Stop-Spear" qty=1
+    difficulty 460
+    minutes 110
+    fuel "wood" 649
+    fuel "hide" 107
+    part "haft" 1
+    part "grip" 1
+    in-book "Pine and Frond"
+}
+
+recipe "make-noose-bird-pole" {
+    craft "carpentry"
+    station "bench"
+    tier "common"
+    makes "Noose Bird-Pole" qty=1
+    difficulty 460
+    minutes 110
+    fuel "wood" 649
+    fuel "hide" 107
+    part "haft" 1
+    part "grip" 1
+    in-book "Pine and Frond"
+}
+
+recipe "make-plucking-shed-skinning-knife" {
+    craft "carpentry"
+    station "bench"
+    tier "common"
+    makes "Plucking-Shed Skinning Knife" qty=1
+    difficulty 460
+    minutes 110
+    fuel "bone" 640
+    fuel "fibre" 107
+    part "grip" 1
+    in-book "Pine and Frond"
+}
+
+recipe "make-stalk-pine-hand-axe" {
+    craft "carpentry"
+    station "bench"
+    tier "common"
+    makes "Stalk-Pine Hand-Axe" qty=1
+    difficulty 460
+    minutes 110
+    fuel "wood" 649
+    fuel "hide" 107
+    part "haft" 1
+    part "grip" 1
+    in-book "Pine and Frond"
+}
+
+recipe "make-stalk-pine-club" {
+    craft "carpentry"
+    station "bench"
+    tier "common"
+    makes "Stalk-Pine Club" qty=1
+    difficulty 460
+    minutes 110
+    fuel "wood" 649
+    fuel "hide" 107
+    part "haft" 1
+    part "grip" 1
+    in-book "Pine and Frond"
+}
+
+recipe "make-smoked-shank-sleeves" {
+    craft "tailoring"
+    station "curing-rack"
+    tier "common"
+    makes "Smoked Shank Sleeves" qty=1
+    difficulty 460
+    minutes 110
+    fuel "fibre" 740
+    fuel "hide" 120
+    part "fittings" 1
+    in-book "Flax and Plume"
+}
+
+recipe "make-fat-dressed-shank-gaiters" {
+    craft "tailoring"
+    station "curing-rack"
+    tier "common"
+    makes "Fat-Dressed Shank Gaiters" qty=1
+    difficulty 460
+    minutes 110
+    fuel "fibre" 740
+    fuel "hide" 120
+    part "fittings" 1
+    in-book "Flax and Plume"
+}
+
+pages "Flax and Plume" {
+    teaches "flax-gel-pad"
+    teaches "run-flax-throw-net"
+    teaches "make-smoked-shank-sleeves"
+    teaches "make-fat-dressed-shank-gaiters"
+}
+
+pages "Pine Tea and Currant" {
+    teaches "rendered-fat-broth"
+    teaches "pepper-leaf-steep"
+    teaches "pine-tip-tonic"
+    teaches "fat-lamp-smoke-pot"
+}
+
+pages "Pine and Frond" {
+    teaches "make-crossbar-stop-spear"
+    teaches "make-noose-bird-pole"
+    teaches "make-plucking-shed-skinning-knife"
+    teaches "make-stalk-pine-hand-axe"
+    teaches "make-stalk-pine-club"
 }
 

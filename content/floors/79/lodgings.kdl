@@ -98,7 +98,7 @@ dwelling "Feather Nail Room" {
     drawback "The household whose feathers hang there comes and goes through the room, and the lodger sleeps to their coming and going."
 }
 
-dwelling "Trough Side House" {
+dwelling "Plucking Trough House" {
     location "Ruhtara"
     rung "lease"
     rent-weekly 1900000

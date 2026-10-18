@@ -38,7 +38,9 @@
     }
    ],
    "encounters_per_hour": 2,
-   "chests": [],
+   "chests": [
+    "the-root-colonnade-ringing-rail-box"
+   ],
    "holds": "The way on is the stair whose rail rings: a pebble tapped along it makes a clear note like a struck cask, because that root runs whole from the forest above, while the rails of the other two are rotted hollow and answer dull."
   },
   {
@@ -78,7 +80,9 @@
     }
    ],
    "encounters_per_hour": 2,
-   "chests": [],
+   "chests": [
+    "the-warm-flight-rail-box"
+   ],
    "holds": "The way on is the flight with the lizard on the rail: the true root is warm and the others are cold, and the iguana lies along the warm one."
   },
   {
@@ -118,7 +122,9 @@
     }
    ],
    "encounters_per_hour": 2,
-   "chests": [],
+   "chests": [
+    "the-lamp-stair-green-tread-box"
+   ],
    "holds": "The way on is the flight with the green light on its treads; the false flights are dark, and the way is to look at the treads and not up the chimney."
   },
   {
@@ -605,8 +611,8 @@
   },
   {
    "card": "dwelling",
-   "id": "ruhtara-trough-side-house",
-   "name": "Trough Side House",
+   "id": "ruhtara-plucking-trough-house",
+   "name": "Plucking Trough House",
    "floor": 79,
    "zone": "ruhtara",
    "rung": "lease",

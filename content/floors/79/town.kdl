@@ -8,6 +8,9 @@ floor-life "79" {
     weather "clear" 80
     weather-note "The cloud lies in the canopy all year and the floor under it is a green dusk, white at the rim in the first hour when the sun comes in level beneath the roof and dim as a cellar at noon in the core. The air is cold and wet and carries only low sound: a note too deep to hum goes through the fern for a mile, and every high one dies in the first frond. Rain drips from the tree ferns rather than falls, and the mist that the Fall throws off the rim stands in the Berry Belt until the sun has been up an hour."
     scarce "metal"
+    tempering-key "Old Boomer's Sac"
+    tempering-key "The Lamp Mother's Spool"
+    tempering-key "Gaunt Strider's Claw"
 }
 
 location "Ruhtara" {
@@ -56,6 +59,7 @@ vendor "ruhtara-grocer" {
     smith #false
     stock "Flour" price=114
     stock "Salt" price=228
+    stock "Bird Fat" price=1600
     stock "Bank Currant Cuttings" price=7
     stock "Bank Pepper Seed" price=5
     stock "Crook Fern Crowns" price=6
@@ -83,9 +87,49 @@ vendor "ruhtara-general" {
     stock "Flax Gel Draught" price=147100
     stock "Wire Snare" price=30
     stock "Hunting Bow" price=140
+    stock "Cooked Root Bait" price=3300
+    stock "Midge Grub Bait" price=3200
+    stock "Pine and Frond" price=109000
+    stock "Steel Up the Stair" price=155000
+    stock "Flax and Plume" price=109000
+    stock "The Trough Board" price=93000
+    stock "Pine Tea and Currant" price=109000
+    stock "Run, Pool and Hall" price=61500
 }
 
 vendor "ruhtara-apothecary" {
     location "Ruhtara"
     smith #false
+}
+
+vista "The Cliff Tree at First Light" {
+    location "The Berry Belt"
+    describe "At first light the whole forest falls silent bowl by bowl from the far side, and the one sound left is the Fall. The sun comes in level under the roof and the spray turns gold, and far below the foot of the curtain a white bank lies with a black fur of crowns in it, and past the Lip the cloud lies under the castle's flank like a floor."
+    best-at "dawn"
+}
+
+vista "The Old Ground at Dusk" {
+    location "The Old Ground"
+    describe "At dusk a few bowls begin, and one by one the rest of the ring takes up its own note, each on its own pitch, until the whole of the Old Ground is ringing and the sound is felt in the breastbone before it is heard. The moss between the bowls goes black and the pale beads of the Star Mouths can be seen low on the hill."
+    best-at "dusk"
+}
+
+errand "feathers-for-the-cloak-loft" {
+    title "Feathers for the Cloak Loft"
+    giver "Ruhtara"
+    summary "A cloak is a flax cloak with feathers tied on from the hem up, and the Loft is short of the long quills and the soft down that a row of them is made of. The Loft wants runner down and falcon wing-feathers for a season's cloaks, and pays in the pole that the finished cloaks hung from while they aired."
+    needs "Runner Feather-Down" 10
+    needs "Falcon Wing-Feather" 4
+    reward-key "Loft Cloak Pole"
+    reward-col 77200
+}
+
+errand "skins-for-the-render-house" {
+    title "Skins for the Render House"
+    giver "Ruhtara"
+    summary "The Render House dresses the scaled shank of the runner with fat and smokes it, and the shed wants skins that will take the fat. Its keepers want the crest-skin of the tuatara and the knuckle-leather of the floor bat, and give the book of the pole and the noose in return."
+    needs "Tuatara Crest-Skin" 6
+    needs "Bat Knuckle-Leather" 4
+    reward-book "Pole and Noose"
+    reward-col 81500
 }
