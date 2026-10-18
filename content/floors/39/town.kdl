@@ -9,6 +9,13 @@ floor-life "39" {
     weather "snow" 40
     weather-note "The weather is a matter of the river and the light: at dawn a mist lies along the lawns no higher than a knee, white and level, with the pollards standing out of it like posts out of a flood, and by the middle of the morning it has burned to a clear low sun that lays each tree's shadow ten trees long over the turf; the rain comes in across the lip from the north-west on a gust and wets the park for an hour, and snow, when it falls, falls only in the weeks of the lopping."
     scarce "wood"
+    tempering-key "Old Hart's Brow Tine"
+    tempering-key "Hollin's Cut Pole"
+    tempering-key "Kennel Hound's Collar Iron"
+    tempering-key "Tawny Owl's Quill"
+    tempering-key "Park Stag's Thrashed Rack"
+    tempering-key "Knuckle Oak's Knuckle"
+    tempering-key "Hollow Pollard's Lip Wood"
 }
 
 location "Nolfret" {
@@ -56,7 +63,7 @@ edge "floor-39-ring-road" {
 
 town "Nolfret" {
     tavern "The Bell Table"
-    describe "A table the length of the room, planked in cypress that came up the stair, built against the inside of the south gate tower, with a bench along each side worn to a dip and the day's hind carried in on a board and set at its head every evening; the reeve of the cull stands at the foot to see that the cut goes round the table the way the book has it."
+    describe "A table the length of the room, planked in cypress that came up the stair, built against the inside of the south gate tower, with a bench along each side worn to a dip and the day's hind carried in on a board and set at its head every evening, so that the whole room is served from one dish."
     house-dish "Bell Table Hind"
     house-drink "Acorn Roast"
     kitchen-fee 7
@@ -68,7 +75,7 @@ town "Nolfret" {
 
 town "Wallless" {
     tavern "The Horn"
-    describe "The house of the eldest forester, a low room of pole and clay with a hearth at one end and a row of pegs along the other, where the antler horns hang by length from the shortest to the one that carries across the park, and the first horn of the relay is taken down from the step outside before the lopping."
+    describe "The house of the eldest forester, a low room of pole and clay with a hearth at one end and a row of pegs along the other, where the antler horns hang by length from the shortest to the one that carries across the park, and the first horn of the relay is blown from the step outside."
     house-dish "Wallless Ham"
     house-drink "Sloe Cordial"
     kitchen-fee 7
@@ -89,6 +96,18 @@ vendor "nolfret-grocer" {
     smith #false
     stock "Flour" price=40
     stock "Salt" price=46
+    stock "Leaven" price=10
+    stock "Vinegar" price=14
+    stock "Pannage Lard" price=217
+    stock "Pannage Bacon" price=1877
+    stock "Lawn Sorrel Seed" price=5
+    stock "Ride Garlic Sets" price=4
+    stock "Hoops and Hinges" price=180
+    stock "Straight Seams" price=180
+    stock "The Joiner's Rule" price=220
+    stock "The Common Pot" price=150
+    stock "Small Beer and Better" price=200
+    stock "On Keeping House" price=60
 }
 
 vendor "nolfret-smith" {
@@ -107,6 +126,13 @@ vendor "nolfret-general" {
     stock "Oakgall Draught" price=21214
     stock "Wire Snare" price=30
     stock "Hunting Bow" price=140
+    stock "Stew Offal Bait" price=652
+    stock "The Bell Table Board" price=16970
+    stock "Pollard Pole Work" price=19810
+    stock "Billhook and Spike" price=28280
+    stock "Oak-Bark Tanning" price=19810
+    stock "Acorn and Sloe" price=19795
+    stock "The Park and the Waters" price=11325
 }
 
 vendor "nolfret-apothecary" {
@@ -125,4 +151,58 @@ vendor "wallless-grocer" {
     smith #false
     stock "Flour" price=42
     stock "Salt" price=48
+    stock "Leaven" price=10
+    stock "Vinegar" price=14
+    stock "Pannage Lard" price=217
+    stock "Cured Ham" price=1950
+    stock "Lawn Sorrel Seed" price=5
+    stock "Ride Garlic Sets" price=4
+    stock "Hoops and Hinges" price=180
+    stock "Straight Seams" price=180
+    stock "The Joiner's Rule" price=220
+    stock "The Common Pot" price=150
+    stock "Small Beer and Better" price=200
+    stock "On Keeping House" price=60
+}
+
+vista "The Deer Leap at Dusk" {
+    location "The Verge"
+    describe "At dusk the herds come down the swells in one long file and stand along the sill and the lip with their heads up, looking out, and none goes over. The cloud lies below them, the flank of the castle goes down into its own shadow beyond, and back along the rim to the west the river's fall is a white thread on the cloud; the light goes copper along the lip and the herd turns together on the last of it."
+    best-at "dusk"
+}
+
+vista "The Ring in the Mist" {
+    location "The Ring"
+    describe "At first grey the river lays a mist along the lawns no higher than a knee, white and level, with the five old pollards of the Ring standing out of it like posts out of a flood and their crowns bent in toward the top of the knoll, where the antler racks along the ridge of the lodge catch the first light."
+    best-at "dawn"
+}
+
+errand "marks-for-the-reader" {
+    title "Marks for the Reader"
+    giver "Nolfret"
+    summary "The Reader keeps the tallies of the cull-book in two columns on boards of deer hide, and the hide cracks along the fold where it is turned each dawn. He pays for hinds' hides to patch the boards and for oak bark to cure the patches, and gives the Reader's mark, a tally he cuts himself, to whoever brings enough for a book's worth of mending."
+    needs "Hind Hide" 6
+    needs "Pollard Bark" 4
+    reward-key "Reader's Mark"
+    reward-col 11300
+}
+
+errand "staves-for-the-stint" {
+    title "Staves for the Stint"
+    giver "Wallless"
+    summary "The foresters of Wallless cut one yew in a decade from Deerless by the stint, and the stave is seasoned two years before it is tillered. They want antler tines to cap the horns of the bows and heartwood of the Ring Walks to wedge the grips, and give the book their old stavers wrote for it to whoever brings both."
+    needs "Stag Rack Tine" 3
+    needs "Hollow Heartwood" 2
+    reward-book "The Stinted Stave"
+    reward-col 13500
+}
+
+errand "meal-for-the-mill-bench" {
+    title "Meal for the Mill Bench"
+    giver "Nolfret"
+    summary "The old women of the Mast Mill sack the leached meal in hides that the pigs of the swine walks have rooted through, and they cannot sew a sack that is not tough enough. They pay for pannage hide and for oak withies to bind the sack mouths, and give a sack of the fine meal from the bench's first grinding to the one who brings them."
+    needs "Pannage Hide" 4
+    needs "Oak Withy" 6
+    reward-ingredient "Mast Mill Meal"
+    reward-col 12300
 }

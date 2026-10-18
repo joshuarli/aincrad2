@@ -32,7 +32,9 @@
         }
       ],
       "encounters_per_hour": 2,
-      "chests": [],
+      "chests": [
+        "cull-hall-hook-rail-box"
+      ],
       "holds": "The way on is the third door: tarred fibre from the landings is caught on its latch and goat pellets lie across the sill, where the doors of the two larders have only dust, and both larders end in a wall."
     },
     {
@@ -72,7 +74,9 @@
         }
       ],
       "encounters_per_hour": 2,
-      "chests": [],
+      "chests": [
+        "rack-rooms-tines-down-cache"
+      ],
       "holds": "The way on is the fifth room: the foresters of Wallless hung one rack tines down at the foot of the stair there, the one mark they have ever left in the lodge for whoever comes next."
     },
     {

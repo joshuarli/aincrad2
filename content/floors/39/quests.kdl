@@ -1,0 +1,8 @@
+pack "world"
+
+quest "The Smith's Brow-Tine Pike" {
+    location "Nolfret"
+    needs "Old Hart's Brow Tine"
+    quantity 1
+    reward "Brow-Tine Pike"
+}

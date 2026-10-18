@@ -1,0 +1,180 @@
+pack "world"
+
+trap "sill-tilt" {
+    location "The Verge"
+    kind "pit"
+    difficulty 450
+    describe "The sill past the gap in the pale is bare rock tilted a little outward and worn smooth, and the turf runs right to its edge so that the first slope looks like the rest of the lawn; the sound turf on either side is a finger deep and springs back."
+}
+
+trap "ford-black-sink" {
+    location "Treeless"
+    kind "pit"
+    difficulty 500
+    describe "A hollow in the black ground where the river crossed the lawn in some wetter year, grassed over level with the fords of laid stone, that takes a boot to the knee and holds it. The stones of the true ford are pale, and the hollow is a pace from them."
+}
+
+trap "bracken-lie-hole" {
+    location "Swine Walks"
+    kind "pit"
+    difficulty 500
+    describe "A boar's old bed trodden into the root of a pollard and covered with fresh fern, a pit a leg deep with a stub of dead wood at its foot. The bed of a boar still in the bracken is flat and steams; this one is cold."
+}
+
+trap "collar-ring-snare" {
+    location "Old Kennels"
+    kind "snare"
+    difficulty 550
+    describe "A loop of rusted chain through one of the kennel yard's collar rings, buried under nettle at the height of an ankle, that closes on a boot and holds it to the wall until the ring is worked out of the stone."
+}
+
+trap "hollow-heart-fall" {
+    location "Ring Walks"
+    kind "pit"
+    difficulty 600
+    describe "The floor of a hollow pollard that has not been drummed for years, rotten under a mat of dust and acorn shell, which gives under a shoulder put into the hollow for shelter and lets a body down the dark inside the trunk."
+}
+
+trap "bishop-root-gap" {
+    location "The Ring"
+    kind "pit"
+    difficulty 550
+    describe "A gap between two arching roots of one of the five old trees, under a crust of leaf mould, a hand wide at the top and a leg deep, in the green ring that the browse line leaves under every crown."
+}
+
+trap "hook-rail-snare" {
+    location "Cull Hall"
+    kind "snare"
+    difficulty 650
+    describe "A sinew loop strung across the foot of the third door from one antler tine to another, taut at the height of a shin, that tangles a boot and brings the carcass rail down with a long clatter."
+}
+
+trap "tine-rack-alarm" {
+    location "Rack Rooms"
+    kind "alarm"
+    difficulty 700
+    describe "A rack hung by a cord from a ceiling peg in the doorway of the fourth room, with a hundred tines in tiers, that comes down on whoever pushes the door and rings every other rack in the ring."
+}
+
+trap "loose-tread-gap" {
+    location "Beam Stair"
+    kind "pit"
+    difficulty 750
+    describe "A tread of the middle flight that the carpenters of the lodge never pegged down, over a drop between the beams to the floor of the Cull Hall, with the slit above it showing nothing but the roof's own stone."
+}
+
+hidden-room "birdless" {
+    location "Ring Walks"
+    difficulty 1250
+    describe "A stand of old pollards a little west of the Ring where no woodpecker drums, no rook comes and no owl roosts, every tree in it a hollow tree; the foresters go round it by the width of a swell, and the air in it is dead still."
+    quiet
+}
+
+hidden-room "deerless" {
+    location "Treeless"
+    difficulty 1300
+    describe "A dell in the lee of the north swell where seven old yews stand black and wide over bare red earth, and nothing grazes; the herds learned long ago that a hind that browses the yew is dead in the hour, and nothing comes, so that six can lie dry on the needles under the widest tree."
+    rest
+}
+
+hidden-room "pannage-store-stump" {
+    location "Swine Walks"
+    difficulty 1350
+    describe "A hollow stump in the side of a swell, lined with dry bracken, where a swineherd left the autumn's takings of acorn and a little silver, and did not come back for them before the frost closed the walks."
+    cache col=3980
+}
+
+hidden-room "kennel-loft-roost" {
+    location "Old Kennels"
+    difficulty 1400
+    describe "The loft of the oldest kennel, reached by a ladder with half its rungs gone, strewn with pellets and the bones of mice, where two owls have slept since the hounds were let go."
+    lair "Tawny Owl" count=2
+}
+
+chance-at "The Verge" {
+    happens "wounded-stranger" odds=40
+    happens "cache" odds=25
+}
+
+chance-at "Treeless" {
+    happens "spring" odds=40
+    happens "cache" odds=25
+}
+
+chance-at "Swine Walks" {
+    happens "met-in-the-dark" odds=40
+    happens "wounded-stranger" odds=25
+}
+
+chance-at "Old Kennels" {
+    happens "collapsed-passage" odds=40
+    happens "cache" odds=30
+}
+
+chance-at "Ring Walks" {
+    happens "wounded-stranger" odds=40
+    happens "spring" odds=30
+}
+
+chance-at "The Ring" {
+    happens "met-in-the-dark" odds=50
+    happens "spring" odds=40
+}
+
+chance-at "Cull Hall" {
+    happens "met-in-the-dark" odds=60
+    happens "collapsed-passage" odds=30
+}
+
+chance-at "Rack Rooms" {
+    happens "met-in-the-dark" odds=60
+    happens "wounded-stranger" odds=30
+    happens "collapsed-passage" odds=40
+}
+
+chance-at "Beam Stair" {
+    happens "met-in-the-dark" odds=60
+    happens "cache" odds=30
+    happens "spring" odds=30
+}
+
+chest "the-verge-hurdle-stake-box" {
+    location "The Verge"
+    describe "A box of oak plank bound with hank yarn and pushed into the hurdle stakes stacked behind the gap in the pale, with a hazel withy tied through the hasp, where the foresters leave what they mean the next hand to find."
+    searching-min 700
+    book "The Quill and the Lip"
+    col 9400
+}
+
+chest "old-kennels-collar-nail-cache" {
+    location "Old Kennels"
+    describe "A cache sunk in the wall of the third kennel yard behind a slab, with a rusted collar nailed over the slab to hold it shut, where a kennel-master left a bundle wrapped in a hound's blanket."
+    searching-min 820
+    book "Under the Brow Tine"
+    col 17900
+}
+
+chest "cull-hall-hook-rail-box" {
+    location "Cull Hall"
+    describe "A box of black oak stands on the end of the last rail of the hall behind a carcass-hook, bolted down with an antler peg, with a bone tally cut in the lid for every winter the park has been culled."
+    searching-min 900
+    key "Pegged Cull Tally"
+    col 26400
+}
+
+chest "rack-rooms-tines-down-cache" {
+    location "Rack Rooms"
+    describe "Under the rack hung tines down at the foot of the stair in the fifth room, a stave of seasoned yew is laid along the floor in a sleeve of oiled hide, and nothing else is in the room that has not been hung there."
+    searching-min 1000
+    key "Yew Stinting Stave"
+    col 33800
+}
+
+chest "ring-walks-lime-band-cache" {
+    location "Ring Walks"
+    describe "A cache in the foot of a pollard painted with a band of lime, closed with a board and pegged with a hornbeam peg, in a tree the foresters do not cut at the lopping, with a cap folded in a hide inside."
+    searching-min 1100
+    gear "Tusk-Turn Cap"
+    col 41200
+}
+
