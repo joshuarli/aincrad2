@@ -1,0 +1,23 @@
+[package]
+name = "aincrad-fixtures"
+version = "0.1.0"
+edition = "2024"
+
+[workspace]
+
+[profile.iteration]
+inherits = "release"
+opt-level = 2
+debug = 0
+codegen-units = 16
+lto = false
+incremental = true
+
+[dependencies]
+a2-base = { path = "../../../crates/base" }
+a2-battle = { path = "../../../crates/battle" }
+a2-content = { path = "../../../crates/content" }
+a2-protocol = { path = "../../../crates/protocol" }
+a2-release = { path = "../../../crates/release" }
+a2-runtime = { path = "../../../crates/runtime" }
+a2-sim = { path = "../../../crates/sim" }

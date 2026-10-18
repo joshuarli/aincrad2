@@ -1,0 +1,56 @@
+schema_version = "1.4"
+artifacts = []
+
+[task]
+name = "aincrad/forced-disconnect"
+version = "1.0.0"
+description = "Resume a session after a forced gateway disconnect without duplicating effects"
+keywords = ["aincrad", "gateway", "recovery"]
+[[task.authors]]
+name = "aincrad"
+
+[metadata]
+difficulty = "hard"
+category = "gameplay"
+tags = ["sdk", "durability", "recovery"]
+expert_time_estimate_min = 15.0
+junior_time_estimate_min = 35.0
+
+[metadata.aincrad]
+scenario = "forced-disconnect"
+seed = 6105
+actor = 0
+deadline_minutes = 60
+max_commands = 64
+
+[verifier]
+timeout_sec = 120.0
+collect = []
+
+[verifier.env]
+
+[agent]
+timeout_sec = 900.0
+
+[environment]
+network_mode = "public"
+build_timeout_sec = 600.0
+os = "linux"
+cpus = 2
+memory_mb = 4096
+storage_mb = 10240
+mcp_servers = []
+
+[environment.env]
+AINCRAD_WORLDLAB = "/usr/local/bin/worldlab"
+AINCRAD_RELEASE = "/opt/aincrad/release"
+AINCRAD_CHECKPOINT = "/opt/aincrad/checkpoint.bin"
+AINCRAD_ARCHIVE = "/logs/aincrad/archive"
+AINCRAD_PROFILE = "benchmark-profile"
+AINCRAD_SCENARIO = "${AINCRAD_SCENARIO}"
+AINCRAD_ACTOR = "${AINCRAD_ACTOR}"
+AINCRAD_SEED = "${AINCRAD_SEED}"
+AINCRAD_DEADLINE_MINUTES = "${AINCRAD_DEADLINE_MINUTES}"
+AINCRAD_RELEASE_ID = "${AINCRAD_RELEASE_ID}"
+
+[solution.env]
