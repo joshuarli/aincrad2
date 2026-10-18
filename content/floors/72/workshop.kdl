@@ -129,7 +129,7 @@ world {
         sell-price 0
     }
 
-    item "Hide-Faced Quilted Coat" {
+    item "Ash-Quilted Coat" {
         rarity "common"
         kind "armor"
         armor-slot "torso"
@@ -168,6 +168,740 @@ world {
         buy-price 0
         sell-price 0
     }
+
+    recipe "shape-casuarina-haft" {
+        craft "carpentry"
+        station "bench"
+        tier "uncommon"
+        makes-part "haft" qty=1
+        difficulty 640
+        minutes 50
+        fuel "wood" 189
+        part "fittings" 1
+        in-book "Casuarina and Cord"
+    }
+
+    recipe "fit-black-steel-fittings" {
+        craft "smithing"
+        station "forge"
+        tier "uncommon"
+        makes-part "fittings" qty=1
+        difficulty 640
+        minutes 60
+        fuel "metal" 283
+        in-book "Steel and Slag"
+    }
+
+    recipe "make-casuarina-wall-pole" {
+        craft "carpentry"
+        station "bench"
+        tier "common"
+        makes "Casuarina Wall-Pole" qty=1
+        difficulty 460
+        minutes 110
+        fuel "wood" 649
+        fuel "fibre" 107
+        part "haft" 1
+        part "grip" 1
+        in-book "Casuarina and Cord"
+    }
+
+    recipe "make-glass-flake-knife" {
+        craft "carpentry"
+        station "bench"
+        tier "common"
+        makes "Glass-Flake Knife" qty=1
+        difficulty 460
+        minutes 110
+        fuel "wood" 560
+        fuel "bone" 160
+        part "grip" 1
+        in-book "Casuarina and Cord"
+    }
+
+    recipe "make-wash-bar-sling" {
+        craft "tailoring"
+        station "loom"
+        tier "uncommon"
+        makes "Wash-Bar Sling" qty=1
+        difficulty 640
+        minutes 160
+        fuel "fibre" 614
+        fuel "hide" 214
+        part "fittings" 1
+        in-book "Quilt and Hide"
+    }
+
+    recipe "make-stack-mallet" {
+        craft "smithing"
+        station "forge"
+        tier "uncommon"
+        makes "Stack Mallet" qty=1
+        difficulty 640
+        minutes 160
+        fuel "metal" 760
+        fuel "bone" 214
+        part "grip" 1
+        in-book "Steel and Slag"
+    }
+
+    recipe "make-wall-top-hook" {
+        craft "smithing"
+        station "forge"
+        tier "uncommon"
+        makes "Wall-Top Hook" qty=1
+        difficulty 640
+        minutes 160
+        fuel "metal" 760
+        fuel "bone" 214
+        part "grip" 1
+        in-book "Steel and Slag"
+    }
+
+    recipe "make-ash-quilted-coat" {
+        craft "tailoring"
+        station "curing-rack"
+        tier "common"
+        makes "Ash-Quilted Coat" qty=1
+        difficulty 460
+        minutes 110
+        fuel "hide" 740
+        fuel "fibre" 120
+        part "fittings" 1
+        in-book "Quilt and Hide"
+    }
+
+    recipe "make-quilted-ash-cap" {
+        craft "tailoring"
+        station "loom"
+        tier "common"
+        makes "Quilted Ash-Cap" qty=1
+        difficulty 460
+        minutes 110
+        fuel "hide" 440
+        fuel "fibre" 120
+        in-book "Quilt and Hide"
+    }
+
+    recipe "make-steel-rimmed-cuffs" {
+        craft "tailoring"
+        station "loom"
+        tier "uncommon"
+        makes "Steel-Rimmed Cuffs" qty=1
+        difficulty 640
+        minutes 160
+        fuel "fibre" 700
+        fuel "hide" 260
+        part "fittings" 1
+        in-book "Quilt and Hide"
+    }
+
+    recipe "make-rattan-plait-cap" {
+        craft "tailoring"
+        station "loom"
+        tier "uncommon"
+        makes "Rattan-Plait Cap" qty=1
+        difficulty 640
+        minutes 160
+        fuel "fibre" 700
+        fuel "bone" 260
+        part "fittings" 1
+        in-book "Quilt and Hide"
+    }
+
+    item "Casuarina Trestle Table" {
+        rarity "uncommon"
+        kind "furnishing"
+        buy-price 0
+        sell-price 0
+    }
+
+    furnishing "Casuarina Trestle Table" {
+        kind "table"
+        comfort 2
+    }
+
+    recipe "make-casuarina-trestle-table" {
+        craft "carpentry"
+        station "bench"
+        tier "uncommon"
+        makes "Casuarina Trestle Table" qty=1
+        difficulty 640
+        minutes 160
+        fuel "wood" 823
+        fuel "fibre" 118
+        part "fittings" 1
+        in-book "Casuarina and Cord"
+    }
+
+    item "Sleeping-Steps Lamp Stand" {
+        rarity "uncommon"
+        kind "furnishing"
+        buy-price 0
+        sell-price 0
+    }
+
+    furnishing "Sleeping-Steps Lamp Stand" {
+        kind "lamp"
+        comfort 1
+    }
+
+    recipe "make-sleeping-steps-lamp-stand" {
+        craft "smithing"
+        station "forge"
+        tier "uncommon"
+        makes "Sleeping-Steps Lamp Stand" qty=1
+        difficulty 640
+        minutes 160
+        fuel "metal" 823
+        fuel "bone" 118
+        part "fittings" 1
+        in-book "Steel and Slag"
+    }
+
+    item "Race Line Rod" {
+        rarity "uncommon"
+        kind "tool"
+        buy-price 0
+        sell-price 0
+    }
+
+    tool "Race Line Rod" {
+        kind "rod"
+        grade-shift 0
+    }
+
+    recipe "make-race-line-rod" {
+        craft "carpentry"
+        station "bench"
+        tier "uncommon"
+        makes "Race Line Rod" qty=1
+        difficulty 640
+        minutes 160
+        fuel "wood" 614
+        fuel "fibre" 142
+        part "fittings" 1
+        in-book "Casuarina and Cord"
+    }
+
+    key "Offering Macaque's Tail-Tuft" {
+        from how="drop" id="Offering Macaque"
+        harvest part="tail" state="broken"
+        chance 300
+    }
+
+    key "Sand Viper's Fang" {
+        from how="drop" id="Sand Viper"
+        harvest part="head" state="broken"
+        chance 300
+    }
+
+    key "Ash Boar's Plate" {
+        from how="drop" id="Ash Boar"
+        harvest part="body" state="broken"
+        chance 300
+    }
+
+    key "Terrace Spearman's Spear-Head" {
+        from how="drop" id="Terrace Spearman"
+        harvest part="right-hand" state="broken"
+        chance 300
+    }
+
+    key "Vent Skink's Tail" {
+        from how="drop" id="Vent Skink"
+        harvest part="tail" state="broken"
+        chance 300
+    }
+
+    key "Bloom Hammerer's Hammer-Head" {
+        from how="drop" id="Bloom Hammerer"
+        harvest part="right-hand" state="broken"
+        chance 300
+    }
+
+    key "Pit Crab's Claw" {
+        from how="drop" id="Pit Crab"
+        harvest part="forelegs" state="broken"
+        chance 300
+    }
+
+    key "Pit Monitor's Tooth" {
+        from how="drop" id="Pit Monitor"
+        harvest part="head" state="broken"
+        chance 300
+    }
+
+    key "Cinder Tusker's Tusk" {
+        from how="boss-part" id="Cinder Tusker"
+        harvest part="left-tusk" state="broken"
+        chance 1000
+    }
+
+    key "Bloom Master's Tongs" {
+        from how="boss-part" id="The Bloom Master"
+        harvest part="left-hand" state="broken"
+        chance 1000
+    }
+
+    item "The Pool Mahseer's Mirror Scale" {
+        rarity "epic"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "The Pool Mahseer's Mirror Scale" {
+        from how="fish" id="The Warm Pool"
+        chance 1000
+    }
+
+    item "The Spout Catfish's Whisker" {
+        rarity "epic"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "The Spout Catfish's Whisker" {
+        from how="fish" id="The Wash"
+        chance 1000
+    }
+
+    item "Eighth Bay Lintel Chip" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Eighth Bay Lintel Chip" {
+        from how="chest" id="the-quench-hall-eighth-bay-box"
+        chance 1000
+    }
+
+    item "Claw-Scored Ramp Board" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Claw-Scored Ramp Board" {
+        from how="chest" id="the-charging-gallery-ramp-box"
+        chance 1000
+    }
+
+    item "Glazed Slag Cake" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Glazed Slag Cake" {
+        from how="chest" id="the-tapping-gallery-glazed-box"
+        chance 1000
+    }
+
+    item "Keeper's Turning Pole" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Keeper's Turning Pole" {
+        from how="quest" id="poles-for-the-sleeping-steps"
+        chance 1000
+    }
+
+    item "Fang-Hooked Dirk" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "knife"
+        attack 110
+        per-plus 4
+        max-plus 26
+        durability 360
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-fang-hooked-dirk" {
+        craft "smithing"
+        station "forge"
+        tier "rare"
+        makes "Fang-Hooked Dirk" qty=1
+        difficulty 840
+        minutes 270
+        fuel "metal" 919
+        fuel "bone" 215
+        part "grip" 1
+        key "Sand Viper's Fang" 1
+        in-book "Tong and Tusk"
+    }
+
+    item "Wall-Hook Spear" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "spear"
+        attack 110
+        per-plus 4
+        max-plus 26
+        durability 360
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-wall-hook-spear" {
+        craft "smithing"
+        station "forge"
+        tier "rare"
+        makes "Wall-Hook Spear" qty=1
+        difficulty 840
+        minutes 270
+        fuel "metal" 919
+        fuel "bone" 215
+        part "grip" 1
+        key "Terrace Spearman's Spear-Head" 1
+        in-book "Tong and Tusk"
+    }
+
+    item "Journeyman's Bloom Maul" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "hammer"
+        attack 110
+        per-plus 4
+        max-plus 26
+        durability 360
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-journeymans-bloom-maul" {
+        craft "smithing"
+        station "forge"
+        tier "rare"
+        makes "Journeyman's Bloom Maul" qty=1
+        difficulty 840
+        minutes 270
+        fuel "metal" 919
+        fuel "bone" 215
+        part "grip" 1
+        key "Bloom Hammerer's Hammer-Head" 1
+        in-book "Tong and Tusk"
+    }
+
+    item "Pit-Claw Billhook" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "billhook"
+        attack 110
+        per-plus 4
+        max-plus 26
+        durability 360
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-pit-claw-billhook" {
+        craft "smithing"
+        station "forge"
+        tier "rare"
+        makes "Pit-Claw Billhook" qty=1
+        difficulty 840
+        minutes 270
+        fuel "metal" 919
+        fuel "bone" 215
+        part "grip" 1
+        key "Pit Crab's Claw" 1
+        in-book "Tong and Tusk"
+    }
+
+    item "Tusk-Headed Pick" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "war-pick"
+        attack 110
+        per-plus 4
+        max-plus 26
+        durability 366
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-tusk-headed-pick" {
+        craft "smithing"
+        station "forge"
+        tier "rare"
+        makes "Tusk-Headed Pick" qty=1
+        difficulty 840
+        minutes 270
+        fuel "metal" 919
+        fuel "bone" 215
+        part "grip" 1
+        key "Cinder Tusker's Tusk" 1
+        in-book "Tong and Tusk"
+    }
+
+    item "Troop-Tuft Sling" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "sling"
+        attack 110
+        per-plus 4
+        max-plus 26
+        durability 360
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-troop-tuft-sling" {
+        craft "tailoring"
+        station "loom"
+        tier "rare"
+        makes "Troop-Tuft Sling" qty=1
+        difficulty 840
+        minutes 270
+        fuel "fibre" 919
+        fuel "hide" 215
+        part "fittings" 1
+        key "Offering Macaque's Tail-Tuft" 1
+        in-book "Hide and Plate"
+    }
+
+    item "Whisker-Strung Bow" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "bow"
+        attack 110
+        per-plus 4
+        max-plus 26
+        durability 360
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-whisker-strung-bow" {
+        craft "carpentry"
+        station "bench"
+        tier "rare"
+        makes "Whisker-Strung Bow" qty=1
+        difficulty 840
+        minutes 270
+        fuel "wood" 992
+        fuel "fibre" 142
+        part "fittings" 1
+        key "The Spout Catfish's Whisker" 1
+        in-book "Line and Whisker"
+    }
+
+    item "Keeper's Turning Staff" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "staff"
+        attack 110
+        per-plus 4
+        max-plus 26
+        durability 372
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-keepers-turning-staff" {
+        craft "carpentry"
+        station "bench"
+        tier "rare"
+        makes "Keeper's Turning Staff" qty=1
+        difficulty 840
+        minutes 270
+        fuel "wood" 992
+        fuel "fibre" 142
+        part "fittings" 1
+        key "Keeper's Turning Pole" 1
+        in-book "Line and Whisker"
+    }
+
+    item "Master's Tong Halberd" {
+        rarity "epic"
+        kind "weapon"
+        weapon-type "halberd"
+        attack 118
+        per-plus 4
+        max-plus 28
+        durability 380
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-masters-tong-halberd" {
+        craft "smithing"
+        station "forge"
+        tier "epic"
+        makes "Master's Tong Halberd" qty=1
+        difficulty 950
+        minutes 480
+        fuel "metal" 1296
+        fuel "bone" 215
+        part "grip" 1
+        key "Bloom Master's Tongs" 1
+        key "Glazed Slag Cake" 1
+        in-book "The Bloom Draw"
+    }
+
+    item "Boar-Plate Brigandine" {
+        rarity "rare"
+        kind "armor"
+        armor-slot "torso"
+        defense 34
+        durability 440
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-boar-plate-brigandine" {
+        craft "tailoring"
+        station "curing-rack"
+        tier "rare"
+        makes "Boar-Plate Brigandine" qty=1
+        difficulty 840
+        minutes 270
+        fuel "hide" 1411
+        fuel "fibre" 353
+        part "fittings" 1
+        key "Ash Boar's Plate" 1
+        in-book "Hide and Plate"
+    }
+
+    item "Skink-Tail Leg Wraps" {
+        rarity "rare"
+        kind "armor"
+        armor-slot "legs"
+        defense 30
+        durability 420
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-skink-tail-leg-wraps" {
+        craft "tailoring"
+        station "loom"
+        tier "rare"
+        makes "Skink-Tail Leg Wraps" qty=1
+        difficulty 840
+        minutes 270
+        fuel "hide" 1200
+        fuel "fibre" 300
+        part "fittings" 1
+        key "Vent Skink's Tail" 1
+        in-book "Hide and Plate"
+    }
+
+    item "Mirror-Scale Jerkin" {
+        rarity "rare"
+        kind "armor"
+        armor-slot "torso"
+        defense 34
+        durability 440
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-mirror-scale-jerkin" {
+        craft "tailoring"
+        station "curing-rack"
+        tier "rare"
+        makes "Mirror-Scale Jerkin" qty=1
+        difficulty 840
+        minutes 270
+        fuel "hide" 1411
+        fuel "fibre" 353
+        part "fittings" 1
+        key "The Pool Mahseer's Mirror Scale" 1
+        in-book "Hide and Plate"
+    }
+
+    item "Lintel-Chip Shelf" {
+        rarity "rare"
+        kind "furnishing"
+        buy-price 0
+        sell-price 0
+    }
+
+    furnishing "Lintel-Chip Shelf" {
+        kind "shelf"
+        comfort 2
+    }
+
+    recipe "make-lintel-chip-shelf" {
+        craft "carpentry"
+        station "bench"
+        tier "rare"
+        makes "Lintel-Chip Shelf" qty=1
+        difficulty 840
+        minutes 270
+        fuel "wood" 972
+        fuel "fibre" 162
+        part "fittings" 1
+        key "Eighth Bay Lintel Chip" 1
+        in-book "Line and Whisker"
+    }
+
+    item "Ramp-Board Table" {
+        rarity "rare"
+        kind "furnishing"
+        buy-price 0
+        sell-price 0
+    }
+
+    furnishing "Ramp-Board Table" {
+        kind "table"
+        comfort 3
+    }
+
+    recipe "make-ramp-board-table" {
+        craft "carpentry"
+        station "bench"
+        tier "rare"
+        makes "Ramp-Board Table" qty=1
+        difficulty 840
+        minutes 270
+        fuel "wood" 972
+        fuel "fibre" 162
+        part "fittings" 1
+        key "Claw-Scored Ramp Board" 1
+        in-book "Line and Whisker"
+    }
+
+    item "Tooth-Barbed Line Rod" {
+        rarity "rare"
+        kind "tool"
+        buy-price 0
+        sell-price 0
+    }
+
+    tool "Tooth-Barbed Line Rod" {
+        kind "rod"
+        grade-shift 2
+        opens "The Pool Mahseer"
+        opens "The Spout Catfish"
+    }
+
+    recipe "make-tooth-barbed-line-rod" {
+        craft "carpentry"
+        station "bench"
+        tier "rare"
+        makes "Tooth-Barbed Line Rod" qty=1
+        difficulty 840
+        minutes 270
+        fuel "wood" 992
+        fuel "fibre" 142
+        part "fittings" 1
+        key "Pit Monitor's Tooth" 1
+        in-book "Line and Whisker"
+    }
 }
 
 battle {
@@ -191,7 +925,7 @@ battle {
         weapon family="billhook" power=33 channel="slash" penetration=150 reach=0 hands=1 block=4
         modifier stat="accuracy" kind="flat" amount=1
     }
-    equipment "hide-faced-quilted-coat" slot="torso" integrity=420 encumbrance=6 mirrors-item="Hide-Faced Quilted Coat" {
+    equipment "ash-quilted-coat" slot="torso" integrity=420 encumbrance=6 mirrors-item="Ash-Quilted Coat" {
         armor layer=1 {
             covers "torso" 640
             covers "arm" 300
@@ -225,6 +959,71 @@ battle {
             protection "fire" 1
         }
     }
+
+    equipment "fang-hooked-dirk" slot="main-hand" integrity=360 encumbrance=2 tags="able-to-parry" mirrors-item="Fang-Hooked Dirk" {
+        weapon family="knife" power=34 channel="pierce" penetration=230 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=4
+    }
+    equipment "wall-hook-spear" slot="main-hand" integrity=360 encumbrance=5 tags="able-to-parry" mirrors-item="Wall-Hook Spear" {
+        weapon family="spear" power=34 channel="pierce" penetration=220 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=2
+    }
+    equipment "journeymans-bloom-maul" slot="main-hand" integrity=360 encumbrance=6 tags="able-to-parry" mirrors-item="Journeyman's Bloom Maul" {
+        weapon family="hammer" power=34 channel="blunt" penetration=180 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=1
+    }
+    equipment "pit-claw-billhook" slot="main-hand" integrity=360 encumbrance=5 tags="able-to-parry" mirrors-item="Pit-Claw Billhook" {
+        weapon family="billhook" power=34 channel="slash" penetration=200 reach=0 hands=1 block=4
+        modifier stat="accuracy" kind="flat" amount=2
+    }
+    equipment "tusk-headed-pick" slot="main-hand" integrity=366 encumbrance=6 tags="able-to-parry" mirrors-item="Tusk-Headed Pick" {
+        weapon family="war-pick" power=34 channel="pierce" penetration=280 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=1
+    }
+    equipment "troop-tuft-sling" slot="main-hand" integrity=360 encumbrance=2 tags="able-to-parry" mirrors-item="Troop-Tuft Sling" {
+        weapon family="sling" power=34 channel="blunt" penetration=150 reach=1 hands=1 block=5
+        modifier stat="accuracy" kind="flat" amount=4
+    }
+    equipment "whisker-strung-bow" slot="main-hand" integrity=360 encumbrance=6 tags="able-to-parry" mirrors-item="Whisker-Strung Bow" {
+        weapon family="bow" power=34 channel="pierce" penetration=260 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=2
+    }
+    equipment "keepers-turning-staff" slot="main-hand" integrity=372 encumbrance=7 tags="able-to-parry" mirrors-item="Keeper's Turning Staff" {
+        weapon family="staff" power=34 channel="blunt" penetration=100 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=3
+    }
+    equipment "masters-tong-halberd" slot="main-hand" integrity=380 encumbrance=8 tags="able-to-parry" mirrors-item="Master's Tong Halberd" {
+        weapon family="halberd" power=37 channel="slash" penetration=190 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=2
+    }
+    equipment "boar-plate-brigandine" slot="torso" integrity=440 encumbrance=8 mirrors-item="Boar-Plate Brigandine" {
+        armor layer=2 {
+            covers "torso" 840
+            protection "slash" 10
+            protection "pierce" 9
+            protection "blunt" 8
+            protection "fire" 2
+        }
+    }
+    equipment "skink-tail-leg-wraps" slot="legs" integrity=420 encumbrance=6 mirrors-item="Skink-Tail Leg Wraps" {
+        armor layer=2 {
+            covers "leg" 840
+            protection "slash" 8
+            protection "pierce" 8
+            protection "blunt" 9
+            protection "fire" 1
+        }
+    }
+    equipment "mirror-scale-jerkin" slot="torso" integrity=440 encumbrance=8 mirrors-item="Mirror-Scale Jerkin" {
+        armor layer=1 {
+            covers "torso" 574
+            covers "arm" 328
+            protection "slash" 9
+            protection "pierce" 8
+            protection "blunt" 10
+            protection "fire" 1
+        }
+    }
 }
 
 text {
@@ -233,8 +1032,20 @@ text {
     term "equipment" "wash-bar-sling" "Wash-Bar Sling"
     term "equipment" "stack-mallet" "Stack Mallet"
     term "equipment" "wall-top-hook" "Wall-Top Hook"
-    term "equipment" "hide-faced-quilted-coat" "Hide-Faced Quilted Coat"
+    term "equipment" "ash-quilted-coat" "Ash-Quilted Coat"
     term "equipment" "quilted-ash-cap" "Quilted Ash-Cap"
     term "equipment" "steel-rimmed-cuffs" "Steel-Rimmed Cuffs"
     term "equipment" "rattan-plait-cap" "Rattan-Plait Cap"
+    term "equipment" "fang-hooked-dirk" "Fang-Hooked Dirk"
+    term "equipment" "wall-hook-spear" "Wall-Hook Spear"
+    term "equipment" "journeymans-bloom-maul" "Journeyman's Bloom Maul"
+    term "equipment" "pit-claw-billhook" "Pit-Claw Billhook"
+    term "equipment" "tusk-headed-pick" "Tusk-Headed Pick"
+    term "equipment" "troop-tuft-sling" "Troop-Tuft Sling"
+    term "equipment" "whisker-strung-bow" "Whisker-Strung Bow"
+    term "equipment" "keepers-turning-staff" "Keeper's Turning Staff"
+    term "equipment" "masters-tong-halberd" "Master's Tong Halberd"
+    term "equipment" "boar-plate-brigandine" "Boar-Plate Brigandine"
+    term "equipment" "skink-tail-leg-wraps" "Skink-Tail Leg Wraps"
+    term "equipment" "mirror-scale-jerkin" "Mirror-Scale Jerkin"
 }
