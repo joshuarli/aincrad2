@@ -338,7 +338,7 @@ with open(output_path, 'wb') as output:
             return False
         return True
     try:
-        while not eof:
+        while not eof or exit_status() is None:
             observed_exit = exit_status()
             if observed_exit is not None and not shutdown_started:
                 exit_code = observed_exit

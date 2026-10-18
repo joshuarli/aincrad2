@@ -150,6 +150,33 @@ class OpenCodeProcessTests(unittest.TestCase):
             self.assertEqual(result.returncode, 74)
             self.assertLessEqual(output.stat().st_size, 1048577)
 
+    def test_closed_output_does_not_hide_a_live_cli_from_the_timeout(self):
+        with tempfile.TemporaryDirectory(dir=os.environ["TMPDIR"]) as temporary:
+            root = Path(temporary)
+            binary = root / "opencode2"
+            binary.write_text("#!/bin/sh\nexec 1>&-\nexec 2>&-\nsleep 30\n")
+            binary.chmod(0o755)
+            environment = {**os.environ, "PATH": f"{root}:{os.environ['PATH']}"}
+            command = run_command(
+                "opencode/beam-free",
+                "close output and hang",
+                str(root / "logs" / "opencode.txt"),
+                timeout_seconds=0.2,
+                kill_after_seconds=1,
+                state_root=str(root / "state"),
+            )
+
+            result = subprocess.run(
+                ["bash", "-o", "pipefail", "-c", command],
+                env=environment,
+                capture_output=True,
+                text=False,
+                check=False,
+                timeout=5,
+            )
+
+            self.assertEqual(result.returncode, 124)
+
     def test_timeout_terminates_the_cli_process_group(self):
         with tempfile.TemporaryDirectory(dir=os.environ["TMPDIR"]) as temporary:
             root = Path(temporary)
