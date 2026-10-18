@@ -1,0 +1,88 @@
+// Imported from content cards.
+// Egg Moth. The female of the wild strain, too heavy with eggs to fly, who sits on a leaf's underside and does not leave it. Pickers mark her leaf with a rag and go round, because the cards that seed the town's trays come off leaves like it.
+
+world {
+    monster "Egg Moth" {
+        level 52
+        col-min 97300
+        col-max 100600
+        drop "Egg Moth Down" chance=580 quantity=1
+    }
+}
+
+battle {
+    cue "egg-moth-wings-lifting-off-the-eggs"
+    cue "egg-moth-scales-shaking-loose"
+
+    // She shakes her wings over the eggs and the scale comes off them in a cloud that fills the arm's length about the leaf.
+    ability "egg-moth-scale-burst" tags="melee area blunt natural" {
+        intent "damage" "area"
+        phases startup=18 resolve=3 recovery=30
+        cost stamina=12
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=1300 channel="blunt" {
+            on-hit {
+                effect "apply-status" "dust-choked" ticks=96
+            }
+        }
+        telegraph at=0 cue="egg-moth-wings-lifting-off-the-eggs" specificity=2
+        telegraph at=9 cue="egg-moth-scales-shaking-loose" specificity=3
+        interrupt by="stagger"
+        cooldown 280
+    }
+
+    // A broad beat of one wing across whoever has come within arm's length, not to drive him off but to clear the leaf.
+    ability "egg-moth-wing-buffet" tags="melee skill blunt natural" {
+        intent "damage" "single"
+        phases startup=12 resolve=2 recovery=26
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=1500 channel="blunt" {
+            on-hit {
+                effect "apply-status" "off-balance" ticks=24
+            }
+        }
+        telegraph at=0 cue="egg-moth-wings-lifting-off-the-eggs" specificity=1
+        interrupt by="stagger"
+    }
+
+    equipment "egg-moth-wings" slot="jaws" natural=#true {
+        weapon family="moth-wing-dust" power=4 channel="blunt" penetration=30 hands=0
+        modifier stat="accuracy" kind="flat" amount=-48
+        grants "egg-moth-scale-burst"
+        grants "egg-moth-wing-buffet"
+    }
+
+    equipment "egg-moth-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 3
+            protection "pierce" 2
+            protection "blunt" 3
+        }
+    }
+
+    // A leaf with a rag on its stem has her under it. She lifts her wings off the eggs before every blow, and the blows reach only an arm's length, so a party that gives the leaf a wide berth is not touched. The scale she shakes loose chokes, and it is worse for two or three fighters together than for one.
+    species "egg-moth" body="insect" doctrine="warden" bulk=600 tags="insect guardian" mirrors-monster="Egg Moth" {
+        attribute "might" 10
+        attribute "agility" 5
+        attribute "endurance" 16
+        attribute "perception" 14
+        attribute "experience" 20
+        attribute "will" 14
+        gauges "blood" "stamina" "shock" "poise"
+        natural "egg-moth-wings"
+        natural "egg-moth-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "egg-moth-wings-lifting-off-the-eggs" "the wings lifting off the clutch of eggs"
+    term "cue" "egg-moth-scales-shaking-loose" "a pale haze of scale shaking loose from the wings"
+    term "ability" "egg-moth-scale-burst" "scale burst"
+    term "ability" "egg-moth-wing-buffet" "wing buffet"
+    term "equipment" "egg-moth-wings" "wings"
+    term "species" "egg-moth" "egg moth" plural="egg moths"
+}

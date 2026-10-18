@@ -1,0 +1,93 @@
+// Imported from content cards.
+// Week Moth. The male of the wild strain in the one week it has: creamy white, with a dark comma on each wing and no mouth to eat with. It beats at whatever is near with everything it has, and the dust it sheds is a cousin of the mist moth's and of the leaf moth's of floor 19.
+
+world {
+    monster "Week Moth" {
+        level 53
+        col-min 98200
+        col-max 102600
+        drop "Week Moth Scale" chance=600 quantity=1
+        drop "Week Moth Wing" chance=220 quantity=1
+    }
+}
+
+battle {
+    cue "week-moth-wings-opening-wide"
+    cue "week-moth-dark-commas-showing"
+    cue "week-moth-body-rising-off-the-leaf"
+
+    // The moth throws every beat it has at one fighter in a rush, wings and legs and the dust shaken off them.
+    ability "week-moth-all-it-has" tags="melee heavy blunt natural" {
+        intent "damage" "single"
+        phases startup=26 resolve=3 recovery=40
+        cost stamina=20
+        selector "enemy"
+        effect "damage" scale=2800 accuracy=2 channel="blunt" {
+            on-hit {
+                effect "apply-status" "dust-choked" ticks=84
+            }
+        }
+        telegraph at=0 cue="week-moth-wings-opening-wide" specificity=2
+        telegraph at=13 cue="week-moth-dark-commas-showing" specificity=3
+        interrupt by="stagger"
+        cooldown 240
+    }
+
+    // A shorter flurry than the first, from a moth already spending itself, with the scale coming off the wings in a cloud.
+    ability "week-moth-wing-flurry" tags="melee heavy blunt natural" {
+        intent "damage" "single"
+        phases startup=22 resolve=3 recovery=36
+        cost stamina=16
+        selector "enemy"
+        effect "damage" scale=2500 accuracy=3 channel="blunt" {
+            on-hit {
+                effect "apply-status" "dust-choked" ticks=40
+            }
+        }
+        telegraph at=0 cue="week-moth-wings-opening-wide" specificity=1
+        telegraph at=10 cue="week-moth-body-rising-off-the-leaf" specificity=2
+        interrupt by="stagger"
+        cooldown 200
+    }
+
+    equipment "week-moth-wings" slot="jaws" natural=#true {
+        weapon family="wing-buffet" power=4 channel="blunt" penetration=40 hands=0
+        modifier stat="accuracy" kind="flat" amount=-47
+        grants "week-moth-all-it-has"
+        grants "week-moth-wing-flurry"
+    }
+
+    equipment "week-moth-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 1
+            protection "pierce" 1
+            protection "blunt" 2
+        }
+    }
+
+    // The wings open wide and the dark commas show before the rush, and the rush is dust as much as blow: a veteran of the mist moth or the leaf moth shuts his eyes. It spends itself on the first beats and the beats after are lighter, so the first is the one to give ground to.
+    species "week-moth" body="insect" doctrine="mob" bulk=150 tags="insect skirmisher" mirrors-monster="Week Moth" {
+        attribute "might" 13
+        attribute "agility" 16
+        attribute "endurance" 6
+        attribute "perception" 10
+        attribute "experience" 20
+        attribute "will" 8
+        gauges "blood" "stamina" "shock" "poise"
+        natural "week-moth-wings"
+        natural "week-moth-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "week-moth-wings-opening-wide" "the cream wings opening wide"
+    term "cue" "week-moth-dark-commas-showing" "the dark comma on each wing turned square to the fighter"
+    term "cue" "week-moth-body-rising-off-the-leaf" "the body rising off the leaf on a hum"
+    term "ability" "week-moth-all-it-has" "everything it has"
+    term "ability" "week-moth-wing-flurry" "wing flurry"
+    term "equipment" "week-moth-wings" "wings"
+    term "species" "week-moth" "week moth" plural="week moths"
+}
