@@ -37,7 +37,7 @@ location "Verger's Row" {
 }
 
 edge "floor-65-stair" {
-    from "The Roof Garden"
+    from "Roof Garden"
     to "Porter's Lodge"
     minutes 10
     hidden #false
