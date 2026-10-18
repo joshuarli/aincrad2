@@ -1,0 +1,22 @@
+pack "world"
+
+game "Cobble Hare" {
+    location "The Cobbles"
+    meat "Field Hare"
+    stock 12
+    regrow 3
+    wariness 150
+    hide 1
+}
+
+game "Ledge Partridge" {
+    location "The Cobbles"
+    meat "Game Bird"
+    stock 9
+    regrow 2
+    wariness 220
+    season "autumn"
+    season "winter"
+    from-hour 4
+    to-hour 9
+}

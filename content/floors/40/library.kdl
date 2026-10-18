@@ -1,0 +1,177 @@
+pack "world"
+
+item "Crack Pine Work" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 20800
+    sell-price 5200
+}
+book "Crack Pine Work" {
+    craft "carpentry"
+    teaches "shape-crack-pine-haft"
+    teaches "make-crack-pine-pole"
+    teaches "make-bone-splicing-spike"
+    teaches "make-pole-floor-table"
+    teaches "make-plumb-reel-rod"
+    min-proficiency 0
+    from how="shop" id="jaileum-general"
+    price 20800
+}
+
+item "Pin and Hook" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 29700
+    sell-price 7425
+}
+book "Pin and Hook" {
+    craft "smithing"
+    teaches "fit-gantry-fittings"
+    teaches "make-stone-peg-maul"
+    teaches "make-gantry-pole-hook"
+    teaches "make-foxfire-hook-lamp"
+    min-proficiency 0
+    from how="shop" id="jaileum-general"
+    price 29700
+}
+
+item "Tarred Hide and Cord" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 20800
+    sell-price 5200
+}
+book "Tarred Hide and Cord" {
+    craft "tailoring"
+    teaches "make-tarred-hide-jerkin"
+    teaches "make-goat-hide-hood"
+    teaches "make-tarred-cord-mitts"
+    teaches "make-coil-plated-hood"
+    teaches "make-braided-cord-sling"
+    min-proficiency 0
+    from how="shop" id="jaileum-general"
+    price 20800
+}
+
+item "The Note House Board" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 17800
+    sell-price 4450
+}
+book "The Note House Board" {
+    craft "cooking"
+    teaches "cheese-on-the-hot-stone"
+    teaches "wind-dried-grayling"
+    teaches "curd-and-fig"
+    teaches "bullhead-in-whey"
+    teaches "dace-and-sucker-in-tallow"
+    teaches "burbot-with-curd"
+    teaches "hare-with-savory"
+    teaches "partridge-with-caper"
+    teaches "kid-in-whey"
+    teaches "pine-nut-and-haw-cake"
+    teaches "plumb-water-pot"
+    teaches "the-long-hoist-table"
+    min-proficiency 0
+    from how="shop" id="jaileum-general"
+    price 17800
+}
+
+item "Whey and Cloud" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 20800
+    sell-price 5200
+}
+book "Whey and Cloud" {
+    craft "mixing"
+    teaches "skin-whey"
+    teaches "cloud-water"
+    teaches "make-fin-ray-salve"
+    min-proficiency 0
+    from how="shop" id="jaileum-general"
+    price 20800
+}
+
+item "The Three Waters" {
+    rarity "common"
+    kind "book"
+    buy-price 11900
+    sell-price 2975
+}
+book "The Three Waters" {
+    fact "The Drumhead is in The Drumhead and begins a fresh day with one hundred and ten catches."
+    fact "Drumhead dace rise in the first hour, and drumhead sucker lies on the stones below them."
+    fact "Plumb Water is in Stairless and begins a fresh day with ninety catches."
+    fact "Plumb grayling hold in the quick water, and plumb bullhead is taken only by an angler who knows the water."
+    fact "The Bucket Trout takes fig mash bait in a fog between hours 5 and 10."
+    fact "The Underrun is in Hoist Landing and begins a fresh day with seventy catches."
+    fact "Underrun burbot takes any bait, and The White Burbot takes cave grub bait under an overcast sky between hours 8 and 16."
+    fact "Neither The Bucket Trout nor The White Burbot can be held on any rod but the Unrung Rod."
+    fact "Cobble hare lies out on The Cobbles all year, and ledge partridge keeps to the same lip in autumn and winter."
+    fact "Ledge partridge is taken only between hours 4 and 9."
+    min-proficiency 0
+    from how="shop" id="jaileum-general"
+    price 11900
+}
+
+item "Under the Talon" {
+    rarity "rare"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+book "Under the Talon" {
+    craft "smithing"
+    teaches "make-talon-edged-cut-axe"
+    teaches "make-boss-backed-peg-hammer"
+    min-proficiency 760
+    from how="chest" id="the-rope-gaps-black-yarn-cache"
+    copies 2
+}
+
+item "Hair and Quill" {
+    rarity "rare"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+book "Hair and Quill" {
+    craft "tailoring"
+    teaches "make-sheath-shod-gaiters"
+    teaches "make-pinion-mantle"
+    teaches "make-spinneret-cord-sling"
+    min-proficiency 760
+    from how="chest" id="goat-ledges-peg-box"
+    copies 1
+}
+
+item "The Unrung Rod" {
+    rarity "rare"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+book "The Unrung Rod" {
+    craft "carpentry"
+    teaches "make-unrung-rod"
+    teaches "make-cord-tally-board"
+    teaches "make-strand-frame"
+    min-proficiency 760
+    from how="quest" id="quills-for-the-tar-brushes"
+}
+
+item "The Second Knock" {
+    rarity "epic"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+book "The Second Knock" {
+    craft "smithing"
+    teaches "make-second-knock-maul"
+    min-proficiency 890
+    from how="find" id="Footless Hall"
+    copies 1
+}

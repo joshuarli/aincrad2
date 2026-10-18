@@ -1002,3 +1002,29 @@ Fell Char	fish	30	safe-raw				Safe raw; no species-specific raw hazard beyond th
 The Sail Fin	fish	30	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
 The Blind Char	fish	30	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
 Winter Burbot	fish	30	dangerous-unless-prepared	violent-sickness	400	dress	Burbot liver and roe sicken violently and are cut out and thrown away before the fish is cooked.
+Cliff Savory	spice	40	safe-raw				Safe raw; analogue: winter savory
+Ledge Caper	greens	40	safe-raw				Safe raw; analogue: caper bud
+Ledge Spurge	greens	40	poisonous-raw	violent-sickness		none	Ledge spurge is a look-alike of the caper whose green pods bleed a white milk that sickens violently, and no cooking or pickling spoils it.
+Ledge Chive	greens	40	safe-raw				Safe raw; analogue: wild chive
+Ledge Crocus	greens	40	poisonous-raw	poisoning		none	Ledge crocus is a look-alike of the chive that holds a poison in its bulb no cooking spoils, and it poisons whoever eats it, raw or cooked.
+Goat Cap	mushroom	40	dangerous-unless-prepared	food-poisoned		cook-through	A raw goat cap carries a gut irritant that only cooking right through drives out.
+Goat Stainer	mushroom	40	poisonous-raw	food-poisoned		none	Goat stainer is a look-alike of the goat cap that turns the gut raw whether it is eaten uncooked or fried, and cooking only makes the stink of it worse.
+Ledge Fig	fruit	40	safe-raw				Safe raw; analogue: fig
+Cobble Haw	fruit	40	safe-raw				Safe raw; analogue: hawthorn berry
+Crack Nut	grain	40	safe-raw				Safe raw; analogue: pine nut
+Goat Curd	dairy	40	safe-raw				Safe raw; analogue: fresh curd
+Hard Goat Cheese	dairy	40	safe-raw				Safe raw; analogue: hard cheese
+Goat Whey	dairy	40	safe-raw				Safe raw; analogue: whey
+Kid Meat	red-meat	40	dangerous-unless-prepared	food-poisoned	400	cook-through	Raw kid carries gut germs from the pens and must be cooked through, or cured.
+Goat Tallow	spice	40	safe-raw				Safe raw; analogue: rendered tallow
+Kid Cheese	dairy	40	safe-raw				Safe raw; analogue: fresh kid cheese
+Fig Mash Bait	bait	40	safe-raw				Safe raw; analogue: fig mash
+Rope Grub Bait	bait	40	dangerous-unless-prepared	food-poisoned		cook-through	Raw grubs from the rope ends carry gut germs and are not eaten uncooked.
+Cave Grub Bait	bait	40	dangerous-unless-prepared	food-poisoned		cook-through	Raw grubs from the bat caves carry gut germs and guano and are not eaten uncooked.
+Drumhead Dace	fish	40	dangerous-unless-prepared	food-poisoned	600	cook-through	The Fall bruises the dace it stuns and they spoil within hours, so they are cooked through the day they are taken.
+Drumhead Sucker	fish	40	dangerous-unless-prepared	food-poisoned	600	cook-through	The Fall bruises the sucker it stuns and it spoils within hours, so it is cooked through the day it is taken.
+Plumb Grayling	fish	40	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Plumb Bullhead	fish	40	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Underrun Burbot	fish	40	dangerous-unless-prepared	food-poisoned	400	dress	Burbot liver gripes the gut and is cut out and thrown away before the fish is cooked.
+The Bucket Trout	fish	40	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+The White Burbot	fish	40	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)

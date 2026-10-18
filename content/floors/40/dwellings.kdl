@@ -33,6 +33,7 @@ dwelling "The Goat Yard House" {
     feature "kitchen"
     feature "curing-rack"
     feature "bench"
+    feature "garden"
     furnish-slots 6
     describe "A keep of pale conglomerate on the Cobbles side of the Gate Pillar, with a goat yard on its roof that was laid a basket of soil at a time, a rack for cured kid under the eaves, a stone hearth with a slab hood for the dung fire, and a bench along the wall where the kids are held to be milked."
     drawback "The yard on the roof is cleaned at dawn by dropping the dung down a chute that ends beside the door, and nobody in the house sleeps through the chute."
@@ -48,8 +49,9 @@ dwelling "The Gate Pillar Hall" {
     feature "cellar"
     feature "bench"
     feature "view"
+    feature "garden"
     furnish-slots 8
-    describe "The hall of a gate-keep household on the third storey of the Gate Pillar, with a gallery of Nolfret pole hung out over the cloud, a cellar cut in the pillar's rock for the cheese, a kitchen under a slab hood, a bench in the window that looks down the length of the ravine, and the household's yarn knotted to every iron in the place."
+    describe "The hall of a gate-keep household on the third storey of the Gate Pillar, with a gallery of Nolfret pole hung out over the cloud, a cellar cut in the pillar's rock for the cheese, a kitchen under a slab hood, a bench in the window that looks down the length of the ravine, a trough of hauled soil along the gallery's rail, and the household's yarn knotted to every iron in the place."
     drawback "The north gantry's rope runs past the window, and the house is told the weather of the whole ravine by the note it sings."
 }
 
