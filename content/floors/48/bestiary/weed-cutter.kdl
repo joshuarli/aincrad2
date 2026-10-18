@@ -1,0 +1,95 @@
+// Imported from content cards.
+// Weed Cutter. The weir people's mower, who keeps a weed bed cut by sweeping a chain-scythe under the water across the whole of it. He works by feel and by night as by day, and what lies in the bed is cut with the weed.
+
+world {
+    monster "Weed Cutter" {
+        level 56
+        col-min 116600
+        col-max 122000
+        drop "Weed Cutter Weed-Coat" chance=600 quantity=1
+        drop "Weed Cutter Chain-Link" chance=230 quantity=1
+    }
+}
+
+battle {
+    cue "weed-cutter-line-of-bubbles-ahead-of-the-chain"
+    cue "weed-cutter-chain-lifting-out-of-the-weed"
+    cue "weed-cutter-chain-drawn-taut-through-the-weed"
+
+    // The chain-scythe is swept at ankle height across the whole band, and only a line of bubbles runs ahead of it.
+    ability "weed-cutter-chain-sweep" tags="melee area edged natural" {
+        intent "damage" "single"
+        phases startup=22 resolve=3 recovery=36
+        cost stamina=12
+        selector "enemy"
+        effect "damage" scale=1500 accuracy=2 channel="slash" {
+            on-hit {
+                effect "apply-status" "hamstrung" ticks=98
+            }
+        }
+        telegraph at=0 cue="weed-cutter-line-of-bubbles-ahead-of-the-chain" specificity=2
+        telegraph at=11 cue="weed-cutter-chain-lifting-out-of-the-weed" specificity=3
+        interrupt by="stagger"
+        cooldown 280
+    }
+
+    // The chain is hauled back through whoever it has caught, and the scythe-head comes with it.
+    ability "weed-cutter-chain-haul" tags="melee heavy edged natural" {
+        intent "damage" "single"
+        phases startup=28 resolve=3 recovery=42
+        cost stamina=16
+        selector "enemy"
+        effect "damage" scale=2700 channel="slash" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=96
+            }
+        }
+        telegraph at=0 cue="weed-cutter-line-of-bubbles-ahead-of-the-chain" specificity=1
+        telegraph at=14 cue="weed-cutter-chain-drawn-taut-through-the-weed" specificity=3
+        interrupt by="stagger"
+        cooldown 300
+    }
+
+    equipment "weed-cutter-chain-scythe" slot="jaws" natural=#true {
+        weapon family="hedger-billhook" power=6 channel="slash" penetration=180 hands=0
+        modifier stat="accuracy" kind="flat" amount=-48
+        grants "weed-cutter-chain-sweep"
+        grants "weed-cutter-chain-haul"
+    }
+
+    equipment "weed-cutter-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 2
+            protection "pierce" 2
+            protection "blunt" 2
+        }
+    }
+
+    // A line of bubbles runs along the water ahead of the chain a moment before the sweep, and the sweep takes the whole band at the ankle, so the warning is the line and the answer is to be out of the band when it arrives.
+    species "weed-cutter" body="humanoid" doctrine="lurk" bulk=1100 tags="humanoid bruiser" mirrors-monster="Weed Cutter" {
+        attribute "might" 16
+        attribute "agility" 12
+        attribute "endurance" 15
+        attribute "perception" 12
+        attribute "experience" 20
+        attribute "will" 11
+        gauges "blood" "stamina" "shock" "poise"
+        natural "weed-cutter-chain-scythe"
+        natural "weed-cutter-hide"
+        natural "fists"
+        ability "advance"
+        ability "guard"
+    }
+}
+
+text {
+    term "cue" "weed-cutter-line-of-bubbles-ahead-of-the-chain" "a line of bubbles running ahead of the chain"
+    term "cue" "weed-cutter-chain-lifting-out-of-the-weed" "the chain lifting out of the weed at ankle height"
+    term "cue" "weed-cutter-chain-drawn-taut-through-the-weed" "the chain drawn taut back through the weed"
+    term "ability" "weed-cutter-chain-sweep" "chain sweep"
+    term "ability" "weed-cutter-chain-haul" "chain haul"
+    term "equipment" "weed-cutter-chain-scythe" "chain-scythe"
+    term "species" "weed-cutter" "weed cutter" plural="weed cutters"
+}

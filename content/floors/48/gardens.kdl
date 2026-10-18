@@ -1,0 +1,55 @@
+pack "world"
+
+plot "The Hearthstone House" {
+    dwelling "The Hearthstone House"
+    area 3
+    soil "stony"
+}
+
+plot "The Meet Hall" {
+    dwelling "The Meet Hall"
+    area 3
+    soil "stony"
+}
+
+plot "Lindarth allotment 1" {
+    location "Lindarth"
+    rent 6
+    area 2
+    soil "stony"
+}
+
+plot "Lindarth allotment 2" {
+    location "Lindarth"
+    rent 9
+    area 2
+    soil "stony"
+}
+
+plot "Lindarth allotment 3" {
+    location "Lindarth"
+    rent 9
+    area 3
+    soil "stony"
+}
+
+plot "Cressbeds allotment 1" {
+    location "Cressbeds"
+    rent 6
+    area 2
+    soil "clay"
+}
+
+plot "Cressbeds allotment 2" {
+    location "Cressbeds"
+    rent 9
+    area 2
+    soil "clay"
+}
+
+plot "Cressbeds allotment 3" {
+    location "Cressbeds"
+    rent 9
+    area 3
+    soil "clay"
+}

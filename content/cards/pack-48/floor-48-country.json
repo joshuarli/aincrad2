@@ -1,0 +1,577 @@
+{
+  "part": "floor-48-country",
+  "cards": [
+    {
+      "card": "zone",
+      "id": "greenmeads",
+      "name": "Greenmeads",
+      "floor": 48,
+      "kind": "field",
+      "safe": false,
+      "hidden": false,
+      "level_min": 55,
+      "level_max": 56,
+      "description": "The whole flat of the valley between the Meet and the flight, cut into panes by straight carriers and long raised banks, each pane with its sluice and its drowner's cottage on the bank. A plank with a notch in the rail crosses every carrier, and a boot goes through the bank to the knee a stride from the path, where the voles have run it into a honeycomb.",
+      "connects": [
+        {
+          "to": "the-sack-road",
+          "minutes": 30
+        },
+        {
+          "to": "blackfalls",
+          "minutes": 35
+        },
+        {
+          "to": "the-head-weir",
+          "minutes": 40
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "leat-mink",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 25
+        },
+        {
+          "monster": "water-vole",
+          "count_min": 2,
+          "count_max": 3,
+          "weight": 30
+        },
+        {
+          "monster": "chalk-crayfish",
+          "count_min": 2,
+          "count_max": 4,
+          "weight": 25
+        },
+        {
+          "monster": "weed-cutter",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 20
+        }
+      ],
+      "encounters_per_hour": 3,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "the-sack-road",
+      "name": "The Sack Road",
+      "floor": 48,
+      "kind": "field",
+      "safe": false,
+      "hidden": false,
+      "level_min": 55,
+      "level_max": 56,
+      "description": "The one road of the floor, gravel on chalk, that runs beside the corn mills from the Stair Yard at Lindarth toward Blackfalls with the ponies in strings on it, grain and copper going down and flour and brass coming back. A worn-out millstone lies in every yard and on every path as a step or a well-head, and every mill has the second wheel of its bell running in a channel of its own.",
+      "connects": [
+        {
+          "to": "lindarth",
+          "minutes": 25
+        },
+        {
+          "to": "greenmeads",
+          "minutes": 30
+        },
+        {
+          "to": "blackfalls",
+          "minutes": 55
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "mill-ferret",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 30
+        },
+        {
+          "monster": "mill-wasp",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 25
+        },
+        {
+          "monster": "leat-mink",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 20
+        },
+        {
+          "monster": "water-vole",
+          "count_min": 2,
+          "count_max": 3,
+          "weight": 25
+        }
+      ],
+      "encounters_per_hour": 3,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "blackfalls",
+      "name": "Blackfalls",
+      "floor": 48,
+      "kind": "field",
+      "safe": false,
+      "hidden": false,
+      "level_min": 55,
+      "level_max": 56,
+      "description": "The flight, where the river drops over nine ledges of chalk in a mile and a half and each ledge is a fall for a mill. The hamlet runs the length of it, black with smoke and scale to the eaves, under roofs of beaten copper from spoilt batches gone green, and the nine tilt hammers knock down the valley like a stick drawn along railings and never settle into a beat.",
+      "connects": [
+        {
+          "to": "the-sack-road",
+          "minutes": 55
+        },
+        {
+          "to": "greenmeads",
+          "minutes": 35
+        },
+        {
+          "to": "the-last-weir",
+          "minutes": 40
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "mill-ferret",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 30
+        },
+        {
+          "monster": "mill-wasp",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 30
+        },
+        {
+          "monster": "stone-otter",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 40
+        }
+      ],
+      "encounters_per_hour": 3,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "the-last-weir",
+      "name": "The Last Weir",
+      "floor": 48,
+      "kind": "water",
+      "safe": false,
+      "hidden": false,
+      "level_min": 55,
+      "level_max": 56,
+      "description": "Where the river goes out of the floor: the last mill stands at the top of the final fall, and below it the tail runs a hundred paces over flat chalk to a weir of piled flint capped with elm, and goes over in a sheet as wide as a street and as thin as a pane of glass. Seven retired millstones lie flat along the bank above it, each dished smooth by a different sitter, and the withered tea of the floor above is banked against the screen.",
+      "connects": [
+        {
+          "to": "blackfalls",
+          "minutes": 40
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "stone-otter",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 25
+        },
+        {
+          "monster": "rod-fencer",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 25
+        },
+        {
+          "monster": "weed-cutter",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 20
+        },
+        {
+          "monster": "great-mayfly",
+          "count_min": 2,
+          "count_max": 4,
+          "weight": 30
+        }
+      ],
+      "encounters_per_hour": 3,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "the-head-weir",
+      "name": "The Head Weir",
+      "floor": 48,
+      "kind": "water",
+      "safe": false,
+      "hidden": false,
+      "level_min": 55,
+      "level_max": 56,
+      "description": "A sill of piled flint capped with elm baulks across the neck of the Head Pond, a cart wide, with the Great Leat's sluice at its near end wedged and skinned with moss. The pond above it is still and green, reed-edged, with the pike lying in the sill's shadow, and behind the sill on its island the Great Mill stands seven floors high; the sill and the pond are the weir people's, and the town has never crossed it.",
+      "connects": [
+        {
+          "to": "lindarth",
+          "minutes": 30
+        },
+        {
+          "to": "greenmeads",
+          "minutes": 40
+        },
+        {
+          "to": "the-hanger",
+          "minutes": 45
+        },
+        {
+          "to": "the-pit",
+          "minutes": 20
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "rod-fencer",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 30
+        },
+        {
+          "monster": "weed-cutter",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 20
+        },
+        {
+          "monster": "signal-crayfish",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 20
+        },
+        {
+          "monster": "great-mayfly",
+          "count_min": 2,
+          "count_max": 4,
+          "weight": 30
+        }
+      ],
+      "encounters_per_hour": 3,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "the-hanger",
+      "name": "The Hanger",
+      "floor": 48,
+      "kind": "forest",
+      "safe": false,
+      "hidden": false,
+      "level_min": 55,
+      "level_max": 56,
+      "description": "The beech wood on the chalk hill in the west, under the slot where the terrace water of the floor above comes through the roof as a rope of fine rain. The wood is dark with it and smells of stewed tea, and at its foot four springs break where the chalk meets the clay, each feeding a stepped run of gravel beds of cress walled on the stream side against the voles.",
+      "connects": [
+        {
+          "to": "the-head-weir",
+          "minutes": 45
+        },
+        {
+          "to": "cressbeds",
+          "minutes": 20
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "chalk-crayfish",
+          "count_min": 2,
+          "count_max": 4,
+          "weight": 30
+        },
+        {
+          "monster": "signal-crayfish",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 25
+        },
+        {
+          "monster": "water-vole",
+          "count_min": 2,
+          "count_max": 3,
+          "weight": 25
+        },
+        {
+          "monster": "rod-fencer",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 20
+        }
+      ],
+      "encounters_per_hour": 3,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "the-crank-loft",
+      "name": "The Crank Loft",
+      "floor": 48,
+      "kind": "boss-room",
+      "safe": false,
+      "hidden": false,
+      "level_min": 56,
+      "level_max": 56,
+      "description": "The top loft of the Great Mill, where the shaft of three scarfed and banded elm trunks comes up through the floor and ends in a crank-head standing in a lead-lined trough that the roof's seep keeps full. The planks round the shaft hole are gapped by the years of the mill's shake, the beams overhead are grey with wasp paper, and the stair to the floor above leaves the loft behind the crank.",
+      "connects": [],
+      "encounters": [],
+      "encounters_per_hour": 0,
+      "inn_price": null
+    },
+    {
+      "card": "weapon",
+      "id": "brass-shod-ash-stave",
+      "name": "Brass-Shod Ash Stave",
+      "type": "staff",
+      "floor": 48,
+      "rarity": "common",
+      "power": 11,
+      "channel": "blunt",
+      "accuracy": 2,
+      "penetration": 60,
+      "durability": 346,
+      "encumbrance": 6,
+      "upgrade_cap": 5,
+      "buy_price": 66480,
+      "sell_price": 22160,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "lindarth-smith"
+        }
+      ],
+      "flavor": "A stave of ash from the Hanger, cut to the tally and shod at the foot with a ring of hammer-hardened brass, that a drowner plants on the plank of a carrier and leans on to cross, and swings when something comes along the bank."
+    },
+    {
+      "card": "weapon",
+      "id": "tally-hatchet",
+      "name": "Tally Hatchet",
+      "type": "hand-axe",
+      "floor": 48,
+      "rarity": "common",
+      "power": 11,
+      "channel": "slash",
+      "accuracy": 1,
+      "penetration": 120,
+      "durability": 364,
+      "encumbrance": 4,
+      "upgrade_cap": 5,
+      "buy_price": 68300,
+      "sell_price": 22766,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "lindarth-smith"
+        }
+      ],
+      "flavor": "A short hatchet with a head of hammered brass and a helve of ash, of the kind the Head Drowner's men carry up to the Hanger for the one tree a year, that holds the edge it was beaten to through a whole felling."
+    },
+    {
+      "card": "weapon",
+      "id": "brass-mill-bill",
+      "name": "Brass Mill Bill",
+      "type": "war-pick",
+      "floor": 48,
+      "rarity": "common",
+      "power": 11,
+      "channel": "pierce",
+      "accuracy": 2,
+      "penetration": 250,
+      "durability": 368,
+      "encumbrance": 6,
+      "upgrade_cap": 5,
+      "buy_price": 70470,
+      "sell_price": 23490,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "lindarth-smith"
+        }
+      ],
+      "flavor": "The dresser's pick, a double-pointed bill on an ash helve that picks the furrows of a runner stone, made of brass so that it throws no spark in a mill of dust; the point is beaten to a hardness a steel pick cannot hold."
+    },
+    {
+      "card": "weapon",
+      "id": "battery-hammer",
+      "name": "Battery Hammer",
+      "type": "hammer",
+      "floor": 48,
+      "rarity": "common",
+      "power": 11,
+      "channel": "blunt",
+      "accuracy": 0,
+      "penetration": 110,
+      "durability": 360,
+      "encumbrance": 6,
+      "upgrade_cap": 5,
+      "buy_price": 72870,
+      "sell_price": 24290,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "lindarth-smith"
+        }
+      ],
+      "flavor": "A square-faced forge hammer of Blackfalls brass on a helve of ash, hung from the belt of a hammerman of the battery mills, that beats a pan out of a cake of copper and strikes no spark off a stone."
+    },
+    {
+      "card": "weapon",
+      "id": "cress-knife",
+      "name": "Cress Knife",
+      "type": "knife",
+      "floor": 48,
+      "rarity": "common",
+      "power": 11,
+      "channel": "pierce",
+      "accuracy": 4,
+      "penetration": 170,
+      "durability": 350,
+      "encumbrance": 2,
+      "upgrade_cap": 5,
+      "buy_price": 74910,
+      "sell_price": 24970,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "lindarth-smith"
+        }
+      ],
+      "flavor": "A narrow brass blade with a bone grip, that a grower of the cress beds cuts a bed with at the spring head, kept sharp on a wet stone and wiped dry on the sleeve."
+    },
+    {
+      "card": "weapon",
+      "id": "brass-headed-eel-spear",
+      "name": "Brass-Headed Eel-Spear",
+      "type": "spear",
+      "floor": 48,
+      "rarity": "common",
+      "power": 11,
+      "channel": "pierce",
+      "accuracy": 1,
+      "penetration": 130,
+      "durability": 358,
+      "encumbrance": 5,
+      "upgrade_cap": 5,
+      "buy_price": 77570,
+      "sell_price": 25856,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "lindarth-smith"
+        }
+      ],
+      "flavor": "A long spear of ash with a brass head of four barbed tines, that the carrier-fishers of Greenmeads strike eels with in the slow ditches, and that holds the same grip on a creature that is not an eel."
+    },
+    {
+      "card": "weapon",
+      "id": "drowners-pruning-hook",
+      "name": "Drowner's Pruning Hook",
+      "type": "billhook",
+      "floor": 48,
+      "rarity": "common",
+      "power": 11,
+      "channel": "slash",
+      "accuracy": 1,
+      "penetration": 150,
+      "durability": 362,
+      "encumbrance": 4,
+      "upgrade_cap": 5,
+      "buy_price": 79780,
+      "sell_price": 26593,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "lindarth-smith"
+        }
+      ],
+      "flavor": "A billhook of hammered brass that cuts the willow pollards on the carrier banks and the weed in the head of a sluice, and has a back to the blade for clearing a tangle off the plank."
+    },
+    {
+      "card": "weapon",
+      "id": "shaft-collar-hammer",
+      "name": "Shaft Collar Hammer",
+      "type": "hammer",
+      "floor": 48,
+      "rarity": "rare",
+      "power": 12,
+      "channel": "blunt",
+      "accuracy": 2,
+      "penetration": 280,
+      "durability": 372,
+      "encumbrance": 7,
+      "upgrade_cap": 5,
+      "buy_price": null,
+      "sell_price": 148000,
+      "sources": [
+        {
+          "how": "boss-reward",
+          "from": "black-claw"
+        }
+      ],
+      "flavor": "A hammer made from a piece of the iron collar that banded the Great Mill's shaft, black as the claws that wore at it, with a brass-bound helve of Hanger ash; it strikes with the weight of the whole mill behind it and rings like a bell struck once."
+    },
+    {
+      "card": "armor",
+      "id": "alder-tanned-bracers",
+      "name": "Alder-Tanned Bracers",
+      "floor": 48,
+      "rarity": "common",
+      "slot": "arms",
+      "class": "leather",
+      "protection": {
+        "slash": 5,
+        "pierce": 4,
+        "blunt": 5,
+        "fire": 0
+      },
+      "coverage": 780,
+      "encumbrance": 4,
+      "durability": 400,
+      "buy_price": 241560,
+      "sell_price": 80520,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "lindarth-armorer"
+        }
+      ],
+      "flavor": "Bracers of the brown leather of a drowned pony and the pelts of the mink and ferret, tanned in alder bark and laced to the elbow with waxed cord, that a hammerman wears against the splash of a quench and a drowner against the bite of a leat bank."
+    },
+    {
+      "card": "armor",
+      "id": "pony-hide-gaiters",
+      "name": "Pony-Hide Gaiters",
+      "floor": 48,
+      "rarity": "common",
+      "slot": "legs",
+      "class": "hide",
+      "protection": {
+        "slash": 5,
+        "pierce": 5,
+        "blunt": 5,
+        "fire": 1
+      },
+      "coverage": 800,
+      "encumbrance": 5,
+      "durability": 396,
+      "buy_price": 259730,
+      "sell_price": 86576,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "lindarth-armorer"
+        }
+      ],
+      "flavor": "Gaiters cut from the hide of a pony of the Sack Road that went into a carrier, tanned in alder bark and strapped from ankle to knee over a lining of waxed linen, to take the water and the bite of the crayfish and the vole."
+    }
+  ]
+}

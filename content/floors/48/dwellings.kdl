@@ -1,0 +1,81 @@
+pack "world"
+
+dwelling "The Sluice Loft" {
+    location "Lindarth"
+    rung "let-room"
+    rent-weekly 73400
+    beds 2
+    comfort 2
+    feature "bench"
+    furnish-slots 3
+    describe "A loft over the sluice house at the head of a carrier, floored with planks laid over the chain that works the board, so that the lodger lies above the rack and pinion that lift the sluice a finger to a stroke."
+    drawback "The sluice is worked at every ring of the bells, and the lodger feels each finger of it through the boards."
+}
+
+dwelling "The Terrace Gallery" {
+    location "Lindarth"
+    rung "let-room"
+    rent-weekly 103400
+    beds 2
+    comfort 3
+    feature "view"
+    furnish-slots 4
+    describe "A gallery of reed-thatched timber on the gravel terrace above the drowning, walled in chalk block banded with flint, with a window on the Meet and the four brooks lying side by side in one bed."
+    drawback "The gallery is the first place on the terrace to hear the hammers of Blackfalls come down the valley, and the last to lose them."
+}
+
+dwelling "The Hearthstone House" {
+    location "Lindarth"
+    rung "lease"
+    rent-weekly 494100
+    beds 5
+    comfort 3
+    feature "kitchen"
+    feature "larder"
+    feature "bench"
+    feature "garden"
+    furnish-slots 6
+    describe "A house of chalk and flint on the terrace whose kitchen is built round a hearthstone worn hollow by baking, with a bench along the back wall where the household's quern stands, a larder cut into the chalk for the flour and a plot on the bank of the carrier at the door."
+    drawback "The mill that grinds for the house is a street away, and the house takes its flour as it comes and its dust with it."
+}
+
+dwelling "The Meet Hall" {
+    location "Lindarth"
+    rung "deed"
+    price 51770000
+    beds 5
+    comfort 5
+    feature "kitchen"
+    feature "cellar"
+    feature "bench"
+    feature "view"
+    feature "garden"
+    furnish-slots 8
+    describe "The hall of an old milling household on the south bank of the Meet, three storeys of chalk block and elm frame with a gallery over the four brooks, a cellar in the chalk for the winter's meal, a kitchen under a brass hood, a bench in the window and a plot on the bank below."
+    drawback "The whole house is rung out of its sleep by the bells of the mills in order, from the Meet down to the Last Weir, and the household knows the mills by their notes."
+}
+
+dwelling "The Vole Wall Room" {
+    location "Cressbeds"
+    rung "let-room"
+    rent-weekly 59100
+    beds 1
+    comfort 2
+    furnish-slots 3
+    describe "A single room in the wall that the growers built on the stream side of the Whitebrook village against the voles, with a slit on the beds and a bed on a stone shelf, where a lodger is paid for nothing but being awake to see a vole at the wall."
+    drawback "A vole at the wall is the lodger's to report, and the wall is walked at every hour of the night."
+}
+
+dwelling "The Brownbrook Cottage" {
+    location "Cressbeds"
+    rung "lease"
+    rent-weekly 443200
+    beds 4
+    comfort 3
+    feature "kitchen"
+    feature "bench"
+    feature "cellar"
+    furnish-slots 6
+    describe "A cottage at the head of the Brownbrook whose beds are stained and whose cress sells for less, with a kitchen that cooks the cress through, a bench in the yard where the bundles are tied and a cellar cut into the chalk for the sacking."
+    drawback "The stained beds earn the house little, and every sack has to be counted twice."
+}

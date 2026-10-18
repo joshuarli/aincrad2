@@ -1,0 +1,720 @@
+{
+  "part": "floor-48-places",
+  "cards": [
+    {
+      "card": "level",
+      "id": "the-pit",
+      "name": "The Pit",
+      "floor": 48,
+      "labyrinth": "the-pit",
+      "order": 1,
+      "level_min": 55,
+      "level_max": 56,
+      "stair_difficulty": 540,
+      "barred_by": "hatch-caller",
+      "describe": "The vault under the Great Mill, flooded to the ankle, where a horizontal wheel as wide as a threshing floor stands in the tail race with its paddles black with weed. The walls are green to the line of the spray except in one bay, rubbed bare to shoulder height by sacks, and the porters' door is where the green stops.",
+      "ground": [
+        "dark",
+        "loose-footing"
+      ],
+      "encounters": [
+        {
+          "monster": "water-vole",
+          "count_min": 2,
+          "count_max": 3,
+          "weight": 40
+        },
+        {
+          "monster": "mill-ferret",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 30
+        },
+        {
+          "monster": "signal-crayfish",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 30
+        }
+      ],
+      "encounters_per_hour": 2,
+      "chests": [],
+      "holds": "The way on is the porters' door in the bay where the green on the walls stops."
+    },
+    {
+      "card": "level",
+      "id": "the-stone-floors",
+      "name": "The Stone Floors",
+      "floor": 48,
+      "labyrinth": "the-pit",
+      "order": 2,
+      "level_min": 55,
+      "level_max": 56,
+      "stair_difficulty": 580,
+      "barred_by": null,
+      "describe": "Three floors of runner stones and bins, the meal dust a finger deep and even on every one, except on one where a rope's end hangs a hand above the boards and has swept a clean arc through it. The centre of the arc is the hoist trap, and the stair is under its lid.",
+      "ground": [
+        "dark",
+        "overlooked"
+      ],
+      "encounters": [
+        {
+          "monster": "mill-wasp",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 40
+        },
+        {
+          "monster": "mill-ferret",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 30
+        },
+        {
+          "monster": "stair-cat",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 15
+        },
+        {
+          "monster": "stair-looper",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 15
+        }
+      ],
+      "encounters_per_hour": 2,
+      "chests": [],
+      "holds": "The way on is the lid of the hoist trap, at the centre of the arc the hanging rope has cleaned."
+    },
+    {
+      "card": "level",
+      "id": "the-lofts",
+      "name": "The Lofts",
+      "floor": 48,
+      "labyrinth": "the-pit",
+      "order": 3,
+      "level_min": 55,
+      "level_max": 56,
+      "stair_difficulty": 620,
+      "barred_by": null,
+      "describe": "A ramp of broad shallow tiers, each deep enough for two paces, made for hauling sacks on a sledge, with the walls run brown from the roof's seep and a mist in them that drifts up the stairs. On the edge of the tiers stand twigs, and the mist leans one way.",
+      "ground": [
+        "narrow",
+        "overlooked"
+      ],
+      "encounters": [
+        {
+          "monster": "stair-cat",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 40
+        },
+        {
+          "monster": "stair-looper",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 35
+        },
+        {
+          "monster": "mill-wasp",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 25
+        }
+      ],
+      "encounters_per_hour": 2,
+      "chests": [],
+      "holds": "Where the mist leans, the stair goes up out of the Lofts."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "greenmeads",
+      "ground": [
+        "open",
+        "loose-footing"
+      ],
+      "note": "The panes are open grass with a plank over every carrier, and the banks beside the path are honeycombed by voles, so that a boot goes through to the knee a stride from the planks and a fighter driven off the path goes down."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "the-sack-road",
+      "ground": [
+        "open",
+        "narrow"
+      ],
+      "note": "The road is firm gravel on chalk between the mill walls and the leats, a cart wide and no more, with the planks over the tail races slick; the gaps between the mills leave a fighter nowhere to go but along the road."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "blackfalls",
+      "ground": [
+        "heights",
+        "loose-footing"
+      ],
+      "note": "The ledges of the flight are wet chalk strewn with the blue-black scale the hammers strike off the metal, that rolls under a boot, with a mill's falling water on one hand and the drop to the next ledge on the other."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "the-last-weir",
+      "ground": [
+        "open",
+        "deep-water"
+      ],
+      "note": "The bank above the weir is open flat chalk with the water running a hand deep over the tail, and the pool below the sill is deep enough to take a fighter off his feet; whatever stands there is in sight of the whole bank."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "the-head-weir",
+      "ground": [
+        "narrow",
+        "deep-water"
+      ],
+      "note": "The sill is a cart wide with deep green water on one side and the fall into the Great Leat on the other, and the elm baulks of its cap are slick with moss; a fighter pushed off it goes into the pond."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "the-hanger",
+      "ground": [
+        "wooded",
+        "loose-footing"
+      ],
+      "note": "The wood floor is beech mast and wet leaf over chalk on a steep slope, with the stepped gravel basins of the cress beds below; the tree trunks give cover and the slope gives way under a boot."
+    },
+    {
+      "card": "creature-kinds",
+      "floor": 48,
+      "of": [
+        {
+          "creature": "leat-mink",
+          "kinds": [
+            "beast"
+          ]
+        },
+        {
+          "creature": "mill-ferret",
+          "kinds": [
+            "beast"
+          ]
+        },
+        {
+          "creature": "stone-otter",
+          "kinds": [
+            "beast"
+          ]
+        },
+        {
+          "creature": "rod-fencer",
+          "kinds": [
+            "humanoid"
+          ]
+        },
+        {
+          "creature": "weed-cutter",
+          "kinds": [
+            "humanoid"
+          ]
+        },
+        {
+          "creature": "chalk-crayfish",
+          "kinds": [
+            "turtle",
+            "swarm"
+          ]
+        },
+        {
+          "creature": "water-vole",
+          "kinds": [
+            "beast",
+            "swarm"
+          ]
+        },
+        {
+          "creature": "signal-crayfish",
+          "kinds": [
+            "turtle"
+          ]
+        },
+        {
+          "creature": "mill-wasp",
+          "kinds": [
+            "insect",
+            "swarm"
+          ]
+        },
+        {
+          "creature": "stair-cat",
+          "kinds": [
+            "beast"
+          ]
+        },
+        {
+          "creature": "stair-looper",
+          "kinds": [
+            "insect"
+          ]
+        },
+        {
+          "creature": "great-mayfly",
+          "kinds": [
+            "insect",
+            "swarm"
+          ]
+        },
+        {
+          "creature": "hatch-caller",
+          "kinds": [
+            "humanoid"
+          ]
+        },
+        {
+          "creature": "black-claw",
+          "kinds": [
+            "turtle"
+          ]
+        }
+      ]
+    },
+    {
+      "card": "remedy",
+      "id": "sack-linen-dressing",
+      "name": "Sack-Linen Dressing",
+      "floor": 48,
+      "rarity": "common",
+      "kind": "bandage",
+      "describe": "A strip of clean sack linen steeped in cold screen tea and bound over a cut with a turn of waxed cord, kept in the pocket of every drowner who works the planks at night. It closes a cut and stops its bleeding, and does nothing for venom or for a burn.",
+      "heals": null,
+      "over_ticks": null,
+      "treats": "bleeding",
+      "gives": null,
+      "lasts_ticks": null,
+      "price": 23050,
+      "sold_by": [
+        "lindarth-apothecary"
+      ],
+      "making": {
+        "craft": "tailoring",
+        "station": "loom",
+        "difficulty": 400,
+        "minutes": 45,
+        "makes_qty": 2,
+        "ingredients": [],
+        "fuel": [
+          {
+            "stock": "fibre",
+            "amount": 6
+          },
+          {
+            "stock": "hide",
+            "amount": 2
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "remedy",
+      "id": "screen-tea-compress",
+      "name": "Screen Tea Compress",
+      "floor": 48,
+      "rarity": "common",
+      "kind": "slow-draught",
+      "describe": "A pad of linen wrung out in screen tea, thin and bitter and cold from the Meet, laid over a burn from the brass house or the battery mills and changed as it warms. It mends a body slowly after a burn or a mauling, and leaves poison and open cuts to other remedies.",
+      "heals": 3540,
+      "over_ticks": 2400,
+      "treats": null,
+      "gives": null,
+      "lasts_ticks": null,
+      "price": 26450,
+      "sold_by": [
+        "lindarth-apothecary"
+      ],
+      "making": {
+        "craft": "mixing",
+        "station": "kitchen",
+        "difficulty": 440,
+        "minutes": 80,
+        "makes_qty": 2,
+        "ingredients": [
+          {
+            "id": null,
+            "group": "spice",
+            "qty": 2
+          }
+        ],
+        "fuel": [
+          {
+            "stock": "fibre",
+            "amount": 2
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "remedy",
+      "id": "smock-and-butterbur-draught",
+      "name": "Smock and Butterbur Draught",
+      "floor": 48,
+      "rarity": "common",
+      "kind": "antidote",
+      "describe": "Mead smock and the boiled leaf of bank butterbur pressed together and strained into a cup, a bitter green drink given cold to a child who has eaten something from the bank. It draws a poison out of the blood, and does nothing for a wound.",
+      "heals": null,
+      "over_ticks": null,
+      "treats": "poisoned",
+      "gives": null,
+      "lasts_ticks": 600,
+      "price": 39000,
+      "sold_by": [
+        "lindarth-apothecary"
+      ],
+      "making": {
+        "craft": "mixing",
+        "station": "still",
+        "difficulty": 460,
+        "minutes": 60,
+        "makes_qty": 2,
+        "ingredients": [
+          {
+            "id": null,
+            "group": "greens",
+            "qty": 2
+          }
+        ],
+        "fuel": [
+          {
+            "stock": "bone",
+            "amount": 1
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "remedy",
+      "id": "bluebrook-eye-wash",
+      "name": "Bluebrook Eye Wash",
+      "floor": 48,
+      "rarity": "common",
+      "kind": "tonic",
+      "describe": "Water from the boil at the head of the Bluebrook with a pinch of screen leaf in it, that the hammermen bathe their eyes in after a shift at the forge. It clears the smoke from the eyes and steadies the feet for a long stand at the weir.",
+      "heals": null,
+      "over_ticks": null,
+      "treats": "smoke-blind",
+      "gives": "braced",
+      "lasts_ticks": 700,
+      "price": 32950,
+      "sold_by": [
+        "lindarth-apothecary"
+      ],
+      "making": {
+        "craft": "mixing",
+        "station": "kitchen",
+        "difficulty": 500,
+        "minutes": 70,
+        "makes_qty": 2,
+        "ingredients": [
+          {
+            "id": null,
+            "group": "spice",
+            "qty": 1
+          },
+          {
+            "id": null,
+            "group": "greens",
+            "qty": 1
+          }
+        ],
+        "fuel": [
+          {
+            "stock": "bone",
+            "amount": 1
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "field-tool",
+      "id": "carrier-eel-net",
+      "name": "Carrier Eel Net",
+      "floor": 48,
+      "rarity": "common",
+      "kind": "net",
+      "describe": "A throwing net of waxed cord weighted with chips of millstone, of the kind the carrier-fishers cast over an eel run in a slow ditch. It wraps the legs of whatever it is thrown on and holds them for a good while.",
+      "puts": "netted",
+      "lasts_ticks": 220,
+      "price": 27180,
+      "sold_by": [
+        "lindarth-apothecary"
+      ],
+      "making": {
+        "craft": "tailoring",
+        "station": "loom",
+        "difficulty": 420,
+        "minutes": 60,
+        "makes_qty": 1,
+        "ingredients": [],
+        "fuel": [
+          {
+            "stock": "fibre",
+            "amount": 10
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "field-tool",
+      "id": "brass-weed-smoke-pot",
+      "name": "Brass Weed-Smoke Pot",
+      "floor": 48,
+      "rarity": "common",
+      "kind": "smoke-pot",
+      "describe": "A lidded brass pot packed with wet cut weed round a live coal, that gives a thick grey smoke and no flame, made by the founders of Blackfalls for use out of doors. Thrown, it breaks and smoulders, and its smoke blinds whatever stands in it.",
+      "puts": "smoke-blind",
+      "lasts_ticks": 450,
+      "price": 24970,
+      "sold_by": [
+        "lindarth-apothecary"
+      ],
+      "making": {
+        "craft": "mixing",
+        "station": "kitchen",
+        "difficulty": 400,
+        "minutes": 40,
+        "makes_qty": 2,
+        "ingredients": [],
+        "fuel": [
+          {
+            "stock": "fibre",
+            "amount": 5
+          }
+        ],
+        "parts": [
+          {
+            "id": "pot",
+            "qty": 1
+          }
+        ]
+      }
+    },
+    {
+      "card": "dwelling",
+      "id": "lindarth-stair-yard-room",
+      "name": "Stair Yard Room",
+      "floor": 48,
+      "zone": "lindarth",
+      "rung": "let-room",
+      "rent_weekly": 68000,
+      "price": null,
+      "beds": 2,
+      "comfort": 2,
+      "features": [],
+      "furnish_slots": 3,
+      "describe": "A room off the Stair Yard under the arch of the old first weir, with a bed built into a recess of the flint wall and a worn-out millstone for a doorstep, so that the lodger comes in over a stone another household has sat on.",
+      "drawback": "The yard is crossed all day by ponies in strings and the loads for the brass house, and the lodger is woken before light by the first of them."
+    },
+    {
+      "card": "dwelling",
+      "id": "lindarth-plank-walk-room",
+      "name": "Plank Walk Room",
+      "floor": 48,
+      "zone": "lindarth",
+      "rung": "let-room",
+      "rent_weekly": 80200,
+      "price": null,
+      "beds": 2,
+      "comfort": 3,
+      "features": [],
+      "furnish_slots": 4,
+      "describe": "A room over a plank walk that follows a carrier through the town, with a window on the water and a bed with a lamp at its head, as every plank walk has a lamp at each end.",
+      "drawback": "The carrier talks all night under the floor, and the lodger learns by its pitch how the Head Weir stands."
+    },
+    {
+      "card": "dwelling",
+      "id": "lindarth-bell-frame-room",
+      "name": "Bell Frame Room",
+      "floor": 48,
+      "zone": "lindarth",
+      "rung": "let-room",
+      "rent_weekly": 105200,
+      "price": null,
+      "beds": 3,
+      "comfort": 3,
+      "features": [
+        "view"
+      ],
+      "furnish_slots": 5,
+      "describe": "A room beside the frame in the Peal where every mill has hung a sample of its bell, with a window on the Meet and the four brooks lying side by side in one bed, white, grey, blue and brown.",
+      "drawback": "The bells are struck by hand whenever a drinker names a mill, and the lodger sleeps to a note a minute."
+    },
+    {
+      "card": "dwelling",
+      "id": "lindarth-quern-room",
+      "name": "Quern Room",
+      "floor": 48,
+      "zone": "lindarth",
+      "rung": "let-room",
+      "rent_weekly": 130600,
+      "price": null,
+      "beds": 3,
+      "comfort": 4,
+      "features": [
+        "bench"
+      ],
+      "furnish_slots": 5,
+      "describe": "The back room of a miller's house where the household's quern stands on its bench, with a hearth-stone beside it that the flat cakes are baked on, and a bed in the warm angle of the wall.",
+      "drawback": "The quern is turned by whoever is awake before the bread, and the lodger is the next on the list."
+    },
+    {
+      "card": "dwelling",
+      "id": "lindarth-drowners-cottage",
+      "name": "Drowner's Cottage",
+      "floor": 48,
+      "zone": "lindarth",
+      "rung": "lease",
+      "rent_weekly": 437300,
+      "price": null,
+      "beds": 6,
+      "comfort": 3,
+      "features": [
+        "kitchen",
+        "cellar",
+        "bench"
+      ],
+      "furnish_slots": 7,
+      "describe": "A cottage on the bank of a carrier with a sluice at its door, built of chalk block banded with flint and roofed in reed, with a kitchen under a slab hood, a cellar cut into the chalk for the winter's cakes and a bench where the sluice boards are mended.",
+      "drawback": "The sluice is drawn at the Head Drowner's word, and the household is up in the night when the water is wanted on the panes."
+    },
+    {
+      "card": "dwelling",
+      "id": "lindarth-miller-terrace-house",
+      "name": "Miller's Terrace House",
+      "floor": 48,
+      "zone": "lindarth",
+      "rung": "lease",
+      "rent_weekly": 489800,
+      "price": null,
+      "beds": 5,
+      "comfort": 3,
+      "features": [
+        "kitchen",
+        "larder",
+        "curing-rack",
+        "shopfront"
+      ],
+      "furnish_slots": 7,
+      "describe": "A house on the gravel terrace above the drowning with a hatch at the front where flour is sold by the scoop, a rack under the beams for smoked trout and a larder cut deep into the chalk behind.",
+      "drawback": "The mill runs a street away and the whole house hums with it, and the flour dust settles on everything the lodger owns."
+    },
+    {
+      "card": "dwelling",
+      "id": "cressbeds-cutters-room",
+      "name": "Cress Cutter's Room",
+      "floor": 48,
+      "zone": "cressbeds",
+      "rung": "let-room",
+      "rent_weekly": 66800,
+      "price": null,
+      "beds": 2,
+      "comfort": 2,
+      "features": [],
+      "furnish_slots": 3,
+      "describe": "A low room against the wall of the Whitebrook village with a wet floor-board and a bed on a stone shelf, where the cutters who work the beds from first light sleep between the cutting and the sacking.",
+      "drawback": "The cress is cut and sacked wet at dawn, and the lodger sleeps to the noise of the sacking."
+    },
+    {
+      "card": "dwelling",
+      "id": "cressbeds-wet-wall-room",
+      "name": "Wet Wall Room",
+      "floor": 48,
+      "zone": "cressbeds",
+      "rung": "let-room",
+      "rent_weekly": 78000,
+      "price": null,
+      "beds": 2,
+      "comfort": 3,
+      "features": [],
+      "furnish_slots": 4,
+      "describe": "A dry room built into the vole wall on the stream side of a village, with its door facing the beds and its back to the water, where a lodger can hear a vole at the wall and be glad of it.",
+      "drawback": "A mink is let alone on the bank until it takes a hen, and the lodger hears the hens when it does."
+    },
+    {
+      "card": "dwelling",
+      "id": "cressbeds-bed-edge-room",
+      "name": "Bed Edge Room",
+      "floor": 48,
+      "zone": "cressbeds",
+      "rung": "let-room",
+      "rent_weekly": 110100,
+      "price": null,
+      "beds": 3,
+      "comfort": 3,
+      "features": [
+        "view"
+      ],
+      "furnish_slots": 5,
+      "describe": "A room above the stepped beds of the Greybrook village, with a window on the six gravel basins falling away down the slope and the water running off clear at the foot to the brook.",
+      "drawback": "In the cold weeks the heads steam, and the window is white from first light until the sun is high."
+    },
+    {
+      "card": "dwelling",
+      "id": "cressbeds-frost-steam-room",
+      "name": "Frost Steam Room",
+      "floor": 48,
+      "zone": "cressbeds",
+      "rung": "let-room",
+      "rent_weekly": 126900,
+      "price": null,
+      "beds": 3,
+      "comfort": 4,
+      "features": [
+        "bench"
+      ],
+      "furnish_slots": 5,
+      "describe": "A room with a bench worn smooth by the bundles of cress, built on the lip of the Bluebrook village where the water runs the same cool in every month, so that the sill is wet with it in January and in June.",
+      "drawback": "The cress is bundled on the bench at the foot of the bed, and a lodger who wants the bench waits for the bundles."
+    },
+    {
+      "card": "dwelling",
+      "id": "cressbeds-growers-house",
+      "name": "Growers' House",
+      "floor": 48,
+      "zone": "cressbeds",
+      "rung": "lease",
+      "rent_weekly": 426200,
+      "price": null,
+      "beds": 6,
+      "comfort": 3,
+      "features": [
+        "kitchen",
+        "cellar",
+        "bench"
+      ],
+      "furnish_slots": 7,
+      "describe": "The house of a household of growers, walled on the stream side against voles, with a kitchen where the cress is cooked through, a cellar cut into the chalk for the sacking and a bench in the yard where the knives are whetted.",
+      "drawback": "The beds are cut by the household before light, and the house cooks everything through, however fresh the cress."
+    },
+    {
+      "card": "dwelling",
+      "id": "cressbeds-bed-walkers-house",
+      "name": "Bed Walker's House",
+      "floor": 48,
+      "zone": "cressbeds",
+      "rung": "lease",
+      "rent_weekly": 458300,
+      "price": null,
+      "beds": 5,
+      "comfort": 3,
+      "features": [
+        "kitchen",
+        "larder",
+        "curing-rack"
+      ],
+      "furnish_slots": 6,
+      "describe": "A low house of the Brownbrook village, whose stained beds sell for less, with a larder cut deep for the wet sacking and a rack along the roof where the trout are smoked.",
+      "drawback": "The Brownbrook beds are stained and the house is paid less for them, and it counts what it has every night."
+    }
+  ]
+}

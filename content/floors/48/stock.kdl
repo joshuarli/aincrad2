@@ -1,0 +1,29 @@
+pack "world"
+
+// Imported from content cards.
+// What the shops of floor 48 sell of the weapons, armor, remedies and field tools the cards bring.
+
+shelf "lindarth-apothecary" {
+    stock "Sack-Linen Dressing" price=23050
+    stock "Screen Tea Compress" price=26450
+    stock "Smock and Butterbur Draught" price=39000
+    stock "Bluebrook Eye Wash" price=32950
+    stock "Carrier Eel Net" price=27180
+    stock "Brass Weed-Smoke Pot" price=24970
+}
+
+shelf "lindarth-armorer" {
+    stock "Alder-Tanned Bracers" price=241560
+    stock "Pony-Hide Gaiters" price=259730
+}
+
+shelf "lindarth-smith" {
+    stock "Brass-Shod Ash Stave" price=66480
+    stock "Tally Hatchet" price=68300
+    stock "Brass Mill Bill" price=70470
+    stock "Battery Hammer" price=72870
+    stock "Cress Knife" price=74910
+    stock "Brass-Headed Eel-Spear" price=77570
+    stock "Drowner's Pruning Hook" price=79780
+}
+

@@ -1,0 +1,143 @@
+pack "world"
+
+floor-life "48" {
+    weather "clear" 280
+    weather "overcast" 250
+    weather "fog" 200
+    weather "rain" 170
+    weather "wind" 100
+    weather-note "The light is white-green and never still, since the water throws what it is given up onto every wall and eave in nets of brightness that slide and fold: a clear day on the Meet is the brightest the floor has and an overcast one the softest, a mist stands on the carriers at dawn and is gone by mid-morning, rain comes down the valley along the line of the river, and under the roof the only wind is the one that follows the water east."
+    scarce "wood"
+}
+
+location "Lindarth" {
+    kind "town"
+    safe #true
+    level-min 55
+    level-max 55
+    inn-price 10970
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+    tavern-session 690 780
+    tavern-session 1140 1260
+    tavern-session 1260 1380
+}
+
+location "Cressbeds" {
+    kind "village"
+    safe #true
+    level-min 55
+    level-max 55
+    inn-price 10970
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+    tavern-session 720 780
+    tavern-session 1080 1260
+}
+
+edge "floor-48-stair" {
+    from "Crown of the Stem"
+    to "Lindarth"
+    minutes 10
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-48-spring-road" {
+    from "Lindarth"
+    to "Cressbeds"
+    minutes 40
+    hidden #false
+    encounter-rate 0
+}
+
+town "Lindarth" {
+    tavern "The Peal"
+    describe "A tavern built round the bell frame at the Meet, where every mill on the floor has hung a sample of its bell: short bright brass bells, cast at Blackfalls in moulds of Redwash clay, that ring and die at once, so that a drinker names a mill by its note and a stranger is told which bell is which. One hook in the frame is empty, and nobody at the bar will say whose."
+    house-dish "Trout Poached in the Meet"
+    house-drink "Brokered Tea"
+    kitchen-fee 12
+    market-day 3
+    grocer-lacks "Cream"
+    grocer-lacks "Butter"
+    grocer-lacks "Milk"
+}
+
+town "Cressbeds" {
+    tavern "The Four Heads"
+    describe "The long low room in the middle of the four villages that share the one name, floored with flags kept wet from the sacking and always warm, where the growers of the four brooks drink in their wet boots and a grower's own bed is known by the colour of the water on his sleeve; it smells of cut cress in every month, because the heads run the same cool all year."
+    house-dish "Four Heads Cress Soup"
+    house-drink "Screen Tea"
+    kitchen-fee 12
+    market-day 6
+    grocer-lacks "Cream"
+    grocer-lacks "Butter"
+    grocer-lacks "Milk"
+}
+
+vendor "lindarth-tavern" {
+    location "Lindarth"
+    smith #false
+    stock "Small Beer" price=11
+    stock "Table Wine" price=124
+    stock "Brokered Tea" price=1600
+}
+
+vendor "lindarth-grocer" {
+    location "Lindarth"
+    smith #false
+    stock "Flour" price=30
+    stock "Salt" price=118
+    stock "Hoops and Hinges" price=180
+    stock "Straight Seams" price=180
+    stock "The Joiner's Rule" price=220
+    stock "The Common Pot" price=150
+    stock "Small Beer and Better" price=200
+    stock "On Keeping House" price=60
+}
+
+vendor "lindarth-smith" {
+    location "Lindarth"
+    smith #true
+}
+
+vendor "lindarth-armorer" {
+    location "Lindarth"
+    smith #false
+}
+
+vendor "lindarth-general" {
+    location "Lindarth"
+    smith #false
+    stock "Apprentice's Draught" price=32910
+    stock "Wire Snare" price=30
+    stock "Hunting Bow" price=140
+}
+
+vendor "lindarth-apothecary" {
+    location "Lindarth"
+    smith #false
+}
+
+vendor "cressbeds-tavern" {
+    location "Cressbeds"
+    smith #false
+    stock "Small Beer" price=12
+    stock "Table Wine" price=130
+    stock "Screen Tea" price=340
+}
+
+vendor "cressbeds-grocer" {
+    location "Cressbeds"
+    smith #false
+    stock "Flour" price=34
+    stock "Salt" price=122
+    stock "Hoops and Hinges" price=180
+    stock "Straight Seams" price=180
+    stock "The Joiner's Rule" price=220
+    stock "The Common Pot" price=150
+    stock "Small Beer and Better" price=200
+    stock "On Keeping House" price=60
+}

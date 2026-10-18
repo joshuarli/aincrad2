@@ -1,0 +1,84 @@
+// Imported from content cards.
+// Stair Looper. The caterpillar of the tea bushes above, that stands on the edge of a step as a twig, brown and still, and eats the screen leaf the draught blows in. It is a twig until a hand moves it.
+
+world {
+    monster "Stair Looper" {
+        level 56
+        col-min 113400
+        col-max 116000
+        drop "Stair Looper Silk" chance=600 quantity=1
+    }
+}
+
+battle {
+    cue "stair-looper-twig-bending-on-the-tier-edge"
+    cue "stair-looper-twig-hinging-toward-the-hand"
+
+    // The twig on the edge of the tier bends back on its own body and the jaws take the hand that was nearest.
+    ability "stair-looper-twig-bite" tags="melee heavy pointed natural" {
+        intent "damage" "single"
+        phases startup=24 resolve=2 recovery=36
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=2500 accuracy=2 channel="pierce" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=96
+            }
+        }
+        telegraph at=0 cue="stair-looper-twig-bending-on-the-tier-edge" specificity=1
+        telegraph at=12 cue="stair-looper-twig-hinging-toward-the-hand" specificity=3
+        interrupt by="stagger"
+        cooldown 280
+    }
+
+    // A short snap at the fingers taken between the looper's long bends.
+    ability "stair-looper-hand-snap" tags="melee skill pointed natural" {
+        intent "damage" "single"
+        phases startup=10 resolve=1 recovery=22
+        cost stamina=8
+        selector "enemy"
+        effect "damage" scale=1300 accuracy=2 channel="pierce"
+        telegraph at=0 cue="stair-looper-twig-bending-on-the-tier-edge" specificity=1
+        interrupt by="stagger"
+        cooldown 100
+    }
+
+    equipment "stair-looper-body" slot="jaws" natural=#true {
+        weapon family="grub-bodies" power=3 channel="pierce" penetration=40 hands=0
+        modifier stat="accuracy" kind="flat" amount=-48
+        grants "stair-looper-twig-bite"
+        grants "stair-looper-hand-snap"
+    }
+
+    equipment "stair-looper-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 1
+            protection "pierce" 1
+        }
+    }
+
+    // The twig bends a little before the bite and hinges toward the nearest hand, and the bite takes the hand and leaves it bleeding.
+    species "stair-looper" body="grub" doctrine="lurk" bulk=60 tags="insect grub ambusher" mirrors-monster="Stair Looper" {
+        attribute "might" 9
+        attribute "agility" 12
+        attribute "endurance" 10
+        attribute "perception" 15
+        attribute "experience" 20
+        attribute "will" 8
+        gauges "blood" "stamina" "shock" "poise"
+        natural "stair-looper-body"
+        natural "stair-looper-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "stair-looper-twig-bending-on-the-tier-edge" "a brown twig on the edge of a tier bending a little"
+    term "cue" "stair-looper-twig-hinging-toward-the-hand" "the twig hinging toward the nearest hand"
+    term "ability" "stair-looper-twig-bite" "twig bite"
+    term "ability" "stair-looper-hand-snap" "hand snap"
+    term "equipment" "stair-looper-body" "body"
+    term "species" "stair-looper" "stair looper" plural="stair loopers"
+}
