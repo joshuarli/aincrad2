@@ -384,13 +384,14 @@ fn identity(session: &GameSession, actor: PlayerId, generation: Option<a2_runtim
 
 fn input_actor(input: &SessionInput) -> Option<PlayerId> {
     match input {
-        SessionInput::TakeControl { actor, .. } | SessionInput::RevokeControl { actor, .. } | SessionInput::SetPlan { actor, .. } | SessionInput::Act { actor, .. } => Some(*actor),
+        SessionInput::Admit { actor, .. } | SessionInput::TakeControl { actor, .. } | SessionInput::RevokeControl { actor, .. } | SessionInput::SetPlan { actor, .. } | SessionInput::Act { actor, .. } => Some(*actor),
         SessionInput::Pause { .. } => None,
     }
 }
 
 fn input_generation(input: &SessionInput) -> Option<a2_runtime::AuthorityGeneration> {
     match input {
+        SessionInput::Admit { .. } => Some(a2_runtime::AuthorityGeneration(1)),
         SessionInput::TakeControl { generation, .. } | SessionInput::RevokeControl { generation, .. } | SessionInput::SetPlan { generation, .. } | SessionInput::Act { generation, .. } => Some(*generation),
         SessionInput::Pause { .. } => None,
     }
