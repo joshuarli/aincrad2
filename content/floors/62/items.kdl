@@ -1,0 +1,228 @@
+world {
+    item "Walker's Lead Sheet" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 26064
+    }
+
+    item "Plumb Cord" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 26974
+    }
+
+    item "Pipe Solder" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 27884
+    }
+
+    item "Spandrel Bat Wing-Skin" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 28794
+    }
+
+    item "Voussoir Scorpion Chitin" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 29704
+    }
+
+    item "Silt Centipede Shell" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 30614
+    }
+
+    item "Sunward Lizard Skin" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 31524
+    }
+
+    item "Rib Rat Pelt" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 32434
+    }
+
+    item "Landing Crab Shell" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 33344
+    }
+
+    item "Pier Beetle Wing-Case" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 34254
+    }
+
+    item "Hammer Face Lead" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 41296
+    }
+
+    item "Bob Weight Lead" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 42811
+    }
+
+    item "Pipe Flange" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 44326
+    }
+
+    item "Spandrel Bat Fang" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 45841
+    }
+
+    item "Voussoir Scorpion Sting-Barb" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 47356
+    }
+
+    item "Silt Centipede Claw" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 48871
+    }
+
+    item "Landing Crab Claw" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 50386
+    }
+
+    item "Line Walker's Hammer-Head" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Leveller's Plumb-Bob" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Pipe Layer's Stamp" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Spandrel Bat's Pinion" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Voussoir Scorpion's Sting" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Keystone Roller's Hind-Leg Claw" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 174580
+    }
+
+    item "Curator's Jointed Rod" {
+        rarity "epic"
+        kind "key"
+        buy-price 0
+        sell-price 325800
+    }
+
+    item "Pipe Water Draught" {
+        rarity "common"
+        kind "consumable"
+        buy-price 65160
+        sell-price 21720
+    }
+    remedy "Pipe Water Draught" {
+        kind "quick-draught"
+        heals 2260
+    }
+
+    item "Eel in the Dregs" {
+        rarity "common"
+        kind "food"
+        buy-price 29800
+        sell-price 7450
+    }
+    dish "Eel in the Dregs" {
+        savour "fish"
+        price 29800
+    }
+
+    item "Silt-Baked Mullet" {
+        rarity "common"
+        kind "food"
+        buy-price 29200
+        sell-price 7300
+    }
+    dish "Silt-Baked Mullet" {
+        savour "fish"
+        price 29200
+    }
+
+    item "Cut Wine" {
+        rarity "common"
+        kind "drink"
+        buy-price 4330
+        sell-price 1082
+    }
+    drink "Cut Wine" {
+        kind "wine"
+        strength 60
+    }
+
+    item "Spill Water" {
+        rarity "common"
+        kind "drink"
+        buy-price 700
+        sell-price 175
+    }
+    drink "Spill Water" {
+        kind "soft"
+        strength 0
+    }
+}
+
+battle {
+    item "pipe-water-draught" ability="drink-draught" mirrors-item="Pipe Water Draught"
+}

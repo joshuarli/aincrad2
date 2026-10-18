@@ -1,0 +1,505 @@
+{
+  "part": "floor-62-country",
+  "cards": [
+    {
+      "card": "zone",
+      "id": "pier-fields",
+      "name": "Pier Fields",
+      "floor": 62,
+      "kind": "field",
+      "safe": false,
+      "hidden": false,
+      "level_min": 72,
+      "level_max": 73,
+      "description": "The open ground between the Row and the first valley, pale tufa grit and thistle, with a pier standing alone every few hundred paces where the floor has taken the arcade down for its stone. The grit lies in a drift on the lee side of every stone, the Leveller's cord is laid out to the pace beside the first pier, and the lizards sit on the sunward face of each as it turns with the day.",
+      "connects": [
+        {
+          "to": "leveller-s-row",
+          "minutes": 15
+        },
+        {
+          "to": "plumber-s-valley",
+          "minutes": 30
+        },
+        {
+          "to": "overseer-s-cistern",
+          "minutes": 25
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "leveller",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 30
+        },
+        {
+          "monster": "sunward-lizard",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 30
+        },
+        {
+          "monster": "pier-beetle",
+          "count_min": 2,
+          "count_max": 4,
+          "weight": 25
+        },
+        {
+          "monster": "spandrel-bat",
+          "count_min": 2,
+          "count_max": 3,
+          "weight": 15
+        }
+      ],
+      "encounters_per_hour": 3,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "plumber-s-valley",
+      "name": "Plumber's Valley",
+      "floor": 62,
+      "kind": "field",
+      "safe": false,
+      "hidden": false,
+      "level_min": 72,
+      "level_max": 73,
+      "description": "The widest of the four dry valleys, a ravine thirty paces deep with a flat floor of pebble, thistle and fallen stone, where seven live lead pipes lie side by side in a lane cut in the floor with the green pipes of dead lines beside them. Every weeping joint has grown a terrace of white sinter a hand high with a skin of water on each, and Pier Thistle and Pier Pea stand in a green band along them.",
+      "connects": [
+        {
+          "to": "pier-fields",
+          "minutes": 30
+        },
+        {
+          "to": "overseer-s-cistern",
+          "minutes": 20
+        },
+        {
+          "to": "tank-range",
+          "minutes": 35
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "pipe-layer",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 35
+        },
+        {
+          "monster": "spandrel-bat",
+          "count_min": 2,
+          "count_max": 4,
+          "weight": 20
+        },
+        {
+          "monster": "sunward-lizard",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 25
+        },
+        {
+          "monster": "pier-beetle",
+          "count_min": 2,
+          "count_max": 3,
+          "weight": 20
+        }
+      ],
+      "encounters_per_hour": 3,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "tank-range",
+      "name": "Tank Range",
+      "floor": 62,
+      "kind": "ruin",
+      "safe": false,
+      "hidden": false,
+      "level_min": 72,
+      "level_max": 73,
+      "description": "A line of seven tanks on the plateau north of Plumber's Valley, each a dry rectangular pool lined with sinter. The first three keep their gates and are ringed with hand-watered pea fields; the other four have cracked and silted and stand open to the sky a man deep in fine pale silt, and the Arch Doves nest on the walls above them.",
+      "connects": [
+        {
+          "to": "plumber-s-valley",
+          "minutes": 35
+        },
+        {
+          "to": "overseer-s-cistern",
+          "minutes": 25
+        },
+        {
+          "to": "the-approach",
+          "minutes": 30
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "silt-centipede",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 35
+        },
+        {
+          "monster": "line-walker",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 25
+        },
+        {
+          "monster": "pier-beetle",
+          "count_min": 2,
+          "count_max": 4,
+          "weight": 20
+        },
+        {
+          "monster": "sunward-lizard",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 20
+        }
+      ],
+      "encounters_per_hour": 3,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "the-approach",
+      "name": "The Approach",
+      "floor": 62,
+      "kind": "ruin",
+      "safe": false,
+      "hidden": false,
+      "level_min": 72,
+      "level_max": 73,
+      "description": "The ramp of arches that climbs to the door of the Castellum from the south, a drum of tufa and brick forty paces across and five storeys high, with the Gate Arch spanning the road where the ramp begins. A keystone the size of a hay-cart has fallen from the arch beside it, and a trail of silt and sinter is rolled across the road in the arch's shade.",
+      "connects": [
+        {
+          "to": "tank-range",
+          "minutes": 30
+        },
+        {
+          "to": "the-last-arch",
+          "minutes": 45
+        },
+        {
+          "to": "sluice-gallery",
+          "minutes": 10
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "line-walker",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 25
+        },
+        {
+          "monster": "pipe-layer",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 25
+        },
+        {
+          "monster": "spandrel-bat",
+          "count_min": 2,
+          "count_max": 4,
+          "weight": 30
+        },
+        {
+          "monster": "pier-beetle",
+          "count_min": 2,
+          "count_max": 3,
+          "weight": 20
+        }
+      ],
+      "encounters_per_hour": 3,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "the-last-arch",
+      "name": "The Last Arch",
+      "floor": 62,
+      "kind": "mountain",
+      "safe": false,
+      "hidden": false,
+      "level_min": 72,
+      "level_max": 73,
+      "description": "The northern end of the line, where the arcade has come down in a night across the Fallen Reach, each voussoir lying as it dropped, the size of a cask, and where the Gulf along the rim is crossed by the one arch standing, the widest on the floor, with a channel of sinter along its top as white as a loaf. The wind is loudest in the mouth of the span, and the ledge beyond it is cut in short strokes up the face of the north pier.",
+      "connects": [
+        {
+          "to": "the-approach",
+          "minutes": 45
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "voussoir-scorpion",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 35
+        },
+        {
+          "monster": "line-walker",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 25
+        },
+        {
+          "monster": "spandrel-bat",
+          "count_min": 2,
+          "count_max": 3,
+          "weight": 20
+        },
+        {
+          "monster": "sunward-lizard",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 20
+        }
+      ],
+      "encounters_per_hour": 3,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "dividing-room",
+      "name": "Dividing Room",
+      "floor": 62,
+      "kind": "boss-room",
+      "safe": false,
+      "hidden": false,
+      "level_min": 73,
+      "level_max": 73,
+      "description": "A round chamber at the head of the Brine Stair with three channel-mouths in its floor, dry, two stopped with lead and the third crusted white, where the line was divided; the stair to the floor above begins behind the place the Curator stands, and the fine pale dust of the floor holds the print of every step.",
+      "connects": [],
+      "encounters": [],
+      "encounters_per_hour": 0,
+      "inn_price": null
+    },
+    {
+      "card": "weapon",
+      "id": "sounding-hammer",
+      "name": "Sounding Hammer",
+      "type": "hammer",
+      "floor": 62,
+      "rarity": "common",
+      "power": 11,
+      "channel": "blunt",
+      "accuracy": 0,
+      "penetration": 110,
+      "durability": 360,
+      "encumbrance": 6,
+      "upgrade_cap": 5,
+      "buy_price": 145800,
+      "sell_price": 48600,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "cistern-smith"
+        }
+      ],
+      "flavor": "A square-faced hammer of hard steel on a haft of Lentisk, the shop's copy of the one the Line Walker carries in lead, kept for tapping a joint to hear whether it rings and for driving a wedge when it does not."
+    },
+    {
+      "card": "weapon",
+      "id": "masons-pick",
+      "name": "Mason's Pick",
+      "type": "war-pick",
+      "floor": 62,
+      "rarity": "common",
+      "power": 11,
+      "channel": "pierce",
+      "accuracy": 1,
+      "penetration": 230,
+      "durability": 366,
+      "encumbrance": 6,
+      "upgrade_cap": 5,
+      "buy_price": 150000,
+      "sell_price": 50000,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "cistern-smith"
+        }
+      ],
+      "flavor": "A pick with a point of soft iron and a chisel on its back, hafted in Lentisk and bound with lead wire, of the kind that cuts tufa out of a cut face and goes into the grit of the plateau like a spade."
+    },
+    {
+      "card": "weapon",
+      "id": "plumb-flail",
+      "name": "Plumb Flail",
+      "type": "flail",
+      "floor": 62,
+      "rarity": "common",
+      "power": 11,
+      "channel": "blunt",
+      "accuracy": 1,
+      "penetration": 100,
+      "durability": 352,
+      "encumbrance": 5,
+      "upgrade_cap": 5,
+      "buy_price": 138000,
+      "sell_price": 46000,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "cistern-smith"
+        }
+      ],
+      "flavor": "A cast-lead bob on a short cord from a Lentisk handle, made after the Leveller's plumb and shortened to the length of an arm, that swings out on the cord and comes back to the hand."
+    },
+    {
+      "card": "weapon",
+      "id": "shod-levelling-staff",
+      "name": "Shod Levelling Staff",
+      "type": "staff",
+      "floor": 62,
+      "rarity": "common",
+      "power": 11,
+      "channel": "blunt",
+      "accuracy": 2,
+      "penetration": 60,
+      "durability": 346,
+      "encumbrance": 6,
+      "upgrade_cap": 5,
+      "buy_price": 131100,
+      "sell_price": 43700,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "cistern-smith"
+        }
+      ],
+      "flavor": "The staff a levelling crew sets up on a mark, a Lentisk pole notched off in hands and shod at the foot with iron, that a person leans on across the dry valleys and swings when something comes along the lane."
+    },
+    {
+      "card": "weapon",
+      "id": "salvage-sword",
+      "name": "Salvage Sword",
+      "type": "sword",
+      "floor": 62,
+      "rarity": "common",
+      "power": 11,
+      "channel": "slash",
+      "accuracy": 2,
+      "penetration": 130,
+      "durability": 372,
+      "encumbrance": 5,
+      "upgrade_cap": 5,
+      "buy_price": 162000,
+      "sell_price": 54000,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "cistern-smith"
+        }
+      ],
+      "flavor": "A straight iron sword that came up the stair from the forge at Selmburg, rehilted in Lentisk and ground on a sinter stone; swords are scarce on this floor, and this one has been through more than one scabbard."
+    },
+    {
+      "card": "weapon",
+      "id": "pipe-cutters-knife",
+      "name": "Pipe-Cutter's Knife",
+      "type": "knife",
+      "floor": 62,
+      "rarity": "common",
+      "power": 11,
+      "channel": "pierce",
+      "accuracy": 4,
+      "penetration": 170,
+      "durability": 350,
+      "encumbrance": 2,
+      "upgrade_cap": 5,
+      "buy_price": 140400,
+      "sell_price": 46800,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "cistern-smith"
+        }
+      ],
+      "flavor": "A broad knife with a hooked back, ground thin on sinter, for opening the seam of a lead pipe that carries no water; the gleaners of the dead lanes keep it on the hip, and the live pipes are left alone."
+    },
+    {
+      "card": "weapon",
+      "id": "curators-nine-joint-rod",
+      "name": "Curator's Nine-Joint Rod",
+      "type": "staff",
+      "floor": 62,
+      "rarity": "rare",
+      "power": 12,
+      "channel": "pierce",
+      "accuracy": 2,
+      "penetration": 120,
+      "durability": 372,
+      "encumbrance": 7,
+      "upgrade_cap": 5,
+      "buy_price": null,
+      "sell_price": 300000,
+      "sources": [
+        {
+          "how": "boss-reward",
+          "from": "curator"
+        }
+      ],
+      "flavor": "A rod of nine joints folded to the length of an arm, hinged in lead and cut after the one in the Curator's hand, that opens a joint with a click each time the wrist turns and rings when it is shut on the stone."
+    },
+    {
+      "card": "armor",
+      "id": "dyed-wool-sleeves",
+      "name": "Dyed Wool Sleeves",
+      "floor": 62,
+      "rarity": "common",
+      "slot": "arms",
+      "class": "cloth",
+      "protection": {
+        "slash": 5,
+        "pierce": 4,
+        "blunt": 5,
+        "fire": 0
+      },
+      "coverage": 780,
+      "encumbrance": 4,
+      "durability": 400,
+      "buy_price": 480000,
+      "sell_price": 160000,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "cistern-armorer"
+        }
+      ],
+      "flavor": "Sleeves of dyed wool from the Dyers' Steps, quilted in rows over a lining of lead sheet beaten thin and laced at the wrist, heavy enough that the arms ache by noon and soft enough that nothing rings."
+    },
+    {
+      "card": "armor",
+      "id": "quilted-wool-leggings",
+      "name": "Quilted Wool Leggings",
+      "floor": 62,
+      "rarity": "common",
+      "slot": "legs",
+      "class": "cloth",
+      "protection": {
+        "slash": 5,
+        "pierce": 5,
+        "blunt": 5,
+        "fire": 1
+      },
+      "coverage": 800,
+      "encumbrance": 5,
+      "durability": 396,
+      "buy_price": 522000,
+      "sell_price": 174000,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "cistern-armorer"
+        }
+      ],
+      "flavor": "Leggings of plain Selmburg cloth quilted over sheet lead and tied below the knee, worn by the sinter-knockers on the channels and the gleaners in the dead lanes, and washed in the Spill's water until the colour is gone."
+    }
+  ]
+}
