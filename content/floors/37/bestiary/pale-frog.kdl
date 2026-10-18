@@ -17,7 +17,7 @@ battle {
     cue "pale-frog-tick-from-the-water"
     cue "pale-frog-tongue-tip-showing"
 
-    // The frog shoots out of the water at the last sound it heard and strikes whatever made it, a fighter or a pebble, with its whole weight.
+    // The frog shoots out of the black water at the nearest fighter and strikes him with its whole weight.
     ability "pale-frog-last-sound-strike" tags="melee heavy blunt natural" {
         intent "damage" "single"
         phases startup=24 resolve=2 recovery=38
@@ -35,7 +35,7 @@ battle {
         cooldown 300
     }
 
-    // The frog answers a noise with a flick of its tongue that catches the fighter across the knee.
+    // The frog flicks its pale tongue out across the fighter's knee.
     ability "pale-frog-answering-tick" tags="melee skill blunt natural" {
         intent "damage" "single"
         phases startup=12 resolve=2 recovery=24
