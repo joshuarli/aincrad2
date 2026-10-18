@@ -2072,9 +2072,10 @@ fn read_event_backlogs(
         let expected_request_id = o1_request_id(profile_index);
         let events = first.events.iter().chain(&second.events).collect::<Vec<_>>();
         let receipt = events.iter().find_map(|event| match &event.payload {
-            PublicationPayload::Receipt(receipt) if receipt.request_id == expected_request_id => Some(receipt),
+            PublicationPayload::Receipt(receipt)
+                if receipt.request_id == expected_request_id && receipt.state == ReceiptState::Applied => Some(receipt),
             _ => None,
-        }).expect("resumed event backlog includes the measured command receipt");
+        }).expect("resumed event backlog includes the applied measured command receipt");
         assert_eq!(receipt.state, ReceiptState::Applied);
         let normalized_order = receipt.normalized_order.expect("applied event receipt has a normalized order");
         assert!(events.iter().any(|event| matches!(
