@@ -80,14 +80,16 @@ export async function runScenario(): Promise<void> {
         const turn = decision(observation);
         const requestId = `aincrad-${scenario}-${++requestNumber}`;
         commandCount += 1;
-        if (scenario === "unknown-route" && "travel" in turn.action) traveledTo = turn.action.travel.to;
+        if (scenario === "unknown-route" && typeof turn.action === "object" && "travel" in turn.action) {
+          traveledTo = turn.action.travel.to;
+        }
         if (scenario === "party-commitment") {
           acceptedInvitation ||= turn.acts.some((act) => "reply" in act && act.reply.accept);
           if (acceptedInvitation && observation.self.party !== undefined && observation.self.party !== null) {
             submittedFollowup = true;
           }
         }
-        if (scenario === "incomplete-telegraph" && "battle-move" in turn.action) {
+        if (scenario === "incomplete-telegraph" && typeof turn.action === "object" && "battle-move" in turn.action) {
           battleDecisionApplied = false;
         }
         const receipt = await sdk.submitTurn({
@@ -110,7 +112,7 @@ export async function runScenario(): Promise<void> {
           appliedFollowup = after.receipt.state === "applied";
           if (settled.now.minute >= expiresAt.minute) break;
         }
-        if (scenario === "incomplete-telegraph" && "battle-move" in turn.action) {
+        if (scenario === "incomplete-telegraph" && typeof turn.action === "object" && "battle-move" in turn.action) {
           const settled = await advance(transport, atOrAfter(current, opportunity.opened, expiresAt));
           const after = await sdk.getReceipt(requestId);
           battleDecisionApplied = after.receipt.state === "applied";

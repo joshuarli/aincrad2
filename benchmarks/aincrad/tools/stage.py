@@ -20,6 +20,7 @@ def arguments() -> argparse.Namespace:
     parser.add_argument("--fixture-checker", type=Path, required=True)
     parser.add_argument("--fixture-prepare", type=Path, required=True)
     parser.add_argument("--reference", type=Path, required=True)
+    parser.add_argument("--strategies", type=Path, required=True)
     parser.add_argument("--disconnect", type=Path, required=True)
     parser.add_argument("--checkpoints", type=Path, required=True)
     parser.add_argument("--strategy", choices=("oracle", "wrong", "noop"), required=True)
@@ -123,6 +124,7 @@ def stage_task(source: Path, destination: Path, assets: argparse.Namespace, meta
     task_source = task_source.replace("[solution.env]\n", solution_env)
     task_file.write_text(task_source)
     shutil.copy2(assets.reference, destination / "solution" / "reference.ts")
+    shutil.copy2(assets.strategies, destination / "solution" / "strategies.ts")
     if is_live:
         shutil.copy2(assets.disconnect, destination / "solution" / "disconnect.ts")
     replace_task_values(destination / "environment", operator_values)
@@ -187,6 +189,7 @@ def main() -> int:
     options.fixture_checker = options.fixture_checker.resolve(strict=True)
     options.fixture_prepare = options.fixture_prepare.resolve(strict=True)
     options.reference = options.reference.resolve(strict=True)
+    options.strategies = options.strategies.resolve(strict=True)
     options.disconnect = options.disconnect.resolve(strict=True)
     options.checkpoints = options.checkpoints.resolve()
     options.work_root = options.work_root.resolve(strict=True)

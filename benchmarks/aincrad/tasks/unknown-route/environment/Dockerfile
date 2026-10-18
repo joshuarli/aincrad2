@@ -1,5 +1,5 @@
-FROM debian:bookworm-slim
-RUN apt-get update && apt-get install --no-install-recommends -y bash ca-certificates libstdc++6 musl python3 && rm -rf /var/lib/apt/lists/*
+FROM alpine:3.22
+RUN apk add --no-cache bash ca-certificates libstdc++ python3
 COPY artifacts/bun /usr/local/bin/bun
 COPY artifacts/opencode2 /usr/local/bin/opencode2
 COPY artifacts/worldlab /usr/local/bin/worldlab

@@ -23,13 +23,15 @@ set it to an empty string to skip it. Run setup on a matching Linux host when wo
 It installs the Bun and
 Harbor versions pinned by their package manifests and puts Rust targets, package installs,
 staged tasks, task checkpoints, immutable releases, and scratch beneath the repository's
-`.work/` directory. It uses the pinned Rust toolchain through `kache` with two Cargo jobs by
+`.work/` directory. It installs Docker Compose v5.6.0 into `.work/tools/docker-config` and
+exports `DOCKER_CONFIG` so Harbor can run its Docker environments without changing the host's
+Docker configuration. It uses the pinned Rust toolchain through `kache` with two Cargo jobs by
 default. `CARGO_BUILD_JOBS` can be set to a lower value when the host is constrained. The
 three sibling network crates are required by the gateway build and are never changed.
 
 On success, the command prints shell exports for `A2_SERVER_TEST_DATABASE`,
 `AINCRADBENCH_DEMO_DATABASE`, `AINCRADBENCH_RELEASE`, `AINCRADBENCH_RELEASE_ID`,
-`AINCRADBENCH_TARGET`, `AINCRADBENCH_HARBOR`, `AINCRADBENCH_BUN`, `AINCRADBENCH_JOBS`,
+`AINCRADBENCH_TARGET`, `DOCKER_CONFIG`, `AINCRADBENCH_HARBOR`, `AINCRADBENCH_BUN`, `AINCRADBENCH_JOBS`,
 and the oracle, wrong-strategy, and no-op task roots. The benchmark
 and demo databases are `aincradbench` and `aincraddemo` inside the owned
 `sdk-server-baseline` PostgreSQL container. Both databases are migrated; neither contains
