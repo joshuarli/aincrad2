@@ -1,0 +1,575 @@
+{
+  "part": "floor-46-country",
+  "cards": [
+    {
+      "card": "zone",
+      "id": "the-spouts",
+      "name": "The Spouts",
+      "floor": 46,
+      "kind": "field",
+      "safe": false,
+      "hidden": false,
+      "level_min": 53,
+      "level_max": 54,
+      "description": "The strip of road-ends and outfalls along the lip of the floor, where each of the twelve roads stops at the edge and its column turns back with the load. Six notches are cut in the rim, one for every second road, and the water of the Long Ditch goes over them in threads; the rim cutters bite round discs from the scrub, and palms stand in rows along the water.",
+      "connects": [
+        {
+          "to": "redwalk",
+          "minutes": 20
+        },
+        {
+          "to": "the-first-road",
+          "minutes": 35
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "leaf-bearer",
+          "count_min": 3,
+          "count_max": 4,
+          "weight": 40
+        },
+        {
+          "monster": "road-viper",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 40
+        },
+        {
+          "monster": "cutter-major",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 20
+        }
+      ],
+      "encounters_per_hour": 3,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "the-first-road",
+      "name": "The First Road",
+      "floor": 46,
+      "kind": "field",
+      "safe": false,
+      "hidden": false,
+      "level_min": 53,
+      "level_max": 54,
+      "description": "The guides' round: the First Road, straight from the Road Gate over rise and dip, a cart wide and swept to the bare clay, glazed by feet and edged on both sides with a kerb of cut stems. The column goes down its middle three bodies broad, and beyond the kerb the crust rings under a boot and holds, and rings differently where it will not.",
+      "connects": [
+        {
+          "to": "the-spouts",
+          "minutes": 35
+        },
+        {
+          "to": "redwalk",
+          "minutes": 25
+        },
+        {
+          "to": "the-barn-plazas",
+          "minutes": 45
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "leaf-bearer",
+          "count_min": 3,
+          "count_max": 4,
+          "weight": 30
+        },
+        {
+          "monster": "cutter-major",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 25
+        },
+        {
+          "monster": "road-viper",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 25
+        },
+        {
+          "monster": "ant-guest",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 20
+        }
+      ],
+      "encounters_per_hour": 3,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "the-barn-plazas",
+      "name": "The Barn Plazas",
+      "floor": 46,
+      "kind": "field",
+      "safe": false,
+      "hidden": false,
+      "level_min": 53,
+      "level_max": 54,
+      "description": "The cleared circles round the barns of the middle plain, bare red dust a bowshot across, where the winged queens wait. Each barn is a nest-hill heaped from its own spoil and pocked with mouths, the upper ones rimmed in grey spent fungus, and at the edge of a plaza a pit of white sand shows through the crust under a skin of dust that fills a footprint at once.",
+      "connects": [
+        {
+          "to": "the-first-road",
+          "minutes": 45
+        },
+        {
+          "to": "the-black-heaps",
+          "minutes": 40
+        },
+        {
+          "to": "yellowfall",
+          "minutes": 50
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "nuptial-queen",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 20
+        },
+        {
+          "monster": "funnel-digger",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 30
+        },
+        {
+          "monster": "trail-scout",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 25
+        },
+        {
+          "monster": "garden-tender",
+          "count_min": 1,
+          "count_max": 3,
+          "weight": 25
+        }
+      ],
+      "encounters_per_hour": 3,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "the-black-heaps",
+      "name": "The Black Heaps",
+      "floor": 46,
+      "kind": "field",
+      "safe": false,
+      "hidden": false,
+      "level_min": 53,
+      "level_max": 54,
+      "description": "Three mounds the size of a house at the end of the East Road, short of the Hill, black, light and sweet, where the Undertakers carry the dead of the Hill and its spent garden. The old face on the windward side is a year weathered and dry; the new face is wet and sharp with rot and is the Undertakers' to work.",
+      "connects": [
+        {
+          "to": "the-barn-plazas",
+          "minutes": 40
+        },
+        {
+          "to": "the-tower-road",
+          "minutes": 35
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "undertaker",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 40
+        },
+        {
+          "monster": "ant-guest",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 30
+        },
+        {
+          "monster": "garden-tender",
+          "count_min": 1,
+          "count_max": 3,
+          "weight": 30
+        }
+      ],
+      "encounters_per_hour": 3,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "yellowfall",
+      "name": "Yellowfall",
+      "floor": 46,
+      "kind": "water",
+      "safe": false,
+      "hidden": false,
+      "level_min": 53,
+      "level_max": 54,
+      "description": "A fine yellow rain a quarter mile across, mostly mist by the time it lands, that comes through the roof of the floor and never stops. The ants have cut a basin at its foot with clay gates that let the water into the Head Ditch, and the underside of the floor above is stained in long runs of rust, yellow and violet like a dyer's wall.",
+      "connects": [
+        {
+          "to": "the-barn-plazas",
+          "minutes": 50
+        },
+        {
+          "to": "sourpost",
+          "minutes": 40
+        },
+        {
+          "to": "the-tower-road",
+          "minutes": 45
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "cutter-major",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 30
+        },
+        {
+          "monster": "garden-tender",
+          "count_min": 1,
+          "count_max": 3,
+          "weight": 30
+        },
+        {
+          "monster": "leaf-bearer",
+          "count_min": 3,
+          "count_max": 4,
+          "weight": 25
+        },
+        {
+          "monster": "trail-scout",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 15
+        }
+      ],
+      "encounters_per_hour": 3,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "the-tower-road",
+      "name": "The Tower Road",
+      "floor": 46,
+      "kind": "field",
+      "safe": false,
+      "hidden": false,
+      "level_min": 53,
+      "level_max": 54,
+      "description": "The road from the far gate of the post-house yard at Sourpost to the Last Ditch, a mile of bare clay that ends at the Ant Bridge. The ditch is dry, deeper than three men and a cart and a half across, its sides sheer and combed smooth, and at the bottom it shines like black water; beyond it the mound of the Hill stands against the sky.",
+      "connects": [
+        {
+          "to": "sourpost",
+          "minutes": 15
+        },
+        {
+          "to": "the-black-heaps",
+          "minutes": 35
+        },
+        {
+          "to": "yellowfall",
+          "minutes": 45
+        },
+        {
+          "to": "the-nursery",
+          "minutes": 20
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "leaf-bearer",
+          "count_min": 3,
+          "count_max": 4,
+          "weight": 30
+        },
+        {
+          "monster": "trail-scout",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 25
+        },
+        {
+          "monster": "ant-mimic-spider",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 25
+        },
+        {
+          "monster": "road-viper",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 20
+        }
+      ],
+      "encounters_per_hour": 3,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "the-chamber",
+      "name": "The Chamber",
+      "floor": 46,
+      "kind": "boss-room",
+      "safe": false,
+      "hidden": false,
+      "level_min": 54,
+      "level_max": 54,
+      "description": "The oldest garden hall of the Hill, grey and wide, floored with the pressed grey of old comb and hung with comb to the roof, where the queen of the colony lies on her bed of fungus and does not stir. The only colour in it is a drift of petals fallen from the shaft in the roof, where the stair goes up past a black beam with a row of round holes bored in it.",
+      "connects": [],
+      "encounters": [],
+      "encounters_per_hour": 0,
+      "inn_price": null
+    },
+    {
+      "card": "weapon",
+      "id": "iron-shod-guides-pole",
+      "name": "Iron-Shod Guide's Pole",
+      "type": "staff",
+      "floor": 46,
+      "rarity": "common",
+      "power": 11,
+      "channel": "blunt",
+      "accuracy": 3,
+      "penetration": 70,
+      "durability": 350,
+      "encumbrance": 6,
+      "upgrade_cap": 5,
+      "buy_price": 59700,
+      "sell_price": 19900,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "redwalk-smith"
+        }
+      ],
+      "flavor": "A pole of Myujen bamboo as long as the man who carries it, shod at the foot with an iron shoe from Holdweir, that a Redwalk guide knocks against the ground at every pace and swings at what comes along the road; the sound it gives is the whole of his trade."
+    },
+    {
+      "card": "weapon",
+      "id": "road-gate-stave",
+      "name": "Road Gate Stave",
+      "type": "mace",
+      "floor": 46,
+      "rarity": "common",
+      "power": 11,
+      "channel": "blunt",
+      "accuracy": 0,
+      "penetration": 140,
+      "durability": 366,
+      "encumbrance": 7,
+      "upgrade_cap": 5,
+      "buy_price": 61900,
+      "sell_price": 20633,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "redwalk-smith"
+        }
+      ],
+      "flavor": "A stave of Nolfret ash capped at the head in iron, of the kind that stands in the rack at the Road Gate for the apprentices on the night walk, heavy at one end and a tool before it is a weapon."
+    },
+    {
+      "card": "weapon",
+      "id": "short-road-spear",
+      "name": "Short Road Spear",
+      "type": "spear",
+      "floor": 46,
+      "rarity": "common",
+      "power": 11,
+      "channel": "pierce",
+      "accuracy": 1,
+      "penetration": 130,
+      "durability": 358,
+      "encumbrance": 5,
+      "upgrade_cap": 5,
+      "buy_price": 64400,
+      "sell_price": 21466,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "redwalk-smith"
+        }
+      ],
+      "flavor": "A short spear on an ash haft with a leaf head of Kemble iron, light enough to be swung one-handed with a pole in the other, kept by the guides for the vipers that lie out on the clay."
+    },
+    {
+      "card": "weapon",
+      "id": "peg-driving-hammer",
+      "name": "Peg-Driving Hammer",
+      "type": "hammer",
+      "floor": 46,
+      "rarity": "common",
+      "power": 11,
+      "channel": "blunt",
+      "accuracy": 0,
+      "penetration": 110,
+      "durability": 360,
+      "encumbrance": 6,
+      "upgrade_cap": 5,
+      "buy_price": 66900,
+      "sell_price": 22300,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "redwalk-smith"
+        }
+      ],
+      "flavor": "A square-faced hammer with an elbowwood shaft no longer than an arm, with which the guides drive the iron pegs of a causeway home; the shaft is crooked at the grip, as elbowwood is, and sits in the hand."
+    },
+    {
+      "card": "weapon",
+      "id": "peg-knife",
+      "name": "Peg Knife",
+      "type": "knife",
+      "floor": 46,
+      "rarity": "common",
+      "power": 11,
+      "channel": "pierce",
+      "accuracy": 4,
+      "penetration": 170,
+      "durability": 350,
+      "encumbrance": 2,
+      "upgrade_cap": 5,
+      "buy_price": 69300,
+      "sell_price": 23100,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "redwalk-smith"
+        }
+      ],
+      "flavor": "A narrow blade in a sheath at the head of a guide's pole, whetted to trim the red clay pegs of the Peg Stone and to cut the thong of a pole shoe, and sharp enough to be drawn in a hurry."
+    },
+    {
+      "card": "weapon",
+      "id": "heap-diggers-pick",
+      "name": "Heap Digger's Pick",
+      "type": "war-pick",
+      "floor": 46,
+      "rarity": "common",
+      "power": 11,
+      "channel": "pierce",
+      "accuracy": 2,
+      "penetration": 250,
+      "durability": 372,
+      "encumbrance": 6,
+      "upgrade_cap": 5,
+      "buy_price": 71800,
+      "sell_price": 23933,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "redwalk-smith"
+        }
+      ],
+      "flavor": "The pick of the gangs that dig the old face of the Black Heaps under a guide, with a head of Holdweir steel and an elbowwood haft, that goes into the black soil like a hand and into a shell like a nail."
+    },
+    {
+      "card": "weapon",
+      "id": "elbowwood-hand-axe",
+      "name": "Elbowwood Hand-Axe",
+      "type": "hand-axe",
+      "floor": 46,
+      "rarity": "common",
+      "power": 11,
+      "channel": "slash",
+      "accuracy": 1,
+      "penetration": 120,
+      "durability": 364,
+      "encumbrance": 4,
+      "upgrade_cap": 5,
+      "buy_price": 74600,
+      "sell_price": 24866,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "redwalk-smith"
+        }
+      ],
+      "flavor": "A hand-axe with a head ground flat and a helve of crooked elbowwood the length of an arm, for lopping the crooked lengths the scrub gives and for whatever else is in reach, balanced at the bend of the helve."
+    },
+    {
+      "card": "weapon",
+      "id": "ovipositor-lance",
+      "name": "Ovipositor Lance",
+      "type": "spear",
+      "floor": 46,
+      "rarity": "rare",
+      "power": 12,
+      "channel": "pierce",
+      "accuracy": 2,
+      "penetration": 260,
+      "durability": 372,
+      "encumbrance": 6,
+      "upgrade_cap": 5,
+      "buy_price": null,
+      "sell_price": 104000,
+      "sources": [
+        {
+          "how": "boss-reward",
+          "from": "hill-mother"
+        }
+      ],
+      "flavor": "A lance whose long head is cut from the shed ovipositor of the Hill Mother, a hollow black spine of chitin as long as a forearm, bound to an ash haft in silk and coated against the damp, that goes through plate and plank alike and rings faintly of the chamber."
+    },
+    {
+      "card": "armor",
+      "id": "dun-milkbark-bracers",
+      "name": "Dun Milkbark Bracers",
+      "floor": 46,
+      "rarity": "common",
+      "slot": "arms",
+      "class": "leather",
+      "protection": {
+        "slash": 5,
+        "pierce": 4,
+        "blunt": 5,
+        "fire": 0
+      },
+      "coverage": 780,
+      "encumbrance": 4,
+      "durability": 400,
+      "buy_price": 205000,
+      "sell_price": 68333,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "redwalk-armorer"
+        }
+      ],
+      "flavor": "Bracers of the dun leather of the floor, cured in the sap of the milkbark that the ants will not cut, and quilted along the forearm over silk hanks from Palebank; they are stiff, bitter-smelling and cool, and the stitching does not rot."
+    },
+    {
+      "card": "armor",
+      "id": "chitin-plate-gaiters",
+      "name": "Chitin Plate Gaiters",
+      "floor": 46,
+      "rarity": "common",
+      "slot": "legs",
+      "class": "hide",
+      "protection": {
+        "slash": 6,
+        "pierce": 6,
+        "blunt": 5,
+        "fire": 1
+      },
+      "coverage": 800,
+      "encumbrance": 5,
+      "durability": 396,
+      "buy_price": 218500,
+      "sell_price": 72833,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "redwalk-armorer"
+        }
+      ],
+      "flavor": "Gaiters of overlapping chitin plates from the legs of the Cutter Majors, stitched in rows to a quilted silk liner and laced at the back, that a guide wears for the sake of the verge and a viper's reach, hard as horn and light enough to walk the round in."
+    }
+  ]
+}

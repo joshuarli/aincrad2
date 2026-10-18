@@ -14,7 +14,7 @@ battle {
     cue "rope-crow-head-cocked-at-a-hilt"
     cue "rope-crow-wings-half-open-on-the-rope"
 
-    // The crow drops from its rope onto the hand that holds the weapon and takes the hilt in its bill, and the fighter feels the weapon go and fumbles for it.
+    // The crow drops from its rope onto the hand that holds the weapon and strikes at the hilt, and the fighter's grip is jarred and his swing goes wide for some breaths.
     ability "rope-crow-hilt-snatch" tags="melee heavy pointed natural" {
         intent "damage" "single"
         phases startup=22 resolve=2 recovery=36

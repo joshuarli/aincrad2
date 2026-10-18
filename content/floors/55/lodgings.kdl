@@ -1,0 +1,152 @@
+pack "world"
+
+// Imported from content cards.
+// More rooms, houses and shops of floor 55 that can be lived in, for a world twice the
+// size the floor's first dwellings were written for.
+
+dwelling "Furnace Tier Bunk Room" {
+    location "Granzam"
+    rung "let-room"
+    rent-weekly 132000
+    beds 2
+    comfort 2
+    furnish-slots 3
+    describe "Two bunks along the warm wall of a house at the Weir end of the Furnace Tier, behind the stack of the second furnace, with a stove of coal in the corner and a slit that looks down the Race to the Tail Weir."
+    drawback "The Bellows Wheels beat the wall at the same pace all night, and the lodger sleeps by their count or does not."
+}
+
+dwelling "Glass Tier Frame Room" {
+    location "Granzam"
+    rung "let-room"
+    rent-weekly 141000
+    beds 2
+    comfort 2
+    furnish-slots 3
+    describe "A room at the back of a long glass-roofed house of the Frames, with a bed under the green of the beds of cress and turnip and a pipe of Race water running warm along the floor."
+    drawback "The glass roof goes from white to black in a minute in the afternoon, and the lodger wakes in the dark at noon."
+}
+
+dwelling "Assay Row Back Room" {
+    location "Granzam"
+    rung "let-room"
+    rent-weekly 168000
+    beds 3
+    comfort 3
+    feature "bench"
+    furnish-slots 4
+    describe "A back room on the High Tier behind the stalls of the Assay, with three beds in a row, a bench under the window for weighing and a stove that is kept in all the year."
+    drawback "Every cart of ore that is weighed in the yard below is weighed with a clank that carries up the wall."
+}
+
+dwelling "Drying Rack Room" {
+    location "Granzam"
+    rung "let-room"
+    rent-weekly 186000
+    beds 3
+    comfort 3
+    feature "bench"
+    furnish-slots 4
+    describe "A long room over a changing-house on the High Tier with a rack of poles under the roof for wet clothes, three beds along the chimney wall and a bench for mending harness."
+    drawback "The wet wool of a whole shift hangs from the poles at the changing of every shift, and the room smells of it."
+}
+
+dwelling "Rail Carters' House" {
+    location "Granzam"
+    rung "lease"
+    rent-weekly 855000
+    beds 6
+    comfort 4
+    feature "kitchen"
+    feature "cellar"
+    feature "bench"
+    furnish-slots 7
+    describe "A tall granite house at the head of the rails with a coal range in its kitchen, a cellar cut back into the rock of the shelf for the cheese and the stockfish, and a long bench in the yard where the carts are lashed and the louse nails are hung."
+    drawback "The ore carts run under the front window all night, and the house keeps the shift's hours whether it will or no."
+}
+
+dwelling "Glasshouse Lane House" {
+    location "Granzam"
+    rung "lease"
+    rent-weekly 1020000
+    beds 5
+    comfort 4
+    feature "kitchen"
+    feature "bench"
+    furnish-slots 6
+    describe "A house of dark slate on the Glass Tier beside the cooler drops of the Race, with a kitchen on a coal range, a bench by the door where cullet is picked over, and a window on the Frames that glows green in the evenings."
+    drawback "The glasshouses next door pour at all hours, and the wall of the bedroom is hot to the hand."
+}
+
+dwelling "Portal Slab Room" {
+    location "Shaftfoot"
+    rung "let-room"
+    rent-weekly 124000
+    beds 2
+    comfort 2
+    furnish-slots 3
+    describe "A room in a low house of slab dug into the slope above the three Portals, with two bunks, a plank shutter that bars from inside and a coal stove that the household keeps in all night."
+    drawback "The Incline's rope runs past the wall, and the room hears every cart that goes down."
+}
+
+dwelling "Spoil Edge Room" {
+    location "Shaftfoot"
+    rung "let-room"
+    rent-weekly 135000
+    beds 2
+    comfort 2
+    furnish-slots 3
+    describe "A back room of a slab house at the edge of the spoil, with a window on the scree and a stove, let to a man who wants a bed within a call of the Lamp Hall."
+    drawback "The bears come to the midden on the spit of scree to the north, and the room hears them dig."
+}
+
+dwelling "Check Board Room" {
+    location "Shaftfoot"
+    rung "let-room"
+    rent-weekly 154000
+    beds 3
+    comfort 3
+    feature "bench"
+    furnish-slots 4
+    describe "A room against the wall of the Lamp Hall with three beds, a bench for trimming lamps and a slit that looks onto the board where the brass checks are hung, so that the lodger sees at a glance who is below."
+    drawback "The board is checked at the end of every shift, and the room is woken when a check is not returned."
+}
+
+dwelling "Stove Wall Room" {
+    location "Shaftfoot"
+    rung "let-room"
+    rent-weekly 171000
+    beds 3
+    comfort 3
+    feature "bench"
+    furnish-slots 4
+    describe "A long room built against the back of the Drying House stove with three beds laid along the warm wall and a bench by the door for boots."
+    drawback "The stove is fed at both ends and the wall is hot to the touch, so that the nearest bed is the dearest and the farthest is cold."
+}
+
+dwelling "Incline Hands' House" {
+    location "Shaftfoot"
+    rung "lease"
+    rent-weekly 790000
+    beds 6
+    comfort 3
+    feature "kitchen"
+    feature "cellar"
+    feature "bench"
+    furnish-slots 7
+    describe "A big slab house dug deep into the slope below the Incline, with a kitchen on a coal range, a cellar in the scree behind it and a bench at the door where the lamps of the household are cleaned, built for the hands of one shift of the main shaft to live in together."
+    drawback "The household keeps the hours of the shaft, and the whole house is up at the changing of every shift."
+}
+
+dwelling "Portal Row House" {
+    location "Shaftfoot"
+    rung "lease"
+    rent-weekly 940000
+    beds 5
+    comfort 3
+    feature "kitchen"
+    feature "bench"
+    furnish-slots 6
+    describe "A house on the row of slab houses that lead down to the Portals, with a coal stove in the kitchen and a bench under the eaves, and a bear-door of plank on its front."
+    drawback "The Black Adit lets out a cold breath through the wall in the damp, and the kitchen is the only warm room."
+}
+

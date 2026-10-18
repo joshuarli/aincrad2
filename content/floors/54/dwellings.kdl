@@ -1,0 +1,79 @@
+pack "world"
+
+dwelling "The Lamp House Loft" {
+    location "Cutters' Fall"
+    rung "let-room"
+    rent-weekly 114000
+    beds 2
+    comfort 2
+    feature "bench"
+    furnish-slots 3
+    describe "A loft over the Lamp House, floored with Fall Timber and open on the Level side, where the horn lanterns hang by their cords from the rafters and the tallow of the whole camp is stored in jars along the wall, so that the lodger sleeps in the smell of it and in the glow of whichever lantern is being trimmed below."
+    drawback "The Lampmen come up the ladder at every dusk to fetch the lanterns down and at every dawn to hang them again, and the lodger is woken by each cord as it runs."
+}
+
+dwelling "The Saw House Lean-To" {
+    location "Cutters' Fall"
+    rung "let-room"
+    rent-weekly 154000
+    beds 2
+    comfort 3
+    feature "view"
+    furnish-slots 4
+    describe "A lean-to against the end wall of the Saw House, roofed in turf over a pole of Fall Timber, with a window of scraped ibex horn that looks along the Level to the Blue Wall and a bed built over the bench where the chisels are kept."
+    drawback "The saws are worked from the first light, and the lodger is told by the pitch of the filing when a block has been bad."
+}
+
+dwelling "The Ridge-Pole Hut" {
+    location "Cutters' Fall"
+    rung "lease"
+    rent-weekly 778000
+    beds 4
+    comfort 3
+    feature "kitchen"
+    feature "bench"
+    feature "cellar"
+    furnish-slots 6
+    describe "One of the forty huts of the Level, of squared Level stone with its door turned from the fall and its roof of sedge turf laid over a ridge-pole of Fall Timber, with a shelf of lamps under a stone hood in place of a hearth, a cellar cut down into the rock for the ice, a bench along the wall and a strip at the foot of the wall where the goosefoot comes up."
+    drawback "The pole is the dearest thing in the hut, and the household that holds it asks a lodger to leave it unscratched and hung with nothing."
+}
+
+dwelling "The Handed-Down Hut" {
+    location "Cutters' Fall"
+    rung "deed"
+    price 69400000
+    beds 5
+    comfort 5
+    feature "kitchen"
+    feature "cellar"
+    feature "bench"
+    feature "view"
+    furnish-slots 8
+    describe "The hut at the east edge of the Level, hard against the Blue Wall, whose ridge-pole of grey Fall Timber has gone from hand to hand through more households than the camp has ever held at once; it has a hooded shelf of lamps, a deep cellar in the Level's rock for the clear blocks, a bench in the window that looks onto the pale glass of the Wall, and a bed of goosefoot at the foot of the north wall."
+    drawback "The Wall is lit from within by midday, and the hut is told the hour by the blue on its floor and the rasp of any worm at work behind the ice."
+}
+
+dwelling "The Wardens' Loft" {
+    location "Rope House"
+    rung "let-room"
+    rent-weekly 98400
+    beds 1
+    comfort 2
+    furnish-slots 3
+    describe "The loft of the guides' hut on the first terrace of the Buttress, reached by a ladder from the back room, with a plank bed under the roof and the end of the Tally Rope hanging from the ridge a pace from the pillow."
+    drawback "The two youngest walk out to try the lines before dawn, and the lodger is woken by the door and again by the pull of each line on its stake."
+}
+
+dwelling "The Terrace Hut" {
+    location "Rope House"
+    rung "lease"
+    rent-weekly 662000
+    beds 4
+    comfort 3
+    feature "kitchen"
+    feature "bench"
+    feature "cellar"
+    furnish-slots 6
+    describe "A hut of Buttress stone on the rock of the first terrace, below the door of the Rope House, with a lamp shelf under a stone hood, a cellar cut into the ledge for ice and a bench by the door where the day's flags are tied; it is the one house of the camp that stands on rock."
+    drawback "The Terrace Way begins at the door, and every guide and every hired party goes past it at first light."
+}

@@ -1,0 +1,89 @@
+// Imported from content cards.
+// Barn Marten. A pale-throated marten of the barns, bold and long in the body, that the dairies endure for the rats and curse for the eggs. It keeps to the edge of a fight with its head weaving and comes in at a chance.
+
+world {
+    monster "Barn Marten" {
+        level 66
+        col-min 172000
+        col-max 176000
+        drop "Barn Marten Pelt" chance=600 quantity=1
+        drop "Barn Marten Fang" chance=200 quantity=1
+    }
+}
+
+battle {
+    cue "barn-marten-head-weaving"
+    cue "barn-marten-low-crouch-at-the-edge"
+
+    // It comes through the front rank at the one whose hands are full, bites, and is out through the rank again.
+    ability "barn-marten-ring-slip-bite" tags="melee skill pointed natural" {
+        intent "damage" "single"
+        phases startup=11 resolve=2 recovery=22
+        cost stamina=9
+        selector "enemy"
+        effect "damage" scale=1500 accuracy=4 channel="pierce" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=112
+            }
+        }
+        telegraph at=0 cue="barn-marten-head-weaving" specificity=1
+        telegraph at=6 cue="barn-marten-low-crouch-at-the-edge" specificity=2
+        interrupt by="stagger"
+        cooldown 150
+    }
+
+    // It turns on the next man, the one beside the first, and bites him in the same pass.
+    ability "barn-marten-second-bite" tags="melee skill pointed natural" {
+        intent "damage" "single"
+        phases startup=10 resolve=2 recovery=22
+        cost stamina=8
+        selector "enemy"
+        effect "damage" scale=1350 accuracy=3 channel="pierce" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=60
+            }
+        }
+        telegraph at=0 cue="barn-marten-head-weaving" specificity=1
+        interrupt by="stagger"
+        cooldown 100
+    }
+
+    equipment "barn-marten-teeth" slot="jaws" natural=#true {
+        weapon family="marten-teeth" power=3 channel="pierce" penetration=90 hands=0
+        modifier stat="accuracy" kind="flat" amount=-46
+        grants "barn-marten-ring-slip-bite"
+        grants "barn-marten-second-bite"
+    }
+
+    equipment "barn-marten-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 1
+            protection "pierce" 1
+        }
+    }
+
+    // It goes for the weakest of the party, and it is quick and hard to hit, so hold the wounded behind the line and do not let a front rank be thin. It bites twice in a pass and is out again, and its pelt and its fangs are the dairies' trade.
+    species "barn-marten" body="tailed-quadruped" doctrine="harry" bulk=200 tags="beast tailed-quadruped skirmisher" mirrors-monster="Barn Marten" {
+        attribute "might" 8
+        attribute "agility" 17
+        attribute "endurance" 8
+        attribute "perception" 15
+        attribute "experience" 20
+        attribute "will" 7
+        gauges "blood" "stamina" "shock" "poise"
+        natural "barn-marten-teeth"
+        natural "barn-marten-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "barn-marten-head-weaving" "a pale-throated head weaving at the edge of the fight"
+    term "cue" "barn-marten-low-crouch-at-the-edge" "a long body gathering low at the edge of the party"
+    term "ability" "barn-marten-ring-slip-bite" "ring-slip bite"
+    term "ability" "barn-marten-second-bite" "second bite"
+    term "equipment" "barn-marten-teeth" "teeth"
+    term "species" "barn-marten" "barn marten" plural="barn martens"
+}

@@ -1,0 +1,29 @@
+pack "world"
+
+// Imported from content cards.
+// What the shops of floor 45 sell of the weapons, armor, remedies and field tools the cards bring.
+
+shelf "palebank-apothecary" {
+    stock "Gauze Pupa-Oil Dressing" price=19900
+    stock "Mulberry Leaf Broth" price=22900
+    stock "Leaf Tea Antidote" price=33700
+    stock "Dyke-Walker's Tonic" price=28500
+    stock "Whiteleaf Smoke Pot" price=21600
+    stock "Silk Throw Net" price=23500
+}
+
+shelf "palebank-armorer" {
+    stock "Quilted Silk Sleeves" price=205800
+    stock "Mulberry Wood Clogs" price=219600
+}
+
+shelf "palebank-smith" {
+    stock "Pollard Stave" price=57000
+    stock "Pruning Hook" price=58500
+    stock "Hooked Leaf Knife" price=60000
+    stock "Iron-Pointed Reed Spear" price=62100
+    stock "Palebank Beater" price=64500
+    stock "Upstair Short Sword" price=69000
+    stock "Table-Cutting Hatchet" price=66900
+}
+

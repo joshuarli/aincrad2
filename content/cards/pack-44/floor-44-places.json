@@ -1,0 +1,736 @@
+{
+  "part": "floor-44-places",
+  "cards": [
+    {
+      "card": "level",
+      "id": "cold-comb",
+      "name": "Cold Comb",
+      "floor": 44,
+      "labyrinth": "cold-comb",
+      "order": 1,
+      "level_min": 50,
+      "level_max": 51,
+      "stair_difficulty": 520,
+      "barred_by": "hornet-marshal",
+      "describe": "The lowest chamber of the pillar, dead chambers floored with crumbled wax and dried bear dung, the cells of the walls empty and grey and the old combs eaten through by worms. Four passages lead off the foot of the rope ladder; three of them end in a wall of wax the colour of ash, and the fourth has its wax worn bright and greasy at shoulder height on both sides.",
+      "ground": [
+        "dark",
+        "loose-footing"
+      ],
+      "encounters": [
+        {
+          "monster": "honey-bear",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 35
+        },
+        {
+          "monster": "beewolf",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 30
+        },
+        {
+          "monster": "stair-moth",
+          "count_min": 2,
+          "count_max": 3,
+          "weight": 35
+        }
+      ],
+      "encounters_per_hour": 2,
+      "chests": [],
+      "holds": "The way on is the passage whose wax is worn bright and greasy at shoulder height on both sides, because the bears use it."
+    },
+    {
+      "card": "level",
+      "id": "amber-hall",
+      "name": "Amber Hall",
+      "floor": 44,
+      "labyrinth": "cold-comb",
+      "order": 2,
+      "level_min": 50,
+      "level_max": 51,
+      "stair_difficulty": 570,
+      "barred_by": null,
+      "describe": "The living old comb, its walls cells of honey set to glass so that daylight comes through them orange, and every gap plugged with propolis as hard as pitch. The air hums low in the stone and the floor is warm, and on the rungs of the ladder shaft that rises out of the far end hang white cocoons the size of a thumb.",
+      "ground": [
+        "narrow",
+        "overlooked"
+      ],
+      "encounters": [
+        {
+          "monster": "comb-guard",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 35
+        },
+        {
+          "monster": "nurse-bee",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 30
+        },
+        {
+          "monster": "cliff-bee",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 20
+        },
+        {
+          "monster": "landing-worm",
+          "count_min": 2,
+          "count_max": 3,
+          "weight": 15
+        }
+      ],
+      "encounters_per_hour": 2,
+      "chests": [],
+      "holds": "The way on is the ladder shaft with white cocoons caught on its rungs."
+    },
+    {
+      "card": "level",
+      "id": "crust-gallery",
+      "name": "Crust Gallery",
+      "floor": 44,
+      "labyrinth": "cold-comb",
+      "order": 3,
+      "level_min": 50,
+      "level_max": 51,
+      "stair_difficulty": 610,
+      "barred_by": null,
+      "describe": "The upper gallery, where the red honey of the Garnet Hall has crept along the walls and set to a dark red crust that cracks underfoot like frozen mud. Cocoons hang in the angles and the mulberry leaf the stair has carried down lies dry on the floor, and the warm air that smells of sour fruit comes from one end.",
+      "ground": [
+        "dark",
+        "narrow"
+      ],
+      "encounters": [
+        {
+          "monster": "cliff-bee",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 25
+        },
+        {
+          "monster": "nurse-bee",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 20
+        },
+        {
+          "monster": "landing-worm",
+          "count_min": 2,
+          "count_max": 4,
+          "weight": 30
+        },
+        {
+          "monster": "stair-moth",
+          "count_min": 2,
+          "count_max": 4,
+          "weight": 25
+        }
+      ],
+      "encounters_per_hour": 2,
+      "chests": [],
+      "holds": "The way on is the one wall where the crust is still wet, because the warm air from the stair above keeps it so."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "the-reach",
+      "ground": [
+        "narrow",
+        "heights",
+        "overlooked"
+      ],
+      "note": "The face is stepped in courses with a ledge a stride wide behind every comb, a rope along it and the drop on the other hand; a fighter pushed off a ledge falls to the course below, and anything that works the face from the air has the whole of the party in sight."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "redbell-thicket",
+      "ground": [
+        "wooded",
+        "narrow"
+      ],
+      "note": "The shrub grows to the waist in the cracks of a wax-glazed pavement, close enough to hide a bear to the shoulder and low enough to see over; the glaze is grippy in the cool of the morning and treacherous at noon."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "greypaper",
+      "ground": [
+        "loose-footing",
+        "overlooked"
+      ],
+      "note": "The road runs in a cut under a bank of turf and old root, with the hornets' mouths in the bank above it and heaps of bees' heads on the ground, black and shining and slippery under the boot."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "gold-slopes",
+      "ground": [
+        "open",
+        "loose-footing"
+      ],
+      "note": "The turf is spongy with a vole's or a pika's hole every few paces, and there is no cover on the swell but the thigh-high asters; the steps of bare sand hold the day's heat and give underfoot."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "the-tumble",
+      "ground": [
+        "loose-footing",
+        "heights"
+      ],
+      "note": "The rubble is the fallen stone of the face, loose underfoot and smoking where the hearths of the keepers burn, with the cliff above it and nothing between a fighter and what stoops from there."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "bare-courses",
+      "ground": [
+        "narrow",
+        "heights"
+      ],
+      "note": "Past the last comb the face stops overhanging and steps down in bare ledges a stride wide, the stone scuffed pale by goral hooves, with the cliff at the left shoulder and the cloud at the right; a fighter forced off one drops to the next."
+    },
+    {
+      "card": "creature-kinds",
+      "floor": 44,
+      "of": [
+        {
+          "creature": "comb-guard",
+          "kinds": [
+            "insect",
+            "swarm"
+          ]
+        },
+        {
+          "creature": "cliff-bee",
+          "kinds": [
+            "insect"
+          ]
+        },
+        {
+          "creature": "nurse-bee",
+          "kinds": [
+            "insect"
+          ]
+        },
+        {
+          "creature": "pollen-bee",
+          "kinds": [
+            "insect"
+          ]
+        },
+        {
+          "creature": "hive-hornet",
+          "kinds": [
+            "insect"
+          ]
+        },
+        {
+          "creature": "beewolf",
+          "kinds": [
+            "insect"
+          ]
+        },
+        {
+          "creature": "honey-bear",
+          "kinds": [
+            "beast"
+          ]
+        },
+        {
+          "creature": "collared-bear",
+          "kinds": [
+            "beast"
+          ]
+        },
+        {
+          "creature": "honey-buzzard",
+          "kinds": [
+            "bird"
+          ]
+        },
+        {
+          "creature": "bone-vulture",
+          "kinds": [
+            "bird"
+          ]
+        },
+        {
+          "creature": "landing-worm",
+          "kinds": [
+            "insect"
+          ]
+        },
+        {
+          "creature": "stair-moth",
+          "kinds": [
+            "insect"
+          ]
+        },
+        {
+          "creature": "hornet-marshal",
+          "kinds": [
+            "insect"
+          ]
+        },
+        {
+          "creature": "redmouth",
+          "kinds": [
+            "beast"
+          ]
+        }
+      ]
+    },
+    {
+      "card": "remedy",
+      "id": "comb-wax-dressing",
+      "name": "Comb Wax Dressing",
+      "floor": 44,
+      "rarity": "common",
+      "kind": "bandage",
+      "describe": "Strips of linen dipped in warm beeswax and spread with a thin skin of clear honey, wound over a cut and left to set, that holds a wound shut like a seal and keeps the air from it. It stops bleeding and does nothing for venom or for a break.",
+      "heals": null,
+      "over_ticks": null,
+      "treats": "bleeding",
+      "gives": null,
+      "lasts_ticks": null,
+      "price": 19000,
+      "sold_by": [
+        "brightwax-apothecary"
+      ],
+      "making": {
+        "craft": "tailoring",
+        "station": "loom",
+        "difficulty": 420,
+        "minutes": 45,
+        "makes_qty": 2,
+        "ingredients": [
+          {
+            "id": null,
+            "group": "sweet",
+            "qty": 1
+          }
+        ],
+        "fuel": [
+          {
+            "stock": "fibre",
+            "amount": 6
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "remedy",
+      "id": "aster-fever-broth",
+      "name": "Aster Fever Broth",
+      "floor": 44,
+      "rarity": "common",
+      "kind": "slow-draught",
+      "describe": "Stems of gold aster boiled down with a spoon of clear honey and drunk warm by whoever has come off a ladder in a fever, the same stems that are poulticed on the brow. It mends a body slowly after a fall or a mauling, and leaves poison and open cuts to other remedies.",
+      "heals": 3260,
+      "over_ticks": 2400,
+      "treats": null,
+      "gives": null,
+      "lasts_ticks": null,
+      "price": 22800,
+      "sold_by": [
+        "brightwax-apothecary"
+      ],
+      "making": {
+        "craft": "mixing",
+        "station": "kitchen",
+        "difficulty": 440,
+        "minutes": 80,
+        "makes_qty": 2,
+        "ingredients": [
+          {
+            "id": null,
+            "group": "greens",
+            "qty": 1
+          },
+          {
+            "id": null,
+            "group": "sweet",
+            "qty": 1
+          }
+        ],
+        "fuel": [
+          {
+            "stock": "bone",
+            "amount": 2
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "remedy",
+      "id": "propolis-sting-salve",
+      "name": "Propolis Sting Salve",
+      "floor": 44,
+      "rarity": "common",
+      "kind": "antidote",
+      "describe": "Propolis, beeswax and clear honey worked together over a low fire into a brown salve that is smeared on a sting and bound down, which draws the poison of a barb out of the flesh round it. It does nothing for a wound.",
+      "heals": null,
+      "over_ticks": null,
+      "treats": "poisoned",
+      "gives": null,
+      "lasts_ticks": 600,
+      "price": 33400,
+      "sold_by": [
+        "brightwax-apothecary"
+      ],
+      "making": {
+        "craft": "mixing",
+        "station": "still",
+        "difficulty": 460,
+        "minutes": 60,
+        "makes_qty": 2,
+        "ingredients": [
+          {
+            "id": null,
+            "group": "sweet",
+            "qty": 1
+          },
+          {
+            "id": null,
+            "group": "spice",
+            "qty": 1
+          }
+        ],
+        "fuel": [
+          {
+            "stock": "bone",
+            "amount": 1
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "remedy",
+      "id": "red-honey-thimble",
+      "name": "Red Honey Thimble",
+      "floor": 44,
+      "rarity": "common",
+      "kind": "tonic",
+      "describe": "A thimble of the red honey of the Redbell thinned in clear honey and sealed under a wax disc, a measure so small that it can be swallowed at one gulp. It stills a racing breath and steadies a fighter for the length of a hard climb, and two thimbles would put a man on his back.",
+      "heals": null,
+      "over_ticks": null,
+      "treats": "winded",
+      "gives": "braced",
+      "lasts_ticks": 600,
+      "price": 38700,
+      "sold_by": [
+        "brightwax-apothecary"
+      ],
+      "making": {
+        "craft": "mixing",
+        "station": "kitchen",
+        "difficulty": 500,
+        "minutes": 70,
+        "makes_qty": 2,
+        "ingredients": [
+          {
+            "id": null,
+            "group": "sweet",
+            "qty": 1
+          },
+          {
+            "id": null,
+            "group": "spice",
+            "qty": 1
+          }
+        ],
+        "fuel": [
+          {
+            "stock": "fibre",
+            "amount": 1
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "field-tool",
+      "id": "smokewort-smoke-pot",
+      "name": "Smokewort Smoke Pot",
+      "floor": 44,
+      "rarity": "common",
+      "kind": "smoke-pot",
+      "describe": "A clay pot of smokewort turf packed round a live coal and stopped with a plug of wax, carried on a pole over a comb at the Descent. Thrown, it breaks and smoulders, and its grey smoke dulls the bees and hornets that stand in it.",
+      "puts": "smoke-blind",
+      "lasts_ticks": 450,
+      "price": 19400,
+      "sold_by": [
+        "brightwax-apothecary"
+      ],
+      "making": {
+        "craft": "mixing",
+        "station": "kitchen",
+        "difficulty": 400,
+        "minutes": 40,
+        "makes_qty": 2,
+        "ingredients": [],
+        "fuel": [
+          {
+            "stock": "fibre",
+            "amount": 5
+          }
+        ],
+        "parts": [
+          {
+            "id": "pot",
+            "qty": 1
+          }
+        ]
+      }
+    },
+    {
+      "card": "field-tool",
+      "id": "gauze-throw-net",
+      "name": "Gauze Throw Net",
+      "floor": 44,
+      "rarity": "common",
+      "kind": "net",
+      "describe": "A net of silk gauze from Palebank weighted at the hem with lumps of wax and cut down from the veil of a hunter, that wraps whatever it is thrown on. It holds a Cliff Bee or a worm by the legs for a good while.",
+      "puts": "netted",
+      "lasts_ticks": 220,
+      "price": 22200,
+      "sold_by": [
+        "brightwax-apothecary"
+      ],
+      "making": {
+        "craft": "tailoring",
+        "station": "loom",
+        "difficulty": 420,
+        "minutes": 60,
+        "makes_qty": 1,
+        "ingredients": [],
+        "fuel": [
+          {
+            "stock": "fibre",
+            "amount": 10
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "dwelling",
+      "id": "brightwax-ladder-cot-room",
+      "name": "Ladder Cot Room",
+      "floor": 44,
+      "zone": "brightwax",
+      "rung": "let-room",
+      "rent_weekly": 55900,
+      "price": null,
+      "beds": 2,
+      "comfort": 2,
+      "features": [],
+      "furnish_slots": 3,
+      "describe": "A narrow bunk room tucked over the water stair of the Ladderhead, with a cane frame, a rope-edged mattress and a tea-seed lamp on a nail, let by the week to a hunter who has put off going home.",
+      "drawback": "The hunters' bunks over the stair are turned out at four on the morning of the Descent, and the cot room hears them go."
+    },
+    {
+      "card": "dwelling",
+      "id": "brightwax-thimble-loft-room",
+      "name": "Thimble Loft Room",
+      "floor": 44,
+      "zone": "brightwax",
+      "rung": "let-room",
+      "rent_weekly": 65600,
+      "price": null,
+      "beds": 2,
+      "comfort": 3,
+      "features": [],
+      "furnish_slots": 4,
+      "describe": "A room over the thimble racks of the chandlers' row, with a bed built into the wall and the smell of wax-dipped silk coming up through the floor, where the cocoons that blew over the lip in the spring dry on cord.",
+      "drawback": "The racks are turned at dawn and dusk, and the lodger learns the hour by the click of the thimbles."
+    },
+    {
+      "card": "dwelling",
+      "id": "brightwax-platform-gantry-room",
+      "name": "Platform Gantry Room",
+      "floor": 44,
+      "zone": "brightwax",
+      "rung": "let-room",
+      "rent_weekly": 85600,
+      "price": null,
+      "beds": 3,
+      "comfort": 3,
+      "features": [
+        "view"
+      ],
+      "furnish_slots": 5,
+      "describe": "A room slung under the landward end of the Rope Platform with a window on the face, where the whole Reach shows in the morning and the foragers lift off the combs at noon in a brown smoke that leans over the stage.",
+      "drawback": "The Platform hums under the bed from noon, and the shutters are shut in the hour before the hum drops a tone."
+    },
+    {
+      "card": "dwelling",
+      "id": "brightwax-wax-vat-room",
+      "name": "Wax Vat Room",
+      "floor": 44,
+      "zone": "brightwax",
+      "rung": "let-room",
+      "rent_weekly": 105000,
+      "price": null,
+      "beds": 3,
+      "comfort": 4,
+      "features": [
+        "bench"
+      ],
+      "furnish_slots": 5,
+      "describe": "A room above the dipping vat of the Hall with a bench along the wall for the trimming of tapers, warm through the floor from the vat and smelling of tallow-white wax from first light.",
+      "drawback": "The vat is fired before light, and the lodger does not sleep past it."
+    },
+    {
+      "card": "dwelling",
+      "id": "brightwax-hive-stand-house",
+      "name": "Hive Stand House",
+      "floor": 44,
+      "zone": "brightwax",
+      "rung": "lease",
+      "rent_weekly": 360000,
+      "price": null,
+      "beds": 6,
+      "comfort": 3,
+      "features": [
+        "kitchen",
+        "cellar",
+        "bench"
+      ],
+      "furnish_slots": 7,
+      "describe": "A house of Tumble stone at the back of the street where the hive stands run, with a kitchen under a slab hood for the rendering of wax, a cellar cut in the rock for the mead and a bench in the yard where the cut comb is left a week to run.",
+      "drawback": "The bears come to the stands at night and put their noses to the yard wall, and the dog of the house barks until dawn."
+    },
+    {
+      "card": "dwelling",
+      "id": "brightwax-clear-honey-house",
+      "name": "Clear Honey House",
+      "floor": 44,
+      "zone": "brightwax",
+      "rung": "lease",
+      "rent_weekly": 399000,
+      "price": null,
+      "beds": 5,
+      "comfort": 3,
+      "features": [
+        "kitchen",
+        "larder",
+        "curing-rack",
+        "shopfront"
+      ],
+      "furnish_slots": 7,
+      "describe": "A shop house at the head of the street with a hatch to the pavement for the sale of clear honey and drone brood, a rack under the beams where the brood is dried and a larder dug deep into the cliff-top rock behind.",
+      "drawback": "The hatch is open from the first thimble to the last, and the wasps of the street know it."
+    },
+    {
+      "card": "dwelling",
+      "id": "smokewatch-ember-cot-room",
+      "name": "Ember Cot Room",
+      "floor": 44,
+      "zone": "smokewatch",
+      "rung": "let-room",
+      "rent_weekly": 54500,
+      "price": null,
+      "beds": 2,
+      "comfort": 2,
+      "features": [],
+      "furnish_slots": 3,
+      "describe": "A cane room beside the pit of a hearth, with a bed of cane laid on stones and a pot of live coal kept in the corner, where the lodger sleeps by the ember that the next household's boy will carry along the Reach.",
+      "drawback": "A coal is carried through the room at dusk and the household does not knock."
+    },
+    {
+      "card": "dwelling",
+      "id": "smokewatch-turf-store-room",
+      "name": "Turf Store Room",
+      "floor": 44,
+      "zone": "smokewatch",
+      "rung": "let-room",
+      "rent_weekly": 63500,
+      "price": null,
+      "beds": 2,
+      "comfort": 3,
+      "features": [],
+      "furnish_slots": 4,
+      "describe": "A dry room dug into the rubble beside the store of smokewort turf, pressed in bundles to the roof, grey and aromatic and warm in all weathers, where the bundles are weighed out in the morning.",
+      "drawback": "The smoke of the turf is in the blanket and the bread, and nothing is rid of it."
+    },
+    {
+      "card": "dwelling",
+      "id": "smokewatch-watch-hut-room",
+      "name": "Watch Hut Room",
+      "floor": 44,
+      "zone": "smokewatch",
+      "rung": "let-room",
+      "rent_weekly": 85500,
+      "price": null,
+      "beds": 3,
+      "comfort": 3,
+      "features": [
+        "view"
+      ],
+      "furnish_slots": 5,
+      "describe": "A hut at the east end of the hearths with a window on the Eave and a stool by it, where the one who sleeps in it watches for the first scout of the hornet weeks.",
+      "drawback": "The watch is changed at every pit in turn, and the lodger is woken by the passing of the order down the line."
+    },
+    {
+      "card": "dwelling",
+      "id": "smokewatch-tumble-seep-room",
+      "name": "Tumble Seep Room",
+      "floor": 44,
+      "zone": "smokewatch",
+      "rung": "let-room",
+      "rent_weekly": 99500,
+      "price": null,
+      "beds": 3,
+      "comfort": 4,
+      "features": [
+        "bench"
+      ],
+      "furnish_slots": 5,
+      "describe": "A room beside the seep where the Weeping Course comes down into the rubble, with a bench by the wall for the bundling of smokewort and a trough that fills by itself in the wet weeks.",
+      "drawback": "The pika and the goral come to the seep at dusk, and the lodger sleeps to the click of their feet."
+    },
+    {
+      "card": "dwelling",
+      "id": "smokewatch-fire-keepers-house",
+      "name": "Fire Keepers' House",
+      "floor": 44,
+      "zone": "smokewatch",
+      "rung": "lease",
+      "rent_weekly": 345000,
+      "price": null,
+      "beds": 6,
+      "comfort": 3,
+      "features": [
+        "kitchen",
+        "cellar",
+        "bench"
+      ],
+      "furnish_slots": 7,
+      "describe": "The house of a household of the forty hearths, a stone-lined pit in the middle of the floor and a cane hut roofed over it, with a cellar cut in the rubble for the smokewort and the mead, and a bench where the bundles are tied.",
+      "drawback": "The pit is kept smoking in the hornet weeks and the household rises to every change of the watch."
+    },
+    {
+      "card": "dwelling",
+      "id": "smokewatch-bundle-house",
+      "name": "Bundle House",
+      "floor": 44,
+      "zone": "smokewatch",
+      "rung": "lease",
+      "rent_weekly": 387000,
+      "price": null,
+      "beds": 5,
+      "comfort": 3,
+      "features": [
+        "kitchen",
+        "larder",
+        "curing-rack"
+      ],
+      "furnish_slots": 6,
+      "describe": "A low house on the Tumble, built of fallen stone, with a rack under the roof where the pika and the goral are hung to dry in the smoke and a larder cut deep into the rubble behind.",
+      "drawback": "The meat hangs in the smoke and the smoke hangs in the house, and the wind brings the vultures to the roof."
+    }
+  ]
+}

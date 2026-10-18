@@ -1,0 +1,92 @@
+// Imported from content cards.
+// Beam Bee. A black-violet carpenter bee as big as a fist that lives in the row of round holes bored in a black beam of the stair. It drinks at the lily's kin in the cracks and at the petals in the draught.
+
+world {
+    monster "Beam Bee" {
+        level 54
+        col-min 101100
+        col-max 104200
+        drop "Beam Bee Wing" chance=620 quantity=1
+        drop "Beam Bee Mandible" chance=220 quantity=1
+    }
+}
+
+battle {
+    cue "beam-bee-hovering-with-jaws-forward"
+    cue "beam-bee-body-drawn-back"
+    cue "beam-bee-wings-snapping-open"
+
+    // The bee backs off the beam, hangs a moment on the wing, and comes straight down the line of its jaws with all its weight.
+    ability "beam-bee-beam-ram" tags="melee heavy blunt natural" {
+        intent "damage" "control" "single"
+        phases startup=30 resolve=3 recovery=42
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=2800 channel="blunt" {
+            on-hit {
+                effect "apply-status" "stunned" ticks=40
+            }
+        }
+        telegraph at=0 cue="beam-bee-hovering-with-jaws-forward" specificity=2
+        telegraph at=16 cue="beam-bee-body-drawn-back" specificity=3
+        interrupt by="stagger"
+        cooldown 300
+    }
+
+    // A sweep of the hard-edged wing past a face, quick, that unbalances a fighter and cuts a little.
+    ability "beam-bee-wing-clip" tags="melee skill edged natural" {
+        intent "damage" "single"
+        phases startup=12 resolve=2 recovery=22
+        cost stamina=8
+        selector "enemy"
+        effect "damage" scale=1300 accuracy=2 channel="slash" {
+            on-hit {
+                effect "apply-status" "off-balance" ticks=32
+            }
+        }
+        telegraph at=0 cue="beam-bee-wings-snapping-open" specificity=1
+        interrupt by="stagger"
+        cooldown 100
+    }
+
+    equipment "beam-bee-jaws" slot="jaws" natural=#true {
+        weapon family="centipede-jaws" power=5 channel="pierce" penetration=120 hands=0
+        modifier stat="accuracy" kind="flat" amount=-48
+        grants "beam-bee-beam-ram"
+        grants "beam-bee-wing-clip"
+    }
+
+    equipment "beam-bee-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 2
+            protection "pierce" 2
+            protection "blunt" 2
+        }
+    }
+
+    // It rams once, and is slow to land: it hovers a moment with its jaws forward and then comes, heavy. It goes back to the beam after, so strike it in the gap. The wing that comes off whole is its left.
+    species "beam-bee" body="insect" doctrine="harry" bulk=30 tags="insect skirmisher" mirrors-monster="Beam Bee" {
+        attribute "might" 10
+        attribute "agility" 15
+        attribute "endurance" 8
+        attribute "perception" 13
+        attribute "experience" 20
+        attribute "will" 8
+        gauges "blood" "stamina" "shock" "poise"
+        natural "beam-bee-jaws"
+        natural "beam-bee-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "beam-bee-hovering-with-jaws-forward" "the bee hovering with its jaws held forward"
+    term "cue" "beam-bee-body-drawn-back" "the body drawn back on its wings"
+    term "cue" "beam-bee-wings-snapping-open" "the wings snapping open"
+    term "ability" "beam-bee-beam-ram" "beam ram"
+    term "ability" "beam-bee-wing-clip" "wing clip"
+    term "equipment" "beam-bee-jaws" "jaws"
+    term "species" "beam-bee" "beam bee" plural="beam bees"
+}

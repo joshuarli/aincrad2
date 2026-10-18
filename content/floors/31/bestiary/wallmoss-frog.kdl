@@ -61,7 +61,7 @@ battle {
         }
     }
 
-    // The cushion of moss that is darker and wetter than the rest is the frog's, and a throat swells in it before the tongue goes out. The tongue pins an arm once; it leaves when it is hurt, so do not chase it up the stair.
+    // The cushion of moss that is darker and wetter than the rest is the frog's, and a throat swells in it before the tongue goes out. The tongue pins an arm once, and the frog stays in its cushion and follows no one, so there is nothing to chase up the stair.
     species "wallmoss-frog" body="amphibian" doctrine="lurk" bulk=20 tags="amphibian ambusher" mirrors-monster="Wallmoss Frog" {
         attribute "might" 9
         attribute "agility" 15

@@ -448,3 +448,13 @@ lip after them and took the rope and the rings for how it was done. The hunting 
   places the sketch's zones did not name, three game, Run cane as the scarce wood, and the thimble as
   the measure of red honey.
 - **Against the spine.** None.
+- **Against the cards (FLA).** The card's role list has no `support`, so the Nurse Bee is a skirmisher. A move cannot put
+  `mending`, `sting-spent`, `slowed` or `off-balance` on its user, so the Nurse Bee mends herself by a heal effect and not
+  the bees round her, the Cliff Bee's spent sting is the barb family's own, and the Hive Hornet's open guard is not
+  carried. Tower creatures are met in `cold-comb`, the labyrinth's zone, whatever level they sit on. The third level of
+  the Amber Comb is the Crust Gallery, and the Garnet Hall is the boss room, because the labyrinth takes three levels
+  and a boss room besides. A field boss's bulk is held to 1800..5500 by the check, so the Hornet Marshal's is 1800 though
+  he is a forearm long. Redmouth carries a bear's claws on the left foreleg, so breaking that paw takes the moves
+  granted through it, and Gorging is a phase of two slow moves and not an ignoring of the party. The check wants one
+  reinforcement phase, so the Honey-Drunk phase draws two Pollen Bees to the spilled honey. Crown Hollow, the stair's
+  `from`, is floor 43's boss room as its cards name it and is to be confirmed when floor 43 lands.

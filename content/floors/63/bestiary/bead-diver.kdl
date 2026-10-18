@@ -1,0 +1,95 @@
+// Imported from content cards.
+// Bead Diver. A fish-man with a net bag of blue and white glass beads from the drowned cellars, the Reach's coin, who works from the water at the foot of a bridge. He is pale, wet to the hair and unhurried.
+
+world {
+    monster "Bead Diver" {
+        level 73
+        col-min 245200
+        col-max 247100
+        drop "Bead Diver Net Cord" chance=600 quantity=1
+        drop "Bead Diver Seed Beads" chance=240 quantity=1
+    }
+}
+
+battle {
+    cue "bead-diver-hand-dipping-into-the-bag"
+    cue "bead-diver-fist-closed-on-blue-and-white"
+    cue "bead-diver-arm-swinging-wide-over-the-planks"
+
+    // A whole fistful goes out wide across the planks, and the beads bounce and roll until every foot on the span is standing on marbles.
+    ability "bead-diver-bead-handful" tags="melee heavy blunt natural" {
+        intent "damage" "single"
+        phases startup=24 resolve=2 recovery=38
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=2400 accuracy=2 channel="blunt" {
+            on-hit {
+                effect "apply-status" "off-balance" ticks=144
+            }
+        }
+        telegraph at=0 cue="bead-diver-hand-dipping-into-the-bag" specificity=1
+        telegraph at=12 cue="bead-diver-fist-closed-on-blue-and-white" specificity=2
+        telegraph at=18 cue="bead-diver-arm-swinging-wide-over-the-planks" specificity=3
+        interrupt by="stagger"
+        cooldown 300
+    }
+
+    // A smaller handful thrown off the back of the first, snapped out of the bag by the wrist and aimed at a fighter's feet.
+    ability "bead-diver-second-handful" tags="melee skill blunt natural" {
+        intent "damage" "single"
+        phases startup=10 resolve=1 recovery=20
+        cost stamina=9
+        selector "enemy"
+        effect "damage" scale=1400 accuracy=2 channel="blunt" {
+            on-hit {
+                effect "apply-status" "off-balance" ticks=50
+            }
+        }
+        telegraph at=0 cue="bead-diver-hand-dipping-into-the-bag" specificity=1
+        interrupt by="stagger"
+        cooldown 90
+    }
+
+    equipment "bead-diver-stones" slot="jaws" natural=#true {
+        weapon family="yearling-stones" power=4 channel="blunt" penetration=60 hands=0
+        modifier stat="accuracy" kind="flat" amount=-48
+        grants "bead-diver-bead-handful"
+        grants "bead-diver-second-handful"
+    }
+
+    equipment "bead-diver-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 2
+            protection "pierce" 3
+            protection "blunt" 2
+        }
+    }
+
+    // He dips his hand in the bag and closes it on a handful before every throw, and the throw goes wide across the planking so that the beads roll under the feet of whoever stands on it. The bag hangs on the left arm, and the arm is the part.
+    species "bead-diver" body="humanoid" doctrine="thrower" bulk=750 tags="humanoid skirmisher" mirrors-monster="Bead Diver" {
+        attribute "might" 12
+        attribute "agility" 16
+        attribute "endurance" 11
+        attribute "perception" 14
+        attribute "experience" 20
+        attribute "will" 12
+        gauges "blood" "stamina" "shock" "poise"
+        natural "bead-diver-stones"
+        natural "bead-diver-hide"
+        natural "fists"
+        ability "advance"
+        ability "guard"
+    }
+}
+
+text {
+    term "cue" "bead-diver-hand-dipping-into-the-bag" "the hand dipping into the net bag"
+    term "cue" "bead-diver-fist-closed-on-blue-and-white" "a fist closed on a handful of blue and white"
+    term "cue" "bead-diver-arm-swinging-wide-over-the-planks" "the arm swinging wide over the planking"
+    term "ability" "bead-diver-bead-handful" "bead handful"
+    term "ability" "bead-diver-second-handful" "second handful"
+    term "equipment" "bead-diver-stones" "handful of beads"
+    term "species" "bead-diver" "bead diver" plural="bead divers"
+}

@@ -1,0 +1,88 @@
+// Imported from content cards.
+// Glue Soldier. A soldier of the grass nation with no jaws to speak of, a long snout set where they should be and a gland behind it full of amber resin. It stands on a mound wall at the mouth of a run and fires the resin at any fighter who comes near the breach.
+
+world {
+    monster "Glue Soldier" {
+        level 49
+        col-min 85000
+        col-max 86200
+        drop "Soldier Resin Cake" chance=600 quantity=1
+    }
+}
+
+battle {
+    cue "glue-soldier-snout-lifting"
+    cue "glue-soldier-bead-swelling"
+    cue "glue-soldier-snout-whipping"
+
+    // A thread of amber resin fired from the snout across the gap, which wraps a fighter's legs and sets hard within a breath.
+    ability "glue-soldier-resin-thread" tags="melee heavy blunt natural" {
+        intent "control" "single"
+        phases startup=24 resolve=2 recovery=32
+        cost stamina=14
+        selector "enemy"
+        effect "apply-status" "netted" ticks=176
+        telegraph at=0 cue="glue-soldier-snout-lifting" specificity=1
+        telegraph at=14 cue="glue-soldier-bead-swelling" specificity=3
+        interrupt by="stagger"
+        cooldown 300
+    }
+
+    // A whip of the snout that flicks a bead of resin into a fighter's eyes.
+    ability "glue-soldier-snout-flick" tags="melee skill blunt natural" {
+        intent "damage" "single"
+        phases startup=12 resolve=1 recovery=22
+        cost stamina=9
+        selector "enemy"
+        effect "damage" scale=1400 accuracy=3 channel="blunt" {
+            on-hit {
+                effect "apply-status" "dazed" ticks=36
+            }
+        }
+        telegraph at=0 cue="glue-soldier-snout-lifting" specificity=1
+        telegraph at=8 cue="glue-soldier-snout-whipping" specificity=2
+        interrupt by="stagger"
+        cooldown 100
+    }
+
+    equipment "glue-soldier-snout" slot="jaws" natural=#true {
+        weapon family="spit" power=3 channel="blunt" hands=0
+        modifier stat="accuracy" kind="flat" amount=-48
+        grants "glue-soldier-resin-thread"
+        grants "glue-soldier-snout-flick"
+    }
+
+    equipment "glue-soldier-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 2
+            protection "pierce" 1
+            protection "blunt" 1
+        }
+    }
+
+    // Watch the snout lift: the bead at its tip is the thread that nets a fighter where he stands. It throws from where it is and waits for the party to come to it, and a soldier whose head is broken has nothing left to throw.
+    species "glue-soldier" body="crawler" doctrine="thrower" bulk=140 tags="insect crawler skirmisher" mirrors-monster="Glue Soldier" {
+        attribute "might" 8
+        attribute "agility" 14
+        attribute "endurance" 9
+        attribute "perception" 16
+        attribute "experience" 20
+        attribute "will" 9
+        gauges "blood" "stamina" "shock" "poise"
+        natural "glue-soldier-snout"
+        natural "glue-soldier-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "glue-soldier-snout-lifting" "the long snout lifting toward the fighter"
+    term "cue" "glue-soldier-bead-swelling" "a bead of amber swelling at the snout's tip"
+    term "cue" "glue-soldier-snout-whipping" "the snout whipping sideways"
+    term "ability" "glue-soldier-resin-thread" "resin thread"
+    term "ability" "glue-soldier-snout-flick" "snout flick"
+    term "equipment" "glue-soldier-snout" "snout"
+    term "species" "glue-soldier" "glue soldier" plural="glue soldiers"
+}

@@ -1,0 +1,96 @@
+// Imported from content cards.
+// Chain Dog. A heavy yellow guard dog on a chain as long as a courtyard is wide, kept in the dye yards and the lac houses to keep thieves from the roofs. It lies at the end of the chain all day and does not bark, and what it does when a stranger comes into the ring is done all at once.
+
+world {
+    monster "Chain Dog" {
+        level 59
+        col-min 122800
+        col-max 125800
+        drop "Chain Dog Hide" chance=600 quantity=1
+        drop "Chain Dog Fang" chance=230 quantity=1
+    }
+}
+
+battle {
+    cue "chain-dog-chain-running-out-taut"
+    cue "chain-dog-forefeet-leaving-the-ground"
+    cue "chain-dog-head-dropped-level-with-the-ring"
+    cue "chain-dog-jaws-opening-on-a-wrist"
+
+    // The dog goes the whole length of its chain at the nearest fighter and takes him at the end of it, with all the weight of the yard behind the jaws.
+    ability "chain-dog-ring-lunge" tags="melee heavy pointed natural" {
+        intent "damage" "single"
+        phases startup=24 resolve=3 recovery=40
+        cost stamina=16
+        selector "enemy"
+        effect "damage" scale=2800 accuracy=2 channel="pierce" {
+            on-hit {
+                effect "apply-status" "off-balance" ticks=50
+                effect "apply-status" "bleeding" ticks=64
+            }
+        }
+        telegraph at=0 cue="chain-dog-chain-running-out-taut" specificity=2
+        telegraph at=12 cue="chain-dog-forefeet-leaving-the-ground" specificity=3
+        interrupt by="stagger"
+        cooldown 300
+    }
+
+    // The dog takes the arm that comes within its ring and holds it as it holds the iron of the hearth, without letting go.
+    ability "chain-dog-hearth-ring-clamp" tags="melee skill pointed natural" {
+        intent "damage" "single"
+        phases startup=12 resolve=2 recovery=24
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=1600 channel="pierce" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=80
+            }
+        }
+        telegraph at=0 cue="chain-dog-head-dropped-level-with-the-ring" specificity=1
+        telegraph at=7 cue="chain-dog-jaws-opening-on-a-wrist" specificity=3
+        interrupt by="stagger"
+        cooldown 140
+    }
+
+    equipment "chain-dog-jaws" slot="jaws" natural=#true {
+        weapon family="mastiff-jaws" power=6 channel="pierce" penetration=150 hands=0
+        modifier stat="accuracy" kind="flat" amount=-52
+        grants "chain-dog-ring-lunge"
+        grants "chain-dog-hearth-ring-clamp"
+    }
+
+    equipment "chain-dog-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 3
+            protection "pierce" 2
+            protection "blunt" 2
+        }
+    }
+
+    // It is dangerous only inside the sweep of its chain, and a fighter outside it is not touched. The collar and the chain are on its head, and a broken head leaves it with no jaws to close.
+    species "chain-dog" body="quadruped" doctrine="warden" bulk=900 tags="beast quadruped guardian" mirrors-monster="Chain Dog" {
+        attribute "might" 16
+        attribute "agility" 13
+        attribute "endurance" 16
+        attribute "perception" 15
+        attribute "experience" 20
+        attribute "will" 13
+        gauges "blood" "stamina" "shock" "poise"
+        natural "chain-dog-jaws"
+        natural "chain-dog-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "chain-dog-chain-running-out-taut" "the chain running out taut along the flags"
+    term "cue" "chain-dog-forefeet-leaving-the-ground" "the forefeet leaving the ground at the end of the chain"
+    term "cue" "chain-dog-head-dropped-level-with-the-ring" "the head dropped level with the hearth ring"
+    term "cue" "chain-dog-jaws-opening-on-a-wrist" "the jaws opening on a wrist"
+    term "ability" "chain-dog-ring-lunge" "ring lunge"
+    term "ability" "chain-dog-hearth-ring-clamp" "hearth-ring clamp"
+    term "equipment" "chain-dog-jaws" "jaws"
+    term "species" "chain-dog" "chain dog" plural="chain dogs"
+}

@@ -1,0 +1,94 @@
+// Imported from content cards.
+// Pot Thrower. A mound-reader of the Cathedral's galleries, upright and narrow in the shoulder, with a short crest of spines that stands when he is warm and a sling of clay pots at his hip. Each pot is full of biting termites and bursts in a band.
+
+world {
+    monster "Pot Thrower" {
+        level 49
+        col-min 85400
+        col-max 86600
+        drop "Thrower Sling Cord" chance=600 quantity=1
+        drop "Termite Pot Shard" chance=240 quantity=1
+    }
+}
+
+battle {
+    cue "pot-thrower-sling-swinging"
+    cue "pot-thrower-pot-humming"
+    cue "pot-thrower-sling-dropping"
+
+    // A clay pot of biting termites swung once round the head and thrown to burst over the band, leaving every fighter in it beset by small bites.
+    ability "pot-thrower-termite-pot" tags="melee heavy blunt area natural" {
+        intent "damage" "area"
+        phases startup=26 resolve=2 recovery=36
+        cost stamina=16
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=2400 channel="blunt" {
+            on-hit {
+                effect "apply-status" "beset" ticks=126
+            }
+        }
+        telegraph at=0 cue="pot-thrower-sling-swinging" specificity=1
+        telegraph at=16 cue="pot-thrower-pot-humming" specificity=3
+        interrupt by="stagger"
+        cooldown 320
+    }
+
+    // A plain thrust at the nearest with the short spear and the whole shoulder behind it.
+    ability "pot-thrower-short-spear" tags="melee skill pointed natural" {
+        intent "damage" "single"
+        phases startup=12 resolve=1 recovery=24
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=1500 accuracy=2 channel="pierce" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=28
+            }
+        }
+        telegraph at=0 cue="pot-thrower-sling-dropping" specificity=2
+        interrupt by="stagger"
+        cooldown 120
+    }
+
+    equipment "pot-thrower-sling-arm" slot="jaws" natural=#true {
+        weapon family="cairn-boulders" power=3 channel="blunt" penetration=40 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "pot-thrower-termite-pot"
+        grants "pot-thrower-short-spear"
+    }
+
+    equipment "pot-thrower-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 2
+            protection "pierce" 1
+            protection "blunt" 1
+        }
+    }
+
+    // The sling goes round once before the pot leaves it, and the pot bursts over everyone in reach; the bites outlast the blow. He stays where he is, so go to him, and take the short spear on a guard.
+    species "pot-thrower" body="humanoid" doctrine="thrower" bulk=950 tags="humanoid skirmisher" mirrors-monster="Pot Thrower" {
+        attribute "might" 11
+        attribute "agility" 12
+        attribute "endurance" 10
+        attribute "perception" 12
+        attribute "experience" 20
+        attribute "will" 11
+        gauges "blood" "stamina" "shock" "poise"
+        natural "pot-thrower-sling-arm"
+        natural "pot-thrower-hide"
+        natural "fists"
+        ability "advance"
+        ability "guard"
+    }
+}
+
+text {
+    term "cue" "pot-thrower-sling-swinging" "the sling swinging round the thrower's head"
+    term "cue" "pot-thrower-pot-humming" "a clay pot humming in the sling"
+    term "cue" "pot-thrower-sling-dropping" "the sling dropped and a short spear taken up"
+    term "ability" "pot-thrower-termite-pot" "termite pot"
+    term "ability" "pot-thrower-short-spear" "short spear"
+    term "equipment" "pot-thrower-sling-arm" "sling arm"
+    term "species" "pot-thrower" "pot thrower" plural="pot throwers"
+}

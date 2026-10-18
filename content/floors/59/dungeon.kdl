@@ -1,0 +1,153 @@
+pack "world"
+
+trap "soft-rim-crumbling-lip" {
+    location "The Soft Rim"
+    kind "pit"
+    difficulty 450
+    describe "A stretch of the lip where the turf has been undercut by the warm wash of a Thread and hangs over nothing, looking like the rest of the sward, that gives under the first heel and slides down onto the bank below."
+}
+
+trap "warren-hollow-turf" {
+    location "The Netters' Warren"
+    kind "pit"
+    difficulty 500
+    describe "A patch of turf over a burrow roof, green and firm to the eye, that takes a boot to the knee and holds the leg while the sod falls in round it."
+}
+
+trap "cast-hollow-soft-side" {
+    location "The Cast Hollows"
+    kind "pit"
+    difficulty 550
+    describe "The crumbling side of a hollow whose edge has been eaten away under the clover, that comes away in a slab when it is stepped on and carries the walker down to the bottom."
+}
+
+trap "beef-flat-dyke-ditch" {
+    location "The Beef Flat"
+    kind "pit"
+    difficulty 600
+    describe "The netters' ditch below the dyke, grown over with clover to the level of the flat, so that a walker going for the wall steps off the grass into a trench waist-deep in warm mud."
+}
+
+trap "ridge-wool-tag-snare" {
+    location "The Shearers' Ridge"
+    kind "snare"
+    difficulty 650
+    describe "A clot of wool tags and alder sticks laid across a sheep-track at the foot of the outcrop, tangled round a loop of plaited wool that lifts and tightens on the first boot that comes through it."
+}
+
+trap "batten-gap" {
+    location "Holding Pens"
+    kind "pit"
+    difficulty 680
+    describe "A gap in the battens of a pen, bridged by a tag of wool that looks like part of the floor, that lets a boot through to the hill a hundred feet below."
+}
+
+trap "board-hot-joint" {
+    location "The Board"
+    kind "gas"
+    difficulty 720
+    describe "A failed joint in the pipe on the wall of the stair that hisses and has grown a crust of yellow, spitting a plume of sulphur steam across the stand beside it when a hand touches the wall."
+}
+
+trap "wool-room-scour-slick" {
+    location "The Wool Room"
+    kind "pit"
+    difficulty 760
+    describe "A floor of boards slicked by the overflow of the scour trough, wet with sulphur and lime and white at the edges, that takes a heel off the boards and drops the walker against the trough."
+}
+
+hidden-room "alder-main" {
+    location "The Beef Flat"
+    difficulty 1250
+    describe "A length of the town's first pipe, hollowed run alder logs bound with iron hoops, laid under the turf of the flat's lower end along the Springhead's old course; where a log has rotted, a hole opens onto a warm tunnel furred yellow to the roof, with room for six on its floor."
+    rest
+}
+
+hidden-room "cold-hollow" {
+    location "The Cast Hollows"
+    difficulty 1300
+    describe "A deep round hollow in the north heft that the springs have never reached, stone cold in the warmest weather, with hoar frost at the bottom on a still dawn; hares lie in it, and a person at the lip sees their breath."
+    cache col=19100
+}
+
+chance-at "The Soft Rim" {
+    happens "wounded-stranger" odds=40
+    happens "spring" odds=30
+}
+
+chance-at "The Netters' Warren" {
+    happens "cache" odds=30
+    happens "met-in-the-dark" odds=40
+}
+
+chance-at "The Cast Hollows" {
+    happens "wounded-stranger" odds=40
+    happens "cache" odds=25
+}
+
+chance-at "The Beef Flat" {
+    happens "spring" odds=40
+    happens "wounded-stranger" odds=25
+}
+
+chance-at "The Shearers' Ridge" {
+    happens "met-in-the-dark" odds=50
+    happens "cache" odds=30
+}
+
+chance-at "Holding Pens" {
+    happens "met-in-the-dark" odds=60
+    happens "collapsed-passage" odds=30
+}
+
+chance-at "The Board" {
+    happens "met-in-the-dark" odds=60
+    happens "wounded-stranger" odds=30
+    happens "collapsed-passage" odds=40
+}
+
+chance-at "The Wool Room" {
+    happens "met-in-the-dark" odds=60
+    happens "cache" odds=30
+    happens "spring" odds=30
+}
+
+chest "the-soft-rim-yellow-sack-cache" {
+    location "The Soft Rim"
+    describe "A sack of the yellow dust swept off the rim, hung from a hook under a lip of spring-stone where nobody sweeping the Soft Rim would hang a sack, with a cord knotted round its neck in two colours of wool."
+    searching-min 700
+    book "Mallet and Hoop"
+    col 38700
+}
+
+chest "the-cast-hollows-cast-ewe-bundle" {
+    location "The Cast Hollows"
+    describe "A bundle of tawed lambskin at the bottom of a hollow, tied up with plaited wool and left under the lip where a ewe cast on her back last, as a shepherd leaves a coat on the hill when he goes down after her."
+    searching-min 820
+    book "Wool Turned In"
+    col 73800
+}
+
+chest "holding-pens-batten-box" {
+    location "Holding Pens"
+    describe "Under a pen where the battens are laid close, a box has been pushed between two joists, with a tag of wool tied to the lid that leans, like every tag of the loft, toward the stair."
+    searching-min 900
+    key "Batten Tag"
+    col 108500
+}
+
+chest "the-board-closed-shears-box" {
+    location "The Board"
+    describe "A box on the floor behind the stand where the shears hang closed with the thong looped twice, shut with the same thong, that has been waxed with wool-fat and never undone."
+    searching-min 960
+    gear "Quilted Felt Hood"
+    col 139300
+}
+
+chest "the-wool-room-unmarked-bale" {
+    location "The Wool Room"
+    describe "A bale that carries no flock mark in red earth or blue, pressed hard and corded, with its strap cut and tied again, and under the fleece a box that nobody entered in the clip book."
+    searching-min 1000
+    key "Unmarked Bale Tag"
+    col 169000
+}

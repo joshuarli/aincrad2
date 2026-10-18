@@ -1,0 +1,74 @@
+pack "world"
+
+// Imported from content cards.
+// How the remedies, field tools and plain gear that floor 61 gained are made, and the
+// pages that put each recipe in the floor's book of its craft.
+
+recipe "walnut-leaf-wash" {
+    craft "tailoring"
+    station "loom"
+    tier "common"
+    makes "Walnut-Leaf Wash" qty=2
+    difficulty 400
+    minutes 45
+    ingredient-of "greens" 1
+    fuel "fibre" 6
+    fuel "hide" 2
+}
+
+recipe "white-marl-poultice" {
+    craft "mixing"
+    station "kitchen"
+    tier "common"
+    makes "White Marl Poultice" qty=2
+    difficulty 440
+    minutes 80
+    ingredient-of "grain" 1
+    ingredient-of "greens" 1
+    fuel "bone" 2
+}
+
+recipe "goat-milk-antidote" {
+    craft "mixing"
+    station "still"
+    tier "common"
+    makes "Goat Milk Antidote" qty=2
+    difficulty 460
+    minutes 60
+    ingredient-of "dairy" 1
+    fuel "bone" 1
+}
+
+recipe "lime-flower-infusion" {
+    craft "mixing"
+    station "kitchen"
+    tier "common"
+    makes "Lime-Flower Infusion" qty=2
+    difficulty 500
+    minutes 70
+    ingredient-of "spice" 1
+    ingredient-of "greens" 1
+    fuel "bone" 1
+}
+
+recipe "walnut-oil-smoke-jar" {
+    craft "mixing"
+    station "kitchen"
+    tier "common"
+    makes "Walnut-Oil Smoke Jar" qty=2
+    difficulty 400
+    minutes 40
+    fuel "fibre" 5
+    part "pot" 1
+}
+
+recipe "marl-shelf-bag-net" {
+    craft "tailoring"
+    station "loom"
+    tier "common"
+    makes "Marl-Shelf Bag Net" qty=1
+    difficulty 420
+    minutes 60
+    fuel "fibre" 10
+}
+

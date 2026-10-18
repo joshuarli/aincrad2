@@ -1,0 +1,3051 @@
+{
+  "part": "floor-57-bestiary",
+  "cards": [
+    {
+      "card": "monster",
+      "id": "outcast-cow",
+      "name": "Outcast Cow",
+      "plural": "Outcast Cows",
+      "floor": 57,
+      "zones": [
+        "the-mowings",
+        "juniper-slopes",
+        "the-alp",
+        "the-sorting-yard"
+      ],
+      "level": 66,
+      "role": "bruiser",
+      "body": "ox",
+      "bulk": 1100,
+      "attributes": {
+        "might": 16,
+        "agility": 10,
+        "endurance": 16,
+        "perception": 14,
+        "will": 8,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "outcast-cow-horns",
+          "name": "horns",
+          "type": "bell-cow-horns",
+          "power": 6,
+          "channel": "pierce",
+          "accuracy": 0,
+          "penetration": 120
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 3,
+        "pierce": 3,
+        "blunt": 3,
+        "fire": 0
+      },
+      "moves": [
+        "outcast-cow-straight-charge",
+        "outcast-cow-turned-trample"
+      ],
+      "behavior": {
+        "doctrine": "mob",
+        "boldness": 800,
+        "retreat_below": 0,
+        "focus": "threat",
+        "notes": "Stands with her head up in the grass and listens, comes at one fighter in a straight run, and turns on whatever is behind her when the run is over."
+      },
+      "group_min": 1,
+      "group_max": 2,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "horns",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "outcast-cow-hide",
+          "chance": 600,
+          "quantity": 1
+        },
+        {
+          "item": "outcast-cow-horn",
+          "chance": 220,
+          "quantity": 1
+        }
+      ],
+      "col_min": 172000,
+      "col_max": 177000,
+      "world": {
+        "hp": 3168,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A milk cow of the kept herds that went up the Alp and was not brought down, lean, with her udder dried and a ring of bare hide round her neck where the bell-strap hung for years. She stands head up in the long grass, listening.",
+      "tell": "A cow with her head thrown up and her ears forward is about to run, and the forefeet dug into the turf say which way. The charge is one straight heavy blow that knocks a fighter off his balance more often than not, and she turns after it and treads, so a fighter who is past her is not yet clear of her. Her hide turns an edge only a little.",
+      "verbs": [
+        "charged",
+        "trampled",
+        "hooked"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "dairy-bull",
+      "name": "Dairy Bull",
+      "plural": "Dairy Bulls",
+      "floor": 57,
+      "zones": [
+        "the-alp",
+        "the-sorting-yard"
+      ],
+      "level": 67,
+      "role": "bruiser",
+      "body": "ox",
+      "bulk": 1500,
+      "attributes": {
+        "might": 18,
+        "agility": 9,
+        "endurance": 17,
+        "perception": 12,
+        "will": 9,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "dairy-bull-horns",
+          "name": "horns",
+          "type": "butting-horn",
+          "power": 8,
+          "channel": "blunt",
+          "accuracy": 0,
+          "penetration": 200
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 4,
+        "pierce": 3,
+        "blunt": 5,
+        "fire": 0
+      },
+      "moves": [
+        "dairy-bull-ring-hung-rush",
+        "dairy-bull-tossed-hook"
+      ],
+      "behavior": {
+        "doctrine": "mob",
+        "boldness": 900,
+        "retreat_below": 0,
+        "focus": "threat",
+        "notes": "Lowers his head until the ring hangs plumb between his eyes and runs the line it hangs on; after the rush he stands open until he has his wind."
+      },
+      "group_min": 1,
+      "group_max": 1,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "head",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "dairy-bull-hide",
+          "chance": 600,
+          "quantity": 1
+        },
+        {
+          "item": "dairy-bull-horn",
+          "chance": 200,
+          "quantity": 1
+        }
+      ],
+      "col_min": 178000,
+      "col_max": 183000,
+      "world": {
+        "hp": 3216,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A byre bull turned out to the Alp with the herd and not brought down, with the brass ring still through his nose and a length of rotted halter still on his head. He was led by that ring all his life, and he lowers his head to the weight of it.",
+      "tell": "The head going down until the ring hangs plumb is the rush, and the hooves gathering under him a breath later are when to be off the line, because the rush has no turn in it. After it he stands open and winded for a long recovery, which is the time to strike. A broken head may yield the ring whole.",
+      "verbs": [
+        "rushed",
+        "tossed",
+        "butted"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "high-goat",
+      "name": "High Goat",
+      "plural": "High Goats",
+      "floor": 57,
+      "zones": [
+        "the-ledges",
+        "the-sorting-yard",
+        "old-cellar"
+      ],
+      "level": 66,
+      "role": "guardian",
+      "body": "ox",
+      "bulk": 800,
+      "attributes": {
+        "might": 14,
+        "agility": 13,
+        "endurance": 15,
+        "perception": 13,
+        "will": 11,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "high-goat-horns",
+          "name": "horns",
+          "type": "ibex-horns",
+          "power": 6,
+          "channel": "pierce",
+          "accuracy": 1,
+          "penetration": 140
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 4,
+        "pierce": 4,
+        "blunt": 2,
+        "fire": 0
+      },
+      "moves": [
+        "high-goat-boss-lock",
+        "high-goat-hanging-kick"
+      ],
+      "behavior": {
+        "doctrine": "warden",
+        "boldness": 650,
+        "retreat_below": 0,
+        "focus": "nearest",
+        "notes": "Rubs its horns on the rock before it drops to the nearest fighter, locks on and hangs there kicking, and stays on its ledge when the party goes by."
+      },
+      "group_min": 1,
+      "group_max": 3,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "horns",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "high-goat-hair",
+          "chance": 600,
+          "quantity": 1
+        },
+        {
+          "item": "high-goat-horn",
+          "chance": 220,
+          "quantity": 1
+        }
+      ],
+      "col_min": 172000,
+      "col_max": 177000,
+      "world": {
+        "hp": 3168,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A big-horned goat of the Ledges, grey and heavy in the neck, that wants a shield: it rubs its horns on the rock first, then drops to the nearest fighter and hangs on. The cliffs belong to it and the Alp Wolves are its enemies.",
+      "tell": "A goat rubbing its horns on the rock has chosen, and the next thing is its drop onto the nearest fighter, which pins him for a while, with kicks at his legs while it hangs. Its hide turns the cut and the thrust and does little against weight, so a hammer is better than a blade, and a broken horn may come away whole.",
+      "verbs": [
+        "locked horns on",
+        "kicked",
+        "raked"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "cellar-rat",
+      "name": "Cellar Rat",
+      "plural": "Cellar Rats",
+      "floor": 57,
+      "zones": [
+        "the-mowings",
+        "old-cellar"
+      ],
+      "level": 66,
+      "role": "fodder",
+      "body": "tailed-quadruped",
+      "bulk": 150,
+      "attributes": {
+        "might": 6,
+        "agility": 15,
+        "endurance": 7,
+        "perception": 13,
+        "will": 5,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "cellar-rat-teeth",
+          "name": "teeth",
+          "type": "gnawer-teeth",
+          "power": 3,
+          "channel": "pierce",
+          "accuracy": 4,
+          "penetration": 70
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 1,
+        "pierce": 1,
+        "blunt": 0,
+        "fire": 0
+      },
+      "moves": [
+        "cellar-rat-cord-bite",
+        "cellar-rat-line-run"
+      ],
+      "behavior": {
+        "doctrine": "harry",
+        "boldness": 600,
+        "retreat_below": 400,
+        "focus": "nearest",
+        "notes": "Runs the party's line nosing along the cords, parts one and goes back into the dark as it falls."
+      },
+      "group_min": 2,
+      "group_max": 4,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "tail",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "cellar-rat-pelt",
+          "chance": 600,
+          "quantity": 1
+        }
+      ],
+      "col_min": 172000,
+      "col_max": 175000,
+      "world": {
+        "hp": 3168,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A grey rat as long as a forearm that lives on the cheeses and the tallow and the cords that hold them, and takes no interest in a person. It chooses a cord, bites it through and is gone.",
+      "tell": "A grey nose working along a strap is the whole warning, and a bite is aimed at a cord, so what a rat leaves is armour or a load that has come loose. They come in twos and fours and go back into the dark after each bite, and each is weak, so take them as they come and do not chase one.",
+      "verbs": [
+        "parted the cord of",
+        "nipped",
+        "bit"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "barn-marten",
+      "name": "Barn Marten",
+      "plural": "Barn Martens",
+      "floor": 57,
+      "zones": [
+        "the-mowings",
+        "juniper-slopes",
+        "the-ledges",
+        "old-cellar"
+      ],
+      "level": 66,
+      "role": "skirmisher",
+      "body": "tailed-quadruped",
+      "bulk": 200,
+      "attributes": {
+        "might": 8,
+        "agility": 17,
+        "endurance": 8,
+        "perception": 15,
+        "will": 7,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "barn-marten-teeth",
+          "name": "teeth",
+          "type": "marten-teeth",
+          "power": 4,
+          "channel": "pierce",
+          "accuracy": 4,
+          "penetration": 90
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 1,
+        "pierce": 1,
+        "blunt": 0,
+        "fire": 0
+      },
+      "moves": [
+        "barn-marten-ring-slip-bite",
+        "barn-marten-second-bite"
+      ],
+      "behavior": {
+        "doctrine": "harry",
+        "boldness": 700,
+        "retreat_below": 350,
+        "focus": "weakest",
+        "notes": "Waits at the edge of the fight with its head weaving, comes through the front rank at the weakest, bites twice and is out through the rank again."
+      },
+      "group_min": 1,
+      "group_max": 2,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "tail",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "barn-marten-pelt",
+          "chance": 600,
+          "quantity": 1
+        },
+        {
+          "item": "barn-marten-fang",
+          "chance": 200,
+          "quantity": 1
+        }
+      ],
+      "col_min": 172000,
+      "col_max": 176000,
+      "world": {
+        "hp": 3168,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A pale-throated marten of the barns, bold and long in the body, that the dairies endure for the rats and curse for the eggs. It keeps to the edge of a fight with its head weaving and comes in at a chance.",
+      "tell": "It goes for the weakest of the party, and it is quick and hard to hit, so hold the wounded behind the line and do not let a front rank be thin. It bites twice in a pass and is out again, and its pelt and its fangs are the dairies' trade.",
+      "verbs": [
+        "slipped through and bit",
+        "bit",
+        "snapped at"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "cave-marten",
+      "name": "Cave Marten",
+      "plural": "Cave Martens",
+      "floor": 57,
+      "zones": [
+        "the-ledges",
+        "the-sorting-yard",
+        "old-cellar"
+      ],
+      "level": 67,
+      "role": "skirmisher",
+      "body": "tailed-quadruped",
+      "bulk": 250,
+      "attributes": {
+        "might": 9,
+        "agility": 18,
+        "endurance": 9,
+        "perception": 16,
+        "will": 8,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "cave-marten-teeth",
+          "name": "teeth",
+          "type": "mink-teeth",
+          "power": 4,
+          "channel": "pierce",
+          "accuracy": 5,
+          "penetration": 100
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 2,
+        "pierce": 2,
+        "blunt": 1,
+        "fire": 0
+      },
+      "moves": [
+        "cave-marten-lamp-edge-dart",
+        "cave-marten-dark-bank-bite"
+      ],
+      "behavior": {
+        "doctrine": "harry",
+        "boldness": 650,
+        "retreat_below": 350,
+        "focus": "nearest",
+        "notes": "Keeps to the dark among the cheeses and comes in at whoever stands at the edge of the light; after its bite it is hard to strike for a moment."
+      },
+      "group_min": 1,
+      "group_max": 2,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "tail",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "cave-marten-pelt",
+          "chance": 600,
+          "quantity": 1
+        },
+        {
+          "item": "cave-marten-fang",
+          "chance": 200,
+          "quantity": 1
+        }
+      ],
+      "col_min": 178000,
+      "col_max": 183000,
+      "world": {
+        "hp": 3216,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A marten as black as wet slate, with eyes that shine green, that lives among the cheeses and the rats of the caves and will not enter a lamp's circle. At the edge of the light it is two green points, and nothing can be struck at beyond them.",
+      "tell": "Two green points at the edge of the light are the marten, and the points dropping low are the dart. After its bite it dodges for a moment, so strike when it comes in and do not swing at the dark. A party closed up round its lamp has no rear to lose, and one strung down a gallery loses its last man.",
+      "verbs": [
+        "darted in and bit",
+        "bit",
+        "snapped at"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "den-marmot",
+      "name": "Den Marmot",
+      "plural": "Den Marmots",
+      "floor": 57,
+      "zones": [
+        "juniper-slopes",
+        "the-alp"
+      ],
+      "level": 66,
+      "role": "swarm",
+      "body": "swarm",
+      "bulk": 1400,
+      "attributes": {
+        "might": 8,
+        "agility": 10,
+        "endurance": 12,
+        "perception": 10,
+        "will": 6,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "den-marmot-teeth",
+          "name": "teeth",
+          "type": "bite",
+          "power": 3,
+          "channel": "pierce",
+          "accuracy": 2,
+          "penetration": 60
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 1,
+        "pierce": 1,
+        "blunt": 1,
+        "fire": 0
+      },
+      "moves": [
+        "den-marmot-boot-bite",
+        "den-marmot-heap-rush"
+      ],
+      "behavior": {
+        "doctrine": "mob",
+        "boldness": 500,
+        "retreat_below": 0,
+        "focus": "nearest",
+        "notes": "Lies in a heap at the burrow head and wakes by ones; awake, each bites through the boot."
+      },
+      "group_min": 1,
+      "group_max": 1,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "front",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "den-marmot-pelt",
+          "chance": 600,
+          "quantity": 1
+        },
+        {
+          "item": "den-marmot-incisor",
+          "chance": 180,
+          "quantity": 1
+        }
+      ],
+      "col_min": 172000,
+      "col_max": 176000,
+      "world": {
+        "hp": 3168,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "Seven marmots asleep in a heap at the burrow head, one creature of seven bodies, that makes no sound and is found by the hush over it and the dry grass heaped at the mouth. They sleep all the cold half and the middle of every day in the warm.",
+      "tell": "A hush over a burrow and dry grass heaped at its mouth is a den, and a party that charges it fights all seven. The fight is quiet and slow, one bite at a time, and it takes the lightest weapon in the party and a steady hand. Each bite goes through a boot.",
+      "verbs": [
+        "bit through the boot of",
+        "rolled over",
+        "bit"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "alp-wolf",
+      "name": "Alp Wolf",
+      "plural": "Alp Wolves",
+      "floor": 57,
+      "zones": [
+        "juniper-slopes",
+        "the-alp",
+        "the-ledges",
+        "old-cellar"
+      ],
+      "level": 67,
+      "role": "pack-hunter",
+      "body": "quadruped",
+      "bulk": 800,
+      "attributes": {
+        "might": 12,
+        "agility": 15,
+        "endurance": 10,
+        "perception": 14,
+        "will": 9,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "alp-wolf-jaws",
+          "name": "jaws",
+          "type": "bite",
+          "power": 6,
+          "channel": "pierce",
+          "accuracy": 2,
+          "penetration": 110
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 2,
+        "pierce": 2,
+        "blunt": 1,
+        "fire": 0
+      },
+      "moves": [
+        "alp-wolf-grass-run",
+        "alp-wolf-back-of-the-knee"
+      ],
+      "behavior": {
+        "doctrine": "wolf-pack",
+        "boldness": 650,
+        "retreat_below": 300,
+        "focus": "weakest",
+        "notes": "Always two: the dog wolf sits in front in view, the bitch goes into the long grass, and both close on the weakest with the plain bite."
+      },
+      "group_min": 2,
+      "group_max": 2,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "left-foreleg",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "alp-wolf-pelt",
+          "chance": 600,
+          "quantity": 1
+        },
+        {
+          "item": "alp-wolf-fang",
+          "chance": 220,
+          "quantity": 1
+        }
+      ],
+      "col_min": 178000,
+      "col_max": 183000,
+      "world": {
+        "hp": 3216,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A grey wolf of the Alp and the Juniper Slopes that hunts in a pair for the calves and goats, and for the hare and roe. One sits in front of the party in view, and the other has already gone.",
+      "tell": "Two come together and share the weakest fighter between them, so put the weakest in the middle, with a wall or a friend at his back, and do not turn away from either. In a fight only the plain bite is thrown. Strike one and the other is in at once.",
+      "verbs": [
+        "bit",
+        "ran in at the back of",
+        "snapped at"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "rind-mite",
+      "name": "Rind Mite",
+      "plural": "Rind Mites",
+      "floor": 57,
+      "zones": [
+        "old-cellar"
+      ],
+      "level": 67,
+      "role": "ambusher",
+      "body": "turtle",
+      "bulk": 1000,
+      "attributes": {
+        "might": 10,
+        "agility": 8,
+        "endurance": 18,
+        "perception": 12,
+        "will": 8,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "rind-mite-mandibles",
+          "name": "mandibles",
+          "type": "mandible-grind",
+          "power": 5,
+          "channel": "slash",
+          "accuracy": 0,
+          "penetration": 100
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 7,
+        "pierce": 6,
+        "blunt": 2,
+        "fire": 1
+      },
+      "moves": [
+        "rind-mite-curd-throw",
+        "rind-mite-rind-slump"
+      ],
+      "behavior": {
+        "doctrine": "lurk",
+        "boldness": 700,
+        "retreat_below": 0,
+        "focus": "nearest",
+        "notes": "Lies on a shelf among the wheels with its legs folded under, does nothing until a hand is on it, then throws curd and drops its weight."
+      },
+      "group_min": 1,
+      "group_max": 1,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "shell",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "rind-mite-rind-flake",
+          "chance": 600,
+          "quantity": 1
+        }
+      ],
+      "col_min": 178000,
+      "col_max": 183000,
+      "world": {
+        "hp": 3216,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A mite as big as a wheel of cheese, the rind its back, lying on a shelf among its neighbours with its eight legs folded under. A sound wheel rings full when it is rapped and a wheel with a fault rings flat; the mite rings hollow, and a second small sound follows the first.",
+      "tell": "A hollow ring and then a second small sound, like a thing turning over, is the mite, and it does nothing until a hand has been on it. Its rind turns edges and points well and a hammer much better, and the cut face, where a wheel has been tasted, is the soft side. The curd it throws holds a fighter in place. A broken rind plate may come away.",
+      "verbs": [
+        "threw curd at",
+        "slumped onto",
+        "bit at"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "rind-gull",
+      "name": "Rind Gull",
+      "plural": "Rind Gulls",
+      "floor": 57,
+      "zones": [
+        "old-cellar"
+      ],
+      "level": 66,
+      "role": "swarm",
+      "body": "bird",
+      "bulk": 250,
+      "attributes": {
+        "might": 6,
+        "agility": 16,
+        "endurance": 7,
+        "perception": 15,
+        "will": 6,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "rind-gull-bill",
+          "name": "bill",
+          "type": "gull-bills",
+          "power": 4,
+          "channel": "pierce",
+          "accuracy": 3,
+          "penetration": 80
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 1,
+        "pierce": 1,
+        "blunt": 0,
+        "fire": 0
+      },
+      "moves": [
+        "rind-gull-beam-dive",
+        "rind-gull-pack-top-snatch"
+      ],
+      "behavior": {
+        "doctrine": "mob",
+        "boldness": 600,
+        "retreat_below": 0,
+        "focus": "nearest",
+        "notes": "Sits in the beams over a fight, screaming, and comes down on the nearest; it does not follow a party off its landing."
+      },
+      "group_min": 2,
+      "group_max": 4,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "left-wing",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "rind-gull-feather",
+          "chance": 600,
+          "quantity": 1
+        }
+      ],
+      "col_min": 172000,
+      "col_max": 175000,
+      "world": {
+        "hp": 3168,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A gull of the floor above that came down the stair and lives badly here, on the rinds of the Hay Gallery. It sits in the beams over a fight, screaming.",
+      "tell": "A gull screaming on a beam is about to dive, and its bill goes for what is on top of a pack. It does not follow a party off its landing, so a party that backs out of the Hay Gallery's loft is not followed. Its feathers are plain and its bill is sharp.",
+      "verbs": [
+        "dived on",
+        "snatched at",
+        "stabbed"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "pool-seal",
+      "name": "Pool Seal",
+      "plural": "Pool Seals",
+      "floor": 57,
+      "zones": [
+        "old-cellar"
+      ],
+      "level": 67,
+      "role": "ambusher",
+      "body": "seal",
+      "bulk": 900,
+      "attributes": {
+        "might": 12,
+        "agility": 9,
+        "endurance": 14,
+        "perception": 11,
+        "will": 7,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "pool-seal-jaws",
+          "name": "jaws",
+          "type": "pike-jaws",
+          "power": 5,
+          "channel": "pierce",
+          "accuracy": 0,
+          "penetration": 110
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 2,
+        "pierce": 2,
+        "blunt": 1,
+        "fire": 0
+      },
+      "moves": [
+        "pool-seal-ashore-slam",
+        "pool-seal-edge-strike"
+      ],
+      "behavior": {
+        "doctrine": "lurk",
+        "boldness": 650,
+        "retreat_below": 0,
+        "focus": "nearest",
+        "notes": "Lies in a rock pool at the turn of the Walk, strikes at the dry stone and slides back; ashore it is slow, and it does not follow a party off its landing."
+      },
+      "group_min": 1,
+      "group_max": 1,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "body",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "pool-seal-skin",
+          "chance": 600,
+          "quantity": 1
+        }
+      ],
+      "col_min": 178000,
+      "col_max": 183000,
+      "world": {
+        "hp": 3216,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A young thin seal of the floor above that came down the stair and lives in the rock pool at the turn of the Walk. It strikes at whoever stands on the dry stone at the pool's edge.",
+      "tell": "A grey nose out of the pool is the seal, and the shoulders humping up on the stone are its slam. Ashore it is slow and goes down quickly, so draw it onto the stone and strike it there. It does not follow a party off its landing.",
+      "verbs": [
+        "slammed onto",
+        "struck at",
+        "bit"
+      ]
+    },
+    {
+      "card": "boss",
+      "id": "queen-cow",
+      "title": "Queen Cow",
+      "floor": 57,
+      "room": "the-sorting-yard",
+      "creature": {
+        "id": "queen-cow",
+        "name": "Queen Cow",
+        "plural": "Queen Cows",
+        "floor": 57,
+        "zones": [
+          "the-sorting-yard"
+        ],
+        "level": 66,
+        "role": "field-boss",
+        "body": "ox",
+        "bulk": 4200,
+        "attributes": {
+          "might": 18,
+          "agility": 9,
+          "endurance": 19,
+          "perception": 13,
+          "will": 17,
+          "experience": 20
+        },
+        "natural_weapons": [
+          {
+            "id": "queen-cow-horns",
+            "name": "horns",
+            "type": "horn",
+            "power": 8,
+            "channel": "pierce",
+            "accuracy": 0,
+            "penetration": 220
+          }
+        ],
+        "wears": [],
+        "hide": {
+          "slash": 5,
+          "pierce": 5,
+          "blunt": 6,
+          "fire": 0
+        },
+        "moves": [
+          "queen-cow-sill-shove",
+          "queen-cow-rank-press",
+          "queen-cow-horn-sweep",
+          "queen-cow-gateway-gore",
+          "queen-cow-champion-shove"
+        ],
+        "behavior": {
+          "doctrine": "bold",
+          "boldness": 800,
+          "retreat_below": 0,
+          "focus": "threat",
+          "notes": "Holds the Sorting Yard with the feral herd round her on the walls; she shoves the one who stepped over the sill, and the horns come into it when the herd comes in."
+        },
+        "group_min": 1,
+        "group_max": 1,
+        "resists": [],
+        "weak_to": [],
+        "breakable": [
+          {
+            "part": "horns",
+            "drop": "queen-cow-s-horn",
+            "disables": []
+          }
+        ],
+        "drops": [],
+        "col_min": 0,
+        "col_max": 0,
+        "world": {
+          "hp": 11088,
+          "attack": 0,
+          "defense": 0
+        },
+        "lore": "The oldest cow of the herds that went up the Alp and did not come down, queen by a hundred rank-fights, grey at the muzzle, with horns never tipped, white at the base and black at the points and as long as a man's arm. She holds the Sorting Yard with the feral herd round her on the walls, and she bars the Rennet Stair behind it.",
+        "tell": "In the first phase her blow is a shove and not a goring: the head comes down to meet a fighter's shield and the damage is her weight on his footing, which a fighter with his feet set can hold. When she is hurt below half her strength the cows on the walls come in at the gateways and the horns come into it, and the half chewing stops a breath before they come. The story that one champion can take her while the raid stands off is true only until she is hurt below half. Break a horn and it comes away whole.",
+        "verbs": [
+          "shoved",
+          "gored",
+          "swept"
+        ]
+      },
+      "phases": [
+        {
+          "below": 1000,
+          "pattern": "Challenge",
+          "moves": [
+            "queen-cow-sill-shove",
+            "queen-cow-rank-press"
+          ],
+          "adds": null,
+          "status": null,
+          "behavior": "Fights only the one who has stepped over the sill, head to head, and the herd keeps off the cobbles while the fight is fair; the damage is her weight on his footing and his shield."
+        },
+        {
+          "below": 450,
+          "pattern": "Herd Rush",
+          "moves": [
+            "queen-cow-horn-sweep",
+            "queen-cow-gateway-gore"
+          ],
+          "adds": {
+            "monster": "outcast-cow",
+            "count": 2,
+            "per_raiders": 0
+          },
+          "status": null,
+          "behavior": "The champion is hurt enough that the herd counts him beaten, and the cows come in at both gateways while she fights among them with the horns."
+        }
+      ],
+      "rumor": {
+        "phase": 1,
+        "believed": "The Fair Fight",
+        "moves": [
+          "queen-cow-champion-shove"
+        ]
+      },
+      "reward": "queens-horn-plate-coat",
+      "recommended_party": 8,
+      "recommended_level": 67
+    },
+    {
+      "card": "boss",
+      "id": "old-horn",
+      "title": "Old Horn",
+      "floor": 57,
+      "room": "horn-ledge",
+      "creature": {
+        "id": "old-horn",
+        "name": "Old Horn",
+        "plural": "Old Horns",
+        "floor": 57,
+        "zones": [
+          "horn-ledge"
+        ],
+        "level": 67,
+        "role": "field-boss",
+        "body": "ox",
+        "bulk": 9800,
+        "attributes": {
+          "might": 20,
+          "agility": 12,
+          "endurance": 19,
+          "perception": 14,
+          "will": 17,
+          "experience": 20
+        },
+        "natural_weapons": [
+          {
+            "id": "old-horn-horns",
+            "name": "horns",
+            "type": "horn",
+            "power": 9,
+            "channel": "blunt",
+            "accuracy": 0,
+            "penetration": 230
+          }
+        ],
+        "wears": [],
+        "hide": {
+          "slash": 6,
+          "pierce": 6,
+          "blunt": 7,
+          "fire": 1
+        },
+        "moves": [
+          "old-horn-scree-kick",
+          "old-horn-stamped-shove",
+          "old-horn-ring-lock",
+          "old-horn-ring-lift",
+          "old-horn-held-shield-batter",
+          "old-horn-ring-first-drop",
+          "old-horn-landing-sweep",
+          "old-horn-ledge-climb-gore",
+          "old-horn-ledge-shake"
+        ],
+        "behavior": {
+          "doctrine": "bold",
+          "boldness": 850,
+          "retreat_below": 0,
+          "focus": "threat",
+          "notes": "Stands on the Horn Ledge with the lesser goats of the Ledges along the lip behind him, locks the ring on the nearest raised shield, then drops off the ledge into the line, ring first."
+        },
+        "group_min": 1,
+        "group_max": 1,
+        "resists": [],
+        "weak_to": [],
+        "breakable": [
+          {
+            "part": "horns",
+            "drop": "old-horn-s-ring",
+            "disables": []
+          }
+        ],
+        "drops": [],
+        "col_min": 0,
+        "col_max": 0,
+        "world": {
+          "hp": 28944,
+          "attack": 0,
+          "defense": 0
+        },
+        "lore": "The oldest goat of the Rennet Stair, a billy as big as a pony with a beard like a hay-rake, and horns that have grown back on themselves, round and round, into a ring the width of a shield, closed at the brow. He stands on the Horn at the top of the Wall with the lesser goats of the Ledges along the lip behind him.",
+        "tell": "He stamps three times in the same rhythm, and the third stamp is the count before whatever comes next: in the middle of the fight the ring comes down over the lip and pins whoever is nearest, and below a third of his strength he lets go and drops into the line ring first. Scree comes down from the goats along the lip all the while. Break the ring at the brow and it comes away whole.",
+        "verbs": [
+          "locked the ring on",
+          "dropped onto",
+          "shoved"
+        ]
+      },
+      "phases": [
+        {
+          "below": 1000,
+          "pattern": "Stamp and Scree",
+          "moves": [
+            "old-horn-stamped-shove",
+            "old-horn-scree-kick"
+          ],
+          "adds": {
+            "monster": "high-goat",
+            "count": 2,
+            "per_raiders": 0
+          },
+          "status": null,
+          "behavior": "Stands at the lip of the Horn and stamps three times in the same rhythm before he shoves, while the lesser goats along the lip kick scree down onto the raid."
+        },
+        {
+          "below": 650,
+          "pattern": "Locked Horns",
+          "moves": [
+            "old-horn-ring-lock",
+            "old-horn-ring-lift",
+            "old-horn-held-shield-batter"
+          ],
+          "adds": null,
+          "status": null,
+          "behavior": "After the third stamp the ring comes down over the lip and takes the nearest raised shield by the rim, lifts it with its bearer and holds it."
+        },
+        {
+          "below": 300,
+          "pattern": "Fall of Horn",
+          "moves": [
+            "old-horn-ring-first-drop",
+            "old-horn-landing-sweep",
+            "old-horn-ledge-climb-gore"
+          ],
+          "adds": null,
+          "status": null,
+          "behavior": "Lets the shield go and drops off the ledge into the line, ring first, then swings the ring round him on the ground among the raid."
+        }
+      ],
+      "rumor": {
+        "phase": 1,
+        "believed": "The Stamp",
+        "moves": [
+          "old-horn-ledge-shake"
+        ]
+      },
+      "reward": "ring-horn-mace",
+      "recommended_party": 20,
+      "recommended_level": 67
+    },
+    {
+      "card": "armor",
+      "id": "queens-horn-plate-coat",
+      "name": "Queen's Horn-Plate Coat",
+      "floor": 57,
+      "rarity": "rare",
+      "slot": "torso",
+      "class": "hide",
+      "protection": {
+        "slash": 9,
+        "pierce": 9,
+        "blunt": 10,
+        "fire": 0
+      },
+      "coverage": 820,
+      "encumbrance": 6,
+      "durability": 420,
+      "buy_price": null,
+      "sell_price": 118200,
+      "sources": [
+        {
+          "how": "boss-reward",
+          "from": "queen-cow"
+        }
+      ],
+      "flavor": "A coat of cream-white hide tawed in brine and sour whey, with plates cut from the Queen Cow's horn sewn over the chest and the shoulders in rows that overlap like roof slates, white at the base of each plate and black at the points."
+    },
+    {
+      "card": "move",
+      "id": "outcast-cow-straight-charge",
+      "name": "straight charge",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 3000,
+      "accuracy": 0,
+      "startup": 30,
+      "active": 3,
+      "recovery": 42,
+      "stamina": 16,
+      "cooldown": 320,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 600
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "outcast-cow-head-up-listening",
+          "looks_like": "the head thrown up with the ears turned forward",
+          "specificity": 1
+        },
+        {
+          "at": 16,
+          "cue": "outcast-cow-forefeet-dug-in",
+          "looks_like": "the forefeet dug into the turf",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "charged",
+        "ran down",
+        "bore over"
+      ],
+      "description": "She puts her head down and runs the length of the grass in a line, and the weight of the run comes onto whoever is at the end of it."
+    },
+    {
+      "card": "move",
+      "id": "outcast-cow-turned-trample",
+      "name": "turned trample",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 2600,
+      "accuracy": 0,
+      "startup": 24,
+      "active": 3,
+      "recovery": 38,
+      "stamina": 14,
+      "cooldown": 220,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "hamstrung",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 400
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "outcast-cow-head-up-listening",
+          "looks_like": "the head thrown up with the ears turned forward",
+          "specificity": 1
+        },
+        {
+          "at": 12,
+          "cue": "outcast-cow-quarters-swinging-round",
+          "looks_like": "the quarters swinging round on the forefeet",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "trampled",
+        "trod on",
+        "ground under"
+      ],
+      "description": "When the charge has gone by she wheels in her own length and treads what is behind her with all four feet."
+    },
+    {
+      "card": "move",
+      "id": "dairy-bull-ring-hung-rush",
+      "name": "ring-hung rush",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 3400,
+      "accuracy": 0,
+      "startup": 34,
+      "active": 3,
+      "recovery": 44,
+      "stamina": 18,
+      "cooldown": 400,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 1
+        },
+        {
+          "effect": "apply-status",
+          "status": "stunned",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "dairy-bull-head-lowered-ring-hanging",
+          "looks_like": "the head lowered until the brass ring hangs plumb between the eyes",
+          "specificity": 2
+        },
+        {
+          "at": 20,
+          "cue": "dairy-bull-hooves-gathered-under",
+          "looks_like": "all four hooves gathered under the body",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "rushed",
+        "ran over",
+        "drove into"
+      ],
+      "description": "He runs low and straight along the line the ring hangs on, with no turn in the run, and stands winded when it is over."
+    },
+    {
+      "card": "move",
+      "id": "dairy-bull-tossed-hook",
+      "name": "tossed hook",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 2700,
+      "accuracy": 0,
+      "startup": 26,
+      "active": 3,
+      "recovery": 40,
+      "stamina": 14,
+      "cooldown": 240,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 160,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "dairy-bull-head-lowered-ring-hanging",
+          "looks_like": "the head lowered until the brass ring hangs plumb between the eyes",
+          "specificity": 2
+        },
+        {
+          "at": 14,
+          "cue": "dairy-bull-head-thrown-to-one-side",
+          "looks_like": "the head thrown hard to one side",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "tossed",
+        "hooked",
+        "gored"
+      ],
+      "description": "He drops the near horn and tosses the head up and across, and the point goes in at the height of a rib."
+    },
+    {
+      "card": "move",
+      "id": "high-goat-boss-lock",
+      "name": "boss lock",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 2700,
+      "accuracy": 1,
+      "startup": 28,
+      "active": 3,
+      "recovery": 42,
+      "stamina": 16,
+      "cooldown": 300,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "pinned",
+          "ticks": 140,
+          "on_self": false,
+          "chance": 700
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "high-goat-horns-rubbed-on-the-rock",
+          "looks_like": "the horns rubbed on the rock",
+          "specificity": 1
+        },
+        {
+          "at": 14,
+          "cue": "high-goat-head-dropped-over-the-nearest",
+          "looks_like": "the head dropped hard in front of the nearest fighter",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "locked horns on",
+        "hung on",
+        "pinned"
+      ],
+      "description": "It drops down to the nearest, locks its horns over whatever he holds in front of him and hangs there, and the man is held until the goat lets go or is hurt."
+    },
+    {
+      "card": "move",
+      "id": "high-goat-hanging-kick",
+      "name": "hanging kick",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1500,
+      "accuracy": 2,
+      "startup": 12,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 10,
+      "cooldown": 140,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "hamstrung",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 600
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "high-goat-horns-rubbed-on-the-rock",
+          "looks_like": "the horns rubbed on the rock",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "kicked",
+        "kicked at the legs of",
+        "battered"
+      ],
+      "description": "While it hangs it kicks backward and down at the legs of the man it holds."
+    },
+    {
+      "card": "move",
+      "id": "cellar-rat-cord-bite",
+      "name": "cord bite",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1400,
+      "accuracy": 3,
+      "startup": 10,
+      "active": 2,
+      "recovery": 22,
+      "stamina": 8,
+      "cooldown": 120,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "armor-cracked",
+          "ticks": 120,
+          "on_self": false,
+          "chance": 600
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "cellar-rat-nose-along-the-cords",
+          "looks_like": "a grey nose working along a strap or a cord",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "parted the cord of",
+        "gnawed through",
+        "bit at"
+      ],
+      "description": "It chooses the cord that carries most and parts it in a few bites, and the load comes loose."
+    },
+    {
+      "card": "move",
+      "id": "cellar-rat-line-run",
+      "name": "line run",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1300,
+      "accuracy": 4,
+      "startup": 9,
+      "active": 2,
+      "recovery": 20,
+      "stamina": 8,
+      "cooldown": 180,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "slowed",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 400
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "cellar-rat-nose-along-the-cords",
+          "looks_like": "a grey nose working along a strap or a cord",
+          "specificity": 2
+        },
+        {
+          "at": 5,
+          "cue": "cellar-rat-up-the-line",
+          "looks_like": "the rat running up the party's line",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "ran up the line and bit",
+        "nipped",
+        "bit"
+      ],
+      "description": "It runs the length of the party's line and bites at the one that is last, and what he carries comes down in his way."
+    },
+    {
+      "card": "move",
+      "id": "barn-marten-ring-slip-bite",
+      "name": "ring-slip bite",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1500,
+      "accuracy": 4,
+      "startup": 11,
+      "active": 2,
+      "recovery": 22,
+      "stamina": 9,
+      "cooldown": 150,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 160,
+          "on_self": false,
+          "chance": 700
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "barn-marten-head-weaving",
+          "looks_like": "a pale-throated head weaving at the edge of the fight",
+          "specificity": 1
+        },
+        {
+          "at": 6,
+          "cue": "barn-marten-low-crouch-at-the-edge",
+          "looks_like": "a long body gathering low at the edge of the party",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "slipped through and bit",
+        "bit",
+        "bit the hand of"
+      ],
+      "description": "It comes through the front rank at the one whose hands are full, bites, and is out through the rank again."
+    },
+    {
+      "card": "move",
+      "id": "barn-marten-second-bite",
+      "name": "second bite",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1350,
+      "accuracy": 3,
+      "startup": 10,
+      "active": 2,
+      "recovery": 22,
+      "stamina": 8,
+      "cooldown": 100,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 120,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "barn-marten-head-weaving",
+          "looks_like": "a pale-throated head weaving at the edge of the fight",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "bit",
+        "snapped at",
+        "nipped"
+      ],
+      "description": "It turns on the next man, the one beside the first, and bites him in the same pass."
+    },
+    {
+      "card": "move",
+      "id": "cave-marten-lamp-edge-dart",
+      "name": "lamp-edge dart",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1500,
+      "accuracy": 5,
+      "startup": 10,
+      "active": 2,
+      "recovery": 22,
+      "stamina": 9,
+      "cooldown": 160,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "dodging",
+          "ticks": 60,
+          "on_self": true,
+          "chance": 1000
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "cave-marten-two-green-points",
+          "looks_like": "two green points shining at the edge of the lamp's light",
+          "specificity": 2
+        },
+        {
+          "at": 6,
+          "cue": "cave-marten-green-points-gone-low",
+          "looks_like": "the green points dropping low and coming on",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "darted in and bit",
+        "bit",
+        "snapped at"
+      ],
+      "description": "It comes in at whoever stands at the edge of the light, bites and is gone from it, and what follows is a body that is hard to strike."
+    },
+    {
+      "card": "move",
+      "id": "cave-marten-dark-bank-bite",
+      "name": "dark bank bite",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1400,
+      "accuracy": 4,
+      "startup": 11,
+      "active": 2,
+      "recovery": 22,
+      "stamina": 9,
+      "cooldown": 120,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 140,
+          "on_self": false,
+          "chance": 600
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "cave-marten-two-green-points",
+          "looks_like": "two green points shining at the edge of the lamp's light",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "bit from the dark",
+        "bit",
+        "nipped"
+      ],
+      "description": "It takes the rear of a party strung out along a gallery and bites from the dark behind it."
+    },
+    {
+      "card": "move",
+      "id": "den-marmot-boot-bite",
+      "name": "boot bite",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 2400,
+      "accuracy": 1,
+      "startup": 24,
+      "active": 3,
+      "recovery": 38,
+      "stamina": 12,
+      "cooldown": 200,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "hamstrung",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "den-marmot-heap-stirring",
+          "looks_like": "the heap of fur stirring at the burrow mouth",
+          "specificity": 1
+        },
+        {
+          "at": 12,
+          "cue": "den-marmot-heads-lifting-from-the-heap",
+          "looks_like": "heads lifting out of the heap",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "bit through the boot of",
+        "bit",
+        "bit the foot of"
+      ],
+      "description": "One of them wakes and bites down through the boot to the foot beneath."
+    },
+    {
+      "card": "move",
+      "id": "den-marmot-heap-rush",
+      "name": "heap rush",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 2500,
+      "accuracy": 0,
+      "startup": 26,
+      "active": 3,
+      "recovery": 40,
+      "stamina": 14,
+      "cooldown": 300,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "den-marmot-heap-stirring",
+          "looks_like": "the heap of fur stirring at the burrow mouth",
+          "specificity": 1
+        },
+        {
+          "at": 14,
+          "cue": "den-marmot-heap-rolling-out",
+          "looks_like": "the whole heap rolling out of the mouth",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "rolled over",
+        "swarmed",
+        "bowled over"
+      ],
+      "description": "The woken ones come out of the den all at once in a roll of fur and teeth."
+    },
+    {
+      "card": "move",
+      "id": "alp-wolf-grass-run",
+      "name": "grass run",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1500,
+      "accuracy": 4,
+      "startup": 11,
+      "active": 2,
+      "recovery": 22,
+      "stamina": 9,
+      "cooldown": 160,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 160,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "alp-wolf-one-sat-in-the-grass",
+          "looks_like": "one wolf sitting down in full view of the party",
+          "specificity": 1
+        },
+        {
+          "at": 6,
+          "cue": "alp-wolf-other-gone-from-the-grass",
+          "looks_like": "the other wolf no longer to be seen in the long grass",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "ran in at the back of",
+        "bit",
+        "bit from behind"
+      ],
+      "description": "The bitch goes into the long grass and comes at the back of whoever is looking away."
+    },
+    {
+      "card": "move",
+      "id": "alp-wolf-back-of-the-knee",
+      "name": "back of the knee",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1400,
+      "accuracy": 4,
+      "startup": 10,
+      "active": 2,
+      "recovery": 22,
+      "stamina": 9,
+      "cooldown": 120,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "hamstrung",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 600
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "alp-wolf-one-sat-in-the-grass",
+          "looks_like": "one wolf sitting down in full view of the party",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "bit the knee of",
+        "bit",
+        "snapped at"
+      ],
+      "description": "The dog wolf holds the front, and whoever turns from him has a bite at the back of the knee."
+    },
+    {
+      "card": "move",
+      "id": "rind-mite-curd-throw",
+      "name": "curd throw",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1300,
+      "accuracy": 2,
+      "startup": 14,
+      "active": 2,
+      "recovery": 26,
+      "stamina": 12,
+      "cooldown": 100,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "netted",
+          "ticks": 140,
+          "on_self": false,
+          "chance": 800
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "rind-mite-hollow-ring",
+          "looks_like": "a hollow note from the wheel when it is rapped",
+          "specificity": 2
+        },
+        {
+          "at": 8,
+          "cue": "rind-mite-small-sound-turning-over",
+          "looks_like": "a second small sound after the first, like a thing turning over",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "threw curd at",
+        "plastered",
+        "held"
+      ],
+      "description": "It throws a sticky white curd at whoever is nearest that holds him to the shelf or the wall, and throws again at the next."
+    },
+    {
+      "card": "move",
+      "id": "rind-mite-rind-slump",
+      "name": "rind slump",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 2600,
+      "accuracy": 0,
+      "startup": 26,
+      "active": 3,
+      "recovery": 40,
+      "stamina": 14,
+      "cooldown": 300,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "rind-mite-hollow-ring",
+          "looks_like": "a hollow note from the wheel when it is rapped",
+          "specificity": 2
+        },
+        {
+          "at": 14,
+          "cue": "rind-mite-legs-unfolding-from-under",
+          "looks_like": "eight legs unfolding from under the rind",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "slumped onto",
+        "dropped onto",
+        "bore down on"
+      ],
+      "description": "The wheel stands up on its legs and drops its whole weight on the front of the shelf."
+    },
+    {
+      "card": "move",
+      "id": "rind-gull-beam-dive",
+      "name": "beam dive",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 2400,
+      "accuracy": 3,
+      "startup": 22,
+      "active": 3,
+      "recovery": 36,
+      "stamina": 12,
+      "cooldown": 200,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "dazed",
+          "ticks": 80,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "rind-gull-screaming-in-the-beams",
+          "looks_like": "a gull screaming on a beam over the fight",
+          "specificity": 1
+        },
+        {
+          "at": 10,
+          "cue": "rind-gull-wings-folding-on-the-beam",
+          "looks_like": "the wings folding on the beam",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "dived on",
+        "stooped at",
+        "struck"
+      ],
+      "description": "It folds its wings on the beam and comes down on the head of whoever is under it."
+    },
+    {
+      "card": "move",
+      "id": "rind-gull-pack-top-snatch",
+      "name": "pack-top snatch",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "slash",
+      "damage": 2500,
+      "accuracy": 2,
+      "startup": 20,
+      "active": 3,
+      "recovery": 36,
+      "stamina": 12,
+      "cooldown": 280,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "drain",
+          "gauge": "stamina",
+          "amount": 80
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "rind-gull-screaming-in-the-beams",
+          "looks_like": "a gull screaming on a beam over the fight",
+          "specificity": 1
+        },
+        {
+          "at": 10,
+          "cue": "rind-gull-bill-reaching-for-the-pack",
+          "looks_like": "the bill reaching for what is on top of a pack",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "snatched at",
+        "tore at",
+        "took from"
+      ],
+      "description": "It takes what is on top of a pack and nothing else, and the man who carried it is the poorer by the wrench."
+    },
+    {
+      "card": "move",
+      "id": "pool-seal-ashore-slam",
+      "name": "ashore slam",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 2600,
+      "accuracy": 0,
+      "startup": 26,
+      "active": 3,
+      "recovery": 40,
+      "stamina": 14,
+      "cooldown": 300,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "pool-seal-nose-up-at-the-edge",
+          "looks_like": "a grey nose lifted out of the rock pool",
+          "specificity": 1
+        },
+        {
+          "at": 14,
+          "cue": "pool-seal-shoulders-humped-on-the-stone",
+          "looks_like": "the shoulders humped up on the dry stone",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "slammed onto",
+        "heaved onto",
+        "bore down on"
+      ],
+      "description": "It heaves itself half out of the pool and drops its weight on the dry stone beside the water."
+    },
+    {
+      "card": "move",
+      "id": "pool-seal-edge-strike",
+      "name": "edge strike",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1400,
+      "accuracy": 3,
+      "startup": 12,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 10,
+      "cooldown": 140,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "dodging",
+          "ticks": 60,
+          "on_self": true,
+          "chance": 1000
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "pool-seal-nose-up-at-the-edge",
+          "looks_like": "a grey nose lifted out of the rock pool",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "struck at",
+        "snapped at",
+        "bit"
+      ],
+      "description": "It strikes at whoever stands on the dry stone at the pool's edge and slides back into the water."
+    },
+    {
+      "card": "move",
+      "id": "queen-cow-sill-shove",
+      "name": "sill shove",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 3000,
+      "accuracy": 0,
+      "startup": 28,
+      "active": 3,
+      "recovery": 42,
+      "stamina": 18,
+      "cooldown": 260,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 1
+        },
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 700
+        },
+        {
+          "effect": "drain",
+          "gauge": "poise",
+          "amount": 150
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "queen-cow-grey-head-lowered-to-the-champion",
+          "looks_like": "the grey head lowered to the height of the champion's shield",
+          "specificity": 2
+        },
+        {
+          "at": 14,
+          "cue": "queen-cow-forefeet-planted-wide",
+          "looks_like": "the forefeet planted wide on the cobbles",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "shoved",
+        "drove back",
+        "bore down on"
+      ],
+      "description": "She meets the one who stepped over the sill head to head and shoves as the spring's rank-fights are shoved, and her weight falls on his footing and his shield."
+    },
+    {
+      "card": "move",
+      "id": "queen-cow-rank-press",
+      "name": "rank press",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1500,
+      "accuracy": 2,
+      "startup": 12,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 10,
+      "cooldown": 0,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "drain",
+          "gauge": "stamina",
+          "amount": 60
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "queen-cow-grey-head-lowered-to-the-champion",
+          "looks_like": "the grey head lowered to the height of the champion's shield",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "leaned on",
+        "pressed",
+        "held down"
+      ],
+      "description": "She leans into the shove and holds it, and the man under it feels his strength going into the cobbles."
+    },
+    {
+      "card": "move",
+      "id": "queen-cow-horn-sweep",
+      "name": "horn sweep",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 3300,
+      "accuracy": 0,
+      "startup": 30,
+      "active": 3,
+      "recovery": 44,
+      "stamina": 18,
+      "cooldown": 320,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 1
+        },
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 200,
+          "on_self": false,
+          "chance": 600
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "queen-cow-cows-on-the-wall-stop-chewing",
+          "looks_like": "the cows on the wall no longer chewing",
+          "specificity": 2
+        },
+        {
+          "at": 15,
+          "cue": "queen-cow-horns-swung-low-and-wide",
+          "looks_like": "the long horns swung low and wide",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "swept",
+        "gored",
+        "raked"
+      ],
+      "description": "With the herd in at the gateways she lays the horns about her in a half circle, white at the base and black at the points."
+    },
+    {
+      "card": "move",
+      "id": "queen-cow-gateway-gore",
+      "name": "gateway gore",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1700,
+      "accuracy": 2,
+      "startup": 12,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 10,
+      "cooldown": 100,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 160,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "queen-cow-cows-on-the-wall-stop-chewing",
+          "looks_like": "the cows on the wall no longer chewing",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "gored",
+        "hooked",
+        "pricked"
+      ],
+      "description": "She turns on whoever has come in at a gateway and gores him once and turns back."
+    },
+    {
+      "card": "move",
+      "id": "queen-cow-champion-shove",
+      "name": "champion shove",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 3000,
+      "accuracy": 0,
+      "startup": 28,
+      "active": 3,
+      "recovery": 42,
+      "stamina": 18,
+      "cooldown": 260,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": false,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 1
+        },
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 700
+        },
+        {
+          "effect": "drain",
+          "gauge": "poise",
+          "amount": 150
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "queen-cow-grey-head-lowered-to-the-champion",
+          "looks_like": "the grey head lowered to the height of the champion's shield",
+          "specificity": 2
+        },
+        {
+          "at": 14,
+          "cue": "queen-cow-head-lifted-for-the-gore",
+          "looks_like": "the head lifted for a gore",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": "queen-cow-sill-shove",
+      "verbs": [
+        "shoved",
+        "drove back",
+        "bore down on"
+      ],
+      "description": "A shove that does not come: the story has her fighting the champion alone to the end, and she has never fought without the herd once he was hurt."
+    },
+    {
+      "card": "move",
+      "id": "old-horn-scree-kick",
+      "name": "scree kick",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "blunt",
+      "damage": 1300,
+      "accuracy": 0,
+      "startup": 22,
+      "active": 3,
+      "recovery": 34,
+      "stamina": 12,
+      "cooldown": 260,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "dazed",
+          "ticks": 80,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "old-horn-lesser-goats-along-the-lip",
+          "looks_like": "the lesser goats shifting along the lip behind him",
+          "specificity": 1
+        },
+        {
+          "at": 11,
+          "cue": "old-horn-loose-stone-starting-to-run",
+          "looks_like": "loose stone beginning to run down the slope",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "rained scree on",
+        "buried",
+        "pelted"
+      ],
+      "description": "The goats along the lip kick loose scree down onto the raid, and the stone comes down on everyone below."
+    },
+    {
+      "card": "move",
+      "id": "old-horn-stamped-shove",
+      "name": "stamped shove",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 3000,
+      "accuracy": 0,
+      "startup": 28,
+      "active": 3,
+      "recovery": 42,
+      "stamina": 18,
+      "cooldown": 340,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 1
+        },
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 700
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "old-horn-first-stamp-on-the-ledge",
+          "looks_like": "a hoof brought down on the ledge",
+          "specificity": 1
+        },
+        {
+          "at": 8,
+          "cue": "old-horn-second-stamp-on-the-ledge",
+          "looks_like": "a second stamp in the same rhythm",
+          "specificity": 2
+        },
+        {
+          "at": 16,
+          "cue": "old-horn-third-stamp-on-the-ledge",
+          "looks_like": "the third stamp",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "shoved",
+        "drove back",
+        "bore over"
+      ],
+      "description": "He stamps three times in the same rhythm and then shoves the nearest with his shoulder, hard, at the lip of the ledge."
+    },
+    {
+      "card": "move",
+      "id": "old-horn-ring-lock",
+      "name": "ring lock",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 3100,
+      "accuracy": 0,
+      "startup": 34,
+      "active": 3,
+      "recovery": 44,
+      "stamina": 18,
+      "cooldown": 360,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "pinned",
+          "ticks": 180,
+          "on_self": false,
+          "chance": 900
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "old-horn-first-stamp-on-the-ledge",
+          "looks_like": "a hoof brought down on the ledge",
+          "specificity": 1
+        },
+        {
+          "at": 8,
+          "cue": "old-horn-second-stamp-on-the-ledge",
+          "looks_like": "a second stamp in the same rhythm",
+          "specificity": 2
+        },
+        {
+          "at": 16,
+          "cue": "old-horn-third-stamp-on-the-ledge",
+          "looks_like": "the third stamp",
+          "specificity": 3
+        },
+        {
+          "at": 26,
+          "cue": "old-horn-ring-coming-down-over-the-lip",
+          "looks_like": "the ring of horn coming down over the lip",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "locked the ring on",
+        "took the shield of",
+        "held"
+      ],
+      "description": "The ring of horn comes down over the lip on the third stamp and closes on the nearest shield by its rim, and whoever carries it is held where he stands."
+    },
+    {
+      "card": "move",
+      "id": "old-horn-ring-lift",
+      "name": "ring lift",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1700,
+      "accuracy": 2,
+      "startup": 12,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 10,
+      "cooldown": 120,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 600
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "old-horn-ring-settled-on-the-rim",
+          "looks_like": "the ring settled on the rim of a shield",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "lifted",
+        "swung",
+        "heaved"
+      ],
+      "description": "He lifts the shield by the rim, and its bearer with it, and holds him clear of the ledge."
+    },
+    {
+      "card": "move",
+      "id": "old-horn-held-shield-batter",
+      "name": "held-shield batter",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1500,
+      "accuracy": 2,
+      "startup": 12,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 10,
+      "cooldown": 0,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "drain",
+          "gauge": "stamina",
+          "amount": 60
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "old-horn-ring-settled-on-the-rim",
+          "looks_like": "the ring settled on the rim of a shield",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "battered",
+        "shook",
+        "beat"
+      ],
+      "description": "He shakes the held shield against the rock and the arm behind it takes the shocks."
+    },
+    {
+      "card": "move",
+      "id": "old-horn-ring-first-drop",
+      "name": "ring-first drop",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 3500,
+      "accuracy": 0,
+      "startup": 34,
+      "active": 3,
+      "recovery": 44,
+      "stamina": 18,
+      "cooldown": 380,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 1
+        },
+        {
+          "effect": "apply-status",
+          "status": "stunned",
+          "ticks": 120,
+          "on_self": false,
+          "chance": 700
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "old-horn-ring-let-go-of-the-shield",
+          "looks_like": "the ring let go of the shield",
+          "specificity": 2
+        },
+        {
+          "at": 18,
+          "cue": "old-horn-weight-gathered-at-the-lip",
+          "looks_like": "the weight gathered at the lip of the ledge",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "dropped onto",
+        "fell upon",
+        "crushed"
+      ],
+      "description": "He lets the shield go and drops off the ledge into the line, ring first, from the height of a house."
+    },
+    {
+      "card": "move",
+      "id": "old-horn-landing-sweep",
+      "name": "landing sweep",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "blunt",
+      "damage": 1400,
+      "accuracy": 0,
+      "startup": 22,
+      "active": 3,
+      "recovery": 36,
+      "stamina": 12,
+      "cooldown": 280,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "slowed",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "old-horn-ring-let-go-of-the-shield",
+          "looks_like": "the ring let go of the shield",
+          "specificity": 2
+        },
+        {
+          "at": 11,
+          "cue": "old-horn-ring-swinging-low-round-him",
+          "looks_like": "the ring swinging low round him",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "swept",
+        "swung the ring at",
+        "cleared"
+      ],
+      "description": "On the ground among the line he swings the ring round him in a circle."
+    },
+    {
+      "card": "move",
+      "id": "old-horn-ledge-climb-gore",
+      "name": "ledge-climb gore",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1700,
+      "accuracy": 2,
+      "startup": 12,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 10,
+      "cooldown": 100,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 160,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "old-horn-ring-let-go-of-the-shield",
+          "looks_like": "the ring let go of the shield",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "gored",
+        "hooked",
+        "pricked"
+      ],
+      "description": "He turns on whoever stands nearest the foot of the ledge and gores him."
+    },
+    {
+      "card": "move",
+      "id": "old-horn-ledge-shake",
+      "name": "ledge shake",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 3000,
+      "accuracy": 0,
+      "startup": 28,
+      "active": 3,
+      "recovery": 42,
+      "stamina": 18,
+      "cooldown": 340,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": false,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 1
+        },
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 700
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "old-horn-first-stamp-on-the-ledge",
+          "looks_like": "a hoof brought down on the ledge",
+          "specificity": 1
+        },
+        {
+          "at": 8,
+          "cue": "old-horn-second-stamp-on-the-ledge",
+          "looks_like": "a second stamp in the same rhythm",
+          "specificity": 2
+        },
+        {
+          "at": 18,
+          "cue": "old-horn-ledge-shaking-under-the-raid",
+          "looks_like": "the ledge shaking under the raid",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": "old-horn-stamped-shove",
+      "verbs": [
+        "shook the ledge under",
+        "shook",
+        "threw down"
+      ],
+      "description": "A shake of the ledge that does not come: the stamp is the count and nothing more."
+    }
+  ]
+}

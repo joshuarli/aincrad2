@@ -1,0 +1,94 @@
+// Imported from content cards.
+// Awning Langur. A grey long-tailed langur of the awnings and the High Roofs, black in the face, that eats wall fig and the flowers of the lane trees. It sits on a pole among the cloth looking at a party with its head on one side, and then it is among the baggage.
+
+world {
+    monster "Awning Langur" {
+        level 59
+        col-min 122800
+        col-max 126000
+        drop "Awning Langur Hair" chance=600 quantity=1
+        drop "Awning Langur Finger Bone" chance=210 quantity=1
+    }
+}
+
+battle {
+    cue "awning-langur-haunches-bunched-on-an-awning-pole"
+    cue "awning-langur-body-flying-over-the-front-rank"
+    cue "awning-langur-long-arm-reaching-back"
+
+    // The langur goes over the front rank in one leap and lands on the fighter at the back.
+    ability "awning-langur-rear-rank-drop" tags="melee heavy blunt natural" {
+        intent "damage" "single"
+        phases startup=22 resolve=3 recovery=38
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=2700 accuracy=4 channel="blunt" {
+            on-hit {
+                effect "apply-status" "off-balance" ticks=60
+            }
+        }
+        telegraph at=0 cue="awning-langur-haunches-bunched-on-an-awning-pole" specificity=2
+        telegraph at=12 cue="awning-langur-body-flying-over-the-front-rank" specificity=3
+        interrupt by="stagger"
+        cooldown 300
+    }
+
+    // Once down among the rearmost the langur cuffs the nearest of them across the ear and is up on the cloth again.
+    ability "awning-langur-back-rank-cuff" tags="melee skill blunt natural" {
+        intent "damage" "single"
+        phases startup=11 resolve=2 recovery=20
+        cost stamina=8
+        selector "enemy"
+        effect "damage" scale=1500 accuracy=2 channel="blunt" {
+            on-hit {
+                effect "apply-status" "dazed" ticks=32
+            }
+        }
+        telegraph at=0 cue="awning-langur-long-arm-reaching-back" specificity=1
+        interrupt by="stagger"
+        cooldown 120
+    }
+
+    equipment "awning-langur-hands" slot="jaws" natural=#true {
+        weapon family="langur-hands" power=4 channel="blunt" penetration=40 hands=0
+        modifier stat="accuracy" kind="flat" amount=-48
+        grants "awning-langur-rear-rank-drop"
+        grants "awning-langur-back-rank-cuff"
+    }
+
+    equipment "awning-langur-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 1
+            protection "pierce" 1
+            protection "blunt" 2
+        }
+    }
+
+    // It leaps the front rank and lands on the fighter at the back, so the back rank is its fight, and then goes up out of reach before it is struck back.
+    species "awning-langur" body="humanoid" doctrine="harry" bulk=600 tags="beast humanoid skirmisher" mirrors-monster="Awning Langur" {
+        attribute "might" 13
+        attribute "agility" 18
+        attribute "endurance" 12
+        attribute "perception" 15
+        attribute "experience" 20
+        attribute "will" 10
+        gauges "blood" "stamina" "shock" "poise"
+        natural "awning-langur-hands"
+        natural "awning-langur-hide"
+        natural "fists"
+        ability "advance"
+        ability "guard"
+    }
+}
+
+text {
+    term "cue" "awning-langur-haunches-bunched-on-an-awning-pole" "the haunches bunched on the pole of an awning"
+    term "cue" "awning-langur-body-flying-over-the-front-rank" "the body flying over the front rank"
+    term "cue" "awning-langur-long-arm-reaching-back" "the long arm reaching back for a fighter in the rear"
+    term "ability" "awning-langur-rear-rank-drop" "rear-rank drop"
+    term "ability" "awning-langur-back-rank-cuff" "back-rank cuff"
+    term "equipment" "awning-langur-hands" "hands"
+    term "species" "awning-langur" "awning langur" plural="awning langurs"
+}

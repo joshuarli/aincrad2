@@ -1,0 +1,55 @@
+pack "world"
+
+plot "The Three-Trough House" {
+    dwelling "The Three-Trough House"
+    area 3
+    soil "loam"
+}
+
+plot "The Quarry Master's House" {
+    dwelling "The Quarry Master's House"
+    area 4
+    soil "loam"
+}
+
+plot "Bathers' Basin allotment 1" {
+    location "Bathers' Basin"
+    rent 6
+    area 2
+    soil "loam"
+}
+
+plot "Bathers' Basin allotment 2" {
+    location "Bathers' Basin"
+    rent 9
+    area 2
+    soil "sand"
+}
+
+plot "Bathers' Basin allotment 3" {
+    location "Bathers' Basin"
+    rent 9
+    area 3
+    soil "loam"
+}
+
+plot "Dyers' Steps allotment 1" {
+    location "Dyers' Steps"
+    rent 6
+    area 2
+    soil "loam"
+}
+
+plot "Dyers' Steps allotment 2" {
+    location "Dyers' Steps"
+    rent 9
+    area 2
+    soil "sand"
+}
+
+plot "Dyers' Steps allotment 3" {
+    location "Dyers' Steps"
+    rent 9
+    area 3
+    soil "stony"
+}

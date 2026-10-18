@@ -1,0 +1,87 @@
+// Imported from content cards.
+// Comb Guard. Six clumps of the thumb-joint bee packed on the skin of a comb, rippling from the edge inward when something watches them. They fight a body's length from the wax and no farther, and each heavy sting leaves one of them behind in the wound.
+
+world {
+    monster "Comb Guard" {
+        level 51
+        col-min 91400
+        col-max 94100
+        drop "Comb Guard Wax" chance=600 quantity=1
+        drop "Comb Guard Sting" chance=250 quantity=1
+    }
+}
+
+battle {
+    cue "comb-guard-skin-rippling-outward"
+    cue "comb-guard-clumps-lifting-off-the-wax"
+    cue "comb-guard-clumps-drawing-in"
+
+    // The whole skin of the comb comes off the wax at once along the line of the fighters in reach and stings every one of them, then settles back.
+    ability "comb-guard-wax-line-sweep" tags="melee area pointed natural" {
+        intent "damage" "area"
+        phases startup=18 resolve=2 recovery=30
+        cost stamina=12
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=1100 accuracy=2 channel="pierce" {
+            on-hit {
+                effect "apply-status" "beset" ticks=72
+            }
+        }
+        telegraph at=0 cue="comb-guard-skin-rippling-outward" specificity=2
+        telegraph at=10 cue="comb-guard-clumps-lifting-off-the-wax" specificity=3
+        interrupt by="stagger"
+        cooldown 200
+    }
+
+    // The clumps fold back against the comb and the bees of the wax close over them, and the guard comes out of the wax a third mended.
+    ability "comb-guard-back-into-the-wax" tags="melee skill pointed natural" {
+        intent "defense"
+        phases startup=14 resolve=1 recovery=26
+        cost stamina=6
+        effect "heal" share=350 who="actor"
+        telegraph at=0 cue="comb-guard-clumps-drawing-in" specificity=2
+        interrupt by="stagger"
+        cooldown 600
+    }
+
+    equipment "comb-guard-stings" slot="natural" natural=#true {
+        weapon family="barb" power=5 channel="pierce" penetration=120 hands=0
+        modifier stat="accuracy" kind="flat" amount=-47
+        grants "comb-guard-wax-line-sweep"
+        grants "comb-guard-back-into-the-wax"
+    }
+
+    equipment "comb-guard-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 3
+            protection "pierce" 2
+            protection "blunt" 2
+        }
+    }
+
+    // It holds its ground and does not follow: a party that stays out of reach of the wax is let alone, and one that comes in takes a sting that poisons and costs the guard for a count afterwards. When the stings are spent it draws in against the wax and mends, so the way to take it down is to hit hard while it is spent. Smoke in its face dulls it. A blow to the front clump blinds the whole.
+    species "comb-guard" body="swarm" doctrine="warden" bulk=400 tags="insect swarm guardian" mirrors-monster="Comb Guard" {
+        attribute "might" 9
+        attribute "agility" 12
+        attribute "endurance" 14
+        attribute "perception" 13
+        attribute "experience" 20
+        attribute "will" 12
+        gauges "blood" "stamina" "shock" "poise"
+        natural "comb-guard-stings"
+        natural "comb-guard-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "comb-guard-skin-rippling-outward" "the skin of the comb rippling outward from the edge"
+    term "cue" "comb-guard-clumps-lifting-off-the-wax" "the clumps lifting a hand's depth off the wax"
+    term "cue" "comb-guard-clumps-drawing-in" "the clumps drawing in toward the wax"
+    term "ability" "comb-guard-wax-line-sweep" "wax line sweep"
+    term "ability" "comb-guard-back-into-the-wax" "back into the wax"
+    term "equipment" "comb-guard-stings" "stings"
+    term "species" "comb-guard" "comb guard" plural="comb guards"
+}

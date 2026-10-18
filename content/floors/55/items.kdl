@@ -1,0 +1,230 @@
+world {
+    item "Spar Wyvern Scale" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 18523
+    }
+
+    item "Ledge Whelp Hide" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 19170
+    }
+
+    item "Geode Hermit Chitin" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 19817
+    }
+
+    item "Seam Chewer Hide" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 20464
+    }
+
+    item "Rust Louse Chitin" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 21111
+    }
+
+    item "Adit Bear Fur" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 21758
+    }
+
+    item "Snow Bear Fur" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 22405
+    }
+
+    item "Vug Bear Pelt" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 23052
+    }
+
+    item "Spoil Wolf Pelt" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 23699
+    }
+
+    item "Rail Hound Coat" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 24346
+    }
+
+    item "Spar Angler Skin" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 24993
+    }
+
+    item "Spar Wyvern Claw" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 29348
+    }
+
+    item "Geode Hermit Pincer" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 30425
+    }
+
+    item "Seam Chewer Mill-Plate" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 31502
+    }
+
+    item "Rust Louse Mandible" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 32579
+    }
+
+    item "Adit Bear Claw" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 33656
+    }
+
+    item "Vug Bear Fang" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 34733
+    }
+
+    item "Spoil Wolf Fang" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 35810
+    }
+
+    item "Old Vug's Amethyst Lining" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 124082
+    }
+
+    item "Dragon's Crest" {
+        rarity "epic"
+        kind "key"
+        buy-price 0
+        sell-price 231540
+    }
+
+    item "Spar Wyvern's Wing-Shard" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Vug Bear's Claw" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Rust Louse's Jaw" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Geode Hermit's Geode" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Shaft Cress Draught" {
+        rarity "common"
+        kind "consumable"
+        buy-price 46308
+        sell-price 15436
+    }
+    remedy "Shaft Cress Draught" {
+        kind "quick-draught"
+        heals 2015
+    }
+
+    item "Crimp Pie" {
+        rarity "common"
+        kind "food"
+        buy-price 21000
+        sell-price 5250
+    }
+    dish "Crimp Pie" {
+        savour "red-meat"
+        price 21000
+        keeps #true
+    }
+
+    item "Coal-Smoked Char" {
+        rarity "common"
+        kind "food"
+        buy-price 20500
+        sell-price 5125
+    }
+    dish "Coal-Smoked Char" {
+        savour "fish"
+        price 20500
+        keeps #true
+    }
+
+    item "Rowan Clear" {
+        rarity "common"
+        kind "drink"
+        buy-price 3090
+        sell-price 772
+    }
+    drink "Rowan Clear" {
+        kind "spirit"
+        strength 800
+    }
+
+    item "Adit Water" {
+        rarity "common"
+        kind "drink"
+        buy-price 500
+        sell-price 125
+    }
+    drink "Adit Water" {
+        kind "soft"
+        strength 0
+    }
+}
+
+battle {
+    item "shaft-cress-draught" ability="drink-draught" mirrors-item="Shaft Cress Draught"
+}

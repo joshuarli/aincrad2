@@ -1,0 +1,90 @@
+// Imported from content cards.
+// Helm Dropper. A small grey-brown vulture with a white head and a tuft of black bristle under the beak, nesting in the cliffs of the Nose, that has learned a man in a helm falls hard and stays down. It carries a bone or a stone knuckle end up, and the bone knocks against its talons as it climbs.
+
+world {
+    monster "Helm Dropper" {
+        level 63
+        col-min 156000
+        col-max 159000
+        drop "Helm Dropper Quill" chance=600 quantity=1
+        drop "Helm Dropper Talon" chance=200 quantity=1
+    }
+}
+
+battle {
+    cue "helm-dropper-bone-knocking-in-the-talons"
+    cue "helm-dropper-shadow-over-the-helm"
+
+    // The bird lets the bone go from sixty paces up, knuckle end first, onto the head of whoever wears the most iron, and the helm rings and the plate behind it cracks.
+    ability "helm-dropper-bone-drop" tags="melee heavy blunt natural" {
+        intent "damage" "single"
+        phases startup=34 resolve=2 recovery=40
+        cost stamina=16
+        selector "enemy"
+        effect "damage" scale=3200 accuracy=-2 channel="blunt" {
+            on-hit {
+                effect "apply-status" "armor-cracked" ticks=220
+            }
+        }
+        telegraph at=0 cue="helm-dropper-bone-knocking-in-the-talons" specificity=2
+        telegraph at=16 cue="helm-dropper-shadow-over-the-helm" specificity=3
+        interrupt by="stagger"
+        cooldown 400
+    }
+
+    // A stone let go on a low pass over the file, smaller than the bone and thrown at the fighter who stands out.
+    ability "helm-dropper-stone-pass" tags="melee skill blunt natural" {
+        intent "damage" "single"
+        phases startup=12 resolve=1 recovery=24
+        cost stamina=9
+        selector "enemy"
+        effect "damage" scale=1400 accuracy=2 channel="blunt" {
+            on-hit {
+                effect "apply-status" "staggered" ticks=40
+            }
+        }
+        telegraph at=0 cue="helm-dropper-bone-knocking-in-the-talons" specificity=2
+        interrupt by="stagger"
+        cooldown 140
+    }
+
+    equipment "helm-dropper-bill" slot="jaws" natural=#true {
+        weapon family="chough-bills" power=5 channel="pierce" penetration=140 hands=0
+        modifier stat="accuracy" kind="flat" amount=-48
+        grants "helm-dropper-bone-drop"
+        grants "helm-dropper-stone-pass"
+    }
+
+    equipment "helm-dropper-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 2
+            protection "pierce" 2
+            protection "blunt" 1
+        }
+    }
+
+    // The clatter and the shadow reach the party a breath before the bone does. It drops once and must fetch another, so the moment after the drop is the moment to go at it, and the one in plate is better walking last.
+    species "helm-dropper" body="bird" doctrine="thrower" bulk=90 tags="bird ambusher" mirrors-monster="Helm Dropper" {
+        attribute "might" 11
+        attribute "agility" 15
+        attribute "endurance" 12
+        attribute "perception" 19
+        attribute "experience" 20
+        attribute "will" 13
+        gauges "blood" "stamina" "shock" "poise"
+        natural "helm-dropper-bill"
+        natural "helm-dropper-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "helm-dropper-bone-knocking-in-the-talons" "a bone knocking against the talons as the bird climbs"
+    term "cue" "helm-dropper-shadow-over-the-helm" "a shadow lying over the helm"
+    term "ability" "helm-dropper-bone-drop" "bone drop"
+    term "ability" "helm-dropper-stone-pass" "stone pass"
+    term "equipment" "helm-dropper-bill" "bill"
+    term "species" "helm-dropper" "helm dropper" plural="helm droppers"
+}

@@ -1,0 +1,29 @@
+pack "world"
+
+// Imported from content cards.
+// What the shops of floor 58 sell of the weapons, armor, remedies and field tools the cards bring.
+
+shelf "stockfish-apothecary" {
+    stock "Dulse Poultice" price=52000
+    stock "Cod Liver Broth" price=61000
+    stock "Scurvygrass Steep" price=68000
+    stock "Sweethead Tonic" price=74000
+    stock "Seal-Oil Fire Flask" price=49000
+    stock "Cod-Line Throw Net" price=56000
+}
+
+shelf "stockfish-armorer" {
+    stock "Oiled Wool Sleeves" price=366000
+    stock "Sealskin Leggings" price=417000
+}
+
+shelf "stockfish-smith" {
+    stock "Birch-Shafted Boat-Hook" price=108000
+    stock "Sealer's Iron-Capped Club" price=111000
+    stock "Gutting Cleaver" price=114000
+    stock "Fish Knife" price=117000
+    stock "Beating Mallet" price=120000
+    stock "Seal Harpoon" price=126000
+    stock "Racker's Gaff" price=132000
+}
+

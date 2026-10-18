@@ -1,0 +1,89 @@
+// Imported from content cards.
+// Camp Jay. A blue-grey jay with a pale head, bold as a sparrow, that goes about the Level in threes picking at the middens and eats tallow above everything. It is why a lantern in the camp hangs on a cord and not from a wrist.
+
+world {
+    monster "Camp Jay" {
+        level 62
+        col-min 149800
+        col-max 152000
+        drop "Camp Jay Feather" chance=600 quantity=1
+    }
+}
+
+battle {
+    cue "camp-jay-eye-on-the-lamp"
+    cue "camp-jay-feet-open-over-the-flame"
+
+    // The jay drops on the lamp with its feet open, takes the pan or knocks the lantern from its hook, and the light goes out of the fight with a tallow smell.
+    ability "camp-jay-lamp-snatch" tags="melee heavy pointed natural" {
+        intent "damage" "single"
+        phases startup=20 resolve=2 recovery=34
+        cost stamina=12
+        selector "enemy"
+        effect "damage" scale=2400 accuracy=4 channel="pierce" {
+            on-hit {
+                effect "apply-status" "dazed" ticks=162
+            }
+        }
+        telegraph at=0 cue="camp-jay-eye-on-the-lamp" specificity=1
+        telegraph at=9 cue="camp-jay-feet-open-over-the-flame" specificity=3
+        interrupt by="stagger"
+        cooldown 300
+    }
+
+    // A hard peck at the tallow-stained hand that holds the lamp, put in where the grease is.
+    ability "camp-jay-tallow-peck" tags="melee skill pointed natural" {
+        intent "damage" "single"
+        phases startup=10 resolve=1 recovery=18
+        cost stamina=7
+        selector "enemy"
+        effect "damage" scale=1300 accuracy=2 channel="pierce" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=36
+            }
+        }
+        telegraph at=0 cue="camp-jay-eye-on-the-lamp" specificity=1
+        interrupt by="stagger"
+        cooldown 100
+    }
+
+    equipment "camp-jay-bill" slot="jaws" natural=#true {
+        weapon family="track-raven-bill" power=3 channel="pierce" penetration=80 hands=0
+        modifier stat="accuracy" kind="flat" amount=-47
+        grants "camp-jay-lamp-snatch"
+        grants "camp-jay-tallow-peck"
+    }
+
+    equipment "camp-jay-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 1
+            protection "pierce" 1
+            protection "blunt" 1
+        }
+    }
+
+    // It watches the lamp and not the hand that holds it. The feet open over the flame before the lamp goes, and once it is gone the light is gone with it, so a party in a blue cave wants a lamp-bearer who can also fight and a lantern on a cord.
+    species "camp-jay" body="bird" doctrine="harry" bulk=60 tags="bird skirmisher" mirrors-monster="Camp Jay" {
+        attribute "might" 7
+        attribute "agility" 18
+        attribute "endurance" 8
+        attribute "perception" 15
+        attribute "experience" 20
+        attribute "will" 9
+        gauges "blood" "stamina" "shock" "poise"
+        natural "camp-jay-bill"
+        natural "camp-jay-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "camp-jay-eye-on-the-lamp" "the head turned to the lamp"
+    term "cue" "camp-jay-feet-open-over-the-flame" "the feet opening over the flame"
+    term "ability" "camp-jay-lamp-snatch" "lamp snatch"
+    term "ability" "camp-jay-tallow-peck" "tallow peck"
+    term "equipment" "camp-jay-bill" "bill"
+    term "species" "camp-jay" "camp jay" plural="camp jays"
+}

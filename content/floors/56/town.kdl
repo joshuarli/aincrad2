@@ -1,0 +1,140 @@
+pack "world"
+
+floor-life "56" {
+    weather "overcast" 340
+    weather "rain" 220
+    weather "clear" 190
+    weather "fog" 150
+    weather "wind" 100
+    weather-note "The moss is grey and crisp through the dry weeks of late summer and green within a day of rain, and the floor keeps one great rain a year, a fine warm fall that lets go from the roof above for a night and a morning in the autumn after the dry weeks. The rest of the year the sky is the grey underside of the floor above, streaked white where the water comes through, and the breath of the lava tubes goes up as thin fog from every mouth."
+    scarce "wood"
+}
+
+location "Pani" {
+    kind "town"
+    safe #true
+    level-min 65
+    level-max 65
+    inn-price 16208
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+    tavern-session 690 780
+    tavern-session 1140 1260
+    tavern-session 1260 1380
+}
+
+location "Ventbake" {
+    kind "village"
+    safe #true
+    level-min 65
+    level-max 65
+    inn-price 16208
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+    tavern-session 720 780
+    tavern-session 1080 1260
+}
+
+edge "floor-56-stair" {
+    from "Vein Mouth"
+    to "Pani"
+    minutes 10
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-56-ventbake-road" {
+    from "Pani"
+    to "Ventbake"
+    minutes 25
+    hidden #false
+    encounter-rate 0
+}
+
+town "Pani" {
+    tavern "The Old Box"
+    describe "A stone room built over the oldest hole in the Bake Vent, with a slab lid set in the middle of the floor and the benches ranged round it, so that the drinkers wait about the lid for the hour at which the bread comes out, and it is sold hot out of the pot to whoever is nearest."
+    house-dish "Vent Lamb and Beet"
+    house-drink "Sap Beer"
+    kitchen-fee 8
+    market-day 3
+    grocer-lacks "Cream"
+    grocer-lacks "Butter"
+    grocer-lacks "Eggs"
+}
+
+town "Ventbake" {
+    tavern "The Short Box"
+    describe "The one room of Ventbake built over the families' own small vent, with a bench along three walls and a clay pot on the warm floor that is lifted and passed down the benches at the end of the day, and nobody pays for the first helping."
+    house-dish "Hare in a Clay Pot"
+    house-drink "Ewe Milk"
+    kitchen-fee 8
+    market-day 6
+    grocer-lacks "Cream"
+    grocer-lacks "Butter"
+    grocer-lacks "Eggs"
+}
+
+vendor "pani-tavern" {
+    location "Pani"
+    smith #false
+    stock "Small Beer" price=11
+    stock "Table Wine" price=130
+}
+
+vendor "pani-grocer" {
+    location "Pani"
+    smith #false
+    stock "Flour" price=46
+    stock "Salt" price=96
+    stock "Hoops and Hinges" price=180
+    stock "Straight Seams" price=180
+    stock "The Joiner's Rule" price=220
+    stock "The Common Pot" price=150
+    stock "Small Beer and Better" price=200
+    stock "On Keeping House" price=60
+}
+
+vendor "pani-smith" {
+    location "Pani"
+    smith #true
+}
+
+vendor "pani-armorer" {
+    location "Pani"
+    smith #false
+}
+
+vendor "pani-general" {
+    location "Pani"
+    smith #false
+    stock "Wire Snare" price=30
+    stock "Hunting Bow" price=140
+}
+
+vendor "pani-apothecary" {
+    location "Pani"
+    smith #false
+}
+
+vendor "ventbake-tavern" {
+    location "Ventbake"
+    smith #false
+    stock "Small Beer" price=12
+    stock "Table Wine" price=136
+}
+
+vendor "ventbake-grocer" {
+    location "Ventbake"
+    smith #false
+    stock "Flour" price=48
+    stock "Salt" price=100
+    stock "Hoops and Hinges" price=180
+    stock "Straight Seams" price=180
+    stock "The Joiner's Rule" price=220
+    stock "The Common Pot" price=150
+    stock "Small Beer and Better" price=200
+    stock "On Keeping House" price=60
+}

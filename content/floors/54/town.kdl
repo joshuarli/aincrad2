@@ -1,0 +1,141 @@
+pack "world"
+
+floor-life "54" {
+    weather "snow" 340
+    weather "clear" 250
+    weather "wind" 200
+    weather "overcast" 130
+    weather "fog" 80
+    weather-note "The sun comes in level over the open rim and the ice gives it back from below as a blue that seems to come out of the ground, so that the field is white on the tops of the towers and blue in every slot. Snow falls most days and bears a boot at dusk and not at noon; the wind never stops on the rim and drops to nothing under the shadow line; and the ice booms through all of it, a slot opening with a ring and a slot shutting with a thud, loudest in the night frost."
+    scarce "wood"
+}
+
+location "Cutters' Fall" {
+    kind "town"
+    safe #true
+    level-min 62
+    level-max 62
+    inn-price 14701
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+    tavern-session 690 780
+    tavern-session 1140 1260
+    tavern-session 1260 1380
+}
+
+location "Rope House" {
+    kind "village"
+    safe #true
+    level-min 62
+    level-max 62
+    inn-price 14701
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+    tavern-session 720 780
+    tavern-session 1080 1260
+}
+
+edge "floor-54-stair" {
+    from "Team Court"
+    to "Cutters' Fall"
+    minutes 10
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-54-near-slot-plank" {
+    from "Cutters' Fall"
+    to "Rope House"
+    minutes 20
+    hidden #false
+    encounter-rate 0
+}
+
+town "Cutters' Fall" {
+    tavern "The Bight"
+    describe "A low hut of Level stone by the Lamp House with its door turned from the fall, where a cup is cold buckthorn cordial with a hand-block of the clearest ice in it, the Fall's one luxury; the Bightkeepers keep the lamps turned low and the pan on its wick, and a stranger's first cup is the one he is told the price of."
+    house-dish "Stockfish and Rind Pan"
+    house-drink "Buckthorn Cordial"
+    kitchen-fee 16
+    market-day 3
+    grocer-lacks "Cream"
+    grocer-lacks "Butter"
+    grocer-lacks "Eggs"
+}
+
+town "Rope House" {
+    tavern "The Wand Rack"
+    describe "The front room of the guides' hut on the first terrace of the Buttress, with the rack of hazel wands tied with red wool along one wall and the board of the day's lines along the other; the guides eat standing, and what is ladled out is hare fried in tallow and melt water from the clear ice."
+    house-dish "Tallow-Fried Hare"
+    house-drink "Clear Melt"
+    kitchen-fee 16
+    market-day 6
+    grocer-lacks "Cream"
+    grocer-lacks "Butter"
+    grocer-lacks "Eggs"
+}
+
+vendor "cutters-fall-tavern" {
+    location "Cutters' Fall"
+    smith #false
+    stock "Small Beer" price=22
+    stock "Table Wine" price=257
+}
+
+vendor "cutters-fall-grocer" {
+    location "Cutters' Fall"
+    smith #false
+    stock "Flour" price=91
+    stock "Salt" price=190
+    stock "Hoops and Hinges" price=180
+    stock "Straight Seams" price=180
+    stock "The Joiner's Rule" price=220
+    stock "The Common Pot" price=150
+    stock "Small Beer and Better" price=200
+    stock "On Keeping House" price=60
+}
+
+vendor "cutters-fall-smith" {
+    location "Cutters' Fall"
+    smith #true
+}
+
+vendor "cutters-fall-armorer" {
+    location "Cutters' Fall"
+    smith #false
+}
+
+vendor "cutters-fall-general" {
+    location "Cutters' Fall"
+    smith #false
+    stock "Buckthorn Draught" price=44103
+    stock "Wire Snare" price=30
+    stock "Hunting Bow" price=140
+}
+
+vendor "cutters-fall-apothecary" {
+    location "Cutters' Fall"
+    smith #false
+}
+
+vendor "rope-house-tavern" {
+    location "Rope House"
+    smith #false
+    stock "Small Beer" price=24
+    stock "Table Wine" price=269
+}
+
+vendor "rope-house-grocer" {
+    location "Rope House"
+    smith #false
+    stock "Flour" price=95
+    stock "Salt" price=198
+    stock "Hoops and Hinges" price=180
+    stock "Straight Seams" price=180
+    stock "The Joiner's Rule" price=220
+    stock "The Common Pot" price=150
+    stock "Small Beer and Better" price=200
+    stock "On Keeping House" price=60
+}

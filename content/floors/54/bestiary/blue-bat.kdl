@@ -1,0 +1,75 @@
+// Imported from content cards.
+// Blue Bat. A hand-span across the wings, the bat eats the moths and nothing else, and its guano falls in the Under Pool. It hangs in the roofs of the caves where it cannot be told from a lump of the ice.
+
+world {
+    monster "Blue Bat" {
+        level 63
+        col-min 151200
+        col-max 153600
+        drop "Blue Bat Membrane" chance=600 quantity=1
+        drop "Blue Bat Fang" chance=250 quantity=1
+    }
+}
+
+battle {
+    cue "blue-bat-lump-unfolding-in-the-roof"
+    cue "blue-bat-wings-closed-in-the-dive"
+
+    // The bat comes off the roof with its wings closed and takes the throat of the warmest body in reach, and the bite is cold.
+    ability "blue-bat-warm-throat-dive" tags="melee heavy pointed natural" {
+        intent "damage" "single"
+        phases startup=22 resolve=2 recovery=34
+        cost stamina=12
+        selector "enemy"
+        effect "damage" scale=2500 accuracy=4 channel="pierce" {
+            on-hit {
+                effect "apply-status" "chilled" ticks=96
+            }
+        }
+        telegraph at=0 cue="blue-bat-lump-unfolding-in-the-roof" specificity=2
+        telegraph at=11 cue="blue-bat-wings-closed-in-the-dive" specificity=3
+        interrupt by="stagger"
+        cooldown 300
+    }
+
+    // A shriek in the ear of the fighter nearest the roof, thin enough to be missed and loud enough to wake the bats that are still asleep.
+    ability "blue-bat-ear-shriek" tags="melee skill pointed natural" {
+        intent "control" "single"
+        phases startup=8 resolve=1 recovery=16
+        cost stamina=6
+        selector "enemy"
+        effect "apply-status" "shaken" ticks=112
+        telegraph at=0 cue="blue-bat-lump-unfolding-in-the-roof" specificity=2
+        interrupt by="stagger"
+        cooldown 110
+    }
+
+    equipment "blue-bat-fangs" slot="jaws" natural=#true {
+        weapon family="gallery-bat-fangs" power=4 channel="pierce" penetration=80 hands=0
+        modifier stat="accuracy" kind="flat" amount=-46
+        grants "blue-bat-warm-throat-dive"
+        grants "blue-bat-ear-shriek"
+    }
+
+    // It wakes to the warmest body in reach, so a party that has come down the stair from a bath or a hot meal has brought the bats in with it. The Fall's rule is that the warmest goes first with a shield so that the bats have one body to want, and the bats wake in turn.
+    species "blue-bat" body="bat" doctrine="harry" bulk=45 tags="bat packhunter" mirrors-monster="Blue Bat" {
+        attribute "might" 9
+        attribute "agility" 19
+        attribute "endurance" 8
+        attribute "perception" 16
+        attribute "experience" 20
+        attribute "will" 8
+        gauges "blood" "stamina" "shock" "poise"
+        natural "blue-bat-fangs"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "blue-bat-lump-unfolding-in-the-roof" "a lump of the ice in the roof unfolding its wings"
+    term "cue" "blue-bat-wings-closed-in-the-dive" "the wings closed in a dive"
+    term "ability" "blue-bat-warm-throat-dive" "warm-throat dive"
+    term "ability" "blue-bat-ear-shriek" "ear shriek"
+    term "equipment" "blue-bat-fangs" "fangs"
+    term "species" "blue-bat" "blue bat" plural="blue bats"
+}

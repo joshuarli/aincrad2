@@ -1,0 +1,226 @@
+// Imported from content cards.
+// The weapons and armor of floor 55: the world's items, and for what is carried into a
+// fight, the piece it is there and what it is called.
+
+world {
+    // The miner's pick of ore steel from the slitting shed, tough and springy, with its head fitted to a helve of Shelf Rowan and a point drawn out for the wet seams of the adits. The helve is the dearest part, and every pick in Granzam is hafted with it.
+    item "Adit Steel Pick" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "war-pick"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 364
+        buy-price 93000
+        sell-price 31000
+    }
+
+    // A spear with a head of ore steel on a shaft of Shelf Rowan, cut from the one tree the mountain grows and too hard for a borer. The Bear Watch carries it along the fence at dusk with the horn.
+    item "Rowan-Shafted Spear" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "spear"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 358
+        buy-price 96000
+        sell-price 32000
+    }
+
+    // The heavy hammer of the Furnace Tier on a long rowan helve, the tool of the hammermen and the one the youngest journeyman of the Old Furnace swings on the first dark bar of the year. It is slow to start and answers a plate or a shell.
+    item "Great Sledge" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "maul"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 372
+        buy-price 99000
+        sell-price 33000
+    }
+
+    // A long knife of ore steel with a point for prying vugs and cutting rope, worn at the belt of every carter and miner in the Portals. It is the first thing a man takes up in a seam where an axe will not swing.
+    item "Pit Long Knife" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "knife"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 350
+        buy-price 102000
+        sell-price 34000
+    }
+
+    // A short axe with a head of ore steel and a haft of rowan, light enough to swing in the narrow bore of a gallery. The wedge-cutters keep an edge on it with a stone from the spoil.
+    item "Gallery Axe" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "hand-axe"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 366
+        buy-price 105000
+        sell-price 35000
+    }
+
+    // A staff of Shelf Rowan banded black and white like the poles that mark the roads across the dome, shod at the foot with a ring of steel. The pole-setters probe the snow with it before every step.
+    item "Banded Pole Staff" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "staff"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 346
+        buy-price 108000
+        sell-price 36000
+    }
+
+    // The lever of an Incline brake cut down to the length of an arm and capped with a head of ore steel, kept by the brakemen at the Lamp Hall. It is heavy at the end and does not slip in a wet hand.
+    item "Incline Brake Mace" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "mace"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 366
+        buy-price 111000
+        sell-price 37000
+    }
+
+    // A spear whose shaft is a long bone of the dragon's wing, crystal through and through and clear as a bottle, with a head of ore steel set in the knuckle. Light comes through it green, and it keeps an edge on the hardest scale in the mountain.
+    item "Crystal Wing-Bone Spear" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "spear"
+        attack 110
+        per-plus 4
+        max-plus 5
+        durability 372
+        buy-price 0
+        sell-price 140000
+    }
+
+    // A cuirass of steel scales sewn on hide, with the shell-lining of the Old Vug cut into plates and laid over the chest in overlapping rows, violet and clear by turns. It throws a lamp back as the shell did, and a claw that strikes it finds the lining harder than the iron beneath.
+    item "Vug-Lining Cuirass" {
+        rarity "rare"
+        kind "armor"
+        armor-slot "torso"
+        defense 27
+        durability 420
+        buy-price 0
+        sell-price 120000
+    }
+
+    // Bracers of hide from Marten laced up the forearm and sewn over with steel scales cut in the slitting shed, overlapping like slates. The best plate in the stratum is made this way, and the bracers are the plainest of it.
+    item "Scale-Sewn Hide Bracers" {
+        rarity "common"
+        kind "armor"
+        armor-slot "arms"
+        defense 15
+        durability 400
+        buy-price 333000
+        sell-price 111000
+    }
+
+    // Greaves of hide with rows of small steel scales sewn down the shin, black with the coal smoke of the Furnace Tier. They turn a blow from a pick and a claw alike, and a carter wears them on the rails.
+    item "Scale-Sewn Hide Greaves" {
+        rarity "common"
+        kind "armor"
+        armor-slot "legs"
+        defense 15
+        durability 396
+        buy-price 363000
+        sell-price 121000
+    }
+
+}
+
+battle {
+    equipment "adit-steel-pick" slot="main-hand" integrity=364 encumbrance=5 tags="able-to-parry" mirrors-item="Adit Steel Pick" {
+        weapon family="war-pick" power=31 channel="pierce" penetration=230 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=1
+    }
+
+    equipment "rowan-shafted-spear" slot="main-hand" integrity=358 encumbrance=5 tags="able-to-parry" mirrors-item="Rowan-Shafted Spear" {
+        weapon family="spear" power=31 channel="pierce" penetration=150 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=2
+    }
+
+    equipment "great-sledge" slot="main-hand" integrity=372 encumbrance=9 mirrors-item="Great Sledge" {
+        weapon family="maul" power=33 channel="blunt" penetration=150 reach=0 hands=2 block=4
+    }
+
+    equipment "pit-long-knife" slot="main-hand" integrity=350 encumbrance=2 tags="able-to-parry" mirrors-item="Pit Long Knife" {
+        weapon family="knife" power=31 channel="pierce" penetration=170 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=4
+    }
+
+    equipment "gallery-axe" slot="main-hand" integrity=366 encumbrance=4 tags="able-to-parry" mirrors-item="Gallery Axe" {
+        weapon family="hand-axe" power=31 channel="slash" penetration=130 reach=0 hands=1 block=4
+        modifier stat="accuracy" kind="flat" amount=1
+    }
+
+    equipment "banded-pole-staff" slot="main-hand" integrity=346 encumbrance=6 tags="able-to-parry" mirrors-item="Banded Pole Staff" {
+        weapon family="staff" power=31 channel="blunt" penetration=60 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=2
+    }
+
+    equipment "incline-brake-mace" slot="main-hand" integrity=366 encumbrance=7 tags="able-to-parry" mirrors-item="Incline Brake Mace" {
+        weapon family="mace" power=31 channel="blunt" penetration=140 reach=0 hands=1 block=4
+    }
+
+    equipment "crystal-wing-bone-spear" slot="main-hand" integrity=372 encumbrance=6 tags="able-to-parry" mirrors-item="Crystal Wing-Bone Spear" {
+        weapon family="spear" power=33 channel="pierce" penetration=300 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=3
+    }
+
+    equipment "vug-lining-cuirass" slot="torso" integrity=420 encumbrance=7 mirrors-item="Vug-Lining Cuirass" {
+        armor layer=2 {
+            covers "torso" 820
+            protection "slash" 9
+            protection "pierce" 9
+            protection "blunt" 8
+            protection "fire" 1
+        }
+    }
+
+    equipment "scale-sewn-hide-bracers" slot="arms" integrity=400 encumbrance=4 mirrors-item="Scale-Sewn Hide Bracers" {
+        armor layer=1 {
+            covers "arm" 780
+            protection "slash" 5
+            protection "pierce" 4
+            protection "blunt" 5
+        }
+    }
+
+    equipment "scale-sewn-hide-greaves" slot="legs" integrity=396 encumbrance=5 mirrors-item="Scale-Sewn Hide Greaves" {
+        armor layer=1 {
+            covers "leg" 800
+            protection "slash" 5
+            protection "pierce" 5
+            protection "blunt" 5
+            protection "fire" 1
+        }
+    }
+}
+
+text {
+    term "equipment" "adit-steel-pick" "Adit Steel Pick"
+    term "equipment" "rowan-shafted-spear" "Rowan-Shafted Spear"
+    term "equipment" "great-sledge" "Great Sledge"
+    term "equipment" "pit-long-knife" "Pit Long Knife"
+    term "equipment" "gallery-axe" "Gallery Axe"
+    term "equipment" "banded-pole-staff" "Banded Pole Staff"
+    term "equipment" "incline-brake-mace" "Incline Brake Mace"
+    term "equipment" "crystal-wing-bone-spear" "Crystal Wing-Bone Spear"
+    term "equipment" "vug-lining-cuirass" "Vug-Lining Cuirass"
+    term "equipment" "scale-sewn-hide-bracers" "Scale-Sewn Hide Bracers"
+    term "equipment" "scale-sewn-hide-greaves" "Scale-Sewn Hide Greaves"
+}

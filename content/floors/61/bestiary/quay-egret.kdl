@@ -1,0 +1,85 @@
+// Imported from content cards.
+// Quay Egret. A white egret that stands on a plinth among the marble figures of the quay as still as they are and cannot be told from them until it moves. It takes the small fish the lamps draw.
+
+world {
+    monster "Quay Egret" {
+        level 71
+        col-min 220900
+        col-max 226200
+        drop "Quay Egret Plume" chance=600 quantity=1
+        drop "Quay Egret Bill Tip" chance=220 quantity=1
+    }
+}
+
+battle {
+    cue "quay-egret-neck-folded-on-the-plinth"
+    cue "quay-egret-one-long-step"
+
+    // The first thrust of the bill, at the throat, from a bird that was a marble figure until it moved.
+    ability "quay-egret-unseen-thrust" tags="melee heavy pointed natural" {
+        intent "damage" "single"
+        phases startup=14 resolve=2 recovery=36
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=3000 accuracy=2 channel="pierce" {
+            on-hit {
+                effect "apply-status" "surprised" ticks=60
+            }
+        }
+        telegraph at=0 cue="quay-egret-neck-folded-on-the-plinth" specificity=1
+        interrupt by="stagger"
+        cooldown 400
+    }
+
+    // A long step on thin legs and a jab pitched high, and then the egret goes back to standing if nothing follows.
+    ability "quay-egret-step-and-jab" tags="melee skill pointed natural" {
+        intent "damage" "single"
+        phases startup=12 resolve=2 recovery=22
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=1500 channel="pierce"
+        telegraph at=0 cue="quay-egret-one-long-step" specificity=2
+        interrupt by="stagger"
+        cooldown 90
+    }
+
+    equipment "quay-egret-bill" slot="jaws" natural=#true {
+        weapon family="crane-bill" power=6 channel="pierce" penetration=200 hands=0
+        modifier stat="accuracy" kind="flat" amount=-48
+        grants "quay-egret-unseen-thrust"
+        grants "quay-egret-step-and-jab"
+    }
+
+    equipment "quay-egret-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 2
+            protection "pierce" 2
+            protection "blunt" 2
+        }
+    }
+
+    // It waits with its neck folded until a fighter is within a pace, and the first thrust, at the throat, comes unseen and leaves the fighter surprised; after that it steps and jabs high, and goes back to standing when nothing follows. It has almost no hide. The bill is the head, and a broken head may yield the tip.
+    species "quay-egret" body="bird" doctrine="lurk" bulk=60 tags="bird ambusher" mirrors-monster="Quay Egret" {
+        attribute "might" 11
+        attribute "agility" 16
+        attribute "endurance" 9
+        attribute "perception" 20
+        attribute "experience" 20
+        attribute "will" 11
+        gauges "blood" "stamina" "shock" "poise"
+        natural "quay-egret-bill"
+        natural "quay-egret-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "quay-egret-neck-folded-on-the-plinth" "a neck folded white against a white breast, like the marble beside it"
+    term "cue" "quay-egret-one-long-step" "one long step on the plinth"
+    term "ability" "quay-egret-unseen-thrust" "unseen thrust"
+    term "ability" "quay-egret-step-and-jab" "step and jab"
+    term "equipment" "quay-egret-bill" "bill"
+    term "species" "quay-egret" "quay egret" plural="quay egrets"
+}

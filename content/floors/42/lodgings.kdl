@@ -1,0 +1,159 @@
+pack "world"
+
+// Imported from content cards.
+// More rooms, houses and shops of floor 42 that can be lived in, for a world twice the
+// size the floor's first dwellings were written for.
+
+dwelling "Noon Mound Room" {
+    location "Redwash"
+    rung "let-room"
+    rent-weekly 58000
+    beds 2
+    comfort 3
+    feature "view"
+    furnish-slots 4
+    describe "A room in a house at the gate, in the shadow of the Noon Mound, with a slit of window cut toward the wedge so that the lodger lying on the pallet sees the edge lose its shadow and knows the hour before the bell."
+    drawback "The bell for noon is rung from the next roof and carried through the wall like a blow on a cask."
+}
+
+dwelling "Griddle Wall Room" {
+    location "Redwash"
+    rung "let-room"
+    rent-weekly 71500
+    beds 2
+    comfort 3
+    feature "bench"
+    furnish-slots 4
+    describe "A room whose back wall is the hearth wall of the Wing Pan, warm to the palm at any hour from the great clay griddle on the other side, with a bench along it where the lodger sits to have the heat of the wall at his back."
+    drawback "The griddle is lit before dawn and the winged ones fry all night in their week, and the smell comes through the brick."
+}
+
+dwelling "Tank Edge Room" {
+    location "Redwash"
+    rung "let-room"
+    rent-weekly 92800
+    beds 3
+    comfort 3
+    feature "view"
+    furnish-slots 5
+    describe "A room above the lane to Redwash Tank, with a window over the lilies of the basin in the wet months and over the cracked clay of its floor in the dry, and a latch of iron on a door of paperbark mat."
+    drawback "The Tank is fished at dusk only, and the lodger hears the whole town come down the lane to draw its water."
+}
+
+dwelling "Pit Wall Room" {
+    location "Redwash"
+    rung "let-room"
+    rent-weekly 118600
+    beds 3
+    comfort 4
+    feature "bench"
+    furnish-slots 5
+    describe "A long room cut into the old red brick of the pit wall, cool at noon and warm at midnight, floored in beaten mound clay and roofed in fired tile on bitterbark rafters, with a bench of split bitterbark along the whole of the inner wall."
+    drawback "The brick of the pit is older than the town and weeps salt in the wet months, and a white crust forms on the wall at the lodger's shoulder."
+}
+
+dwelling "Kilnmaster's House" {
+    location "Redwash"
+    rung "lease"
+    rent-weekly 520400
+    beds 6
+    comfort 4
+    feature "kitchen"
+    feature "cellar"
+    feature "bench"
+    furnish-slots 7
+    describe "The house of the family who keep the first kiln, built of mound brick under tile with a kitchen on the cool side, a cellar dug down through the red brick of the pit wall for the jars, and a bench across the south wall where the lining-clay is wedged."
+    drawback "The kiln at the back is drawn at dusk, and for an hour after it the whole house ticks as the tile gives up its heat."
+}
+
+dwelling "Ochre House" {
+    location "Redwash"
+    rung "lease"
+    rent-weekly 598700
+    beds 5
+    comfort 3
+    feature "kitchen"
+    feature "larder"
+    feature "curing-rack"
+    feature "shopfront"
+    furnish-slots 7
+    describe "The house of the family who scrape the red off the floor of the Tank and sell it as ochre, with a window to the lane for the sale of it by the cake, a larder dug into the north wall and a rack under the eaves where the hides from Bluestem are rubbed red."
+    drawback "The ochre is ground on the step at first light and the lane outside the door is red to the ankle for the length of a street."
+}
+
+dwelling "Reader Gate Room" {
+    location "Dunwatch"
+    rung "let-room"
+    rent-weekly 56200
+    beds 2
+    comfort 3
+    feature "view"
+    furnish-slots 4
+    describe "A room over the last gate of the hamlet, from whose window the first of the readers' galleries can be seen at the foot of the Tallest Mound, with a rack of pegs by the door for the cloaks the readers lend against the chill."
+    drawback "The readers come to the gate at all hours to the Watch House, and the room shakes to their talk below."
+}
+
+dwelling "Pan Loft" {
+    location "Dunwatch"
+    rung "let-room"
+    rent-weekly 70900
+    beds 2
+    comfort 2
+    feature "stable"
+    furnish-slots 3
+    describe "A loft over the shed that holds the salt for the Beam, with the pans stacked in the dark below and a hatch in the boards for the sacks, and the smell of the dry brine in the timbers of the roof."
+    drawback "Salt is weighed out into the pan at the first bell of the Beam, and the sacks come up through the hatch beside the pallet."
+}
+
+dwelling "Watch House Back Room" {
+    location "Dunwatch"
+    rung "let-room"
+    rent-weekly 91500
+    beds 3
+    comfort 3
+    feature "bench"
+    furnish-slots 4
+    describe "The back room of the house where a reader sits by day to deal with the town, warm all through the afternoon from the clay brought in for his use, with a bench along the wall where the lodger can sit and listen to the Beam creak."
+    drawback "The Beam creaks every time a bargain is struck, and the pivot of it is under the floor of the room."
+}
+
+dwelling "Tallest Mound Room" {
+    location "Dunwatch"
+    rung "let-room"
+    rent-weekly 113800
+    beds 3
+    comfort 4
+    feature "view"
+    furnish-slots 5
+    describe "A room at the rim end of the hamlet whose window gives straight on the foot of the Tallest Mound, with the plaster of its landward face printed with the readers' fingers to the ground and the spire standing over the roof."
+    drawback "The wedge eagle that nests on the spire drops its leavings on the roof, and a stick or a bone comes down the chimney now and then."
+}
+
+dwelling "Beam Wright's House" {
+    location "Dunwatch"
+    rung "lease"
+    rent-weekly 481900
+    beds 6
+    comfort 4
+    feature "kitchen"
+    feature "cellar"
+    feature "bench"
+    furnish-slots 7
+    describe "The brick house of the family who keep the Beam's iron pivot and its bitterbark balk, with a kitchen on the shady side, a cellar cut into the clay for the jars of fried winged ones and a long bench in the yard where the balk is trued and waxed."
+    drawback "The Beam is tested against a known weight every dawn, and the clank of the weights comes through the yard wall."
+}
+
+dwelling "Jar House" {
+    location "Dunwatch"
+    rung "lease"
+    rent-weekly 446200
+    beds 5
+    comfort 3
+    feature "kitchen"
+    feature "larder"
+    feature "curing-rack"
+    furnish-slots 6
+    describe "A house with its back to the wind where the winged ones are fried dry and sealed in clay jars for the year, with a larder dug into the clay, a rack along the beams for the sealed jars and a kitchen with a hearth of fire-brick."
+    drawback "In the week of the flight the house is full of the smell of fat and the jars are stacked in every room, and the family sleeps in the yard."
+}
+

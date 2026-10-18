@@ -1,0 +1,87 @@
+// Imported from content cards.
+// Lintel Leech. A land leech as long as a finger, from the flooded flats of the floor above, that has found on this dry stair the one drip that falls from a lintel. It hangs in the drip and drops on whatever breaks it.
+
+world {
+    monster "Lintel Leech" {
+        level 83
+        col-min 340000
+        col-max 348000
+        drop "Lintel Leech Hide" chance=500 quantity=1
+    }
+}
+
+battle {
+    cue "lintel-leech-drip-shining-on-the-lintel"
+    cue "lintel-leech-drip-breaking-over-the-leech"
+
+    // The leech lets go of the lintel and falls on the neck of the fighter passing under it, and drinks without pain.
+    ability "lintel-leech-neck-drop" tags="melee heavy pointed natural" {
+        intent "damage" "single"
+        phases startup=24 resolve=2 recovery=38
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=2500 accuracy=3 channel="pierce" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=180
+            }
+        }
+        telegraph at=0 cue="lintel-leech-drip-shining-on-the-lintel" specificity=1
+        telegraph at=12 cue="lintel-leech-drip-breaking-over-the-leech" specificity=3
+        interrupt by="stagger"
+        cooldown 320
+    }
+
+    // The leech shifts its sucker a finger's breadth on the same neck and drinks again.
+    ability "lintel-leech-second-drink" tags="melee skill pointed natural" {
+        intent "damage" "single"
+        phases startup=10 resolve=2 recovery=20
+        cost stamina=8
+        selector "enemy"
+        effect "damage" scale=1300 accuracy=3 channel="pierce" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=84
+            }
+        }
+        telegraph at=0 cue="lintel-leech-drip-shining-on-the-lintel" specificity=1
+        interrupt by="stagger"
+        cooldown 100
+    }
+
+    equipment "lintel-leech-sucker" slot="jaws" natural=#true {
+        weapon family="leech-sucker" power=3 channel="pierce" penetration=60 hands=0
+        modifier stat="accuracy" kind="flat" amount=-47
+        grants "lintel-leech-neck-drop"
+        grants "lintel-leech-second-drink"
+    }
+
+    equipment "lintel-leech-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 1
+        }
+    }
+
+    // Look at the lintel: the drip shines on a stair that is dark below, and the leech hangs in it. It drops on the neck and drinks without pain, and the bleeding it leaves goes on after the leech is gone. A second drink follows from the same place.
+    species "lintel-leech" body="serpent" doctrine="lurk" bulk=10 tags="serpent ambusher" mirrors-monster="Lintel Leech" {
+        attribute "might" 6
+        attribute "agility" 9
+        attribute "endurance" 10
+        attribute "perception" 11
+        attribute "experience" 20
+        attribute "will" 6
+        gauges "blood" "stamina" "shock" "poise"
+        natural "lintel-leech-sucker"
+        natural "lintel-leech-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "lintel-leech-drip-shining-on-the-lintel" "the drip shining on the lintel over a dark stair"
+    term "cue" "lintel-leech-drip-breaking-over-the-leech" "the drip breaking over a dark body"
+    term "ability" "lintel-leech-neck-drop" "neck drop"
+    term "ability" "lintel-leech-second-drink" "second drink"
+    term "equipment" "lintel-leech-sucker" "sucker"
+    term "species" "lintel-leech" "lintel leech" plural="lintel leeches"
+}

@@ -463,3 +463,9 @@ the floor above.
 - **Against the book of floor 60.** None. The Sheet is its Lakefall, the Laver is the head of its Boiler Stair, and
   the Basin Otter and Basin Egret are its strays, whose fights this book carries.
 - **Against the spine.** None.
+- **What the engine does for the keepers (cards).** The Quay Bellman's rope-hand, the Herald's horn, the Ferryman's pole-shoe and the Lamplighter's cap are parts that yield a key when broken; no move is lost with them, because every keeper's weapon is mounted on its head, so only a struck-off head removes a keeper's moves. The bell is therefore not silenced by the rope-hand, and the Herald's calls end only with his head. The Ferryman's carry is a push of two bands with off-balance, not a fighter taken out of the line. The Lamplighter's cap blinds the fighter it comes down on (smoke-blind) and does not dim the ground. The Tollman yields by retreating at three tenths of his vitality.
+- **The Chancery Lion** is a tailed-quadruped, so that its tail is a part as the book says; the mane is its head, which is where its key is taken. Its two phases are Couchant and On the Steps; a peregrine joins in the second.
+- **The Chancellor** is a statue, held to `warden`; the bats of the Writs are his reinforcement in Writ. The stratum page's `both hands` is worded `held high` in the cards, since the telling pack reads `both hands` as a two-handed claim.
+- **Basin Otter and Basin Egret** are not in this floor's cards: they stand in the tower of floor 60 and are floor 60's creatures, their fights as the stratum page gives them.
+- **Plain armor.** The shop's two armor cards are an arm and a leg piece (the check allows no other plain armor); the brigandine, the arming coat and the alder shield are the workshop's models instead.
+- **The stair `from`** is written as `The Throat Court`, the book of floor 60's name for the top of the Boiler Stair; floor 60's lane may spell it otherwise.

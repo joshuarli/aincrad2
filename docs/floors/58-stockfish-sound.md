@@ -450,4 +450,20 @@ and hung cod, and the cod dried better. The bars were added later.
   and makes the hulk the sound's lost boats. The sketch has the Rack Bull hold the shingle below the racks; the book
   puts both at the Stair Foot, so the field boss stands between a party and the tower and the racks can be reached
   only in the week of the run. The fish-men raid on the nights of the Lift, not every night.
-- **Against the spine.** None.
+- **Against the spine.** None.- **Against the cards.** The card tooling asks for five open zones and one boss room, so the Bull Shingle is the
+  inner end of the Dark Arm (one zone, where the Rack Bull stands and from which the Stair Foot opens the Vat
+  Cellars), and the Cliff Heath and the Gull Ledges are zones reached from the Strand. The Winter Pocket and the
+  Warm Thread are hidden rooms, not zones. Boss room: the Ways, whose stair rises to Danac; the stair of this floor
+  starts from the Horn, floor 57's boss room.
+- **What a card cannot say.** The taunt of the Lamp Fishman is not a status a move can put on a target, so its glare
+  dazes everyone in reach and its pole is short and weak. A creature's move cannot be tied to the water, so the
+  Haul-Out Bull throws a slow shore slam and a quicker shoulder between slams, on every beach alike. A creature
+  has no reach, so the Rack Climber's hook and drop are met at the same band as every other move, and the Spider
+  Crab holds its own band under its doctrine. A card cannot give a creature a front and a back, so the Redshell Crab
+  has a side snap and a sweep of both claws. A visor against the Black-Back is not in the engine: the stoop is a
+  heavy blow and the hide of the head is the armour's. The Sound Gull's flock is its scream, which brings one more
+  gull each time it comes ready. A boss has exactly one phase with reinforcements: the Rack Bull calls two Skerry
+  Seals in At the Edge, and the Skipper calls two Gut Knives in Anchor Swung; the Lamp Fishmen and the Rack
+  Climbers of his crew are met on the way up, in the Float Loft.
+- **Strays of the tower.** The Hill Ram and the Burrow Buck are creatures of floor 59, and no encounter of this floor
+  can name them, so the Spray Gallery is met by gulls and crabs and the strays are in the words of the place only.

@@ -1,0 +1,81 @@
+pack "world"
+
+dwelling "The Grating Loft" {
+    location "Ochre Row"
+    rung "let-room"
+    rent-weekly 103300
+    beds 2
+    comfort 2
+    feature "bench"
+    furnish-slots 3
+    describe "A slab-walled room over a pit-head with an iron grating let into its floor, through which the shaft breathes warm air all night; the lodger lays his blanket round the bars as the house does, and the pit's own bar hangs from the lintel outside the door."
+    drawback "The bar is struck to call a digger up and struck again at the Turn, and the lodger learns the note of the house by it before he learns anyone's name."
+}
+
+dwelling "The Tally Wall Room" {
+    location "Ochre Row"
+    rung "let-room"
+    rent-weekly 140100
+    beds 2
+    comfort 3
+    feature "view"
+    furnish-slots 4
+    describe "A room on the upper side of the Tally Ground with a window of unglazed slot in the wall, from which the three heaps of red, yellow and kiln-red can be watched growing through the day as the baskets are weighed against the round stones."
+    drawback "The weighing starts at first light, and the scrape of the scales and the Grader's calling of the grades come in at the slot as plainly as if they were said in the bed."
+}
+
+dwelling "The Pan Terrace House" {
+    location "Ochre Row"
+    rung "lease"
+    rent-weekly 705500
+    beds 5
+    comfort 3
+    feature "kitchen"
+    feature "bench"
+    feature "curing-rack"
+    feature "garden"
+    furnish-slots 6
+    describe "A house at the foot of the settling pans with a flat slab roof on gum beams, a door of hide on an iron frame painted red, a rack under the eaves where hopper is dried in strips on the wind, a kitchen that cooks over the one charcoal pot, and a bed of carried soil on the lowest terrace, where the water of the pans runs past it."
+    drawback "The pans above are scooped out on the first dry day of the month, and the red water that comes down the terrace stains the garden wall, the step and the lodger's boots."
+}
+
+dwelling "The Beam House" {
+    location "Ochre Row"
+    rung "deed"
+    price 62900000
+    beds 5
+    comfort 5
+    feature "kitchen"
+    feature "cellar"
+    feature "bench"
+    feature "view"
+    feature "garden"
+    furnish-slots 8
+    describe "The house of a household that has bought its beams one at a time from the lizard-men for three generations, so that the roof is a forest of gum in a dozen shades; it has a cellar dug into the red bed, a kitchen under a slab hood, a bench in the window that looks down the length of the Row, and a trough of carried soil along the sill."
+    drawback "Every beam has a bolt-hole or a notch from some other use, and the house tells the family's story to anyone who looks up, which is whoever sits down to dinner."
+}
+
+dwelling "The Sill Cot" {
+    location "Washers' Pool"
+    rung "let-room"
+    rent-weekly 89000
+    beds 1
+    comfort 2
+    furnish-slots 3
+    describe "A cot of single slabs built into the end of the sill, with a plank bed and a slot that looks along the pool to the shingle bar on the far side, where the lizard-men set their packs down at dusk."
+    drawback "The sluices below the cot are opened in the flood and the water goes under the floor with a noise like a cart on a bridge, and nobody sleeps through the first night of it."
+}
+
+dwelling "The Scoop-Pole House" {
+    location "Washers' Pool"
+    rung "lease"
+    rent-weekly 600000
+    beds 4
+    comfort 3
+    feature "kitchen"
+    feature "bench"
+    feature "cellar"
+    furnish-slots 6
+    describe "The house of the washers who keep the second pan, dug into the bank above it with a kitchen that cooks over charcoal and a cellar cut in the red bed for the flour, and a bench by the door where the long scoops are scraped clean of paste and stood in a rack."
+    drawback "The poles are three paces long and are leaned against the front wall in a row, and a lodger who forgets to duck under them in the dark finds out why they are there."
+}

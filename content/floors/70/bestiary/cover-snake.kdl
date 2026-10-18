@@ -1,0 +1,91 @@
+// Imported from content cards.
+// Cover Snake. A snake as thick as a thigh that lies flat across the mouth of a shaft in a coil the width of the cover, grey-buff as the stone, and waits for weight. Sand blown over the true covers of the Sinker's Line lies on them in ripples and will not lie on it.
+
+world {
+    monster "Cover Snake" {
+        level 82
+        col-min 334000
+        col-max 342000
+        drop "Cover Snake Slough" chance=600 quantity=1
+        drop "Cover Snake Fang" chance=250 quantity=1
+    }
+}
+
+battle {
+    cue "cover-snake-sand-sliding-off-the-cover"
+    cue "cover-snake-grey-coil-drawing-in"
+
+    // The coil draws in under the nearest fighter and he goes through it to the first ledge of the shaft, and it closes round him where he lies.
+    ability "cover-snake-coil-drop" tags="melee heavy blunt natural" {
+        intent "damage" "single"
+        phases startup=30 resolve=3 recovery=44
+        cost stamina=18
+        selector "enemy"
+        effect "damage" scale=2800 channel="blunt" {
+            on-hit {
+                effect "apply-status" "downed" ticks=80
+                effect "apply-status" "constricted" ticks=84
+            }
+        }
+        telegraph at=0 cue="cover-snake-sand-sliding-off-the-cover" specificity=2
+        telegraph at=15 cue="cover-snake-grey-coil-drawing-in" specificity=3
+        interrupt by="stagger"
+        cooldown 360
+    }
+
+    // The coil takes another turn round a fighter it already holds, and the breath goes out of him.
+    ability "cover-snake-tightening-turn" tags="melee skill blunt natural" {
+        intent "damage" "single"
+        phases startup=12 resolve=2 recovery=24
+        cost stamina=9
+        selector "enemy"
+        effect "damage" scale=1400 channel="blunt" {
+            on-hit {
+                effect "apply-status" "slowed" ticks=60
+            }
+        }
+        telegraph at=0 cue="cover-snake-grey-coil-drawing-in" specificity=2
+        interrupt by="stagger"
+        cooldown 110
+    }
+
+    equipment "cover-snake-bite" slot="jaws" natural=#true {
+        weapon family="bite" power=6 channel="pierce" penetration=150 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "cover-snake-coil-drop"
+        grants "cover-snake-tightening-turn"
+    }
+
+    equipment "cover-snake-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 3
+            protection "pierce" 3
+            protection "blunt" 2
+        }
+    }
+
+    // Bare stone on a shaft mouth, with no rippled sand on it, is the snake, for sand slides off a coil as it breathes. The heavy gather takes the nearest fighter down and coils him where he lies, and it is slow to draw in: be out of it before it closes. The coil's skin is cut whole from the tail.
+    species "cover-snake" body="serpent" doctrine="lurk" bulk=900 tags="serpent ambusher" mirrors-monster="Cover Snake" {
+        attribute "might" 15
+        attribute "agility" 8
+        attribute "endurance" 15
+        attribute "perception" 14
+        attribute "experience" 20
+        attribute "will" 10
+        gauges "blood" "stamina" "shock" "poise"
+        natural "cover-snake-bite"
+        natural "cover-snake-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "cover-snake-sand-sliding-off-the-cover" "sand sliding off a stone cover"
+    term "cue" "cover-snake-grey-coil-drawing-in" "the grey coil drawing in"
+    term "ability" "cover-snake-coil-drop" "coil drop"
+    term "ability" "cover-snake-tightening-turn" "tightening turn"
+    term "equipment" "cover-snake-bite" "bite"
+    term "species" "cover-snake" "cover snake" plural="cover snakes"
+}

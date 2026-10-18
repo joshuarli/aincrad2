@@ -1,0 +1,89 @@
+// Imported from content cards.
+// Quay Otter. A dog otter as long as a man, fat on the lake's char, with a coat so thick that a blade comes out of it wet. It is the quickest thing in the city, and its pelt is the dearest fur on the floor.
+
+world {
+    monster "Quay Otter" {
+        level 72
+        col-min 224500
+        col-max 229800
+        drop "Quay Otter Fur" chance=600 quantity=1
+        drop "Quay Otter Tooth" chance=220 quantity=1
+    }
+}
+
+battle {
+    cue "quay-otter-back-arched-on-the-wall"
+    cue "quay-otter-lips-drawn-back"
+    cue "quay-otter-coat-shaken-out-wet"
+
+    // Three bites in the one rush, each quick and low, and then the otter has to roll on dry stone to put its coat right before it can go on.
+    ability "quay-otter-flurry-of-three" tags="melee skill pointed natural" {
+        intent "damage" "single"
+        phases startup=10 resolve=3 recovery=44
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=1600 accuracy=-2 channel="pierce" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=60
+            }
+        }
+        telegraph at=0 cue="quay-otter-back-arched-on-the-wall" specificity=2
+        telegraph at=6 cue="quay-otter-lips-drawn-back" specificity=3
+        interrupt by="stagger"
+        cooldown 120
+    }
+
+    // A single lunge out of the wet coat, from a body long as a man and fed on the lake's char, with the whole weight behind the teeth.
+    ability "quay-otter-wet-coat-lunge" tags="melee skill pointed natural" {
+        intent "damage" "single"
+        phases startup=12 resolve=2 recovery=26
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=1400 channel="pierce"
+        telegraph at=0 cue="quay-otter-coat-shaken-out-wet" specificity=2
+        interrupt by="stagger"
+        cooldown 200
+    }
+
+    equipment "quay-otter-teeth" slot="jaws" natural=#true {
+        weapon family="mink-teeth" power=5 channel="pierce" penetration=120 hands=0
+        modifier stat="accuracy" kind="flat" amount=-48
+        grants "quay-otter-flurry-of-three"
+        grants "quay-otter-wet-coat-lunge"
+    }
+
+    equipment "quay-otter-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 7
+            protection "pierce" 6
+            protection "blunt" 2
+            protection "fire" 1
+        }
+    }
+
+    // Three bites to a blow, each hard to hit, and then the roll: after every flurry the otter has to roll on dry stone to put its fur right, and that roll is the whole of the party's opening. The wet coat turns a cut and a point and gives way to weight. The pelt is on the tail, and a broken tail may yield it.
+    species "quay-otter" body="tailed-quadruped" doctrine="skilled" bulk=800 tags="beast tailed-quadruped skirmisher" mirrors-monster="Quay Otter" {
+        attribute "might" 14
+        attribute "agility" 19
+        attribute "endurance" 15
+        attribute "perception" 15
+        attribute "experience" 20
+        attribute "will" 10
+        gauges "blood" "stamina" "shock" "poise"
+        natural "quay-otter-teeth"
+        natural "quay-otter-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "quay-otter-back-arched-on-the-wall" "the back arched along the top of the wall"
+    term "cue" "quay-otter-lips-drawn-back" "the lips drawn back from the teeth"
+    term "cue" "quay-otter-coat-shaken-out-wet" "the coat shaken out and standing in wet spikes"
+    term "ability" "quay-otter-flurry-of-three" "flurry of three"
+    term "ability" "quay-otter-wet-coat-lunge" "wet-coat lunge"
+    term "equipment" "quay-otter-teeth" "teeth"
+    term "species" "quay-otter" "quay otter" plural="quay otters"
+}

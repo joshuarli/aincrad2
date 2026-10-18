@@ -1,0 +1,91 @@
+// Imported from content cards.
+// Ant Guest. A beetle grub that has learned the smell of an ant's brood and is carried in a worker's jaws along the column as the real ones are. It does not know what it passes for; it has found that it works.
+
+world {
+    monster "Ant Guest" {
+        level 53
+        col-min 100400
+        col-max 102000
+        drop "Guest Grub Shell" chance=620 quantity=1
+    }
+}
+
+battle {
+    cue "ant-guest-jaws-of-the-carrier-opening"
+    cue "ant-guest-grub-landing-and-turning"
+    cue "ant-guest-small-head-snapping-up"
+
+    // The grub falls from the jaws that carried it and comes up already running, with its whole weight behind a snap.
+    ability "ant-guest-dropped-rush" tags="melee heavy pointed natural" {
+        intent "damage" "single"
+        phases startup=16 resolve=2 recovery=30
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=2400 accuracy=3 channel="pierce" {
+            on-hit {
+                effect "apply-status" "off-balance" ticks=40
+            }
+        }
+        telegraph at=0 cue="ant-guest-jaws-of-the-carrier-opening" specificity=2
+        telegraph at=8 cue="ant-guest-grub-landing-and-turning" specificity=3
+        interrupt by="stagger"
+        cooldown 240
+    }
+
+    // A snap from low down at a heel or a hand, so quick that it is gone before the cut shows.
+    ability "ant-guest-quick-bite" tags="melee skill pointed natural" {
+        intent "damage" "single"
+        phases startup=6 resolve=1 recovery=16
+        cost stamina=6
+        selector "enemy"
+        effect "damage" scale=1300 accuracy=4 channel="pierce" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=48
+            }
+        }
+        telegraph at=0 cue="ant-guest-small-head-snapping-up" specificity=1
+        interrupt by="stagger"
+        cooldown 60
+    }
+
+    equipment "ant-guest-jaws" slot="jaws" natural=#true {
+        weapon family="grub-bodies" power=4 channel="pierce" penetration=100 hands=0
+        modifier stat="accuracy" kind="flat" amount=-47
+        grants "ant-guest-dropped-rush"
+        grants "ant-guest-quick-bite"
+    }
+
+    equipment "ant-guest-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 3
+            protection "pierce" 3
+            protection "blunt" 2
+        }
+    }
+
+    // Kill the carrier and the grub drops and fights, small, quick and hard, until it is killed or lost in the grass. It is quick enough to be missed by a slow blow, and its jaws are on the head.
+    species "ant-guest" body="grub" doctrine="lurk" bulk=15 tags="insect grub ambusher" mirrors-monster="Ant Guest" {
+        attribute "might" 9
+        attribute "agility" 17
+        attribute "endurance" 8
+        attribute "perception" 12
+        attribute "experience" 20
+        attribute "will" 7
+        gauges "blood" "stamina" "shock" "poise"
+        natural "ant-guest-jaws"
+        natural "ant-guest-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "ant-guest-jaws-of-the-carrier-opening" "the carrier's jaws opening and a pale shape falling"
+    term "cue" "ant-guest-grub-landing-and-turning" "the pale grub landing and turning on the road"
+    term "cue" "ant-guest-small-head-snapping-up" "the small head snapping up out of the dust"
+    term "ability" "ant-guest-dropped-rush" "dropped rush"
+    term "ability" "ant-guest-quick-bite" "quick bite"
+    term "equipment" "ant-guest-jaws" "jaws"
+    term "species" "ant-guest" "ant guest" plural="ant guests"
+}

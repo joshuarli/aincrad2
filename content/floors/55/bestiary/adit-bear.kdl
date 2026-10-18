@@ -1,0 +1,95 @@
+// Imported from content cards.
+// Adit Bear. A bear that winters in a worked-out adit of the Black Measures and stands in its portal, an arch of rubble held by iron straps, as in a doorway. It does not charge; it rears, holds for a count and brings both fists down on the sill.
+
+world {
+    monster "Adit Bear" {
+        level 64
+        col-min 158600
+        col-max 164400
+        drop "Adit Bear Fur" chance=550 quantity=1
+        drop "Adit Bear Claw" chance=250 quantity=1
+    }
+}
+
+battle {
+    cue "adit-bear-rearing-to-the-lintel"
+    cue "adit-bear-fists-held-at-the-lintel"
+    cue "adit-bear-dust-trickling-from-the-arch"
+    cue "adit-bear-dropping-to-all-fours"
+
+    // The bear rears in its portal, holds both fists at the lintel for a count, and brings them down on the sill, so that dust and stones come off the arch onto the front rank.
+    ability "adit-bear-lintel-fall" tags="melee heavy blunt natural" {
+        intent "damage" "single"
+        phases startup=36 resolve=3 recovery=44
+        cost stamina=18
+        selector "enemy"
+        effect "damage" scale=3300 channel="blunt" {
+            on-hit {
+                effect "apply-status" "dazed" ticks=50
+            }
+        }
+        telegraph at=0 cue="adit-bear-rearing-to-the-lintel" specificity=1
+        telegraph at=18 cue="adit-bear-fists-held-at-the-lintel" specificity=2
+        telegraph at=30 cue="adit-bear-dust-trickling-from-the-arch" specificity=3
+        interrupt by="stagger"
+        cooldown 360
+    }
+
+    // After the blow the bear drops to all fours and bites twice at the nearest fighter, and stands up again to the lintel.
+    ability "adit-bear-double-bite" tags="melee skill pointed natural" {
+        intent "damage" "single"
+        phases startup=12 resolve=2 recovery=24
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=1500 channel="pierce" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=60
+            }
+        }
+        telegraph at=0 cue="adit-bear-dropping-to-all-fours" specificity=2
+        interrupt by="stagger"
+        cooldown 140
+    }
+
+    equipment "adit-bear-paws" slot="jaws" natural=#true {
+        weapon family="sow-paws" power=6 channel="blunt" penetration=120 hands=0
+        modifier stat="accuracy" kind="flat" amount=-52
+        grants "adit-bear-lintel-fall"
+        grants "adit-bear-double-bite"
+    }
+
+    equipment "adit-bear-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 5
+            protection "pierce" 5
+            protection "blunt" 3
+        }
+    }
+
+    // The long hold at the lintel is the tell, and the dust that follows it lands on the front rank, so keep the front rank wide and step back on the count. A party that steps out of the arch into the light has ended the fight; one that goes in past the bear has not.
+    species "adit-bear" body="quadruped" doctrine="warden" bulk=3200 tags="quadruped guardian" mirrors-monster="Adit Bear" {
+        attribute "might" 18
+        attribute "agility" 8
+        attribute "endurance" 18
+        attribute "perception" 10
+        attribute "experience" 20
+        attribute "will" 12
+        gauges "blood" "stamina" "shock" "poise"
+        natural "adit-bear-paws"
+        natural "adit-bear-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "adit-bear-rearing-to-the-lintel" "the bear rearing up with both fists at the lintel"
+    term "cue" "adit-bear-fists-held-at-the-lintel" "both fists held at the lintel for a count"
+    term "cue" "adit-bear-dust-trickling-from-the-arch" "dust trickling from the arch"
+    term "cue" "adit-bear-dropping-to-all-fours" "the bear dropping to all fours"
+    term "ability" "adit-bear-lintel-fall" "fists on the sill"
+    term "ability" "adit-bear-double-bite" "two bites from all fours"
+    term "equipment" "adit-bear-paws" "paws"
+    term "species" "adit-bear" "adit bear" plural="adit bears"
+}

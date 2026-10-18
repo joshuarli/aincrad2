@@ -1,0 +1,323 @@
+// Imported from content cards.
+// Fever Leopard, lord of floor 43. A leopard the colour of fever-tree bark, so long that his tail hangs from one fork while he lies on the next, who holds the Hollow and the Crown of the Whistling Tree and has fed on the herders' kills for longer than they have kept a count. Nothing hunts him.
+
+world {
+    pattern "The Fork" {
+    }
+
+    pattern "The Hollow Passage" {
+    }
+
+    pattern "The Bare Crown" {
+    }
+
+    pattern "The Kill in the Fork" {
+    }
+
+    boss "Fever Leopard" {
+        location "Crown Hollow"
+        sentinel "Whistle Wasp"
+        reward "Hauler's Hook-Pick"
+        recommended-power 20000
+        xp 272500
+        col 576330
+        raid-min-level 50
+        raid-min-size 3
+        phase 1 below-hp=1000 pattern="The Fork" hp=3780
+        phase 2 below-hp=650 pattern="The Hollow Passage" hp=3780
+        phase 3 below-hp=300 pattern="The Bare Crown" hp=3240
+    }
+}
+
+battle {
+    cue "fever-leopard-tail-hanging-still-from-the-fork"
+    cue "fever-leopard-tail-lifting-off-the-limb"
+    cue "fever-leopard-forepaw-hooked-over-the-limb"
+    cue "fever-leopard-claws-spread-over-the-stair"
+    cue "fever-leopard-shoulders-low-in-the-passage"
+    cue "fever-leopard-claws-sweeping-the-file"
+    cue "fever-leopard-jaws-opening-on-the-downed-fighter"
+    cue "fever-leopard-hind-feet-braced-on-the-wall"
+    cue "fever-leopard-hind-legs-gathered-on-a-gall"
+    cue "fever-leopard-gall-giving-under-the-push"
+    cue "fever-leopard-body-flattened-in-the-light"
+    cue "fever-leopard-tail-whipping-flat-behind"
+    cue "fever-leopard-both-forepaws-lifting-together"
+    cue "fever-leopard-shoulders-dropping-into-the-rake"
+    cue "fever-leopard-spine-arching-in-the-open"
+    cue "fever-leopard-hind-feet-leaving-the-floor"
+    cue "fever-leopard-eyes-lifting-from-the-carcass"
+
+    // The long tail that has hung from one fork stops, lifts, and the leopard drops from the next onto the head of the file.
+    ability "fever-leopard-fork-drop" tags="melee heavy edged natural the-fork" {
+        intent "damage" "control" "single"
+        phases startup=32 resolve=3 recovery=44
+        cost stamina=18
+        selector "enemy"
+        effect "damage" scale=3300 accuracy=2 channel="slash" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=216
+                effect "apply-status" "pinned" ticks=96
+            }
+        }
+        telegraph at=0 cue="fever-leopard-tail-hanging-still-from-the-fork" specificity=2
+        telegraph at=16 cue="fever-leopard-tail-lifting-off-the-limb" specificity=3
+        interrupt by="stagger"
+        cooldown 300
+    }
+
+    // One forepaw stays hooked over the limb and the other rakes down the stair at whoever is on the lowest step.
+    ability "fever-leopard-fork-hook" tags="melee skill edged natural the-fork" {
+        intent "damage" "single"
+        phases startup=14 resolve=2 recovery=26
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=1700 accuracy=2 channel="slash" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=60
+            }
+        }
+        telegraph at=0 cue="fever-leopard-forepaw-hooked-over-the-limb" specificity=2
+        telegraph at=7 cue="fever-leopard-claws-spread-over-the-stair" specificity=3
+        interrupt by="stagger"
+        cooldown 130
+    }
+
+    // In the passage there is no room to turn, so he rakes straight down the line of fighters one after another.
+    ability "fever-leopard-hollow-rake" tags="melee area edged natural the-hollow-passage" {
+        intent "damage" "single"
+        phases startup=20 resolve=3 recovery=36
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=1400 accuracy=1 channel="slash" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=96
+            }
+        }
+        telegraph at=0 cue="fever-leopard-shoulders-low-in-the-passage" specificity=2
+        telegraph at=10 cue="fever-leopard-claws-sweeping-the-file" specificity=3
+        interrupt by="stagger"
+        cooldown 220
+    }
+
+    // The jaws close on a fighter who is down and he braces his hind feet on the wall and hauls him up the hollow toward the next fork.
+    ability "fever-leopard-haul-to-the-next-fork" tags="melee heavy pointed natural the-hollow-passage" {
+        intent "damage" "control" "single"
+        phases startup=30 resolve=3 recovery=44
+        cost stamina=17
+        selector "enemy"
+        effect "damage" scale=3000 accuracy=2 channel="pierce" {
+            on-hit {
+                effect "apply-status" "pinned" ticks=216
+                effect "apply-status" "armor-cracked" ticks=120
+            }
+        }
+        telegraph at=0 cue="fever-leopard-jaws-opening-on-the-downed-fighter" specificity=3
+        telegraph at=15 cue="fever-leopard-hind-feet-braced-on-the-wall" specificity=3
+        interrupt by="stagger"
+        cooldown 340
+    }
+
+    // He pushes off a gall on the wall of the hollow and comes across the passage at a fighter who thought the wall was behind him.
+    ability "fever-leopard-gall-wall-spring" tags="melee skill edged natural the-hollow-passage" {
+        intent "damage" "single"
+        phases startup=12 resolve=2 recovery=28
+        cost stamina=15
+        selector "enemy"
+        effect "damage" scale=1800 accuracy=3 channel="slash" {
+            on-hit {
+                effect "apply-status" "off-balance" ticks=60
+            }
+        }
+        telegraph at=0 cue="fever-leopard-hind-legs-gathered-on-a-gall" specificity=2
+        telegraph at=6 cue="fever-leopard-gall-giving-under-the-push" specificity=3
+        interrupt by="stagger"
+        cooldown 150
+    }
+
+    // In the open at the top there are no forks to hide in, and he crosses the crown low and fast, hamstringing what he overtakes.
+    ability "fever-leopard-open-light-dash" tags="melee heavy edged natural the-bare-crown" {
+        intent "damage" "single"
+        phases startup=24 resolve=3 recovery=40
+        cost stamina=18
+        selector "enemy"
+        effect "damage" scale=3500 accuracy=2 channel="slash" {
+            on-hit {
+                effect "apply-status" "hamstrung" ticks=120
+                effect "apply-status" "bleeding" ticks=168
+            }
+        }
+        telegraph at=0 cue="fever-leopard-body-flattened-in-the-light" specificity=2
+        telegraph at=12 cue="fever-leopard-tail-whipping-flat-behind" specificity=3
+        interrupt by="stagger"
+        cooldown 320
+    }
+
+    // Quicker in the light, he lifts both forepaws and brings them down one after the other before the first has been answered.
+    ability "fever-leopard-crown-double-rake" tags="melee skill edged natural the-bare-crown" {
+        intent "damage" "single"
+        phases startup=10 resolve=2 recovery=22
+        cost stamina=15
+        selector "enemy"
+        effect "damage" scale=1800 accuracy=3 channel="slash" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=96
+            }
+        }
+        telegraph at=0 cue="fever-leopard-both-forepaws-lifting-together" specificity=2
+        telegraph at=5 cue="fever-leopard-shoulders-dropping-into-the-rake" specificity=3
+        interrupt by="stagger"
+        cooldown 130
+    }
+
+    // He whirls on the open floor with the claws out, to clear what has closed in round him on the crown.
+    ability "fever-leopard-crown-shake-off" tags="melee area edged natural the-bare-crown" {
+        intent "damage" "single"
+        phases startup=14 resolve=3 recovery=30
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=1500 accuracy=1 channel="slash" {
+            on-hit {
+                effect "apply-status" "off-balance" ticks=50
+            }
+        }
+        telegraph at=0 cue="fever-leopard-spine-arching-in-the-open" specificity=2
+        telegraph at=7 cue="fever-leopard-hind-feet-leaving-the-floor" specificity=3
+        interrupt by="stagger"
+        cooldown 220
+    }
+
+    // The carcass hangs in one fork, the tail in another, and the drop comes from the fork above the carcass onto everyone who went under it.
+    ability "fever-leopard-carcass-fork-drop" tags="melee heavy edged natural the-kill-in-the-fork" {
+        intent "damage" "control" "single"
+        phases startup=32 resolve=3 recovery=44
+        cost stamina=18
+        selector "enemy"
+        effect "damage" scale=3600 accuracy=2 channel="slash" {
+            on-hit {
+                effect "apply-status" "pinned" ticks=180
+                effect "apply-status" "bleeding" ticks=168
+            }
+        }
+        telegraph at=0 cue="fever-leopard-tail-hanging-still-from-the-fork" specificity=2
+        telegraph at=16 cue="fever-leopard-eyes-lifting-from-the-carcass" specificity=3
+        interrupt by="stagger"
+        cooldown 300
+    }
+
+    equipment "fever-leopard-claws" slot="claws" natural=#true {
+        weapon family="claw" power=7 channel="slash" penetration=260 hands=0
+        modifier stat="accuracy" kind="flat" amount=-48
+        grants "fever-leopard-fork-drop"
+        grants "fever-leopard-fork-hook"
+        grants "fever-leopard-hollow-rake"
+        grants "fever-leopard-haul-to-the-next-fork"
+        grants "fever-leopard-gall-wall-spring"
+        grants "fever-leopard-open-light-dash"
+        grants "fever-leopard-crown-double-rake"
+        grants "fever-leopard-crown-shake-off"
+        grants "fever-leopard-carcass-fork-drop"
+    }
+
+    equipment "fever-leopard-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 3
+            protection "pierce" 3
+            protection "blunt" 2
+        }
+    }
+
+    // The tail is the tell: it hangs still from the fork, and a breath before the drop it stops hanging and lifts. A fighter he downs is hauled into the next fork and is pinned there until the leopard is dealt with. The claws of the right forepaw, which he hauls with, are the part to break; they come away whole, four hooks the length of a finger.
+    species "fever-leopard" body="tailed-quadruped" doctrine="lurk" bulk=9000 tags="beast tailed-quadruped boss fieldboss" {
+        attribute "might" 20
+        attribute "agility" 19
+        attribute "endurance" 18
+        attribute "perception" 17
+        attribute "experience" 20
+        attribute "will" 16
+        gauges "blood" "stamina" "shock" "poise"
+        scale "vitality" 4500
+        scale "blood" 3375
+        scale "shock" 2250
+        scale "poise" 2250
+        natural "fever-leopard-claws"
+        natural "fever-leopard-hide"
+        ability "advance"
+    }
+
+    // Waits in the forks above the stair with his tail hanging from one limb, and drops on the head of the file; a fighter he downs is hauled into the next fork.
+    doctrine "fever-leopard-phase-1" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="fever-leopard-fork-drop" target="highest(threat)"
+        rule do="fever-leopard-fork-hook" target="highest(threat)"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=400 mobility=300 idle=10
+        boldness 1000
+    }
+
+    // Fights inside the tree, where the party must go single file and has no room to turn a spear, raking down the line and hauling the downed up the hollow, while the galls in the wall wake and a cluster comes out of one.
+    doctrine "fever-leopard-phase-2" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="fever-leopard-haul-to-the-next-fork" target="highest(threat)"
+        rule do="fever-leopard-gall-wall-spring" target="highest(threat)"
+        rule do="fever-leopard-hollow-rake" target="highest(threat)"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=200 mobility=300 idle=10
+        boldness 1000
+    }
+
+    // Comes out into the open light at the top, quicker and exposed, and crosses the crown low at whatever is nearest; there are no forks left to haul into.
+    doctrine "fever-leopard-phase-3" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="fever-leopard-open-light-dash" target="highest(threat)"
+        rule do="fever-leopard-crown-double-rake" target="highest(threat)"
+        rule do="fever-leopard-crown-shake-off" target="highest(threat)"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=200 mobility=300 idle=10
+        boldness 1000
+    }
+
+    boss mirrors-boss="Fever Leopard" species="fever-leopard" sentinel="whistle-wasp" {
+        phase below=1000 doctrine="fever-leopard-phase-1"
+        phase below=650 doctrine="fever-leopard-phase-2" adds=1
+        phase below=300 doctrine="fever-leopard-phase-3"
+        pattern "The Fork" tag="the-fork"
+        pattern "The Hollow Passage" tag="the-hollow-passage"
+        pattern "The Bare Crown" tag="the-bare-crown"
+        pattern "The Kill in the Fork" tag="the-kill-in-the-fork"
+        drop part="right-foreleg" item="Fever Leopard's Hauling Claws"
+    }
+}
+
+text {
+    term "cue" "fever-leopard-tail-hanging-still-from-the-fork" "the tail hanging still from the fork"
+    term "cue" "fever-leopard-tail-lifting-off-the-limb" "the tail stopping its hang and lifting"
+    term "cue" "fever-leopard-forepaw-hooked-over-the-limb" "a forepaw hooked over the limb"
+    term "cue" "fever-leopard-claws-spread-over-the-stair" "the claws spread over the stair"
+    term "cue" "fever-leopard-shoulders-low-in-the-passage" "the shoulders low in the passage"
+    term "cue" "fever-leopard-claws-sweeping-the-file" "the claws sweeping down the length of the file"
+    term "cue" "fever-leopard-jaws-opening-on-the-downed-fighter" "the jaws opening on a fighter on the floor"
+    term "cue" "fever-leopard-hind-feet-braced-on-the-wall" "the hind feet braced on the wall of the hollow"
+    term "cue" "fever-leopard-hind-legs-gathered-on-a-gall" "the hind legs gathered on a gall"
+    term "cue" "fever-leopard-gall-giving-under-the-push" "the gall giving under the push-off"
+    term "cue" "fever-leopard-body-flattened-in-the-light" "the long body flattened in the open light"
+    term "cue" "fever-leopard-tail-whipping-flat-behind" "the tail whipping flat behind him"
+    term "cue" "fever-leopard-both-forepaws-lifting-together" "both forepaws lifting together"
+    term "cue" "fever-leopard-shoulders-dropping-into-the-rake" "the shoulders dropping into the rake"
+    term "cue" "fever-leopard-spine-arching-in-the-open" "the spine arching in the open"
+    term "cue" "fever-leopard-hind-feet-leaving-the-floor" "the hind feet leaving the floor"
+    term "cue" "fever-leopard-eyes-lifting-from-the-carcass" "the eyes lifting from the carcass to the fighters below"
+    term "ability" "fever-leopard-fork-drop" "fork drop"
+    term "ability" "fever-leopard-fork-hook" "fork hook"
+    term "ability" "fever-leopard-hollow-rake" "passage rake"
+    term "ability" "fever-leopard-haul-to-the-next-fork" "haul to the next fork"
+    term "ability" "fever-leopard-gall-wall-spring" "gall wall spring"
+    term "ability" "fever-leopard-open-light-dash" "open-light dash"
+    term "ability" "fever-leopard-crown-double-rake" "crown double rake"
+    term "ability" "fever-leopard-crown-shake-off" "crown shake-off"
+    term "ability" "fever-leopard-carcass-fork-drop" "carcass fork drop"
+    term "equipment" "fever-leopard-claws" "claws"
+    term "species" "fever-leopard" "fever leopard" plural="fever leopards"
+}

@@ -1,0 +1,529 @@
+{
+  "part": "floor-56-country",
+  "cards": [
+    {
+      "card": "zone",
+      "id": "the-hayfall",
+      "name": "The Hayfall",
+      "floor": 56,
+      "kind": "field",
+      "safe": false,
+      "hidden": false,
+      "level_min": 65,
+      "level_max": 66,
+      "description": "The strip of the outer ring below the alp, where the moss lies thin over thick crust and the wisps of hay that have blown over the rim lie along the ground in long pale lines. Willow and bramble grow in the lee of the rises, and a mile past the ridge the flow ends at the Moss Rim, where the moss hangs over the lip in a fringe a body deep.",
+      "connects": [
+        {
+          "to": "pani",
+          "minutes": 35
+        },
+        {
+          "to": "the-wet-roof",
+          "minutes": 50
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "rain-moss",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 30
+        },
+        {
+          "monster": "lash-worm",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 30
+        },
+        {
+          "monster": "lichen-moth",
+          "count_min": 2,
+          "count_max": 3,
+          "weight": 20
+        },
+        {
+          "monster": "crust-burrower",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 20
+        }
+      ],
+      "encounters_per_hour": 3,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "the-wet-roof",
+      "name": "The Wet Roof",
+      "floor": 56,
+      "kind": "water",
+      "safe": false,
+      "hidden": false,
+      "level_min": 65,
+      "level_max": 66,
+      "description": "A stretch of the middle a mile across under the thickest of the white streaks on the underside of the floor above, where it drips all year and the moss is the deepest on the floor. Cold basins of clear water stand in the hollows of the lava among the hummocks, and the ground between them gives like a sponge.",
+      "connects": [
+        {
+          "to": "pani",
+          "minutes": 40
+        },
+        {
+          "to": "the-hayfall",
+          "minutes": 50
+        },
+        {
+          "to": "the-skylights",
+          "minutes": 45
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "crust-burrower",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 30
+        },
+        {
+          "monster": "rain-moss",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 25
+        },
+        {
+          "monster": "lash-worm",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 25
+        },
+        {
+          "monster": "lichen-moth",
+          "count_min": 2,
+          "count_max": 4,
+          "weight": 20
+        }
+      ],
+      "encounters_per_hour": 3,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "the-skylights",
+      "name": "The Skylights",
+      "floor": 56,
+      "kind": "forest",
+      "safe": false,
+      "hidden": false,
+      "level_min": 65,
+      "level_max": 66,
+      "description": "The country of the fallen roofs, where a tube's crust has come in and left a hole open to the sky with a crooked grove of birch standing in the warmth of the tube below. Pillars of day drop into the dusk of the middle, the lichen hangs in grey tresses at the mouths of the tubes, and a stream runs open across the floor of the largest hole.",
+      "connects": [
+        {
+          "to": "the-wet-roof",
+          "minutes": 45
+        },
+        {
+          "to": "the-hunters-table",
+          "minutes": 40
+        },
+        {
+          "to": "ventbake",
+          "minutes": 30
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "lichen-moth",
+          "count_min": 2,
+          "count_max": 4,
+          "weight": 30
+        },
+        {
+          "monster": "lava-bat",
+          "count_min": 3,
+          "count_max": 4,
+          "weight": 25
+        },
+        {
+          "monster": "root-weaver",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 25
+        },
+        {
+          "monster": "vent-worm",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 20
+        }
+      ],
+      "encounters_per_hour": 3,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "the-hunters-table",
+      "name": "The Hunters' Table",
+      "floor": 56,
+      "kind": "field",
+      "safe": false,
+      "hidden": false,
+      "level_min": 65,
+      "level_max": 66,
+      "description": "A mile and a half out from the town on the cairn road to the core, where four slabs of black lava stand in the moss beside a small vent that still breathes. The moss is thick and old here, the cairns knee-high in sight of one another, and the nearest upright of the slabs is warm to the hand.",
+      "connects": [
+        {
+          "to": "pani",
+          "minutes": 45
+        },
+        {
+          "to": "the-skylights",
+          "minutes": 40
+        },
+        {
+          "to": "the-core",
+          "minutes": 55
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "vent-worm",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 30
+        },
+        {
+          "monster": "warm-mouth",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 25
+        },
+        {
+          "monster": "crust-burrower",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 25
+        },
+        {
+          "monster": "rain-moss",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 20
+        }
+      ],
+      "encounters_per_hour": 3,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "the-core",
+      "name": "The Core",
+      "floor": 56,
+      "kind": "cave",
+      "safe": false,
+      "hidden": false,
+      "level_min": 65,
+      "level_max": 66,
+      "description": "The dim ground round the Long Tube, where the air does not move and the moss is nearly black with wet. The Run crosses it in a channel of its own, the only thing in it that is not still, and at its foot the hall of the Maw opens wide as a barn.",
+      "connects": [
+        {
+          "to": "the-hunters-table",
+          "minutes": 55
+        },
+        {
+          "to": "the-maw",
+          "minutes": 15
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "glass-slug",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 30
+        },
+        {
+          "monster": "tube-runner",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 25
+        },
+        {
+          "monster": "warm-mouth",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 25
+        },
+        {
+          "monster": "lava-bat",
+          "count_min": 3,
+          "count_max": 4,
+          "weight": 20
+        }
+      ],
+      "encounters_per_hour": 3,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "spring-chamber",
+      "name": "The Spring Chamber",
+      "floor": 56,
+      "kind": "boss-room",
+      "safe": false,
+      "hidden": false,
+      "level_min": 66,
+      "level_max": 66,
+      "description": "The last chamber of the Long Tube, a round hall whose roof lets in more water than any other place on the floor, so that a warm spring stands in a pool at its heart. A web is spun across the floor from wall to wall with the roots of the grove above hanging into it, and the flight to the floor above begins on the far side.",
+      "connects": [],
+      "encounters": [],
+      "encounters_per_hour": 0,
+      "inn_price": null
+    },
+    {
+      "card": "weapon",
+      "id": "iron-shod-prod",
+      "name": "Iron-Shod Prod",
+      "type": "staff",
+      "floor": 56,
+      "rarity": "common",
+      "power": 11,
+      "channel": "blunt",
+      "accuracy": 2,
+      "penetration": 60,
+      "durability": 346,
+      "encumbrance": 6,
+      "upgrade_cap": 5,
+      "buy_price": 98100,
+      "sell_price": 32700,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "pani-smith"
+        }
+      ],
+      "flavor": "A birch pole with an iron shoe on its foot, the staff every shepherd carries to strike the moss ahead at each step, and that rings differently on thick crust and on thin; swung, it is a stout stick with a point of iron on it."
+    },
+    {
+      "card": "weapon",
+      "id": "crook-spear",
+      "name": "Crook-Spear",
+      "type": "spear",
+      "floor": 56,
+      "rarity": "common",
+      "power": 11,
+      "channel": "pierce",
+      "accuracy": 1,
+      "penetration": 130,
+      "durability": 358,
+      "encumbrance": 5,
+      "upgrade_cap": 5,
+      "buy_price": 101400,
+      "sell_price": 33800,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "pani-smith"
+        }
+      ],
+      "flavor": "A spear on a shaft of birch with a socketed head of iron from Hammerpond, lighter than the prod and carried in the hand that is not testing the ground."
+    },
+    {
+      "card": "weapon",
+      "id": "shearing-knife",
+      "name": "Shearing Knife",
+      "type": "knife",
+      "floor": 56,
+      "rarity": "common",
+      "power": 11,
+      "channel": "pierce",
+      "accuracy": 4,
+      "penetration": 170,
+      "durability": 350,
+      "encumbrance": 2,
+      "upgrade_cap": 5,
+      "buy_price": 104700,
+      "sell_price": 34900,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "pani-smith"
+        }
+      ],
+      "flavor": "A narrow blade of Granzam steel, ground thin on both sides for the fleece of the ewes in spring and kept for nothing else until the day it is needed."
+    },
+    {
+      "card": "weapon",
+      "id": "shepherds-sling",
+      "name": "Shepherd's Sling",
+      "type": "sling",
+      "floor": 56,
+      "rarity": "common",
+      "power": 11,
+      "channel": "blunt",
+      "accuracy": 3,
+      "penetration": 70,
+      "durability": 352,
+      "encumbrance": 2,
+      "upgrade_cap": 5,
+      "buy_price": 108000,
+      "sell_price": 36000,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "pani-smith"
+        }
+      ],
+      "flavor": "A sling plaited of grey wool and tarred at the pouch, that sends a chip of the black stone of the flow across a crack to where a ewe will not go, and across a crack at a worm if the chip is big enough."
+    },
+    {
+      "card": "weapon",
+      "id": "turf-cutters-axe",
+      "name": "Turf-Cutter's Axe",
+      "type": "hand-axe",
+      "floor": 56,
+      "rarity": "common",
+      "power": 11,
+      "channel": "slash",
+      "accuracy": 1,
+      "penetration": 120,
+      "durability": 364,
+      "encumbrance": 4,
+      "upgrade_cap": 5,
+      "buy_price": 111300,
+      "sell_price": 37100,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "pani-smith"
+        }
+      ],
+      "flavor": "The short axe of a man who cuts turf for the roofs, its head thin and square and its haft of birch worn pale where the palm goes, that goes through the skin of the moss and the roots under it as through cloth."
+    },
+    {
+      "card": "weapon",
+      "id": "bramble-cutters-hook",
+      "name": "Bramble-Cutter's Hook",
+      "type": "billhook",
+      "floor": 56,
+      "rarity": "common",
+      "power": 11,
+      "channel": "slash",
+      "accuracy": 0,
+      "penetration": 120,
+      "durability": 368,
+      "encumbrance": 7,
+      "upgrade_cap": 5,
+      "buy_price": 114600,
+      "sell_price": 38200,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "pani-smith"
+        }
+      ],
+      "flavor": "A hook of iron on a birch handle for the creeping willow and the bramble that the ewes are fed on in the winter, heavy in the head and long enough to cut at a distance a man does not have to kneel to."
+    },
+    {
+      "card": "weapon",
+      "id": "slab-hammer",
+      "name": "Slab Hammer",
+      "type": "hammer",
+      "floor": 56,
+      "rarity": "common",
+      "power": 11,
+      "channel": "blunt",
+      "accuracy": 0,
+      "penetration": 110,
+      "durability": 360,
+      "encumbrance": 7,
+      "upgrade_cap": 5,
+      "buy_price": 117900,
+      "sell_price": 39300,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "pani-smith"
+        }
+      ],
+      "flavor": "A hammer with a head cast of bar iron from Hammerpond and a haft of birch, heavy enough to move a slab lid on the vent, and the only thing in the town that is made to be swung down onto stone."
+    },
+    {
+      "card": "weapon",
+      "id": "strand-wound-prod",
+      "name": "Strand-Wound Prod",
+      "type": "staff",
+      "floor": 56,
+      "rarity": "rare",
+      "power": 12,
+      "channel": "pierce",
+      "accuracy": 2,
+      "penetration": 260,
+      "durability": 372,
+      "encumbrance": 6,
+      "upgrade_cap": 5,
+      "buy_price": null,
+      "sell_price": 220000,
+      "sources": [
+        {
+          "how": "boss-reward",
+          "from": "blind-weaver"
+        }
+      ],
+      "flavor": "A prod of birch with its iron shoe set into a point of the Weaver's own leg, wound from the head to the grip in the pale silk of the tube, that rings once on the stone and carries the sense of the strand along it into the hand that holds it."
+    },
+    {
+      "card": "armor",
+      "id": "moss-quilted-sleeves",
+      "name": "Moss-Quilted Sleeves",
+      "floor": 56,
+      "rarity": "common",
+      "slot": "arms",
+      "class": "cloth",
+      "protection": {
+        "slash": 5,
+        "pierce": 4,
+        "blunt": 6,
+        "fire": 0
+      },
+      "coverage": 790,
+      "encumbrance": 4,
+      "durability": 398,
+      "buy_price": 333000,
+      "sell_price": 111000,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "pani-armorer"
+        }
+      ],
+      "flavor": "Sleeves of felted grey wool quilted with hoar moss between the layers, thick enough to turn rain and a glancing edge, and laced at the wrist with a cord of the undyed fleece."
+    },
+    {
+      "card": "armor",
+      "id": "sheepskin-gaiters",
+      "name": "Sheepskin Gaiters",
+      "floor": 56,
+      "rarity": "common",
+      "slot": "legs",
+      "class": "leather",
+      "protection": {
+        "slash": 5,
+        "pierce": 5,
+        "blunt": 5,
+        "fire": 1
+      },
+      "coverage": 800,
+      "encumbrance": 5,
+      "durability": 402,
+      "buy_price": 351000,
+      "sell_price": 117000,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "pani-armorer"
+        }
+      ],
+      "flavor": "Gaiters of sheepskin tanned in the bark of Crust Willow, worn wool inward from the knee to the ankle, that go over a boot on the cairn roads and turn the lash of a crack as well as hide can."
+    }
+  ]
+}

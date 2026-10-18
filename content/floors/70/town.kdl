@@ -1,0 +1,143 @@
+pack "world"
+
+floor-life "70" {
+    weather "clear" 380
+    weather "heat" 280
+    weather "wind" 220
+    weather "overcast" 90
+    weather "rain" 30
+    weather-note "The light is white and hard from the first hour and the roof gives none of it back, so the weather is what the oasis does to it: heat stands on the gravel from the middle of the morning, a wind comes steady off the open side and knocks the fronds together all down the line and roars at the Orchard Wall, and the only rain is the sweat of the roof over the Wind Tower, which drips on the Mother Well and nowhere else."
+    scarce "wood"
+}
+
+location "Boardkeeper's Garden" {
+    kind "town"
+    safe #true
+    level-min 82
+    level-max 82
+    inn-price 32090
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+    tavern-session 660 780
+    tavern-session 1080 1200
+    tavern-session 1200 1320
+}
+
+location "Gatewright's Row" {
+    kind "village"
+    safe #true
+    level-min 82
+    level-max 82
+    inn-price 32090
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+    tavern-session 720 780
+    tavern-session 1110 1260
+}
+
+edge "floor-70-stair" {
+    from "Counting Court"
+    to "Boardkeeper's Garden"
+    minutes 10
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-70-channel-road" {
+    from "Boardkeeper's Garden"
+    to "Gatewright's Row"
+    minutes 50
+    hidden #false
+    encounter-rate 0
+}
+
+town "Boardkeeper's Garden" {
+    tavern "The Syrup House"
+    describe "The long shed behind the gate-house where the year's dates are boiled down, with the copper vats along one wall and the benches along the other; the wall is black with the boiling smoke, and it is the one wall on the floor that the hornets do not nest in."
+    house-dish "Date Cakes"
+    house-drink "Mint Date-Water"
+    kitchen-fee 8
+    market-day 3
+    grocer-lacks "Cream"
+    grocer-lacks "Butter"
+    grocer-lacks "Milk"
+}
+
+town "Gatewright's Row" {
+    tavern "The Kiln Step"
+    describe "The step of the oldest kiln house in the Row, with a bench along it for the silt-cart drivers and a bed of embers raked out of the kiln mouth at the end, where a fish in a jacket of the Row's own clay is buried to bake while the gates cool."
+    house-dish "Bream in Clay"
+    house-drink "Pomegranate Juice"
+    kitchen-fee 8
+    market-day 6
+    grocer-lacks "Cream"
+    grocer-lacks "Butter"
+    grocer-lacks "Milk"
+}
+
+vendor "boardkeeper-tavern" {
+    location "Boardkeeper's Garden"
+    smith #false
+    stock "Small Beer" price=25
+    stock "Table Wine" price=260
+    stock "Mint Date-Water" price=1040
+}
+
+vendor "boardkeeper-grocer" {
+    location "Boardkeeper's Garden"
+    smith #false
+    stock "Flour" price=90
+    stock "Salt" price=180
+    stock "Hoops and Hinges" price=180
+    stock "Straight Seams" price=180
+    stock "The Joiner's Rule" price=220
+    stock "The Common Pot" price=150
+    stock "Small Beer and Better" price=200
+    stock "On Keeping House" price=60
+}
+
+vendor "boardkeeper-smith" {
+    location "Boardkeeper's Garden"
+    smith #true
+}
+
+vendor "boardkeeper-armorer" {
+    location "Boardkeeper's Garden"
+    smith #false
+}
+
+vendor "boardkeeper-general" {
+    location "Boardkeeper's Garden"
+    smith #false
+    stock "Channel Mint Draught" price=96270
+    stock "Wire Snare" price=30
+    stock "Hunting Bow" price=140
+}
+
+vendor "boardkeeper-apothecary" {
+    location "Boardkeeper's Garden"
+    smith #false
+}
+
+vendor "gatewright-tavern" {
+    location "Gatewright's Row"
+    smith #false
+    stock "Small Beer" price=26
+    stock "Table Wine" price=272
+    stock "Pomegranate Juice" price=1100
+}
+
+vendor "gatewright-grocer" {
+    location "Gatewright's Row"
+    smith #false
+    stock "Flour" price=94
+    stock "Salt" price=186
+    stock "Hoops and Hinges" price=180
+    stock "Straight Seams" price=180
+    stock "The Joiner's Rule" price=220
+    stock "The Common Pot" price=150
+    stock "Small Beer and Better" price=200
+    stock "On Keeping House" price=60
+}

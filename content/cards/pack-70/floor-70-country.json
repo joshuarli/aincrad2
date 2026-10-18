@@ -1,0 +1,487 @@
+{
+  "part": "floor-70-country",
+  "cards": [
+    {
+      "card": "zone",
+      "id": "the-sinkers-line",
+      "name": "The Sinker's Line",
+      "floor": 70,
+      "kind": "field",
+      "safe": false,
+      "hidden": false,
+      "level_min": 82,
+      "level_max": 83,
+      "description": "The track along the mounds of the shafts, where the sinkers threw up the spoil, and the only road from the Mouth to the Mother Well. Each shaft is a brick-lined well a stride across, stopped with a cover of pale stone slab with a hand-hole through it, and sand blows over every cover and lies in ripples; the mounds are riddled with holes, and the shafts grow deeper toward the tower.",
+      "connects": [
+        {
+          "to": "boardkeeper-s-garden",
+          "minutes": 30
+        },
+        {
+          "to": "the-mother-well",
+          "minutes": 45
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "cover-snake",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 30
+        },
+        {
+          "monster": "shaft-gerbil",
+          "count_min": 2,
+          "count_max": 4,
+          "weight": 35
+        },
+        {
+          "monster": "channel-skimmer",
+          "count_min": 2,
+          "count_max": 3,
+          "weight": 35
+        }
+      ],
+      "encounters_per_hour": 3,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "the-garden-walls",
+      "name": "The Garden Walls",
+      "floor": 70,
+      "kind": "field",
+      "safe": false,
+      "hidden": false,
+      "level_min": 82,
+      "level_max": 83,
+      "description": "The line of date gardens down the channel, each a square of mud-brick wall the height of a man with palms standing out of it and a gate on the channel side, with clay path between the walls and gravel and grey thorn beyond them on both sides. The walls are thickest and pitted deepest by the Mouth; the palms are the only green on the floor and their shade the only shade.",
+      "connects": [
+        {
+          "to": "boardkeeper-s-garden",
+          "minutes": 25
+        },
+        {
+          "to": "the-channel",
+          "minutes": 35
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "wall-hornet",
+          "count_min": 2,
+          "count_max": 4,
+          "weight": 35
+        },
+        {
+          "monster": "palm-squirrel",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 30
+        },
+        {
+          "monster": "shaft-gerbil",
+          "count_min": 2,
+          "count_max": 3,
+          "weight": 20
+        },
+        {
+          "monster": "channel-keeper",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 15
+        }
+      ],
+      "encounters_per_hour": 3,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "the-channel",
+      "name": "The Channel",
+      "floor": 70,
+      "kind": "water",
+      "safe": false,
+      "hidden": false,
+      "level_min": 82,
+      "level_max": 83,
+      "description": "The one lined channel a stride wide that goes down the line of gardens from the Mouth, with a gate-board across it at every garden and a skin of green slime on the water while the water is in it and grey dust on the bed when it is not. Between the gates it runs warm by day, and at dusk the midges stand over it in columns.",
+      "connects": [
+        {
+          "to": "the-garden-walls",
+          "minutes": 35
+        },
+        {
+          "to": "gatewright-s-row",
+          "minutes": 30
+        },
+        {
+          "to": "the-orchard-wall",
+          "minutes": 50
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "channel-skimmer",
+          "count_min": 2,
+          "count_max": 4,
+          "weight": 35
+        },
+        {
+          "monster": "channel-keeper",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 25
+        },
+        {
+          "monster": "wall-hornet",
+          "count_min": 2,
+          "count_max": 3,
+          "weight": 20
+        },
+        {
+          "monster": "palm-squirrel",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 20
+        }
+      ],
+      "encounters_per_hour": 3,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "the-orchard-wall",
+      "name": "The Orchard Wall",
+      "floor": 70,
+      "kind": "field",
+      "safe": false,
+      "hidden": false,
+      "level_min": 82,
+      "level_max": 83,
+      "description": "The outer wall of the last garden, waist-high and coped with pale clay, with the palms of the garden close behind it so that the edge is trunks and open sky between. The Tail Pool lies still at the left of the wall under a scum of dust, and the wind makes a roar of the fronds.",
+      "connects": [
+        {
+          "to": "the-channel",
+          "minutes": 50
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "palm-squirrel",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 35
+        },
+        {
+          "monster": "wall-hornet",
+          "count_min": 2,
+          "count_max": 4,
+          "weight": 30
+        },
+        {
+          "monster": "channel-keeper",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 15
+        },
+        {
+          "monster": "channel-skimmer",
+          "count_min": 2,
+          "count_max": 3,
+          "weight": 20
+        }
+      ],
+      "encounters_per_hour": 3,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "the-mother-well",
+      "name": "The Mother Well",
+      "floor": 70,
+      "kind": "ruin",
+      "safe": false,
+      "hidden": false,
+      "level_min": 82,
+      "level_max": 83,
+      "description": "A sunk court sixty paces across with brick steps down all four sides, cold at noon, where the five streams from the tower come out under an arch and run together in the stone vessel in the middle. The roof sweats in a ring round the tower and the stone smells of wet slate; the tower's own door is a deep brick arch at the head of the steps.",
+      "connects": [
+        {
+          "to": "the-sinkers-line",
+          "minutes": 45
+        },
+        {
+          "to": "cooling-hall",
+          "minutes": 20
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "bowl-keeper",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 35
+        },
+        {
+          "monster": "cover-snake",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 25
+        },
+        {
+          "monster": "channel-skimmer",
+          "count_min": 2,
+          "count_max": 3,
+          "weight": 20
+        },
+        {
+          "monster": "shaft-gerbil",
+          "count_min": 2,
+          "count_max": 3,
+          "weight": 20
+        }
+      ],
+      "encounters_per_hour": 3,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "turn-room",
+      "name": "Turn Room",
+      "floor": 70,
+      "kind": "boss-room",
+      "safe": false,
+      "hidden": false,
+      "level_min": 83,
+      "level_max": 83,
+      "description": "The round room at the top of the Wind Tower where the master bowl stands in its jar, with the louvres of the tower's top storey on every side and the whole oasis lying below them. The stair beyond it goes on through the roof beside the five bores, wet to the last tread.",
+      "connects": [],
+      "encounters": [],
+      "encounters_per_hour": 0,
+      "inn_price": null
+    },
+    {
+      "card": "weapon",
+      "id": "shod-gate-pole",
+      "name": "Shod Gate-Pole",
+      "type": "staff",
+      "floor": 70,
+      "rarity": "common",
+      "power": 11,
+      "channel": "blunt",
+      "accuracy": 2,
+      "penetration": 60,
+      "durability": 346,
+      "encumbrance": 6,
+      "upgrade_cap": 5,
+      "buy_price": 195000,
+      "sell_price": 65000,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "boardkeeper-smith"
+        }
+      ],
+      "flavor": "A long pole of Windbreak Tamarisk with an iron shoe at the foot and a hook below the head, that lifts a gate-slab out of its groove by the hole in the slab's top, and swings when something comes along the channel toward the man who holds it."
+    },
+    {
+      "card": "weapon",
+      "id": "silt-hoe",
+      "name": "Silt Hoe",
+      "type": "maul",
+      "floor": 70,
+      "rarity": "common",
+      "power": 11,
+      "channel": "blunt",
+      "accuracy": 0,
+      "penetration": 150,
+      "durability": 366,
+      "encumbrance": 9,
+      "upgrade_cap": 5,
+      "buy_price": 201000,
+      "sell_price": 67000,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "boardkeeper-smith"
+        }
+      ],
+      "flavor": "The heavy mattock that rakes the channel out in the dry weeks, a head of iron from the forge of Selmburg on a haft of tamarisk, ground to a sliver over many seasons and not thrown away until it will cut no more silt."
+    },
+    {
+      "card": "weapon",
+      "id": "palm-pickers-knife",
+      "name": "Palm Picker's Knife",
+      "type": "curved-sword",
+      "floor": 70,
+      "rarity": "common",
+      "power": 11,
+      "channel": "slash",
+      "accuracy": 4,
+      "penetration": 130,
+      "durability": 350,
+      "encumbrance": 3,
+      "upgrade_cap": 5,
+      "buy_price": 207000,
+      "sell_price": 69000,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "boardkeeper-smith"
+        }
+      ],
+      "flavor": "A short curved blade ground thin on the inside edge, that cuts the stalk of a bunch of dates from the crown in one stroke and is carried in a sheath at the belt of every picker who climbs."
+    },
+    {
+      "card": "weapon",
+      "id": "frond-plait-sling",
+      "name": "Frond-Plait Sling",
+      "type": "sling",
+      "floor": 70,
+      "rarity": "common",
+      "power": 11,
+      "channel": "blunt",
+      "accuracy": 3,
+      "penetration": 70,
+      "durability": 352,
+      "encumbrance": 2,
+      "upgrade_cap": 5,
+      "buy_price": 214500,
+      "sell_price": 71500,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "boardkeeper-smith"
+        }
+      ],
+      "flavor": "A sling plaited of split frond and palm fibre, with a pouch that holds a date stone or a pebble of the plain, made for the stones the squirrels throw and sent back the same way."
+    },
+    {
+      "card": "weapon",
+      "id": "climbers-crown-axe",
+      "name": "Climber's Crown Axe",
+      "type": "hand-axe",
+      "floor": 70,
+      "rarity": "common",
+      "power": 11,
+      "channel": "slash",
+      "accuracy": 1,
+      "penetration": 120,
+      "durability": 364,
+      "encumbrance": 4,
+      "upgrade_cap": 5,
+      "buy_price": 221400,
+      "sell_price": 73800,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "boardkeeper-smith"
+        }
+      ],
+      "flavor": "The small axe that hangs from a climber's belt beside the rope, its head ground for the frond-butts of a crown and its haft cut from Windbreak Tamarisk, short enough to be swung in the fronds with one hand."
+    },
+    {
+      "card": "weapon",
+      "id": "board-notching-knife",
+      "name": "Board-Notching Knife",
+      "type": "knife",
+      "floor": 70,
+      "rarity": "common",
+      "power": 11,
+      "channel": "pierce",
+      "accuracy": 4,
+      "penetration": 170,
+      "durability": 350,
+      "encumbrance": 2,
+      "upgrade_cap": 5,
+      "buy_price": 229500,
+      "sell_price": 76500,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "boardkeeper-smith"
+        }
+      ],
+      "flavor": "A narrow blade with a hooked point, whetted on a flat of fired clay, of the kind the boy of the gate-house walks the wall with to shave a notch from every tamarisk board at the ring of the bowl."
+    },
+    {
+      "card": "weapon",
+      "id": "water-reeves-bronze-rod",
+      "name": "Water-Reeve's Bronze Rod",
+      "type": "mace",
+      "floor": 70,
+      "rarity": "rare",
+      "power": 12,
+      "channel": "blunt",
+      "accuracy": 2,
+      "penetration": 260,
+      "durability": 372,
+      "encumbrance": 6,
+      "upgrade_cap": 5,
+      "buy_price": null,
+      "sell_price": 432000,
+      "sources": [
+        {
+          "how": "boss-reward",
+          "from": "the-water-reeve"
+        }
+      ],
+      "flavor": "A rod of bronze green with the damp of the Turn Room, tapped once on the shoulder of every fighter who came through the door, with a ring of copper at the head where the master bowl's rim rang against it, that rings once, small and bright, when it strikes."
+    },
+    {
+      "card": "armor",
+      "id": "hide-faced-bast-sleeves",
+      "name": "Hide-Faced Bast Sleeves",
+      "floor": 70,
+      "rarity": "common",
+      "slot": "arms",
+      "class": "hide",
+      "protection": {
+        "slash": 5,
+        "pierce": 4,
+        "blunt": 5,
+        "fire": 1
+      },
+      "coverage": 780,
+      "encumbrance": 4,
+      "durability": 400,
+      "buy_price": 706500,
+      "sell_price": 235500,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "boardkeeper-armorer"
+        }
+      ],
+      "flavor": "Sleeves of palm bast quilted in rows and faced on the outer arm with gazelle hide tanned in pomegranate rind, pale and stiff, laced at the wrist with palm fibre and worn by the pickers against the spines of the crown."
+    },
+    {
+      "card": "armor",
+      "id": "rind-tanned-gaiters",
+      "name": "Rind-Tanned Gaiters",
+      "floor": 70,
+      "rarity": "common",
+      "slot": "legs",
+      "class": "hide",
+      "protection": {
+        "slash": 5,
+        "pierce": 5,
+        "blunt": 5,
+        "fire": 1
+      },
+      "coverage": 800,
+      "encumbrance": 5,
+      "durability": 396,
+      "buy_price": 759000,
+      "sell_price": 253000,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "boardkeeper-armorer"
+        }
+      ],
+      "flavor": "Gaiters of hare skin tanned in the rind of the Garden Pomegranate, small, pale and stiff, wrapped at the shin over a quilting of bast and strapped under the knee, that a gatewright wears wading the channel in the weeks it runs."
+    }
+  ]
+}

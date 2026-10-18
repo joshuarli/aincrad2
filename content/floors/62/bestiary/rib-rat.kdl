@@ -1,0 +1,80 @@
+// Imported from content cards.
+// Rib Rat. A rat of the lagoon's rope-walk, come down the stair of the Castellum among the boat ribs and living badly on its wet landings. It is alone and wet, and it eats what the landing pools hold, the shrimp and the film and its own dead.
+
+world {
+    monster "Rib Rat" {
+        level 73
+        col-min 226200
+        col-max 229800
+        drop "Rib Rat Pelt" chance=600 quantity=1
+    }
+}
+
+battle {
+    cue "rib-rat-head-low-at-the-pool-edge"
+
+    // The rat bites into a strap and drags back toward the water with it, until the buckle gives.
+    ability "rib-rat-strap-drag" tags="melee skill pointed natural" {
+        intent "damage" "single"
+        phases startup=12 resolve=2 recovery=26
+        cost stamina=12
+        selector "enemy"
+        effect "damage" scale=1500 accuracy=2 channel="pierce" {
+            on-hit {
+                effect "apply-status" "armor-cracked" ticks=112
+            }
+        }
+        telegraph at=0 cue="rib-rat-head-low-at-the-pool-edge" specificity=2
+        interrupt by="stagger"
+        cooldown 160
+    }
+
+    // A quick bite from the shallow of the pool at whatever stands at the edge of it.
+    ability "rib-rat-pool-bite" tags="melee skill pointed natural" {
+        intent "damage" "single"
+        phases startup=10 resolve=2 recovery=22
+        cost stamina=8
+        selector "enemy"
+        effect "damage" scale=1300 channel="pierce"
+        interrupt by="stagger"
+    }
+
+    equipment "rib-rat-teeth" slot="jaws" natural=#true {
+        weapon family="chisel-teeth" power=4 channel="pierce" penetration=100 hands=0
+        modifier stat="accuracy" kind="flat" amount=-49
+        grants "rib-rat-strap-drag"
+        grants "rib-rat-pool-bite"
+    }
+
+    equipment "rib-rat-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 2
+            protection "pierce" 2
+            protection "blunt" 2
+        }
+    }
+
+    // Alone in its pool it bites and drags at the straps of whoever stands at the edge, and the straps open under the drag. Its cousins above are a swarm that will not enter water; this one lives in it, so a fighter who steps into the pool to be rid of it finds it there.
+    species "rib-rat" body="tailed-quadruped" doctrine="skilled" bulk=130 tags="beast tailed-quadruped skirmisher" mirrors-monster="Rib Rat" {
+        attribute "might" 10
+        attribute "agility" 15
+        attribute "endurance" 9
+        attribute "perception" 13
+        attribute "experience" 20
+        attribute "will" 8
+        gauges "blood" "stamina" "shock" "poise"
+        natural "rib-rat-teeth"
+        natural "rib-rat-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "rib-rat-head-low-at-the-pool-edge" "the wet head held low at the edge of the pool"
+    term "ability" "rib-rat-strap-drag" "strap drag"
+    term "ability" "rib-rat-pool-bite" "pool bite"
+    term "equipment" "rib-rat-teeth" "teeth"
+    term "species" "rib-rat" "rib rat" plural="rib rats"
+}

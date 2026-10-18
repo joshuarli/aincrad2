@@ -1,0 +1,89 @@
+// Imported from content cards.
+// Channel Skimmer. A long-winged bat the colour of dry clay that roosts in the dark of the Gallery and comes out of the Mouth at dusk, drinking on the wing along the channel at the height of a wader's shin. A column of midges standing over a shoal is what it takes a body in the water for.
+
+world {
+    monster "Channel Skimmer" {
+        level 82
+        col-min 332000
+        col-max 340000
+        drop "Skimmer Wing-Skin" chance=600 quantity=1
+        drop "Skimmer Finger-Bone" chance=250 quantity=1
+    }
+}
+
+battle {
+    cue "channel-skimmer-click-like-a-nail-on-a-plate"
+    cue "channel-skimmer-water-dimpling-in-a-line"
+
+    // The bat comes down the line of the channel at the height of a wader's shin and cuts across the backs of the legs in passing.
+    ability "channel-skimmer-shin-pass" tags="melee heavy edged natural" {
+        intent "damage" "single"
+        phases startup=24 resolve=2 recovery=38
+        cost stamina=16
+        selector "enemy"
+        effect "damage" scale=2600 accuracy=3 channel="slash" {
+            on-hit {
+                effect "apply-status" "hamstrung" ticks=112
+            }
+        }
+        telegraph at=0 cue="channel-skimmer-click-like-a-nail-on-a-plate" specificity=2
+        telegraph at=12 cue="channel-skimmer-water-dimpling-in-a-line" specificity=3
+        interrupt by="stagger"
+        cooldown 320
+    }
+
+    // A second and a third pass follow the first along the same line, lighter, each cutting at the shin it has already marked.
+    ability "channel-skimmer-second-pass" tags="melee skill edged natural" {
+        intent "damage" "single"
+        phases startup=10 resolve=2 recovery=20
+        cost stamina=8
+        selector "enemy"
+        effect "damage" scale=1400 accuracy=2 channel="slash" {
+            on-hit {
+                effect "apply-status" "hamstrung" ticks=36
+            }
+        }
+        telegraph at=0 cue="channel-skimmer-click-like-a-nail-on-a-plate" specificity=2
+        interrupt by="stagger"
+        cooldown 110
+    }
+
+    equipment "channel-skimmer-fangs" slot="jaws" natural=#true {
+        weapon family="gallery-bat-fangs" power=4 channel="pierce" penetration=100 hands=0
+        modifier stat="accuracy" kind="flat" amount=-47
+        grants "channel-skimmer-shin-pass"
+        grants "channel-skimmer-second-pass"
+    }
+
+    equipment "channel-skimmer-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 1
+            protection "pierce" 1
+        }
+    }
+
+    // A click like a nail on a plate comes before each pass, and the water dimples in a line where the bat has drunk. The pass cuts at the shin and hamstrings, with a lighter second and third to follow, and then it wheels off and comes again when it is ready. The long wing comes away whole from a broken one.
+    species "channel-skimmer" body="bat" doctrine="harry" bulk=40 tags="bat skirmisher" mirrors-monster="Channel Skimmer" {
+        attribute "might" 6
+        attribute "agility" 20
+        attribute "endurance" 8
+        attribute "perception" 17
+        attribute "experience" 20
+        attribute "will" 8
+        gauges "blood" "stamina" "shock" "poise"
+        natural "channel-skimmer-fangs"
+        natural "channel-skimmer-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "channel-skimmer-click-like-a-nail-on-a-plate" "a click like a nail on a plate"
+    term "cue" "channel-skimmer-water-dimpling-in-a-line" "the water dimpling in a line where it has drunk"
+    term "ability" "channel-skimmer-shin-pass" "shin pass"
+    term "ability" "channel-skimmer-second-pass" "second pass"
+    term "equipment" "channel-skimmer-fangs" "fangs"
+    term "species" "channel-skimmer" "channel skimmer" plural="channel skimmers"
+}

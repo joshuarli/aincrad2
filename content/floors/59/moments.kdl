@@ -1,0 +1,172 @@
+pack "world"
+
+moment "The lip at the turn of the shadow" {
+    title "The lip at the turn of the shadow"
+    describe "The turf rolls over the last bank in a lip that overhangs the cliff, and a person lying on the slope with the head to the open side sees sky and cloud and nothing under them. The afternoon sun comes in low across the cloud, which lies level to the horizon, and the flank of the floor above leans away on the left like a wall."
+    location "The Soft Rim"
+    occasion "vista"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 14 18
+    days 0 65535
+    notice 450
+    weather "clear"
+}
+
+moment "Thirty feathers of steam" {
+    title "Thirty feathers of steam"
+    describe "Along the rim to either hand the warm water leaves the lip into the cold air, and each of the Threads sends up a column of steam that stands straight in the slanting light. There are thirty, and no two go over together."
+    location "The Soft Rim"
+    occasion "evening"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 16 19
+    days 28 65535
+    notice 400
+}
+
+moment "Mist in the hollows" {
+    title "Mist in the hollows"
+    describe "Before the sun is well up the hollows of the north heft are full to the brim with a still white mist, and the sheep that lie round their edges are heads and backs on a pale floor. The clover tears wet, and the mist burns off the hollows one by one."
+    location "The Cast Hollows"
+    occasion "walk"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 5 9
+    days 14 65535
+    notice 350
+    weather "fog"
+}
+
+moment "The bullock's shade" {
+    title "The bullock's shade"
+    describe "The children of Danac have come out to the Flat and sit in a row in the shade of the grey-muzzled bullock, who stands over them chewing with his eyes shut. Nothing else on the floor has ever been big enough to give them shade."
+    location "The Beef Flat"
+    occasion "walk"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 11 15
+    days 0 65535
+    notice 350
+}
+
+moment "The hill goes quiet" {
+    title "The hill goes quiet"
+    describe "On the long swell below the outcrop the tearing of a few thousand mouths stops at once, and the hush goes down the hill ahead of the hawk. Nobody on the slope who has a companion moves away from them."
+    location "The Shearers' Ridge"
+    occasion "walk"
+    flavour "resolve"
+    condition "inspired-resolve"
+    hours 9 17
+    days 42 65535
+    notice 450
+}
+
+moment "Four bells on the post" {
+    title "Four bells on the post"
+    describe "On the squared pillar of spring-stone at the fork where the Saddle road leaves the hill, four sheep bells hang at four heights, each on a thong of tawed leather, round and closed like a fist with a slit across the belly and a pea inside. A shepherd bound for the far hills touches the post and looks for a second."
+    location "Danac"
+    occasion "walk"
+    flavour "resolve"
+    condition "inspired-resolve"
+    hours 6 18
+    days 0 65535
+    notice 400
+    keepsake "Bell thong"
+}
+
+item "Bell thong" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+moment "The warden's hammer" {
+    title "The warden's hammer"
+    describe "The Pipe Warden goes down the main at dawn and taps every length with a hammer, and a clean pipe rings and a furred one thuds. The street wakes to the sound of it travelling away, length by length, toward the Fleece Weirs."
+    location "Danac"
+    occasion "walk"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 5 7
+    days 0 65535
+    notice 400
+}
+
+moment "The warren comes up" {
+    title "The warren comes up"
+    describe "At dusk the rabbits come up out of the warren in their thousands to the short grass the sheep have left, and a watcher sitting in the lee of a fold wall with a warm patch under her hears them grazing like a slow rain."
+    location "The Netters' Warren"
+    occasion "evening"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 17 20
+    days 14 65535
+    notice 400
+}
+
+moment "The head pool" {
+    title "The head pool"
+    describe "A hurdle of fleeces goes into the head pool of the Fleece Weirs and comes out three weirs down clean, and the grease rises behind it as a yellow scum that a boy skims with a paddle into an iron pan, all in the steam off the warm water."
+    location "Danac"
+    occasion "walk"
+    flavour "craft"
+    condition "inspired-craft"
+    hours 7 15
+    days 0 65535
+    notice 400
+}
+
+moment "A leaf in the heel of the hand" {
+    title "A leaf in the heel of the hand"
+    describe "On the clay lip of a warm run a small white daisy lies flat to the ground and open in every month, with the sheep cropped round it. A shearer who has nicked a ewe with the blade crushes a leaf in the heel of his hand and presses it on the cut, and the cut closes clean."
+    location "The Beef Flat"
+    occasion "forage"
+    flavour "craft"
+    condition "inspired-craft"
+    hours 7 17
+    days 56 65535
+    notice 500
+    keepsake "Daisy leaf"
+}
+
+item "Daisy leaf" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+moment "The pots go down" {
+    title "The pots go down"
+    describe "Along the hot run below the Springhead twelve chains run out one after another as the households of Danac let their sealed iron pots down into the cook-wells in the morning, and by dusk the same chains are wound up again and the stews are on the tables."
+    location "Danac"
+    occasion "walk"
+    flavour "appetite"
+    condition "inspired-appetite"
+    hours 7 9
+    days 0 65535
+    notice 400
+}
+
+moment "Clover on the tongue" {
+    title "Clover on the tongue"
+    describe "A red clover head pulled from its tuft on the rim and sucked at the base tastes of honey, and the hill children eat them by the fistful as they go. Boiled to a syrup in the hot run the same heads make the only sugar on the floor."
+    location "The Soft Rim"
+    occasion "forage"
+    flavour "appetite"
+    condition "inspired-appetite"
+    hours 8 12
+    days 0 65535
+    notice 400
+    keepsake "Dried clover head"
+}
+
+item "Dried clover head" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
