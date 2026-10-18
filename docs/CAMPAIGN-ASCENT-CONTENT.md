@@ -1,9 +1,35 @@
 # Ascent content: floors 11 to 100
 
-Status: **winding down** (2026-10-17; was ready to execute) (preflight 2026-10-16, base commit `2d6b25b2` plus the uncommitted docs of this change). The campaign writes
+Status: **paused 2026-10-17** (preflight 2026-10-16, base commit `2d6b25b2` plus the uncommitted docs of this change). The campaign writes
 the content of floors 11 to 100 from [CASTLE.md](CASTLE.md), by the process of [CONTENT.md §2](CONTENT.md#2-how-a-floor-is-made),
 and ends by delivering the prompts that ask for their icons and for a full album soundtrack of the whole game. The simulation does not read it: floors stay out of `pack.kdl`
 (`floors 1 … 10`).
+
+## Handoff (paused 2026-10-17)
+
+**Resume.** Prompt: "Resume the ascent content campaign from the handoff in docs/CAMPAIGN-ASCENT-CONTENT.md." First command: `cargo build --release -p a2-cards -p a2-cardinal && export A2_BIN=$PWD/target/release && scripts/floor-check.sh 41`. Lane briefs and the merge and import helpers are in `scripts/ascent/` (`merge.sh`, `import-through.sh`, `step-import.sh`, `floor-lane.md`, `rev-lane.md`).
+
+**State.** Branch `ascent-content`, nothing pushed; `main` has the work only up to `78e3eb63`. Merged this session: reviews REV-31 to 40, the shared pieces of strata 31 to 100, and every floor lane 41 to 70 as it stood, finished or not. All lane branches are merged and deleted.
+- Floors 11 to 41 are built and reviewed; `scripts/floor-check.sh 41` exits 0. The tree builds through floor 51; `floor-check.sh N` for N from 42 fails only on `codex-gaps` (about 550 unsaid at 51), which counts the unfinished floors below.
+- Floors 43, 48, 49, 59 and 68 were reported or left nearly whole by their lanes, but none has been checked on the merged tree; 48, 66 and 69 stopped on a rate limit, so their reports are missing.
+- Hand files, cards and import only (no words, larder, waters, game, dungeon, codex, moments, quests): 42, 44, 45, 46, 47, 50, 51, 53, 54, 55, 57, 58, 61, 62, 63, 64, 70.
+- Not imported: 52 (bestiary draft only, no country or places cards), 56 and 65 (cards written), 60 (bestiary and hand files), 67 (cards written; the card check refuses nine creatures, it asks for ten).
+- Known red: building with every floor fails at floor 53 (`Court of the Stamps` does not exist until floor 52 has country and places cards). Importing every pack fails on pack 52 and pack 67 for the same reasons. A reading loads every floor directory, so import floors in order with the later directories moved aside (`scripts/ascent/step-import.sh N`). Stair `from` spellings of 53, 57, 58 to 60 and 66 follow the floor below's cards and were checked only where that floor has a `world.kdl`.
+- Re-importing a finished floor rewrote hand edits (floor 48's room names, floor 42's `drawn` status); revert other floors' files after any import.
+
+**Open lanes.** None. Floor work lives on `ascent-content` only. To continue a floor, create `.work/wt/fl-N` from a new branch off `ascent-content` and use `scripts/ascent/floor-lane.md`. The generator scripts the lanes used lived in their worktrees and were deleted; the committed card JSON is the source.
+
+**Cleanup.** 175 worktrees and 175 merged `lane/*` branches removed; `.work/` is empty (was 30 GB). Nothing is retained. The prebuilt tools in `.work/bin-new` are gone; rebuild with the Resume command.
+
+**Not started.** In order: finish FLB for 42 and 44 to 47, 50 to 58, 60 to 67, 69, 70 (importing 52, 56, 60, 65 and 67 first); REV for 41 to 70; floors 71 to 100 (shared pieces are merged); hardening HRD-1 and HRD-2; OST-2 to 4; ICN-1 and ICN-2; FIN-1 (code review, `make test`, `make determinism`; report before running); the importer-limits code lane (creature reach, a bow at far, pull, withdraw, status-reading doctrines); widening `FamilyId` to `u16` if the 256 families run out (217 used).
+Owner decisions owed:
+- Floors 61 to 70: the card check demands ten creatures and 34 moves, the books give nine (62, 67, 68, 70 each added a tenth). Relax the check or keep adding creatures.
+- Whether `waning`, `drawn` and `taunted` may be put on a target or user by a card; floors 42, 45 and 55 worked around the refusal.
+- Ratify the boss-trade convention (a flight is a road for goods only once its floor boss is down) and the Crown lane's seven decisions.
+- Hollin (floor 39) as the oldest oak but not the first cut; the wedge-eagle child line in book 42; the grocer template stock; the 31 to 40 stratum page still lists Kennel Hound and Herd Wolf as wolf-pack where they are harry.
+- Something other than this session pushed `origin/ascent-content` several times on 2026-10-17; `origin/main` is still `2d6b25b2`. Find out what, then merge `ascent-content` into `main`.
+
+**Verified.** `scripts/floor-check.sh 41` exit 0; `make quick` last passed (MAKE_EXIT 0) before floors 41 to 70 merged and has not been re-run. `git worktree list` shows only the main checkout, no unmerged branches, no processes of the campaign, no scheduled wakeups. `.work/` is ignored by `.gitignore` (`/.work/`) and also listed in `.git/info/exclude`. Not run: `codex-campaign-closeout.py begin` (it demands the ignore rule come from `.git/info/exclude`, but the tracked `.gitignore` matches first) and the clean-environment resume rehearsal; the Resume command needs a cargo build first and was not run.
 
 Deliverables:
 
@@ -211,6 +237,8 @@ town.kdl dwellings.kdl lodgings.kdl workshop.kdl making.kdl shelf.kdl waters.kdl
 ## Campaign log
 
 (one line per phase end)
+
+- 2026-10-17: wound down; floors 41 to 70 merged as the lanes left them (five whole, the rest hand files and cards), worktrees and `.work/` cleared, helpers kept in `scripts/ascent/`.
 
 ## For the owner afterwards
 
