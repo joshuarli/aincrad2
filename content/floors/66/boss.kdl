@@ -114,7 +114,7 @@ battle {
         cooldown 300
     }
 
-    // A plain thrust of the halberd's point at the nearest fighter, between the heavier strokes.
+    // The castellan lunges with the halberd's spike held level at the nearest fighter's chest, the quick stroke he uses while the axe-blade is being raised.
     ability "the-castellan-halberd-thrust" tags="melee skill pointed natural halberd" {
         intent "damage" "single"
         phases startup=14 resolve=2 recovery=26

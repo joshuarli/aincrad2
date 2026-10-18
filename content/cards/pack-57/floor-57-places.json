@@ -481,7 +481,7 @@
       "floor": 57,
       "rarity": "common",
       "kind": "net",
-      "describe": "A net twisted of hay-rope and weighted at the edge with pebbles from the Runs. It wraps the legs of whatever it is thrown on and holds them for a good while.",
+      "describe": "Hay-rope twisted by hand into a loose mesh and knotted round pebbles from the Runs, cast by a shepherd to settle on a running animal. The coarse strands catch in the fetlocks and keep their hold for a good while.",
       "puts": "netted",
       "lasts_ticks": 220,
       "price": 44200,
