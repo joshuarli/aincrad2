@@ -1,0 +1,152 @@
+pack "world"
+
+trap "fig-slick-lip" {
+    location "The Walk"
+    kind "pit"
+    difficulty 450
+    describe "The outer lip of the Walk where the noon figs have burst and been trodden into the flag, a band of red-brown stain that shines when the drip is on it and takes a boot sideways toward the air. The inner half of the flag, under the merlons, is dry and rings."
+}
+
+trap "hollow-brim" {
+    location "Rider's Reach"
+    kind "pit"
+    difficulty 500
+    describe "One of the two rows of hollows a handspan deep that a canter has worn into the flag, brimmed to the level with trodden fig so that it looks like the rest of the stone, and takes a heel to the ankle and turns the foot under the weight."
+}
+
+trap "stand-rack-collapse" {
+    location "Armoury Court"
+    kind "snare"
+    difficulty 500
+    describe "A shelf of helms in a bay of the Armoury that has been propped on a rusted nail and a folded rag, so that a hand laid on the end helm brings the whole row down in a rattle and a loop of mail on a pole swings across the legs."
+}
+
+trap "chase-head-lip" {
+    location "Hall Court"
+    kind "pit"
+    difficulty 550
+    describe "The stone lip of the Chase Head at the foot of the Keep, wet with the overflow of the ninth tank and furred green, so that a boot set on it slides toward the hole in the pavement that the water goes down."
+}
+
+trap "dust-of-the-mats" {
+    location "Marshal's Hall"
+    kind "gas"
+    difficulty 600
+    describe "The mats of banner-cloth on the bare flag of the Hall, too far gone to unpick, that give up a cloud of fine grey dust and moth-cast when they are trodden, and fill the eyes and throat of whoever walks the lower tables at the gallery's end."
+}
+
+trap "cell-door-latch" {
+    location "Mural Stair"
+    kind "snare"
+    difficulty 650
+    describe "A latch of black iron on a cell door off the passage, rigged to a cord of banner thread along the floor, that drops the door's bar across the passage behind whoever steps over the cord and leaves them in a cell with whole flags and no other door."
+}
+
+trap "pike-rack-fall" {
+    location "Muster Floor"
+    kind "dart"
+    difficulty 700
+    describe "A rack of the Muster Floor whose pikes have been leaned against their pegs on the wrong side, so that a shoulder against the rack tips three of them out of their socket-holes together and sends the heads across the floor at the height of a man's thigh."
+}
+
+trap "red-flight-tread" {
+    location "Colour Stair"
+    kind "pit"
+    difficulty 750
+    describe "The top tread of a clean flight on the Colour Stair, which is cut short of the landing by a handspan and covered with a skin of dry moss, so that a foot set on it finds the gap and the climber is thrown down the whole flight onto the turn below."
+}
+
+hidden-room "siphon-room" {
+    location "Hall Court"
+    difficulty 1250
+    describe "A low vault under the lowest tank of the Conduit Court, reached by a stair behind a lead lid in the pavement, where the pipes of the nine siphons meet in a manifold and every gulp of the court comes through as a rattle in the lead. The air is cool and tastes of metal."
+    rest
+}
+
+hidden-room "under-walk" {
+    location "The Walk"
+    difficulty 1300
+    describe "A gallery in the thickness of the wall under the Walk, with slits on the courts and a door into every tower, which runs the circuit of the ring save for two falls of stone a hundred paces short of the Cross Tower on either side. The banner-cloth cracks overhead, and in the gallery it is only a tick."
+    quiet
+}
+
+chance-at "The Walk" {
+    happens "wounded-stranger" odds=40
+    happens "cache" odds=25
+}
+
+chance-at "Rider's Reach" {
+    happens "collapsed-passage" odds=30
+    happens "wounded-stranger" odds=25
+}
+
+chance-at "Armoury Court" {
+    happens "cache" odds=40
+    happens "met-in-the-dark" odds=30
+}
+
+chance-at "Hall Court" {
+    happens "spring" odds=40
+    happens "wounded-stranger" odds=25
+}
+
+chance-at "Marshal's Hall" {
+    happens "met-in-the-dark" odds=40
+    happens "cache" odds=30
+}
+
+chance-at "Mural Stair" {
+    happens "met-in-the-dark" odds=50
+    happens "collapsed-passage" odds=30
+}
+
+chance-at "Muster Floor" {
+    happens "met-in-the-dark" odds=60
+    happens "spring" odds=30
+}
+
+chance-at "Colour Stair" {
+    happens "met-in-the-dark" odds=60
+    happens "collapsed-passage" odds=30
+    happens "wounded-stranger" odds=20
+}
+
+chest "armoury-court-nape-pin-cache" {
+    location "Armoury Court"
+    describe "A leather roll tied with banner thread and pushed under the lowest shelf of a bay where the helms stand in rows, with a pin of black iron laid on top of it by a picker who meant it to be found by the next hand that felt for one."
+    searching-min 820
+    book "Pin and Plate"
+    col 29200
+}
+
+chest "hall-court-kitchen-way-box" {
+    location "Hall Court"
+    describe "A box of black oak behind a water-butt in the lane behind the Marshal's Hall that the servants used, closed with a hasp of brass and so wet at the foot that the oak has gone soft and green, left where nobody had a keeper set on it."
+    searching-min 700
+    book "Rag and Ring"
+    col 15300
+}
+
+chest "mural-stair-cell-box" {
+    location "Mural Stair"
+    describe "In the corner of one of the cells off the long passage, behind a slab of fallen plaster, a small iron box whose lid is held by a latch on a cord of banner thread, a box that has been shut a long time by someone who did not want it found on the way to the tower."
+    searching-min 900
+    key "Cell Door Latch"
+    col 43000
+}
+
+chest "muster-floor-pike-rack-box" {
+    location "Muster Floor"
+    describe "Wedged in the socket-hole of a pike rack where a head should stand, a box of black oak pegged into the stone so that it looks like a haft, with a cap of rag over its lid against the drip from the vault."
+    searching-min 1000
+    key "Pike Rack Peg"
+    col 55100
+}
+
+chest "colour-stair-red-flight-box" {
+    location "Colour Stair"
+    describe "Bound with a loop of cord to the rail of a flight smeared red with fig, on the underside where only a climber going down could see it, a box of cedar with its lid held by a pin, set where the scream from the roof of the stair comes loudest."
+    searching-min 1100
+    key "Red Flight Rung"
+    col 67100
+}
