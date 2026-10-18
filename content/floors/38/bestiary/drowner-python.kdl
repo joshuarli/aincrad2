@@ -79,7 +79,7 @@ battle {
         }
     }
 
-    // A log with no moss on it, lying across a lane that was clear yesterday, is the python: everything still in the water wears a skin of green, and the python is rubbed bare by moving. A fighter on a plank or a hull is no ground for it, and one it takes under cannot act while the hold lasts and is drained by it.
+    // A log with no moss on it, lying across a lane that was clear yesterday, is the python: everything still in the water wears a skin of green, and the python is rubbed bare by moving. A fighter on a plank or a hull is no ground for it, and one it takes under is drained, slowed and open to every blow for as long as the hold lasts.
     species "drowner-python" body="serpent" doctrine="lurk" bulk=1900 tags="serpent ambusher" mirrors-monster="Drowner Python" {
         attribute "might" 18
         attribute "agility" 10

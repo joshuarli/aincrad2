@@ -94,7 +94,7 @@ Long Hoist first. Each household proves its new rope before it lets a load on it
 in one basket, or in as few as the rope will lift, the walkers last, and only then does the first load of the year go
 over. For a week the ravine hums higher, and the neighbours say whether they know each other's new notes. At dusk the
 old ropes, cut in arm's lengths by the children with rope knives, are carried to the Cobbles' lip and thrown over by
-hand, the youngest first and the eldest last. Supper that night is the first cheese pressed from the year's kids,
+hand, the youngest first and the eldest last. Supper that night is the first cheese pressed after the year's kids are dropped,
 eaten at the household's own table on the side of the gap it has crossed to.
 
 **Which it is.** Plain. A floor whose danger is height and whose work is rope, where nothing hunts out of its place.
@@ -491,8 +491,12 @@ Hoist, and nobody in Jaileum tells of a pillar that was climbed before there wer
   the Salt Goat's tongue is the cue of a butt at the shin of whoever is nearest and does not seek the pack; no
   flank can be denied, so the Pillar Goat's cliff is a hide that turns the cut and the thrust and has nothing
   against a blow that comes down. A creature cannot carry a weapon away or pull a man across a gap, so the Rope
-  Crow's snatch leaves a fighter shaken and not disarmed, the Gap Weaver's thread nets him, and the Stone Dropper's stone finds the fighter she has picked, running or standing, since nothing in a card can aim ahead of a step; a shove is a push
-  of one band with a stun, and no fall to a ledge below is made. Breaking the part a weapon rides removes every move
+  Crow's snatch leaves a fighter shaken and not disarmed, the Gap Weaver's thread nets him, and the Stone Dropper's
+  stone finds the fighter she has picked, running or standing, since nothing in a card can aim ahead of a step; a
+  shove is a push of one band with a stun, and no fall to a ledge below is made. Nothing in the engine puts a
+  fighter out of a creature's reach, so the Edge Eagle's strike, the Ravine Bat's bite and the Ledge Ram's run land
+  on whoever the doctrine picks, and a step back from the edge or a pace to the side of the run is no defence the
+  content keeps. Crack Nut is gathered at the Door Ledge, where the pine and the fig are. Breaking the part a weapon rides removes every move
   of a creature, so breaking the horns of Ghorran or the talons of the Stone Dropper takes the fight from them,
   and a part that carries no weapon (the pinion's wing, the hoof's foreleg) takes none. A boss needs one phase of
   reinforcements: two Rope Crows come down for the marrow in the Stone Dropper's Bones, and two Ledge Rams cross

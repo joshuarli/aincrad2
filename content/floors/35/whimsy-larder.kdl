@@ -322,8 +322,8 @@ creature-taste "Lookout Ape" {
 
 creature-taste "Elder Ape" {
     loves "Shoulder Bilberry" does="leaves-fight"
-    hates "Vinegar" does="enraged"
-    note "An old male on his boulder will leave a fight for a heap of berries set at the edge of his ring, as the troop sets cones. Vinegar on the stone makes him wild."
+    hates "Black Pepper" does="enraged"
+    note "An old male on his boulder will leave a fight for a heap of berries set at the edge of his ring, as the troop sets cones. Pepper blown across the stone makes him wild."
 }
 
 creature-taste "Glade Wolf" {
@@ -345,15 +345,15 @@ creature-taste "Glade Weaver" {
 }
 
 creature-taste "Crier" {
-    loves "Glade Bitterling" does="stops-to-eat"
+    loves "Venison" does="stops-to-eat"
     hates "Black Pepper" does="driven-off"
-    note "The bird at the foot of the cedar will go to a bitterling laid on the moss and eat it where it lies. Pepper on the moss makes it shake its bare neck and walk off."
+    note "The bird at the foot of the cedar will go to a joint of roe laid on the moss, as to what the wolves leave of a kill, and tear at it where it lies. Pepper on the moss makes it shake its bare neck and walk off."
 }
 
 creature-taste "Tie Worm" {
-    loves "Cone Grub Bait" does="stops-to-eat"
+    loves "Sugar" does="stops-to-eat"
     hates "Salt" does="driven-off"
-    note "A worm hanging under a blaze will turn from the reaching hand to a grub held out on a stick. Salt thrown on the cut makes it draw up its thread and drop."
+    note "A worm hanging under a blaze will turn from the reaching hand to a pinch of sugar rubbed on the lip of the cut, as to the sap that wells there. Salt thrown on the cut makes it draw up its thread and drop."
 }
 
 gift-rule "Shoulder Bilberry" {

@@ -72,7 +72,7 @@ moment "Moss that gives back nothing" {
 
 moment "Beard on the boughs" {
     title "Beard on the boughs"
-    describe "Grey-green tresses of beard hang from every bough of the stand to the length of an arm, and in the fog they hang quite still with a bead of water at the tip of each, so that the whole stand stands in a hush that nothing in it breaks."
+    describe "Grey-green tresses of beard hang from every bough of the stand, each as long as an arm, and in the fog they hang quite still with a bead of water at the tip of each, so that the whole stand stands in a hush that nothing in it breaks."
     location "Cone Stand"
     occasion "walk"
     flavour "stillness"
@@ -185,7 +185,7 @@ moment "The ring counted at midnight" {
 
 moment "Pigeons at the cones" {
     title "Pigeons at the cones"
-    describe "When the cones open all at once with a sound like a field of dry sticks, the seed pigeons come down through the crowns in dozens and walk about the moss picking at the fallen seed, grey and fat and quite unafraid of the party passing among them."
+    describe "As the cones gape in the sun with a crackle like brush in a fire, the seed pigeons come down through the crowns in dozens and walk about the moss picking at the fallen seed, grey and fat and quite unafraid of the party passing among them."
     location "Cone Stand"
     occasion "walk"
     flavour "delight"
@@ -266,7 +266,7 @@ item "Steamed cedar chip" {
 
 moment "A carver reads a log" {
     title "A carver reads a log"
-    describe "A carver lays his flat hand on a length of windfall at the spring's run and knocks it once with a knuckle, and listens, and knocks again further along; the log rings sound for three knocks and dull at the fourth, and he marks the fourth with a thumbnail."
+    describe "A carver lays his flat hand on a length of windfall at the spring's run and knocks it with a knuckle, and listens, and knocks again further along; the log rings sound for three knocks and dull at the fourth, and he marks the fourth with a thumbnail and turns the log over to look for seedlings."
     location "Mishe"
     occasion "walk"
     flavour "craft"
@@ -322,7 +322,7 @@ moment "Roast from the stone" {
 
 moment "Pigeon in its wrap" {
     title "Pigeon in its wrap"
-    describe "A bird baked in a wrap of slope-bamboo leaf is cut open on the long roof's hearth, and the steam that comes out of it smells of green and smoke and fat; afterwards the leaf is passed round the benches to be chewed."
+    describe "A bird baked in slope-bamboo leaf is cut open on the long roof's hearth, and the steam that comes out of it smells of green and smoke and fat; afterwards the leaf is passed round the benches to be chewed."
     location "Midway"
     occasion "evening"
     flavour "appetite"
@@ -334,7 +334,7 @@ moment "Pigeon in its wrap" {
 
 moment "Bilberries on the shoulders" {
     title "Bilberries on the shoulders"
-    describe "On the granite shoulders at the foot of the rim the bilberries hang blue-black on shrubs all of one height, sweet and cool, and a hand picks without looking and the mouth is stained by the next glade."
+    describe "On the granite shoulders at the foot of the rim the bilberries hang blue-black on shrubs all of one height, sweet and cool, and a guide turns each berry to the light for its bloom before it goes in the mouth; the stain lasts to the next glade."
     location "Roe Rims"
     occasion "forage"
     flavour "appetite"

@@ -182,7 +182,7 @@ vista "The Answer from the Cloud" {
 errand "knots-for-the-count-cord" {
     title "Knots for the Count Cord"
     giver "Skyless"
-    summary "A household hangs a knot on a cord by its door for each child the porter has taken up to the ridge, and bark cord does not keep in the wet: the knots go dark and soft inside a year and the count is lost. The street pays the porter a cup of beans from every door, and what he buys with it is spider silk, to lay the cords again, and the thread of the dew spider to whip the ends."
+    summary "Every door in Skyless has a cord with a knot on it for each child that has seen the sky, and the porter who takes them up keeps the count. The street pays him a cup of beans from every house, and what he asks for is silk of the cushion spider to plait new cords for the doors that have none, and the thread of the dew spider to whip the ends."
     needs "Cushion Spider Silk" 8
     needs "Dew Spider Thread" 4
     reward-key "Ridge Count Knot"
@@ -192,17 +192,17 @@ errand "knots-for-the-count-cord" {
 errand "canes-for-the-pegs" {
     title "Canes for the Pegs"
     giver "Nextbridge"
-    summary "The board by the door of the middle hut has a peg for every porter waiting to cross, and the pegs wear through in a season, since a cane hung and taken down at every crossing is a knock on a peg. The keeper of the board pays for the knuckle bones of the Pack Walker, which are hard as horn and take a peg-point, and for the fangs of the roosting bats, which he grinds down for the small ones."
+    summary "Nextbridge keeps a peg for every porter waiting to cross, and the pegs wear down with the canes hung on them and taken off at every crossing. The keeper of the board pays for the knuckle bones of the Pack Walker, which are hard as horn and take a peg-point, and for the fangs of the roosting bats, which he grinds down for the small ones."
     needs "Walker Knuckle" 3
     needs "Roost Bat Fang" 2
     reward-book "The Hollow Cane Rod"
     reward-col 9600
 }
 
-errand "hides-for-the-tanning-pit" {
-    title "Hides for the Tanning Pit"
+errand "hides-for-the-bark-tan" {
+    title "Hides for the Bark Tan"
     giver "Skyless"
-    summary "Leather on the floor is the hide of the cats and the brocket, and the pit behind the Roast House is the only place that tans it in redpeel bark. The tanner pays for the pelts of the Mossback Cat, which come off in one piece with the moss still in them, and for those of the Ridge Cat, which are the only white hide on the floor, and he pays in the resin the bark gives up in the pit."
+    summary "Leather on the floor is the hide of the cats and the brocket, tanned in redpeel bark, and the tanner of Skyless has no cat pelts to put down. He asks for the pelts of the Mossback Cat, which come off in one piece with the moss still in them, and of the Ridge Cat, the only pale hide on the floor, and he pays in the resin the bark gives up."
     needs "Mossback Pelt" 4
     needs "Ridge Cat Pelt" 2
     reward-ingredient "Redpeel Resin"
