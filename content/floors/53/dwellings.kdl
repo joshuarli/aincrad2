@@ -33,8 +33,9 @@ dwelling "The Press Shed House" {
     feature "kitchen"
     feature "curing-rack"
     feature "bench"
+    feature "garden"
     furnish-slots 6
-    describe "A fitted-cobble house beside the press sheds where the dung is mixed with lake water and trodden into frames of midden beech, with a kitchen on cake coals, a rack under the eaves where the year's fish are dried, and a bench along the windward wall behind the stacked cakes."
+    describe "A fitted-cobble house beside the press sheds where the dung is mixed with lake water and trodden into frames of midden beech, with a kitchen on cake coals, a rack under the eaves where the year's fish are dried, a bench along the windward wall behind the stacked cakes and a bed of press-shed spoil walled in cobble between the door and the bank."
     drawback "The frames are carried to the drying racks past the door at the first light of every day in the pressing season, and the house wakes to the tread."
 }
 
@@ -73,7 +74,8 @@ dwelling "The Apron House" {
     feature "kitchen"
     feature "bench"
     feature "cellar"
+    feature "garden"
     furnish-slots 6
-    describe "The house of a cutter's household at the head of the stone apron, with a kitchen on cake coals, a cellar cut into the foot of the moraine under turf like the packing pits, and a bench by the door where the tongs are whetted before they go back on the long rack."
+    describe "The house of a cutter's household at the head of the stone apron, with a kitchen on cake coals, a cellar cut into the foot of the moraine under turf like the packing pits, a bench by the door where the tongs are whetted before they go back on the long rack, and a bed of sawdust-sweetened gravel walled in cobble behind the sheds."
     drawback "The kitchen fire is banked at dusk when the sledges are counted and the house is woken before light by the bells of the first one out."
 }

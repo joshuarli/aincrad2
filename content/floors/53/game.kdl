@@ -1,0 +1,32 @@
+pack "world"
+
+game "Moraine Hare" {
+    location "The Middens"
+    meat "Field Hare"
+    stock 12
+    regrow 3
+    wariness 150
+    hide 1
+}
+
+game "Flour Partridge" {
+    location "Store Ramp"
+    meat "Game Bird"
+    stock 9
+    regrow 2
+    wariness 230
+    season "autumn"
+    season "winter"
+}
+
+game "Scrub Roe" {
+    location "The Flour Flats"
+    meat "Venison"
+    stock 6
+    regrow 1
+    wariness 360
+    hide 2
+    bone 1
+    from-hour 5
+    to-hour 8
+}

@@ -44,7 +44,9 @@
         }
       ],
       "encounters_per_hour": 2,
-      "chests": [],
+      "chests": [
+        "ice-pits-lid-plank-box"
+      ],
       "holds": "The way on is the way the feathers of frost lean toward."
     },
     {
@@ -90,7 +92,9 @@
         }
       ],
       "encounters_per_hour": 2,
-      "chests": [],
+      "chests": [
+        "straw-lofts-tally-box"
+      ],
       "holds": "The way on is the polished lane through the straw."
     },
     {

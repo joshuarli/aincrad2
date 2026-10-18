@@ -1,0 +1,282 @@
+pack "world"
+
+item "Flour Smelt" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 4350
+    sell-price 4350
+}
+
+fish "Flour Smelt" {
+}
+
+item "Berg Char" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 4600
+    sell-price 4600
+}
+
+fish "Berg Char" {
+}
+
+item "Hole Perch" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 4450
+    sell-price 4450
+}
+
+fish "Hole Perch" {
+    raw-risk "food-poisoned" chance=500
+}
+
+item "Channel Trout" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 4850
+    sell-price 4850
+}
+
+fish "Channel Trout" {
+    raw-risk "food-poisoned" chance=500
+}
+
+item "Crest Trout" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 19000
+    sell-price 19000
+}
+
+fish "Crest Trout" {
+}
+
+item "Gale Perch" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 4700
+    sell-price 4700
+}
+
+fish "Gale Perch" {
+    raw-risk "food-poisoned" chance=500
+}
+
+item "Underglass" {
+    rarity "epic"
+    kind "ingredient"
+    buy-price 533000
+    sell-price 533000
+}
+
+fish "Underglass" {
+    named #true
+    strength 950
+    lore "Said by every apprentice to lie on the bottom of the Black Pane, a char as long as a sledge runner and grey as the pond, so that a block with a shadow in it was cut when the fish passed under."
+}
+
+item "Milkmouth" {
+    rarity "epic"
+    kind "ingredient"
+    buy-price 533000
+    sell-price 533000
+}
+
+fish "Milkmouth" {
+    named #true
+    strength 950
+    lore "Said at Tong Landing to be a trout so old that its mouth has gone white from the flour, and to run up the seep through the Crest when the melt has raised the lake."
+}
+
+water "The Bored Line" {
+    location "Iceharvest"
+    describe "The snout lake, fished through the holes the Gauger bores across it in the cold months, deep and milky and without a name. The smelt shoal at the stream mouths in the clouded water and are lifted out by the handful, and the char lie under the bergs at the ice-foot and take what the smelt do not."
+    stock-per-day 110
+    catch "Flour Smelt" weight=540 min-proficiency=0
+    catch "Berg Char" weight=460 min-proficiency=350
+}
+
+water "Cutters' Lake" {
+    location "The Flour Flats"
+    describe "The shallow clear lake an hour down the flats over pale sand, where the apprentices cut their first blocks. The perch gather under every hole, drawn by the light, and the trout lie where the cut channel gives the water a current."
+    stock-per-day 90
+    named-fish "Underglass"
+    catch "Hole Perch" weight=560 min-proficiency=0
+    catch "Channel Trout" weight=439 min-proficiency=450
+    catch "Underglass" weight=1 min-proficiency=950 from-hour=9 to-hour=15 weather="clear" bait="Weed Larva Bait"
+}
+
+water "Crest Lake" {
+    location "The Moraine Crest"
+    describe "The deep turquoise lake behind the Crest, with no outlet but the water that goes through the cobble, holding the floor's big fish. The trout come into the shallows at the foot of the Crest when the melt has raised the lake, and the perch hold on the windward shelf where the wind stirs the bottom and drives food along it."
+    stock-per-day 70
+    named-fish "Milkmouth"
+    catch "Crest Trout" weight=520 min-proficiency=0
+    catch "Gale Perch" weight=479 min-proficiency=480
+    catch "Milkmouth" weight=1 min-proficiency=950 from-hour=5 to-hour=9 weather="rain" bait="Smelt Gut Bait"
+}
+
+battle {
+
+    cue "underglass-mouths-the-larva-under-the-clear-ice"
+    status "work-underglass-line-fouled" tags="work-mishap" { duration 180; lasting }
+    ability "work-underglass-phase-1" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="underglass-mouths-the-larva-under-the-clear-ice" specificity=1
+        telegraph at=12 cue="underglass-mouths-the-larva-under-the-clear-ice" specificity=2
+        telegraph at=24 cue="underglass-mouths-the-larva-under-the-clear-ice" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-give-line-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-underglass-line-fouled"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+    cue "underglass-lies-along-the-pale-sand"
+    status "work-underglass-line-snagged" tags="work-mishap" { duration 180; lasting }
+    ability "work-underglass-phase-2" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="underglass-lies-along-the-pale-sand" specificity=1
+        telegraph at=12 cue="underglass-lies-along-the-pale-sand" specificity=2
+        telegraph at=24 cue="underglass-lies-along-the-pale-sand" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-turn-the-fish-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-underglass-line-snagged"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+    cue "underglass-turns-in-the-hole-of-light"
+    status "work-underglass-hook-slipped" tags="work-mishap" { duration 180; lasting }
+    ability "work-underglass-phase-3" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="underglass-turns-in-the-hole-of-light" specificity=1
+        telegraph at=12 cue="underglass-turns-in-the-hole-of-light" specificity=2
+        telegraph at=24 cue="underglass-turns-in-the-hole-of-light" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-strike-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-underglass-hook-slipped"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+    species "work-underglass" body="humanoid" doctrine="idle" tags="work-challenge" {
+        attribute "agility" 10
+        attribute "endurance" 10
+        attribute "will" 10
+        attribute "perception" 10
+        gauges "work-quality" "heat" "moisture" "patience" "morale"
+        ability "work-underglass-phase-1"
+        ability "work-underglass-phase-2"
+        ability "work-underglass-phase-3"
+    }
+    work-bout "work-underglass" kind="line" title="Underglass" worker="work-worker" challenge="work-underglass" quality="work-quality" finish-ticks=150 read-attribute="perception" read-base=8 read-skill=20 trained-at=500 fish="Underglass" {
+        grades 30 50 70 90
+        phase "the char mouthing the larva under the clear ice" ability="work-underglass-phase-1" response="work-give-line" cue="underglass-mouths-the-larva-under-the-clear-ice" mishap="work-underglass-line-fouled"
+        phase "the char lying along the pale sand" ability="work-underglass-phase-2" response="work-turn-the-fish" cue="underglass-lies-along-the-pale-sand" mishap="work-underglass-line-snagged"
+        phase "the char turning in the hole of light" ability="work-underglass-phase-3" response="work-strike" cue="underglass-turns-in-the-hole-of-light" mishap="work-underglass-hook-slipped"
+    }
+
+    cue "milkmouth-noses-the-gut-at-the-seep-mouth"
+    status "work-milkmouth-line-fouled" tags="work-mishap" { duration 180; lasting }
+    ability "work-milkmouth-phase-1" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="milkmouth-noses-the-gut-at-the-seep-mouth" specificity=1
+        telegraph at=12 cue="milkmouth-noses-the-gut-at-the-seep-mouth" specificity=2
+        telegraph at=24 cue="milkmouth-noses-the-gut-at-the-seep-mouth" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-give-line-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-milkmouth-line-fouled"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+    cue "milkmouth-runs-the-cobble-shelf"
+    status "work-milkmouth-line-snagged" tags="work-mishap" { duration 180; lasting }
+    ability "work-milkmouth-phase-2" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="milkmouth-runs-the-cobble-shelf" specificity=1
+        telegraph at=12 cue="milkmouth-runs-the-cobble-shelf" specificity=2
+        telegraph at=24 cue="milkmouth-runs-the-cobble-shelf" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-turn-the-fish-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-milkmouth-line-snagged"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+    cue "milkmouth-rolls-white-in-the-shallows"
+    status "work-milkmouth-hook-slipped" tags="work-mishap" { duration 180; lasting }
+    ability "work-milkmouth-phase-3" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="milkmouth-rolls-white-in-the-shallows" specificity=1
+        telegraph at=12 cue="milkmouth-rolls-white-in-the-shallows" specificity=2
+        telegraph at=24 cue="milkmouth-rolls-white-in-the-shallows" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-strike-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-milkmouth-hook-slipped"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+    species "work-milkmouth" body="humanoid" doctrine="idle" tags="work-challenge" {
+        attribute "agility" 10
+        attribute "endurance" 10
+        attribute "will" 10
+        attribute "perception" 10
+        gauges "work-quality" "heat" "moisture" "patience" "morale"
+        ability "work-milkmouth-phase-1"
+        ability "work-milkmouth-phase-2"
+        ability "work-milkmouth-phase-3"
+    }
+    work-bout "work-milkmouth" kind="line" title="Milkmouth" worker="work-worker" challenge="work-milkmouth" quality="work-quality" finish-ticks=150 read-attribute="perception" read-base=8 read-skill=20 trained-at=500 fish="Milkmouth" {
+        grades 30 50 70 90
+        phase "the trout nosing the gut at the seep mouth" ability="work-milkmouth-phase-1" response="work-give-line" cue="milkmouth-noses-the-gut-at-the-seep-mouth" mishap="work-milkmouth-line-fouled"
+        phase "the trout running the cobble shelf" ability="work-milkmouth-phase-2" response="work-turn-the-fish" cue="milkmouth-runs-the-cobble-shelf" mishap="work-milkmouth-line-snagged"
+        phase "the trout rolling white in the shallows" ability="work-milkmouth-phase-3" response="work-strike" cue="milkmouth-rolls-white-in-the-shallows" mishap="work-milkmouth-hook-slipped"
+    }
+
+}

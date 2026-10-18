@@ -1,0 +1,8 @@
+pack "world"
+
+quest "The Cutter's Ice-Axe" {
+    location "Iceharvest"
+    needs "Crest Cat's Holding Claw"
+    quantity 1
+    reward "Holding-Claw Ice-Axe"
+}

@@ -14,6 +14,7 @@ recipe "honeydew-dressing" {
     ingredient-of "sweet" 1
     fuel "fibre" 6
     fuel "hide" 2
+    in-book "Felt and Bated Hide"
 }
 
 recipe "velvet-broth" {
@@ -26,6 +27,7 @@ recipe "velvet-broth" {
     ingredient-of "red-meat" 1
     ingredient-of "greens" 1
     fuel "bone" 2
+    in-book "Berry and Honeydew"
 }
 
 recipe "berry-syrup-antidote" {
@@ -37,6 +39,7 @@ recipe "berry-syrup-antidote" {
     minutes 60
     ingredient-of "fruit" 1
     fuel "bone" 1
+    in-book "Berry and Honeydew"
 }
 
 recipe "rim-wind-tonic" {
@@ -49,6 +52,7 @@ recipe "rim-wind-tonic" {
     ingredient-of "grain" 1
     ingredient-of "fruit" 1
     fuel "bone" 1
+    in-book "Berry and Honeydew"
 }
 
 recipe "damp-cake-smoke-pot" {
@@ -60,6 +64,7 @@ recipe "damp-cake-smoke-pot" {
     minutes 40
     fuel "fibre" 5
     part "pot" 1
+    in-book "Berry and Honeydew"
 }
 
 recipe "horsehair-trace-net" {
@@ -70,5 +75,151 @@ recipe "horsehair-trace-net" {
     difficulty 420
     minutes 60
     fuel "fibre" 10
+    in-book "Felt and Bated Hide"
+}
+
+recipe "make-cutters-ice-axe" {
+    craft "carpentry"
+    station "bench"
+    tier "common"
+    makes "Cutters' Ice-Axe" qty=1
+    difficulty 460
+    minutes 110
+    fuel "bone" 640
+    fuel "fibre" 107
+    part "grip" 1
+    in-book "Midden Beech Work"
+}
+
+recipe "make-float-pole" {
+    craft "carpentry"
+    station "bench"
+    tier "common"
+    makes "Float Pole" qty=1
+    difficulty 460
+    minutes 110
+    fuel "wood" 649
+    fuel "hide" 107
+    part "haft" 1
+    part "grip" 1
+    in-book "Midden Beech Work"
+}
+
+recipe "make-ice-shaving-hand-adze" {
+    craft "carpentry"
+    station "bench"
+    tier "common"
+    makes "Ice-Shaving Hand-Adze" qty=1
+    difficulty 460
+    minutes 110
+    fuel "wood" 649
+    fuel "hide" 107
+    part "haft" 1
+    part "grip" 1
+    in-book "Midden Beech Work"
+}
+
+recipe "make-antler-club" {
+    craft "carpentry"
+    station "bench"
+    tier "common"
+    makes "Antler Club" qty=1
+    difficulty 460
+    minutes 110
+    fuel "wood" 649
+    fuel "hide" 107
+    part "haft" 1
+    part "grip" 1
+    in-book "Midden Beech Work"
+}
+
+recipe "make-beech-staved-hunting-bow" {
+    craft "carpentry"
+    station "bench"
+    tier "common"
+    makes "Beech-Staved Hunting Bow" qty=1
+    difficulty 460
+    minutes 110
+    fuel "bone" 640
+    fuel "fibre" 107
+    part "grip" 1
+    in-book "Midden Beech Work"
+}
+
+recipe "make-cradle-pole" {
+    craft "carpentry"
+    station "bench"
+    tier "common"
+    makes "Cradle Pole" qty=1
+    difficulty 460
+    minutes 110
+    fuel "wood" 649
+    fuel "hide" 107
+    part "haft" 1
+    part "grip" 1
+    in-book "Midden Beech Work"
+}
+
+recipe "make-block-tongs" {
+    craft "carpentry"
+    station "bench"
+    tier "common"
+    makes "Block Tongs" qty=1
+    difficulty 460
+    minutes 110
+    fuel "bone" 640
+    fuel "fibre" 107
+    part "grip" 1
+    in-book "Midden Beech Work"
+}
+
+recipe "make-quilted-felt-sleeves" {
+    craft "tailoring"
+    station "curing-rack"
+    tier "common"
+    makes "Quilted Felt Sleeves" qty=1
+    difficulty 460
+    minutes 110
+    fuel "hide" 740
+    fuel "fibre" 120
+    part "fittings" 1
+    in-book "Felt and Bated Hide"
+}
+
+recipe "make-hobnailed-felt-boots" {
+    craft "tailoring"
+    station "curing-rack"
+    tier "common"
+    makes "Hobnailed Felt Boots" qty=1
+    difficulty 460
+    minutes 110
+    fuel "hide" 740
+    fuel "fibre" 120
+    part "fittings" 1
+    in-book "Felt and Bated Hide"
+}
+
+pages "Berry and Honeydew" {
+    teaches "velvet-broth"
+    teaches "berry-syrup-antidote"
+    teaches "rim-wind-tonic"
+    teaches "damp-cake-smoke-pot"
+}
+
+pages "Felt and Bated Hide" {
+    teaches "honeydew-dressing"
+    teaches "horsehair-trace-net"
+    teaches "make-quilted-felt-sleeves"
+    teaches "make-hobnailed-felt-boots"
+}
+
+pages "Midden Beech Work" {
+    teaches "make-cutters-ice-axe"
+    teaches "make-float-pole"
+    teaches "make-ice-shaving-hand-adze"
+    teaches "make-antler-club"
+    teaches "make-beech-staved-hunting-bow"
+    teaches "make-cradle-pole"
+    teaches "make-block-tongs"
 }
 
