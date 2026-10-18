@@ -1135,3 +1135,30 @@ Pool Trout	fish	36	dangerous-unless-prepared	food-poisoned	300	cook-through	Pool
 Scour Barbel	fish	36	dangerous-unless-prepared	violent-sickness	400	dress	Barbel roe sickens violently and is cut out and thrown away before the fish is cooked.
 The Roof Fish	fish	36	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
 The Shell Barbel	fish	36	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Bench Taro	grain	37	dangerous-unless-prepared	food-poisoned		boil	Raw bench taro is packed with needle crystals that burn the mouth and gripe the gut, and the corm is boiled in plenty of water before it is pounded or eaten.
+Spray Arum	grain	37	poisonous-raw	violent-sickness		none	Spray arum grows wild in the spray beside the taro beds with the same leaf, and its corm holds a purge that boiling does not take out.
+Slope Loquat	fruit	37	safe-raw				Safe raw; analogue: loquat
+Slope Pomelo	fruit	37	safe-raw				Safe raw; analogue: pomelo
+Floor Lotus	greens	37	dangerous-unless-prepared	food-poisoned		cook-through	Floor lotus root carries the larval fluke of its pond, so the root is cooked through.
+Wall Star	spice	37	safe-raw				Safe raw; analogue: star anise
+Wall Bitterstar	spice	37	poisonous-raw	poisoning		none	Wall bitterstar is taken for the wall star, and its pods hold a poison that cooking does not take out.
+Lip Heartleaf	greens	37	safe-raw				Safe raw; analogue: fish mint (heartleaf)
+Lip Birthwort	greens	37	poisonous-raw	poisoning		none	Lip birthwort is taken for the heartleaf, and its leaf holds a poison that no cooking drives out.
+Lip Snail Meat	red-meat	37	dangerous-unless-prepared	violent-sickness	400	cook-through	Wild snails carry lungworm larvae, and a snail is not eaten until it has been cooked right through.
+Sump Crab Meat	fish	37	dangerous-unless-prepared	violent-sickness	400	cook-through	Raw sump crab carries lung-fluke cysts, and the meat is cooked all through before it is eaten.
+Duck	fowl	37	dangerous-unless-prepared	food-poisoned		cook-through	A duck carries salmonella in the gut, so the bird is never eaten until it has been through the fire.
+Duck Egg	fowl	37	safe-raw				Safe raw; analogue: duck egg
+Pit Fig	fruit	37	safe-raw				Safe raw; analogue: fig
+Pit Acorn	grain	37	dangerous-unless-prepared	food-poisoned		soak	A raw pit acorn is full of tannin that gripes the gut, so the nuts are cracked and left to soak in spring water for a day before they are ground.
+Crack Fern	greens	37	dangerous-unless-prepared	food-poisoned		boil	Raw crack fern holds a bitter poison in the unrolled frond that only a boil in plenty of water takes out.
+Bed Slug Bait	bait	37	dangerous-unless-prepared	food-poisoned		cook-through	Raw garden slugs carry rat lungworm and nobody eats one that has not been cooked.
+Shelf Roach Bait	bait	37	dangerous-unless-prepared	food-poisoned		cook-through	Roaches from the guano carry gut germs and are never swallowed raw.
+Tufa Film Bait	bait	37	safe-raw				Safe raw; analogue: algal film
+Kiln Ash	spice	37	safe-raw				Safe raw; analogue: wood ash
+Floor Carp	fish	37	dangerous-unless-prepared	violent-sickness	400	cook-through	The carp of the Floor Pool carry the liver fluke of the pond snails, and a carp is cooked right through.
+Floor Loach	fish	37	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Tufa Sucker	fish	37	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Tufa Gudgeon	fish	37	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Sump Barbel	fish	37	dangerous-unless-prepared	violent-sickness	400	cook-through	The barbel of the Sump feed on the cave's rot and carry gut germs and fluke, so the fish is cooked through before it is eaten.
+The Shaft Carp	fish	37	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+The Lime Sucker	fish	37	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)

@@ -1,0 +1,183 @@
+pack "world"
+
+item "Box and Bamboo Work" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 17967
+    sell-price 4491
+}
+book "Box and Bamboo Work" {
+    craft "carpentry"
+    teaches "shape-box-haft"
+    teaches "make-box-shafted-pit-spear"
+    teaches "make-shell-edged-knife"
+    teaches "make-fall-bamboo-longbow"
+    teaches "make-box-slab-table"
+    teaches "make-pit-hook-rod"
+    min-proficiency 0
+    from how="shop" id="farrim-general"
+    price 17967
+}
+
+item "Peg and Pick" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 25650
+    sell-price 6412
+}
+book "Peg and Pick" {
+    craft "smithing"
+    teaches "fit-peg-iron-fittings"
+    teaches "make-peg-iron-climbing-pick"
+    teaches "make-box-head-mallet"
+    teaches "make-foxfire-jar-lamp"
+    min-proficiency 0
+    from how="shop" id="farrim-general"
+    price 25650
+}
+
+item "Limed Leather and Shell" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 17967
+    sell-price 4491
+}
+book "Limed Leather and Shell" {
+    craft "tailoring"
+    teaches "make-muntjac-jerkin"
+    teaches "make-duck-hide-cap"
+    teaches "make-shell-plate-gloves"
+    teaches "make-shell-cap"
+    teaches "make-shell-jacket"
+    min-proficiency 0
+    from how="shop" id="farrim-general"
+    price 17967
+}
+
+item "The Basket Hook Board" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 15393
+    sell-price 3848
+}
+book "The Basket Hook Board" {
+    craft "cooking"
+    teaches "shell-stewed-lip-snail"
+    teaches "limed-egg"
+    teaches "pounded-taro"
+    teaches "lotus-root-soup"
+    teaches "carp-in-heartleaf"
+    teaches "loach-fry-with-star-pod"
+    teaches "tufa-gudgeon-with-taro"
+    teaches "crab-in-spring-water"
+    teaches "candied-pomelo-rind"
+    teaches "cony-and-taro"
+    teaches "loquat-duck"
+    teaches "partridge-with-pomelo"
+    teaches "muntjac-haunch-with-loquat"
+    teaches "barbel-in-star-pod"
+    teaches "tufa-sucker-chowder"
+    teaches "the-shaft-table"
+    min-proficiency 0
+    from how="shop" id="farrim-general"
+    price 15393
+}
+
+item "Loquat and Star" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 17953
+    sell-price 4488
+}
+book "Loquat and Star" {
+    craft "mixing"
+    teaches "loquat-wine"
+    teaches "pomelo-water"
+    teaches "make-tufa-crust-salve"
+    min-proficiency 0
+    from how="shop" id="farrim-general"
+    price 17953
+}
+
+item "The Pool, the Tufa and the Sump" {
+    rarity "common"
+    kind "book"
+    buy-price 10271
+    sell-price 2567
+}
+book "The Pool, the Tufa and the Sump" {
+    fact "The Floor Pool is in Farrim and begins a fresh day with ninety catches."
+    fact "Floor carp rise to the lotus roots in the pool and floor loach lie in the mud under them."
+    fact "The Shaft Carp takes bed slug bait in clear weather between hours 11 and 13."
+    fact "The Tufa is in Farrim and begins a fresh day with eighty catches."
+    fact "Tufa sucker clings to the crust in the run and tufa gudgeon lies in the pools between."
+    fact "The Lime Sucker takes tufa film bait under an overcast sky between hours 5 and 9."
+    fact "The Sump is in Sump Mouth and begins a fresh day with seventy catches."
+    fact "Sump barbel takes any bait at any hour."
+    fact "Neither The Shaft Carp nor The Lime Sucker can be held on any rod but the Pit-Hung Rod."
+    fact "Grike cony lies out on Slab Road all year, and bench partridge keeps to Lipless in autumn."
+    fact "Fern muntjac browses Lipless at first light, all year, and only a hunting bow takes it."
+    min-proficiency 0
+    from how="shop" id="farrim-general"
+    price 10271
+}
+
+item "Under the Heart Coil" {
+    rarity "rare"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+book "Under the Heart Coil" {
+    craft "smithing"
+    teaches "make-coil-hafted-pick"
+    teaches "make-tooth-headed-harpoon"
+    teaches "make-thumb-hook-billhook"
+    min-proficiency 760
+    from how="chest" id="slab-road-lime-cache"
+    copies 2
+}
+
+item "The Chalk Door and the Bead" {
+    rarity "rare"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+book "The Chalk Door and the Bead" {
+    craft "tailoring"
+    teaches "make-chalk-door-jacket"
+    teaches "make-bead-thread-hood"
+    min-proficiency 760
+    from how="chest" id="pit-lip-peg-box"
+    copies 1
+}
+
+item "The Rung and the Rope" {
+    rarity "rare"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+book "The Rung and the Rope" {
+    craft "carpentry"
+    teaches "make-pit-hung-rod"
+    teaches "make-seep-wood-shelf"
+    teaches "make-tally-knock-board"
+    min-proficiency 760
+    from how="quest" id="limewash-for-the-whitener"
+}
+
+item "The Mother-Skin" {
+    rarity "epic"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+book "The Mother-Skin" {
+    craft "tailoring"
+    teaches "make-mother-skin-cloak"
+    min-proficiency 890
+    from how="find" id="Roost Hall"
+    copies 1
+}

@@ -1,0 +1,209 @@
+// Imported from content cards.
+// The Long Rope, the field boss of floor 37, whose fall opens the way into its labyrinth. A vine as thick as a thigh that hangs the whole depth of the Roost Wall beside the door of the Pit Stair, from a root-crown in a crack of the north-west lip, and lies in coils on the ledge across the doorway. It is a False Rope that nobody has cut down, and it has grown round thirty years of climbers' ropes: every rope let down beside it for a belay, tied to it for an anchor or laid across it, so that its trunk is wound at the height of two men in a matted knot the length of a boat.
+
+world {
+    pattern "The Slack" {
+    }
+
+    pattern "The Whip" {
+    }
+
+    pattern "The Cut Rope" {
+    }
+
+    boss "The Long Rope" {
+        location "Coil Ledge"
+        sentinel "False Rope"
+        reward "Rope-Wound Hauler's Bracers"
+        recommended-power 6880
+        xp 102450
+        col 172040
+        raid-min-level 42
+        raid-min-size 1
+        phase 1 below-hp=1000 pattern="The Slack" hp=1212
+        phase 2 below-hp=450 pattern="The Whip" hp=992
+    }
+}
+
+battle {
+    cue "the-long-rope-bark-creaking"
+    cue "the-long-rope-nearest-coil-lifting"
+    cue "the-long-rope-knot-tightening"
+    cue "the-long-rope-upper-hold-parting"
+    cue "the-long-rope-free-length-swaying"
+    cue "the-long-rope-free-end-lifting"
+    cue "the-long-rope-coils-sliding"
+    cue "the-long-rope-free-length-slackening"
+
+    // The vine takes a turn round the fighter who gripped it faster than he can let go, and binds him to the wall at the knot.
+    ability "the-long-rope-grip-turn" tags="melee heavy blunt natural the-slack" {
+        intent "damage" "control" "single"
+        phases startup=14 resolve=3 recovery=40
+        cost stamina=18
+        selector "enemy"
+        effect "damage" scale=3100 accuracy=4 channel="blunt" {
+            on-hit {
+                effect "apply-status" "constricted" ticks=140
+                effect "apply-status" "pinned" ticks=64
+            }
+        }
+        telegraph at=0 cue="the-long-rope-bark-creaking" specificity=1
+        telegraph at=8 cue="the-long-rope-nearest-coil-lifting" specificity=2
+        interrupt by="stagger"
+        cooldown 300
+    }
+
+    // The fighter bound at the knot is held against the stone with the old rope wound round him, and the vine leans on him.
+    ability "the-long-rope-knot-hold" tags="melee skill blunt natural the-slack" {
+        intent "damage" "control" "single"
+        phases startup=14 resolve=2 recovery=28
+        cost stamina=12
+        selector "enemy"
+        effect "damage" scale=1700 accuracy=3 channel="blunt" {
+            on-hit {
+                effect "apply-status" "pinned" ticks=90
+                effect "apply-status" "armor-cracked" ticks=60
+            }
+        }
+        telegraph at=0 cue="the-long-rope-bark-creaking" specificity=1
+        telegraph at=8 cue="the-long-rope-knot-tightening" specificity=2
+        interrupt by="stagger"
+    }
+
+    // With its hold gone the free length comes down across the ledge with the whole weight of the vine behind it, and whips the width of the ledge.
+    ability "the-long-rope-free-length-drop" tags="melee heavy blunt natural the-whip" {
+        intent "damage" "single"
+        phases startup=30 resolve=3 recovery=44
+        cost stamina=18
+        selector "enemy"
+        effect "damage" scale=3300 accuracy=3 channel="blunt" {
+            on-hit {
+                effect "apply-status" "off-balance" ticks=63
+                effect "push" bands=1
+            }
+        }
+        telegraph at=0 cue="the-long-rope-upper-hold-parting" specificity=1
+        telegraph at=16 cue="the-long-rope-free-length-swaying" specificity=2
+        telegraph at=24 cue="the-long-rope-free-end-lifting" specificity=3
+        interrupt by="stagger"
+        cooldown 340
+    }
+
+    // The free length sweeps from one side of the ledge to the other at the height of a man's knees.
+    ability "the-long-rope-ledge-lash" tags="melee area blunt natural the-whip" {
+        intent "damage" "area"
+        phases startup=24 resolve=3 recovery=40
+        cost stamina=16
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=1300 accuracy=2 channel="blunt" {
+            on-hit {
+                effect "apply-status" "off-balance" ticks=42
+            }
+        }
+        telegraph at=0 cue="the-long-rope-upper-hold-parting" specificity=1
+        telegraph at=14 cue="the-long-rope-coils-sliding" specificity=2
+        interrupt by="stagger"
+        cooldown 260
+    }
+
+    // The vine falls slack from its cut hold and lies across the doorway, and the raid thinks the door is clear.
+    ability "the-long-rope-slack-drop" tags="melee heavy blunt natural the-cut-rope" {
+        intent "damage" "single"
+        phases startup=30 resolve=3 recovery=40
+        cost stamina=16
+        selector "enemy"
+        effect "damage" scale=2400 accuracy=1 channel="blunt" {
+            on-hit {
+                effect "push" bands=1
+            }
+        }
+        telegraph at=0 cue="the-long-rope-upper-hold-parting" specificity=1
+        telegraph at=16 cue="the-long-rope-free-length-slackening" specificity=2
+        cooldown 340
+    }
+
+    equipment "the-long-rope-lash" slot="jaws" natural=#true {
+        weapon family="plant-lash" power=6 channel="blunt" penetration=120 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "the-long-rope-grip-turn"
+        grants "the-long-rope-knot-hold"
+        grants "the-long-rope-free-length-drop"
+        grants "the-long-rope-ledge-lash"
+        grants "the-long-rope-slack-drop"
+    }
+
+    equipment "the-long-rope-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 6
+            protection "pierce" 5
+            protection "blunt" 4
+        }
+    }
+
+    // The bark gives a dry creak, like a rope taking weight, a breath before it moves, though nothing is on it. Do not grip it: answer with blades and poles from the side, and when it lets go of its hold the free length lashes the width of the ledge, so do not stand where it was lying. Break the knot and it has nothing left to fight with, and a coil of the old rope comes away sound.
+    species "the-long-rope" body="plant" doctrine="bold" bulk=4200 tags="plant boss fieldboss" {
+        attribute "might" 18
+        attribute "agility" 10
+        attribute "endurance" 18
+        attribute "perception" 9
+        attribute "experience" 20
+        attribute "will" 13
+        gauges "blood" "stamina" "shock" "poise"
+        scale "vitality" 1093
+        scale "blood" 819
+        scale "shock" 546
+        scale "poise" 546
+        natural "the-long-rope-lash"
+        natural "the-long-rope-hide"
+        ability "advance"
+    }
+
+    // Hangs from its upper hold and does nothing until someone grips it, and then moves very fast: it wraps the one who did, binds him at the knot and holds him against the stone, while two lesser vines of its own hang beside it.
+    doctrine "the-long-rope-phase-1" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="the-long-rope-grip-turn" target="highest(threat)"
+        rule do="the-long-rope-knot-hold" target="highest(threat)"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=400 mobility=300 idle=10
+        boldness 1000
+    }
+
+    // Lets go its upper hold and brings the free length down across the ledge before the door, and lashes from side to side until it is spent.
+    doctrine "the-long-rope-phase-2" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="the-long-rope-free-length-drop" target="highest(threat)"
+        rule do="the-long-rope-ledge-lash"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=200 mobility=300 idle=10
+        boldness 1000
+    }
+
+    boss mirrors-boss="The Long Rope" species="the-long-rope" sentinel="false-rope" {
+        phase below=1000 doctrine="the-long-rope-phase-1" adds=2
+        phase below=450 doctrine="the-long-rope-phase-2"
+        pattern "The Slack" tag="the-slack"
+        pattern "The Whip" tag="the-whip"
+        pattern "The Cut Rope" tag="the-cut-rope"
+        drop part="bulb" item="Long Rope's Heart Coil"
+    }
+}
+
+text {
+    term "cue" "the-long-rope-bark-creaking" "a dry creak from the bark, like a rope taking weight, with nothing on it"
+    term "cue" "the-long-rope-nearest-coil-lifting" "the nearest coil lifting off the stone"
+    term "cue" "the-long-rope-knot-tightening" "the matted knot drawing tight on the wall"
+    term "cue" "the-long-rope-upper-hold-parting" "the upper hold parting with a crack of bark"
+    term "cue" "the-long-rope-free-length-swaying" "the free length swaying out from the wall"
+    term "cue" "the-long-rope-free-end-lifting" "the free end lifting off the ledge"
+    term "cue" "the-long-rope-coils-sliding" "the coils on the ledge sliding toward the wall"
+    term "cue" "the-long-rope-free-length-slackening" "the free length going slack along the wall"
+    term "ability" "the-long-rope-grip-turn" "grip turn"
+    term "ability" "the-long-rope-knot-hold" "knot hold"
+    term "ability" "the-long-rope-free-length-drop" "free length drop"
+    term "ability" "the-long-rope-ledge-lash" "ledge lash"
+    term "ability" "the-long-rope-slack-drop" "slack drop"
+    term "equipment" "the-long-rope-lash" "lash"
+    term "species" "the-long-rope" "the long rope" plural="long ropes"
+}

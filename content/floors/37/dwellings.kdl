@@ -1,0 +1,80 @@
+pack "world"
+
+dwelling "The Step Foot Tier" {
+    location "Farrim"
+    rung "let-room"
+    rent-weekly 41200
+    beds 2
+    comfort 2
+    furnish-slots 3
+    describe "A pair of beds on the upper tier of the Step Foot, the long house at the foot of the Steps, boarded off from the lower tier with a hurdle of split bamboo and reached by a ladder with red rungs; the foxfire jar from the last turn of the Steps stands on the sill, and a pot of loquat wine is kept at the hearth below for whoever comes down late."
+    drawback "Every party that comes down the Steps late wakes the lower tier and, through the hurdle, the upper."
+}
+
+dwelling "The Basket Loft" {
+    location "Farrim"
+    rung "let-room"
+    rent-weekly 57300
+    beds 2
+    comfort 3
+    feature "view"
+    furnish-slots 4
+    describe "A loft under the eaves of the Basket Hook with a hatch in the wall that opens on the line of the Haul, so that the baskets go past the sill at the speed of a walking man and the lodger can see the Shelves and the roost hanging above them; the bed is a plank covered with hangmoss, changed on each market day."
+    drawback "The drums are turned by hand when the heavier load is coming up, and the post they turn on thrums through the floor at every turn."
+}
+
+dwelling "The Terrace House" {
+    location "Farrim"
+    rung "lease"
+    rent-weekly 262400
+    beds 5
+    comfort 3
+    feature "kitchen"
+    feature "bench"
+    feature "curing-rack"
+    feature "garden"
+    furnish-slots 6
+    describe "A house of laid limestone washed with lime on the third terrace of the Breakdown, roofed with split bamboo laid hollow up and hollow down, with a kitchen against the dry wall that holds the terrace and a bench along the front where the taro beds below can be watched for apes; a rack of whitened stakes for drying fruit leans against the gable."
+    drawback "The ducks go down the terraces in a line each morning and the line goes round the house, past every window, with a good deal of noise."
+}
+
+dwelling "The Shelf Hall" {
+    location "Farrim"
+    rung "deed"
+    price 30270000
+    beds 5
+    comfort 5
+    feature "kitchen"
+    feature "cellar"
+    feature "bench"
+    feature "view"
+    feature "garden"
+    furnish-slots 8
+    describe "The longest house on the Dry Bench, built against the foot of the Roost Wall where the rock overhangs and the air stays warm and still, with a cellar cut into the clay under the hearth, a kitchen paved with white slab, a bench in the window that looks up the Shelves to the roost, and a yard walled in dry stone at the gable."
+    drawback "The rain of dung that falls from the gallery when the roost stirs is swept off the roof by a boy paid by the house, and the sweeping begins before light."
+}
+
+dwelling "The Barrel Shell Room" {
+    location "Pitless"
+    rung "let-room"
+    rent-weekly 40600
+    beds 1
+    comfort 2
+    furnish-slots 3
+    describe "A bed on the curved floor of a barrel shell at the Shell Row, with a door cut in its mouth and a rug of hangmoss to keep the sleeper from rolling, where the wind off the dish sets the shell ringing in one note, soft at the first gust and louder as it holds."
+    drawback "Each shell rings at its own pitch, and a lodger learns the pitch of the next by the second night and cannot stop hearing it."
+}
+
+dwelling "The Lime Row House" {
+    location "Pitless"
+    rung "lease"
+    rent-weekly 231800
+    beds 4
+    comfort 3
+    feature "kitchen"
+    feature "bench"
+    feature "curing-rack"
+    furnish-slots 6
+    describe "A house of laid limestone on the lee rim beside the six beehive kilns, whitened to the eaves by the dust of burnt shell, with a kitchen that borrows the kilns' long heat through the party wall and a rack on the gable where the cut bamboo for the firing is set to dry."
+    drawback "The kilns are drawn at first light, and the dust of the drawing goes through the shutters into everything in the house."
+}

@@ -354,7 +354,7 @@ comes down the length of the hall as a cloud, so that a raid inside it cannot se
 the bite that lands, with the parapet and the drop at its back. In **The Mother** the cloud pours out over the
 parapet and down the pit, and she comes down to the floor of the hall to feed on the raid, slow and as large as a
 door, with the roost circling in the pit air and coming in over the parapet at the edges. Breaking her wing-arm
-stops her and brings away the wing-skin whole. The hum of the roost rises by a fifth a breath before it leaves the
+brings away the wing-skin whole. The hum of the roost rises by a fifth a breath before it leaves the
 roof.
 
 *The false story.* **The Dusk Flush**: that at dusk the roost leaves by the mouth of the hall, so a raid that comes
@@ -470,5 +470,15 @@ village with a stair cut beside the grooves goes on counting them.
   the Dry Bench, the Breakdown, the Floor Pool, the Sump, the Tufa, Soundless, Shaftless and the Lime Row, with
   ledge box as the scarce wood, and the Lip Snail, Box Moth, Shelf Roach, Bed Slug, Spray Frog and the ducks as the
   food web's small things, which are not roster creatures.
+- **What the engine carries.** A creature's weapon carries no reach, no pull and no withdrawal, and a status only moves
+  stats, so the cards keep the habits in the words and the blows to what is done. The Pit Ape is met in groups of at
+  most four, not as a troop of six. The Rope Ape's ladder-taking, the Pale Frog's last sound, the Dart Snail's reeling
+  and the Shaft Weaver's bead are told in the lore and the tells and come out in the fight as a status on the nearest
+  fighter: the ape's hands go for the footing, the frog's blow is a blow on the nearest fighter, and a bead or a thread
+  slows. The Great Roost's weapon rides the head, so breaking the wing-arm gives the wing-skin and stops nothing, while
+  the Long Rope's rides the knot, so breaking the knot stops it. Day and dusk are not conditions of a fight: the Pit Bat
+  drops a handful on a struck wall and settles as a cloud on a struck column whatever the hour. The game that keeps
+  two hours of the day keeps one window of it, and the partridge and the muntjac are stalked in the wood of the Great
+  Pit.
 - **Against the spine.** None. The six grooves are in the lip of the nearest pit to the stair, and what falls from
   above, what the tower shows and where the water goes are the spine's.

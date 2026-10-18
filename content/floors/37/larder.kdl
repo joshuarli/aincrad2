@@ -1,0 +1,520 @@
+world {
+
+    item "Duck" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 1300
+        sell-price 325
+    }
+
+    ingredient "Duck" {
+        group "fowl"
+        from how="shop" id="farrim-grocer"
+        raw-risk "food-poisoned"
+    }
+
+    item "Duck Egg" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 300
+        sell-price 75
+    }
+
+    ingredient "Duck Egg" {
+        group "fowl"
+        from how="shop" id="farrim-grocer"
+    }
+
+    item "Lip Snail Meat" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 700
+        sell-price 175
+    }
+
+    ingredient "Lip Snail Meat" {
+        group "red-meat"
+        from how="forage" id="Slab Road"
+        raw-risk "violent-sickness" chance=400
+    }
+
+    item "Sump Crab Meat" {
+        rarity "uncommon"
+        kind "ingredient"
+        buy-price 1480
+        sell-price 370
+    }
+
+    ingredient "Sump Crab Meat" {
+        group "fish"
+        from how="drop" id="Sump Crab"
+        raw-risk "violent-sickness" chance=400
+    }
+
+    item "Bed Slug Bait" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 420
+        sell-price 105
+    }
+
+    ingredient "Bed Slug Bait" {
+        group "bait"
+        from how="shop" id="farrim-general"
+        raw-risk "food-poisoned"
+    }
+
+    item "Kiln Ash" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 220
+        sell-price 55
+    }
+
+    ingredient "Kiln Ash" {
+        group "spice"
+        from how="quest" id="silk-for-the-ladders"
+    }
+
+    item "Tufa Film Bait" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 420
+        sell-price 105
+    }
+
+    ingredient "Tufa Film Bait" {
+        group "bait"
+        from how="forage" id="Sump Mouth"
+    }
+
+    recipe "shell-stewed-lip-snail" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Shell-Stewed Lip Snail" qty=1
+        difficulty 470
+        minutes 80
+        ingredient "Lip Snail Meat" 3
+        ingredient "Wall Star" 1
+        ingredient "Lip Heartleaf" 1
+        ingredient "Salt" 1
+        servings 4
+        in-book "The Basket Hook Board"
+    }
+
+    recipe "limed-egg" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Limed Egg" qty=1
+        difficulty 466
+        minutes 60
+        ingredient "Duck Egg" 3
+        ingredient "Salt" 1
+        servings 3
+        in-book "The Basket Hook Board"
+    }
+
+    item "Pounded Taro" {
+        rarity "common"
+        kind "food"
+        buy-price 9250
+        sell-price 2312
+    }
+
+    dish "Pounded Taro" {
+        savour "grain"
+        price 9250
+    }
+
+    recipe "pounded-taro" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Pounded Taro" qty=1
+        difficulty 462
+        minutes 90
+        ingredient "Bench Taro" 3
+        ingredient "Salt" 1
+        step "boil"
+        servings 4
+        in-book "The Basket Hook Board"
+    }
+
+    item "Lotus Root Soup" {
+        rarity "common"
+        kind "food"
+        buy-price 9300
+        sell-price 2325
+    }
+
+    dish "Lotus Root Soup" {
+        savour "greens"
+        price 9300
+    }
+
+    recipe "lotus-root-soup" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Lotus Root Soup" qty=1
+        difficulty 464
+        minutes 70
+        ingredient "Floor Lotus" 2
+        ingredient "Wall Star" 1
+        ingredient "Salt" 1
+        servings 3
+        in-book "The Basket Hook Board"
+    }
+
+    item "Carp in Heartleaf" {
+        rarity "common"
+        kind "food"
+        buy-price 9350
+        sell-price 2337
+    }
+
+    dish "Carp in Heartleaf" {
+        savour "fish"
+        price 9350
+    }
+
+    recipe "carp-in-heartleaf" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Carp in Heartleaf" qty=1
+        difficulty 468
+        minutes 70
+        ingredient "Floor Carp" 2
+        ingredient "Lip Heartleaf" 2
+        ingredient "Salt" 1
+        servings 3
+        in-book "The Basket Hook Board"
+    }
+
+    item "Loach Fry with Star Pod" {
+        rarity "common"
+        kind "food"
+        buy-price 9200
+        sell-price 2300
+    }
+
+    dish "Loach Fry with Star Pod" {
+        savour "fish"
+        price 9200
+    }
+
+    recipe "loach-fry-with-star-pod" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Loach Fry with Star Pod" qty=1
+        difficulty 462
+        minutes 40
+        ingredient "Floor Loach" 2
+        ingredient "Wall Star" 1
+        ingredient "Cooking Oil" 1
+        ingredient "Salt" 1
+        servings 3
+        in-book "The Basket Hook Board"
+    }
+
+    item "Tufa Gudgeon with Taro" {
+        rarity "common"
+        kind "food"
+        buy-price 9500
+        sell-price 2375
+    }
+
+    dish "Tufa Gudgeon with Taro" {
+        savour "fish"
+        price 9500
+    }
+
+    recipe "tufa-gudgeon-with-taro" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Tufa Gudgeon with Taro" qty=1
+        difficulty 470
+        minutes 80
+        ingredient "Tufa Gudgeon" 2
+        ingredient "Bench Taro" 2
+        ingredient "Salt" 1
+        step "boil"
+        servings 3
+        in-book "The Basket Hook Board"
+    }
+
+    item "Crab in Spring Water" {
+        rarity "common"
+        kind "food"
+        buy-price 9600
+        sell-price 2400
+    }
+
+    dish "Crab in Spring Water" {
+        savour "fish"
+        price 9600
+    }
+
+    recipe "crab-in-spring-water" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Crab in Spring Water" qty=1
+        difficulty 468
+        minutes 70
+        ingredient "Sump Crab Meat" 2
+        ingredient "Lip Heartleaf" 1
+        ingredient "Salt" 1
+        servings 3
+        in-book "The Basket Hook Board"
+    }
+
+    item "Candied Pomelo Rind" {
+        rarity "common"
+        kind "food"
+        buy-price 9300
+        sell-price 2325
+    }
+
+    dish "Candied Pomelo Rind" {
+        savour "sweet"
+        price 9300
+        keeps #true
+    }
+
+    recipe "candied-pomelo-rind" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Candied Pomelo Rind" qty=1
+        difficulty 466
+        minutes 90
+        ingredient "Slope Pomelo" 3
+        ingredient "Slope Loquat" 1
+        servings 4
+        in-book "The Basket Hook Board"
+    }
+
+    item "Cony and Taro" {
+        rarity "common"
+        kind "food"
+        buy-price 9450
+        sell-price 2362
+    }
+
+    dish "Cony and Taro" {
+        savour "red-meat"
+        price 9450
+    }
+
+    recipe "cony-and-taro" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Cony and Taro" qty=1
+        difficulty 470
+        minutes 80
+        ingredient "Field Hare" 2
+        ingredient "Bench Taro" 2
+        ingredient "Salt" 1
+        step "boil"
+        servings 3
+        in-book "The Basket Hook Board"
+    }
+
+    item "Loquat Duck" {
+        rarity "uncommon"
+        kind "food"
+        buy-price 26900
+        sell-price 6725
+    }
+
+    dish "Loquat Duck" {
+        savour "red-meat"
+        price 26900
+    }
+
+    recipe "loquat-duck" {
+        craft "cooking"
+        station "kitchen"
+        tier "uncommon"
+        makes "Loquat Duck" qty=1
+        difficulty 650
+        minutes 100
+        ingredient "Duck" 2
+        ingredient "Slope Loquat" 2
+        ingredient "Wall Star" 1
+        ingredient "Salt" 1
+        servings 4
+        in-book "The Basket Hook Board"
+    }
+
+    item "Partridge with Pomelo" {
+        rarity "uncommon"
+        kind "food"
+        buy-price 26950
+        sell-price 6737
+    }
+
+    dish "Partridge with Pomelo" {
+        savour "red-meat"
+        price 26950
+    }
+
+    recipe "partridge-with-pomelo" {
+        craft "cooking"
+        station "campfire"
+        tier "uncommon"
+        makes "Partridge with Pomelo" qty=1
+        difficulty 652
+        minutes 60
+        ingredient "Game Bird" 2
+        ingredient "Slope Pomelo" 1
+        ingredient "Wall Star" 1
+        ingredient "Salt" 1
+        servings 3
+        in-book "The Basket Hook Board"
+    }
+
+    item "Muntjac Haunch with Loquat" {
+        rarity "uncommon"
+        kind "food"
+        buy-price 26700
+        sell-price 6675
+    }
+
+    dish "Muntjac Haunch with Loquat" {
+        savour "red-meat"
+        price 26700
+    }
+
+    recipe "muntjac-haunch-with-loquat" {
+        craft "cooking"
+        station "kitchen"
+        tier "uncommon"
+        makes "Muntjac Haunch with Loquat" qty=1
+        difficulty 655
+        minutes 100
+        ingredient "Venison" 2
+        ingredient "Slope Loquat" 1
+        ingredient "Wall Star" 1
+        ingredient "Salt" 1
+        servings 4
+        in-book "The Basket Hook Board"
+    }
+
+    item "Barbel in Star Pod" {
+        rarity "uncommon"
+        kind "food"
+        buy-price 27100
+        sell-price 6775
+    }
+
+    dish "Barbel in Star Pod" {
+        savour "fish"
+        price 27100
+    }
+
+    recipe "barbel-in-star-pod" {
+        craft "cooking"
+        station "kitchen"
+        tier "uncommon"
+        makes "Barbel in Star Pod" qty=1
+        difficulty 658
+        minutes 80
+        ingredient "Sump Barbel" 2
+        ingredient "Wall Star" 1
+        ingredient "Lip Heartleaf" 1
+        ingredient "Salt" 1
+        servings 3
+        in-book "The Basket Hook Board"
+    }
+
+    item "Tufa Sucker Chowder" {
+        rarity "rare"
+        kind "food"
+        buy-price 42800
+        sell-price 10700
+    }
+
+    dish "Tufa Sucker Chowder" {
+        savour "fish"
+        price 42800
+    }
+
+    recipe "tufa-sucker-chowder" {
+        craft "cooking"
+        station "kitchen"
+        tier "rare"
+        makes "Tufa Sucker Chowder" qty=1
+        difficulty 838
+        minutes 90
+        ingredient "Tufa Sucker" 2
+        ingredient "Floor Loach" 1
+        ingredient "Floor Lotus" 1
+        ingredient "Salt" 1
+        servings 4
+        in-book "The Basket Hook Board"
+    }
+
+    item "The Shaft Table" {
+        rarity "epic"
+        kind "food"
+        buy-price 42800
+        sell-price 10700
+    }
+
+    dish "The Shaft Table" {
+        savour "fish"
+        price 42800
+    }
+
+    recipe "the-shaft-table" {
+        craft "cooking"
+        station "kitchen"
+        tier "epic"
+        makes "The Shaft Table" qty=1
+        difficulty 950
+        minutes 100
+        ingredient "The Shaft Carp" 1
+        ingredient "The Lime Sucker" 1
+        ingredient "Duck" 2
+        ingredient "Slope Pomelo" 2
+        ingredient "Bench Taro" 2
+        step "boil"
+        servings 12
+        in-book "The Basket Hook Board"
+    }
+
+    recipe "loquat-wine" {
+        craft "mixing"
+        station "cellar"
+        tier "uncommon"
+        makes "Loquat Wine" qty=1
+        difficulty 640
+        minutes 60
+        ingredient "Slope Loquat" 6
+        ingredient "Wall Star" 1
+        batch-days 10
+        ages #true
+        needs-cask #true
+        in-book "Loquat and Star"
+    }
+
+    recipe "pomelo-water" {
+        craft "mixing"
+        station "kitchen"
+        tier "common"
+        makes "Pomelo Water" qty=1
+        difficulty 452
+        minutes 25
+        ingredient "Slope Pomelo" 2
+        in-book "Loquat and Star"
+    }
+
+}

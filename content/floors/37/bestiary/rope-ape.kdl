@@ -1,0 +1,98 @@
+// Imported from content cards.
+// Rope Ape. A lean, long-armed ape that lives alone on the lips of the pits and has found out that ladders go down and that ropes can be pulled up. It sits at the lip with a snail in its fist while whoever went down on the ladder looks up from the bottom.
+
+world {
+    monster "Rope Ape" {
+        level 43
+        col-min 65300
+        col-max 66700
+        drop "Rope Ape Hair" chance=600 quantity=1
+    }
+}
+
+battle {
+    cue "rope-ape-long-arm-reaching"
+    cue "rope-ape-fingers-closing-on-the-hitch"
+    cue "rope-ape-shoulder-heaving"
+    cue "rope-ape-hand-dropping-to-the-boots"
+    cue "rope-ape-knuckles-skimming-the-stone"
+
+    // The ape takes hold of whatever the fighter is standing on or holding by and heaves it out from under him in one pull.
+    ability "rope-ape-hitch-wrench" tags="melee heavy blunt natural" {
+        intent "damage" "single"
+        phases startup=24 resolve=3 recovery=38
+        cost stamina=15
+        selector "enemy"
+        effect "damage" scale=2600 accuracy=3 channel="blunt" {
+            on-hit {
+                effect "apply-status" "off-balance" ticks=63
+            }
+        }
+        telegraph at=0 cue="rope-ape-long-arm-reaching" specificity=1
+        telegraph at=14 cue="rope-ape-fingers-closing-on-the-hitch" specificity=2
+        telegraph at=22 cue="rope-ape-shoulder-heaving" specificity=3
+        interrupt by="stagger"
+        cooldown 300
+    }
+
+    // A long arm sweeps low across the fighter's feet, hooking an ankle and throwing the leg out from under him.
+    ability "rope-ape-footing-snatch" tags="melee skill blunt natural" {
+        intent "damage" "single"
+        phases startup=14 resolve=2 recovery=26
+        cost stamina=11
+        selector "enemy"
+        effect "damage" scale=1500 accuracy=3 channel="blunt" {
+            on-hit {
+                effect "apply-status" "hamstrung" ticks=80
+            }
+        }
+        telegraph at=0 cue="rope-ape-hand-dropping-to-the-boots" specificity=1
+        telegraph at=8 cue="rope-ape-knuckles-skimming-the-stone" specificity=2
+        interrupt by="stagger"
+    }
+
+    equipment "rope-ape-hands" slot="jaws" natural=#true {
+        weapon family="ape-fists" power=4 channel="blunt" penetration=40 hands=0
+        modifier stat="accuracy" kind="flat" amount=-48
+        grants "rope-ape-hitch-wrench"
+        grants "rope-ape-footing-snatch"
+    }
+
+    equipment "rope-ape-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 2
+            protection "pierce" 2
+            protection "blunt" 2
+        }
+    }
+
+    // Whitened lip stones smeared grey at the height of a hand mean something has leaned there to look down. It will not be drawn off its lip, but cornered it is strong, and its hands go for the footing of a fighter before they go for his head.
+    species "rope-ape" body="giant" doctrine="warden" bulk=700 tags="beast giant guardian" mirrors-monster="Rope Ape" {
+        attribute "might" 12
+        attribute "agility" 16
+        attribute "endurance" 12
+        attribute "perception" 13
+        attribute "experience" 20
+        attribute "will" 11
+        gauges "blood" "stamina" "shock" "poise"
+        natural "rope-ape-hands"
+        natural "rope-ape-hide"
+        natural "fists"
+        ability "advance"
+        ability "guard"
+    }
+}
+
+text {
+    term "cue" "rope-ape-long-arm-reaching" "a long arm reaching down for a knot"
+    term "cue" "rope-ape-fingers-closing-on-the-hitch" "the fingers closing on the hitch"
+    term "cue" "rope-ape-shoulder-heaving" "the shoulder heaving back"
+    term "cue" "rope-ape-hand-dropping-to-the-boots" "a hand dropping toward the fighter's boots"
+    term "cue" "rope-ape-knuckles-skimming-the-stone" "the knuckles skimming the stone"
+    term "ability" "rope-ape-hitch-wrench" "hitch wrench"
+    term "ability" "rope-ape-footing-snatch" "footing snatch"
+    term "equipment" "rope-ape-hands" "hands"
+    term "species" "rope-ape" "rope ape" plural="rope apes"
+}

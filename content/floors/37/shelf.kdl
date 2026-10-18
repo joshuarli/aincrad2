@@ -1,0 +1,83 @@
+// Imported from content cards.
+// The shelf of floor 37: its remedies and its field tools, each one thing in the
+// world and one thing in a fight.
+
+world {
+    item "Lichen Pad" {
+        rarity "common"
+        kind "consumable"
+        buy-price 14170
+        sell-price 3542
+    }
+
+    remedy "Lichen Pad" {
+        kind "bandage"
+        condition "dressed"
+    }
+
+    item "Taro Duck Broth" {
+        rarity "common"
+        kind "consumable"
+        buy-price 13520
+        sell-price 3380
+    }
+
+    remedy "Taro Duck Broth" {
+        kind "slow-draught"
+        heals 2770
+    }
+
+    item "Heartleaf Juice" {
+        rarity "common"
+        kind "consumable"
+        buy-price 25735
+        sell-price 6433
+    }
+
+    remedy "Heartleaf Juice" {
+        kind "antidote"
+    }
+
+    item "Star Pod Tonic" {
+        rarity "common"
+        kind "consumable"
+        buy-price 31630
+        sell-price 7907
+    }
+
+    remedy "Star Pod Tonic" {
+        kind "tonic"
+    }
+
+    item "Hangmoss Smudge" {
+        rarity "common"
+        kind "consumable"
+        buy-price 13800
+        sell-price 3450
+    }
+
+    remedy "Hangmoss Smudge" {
+        kind "smoke-pot"
+    }
+
+    item "Bamboo Fibre Net" {
+        rarity "common"
+        kind "consumable"
+        buy-price 15815
+        sell-price 3953
+    }
+
+    remedy "Bamboo Fibre Net" {
+        kind "net"
+    }
+
+}
+
+battle {
+    item "lichen-pad" ability="bind-wound" mirrors-item="Lichen Pad"
+    item "taro-duck-broth" ability="drink-slow-draught" mirrors-item="Taro Duck Broth"
+    item "heartleaf-juice" ability="drink-antidote" mirrors-item="Heartleaf Juice"
+    item "star-pod-tonic" ability="drink-tonic" mirrors-item="Star Pod Tonic"
+    item "hangmoss-smudge" ability="throw-smoke" mirrors-item="Hangmoss Smudge"
+    item "bamboo-fibre-net" ability="throw-net" mirrors-item="Bamboo Fibre Net"
+}
