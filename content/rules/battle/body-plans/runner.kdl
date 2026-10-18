@@ -1,0 +1,27 @@
+pack "battle"
+
+// Imported from content cards.
+
+// A flightless bird: a body, a long neck, a head that carries the beak and two heavy legs, and no wings at all. The legs are the movement and the balance, so a leg struck off ends the run; the beak rides the head, so a head struck off takes the beak with it. The importer mounts a natural weapon on the head unless its type is claw, horn, tail, sting, tusk, lash or slam, so a kick rides the head (or the body, when the beak has the head) and not the legs.
+body-plan "runner" engage=2 {
+    part "body" weight=38 integrity=100 tags="vital torso" vital-share=1000 {
+        capacity "breath" 1000
+        slot "natural"
+        slot "hide"
+    }
+    part "neck" parent="body" weight=8 integrity=50 tags="vital limb" vital-share=800 {
+    }
+    part "head" source=0 parent="neck" weight=8 integrity=40 tags="vital head sense" severable=#true vital-share=1500 {
+        capacity "vision" 1000
+        slot "jaws"
+    }
+    part "left-leg" parent="body" weight=18 integrity=80 tags="limb leg" severable=#true vital-share=450 side="left" {
+        capacity "mobility" 500
+        capacity "balance" 500
+        slot "claws"
+    }
+    part "right-leg" parent="body" weight=18 integrity=80 tags="limb leg" severable=#true vital-share=450 side="right" {
+        capacity "mobility" 500
+        capacity "balance" 500
+    }
+}
