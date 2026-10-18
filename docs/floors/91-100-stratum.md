@@ -572,7 +572,15 @@ chords I, IV, I, V under a melody of 3, 4, 3, 2 that ends on the fifth and is no
 
 ## 7. Shared pieces the stratum needs
 
-**New: nothing.** The Crown is finished, not new, and every piece it needs exists in `content/` or in a sketch of floors 11 to 90.
+**New: two body plans, written.** The Crown is finished, not new: it adds no weapon type, natural weapon, status, zone state or
+doctrine, and every other piece it needs exists in `content/` or in a sketch of floors 11 to 90. The cards are in
+`content/cards/crown/shared.json` and imported, and the check of that part alone passes. A floor's cards check with
+`a2-cards check-cards content/cards/marches content/cards/lakes content/cards/deep-woods content/cards/old-works
+content/cards/iron-and-ice content/cards/bloom content/cards/crown content/cards/pack-<n> --world content --battle content`.
+The Crown's shared part names nothing from the other strata, but its floors do: the plain weapon families below come from
+the Marches, the Lakes, the Deep Woods and the Bloom, the `statue` plan (floors 97 and 100) from the Old Works, and the
+statuses `dust-choked`, `chilled`, `beset`, `drawn` and `waning` from the Marches, the Lakes and the Bloom.
+
 **Reuse first**, by id as found in `content/`, and by the ids the sketches propose under the canonical ids the campaign log
 fixed (`lurk`, `tongue`, `amphibian`):
 
@@ -587,8 +595,9 @@ fixed (`lurk`, `tongue`, `amphibian`):
 - Statuses: off-balance, bleeding, downed, netted, pinned, dazed, stunned, staggered, armor-cracked, disarmed, shaken,
   taunted, slowed, burning, smoke-blind, and from the sketches dust-choked (the Marches'), chilled (the Lakes'), beset
   and drawn (the Bloom's). No status is new.
-- Zone states: `narrow` (the gallery of 98), `high` (the Ruby Stair), `mist` (the quench steam of 96, the brook's steam
-  of 93; the Last Charted's, floor 78), `dim` (the tomb chamber). No zone state is new.
+- Zone states: `narrow` (the gallery of 98), `high` (the Ruby Stair), `dim` (the tomb chamber) and `mist` (the quench steam of
+  96, the brook's steam of 93), which is the Last Charted's, floor 78, and is not in `rules.kdl` yet (Blockers, 1). No zone
+  state is new here.
 - Body plans: ox, quadruped, tusker, giant, bird, runner, serpent, turtle, lizard (the Lamp Handler is a humanoid
   carrying a lizard's rule), humanoid, skeletal-humanoid, plant, insect, spider, bat, fungus, mantis, crawler, swarm, dragon,
   statue, and the sketches' tailed-quadruped. No body plan is new.
@@ -602,16 +611,186 @@ Pane Bee (the warmest). The Last Charted's `stalk` picks its man by one property
 test, they take `opportunist` and the hunts become plain ambushes. The Goad Drover and the Head Drover send beasts at a
 named fighter, which `captain` does for allies.
 
-**Existing doctrine nearest each ask:** the Roughed Keeper's growth by blows has no doctrine and is a body rule, the keeper's
-parts coming out of the block when the part is struck; the nearest piece is the Marches' `effigy` or the Old Works' `statue`
-plan with severable parts, and the card lane adds the block as a part that is shed. The Plough Team's shared yoke is
-read by the ox plan as a part on a pair; if the engine's group cannot share a part, the pair is one creature of the
-`ox` plan with a yoke slot and two horn slots, as the Bloom's crowds are one cluster body.
+**Settled in the two body plans.** The Roughed Keeper's growth by blows has no doctrine and is a body rule; the nearest piece is
+the Old Works' `statue` plan with a part that is shed, which is the `roughed-statue` plan below. The Plough Team's shared yoke is
+a part on a pair; no card says one, so the pair is one creature on the `yoked-pair` plan below, whose yoke bar is an ordinary
+part and rides its charge.
 
 **CASTLE.md section 5 and the spine's kin column** take the lineages of section 3: each floor of 91 to 99 stands in the rows its hooks
 belong to, hobs read 92 and kobolds 91 and 96, and the bull-men and snake-folk rows read 91 where they had waited for the Crown. The
 kin column drops what this page does not write: the mantis, weasel and frog of 92, the cat and bear of 93, the bats and wasps of 95, the
 stone-eaters of 96, the spiders and passers of 97, the crocodile and great bird of 98 and the seal of 99.
+
+### Weapon families (none new)
+
+The battle pack numbers families with a `u8` (`define_id!(FamilyId(u8))`, `crates/battle/src/ids.rs`), so a tree holds 256 at
+most. `content/battle.ids.lock` and `tests/battle/content/ids.lock` count **212** after the Old Works, and still 212 after
+this stratum: the Crown was given 8 and spends none, which leaves 44 for floors 71 to 90 and the lanes after. Its 35
+creatures share 27 existing families and none has a family of its own. The bosses are not listed: they ride the stock
+`claw`, `bite`, `slam`, `tail`, `beak`, `wing`, `horn`, `hoof`, `lash`, `mandible` and `thrown-stone` families, which carry
+heavy and area moves and cost a phase doctrine nothing; the Usher rides them too.
+
+### Body plans (2, written)
+
+| Plan | Used by | What it does and why |
+|---|---|---|
+| yoked-pair | Plough Team | `body` (vital), a severable `yoke-bar` tagged `head` and listed before the heads, so the creature's blows ride it and a yoke struck away takes the charge with it; `near-head` and `off-head` (vital, sense) and `forelegs` and `hindlegs` |
+| roughed-statue | Roughed Keeper | the Old Works' `statue` (torso, severable head, arms and legs, the pin at the nape) with a severable `lower-block` of uncut marble; the figure is finished by the book's blows and not by the parts |
+
+The yoke-bar is the creature's one `head`, so the importer marks it the clock controller; a pair whose bar is struck away is
+whatever the engine does with a severed controller, which `statue` already meets with its head.
+
+Reused, and chosen among by the floors' cards: `quadruped` (hounds, the Cage Leopard), `ox`, `tusker` (the Pen Boar's plan), `giant`,
+`humanoid` (the drovers, the Granary Keeper, the Hurdle and Rack Kobolds, the Pruner and Larder Hobs, the Lamp Handler), `serpent`,
+`turtle`, `bird`, `bat`, `spider`, `fungus`, `plant`, `insect`, `mantis`, `swarm`, `crawler`, `skeletal-humanoid`, `statue`
+(the Door, Stair and Hall Guard and the Usher), `dragon`, `lizard` and `tailed-quadruped` (the Brook Otter). The Roof Runner's
+`runner` is the Last Charted's, floor 79 (Blockers, 1).
+
+### Not written
+
+- **A new doctrine.** Every creature fights on an existing one (the table below). The sketch's property pickers cannot be
+  said in the grammar the compiler has, and are blockers (3), not new words.
+- **A weapon type, natural weapon, status or zone state.** The Crown's statuses are the floors' own marks (the Larder Hob's
+  plum mark, the Pointing Frame's measure, the Cage Leopard's corner) and are written by the floor that applies them.
+
+### Doctrines, by creature
+
+The family table below carries the doctrine of each creature. The roles map to the doctrines of the strata below as follows.
+
+| Role | Doctrine | Fires |
+|---|---|---|
+| holder of a sill, door, ride or pot (Pruner Hob, Ride Giant, Aphid Shepherd, Mail Hound, the guards, Roughed Keeper, Heir Dead) | `warden` | heavy, area (two or more in reach), skill, basic |
+| hiding or hung attacker (Sluice Crocodile, Larder Mouse, Bean Frame, Lawn Ring, Walk Spider, Orchid Mantis, Putty Termite, Murmur Bat, Basket Cobra, Perch Gull) | `lurk` | heavy, area, skill, basic |
+| charge, swarm, brute (Plough Team, Plum Hornet, Pane Bee, Roof Tortoise) | `mob` | heavy, basic |
+| harrier with a break-off (Brook Otter, Rack Kobold, Cage Leopard, Lure Falcon) | `harry` | utility, heavy, skill; basic after a quiet spell |
+| thrower (Label Conk, Seed Ape) | `thrower` | heavy, skill, basic |
+| trained fighter (Granary Keeper, Lamp Handler) | `duelist`, `skilled` | skill above 60 per cent stamina, basic |
+| leader, pack, watcher (Goad Drover, Bell Hound, Bay Hound, Hurdle Kobold) | `captain`, `wolf-pack`, `sentinel`, `kobold-guard` | basic only; `sentinel` fires utility in the far band |
+
+The Goad Drover, Bell Hound, Hurdle Kobold and Bay Hound fight on basic-only doctrines, so their signature (the goad's point, the
+bell, the hurdle, the bay) is the family's basic blow or the book's words, and any move of their own is seen only in the codex.
+The Hurdle Kobold's shove is `carter-push`; the Bay Hound's bay is the `sentinel`'s utility move.
+
+### Blockers
+
+1. **`mist` and `runner` belong to the Last Charted** (floors 71 to 80: the zone state of floor 78 and the plan of floor 79),
+   which is a concurrent lane. Floors 93 and 96 wait for `mist` and floor 99 for `runner` before they check; this lane writes
+   neither, so that two lanes do not define one id.
+2. **Locks.** The four id locks (`content/battle.ids.lock`, `content/ids.lock`, `content/text.ids.lock`,
+   `tests/battle/content/ids.lock`) follow source order. The two plans renumber the body plans after `mantis` in
+   `content/battle.ids.lock`; the integrator regenerates all four after merging, with the full import recipe and then
+   `a2-cardinal build-battle content --with tests/battle/content`.
+3. **A creature picks its man by one property of him.** The grammar has `lowest(q)` and `highest(q)` over a gauge, a stat, a
+   distance or a threat, and a status read on another fighter returns 0 (the Bloom's blocker 3). So the Pruner Hob (the longest
+   reach), Plum Hornet (just drank), Sluice Crocodile (stops on the span), Basket Cobra (loudest voice), Lure Falcon (runs),
+   Perch Gull (stands) and Pane Bee (warmest) strike the target their doctrine gives, and the property is the book's words
+   and the phase's. The Bay Hound's bleeder would be `lowest(gauge-share(blood))`, but nothing restricts the bay to a
+   bleeding fighter, so it bays at the nearest in the far band.
+4. **A hit effect.** The Roof Tortoise's shell burns the striker, the Lure Falcon's lure draws a stoop and the Roughed Keeper
+   finishes a part by being hit: a card has no effect that puts anything on the one who struck, so each is the shape of the
+   creature's own moves and the book's words.
+5. **A creature's reach**: the importer writes `reach` on a named player weapon and never on a natural one, so the Seed Ape and
+   Label Conk, throwers, wait for the party to come to their band (the Lakes' and Bloom's blocker).
+6. **The Last Charted's `stalk` and `unafraid`** are not written here and no Crown creature needs them. The quiet floor 93 would
+   suit `unafraid` for the Ride Giant and Brook Otter once it lands; until then they are `warden` and `harry`.
+
+### Creature weapon families
+
+A family that carries a heavy, area or skill move outranks a creature's own move of that kind under any doctrine that asks for
+the kind, so every ordinary creature has a family whose only moves are one basic blow and, for a harrier, a break-off (a `utility`
+technique that puts a dodging stance on its user for 60 ticks, with a cooldown of 90), or the stock `bite`, whose other move is a
+parting snap that no doctrine asks for. A creature's own moves are never of kind basic. A creature of a doctrine other than harry
+that shares a family with a break-off never throws it. The 27 families used are all reused: from the Marches `butting-horn`,
+`carter-shove`, `hedger-billhook`, `hornet-sting`, `mandible-grind` and `scarecrow-pole`; from the Lakes `bone-spear`, `cat-claws`,
+`door-bar`, `creel-otter-teeth`, `elder-staff`, `fold-crook`, `fold-dog-teeth`, `gallery-bat-fangs`, `gull-bills`, `mastiff-jaws`,
+`saker-talons`, `trap-lynx-claws`, `turtle-neck` and `wall-slab`; from the Deep Woods `fungus-puff`, `gnawer-teeth`, `plant-lash`,
+`spider-fangs` and `thrown-limb`; from the Bloom `crowd-bites`; and the stock `bite`.
+
+**Floor 91: Provisioner's Farm**
+
+| Creature | Role | Doctrine | Family | Basic blow |
+|---|---|---|---|---|
+| Sluice Crocodile | span clamp | lurk | `bite` | bite |
+| Plough Team | yoked charge | mob | `butting-horn` | butt of the horns |
+| Bell Hound | yard pack | wolf-pack | `fold-dog-teeth` | turning nip |
+| Goad Drover | herd caller | captain | `elder-staff` | staff rap |
+| Granary Keeper | door duel | duelist | `bone-spear` | bone spear thrust |
+| Hurdle Kobold | penner | kobold-guard | `carter-shove` | push with the hurdle |
+
+**Floor 92: Larderer's Garden**
+
+| Creature | Role | Doctrine | Family | Basic blow |
+|---|---|---|---|---|
+| Pruner Hob | cuts the reach | warden | `hedger-billhook` | short chop with the hook |
+| Larder Mouse | cord gnawer | lurk | `gnawer-teeth` | nip in the larder |
+| Bean Frame | row snare | lurk | `plant-lash` | stem lash |
+| Plum Hornet | cloud on the sweet | mob | `hornet-sting` | jab of the sting |
+
+**Floor 93: Parker's Ground**
+
+| Creature | Role | Doctrine | Family | Basic blow |
+|---|---|---|---|---|
+| Ride Giant | holds the ride | warden | `door-bar` | sweep of the shovel |
+| Bay Hound | bay at the bleeding | sentinel | `bite` | bite (only when cornered) |
+| Brook Otter | steam striker | harry | `creel-otter-teeth` | creel bite; break-off |
+
+**Floor 94: Woodward's Arboretum**
+
+| Creature | Role | Doctrine | Family | Basic blow |
+|---|---|---|---|---|
+| Label Conk | label that jets | thrower | `fungus-puff` | puff of spore from the cap |
+| Seed Ape | seed thrower | thrower | `thrown-limb` | limb thrown from the bough |
+| Lawn Ring | growing ring | lurk | `fungus-puff` | puff of spore from the cap |
+| Walk Spider | changing web | lurk | `spider-fangs` | bite from the web; break-off |
+
+**Floor 95: Beekeeper's Glass**
+
+| Creature | Role | Doctrine | Family | Basic blow |
+|---|---|---|---|---|
+| Pane Bee | swarm on the warm | mob | `crowd-bites` | nip from the crowd (beset) |
+| Aphid Shepherd | pot holder | warden | `mandible-grind` | nip of the mandibles |
+| Orchid Mantis | bloom | lurk | `cat-claws` | claw from the ledge |
+| Putty Termite | sash chewer | lurk | `mandible-grind` | nip of the mandibles |
+
+**Floor 96: Armourer's Court**
+
+| Creature | Role | Doctrine | Family | Basic blow |
+|---|---|---|---|---|
+| Mail Hound | door pair | warden | `mastiff-jaws` | bite at the hearth ring |
+| Rack Kobold | racker of weapons | harry | `fold-crook` | hooked pole; break-off |
+
+**Floor 97: Tomb-Warden's Court**
+
+| Creature | Role | Doctrine | Family | Basic blow |
+|---|---|---|---|---|
+| Roughed Keeper | grows by blows | warden | `wall-slab` | shove of the slab |
+| Heir Dead | next of the line | warden | `hedger-billhook` | short chop with the hook |
+| Murmur Bat | speaking row | lurk | `gallery-bat-fangs` | swerving bite |
+
+**Floor 98: Beastmaster's Court**
+
+| Creature | Role | Doctrine | Family | Basic blow |
+|---|---|---|---|---|
+| Cage Leopard | counted pacer | harry | `trap-lynx-claws` | rake at the pack; break-off |
+| Lamp Handler | carries a noon | skilled | `scarecrow-pole` | pole thrust |
+| Basket Cobra | strikes the loud | lurk | `bite` | bite |
+
+**Floor 99: Falconer's Roof**
+
+| Creature | Role | Doctrine | Family | Basic blow |
+|---|---|---|---|---|
+| Lure Falcon | stoops at the runner | harry | `saker-talons` | skidding strike; break-off |
+| Perch Gull | line stoop | lurk | `gull-bills` | peck on the perch |
+| Roof Tortoise | hot shell | mob | `turtle-neck` | neck snap |
+
+**Floor 100: the Ruby Palace**
+
+| Creature | Role | Doctrine | Family | Basic blow |
+|---|---|---|---|---|
+| Door Guard | sill keeper | warden | `hedger-billhook` | short chop with the hook |
+| Stair Guard | high ground | warden | `bone-spear` | bone spear thrust |
+| Hall Guard | pillar pair | warden | `bone-spear` | bone spear thrust |
+
 
 ## 8. What the towers show
 
