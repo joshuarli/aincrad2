@@ -1,0 +1,735 @@
+{
+  "part": "floor-32-places",
+  "cards": [
+    {
+      "card": "level",
+      "id": "root-curtain",
+      "name": "Root Curtain",
+      "floor": 32,
+      "labyrinth": "root-curtain",
+      "order": 1,
+      "level_min": 36,
+      "level_max": 37,
+      "stair_difficulty": 540,
+      "barred_by": "old-mossback",
+      "describe": "A round chamber at the foot of the hollow redpeel, hung from the roof to the floor with roots so that every arch looks like every other. The lowest steps are slick with the wet clay the roots have pushed through the wall, and a leech sits on every third.",
+      "ground": [
+        "narrow",
+        "dark"
+      ],
+      "encounters": [
+        {
+          "monster": "step-leech",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 40
+        },
+        {
+          "monster": "dew-spider",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 30
+        },
+        {
+          "monster": "moss-frog",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 30
+        }
+      ],
+      "encounters_per_hour": 2,
+      "chests": [],
+      "holds": "The way on is the arch whose roots lift and fall a little, because the draught of the stair above is moving them."
+    },
+    {
+      "card": "level",
+      "id": "cup-gallery",
+      "name": "Cup Gallery",
+      "floor": 32,
+      "labyrinth": "root-curtain",
+      "order": 2,
+      "level_min": 36,
+      "level_max": 37,
+      "stair_difficulty": 580,
+      "barred_by": null,
+      "describe": "A spiral ledge cut round the wall of the shaft, thick with rain cups that the Cup Frogs sing from and with moss that is the same all the way round, while cloud pours down the shaft past the lip of the ledge.",
+      "ground": [
+        "narrow",
+        "heights"
+      ],
+      "encounters": [
+        {
+          "monster": "cup-frog",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 35
+        },
+        {
+          "monster": "clay-centipede",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 30
+        },
+        {
+          "monster": "cloud-bat",
+          "count_min": 3,
+          "count_max": 4,
+          "weight": 20
+        },
+        {
+          "monster": "glass-frog",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 15
+        }
+      ],
+      "encounters_per_hour": 2,
+      "chests": [],
+      "holds": "The way on is the one hollow place along the wall, a slab of dry redpeel fitted into the stone that sounds empty under a knuckle where all the rest rings full."
+    },
+    {
+      "card": "level",
+      "id": "three-mouths",
+      "name": "Three Mouths",
+      "floor": 32,
+      "labyrinth": "root-curtain",
+      "order": 3,
+      "level_min": 36,
+      "level_max": 37,
+      "stair_difficulty": 620,
+      "barred_by": null,
+      "describe": "A landing that three stairs leave, each breathing cloud: two end in a wall after a dozen steps, and the third has its treads speckled with droppings and smells of ammonia.",
+      "ground": [
+        "dark",
+        "narrow"
+      ],
+      "encounters": [
+        {
+          "monster": "cloud-bat",
+          "count_min": 3,
+          "count_max": 4,
+          "weight": 30
+        },
+        {
+          "monster": "clay-centipede",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 30
+        },
+        {
+          "monster": "step-leech",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 20
+        },
+        {
+          "monster": "veil-moth",
+          "count_min": 3,
+          "count_max": 4,
+          "weight": 20
+        }
+      ],
+      "encounters_per_hour": 2,
+      "chests": [],
+      "holds": "The way on is the speckled stair, because the roost above sits on the true shaft and nothing falls down the false ones."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "ridgeless",
+      "ground": [
+        "loose-footing",
+        "overlooked"
+      ],
+      "note": "The steps are a man wide with a drop to the next wall, the black soil is wet and gives under a heel, and the pod trees at the lip roof every step in leaf, so that a fighter driven back goes down the wall and whatever hangs in the leaf has him."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "the-noon-racks",
+      "ground": [
+        "open",
+        "heights"
+      ],
+      "note": "Wind-bare gravel under a grey skin of old snow, with no cover but the racks and the stone hut; past the last post of the hand-line the crest is a lip, and a fighter knocked back over it has nothing to hold before the cloud top."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "the-long-line",
+      "ground": [
+        "narrow",
+        "wooded"
+      ],
+      "note": "A foot of bare root with the hand-line beside it at the height of a hand and moss on either side that gives over a hollow, under limbs that touch overhead; a fighter knocked off the root lands on a cushion and sinks to the ankle."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "the-rills",
+      "ground": [
+        "deep-water",
+        "loose-footing"
+      ],
+      "note": "The channels are a stride wide and cut deep, the planks of each bridge are wet black wood, and the stones of the bed roll under a boot; a fighter driven off a plank goes into the run, and the beards of moss hang low over the water."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "the-bridge",
+      "ground": [
+        "narrow",
+        "heights"
+      ],
+      "note": "The walk rope is a band of plaited bark cloth a foot wide that sways with every step, with a hand-rope at the hip on each side; it takes one load at a time, and the moss at either lip is a mat of roots over the gorge."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "the-three-limbs",
+      "ground": [
+        "open",
+        "overlooked"
+      ],
+      "note": "A bare wet clearing with the root of the stair in the middle of it, and over it three great limbs hung with moss and rain cups; everything in the clearing is under a limb, and nothing on the limbs is hidden from the clearing but by its own moss."
+    },
+    {
+      "card": "creature-kinds",
+      "floor": 32,
+      "of": [
+        {
+          "creature": "moss-frog",
+          "kinds": [
+            "amphibian"
+          ]
+        },
+        {
+          "creature": "cup-frog",
+          "kinds": [
+            "amphibian"
+          ]
+        },
+        {
+          "creature": "glass-frog",
+          "kinds": [
+            "amphibian"
+          ]
+        },
+        {
+          "creature": "cloud-bat",
+          "kinds": [
+            "bat"
+          ]
+        },
+        {
+          "creature": "veil-moth",
+          "kinds": [
+            "insect"
+          ]
+        },
+        {
+          "creature": "dew-spider",
+          "kinds": [
+            "spider"
+          ]
+        },
+        {
+          "creature": "cushion-spider",
+          "kinds": [
+            "spider"
+          ]
+        },
+        {
+          "creature": "mossback-cat",
+          "kinds": [
+            "beast"
+          ]
+        },
+        {
+          "creature": "ridge-cat",
+          "kinds": [
+            "beast"
+          ]
+        },
+        {
+          "creature": "pack-walker",
+          "kinds": [
+            "giant"
+          ]
+        },
+        {
+          "creature": "step-leech",
+          "kinds": [
+            "serpent"
+          ]
+        },
+        {
+          "creature": "clay-centipede",
+          "kinds": [
+            "insect"
+          ]
+        },
+        {
+          "creature": "old-mossback",
+          "kinds": [
+            "beast"
+          ]
+        },
+        {
+          "creature": "ulmeth-the-veil-moth",
+          "kinds": [
+            "insect"
+          ]
+        }
+      ]
+    },
+    {
+      "card": "remedy",
+      "id": "resin-moss-bandage",
+      "name": "Resin Moss Bandage",
+      "floor": 32,
+      "rarity": "common",
+      "kind": "bandage",
+      "describe": "Strips of moss felt painted with redpeel resin and bound over a cut with the resin side in, which draws a wound shut. It stops bleeding, and does nothing for venom or for a break.",
+      "heals": null,
+      "over_ticks": null,
+      "treats": "bleeding",
+      "gives": null,
+      "lasts_ticks": null,
+      "price": 10640,
+      "sold_by": [
+        "skyless-apothecary"
+      ],
+      "making": {
+        "craft": "tailoring",
+        "station": "loom",
+        "difficulty": 400,
+        "minutes": 50,
+        "makes_qty": 2,
+        "ingredients": [],
+        "fuel": [
+          {
+            "stock": "fibre",
+            "amount": 6
+          },
+          {
+            "stock": "hide",
+            "amount": 2
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "remedy",
+      "id": "cup-heart-broth",
+      "name": "Cup Heart Broth",
+      "floor": 32,
+      "rarity": "common",
+      "kind": "slow-draught",
+      "describe": "The pale crown of a rain cup boiled down in its own water with a handful of cane shoot, drunk hot from a clay cup on the steps of a house. It mends a body slowly after a fall on the root, and leaves poison and open cuts to other remedies.",
+      "heals": 2420,
+      "over_ticks": 2400,
+      "treats": null,
+      "gives": null,
+      "lasts_ticks": null,
+      "price": 11850,
+      "sold_by": [
+        "skyless-apothecary"
+      ],
+      "making": {
+        "craft": "mixing",
+        "station": "kitchen",
+        "difficulty": 440,
+        "minutes": 90,
+        "makes_qty": 2,
+        "ingredients": [
+          {
+            "id": null,
+            "group": "greens",
+            "qty": 2
+          }
+        ],
+        "fuel": [
+          {
+            "stock": "bone",
+            "amount": 1
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "remedy",
+      "id": "pod-leaf-antidote",
+      "name": "Pod Leaf Antidote",
+      "floor": 32,
+      "rarity": "common",
+      "kind": "antidote",
+      "describe": "The leaf of the pod tree steeped with bean cherry in a covered pot until the water is red, which Skyless gives a porter who has put a hand on the wrong limb. It draws out poison, and does nothing for a wound.",
+      "heals": null,
+      "over_ticks": null,
+      "treats": "poisoned",
+      "gives": null,
+      "lasts_ticks": 600,
+      "price": 20440,
+      "sold_by": [
+        "skyless-apothecary"
+      ],
+      "making": {
+        "craft": "mixing",
+        "station": "still",
+        "difficulty": 450,
+        "minutes": 65,
+        "makes_qty": 2,
+        "ingredients": [
+          {
+            "id": null,
+            "group": "fruit",
+            "qty": 1
+          },
+          {
+            "id": null,
+            "group": "greens",
+            "qty": 1
+          }
+        ],
+        "fuel": [
+          {
+            "stock": "bone",
+            "amount": 1
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "remedy",
+      "id": "dew-eye-wash",
+      "name": "Dew Eye Wash",
+      "floor": 32,
+      "rarity": "common",
+      "kind": "tonic",
+      "describe": "Rill water and pod pulp stirred in a clay cup and poured into the eyes with the head tipped back, to wash the scale of the moths out. It clears the eyes and braces the feet, and holds for a long walk on the root.",
+      "heals": null,
+      "over_ticks": null,
+      "treats": "smoke-blind",
+      "gives": "braced",
+      "lasts_ticks": 500,
+      "price": 22930,
+      "sold_by": [
+        "skyless-apothecary"
+      ],
+      "making": {
+        "craft": "mixing",
+        "station": "kitchen",
+        "difficulty": 480,
+        "minutes": 60,
+        "makes_qty": 2,
+        "ingredients": [
+          {
+            "id": null,
+            "group": "sweet",
+            "qty": 1
+          },
+          {
+            "id": null,
+            "group": "greens",
+            "qty": 1
+          }
+        ],
+        "fuel": [
+          {
+            "stock": "fibre",
+            "amount": 1
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "field-tool",
+      "id": "plaited-load-net",
+      "name": "Plaited Load Net",
+      "floor": 32,
+      "rarity": "common",
+      "kind": "net",
+      "describe": "A net plaited of bark cord and weighted with stones from the gorge bed, the one a porter throws over a pack that has gone over the lip of a rill. It wraps the legs of whatever it is thrown on and holds them for a while.",
+      "puts": "netted",
+      "lasts_ticks": 220,
+      "price": 11980,
+      "sold_by": [
+        "skyless-apothecary"
+      ],
+      "making": {
+        "craft": "tailoring",
+        "station": "loom",
+        "difficulty": 420,
+        "minutes": 60,
+        "makes_qty": 1,
+        "ingredients": [],
+        "fuel": [
+          {
+            "stock": "fibre",
+            "amount": 10
+          },
+          {
+            "stock": "bone",
+            "amount": 2
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "field-tool",
+      "id": "rim-venom-phial",
+      "name": "Rim Venom Phial",
+      "floor": 32,
+      "rarity": "common",
+      "kind": "venom-phial",
+      "describe": "A stoppered joint of cane filled with the black scraped from the rim of a rain cup, flung or rubbed on a blade. It puts a poison on whatever it touches that runs for as long as a porter takes to cross the Bridge.",
+      "puts": "poisoned",
+      "lasts_ticks": 450,
+      "price": 19850,
+      "sold_by": [
+        "skyless-apothecary"
+      ],
+      "making": {
+        "craft": "mixing",
+        "station": "still",
+        "difficulty": 500,
+        "minutes": 40,
+        "makes_qty": 2,
+        "ingredients": [],
+        "fuel": [
+          {
+            "stock": "bone",
+            "amount": 1
+          }
+        ],
+        "parts": [
+          {
+            "id": "pot",
+            "qty": 1
+          }
+        ]
+      }
+    },
+    {
+      "card": "dwelling",
+      "id": "skyless-knot-cord-room",
+      "name": "Knot Cord Room",
+      "floor": 32,
+      "zone": "skyless",
+      "rung": "let-room",
+      "rent_weekly": 35500,
+      "price": null,
+      "beds": 2,
+      "comfort": 3,
+      "features": [],
+      "furnish_slots": 4,
+      "describe": "A room over the door of a house on the main street, with a cord hung beside the frame that has a knot on it for every child of the house who has been up to the ridge, and a shelf under the eave for the cane and the veil.",
+      "drawback": "The cord is counted aloud whenever a child of the street comes of age, and the count carries through the wall."
+    },
+    {
+      "card": "dwelling",
+      "id": "skyless-roast-pan-loft",
+      "name": "Roast Pan Loft",
+      "floor": 32,
+      "zone": "skyless",
+      "rung": "let-room",
+      "rent_weekly": 43400,
+      "price": null,
+      "beds": 2,
+      "comfort": 2,
+      "features": [
+        "curing-rack"
+      ],
+      "furnish_slots": 3,
+      "describe": "A loft over the cane racks at the back of the Roast House, where the iron pans stand in a row below and the smoke rises through the floor slats to a rack in the rafters.",
+      "drawback": "The pans are fired before light and the loft smells of scorched bean from the first knock to the last."
+    },
+    {
+      "card": "dwelling",
+      "id": "skyless-log-drum-room",
+      "name": "Log Drum Room",
+      "floor": 32,
+      "zone": "skyless",
+      "rung": "let-room",
+      "rent_weekly": 56400,
+      "price": null,
+      "beds": 3,
+      "comfort": 3,
+      "features": [
+        "bench"
+      ],
+      "furnish_slots": 5,
+      "describe": "A room against the back wall of the Answer, with a bench along the planks where the bar log's end comes through, so that the lodger can lay a palm on the wood and feel who is asking for a pour.",
+      "drawback": "The bar is knocked for until the last guest is gone, and the wall passes every knock on."
+    },
+    {
+      "card": "dwelling",
+      "id": "skyless-hafters-back-room",
+      "name": "Hafter's Back Room",
+      "floor": 32,
+      "zone": "skyless",
+      "rung": "let-room",
+      "rent_weekly": 68700,
+      "price": null,
+      "beds": 3,
+      "comfort": 4,
+      "features": [
+        "view"
+      ],
+      "furnish_slots": 5,
+      "describe": "The room behind the hafter's shop, where the staves of ridge redpeel lie seasoning in racks along the walls, with a slit window cut toward the hand-line and the steel heads kept in a locked box under the bed.",
+      "drawback": "The hafter counts the heads aloud at dusk, and a lodger is expected to hear the number."
+    },
+    {
+      "card": "dwelling",
+      "id": "skyless-bean-sack-house",
+      "name": "Bean Sack House",
+      "floor": 32,
+      "zone": "skyless",
+      "rung": "lease",
+      "rent_weekly": 308000,
+      "price": null,
+      "beds": 6,
+      "comfort": 3,
+      "features": [
+        "kitchen",
+        "cellar",
+        "bench"
+      ],
+      "furnish_slots": 7,
+      "describe": "The house of a family who carry the bean up to the Racks, built on a double platform with a cellar cut into the spur for the sacks, a kitchen under a hood against the smoke and a long bench where the loads are made up.",
+      "drawback": "The loads are made up before dawn on every dry day, and the sacks are heaved against the cellar door."
+    },
+    {
+      "card": "dwelling",
+      "id": "skyless-hook-rail-house",
+      "name": "Hook-Rail House",
+      "floor": 32,
+      "zone": "skyless",
+      "rung": "lease",
+      "rent_weekly": 355000,
+      "price": null,
+      "beds": 5,
+      "comfort": 3,
+      "features": [
+        "kitchen",
+        "larder",
+        "curing-rack",
+        "shopfront"
+      ],
+      "furnish_slots": 7,
+      "describe": "The grocer's house on the main street, with a shop window opening on the hand-line where salt is sold by the thumbnail from a pot under a lid, a larder dug into the spur behind and a rack across the beams for the dried fish from the bars.",
+      "drawback": "The salt pot is opened at every hour of the day and the smell of brine gets into everything above the shop."
+    },
+    {
+      "card": "dwelling",
+      "id": "nextbridge-peg-row-room",
+      "name": "Peg Row Room",
+      "floor": 32,
+      "zone": "nextbridge",
+      "rung": "let-room",
+      "rent_weekly": 33900,
+      "price": null,
+      "beds": 2,
+      "comfort": 2,
+      "features": [],
+      "furnish_slots": 3,
+      "describe": "A room in the first hut of the camp, with the board of pegs on the other side of the wall, where the canes of the waiting porters hang in the order they came.",
+      "drawback": "Every cane is hung and taken down with a knock, and the wall passes the whole queue to the lodger."
+    },
+    {
+      "card": "dwelling",
+      "id": "nextbridge-rill-side-room",
+      "name": "Rill Side Room",
+      "floor": 32,
+      "zone": "nextbridge",
+      "rung": "let-room",
+      "rent_weekly": 40800,
+      "price": null,
+      "beds": 2,
+      "comfort": 3,
+      "features": [
+        "view"
+      ],
+      "furnish_slots": 4,
+      "describe": "A room built out over the third small rill on a platform of cane, with a window cut along the water toward the gorge where the cloud lies on it.",
+      "drawback": "The platform shakes when a porter's pack is set down on the bridge, and the water is never silent."
+    },
+    {
+      "card": "dwelling",
+      "id": "nextbridge-cane-rack-loft",
+      "name": "Cane Rack Loft",
+      "floor": 32,
+      "zone": "nextbridge",
+      "rung": "let-room",
+      "rent_weekly": 49900,
+      "price": null,
+      "beds": 3,
+      "comfort": 3,
+      "features": [
+        "bench"
+      ],
+      "furnish_slots": 5,
+      "describe": "A loft above the open shed where the cloud cane is stood to dry for the poles of the Bridge, with a bench under the roof of laid lids where the shoots are trimmed.",
+      "drawback": "The cane creaks as it dries, and every cut shoot is thrown down from the bench with a clatter."
+    },
+    {
+      "card": "dwelling",
+      "id": "nextbridge-hearth-bay-room",
+      "name": "Hearth Bay Room",
+      "floor": 32,
+      "zone": "nextbridge",
+      "rung": "let-room",
+      "rent_weekly": 60200,
+      "price": null,
+      "beds": 3,
+      "comfort": 4,
+      "features": [
+        "bath"
+      ],
+      "furnish_slots": 5,
+      "describe": "A bay beside the camp hearth, walled in lids, with a tub of cut stone that the hearth's fire warms through the wall, and a hook for the veil on the post.",
+      "drawback": "The hearth is banked at the last knock of the evening and fed again before light, and the lodger is the last to be warm."
+    },
+    {
+      "card": "dwelling",
+      "id": "nextbridge-porters-hall-house",
+      "name": "Porters' Hall House",
+      "floor": 32,
+      "zone": "nextbridge",
+      "rung": "lease",
+      "rent_weekly": 294000,
+      "price": null,
+      "beds": 6,
+      "comfort": 4,
+      "features": [
+        "kitchen",
+        "cellar",
+        "bench"
+      ],
+      "furnish_slots": 8,
+      "describe": "The house where the waiting porters of a crossing are fed, with a kitchen under the camp's longest roof, a cellar for the bean cut into the bank and a bench the length of the wall where a whole file can sit with its packs.",
+      "drawback": "A crossing may be called at any hour of the night, and the whole file goes out through the kitchen."
+    },
+    {
+      "card": "dwelling",
+      "id": "nextbridge-third-bridge-house",
+      "name": "Third Bridge House",
+      "floor": 32,
+      "zone": "nextbridge",
+      "rung": "lease",
+      "rent_weekly": 254500,
+      "price": null,
+      "beds": 5,
+      "comfort": 3,
+      "features": [
+        "kitchen",
+        "larder",
+        "curing-rack"
+      ],
+      "furnish_slots": 6,
+      "describe": "The house of the keeper of the third small bridge, set at the end of the plank where the rill is loudest, with a kitchen on the dry side, a larder dug into the bank and a rack for the smoked trout.",
+      "drawback": "The bridge is knocked from the far end for any hour, and the keeper's house answers it."
+    }
+  ]
+}

@@ -1,0 +1,88 @@
+// Imported from content cards.
+// Moss Frog. A frog the size of a hand that sits at the edge of a path as a cushion of moss, with a moss of its own growing from its skin. It lets a party come within a pace before it moves, and it does not hunt after.
+
+world {
+    monster "Moss Frog" {
+        level 36
+        col-min 51200
+        col-max 52300
+        drop "Mossed Frog Skin" chance=600 quantity=1
+    }
+}
+
+battle {
+    cue "moss-frog-cushion-edge-swelling"
+    cue "moss-frog-wet-eyes-in-the-moss"
+    cue "moss-frog-pale-tongue-uncoiling"
+
+    // The tongue goes out the length of a forearm and wraps one arm of the nearest fighter to his body, and the frog sits tight on it.
+    ability "moss-frog-arm-pin" tags="melee heavy blunt natural" {
+        intent "damage" "control" "single"
+        phases startup=24 resolve=2 recovery=36
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=2500 accuracy=4 channel="blunt" {
+            on-hit {
+                effect "apply-status" "pinned" ticks=120
+            }
+        }
+        telegraph at=0 cue="moss-frog-cushion-edge-swelling" specificity=1
+        telegraph at=14 cue="moss-frog-wet-eyes-in-the-moss" specificity=2
+        telegraph at=22 cue="moss-frog-pale-tongue-uncoiling" specificity=3
+        interrupt by="stagger"
+        cooldown 260
+    }
+
+    // With the arm held, the frog kicks out with both hind feet from the moss and sits back as it was.
+    ability "moss-frog-hind-kick" tags="melee skill blunt natural" {
+        intent "damage" "single"
+        phases startup=10 resolve=2 recovery=20
+        cost stamina=7
+        selector "enemy"
+        effect "damage" scale=1350 accuracy=2 channel="blunt"
+        telegraph at=0 cue="moss-frog-cushion-edge-swelling" specificity=1
+        interrupt by="stagger"
+        cooldown 60
+    }
+
+    equipment "moss-frog-tongue" slot="jaws" natural=#true {
+        weapon family="frog-strike" power=3 channel="blunt" penetration=40 hands=0
+        modifier stat="accuracy" kind="flat" amount=-46
+        grants "moss-frog-arm-pin"
+        grants "moss-frog-hind-kick"
+    }
+
+    equipment "moss-frog-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 2
+            protection "pierce" 1
+            protection "blunt" 3
+        }
+    }
+
+    // A cushion of moss at the very edge of the root, where boots have killed every other moss, is the frog. Walk past on the root and it lets you go; come within a pace and the tongue goes round an arm, and after that it kicks and nothing more, and it will not follow a party that moves on.
+    species "moss-frog" body="amphibian" doctrine="lurk" bulk=40 tags="amphibian ambusher" mirrors-monster="Moss Frog" {
+        attribute "might" 8
+        attribute "agility" 12
+        attribute "endurance" 10
+        attribute "perception" 12
+        attribute "experience" 20
+        attribute "will" 9
+        gauges "blood" "stamina" "shock" "poise"
+        natural "moss-frog-tongue"
+        natural "moss-frog-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "moss-frog-cushion-edge-swelling" "the cushion at the edge of the path swelling a little"
+    term "cue" "moss-frog-wet-eyes-in-the-moss" "two wet eyes opening in the moss"
+    term "cue" "moss-frog-pale-tongue-uncoiling" "a pale tongue lying out along the moss toward an arm"
+    term "ability" "moss-frog-arm-pin" "arm pin"
+    term "ability" "moss-frog-hind-kick" "cushion kick"
+    term "equipment" "moss-frog-tongue" "tongue"
+    term "species" "moss-frog" "moss frog" plural="moss frogs"
+}

@@ -1,0 +1,265 @@
+world {
+    material "Mossed Frog Skin" {
+        stock "hide"
+        worth 80
+    }
+
+    material "Cup Frog Skin" {
+        stock "hide"
+        worth 82
+    }
+
+    material "Glass Frog Skin" {
+        stock "hide"
+        worth 84
+    }
+
+    material "Cloud Bat Wing" {
+        stock "fibre"
+        worth 86
+    }
+
+    material "Veil Moth Scale" {
+        stock "fibre"
+        worth 88
+    }
+
+    material "Dew Spider Thread" {
+        stock "fibre"
+        worth 90
+    }
+
+    material "Cushion Spider Silk" {
+        stock "fibre"
+        worth 92
+    }
+
+    material "Mossback Pelt" {
+        stock "hide"
+        worth 94
+    }
+
+    material "Ridge Cat Pelt" {
+        stock "hide"
+        worth 96
+    }
+
+    material "Walker Hump Moss" {
+        stock "fibre"
+        worth 98
+    }
+
+    material "Step Leech Skin" {
+        stock "hide"
+        worth 100
+    }
+
+    material "Clay Centipede Shell" {
+        stock "bone"
+        worth 102
+    }
+
+    material "Cup Frog Gland" {
+        stock "bone"
+        worth 148
+    }
+
+    material "Roost Bat Fang" {
+        stock "bone"
+        worth 162
+    }
+
+    material "Dew Spider Fang" {
+        stock "bone"
+        worth 176
+    }
+
+    material "Mossback Claw" {
+        stock "bone"
+        worth 190
+    }
+
+    material "Ridge Cat Fang" {
+        stock "bone"
+        worth 204
+    }
+
+    material "Walker Knuckle" {
+        stock "bone"
+        worth 218
+    }
+
+    material "Clay Centipede Jaw" {
+        stock "bone"
+        worth 232
+    }
+
+    item "Cane Shoot Spear" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "spear"
+        attack 102
+        per-plus 4
+        max-plus 6
+        durability 358
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Knocking Cane" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "staff"
+        attack 102
+        per-plus 4
+        max-plus 6
+        durability 352
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Peeled-Bark Sling" {
+        rarity "uncommon"
+        kind "weapon"
+        weapon-type "sling"
+        attack 106
+        per-plus 4
+        max-plus 9
+        durability 372
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Pod Knife" {
+        rarity "uncommon"
+        kind "weapon"
+        weapon-type "knife"
+        attack 106
+        per-plus 4
+        max-plus 9
+        durability 372
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Cane-Splitting Hatchet" {
+        rarity "uncommon"
+        kind "weapon"
+        weapon-type "hand-axe"
+        attack 106
+        per-plus 4
+        max-plus 9
+        durability 372
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Moss-Felt Jerkin" {
+        rarity "common"
+        kind "armor"
+        armor-slot "torso"
+        defense 22
+        durability 420
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Dusk Veil Hood" {
+        rarity "common"
+        kind "armor"
+        armor-slot "head"
+        defense 12
+        durability 380
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Moss-Felt Mitts" {
+        rarity "uncommon"
+        kind "armor"
+        armor-slot "arms"
+        defense 20
+        durability 410
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Resin-Waxed Cap" {
+        rarity "uncommon"
+        kind "armor"
+        armor-slot "head"
+        defense 20
+        durability 400
+        buy-price 0
+        sell-price 0
+    }
+}
+
+battle {
+    equipment "cane-shoot-spear" slot="main-hand" integrity=358 encumbrance=5 tags="able-to-parry" mirrors-item="Cane Shoot Spear" {
+        weapon family="spear" power=31 channel="pierce" penetration=130 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=2
+    }
+    equipment "knocking-cane" slot="main-hand" integrity=352 encumbrance=6 tags="able-to-parry" mirrors-item="Knocking Cane" {
+        weapon family="staff" power=31 channel="blunt" penetration=40 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=2
+    }
+    equipment "peeled-bark-sling" slot="main-hand" integrity=372 encumbrance=3 tags="able-to-parry" mirrors-item="Peeled-Bark Sling" {
+        weapon family="sling" power=30 channel="blunt" penetration=60 reach=1 hands=1 block=5
+        modifier stat="accuracy" kind="flat" amount=3
+    }
+    equipment "pod-knife" slot="main-hand" integrity=372 encumbrance=2 tags="able-to-parry" mirrors-item="Pod Knife" {
+        weapon family="knife" power=31 channel="pierce" penetration=170 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=4
+    }
+    equipment "cane-splitting-hatchet" slot="main-hand" integrity=372 encumbrance=5 tags="able-to-parry" mirrors-item="Cane-Splitting Hatchet" {
+        weapon family="hand-axe" power=31 channel="slash" penetration=120 reach=0 hands=1 block=4
+        modifier stat="accuracy" kind="flat" amount=0
+    }
+    equipment "moss-felt-jerkin" slot="torso" integrity=420 encumbrance=6 mirrors-item="Moss-Felt Jerkin" {
+        armor layer=1 {
+            covers "torso" 640
+            covers "arm" 300
+            protection "slash" 6
+            protection "pierce" 5
+            protection "blunt" 5
+        }
+    }
+    equipment "dusk-veil-hood" slot="head" integrity=380 encumbrance=3 mirrors-item="Dusk Veil Hood" {
+        armor layer=1 {
+            covers "head" 800
+            protection "slash" 4
+            protection "pierce" 3
+            protection "blunt" 5
+        }
+    }
+    equipment "moss-felt-mitts" slot="arms" integrity=410 encumbrance=4 mirrors-item="Moss-Felt Mitts" {
+        armor layer=1 {
+            covers "arm" 780
+            protection "slash" 6
+            protection "pierce" 5
+            protection "blunt" 6
+        }
+    }
+    equipment "resin-waxed-cap" slot="head" integrity=400 encumbrance=4 mirrors-item="Resin-Waxed Cap" {
+        armor layer=2 {
+            covers "head" 820
+            protection "slash" 8
+            protection "pierce" 6
+            protection "blunt" 6
+            protection "fire" 1
+        }
+    }
+}
+
+text {
+    term "equipment" "cane-shoot-spear" "Cane Shoot Spear"
+    term "equipment" "knocking-cane" "Knocking Cane"
+    term "equipment" "peeled-bark-sling" "Peeled-Bark Sling"
+    term "equipment" "pod-knife" "Pod Knife"
+    term "equipment" "cane-splitting-hatchet" "Cane-Splitting Hatchet"
+    term "equipment" "moss-felt-jerkin" "Moss-Felt Jerkin"
+    term "equipment" "dusk-veil-hood" "Dusk Veil Hood"
+    term "equipment" "moss-felt-mitts" "Moss-Felt Mitts"
+    term "equipment" "resin-waxed-cap" "Resin-Waxed Cap"
+}

@@ -1,0 +1,74 @@
+pack "world"
+
+// Imported from content cards.
+// How the remedies, field tools and plain gear that floor 32 gained are made, and the
+// pages that put each recipe in the floor's book of its craft.
+
+recipe "resin-moss-bandage" {
+    craft "tailoring"
+    station "loom"
+    tier "common"
+    makes "Resin Moss Bandage" qty=2
+    difficulty 400
+    minutes 50
+    fuel "fibre" 6
+    fuel "hide" 2
+}
+
+recipe "cup-heart-broth" {
+    craft "mixing"
+    station "kitchen"
+    tier "common"
+    makes "Cup Heart Broth" qty=2
+    difficulty 440
+    minutes 90
+    ingredient-of "greens" 2
+    fuel "bone" 1
+}
+
+recipe "pod-leaf-antidote" {
+    craft "mixing"
+    station "still"
+    tier "common"
+    makes "Pod Leaf Antidote" qty=2
+    difficulty 450
+    minutes 65
+    ingredient-of "fruit" 1
+    ingredient-of "greens" 1
+    fuel "bone" 1
+}
+
+recipe "dew-eye-wash" {
+    craft "mixing"
+    station "kitchen"
+    tier "common"
+    makes "Dew Eye Wash" qty=2
+    difficulty 480
+    minutes 60
+    ingredient-of "sweet" 1
+    ingredient-of "greens" 1
+    fuel "fibre" 1
+}
+
+recipe "plaited-load-net" {
+    craft "tailoring"
+    station "loom"
+    tier "common"
+    makes "Plaited Load Net" qty=1
+    difficulty 420
+    minutes 60
+    fuel "fibre" 10
+    fuel "bone" 2
+}
+
+recipe "rim-venom-phial" {
+    craft "mixing"
+    station "still"
+    tier "common"
+    makes "Rim Venom Phial" qty=2
+    difficulty 500
+    minutes 40
+    fuel "bone" 1
+    part "pot" 1
+}
+

@@ -1,0 +1,73 @@
+pack "world"
+
+// Imported from content cards.
+// The labyrinth of floor 32 as the chain of levels it is climbed by, and what the
+// ground of each of the floor's places is.
+
+labyrinth "Root Curtain" {
+    entrance "floor-32-labyrinth-door"
+    level "Root Curtain" stair="floor-32-level-1-stair" difficulty=540 barred-by="Old Mossback" {
+        describe "A round chamber at the foot of the hollow redpeel, hung from the roof to the floor with roots so that every arch looks like every other. The lowest steps are slick with the wet clay the roots have pushed through the wall, and a leech sits on every third."
+        holds "The way on is the arch whose roots lift and fall a little, because the draught of the stair above is moving them."
+    }
+    level "Cup Gallery" stair="floor-32-level-2-stair" difficulty=580 {
+        describe "A spiral ledge cut round the wall of the shaft, thick with rain cups that the Cup Frogs sing from and with moss that is the same all the way round, while cloud pours down the shaft past the lip of the ledge."
+        holds "The way on is the one hollow place along the wall, a slab of dry redpeel fitted into the stone that sounds empty under a knuckle where all the rest rings full."
+    }
+    level "Three Mouths" stair="floor-32-level-3-stair" difficulty=620 {
+        describe "A landing that three stairs leave, each breathing cloud: two end in a wall after a dozen steps, and the third has its treads speckled with droppings and smells of ammonia."
+        holds "The way on is the speckled stair, because the roost above sits on the true shaft and nothing falls down the false ones."
+    }
+}
+
+ground "Ridgeless" {
+    is "loose-footing"
+    is "overlooked"
+    note "The steps are a man wide with a drop to the next wall, the black soil is wet and gives under a heel, and the pod trees at the lip roof every step in leaf, so that a fighter driven back goes down the wall and whatever hangs in the leaf has him."
+}
+
+ground "The Noon Racks" {
+    is "open"
+    is "heights"
+    note "Wind-bare gravel under a grey skin of old snow, with no cover but the racks and the stone hut; past the last post of the hand-line the crest is a lip, and a fighter knocked back over it has nothing to hold before the cloud top."
+}
+
+ground "The Long Line" {
+    is "narrow"
+    is "wooded"
+    note "A foot of bare root with the hand-line beside it at the height of a hand and moss on either side that gives over a hollow, under limbs that touch overhead; a fighter knocked off the root lands on a cushion and sinks to the ankle."
+}
+
+ground "The Rills" {
+    is "deep-water"
+    is "loose-footing"
+    note "The channels are a stride wide and cut deep, the planks of each bridge are wet black wood, and the stones of the bed roll under a boot; a fighter driven off a plank goes into the run, and the beards of moss hang low over the water."
+}
+
+ground "The Bridge" {
+    is "narrow"
+    is "heights"
+    note "The walk rope is a band of plaited bark cloth a foot wide that sways with every step, with a hand-rope at the hip on each side; it takes one load at a time, and the moss at either lip is a mat of roots over the gorge."
+}
+
+ground "The Three Limbs" {
+    is "open"
+    is "overlooked"
+    note "A bare wet clearing with the root of the stair in the middle of it, and over it three great limbs hung with moss and rain cups; everything in the clearing is under a limb, and nothing on the limbs is hidden from the clearing but by its own moss."
+}
+
+ground "Root Curtain" {
+    is "narrow"
+    is "dark"
+}
+
+ground "Cup Gallery" {
+    is "narrow"
+    is "heights"
+}
+
+ground "Three Mouths" {
+    is "dark"
+    is "narrow"
+}
+

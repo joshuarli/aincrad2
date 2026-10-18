@@ -1,0 +1,227 @@
+// Imported from content cards.
+// The weapons and armor of floor 32: the world's items, and for what is carried into a
+// fight, the piece it is there and what it is called.
+
+world {
+    // A cord of plaited bark cloth with a pouch of moss felt sewn at its middle, loaded with a stone from the gorge bed and swung overhead the length of a porter's arm before it is let go. It hangs at the belt beside the knock-cane, and the stones are picked up at the Rills.
+    item "Felt-Pouched Gorge Sling" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "sling"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 348
+        buy-price 30150
+        sell-price 10050
+    }
+
+    // The forked staff a porter rests his load on, cut from ridge redpeel and shod in hard steel at the foot, its fork worn smooth by the pack strap. The hafter marks it with the household's sign, and after the hook it is the dearest thing in the house.
+    item "Steel-Shod Fork Staff" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "staff"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 362
+        buy-price 30780
+        sell-price 10260
+    }
+
+    // A cane knife whose blade turns to a hook at the point, hafted on a stave of ridge redpeel and bound with bark cord. It cuts the gully cane for poles and racks, and the hook draws a coil of rope in toward the hand.
+    item "Hooked Cane Knife" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "billhook"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 356
+        buy-price 31410
+        sell-price 10470
+    }
+
+    // A bow cut a stem at a time from the ridge redpeel, short because the stems are and slow to shape because the wood is dense as horn, strung with twisted bark cord. It is drawn at a brocket fawn at the forest edge, and it does not like the wet.
+    item "Ridge Redpeel Bow" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "bow"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 352
+        buy-price 32040
+        sell-price 10680
+    }
+
+    // A pole of cloud cane the length a porter carries a load by on the narrow bridges, held crosswise across the shoulders, with a head of hard steel socketed on. The steel is an inch of Holdweir iron passed up the Wrack Stair, and the hafter counts it before he counts the pole.
+    item "Steel-Headed Load Pole" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "spear"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 366
+        buy-price 32670
+        sell-price 10890
+    }
+
+    // A short narrow knife with a hilt of redpeel root, carried in a sheath at the belt with the coil and drawn on the red morning to cut every span of the line that has gone furred with red. It is ground so often that the blade is a sliver.
+    item "Line-Splicing Knife" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "knife"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 350
+        buy-price 33300
+        sell-price 11100
+    }
+
+    // A maul with a head of ridge redpeel bound in bark cord and faced in hard steel, that drives a post of the hand-line into the stone every ten paces and shakes the arm to the shoulder at each blow.
+    item "Post-Driving Maul" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "hammer"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 372
+        buy-price 33930
+        sell-price 11310
+    }
+
+    // A stave of ridge redpeel hollowed along its length the way a post is hollowed to be knocked, shod at the head with a plate of pale scale-hard wing. Struck on stone it gives a low note that carries a rank's length, and the raid that carried it in answered by it.
+    item "Answering Stave" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "staff"
+        attack 110
+        per-plus 4
+        max-plus 5
+        durability 376
+        buy-price 0
+        sell-price 63000
+    }
+
+    // The pelt cut whole from the shoulder of the cat that held the foot of the stair, grey-green with the moss still living in it, laid over the shoulders and breathing out damp; a blade lands in it as in a cushion, and it is heavy when it is wet.
+    item "Mossback Pelt Mantle" {
+        rarity "rare"
+        kind "armor"
+        armor-slot "torso"
+        defense 30
+        durability 440
+        buy-price 0
+        sell-price 41500
+    }
+
+    // Sleeves of bark cloth laid in three layers and stiffened with redpeel resin, lined with moss felt that takes a blow like a cushion and laced at the wrist with bark cord. They are heavy when they are wet, and they are wet.
+    item "Resin-Stiffened Sleeves" {
+        rarity "common"
+        kind "armor"
+        armor-slot "arms"
+        defense 15
+        durability 400
+        buy-price 99480
+        sell-price 33160
+    }
+
+    // Gaiters of waxed bark cloth over a lining of moss felt, laced up the shin with bark cord and capped at the knee with a band of dressed brocket hide. They keep the root out of the boot and the leech off the leg as far as they will.
+    item "Felt-Lined Gaiters" {
+        rarity "common"
+        kind "armor"
+        armor-slot "legs"
+        defense 15
+        durability 396
+        buy-price 111270
+        sell-price 37090
+    }
+
+}
+
+battle {
+    equipment "felt-pouched-gorge-sling" slot="main-hand" integrity=348 encumbrance=3 tags="able-to-parry" mirrors-item="Felt-Pouched Gorge Sling" {
+        weapon family="sling" power=30 channel="blunt" penetration=60 reach=1 hands=1 block=5
+        modifier stat="accuracy" kind="flat" amount=3
+    }
+
+    equipment "steel-shod-fork-staff" slot="main-hand" integrity=362 encumbrance=6 tags="able-to-parry" mirrors-item="Steel-Shod Fork Staff" {
+        weapon family="staff" power=31 channel="blunt" penetration=40 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=2
+    }
+
+    equipment "hooked-cane-knife" slot="main-hand" integrity=356 encumbrance=5 tags="able-to-parry" mirrors-item="Hooked Cane Knife" {
+        weapon family="billhook" power=30 channel="slash" penetration=100 reach=0 hands=1 block=4
+        modifier stat="accuracy" kind="flat" amount=1
+    }
+
+    equipment "ridge-redpeel-bow" slot="main-hand" integrity=352 encumbrance=6 tags="able-to-parry" mirrors-item="Ridge Redpeel Bow" {
+        weapon family="bow" power=33 channel="pierce" penetration=120 reach=1 hands=2 block=5
+    }
+
+    equipment "steel-headed-load-pole" slot="main-hand" integrity=366 encumbrance=6 tags="able-to-parry" mirrors-item="Steel-Headed Load Pole" {
+        weapon family="spear" power=31 channel="pierce" penetration=140 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=2
+    }
+
+    equipment "line-splicing-knife" slot="main-hand" integrity=350 encumbrance=2 tags="able-to-parry" mirrors-item="Line-Splicing Knife" {
+        weapon family="knife" power=31 channel="pierce" penetration=170 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=4
+    }
+
+    equipment "post-driving-maul" slot="main-hand" integrity=372 encumbrance=8 tags="able-to-parry" mirrors-item="Post-Driving Maul" {
+        weapon family="hammer" power=31 channel="blunt" penetration=100 reach=0 hands=1 block=7
+    }
+
+    equipment "answering-stave" slot="main-hand" integrity=376 encumbrance=6 tags="able-to-parry" mirrors-item="Answering Stave" {
+        weapon family="staff" power=33 channel="blunt" penetration=220 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=3
+    }
+
+    equipment "mossback-pelt-mantle" slot="torso" integrity=440 encumbrance=7 mirrors-item="Mossback Pelt Mantle" {
+        armor layer=1 {
+            covers "torso" 588
+            covers "arm" 336
+            protection "slash" 9
+            protection "pierce" 8
+            protection "blunt" 10
+            protection "fire" 1
+        }
+    }
+
+    equipment "resin-stiffened-sleeves" slot="arms" integrity=400 encumbrance=4 mirrors-item="Resin-Stiffened Sleeves" {
+        armor layer=1 {
+            covers "arm" 780
+            protection "slash" 5
+            protection "pierce" 4
+            protection "blunt" 5
+        }
+    }
+
+    equipment "felt-lined-gaiters" slot="legs" integrity=396 encumbrance=5 mirrors-item="Felt-Lined Gaiters" {
+        armor layer=1 {
+            covers "leg" 800
+            protection "slash" 5
+            protection "pierce" 5
+            protection "blunt" 5
+            protection "fire" 1
+        }
+    }
+}
+
+text {
+    term "equipment" "felt-pouched-gorge-sling" "Felt-Pouched Gorge Sling"
+    term "equipment" "steel-shod-fork-staff" "Steel-Shod Fork Staff"
+    term "equipment" "hooked-cane-knife" "Hooked Cane Knife"
+    term "equipment" "ridge-redpeel-bow" "Ridge Redpeel Bow"
+    term "equipment" "steel-headed-load-pole" "Steel-Headed Load Pole"
+    term "equipment" "line-splicing-knife" "Line-Splicing Knife"
+    term "equipment" "post-driving-maul" "Post-Driving Maul"
+    term "equipment" "answering-stave" "Answering Stave"
+    term "equipment" "mossback-pelt-mantle" "Mossback Pelt Mantle"
+    term "equipment" "resin-stiffened-sleeves" "Resin-Stiffened Sleeves"
+    term "equipment" "felt-lined-gaiters" "Felt-Lined Gaiters"
+}

@@ -1,0 +1,157 @@
+pack "world"
+
+// Imported from content cards.
+// More rooms, houses and shops of floor 32 that can be lived in, for a world twice the
+// size the floor's first dwellings were written for.
+
+dwelling "Knot Cord Room" {
+    location "Skyless"
+    rung "let-room"
+    rent-weekly 35500
+    beds 2
+    comfort 3
+    furnish-slots 4
+    describe "A room over the door of a house on the main street, with a cord hung beside the frame that has a knot on it for every child of the house who has been up to the ridge, and a shelf under the eave for the cane and the veil."
+    drawback "The cord is counted aloud whenever a child of the street comes of age, and the count carries through the wall."
+}
+
+dwelling "Roast Pan Loft" {
+    location "Skyless"
+    rung "let-room"
+    rent-weekly 43400
+    beds 2
+    comfort 2
+    feature "curing-rack"
+    furnish-slots 3
+    describe "A loft over the cane racks at the back of the Roast House, where the iron pans stand in a row below and the smoke rises through the floor slats to a rack in the rafters."
+    drawback "The pans are fired before light and the loft smells of scorched bean from the first knock to the last."
+}
+
+dwelling "Log Drum Room" {
+    location "Skyless"
+    rung "let-room"
+    rent-weekly 56400
+    beds 3
+    comfort 3
+    feature "bench"
+    furnish-slots 5
+    describe "A room against the back wall of the Answer, with a bench along the planks where the bar log's end comes through, so that the lodger can lay a palm on the wood and feel who is asking for a pour."
+    drawback "The bar is knocked for until the last guest is gone, and the wall passes every knock on."
+}
+
+dwelling "Hafter's Back Room" {
+    location "Skyless"
+    rung "let-room"
+    rent-weekly 68700
+    beds 3
+    comfort 4
+    feature "view"
+    furnish-slots 5
+    describe "The room behind the hafter's shop, where the staves of ridge redpeel lie seasoning in racks along the walls, with a slit window cut toward the hand-line and the steel heads kept in a locked box under the bed."
+    drawback "The hafter counts the heads aloud at dusk, and a lodger is expected to hear the number."
+}
+
+dwelling "Bean Sack House" {
+    location "Skyless"
+    rung "lease"
+    rent-weekly 308000
+    beds 6
+    comfort 3
+    feature "kitchen"
+    feature "cellar"
+    feature "bench"
+    furnish-slots 7
+    describe "The house of a family who carry the bean up to the Racks, built on a double platform with a cellar cut into the spur for the sacks, a kitchen under a hood against the smoke and a long bench where the loads are made up."
+    drawback "The loads are made up before dawn on every dry day, and the sacks are heaved against the cellar door."
+}
+
+dwelling "Hook-Rail House" {
+    location "Skyless"
+    rung "lease"
+    rent-weekly 355000
+    beds 5
+    comfort 3
+    feature "kitchen"
+    feature "larder"
+    feature "curing-rack"
+    feature "shopfront"
+    furnish-slots 7
+    describe "The grocer's house on the main street, with a shop window opening on the hand-line where salt is sold by the thumbnail from a pot under a lid, a larder dug into the spur behind and a rack across the beams for the dried fish from the bars."
+    drawback "The salt pot is opened at every hour of the day and the smell of brine gets into everything above the shop."
+}
+
+dwelling "Peg Row Room" {
+    location "Nextbridge"
+    rung "let-room"
+    rent-weekly 33900
+    beds 2
+    comfort 2
+    furnish-slots 3
+    describe "A room in the first hut of the camp, with the board of pegs on the other side of the wall, where the canes of the waiting porters hang in the order they came."
+    drawback "Every cane is hung and taken down with a knock, and the wall passes the whole queue to the lodger."
+}
+
+dwelling "Rill Side Room" {
+    location "Nextbridge"
+    rung "let-room"
+    rent-weekly 40800
+    beds 2
+    comfort 3
+    feature "view"
+    furnish-slots 4
+    describe "A room built out over the third small rill on a platform of cane, with a window cut along the water toward the gorge where the cloud lies on it."
+    drawback "The platform shakes when a porter's pack is set down on the bridge, and the water is never silent."
+}
+
+dwelling "Cane Rack Loft" {
+    location "Nextbridge"
+    rung "let-room"
+    rent-weekly 49900
+    beds 3
+    comfort 3
+    feature "bench"
+    furnish-slots 5
+    describe "A loft above the open shed where the cloud cane is stood to dry for the poles of the Bridge, with a bench under the roof of laid lids where the shoots are trimmed."
+    drawback "The cane creaks as it dries, and every cut shoot is thrown down from the bench with a clatter."
+}
+
+dwelling "Hearth Bay Room" {
+    location "Nextbridge"
+    rung "let-room"
+    rent-weekly 60200
+    beds 3
+    comfort 4
+    feature "bath"
+    furnish-slots 5
+    describe "A bay beside the camp hearth, walled in lids, with a tub of cut stone that the hearth's fire warms through the wall, and a hook for the veil on the post."
+    drawback "The hearth is banked at the last knock of the evening and fed again before light, and the lodger is the last to be warm."
+}
+
+dwelling "Porters' Hall House" {
+    location "Nextbridge"
+    rung "lease"
+    rent-weekly 294000
+    beds 6
+    comfort 4
+    feature "kitchen"
+    feature "cellar"
+    feature "bench"
+    furnish-slots 8
+    describe "The house where the waiting porters of a crossing are fed, with a kitchen under the camp's longest roof, a cellar for the bean cut into the bank and a bench the length of the wall where a whole file can sit with its packs."
+    drawback "A crossing may be called at any hour of the night, and the whole file goes out through the kitchen."
+}
+
+dwelling "Third Bridge House" {
+    location "Nextbridge"
+    rung "lease"
+    rent-weekly 254500
+    beds 5
+    comfort 3
+    feature "kitchen"
+    feature "larder"
+    feature "curing-rack"
+    furnish-slots 6
+    describe "The house of the keeper of the third small bridge, set at the end of the plank where the rill is loudest, with a kitchen on the dry side, a larder dug into the bank and a rack for the smoked trout."
+    drawback "The bridge is knocked from the far end for any hour, and the keeper's house answers it."
+}
+
