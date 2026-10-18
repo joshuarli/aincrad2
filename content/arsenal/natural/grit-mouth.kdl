@@ -1,0 +1,31 @@
+// Imported from content cards.
+// The grit mouth, a weapon creatures are born with: its techniques, how they look coming, and the words for them.
+
+battle {
+    // The grazing mouth of a stone-eater, a plate of grinding ridges where a jaw would be: slow, wide and blunt, it does a man little harm and a sleeve a good deal.
+    family "grit-mouth" {
+        ability "grit-grind"
+    }
+
+    // The ridged mouth set against what is in front of it and drawn across once, as a stone-eater draws it across a rock.
+    ability "grit-grind" tags="melee basic blunt natural" {
+        intent "damage" "single"
+        phases startup=14 resolve=2 recovery=24
+        cost stamina=7
+        overdraw
+        selector "enemy"
+        effect "damage" scale=1000 channel="blunt"
+    }
+}
+
+text {
+    term "family" "grit-mouth" "grit mouth"
+    term "ability" "grit-grind" "grind of the grazing mouth"
+    verbs "grit-mouth" family="grit-mouth" {
+        tier 0 "clipped" "glanced off"
+        tier 1 "ground at" "scraped" "mashed"
+        tier 2 "ground at" "scraped" "mashed"
+        tier 3 "ground at" "scraped" "mashed"
+        finisher "struck down" "felled"
+    }
+}

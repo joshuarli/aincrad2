@@ -392,3 +392,17 @@ doctrine "thrower" {
     retreat-below 250
     boldness 400
 }
+
+// Strikes only a person who stands alone: while it faces exactly one enemy it closes on that one and uses its heaviest technique, then a skill, then a plain blow; against two or more it waits where it is. Hurt, it leaves.
+doctrine "strays" {
+    rule do="recover-weapon" target="self" when="and(has-tag(disarmed), cmp(threat-eta, gt, const(14)))"
+    rule do="flee" target="self" when="cmp(gauge-share(vitality), lt, retreat-threshold)"
+    rule do="advance" target="nearest" when="and(cmp(count(enemies), eq, const(1)), not(in-range(engaged)))"
+    rule do="tag:heavy" target="nearest" when="cmp(count(enemies), eq, const(1))"
+    rule do="tag:skill" target="nearest" when="cmp(count(enemies), eq, const(1))"
+    rule do="tag:basic" target="nearest" when="cmp(count(enemies), eq, const(1))"
+    rule do="wait"
+    utility damage=1000 escape=400 idle=100
+    retreat-below 300
+    boldness 400
+}

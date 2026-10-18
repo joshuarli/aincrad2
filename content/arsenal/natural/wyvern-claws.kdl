@@ -1,0 +1,42 @@
+// Imported from content cards.
+// The wyvern claws, a weapon creatures are born with: its techniques, how they look coming, and the words for them.
+
+battle {
+    // The hooked foreclaws of a wyvern, thrown out at the end of a low pass: they rake once, hard, and the wyvern is past before the answer comes.
+    family "wyvern-claws" {
+        ability "strafing-claw"
+        ability "wyvern-claws-break-off"
+    }
+
+    // The foreclaws thrown out as the wyvern passes low over a head, and drawn back as it goes.
+    ability "strafing-claw" tags="melee basic pointed natural" {
+        intent "damage" "single"
+        phases startup=9 resolve=2 recovery=15
+        cost stamina=6
+        overdraw
+        selector "enemy"
+        effect "damage" scale=1050 accuracy=4 channel="pierce"
+    }
+
+    // The wyvern banks away from the fight on its wings and is out of the next blow's reach; what it raked is still bleeding.
+    ability "wyvern-claws-break-off" tags="melee utility pointed natural" {
+        intent "defense"
+        phases startup=3 resolve=1 recovery=12
+        cost stamina=4
+        effect "apply-status" "dodging" ticks=60 who="actor"
+        cooldown 90
+    }
+}
+
+text {
+    term "family" "wyvern-claws" "wyvern claws"
+    term "ability" "strafing-claw" "claw thrown out in passing"
+    term "ability" "wyvern-claws-break-off" "wheeling away down the wind"
+    verbs "wyvern-claws" family="wyvern-claws" {
+        tier 0 "pricked" "grazed"
+        tier 1 "raked" "struck in passing" "tore at"
+        tier 2 "raked" "struck in passing" "tore at"
+        tier 3 "raked" "struck in passing" "tore at"
+        finisher "ran through" "felled"
+    }
+}

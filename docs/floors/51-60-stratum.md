@@ -2,11 +2,13 @@
 
 What the ten floors owe each other beyond the spine: who lives where, what the cold and the rock
 made of each lineage, which creature fills which role, what each trade burns and buys, and what
-the stratum asks of the shared arsenal and rules before any floor is written.
+the stratum asks of the shared arsenal and rules before any floor is written, and what was
+settled in writing it.
 [SPINE.md](SPINE.md) is law for the water, what falls, the sound, the edge, the day of the year,
 the traces and the tower rows; this page repeats them only where a roster or a trade depends on
-them. A floor book that departs from either says so at its end. Nothing here is built, and
-floors 51 to 60 stay out of `content/pack.kdl`. Levels are those of [LADDER.md](../LADDER.md): new
+them. A floor book that departs from either says so at its end. The shared pieces are written and
+imported (below); none of the ten floors is built, and floors 51 to 60 stay out of
+`content/pack.kdl`. Levels are those of [LADDER.md](../LADDER.md): new
 creatures at 59 to 60 on floor 51, rising to 70 to 71 on floor 60, the field boss at the lower
 of a floor's two levels and the lord at the higher.
 
@@ -715,58 +717,399 @@ spine, and this one underlies them: it is what iron does in the cold.
 **Palette for the later music step:** struck iron and bowed metal, a low drone, thin winter
 strings, a small bell. Nothing in it is warm except the plume.
 
-## What does not exist yet
+## Shared pieces the stratum needs
 
-The Marches' and the Lakes and the North's sketches ask for pieces of their own, and this stratum
-reuses the ones that fit and asks only for what none of them holds. Where a piece is asked here and
-there under two names, whichever lands first is the one used.
+The cards for these pieces are written and imported. `content/cards/iron-and-ice/shared.json` holds
+the two held weapon types, the three natural weapons, the status and the three body plans, and
+`shared-families-51.json` and `shared-families-55.json` hold the stratum's two plain creature
+families (below; the other eight files of the Lakes' pattern are not needed, because every other
+creature takes a family that exists). A floor's cards name the pieces by id, and check with
+`a2-cards check-cards content/cards/marches content/cards/lakes content/cards/deep-woods
+content/cards/iron-and-ice content/cards/pack-11 ... content/cards/pack-<n> --world content --battle
+content`: the stair chain wants every pack from 11 up to the floor's, and nine creatures take a
+family the Deep Woods define. Reuse comes first: everything not listed here is met by an id that
+exists, in `content/arsenal/` (held weapon types), `content/arsenal/natural/` (natural weapons),
+the statuses of `content/rules/statuses.kdl` and `content/rules/battle/statuses.kdl`, the doctrines
+of `content/rules/battle/doctrines.kdl` and the body plans of `body-plans.kdl` and `bodies.kdl`.
 
 **Reused from the tree (by id).** Statuses: pinned, constricted, netted, hamstrung, armor-cracked,
-off-balance, dazed, poisoned, bleeding, burning, disarmed, braced, shaken. Zone states: smoke, soft,
-broken, dim, high. Body plans: quadruped, ox, tusker, burrower, bird, bat, insect, spider, serpent,
-turtle, lizard, humanoid, ooze. Doctrines: wolf-pack, mob, bold, cautious, guard-when-low,
-opportunist, support, kobold-guard, vanguard, captain. Natural families: beak, horn, slam, tail,
-mandible, and the claw and bite of the bestiaries. The world condition `warmed-through` is the cure
-for cold. Scald is `burning`, and the verbs of the steam creatures say scalded; glare and grit are
-`dazed`.
+off-balance, dazed, poisoned, bleeding, burning, disarmed, braced, shaken, slowed, staggered,
+dodging, and the Lakes' chilled. Body plans: quadruped, tailed-quadruped, ox, tusker, burrower,
+bird, bat, insect, spider, serpent, turtle, lizard, humanoid, ooze, swarm, amphibian. Doctrines:
+wolf-pack, mob, bold, skilled, cautious, guard-when-low, opportunist, support, kobold-guard,
+vanguard, captain and the Marches' and Lakes' lurk, herd, carrion, warden, harry and thrower. The
+world condition `warmed-through` is the cure for cold. Scald is `burning`, and the verbs of the
+steam creatures say scalded; glare and grit are `dazed`.
 
-**Asked in the other sketches, and used here.** From the Marches (floors 11 to 20): the `herd`
-doctrine (Hogget Flock, Lead Wether, Beech Deer), the `lurk` doctrine (Warm-Heap Hound, Pit Borer,
-Ironstone Scorpion, Hummock Skink, Cairn Cat, Adit Bear, Snow Bear and the lures and mimics of 54
-to 58 and 60), the `carrion` doctrine (Carcass Hawk, Gravel Fox), the `swarm` body plan (Pebble
-Drove, Rack Crab, Warren Swarm, Hogget Flock) and the `amphibian` body plan (Spring Newt, Mat
-Frog). From the Lakes and the North (21 to 30): the `chilled` status (Rime Moth, Standing Ice), the
-`warden` doctrine (Adit Bear, Wash Worm, Vent Worm, Cairn Cat), the `harry` doctrine (Sun Falcon,
-Harness Hound), the `thrower` doctrine (Dirt Cone, Spider Crab), the `hoof` natural weapon (Beech
-Deer, Dairy Bull, High Goat, Hill Ram) and the `tailed-quadruped` body (Barn Marten, Cave
-Marten). Where one of them does not land as described, the creature takes the nearest existing
-doctrine and body. The Lakes' `chilled` is not said to stack; the Rime Moth wants three stacks, and
-if it cannot, its flutters renew it and the status lasts longer.
+### Player weapon types (2, written)
 
-**New, in order of need.**
+Neither is a ranged weapon: both are close tools for ground and armour that the first fifty floors
+left unanswered. Each is a held type: a plain weapon, a basic move, an aimed move, a parting move,
+five skills from 220 to 860 proficiency with tells, and one ultimate. Look-alike pairs share their
+opening cues and differ late: `plate-split` and `knee-breaker`, `drop-stroke` and `anvil-fall`,
+`set-the-pick` and `hook-and-heave`, `step-cut` and `anchor-swing`.
 
-| Kind | Id | First | What it does | Why the stratum needs it |
+| Type | First | Plain weapon | Moves | What it does and why |
 |---|---|---|---|---|
-| Weapon type | maul | 51 | Two hands, blunt, reach 0. A slow swing that drains poise, and an aimed blow that takes a plate or a shell off a body part | The tree has no two-handed blunt weapon: the hammer and mace are one-handed and the staff is a light reach weapon. Fifteen stone-eaters and the Heap Mother ask for a blunt answer worth a slot, and Hammerpond's smiths sell it |
-| Weapon type | ice-axe | 53 | One hand, pointed, with an adze edge. A plain pick, a step-cut that cracks, and a set that takes the `braced` status | The war pick punches armour and has no stance. Floors 53 and 54 are ground that moves, and the cutters' tool is the one that answers it. Iceharvest sells it |
-| Natural weapon | rasp | 51 | A grinding mouth: a slow basic grind, and a heavy that wears armour (`armor-cracked`). Cue: the mouthparts working | Every stone-eater has one and none of the existing families grinds: the mandible shears and the slam shoves |
-| Natural weapon | shard-breath | 55 | A cone of crystal grit from the breath family, pierce channel, leaving `splintered`. Cue: the throat glittering | The Spar Dragon. The Spar Wyvern sheds the same shards when struck, as a hit effect and not a breath. Fire breath is floor 7's, and a dragon that eats crystal does not breathe fire |
-| Natural weapon | steam-jet | 56 | A line of steam or hot mud from the breath family, fire channel, leaving `burning`; the verbs say scalded | The Vent Worm, the Mud Pot and the Throat Serpent; floors 56 and 60 are where heat comes out of the ground |
-| Status | splintered | 55 | Shards in a wound: stacking (cap three), bleeding with a different remedy, and the shards must be drawn | Crystal wounds are not closed by a bandage. The Spar Wyvern, the Spar Dragon and the Glass Slug need it, and Granzam's surgeon sells the forceps |
-| Zone state | ice | 53 | Ground that slides: `off-balance` for whoever stands on it, reduced by `braced` | A feared floor has no level ground. The icefall is the zone state, and the ice-axe answers it |
-| Zone state | firedamp | 55 | Coal gas from a Seam Chewer: harmless alone, and fire in it becomes burning ground and a flash, as fire in oil does | Granzam has the only coal seam in the stratum, and dungeons already have a `gas-sick` hazard |
-| Doctrine | strays | 59 | Strikes only a target with no ally within a band of it; otherwise circles and waits | The Hill Hawk and the Old Hawk hunt the person who is alone, and no doctrine tests for company. If the grammar has no such test, they take `opportunist` and the quiet floor loses its rule |
-| Body plan | valved | 51 | A soft foot under three plates, each a separate aimed part with its own integrity, a rasping mouth under the front edge, no legs | The Slag Limpet, Clinker Roller, Banded Chiton, Cobble Mussel and the Heap Mother. The turtle plan has legs and a head; a limpet has neither |
-| Body plan | dragon | 55 | A long body on four legs, two wings, a long neck and tail and a crest, each a part; wings and tail severable; scales and crest of a crystal tissue | The Spar Dragon, and the finest dragon of the line on floor 96. The bird plan has no tail or forelegs, and the two-headed drake of the tree's showcase is a test body |
-| Body plan | seal | 58 | A heavy torso on four flippers, slow on land and quick in water, a head with a jaw | The Haul-Out Bull, Skerry Seal and the Rack Bull, and the seals of floors 80, 83 and 99 |
+| maul | 51 | 2 hands, short, blunt | `maul-swing` (poise), `maul-placed-blow` (aimed, armor-cracked), `maul-haft-check`; `drop-stroke` 220 (poise), `plate-split` 400 (aimed, armor-cracked), `knee-breaker` 560 (hamstrung), `wall-sweep` 700 (area, off-balance), `anvil-fall` 860 (poise, dazed); `forge-stroke` | slow to start (startup 14 to 36) and the stratum's answer to a plate or a shell: the aimed blows lift a plate off a body part, which is the blunt answer the stone-eaters and the Heap Mother ask for. Hammerpond's smiths sell it |
+| ice-axe | 53 | 1 hand, short, pierce and slash | `ice-axe-pick`, `ice-axe-placed-pick` (aimed), `ice-axe-adze-hook`; `step-cut` 220 (armor-cracked), `set-the-pick` 400 (braced on the user), `hook-and-heave` 560 (off-balance, poise), `chip-spray` 700 (area, dazed), `anchor-swing` 860 (bleeding, armor-cracked); `iron-in-the-ice` | the cutters' tool for ground that moves: it sets itself and braces its user where a sword would slide, and the step cut cracks what it crosses. Iceharvest sells it |
 
-Not asked: a ranged weapon or a harpoon (the Lakes and the North ask for a bow, a sling and a
-harpoon, and nothing here wants more); a plate or a shield type; a `bear` body (bears begin on 23
-and use quadruped); an elk body (herd grazers use the `ox` plan, as the Lakes do); a separate frost
-channel (cold is a status here, not a damage type). The tissues `crystal` and `glass` are named as
-the showcase names `stone`, and no file found defines a tissue; whether one must be declared first
-is not settled here. Nor was it read how a place gives a person `chilled` before a fight: the Lakes
-bring it by cold water, snow and ice, and floors 53, 54 and 58 are the same.
+No aptitude trait is added for either. The sheet generator deals weapon aptitudes from the trait
+pool, so adding them before the floors that hold the types are listed in `pack.kdl` changes who is
+dealt what on floors 1 to 10; they are added with those floors, as the Lakes' were.
+
+### Natural weapons (3, written)
+
+| Family | First | Moves, by the kind a doctrine asks for |
+|---|---|---|
+| rasp | 51 | `rasp-grind` basic; `rasp-wear-down` heavy (armor-cracked, cooldown 360); `rasp-sweep` area (armor-cracked, poise) |
+| shard-breath | 55 | `grit-cough` basic; `shard-blast` heavy (splintered); `shard-cone` area (splintered, poise) |
+| steam-jet | 56 | `vent-hiss` basic; `scald-jet` skill (burning); `mud-lob` heavy (burning); `steam-line` area (burning) |
+
+Each carries a heavy or area move, and under a tag rule the lowest ability id wins, so an ordinary
+creature on one has its own move of that kind outranked wherever its doctrine asks for the kind
+(docs/battle/AUTHORING.md, 'Writing moves a doctrine can use'). They are for the bosses, whose phase
+doctrines name their moves by id: the Heap Mother and the Tube Maker ride `rasp`, the Spar Dragon
+`shard-breath`, the Throat Serpent `steam-jet`. The sketch gave `rasp` to every stone-eater and
+`steam-jet` to the Vent Worm and the Mud Pot; that is a departure here, because each of those
+creatures has a signature move of its own, and it fights on a plain family below with the grind, the
+jet or the lob written as its own move. The Spar Wyvern's shards, shed when it is struck, are a hit
+effect and not a breath, and no card says one (below).
+
+### Status (1, written)
+
+| Status | Modifiers | Ticks | Tags | Applied by |
+|---|---|---|---|---|
+| splintered | fleet -60, footing -50, damage over time 3 every 20 ticks | 300 | splinter | `shard-blast`, `shard-cone` (the Spar Dragon); the Spar Wyvern's own moves |
+
+Its tag is its own, so a bandage (the `bleeding` tag) does not lift it and a cure item for
+`splinter` does: Granzam's forceps are that item, which the floor's cards write. A status can only
+move stats and tick: the cap of three stacks cannot be said by a card.
+
+Met by existing statuses: `chilled` (the Lakes', for the Rime Moth, Blue Bat and the bearer of cold
+water; the Rime Moth's flutters renew it and do not stack it), `armor-cracked` (the rasp, the step
+cut, the maul), `braced` (the ice axe's set and the Skerry Seal's stance), `burning` (steam, mud and
+the Clinker Kobold's clinker), `dazed` (glare and grit), `smoke-blind` (the Bellows Kobold's cloud),
+`poisoned` (the Lichen Moth's spores and the Spring Newt's skin).
+
+### Zone states (blocker)
+
+`ice` (floor 53) and `firedamp` (floor 55) are zone states of `content/rules/battle/rules.kdl`,
+which this lane does not own, so neither is written, and a floor's zone-grounds can name only the
+states that exist (`smoke`, `soft`, `broken`, `dim`, `high`, `narrow`). The lines the owner of that
+file adds are:
+
+```kdl
+zone-state "ice" status="off-balance"
+zone-state "firedamp"
+
+reaction state="firedamp" channel="fire" becomes="burning-ground" {
+    effect "apply-status" "burning" ticks=60
+}
+```
+
+Whether the `braced` status of the ice axe's set reduces the `off-balance` that `ice` gives is not
+read here; a zone state names the status and `braced` raises footing, which is the nearest the
+grammar has.
+
+### Doctrines (1, written)
+
+| Doctrine | First | Fires, in order | Why no existing doctrine fits |
+|---|---|---|---|
+| strays | 59 | picks up a dropped weapon; flees below its retreat threshold; while the fight has exactly one enemy in it, closes on that one and throws `heavy`, `skill`, then `basic`; against two or more it waits | the Hill Hawk and the Old Hawk take only the person who is alone, and no doctrine tests for company. `opportunist` waits for an opening and would strike a party |
+
+`strays` tests the number of enemies in the fight, not the distance between them (`count(enemies)`
+is the only company test the grammar has): a pair who walk together are never struck, and a lone
+walker who is met alone is. The Old Hawk's stoop on a person who has 'stepped apart' from two is
+not something it can say; the field boss's phase doctrines name its moves by id, so the book and the
+codex say what the stoop picks.
+
+Which doctrine fights which role, and the kinds of move it can reach (a creature's own moves are
+chosen to be reached):
+
+| Role | Doctrine | Fires |
+|---|---|---|
+| wall, plate, ground holder, shell, taunter | `warden` | heavy, area (two or more in reach), skill, basic |
+| ambusher, lurker, grappler, mimic, lure | `lurk` | heavy, area, skill, basic |
+| charger, roller, bruiser, swarm, bear | `mob` | heavy, basic |
+| herd, flanker threes, leader | `herd` | skill, basic; heavy only alone or cornered |
+| skirmisher, harrier, thief, leaper | `harry` | utility (its family's break-off), heavy, skill; basic after a quiet spell |
+| thrower, mortar, turret, stilt reach | `thrower` | heavy, skill, basic |
+| spear skirmisher, dust moth | `skilled` | skill above 60% stamina, basic |
+| picker of the hurt, dragger of the downed | `carrion` | heavy, skill, basic once the tide is up |
+| scissoring pair | `wolf-pack` | basic only |
+| tender, interposer | `support` | basic only |
+| hunter of the lone | `strays` | heavy, skill, basic, while it faces one |
+
+A creature on a basic-only doctrine (Alp Wolf, Ochre Smearer, Basin Hind) has its signature in the
+family's basic blow, and its own moves fire under none of them; write them for a doctrine that
+reaches them or accept that they are seen only in the codex. The table departs from the sketch
+where its role could not be reached: the Coppice Boar is `herd` and not a flanker, because `herd`
+is the doctrine that scatters when a mate falls and fires a skill (the leg hit); the Lean Bear and
+Steam Bear are `mob`, because `mob` is the only doctrine of the stratum that fires a heavy tear at
+a pack; the Ochre Lizardman is `skilled`, because it throws a spear (skill) and then cuts (basic);
+and the Gravel Fox and Carcass Hawk are `carrion`, the doctrine written for a creature that comes
+only for the weak, where the sketch named `opportunist`.
+
+### Body plans (3, written)
+
+| Plan | First | What it does and why |
+|---|---|---|
+| valved | 51 | A soft `foot` under `front-plate`, `middle-plate` and `rear-plate` (each severable), with a `mouth` that carries the weapon and no legs; for the Slag Limpet, Heap Mother and Tube Maker, and by the nearest fit the Clinker Roller and Cobble Mussel (whose own plates are one and two). The Banded Chiton's eight plates are three here |
+| dragon | 55 | `body`, `neck`, `head`, `crest` (a horn on the head), two wings, four legs and a `tail`, each severable but the body and neck; a broken wing grounds it. No tissue is written: the crystal scales and crest are the book's and the codex's |
+| seal | 58 | `body`, `head` and four flippers (limbs and legs both, so one broken flipper slows it without stopping it) for the Haul-Out Bull, Skerry Seal and Rack Bull, and the seals of floors 80, 83 and 99 |
+
+Reused, and chosen among by the floors' cards: `quadruped` (wolves, boars, bears, cats, fox), `ox`
+(every horned or antlered herd animal, the rack as horns, as the Lakes do), `tailed-quadruped` (the
+martens), `turtle` (the Basin Snapper, and the Geode Hermit, whose geode is its `shell` part), `bird`,
+`bat`, `insect`, `spider`, `serpent` (adders, coils and the Throat Serpent), `burrower` (the worms
+and the Pit Borer), `lizard`, `humanoid` (fish-men, kobolds and lizard-men), `swarm` (the Pebble
+Drove, Rack Crab, Warren Swarm and Hogget Flock) and `amphibian` (Spring Newt and Mat Frog).
+
+Not asked, and not written: a ranged weapon or a harpoon (the Lakes hold a bow, a sling and a
+harpoon, and nothing here wants more), a plate or a shield type, a `bear` body (bears use
+`quadruped`), a separate frost channel (cold is a status here, not a damage type), and the tissues
+`crystal` and `glass`, which no card can declare. How a place gives a person `chilled` before a
+fight is a floor's zone-ground and not a piece: the Lakes bring it by cold water, snow and ice, and
+floors 53, 54 and 58 do the same.
+
+### What a card cannot say yet
+
+Each is a change to the card importer (`crates/cards/src/`) or the engine, not to content, and none
+is made here.
+
+- **A creature's reach.** The import writes `reach` on a named player weapon and never on a
+  creature's natural weapon, so every creature's move selects at its own band. The Clinker Kobold,
+  Dirt Cone, Helm Dropper, Spider Crab, Vent Worm and Mud Pot are throwers that wait for the party
+  to come to their band until the importer writes it; the Lakes have the same blocker.
+- **Stacks.** `splintered` and `chilled` cannot be said to stack to three: a repeated hit renews
+  the status and does not add to it. The Rime Moth takes the longer chill and the book says so.
+- **A hit effect.** The Spar Wyvern sheds shards on whoever strikes it, the Moraine Urchin's spines
+  cost the striker blood, the Spring Newt's skin poisons the striker and the Sinter Crab's cracked
+  shell scalds him: a card has no effect that puts anything on the one who struck, so each is the
+  shape of the creature's own moves and the book's words.
+- **A stance only a blunt blow marks.** The Slag Limpet 'clamped' turns every edge and point: that
+  is its `hide` (high against `slash` and `pierce`, little against `blunt`), and its letting go to
+  rasp is the shape of its moves and cooldowns.
+- **Terrain.** The ice underfoot, firedamp, the wet ochre and the warm pools are places, not
+  conditions, and are zone states (above) or the book's words.
+- **A condition on the bearer's act.** The Warm-Heap Hound waking into a first bite and the Den
+  Marmot waking one more at each blow are the shape of a move's cooldown and a group; the book says
+  what each looks like.
+
+### Blockers
+
+1. **The battle pack numbers weapon families with a `u8`** (`define_id!(FamilyId(u8))`,
+   `crates/battle/src/ids.rs`). A family of its own for each of the 105 creatures is impossible: the
+   tree has 186 after this stratum's seven, 205 with the Deep Woods', and 256 is the limit. This
+   stratum used seven of its nine: the maul, ice axe, rasp, shard breath and steam jet, and two
+   plain creature families. Two are left for the floor lanes.
+2. **Locks.** The four id locks (`content/battle.ids.lock`, `content/ids.lock`, `content/text.ids.lock`,
+   `tests/battle/content/ids.lock`) renumber when a stratum adds an arsenal file, because ids follow
+   source order and the maul and the ice axe sort before the katana. Every sibling stratum's lock differs from this
+   one, so the integrator regenerates them after merging: run the full import recipe, then
+   `a2-cardinal build-battle content --with tests/battle/content`.
+3. **The Deep Woods' families.** Nine creatures take a family that only the Deep Woods define
+   (`spider-fangs`, `bear-paws`, `frog-strike`, `gnawer-teeth`, marked † below), so that stratum
+   must land before any of floors 51, 55, 56, 57 or 60 is checked, and a rename there changes
+   this table.
+4. **The zone states** `ice` and `firedamp`, above.
+
+### Creature weapon families
+
+Every creature has its weapon family named here, because a family that carries a heavy, area or
+skill move outranks a creature's own move of that kind under any doctrine that asks for the kind. A
+creature that bites uses `bite`, whose other move is a parting snap that no doctrine asks for. Every
+other creature takes a family whose only moves are one basic blow and, for a creature of the harry
+doctrine, a break-off (a `utility` technique that puts a dodging stance on its user for 60 ticks, with
+a cooldown of 90). Such a family can outrank only a basic move, so a creature's own moves are never of
+kind basic. A creature of a doctrine other than harry that shares a family with a break-off never
+throws it.
+
+The two new families:
+
+| Family | First | Channel | Basic blow | Break-off | Used by |
+|---|---|---|---|---|---|
+| `grit-mouth` | 51 | blunt | grind of the grazing mouth | no | Slag Limpet, Banded Chiton, Silt Slug, Pebble Drove, Seam Chewer, Glass Slug, Roof Grub |
+| `wyvern-claws` | 55 | pierce | claw thrown out in passing | yes | Spar Wyvern, Ledge Whelp |
+
+Reused as they are: from the Marches `boar-tusk`, `butting-horn`, `ewe-poll`, `hedger-billhook`, `mandible-grind`, `newt-tail`, `ox-tread`, `scarecrow-pole`, `snake-coil`, `wing-buffet`; from the Lakes `beetle-shell`, `bell-cow-horns`, `bone-spear`, `buzzard-talons`, `cairn-boulders`, `cat-claws`, `centipede-jaws`, `chough-bills`, `cow-elk-hooves`, `crab-pincer`, `crane-bill`, `crayfish-claws`, `elder-staff`, `elk-rack`, `ewe-hooves`, `fold-dog-teeth`, `gaff-hook`, `gallery-bat-fangs`, `gorge-eagle-talons`, `gull-bills`, `ibex-horns`, `jerboa-feet`, `keeper-chain`, `kobold-pick`, `kulan-hooves`, `loon-bill`, `lure-maw`, `marten-teeth`, `mink-teeth`, `moth-wing-dust`, `mussel-valves`, `osprey-talons`, `pike-jaws`, `pitcher-leaves`, `ram-horns`, `saker-talons`, `scorpion-sting`, `shoal-spines`, `sow-paws`, `starved-bear-paws`, `steppe-eagle-talons`, `terrapin-head`, `thrown-lamp`, `toad-bodies`, `track-raven-bill`, `trap-lynx-claws`, `wall-slab`, `weighted-cord`, `worm-maw`; the stock `bite`; and, marked † below, from the Deep Woods `bear-paws`, `frog-strike`, `gnawer-teeth`, `spider-fangs`.
+
+**Floor 51: Hammerpond**
+
+| Creature | Role | Doctrine | Family | Basic blow |
+|---|---|---|---|---|
+| Slag Limpet | wall | warden | `grit-mouth` | grind of the grazing mouth |
+| Clinker Roller | roller | mob | `beetle-shell` | ram of the horned shell |
+| Prill Picker | thief | harry | `kobold-pick` | digger's pick; break-off |
+| Clinker Kobold | thrower | thrower | `thrown-lamp` | lamp hurl (burning) |
+| Bellows Kobold | blinder | warden | `moth-wing-dust` | dust beat (smoke-blind) |
+| Clamp Boar | charger | mob | `boar-tusk` | gore with the tusks |
+| Coppice Boar | flanker | herd | `boar-tusk` | gore with the tusks |
+| Warm-Heap Hound | ambusher | lurk | `bite` | bite |
+| Tether Hound | reach | warden | `keeper-chain` | swing of the chain end |
+| Slag-Wool Spider | snare | lurk | `spider-fangs` † | bite from the web; break-off |
+| Standard Spider | hoister | lurk | `spider-fangs` † | bite from the web; break-off |
+
+**Floor 52: Ochre Row**
+
+| Creature | Role | Doctrine | Family | Basic blow |
+|---|---|---|---|---|
+| Banded Chiton | plated tank | warden | `grit-mouth` | grind of the grazing mouth |
+| Pit Borer | hole ambusher | lurk | `worm-maw` | maw from under the floor |
+| Ochre Lizardman | dusk skirmisher | skilled | `bone-spear` | bone spear thrust |
+| Ochre Smearer | support | support | `elder-staff` | staff rap |
+| Hummock Skink | lurker | lurk | `bite` | bite |
+| Iron Centipede | grappler | lurk | `centipede-jaws` | bite from the hole; break-off |
+| Ochre Beetle | shed plate | warden | `beetle-shell` | ram of the horned shell |
+| Ironstone Scorpion | counter-striker | lurk | `scorpion-sting` | sting from the dust |
+| Wash Worm | pool-bound | warden | `worm-maw` | maw from under the floor |
+| Pit Eagle | snatcher | harry | `gorge-eagle-talons` | stoop from the wall; break-off |
+| Sun Falcon | sun diver | harry | `saker-talons` | skidding strike; break-off |
+
+**Floor 53: Iceharvest**
+
+| Creature | Role | Doctrine | Family | Basic blow |
+|---|---|---|---|---|
+| Moraine Urchin | counter-spined | warden | `shoal-spines` | spine prick (bleeding) |
+| Silt Slug | slick ground | warden | `grit-mouth` | grind of the grazing mouth |
+| Cobble Mussel | trap | lurk | `mussel-valves` | valve clap |
+| Harness Hound | circling runner | harry | `fold-dog-teeth` | turning nip; break-off |
+| Gravel Fox | picker of the hurt | carrion | `bite` | bite |
+| Moraine Cat | slide | lurk | `cat-claws` | claw from the ledge |
+| Cairn Cat | fighter from cover | harry | `trap-lynx-claws` | rake at the pack; break-off |
+| Beech Deer | kicker | herd | `kulan-hooves` | single hard kick |
+| Velvet Stag | soft antlers | mob | `elk-rack` | tine hook |
+| Lake Harrier | low sweep | harry | `osprey-talons` | plunging grip; break-off |
+| Carcass Hawk | dragger of the downed | carrion | `buzzard-talons` | grip on the fallen |
+
+**Floor 54: Cutters' Fall**
+
+| Creature | Role | Doctrine | Family | Basic blow |
+|---|---|---|---|---|
+| Pebble Drove | rolling swarm | mob | `grit-mouth` | grind of the grazing mouth |
+| Grit Worm | plug | warden | `worm-maw` | maw from under the floor |
+| Dirt Cone | mortar | thrower | `cairn-boulders` | lob of a cairn stone |
+| Camp Jay | darkener | harry | `track-raven-bill` | peck from above; break-off |
+| Helm Dropper | armour dropper | thrower | `chough-bills` | peck at the pack |
+| Rime Moth | chill dust | skilled | `wing-buffet` | flap of the wings |
+| Blue Bat | hunter of the warmest | harry | `gallery-bat-fangs` | swerving bite; break-off |
+| Fixed Rope | rope | lurk | `weighted-cord` | lash of the weighted cord |
+| Snow Lid | lid | lurk | `toad-bodies` | flop underfoot |
+| Lip Caller | voice | lurk | `lure-maw` | bite from the niche |
+| Rest Stone | seat | lurk | `wall-slab` | shove of the slab |
+
+**Floor 55: Granzam**
+
+| Creature | Role | Doctrine | Family | Basic blow |
+|---|---|---|---|---|
+| Spar Wyvern | strafer | harry | `wyvern-claws` | claw thrown out in passing; break-off |
+| Ledge Whelp | runner | harry | `wyvern-claws` | claw thrown out in passing; break-off |
+| Geode Hermit | shell-bearer | warden | `crab-pincer` | root-cutting pincer |
+| Seam Chewer | firedamp | warden | `grit-mouth` | grind of the grazing mouth |
+| Rust Louse | iron-eater | lurk | `mandible-grind` | nip of the mandibles |
+| Adit Bear | den guard | warden | `sow-paws` | guarding swipe |
+| Snow Bear | ambusher | lurk | `bear-paws` † | swat of the forepaw |
+| Vug Bear | armour stripper | mob | `bear-paws` † | swat of the forepaw |
+| Spoil Wolf | high ground | warden | `bite` | bite |
+| Rail Hound | lane runner | mob | `bite` | bite |
+| Spar Angler | crystal lure | lurk | `lure-maw` | bite from the niche |
+
+**Floor 56: Pani**
+
+| Creature | Role | Doctrine | Family | Basic blow |
+|---|---|---|---|---|
+| Glass Slug | brittle skin | warden | `grit-mouth` | grind of the grazing mouth |
+| Roof Grub | roof fall | lurk | `grit-mouth` | grind of the grazing mouth |
+| Rain Moss | moss | lurk | `pitcher-leaves` | slap of the sticky leaf |
+| Warm Mouth | warm breath | lurk | `lure-maw` | bite from the niche |
+| Crust Burrower | from below | lurk | `worm-maw` | maw from under the floor |
+| Vent Worm | steam turret | thrower | `worm-maw` | maw from under the floor |
+| Lash Worm | line sweep | warden | `worm-maw` | maw from under the floor |
+| Root Weaver | false alarm | lurk | `spider-fangs` † | bite from the web; break-off |
+| Tube Runner | leaper | harry | `spider-fangs` † | bite from the web; break-off |
+| Lava Bat | roost wave | mob | `gallery-bat-fangs` | swerving bite; break-off |
+| Lichen Moth | spore dust | skilled | `wing-buffet` | flap of the wings |
+
+**Floor 57: Marten**
+
+| Creature | Role | Doctrine | Family | Basic blow |
+|---|---|---|---|---|
+| Outcast Cow | bell charger | mob | `bell-cow-horns` | hook of the belled head |
+| Dairy Bull | straight rush | mob | `butting-horn` | butt of the horns |
+| High Goat | horn lock | warden | `ibex-horns` | rake along the ledge |
+| Cellar Rat | cord gnawer | harry | `gnawer-teeth` † | nip from the burrow; break-off |
+| Barn Marten | seeker of the one who binds | harry | `marten-teeth` | bite from the leap; break-off |
+| Cave Marten | dodger in the dark | harry | `mink-teeth` | bank nip; break-off |
+| Den Marmot | waking den | mob | `bite` | bite |
+| Alp Wolf | scissoring pair | wolf-pack | `bite` | bite |
+| Rind Mite | cheese | lurk | `mandible-grind` | nip of the mandibles |
+
+**Floor 58: Stockfish Sound**
+
+| Creature | Role | Doctrine | Family | Basic blow |
+|---|---|---|---|---|
+| Rack Climber | beam fighter | harry | `gaff-hook` | hook at the belt; break-off |
+| Lamp Fishman | taunter | warden | `scarecrow-pole` | thrust of the pole |
+| Gut Knife | heavy cleaver | mob | `hedger-billhook` | short chop with the hook |
+| Haul-Out Bull | heavy slammer | warden | `ox-tread` | barge of the shoulder |
+| Skerry Seal | water ambusher | lurk | `pike-jaws` | pike's snap |
+| Redshell Crab | sideways | warden | `crab-pincer` | root-cutting pincer |
+| Rack Crab | swarm | mob | `crayfish-claws` | closing pincer |
+| Spider Crab | stilt reach | thrower | `crane-bill` | long stab |
+| Sound Gull | flock that grows | mob | `gull-bills` | skerry peck |
+| Black-Back Gull | face seeker | harry | `loon-bill` | dagger stab; break-off |
+| Drift Log | log | lurk | `lure-maw` | bite from the niche |
+
+**Floor 59: Danac**
+
+| Creature | Role | Doctrine | Family | Basic blow |
+|---|---|---|---|---|
+| Hill Ram | butting ram | mob | `ram-horns` | butt of the curled horns |
+| Cast Ewe | cast ewe | warden | `ewe-hooves` | bunt of the flock |
+| Hogget Flock | mass | herd | `ewe-poll` | bunt of the head |
+| Lead Wether | leader | herd | `butting-horn` | butt of the horns |
+| Hill Bullock | cornered bulk | herd | `ox-tread` | barge of the shoulder |
+| Burrow Buck | alarm | warden | `jerboa-feet` | tripping hop; break-off |
+| Warren Swarm | swarm | mob | `bite` | bite |
+| Hill Hawk | hunter of the lone | strays | `steppe-eagle-talons` | grip on the laggard |
+
+**Floor 60: Bathers' Basin**
+
+| Creature | Role | Doctrine | Family | Basic blow |
+|---|---|---|---|---|
+| Steam Bear | speeding with heat | mob | `bear-paws` † | swat of the forepaw |
+| Lean Bear | food-seeker | mob | `starved-bear-paws` | starved swat |
+| Rut Bull | bugler | mob | `elk-rack` | tine hook |
+| Basin Hind | interposer | support | `cow-elk-hooves` | forehoof stamp |
+| Steam Adder | biter | lurk | `bite` | bite |
+| Pool Coil | coiler | lurk | `snake-coil` | slap of the coil |
+| Basin Snapper | hold | lurk | `terrapin-head` | head from under the shell |
+| Sinter Crab | scalding shell | warden | `crayfish-claws` | closing pincer |
+| Spring Newt | poison skin | warden | `newt-tail` | flick of the tail |
+| Mat Frog | leaper | harry | `frog-strike` † | strike from the perch; break-off |
+| Mud Pot | mud pot | thrower | `cairn-boulders` | lob of a cairn stone |
+
+### Bosses and the part a weapon rides
+
+The import grants all of a creature's own moves through its first natural weapon, so breaking the
+part that weapon rides removes every one of them and breaking any other part removes none. Where a
+natural weapon of each type rides on the new plans:
+
+| Body plan | `horn` | `tail` | `claw` | `slam` | any other |
+|---|---|---|---|---|---|
+| valved | mouth | foot | foot | foot | mouth |
+| dragon | crest | tail | left-foreleg | body | head |
+| seal | head | body | left-foreflipper | body | head |
+
+So the Heap Mother's and the Tube Maker's `rasp` rides the mouth: breaking the lip or the front plate,
+which is what the books break, frees the glass lens and the tooth and takes no move away. The Old
+Vug's geode is the `shell` part of the `turtle` plan, and its weapon rides the head. The Spar Dragon's
+`shard-breath` rides the head, so breaking the head removes the breath and breaking a wing, which
+grounds it, or the crest, which carries its key, removes none. The Throat Serpent's `steam-jet` rides
+the head of the `serpent` plan, which is why breaking the head ends the coil. The Rack Bull's slam
+rides the body, so breaking the foreflipper, which the book says takes the weight off it, removes no
+move; the book says that the flipper slows him and the codex says no more.
 
 ## What the towers show
 
@@ -801,10 +1144,15 @@ For the floor-book lanes.
   50 and asks this page to adopt or rename them; both are on floor 51 here. This page is the
   register of its names: a lane that renames a creature or a place edits
   this page in the same change.
-- **Order.** The shared pieces come first. Floor 51 needs `maul`, `rasp` and `valved`; 53 needs
-  `ice-axe`, `chilled` and `ice`; 55 needs `dragon`, `shard-breath`, `splintered` and `firedamp`; 56
-  needs `steam-jet`; 58 needs `seal`; 59 needs `strays`. A lane that is ready before its piece
-  reports it and does not stub it.
+- **Order.** The shared pieces are written. Floor 51 has `maul`, `rasp` and `valved`; 53 has
+  `ice-axe` and `chilled` and waits for the `ice` zone state; 55 has `dragon`, `shard-breath` and
+  `splintered` and waits for `firedamp`; 56 has `steam-jet`; 58 has `seal`; 59 has `strays`. A lane
+  that needs a piece the stratum lacks reports it and does not stub it.
+- **Weapon families.** A floor lane names its creatures' weapon families from the tables under
+  'Creature weapon families' and adds none: the battle pack holds 256 and the tree is near the
+  limit (Blockers, 1). A move the shared families lack is written as the creature's own, of the kind
+  its doctrine fires. Pass the Marches', the Lakes', the Deep Woods' and this stratum's directories to
+  `check-cards` before the floor's own packs, as the command under 'Shared pieces' does.
 - **Stone-eaters eat rock, so each floor's codex names it.** The tree's `fodder` entry is the
   place for it: "Black Clinker" on 51, "Banded Ironstone" on 52, "Moraine Flour" on 53, "Dirt-Banded
   Ice" on 54, "Vein Quartz" and "Coal Seam" on 55, "Lava Glass" on 56. A stone-eater's `eats` line
@@ -842,11 +1190,16 @@ padding: the herd on 57 is one thing and its queen is the field boss. The hawk t
   heat that the spine does not name, and this page says the mountain is warm. The red flood of 52
   is a day when the one rain of the year comes, which floors 5 and 90 also have, and it keeps its
   own colour and its own morning.
-- **Checks.** `mdtool check --untracked docs/floors/51-60-stratum.md`; no `cargo`.
+- **Checks.** `mdtool check --untracked docs/floors/51-60-stratum.md`; no `cargo`. The cards check with
+  `a2-cards check-cards content/cards/iron-and-ice --world content --battle content` (0 problems)
+  and import with the full recipe, the stratum's directory listed beside the Marches' and the Lakes'.
 - **Calls a reader may overrule.** The fuel ladder as the stratum's one index of height; the
   stone-eaters as the stratum's own body; the kobolds as the Iron's one people besides the lizard-
   men and the fish-men; the pass-for lineage added to floors 55, 56, 57, 58 and 60; Pani's tower
   `Long Tube`; floor 59's eight and floor 57's nine; the bosses of 54 as two mimics; the old
   soldier's custom as the
   bathing turn.
-
+- **Calls this lane made.** The held types have no aptitude trait yet. `rasp`, `shard-breath` and
+  `steam-jet` are for the bosses, and the Vent Worm and the Mud Pot fight on plain families. The
+  roles that the doctrines could not reach are changed under 'Doctrines'. The first Deep Woods
+  families are reused for nine creatures. Two of the nine families the stratum may add are unspent.

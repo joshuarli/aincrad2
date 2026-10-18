@@ -1,0 +1,111 @@
+// Imported from content cards.
+// The steam jet, a weapon creatures are born with: its techniques, how they look coming, and the words for them.
+
+battle {
+    cue "steam-mouth-swelling"
+    cue "steam-thread-at-the-lips"
+    cue "mud-heaving-up-in-the-throat"
+    cue "steam-mouth-gaping-low"
+
+    // What comes out of a creature that lives on hot ground: steam in a thread or a line, and hot mud in a lump, that scalds where it lands and goes on burning.
+    family "steam-jet" {
+        ability "vent-hiss"
+        ability "scald-jet"
+        ability "mud-lob"
+        ability "steam-line"
+    }
+
+    // A short hiss of steam from the mouth: hot enough to make a man step back, and not enough to burn him.
+    ability "vent-hiss" tags="melee basic fire natural" {
+        intent "damage" "single"
+        phases startup=10 resolve=2 recovery=20
+        cost stamina=6
+        overdraw
+        selector "enemy"
+        effect "damage" scale=800 accuracy=2 channel="fire"
+    }
+
+    // A thin jet of steam sent at one mark: it finds the gaps in armour and leaves the skin scalded.
+    ability "scald-jet" tags="melee skill fire natural" {
+        intent "damage" "single"
+        phases startup=16 resolve=2 recovery=28
+        cost stamina=12
+        selector "enemy"
+        effect "damage" scale=1400 accuracy=2 channel="fire" {
+            on-hit {
+                effect "apply-status" "burning" ticks=60
+            }
+        }
+        telegraph at=0 cue="steam-mouth-swelling" specificity=1
+        telegraph at=9 cue="steam-thread-at-the-lips" specificity=3
+        interrupt by="stagger"
+    }
+
+    // A mouthful of boiling mud heaved across the band: it sticks where it lands, and it goes on burning after the blow has gone.
+    ability "mud-lob" tags="melee heavy fire natural" {
+        intent "damage" "single"
+        phases startup=22 resolve=2 recovery=36
+        cost stamina=15
+        selector "enemy"
+        effect "damage" scale=2000 accuracy=-2 channel="fire" {
+            on-hit {
+                effect "apply-status" "burning" ticks=80
+            }
+        }
+        telegraph at=0 cue="steam-mouth-swelling" specificity=1
+        telegraph at=11 cue="mud-heaving-up-in-the-throat" specificity=3
+        interrupt by="stagger"
+        cooldown 400
+    }
+
+    // A long breath of steam laid along the ground from a low mouth, so that it takes everyone in its line.
+    ability "steam-line" tags="melee area fire natural" {
+        intent "damage" "area"
+        phases startup=18 resolve=3 recovery=32
+        cost stamina=14
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=1200 channel="fire" {
+            on-hit {
+                effect "apply-status" "burning" ticks=50
+            }
+        }
+        telegraph at=0 cue="steam-mouth-swelling" specificity=1
+        telegraph at=10 cue="steam-mouth-gaping-low" specificity=2
+        interrupt by="stagger"
+        cooldown 300
+    }
+}
+
+text {
+    term "family" "steam-jet" "steam jet"
+    term "ability" "vent-hiss" "hiss of hot steam"
+    term "ability" "scald-jet" "jet of scalding steam"
+    term "ability" "mud-lob" "lump of hot mud"
+    term "ability" "steam-line" "line of steam along the ground"
+    term "cue" "steam-mouth-swelling" "the mouth swelling with steam"
+    term "cue" "steam-thread-at-the-lips" "a thread of steam at the lips"
+    term "cue" "mud-heaving-up-in-the-throat" "mud heaving up in the throat"
+    term "cue" "steam-mouth-gaping-low" "the mouth gaping low to the ground"
+    verbs "steam-jet" family="steam-jet" {
+        tier 0 "singed" "licked"
+        tier 1 "hissed at" "breathed steam on" "blew a scald across"
+        tier 2 "hissed at" "breathed steam on" "blew a scald across"
+        tier 3 "lobbed mud at" "plastered with hot mud" "spattered with boiling mud"
+        finisher "burned down" "felled"
+    }
+    verbs "scald-jet" ability="scald-jet" {
+        tier 1 "scalded" "jetted steam at" "boiled the sleeve of"
+        tier 2 "scalded" "jetted steam at" "boiled the sleeve of"
+        tier 3 "scalded" "jetted steam at" "boiled the sleeve of"
+    }
+    verbs "mud-lob" ability="mud-lob" {
+        tier 1 "lobbed mud at" "plastered with hot mud" "spattered with boiling mud"
+        tier 2 "lobbed mud at" "plastered with hot mud" "spattered with boiling mud"
+        tier 3 "lobbed mud at" "plastered with hot mud" "spattered with boiling mud"
+    }
+    verbs "steam-line" ability="steam-line" {
+        tier 1 "scalded the rank of" "ran steam through" "swept a scald over"
+        tier 2 "scalded the rank of" "ran steam through" "swept a scald over"
+        tier 3 "scalded the rank of" "ran steam through" "swept a scald over"
+    }
+}
