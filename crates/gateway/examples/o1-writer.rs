@@ -40,12 +40,13 @@ struct O1WriterReport {
     writer_max_rss_kib: u64,
     bridge_peak_pending: usize,
     bridge_peak_active: usize,
-    bridge_peak_reply_pending_or_reserved: usize,
+    bridge_peak_reply_dispatch: usize,
     bridge_request_capacity: usize,
     bridge_active_capacity: usize,
     bridge_reply_queue_capacity: usize,
     bridge_reply_producer_reservations: usize,
-    bridge_reply_pending_capacity: usize,
+    bridge_reply_consumer_handoffs: usize,
+    bridge_reply_dispatch_capacity: usize,
 }
 
 #[cfg(target_os = "linux")]
@@ -132,7 +133,7 @@ fn run() -> Result<(), String> {
     assert_eq!(finish.trim(), "finish");
     while {
         let metrics = bridge.queue_metrics();
-        metrics.pending != 0 || metrics.active != 0 || metrics.reply_pending_or_reserved != 0
+        metrics.pending != 0 || metrics.active != 0 || metrics.reply_dispatch_pending != 0
     } {
         thread::sleep(Duration::from_millis(1));
     }
@@ -190,12 +191,13 @@ fn run() -> Result<(), String> {
         writer_max_rss_kib,
         bridge_peak_pending: queue_metrics.pending_peak,
         bridge_peak_active: queue_metrics.active_peak,
-        bridge_peak_reply_pending_or_reserved: queue_metrics.reply_pending_or_reserved_peak,
+        bridge_peak_reply_dispatch: queue_metrics.reply_dispatch_peak,
         bridge_request_capacity: MAX_BRIDGE_REQUESTS,
         bridge_active_capacity: queue_metrics.active_capacity,
         bridge_reply_queue_capacity: queue_metrics.reply_queue_capacity,
         bridge_reply_producer_reservations: queue_metrics.reply_producer_reservations,
-        bridge_reply_pending_capacity: queue_metrics.reply_pending_capacity,
+        bridge_reply_consumer_handoffs: queue_metrics.reply_consumer_handoffs,
+        bridge_reply_dispatch_capacity: queue_metrics.reply_dispatch_capacity,
     };
     println!("O1_RESULT {}", serde_json::to_string(&report).map_err(|error| error.to_string())?);
     Ok(())
