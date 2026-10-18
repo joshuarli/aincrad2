@@ -1,0 +1,33 @@
+pack "world"
+
+game "Scrub Guineafowl" {
+    location "The Lawns"
+    meat "Game Bird"
+    stock 10
+    regrow 2
+    wariness 200
+}
+
+game "Thorn Dikdik" {
+    location "The Hookthorn Belt"
+    meat "Venison"
+    stock 7
+    regrow 1
+    wariness 420
+    hide 3
+    bone 2
+    from-hour 4
+    to-hour 8
+}
+
+game "Pan Warthog" {
+    location "The Last Boma"
+    meat "Wild Pork"
+    stock 6
+    regrow 1
+    wariness 520
+    hide 3
+    bone 2
+    season "summer"
+    season "autumn"
+}

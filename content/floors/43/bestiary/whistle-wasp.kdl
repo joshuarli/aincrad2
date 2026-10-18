@@ -1,0 +1,83 @@
+// Imported from content cards.
+// Whistle Wasp. Small black wasps with a yellow collar, six clumps of them in the six galls nearest a knock, that hold the door-holes shut with their bodies and fan, and make the hiss of an occupied tree. The tree gives them rooms and the wasps give the tree a guard.
+
+world {
+    monster "Whistle Wasp" {
+        level 49
+        col-min 87900
+        col-max 90600
+        drop "Whistle Wasp Paper" chance=600 quantity=1
+    }
+}
+
+battle {
+    cue "whistle-wasp-hiss-rising-to-a-whine"
+    cue "whistle-wasp-door-hole-black-with-bodies"
+    cue "whistle-wasp-yellow-collars-turning-to-the-fighter"
+    cue "whistle-wasp-clump-dropping-from-the-limb"
+
+    // The hiss of the gall climbs to a whine and the door-hole goes black, and the cluster comes out over the fighter who knocked.
+    ability "whistle-wasp-whole-cluster-pour" tags="melee heavy pointed natural" {
+        intent "damage" "single"
+        phases startup=22 resolve=3 recovery=36
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=2400 accuracy=3 channel="pierce" {
+            on-hit {
+                effect "apply-status" "beset" ticks=120
+            }
+        }
+        telegraph at=0 cue="whistle-wasp-hiss-rising-to-a-whine" specificity=2
+        telegraph at=11 cue="whistle-wasp-door-hole-black-with-bodies" specificity=3
+        interrupt by="stagger"
+        cooldown 260
+    }
+
+    // One clump leaves the rest and dives, all its stings at the same place, and the venom of it goes in with the first.
+    ability "whistle-wasp-collar-dive" tags="melee heavy pointed natural" {
+        intent "damage" "single"
+        phases startup=16 resolve=2 recovery=32
+        cost stamina=12
+        selector "enemy"
+        effect "damage" scale=2400 accuracy=4 channel="pierce" {
+            on-hit {
+                effect "apply-status" "poisoned" ticks=96
+            }
+        }
+        telegraph at=0 cue="whistle-wasp-yellow-collars-turning-to-the-fighter" specificity=2
+        telegraph at=8 cue="whistle-wasp-clump-dropping-from-the-limb" specificity=3
+        interrupt by="stagger"
+        cooldown 300
+    }
+
+    equipment "whistle-wasp-stings" slot="natural" natural=#true {
+        weapon family="crowd-bites" power=2 channel="pierce" penetration=50 hands=0
+        modifier stat="accuracy" kind="flat" amount=-47
+        grants "whistle-wasp-whole-cluster-pour"
+        grants "whistle-wasp-collar-dive"
+    }
+
+    // A hissing gall is a cluster and a whistling gall is empty, so the dark tree that hisses is the one to leave alone, and a limb cut from it brings the whole cluster. Every sting leaves a fighter beset, and smoke blinds them, so a smoke pot at the gall is the way out; the sealed gall comes away from the rear of the cluster when it is broken.
+    species "whistle-wasp" body="swarm" doctrine="mob" bulk=100 tags="insect swarm skirmisher" mirrors-monster="Whistle Wasp" {
+        attribute "might" 5
+        attribute "agility" 17
+        attribute "endurance" 8
+        attribute "perception" 13
+        attribute "experience" 20
+        attribute "will" 6
+        gauges "blood" "stamina" "shock" "poise"
+        natural "whistle-wasp-stings"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "whistle-wasp-hiss-rising-to-a-whine" "the hiss of the gall rising to a whine"
+    term "cue" "whistle-wasp-door-hole-black-with-bodies" "the door-hole black with bodies pouring out"
+    term "cue" "whistle-wasp-yellow-collars-turning-to-the-fighter" "the yellow collars turning toward the fighter"
+    term "cue" "whistle-wasp-clump-dropping-from-the-limb" "a clump dropping from the limb on a thread of its own weight"
+    term "ability" "whistle-wasp-whole-cluster-pour" "whole cluster pour"
+    term "ability" "whistle-wasp-collar-dive" "collar dive"
+    term "equipment" "whistle-wasp-stings" "stings"
+    term "species" "whistle-wasp" "whistle wasp" plural="whistle wasps"
+}

@@ -1,0 +1,8 @@
+pack "world"
+
+quest "The Smith's Tusk Club" {
+    location "Yellowbark"
+    needs "Thorn Tusker's Long Tusk"
+    quantity 1
+    reward "Tusk-Knobbed Boma Club"
+}

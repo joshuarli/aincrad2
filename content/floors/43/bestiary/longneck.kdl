@@ -1,0 +1,95 @@
+// Imported from content cards.
+// Longneck. A browser as tall as the eaves of a house, grey as old thorn bark, that crops the unguarded whistle thorns level at the top of its reach and walks the browse line in a loose file. Under it a party passing at a walk is nothing to it, and one that runs or boxes it in is what it was born to kick.
+
+world {
+    monster "Longneck" {
+        level 50
+        col-min 92300
+        col-max 94600
+        drop "Longneck Hide" chance=600 quantity=1
+    }
+}
+
+battle {
+    cue "longneck-neck-drawn-back-in-an-s"
+    cue "longneck-chest-swelled-with-a-full-breath"
+    cue "longneck-hindquarters-settling-on-bent-hocks"
+    cue "longneck-hocks-bunched-under-the-belly"
+
+    // The neck is drawn back in an S, held while the chest fills, and let go round in a wide flat arc that takes whoever stands inside the curve of it.
+    ability "longneck-neck-swing" tags="melee heavy blunt natural" {
+        intent "damage" "single"
+        phases startup=34 resolve=3 recovery=42
+        cost stamina=16
+        selector "enemy"
+        effect "damage" scale=2900 channel="blunt" {
+            on-hit {
+                effect "push" bands=1
+                effect "apply-status" "off-balance" ticks=60
+            }
+        }
+        telegraph at=0 cue="longneck-neck-drawn-back-in-an-s" specificity=3
+        telegraph at=20 cue="longneck-chest-swelled-with-a-full-breath" specificity=3
+        interrupt by="stagger"
+        cooldown 260
+    }
+
+    // Both hind hooves go back together at whatever stands behind the hocks, and the second lands a hand's breadth after the first.
+    ability "longneck-double-kick" tags="melee heavy blunt natural" {
+        intent "damage" "single"
+        phases startup=22 resolve=2 recovery=38
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=2500 accuracy=1 channel="blunt" {
+            on-hit {
+                effect "apply-status" "winded" ticks=84
+            }
+        }
+        telegraph at=0 cue="longneck-hindquarters-settling-on-bent-hocks" specificity=2
+        telegraph at=11 cue="longneck-hocks-bunched-under-the-belly" specificity=3
+        interrupt by="stagger"
+        cooldown 330
+    }
+
+    equipment "longneck-hooves" slot="jaws" natural=#true {
+        weapon family="ox-tread" power=6 channel="blunt" penetration=60 hands=0
+        modifier stat="accuracy" kind="flat" amount=-51
+        grants "longneck-neck-swing"
+        grants "longneck-double-kick"
+    }
+
+    equipment "longneck-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 4
+            protection "pierce" 4
+            protection "blunt" 3
+        }
+    }
+
+    // The neck drawn back in an S is the swing, and it takes a full breath to coil, so the opening is the breath: step in under the arc or out past the curve, not back along it. There is no flank, since the double kick answers anyone who circles behind; the hocks are the part to break, and a broken hind leg gives up its sinew.
+    species "longneck" body="quadruped" doctrine="mob" bulk=6500 tags="beast quadruped bruiser" mirrors-monster="Longneck" {
+        attribute "might" 19
+        attribute "agility" 8
+        attribute "endurance" 18
+        attribute "perception" 12
+        attribute "experience" 20
+        attribute "will" 10
+        gauges "blood" "stamina" "shock" "poise"
+        natural "longneck-hooves"
+        natural "longneck-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "longneck-neck-drawn-back-in-an-s" "the neck drawn back in an S"
+    term "cue" "longneck-chest-swelled-with-a-full-breath" "the chest swelled with a full breath"
+    term "cue" "longneck-hindquarters-settling-on-bent-hocks" "the hindquarters settling on bent hocks"
+    term "cue" "longneck-hocks-bunched-under-the-belly" "the hocks bunched under the belly"
+    term "ability" "longneck-neck-swing" "neck swing"
+    term "ability" "longneck-double-kick" "hock drive"
+    term "equipment" "longneck-hooves" "shoulder and hooves"
+    term "species" "longneck" "longneck" plural="longnecks"
+}

@@ -1,0 +1,83 @@
+// Imported from content cards.
+// Window Bee. A handful of small brown bees fanning at the face of a comb as big as a basket that hangs from the sill of a window on the Wax Landings, the first bees any veteran of the castle has met. They live on the nectar of the Tree's own flowers.
+
+world {
+    monster "Window Bee" {
+        level 49
+        col-min 86800
+        col-max 88900
+        drop "Window Bee Wax" chance=650 quantity=1
+    }
+}
+
+battle {
+    cue "window-bee-fanning-at-the-comb-face"
+    cue "window-bee-shadow-lying-across-the-comb"
+    cue "window-bee-wings-rising-to-a-whine"
+    cue "window-bee-cluster-lifting-off-the-comb"
+
+    // A shadow falls on the comb and a few bees leave it together for the fighter whose shadow it is.
+    ability "window-bee-sill-sting" tags="melee skill pointed natural" {
+        intent "damage" "single"
+        phases startup=12 resolve=2 recovery=24
+        cost stamina=12
+        selector "enemy"
+        effect "damage" scale=1400 accuracy=3 channel="pierce" {
+            on-hit {
+                effect "apply-status" "beset" ticks=72
+            }
+        }
+        telegraph at=0 cue="window-bee-fanning-at-the-comb-face" specificity=2
+        telegraph at=6 cue="window-bee-shadow-lying-across-the-comb" specificity=3
+        interrupt by="stagger"
+        cooldown 140
+    }
+
+    // The fanning at the comb's face climbs to a whine and the cluster lifts off it in a little brown cloud over everyone at the window.
+    ability "window-bee-fan-cloud" tags="melee area pointed natural" {
+        intent "damage" "single"
+        phases startup=18 resolve=2 recovery=30
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=1000 accuracy=2 channel="pierce" {
+            on-hit {
+                effect "apply-status" "beset" ticks=60
+            }
+        }
+        telegraph at=0 cue="window-bee-wings-rising-to-a-whine" specificity=2
+        telegraph at=9 cue="window-bee-cluster-lifting-off-the-comb" specificity=3
+        interrupt by="stagger"
+        cooldown 200
+    }
+
+    equipment "window-bee-sting" slot="natural" natural=#true {
+        weapon family="barb" power=2 channel="pierce" penetration=80 hands=0
+        modifier stat="accuracy" kind="flat" amount=-47
+        grants "window-bee-sill-sting"
+        grants "window-bee-fan-cloud"
+    }
+
+    // They fan at the face of the comb and leave it only when a fighter's shadow falls on it, so a party that keeps out of the light on the comb is let alone. Smoke dulls them; the barbed sting that costs the bee is the heavy one, and it will be thrown first, so expect it before the lesser stings.
+    species "window-bee" body="swarm" doctrine="warden" bulk=40 tags="insect swarm fodder" mirrors-monster="Window Bee" {
+        attribute "might" 4
+        attribute "agility" 15
+        attribute "endurance" 6
+        attribute "perception" 12
+        attribute "experience" 20
+        attribute "will" 5
+        gauges "blood" "stamina" "shock" "poise"
+        natural "window-bee-sting"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "window-bee-fanning-at-the-comb-face" "the bees fanning at the face of the comb"
+    term "cue" "window-bee-shadow-lying-across-the-comb" "a shadow lying across the comb"
+    term "cue" "window-bee-wings-rising-to-a-whine" "the fanning rising to a whine"
+    term "cue" "window-bee-cluster-lifting-off-the-comb" "the cluster lifting off the comb in a brown smoke"
+    term "ability" "window-bee-sill-sting" "sill sting"
+    term "ability" "window-bee-fan-cloud" "fan cloud"
+    term "equipment" "window-bee-sting" "sting"
+    term "species" "window-bee" "window bee" plural="window bees"
+}
