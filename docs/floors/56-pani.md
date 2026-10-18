@@ -438,3 +438,23 @@ elbow. The knife-wipes are the four, cleaning their blades after the meal. They 
 - **The boss's name.** The compiled card names the Blind Weaver the Eyeless Weaver, because narration wording that says
   `blind` asserts a loss of sight and the compiler refuses it without a mechanical proof; the creature has no eyes to
   lose. The ids keep `blind-weaver`.
+- **The words, larder and waters.** The soup of lichen jelly is made of the soaked lichen, beet and salt and has no ewe's
+  milk in it, because a dish ingredient cannot be a drink; the milk stays a drink of the Short Box. Seven dishes are the
+  pack's own and not the cooks' list above, so that each fish and the lamb have a use: the minnow fry, the eel in mint, the
+  roach and perch pot, the stickleback in vent bread, the sap-glazed lamb, the char and eel supper and the feast of the
+  two legends. Vent Bread is floor 54's ingredient, sold here too; its judgement row keeps floor 54 in its floors column.
+- **The waters.** They are named The Wet Roof Pools, The Warm Run (a pattern of floor 30 already holds The Run) and The
+  Skylight Pool, and are fished from The Wet Roof, The Core and The Skylights. The compiler cannot say a dry month: The
+  Roof Char rises in rain between hours 4 and 8 and Old Skylight in a clear sky between hours 11 and 13, the nearest it
+  can say of 'seen once in a year at the surface in the noon sun'. The Moss Snipe is stalked in the autumn season, the
+  weeks after the first rain; the Lava Hare all year in The Hunters' Table.
+- **Look-alikes and gardens.** Crust Bramble and Rift Spindle are found in The Hunters' Table, Run Mint and Run
+  Pennyroyal in The Skylights, and Vent Beet and Vent Pokeroot at Ventbake, where the pokeroot is also the stray in the
+  beet rows. The floor's one flower stays unnamed and appears in the codex only as the white flower of a true mouth.
+- **Keys and rare gear.** Eight keys finish the rare work: the Tube Maker's tooth and the Eyeless Weaver's coil of
+  silk, a shed shell, a grub's jaw, a lash worm's gut and a runner's spring leg, and one from each legend; a ninth, a
+  shepherd's plumb-lead, lies in a chest of the Maw and is the weight of the rod that opens both legends. Chest ids
+  were added to the cards of the three tower levels.
+- **The moments.** None names or foretells the moss-green morning. The Hunters' Table has the trace of the First Company,
+  and the hay along the Hayfall is what falls over the rim. The hidden rooms are the Glass Room, in The Skylights, and
+  the Meadow Skylight, in The Hayfall.

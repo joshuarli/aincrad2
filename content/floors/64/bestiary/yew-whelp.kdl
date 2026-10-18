@@ -66,7 +66,7 @@ battle {
         }
     }
 
-    // It comes off to a boot or a hand on the scruff, and struck hard it bolts up the stair. The tell is a thin whimper from the yew roots on the stair.
+    // The tell is a thin whimper from the yew roots on the stair; the whelp goes for the nearest ankle and hangs on.
     species "yew-whelp" body="quadruped" doctrine="mob" bulk=450 tags="beast quadruped bruiser" mirrors-monster="Yew Whelp" {
         attribute "might" 11
         attribute "agility" 16

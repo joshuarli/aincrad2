@@ -68,7 +68,7 @@ battle {
     }
 
     // From the height she has climbed to, she folds her wings and comes down on the one fighter who has stepped away from the rest, with the whole of her weight in the talons.
-    ability "old-hawk-stoop-on-the-one-apart" tags="melee heavy pointed natural stoop" {
+    ability "old-hawk-stoop-on-the-one-apart" tags="melee heavy pointed natural stoop-old-hawk" {
         intent "damage" "single"
         phases startup=34 resolve=2 recovery=44
         cost stamina=18
@@ -86,7 +86,7 @@ battle {
     }
 
     // After a stoop she turns in her climb and rakes the nearest of those who ran to the man she struck.
-    ability "old-hawk-climbing-turn" tags="melee skill pointed natural stoop" {
+    ability "old-hawk-climbing-turn" tags="melee skill pointed natural stoop-old-hawk" {
         intent "damage" "single"
         phases startup=12 resolve=2 recovery=26
         cost stamina=10
@@ -181,7 +181,7 @@ battle {
         phase below=1000 doctrine="old-hawk-phase-1" adds=1
         phase below=450 doctrine="old-hawk-phase-2"
         pattern "Quartering" tag="quartering"
-        pattern "Stoop (Old Hawk)" tag="stoop"
+        pattern "Stoop (Old Hawk)" tag="stoop-old-hawk"
         pattern "The Close Pair" tag="the-close-pair"
         drop part="left-wing" item="Old Hawk's Pinion"
     }

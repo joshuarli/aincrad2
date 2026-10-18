@@ -8,6 +8,9 @@ floor-life "52" {
     weather "rain" 30
     weather-note "The sky is empty and the stone does the weather: a slab too hot for a hand at two in the afternoon is white with frost at dawn, the first sun cracks the cold ironstone with a sound like a knuckle so that the whole floor clicks, and the gullies moan all day with the wind drawn up them by the heat and let down them by the cold. The rain comes once, off the north rim in the morning, and every gully runs red for an hour."
     scarce "wood"
+    tempering-key "Ochre Chief's Spearhead"
+    tempering-key "Old Hundred's Pincers"
+    tempering-key "Pit Eagle's Flight Feather"
 }
 
 location "Ochre Row" {
@@ -90,6 +93,8 @@ vendor "ochre-row-grocer" {
     smith #false
     stock "Flour" price=92
     stock "Salt" price=176
+    stock "Gorge Onion Sets" price=8
+    stock "Pit Tomato Seed" price=6
     stock "Hoops and Hinges" price=180
     stock "Straight Seams" price=180
     stock "The Joiner's Rule" price=220
@@ -114,6 +119,13 @@ vendor "ochre-row-general" {
     stock "Band Sorrel Draught" price=40002
     stock "Wire Snare" price=30
     stock "Hunting Bow" price=140
+    stock "Beetle Pemmican Bait" price=1140
+    stock "Gum and Prop" price=35640
+    stock "Pit Iron" price=50900
+    stock "Hide and Ochre" price=35640
+    stock "The Turn Board" price=30500
+    stock "Jar and Slab" price=35640
+    stock "Milk, Red and Pool" price=20400
 }
 
 vendor "ochre-row-apothecary" {
@@ -134,10 +146,54 @@ vendor "washers-pool-grocer" {
     smith #false
     stock "Flour" price=95
     stock "Salt" price=182
+    stock "Tea Leaf" price=184
+    stock "Gorge Onion Sets" price=8
+    stock "Pit Tomato Seed" price=6
     stock "Hoops and Hinges" price=180
     stock "Straight Seams" price=180
     stock "The Joiner's Rule" price=220
     stock "The Common Pot" price=150
     stock "Small Beer and Better" price=200
     stock "On Keeping House" price=60
+}
+
+vista "The Red Lip at Noon" {
+    location "The Red Lip"
+    describe "The Bands run out at the lip and are cut off clean, and the stripes go on down the face of the drop, red, black and blue, a long way into the cloud. At noon the sun stands over the edge and the cloud below is so white that the eye shuts, and against it the stripes stand out red."
+    best-at "noon"
+}
+
+vista "The Bands at First Light" {
+    location "The Headpool"
+    describe "From the gravel bar the ranges stand black against the east, and as the sun reaches them they go red one after another, a range at a time, like pages turning. The milk-white water of the pool takes the colour a moment after the stone does, and the first heat clicks the cold slabs across the whole bar."
+    best-at "dawn"
+}
+
+errand "feathers-for-the-quill-floats" {
+    title "Feathers for the Quill Floats"
+    giver "Washers' Pool"
+    summary "A washer who fishes the pools at the foot of the sill from the shelf, under the eyes of the lizard-men, floats his line on the quills of the birds of the gorge and the slopes, and wants them by the five and the four, the falcon's from the glare and the eagle's from the ledges. He pays in coin and in the book of how his best float is made."
+    needs "Sun Falcon Feather" 5
+    needs "Pit Eagle Feather" 4
+    reward-book "The Quill Float"
+    reward-col 22500
+}
+
+errand "hides-for-the-hopper-racks" {
+    title "Hides for the Hopper Racks"
+    giver "Ochre Row"
+    summary "A drier of hopper meat hangs his strips on racks in the wind at the top of the Row and wraps the cured ones in skink hide and borer hide against the dust. He wants the skink hides by the six and the grey borer hides by the three, and pays in coin and in a bundle of his best strips, wind-dried a month."
+    needs "Skink Hide" 6
+    needs "Borer Grey Hide" 3
+    reward-ingredient "Wind-Dried Hopper"
+    reward-col 21700
+}
+
+errand "scales-for-the-pit-lamps" {
+    title "Scales for the Pit Lamps"
+    giver "Ochre Row"
+    summary "The pit-head lamps of the Row are trimmed to a thread, and a digger who has lost the wick of his own in a slumped shaft buys a lizard-man's crusted scale to shield the flame and a smearer's paste sack to seal the lamp's seam. The keeper of the lamp store buys the scales by the six and the sacks by the four."
+    needs "Ochre-Crusted Scale" 6
+    needs "Smearer's Paste Sack" 4
+    reward-col 24300
 }

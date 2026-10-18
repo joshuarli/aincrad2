@@ -65,7 +65,7 @@ battle {
         }
     }
 
-    // A fighter who goes to smell the rose is already under it: one long cane arches over the back rank and roots its tip behind the party, and a hoop of thorn closes the way back. A party that keeps out of the bed is not touched. Fire burns the rose and the hoop together with the dry thicket under them, and the cane, if the vine is broken, comes away whole.
+    // A fighter who goes to smell the rose is already under it: one long cane arches over the back rank and its hoop of thorn pins whoever it falls on, and the thorn lash tears across the legs and leaves him bleeding. The rose's hide has nothing against fire. Break the vine and the cane comes away whole.
     species "briar-rose" body="flowering-plant" doctrine="lurk" bulk=1800 tags="plant flowering-plant ambusher" mirrors-monster="Briar Rose" {
         attribute "might" 15
         attribute "agility" 9

@@ -410,8 +410,7 @@ because it is where one sits.
 
 ## Where the build departs
 
-Built in part: the hand files and the bestiary are in `content/floors/60/` and `content/cards/pack-60/`; the country and
-places cards, the import and the words are not yet.
+Built: the hand files, the cards, the import and the words are in `content/floors/60/` and `content/cards/pack-60/`.
 
 - **The stair lands at Dyers' Steps.** `floor-60-stair` runs from floor 59's boss room to the village, as this book says
   (the Wool House at the head of the Steps), and a hand road joins the Steps to the Basin. The boss room of 59 is
@@ -432,3 +431,23 @@ places cards, the import and the words are not yet.
   from the floor's hand files, because no creature of the eleven leaves them.
 - **The Throat Serpent's move `blind strike` is `strike from the steam`**, and the steam curtain's verb `blinded` is
   `whited out`, because narration that says blind asserts a loss of sight the compiler asks to see proven.
+- **The legends have waters of the three fished.** The Plain and the Swallow are not places a rod can reach, so the
+  Kettle Carp is fished in the Lip Pools (from the Sinter Terraces, at dusk in a clear sky, on mat larva bait) and the
+  Downgoer in the Dye Run (from Dyers' Steps, at dawn in a fog, on scourings bait). The Tempering Cut is fished from
+  Bathers' Basin; the Dye Run has one common fish, the tench, and its legend.
+- **Game is stalked where the cards put the zones.** The Steam Hare and the Rim Grouse are on the Green Runs, and the
+  Basin Roe in the Cold Ring, which holds the clearings the book puts near the Spray Flat, a place the floor does not
+  have. The compiler cannot say the hare's and the roe's hours, so none is written; the grouse keeps the winter.
+- **The flower of the sulphur ring is not an item.** The book leaves it without a name, so it is in no find, crop or
+  recipe; the dyers' house with a vent of its own (the Yellow Ring House) is the only trace of it in the cards.
+- **Gardens grow Bath Radish only**, as the book commits; the look-alike pair is the horsetail pair, found on the Green
+  Runs. The book says the Spring Horsetail grows in the same warm banks and also that it comes from the cold seeps; the
+  judgement row and the codex say it comes up from the seeps among the warm banks.
+- **The Cut Duck's eggs are sold, not kept.** The kept animal is an ingredient (Cut Duck Egg) at the Basin's grocer; no
+  creature or plot keeps it.
+- **Keys beyond the book's eight.** The Lower Flue's and the Court Stair's chests hold a key each (Bare Tread Chip,
+  Court Drift Tag) and the dyers' errand pays a third (Wool-Tied Pinch), as every floor's chests and errands do; the
+  book names no tower chests, so their contents, the books the Cold Ring and the Green Runs chests hold, and the rare
+  recipes are the lane's, as are the legends' dish (The Ten-Pool Table) and the rod that holds them.
+- **Two hidden rooms.** The Snag Ring is a cache on the Pot Flat; the Wintering Hollow is a lair of two Lean Bears in the
+  Cold Ring.

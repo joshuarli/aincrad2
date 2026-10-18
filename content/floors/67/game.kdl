@@ -1,0 +1,32 @@
+pack "world"
+
+game "Court Fowl" {
+    location "The Store Courts"
+    meat "Game Bird"
+    stock 10
+    regrow 2
+    wariness 180
+}
+
+game "Court Deer" {
+    location "The Remembrancer's Gallery"
+    meat "Venison"
+    stock 8
+    regrow 2
+    wariness 400
+    hide 2
+    bone 1
+    from-hour 17
+    to-hour 22
+}
+
+game "Fig Pigeon" {
+    location "The Open Hall"
+    meat "Game Bird"
+    stock 9
+    regrow 2
+    wariness 240
+    season "summer"
+    from-hour 5
+    to-hour 10
+}

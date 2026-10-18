@@ -53,6 +53,7 @@ if [ "$own" = --own ]; then
         printf '%s\n' "$line" >>"$validate/gaps.own"
         break
       fi
+      case $line in creature*) ;; *) break ;; esac
       case $t in *" "*) t=${t% *} ;; *) break ;; esac
     done
   done <"$validate/gaps.out"

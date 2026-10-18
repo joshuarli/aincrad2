@@ -61,7 +61,7 @@ battle {
         }
     }
 
-    // He sweeps the hook along the whole front row at the knee in one cut and steps back to his plinth: a party standing in a row is cut all at once, and a party in file one at a time. The hook-hand is the part to break; the hook, if the arm is broken, comes away whole.
+    // He sweeps the hook along the front row at the knee, which hamstrings whoever it catches, and steps back to his plinth. The hook comes off whole with a broken arm.
     species "garden-shearman" body="statue" doctrine="warden" bulk=1200 tags="effigy statue guardian" mirrors-monster="Garden Shearman" {
         attribute "might" 17
         attribute "agility" 11

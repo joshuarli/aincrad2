@@ -8,6 +8,12 @@ floor-life "60" {
     weather "rain" 90
     weather-note "The weather is the steam's: the Sinter Hill sends a white fog up off every pool at dusk and the Plain is lost in it before the light has gone, a bright dry day at noon is one in which the vents stand straight up, and a warm drip falls over the core out of the white underside of the roof, so that the Boiler has rain and nowhere else on the floor has any to speak of; snow lies on the Cold Ring from the first frost to the thaw and on nothing nearer the town."
     scarce "wood"
+    tempering-key "Sinter Bear's Crust Plate"
+    tempering-key "Throat Serpent's Throat Scale"
+    tempering-key "Pool Coil's Scale"
+    tempering-key "Basin Snapper's Shell"
+    tempering-key "Sinter Crab's Claw"
+    tempering-key "Rut Bull's Tine"
 }
 
 location "Bathers' Basin" {
@@ -86,6 +92,7 @@ vendor "bathers-basin-grocer" {
     smith #false
     stock "Flour" price=130
     stock "Salt" price=62
+    stock "Cut Duck Egg" price=1260
 }
 
 vendor "bathers-basin-smith" {
@@ -104,6 +111,14 @@ vendor "bathers-basin-general" {
     stock "Lime Spring Draught" price=59100
     stock "Wire Snare" price=30
     stock "Hunting Bow" price=140
+    stock "Mat Larva Bait" price=1800
+    stock "Scourings Bait" price=1800
+    stock "Rim Pine and Snag" price=55200
+    stock "Wedge and Hook" price=78800
+    stock "Felt and Alum" price=55200
+    stock "Pools and Turns" price=47200
+    stock "Bilberry and Cut" price=55200
+    stock "The Cut, the Lip and the Run" price=31600
 }
 
 vendor "bathers-basin-apothecary" {
@@ -122,4 +137,46 @@ vendor "dyers-steps-grocer" {
     smith #false
     stock "Flour" price=136
     stock "Salt" price=66
+    stock "Bath Radish" price=690
+    stock "Bath Radish Seed" price=4
+}
+
+vista "The Cloud at the Last Step" {
+    location "The Rim Basin"
+    describe "From the top step of the Rim Basin the far side of the pool is open to the sky, and the cloud lies below the water's edge. At the end of the day the low sun comes in under the roof from the rim side and lights the pool's steam from behind, and the cloud goes the colour of the inside of a shell."
+    best-at "dusk"
+}
+
+vista "The Banded Hill from the Flat" {
+    location "The Pot Flat"
+    describe "From the dry rim of the Pot Flat the Sinter Hill stands white across the grey crust, stepping down from the rim in its pools, and each pool is edged in the colour of its heat: yellow at the vents, orange, green and brown. The steam of a hundred pots lies between, and the hill comes and goes in it."
+    best-at "noon"
+}
+
+errand "elk-hide-for-the-double-soles" {
+    title "Elk Hide for the Double Soles"
+    giver "Bathers' Basin"
+    summary "Boots on this floor are felted with a double sole of elk hide, and the wayleaders, who walk every Way each morning, go through soles faster than the town can supply them. The head wayleader wants the hide of the bulls and hinds of the Cold Ring and the Pot Flat by the bundle, and pays in coin and in a book of rods."
+    needs "Rut Bull Hide" 5
+    needs "Basin Hind Hide" 4
+    reward-book "The Sinter Rod"
+    reward-col 39300
+}
+
+errand "clay-for-the-vat-linings" {
+    title "Clay for the Vat Linings"
+    giver "Dyers' Steps"
+    summary "The diggers cut a clay from the dry edge of the Pot Flat that the dyers use to line their vats, and the dyers of the Steps are short of it. They pay in coin and in a pinch of the dried blossom of the Whitefall, tied in a twist of wool, such as the old keep in a box with their keys."
+    needs "Pot Clay Cake" 6
+    reward-key "Wool-Tied Pinch"
+    reward-col 34200
+}
+
+errand "coil-scales-for-the-shoulders" {
+    title "Coil Scales for the Shoulders"
+    giver "Bathers' Basin"
+    summary "The pool-felt armour of the town is lined with elk hide tawed in alum and finished with the scale of a Pool Coil sewn on the shoulders, and the armourer has run short of the scale. He pays by the piece, and in a cake of the tallow that comes down from Marten for the lamps."
+    needs "Pool Coil Hide" 5
+    reward-ingredient "Marten Tallow"
+    reward-col 35300
 }

@@ -870,6 +870,89 @@
       ]
     },
     {
+      "card": "monster",
+      "id": "form-hare",
+      "name": "Form Hare",
+      "plural": "Form Hares",
+      "floor": 59,
+      "zones": [
+        "the-netters-warren"
+      ],
+      "level": 68,
+      "role": "skirmisher",
+      "body": "quadruped",
+      "bulk": 300,
+      "attributes": {
+        "might": 8,
+        "agility": 18,
+        "endurance": 9,
+        "perception": 17,
+        "will": 7,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "form-hare-feet",
+          "name": "feet",
+          "type": "jerboa-feet",
+          "power": 4,
+          "channel": "blunt",
+          "accuracy": 2,
+          "penetration": 30
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 1,
+        "pierce": 1,
+        "blunt": 0,
+        "fire": 0
+      },
+      "moves": [
+        "form-hare-kick-from-the-form",
+        "form-hare-sward-scrabble"
+      ],
+      "behavior": {
+        "doctrine": "harry",
+        "boldness": 350,
+        "retreat_below": 300,
+        "focus": "nearest",
+        "notes": "Lies pressed flat in its form in the short turf and bolts only when a boot is within a stride; it kicks, breaks away across the sward and comes back at the nearest fighter when its feet are ready."
+      },
+      "group_min": 1,
+      "group_max": 1,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "left-hindleg",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "warren-swarm-fur",
+          "chance": 600,
+          "quantity": 1
+        }
+      ],
+      "col_min": 190400,
+      "col_max": 194000,
+      "world": {
+        "hp": 3000,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A long grey-brown hare that lies out on the warren hills in a scrape of its own, ears laid along its back, and grazes the clover at dusk. It is not hunted by anything but the hawk and fights only when a foot comes down beside its form.",
+      "tell": "The ears lifting out of the turf a stride ahead of the party is the tell, and the hare is gone across the sward a breath later. It kicks once from the form and again as it passes, and it comes back to the nearest fighter; strike it in the moment it settles. The left hind leg is the part to break.",
+      "verbs": [
+        "kicked",
+        "bolted past",
+        "scrabbled at"
+      ]
+    },
+    {
       "card": "boss",
       "id": "old-hawk",
       "title": "Old Hawk",
@@ -2873,6 +2956,98 @@
         "carried off"
       ],
       "description": "The rush the raid believes it knows, the breath taken and the ram standing with his bare flank to be struck, and the blow that meets whoever comes in for it."
+    },
+    {
+      "card": "move",
+      "id": "form-hare-kick-from-the-form",
+      "name": "kick from the form",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 2400,
+      "accuracy": 0,
+      "startup": 12,
+      "active": 2,
+      "recovery": 26,
+      "stamina": 8,
+      "cooldown": 200,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "form-hare-ears-lift-from-the-turf",
+          "looks_like": "the long ears lifting out of the turf",
+          "specificity": 2
+        },
+        {
+          "at": 6,
+          "cue": "form-hare-haunches-bunch",
+          "looks_like": "the haunches bunching under the fur",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "kicked",
+        "drove its hind feet into",
+        "burst from the form at"
+      ],
+      "description": "The hare bursts out of its scrape and drives both hind feet into the nearest fighter as it goes."
+    },
+    {
+      "card": "move",
+      "id": "form-hare-sward-scrabble",
+      "name": "sward scrabble",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1300,
+      "accuracy": 0,
+      "startup": 9,
+      "active": 2,
+      "recovery": 20,
+      "stamina": 6,
+      "cooldown": 150,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 50,
+          "on_self": false,
+          "chance": 350
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "form-hare-forefeet-drum",
+          "looks_like": "the forefeet drumming once on the turf",
+          "specificity": 2
+        },
+        {
+          "at": 5,
+          "cue": "form-hare-turf-flies-up",
+          "looks_like": "turf flying up behind the hare",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "scrabbled at",
+        "raked",
+        "skidded past"
+      ],
+      "description": "The hare doubles back across the sward and rakes the turf from under the nearest fighter's feet."
     }
   ]
 }

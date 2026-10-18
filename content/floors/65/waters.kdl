@@ -1,0 +1,280 @@
+pack "world"
+
+item "Yew Carp" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 9200
+    sell-price 9200
+}
+fish "Yew Carp" {
+}
+
+item "Yew Roach" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 9700
+    sell-price 9700
+}
+fish "Yew Roach" {
+}
+
+item "Yew Pike" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 36000
+    sell-price 36000
+}
+fish "Yew Pike" {
+}
+
+item "Gate Chub" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 9500
+    sell-price 9500
+}
+fish "Gate Chub" {
+}
+
+item "Gate Gudgeon" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 9100
+    sell-price 9100
+}
+fish "Gate Gudgeon" {
+}
+
+item "Cistern Tench" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 9900
+    sell-price 9900
+}
+fish "Cistern Tench" {
+}
+
+item "Cistern Eel" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 36500
+    sell-price 36500
+}
+fish "Cistern Eel" {
+    raw-risk "violent-sickness" chance=300
+}
+
+item "The Vigil Carp" {
+    rarity "epic"
+    kind "ingredient"
+    buy-price 1038000
+    sell-price 1038000
+}
+fish "The Vigil Carp" {
+    named #true
+    strength 950
+    lore "Said in the Row to be a carp the colour of pewter that comes to the top of the lowest pond at the grey, when nobody is there to see it; nobody has landed it."
+}
+
+item "The Lime Eel" {
+    rarity "epic"
+    kind "ingredient"
+    buy-price 1038000
+    sell-price 1038000
+}
+fish "The Lime Eel" {
+    raw-risk "violent-sickness" chance=300
+    named #true
+    strength 950
+    lore "Said among the Line-washers to be an eel as thick as a wrist and white as lime, that has lived in the dark since the cistern was cut and lit the water once under a lamp; nobody has landed it."
+}
+
+water "The Stews" {
+    location "The Yew Walk"
+    describe "Three stone-kerbed ponds one below the next in the shade of the yews, the household's fast-day fish kept in the dusk under the trees and fished from the kerb with a rod. The carp and the roach feed on the weed and the snails, the pike hunt both, and the last pond spills into the Throat, a round hole in the floor of the wood with a worn lip."
+    stock-per-day 90
+    named-fish "The Vigil Carp"
+    catch "Yew Carp" weight=480 min-proficiency=0
+    catch "Yew Roach" weight=320 min-proficiency=350
+    catch "Yew Pike" weight=199 min-proficiency=480
+    catch "The Vigil Carp" weight=1 min-proficiency=950 from-hour=4 to-hour=6 weather="fog" bait="Tallow Crumb Bait"
+}
+
+water "The Gate Basin" {
+    location "Verger's Row"
+    describe "The stone pool below the Water-gate, the clearest water on the floor, fished from its step with a short line. The chub take the insects that fall from the yews, and the gudgeon work the larvae of the gravel."
+    stock-per-day 70
+    catch "Gate Chub" weight=560 min-proficiency=0
+    catch "Gate Gudgeon" weight=440 min-proficiency=350
+}
+
+water "The Vault Cistern" {
+    location "The Lower Court"
+    describe "A vaulted tank of rain under the Court, black and cold, fished from the foot of its stair with a heavy line. The tench feed on the bottom and the eels take what falls in; the dark is so complete that the water has never been seen to move except under a rod."
+    stock-per-day 50
+    named-fish "The Lime Eel"
+    catch "Cistern Tench" weight=560 min-proficiency=0
+    catch "Cistern Eel" weight=439 min-proficiency=480
+    catch "The Lime Eel" weight=1 min-proficiency=950 from-hour=22 to-hour=23 weather="clear" bait="Eel Strip Bait"
+}
+
+battle {
+    cue "vigil-carp-rises-pewter-under-the-fog"
+    status "work-the-vigil-carp-line-fouled" tags="work-mishap" { duration 180; lasting }
+    ability "work-the-vigil-carp-phase-1" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="vigil-carp-rises-pewter-under-the-fog" specificity=1
+        telegraph at=12 cue="vigil-carp-rises-pewter-under-the-fog" specificity=2
+        telegraph at=24 cue="vigil-carp-rises-pewter-under-the-fog" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-give-line-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-the-vigil-carp-line-fouled"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+    cue "vigil-carp-rolls-among-the-stew-rush"
+    status "work-the-vigil-carp-line-snagged" tags="work-mishap" { duration 180; lasting }
+    ability "work-the-vigil-carp-phase-2" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="vigil-carp-rolls-among-the-stew-rush" specificity=1
+        telegraph at=12 cue="vigil-carp-rolls-among-the-stew-rush" specificity=2
+        telegraph at=24 cue="vigil-carp-rolls-among-the-stew-rush" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-turn-the-fish-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-the-vigil-carp-line-snagged"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+    cue "vigil-carp-sounds-for-the-throat"
+    status "work-the-vigil-carp-hook-slipped" tags="work-mishap" { duration 180; lasting }
+    ability "work-the-vigil-carp-phase-3" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="vigil-carp-sounds-for-the-throat" specificity=1
+        telegraph at=12 cue="vigil-carp-sounds-for-the-throat" specificity=2
+        telegraph at=24 cue="vigil-carp-sounds-for-the-throat" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-strike-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-the-vigil-carp-hook-slipped"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+    species "work-the-vigil-carp" body="humanoid" doctrine="idle" tags="work-challenge" {
+        attribute "agility" 10
+        attribute "endurance" 10
+        attribute "will" 10
+        attribute "perception" 10
+        gauges "work-quality" "heat" "moisture" "patience" "morale"
+        ability "work-the-vigil-carp-phase-1"
+        ability "work-the-vigil-carp-phase-2"
+        ability "work-the-vigil-carp-phase-3"
+    }
+    work-bout "work-the-vigil-carp" kind="line" title="The Vigil Carp" worker="work-worker" challenge="work-the-vigil-carp" quality="work-quality" finish-ticks=150 read-attribute="perception" read-base=8 read-skill=20 trained-at=500 fish="The Vigil Carp" {
+        grades 30 50 70 90
+        phase "the pewter carp rising under the fog" ability="work-the-vigil-carp-phase-1" response="work-give-line" cue="vigil-carp-rises-pewter-under-the-fog" mishap="work-the-vigil-carp-line-fouled"
+        phase "the carp rolling among the rush at the kerb" ability="work-the-vigil-carp-phase-2" response="work-turn-the-fish" cue="vigil-carp-rolls-among-the-stew-rush" mishap="work-the-vigil-carp-line-snagged"
+        phase "the carp sounding for the dark by the Throat" ability="work-the-vigil-carp-phase-3" response="work-strike" cue="vigil-carp-sounds-for-the-throat" mishap="work-the-vigil-carp-hook-slipped"
+    }
+    cue "lime-eel-whitens-the-water-under-the-lamp"
+    status "work-the-lime-eel-line-fouled" tags="work-mishap" { duration 180; lasting }
+    ability "work-the-lime-eel-phase-1" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="lime-eel-whitens-the-water-under-the-lamp" specificity=1
+        telegraph at=12 cue="lime-eel-whitens-the-water-under-the-lamp" specificity=2
+        telegraph at=24 cue="lime-eel-whitens-the-water-under-the-lamp" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-give-line-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-the-lime-eel-line-fouled"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+    cue "lime-eel-knots-round-the-stair-foot"
+    status "work-the-lime-eel-line-snagged" tags="work-mishap" { duration 180; lasting }
+    ability "work-the-lime-eel-phase-2" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="lime-eel-knots-round-the-stair-foot" specificity=1
+        telegraph at=12 cue="lime-eel-knots-round-the-stair-foot" specificity=2
+        telegraph at=24 cue="lime-eel-knots-round-the-stair-foot" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-turn-the-fish-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-the-lime-eel-line-snagged"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+    cue "lime-eel-runs-down-the-tank-wall"
+    status "work-the-lime-eel-hook-slipped" tags="work-mishap" { duration 180; lasting }
+    ability "work-the-lime-eel-phase-3" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="lime-eel-runs-down-the-tank-wall" specificity=1
+        telegraph at=12 cue="lime-eel-runs-down-the-tank-wall" specificity=2
+        telegraph at=24 cue="lime-eel-runs-down-the-tank-wall" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-strike-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-the-lime-eel-hook-slipped"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+    species "work-the-lime-eel" body="humanoid" doctrine="idle" tags="work-challenge" {
+        attribute "agility" 10
+        attribute "endurance" 10
+        attribute "will" 10
+        attribute "perception" 10
+        gauges "work-quality" "heat" "moisture" "patience" "morale"
+        ability "work-the-lime-eel-phase-1"
+        ability "work-the-lime-eel-phase-2"
+        ability "work-the-lime-eel-phase-3"
+    }
+    work-bout "work-the-lime-eel" kind="line" title="The Lime Eel" worker="work-worker" challenge="work-the-lime-eel" quality="work-quality" finish-ticks=150 read-attribute="perception" read-base=8 read-skill=20 trained-at=500 fish="The Lime Eel" {
+        grades 30 50 70 90
+        phase "the white eel lighting the water under the lamp" ability="work-the-lime-eel-phase-1" response="work-give-line" cue="lime-eel-whitens-the-water-under-the-lamp" mishap="work-the-lime-eel-line-fouled"
+        phase "the eel knotting itself round the foot of the stair" ability="work-the-lime-eel-phase-2" response="work-turn-the-fish" cue="lime-eel-knots-round-the-stair-foot" mishap="work-the-lime-eel-line-snagged"
+        phase "the eel running down the wall of the tank" ability="work-the-lime-eel-phase-3" response="work-strike" cue="lime-eel-runs-down-the-tank-wall" mishap="work-the-lime-eel-hook-slipped"
+    }
+}

@@ -189,6 +189,499 @@ world {
         sell-price 0
     }
 
+    item "Roof Char's White Fin" {
+        rarity "epic"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Old Skylight's Noon Scale" {
+        rarity "epic"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Shepherd's Plumb-Lead" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Tube Maker's Tooth" {
+        from how="boss-part" id="Tube Maker"
+        harvest part="front-plate" state="broken"
+        chance 1000
+    }
+
+    key "Coil of Tube Silk" {
+        from how="boss-part" id="Eyeless Weaver"
+        harvest part="spinnerets" state="broken"
+        chance 1000
+    }
+
+    key "Glass Slug's Shed Shell" {
+        from how="drop" id="Glass Slug"
+        harvest part="body" state="broken"
+        chance 300
+    }
+
+    key "Roof Grub's Jaw" {
+        from how="drop" id="Roof Grub"
+        harvest part="head" state="broken"
+        chance 300
+    }
+
+    key "Lash Worm's Gut" {
+        from how="drop" id="Lash Worm"
+        harvest part="body" state="broken"
+        chance 300
+    }
+
+    key "Tube Runner's Spring Leg" {
+        from how="drop" id="Tube Runner"
+        harvest part="left-legs" state="broken"
+        chance 300
+    }
+
+    key "Roof Char's White Fin" {
+        from how="fish" id="The Wet Roof Pools"
+        chance 1000
+    }
+
+    key "Old Skylight's Noon Scale" {
+        from how="fish" id="The Skylight Pool"
+        chance 1000
+    }
+
+    key "Shepherd's Plumb-Lead" {
+        from how="chest" id="the-maw-plumb-lead-box"
+        chance 1000
+    }
+
+    recipe "shape-prod-haft" {
+        craft "carpentry"
+        station "bench"
+        tier "uncommon"
+        makes-part "haft" qty=1
+        difficulty 640
+        minutes 50
+        fuel "wood" 189
+        part "fittings" 1
+        in-book "Birch Pole and Peg"
+    }
+
+    recipe "fit-hammerpond-fittings" {
+        craft "smithing"
+        station "forge"
+        tier "uncommon"
+        makes-part "fittings" qty=1
+        difficulty 640
+        minutes 60
+        fuel "metal" 283
+        in-book "Iron from Hammerpond"
+    }
+
+    recipe "make-birch-prod" {
+        craft "carpentry"
+        station "bench"
+        tier "common"
+        makes "Birch Prod" qty=1
+        difficulty 460
+        minutes 110
+        fuel "wood" 649
+        fuel "hide" 107
+        part "haft" 1
+        part "grip" 1
+        in-book "Birch Pole and Peg"
+    }
+
+    recipe "make-glass-skinning-knife" {
+        craft "carpentry"
+        station "bench"
+        tier "common"
+        makes "Glass Skinning Knife" qty=1
+        difficulty 460
+        minutes 110
+        fuel "wood" 320
+        fuel "bone" 214
+        part "grip" 1
+        in-book "Birch Pole and Peg"
+    }
+
+    recipe "make-plaited-wool-sling" {
+        craft "tailoring"
+        station "loom"
+        tier "uncommon"
+        makes "Plaited Wool Sling" qty=1
+        difficulty 640
+        minutes 160
+        fuel "fibre" 700
+        fuel "hide" 214
+        part "grip" 1
+        in-book "Felt, Fleece and Quilt"
+    }
+
+    recipe "make-turf-maul" {
+        craft "smithing"
+        station "forge"
+        tier "uncommon"
+        makes "Turf Maul" qty=1
+        difficulty 640
+        minutes 160
+        fuel "metal" 760
+        fuel "bone" 214
+        part "grip" 1
+        in-book "Iron from Hammerpond"
+    }
+
+    recipe "make-bramble-billhook" {
+        craft "smithing"
+        station "forge"
+        tier "uncommon"
+        makes "Bramble Billhook" qty=1
+        difficulty 640
+        minutes 160
+        fuel "metal" 760
+        fuel "bone" 214
+        part "grip" 1
+        in-book "Iron from Hammerpond"
+    }
+
+    recipe "make-felted-wool-coat" {
+        craft "tailoring"
+        station "loom"
+        tier "common"
+        makes "Felted Wool Coat" qty=1
+        difficulty 460
+        minutes 110
+        fuel "fibre" 740
+        fuel "hide" 120
+        part "fittings" 1
+        in-book "Felt, Fleece and Quilt"
+    }
+
+    recipe "make-sheepskin-cap" {
+        craft "tailoring"
+        station "curing-rack"
+        tier "common"
+        makes "Sheepskin Cap" qty=1
+        difficulty 460
+        minutes 110
+        fuel "hide" 440
+        fuel "fibre" 120
+        in-book "Felt, Fleece and Quilt"
+    }
+
+    recipe "make-moss-quilted-mitts" {
+        craft "tailoring"
+        station "loom"
+        tier "uncommon"
+        makes "Moss-Quilted Mitts" qty=1
+        difficulty 640
+        minutes 160
+        fuel "fibre" 700
+        fuel "hide" 260
+        part "fittings" 1
+        in-book "Felt, Fleece and Quilt"
+    }
+
+    recipe "make-glass-chip-cap" {
+        craft "tailoring"
+        station "loom"
+        tier "uncommon"
+        makes "Glass-Chip Cap" qty=1
+        difficulty 640
+        minutes 160
+        fuel "fibre" 700
+        fuel "bone" 260
+        part "fittings" 1
+        in-book "Felt, Fleece and Quilt"
+    }
+
+    item "Vent-Slab Table" {
+        rarity "uncommon"
+        kind "furnishing"
+        buy-price 0
+        sell-price 0
+    }
+
+    furnishing "Vent-Slab Table" {
+        kind "table"
+        comfort 2
+    }
+
+    recipe "make-vent-slab-table" {
+        craft "carpentry"
+        station "bench"
+        tier "uncommon"
+        makes "Vent-Slab Table" qty=1
+        difficulty 640
+        minutes 160
+        fuel "wood" 823
+        fuel "fibre" 118
+        part "fittings" 1
+        in-book "Birch Pole and Peg"
+    }
+
+    item "Mutton-Tallow Lamp" {
+        rarity "uncommon"
+        kind "furnishing"
+        buy-price 0
+        sell-price 0
+    }
+
+    furnishing "Mutton-Tallow Lamp" {
+        kind "lamp"
+        comfort 1
+    }
+
+    recipe "make-mutton-tallow-lamp" {
+        craft "smithing"
+        station "forge"
+        tier "uncommon"
+        makes "Mutton-Tallow Lamp" qty=1
+        difficulty 640
+        minutes 160
+        fuel "metal" 823
+        fuel "bone" 118
+        part "fittings" 1
+        in-book "Iron from Hammerpond"
+    }
+
+    item "Birch Pole Rod" {
+        rarity "uncommon"
+        kind "tool"
+        buy-price 0
+        sell-price 0
+    }
+
+    tool "Birch Pole Rod" {
+        kind "rod"
+        grade-shift 0
+    }
+
+    recipe "make-birch-pole-rod" {
+        craft "carpentry"
+        station "bench"
+        tier "uncommon"
+        makes "Birch Pole Rod" qty=1
+        difficulty 640
+        minutes 160
+        fuel "wood" 614
+        fuel "fibre" 142
+        part "fittings" 1
+        in-book "Birch Pole and Peg"
+    }
+
+    item "Tooth-Faced Maul" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "hammer"
+        attack 110
+        per-plus 4
+        max-plus 26
+        durability 360
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-tooth-faced-maul" {
+        craft "smithing"
+        station "forge"
+        tier "rare"
+        makes "Tooth-Faced Maul" qty=1
+        difficulty 840
+        minutes 270
+        fuel "metal" 919
+        fuel "bone" 215
+        part "grip" 1
+        key "Tube Maker's Tooth" 1
+        in-book "Glass and Tooth"
+    }
+
+    item "Jaw-Edged Billhook" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "billhook"
+        attack 110
+        per-plus 4
+        max-plus 26
+        durability 360
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-jaw-edged-billhook" {
+        craft "smithing"
+        station "forge"
+        tier "rare"
+        makes "Jaw-Edged Billhook" qty=1
+        difficulty 840
+        minutes 270
+        fuel "metal" 919
+        fuel "bone" 215
+        part "grip" 1
+        key "Roof Grub's Jaw" 1
+        in-book "Glass and Tooth"
+    }
+
+    item "Gut-Corded Sling" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "sling"
+        attack 110
+        per-plus 4
+        max-plus 26
+        durability 360
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-gut-corded-sling" {
+        craft "tailoring"
+        station "loom"
+        tier "rare"
+        makes "Gut-Corded Sling" qty=1
+        difficulty 840
+        minutes 270
+        fuel "fibre" 919
+        fuel "hide" 215
+        part "grip" 1
+        key "Lash Worm's Gut" 1
+        in-book "Quilt and Shell"
+    }
+
+    item "Shed-Shell Cap" {
+        rarity "rare"
+        kind "armor"
+        armor-slot "head"
+        defense 28
+        durability 420
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-shed-shell-cap" {
+        craft "tailoring"
+        station "loom"
+        tier "rare"
+        makes "Shed-Shell Cap" qty=1
+        difficulty 840
+        minutes 270
+        fuel "fibre" 900
+        fuel "bone" 300
+        part "fittings" 1
+        key "Glass Slug's Shed Shell" 1
+        in-book "Quilt and Shell"
+    }
+
+    item "Springleg Gaiters" {
+        rarity "rare"
+        kind "armor"
+        armor-slot "legs"
+        defense 26
+        durability 420
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-springleg-gaiters" {
+        craft "tailoring"
+        station "curing-rack"
+        tier "rare"
+        makes "Springleg Gaiters" qty=1
+        difficulty 840
+        minutes 270
+        fuel "hide" 900
+        fuel "fibre" 300
+        part "fittings" 1
+        key "Tube Runner's Spring Leg" 1
+        in-book "Quilt and Shell"
+    }
+
+    item "Plumb-Lead Pole Rod" {
+        rarity "rare"
+        kind "tool"
+        buy-price 0
+        sell-price 0
+    }
+
+    tool "Plumb-Lead Pole Rod" {
+        kind "rod"
+        grade-shift 2
+        opens "The Roof Char"
+        opens "Old Skylight"
+    }
+
+    recipe "make-plumb-lead-pole-rod" {
+        craft "carpentry"
+        station "bench"
+        tier "rare"
+        makes "Plumb-Lead Pole Rod" qty=1
+        difficulty 840
+        minutes 270
+        fuel "wood" 992
+        fuel "fibre" 142
+        part "fittings" 1
+        key "Shepherd's Plumb-Lead" 1
+        in-book "The Plumb-Lead Rod"
+    }
+
+    item "White-Fin Salve" {
+        rarity "rare"
+        kind "consumable"
+        buy-price 0
+        sell-price 0
+    }
+
+    remedy "White-Fin Salve" {
+        kind "salve"
+        condition "salved"
+        potency 1500
+    }
+
+    recipe "make-white-fin-salve" {
+        craft "mixing"
+        station "kitchen"
+        tier "rare"
+        makes "White-Fin Salve" qty=3
+        difficulty 840
+        minutes 90
+        key "Roof Char's White Fin" 1
+        ingredient "Run Mint" 2
+        ingredient-of "greens" 3
+        in-book "Lichen and Sap"
+    }
+
+    item "Silk-Wound Crook-Spear" {
+        rarity "epic"
+        kind "weapon"
+        weapon-type "spear"
+        attack 118
+        per-plus 4
+        max-plus 28
+        durability 380
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-silk-wound-crook-spear" {
+        craft "smithing"
+        station "forge"
+        tier "epic"
+        makes "Silk-Wound Crook-Spear" qty=1
+        difficulty 950
+        minutes 480
+        fuel "metal" 1296
+        fuel "fibre" 215
+        part "grip" 1
+        key "Coil of Tube Silk" 1
+        key "Old Skylight's Noon Scale" 1
+        in-book "Tube and Thread"
+    }
 }
 
 battle {
@@ -246,6 +739,40 @@ battle {
             protection "fire" 1
         }
     }
+    equipment "tooth-faced-maul" slot="main-hand" integrity=360 encumbrance=7 tags="able-to-parry" mirrors-item="Tooth-Faced Maul" {
+        weapon family="hammer" power=34 channel="blunt" penetration=170 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=1
+    }
+    equipment "jaw-edged-billhook" slot="main-hand" integrity=360 encumbrance=5 tags="able-to-parry" mirrors-item="Jaw-Edged Billhook" {
+        weapon family="billhook" power=35 channel="slash" penetration=180 reach=0 hands=1 block=4
+        modifier stat="accuracy" kind="flat" amount=2
+    }
+    equipment "gut-corded-sling" slot="main-hand" integrity=360 encumbrance=2 tags="able-to-parry" mirrors-item="Gut-Corded Sling" {
+        weapon family="sling" power=34 channel="blunt" penetration=130 reach=1 hands=1 block=5
+        modifier stat="accuracy" kind="flat" amount=4
+    }
+    equipment "shed-shell-cap" slot="head" integrity=420 encumbrance=5 mirrors-item="Shed-Shell Cap" {
+        armor layer=2 {
+            covers "head" 840
+            protection "slash" 10
+            protection "pierce" 8
+            protection "blunt" 8
+            protection "fire" 1
+        }
+    }
+    equipment "springleg-gaiters" slot="legs" integrity=420 encumbrance=5 mirrors-item="Springleg Gaiters" {
+        armor layer=2 {
+            covers "leg" 840
+            protection "slash" 9
+            protection "pierce" 8
+            protection "blunt" 8
+            protection "fire" 1
+        }
+    }
+    equipment "silk-wound-crook-spear" slot="main-hand" integrity=380 encumbrance=5 tags="able-to-parry" mirrors-item="Silk-Wound Crook-Spear" {
+        weapon family="spear" power=37 channel="pierce" penetration=210 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=3
+    }
 }
 
 text {
@@ -258,4 +785,10 @@ text {
     term "equipment" "sheepskin-cap" "Sheepskin Cap"
     term "equipment" "moss-quilted-mitts" "Moss-Quilted Mitts"
     term "equipment" "glass-chip-cap" "Glass-Chip Cap"
+    term "equipment" "tooth-faced-maul" "Tooth-Faced Maul"
+    term "equipment" "jaw-edged-billhook" "Jaw-Edged Billhook"
+    term "equipment" "gut-corded-sling" "Gut-Corded Sling"
+    term "equipment" "shed-shell-cap" "Shed-Shell Cap"
+    term "equipment" "springleg-gaiters" "Springleg Gaiters"
+    term "equipment" "silk-wound-crook-spear" "Silk-Wound Crook-Spear"
 }

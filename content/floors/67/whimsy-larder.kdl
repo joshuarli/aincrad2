@@ -1,0 +1,605 @@
+pack "world"
+
+item "Hall Fig" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+item "Laurel Leaf" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+item "Hall Straw" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+item "Pillar Cup" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+item "Court Galangal" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+item "Gallery Spinach" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+item "Court Yam" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+item "Wall Lily" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+item "Pool Lotus Root" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+item "Hall Bean" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+item "Wall Rosary" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+item "Moat Greens" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+item "Moat Arum" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Hall Fig" {
+    group "fruit"
+    from how="forage" id="The Open Hall"
+}
+
+ingredient "Laurel Leaf" {
+    group "spice"
+    from how="forage" id="The Open Hall"
+}
+
+ingredient "Hall Straw" {
+    group "mushroom"
+    from how="forage" id="The Remembrancer's Gallery"
+}
+
+ingredient "Pillar Cup" {
+    group "mushroom"
+    from how="forage" id="The Remembrancer's Gallery"
+}
+
+ingredient "Court Galangal" {
+    group "spice"
+    from how="forage" id="The Remembrancer's Gallery"
+}
+
+ingredient "Gallery Spinach" {
+    group "greens"
+    from how="forage" id="The Remembrancer's Gallery"
+}
+
+ingredient "Court Yam" {
+    group "grain"
+    from how="forage" id="The Store Courts"
+    raw-risk "food-poisoned"
+    prepare "boil"
+}
+
+ingredient "Wall Lily" {
+    group "grain"
+    from how="forage" id="The Store Courts"
+}
+
+ingredient "Pool Lotus Root" {
+    group "grain"
+    from how="forage" id="The Store Courts"
+    raw-risk "food-poisoned"
+}
+
+ingredient "Hall Bean" {
+    group "grain"
+    from how="forage" id="The Bridgeward's Causeway"
+}
+
+ingredient "Wall Rosary" {
+    group "grain"
+    from how="forage" id="The Bridgeward's Causeway"
+}
+
+ingredient "Moat Greens" {
+    group "greens"
+    from how="forage" id="The Bridgeward's Causeway"
+}
+
+ingredient "Moat Arum" {
+    group "greens"
+    from how="forage" id="The Bridgeward's Causeway"
+}
+find "Hall Fig" {
+    location "The Open Hall"
+    hours 7 19
+    rule "lifts-table" condition="in-good-spirits"
+}
+
+find "Laurel Leaf" {
+    location "The Open Hall"
+    hours 0 23
+    rule "sound-sleep" condition="sound-sleep"
+}
+
+find "Hall Straw" {
+    location "The Remembrancer's Gallery"
+    hours 0 23
+    rule "steadies-nerve" condition="steadied"
+    look-alike "Pillar Cup" cooked-as="Pillar Cup in Fig Leaf" difficulty=600 chance=350 harm="poisoning" trained="Hall Straw has pink gills and a bare stem with no ring on it; Pillar Cup has white gills and a skirt of skin hung on its stem under the cap."
+}
+
+find "Court Galangal" {
+    location "The Remembrancer's Gallery"
+    hours 0 23
+    rule "settles-stomach"
+}
+
+find "Gallery Spinach" {
+    location "The Remembrancer's Gallery"
+    hours 6 18
+    rule "wakes" amount=180 condition="alert"
+}
+
+find "Court Yam" {
+    location "The Store Courts"
+    hours 0 23
+    rule "fills-more" amount=2
+    look-alike "Wall Lily" cooked-as="Wall Lily Boiled in Its Skin" difficulty=580 chance=350 harm="poisoning" trained="Court Yam climbs the court trees on heart-shaped leaves set in pairs; Wall Lily climbs the walls on a vine of narrow leaves that end in a curling tendril."
+}
+
+find "Pool Lotus Root" {
+    location "The Store Courts"
+    hours 0 23
+    rule "warms" amount=240 condition="warmed-through"
+}
+
+find "Hall Bean" {
+    location "The Bridgeward's Causeway"
+    hours 6 18
+    rule "keeps-walking" amount=240 condition="long-stride"
+    look-alike "Wall Rosary" cooked-as="Rosary Pods in Salt" difficulty=560 chance=350 harm="poisoning" trained="Hall Bean pods carry four frilled wings down their length and are green to the tip; Wall Rosary pods are plain, and curl open on hard red seeds with a black eye."
+}
+
+find "Moat Greens" {
+    location "The Bridgeward's Causeway"
+    hours 0 23
+    rule "sharpens-notice" amount=240 condition="keen-notice"
+    look-alike "Moat Arum" cooked-as="Arum Scalded with the Greens" difficulty=620 chance=350 harm="poisoning" trained="Moat Greens floats in a mat on a hollow stem that snaps clean; Moat Arum stands out of the mud on a solid stem, and its leaf is glossy on the face and netted with veins that loop at the edge."
+}
+
+item "Figs Dried on the Oven Floor" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Figs Dried on the Oven Floor" {
+    savour "sweet"
+    price 18
+}
+
+fare-rule "Figs Dried on the Oven Floor" {
+    rule "lifts-table" condition="in-good-spirits"
+}
+
+recipe "figs-dried-on-the-oven-floor" {
+    craft "cooking"
+    station "campfire"
+    tier "common"
+    makes "Figs Dried on the Oven Floor" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Hall Fig" 3
+    servings 2
+}
+
+item "Laurel Night Broth" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Laurel Night Broth" {
+    savour "greens"
+    price 18
+}
+
+fare-rule "Laurel Night Broth" {
+    rule "sound-sleep" condition="sound-sleep"
+}
+
+recipe "laurel-night-broth" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Laurel Night Broth" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Laurel Leaf" 3
+    ingredient "Salt" 1
+    servings 2
+}
+
+item "Straw Caps in Fig Leaf" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Straw Caps in Fig Leaf" {
+    savour "greens"
+    price 18
+}
+
+fare-rule "Straw Caps in Fig Leaf" {
+    rule "steadies-nerve" condition="steadied"
+}
+
+recipe "straw-caps-in-fig-leaf" {
+    craft "cooking"
+    station "campfire"
+    tier "common"
+    makes "Straw Caps in Fig Leaf" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Hall Straw" 3
+    ingredient "Salt" 1
+    servings 2
+}
+
+item "Pillar Cup in Fig Leaf" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Pillar Cup in Fig Leaf" {
+    savour "greens"
+    price 18
+}
+
+recipe "pillar-cup-in-fig-leaf" {
+    craft "cooking"
+    station "campfire"
+    tier "common"
+    makes "Pillar Cup in Fig Leaf" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Pillar Cup" 1
+    ingredient "Salt" 1
+    servings 2
+}
+
+item "Galangal Pounded with Salt" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Galangal Pounded with Salt" {
+    savour "greens"
+    price 18
+}
+
+fare-rule "Galangal Pounded with Salt" {
+    rule "settles-stomach"
+}
+
+recipe "galangal-pounded-with-salt" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Galangal Pounded with Salt" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Court Galangal" 2
+    ingredient "Salt" 1
+    servings 2
+}
+
+item "Spinach Wilted on the Hearth" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Spinach Wilted on the Hearth" {
+    savour "greens"
+    price 18
+}
+
+fare-rule "Spinach Wilted on the Hearth" {
+    rule "wakes" amount=180 condition="alert"
+}
+
+recipe "spinach-wilted-on-the-hearth" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Spinach Wilted on the Hearth" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Gallery Spinach" 3
+    ingredient "Salt" 1
+    servings 2
+}
+
+item "Yam Boiled in Its Skin" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Yam Boiled in Its Skin" {
+    savour "grain"
+    price 18
+}
+
+fare-rule "Yam Boiled in Its Skin" {
+    rule "fills-more" amount=2
+}
+
+recipe "yam-boiled-in-its-skin" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Yam Boiled in Its Skin" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Court Yam" 2
+    step "boil"
+    servings 2
+}
+
+item "Wall Lily Boiled in Its Skin" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Wall Lily Boiled in Its Skin" {
+    savour "grain"
+    price 18
+}
+
+recipe "wall-lily-boiled-in-its-skin" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Wall Lily Boiled in Its Skin" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Wall Lily" 1
+    servings 2
+}
+
+item "Lotus Root in the Embers" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Lotus Root in the Embers" {
+    savour "grain"
+    price 18
+}
+
+fare-rule "Lotus Root in the Embers" {
+    rule "warms" amount=240 condition="warmed-through"
+}
+
+recipe "lotus-root-in-the-embers" {
+    craft "cooking"
+    station "campfire"
+    tier "common"
+    makes "Lotus Root in the Embers" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Pool Lotus Root" 2
+    ingredient "Salt" 1
+    servings 2
+}
+
+item "Winged Bean Pods in Salt" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Winged Bean Pods in Salt" {
+    savour "grain"
+    price 18
+}
+
+fare-rule "Winged Bean Pods in Salt" {
+    rule "keeps-walking" amount=240 condition="long-stride"
+}
+
+recipe "winged-bean-pods-in-salt" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Winged Bean Pods in Salt" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Hall Bean" 3
+    ingredient "Salt" 1
+    servings 2
+}
+
+item "Rosary Pods in Salt" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Rosary Pods in Salt" {
+    savour "grain"
+    price 18
+}
+
+recipe "rosary-pods-in-salt" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Rosary Pods in Salt" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Wall Rosary" 1
+    ingredient "Salt" 1
+    servings 2
+}
+
+item "Moat Greens Scalded" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Moat Greens Scalded" {
+    savour "greens"
+    price 18
+}
+
+fare-rule "Moat Greens Scalded" {
+    rule "sharpens-notice" amount=240 condition="keen-notice"
+}
+
+recipe "moat-greens-scalded" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Moat Greens Scalded" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Moat Greens" 3
+    servings 2
+}
+
+item "Arum Scalded with the Greens" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Arum Scalded with the Greens" {
+    savour "greens"
+    price 18
+}
+
+recipe "arum-scalded-with-the-greens" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Arum Scalded with the Greens" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Moat Arum" 1
+    servings 2
+}
+
+creature-taste "Store Ape" {
+    loves "Hall Fig" does="stops-to-eat"
+    hates "Black Pepper" does="driven-off"
+    note "An ape on its stack will stop to take a fig held out to it and eat it with the jar still on its shoulder. Pepper in the air of the aisle sends the stack back over the jars."
+}
+
+creature-taste "Hall Cobra" {
+    loves "Game Bird" does="leaves-fight"
+    hates "Vinegar" does="driven-off"
+    note "A cobra in its doorpost will draw its head off the sill for a fowl laid on the paving and take it back into the post. Vinegar splashed on the sill turns it from the door."
+}
+
+creature-taste "Root Python" {
+    loves "Pork" does="leaves-fight"
+    hates "Black Pepper" does="driven-off"
+    note "A python on its root will unlace from a fighter for pork thrown along the bark and follow the smell down the root. Pepper dusted on the ridge sends it flowing back into the dark."
+}
+
+creature-taste "Seat Eaglet" {
+    loves "Game Bird" does="stops-to-eat"
+    hates "Vinegar" does="driven-off"
+    note "The eaglet on its seat drops for a bird laid on the step below and tears at it where it lies. Vinegar in the draught of the slot sends it up to the far seat."
+}
+
+creature-taste "Seat Viper" {
+    loves "Field Hare" does="stops-to-eat"
+    hates "Black Pepper" does="driven-off"
+    note "A viper on a warm seat slides down to a hare laid on the step and stays with it. Pepper blown along the seat sends it off the stone and into a gap of the banks."
+}
+
+creature-taste "Hall Parakeet" {
+    loves "Hall Fig" does="leaves-fight"
+    hates "Black Pepper" does="driven-off"
+    note "A flock in a fruiting crown will drop out of a fight on a scatter of figs under another tree and go after them with a scream. Pepper shaken into the crown puts the whole flock up and away."
+}
+
+gift-rule "Hall Fig" {
+    welcome "longing" 0
+}
+
+gift-rule "Court Galangal" {
+    slight "sociability" 0
+}

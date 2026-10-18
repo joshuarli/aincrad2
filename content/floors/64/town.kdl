@@ -8,6 +8,9 @@ floor-life "64" {
     weather "rain" 80
     weather-note "The weather is the roof's and the rim's: under the castle floor above, the middle of the garden is still and mild in every month, with a green light that slants in level from the open side and stands at the hedge-tops for most of the day, and the maze holds its air as a shut room does. At the rim the wind comes off the cloud and shears the hedges flat, and fog stands on the last terrace in the early hours; the rain that falls is a fine slant from the rim that wets the gravel for an hour and is gone."
     scarce "wood"
+    tempering-key "Gate's Plait"
+    tempering-key "Green Peacock's Stump"
+    tempering-key "Dial Keeper's Gnomon"
 }
 
 location "Under-Gardener's Lodge" {
@@ -120,6 +123,12 @@ vendor "lodge-general" {
     stock "Wire Snare" price=30
     stock "Hunting Bow" price=140
     stock "Duckweed Cake Bait" price=2200
+    stock "Limewood by Stint" price=67083
+    stock "Billhook and Mallet" price=95802
+    stock "Bast and Brocade" price=67083
+    stock "The Seed Loft Board" price=57408
+    stock "Hip and Hyssop" price=67083
+    stock "Rill, Mirror and Cascade" price=38395
 }
 
 vendor "lodge-apothecary" {
@@ -172,6 +181,7 @@ errand "bast-for-the-red-twine" {
     summary "The Lodge lends a ball of red twine to anyone going into the maze, and the twine is lime bast twisted and dyed in rimberry juice, so that the store runs short whenever a ball is long out. The keeper of the tool-house pays by the hank for the bast stripped from a cleared statue and for the briar thorns that come out with it, and gives the tag of a ball that has come home."
     needs "Ivy Bast" 8
     needs "Briar Thorn" 3
+    reward-key "Twine End Tag"
     reward-col 41600
 }
 
@@ -181,6 +191,7 @@ errand "filings-for-the-jets" {
     summary "The pipe-menders mend lead with lead and take the brass cocks and jets off fountains that have died, and the brass goes down to Selmburg to be worked, for the Yard burns box faggots and has no charcoal to work metal with. The Yard pays for the filings and chips that the bronze and marble keepers shed, to go down in the same sack, and gives coin and the book of the cocks on its manifold."
     needs "Bronze Filing" 6
     needs "Nymph Marble Chip" 3
+    reward-book "The Manifold Cocks"
     reward-col 47800
 }
 

@@ -214,10 +214,11 @@ encounter-table "The Soft Rim" {
 }
 
 encounter-table "The Netters' Warren" {
-    group "Warren Swarm" count=1 weight=26
-    group "Warren Swarm" count=2 weight=13
-    group "Burrow Buck" count=1 weight=35
-    group "Hill Hawk" count=1 weight=25
+    group "Warren Swarm" count=1 weight=23
+    group "Warren Swarm" count=2 weight=11
+    group "Burrow Buck" count=1 weight=25
+    group "Form Hare" count=1 weight=20
+    group "Hill Hawk" count=1 weight=20
 }
 
 encounter-table "The Cast Hollows" {

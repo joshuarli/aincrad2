@@ -1,0 +1,289 @@
+pack "world"
+
+item "Rill Gudgeon" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 7418
+    sell-price 7418
+}
+fish "Rill Gudgeon" {
+}
+
+item "Rill Bullhead" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 7805
+    sell-price 7805
+}
+fish "Rill Bullhead" {
+}
+
+item "Rill Crayfish" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 32518
+    sell-price 32518
+}
+fish "Rill Crayfish" {
+    raw-risk "food-poisoned" chance=300
+}
+
+item "Mirror Rudd" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 8514
+    sell-price 8514
+}
+fish "Mirror Rudd" {
+}
+
+item "Mirror Tench" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 8998
+    sell-price 8998
+}
+fish "Mirror Tench" {
+}
+
+item "Mirror Carp" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 32518
+    sell-price 32518
+}
+fish "Mirror Carp" {
+}
+
+item "Cascade Trout" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 8708
+    sell-price 8708
+}
+fish "Cascade Trout" {
+}
+
+item "Cascade Chub" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 9030
+    sell-price 9030
+}
+fish "Cascade Chub" {
+}
+
+item "The Old Mirror" {
+    rarity "epic"
+    kind "ingredient"
+    buy-price 912044
+    sell-price 912044
+}
+fish "The Old Mirror" {
+    named #true
+    strength 950
+    lore "Said at the Lodge to be a carp the length of a spade, scaled like a mirror in three bright plates along the back, and to rise to the ring of the copper bowl on a still dusk as if fed; nobody has landed it."
+}
+
+item "The Blind Head" {
+    rarity "epic"
+    kind "ingredient"
+    buy-price 912044
+    sell-price 912044
+}
+fish "The Blind Head" {
+    named #true
+    strength 950
+    lore "Said in the Yard to be a white fish with no eyes that came down the drains of the floor above alive, and to live in the throat under the Upper Head, too deep to see the bottom of; nobody has landed it."
+}
+
+water "The Parterre Rills" {
+    location "Knot-Gardener's Parterre"
+    describe "The stone channels that cross the beds of the knots, a stride wide, cold and fast and clear over the lime scale, fished from the kerbs with a short line. The gudgeon shoal over the gravel, the bullhead lie under the kerbs, and the crayfish keep the cuts at the steps; every rill begins in a stone throat under a Head's basin, too deep to see the bottom of."
+    stock-per-day 90
+    named-fish "The Blind Head"
+    catch "Rill Gudgeon" weight=480 min-proficiency=0
+    catch "Rill Bullhead" weight=320 min-proficiency=350
+    catch "Rill Crayfish" weight=199 min-proficiency=480
+    catch "The Blind Head" weight=1 min-proficiency=950 from-hour=0 to-hour=5 weather="fog" bait="Web Moth Bait"
+}
+
+water "The Mirror" {
+    location "Head Court"
+    describe "The one clay-lined pond on the floor that holds depth, still and shallow and green with duckweed along the reeds, with lily on the open water, fished from the stone kerb with a float. The rudd rise to the duckweed, the tench lie in the mud of the reed beds, and the carp root the bottom between them."
+    stock-per-day 70
+    named-fish "The Old Mirror"
+    catch "Mirror Rudd" weight=480 min-proficiency=0
+    catch "Mirror Tench" weight=320 min-proficiency=350
+    catch "Mirror Carp" weight=199 min-proficiency=480
+    catch "The Old Mirror" weight=1 min-proficiency=950 from-hour=18 to-hour=20 weather="clear" bait="Duckweed Cake Bait"
+}
+
+water "The Cascade" {
+    location "The Statuary"
+    describe "The basins of the water-stair beside the Belvedere, cold and quick over scaled limestone, fished from the lips with a heavy float. The trout hold in the pools below each lip and the chub lies in the fall of the sheet itself."
+    stock-per-day 110
+    catch "Cascade Trout" weight=560 min-proficiency=0
+    catch "Cascade Chub" weight=440 min-proficiency=450
+}
+
+battle {
+    cue "old-mirror-lifts-to-the-ring-of-the-bowl"
+    status "work-the-old-mirror-line-fouled" tags="work-mishap" { duration 180; lasting }
+    ability "work-the-old-mirror-phase-1" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="old-mirror-lifts-to-the-ring-of-the-bowl" specificity=1
+        telegraph at=12 cue="old-mirror-lifts-to-the-ring-of-the-bowl" specificity=2
+        telegraph at=24 cue="old-mirror-lifts-to-the-ring-of-the-bowl" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-give-line-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-the-old-mirror-line-fouled"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+    cue "old-mirror-turns-over-in-the-duckweed"
+    status "work-the-old-mirror-line-snagged" tags="work-mishap" { duration 180; lasting }
+    ability "work-the-old-mirror-phase-2" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="old-mirror-turns-over-in-the-duckweed" specificity=1
+        telegraph at=12 cue="old-mirror-turns-over-in-the-duckweed" specificity=2
+        telegraph at=24 cue="old-mirror-turns-over-in-the-duckweed" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-turn-the-fish-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-the-old-mirror-line-snagged"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+    cue "old-mirror-runs-for-the-channel-to-the-lip"
+    status "work-the-old-mirror-hook-slipped" tags="work-mishap" { duration 180; lasting }
+    ability "work-the-old-mirror-phase-3" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="old-mirror-runs-for-the-channel-to-the-lip" specificity=1
+        telegraph at=12 cue="old-mirror-runs-for-the-channel-to-the-lip" specificity=2
+        telegraph at=24 cue="old-mirror-runs-for-the-channel-to-the-lip" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-strike-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-the-old-mirror-hook-slipped"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+    species "work-the-old-mirror" body="humanoid" doctrine="idle" tags="work-challenge" {
+        attribute "agility" 10
+        attribute "endurance" 10
+        attribute "will" 10
+        attribute "perception" 10
+        gauges "work-quality" "heat" "moisture" "patience" "morale"
+        ability "work-the-old-mirror-phase-1"
+        ability "work-the-old-mirror-phase-2"
+        ability "work-the-old-mirror-phase-3"
+    }
+    work-bout "work-the-old-mirror" kind="line" title="The Old Mirror" worker="work-worker" challenge="work-the-old-mirror" quality="work-quality" finish-ticks=150 read-attribute="perception" read-base=8 read-skill=20 trained-at=500 fish="The Old Mirror" {
+        grades 30 50 70 90
+        phase "the carp lifting to the ring of the bowl" ability="work-the-old-mirror-phase-1" response="work-give-line" cue="old-mirror-lifts-to-the-ring-of-the-bowl" mishap="work-the-old-mirror-line-fouled"
+        phase "the carp turning over in the duckweed" ability="work-the-old-mirror-phase-2" response="work-turn-the-fish" cue="old-mirror-turns-over-in-the-duckweed" mishap="work-the-old-mirror-line-snagged"
+        phase "the carp running for the channel" ability="work-the-old-mirror-phase-3" response="work-strike" cue="old-mirror-runs-for-the-channel-to-the-lip" mishap="work-the-old-mirror-hook-slipped"
+    }
+    cue "blind-head-mouths-the-bait-in-the-throat"
+    status "work-the-blind-head-line-fouled" tags="work-mishap" { duration 180; lasting }
+    ability "work-the-blind-head-phase-1" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="blind-head-mouths-the-bait-in-the-throat" specificity=1
+        telegraph at=12 cue="blind-head-mouths-the-bait-in-the-throat" specificity=2
+        telegraph at=24 cue="blind-head-mouths-the-bait-in-the-throat" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-give-line-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-the-blind-head-line-fouled"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+    cue "blind-head-turns-against-the-stone"
+    status "work-the-blind-head-line-snagged" tags="work-mishap" { duration 180; lasting }
+    ability "work-the-blind-head-phase-2" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="blind-head-turns-against-the-stone" specificity=1
+        telegraph at=12 cue="blind-head-turns-against-the-stone" specificity=2
+        telegraph at=24 cue="blind-head-turns-against-the-stone" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-turn-the-fish-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-the-blind-head-line-snagged"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+    cue "blind-head-pulls-for-the-dark-below"
+    status "work-the-blind-head-hook-slipped" tags="work-mishap" { duration 180; lasting }
+    ability "work-the-blind-head-phase-3" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="blind-head-pulls-for-the-dark-below" specificity=1
+        telegraph at=12 cue="blind-head-pulls-for-the-dark-below" specificity=2
+        telegraph at=24 cue="blind-head-pulls-for-the-dark-below" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-strike-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-the-blind-head-hook-slipped"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+    species "work-the-blind-head" body="humanoid" doctrine="idle" tags="work-challenge" {
+        attribute "agility" 10
+        attribute "endurance" 10
+        attribute "will" 10
+        attribute "perception" 10
+        gauges "work-quality" "heat" "moisture" "patience" "morale"
+        ability "work-the-blind-head-phase-1"
+        ability "work-the-blind-head-phase-2"
+        ability "work-the-blind-head-phase-3"
+    }
+    work-bout "work-the-blind-head" kind="line" title="The Blind Head" worker="work-worker" challenge="work-the-blind-head" quality="work-quality" finish-ticks=150 read-attribute="perception" read-base=8 read-skill=20 trained-at=500 fish="The Blind Head" {
+        grades 30 50 70 90
+        phase "the white fish mouthing the bait at the bottom of the throat" ability="work-the-blind-head-phase-1" response="work-give-line" cue="blind-head-mouths-the-bait-in-the-throat" mishap="work-the-blind-head-line-fouled"
+        phase "the fish turning against the stone of the throat" ability="work-the-blind-head-phase-2" response="work-turn-the-fish" cue="blind-head-turns-against-the-stone" mishap="work-the-blind-head-line-snagged"
+        phase "the fish pulling for the dark below" ability="work-the-blind-head-phase-3" response="work-strike" cue="blind-head-pulls-for-the-dark-below" mishap="work-the-blind-head-hook-slipped"
+    }
+}

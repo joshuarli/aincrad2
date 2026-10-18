@@ -1,0 +1,8 @@
+pack "world"
+
+quest "The Smith's Hooked Billhook" {
+    location "Under-Gardener's Lodge"
+    needs "Garden Shearman's Hook"
+    quantity 1
+    reward "Shearman's Hook Billhook"
+}

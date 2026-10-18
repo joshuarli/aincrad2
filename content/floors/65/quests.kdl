@@ -1,0 +1,8 @@
+pack "world"
+
+quest "The Smith's Bar-Shoe Maul" {
+    location "Porter's Lodge"
+    needs "Porter's Bar-Shoe"
+    quantity 1
+    reward "Bar-Shoe Maul"
+}
