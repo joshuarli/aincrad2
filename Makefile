@@ -10,7 +10,7 @@ SEED ?= 1
 DAYS ?= 90
 RELEASE_OUT ?= dist/local.a2
 
-.PHONY: help setup check lint lint-floats lint-banned test quick \
+.PHONY: help setup aincradbench-setup check lint lint-floats lint-banned test quick \
         content battle-content battle-check battle-dashboard determinism release run history probe exercise refs ci clean clean-runs clean-incremental \
         verification-check verification-negative verification-smoke verification-release-corpus verification-registers \
         verification-full verification-drills verification-release verification-reproduce
@@ -21,6 +21,9 @@ help: ## List targets
 # ── setup ─────────────────────────────────────────────────────────────────────
 setup: ## Install the pinned Rust toolchain
 	rustup show active-toolchain   # installs the toolchain pinned in rust-toolchain.toml
+
+aincradbench-setup: ## Build and provision the local Harbor benchmark environment
+	tools/sdk-server/aincradbench-setup.sh
 
 # ── quality ───────────────────────────────────────────────────────────────────
 check: lint ## Everything static: the determinism bans
