@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import type { BridgeOperation, BridgePayload, Command, Observation, SessionOpportunity, Turn } from "../../src/raw/generated";
-import { validateLifecycleEventWire } from "../../src/raw/generated";
+import { validateLifecycleEventWire, wireLimits } from "../../src/raw/generated";
 import { RawSdk, type SdkTransport } from "../../src/raw/client";
 import { SdkError } from "../../src/raw/errors";
 import { runCharacter, type RunnerClock } from "../../src/runner/character";
@@ -26,7 +26,7 @@ function opportunity(id: number, generation: number, minute: number): SessionOpp
 
 function observation(minute: number): Observation {
   return {
-    protocol: 43,
+    protocol: wireLimits.PROTOCOL_VERSION,
     run_end: null,
     time: { day: 0, minute_of_day: minute },
     self: { alive: true },
@@ -259,7 +259,7 @@ describe("character_runner", () => {
     expect(transport.closed).toBe(true);
   });
 
-  test("an admitted action can finish after its admission deadline", async () => {
+  test("runner expiry stops waiting while an admitted action remains pending", async () => {
     const transport = new AdmittedPastDeadlineTransport();
     const result = await runCharacter({
       sdk: new RawSdk({ transport, profile: "alice" }),
@@ -270,10 +270,12 @@ describe("character_runner", () => {
       clock: { sleep: async () => {} },
     });
 
-    expect(result.status).toBe("max-steps");
-    expect(result.steps).toHaveLength(1);
-    expect(result.steps[0]!.completion.status).toBe("completed");
+    expect(result.status).toBe("expired");
+    expect(result.steps).toHaveLength(0);
+    expect(result.pendingRequestId).toBe("turn-admitted");
     expect(transport.requests.filter((request) => "submit-turn" in request)).toHaveLength(1);
+    expect(transport.requests.filter((request) => "events" in request)).toHaveLength(1);
+    expect(transport.requests.filter((request) => "observe" in request)).toHaveLength(2);
     expect(transport.closed).toBe(true);
   });
 

@@ -171,6 +171,7 @@ async function runLoop(
         state.pendingRequestId = undefined;
         return result("expired", steps, state);
       }
+      if (completion.status === "runner-expired") return result("expired", steps, state);
       if (completion.status === "history-unavailable") return result("history-unavailable", steps, state);
       if (completion.status === "run-ended" || completion.status === "actor-dead") return result(completion.status, steps, state);
       steps.push({ requestId, opportunity: current, receipt: completion.receipt, completion });
@@ -225,6 +226,10 @@ async function waitForCompletion(
   state: RunState,
   clock: RunnerClock,
 ): Promise<Exclude<CompletionResult, { readonly status: "pending" }> | {
+  readonly status: "runner-expired";
+  readonly cursor: string | null;
+  readonly afterSequence: number;
+} | {
   readonly status: "run-ended";
   readonly cursor: string | null;
   readonly afterSequence: number;
@@ -247,6 +252,7 @@ async function waitForCompletion(
     const observed = await options.sdk.observe({ signal: options.signal });
     if (observed.observation.run_end !== null) return { status: "run-ended", cursor: state.cursor, afterSequence: state.afterSequence };
     if (!observed.observation["self"].alive) return { status: "actor-dead", cursor: state.cursor, afterSequence: state.afterSequence };
+    if (expiredAtObservation(observed, options.expiresAt)) return { status: "runner-expired", cursor: state.cursor, afterSequence: state.afterSequence };
     await clock.sleep(EVENT_POLL_MILLIS, options.signal);
   }
 }

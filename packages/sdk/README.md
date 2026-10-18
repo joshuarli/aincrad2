@@ -10,7 +10,7 @@ Start the gateway and make a realm profile available. Then pass the gateway URL,
 A2_GATEWAY_URL=http://127.0.0.1:8080 bun run examples/agent-journey.ts <realm> <profile> <expiry-minute>
 ```
 
-The example reads a fresh observation and current opportunity before each decision. It uses an offered battle move while a battle is waiting. Outside battle it travels along a visible route it can pay for, or waits for one minute. The runner stops admitting commands at the expiry minute; an already admitted action can finish afterward. The run also stops when the actor dies, the realm ends, or the runner reaches its step limit.
+The example reads a fresh observation and current opportunity before each decision. It uses an offered battle move while a battle is waiting. Outside battle it travels along a visible route it can pay for, or waits for one minute. At the expiry minute the runner stops and returns any still-pending request ID; an admitted action may continue in the realm. The run also stops when the actor dies, the realm ends, or the runner reaches its step limit.
 
 ## Add a decision function
 

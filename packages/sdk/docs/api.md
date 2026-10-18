@@ -23,7 +23,7 @@ Construct `RawSdk` with a transport and profile name. Every operation uses that 
 
 `join` returns a typed `admitted` or `refused` receipt. After admission, call `observe` before submitting a command. Offline sessions choose their actor at startup and do not support profile joining.
 
-Every method that reads or writes the realm accepts an optional `AbortSignal` through its options or input object. `expiresAt` bounds admission while the receipt is still `received`; a command with a normalized order is already admitted and can finish after that deadline. `RawSdk` tracks release, actor, and authority generation. A changed generation requires a fresh observation before a new command ID can be submitted. If delivery was uncertain, retry the same request ID with the exact original command; the SDK preserves those bytes and lets server idempotency return the original receipt. Receipt reads can reveal a changed generation and make new commands require a fresh observation.
+Every method that reads or writes the realm accepts an optional `AbortSignal` through its options or input object. `expiresAt` bounds admission while the receipt is still `received`; a command with a normalized order is already admitted and can finish after that deadline. `RawSdk.completed` can continue reading that command's outcome after admission. `runCharacter` applies its own run boundary: when a fresh observation reaches `expiresAt` before lifecycle evidence arrives, it returns `expired` with the request ID in `pendingRequestId`. The command may continue in the realm, and callers can resume tracking it with that ID. `RawSdk` tracks release, actor, and authority generation. A changed generation requires a fresh observation before a new command ID can be submitted. If delivery was uncertain, retry the same request ID with the exact original command; the SDK preserves those bytes and lets server idempotency return the original receipt. Receipt reads can reveal a changed generation and make new commands require a fresh observation.
 
 ## HttpTransport
 
@@ -46,7 +46,7 @@ Offline methods include `advance({ through, budget })`, `currentInstant()`, and 
 
 ## runCharacter
 
-`runCharacter` accepts a `RawSdk`, a `decide` callback, an optional simulation expiry, and an optional step limit. The callback receives the current observation, matching decision opportunity, and optional abort signal. The runner reads a fresh observation after stale identities, polls pending receipt and lifecycle pages, and stops polling on abort, run end, or actor death. It closes the SDK in a `finally` path, including when decision code throws.
+`runCharacter` accepts a `RawSdk`, a `decide` callback, an optional simulation expiry, and an optional step limit. The callback receives the current observation, matching decision opportunity, and optional abort signal. The runner reads a fresh observation after stale identities, polls pending receipt and lifecycle pages, and stops on abort, run end, actor death, or the simulation expiry. If expiry arrives while an admitted activity is still running, the result retains its `pendingRequestId` so the caller can track the activity later. It closes the SDK in a `finally` path, including when decision code throws.
 
 The runner returns a `CharacterRunResult` containing its status, settled command steps, event cursor, and lifecycle sequence. The optional step limit cannot exceed the runner's built-in maximum.
 
