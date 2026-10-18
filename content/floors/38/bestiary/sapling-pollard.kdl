@@ -66,7 +66,7 @@ battle {
         }
     }
 
-    // Each regrowth knits a tenth of its life back, so a fighter should not stand before it with weak blows. The twigs on the landings tell a scout that the floor above has trees lopped for their poles, and the sapling is the same tree not yet lopped enough.
+    // Each regrowth knits a tenth of its life back, so a fighter should not stand before it with weak blows. The grey twigs on the landings tell a scout that the floor above has trees lopped for their poles, and the sapling is the same tree before the lopping.
     species "sapling-pollard" body="plant" doctrine="warden" bulk=700 tags="plant guardian" mirrors-monster="Sapling Pollard" {
         attribute "might" 11
         attribute "agility" 4

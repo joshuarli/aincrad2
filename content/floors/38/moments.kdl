@@ -131,10 +131,10 @@ moment "Knocking the stakes" {
     hours 7 12
     days 0 65535
     notice 400
-    keepsake "Stake chip"
+    keepsake "Knocker's chip"
 }
 
-item "Stake chip" {
+item "Knocker's chip" {
     kind "keepsake"
     rarity "common"
     buy-price 0
@@ -345,4 +345,24 @@ moment "Lily seed parched" {
     days 42 65535
     notice 400
     weather "clear"
+}
+
+moment "A blue flower at dusk" {
+    title "A blue flower at dusk"
+    describe "On a bare stone collar in the Domes, in the cleft where the cold air comes up from the drop, a small blue flower of five petals the size of a thumbnail opens at dusk, and the air above it smells of wet iron. By noon of the next day it is shut, and nobody on the floor has a name for it."
+    location "The Domes"
+    occasion "forage"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 17 21
+    days 70 65535
+    notice 500
+    keepsake "Pressed blue petal"
+}
+
+item "Pressed blue petal" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
 }

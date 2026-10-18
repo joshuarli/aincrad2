@@ -5,9 +5,9 @@ boat-yards on piles at the one dry ground on the rim. The drain of the Deep Wood
 this one passes through it, and it lets none go for years. A plain floor, crossed by boat, where what kills is the
 water.
 
-Written ahead of its content: the floor has no directory in the tree yet and is not listed in `content/pack.kdl`.
-Its interfaces are in [SPINE.md](SPINE.md) and its roster in [31-40-stratum.md](31-40-stratum.md). Words, cards and
-KDL follow this book, which keeps the design they will not state.
+Built in `content/floors/38/` and `content/cards/pack-38/`, and not yet listed in `content/pack.kdl`. Its interfaces
+are in [SPINE.md](SPINE.md) and its roster in [31-40-stratum.md](31-40-stratum.md). Words, cards and KDL follow this
+book, which keeps the design they will not state.
 
 ## The country
 
@@ -454,4 +454,28 @@ blocks at a glance, set for one keel and not for six, and none has said so aloud
   the food web's small things, which are not roster creatures.
 - **Against the spine.** None. The six boats' length of keel blocks is on the oldest slipway, and what falls from
   above, what the tower shows and where the water goes are the spine's.
-
+- **In the content, where the cards and the compiler cannot say what the book says.** The floor holds six zones and
+  the Low Hall: the Slipwater, the Two-Tine, the Moss Islands, the Drownwood, the Five-Tine and the Domes. The Edge
+  Landing, the Fire Row, the Knock House and the First Slip are parts of Bottomless; the Pour Basin is a water fished
+  from Bottomless, the lanes a water fished from Landless and the throat pools a water fished from the Domes; the
+  Stump is Old Stump himself, in the Domes at the foot of the first plank. Stakeless is a hidden room of the Moss
+  Islands and Waterless a hidden room of the Domes; the other two hidden rooms are a sunk lane boat in the Drownwood and
+  the fork of two Whitemouths in the Two-Tine. Landing Hare is stalked on the stone along the Slipwater's landward
+  side, Island Hog on the Moss Islands and Lane Teal in the Two-Tine in winter. The Landing to Landless is 240 minutes
+  by the long pole and 200 by the zones, and the Domes are 480 minutes of zones from the Landing, on the scale of the
+  other floors and not a day's pole. The compiler gives every village a tavern and a bed price, so the raft kitchen is
+  Landless's tavern and its beds are priced like Bottomless's; the book's Landless has neither. No fish can be fished
+  in a rest or in a run: the Throat Eel and the Draw Eel are fished between 5 and 11 and 6 and 10, the morning hours,
+  and the Keel Gar under a fog and the Draw Eel under an overcast sky. A hull cannot be sold or hired in the data, so
+  the Knock House's boats are in the words only. Held under is a status of 100 ticks that drains a fighter and stops
+  him acting; it cannot be broken by a blow to the holder, so the Drowner Python's hold, Old Stump's dive and Orrigan's
+  hold last the status and no longer, and the python's lighter wrap is a constricting move. Orrigan carries every
+  named move of hers on her tail, the first of her two natural weapons, so breaking the tail plate stops all of them
+  and leaves her jaws; the shell Old Stump's scute comes from carries no weapon, so breaking it takes none. The Hull
+  Gator and the Moss Gator work the water zones only, which is all that keeps them off a plank; nothing in the
+  compiler says they do not follow. The Marsh Fly's cloud swells, winds and drains the stamina of whoever it settles
+  on, and its fever is told in the codex and not carried in a fight, and the book's flower is a moment and its
+  keepsake, the petal, a line in the codex and not a remedy. The shelf's four remedies are a lime bandage, a
+  willow-bark slow draught, a cedar-oil tonic and a bay-leaf antidote; the book names no antidote, and the
+  Whitemouth, Stake Arum and Landing Moonseed ask for one. The gators' hides, the Stump Turtle's shell and the
+  python's skin are told as hides, not as resistances.

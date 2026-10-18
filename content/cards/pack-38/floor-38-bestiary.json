@@ -574,7 +574,7 @@
         "boldness": 900,
         "retreat_below": 0,
         "focus": "threat",
-        "notes": "Rises off the open water at dusk in a column that leans with the wind, comes in on the whole party at once and does not stop for blows; no fight is won against it."
+        "notes": "Rises off the open water at dusk in a column that leans with the wind, comes in on the whole party at once and does not stop for blows; a fight against it is a poor one."
       },
       "group_min": 1,
       "group_max": 2,
@@ -595,8 +595,8 @@
         "attack": 0,
         "defense": 0
       },
-      "lore": "Small and grey as wet slate, it rises off the open water at dusk in a column that leans with the wind like smoke. It drinks blood and carries the swamp's fever, a shaking tiredness that comes on the second day and lasts a week, and the frogs are loud at dusk because it is their chief food.",
-      "tell": "The water dimples like rain under a clear sky a quarter of an hour before the cloud, and no blow takes enough of it to win: a boat goes through it at speed, with cedar oil on every face and a veil. Its bites swell the eyes shut and wind the breath, and it drains the stamina of whoever it settles on.",
+      "lore": "Small and grey as wet slate, it rises off the open water at dusk in a column that leans with the wind like smoke. It drinks blood and carries the swamp's fever, which the pole-men count as a shaking tiredness that comes on the second day, and the frogs are loud at dusk because it is their chief food.",
+      "tell": "The water dimples like rain under a clear sky a quarter of an hour before the cloud, and a blow takes little of a cloud: a boat goes through it at speed, with cedar oil on every face and a veil. Its bites swell the eyes shut and wind the breath, and it drains the stamina of whoever it settles on.",
       "verbs": [
         "swarmed",
         "bit",
@@ -1006,7 +1006,7 @@
         "defense": 0
       },
       "lore": "A young oak sprouting from a rotten tread of the Throat Stair, which grows its arms back as they are cut. It is slow, and a sign more than a danger: the grey twigs strewn on the landings are its own.",
-      "tell": "Each regrowth knits a tenth of its life back, so a fighter should not stand before it with weak blows. The twigs on the landings tell a scout that the floor above has trees lopped for their poles, and the sapling is the same tree not yet lopped enough.",
+      "tell": "Each regrowth knits a tenth of its life back, so a fighter should not stand before it with weak blows. The grey twigs on the landings tell a scout that the floor above has trees lopped for their poles, and the sapling is the same tree before the lopping.",
       "verbs": [
         "swung at",
         "clubbed",
