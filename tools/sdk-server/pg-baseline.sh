@@ -37,7 +37,17 @@ create_container() {
 }
 
 reset_fixture_data() {
-  find "$state_dir/pgdata" -mindepth 1 -maxdepth 1 -exec rm -rf -- {} +
+  docker run --rm --user 0 \
+    --volume "$state_dir/pgdata:/probe" \
+    --entrypoint /bin/sh postgres:18 \
+    -ec 'find /probe -mindepth 1 -maxdepth 1 -exec rm -rf -- {} +'
+}
+
+fixture_has_pg_version() {
+  docker run --rm --user 0 \
+    --volume "$state_dir/pgdata:/probe:ro" \
+    --entrypoint /bin/sh postgres:18 \
+    -ec 'test -n "$(find /probe -maxdepth 5 -type f -name PG_VERSION -print -quit)"'
 }
 
 connection_details() {
@@ -56,11 +66,7 @@ case "$action" in
       require_owned_container
       mounted_source="$(docker inspect --format '{{range .Mounts}}{{if eq .Destination "/var/lib/postgresql"}}{{.Source}}{{end}}{{end}}' "$container_name")"
       [[ "$mounted_source" == "$state_dir/pgdata" ]] || fail "owned container $container_name uses bind path $mounted_source, expected $state_dir/pgdata; run $script_dir/pg-baseline.sh destroy and retry"
-      has_host_cluster=false
-      if find "$state_dir/pgdata" -maxdepth 4 -type f -name PG_VERSION -print -quit | grep -q .; then
-        has_host_cluster=true
-      fi
-      if [[ "$has_host_cluster" == false ]] && docker exec "$container_name" pg_isready -U aincrad -d aincrad >/dev/null 2>&1; then
+      if ! fixture_has_pg_version; then
         docker rm --force "$container_name" >/dev/null
         reset_fixture_data
         create_container
@@ -82,7 +88,7 @@ case "$action" in
       docker logs "$container_name" >&2
       fail "PostgreSQL did not become ready within 60 seconds"
     }
-    if ! find "$state_dir/pgdata" -maxdepth 4 -type f -name PG_VERSION -print -quit | grep -q .; then
+    if ! fixture_has_pg_version; then
       fail "PostgreSQL is ready but its owned bind path has no PG_VERSION; inspect $state_dir/pgdata, run $script_dir/pg-baseline.sh destroy, and retry"
     fi
     connection_details

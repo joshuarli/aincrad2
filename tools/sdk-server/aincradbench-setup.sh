@@ -157,6 +157,7 @@ harbor="$harbor_root/bin/harbor"
 [[ "$("$harbor" --version)" == "$harbor_version" ]] || fail "Harbor must match pyproject.toml's pinned version"
 
 mkdir -p "$sdk_root"
+rm -rf "$sdk_root/src" "$sdk_root/tests" "$sdk_root/examples"
 cp -a "$repo_root/packages/sdk/package.json" "$repo_root/packages/sdk/bun.lock" "$repo_root/packages/sdk/tsconfig.json" "$sdk_root/"
 cp -a "$repo_root/packages/sdk/src" "$repo_root/packages/sdk/tests" "$repo_root/packages/sdk/examples" "$sdk_root/"
 (
