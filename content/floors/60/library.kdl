@@ -102,7 +102,7 @@ book "The Cut, the Lip and the Run" {
     fact "The Kettle Carp takes mat larva bait in a clear sky between hours 17 and 20."
     fact "The Dye Run is in Dyers' Steps and begins a fresh day with seventy catches."
     fact "Dye tench takes any bait below the pans, and The Downgoer takes scourings bait in a fog between hours 5 and 9."
-    fact "Neither The Kettle Carp nor The Downgoer can be held on any rod but the Sinter Reed Rod."
+    fact "Neither The Kettle Carp nor The Downgoer can be held on any rod but the Sinter Pine Rod."
     fact "Steam hare lies out on The Green Runs all year, and rim grouse keeps to the same banks in winter."
     fact "Basin roe stands in the clearings of The Cold Ring all year."
     min-proficiency 0
@@ -146,7 +146,7 @@ item "The Sinter Rod" {
 }
 book "The Sinter Rod" {
     craft "carpentry"
-    teaches "make-sinter-reed-rod"
+    teaches "make-sinter-pine-rod"
     teaches "make-turn-cup-mantel"
     teaches "make-whitefall-shelf"
     min-proficiency 760

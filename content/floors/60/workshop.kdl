@@ -624,25 +624,25 @@ world {
         in-book "Coil and Crust"
     }
 
-    item "Sinter Reed Rod" {
+    item "Sinter Pine Rod" {
         rarity "rare"
         kind "tool"
         buy-price 0
         sell-price 0
     }
 
-    tool "Sinter Reed Rod" {
+    tool "Sinter Pine Rod" {
         kind "rod"
         grade-shift 2
         opens "The Kettle Carp"
         opens "The Downgoer"
     }
 
-    recipe "make-sinter-reed-rod" {
+    recipe "make-sinter-pine-rod" {
         craft "carpentry"
         station "bench"
         tier "rare"
-        makes "Sinter Reed Rod" qty=1
+        makes "Sinter Pine Rod" qty=1
         difficulty 840
         minutes 270
         fuel "wood" 992
