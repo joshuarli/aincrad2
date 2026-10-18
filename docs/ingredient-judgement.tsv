@@ -1414,3 +1414,29 @@ Conduit Dace	fish	69	safe-raw				Safe raw; no species-specific raw hazard beyond
 Well Catfish	fish	69	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
 The Weighed Carp	fish	69	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
 The Heavy Catfish	fish	69	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Parterre Asparagus	greens	64	safe-raw				Safe raw; analogue: asparagus
+Wall Pea	greens	64	safe-raw				Safe raw; analogue: garden pea
+Wall Shallot	greens	64	safe-raw				Safe raw; analogue: shallot
+Parterre Sorrel	greens	64	safe-raw				Safe raw; analogue: sorrel
+Chain Pod	greens	64	poisonous-raw	poisoning		none	Chain pod, the pod of the laburnum, passes for the wall pea, and its seeds hold a poison that no cooking drives out, so it poisons whoever eats it, raw or cooked.
+Border Bulb	greens	64	poisonous-raw	violent-sickness		none	Border bulb passes for the wall shallot but is a narcissus bulb, and it sickens violently whether it is eaten raw or cooked.
+Knot Hyssop	spice	64	safe-raw				Safe raw; analogue: hyssop
+Avenue Lime Flower	spice	64	safe-raw				Safe raw; analogue: linden flower
+Attar Rose Petal	spice	64	safe-raw				Safe raw; analogue: rose petal
+Rose Attar	spice	64	safe-raw				Safe raw; analogue: attar of roses
+Tub Orange	fruit	64	safe-raw				Safe raw; analogue: bitter orange
+Wall Pear	fruit	64	safe-raw				Safe raw; analogue: pear
+Wall Quince	fruit	64	dangerous-unless-prepared	food-poisoned	350	boil	Raw wall quince is hard and gripes the gut, so it is boiled before it is eaten.
+Thicket Hip	fruit	64	dangerous-unless-prepared	food-poisoned	300	dress	The hairs of the seed inside a thicket hip irritate the gut, so the hip is dressed of them before it is eaten.
+Duckweed Cake Bait	bait	64	safe-raw				Safe raw; analogue: duckweed cake
+Web Moth Bait	bait	64	dangerous-unless-prepared	food-poisoned		cook-through	Raw moths shaken out of the maze webs carry gut germs and are not eaten uncooked.
+Rill Gudgeon	fish	64	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Rill Bullhead	fish	64	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Rill Crayfish	fish	64	dangerous-unless-prepared	food-poisoned	300	cook-through	Freshwater crayfish carry lung fluke, so the rill crayfish is cooked through.
+Mirror Carp	fish	64	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Mirror Tench	fish	64	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Mirror Rudd	fish	64	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Cascade Trout	fish	64	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Cascade Chub	fish	64	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+The Old Mirror	fish	64	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+The Blind Head	fish	64	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)

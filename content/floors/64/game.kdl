@@ -1,0 +1,20 @@
+pack "world"
+
+game "Terrace Hare" {
+    location "The Great Avenue"
+    meat "Field Hare"
+    stock 12
+    regrow 3
+    wariness 150
+    hide 1
+}
+
+game "Wilderness Pheasant" {
+    location "The Great Avenue"
+    meat "Game Bird"
+    stock 9
+    regrow 2
+    wariness 220
+    season "autumn"
+    season "winter"
+}
