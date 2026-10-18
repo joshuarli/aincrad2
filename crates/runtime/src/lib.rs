@@ -271,6 +271,14 @@ impl GameSession {
     }
     fn process_input(&mut self,input:&NormalizedInput,outcomes:&mut Vec<InputOutcome>,events:&mut Vec<LifecycleEvent>)->Result<Option<TurnReport>,String> {
         match &input.input {
+            SessionInput::Admit {actor,name,population_limit}=>{
+                let slot=u16::try_from(actor.0).map_err(|_|"external slot exceeds limit")?;
+                self.world.admit_player(*actor,*name,*population_limit,slot)?;
+                self.controls.push(Control {generation:AuthorityGeneration(1),active:true,plan:None,spent:0,resource_spent:BTreeMap::new()});
+                self.observed_debits.push(0);
+                self.lifecycle_last_sequence.push(0);
+                self.lifecycle_dropped_through.push(0);
+            }
             SessionInput::TakeControl {actor,generation}=>{
                 let current=self.controls.get(actor.index()).ok_or("unknown actor")?;
                 if generation.0<=current.generation.0 {return Err("control generation must increase".into());}

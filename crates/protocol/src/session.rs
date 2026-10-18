@@ -43,6 +43,7 @@ pub struct SessionOpportunity {
 #[derive(Clone,Debug,PartialEq,Eq,Serialize,Deserialize)]
 #[serde(rename_all="kebab-case")]
 pub enum SessionInput {
+    Admit {actor:PlayerId,name:NameId,population_limit:u16},
     TakeControl {actor:PlayerId,generation:AuthorityGeneration},
     RevokeControl {actor:PlayerId,generation:AuthorityGeneration},
     SetPlan {actor:PlayerId,generation:AuthorityGeneration,plan:StandingPlan},

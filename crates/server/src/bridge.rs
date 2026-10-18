@@ -5,8 +5,8 @@ use serde::{Deserialize, Serialize};
 use a2_base::ids::PlayerId;
 use a2_protocol::{Observation, PROTOCOL_VERSION};
 use a2_release::Digest;
-use a2_runtime::{AuthorityGeneration, Opportunity};
-use crate::{Command, ControllerProfile, Event, Intent, Receipt, RealmWriter, Store, MAX_COMMAND_BYTES, MAX_EVENT_PAGE};
+use a2_runtime::{AuthorityGeneration, NormalizedInput, Opportunity, SessionInput};
+use crate::{Command, ControllerProfile, Event, Intent, Receipt, RealmWriter, Store, MAX_ADMISSION_POPULATION, MAX_BATCH, MAX_COMMAND_BYTES, MAX_EVENT_PAGE, MAX_OUTBOX_PENDING, MAX_WORK};
 
 pub const BRIDGE_PROTOCOL: u32 = PROTOCOL_VERSION;
 pub const MAX_BRIDGE_FRAME_BYTES: usize = 8 * 1024 * 1024;
@@ -21,6 +21,9 @@ pub struct BridgeRequest {
     pub operation: BridgeOperation,
 }
 
+#[derive(Serialize)]
+struct JoinFingerprint<'a> {protocol:u32,profile:&'a str}
+
 #[derive(Clone, Debug, Serialize, Deserialize)]
 #[serde(rename_all = "kebab-case", deny_unknown_fields)]
 pub enum BridgeOperation {
@@ -31,6 +34,7 @@ pub enum BridgeOperation {
     SetStandingPlan { profile: String, request_id: String, command: Command },
     GetReceipt { profile: String, request_id: String },
     Events { profile: String, cursor: Option<EventCursor>, limit: u32 },
+    Join { profile: String, request_id: String },
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -53,15 +57,27 @@ pub enum BridgePayload {
     Opportunities { identity: BridgeIdentity, opportunities: Vec<Opportunity> },
     Receipt { identity: BridgeIdentity, receipt: Receipt },
     Events { identity: BridgeIdentity, events: Vec<Event>, cursor: Option<EventCursor> },
+    Join { receipt: JoinReceipt },
 }
 
-#[derive(Clone, Debug, Serialize, Deserialize)]
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct BridgeIdentity {
     pub release: Digest,
     pub actor: PlayerId,
     pub generation: AuthorityGeneration,
     pub position: String,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all="kebab-case")]
+pub enum JoinRefusal { ProfileUsed, Capacity, NoName, RealmEnded }
+
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all="kebab-case")]
+pub enum JoinReceipt {
+    Admitted {request_id:String,identity:BridgeIdentity},
+    Refused {request_id:String,reason:JoinRefusal},
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -251,7 +267,81 @@ impl RealmWriter {
                 let next_cursor=events.last().map(|event|event_cursor(&self.realm,&event.id).map(EventCursor)).transpose()?.or_else(||cursor.clone());
                 Ok(BridgePayload::Events {identity,events,cursor:next_cursor})
             }
+            BridgeOperation::Join {profile,request_id} => {
+                let receipt=self.join_profile(profile,request_id)?;
+                Ok(BridgePayload::Join {receipt})
+            }
         }
+    }
+
+    fn join_profile(&mut self,profile:&str,request_id:&str)->Result<JoinReceipt,BridgeError> {
+        let mut speculative=false;
+        let result=self.join_profile_inner(profile,request_id,&mut speculative);
+        if speculative&&result.is_err() {self.session=None;self.projections.clear();}
+        result
+    }
+
+    fn join_profile_inner(&mut self,profile:&str,request_id:&str,speculative:&mut bool)->Result<JoinReceipt,BridgeError> {
+        validate_identity(profile)?;validate_identity(request_id)?;
+        let mut tx=self.store.client.transaction().map_err(|error|BridgeError::new(BridgeErrorCategory::Internal,error.to_string()))?;
+        let head=crate::fence(&mut tx,&self.realm,self.epoch,self.position).map_err(|_|BridgeError::new(BridgeErrorCategory::UnavailableWriter,"realm writer is fenced or its committed position changed"))?;
+        let fingerprint=a2_release::canonical_json(&JoinFingerprint {protocol:BRIDGE_PROTOCOL,profile}).map_err(|error|BridgeError::new(BridgeErrorCategory::Internal,error.to_string()))?;
+        let digest=Digest::of(&fingerprint).bytes().to_vec();
+        if let Some(row)=tx.query_opt("SELECT payload_digest,receipt FROM profile_join_requests WHERE realm=$1 AND profile=$2 AND request_id=$3",&[&self.realm,&profile,&request_id]).map_err(|error|BridgeError::new(BridgeErrorCategory::Internal,error.to_string()))? {
+            if row.get::<Vec<u8>>(0)!=digest {return Err(BridgeError::new(BridgeErrorCategory::Conflict,"join request-id conflict: original payload differs"));}
+            let receipt=crate::decode(&row.get::<Vec<u8>>(1)).map_err(|error|BridgeError::new(BridgeErrorCategory::Internal,error))?;
+            tx.commit().map_err(|error|BridgeError::new(BridgeErrorCategory::UnavailableWriter,error.to_string()))?;
+            return Ok(receipt);
+        }
+        if head.get::<String>(0)!="running" {return Err(BridgeError::new(BridgeErrorCategory::Busy,"realm is not accepting profile joins"));}
+        let session=self.session.as_ref().ok_or_else(||BridgeError::new(BridgeErrorCategory::UnavailableWriter,"writer requires recovery"))?;
+        let refusal=if session.world.ended.is_some()||(!session.world.players.is_empty()&&session.world.players.iter().all(|player|!player.is_alive())) {Some(JoinRefusal::RealmEnded)}
+            else if tx.query_opt("SELECT 1 FROM controller_profiles WHERE realm=$1 AND profile=$2",&[&self.realm,&profile]).map_err(|error|BridgeError::new(BridgeErrorCategory::Internal,error.to_string()))?.is_some() {Some(JoinRefusal::ProfileUsed)}
+            else {match session.world.admission_candidate(MAX_ADMISSION_POPULATION) {
+                Ok(_)=>None,
+                Err(a2_sim::world::AdmissionRefusal::Capacity)=>Some(JoinRefusal::Capacity),
+                Err(a2_sim::world::AdmissionRefusal::NoName)=>Some(JoinRefusal::NoName),
+                Err(a2_sim::world::AdmissionRefusal::RealmEnded)=>Some(JoinRefusal::RealmEnded),
+            }};
+        if let Some(reason)=refusal {
+            let receipt=JoinReceipt::Refused {request_id:request_id.into(),reason};
+            tx.execute("INSERT INTO profile_join_requests (realm,profile,request_id,payload_digest,receipt) VALUES ($1,$2,$3,$4,$5)",&[&self.realm,&profile,&request_id,&digest,&crate::encode(&receipt).map_err(|error|BridgeError::new(BridgeErrorCategory::Internal,error))?]).map_err(|error|BridgeError::new(BridgeErrorCategory::Internal,error.to_string()))?;
+            tx.commit().map_err(|error|BridgeError::new(BridgeErrorCategory::UnavailableWriter,error.to_string()))?;
+            return Ok(receipt);
+        }
+        let pending: i64=tx.query_one("SELECT count(*) FROM outbox WHERE realm=$1 AND NOT delivered",&[&self.realm]).map_err(|error|BridgeError::new(BridgeErrorCategory::Internal,error.to_string()))?.get(0);
+        let controlled: i64=tx.query_one("SELECT count(*) FROM control_grants WHERE realm=$1 AND active",&[&self.realm]).map_err(|error|BridgeError::new(BridgeErrorCategory::Internal,error.to_string()))?.get(0);
+        if pending>MAX_OUTBOX_PENDING-MAX_BATCH*2-controlled {return Err(BridgeError::new(BridgeErrorCategory::Busy,"realm publication queue is full"));}
+        let candidate=session.world.admission_candidate(MAX_ADMISSION_POPULATION).expect("admission refusal was checked");
+        let now=session.now();
+        let order=self.next_order;
+        let next_order=order.checked_add(1).ok_or_else(||BridgeError::new(BridgeErrorCategory::Busy,"writer input order is exhausted"))?;
+        let committed_position=self.position.checked_add(1).ok_or_else(||BridgeError::new(BridgeErrorCategory::Internal,"realm position exhausted"))?;
+        let batch=crate::Batch {inputs:vec![NormalizedInput {at:now,after:session.position(),order,input:SessionInput::Admit {actor:candidate.actor,name:candidate.name,population_limit:MAX_ADMISSION_POPULATION}}],through:now,budget:MAX_WORK};
+        *speculative=true;
+        let session=self.session.as_mut().ok_or_else(||BridgeError::new(BridgeErrorCategory::UnavailableWriter,"writer requires recovery"))?;
+        let result=crate::apply_batch(session,&batch).map_err(|error|BridgeError::new(BridgeErrorCategory::Internal,format!("admission staging failed; recovery required: {error}")))?;
+        let outcome=result.outcomes.iter().find(|outcome|outcome.order==order).ok_or_else(||BridgeError::new(BridgeErrorCategory::Internal,"admission input produced no outcome"))?;
+        if outcome.stage!=a2_runtime::InputStage::Applied || outcome.result.is_err() {
+            return Err(BridgeError::new(BridgeErrorCategory::Internal,"validated admission was refused during causal application; recovery required"));
+        }
+        let identity=BridgeIdentity {release:self.release.id(),actor:candidate.actor,generation:AuthorityGeneration(1),position:committed_position.to_string()};
+        let receipt=JoinReceipt::Admitted {request_id:request_id.into(),identity};
+        tx.execute("INSERT INTO controller_profiles (realm,profile,actor) VALUES ($1,$2,$3)",&[&self.realm,&profile,&i64::from(candidate.actor.0)]).map_err(|error|BridgeError::new(BridgeErrorCategory::Internal,format!("admission profile write failed; recovery required: {error}")))?;
+        tx.execute("INSERT INTO control_grants (realm,actor,principal,generation,active) VALUES ($1,$2,$3,1,true)",&[&self.realm,&i64::from(candidate.actor.0),&profile]).map_err(|error|BridgeError::new(BridgeErrorCategory::Internal,format!("admission grant write failed; recovery required: {error}")))?;
+        tx.execute("INSERT INTO profile_join_requests (realm,profile,request_id,payload_digest,receipt) VALUES ($1,$2,$3,$4,$5)",&[&self.realm,&profile,&request_id,&digest,&crate::encode(&receipt).map_err(|error|BridgeError::new(BridgeErrorCategory::Internal,error))?]).map_err(|error|BridgeError::new(BridgeErrorCategory::Internal,format!("admission receipt write failed; recovery required: {error}")))?;
+        let mut transitions=Vec::new();
+        crate::collect_outcomes(&mut tx,&self.realm,result.outcomes,&mut transitions).map_err(|error|BridgeError::new(BridgeErrorCategory::Internal,format!("admission outcome staging failed; recovery required: {error}")))?;
+        let session=self.session.as_ref().expect("admission session remains available");
+        let projections=crate::persist_batch(&mut tx,&self.realm,self.epoch,self.position,&self.release,&batch,session,&transitions,&result.lifecycle_events,next_order,&self.projections).map_err(|error|BridgeError::new(BridgeErrorCategory::Internal,format!("admission persistence failed; recovery required: {error}")))?;
+        let pending_after:i64=tx.query_one("SELECT count(*) FROM outbox WHERE realm=$1 AND NOT delivered",&[&self.realm]).map_err(|error|BridgeError::new(BridgeErrorCategory::Internal,format!("admission outbox check failed; recovery required: {error}")))?.get(0);
+        if pending_after>=MAX_OUTBOX_PENDING {return Err(BridgeError::new(BridgeErrorCategory::Busy,"realm publication queue is full"));}
+        let ordinal:i32=tx.query_one("SELECT COALESCE(MAX(ordinal)+1,0) FROM outbox WHERE realm=$1 AND position=$2",&[&self.realm,&committed_position]).map_err(|error|BridgeError::new(BridgeErrorCategory::Internal,format!("admission outbox ordinal failed; recovery required: {error}")))?.get(0);
+        tx.execute("INSERT INTO outbox (realm,position,ordinal,principal,payload) VALUES ($1,$2,$3,$4,$5)",&[&self.realm,&committed_position,&ordinal,&profile,&crate::encode(&crate::PublicationPayload::Join(receipt.clone())).map_err(|error|BridgeError::new(BridgeErrorCategory::Internal,error))?]).map_err(|error|BridgeError::new(BridgeErrorCategory::Internal,format!("admission outbox write failed; recovery required: {error}")))?;
+        tx.commit().map_err(|error|BridgeError::new(BridgeErrorCategory::UnavailableWriter,format!("admission commit acknowledgement is uncertain; recovery required: {error}")))?;
+        self.position=committed_position;
+        self.next_order=next_order;self.projections=projections;
+        Ok(receipt)
     }
 
     fn bridge_profile(&mut self, profile: &str) -> Result<ControllerProfile, BridgeError> {
@@ -343,6 +433,16 @@ mod tests {
         let value=serde_json::to_value(response).unwrap();
         assert!(value["result"].get("Err").is_some());
         assert!(value["result"].get("err").is_none());
+    }
+
+    #[test]
+    fn profile_join_wire_keeps_request_identity_for_both_results() {
+        let request=BridgeRequest {protocol:BRIDGE_PROTOCOL,realm:"harbor".into(),operation:BridgeOperation::Join {profile:"alice".into(),request_id:"enroll-1".into()}};
+        assert_eq!(serde_json::to_value(request).unwrap()["operation"],json!({"join":{"profile":"alice","request_id":"enroll-1"}}));
+        let refused=JoinReceipt::Refused {request_id:"enroll-1".into(),reason:JoinRefusal::NoName};
+        assert_eq!(serde_json::to_value(refused).unwrap(),json!({"refused":{"request_id":"enroll-1","reason":"no-name"}}));
+        let admitted=JoinReceipt::Admitted {request_id:"enroll-1".into(),identity:BridgeIdentity {release:Digest::of(b"release"),actor:PlayerId(4),generation:AuthorityGeneration(1),position:"12".into()}};
+        assert_eq!(serde_json::to_value(admitted).unwrap()["admitted"]["request_id"],"enroll-1");
     }
 
     #[test]

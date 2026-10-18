@@ -107,6 +107,38 @@ fn pause_survives_checkpoint_without_unattended_catchup() {
     resumed.submit_normalized(NormalizedInput {after:0,at:SimInstant::ZERO,order:2,input:SessionInput::Pause {paused:false}}).unwrap();
     finish(&mut resumed,SimTime(1).into(),10000);assert_eq!(resumed.now(),SimTime(1).into());
 }
+
+#[test]
+fn late_admission_after_three_days_replays_and_restores_with_both_controllers() {
+    let root=std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content");
+    let mut content=a2_cardinal::compile(&root).unwrap();content.population.count=2;content.population.cast=false;content.population.friend_count=0;content.cast.clear();content.resolve_runtime().unwrap();
+    let battle=a2_cardinal::battle::compile_battle(&root).unwrap();
+    let mut game=GameSession::new(World::new_shared(std::sync::Arc::new(content.clone()),std::sync::Arc::new(battle.clone()),51));
+    finish(&mut game,SimTime(3*1440).into(),10000);
+    let started=game.clone();let existing=game.world.players.clone();
+    let candidate=game.world.admission_candidate(1000).unwrap();
+    let admission=NormalizedInput {at:game.now(),after:game.position(),order:game.last_order()+1,input:SessionInput::Admit {actor:candidate.actor,name:candidate.name,population_limit:1000}};
+    game.submit_normalized(admission.clone()).unwrap();
+    let admitted=game.advance_through(game.now(),10000).unwrap();
+    assert!(admitted.outcomes.iter().any(|outcome|outcome.order==admission.order&&outcome.stage==InputStage::Applied));
+    assert_eq!(&game.world.players[..existing.len()],existing.as_slice());
+    assert_eq!(game.world.players.len(),existing.len()+1);
+    assert_eq!(game.world.fame_days()[candidate.actor.index()][0].day,game.now().minute.day());
+    assert!(game.controls()[candidate.actor.index()].active);
+    assert!(game.opportunities().iter().any(|opportunity|opportunity.actor==candidate.actor));
+    let control=NormalizedInput {at:game.now(),after:game.position(),order:game.last_order()+1,input:SessionInput::TakeControl {actor:PlayerId(0),generation:AuthorityGeneration(1)}};
+    game.submit_normalized(control.clone()).unwrap();game.advance_through(game.now(),10000).unwrap();
+    let horizon=SimTime(game.now().minute.0+30).into();finish(&mut game,horizon,10000);
+    assert!(game.world.players[0].activity.is_some());assert!(game.world.players[candidate.actor.index()].activity.is_some());
+    let digest=game.digest();
+    let mut replay=GameSession::restore(&started.world.content,&started.world.battle,&started.checkpoint()).unwrap();
+    replay.submit_normalized(admission).unwrap();replay.advance_through(replay.now(),10000).unwrap();
+    replay.submit_normalized(control).unwrap();replay.advance_through(replay.now(),10000).unwrap();
+    finish(&mut replay,horizon,10000);
+    assert_eq!(replay.digest(),digest);
+    let restored=GameSession::restore(&content,&battle,&game.checkpoint()).unwrap();
+    assert_eq!(restored.digest(),digest);
+}
 fn plan(game:&GameSession)->StandingPlan {
     StandingPlan {mode:PlanMode::LiveIntervention,allowed_activities:vec![ActivityCategory::Rest],destinations:Vec::new(),allowed_acts:Vec::new(),spending_limit:0,resources:Vec::new(),expires:SimTime(20).into(),commitments:Vec::new(),combat:game.world.players[0].policy.clone(),fallback:Action::Wait {minutes:1}}
 }

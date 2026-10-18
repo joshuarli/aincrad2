@@ -59,7 +59,7 @@ pub fn state_allocation_bound(world: &World) -> u64 {
         external_consent, encounter_owners, encounter_boundaries,
         crimes, violence,
         work, seed: _, content_fp: _, battle_fp: _, time: _, seq: _, players, items, parties, raids, groups,
-        standing:crate::state::CommitmentHistory {commitments,messages}, marriages, locations, bosses, floors, market, queue, chronicle: _, registries, fame_totals, fame_days, goal_events, career_events, wedding_events,
+        standing:crate::state::CommitmentHistory {commitments,messages}, marriages, locations, bosses, floors, market, queue, chronicle: _, registries, fame_totals, fame_days, fame_start_days, goal_events, career_events, wedding_events,
         propagation, storylet_cooldowns, ended: _, input_log, pending: _, pending_battle: _, battle_inputs,
         decision_queue, next_episode: _, money_initial: _, money_sources: _,
         money_sinks: _, fights, fight_count: _, expeditions, expedition_count: _, told, outings: _, tallies, ledger, decision_scratch, live_commitments, replay_checks, waiting_parties, tuning_trace: _, combat_metrics, misinformation_metrics, trace_player: _, traced, traces, content, battle, telling, links,
@@ -80,7 +80,7 @@ pub fn state_allocation_bound(world: &World) -> u64 {
         + table(&violence.fights,|fight|vec_backing(&fight.witnesses))+vec_backing(&violence.guilt)+vec_backing(&violence.strikes)
         + violence.pending.as_ref().map_or(0,|pending|pending.battle.backing()+vec_backing(&pending.witnesses))
         + table(registries, |board| vec_backing(&board.names))
-        + vec_backing(fame_totals) + table(fame_days, |days|vec_backing(days))
+        + vec_backing(fame_totals) + table(fame_days, |days|vec_backing(days)) + vec_backing(fame_start_days)
         + table(moments, |state|state.name.as_ref().map_or(0,string_backing))
         + table(players, player_backing)
         + table(groups,|group|vec_backing(&group.members)+vec_backing(&group.loot_due)+vec_backing(&group.store)+vec_backing(&group.ledger)+vec_backing(&group.guild.backing_promises)+vec_backing(&group.guild.combat_commands)+vec_backing(&group.guild.visitors)+vec_backing(&group.guild.deeds)+vec_backing(&group.guild.officers)+vec_backing(&group.guild.halls)+vec_backing(&group.guild.works)+vec_backing(&group.guild.standards)+table(&group.guild.squads,|squad|vec_backing(&squad.members))+vec_backing(&group.guild.pool)+vec_backing(&group.guild.stances)+group.guild.meeting.as_ref().map_or(0,|meeting|vec_backing(&meeting.votes)))

@@ -18,6 +18,7 @@ pub const MAX_PENDING: i64 = 1024;
 pub const MAX_BATCH: i64 = 64;
 pub const MAX_OUTBOX_PENDING: i64 = 4096;
 pub const MAX_WORK: u32 = 4096;
+pub const MAX_ADMISSION_POPULATION:u16=1000;
 pub use a2_protocol::MAX_EVENT_PAGE;
 pub const MAX_DATABASE_WAIT_MILLIS:u64=5000;
 /// A database connection that neither accepts nor sends bytes for this long while a
@@ -56,6 +57,7 @@ pub struct Event { pub id: String, pub payload: PublicationPayload }
 #[serde(rename_all="kebab-case")]
 pub enum PublicationPayload {
     Receipt(Receipt),
+    Join(bridge::JoinReceipt),
     ProjectionRef {actor:PlayerId,generation:AuthorityGeneration,position:String,release:Digest},
     Lifecycle(LifecycleEvent),
 }

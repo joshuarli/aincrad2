@@ -7,7 +7,7 @@ use a2_base::ids::PlayerId;
 use a2_base::SimTime;
 use a2_protocol::{Action, Turn};
 use a2_runtime::{AuthorityGeneration, SimInstant};
-use a2_server::{bridge::{BridgeErrorCategory, BridgeOperation, BridgeRequest, BridgePayload, BRIDGE_PROTOCOL}, Command, Intent, PublicationPayload, RealmWriter, ReceiptState, Store};
+use a2_server::{bridge::{BridgeErrorCategory, BridgeOperation, BridgeRequest, BridgePayload, JoinReceipt, JoinRefusal, BRIDGE_PROTOCOL}, Command, Intent, PublicationPayload, RealmWriter, ReceiptState, Store};
 static NEXT:AtomicU32=AtomicU32::new(0);
 fn fixture()->(String,String,PathBuf) {
     let url=std::env::var("A2_SERVER_TEST_DATABASE").expect("set A2_SERVER_TEST_DATABASE to a disposable local PostgreSQL database");
@@ -52,6 +52,40 @@ fn durable_dedupe_conflicts_receipts_outbox_replay_and_revoke() {
     assert!(ingress.events(&realm,"alice",64).unwrap().iter().all(|event|event.id!=events[0].id));
     assert!(ingress.events_since(&realm,"alice",0,-1,64).unwrap().iter().any(|event|event.id==events[0].id));
     assert!(ingress.submit(&realm,"alice","after-revoke",&payload).is_err());
+}
+
+#[test]
+#[ignore="requires explicit local PostgreSQL and compiled release"]
+fn late_join_is_exactly_once() {
+    let (url,realm,_)=fixture();
+    let executable=std::path::Path::new(env!("CARGO_BIN_EXE_a2-server"));
+    let mut writer=RealmWriter::take_over(Store::connect_nominated_build(&url,executable).unwrap(),&realm).unwrap();
+    writer.advance(SimTime(3*1440).into()).unwrap();
+    let request=BridgeRequest {protocol:BRIDGE_PROTOCOL,realm:realm.clone(),operation:BridgeOperation::Join {profile:"late".into(),request_id:"enroll-1".into()}};
+    let response=writer.execute_bridge(request.clone());
+    let receipt=match response.result.unwrap() {BridgePayload::Join {receipt}=>receipt,_=>panic!("join returned another payload")};
+    let (actor,generation,position)=match &receipt {JoinReceipt::Admitted {identity,request_id}=>{assert_eq!(request_id,"enroll-1");(identity.actor,identity.generation,identity.position.clone())},JoinReceipt::Refused {reason,..}=>panic!("join unexpectedly refused: {reason:?}")};
+    assert_eq!(generation,AuthorityGeneration(1));assert_eq!(position,writer.position().to_string());
+    let events=match writer.execute_bridge(BridgeRequest {operation:BridgeOperation::Events {profile:"late".into(),cursor:None,limit:64},..request.clone()}).result.unwrap() {BridgePayload::Events {events,..}=>events,_=>panic!("events returned another payload")};
+    assert!(events.iter().any(|event|matches!(&event.payload,PublicationPayload::Join(held) if held==&receipt)));
+    writer.pause().unwrap();
+    let paused_retry=match writer.execute_bridge(request.clone()).result.unwrap() {BridgePayload::Join {receipt}=>receipt,_=>panic!("paused join retry returned another payload")};
+    assert_eq!(paused_retry,receipt);
+    let new_join=writer.execute_bridge(BridgeRequest {operation:BridgeOperation::Join {profile:"another".into(),request_id:"enroll-new".into()},..request.clone()}).result.unwrap_err();
+    assert_eq!(new_join.category,BridgeErrorCategory::Busy);
+    writer.resume().unwrap();
+    let digest=writer.digest().unwrap();let committed_position=writer.position();
+    drop(writer);
+    let mut recovered=RealmWriter::take_over(Store::connect_nominated_build(&url,executable).unwrap(),&realm).unwrap();
+    assert_eq!(recovered.digest().unwrap(),digest);assert_eq!(recovered.position(),committed_position);
+    let retried=match recovered.execute_bridge(request.clone()).result.unwrap() {BridgePayload::Join {receipt}=>receipt,_=>panic!("join retry returned another payload")};
+    assert_eq!(retried,receipt);
+    let existing=recovered.claim_profile("first",PlayerId(0)).unwrap();
+    recovered.advance(SimTime(3*1440+30).into()).unwrap();
+    assert!(recovered.observe("first",PlayerId(0),existing).is_ok());
+    assert!(recovered.observe("late",actor,generation).is_ok());
+    let refusal=match recovered.execute_bridge(BridgeRequest {protocol:BRIDGE_PROTOCOL,realm:realm.clone(),operation:BridgeOperation::Join {profile:"late".into(),request_id:"enroll-2".into()}}).result.unwrap() {BridgePayload::Join {receipt:JoinReceipt::Refused {request_id,reason}}=>{assert_eq!(request_id,"enroll-2");reason},_=>panic!("used profile was not refused")};
+    assert_eq!(refusal,JoinRefusal::ProfileUsed);
 }
 
 #[test]
