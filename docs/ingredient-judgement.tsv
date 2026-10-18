@@ -1351,7 +1351,7 @@ Oldleaf Tea	spice	49	safe-raw				Safe raw; analogue: wild tea
 Pale Tea	spice	49	safe-raw				Safe raw; analogue: white tea
 Gold Tea	spice	49	safe-raw				Safe raw; analogue: oolong tea
 Grey Tea	spice	49	safe-raw				Safe raw; analogue: green tea
-Rose Tea	spice	49	safe-raw				Safe raw; analogue: black tea
+Rose Tea	spice	49,50	safe-raw				Safe raw; analogue: black tea
 Tea Seed Oil	spice	49	safe-raw				Safe raw; analogue: camellia seed oil
 Shade Cardamom	spice	49	safe-raw				Safe raw; analogue: green cardamom
 Hill Orange	fruit	49	safe-raw				Safe raw; analogue: mandarin orange
@@ -1414,3 +1414,27 @@ Conduit Dace	fish	69	safe-raw				Safe raw; no species-specific raw hazard beyond
 Well Catfish	fish	69	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
 The Weighed Carp	fish	69	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
 The Heavy Catfish	fish	69	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Wall Pepper	spice	50	safe-raw				Safe raw; analogue: pepper vine
+Wall Bryony	fruit	50	poisonous-raw	poisoning		none	Wall bryony climbs beside the wall pepper and is taken for it before the berries colour, and its berries hold a purging poison that drying does not take out, so that it poisons whoever eats it, raw or cooked.
+Roof Chilli	spice	50	safe-raw				Safe raw; analogue: chilli pepper
+Coral Berry	fruit	50	poisonous-raw	violent-sickness		none	Coral berry grows in the pot beside the roof chilli and is taken for it by anyone who has not seen a chilli ripen, and its berry sickens violently however it is fried or dried.
+Mud Ginger	spice	50	safe-raw				Safe raw; analogue: ginger
+Mud Lily Tuber	spice	50	poisonous-raw	poisoning		none	Mud lily tuber is dug for mud ginger in the dry when both are up, and its knobbed root holds a poison that no boiling takes out, raw or cooked.
+Lane Gourd	greens	50	safe-raw				Safe raw; analogue: bottle gourd
+Rubble Gourd	greens	50	poisonous-raw	violent-sickness		none	Rubble gourd comes up among the lane gourd where a seed has blown, and its bitter fruit sickens violently, and no stewing or frying spoils the bitterness.
+Canal Lotus Root	grain	50	dangerous-unless-prepared	food-poisoned		boil	Raw canal lotus root carries the fluke of the water plant and turns the gut, and it is eaten only after it has been boiled through.
+Canal Lotus Seed	grain	50	safe-raw				Safe raw; analogue: lotus seed
+Canal Lime	fruit	50	safe-raw				Safe raw; analogue: key lime
+Wall Fig	fruit	50	safe-raw				Safe raw; analogue: wild fig
+Neem Leaf	greens	50	safe-raw				Safe raw; analogue: neem leaf
+Squab	fowl	50	dangerous-unless-prepared	food-poisoned		cook-through	Squab from the lofts carries salmonella from the droppings and must be cooked through.
+Red Carp	fish	50	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Basin Barb	fish	50	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Lane Loach	fish	50	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Dye Catfish	fish	50	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Grate Mullet	fish	50	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Sluice Murrel	fish	50	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+The Basin Mother	fish	50	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Longdrain	fish	50	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Lotus Paste Bait	bait	50	safe-raw				Safe raw; analogue: lotus paste
+Rat Offal Bait	bait	50	dangerous-unless-prepared	food-poisoned		cook-through	Raw rat offal from the drains carries gut germs and is not eaten uncooked.
