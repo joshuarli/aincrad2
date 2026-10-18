@@ -24,7 +24,7 @@ fn command(at:u32,generation:AuthorityGeneration,opportunity:u32)->Vec<u8> {
 }
 fn advance_exact(writer:&mut RealmWriter,url:&str,realm:&str,binary:&std::path::Path,target:SimInstant) {
     while writer.now().unwrap()<target {
-        let now=writer.now().unwrap();let through=now.checked_add_millis(60_000).map_or(target,|candidate|candidate.min(target));
+        let now=writer.now().unwrap();let through=now.checked_add_millis(300_000).map_or(target,|candidate|candidate.min(target));
         match writer.advance(through) {
             Ok(())=>assert_eq!(writer.now().unwrap(),through),
             Err(error)=>{
@@ -35,6 +35,11 @@ fn advance_exact(writer:&mut RealmWriter,url:&str,realm:&str,binary:&std::path::
                 let recovered=writer.now().unwrap();assert!(recovered>now&&recovered<=through);
                 writer.resume().unwrap();
             }
+        }
+        loop {
+            let publications=writer.publications().unwrap();
+            if publications.is_empty() {break;}
+            for publication in publications {writer.acknowledge_publication(&publication).unwrap();}
         }
     }
     assert_eq!(writer.now().unwrap(),target);
@@ -92,22 +97,23 @@ fn late_join_is_exactly_once() {
     let new_join=writer.execute_bridge(BridgeRequest {operation:BridgeOperation::Join {profile:"another".into(),request_id:"enroll-new".into()},..request.clone()}).result.unwrap_err();
     assert_eq!(new_join.category,BridgeErrorCategory::Busy);
     writer.resume().unwrap();
-    let digest=writer.digest().unwrap();let committed_position=writer.position();
+    let digest=writer.digest().unwrap();let committed_position=writer.position();writer.checkpoint().unwrap();
     drop(writer);
     let mut recovered=RealmWriter::take_over(Store::connect_nominated_build(&url,executable).unwrap(),&realm).unwrap();
     assert_eq!(recovered.digest().unwrap(),digest);assert_eq!(recovered.position(),committed_position);
     let retried=match recovered.execute_bridge(request.clone()).result.unwrap() {BridgePayload::Join {receipt}=>receipt,_=>panic!("join retry returned another payload")};
     assert_eq!(retried,receipt);
-    let mut commands=Vec::new();
+    let mut commands=Vec::new();let mut completion_horizon=recovered.now().unwrap();let wait_minutes=2;
     for (profile,controlled,generation) in [("first",PlayerId(0),existing),("late",actor,generation)] {
         let opportunity=recovered.opportunities(profile,controlled,generation).unwrap().into_iter().find(|opportunity|opportunity.encounter.is_none()).expect("idle controller has an ordinary decision opportunity");
-        let command=Command {actor:controlled,generation,not_before:recovered.now().unwrap(),expires:None,intent:Intent::Act {opportunity:opportunity.id,turn:Turn {acts:Vec::new(),action:Action::Wait {minutes:2}}}};
+        let command=Command {actor:controlled,generation,not_before:recovered.now().unwrap(),expires:None,intent:Intent::Act {opportunity:opportunity.id,turn:Turn {acts:Vec::new(),action:Action::Wait {minutes:wait_minutes}}}};
+        completion_horizon=completion_horizon.max(opportunity.cutoff.checked_add_millis(u32::from(wait_minutes)*60_000).unwrap());
         let submitted=recovered.execute_bridge(BridgeRequest {protocol:BRIDGE_PROTOCOL,realm:realm.clone(),operation:BridgeOperation::SubmitTurn {profile:profile.into(),request_id:"controller-progress".into(),command}}).result.unwrap();
         assert!(matches!(submitted,BridgePayload::Receipt {receipt:a2_server::Receipt {state:ReceiptState::Received,..},..}));
         commands.push((profile,controlled,opportunity.id));
     }
     recovered.advance(recovered.now().unwrap()).unwrap();
-    advance_exact(&mut recovered,&url,&realm,executable,SimTime(3*1440+30).into());
+    advance_exact(&mut recovered,&url,&realm,executable,completion_horizon);
     let mut ingress=Store::connect_nominated_build(&url,executable).unwrap();
     for (profile,controlled,opportunity) in commands {
         let receipt=ingress.receipt(&realm,profile,"controller-progress").unwrap();
@@ -130,6 +136,7 @@ fn late_join_is_exactly_once() {
     recovered.checkpoint().unwrap();let checkpoint_digest=recovered.digest().unwrap();let checkpoint_position=recovered.position();drop(recovered);
     let mut recovered=RealmWriter::take_over(Store::connect_nominated_build(&url,executable).unwrap(),&realm).unwrap();
     assert_eq!(recovered.digest().unwrap(),checkpoint_digest);assert_eq!(recovered.position(),checkpoint_position);
+    println!("complete replay/checkpoint digest={}",a2_release::Digest::from(checkpoint_digest).hex());
     assert!(recovered.observe("first",PlayerId(0),existing).is_ok());
     assert!(recovered.observe("late",actor,generation).is_ok());
     let refusal=match recovered.execute_bridge(BridgeRequest {protocol:BRIDGE_PROTOCOL,realm:realm.clone(),operation:BridgeOperation::Join {profile:"late".into(),request_id:"enroll-2".into()}}).result.unwrap() {BridgePayload::Join {receipt:JoinReceipt::Refused {request_id,reason}}=>{assert_eq!(request_id,"enroll-2");reason},_=>panic!("used profile was not refused")};
