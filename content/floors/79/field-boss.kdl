@@ -133,7 +133,7 @@ battle {
         }
     }
 
-    // The sac swelling in his breast like a drum comes before every call: the low call shakes the party and two Gaunt Striders come to it, and they take the nearest fighter standing, who is the raid. Hurt, he leaves the bowl in a rush and kicks hard enough to throw a fighter. The idea that the striders only hunt the boom birds, so that a raid may let him call and leave them to it, is only a story. A spear or a blunt blow on the swelling in his breast leaves the call a wheeze that brings no strider. The neck carries the sac; break it and he fights as a plain Boom Bird.
+    // The sac swelling in his breast like a drum comes before every call: the low call shakes the party and two Gaunt Striders come to it. Hurt, he leaves the bowl in a rush and kicks hard enough to throw a fighter. The idea that the striders only hunt the boom birds, so that a raid may let him call and leave them to it, is only a story: the striders come at the raid. A broken neck gives up the sac whole.
     species "old-boomer" body="runner" doctrine="warden" bulk=1800 tags="bird runner boss fieldboss" {
         attribute "might" 19
         attribute "agility" 11

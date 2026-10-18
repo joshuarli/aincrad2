@@ -632,7 +632,7 @@
     "defense": 0
    },
    "lore": "A small quick falcon, the only creature of the floor that hunts on the wing, bold only at its own nest. It nests in a Falcon Gap, a space in the canopy where a pine has come down, in a bunch of sticks on the splintered stub.",
-   "tell": "A white splash on the fronds under a stub of sticks is a nest, and a high fast chatter stops when a party is a hundred paces off. The stoop falls on whichever fighter is most hurt and dazes him, and the bird climbs away after each blow and comes again. A broken leg gives up a talon whole.",
+   "tell": "A white splash on the fronds under a stub of sticks is a nest, and a high fast chatter stops when a party is a hundred paces off. The stoop falls on whichever fighter is most hurt and dazes him, and the bird breaks off after each blow and comes in again. A broken leg gives up a talon whole.",
    "verbs": [
     "stooped on",
     "struck",
@@ -1533,7 +1533,7 @@
      "defense": 0
     },
     "lore": "The oldest Boom Bird of the floor, heavy as a ewe, in the Wide Bowl in the middle of the Old Ground, a bowl that has been scraped deeper every year. His throat sac swells like a drum before he calls, and the whole ring of bowls answers.",
-    "tell": "The sac swelling in his breast like a drum comes before every call: the low call shakes the party and two Gaunt Striders come to it, and they take the nearest fighter standing, who is the raid. Hurt, he leaves the bowl in a rush and kicks hard enough to throw a fighter. The idea that the striders only hunt the boom birds, so that a raid may let him call and leave them to it, is only a story. A spear or a blunt blow on the swelling in his breast leaves the call a wheeze that brings no strider. The neck carries the sac; break it and he fights as a plain Boom Bird.",
+    "tell": "The sac swelling in his breast like a drum comes before every call: the low call shakes the party and two Gaunt Striders come to it. Hurt, he leaves the bowl in a rush and kicks hard enough to throw a fighter. The idea that the striders only hunt the boom birds, so that a raid may let him call and leave them to it, is only a story: the striders come at the raid. A broken neck gives up the sac whole.",
     "verbs": [
      "boomed over",
      "kicked",
@@ -1901,7 +1901,7 @@
      "defense": 0
     },
     "lore": "The oldest Glow Spider of the floor, big as a cart, in the Lamp Dome at the head of the Root Cave, where the spring wells through the roof stone into a warm pool and the midges breed over it. Her ceiling hangs with lit threads like a sky.",
-    "tell": "The beat of the lights is her clock: while they are lit, every fighter who watches them is dazed. Hurt, she lets threads down onto the raid and nets it; hurt again, she cuts the lights, and in the dark the threads she has let down tremble a breath before she moves. The idea that she is helpless without her lights is only a story, and the lunge she makes in the dark is as hard as any lit one; a fighter who cannot see her is as good as netted. The spinnerets carry the spool; break them and the lights go out with it.",
+    "tell": "The beat of the lights is her clock: while they are lit, every fighter who watches them is dazed. Hurt, she lets threads down onto the raid and nets it; hurt again, she cuts the lights, and in the dark the threads she has let down tremble a breath before she moves. The idea that she is helpless without her lights is only a story, and the lunge she makes in the dark is as hard as any lit one. A broken spinneret gives up the spool whole.",
     "verbs": [
      "netted",
      "bit from the roof",

@@ -61,7 +61,7 @@ battle {
         }
     }
 
-    // A white splash on the fronds under a stub of sticks is a nest, and a high fast chatter stops when a party is a hundred paces off. The stoop falls on whichever fighter is most hurt and dazes him, and the bird climbs away after each blow and comes again. A broken leg gives up a talon whole.
+    // A white splash on the fronds under a stub of sticks is a nest, and a high fast chatter stops when a party is a hundred paces off. The stoop falls on whichever fighter is most hurt and dazes him, and the bird breaks off after each blow and comes in again. A broken leg gives up a talon whole.
     species "fern-falcon" body="bird" doctrine="harry" bulk=25 tags="bird skirmisher" mirrors-monster="Fern Falcon" {
         attribute "might" 11
         attribute "agility" 19

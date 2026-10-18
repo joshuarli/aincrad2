@@ -35,7 +35,7 @@ creature "Gaunt Strider" {
     eats "Boom Bird" "Fern Runner" "Moss Hen"
 }
 creature "Fern Falcon" {
-    says "A small quick falcon, the only creature of the floor that hunts on the wing, bold only at its own nest in a Falcon Gap. It stoops on the most hurt fighter in the fight and dazes him, climbs out of reach after a blow and comes in again, and goes if it is badly hurt. A broken leg gives up a talon whole."
+    says "A small quick falcon, the only creature of the floor that hunts on the wing, bold only at its own nest in a Falcon Gap. It stoops on the most hurt fighter in the fight and dazes him, breaks off after a blow and comes in again, and goes if it is badly hurt. A broken leg gives up a talon whole."
     sign "A white splash on the fronds under a bunch of sticks in a gap of the canopy, and a high fast chatter overhead."
     eats "Bush Pigeon" "Moss Hen Chick"
 }

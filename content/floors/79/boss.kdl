@@ -212,7 +212,7 @@ battle {
         }
     }
 
-    // The beat of the lights is her clock: while they are lit, every fighter who watches them is dazed. Hurt, she lets threads down onto the raid and nets it; hurt again, she cuts the lights, and in the dark the threads she has let down tremble a breath before she moves. The idea that she is helpless without her lights is only a story, and the lunge she makes in the dark is as hard as any lit one; a fighter who cannot see her is as good as netted. The spinnerets carry the spool; break them and the lights go out with it.
+    // The beat of the lights is her clock: while they are lit, every fighter who watches them is dazed. Hurt, she lets threads down onto the raid and nets it; hurt again, she cuts the lights, and in the dark the threads she has let down tremble a breath before she moves. The idea that she is helpless without her lights is only a story, and the lunge she makes in the dark is as hard as any lit one. A broken spinneret gives up the spool whole.
     species "the-lamp-mother" body="spider" doctrine="lurk" bulk=9000 tags="spider boss fieldboss" {
         attribute "might" 20
         attribute "agility" 15
