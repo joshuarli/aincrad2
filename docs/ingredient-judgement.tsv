@@ -2149,3 +2149,18 @@ Cave Whitefin	fish	79	safe-raw				Safe raw; no species-specific raw hazard beyon
 Cave Dace	fish	79	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
 The Gold Smelt	fish	79	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
 The Lamp Whitefin	fish	79	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Tussock Pith	greens	83	safe-raw				Safe raw; analogue: palm heart
+Bank Cabbage	greens	83	safe-raw				Safe raw; analogue: cabbage
+Wallow Cabbage	greens	83	poisonous-raw	violent-sickness		none	the cabbage's double: the leaf burns the mouth and throat and the sickness follows
+Peat Berry	fruit	83	safe-raw				Safe raw; analogue: crowberry
+Kelp Frond	greens	83	dangerous-unless-prepared	food-poisoned		soak	the brown blade holds grit and a bay's rot, and is soaked and boiled
+Bay Limpet	fish	83	dangerous-unless-prepared	food-poisoned		cook-through	the limpet grazes a brackish film and carries what the film holds
+Penguin Egg	fowl	83	dangerous-unless-prepared	food-poisoned		cook-through	the colony's egg is rank in the wet and is boiled hard
+Dark Lamprey	fish	83	dangerous-unless-prepared	violent-sickness		cook-through	the lamprey's skin carries what the peat water holds
+Kelp Cod	fish	83	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Bay Smelt	fish	83	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Dark Bullhead	fish	83	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Tarn Stickleback	fish	83	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Tarn Loach	fish	83	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+The Pale Cod	fish	83	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+The Warm Carp	fish	83	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)

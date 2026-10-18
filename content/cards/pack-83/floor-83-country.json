@@ -1,0 +1,241 @@
+{
+  "part": "floor-83-country",
+  "cards": [
+    {
+      "card": "zone",
+      "id": "the-tussock-bank",
+      "name": "The Tussock Bank",
+      "floor": 83,
+      "kind": "field",
+      "safe": false,
+      "hidden": false,
+      "level_min": 91,
+      "level_max": 92,
+      "description": "The bank of black peat above the sealing beach, where Haulout stands, grown over with tussock: each plant a pedestal of its own dead leaf-bases a pace across and as high as a man's waist, the gullies between them knee-deep in peat water. Behind the houses the wallows steam on cold mornings, and the biggest pedestals along the Bank Walk are the skuas' nests.",
+      "connects": [
+        {
+          "to": "haulout",
+          "minutes": 15
+        },
+        {
+          "to": "the-leopard-pool",
+          "minutes": 50
+        },
+        {
+          "to": "surge-cave",
+          "minutes": 35
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "wallow-heap",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 30
+        },
+        {
+          "monster": "tussock-skua",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 25
+        },
+        {
+          "monster": "wallow-midge",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 25
+        },
+        {
+          "monster": "kelp-shrimp",
+          "count_min": 3,
+          "count_max": 4,
+          "weight": 20
+        }
+      ],
+      "encounters_per_hour": 3,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "the-leopard-pool",
+      "name": "The Leopard Pool",
+      "floor": 83,
+      "kind": "field",
+      "safe": false,
+      "hidden": false,
+      "level_min": 91,
+      "level_max": 92,
+      "description": "The outer end of the shore, where a tussock hill worn to bare peat in a hundred paths holds the penguins' colony above the Sill. The Penguin Stair runs from it down to the one shelf of rock where a bird can walk into the water without surf, and beside the shelf lies the Leopard Pool, a deep reach of the brown bay behind the Sill, thick with kelp that creaks in the surge.",
+      "connects": [
+        {
+          "to": "the-tussock-bank",
+          "minutes": 50
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "rock-penguin",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 40
+        },
+        {
+          "monster": "kelp-shrimp",
+          "count_min": 3,
+          "count_max": 4,
+          "weight": 30
+        },
+        {
+          "monster": "tussock-skua",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 30
+        }
+      ],
+      "encounters_per_hour": 3,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "the-harem-sand",
+      "name": "The Harem Sand",
+      "floor": 83,
+      "kind": "boss-room",
+      "safe": false,
+      "hidden": false,
+      "level_min": 92,
+      "level_max": 92,
+      "description": "The inner half of the beach below the Bluff, grey sand and shingle slick with seal oil, running up to the Bluff's foot where the sea cave opens. The Beachmaster lies before the cave with his cows round him, and the bulls bellow down the length of the sand under the creak of the kelp.",
+      "connects": [],
+      "encounters": [],
+      "encounters_per_hour": 0,
+      "inn_price": null
+    },
+    {
+      "card": "weapon",
+      "id": "barbed-sealing-harpoon",
+      "name": "Barbed Sealing Harpoon",
+      "type": "harpoon",
+      "floor": 83,
+      "rarity": "common",
+      "power": 11,
+      "channel": "pierce",
+      "accuracy": 2,
+      "penetration": 190,
+      "durability": 352,
+      "encumbrance": 6,
+      "upgrade_cap": 5,
+      "buy_price": 390600,
+      "sell_price": 130200,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "haulout-smith"
+        }
+      ],
+      "flavor": "A stem shaft with a barbed steel head on a plaited line, the steel come up from the forges of Dukhmalt and the shaft a dried kelp stem rubbed with seal oil, of the kind the sealers carry on the Bachelor Strand."
+    },
+    {
+      "card": "weapon",
+      "id": "flensing-knife",
+      "name": "Flensing Knife",
+      "type": "knife",
+      "floor": 83,
+      "rarity": "common",
+      "power": 11,
+      "channel": "slash",
+      "accuracy": 4,
+      "penetration": 130,
+      "durability": 350,
+      "encumbrance": 2,
+      "upgrade_cap": 5,
+      "buy_price": 415500,
+      "sell_price": 138500,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "haulout-smith"
+        }
+      ],
+      "flavor": "A long steel blade in a bone grip, ground for the long cut down a skin and worn on the belt by every sealer who renders in the Render."
+    },
+    {
+      "card": "weapon",
+      "id": "bull-skull-maul",
+      "name": "Bull-Skull Maul",
+      "type": "maul",
+      "floor": 83,
+      "rarity": "rare",
+      "power": 12,
+      "channel": "blunt",
+      "accuracy": 0,
+      "penetration": 160,
+      "durability": 372,
+      "encumbrance": 9,
+      "upgrade_cap": 5,
+      "buy_price": null,
+      "sell_price": 829600,
+      "sources": [
+        {
+          "how": "boss-reward",
+          "from": "the-beachmaster"
+        }
+      ],
+      "flavor": "A maul with a stem shaft and a head of a bull's skull bone as big as a man's chest, hooped with steel, whose weight comes down the way the Beachmaster's does when he falls."
+    },
+    {
+      "card": "armor",
+      "id": "soled-sealskin-boots",
+      "name": "Soled Sealskin Boots",
+      "floor": 83,
+      "rarity": "common",
+      "slot": "legs",
+      "class": "hide",
+      "protection": {
+        "slash": 5,
+        "pierce": 5,
+        "blunt": 5,
+        "fire": 1
+      },
+      "coverage": 800,
+      "encumbrance": 5,
+      "durability": 396,
+      "buy_price": 1370700,
+      "sell_price": 456900,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "haulout-armorer"
+        }
+      ],
+      "flavor": "Boots of oiled sealskin soled in monitor hide from Drinkwater, quilted inside with flax and strapped under the knee, that the sealers wear on the shingle and in the gullies of the tussock."
+    },
+    {
+      "card": "armor",
+      "id": "oiled-sealskin-mittens",
+      "name": "Oiled Sealskin Mittens",
+      "floor": 83,
+      "rarity": "common",
+      "slot": "arms",
+      "class": "hide",
+      "protection": {
+        "slash": 5,
+        "pierce": 5,
+        "blunt": 5,
+        "fire": 1
+      },
+      "coverage": 790,
+      "encumbrance": 4,
+      "durability": 400,
+      "buy_price": 1290300,
+      "sell_price": 430100,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "haulout-armorer"
+        }
+      ],
+      "flavor": "Mittens of sealskin worked with seal oil until they shed the wet, laced to the elbow, that a sealer wears to hold a flensing knife in the cold and to put a hand into the wrack."
+    }
+  ]
+}
