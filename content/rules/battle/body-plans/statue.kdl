@@ -1,0 +1,33 @@
+pack "battle"
+
+// Imported from content cards.
+
+// A figure of one hard material standing as tall as a man: it has no blood and no breath, so most of what a blow takes from it is the stone or metal of a part, and a part knocked off stays off. Head, both arms and both legs can be struck away; what holds the figure together is the pin at its nape, which a blow can reach and which, once broken, brings the whole figure down. What it fights with is mounted on its head, except a claw, which is on its left leg, so a figure with its head struck off has nothing left to strike with.
+body-plan "statue" engage=3 {
+    part "torso" weight=40 integrity=140 tags="vital torso" vital-share=1000 {
+        capacity "breath" 1000
+        slot "natural"
+        slot "hide"
+    }
+    part "head" source=0 parent="torso" weight=9 integrity=60 tags="vital head sense" severable=#true vital-share=1300 {
+        capacity "vision" 1000
+        slot "jaws"
+    }
+    part "left-arm" parent="torso" weight=12 integrity=55 tags="limb arm" severable=#true vital-share=300 side="left" {
+        capacity "grip" 500
+    }
+    part "right-arm" parent="torso" weight=12 integrity=55 tags="limb arm" severable=#true vital-share=300 side="right" {
+        capacity "grip" 500
+    }
+    part "left-leg" parent="torso" weight=11 integrity=65 tags="limb leg" severable=#true vital-share=450 side="left" {
+        capacity "mobility" 500
+        capacity "balance" 500
+        slot "claws"
+    }
+    part "right-leg" parent="torso" weight=11 integrity=65 tags="limb leg" severable=#true vital-share=450 side="right" {
+        capacity "mobility" 500
+        capacity "balance" 500
+    }
+    part "pin" parent="torso" weight=3 integrity=30 tags="vital" vital-share=2000 {
+    }
+}
