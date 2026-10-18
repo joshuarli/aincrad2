@@ -241,23 +241,23 @@ mod tests {
             GatewayRoute::parse(
                 "GET",
                 "/v1/realms/local/profiles/alice/events",
-                Some("cursor=local:81:4&limit=12"),
+                Some("cursor=81:4&limit=12"),
                 None
             ),
             Ok(GatewayRoute::Events {
                 cursor: Some(cursor),
                 limit: 12,
                 ..
-            }) if cursor == "local:81:4"
+            }) if cursor == "81:4"
         ));
         assert!(matches!(
             GatewayRoute::parse(
                 "GET",
                 "/v1/realms/local/profiles/alice/events",
-                Some("cursor=local%3A81%3A4"),
+                Some("cursor=81%3A4"),
                 None
             ),
-            Ok(GatewayRoute::Events { cursor: Some(cursor), .. }) if cursor == "local:81:4"
+            Ok(GatewayRoute::Events { cursor: Some(cursor), .. }) if cursor == "81:4"
         ));
         let maximum_encoded_cursor = format!("cursor={}", "%41".repeat(MAX_CURSOR_BYTES));
         assert!(matches!(

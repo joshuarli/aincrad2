@@ -276,6 +276,13 @@ async fn handle_request(request: Request<Incoming>, socket_path: PathBuf) -> Htt
     let method = request.method().as_str();
     let path = request.uri().path();
     let query = request.uri().query();
+    if request.headers().get_all("Idempotency-Key").iter().count() > 1 {
+        let error = GatewayError::with_detail(
+            BridgeErrorCategory::InvalidInput,
+            "Idempotency-Key header must appear at most once",
+        );
+        return error_response(None, &error);
+    }
     let idempotency_key = request
         .headers()
         .get("Idempotency-Key")
