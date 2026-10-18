@@ -1,0 +1,90 @@
+// Imported from content cards.
+// Fixed Rope. A pale braided ribbon worm as long as a crevasse is wide, braided in three strands and hung between two old stakes where a rope was once left; there are several, at the stakes old parties left. A person hitches a loop to it because the rope is there.
+
+world {
+    monster "Fixed Rope" {
+        level 63
+        col-min 154200
+        col-max 157200
+        drop "Fixed Rope Strand" chance=600 quantity=1
+        drop "Fixed Rope Sucker" chance=200 quantity=1
+    }
+}
+
+battle {
+    cue "fixed-rope-slack-between-the-stakes"
+    cue "fixed-rope-loop-taking-up"
+
+    // The loop that was hitched takes up round the one who hitched it and draws him toward the lip of the slot.
+    ability "fixed-rope-draw-to-the-lip" tags="melee heavy blunt natural" {
+        intent "damage" "single"
+        phases startup=30 resolve=3 recovery=42
+        cost stamina=15
+        selector "enemy"
+        effect "damage" scale=2700 channel="blunt" {
+            on-hit {
+                effect "apply-status" "constricted" ticks=180
+            }
+        }
+        telegraph at=0 cue="fixed-rope-slack-between-the-stakes" specificity=1
+        telegraph at=14 cue="fixed-rope-loop-taking-up" specificity=3
+        interrupt by="stagger"
+        cooldown 320
+    }
+
+    // The third strand of the braid comes off the rope and winds round a limb of the fighter nearest the stake.
+    ability "fixed-rope-third-strand" tags="melee skill blunt natural" {
+        intent "damage" "control" "single"
+        phases startup=12 resolve=1 recovery=24
+        cost stamina=8
+        selector "enemy"
+        effect "damage" scale=1300 channel="blunt" {
+            on-hit {
+                effect "apply-status" "pinned" ticks=70
+            }
+        }
+        telegraph at=0 cue="fixed-rope-slack-between-the-stakes" specificity=1
+        interrupt by="stagger"
+        cooldown 100
+    }
+
+    equipment "fixed-rope-braid" slot="jaws" natural=#true {
+        weapon family="weighted-cord" power=4 channel="blunt" penetration=20 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "fixed-rope-draw-to-the-lip"
+        grants "fixed-rope-third-strand"
+    }
+
+    equipment "fixed-rope-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 3
+            protection "pierce" 2
+            protection "blunt" 4
+        }
+    }
+
+    // A real rope lies when it is pulled three times and let go, and this one takes up. Do not hitch to a rope that has not been tried, for it tightens round the one hitched, and the end that is fixed to the iron has a sucker that has to be cut.
+    species "fixed-rope" body="serpent" doctrine="lurk" bulk=600 tags="serpent ambusher" mirrors-monster="Fixed Rope" {
+        attribute "might" 13
+        attribute "agility" 9
+        attribute "endurance" 15
+        attribute "perception" 10
+        attribute "experience" 20
+        attribute "will" 8
+        gauges "blood" "stamina" "shock" "poise"
+        natural "fixed-rope-braid"
+        natural "fixed-rope-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "fixed-rope-slack-between-the-stakes" "the rope hanging slack between the stakes"
+    term "cue" "fixed-rope-loop-taking-up" "the hitched loop taking up"
+    term "ability" "fixed-rope-draw-to-the-lip" "draw to the lip"
+    term "ability" "fixed-rope-third-strand" "third strand"
+    term "equipment" "fixed-rope-braid" "braid"
+    term "species" "fixed-rope" "fixed rope" plural="fixed ropes"
+}

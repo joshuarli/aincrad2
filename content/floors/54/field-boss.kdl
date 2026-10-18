@@ -1,0 +1,204 @@
+// Imported from content cards.
+// The Long Lid, the field boss of floor 54, whose fall opens the way into its labyrinth. A snow bridge forty paces long across the Great Slot, the last thing before the Blue Stair, and the whole of it is one flat animal. The Rope House crosses it three at a time, and every party that has tried to cross faster has fought it.
+
+world {
+    pattern "Firm" {
+    }
+
+    pattern "Tilting" {
+    }
+
+    pattern "The Solid Crossing" {
+    }
+
+    boss "The Long Lid" {
+        location "The Great Slot"
+        sentinel "Lip Caller"
+        reward "Long Lid Sheet-Cloak"
+        recommended-power 10080
+        xp 1676600
+        col 394310
+        raid-min-level 62
+        raid-min-size 1
+        phase 1 below-hp=1000 pattern="Firm" hp=1787
+        phase 2 below-hp=450 pattern="Tilting" hp=1462
+    }
+}
+
+battle {
+    cue "the-long-lid-crust-lying-still-underfoot"
+    cue "the-long-lid-crust-sagging-under-the-boots"
+    cue "the-long-lid-ripple-running-down-the-bridge"
+    cue "the-long-lid-one-edge-gone-dark"
+    cue "the-long-lid-edge-coming-up"
+    cue "the-long-lid-middle-sagging"
+
+    // The lid settles a hand under the half of the party that it carries, and the boots of that half lose their footing on the sagging crust.
+    ability "the-long-lid-carried-half-settle" tags="melee skill blunt natural firm" {
+        intent "damage" "single"
+        phases startup=16 resolve=2 recovery=26
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=1500 channel="blunt" {
+            on-hit {
+                effect "apply-status" "off-balance" ticks=70
+            }
+        }
+        telegraph at=0 cue="the-long-lid-crust-lying-still-underfoot" specificity=1
+        telegraph at=8 cue="the-long-lid-crust-sagging-under-the-boots" specificity=2
+        interrupt by="stagger"
+        cooldown 120
+    }
+
+    // A ripple runs the forty paces of the bridge from the near end to the far, and everyone on the crust is lifted and set down a pace from where he stood.
+    ability "the-long-lid-length-ripple" tags="melee heavy blunt natural firm" {
+        intent "damage" "single"
+        phases startup=26 resolve=3 recovery=40
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=2600 channel="blunt" {
+            on-hit {
+                effect "apply-status" "off-balance" ticks=112
+                effect "push" bands=1
+            }
+        }
+        telegraph at=0 cue="the-long-lid-crust-lying-still-underfoot" specificity=1
+        telegraph at=12 cue="the-long-lid-ripple-running-down-the-bridge" specificity=3
+        interrupt by="stagger"
+        cooldown 300
+    }
+
+    // The lid lifts one edge and the rank standing on it slides toward the slot, with the weight of the whole bridge coming over after.
+    ability "the-long-lid-edge-lift" tags="melee heavy blunt natural tilting" {
+        intent "damage" "single"
+        phases startup=30 resolve=3 recovery=44
+        cost stamina=16
+        selector "enemy"
+        effect "damage" scale=3300 channel="blunt" {
+            on-hit {
+                effect "push" bands=2
+                effect "apply-status" "off-balance" ticks=160
+            }
+        }
+        telegraph at=0 cue="the-long-lid-one-edge-gone-dark" specificity=2
+        telegraph at=15 cue="the-long-lid-edge-coming-up" specificity=3
+        interrupt by="stagger"
+        cooldown 340
+    }
+
+    // The tilted lid carries the whole rank on the high edge down its slope, one pace and then another, toward the mouth of the slot.
+    ability "the-long-lid-rank-slide" tags="melee area blunt natural tilting" {
+        intent "damage" "area"
+        phases startup=28 resolve=3 recovery=40
+        cost stamina=12
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=1500 channel="blunt" {
+            on-hit {
+                effect "push" bands=1
+                effect "apply-status" "off-balance" ticks=98
+            }
+        }
+        telegraph at=0 cue="the-long-lid-one-edge-gone-dark" specificity=2
+        interrupt by="stagger"
+        cooldown 300
+    }
+
+    // The lid sags in the middle only, as a real snow bridge does under a weight, and lets the middle of the party down; no party that came back has seen it do this.
+    ability "the-long-lid-middle-fold" tags="melee heavy blunt natural the-solid-crossing" {
+        intent "damage" "single"
+        phases startup=30 resolve=3 recovery=44
+        cost stamina=16
+        selector "enemy"
+        effect "damage" scale=3200 channel="blunt" {
+            on-hit {
+                effect "apply-status" "off-balance" ticks=96
+            }
+        }
+        telegraph at=0 cue="the-long-lid-one-edge-gone-dark" specificity=2
+        telegraph at=15 cue="the-long-lid-middle-sagging" specificity=3
+        cooldown 340
+    }
+
+    equipment "the-long-lid-crust" slot="natural" natural=#true {
+        weapon family="toad-bodies" power=6 channel="blunt" penetration=120 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "the-long-lid-carried-half-settle"
+        grants "the-long-lid-length-ripple"
+        grants "the-long-lid-edge-lift"
+        grants "the-long-lid-rank-slide"
+        grants "the-long-lid-middle-fold"
+    }
+
+    equipment "the-long-lid-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 6
+            protection "pierce" 4
+            protection "blunt" 2
+        }
+    }
+
+    // It lies still and carries the first half of the party, and the rank behind is still on the ice; when it tilts it lifts an edge, and the party on that edge goes toward the slot. The left edge carries a thin sheet of blue ice on its back that does not melt, and breaking the edge frees it.
+    species "the-long-lid" body="swarm" doctrine="lurk" bulk=4200 tags="swarm boss fieldboss" {
+        attribute "might" 17
+        attribute "agility" 5
+        attribute "endurance" 18
+        attribute "perception" 10
+        attribute "experience" 20
+        attribute "will" 9
+        gauges "blood" "stamina" "shock" "poise"
+        scale "vitality" 1092
+        scale "blood" 819
+        scale "shock" 546
+        scale "poise" 546
+        natural "the-long-lid-crust"
+        natural "the-long-lid-hide"
+        ability "advance"
+    }
+
+    // Lies still across the Great Slot and carries the first half of the party out on the crust while the rank behind is still on the ice, settling under the boots of the carried half and rippling its length when they are well out.
+    doctrine "the-long-lid-phase-1" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="the-long-lid-length-ripple" target="highest(threat)"
+        rule do="the-long-lid-carried-half-settle" target="highest(threat)"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=400 mobility=300 idle=10
+        boldness 1000
+    }
+
+    // Lifts one edge of itself and slides the rank on that edge toward the slot, then carries the whole rank down the tilt, while two Lip Callers answer from the mouth of the slot below the lifted edge.
+    doctrine "the-long-lid-phase-2" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="the-long-lid-edge-lift" target="highest(threat)"
+        rule do="the-long-lid-rank-slide"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=200 mobility=300 idle=10
+        boldness 1000
+    }
+
+    boss mirrors-boss="The Long Lid" species="the-long-lid" sentinel="lip-caller" {
+        phase below=1000 doctrine="the-long-lid-phase-1"
+        phase below=450 doctrine="the-long-lid-phase-2" adds=2
+        pattern "Firm" tag="firm"
+        pattern "Tilting" tag="tilting"
+        pattern "The Solid Crossing" tag="the-solid-crossing"
+        drop part="left-flank" item="The Long Lid's Blue Sheet"
+    }
+}
+
+text {
+    term "cue" "the-long-lid-crust-lying-still-underfoot" "the crust lying still under the carried half"
+    term "cue" "the-long-lid-crust-sagging-under-the-boots" "the crust sagging a hand under the boots"
+    term "cue" "the-long-lid-ripple-running-down-the-bridge" "a ripple running the length of the bridge"
+    term "cue" "the-long-lid-one-edge-gone-dark" "one edge of the lid gone dark against the sky"
+    term "cue" "the-long-lid-edge-coming-up" "the edge coming up off the slot"
+    term "cue" "the-long-lid-middle-sagging" "the middle of the lid sagging"
+    term "ability" "the-long-lid-carried-half-settle" "carried half settle"
+    term "ability" "the-long-lid-length-ripple" "length ripple"
+    term "ability" "the-long-lid-edge-lift" "edge lift"
+    term "ability" "the-long-lid-rank-slide" "rank slide"
+    term "ability" "the-long-lid-middle-fold" "middle fold"
+    term "equipment" "the-long-lid-crust" "crust"
+    term "species" "the-long-lid" "the long lid" plural="long lids"
+}

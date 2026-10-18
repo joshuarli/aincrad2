@@ -1,0 +1,276 @@
+pack "world"
+
+// Imported from content cards.
+
+// The foot of the cliff of the tongue, where the ice melts and lets go what it carried down from the rim, a spread of grit and cobbles and boulders with the stream running grey with flour through the middle of it. The camp goes over it every morning with sieves and a long hook for the barrel staves, boots and spoons that come out thirty winters late, and a knee-high scrub with sour orange berries grows in the lee of the boulders.
+location "The Gleanings" {
+    kind "field"
+    safe #false
+    level-min 62
+    level-max 62
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "The Gleanings"
+}
+
+// The cliff of the tongue where a Grit Worm has bored the banded ice and moved on, leaving a wall of clean blue glass with the worm caves dark in it and a floor of fine grit under the lamp. The blue comes out of the ice itself, a light with no sun in it, and a dry rasp comes through the wall from wherever a worm is grinding.
+location "The Blue Wall" {
+    kind "field"
+    safe #false
+    level-min 62
+    level-max 63
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "The Blue Wall"
+}
+
+// A ledge a cart wide along the foot of the Buttress with the wall of dark basalt on one hand and the ice of the field on the other, running from the Rope House to the north lip of the Great Slot. The scree comes down onto it in places where the ice laps the cobbles, there are iron stakes driven in the rock at the old crossings, and a grey boulder sits at the side of the path wherever a climber would sit.
+location "The Terrace Way" {
+    kind "field"
+    safe #false
+    level-min 62
+    level-max 63
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "The Terrace Way"
+}
+
+// The broken ground between the field and the north rim, black boulders in turf and lichen, with the rim wind never stopping and the Nose standing out over the Last Crevasse at its end. Leathery plates of lichen grow on the boulders, the grubs of the moths graze them, and the Helm Droppers nest in the cliffs of the Nose and look down the whole of the way.
+location "The Bank" {
+    kind "field"
+    safe #false
+    level-min 62
+    level-max 63
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "The Bank"
+}
+
+// The lowest slot of the fall, where the ice pulls away from the Pillar, forty paces of snow bridge across it that is the last thing before the Blue Stair, and the ice booming under whoever stands on it. The door of the stair is in the Pillar's wall under the south lip, and the cutters have nothing on that side of the slot.
+location "The Great Slot" {
+    kind "field"
+    safe #false
+    level-min 63
+    level-max 63
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "The Great Slot"
+}
+
+// The wide hall at the head of the Blue Stair, open to the roof by a shaft, with towers of dead ice standing in it in ranks and a ring of the roof rimed white where a dry thin snow comes down. The marks of a claw made for rock are scored in the ice, a draught comes down the shaft, and one tower at the far end has no glint in it; the stair up begins behind it.
+location "Court of Towers" {
+    kind "boss"
+    safe #false
+    level-min 63
+    level-max 63
+    inn-price 0
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+}
+
+// A lattice of narrow slots where the dead ice that the Pillar holds meets the fall, with the stair doubling back on itself between them, the treads worn hollow in the middle as a stair is by boots. The walls of every slot but one are dirt bands folded and slanting, because that ice flows; in the one the bands run level.
+location "The Rifts" {
+    kind "labyrinth"
+    safe #false
+    level-min 62
+    level-max 63
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "The Rifts"
+}
+
+// Tunnels bored by the Grit Worms in the dead ice and joined, round in section with a floor of fine grit, the ice of their walls the clear blue of the Wall. On the last flights the walls are set with glints, needles standing in the ice at every angle like frozen sparks, the treads are streaked orange, and the iron rail along the second flight is eaten to bright stumps with a fine grey grit under them.
+location "The Worm Halls" {
+    kind "labyrinth"
+    safe #false
+    level-min 62
+    level-max 63
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "The Worm Halls"
+}
+
+// The lanes between the towers of dead ice in the wide hall below the Court, open to the roof by a shaft, with glints standing in every tower and a draught coming down the shaft with a few flakes of dry snow in it. A ring of the roof is rimed white and the marks of a claw made for rock are scored in the ice.
+location "Tower Lanes" {
+    kind "labyrinth"
+    safe #false
+    level-min 62
+    level-max 63
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "Tower Lanes"
+}
+
+edge "floor-54-route-0" {
+    from "Cutters' Fall"
+    to "The Gleanings"
+    minutes 15
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-54-route-1" {
+    from "The Blue Wall"
+    to "The Gleanings"
+    minutes 15
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-54-route-2" {
+    from "Cutters' Fall"
+    to "The Blue Wall"
+    minutes 20
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-54-route-3" {
+    from "Rope House"
+    to "The Terrace Way"
+    minutes 20
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-54-route-4" {
+    from "The Great Slot"
+    to "The Terrace Way"
+    minutes 40
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-54-route-5" {
+    from "The Bank"
+    to "The Terrace Way"
+    minutes 80
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-54-labyrinth-door" {
+    from "The Great Slot"
+    to "The Rifts"
+    minutes 20
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-54-level-1-stair" {
+    from "The Rifts"
+    to "The Worm Halls"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+edge "floor-54-level-2-stair" {
+    from "The Worm Halls"
+    to "Tower Lanes"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+edge "floor-54-level-3-stair" {
+    from "Court of Towers"
+    to "Tower Lanes"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+encounter-table "The Gleanings" {
+    group "Camp Jay" count=1 weight=15
+    group "Camp Jay" count=2 weight=10
+    group "Camp Jay" count=3 weight=5
+    group "Dirt Cone" count=1 weight=16
+    group "Dirt Cone" count=2 weight=8
+    group "Rest Stone" count=1 weight=20
+    group "Rime Moth" count=2 weight=16
+    group "Rime Moth" count=3 weight=8
+}
+
+encounter-table "The Blue Wall" {
+    group "Grit Worm" count=1 weight=30
+    group "Blue Bat" count=2 weight=20
+    group "Blue Bat" count=3 weight=10
+    group "Rime Moth" count=2 weight=10
+    group "Rime Moth" count=3 weight=6
+    group "Rime Moth" count=4 weight=3
+    group "Camp Jay" count=1 weight=13
+    group "Camp Jay" count=2 weight=6
+}
+
+encounter-table "The Terrace Way" {
+    group "Pebble Drove" count=1 weight=20
+    group "Pebble Drove" count=2 weight=10
+    group "Rest Stone" count=1 weight=20
+    group "Helm Dropper" count=1 weight=25
+    group "Fixed Rope" count=1 weight=25
+}
+
+encounter-table "The Bank" {
+    group "Helm Dropper" count=1 weight=25
+    group "Rime Moth" count=2 weight=12
+    group "Rime Moth" count=3 weight=8
+    group "Rime Moth" count=4 weight=4
+    group "Pebble Drove" count=1 weight=16
+    group "Pebble Drove" count=2 weight=8
+    group "Lip Caller" count=1 weight=25
+}
+
+encounter-table "The Great Slot" {
+    group "Snow Lid" count=1 weight=30
+    group "Lip Caller" count=1 weight=25
+    group "Fixed Rope" count=1 weight=25
+    group "Dirt Cone" count=1 weight=13
+    group "Dirt Cone" count=2 weight=6
+}
+
+encounter-table "The Rifts" {
+    group "Snow Lid" count=1 weight=30
+    group "Lip Caller" count=1 weight=30
+    group "Blue Bat" count=2 weight=13
+    group "Blue Bat" count=3 weight=6
+    group "Rime Moth" count=2 weight=13
+    group "Rime Moth" count=3 weight=6
+}
+
+encounter-table "The Worm Halls" {
+    group "Grit Worm" count=1 weight=40
+    group "Blue Bat" count=2 weight=20
+    group "Blue Bat" count=3 weight=10
+    group "Rime Moth" count=2 weight=15
+    group "Rime Moth" count=3 weight=10
+    group "Rime Moth" count=4 weight=5
+}
+
+encounter-table "Tower Lanes" {
+    group "Helm Dropper" count=1 weight=25
+    group "Rime Moth" count=2 weight=16
+    group "Rime Moth" count=3 weight=8
+    group "Blue Bat" count=2 weight=16
+    group "Blue Bat" count=3 weight=8
+    group "Dirt Cone" count=1 weight=16
+    group "Dirt Cone" count=2 weight=8
+}
+
