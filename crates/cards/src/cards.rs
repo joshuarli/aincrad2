@@ -1292,7 +1292,7 @@ pub(crate) mod tests {
         for (find, replace, expected) in [
             // Defining again what exists, by id.
             ("\"id\": \"estoc\", \"name\": \"estoc\"", "\"id\": \"sword\", \"name\": \"estoc\"", "shared / weapon-type sword: already exists"),
-            ("\"id\": \"chilled\"", "\"id\": \"poisoned\"", "shared / status poisoned: already exists"),
+            ("\"id\": \"example-chilled\"", "\"id\": \"poisoned\"", "shared / status poisoned: already exists"),
             // References that lead nowhere.
             ("\"basic_move\": \"estoc-thrust\"", "\"basic_move\": \"lunge-of-nothing\"", "its basic move `lunge-of-nothing` is not among its moves"),
             ("\"monster\": \"trembling-elk\", \"count_min\": 1", "\"monster\": \"shaking-elk\", \"count_min\": 1", "floor-02 / zone south-pasture: monster `shaking-elk` is not defined"),
