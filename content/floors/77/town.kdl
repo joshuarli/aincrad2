@@ -1,0 +1,87 @@
+pack "world"
+
+floor-life "77" {
+    weather "clear" 420
+    weather "heat" 300
+    weather "wind" 190
+    weather "overcast" 80
+    weather "rain" 10
+    weather-note "The light comes in low and white from the open side and the thicket throws a net of thin shadow that cools nothing; at noon the pavement is too white to look at and the spines are points of light along every stand. The wind from the rim does not stop, and it ticks the paired spines of the pillars against one another by the thousand, fast in a steady wind and ragged in a gust. Rain falls once a year, for a night and a morning, through the seams of the roof."
+    scarce "wood"
+}
+
+location "Umivo" {
+    kind "village"
+    safe #true
+    level-min 88
+    level-max 88
+    inn-price 45155
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+    tavern-session 660 780
+    tavern-session 1080 1260
+}
+
+edge "floor-77-stair" {
+    from "Round"
+    to "Umivo"
+    minutes 10
+    hidden #false
+    encounter-rate 0
+}
+
+town "Umivo" {
+    tavern "The Buttress"
+    describe "A room set between the root buttresses of the Fat Tree on its south side, floored with one slab and roofed with sacking on thorn-wood poles. A jar stood in the mouth of the crack at its back at dusk is cold by dark, since that crack breathes, and the house serves what is in it."
+    house-dish "Snails in the Shell"
+    house-drink "Tamarind Beer"
+    kitchen-fee 8
+    market-day 3
+    grocer-lacks "Cream"
+    grocer-lacks "Butter"
+    grocer-lacks "Milk"
+}
+
+vendor "umivo-tavern" {
+    location "Umivo"
+    smith #false
+    stock "Tamarind Beer" price=7700
+    stock "Pulp Water" price=1400
+}
+
+vendor "umivo-grocer" {
+    location "Umivo"
+    smith #false
+    stock "Flour" price=110
+    stock "Salt" price=220
+    stock "Hoops and Hinges" price=180
+    stock "Straight Seams" price=180
+    stock "The Joiner's Rule" price=220
+    stock "The Common Pot" price=150
+    stock "Small Beer and Better" price=200
+    stock "On Keeping House" price=60
+}
+
+vendor "umivo-smith" {
+    location "Umivo"
+    smith #true
+}
+
+vendor "umivo-armorer" {
+    location "Umivo"
+    smith #false
+}
+
+vendor "umivo-general" {
+    location "Umivo"
+    smith #false
+    stock "Tamarind Pulp Draught" price=135500
+    stock "Wire Snare" price=30
+    stock "Hunting Bow" price=140
+}
+
+vendor "umivo-apothecary" {
+    location "Umivo"
+    smith #false
+}

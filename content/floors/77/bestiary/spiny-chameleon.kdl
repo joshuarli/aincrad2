@@ -1,0 +1,95 @@
+// Imported from content cards.
+// Spiny Chameleon. A lizard the length of a forearm, with a crest of paired spines that passes for the pillar's own, that turns the colour of the stem it sits on and closes its two-fingered feet round a spine as round a twig. Its tongue is as long as its body and ends in a club.
+
+world {
+    monster "Spiny Chameleon" {
+        level 88
+        col-min 478000
+        col-max 488000
+        drop "Chameleon Hide Scrap" chance=600 quantity=1
+        drop "Two-Finger Foot Bone" chance=240 quantity=1
+    }
+}
+
+battle {
+    cue "spiny-chameleon-eye-turning-on-a-thorn"
+    cue "spiny-chameleon-jaws-parting-on-a-club-of-tongue"
+    cue "spiny-chameleon-tongue-uncoiling-toward-the-hand"
+    cue "spiny-chameleon-crest-lifting-along-the-spine"
+
+    // The tongue shoots out and the club at its end cracks across the hand that holds the weapon, and the whole arm goes with it.
+    ability "spiny-chameleon-tongue-take" tags="melee heavy blunt natural" {
+        intent "damage" "single"
+        phases startup=24 resolve=2 recovery=36
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=2500 accuracy=3 channel="blunt" {
+            on-hit {
+                effect "apply-status" "off-balance" ticks=90
+            }
+        }
+        telegraph at=0 cue="spiny-chameleon-eye-turning-on-a-thorn" specificity=1
+        telegraph at=14 cue="spiny-chameleon-jaws-parting-on-a-club-of-tongue" specificity=2
+        telegraph at=20 cue="spiny-chameleon-tongue-uncoiling-toward-the-hand" specificity=3
+        interrupt by="stagger"
+        cooldown 300
+    }
+
+    // A short flick of the clubbed tongue to the head, quick enough to ring a man's ears.
+    ability "spiny-chameleon-club-flick" tags="melee skill blunt natural" {
+        intent "damage" "single"
+        phases startup=12 resolve=2 recovery=24
+        cost stamina=8
+        selector "enemy"
+        effect "damage" scale=1300 accuracy=4 channel="blunt" {
+            on-hit {
+                effect "apply-status" "dazed" ticks=24
+            }
+        }
+        telegraph at=0 cue="spiny-chameleon-crest-lifting-along-the-spine" specificity=2
+        interrupt by="stagger"
+        cooldown 80
+    }
+
+    equipment "spiny-chameleon-tongue" slot="jaws" natural=#true {
+        weapon family="lashing-tongue" power=5 channel="blunt" penetration=60 hands=0
+        modifier stat="accuracy" kind="flat" amount=-46
+        grants "spiny-chameleon-tongue-take"
+        grants "spiny-chameleon-club-flick"
+    }
+
+    equipment "spiny-chameleon-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 3
+            protection "pierce" 2
+            protection "blunt" 2
+        }
+    }
+
+    // An eye that turns on a thorn when nothing else in the stand moves is a Spiny Chameleon's. Its tongue cracks across the hand that holds the weapon and throws the fighter off balance. A broken head gives up the club of the tongue whole.
+    species "spiny-chameleon" body="lizard" doctrine="thrower" bulk=250 tags="lizard skirmisher" mirrors-monster="Spiny Chameleon" {
+        attribute "might" 9
+        attribute "agility" 17
+        attribute "endurance" 11
+        attribute "perception" 18
+        attribute "experience" 20
+        attribute "will" 12
+        gauges "blood" "stamina" "shock" "poise"
+        natural "spiny-chameleon-tongue"
+        natural "spiny-chameleon-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "spiny-chameleon-eye-turning-on-a-thorn" "one eye turning on a thorn when nothing else in the stand moves"
+    term "cue" "spiny-chameleon-jaws-parting-on-a-club-of-tongue" "the jaws parting on a tongue as long as the body, clubbed at the end"
+    term "cue" "spiny-chameleon-tongue-uncoiling-toward-the-hand" "the tongue uncoiling toward the hand that holds the weapon"
+    term "cue" "spiny-chameleon-crest-lifting-along-the-spine" "the crest of paired spines lifting along its back"
+    term "ability" "spiny-chameleon-tongue-take" "tongue take"
+    term "ability" "spiny-chameleon-club-flick" "club flick"
+    term "equipment" "spiny-chameleon-tongue" "tongue"
+    term "species" "spiny-chameleon" "spiny chameleon" plural="spiny chameleons"
+}

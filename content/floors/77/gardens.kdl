@@ -1,0 +1,34 @@
+pack "world"
+
+plot "The Rope-Keepers' House" {
+    dwelling "The Rope-Keepers' House"
+    area 3
+    soil "stony"
+}
+
+plot "The Fat Tree Lip House" {
+    dwelling "The Fat Tree Lip House"
+    area 4
+    soil "stony"
+}
+
+plot "Umivo allotment 1" {
+    location "Umivo"
+    rent 6
+    area 2
+    soil "stony"
+}
+
+plot "Umivo allotment 2" {
+    location "Umivo"
+    rent 9
+    area 2
+    soil "stony"
+}
+
+plot "Umivo allotment 3" {
+    location "Umivo"
+    rent 9
+    area 3
+    soil "stony"
+}

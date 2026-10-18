@@ -1,0 +1,687 @@
+{
+  "part": "floor-77-places",
+  "cards": [
+    {
+      "card": "level",
+      "id": "root-cistern",
+      "name": "Root Cistern",
+      "floor": 77,
+      "labyrinth": "root-cistern",
+      "order": 1,
+      "level_min": 88,
+      "level_max": 89,
+      "stair_difficulty": 540,
+      "barred_by": "the-well-mother",
+      "describe": "A round pool of brown water filling the root-chamber of the Fat Tree, reached from the Ledge by the Root Passage, with a walk round it and five stairs rising from the walk. Four of them begin dry.",
+      "ground": [
+        "deep-water",
+        "dark"
+      ],
+      "encounters": [
+        {
+          "monster": "well-scorpion",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 35
+        },
+        {
+          "monster": "dry-coil",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 35
+        },
+        {
+          "monster": "thorn-spider",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 30
+        }
+      ],
+      "encounters_per_hour": 2,
+      "chests": [],
+      "holds": "The way on begins under the water: three treads drowned and slimed, the only ones scoured by the yearly rise of the pool. A dry stair here is one that nothing has needed."
+    },
+    {
+      "card": "level",
+      "id": "trunk-stair",
+      "name": "Trunk Stair",
+      "floor": 77,
+      "labyrinth": "root-cistern",
+      "order": 2,
+      "level_min": 88,
+      "level_max": 89,
+      "stair_difficulty": 580,
+      "barred_by": null,
+      "describe": "A spiral wound up the inside of the trunk's wall in three strands that part and rejoin at every turn, with knotholes that let the light in in coins.",
+      "ground": [
+        "narrow",
+        "dark"
+      ],
+      "encounters": [
+        {
+          "monster": "stair-billy",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 40
+        },
+        {
+          "monster": "thorn-boa",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 30
+        },
+        {
+          "monster": "spiny-chameleon",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 30
+        }
+      ],
+      "encounters_per_hour": 2,
+      "chests": [],
+      "holds": "Two strands in three end at a knothole and a drop. The way on is the strand whose wall is smeared red at the height of a goat's shoulder and smells of gum, where something came down it rubbing."
+    },
+    {
+      "card": "level",
+      "id": "nest-bowl",
+      "name": "Nest Bowl",
+      "floor": 77,
+      "labyrinth": "root-cistern",
+      "order": 3,
+      "level_min": 88,
+      "level_max": 89,
+      "stair_difficulty": 620,
+      "barred_by": null,
+      "describe": "The open top of the hollow: a bowl of living wood twelve paces across with five limbs going out of its rim into the air, and the roof stone close above.",
+      "ground": [
+        "open",
+        "heights"
+      ],
+      "encounters": [
+        {
+          "monster": "reaching-hawk",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 45
+        },
+        {
+          "monster": "thorn-boa",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 30
+        },
+        {
+          "monster": "stair-billy",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 25
+        }
+      ],
+      "encounters_per_hour": 2,
+      "chests": [],
+      "holds": "Four limb-walks end in the air. The way on is the one that breathes cool down its length from the roof stone and smells of a shut chest that held a censer; the Trunk Stair comes out on the rim beside the nest."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "the-stands",
+      "ground": [
+        "wooded",
+        "narrow",
+        "overlooked"
+      ],
+      "note": "The paths are a body wide between walls of pillar, the spines close enough to catch a sleeve, and the crowns branch overhead where the boas hang; the thin net of shadow the stand throws hides a line at head height until the late light finds it."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "the-bed",
+      "ground": [
+        "open",
+        "loose-footing"
+      ],
+      "note": "The cobbles roll underfoot and the baked plates of mud rock, twenty paces of it with a stand of pillar on each bank, and nothing on it is hidden from a careful party but the shadow of a hawk flying under the pillar tops."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "the-nine",
+      "ground": [
+        "open",
+        "heights"
+      ],
+      "note": "Each shaft is ringed with ankle-turning limestone and red dust, and its lip is a pace from a drop into the dark; a fighter driven back from the lip goes over it, and the edge scoured bare by the tail gives no hold."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "the-ledge",
+      "ground": [
+        "narrow",
+        "dark",
+        "deep-water"
+      ],
+      "note": "The Ledge is as wide as a cart with black water on one side and the wet wall of the flask on the other, lit by a column of grey light from the hatch far above, and a fighter knocked off its edge goes into the well."
+    },
+    {
+      "card": "creature-kinds",
+      "floor": 77,
+      "of": [
+        {
+          "creature": "thorn-spider",
+          "kinds": [
+            "spider"
+          ]
+        },
+        {
+          "creature": "well-scorpion",
+          "kinds": [
+            "scorpion"
+          ]
+        },
+        {
+          "creature": "dry-coil",
+          "kinds": [
+            "crawler"
+          ]
+        },
+        {
+          "creature": "thorn-boa",
+          "kinds": [
+            "serpent"
+          ]
+        },
+        {
+          "creature": "spiny-chameleon",
+          "kinds": [
+            "lizard"
+          ]
+        },
+        {
+          "creature": "midden-lizard",
+          "kinds": [
+            "lizard"
+          ]
+        },
+        {
+          "creature": "reaching-hawk",
+          "kinds": [
+            "bird"
+          ]
+        },
+        {
+          "creature": "stair-billy",
+          "kinds": [
+            "beast"
+          ]
+        },
+        {
+          "creature": "the-well-mother",
+          "kinds": [
+            "scorpion"
+          ]
+        },
+        {
+          "creature": "the-hollow-hawk",
+          "kinds": [
+            "bird"
+          ]
+        }
+      ]
+    },
+    {
+      "card": "remedy",
+      "id": "baobab-pulp-posset",
+      "name": "Baobab Pulp Posset",
+      "floor": 77,
+      "rarity": "common",
+      "kind": "slow-draught",
+      "describe": "Baobab pulp stirred into warm water with a handful of the small sour leaf and sipped slowly out of a gourd by a man who has been mauled or lifted into thorns and has far to go. It mends the body by degrees and leaves venom and open cuts to other remedies.",
+      "heals": 5570,
+      "over_ticks": 2400,
+      "treats": null,
+      "gives": null,
+      "lasts_ticks": null,
+      "price": 109000,
+      "sold_by": [
+        "umivo-apothecary"
+      ],
+      "making": {
+        "craft": "mixing",
+        "station": "kitchen",
+        "difficulty": 440,
+        "minutes": 70,
+        "makes_qty": 2,
+        "ingredients": [
+          {
+            "id": null,
+            "group": "fruit",
+            "qty": 2
+          },
+          {
+            "id": null,
+            "group": "greens",
+            "qty": 1
+          }
+        ],
+        "fuel": [
+          {
+            "stock": "bone",
+            "amount": 1
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "remedy",
+      "id": "tamarind-salt-tonic",
+      "name": "Tamarind Salt Tonic",
+      "floor": 77,
+      "rarity": "common",
+      "kind": "tonic",
+      "describe": "The sour brown pulp of the Well Tamarind thinned with water and stirred with a pinch of salt, drunk on the walk out against the white glare of the pavement. It clears the wind of a long carry and sets the breath for the road.",
+      "heals": null,
+      "over_ticks": null,
+      "treats": "winded",
+      "gives": "braced",
+      "lasts_ticks": 700,
+      "price": 136000,
+      "sold_by": [
+        "umivo-apothecary"
+      ],
+      "making": {
+        "craft": "mixing",
+        "station": "kitchen",
+        "difficulty": 480,
+        "minutes": 80,
+        "makes_qty": 2,
+        "ingredients": [
+          {
+            "id": null,
+            "group": "fruit",
+            "qty": 2
+          },
+          {
+            "id": null,
+            "group": "spice",
+            "qty": 1
+          }
+        ],
+        "fuel": [
+          {
+            "stock": "bone",
+            "amount": 1
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "remedy",
+      "id": "tanned-boa-wrap",
+      "name": "Tanned Boa Wrap",
+      "floor": 77,
+      "rarity": "common",
+      "kind": "bandage",
+      "describe": "A strip of boa-skin tanned in the guides' tannin and soaked in tamarind pulp, wound over a cut and tied with baobab cord. The tannin draws the lips of the wound shut; for venom or a bone it is no use.",
+      "heals": null,
+      "over_ticks": null,
+      "treats": "bleeding",
+      "gives": null,
+      "lasts_ticks": null,
+      "price": 95000,
+      "sold_by": [
+        "umivo-apothecary"
+      ],
+      "making": {
+        "craft": "tailoring",
+        "station": "loom",
+        "difficulty": 420,
+        "minutes": 45,
+        "makes_qty": 2,
+        "ingredients": [
+          {
+            "id": null,
+            "group": "fruit",
+            "qty": 1
+          }
+        ],
+        "fuel": [
+          {
+            "stock": "hide",
+            "amount": 4
+          },
+          {
+            "stock": "fibre",
+            "amount": 3
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "remedy",
+      "id": "pitcher-water-antidote",
+      "name": "Pitcher-Water Antidote",
+      "floor": 77,
+      "rarity": "common",
+      "kind": "antidote",
+      "describe": "The clear water of a torn pitcher from Kamarai, steeped with a bitter leaf and a pinch of salt and kept in a gourd stopped with a plug of thorn-wood. It draws poison out of the blood, and a wound it leaves alone.",
+      "heals": null,
+      "over_ticks": null,
+      "treats": "poisoned",
+      "gives": null,
+      "lasts_ticks": null,
+      "price": 161000,
+      "sold_by": [
+        "umivo-apothecary"
+      ],
+      "making": {
+        "craft": "mixing",
+        "station": "still",
+        "difficulty": 500,
+        "minutes": 60,
+        "makes_qty": 2,
+        "ingredients": [
+          {
+            "id": null,
+            "group": "spice",
+            "qty": 2
+          },
+          {
+            "id": null,
+            "group": "greens",
+            "qty": 1
+          }
+        ],
+        "fuel": [
+          {
+            "stock": "bone",
+            "amount": 1
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "field-tool",
+      "id": "cut-thorn-smoke-pot",
+      "name": "Cut-Thorn Smoke Pot",
+      "floor": 77,
+      "rarity": "common",
+      "kind": "smoke-pot",
+      "describe": "Cut thorn and dry bed-grass packed round a live coal in a small clay pot, the stopper a plug of thorn-wood sealed with a coal of red resin. Flung at a fighter it bursts and smoulders, and the smoke leaves him unable to see.",
+      "puts": "smoke-blind",
+      "lasts_ticks": 450,
+      "price": 103000,
+      "sold_by": [
+        "umivo-apothecary"
+      ],
+      "making": {
+        "craft": "mixing",
+        "station": "kitchen",
+        "difficulty": 400,
+        "minutes": 40,
+        "makes_qty": 2,
+        "ingredients": [],
+        "fuel": [
+          {
+            "stock": "fibre",
+            "amount": 5
+          }
+        ],
+        "parts": [
+          {
+            "id": "pot",
+            "qty": 1
+          }
+        ]
+      }
+    },
+    {
+      "card": "field-tool",
+      "id": "baobab-cord-throw-net",
+      "name": "Baobab-Cord Throw Net",
+      "floor": 77,
+      "rarity": "common",
+      "kind": "net",
+      "describe": "Baobab cord laid up without tar and knotted into a round net weighted at its rim with pebbles of limestone, such as the carriers throw over a thing on a path. Cast over a fighter it settles round his legs and he cannot lift them for a while.",
+      "puts": "netted",
+      "lasts_ticks": 220,
+      "price": 112000,
+      "sold_by": [
+        "umivo-apothecary"
+      ],
+      "making": {
+        "craft": "tailoring",
+        "station": "loom",
+        "difficulty": 420,
+        "minutes": 60,
+        "makes_qty": 1,
+        "ingredients": [],
+        "fuel": [
+          {
+            "stock": "fibre",
+            "amount": 10
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "dwelling",
+      "id": "umivo-gate-side-loft",
+      "name": "Gate-Side Loft",
+      "floor": 77,
+      "zone": "umivo",
+      "rung": "let-room",
+      "rent_weekly": 276000,
+      "price": null,
+      "beds": 2,
+      "comfort": 1,
+      "features": [],
+      "furnish_slots": 3,
+      "describe": "A loft over a low house beside the Gate, with the hurdle of packed thorn that shuts it stacked against the outer wall. The hammocks hang from thorn-wood poles under bed-grass and sacking.",
+      "drawback": "The hurdle is dragged shut at dusk by two people, and the lodger hears it scrape on the slab."
+    },
+    {
+      "card": "dwelling",
+      "id": "umivo-plot-wall-loft",
+      "name": "Plot-Wall Loft",
+      "floor": 77,
+      "zone": "umivo",
+      "rung": "let-room",
+      "rent_weekly": 283000,
+      "price": null,
+      "beds": 2,
+      "comfort": 2,
+      "features": [],
+      "furnish_slots": 3,
+      "describe": "A loft above the small walled beds inside the Hedge where the millet and the bean climb their poles, reached by a ladder from the yard. The sacking of the roof smells of damp earth after the spill from the sweeps.",
+      "drawback": "The spill from the sweeps runs past the wall at the hour of the draw, and the lodger is woken by it."
+    },
+    {
+      "card": "dwelling",
+      "id": "umivo-court-edge-room",
+      "name": "Court-Edge Room",
+      "floor": 77,
+      "zone": "umivo",
+      "rung": "let-room",
+      "rent_weekly": 352000,
+      "price": null,
+      "beds": 2,
+      "comfort": 2,
+      "features": [
+        "bench"
+      ],
+      "furnish_slots": 3,
+      "describe": "A low room on the edge of the flagged Court, with a bench along the wall where the household waits for the draw to be handed out. The village's fire burns at the middle of the Court, and the room is warm at dusk.",
+      "drawback": "Everyone who crosses the Court crosses under the window, and the lodger hears the whole village go by."
+    },
+    {
+      "card": "dwelling",
+      "id": "umivo-pole-rack-room",
+      "name": "Pole-Rack Room",
+      "floor": 77,
+      "zone": "umivo",
+      "rung": "let-room",
+      "rent_weekly": 361000,
+      "price": null,
+      "beds": 2,
+      "comfort": 2,
+      "features": [
+        "bench"
+      ],
+      "furnish_slots": 3,
+      "describe": "A room beside the Carry Shed where the poles and head-pads of the carriers hang on pegs along the wall, with a bench worn smooth by the weighing of loads. The beam of the shed shows through the planks.",
+      "drawback": "The carriers come in at all hours to hang or to take a pole, and the lodger is never alone in the room."
+    },
+    {
+      "card": "dwelling",
+      "id": "umivo-buttress-back-room",
+      "name": "Buttress Back Room",
+      "floor": 77,
+      "zone": "umivo",
+      "rung": "let-room",
+      "rent_weekly": 447000,
+      "price": null,
+      "beds": 3,
+      "comfort": 3,
+      "features": [
+        "view"
+      ],
+      "furnish_slots": 4,
+      "describe": "A room built against the back of the Buttress between the roots of the Fat Tree, where the crack in the slab breathes a cool thread at dusk. A slit in the wall looks across the Court to the covered mouth of the Great Well.",
+      "drawback": "The tavern keeps late hours, and the talk of the carry comes through the wall until the jars are put away."
+    },
+    {
+      "card": "dwelling",
+      "id": "umivo-thorn-wall-loft",
+      "name": "Thorn-Wall Loft",
+      "floor": 77,
+      "zone": "umivo",
+      "rung": "let-room",
+      "rent_weekly": 463000,
+      "price": null,
+      "beds": 3,
+      "comfort": 3,
+      "features": [
+        "bench"
+      ],
+      "furnish_slots": 4,
+      "describe": "A loft in the wind-side wall of a house on the Hedge, windowless, with a bench under the eaves and the cut thorn of the Hedge pressed up against the outside of the planks. It is dark all day and cool at noon.",
+      "drawback": "The Hedge is relaid every dry season and the lodger sleeps to the sound of thorn being carried and stacked."
+    },
+    {
+      "card": "dwelling",
+      "id": "umivo-tree-shade-room",
+      "name": "Tree-Shade Room",
+      "floor": 77,
+      "zone": "umivo",
+      "rung": "let-room",
+      "rent_weekly": 571000,
+      "price": null,
+      "beds": 3,
+      "comfort": 4,
+      "features": [
+        "view"
+      ],
+      "furnish_slots": 5,
+      "describe": "A room on the slab beneath the Fat Tree, the one shade a village can sit in at noon, with a window of baobab-cord lattice that the shifting shade crosses all day. The air in it smells of wet stone.",
+      "drawback": "Anyone who wants the shade of the tree comes to the door, and the room is seldom empty at noon."
+    },
+    {
+      "card": "dwelling",
+      "id": "umivo-hatch-side-loft",
+      "name": "Hatch-Side Loft",
+      "floor": 77,
+      "zone": "umivo",
+      "rung": "let-room",
+      "rent_weekly": 583000,
+      "price": null,
+      "beds": 3,
+      "comfort": 4,
+      "features": [
+        "bench"
+      ],
+      "furnish_slots": 5,
+      "describe": "A loft with a ladder through the floor, the nearest house to the covered hatch of the Great Well, with a bench under the window where the household watches the sweeps. The thorn-wood beams of the lid show above the neighbouring roofs.",
+      "drawback": "The hatch is opened once a day at dawn and the sweeps creak, and the lodger rises with the household that draws."
+    },
+    {
+      "card": "dwelling",
+      "id": "umivo-carry-shed-house",
+      "name": "Carry Shed House",
+      "floor": 77,
+      "zone": "umivo",
+      "rung": "lease",
+      "rent_weekly": 1850000,
+      "price": null,
+      "beds": 6,
+      "comfort": 3,
+      "features": [
+        "kitchen",
+        "cellar",
+        "bench"
+      ],
+      "furnish_slots": 7,
+      "describe": "A house beside the Carry Shed with a hearth of flat stones, a cellar that is a crack in the slab under the floor, and a bench for the head-pads. The loft takes six hammocks of baobab cord.",
+      "drawback": "The loads of the carry are weighed at the door, and the house smells of rope and of the sweat of carriers from first light."
+    },
+    {
+      "card": "dwelling",
+      "id": "umivo-tank-tree-house",
+      "name": "Tank-Tree House",
+      "floor": 77,
+      "zone": "umivo",
+      "rung": "lease",
+      "rent_weekly": 1910000,
+      "price": null,
+      "beds": 5,
+      "comfort": 3,
+      "features": [
+        "kitchen",
+        "larder"
+      ],
+      "furnish_slots": 7,
+      "describe": "A house on the south side of the village with a kitchen on a hearth of flat stones and a larder cut into the slab, and a loft from which the five Tank Trees can be seen along the Laying Ground.",
+      "drawback": "The wind from the open rim ticks the spines of the Hedge all night, and the lodger hears it through the south wall."
+    },
+    {
+      "card": "dwelling",
+      "id": "umivo-court-side-house",
+      "name": "Court-Side House",
+      "floor": 77,
+      "zone": "umivo",
+      "rung": "lease",
+      "rent_weekly": 1980000,
+      "price": null,
+      "beds": 5,
+      "comfort": 3,
+      "features": [
+        "kitchen",
+        "bench"
+      ],
+      "furnish_slots": 7,
+      "describe": "A house on the Court itself, with a kitchen that opens on the flags and a bench along the front under a sacking awning. The loft takes five hammocks and looks across the Court to the jar of stamped tears on its shelf.",
+      "drawback": "The Court is where the draw is handed out, and the house is the first at the door every morning."
+    },
+    {
+      "card": "dwelling",
+      "id": "umivo-gate-hurdle-house",
+      "name": "Gate Hurdle House",
+      "floor": 77,
+      "zone": "umivo",
+      "rung": "lease",
+      "rent_weekly": 2050000,
+      "price": null,
+      "beds": 6,
+      "comfort": 3,
+      "features": [
+        "kitchen",
+        "cellar",
+        "view"
+      ],
+      "furnish_slots": 8,
+      "describe": "The house nearest the Gate, with a kitchen, a cellar sunk in the slab and a window in the south wall that looks along the Laying Ground to the first reach of the Bed. The thorn-wood hurdle that shuts the Gate is stored against its wall.",
+      "drawback": "The Gate is shut at dusk, and the lodger hears the hurdle dragged across the slab."
+    }
+  ]
+}

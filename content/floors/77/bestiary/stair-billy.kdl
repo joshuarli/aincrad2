@@ -1,0 +1,95 @@
+// Imported from content cards.
+// Stair Billy. An old long-haired billy of the resin groves, rank, who came down the stair after bark, with horns caked red with gum that he leaves on the stair walls where he rubs. He herds nothing and follows nobody.
+
+world {
+    monster "Stair Billy" {
+        level 89
+        col-min 490000
+        col-max 500000
+        drop "Rank Billy Wool" chance=600 quantity=1
+        drop "Gum-Caked Horn Cap" chance=240 quantity=1
+    }
+}
+
+battle {
+    cue "stair-billy-head-going-down"
+    cue "stair-billy-forefoot-paring-the-tread"
+    cue "stair-billy-left-horn-swinging-to-the-wound"
+    cue "stair-billy-shoulder-dropping"
+
+    // The billy drops his head and drives the longer horn at the fighter who is already bleeding.
+    ability "stair-billy-wound-hook" tags="melee heavy pointed natural" {
+        intent "damage" "single"
+        phases startup=24 resolve=3 recovery=38
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=2800 accuracy=2 channel="pierce" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=162
+            }
+        }
+        telegraph at=0 cue="stair-billy-head-going-down" specificity=1
+        telegraph at=12 cue="stair-billy-forefoot-paring-the-tread" specificity=2
+        telegraph at=20 cue="stair-billy-left-horn-swinging-to-the-wound" specificity=3
+        interrupt by="stagger"
+        cooldown 320
+    }
+
+    // With the horn turned aside he puts his shoulder into the fighter and shoves him off his feet.
+    ability "stair-billy-landing-shove" tags="melee skill blunt natural" {
+        intent "damage" "single"
+        phases startup=14 resolve=2 recovery=28
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=1500 channel="blunt" {
+            on-hit {
+                effect "apply-status" "off-balance" ticks=70
+            }
+        }
+        telegraph at=0 cue="stair-billy-shoulder-dropping" specificity=2
+        interrupt by="stagger"
+        cooldown 100
+    }
+
+    equipment "stair-billy-horns" slot="jaws" natural=#true {
+        weapon family="butting-horn" power=6 channel="blunt" penetration=100 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "stair-billy-wound-hook"
+        grants "stair-billy-landing-shove"
+    }
+
+    equipment "stair-billy-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 4
+            protection "pierce" 3
+            protection "blunt" 4
+        }
+    }
+
+    // A head going down and one forefoot paring the tread are the billy's. He charges a fighter who is already hurt and leaves the whole alone. A broken horn gives up the left horn whole.
+    species "stair-billy" body="ox" doctrine="carrion" bulk=1500 tags="beast ox bruiser" mirrors-monster="Stair Billy" {
+        attribute "might" 17
+        attribute "agility" 11
+        attribute "endurance" 17
+        attribute "perception" 11
+        attribute "experience" 20
+        attribute "will" 12
+        gauges "blood" "stamina" "shock" "poise"
+        natural "stair-billy-horns"
+        natural "stair-billy-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "stair-billy-head-going-down" "the long-haired head going down"
+    term "cue" "stair-billy-forefoot-paring-the-tread" "one forefoot paring the tread"
+    term "cue" "stair-billy-left-horn-swinging-to-the-wound" "the left horn swinging toward the open wound"
+    term "cue" "stair-billy-shoulder-dropping" "the rank shoulder dropping toward the fighter"
+    term "ability" "stair-billy-wound-hook" "wound hook"
+    term "ability" "stair-billy-landing-shove" "landing shove"
+    term "equipment" "stair-billy-horns" "horns"
+    term "species" "stair-billy" "stair billy" plural="stair billies"
+}

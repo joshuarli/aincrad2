@@ -1,0 +1,260 @@
+world {
+    material "Spider Line-Silk" {
+        stock "fibre"
+        worth 96
+    }
+
+    material "Wet-Rock Chitin" {
+        stock "bone"
+        worth 98
+    }
+
+    material "Coil Root-Skin" {
+        stock "hide"
+        worth 100
+    }
+
+    material "Boa Slough" {
+        stock "hide"
+        worth 102
+    }
+
+    material "Chameleon Hide Scrap" {
+        stock "hide"
+        worth 104
+    }
+
+    material "Broad-Head Hide" {
+        stock "hide"
+        worth 106
+    }
+
+    material "Grey Hawk Feather" {
+        stock "fibre"
+        worth 108
+    }
+
+    material "Rank Billy Wool" {
+        stock "fibre"
+        worth 110
+    }
+
+    material "Spine-Shell Chip" {
+        stock "bone"
+        worth 170
+    }
+
+    material "Ledge-Claw Tip" {
+        stock "bone"
+        worth 186
+    }
+
+    material "Coil Leg-Spur" {
+        stock "bone"
+        worth 202
+    }
+
+    material "Boa Rib" {
+        stock "bone"
+        worth 218
+    }
+
+    material "Two-Finger Foot Bone" {
+        stock "bone"
+        worth 234
+    }
+
+    material "Round Crushing Tooth" {
+        stock "bone"
+        worth 250
+    }
+
+    material "Hawk Shin-Bone" {
+        stock "bone"
+        worth 266
+    }
+
+    material "Gum-Caked Horn Cap" {
+        stock "bone"
+        worth 282
+    }
+
+    item "Pillar-Pole Staff" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "staff"
+        attack 102
+        per-plus 4
+        max-plus 6
+        durability 358
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Bast-Pouch Sling" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "sling"
+        attack 102
+        per-plus 4
+        max-plus 6
+        durability 352
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Hedge-Layer's Billhook" {
+        rarity "uncommon"
+        kind "weapon"
+        weapon-type "billhook"
+        attack 106
+        per-plus 4
+        max-plus 9
+        durability 372
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Pillar-Shaft Spear" {
+        rarity "uncommon"
+        kind "weapon"
+        weapon-type "spear"
+        attack 106
+        per-plus 4
+        max-plus 9
+        durability 372
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Boa-Skinner's Knife" {
+        rarity "uncommon"
+        kind "weapon"
+        weapon-type "knife"
+        attack 106
+        per-plus 4
+        max-plus 9
+        durability 372
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Boa-Faced Sacking Coat" {
+        rarity "common"
+        kind "armor"
+        armor-slot "torso"
+        defense 22
+        durability 420
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Quilted Brow Hood" {
+        rarity "common"
+        kind "armor"
+        armor-slot "head"
+        defense 12
+        durability 380
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Slatted Forearm Wraps" {
+        rarity "uncommon"
+        kind "armor"
+        armor-slot "arms"
+        defense 20
+        durability 410
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Thorn-Slat Cap" {
+        rarity "uncommon"
+        kind "armor"
+        armor-slot "head"
+        defense 20
+        durability 400
+        buy-price 0
+        sell-price 0
+    }
+
+}
+
+battle {
+    equipment "pillar-pole-staff" slot="main-hand" integrity=358 encumbrance=6 tags="able-to-parry" mirrors-item="Pillar-Pole Staff" {
+        weapon family="staff" power=31 channel="blunt" penetration=70 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=2
+    }
+
+    equipment "bast-pouch-sling" slot="main-hand" integrity=352 encumbrance=2 tags="able-to-parry" mirrors-item="Bast-Pouch Sling" {
+        weapon family="sling" power=30 channel="blunt" penetration=70 reach=1 hands=1 block=5
+        modifier stat="accuracy" kind="flat" amount=3
+    }
+
+    equipment "hedge-layer-s-billhook" slot="main-hand" integrity=372 encumbrance=5 tags="able-to-parry" mirrors-item="Hedge-Layer's Billhook" {
+        weapon family="billhook" power=32 channel="slash" penetration=150 reach=0 hands=1 block=4
+        modifier stat="accuracy" kind="flat" amount=0
+    }
+
+    equipment "pillar-shaft-spear" slot="main-hand" integrity=372 encumbrance=5 tags="able-to-parry" mirrors-item="Pillar-Shaft Spear" {
+        weapon family="spear" power=32 channel="pierce" penetration=150 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=1
+    }
+
+    equipment "boa-skinner-s-knife" slot="main-hand" integrity=372 encumbrance=2 tags="able-to-parry" mirrors-item="Boa-Skinner's Knife" {
+        weapon family="knife" power=32 channel="pierce" penetration=170 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=4
+    }
+
+    equipment "boa-faced-sacking-coat" slot="torso" integrity=420 encumbrance=6 mirrors-item="Boa-Faced Sacking Coat" {
+        armor layer=1 {
+            covers "torso" 640
+            covers "arm" 300
+            protection "slash" 6
+            protection "pierce" 5
+            protection "blunt" 5
+        }
+    }
+
+    equipment "quilted-brow-hood" slot="head" integrity=380 encumbrance=3 mirrors-item="Quilted Brow Hood" {
+        armor layer=1 {
+            covers "head" 800
+            protection "slash" 4
+            protection "pierce" 3
+            protection "blunt" 5
+        }
+    }
+
+    equipment "slatted-forearm-wraps" slot="arms" integrity=410 encumbrance=4 mirrors-item="Slatted Forearm Wraps" {
+        armor layer=1 {
+            covers "arm" 780
+            protection "slash" 6
+            protection "pierce" 5
+            protection "blunt" 6
+        }
+    }
+
+    equipment "thorn-slat-cap" slot="head" integrity=400 encumbrance=4 mirrors-item="Thorn-Slat Cap" {
+        armor layer=2 {
+            covers "head" 820
+            protection "slash" 8
+            protection "pierce" 6
+            protection "blunt" 6
+            protection "fire" 1
+        }
+    }
+
+}
+
+text {
+    term "equipment" "pillar-pole-staff" "Pillar-Pole Staff"
+    term "equipment" "bast-pouch-sling" "Bast-Pouch Sling"
+    term "equipment" "hedge-layer-s-billhook" "Hedge-Layer's Billhook"
+    term "equipment" "pillar-shaft-spear" "Pillar-Shaft Spear"
+    term "equipment" "boa-skinner-s-knife" "Boa-Skinner's Knife"
+    term "equipment" "boa-faced-sacking-coat" "Boa-Faced Sacking Coat"
+    term "equipment" "quilted-brow-hood" "Quilted Brow Hood"
+    term "equipment" "slatted-forearm-wraps" "Slatted Forearm Wraps"
+    term "equipment" "thorn-slat-cap" "Thorn-Slat Cap"
+}
