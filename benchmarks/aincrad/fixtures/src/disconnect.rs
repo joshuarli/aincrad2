@@ -42,10 +42,10 @@ pub fn verify_live(arguments: VerifyLiveArgs) -> FixtureResult<()> {
     let bob_row = wait_for_applied_command(&mut database, &prepared, &prepared.bob.profile, BOB_REQUEST_ID)?;
     verify_command_row(&mut database, &prepared, &alice_row, &prepared.alice, &prepared.alice_opportunity, EXPECTED_REQUEST_ID)?;
     verify_command_row(&mut database, &prepared, &bob_row, &prepared.bob, &prepared.bob_opportunity, BOB_REQUEST_ID)?;
-    let alice_position = required_i64(&alice_row, "position", "Alice command has no committed journal position")?;
-    let bob_position = required_i64(&bob_row, "position", "Bob command has no committed journal position")?;
-    let alice_order = required_i64(&alice_row, "normalized_order", "Alice command has no normalized causal order")?;
-    let bob_order = required_i64(&bob_row, "normalized_order", "Bob command has no normalized causal order")?;
+    let alice_position = required_i64(&alice_row, 4, "Alice command has no committed journal position")?;
+    let bob_position = required_i64(&bob_row, 4, "Bob command has no committed journal position")?;
+    let alice_order = required_i64(&alice_row, 3, "Alice command has no normalized causal order")?;
+    let bob_order = required_i64(&bob_row, 3, "Bob command has no normalized causal order")?;
     if alice_position <= prepared.initial_position
         || bob_position <= prepared.initial_position
         || alice_order <= 0
@@ -123,7 +123,7 @@ fn wait_for_applied_command(database: &mut a2_server::pg::Client, prepared: &Pre
             "SELECT request_id,principal,state,normalized_order,position,result,payload FROM command_requests WHERE realm=$1 AND principal=$2 AND request_id=$3",
             &[&prepared.realm, &profile, &request_id],
         )? {
-            let state: String = row.get("state");
+            let state: String = row.get(2);
             if state == "applied" {
                 return Ok(row);
             }
@@ -141,13 +141,13 @@ fn wait_for_applied_command(database: &mut a2_server::pg::Client, prepared: &Pre
 }
 
 fn verify_command_row(database: &mut a2_server::pg::Client, prepared: &Prepared, row: &a2_server::pg::Row, profile: &crate::prepare::ProfileControl, opportunity: &a2_protocol::SessionOpportunity, request_id: &str) -> FixtureResult<()> {
-    let stored_request_id: String = row.get("request_id");
-    let stored_profile: String = row.get("principal");
-    let state: String = row.get("state");
+    let stored_request_id: String = row.get(0);
+    let stored_profile: String = row.get(1);
+    let state: String = row.get(2);
     if stored_request_id != request_id || stored_profile != profile.profile || state != "applied" {
         return Err(invalid("the durable receipt identity or state differs from the expected command").into());
     }
-    let result_bytes: Option<Vec<u8>> = row.get("result");
+    let result_bytes: Option<Vec<u8>> = row.get(5);
     let result: TurnReport = a2_release::decode_json(
         &result_bytes.ok_or_else(|| invalid("an applied command has no durable turn result"))?,
         "forced-disconnect receipt result",
@@ -155,12 +155,12 @@ fn verify_command_row(database: &mut a2_server::pg::Client, prepared: &Prepared,
     if !result.act_failures.is_empty() || result.action_failure.is_some() {
         return Err(invalid("a durable receipt reports a failed action").into());
     }
-    let command_bytes: Vec<u8> = row.get("payload");
+    let command_bytes: Vec<u8> = row.get(6);
     let expected = expected_command(profile, opportunity);
     if command_bytes != a2_release::canonical_json(&expected)? {
         return Err(invalid("the durable command differs from the offered actor action").into());
     }
-    let normalized_order = required_i64(row, "normalized_order", "applied command has no normalized causal order")?;
+    let normalized_order = required_i64(row, 3, "applied command has no normalized causal order")?;
     let order_count: i64 = database.query_one(
         "SELECT count(*) FROM command_requests WHERE realm=$1 AND normalized_order=$2",
         &[&prepared.realm, &normalized_order],
@@ -211,8 +211,9 @@ fn database_client(url: &str) -> FixtureResult<a2_server::pg::Client> {
     )?)
 }
 
-fn required_i64(row: &a2_server::pg::Row, column: &str, message: &str) -> FixtureResult<i64> {
-    row.get::<_, Option<i64>>(column).ok_or_else(|| invalid(message).into())
+fn required_i64(row: &a2_server::pg::Row, column: usize, message: &str) -> FixtureResult<i64> {
+    let value: Option<i64> = row.get(column);
+    value.ok_or_else(|| invalid(message).into())
 }
 
 fn invalid(message: impl Into<String>) -> std::io::Error {
