@@ -1,0 +1,540 @@
+{
+  "part": "floor-85-places",
+  "cards": [
+    {
+      "card": "level",
+      "id": "blowhole-foot",
+      "name": "The Blowhole Foot",
+      "floor": 85,
+      "labyrinth": "blowhole-foot",
+      "order": 1,
+      "level_min": 92,
+      "level_max": 93,
+      "stair_difficulty": 540,
+      "barred_by": "the-old-grazer",
+      "describe": "The lowest level of the Blowhole, a round hall hollowed by the lens with six arches off it, each opening on a dry chamber of white reef rock scoured by the heaves. The pillar breathes in the dark overhead, and the floor is wet and gritty with salt.",
+      "ground": [
+        "dark",
+        "narrow"
+      ],
+      "encounters": [
+        {
+          "monster": "pit-midge",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 40
+        },
+        {
+          "monster": "blade-snail",
+          "count_min": 3,
+          "count_max": 4,
+          "weight": 30
+        },
+        {
+          "monster": "coconut-crab",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 30
+        }
+      ],
+      "encounters_per_hour": 2,
+      "chests": [],
+      "holds": "The way on is the stair in the one chamber whose wall thuds under the hand with the heave; the other five are dead."
+    },
+    {
+      "card": "level",
+      "id": "spray-ledges",
+      "name": "The Spray Ledges",
+      "floor": 85,
+      "labyrinth": "blowhole-foot",
+      "order": 2,
+      "level_min": 92,
+      "level_max": 93,
+      "stair_difficulty": 580,
+      "barred_by": null,
+      "describe": "The second level, a flight up the stack's side between windows eaten through the coral, with a ledge at every window and the wind driving the spray in over them. The walls of the ledges are rimed white with the salt of it.",
+      "ground": [
+        "narrow",
+        "overlooked"
+      ],
+      "encounters": [
+        {
+          "monster": "reef-tropicbird",
+          "count_min": 2,
+          "count_max": 2,
+          "weight": 35
+        },
+        {
+          "monster": "blade-snail",
+          "count_min": 3,
+          "count_max": 4,
+          "weight": 30
+        },
+        {
+          "monster": "turf-beetle",
+          "count_min": 2,
+          "count_max": 3,
+          "weight": 35
+        }
+      ],
+      "encounters_per_hour": 2,
+      "chests": [],
+      "holds": "The way on is behind the one ledge whose wall is bare grey, where every other is rimed white."
+    },
+    {
+      "card": "level",
+      "id": "the-dust-stair",
+      "name": "The Dust Stair",
+      "floor": 85,
+      "labyrinth": "blowhole-foot",
+      "order": 3,
+      "level_min": 92,
+      "level_max": 93,
+      "stair_difficulty": 620,
+      "barred_by": null,
+      "describe": "The top of the pillar, where the coral gives over to the pale stone of the roof, dry, and every flue off it is furred with a white dust that nothing has walked. The Blowhole's thud dies in the stone here and the steps of a party come back loud.",
+      "ground": [
+        "dark",
+        "overlooked"
+      ],
+      "encounters": [
+        {
+          "monster": "coconut-crab",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 40
+        },
+        {
+          "monster": "turf-beetle",
+          "count_min": 2,
+          "count_max": 3,
+          "weight": 30
+        },
+        {
+          "monster": "reef-tropicbird",
+          "count_min": 2,
+          "count_max": 2,
+          "weight": 30
+        }
+      ],
+      "encounters_per_hour": 2,
+      "chests": [],
+      "holds": "The way on is up the one flue that opens upward, where kindlers lie scattered in the dust and the dust under each has gone amber."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "the-blades",
+      "ground": [
+        "open",
+        "loose-footing"
+      ],
+      "note": "The blades are broken ground: fins of white rock waist-high with a skin of loose shards that ring like crockery, nothing to stand behind but the next pillar, and the lanes the tortoises have worn the only smooth footing. The glare off the coral is white at noon, with no shadow longer than a hand."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "the-neck",
+      "ground": [
+        "narrow",
+        "loose-footing"
+      ],
+      "note": "The Road is a groove a shell wide and a hand deep, worn smooth as a stair, and off it the blades are broken ground on both sides. Past the Graze the Flat is a soft white powder over soft white rock that takes a heel and shows every track."
+    },
+    {
+      "card": "creature-kinds",
+      "floor": 85,
+      "of": [
+        {
+          "creature": "coconut-crab",
+          "kinds": [
+            "turtle"
+          ]
+        },
+        {
+          "creature": "reef-tropicbird",
+          "kinds": [
+            "bird"
+          ]
+        },
+        {
+          "creature": "blade-snail",
+          "kinds": [
+            "turtle"
+          ]
+        },
+        {
+          "creature": "turf-beetle",
+          "kinds": [
+            "insect"
+          ]
+        },
+        {
+          "creature": "pit-midge",
+          "kinds": [
+            "insect"
+          ]
+        },
+        {
+          "creature": "the-old-grazer",
+          "kinds": [
+            "turtle"
+          ]
+        },
+        {
+          "creature": "the-elder-crab",
+          "kinds": [
+            "turtle"
+          ]
+        }
+      ]
+    },
+    {
+      "card": "remedy",
+      "id": "lime-water-row-bandage",
+      "name": "Lime-Water Row Bandage",
+      "floor": 85,
+      "rarity": "common",
+      "kind": "bandage",
+      "describe": "A strip of plain Row cloth wetted with lime-water and bound over a blade cut, which stings and stops the rot. It stops a bleeding, and does nothing for venom or for a break.",
+      "heals": null,
+      "over_ticks": null,
+      "treats": "bleeding",
+      "gives": null,
+      "lasts_ticks": null,
+      "price": 154000,
+      "sold_by": [
+        "limeburn-apothecary"
+      ],
+      "making": {
+        "craft": "mixing",
+        "station": "kitchen",
+        "difficulty": 400,
+        "minutes": 45,
+        "makes_qty": 2,
+        "ingredients": [
+          {
+            "id": null,
+            "group": "greens",
+            "qty": 1
+          }
+        ],
+        "fuel": [
+          {
+            "stock": "fibre",
+            "amount": 6
+          },
+          {
+            "stock": "hide",
+            "amount": 2
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "remedy",
+      "id": "warm-plum-cup",
+      "name": "Warm Plum Cup",
+      "floor": 85,
+      "rarity": "common",
+      "kind": "slow-draught",
+      "describe": "Lee plums stewed with turf-nut flour and a little salt, drunk warm out of a shell cup, that mends a little at a time.",
+      "heals": 6130,
+      "over_ticks": 2400,
+      "treats": null,
+      "gives": null,
+      "lasts_ticks": null,
+      "price": 171000,
+      "sold_by": [
+        "limeburn-apothecary"
+      ],
+      "making": {
+        "craft": "mixing",
+        "station": "kitchen",
+        "difficulty": 440,
+        "minutes": 80,
+        "makes_qty": 2,
+        "ingredients": [
+          {
+            "id": null,
+            "group": "fruit",
+            "qty": 1
+          },
+          {
+            "id": null,
+            "group": "grain",
+            "qty": 1
+          }
+        ],
+        "fuel": [
+          {
+            "stock": "bone",
+            "amount": 2
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "remedy",
+      "id": "kindler-resin-steep",
+      "name": "Kindler Resin Steep",
+      "floor": 85,
+      "rarity": "common",
+      "kind": "antidote",
+      "describe": "Resin scraped from the prickles of a kindler cone and stirred into hot water until it clouds amber, drunk against a poison. It treats a poisoning and holds off the next for a while.",
+      "heals": null,
+      "over_ticks": null,
+      "treats": "poisoned",
+      "gives": null,
+      "lasts_ticks": 600,
+      "price": 225000,
+      "sold_by": [
+        "limeburn-apothecary"
+      ],
+      "making": {
+        "craft": "mixing",
+        "station": "still",
+        "difficulty": 460,
+        "minutes": 60,
+        "makes_qty": 2,
+        "ingredients": [
+          {
+            "id": null,
+            "group": "spice",
+            "qty": 1
+          },
+          {
+            "id": null,
+            "group": "greens",
+            "qty": 1
+          }
+        ],
+        "fuel": [
+          {
+            "stock": "bone",
+            "amount": 1
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "remedy",
+      "id": "glare-cup",
+      "name": "Glare Cup",
+      "floor": 85,
+      "rarity": "common",
+      "kind": "tonic",
+      "describe": "Sweet pit water cooled in a shell and sharpened with lee plum, drunk against the headache of a noon on the coral. It clears the head of a dazing and braces a fighter for a while after.",
+      "heals": null,
+      "over_ticks": null,
+      "treats": "dazed",
+      "gives": "braced",
+      "lasts_ticks": 700,
+      "price": 190000,
+      "sold_by": [
+        "limeburn-apothecary"
+      ],
+      "making": {
+        "craft": "mixing",
+        "station": "kitchen",
+        "difficulty": 500,
+        "minutes": 70,
+        "makes_qty": 2,
+        "ingredients": [
+          {
+            "id": null,
+            "group": "fruit",
+            "qty": 1
+          },
+          {
+            "id": null,
+            "group": "greens",
+            "qty": 1
+          }
+        ],
+        "fuel": [
+          {
+            "stock": "bone",
+            "amount": 1
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "field-tool",
+      "id": "kindler-smoke-pot",
+      "name": "Kindler Smoke Pot",
+      "floor": 85,
+      "rarity": "common",
+      "kind": "smoke-pot",
+      "describe": "Crushed kindler cones packed round a live coal in a small clay pot, with the amber of their resin for smoke. Thrown, the pot breaks and the cones smoulder into a thick smoke that blinds whatever stands in it.",
+      "puts": "smoke-blind",
+      "lasts_ticks": 450,
+      "price": 148000,
+      "sold_by": [
+        "limeburn-apothecary"
+      ],
+      "making": {
+        "craft": "mixing",
+        "station": "kitchen",
+        "difficulty": 400,
+        "minutes": 40,
+        "makes_qty": 2,
+        "ingredients": [],
+        "fuel": [
+          {
+            "stock": "fibre",
+            "amount": 5
+          }
+        ],
+        "parts": [
+          {
+            "id": "pot",
+            "qty": 1
+          }
+        ]
+      }
+    },
+    {
+      "card": "field-tool",
+      "id": "palm-fibre-cast-net",
+      "name": "Palm-Fibre Cast Net",
+      "floor": 85,
+      "rarity": "common",
+      "kind": "net",
+      "describe": "Fan-palm fibre knotted into a net with a hand-wide mesh, its rim weighted with chips of coral. It is cast over a fighter so that the fibre wraps the limbs and holds him for a few moments.",
+      "puts": "netted",
+      "lasts_ticks": 220,
+      "price": 163000,
+      "sold_by": [
+        "limeburn-apothecary"
+      ],
+      "making": {
+        "craft": "tailoring",
+        "station": "loom",
+        "difficulty": 420,
+        "minutes": 60,
+        "makes_qty": 1,
+        "ingredients": [],
+        "fuel": [
+          {
+            "stock": "fibre",
+            "amount": 10
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "dwelling",
+      "id": "limeburn-spent-kiln-ledge",
+      "name": "Spent Kiln Ledge",
+      "floor": 85,
+      "zone": "limeburn",
+      "rung": "let-room",
+      "rent_weekly": 410900,
+      "price": null,
+      "beds": 2,
+      "comfort": 2,
+      "features": [],
+      "furnish_slots": 3,
+      "describe": "A bed ledge round the inner wall of the Spent Kiln, a burnt-out kiln that still holds the heat of its last firing, with a sack hung across the door when it is full and no draught from the Draw coming in.",
+      "drawback": "The keeper hangs the sack across the door at dusk and the ledge is warmest in the week after a firing and cools after it, and the lodger sleeps in a stone loaf that smells of burnt lime."
+    },
+    {
+      "card": "dwelling",
+      "id": "limeburn-slaking-bed-back-room",
+      "name": "Slaking Bed Back Room",
+      "floor": 85,
+      "zone": "limeburn",
+      "rung": "let-room",
+      "rent_weekly": 445100,
+      "price": null,
+      "beds": 2,
+      "comfort": 2,
+      "features": [],
+      "furnish_slots": 3,
+      "describe": "A small room built on the back of the Slaking Yard, with a bed shelf along the wall that the warmth of the beds comes through, and a hatch to the yard for the lodger's own pot on its cord.",
+      "drawback": "The beds boil for a day after each drawing and the wall is too warm to lean on, and the grit of the yard comes in at the hatch."
+    },
+    {
+      "card": "dwelling",
+      "id": "limeburn-cut-pit-side-room",
+      "name": "Cut Pit Side Room",
+      "floor": 85,
+      "zone": "limeburn",
+      "rung": "let-room",
+      "rent_weekly": 515100,
+      "price": null,
+      "beds": 3,
+      "comfort": 3,
+      "features": [
+        "view"
+      ],
+      "furnish_slots": 4,
+      "describe": "A room at the end of the first row with one window on the nearest of the Cut Pits, shelved and deep as a house, and a rope with a household's mark on it hung at the lip below.",
+      "drawback": "The window is over a pit, and the lodger hears the ticking of claws on coral from below at dusk, when whatever is in it comes up to the lip."
+    },
+    {
+      "card": "dwelling",
+      "id": "limeburn-bowl-bench-store-room",
+      "name": "Bowl Bench Store Room",
+      "floor": 85,
+      "zone": "limeburn",
+      "rung": "let-room",
+      "rent_weekly": 599400,
+      "price": null,
+      "beds": 3,
+      "comfort": 3,
+      "features": [
+        "bench"
+      ],
+      "furnish_slots": 4,
+      "describe": "A low room behind the Bowl Bench in the lee of the third kiln, with a bench along the wall littered with shell scoops half cut, and the sound of the polishing coming through the boards.",
+      "drawback": "The households cut and polish shell at the bench from first light, and the room smells of fresh-cut shell and sounds of rasp and grit."
+    },
+    {
+      "card": "dwelling",
+      "id": "limeburn-shell-roofed-row-house",
+      "name": "Shell-Roofed Row House",
+      "floor": 85,
+      "zone": "limeburn",
+      "rung": "lease",
+      "rent_weekly": 2532700,
+      "price": null,
+      "beds": 6,
+      "comfort": 3,
+      "features": [
+        "kitchen",
+        "cellar",
+        "bench"
+      ],
+      "furnish_slots": 6,
+      "describe": "A drum of limewashed cut block in the second row, roofed with one tortoise dome set mouth-down, with a kitchen under a clay hood, a cellar cut into the soft rock and a bench on the Flat side.",
+      "drawback": "The roof-shell was a dead tortoise's before the walls were laid, and rings under rain; the cellar floor is damp in the week the lens rises."
+    },
+    {
+      "card": "dwelling",
+      "id": "limeburn-slaking-yard-house",
+      "name": "Slaking Yard House",
+      "floor": 85,
+      "zone": "limeburn",
+      "rung": "lease",
+      "rent_weekly": 2827900,
+      "price": null,
+      "beds": 5,
+      "comfort": 3,
+      "features": [
+        "kitchen",
+        "larder",
+        "curing-rack",
+        "shopfront"
+      ],
+      "furnish_slots": 6,
+      "describe": "A house on the yard side of the kilns with a shopfront on the lane, a kitchen with a pot rail over a warm wall, a larder in the rock and a curing rack on the roof for the hides and shells that come in.",
+      "drawback": "The yard's smoke of burnt lime drifts through the shopfront on the days of a drawing, and the counter is white with it."
+    }
+  ]
+}
