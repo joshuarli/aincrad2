@@ -490,6 +490,18 @@ executable and release. Revisit only with a separately authorized migration.
 
 ## Campaign log
 
+Integrated behavior checks (a lane pass remains distinct from parent verification):
+
+| Behavior | Focused check | Latest evidence |
+| --- | --- | --- |
+| Pre-format observations and normalized outcomes retain Rust wire values | `pre_bump_seeded_wire_corpus_roundtrips_through_rust_types` | Parent pass, one protocol test |
+| Helpers use Rust observations and retain hidden-world noninterference | `rust_full_and_paired_observations_keep_helper_decisions_inside_the_visible_view` | Parent pass in 37-test SDK batch |
+| HTTP duplicates reach serde before JSON normalization | `two_profiles_restart_without_duplicate_effects` | Regression integrated; updated real PG run pending |
+| Applied input and later completion retain one causal order through checkpoint restore | `completion_replays_after_crash_with_partial_act_refusal` | Engine lane pass; durable PG completion/recovery still pending |
+| Group completion keeps its episode and participant correlation | `applied_is_not_completed_and_group_episode_completion_stays_correlated` | Engine lane pass |
+| Interruptions and death use simulation transitions without tracing | `interrupted_activity_emits_a_causal_transition_without_tuning_capture`, `death_ends_the_current_activity_with_distinct_evidence` | Engine lane pass |
+| Historical lifecycle cursors fail explicitly after retention | `lifecycle_history_is_actor_scoped_bounded_and_reports_unavailable_cursors` | Engine lane pass |
+
 Append one line per phase with passed commands, failed/parked gates, and remaining deliverables.
 2026-10-18: execution launched on `campaign/sdk-server` from `d692a51b`; baseline and protocol lanes
 use `.work/wt/sdk-server-baseline` and `.work/wt/sdk-server-protocol`, respectively. Integration tree
@@ -550,6 +562,13 @@ verification passed 37 tests with 196 assertions and TypeScript checking at `31b
 Lifecycle formats, fresh admission, exhaustive wire variants, full setup regeneration,
 real Harbor oracle/negative trials and final resource gates remain open. No provider
 calls have been made.
+2026-10-18: lifecycle implementation integrated at `9bb6697d`: protocol 44, session 3,
+save 78, typed actor-visible transitions, receipt normalized order and durable outbox
+publication. The bridge version now follows the game protocol so incompatible
+gateway/writer pairs cannot relabel observations. Parent review removed a tracing
+side effect and added typed-first duplicate-field validation at both ingress paths.
+SDK completion integration, late admission and the final integrated PG matrix remain
+open. All old initialized realm data and matching artifacts are preserved.
 
 ## For the owner afterwards
 
