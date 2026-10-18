@@ -1,0 +1,210 @@
+pack "world"
+
+floor-life "32" {
+    weather "fog" 360
+    weather "rain" 240
+    weather "overcast" 220
+    weather "clear" 100
+    weather "wind" 80
+    weather-note "The weather is the tide of the cloud. It lies on the slope from the middle down, sinks toward noon and climbs again through the afternoon, and at the gorge it never lifts; every moss on the floor drips, so that rain is only a thicker kind of cloud, and the one hour of the day with a shadow in it is the noon hour on the Snow Ridge, when the cloud drops a hundred paces below the crest."
+    scarce "wood"
+    tempering-key "Old Mossback's Cut Pelt"
+    tempering-key "Ulmeth's Forewing Plate"
+    tempering-key "Pack Walker's Turned Hump"
+}
+
+location "Skyless" {
+    kind "town"
+    safe #true
+    level-min 36
+    level-max 36
+    inn-price 5025
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+    tavern-session 720 780
+    tavern-session 1140 1260
+    tavern-session 1260 1380
+}
+
+location "Nextbridge" {
+    kind "village"
+    safe #true
+    level-min 36
+    level-max 36
+    inn-price 5025
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+    tavern-session 1020 1140
+    tavern-session 1200 1320
+}
+
+edge "floor-32-stair" {
+    from "Spill Hall"
+    to "Skyless"
+    minutes 10
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-32-hand-line" {
+    from "Skyless"
+    to "Nextbridge"
+    minutes 110
+    hidden #false
+    encounter-rate 0
+}
+
+town "Skyless" {
+    tavern "The Answer"
+    describe "The room is built round one hollow redpeel log laid on trestles for a bar, and a guest asks for a pour by knocking once on the wood; the keeper answers with two from the far end, and a pour not answered by the third knock is not coming. The roast is steeped in a clay pot at the end of the log, and every stool has a veil hung on a peg beside it."
+    house-dish "Quail in Leaf"
+    house-drink "Steeped Roast"
+    kitchen-fee 8
+    market-day 4
+    grocer-lacks "Cream"
+    grocer-lacks "Butter"
+    grocer-lacks "Eggs"
+}
+
+town "Nextbridge" {
+    tavern "The Peg Board"
+    describe "A board by the door of the middle hut holds a row of pegs, each with a knock-cane hung on it in the order its porter came, and under the board a hearth burns beneath a roof of laid fern lids; the wine is drawn from a barrel on a stand and the first peg's cane is the next across."
+    house-dish "Boiled Tuber with Squash"
+    house-drink "Cherry Wine"
+    kitchen-fee 7
+    market-day 6
+    grocer-lacks "Cream"
+    grocer-lacks "Butter"
+    grocer-lacks "Eggs"
+}
+
+vendor "skyless-tavern" {
+    location "Skyless"
+    smith #false
+    stock "Small Beer" price=10
+    stock "Table Wine" price=97
+    stock "Steeped Roast" price=705
+    stock "Cherry Wine" price=1270
+}
+
+vendor "skyless-grocer" {
+    location "Skyless"
+    smith #false
+    stock "Flour" price=29
+    stock "Salt" price=38
+    stock "Leaven" price=11
+    stock "Vinegar" price=15
+    stock "Shade Bean" price=140
+    stock "Hearth Cavy" price=1210
+    stock "Shade Bean Seed" price=4
+    stock "Cloud Tuber Sets" price=5
+    stock "Terrace Squash Seed" price=4
+    stock "Cloud Bramble Cuttings" price=6
+    stock "Hoops and Hinges" price=180
+    stock "Straight Seams" price=180
+    stock "The Joiner's Rule" price=220
+    stock "The Common Pot" price=150
+    stock "Small Beer and Better" price=200
+    stock "On Keeping House" price=60
+}
+
+vendor "skyless-smith" {
+    location "Skyless"
+    smith #true
+}
+
+vendor "skyless-armorer" {
+    location "Skyless"
+    smith #false
+}
+
+vendor "skyless-general" {
+    location "Skyless"
+    smith #false
+    stock "Pod Pulp Draught" price=15075
+    stock "Wire Snare" price=30
+    stock "Hunting Bow" price=140
+    stock "Felt Grub Bait" price=460
+    stock "The Hafter's Rule" price=14080
+    stock "Hooks and Wedges" price=20100
+    stock "Bark Cloth and Felt" price=14080
+    stock "The Answer's Board" price=12060
+    stock "Roast and Cherry" price=14070
+    stock "The Gorge and the Tarn" price=8050
+}
+
+vendor "skyless-apothecary" {
+    location "Skyless"
+    smith #false
+}
+
+vendor "nextbridge-tavern" {
+    location "Nextbridge"
+    smith #false
+    stock "Small Beer" price=11
+    stock "Table Wine" price=101
+    stock "Cherry Wine" price=1270
+}
+
+vendor "nextbridge-grocer" {
+    location "Nextbridge"
+    smith #false
+    stock "Flour" price=31
+    stock "Salt" price=40
+    stock "Leaven" price=11
+    stock "Vinegar" price=15
+    stock "Shade Bean Seed" price=4
+    stock "Cloud Tuber Sets" price=5
+    stock "Terrace Squash Seed" price=4
+    stock "Cloud Bramble Cuttings" price=6
+    stock "Hoops and Hinges" price=180
+    stock "Straight Seams" price=180
+    stock "The Joiner's Rule" price=220
+    stock "The Common Pot" price=150
+    stock "Small Beer and Better" price=200
+    stock "On Keeping House" price=60
+}
+
+vista "The Cloud Floor" {
+    location "The Noon Racks"
+    describe "At the hour of the noon sun, with the cloud sunk a hundred paces below the crest, the top of it lies out below the last post like a floor of its own, white and very bright, going away to the rim; a hundred metres overhead is the black underside of the next floor with the gully streams coming down past its edge in long threads that the wind takes to smoke, and now and then a frond turns over and over in the air and drops into the white."
+    best-at "noon"
+}
+
+vista "The Answer from the Cloud" {
+    location "The Bridge"
+    describe "At dusk, when the last load of the day waits at the near post, a porter strikes it once and the cloud gives back the answer from the far post, one knock to say wait and two to say come, with no post and no rope and no far bank to be seen; the gorge below is a sound, and the knock is the only thing in the whole grey wall that has a place."
+    best-at "dusk"
+}
+
+errand "knots-for-the-count-cord" {
+    title "Knots for the Count Cord"
+    giver "Skyless"
+    summary "A household hangs a knot on a cord by its door for each child the porter has taken up to the ridge, and bark cord does not keep in the wet: the knots go dark and soft inside a year and the count is lost. The street pays the porter a cup of beans from every door, and what he buys with it is spider silk, to lay the cords again, and the thread of the dew spider to whip the ends."
+    needs "Cushion Spider Silk" 8
+    needs "Dew Spider Thread" 4
+    reward-key "Ridge Count Knot"
+    reward-col 8050
+}
+
+errand "canes-for-the-pegs" {
+    title "Canes for the Pegs"
+    giver "Nextbridge"
+    summary "The board by the door of the middle hut has a peg for every porter waiting to cross, and the pegs wear through in a season, since a cane hung and taken down at every crossing is a knock on a peg. The keeper of the board pays for the knuckle bones of the Pack Walker, which are hard as horn and take a peg-point, and for the fangs of the roosting bats, which he grinds down for the small ones."
+    needs "Walker Knuckle" 3
+    needs "Roost Bat Fang" 2
+    reward-book "The Hollow Cane Rod"
+    reward-col 9600
+}
+
+errand "hides-for-the-tanning-pit" {
+    title "Hides for the Tanning Pit"
+    giver "Skyless"
+    summary "Leather on the floor is the hide of the cats and the brocket, and the pit behind the Roast House is the only place that tans it in redpeel bark. The tanner pays for the pelts of the Mossback Cat, which come off in one piece with the moss still in them, and for those of the Ridge Cat, which are the only white hide on the floor, and he pays in the resin the bark gives up in the pit."
+    needs "Mossback Pelt" 4
+    needs "Ridge Cat Pelt" 2
+    reward-ingredient "Redpeel Resin"
+    reward-col 8700
+}

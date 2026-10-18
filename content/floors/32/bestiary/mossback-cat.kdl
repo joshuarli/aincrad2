@@ -1,0 +1,94 @@
+// Imported from content cards.
+// Mossback Cat. A grey-green cat with moss growing in its fur that lies along a limb over the path, where the limbs touch for half a day's walk. It follows a file along them and drops once on the last of it.
+
+world {
+    monster "Mossback Cat" {
+        level 37
+        col-min 54200
+        col-max 55300
+        drop "Mossback Pelt" chance=600 quantity=1
+        drop "Mossback Claw" chance=230 quantity=1
+    }
+}
+
+battle {
+    cue "mossback-cat-hush-in-the-trill"
+    cue "mossback-cat-moss-falling-from-the-limb"
+    cue "mossback-cat-grey-green-shape-letting-go"
+
+    // The cat lets go of the limb and lands on the last fighter of the file with every claw sunk in at the shoulders.
+    ability "mossback-cat-limb-drop" tags="melee heavy edged natural" {
+        intent "damage" "control" "single"
+        phases startup=28 resolve=3 recovery=40
+        cost stamina=16
+        selector "enemy"
+        effect "damage" scale=2800 accuracy=5 channel="slash" {
+            on-hit {
+                effect "apply-status" "pinned" ticks=48
+                effect "apply-status" "bleeding" ticks=48
+            }
+        }
+        telegraph at=0 cue="mossback-cat-hush-in-the-trill" specificity=1
+        telegraph at=16 cue="mossback-cat-moss-falling-from-the-limb" specificity=2
+        telegraph at=24 cue="mossback-cat-grey-green-shape-letting-go" specificity=3
+        interrupt by="stagger"
+        cooldown 340
+    }
+
+    // With its claws already in, the cat rakes once down the back and leaps for the limb it came from.
+    ability "mossback-cat-back-rake" tags="melee skill edged natural" {
+        intent "damage" "single"
+        phases startup=10 resolve=2 recovery=22
+        cost stamina=8
+        selector "enemy"
+        effect "damage" scale=1500 accuracy=3 channel="slash" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=24
+            }
+        }
+        telegraph at=0 cue="mossback-cat-hush-in-the-trill" specificity=1
+        interrupt by="stagger"
+        cooldown 70
+    }
+
+    equipment "mossback-cat-claws" slot="jaws" natural=#true {
+        weapon family="cat-claws" power=5 channel="slash" penetration=100 hands=0
+        modifier stat="accuracy" kind="flat" amount=-47
+        grants "mossback-cat-limb-drop"
+        grants "mossback-cat-back-rake"
+    }
+
+    equipment "mossback-cat-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 2
+            protection "pierce" 1
+            protection "blunt" 2
+        }
+    }
+
+    // The Cup Frogs hush in the limbs overhead as the cat passes beneath, a gap in the trill the length of a house that keeps pace with the file. The drop comes on the last man; close the file and keep one man's face to the limbs.
+    species "mossback-cat" body="quadruped" doctrine="lurk" bulk=700 tags="beast quadruped ambusher" mirrors-monster="Mossback Cat" {
+        attribute "might" 13
+        attribute "agility" 16
+        attribute "endurance" 12
+        attribute "perception" 15
+        attribute "experience" 20
+        attribute "will" 10
+        gauges "blood" "stamina" "shock" "poise"
+        natural "mossback-cat-claws"
+        natural "mossback-cat-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "mossback-cat-hush-in-the-trill" "the frogs hushing in the limbs overhead"
+    term "cue" "mossback-cat-moss-falling-from-the-limb" "a pinch of moss falling from the limb"
+    term "cue" "mossback-cat-grey-green-shape-letting-go" "a grey-green shape letting go of the limb"
+    term "ability" "mossback-cat-limb-drop" "file-end drop"
+    term "ability" "mossback-cat-back-rake" "back rake"
+    term "equipment" "mossback-cat-claws" "claws"
+    term "species" "mossback-cat" "mossback cat" plural="mossback cats"
+}

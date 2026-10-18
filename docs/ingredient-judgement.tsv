@@ -1027,3 +1027,25 @@ The Shift Fish	fish	31	safe-raw				Safe raw; no species-specific raw hazard beyo
 The Stake Pike	fish	31	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
 Pool Blackfish	fish	31	dangerous-unless-prepared	food-poisoned		cook-through	Blackfish live in mud and standing water and carry gut germs and parasites in the flesh, and must be cooked through.
 Pool Pike	fish	31	dangerous-unless-prepared	violent-sickness	400	cook-through	Pike roe sickens violently raw, and the fish is cooked through, roe and all, before it is eaten.
+Shade Bean	grain	32	dangerous-unless-prepared	food-poisoned		cook-through	Raw shade bean carries a bitter lectin that sickens the gut, and only a hard roasting drives it out.
+Bean Cherry	fruit	32	safe-raw				Safe raw; analogue: coffee cherry
+Pod Pulp	sweet	32	safe-raw				Safe raw; analogue: ice-cream bean pulp
+Cloud Tuber	grain	32	dangerous-unless-prepared	food-poisoned		boil	The acrid skin and flesh of the raw cloud tuber sicken the stomach, and it is boiled and the water poured off.
+Moss Tuber	grain	32	poisonous-raw	violent-sickness		none	Moss tuber is the cloud tuber's double, and its flesh sickens violently, raw or cooked.
+Cloud Bramble	fruit	32	safe-raw				Safe raw; analogue: blackberry
+Slope Nightberry	fruit	32	poisonous-raw	poisoning		none	Slope nightberry is the bramble's black double, and its berry poisons, raw or cooked.
+Terrace Squash	fruit	32	safe-raw				Safe raw; analogue: summer squash
+Cup Heart	greens	32	safe-raw				Safe raw; analogue: bromeliad heart
+Cloud Cane Shoot	greens	32	dangerous-unless-prepared	food-poisoned		boil	Raw cloud cane shoots hold a bitter glycoside that sickens the stomach until they are boiled with the first water thrown out.
+Hearth Cavy	red-meat	32	dangerous-unless-prepared	food-poisoned	350	cook-through	Raw cavy meat carries the germs of the gut and is not eaten unless it is cooked through.
+Redpeel Resin	spice	32	safe-raw				Safe raw; analogue: tree resin
+Felt Grub Bait	bait	32	safe-raw				Safe raw; analogue: grub bait
+Cup Gnat Bait	bait	32	dangerous-unless-prepared	food-poisoned		cook-through	Raw gnat larvae carry gut germs from the water of the cups and are not eaten uncooked.
+Moth Gut Bait	bait	32	dangerous-unless-prepared	food-poisoned		cook-through	Raw moth gut carries germs and the dust of the scale, and is not eaten uncooked.
+Rill Minnow	fish	32	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Rill Loach	fish	32	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Ridge Pupfish	fish	32	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Wall Catfish	fish	32	dangerous-unless-prepared	food-poisoned		dress	The skin of a wall catfish carries a slime that sickens, and it is stripped with the gut when the fish is dressed, before the fish is cooked.
+Gorge Trout	fish	32	dangerous-unless-prepared	food-poisoned	350	cook-through	Raw gorge trout carries the larvae of a gill fluke that only cooking through kills.
+The Post Catfish	fish	32	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+The Snow Pupfish	fish	32	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)

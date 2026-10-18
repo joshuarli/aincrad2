@@ -1,0 +1,392 @@
+world {
+
+    item "Shade Bean" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 140
+        sell-price 35
+    }
+
+    ingredient "Shade Bean" {
+        group "grain"
+        from how="shop" id="skyless-grocer"
+        raw-risk "food-poisoned"
+    }
+
+    item "Hearth Cavy" {
+        rarity "uncommon"
+        kind "ingredient"
+        buy-price 1210
+        sell-price 302
+    }
+
+    ingredient "Hearth Cavy" {
+        group "red-meat"
+        from how="shop" id="skyless-grocer"
+        raw-risk "food-poisoned" chance=350
+    }
+
+    item "Redpeel Resin" {
+        rarity "uncommon"
+        kind "ingredient"
+        buy-price 420
+        sell-price 105
+    }
+
+    ingredient "Redpeel Resin" {
+        group "spice"
+        from how="quest" id="hides-for-the-tanning-pit"
+    }
+
+    item "Felt Grub Bait" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 460
+        sell-price 115
+    }
+
+    ingredient "Felt Grub Bait" {
+        group "bait"
+        from how="shop" id="skyless-general"
+    }
+
+    item "Cup Gnat Bait" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 460
+        sell-price 115
+    }
+
+    ingredient "Cup Gnat Bait" {
+        group "bait"
+        from how="forage" id="The Rills"
+        raw-risk "food-poisoned"
+    }
+
+    item "Moth Gut Bait" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 460
+        sell-price 115
+    }
+
+    ingredient "Moth Gut Bait" {
+        group "bait"
+        from how="drop" id="Veil Moth"
+        raw-risk "food-poisoned"
+    }
+
+    recipe "quail-in-leaf" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Quail in Leaf" qty=1
+        difficulty 468
+        minutes 70
+        ingredient "Game Bird" 2
+        ingredient "Cup Heart" 1
+        ingredient "Salt" 1
+        servings 3
+        in-book "The Answer's Board"
+    }
+
+    recipe "boiled-tuber-with-squash" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Boiled Tuber with Squash" qty=1
+        difficulty 462
+        minutes 70
+        ingredient "Cloud Tuber" 2
+        ingredient "Terrace Squash" 1
+        ingredient "Salt" 1
+        step "boil"
+        servings 4
+        in-book "The Answer's Board"
+    }
+
+    item "Cane Shoot Broth" {
+        rarity "common"
+        kind "food"
+        buy-price 5850
+        sell-price 1462
+    }
+    dish "Cane Shoot Broth" {
+        savour "greens"
+        price 5850
+    }
+
+    recipe "cane-shoot-broth" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Cane Shoot Broth" qty=1
+        difficulty 464
+        minutes 60
+        ingredient "Cloud Cane Shoot" 2
+        ingredient "Salt" 1
+        ingredient "Cup Heart" 1
+        step "boil"
+        servings 4
+        in-book "The Answer's Board"
+    }
+
+    item "Pod Pulp Sweets" {
+        rarity "common"
+        kind "food"
+        buy-price 5950
+        sell-price 1487
+    }
+    dish "Pod Pulp Sweets" {
+        savour "sweet"
+        price 5950
+        keeps #true
+    }
+
+    recipe "pod-pulp-sweets" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Pod Pulp Sweets" qty=1
+        difficulty 466
+        minutes 60
+        ingredient "Pod Pulp" 3
+        ingredient "Bean Cherry" 1
+        servings 3
+        in-book "The Answer's Board"
+    }
+
+    item "Bramble Jam" {
+        rarity "common"
+        kind "food"
+        buy-price 5870
+        sell-price 1467
+    }
+    dish "Bramble Jam" {
+        savour "sweet"
+        price 5870
+        keeps #true
+    }
+
+    recipe "bramble-jam" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Bramble Jam" qty=1
+        difficulty 462
+        minutes 70
+        ingredient "Cloud Bramble" 3
+        ingredient "Pod Pulp" 1
+        servings 4
+        in-book "The Answer's Board"
+    }
+
+    item "Trout Baked in Bark" {
+        rarity "common"
+        kind "food"
+        buy-price 6100
+        sell-price 1525
+    }
+    dish "Trout Baked in Bark" {
+        savour "fish"
+        price 6100
+    }
+
+    recipe "trout-baked-in-bark" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Trout Baked in Bark" qty=1
+        difficulty 468
+        minutes 70
+        ingredient "Gorge Trout" 2
+        ingredient "Cup Heart" 1
+        ingredient "Salt" 1
+        servings 3
+        in-book "The Answer's Board"
+    }
+
+    item "Loach and Tuber" {
+        rarity "common"
+        kind "food"
+        buy-price 5800
+        sell-price 1450
+    }
+    dish "Loach and Tuber" {
+        savour "fish"
+        price 5800
+    }
+
+    recipe "loach-and-tuber" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Loach and Tuber" qty=1
+        difficulty 462
+        minutes 40
+        ingredient "Rill Loach" 2
+        ingredient "Cloud Tuber" 1
+        ingredient "Salt" 1
+        step "boil"
+        servings 3
+        in-book "The Answer's Board"
+    }
+
+    item "Wall Catfish Stew" {
+        rarity "common"
+        kind "food"
+        buy-price 6050
+        sell-price 1512
+    }
+    dish "Wall Catfish Stew" {
+        savour "fish"
+        price 6050
+    }
+
+    recipe "wall-catfish-stew" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Wall Catfish Stew" qty=1
+        difficulty 468
+        minutes 70
+        ingredient "Wall Catfish" 2
+        ingredient "Terrace Squash" 1
+        ingredient "Salt" 1
+        step "dress"
+        servings 3
+        in-book "The Answer's Board"
+    }
+
+    item "Hearth Cavy on a Spit" {
+        rarity "uncommon"
+        kind "food"
+        buy-price 21100
+        sell-price 5275
+    }
+    dish "Hearth Cavy on a Spit" {
+        savour "red-meat"
+        price 21100
+    }
+
+    recipe "hearth-cavy-on-a-spit" {
+        craft "cooking"
+        station "campfire"
+        tier "uncommon"
+        makes "Hearth Cavy on a Spit" qty=1
+        difficulty 650
+        minutes 80
+        ingredient "Hearth Cavy" 2
+        ingredient "Pod Pulp" 1
+        ingredient "Salt" 1
+        servings 3
+        in-book "The Answer's Board"
+    }
+
+    item "Brocket with Bramble" {
+        rarity "uncommon"
+        kind "food"
+        buy-price 19820
+        sell-price 4955
+    }
+    dish "Brocket with Bramble" {
+        savour "red-meat"
+        price 19820
+    }
+
+    recipe "brocket-with-bramble" {
+        craft "cooking"
+        station "kitchen"
+        tier "uncommon"
+        makes "Brocket with Bramble" qty=1
+        difficulty 655
+        minutes 100
+        ingredient "Venison" 2
+        ingredient "Cloud Bramble" 1
+        ingredient "Salt" 1
+        servings 4
+        in-book "The Answer's Board"
+    }
+
+    item "Ridge Pupfish Pot" {
+        rarity "rare"
+        kind "food"
+        buy-price 33570
+        sell-price 8392
+    }
+    dish "Ridge Pupfish Pot" {
+        savour "fish"
+        price 33570
+    }
+
+    recipe "ridge-pupfish-pot" {
+        craft "cooking"
+        station "kitchen"
+        tier "rare"
+        makes "Ridge Pupfish Pot" qty=1
+        difficulty 838
+        minutes 90
+        ingredient "Ridge Pupfish" 2
+        ingredient "Rill Minnow" 1
+        ingredient "Cup Heart" 1
+        ingredient "Salt" 1
+        servings 4
+        in-book "The Answer's Board"
+    }
+
+    item "The Red Morning Table" {
+        rarity "epic"
+        kind "food"
+        buy-price 33570
+        sell-price 8392
+    }
+    dish "The Red Morning Table" {
+        savour "red-meat"
+        price 33570
+    }
+
+    recipe "the-red-morning-table" {
+        craft "cooking"
+        station "kitchen"
+        tier "epic"
+        makes "The Red Morning Table" qty=1
+        difficulty 950
+        minutes 100
+        ingredient "The Post Catfish" 1
+        ingredient "The Snow Pupfish" 1
+        ingredient "Hearth Cavy" 3
+        ingredient "Cloud Tuber" 2
+        ingredient "Terrace Squash" 2
+        ingredient "Pod Pulp" 2
+        step "boil"
+        servings 12
+        in-book "The Answer's Board"
+    }
+
+    recipe "steeped-roast" {
+        craft "mixing"
+        station "kitchen"
+        tier "common"
+        makes "Steeped Roast" qty=1
+        difficulty 452
+        minutes 25
+        ingredient "Shade Bean" 3
+        in-book "Roast and Cherry"
+    }
+
+    recipe "cherry-wine" {
+        craft "mixing"
+        station "cellar"
+        tier "uncommon"
+        makes "Cherry Wine" qty=1
+        difficulty 640
+        minutes 60
+        ingredient "Bean Cherry" 6
+        ingredient "Pod Pulp" 1
+        batch-days 10
+        ages #true
+        needs-cask #true
+        in-book "Roast and Cherry"
+    }
+
+}

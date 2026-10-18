@@ -1,0 +1,83 @@
+pack "world"
+
+dwelling "The Hook-Rail Loft" {
+    location "Skyless"
+    rung "let-room"
+    rent-weekly 39100
+    beds 2
+    comfort 2
+    feature "bench"
+    furnish-slots 3
+    describe "A loft over the front of a cane-frame house, reached by the hook-rail it hangs from, with a bench under the eave where the pack is unslung and a hood of bark cloth over the one lamp; the walls are waxed and the moss on the roof sheets leans in at the edge."
+    drawback "The house below takes its packs off the rail at first knock, and each hook rings against the post."
+}
+
+dwelling "The Veil Room" {
+    location "Skyless"
+    rung "let-room"
+    rent-weekly 52800
+    beds 2
+    comfort 3
+    feature "loom"
+    furnish-slots 4
+    describe "A back room of a bark-cloth worker's platform with an upright frame for the plaiting against one wall and the finished veils hung in rows from the beams, so that the lodger sleeps in a grove of pale slit cloth."
+    drawback "The plaiting begins with the first knock, and the frame knocks back against the wall."
+}
+
+dwelling "The Cane Frame House" {
+    location "Skyless"
+    rung "lease"
+    rent-weekly 265800
+    beds 5
+    comfort 3
+    feature "kitchen"
+    feature "bench"
+    feature "curing-rack"
+    feature "garden"
+    furnish-slots 6
+    describe "A porter family's house on its own platform cut from the spur, framed in cloud cane and walled in waxed bark cloth, with a kitchen under a hood against the smoke, a bench on the hook-rail side and a rack in the rafters for the pod pulp and the cane shoot."
+    drawback "The wax is renewed every wet season, and for a week the walls give back a smell of resin that gets into the pot."
+}
+
+dwelling "The Waxed Wall House" {
+    location "Skyless"
+    rung "deed"
+    price 23710000
+    beds 5
+    comfort 5
+    feature "kitchen"
+    feature "cellar"
+    feature "bench"
+    feature "view"
+    feature "garden"
+    furnish-slots 8
+    describe "The oldest house on the main street, framed in cane that has gone black with the street's smoke and walled in bark cloth waxed so many times that it takes a thumb like horn, with a cellar cut into the rock of the spur, a kitchen with an iron pan from the Roast House and a bench in the window that looks along the hand-line toward the Bridge."
+    drawback "A knock at the door is answered by every house on the street, and the walls carry it."
+}
+
+dwelling "The Lid Hut" {
+    location "Nextbridge"
+    rung "let-room"
+    rent-weekly 33600
+    beds 1
+    comfort 2
+    feature "stable"
+    furnish-slots 3
+    describe "A hut at the end of the camp roofed in tree-fern lids with a rail for a porter's pack along the wall, where the lodger shares the camp's hearth and keeps his cane on the next free peg."
+    drawback "The lids drip along the seam in every wind, and the board by the door is read aloud at each crossing."
+}
+
+dwelling "The Crossing House" {
+    location "Nextbridge"
+    rung "lease"
+    rent-weekly 226300
+    beds 4
+    comfort 3
+    feature "kitchen"
+    feature "bench"
+    feature "cellar"
+    feature "garden"
+    furnish-slots 6
+    describe "The keeper's house at the rill with a kitchen that uses the camp hearth's long fire, a cellar cut into the bank of the rill for the bean and the tuber, and a bench along the wall where the knock-canes are mended."
+    drawback "The rill is loud at the cellar wall and the camp's next crossing is called at any hour of the night."
+}

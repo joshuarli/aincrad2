@@ -1,0 +1,139 @@
+pack "world"
+
+plot "The Cane Frame House" {
+    dwelling "The Cane Frame House"
+    area 4
+    soil "loam"
+}
+
+plot "The Waxed Wall House" {
+    dwelling "The Waxed Wall House"
+    area 3
+    soil "loam"
+}
+
+plot "The Crossing House" {
+    dwelling "The Crossing House"
+    area 3
+    soil "loam"
+}
+
+plot "Skyless allotment 1" {
+    location "Skyless"
+    rent 6
+    area 2
+    soil "loam"
+}
+
+plot "Skyless allotment 2" {
+    location "Skyless"
+    rent 9
+    area 2
+    soil "loam"
+}
+
+plot "Skyless allotment 3" {
+    location "Skyless"
+    rent 9
+    area 3
+    soil "loam"
+}
+
+plot "Nextbridge allotment 1" {
+    location "Nextbridge"
+    rent 6
+    area 2
+    soil "loam"
+}
+
+plot "Nextbridge allotment 2" {
+    location "Nextbridge"
+    rent 9
+    area 2
+    soil "loam"
+}
+
+plot "Nextbridge allotment 3" {
+    location "Nextbridge"
+    rent 9
+    area 3
+    soil "loam"
+}
+
+item "Shade Bean Seed" {
+    rarity "common"
+    kind "seed"
+    buy-price 4
+    sell-price 1
+}
+
+item "Cloud Tuber Sets" {
+    rarity "common"
+    kind "seed"
+    buy-price 5
+    sell-price 1
+}
+
+item "Terrace Squash Seed" {
+    rarity "common"
+    kind "seed"
+    buy-price 4
+    sell-price 1
+}
+
+item "Cloud Bramble Cuttings" {
+    rarity "common"
+    kind "seed"
+    buy-price 6
+    sell-price 1
+}
+
+crop "Shade Bean" {
+    seed "Shade Bean Seed"
+    days 110
+    yield 3
+    season "spring" yield=500
+    season "summer" yield=1000
+    season "autumn" yield=800
+    hardy #false
+    thirst 2
+    blight 4
+}
+
+crop "Cloud Tuber" {
+    seed "Cloud Tuber Sets"
+    days 80
+    yield 3
+    season "spring" yield=800
+    season "summer" yield=1000
+    season "autumn" yield=900
+    season "winter" yield=300
+    hardy #true
+    thirst 3
+    blight 4
+    stray "Moss Tuber" chance=120
+}
+
+crop "Terrace Squash" {
+    seed "Terrace Squash Seed"
+    days 70
+    yield 3
+    season "spring" yield=600
+    season "summer" yield=1000
+    season "autumn" yield=1000
+    hardy #false
+    thirst 3
+    blight 5
+}
+
+crop "Cloud Bramble" {
+    seed "Cloud Bramble Cuttings"
+    days 90
+    yield 3
+    season "spring" yield=500
+    season "summer" yield=1000
+    season "autumn" yield=700
+    hardy #true
+    thirst 2
+    blight 4
+}

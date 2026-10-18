@@ -1,0 +1,86 @@
+// Imported from content cards.
+// Glass Frog. A frog as clear as water that lives on the undersides of leaves and is seen only as the shadow of a leaf. When a leaf is looked at from below, its heart shows red through the skin.
+
+world {
+    monster "Glass Frog" {
+        level 36
+        col-min 51000
+        col-max 52100
+        drop "Glass Frog Skin" chance=600 quantity=1
+    }
+}
+
+battle {
+    cue "glass-frog-leaf-hanging-low"
+    cue "glass-frog-red-pinprick-beating"
+
+    // From under the leaf the frog throws itself at a face and is away before the head has turned.
+    ability "glass-frog-leaf-strike" tags="melee heavy blunt natural" {
+        intent "damage" "single"
+        phases startup=18 resolve=2 recovery=34
+        cost stamina=12
+        selector "enemy"
+        effect "damage" scale=2600 accuracy=8 channel="blunt" {
+            on-hit {
+                effect "apply-status" "dazed" ticks=42
+            }
+        }
+        telegraph at=0 cue="glass-frog-leaf-hanging-low" specificity=1
+        telegraph at=10 cue="glass-frog-red-pinprick-beating" specificity=3
+        cooldown 300
+    }
+
+    // A flick at the back of the hand that is already gone, taking the strength out of the grip.
+    ability "glass-frog-hand-flick" tags="melee skill blunt natural" {
+        intent "damage" "single"
+        phases startup=8 resolve=1 recovery=18
+        cost stamina=6
+        selector "enemy"
+        effect "damage" scale=1400 accuracy=6 channel="blunt" {
+            on-hit {
+                effect "drain" gauge="stamina" amount=40
+            }
+        }
+        telegraph at=0 cue="glass-frog-leaf-hanging-low" specificity=1
+        interrupt by="stagger"
+        cooldown 70
+    }
+
+    equipment "glass-frog-feet" slot="jaws" natural=#true {
+        weapon family="frog-strike" power=3 channel="blunt" penetration=30 hands=0
+        modifier stat="accuracy" kind="flat" amount=-45
+        grants "glass-frog-leaf-strike"
+        grants "glass-frog-hand-flick"
+    }
+
+    equipment "glass-frog-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "blunt" 1
+        }
+    }
+
+    // A red pinprick beating under a leaf that hangs a little low is the heart of a glass frog, and it is the only warning there is. The strike goes at the hand or the face and the frog is away at once, so put the answer on the frog in the moment after the strike and not on the leaf.
+    species "glass-frog" body="amphibian" doctrine="harry" bulk=20 tags="amphibian ambusher" mirrors-monster="Glass Frog" {
+        attribute "might" 7
+        attribute "agility" 16
+        attribute "endurance" 8
+        attribute "perception" 14
+        attribute "experience" 20
+        attribute "will" 8
+        gauges "blood" "stamina" "shock" "poise"
+        natural "glass-frog-feet"
+        natural "glass-frog-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "glass-frog-leaf-hanging-low" "a leaf hanging a little lower than the rest"
+    term "cue" "glass-frog-red-pinprick-beating" "a red pinprick beating under the leaf"
+    term "ability" "glass-frog-leaf-strike" "leaf strike"
+    term "ability" "glass-frog-hand-flick" "hand flick"
+    term "equipment" "glass-frog-feet" "feet"
+    term "species" "glass-frog" "glass frog" plural="glass frogs"
+}

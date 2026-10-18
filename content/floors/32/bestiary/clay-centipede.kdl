@@ -1,0 +1,90 @@
+// Imported from content cards.
+// Clay Centipede. A splinter centipede from the floor above that has come down the stair into the clay the roots push through the tower wall. It bites twice from the wall's side and is gone into the clay.
+
+world {
+    monster "Clay Centipede" {
+        level 37
+        col-min 52500
+        col-max 53600
+        drop "Clay Centipede Shell" chance=600 quantity=1
+        drop "Clay Centipede Jaw" chance=230 quantity=1
+    }
+}
+
+battle {
+    cue "clay-centipede-crumbs-down-the-seam"
+    cue "clay-centipede-long-body-bowing-out"
+
+    // Two bites, the second on the heels of the first, from the wall's side at the fighter climbing nearest the stone.
+    ability "clay-centipede-wall-side-bites" tags="melee heavy pointed natural" {
+        intent "damage" "single"
+        phases startup=18 resolve=2 recovery=34
+        cost stamina=12
+        selector "enemy"
+        effect "damage" scale=2500 accuracy=6 channel="pierce" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=70
+            }
+        }
+        telegraph at=0 cue="clay-centipede-crumbs-down-the-seam" specificity=1
+        telegraph at=12 cue="clay-centipede-long-body-bowing-out" specificity=2
+        interrupt by="stagger"
+        cooldown 300
+    }
+
+    // A last snap as it goes, and the seam is closed over with clay as if it had never been open.
+    ability "clay-centipede-back-into-the-clay" tags="melee skill pointed natural" {
+        intent "damage" "single"
+        phases startup=8 resolve=2 recovery=18
+        cost stamina=6
+        selector "enemy"
+        effect "damage" scale=1350 accuracy=4 channel="pierce" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=24
+            }
+        }
+        telegraph at=0 cue="clay-centipede-crumbs-down-the-seam" specificity=1
+        interrupt by="stagger"
+        cooldown 70
+    }
+
+    equipment "clay-centipede-jaws" slot="jaws" natural=#true {
+        weapon family="centipede-jaws" power=4 channel="pierce" penetration=80 hands=0
+        modifier stat="accuracy" kind="flat" amount=-46
+        grants "clay-centipede-wall-side-bites"
+        grants "clay-centipede-back-into-the-clay"
+    }
+
+    equipment "clay-centipede-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 3
+            protection "pierce" 2
+            protection "blunt" 1
+        }
+    }
+
+    // Crumbs of clay running down a seam in the wall mean it is behind the seam. The bites come from the wall's side, so keep the back to the stone you can see; it goes into the clay again after the second.
+    species "clay-centipede" body="insect" doctrine="harry" bulk=40 tags="insect ambusher" mirrors-monster="Clay Centipede" {
+        attribute "might" 8
+        attribute "agility" 15
+        attribute "endurance" 8
+        attribute "perception" 11
+        attribute "experience" 20
+        attribute "will" 7
+        gauges "blood" "stamina" "shock" "poise"
+        natural "clay-centipede-jaws"
+        natural "clay-centipede-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "clay-centipede-crumbs-down-the-seam" "crumbs of clay running down a seam in the wall"
+    term "cue" "clay-centipede-long-body-bowing-out" "a long jointed body bowing out of the seam"
+    term "ability" "clay-centipede-wall-side-bites" "wall-side bites"
+    term "ability" "clay-centipede-back-into-the-clay" "snap and seam"
+    term "equipment" "clay-centipede-jaws" "jaws"
+    term "species" "clay-centipede" "clay centipede" plural="clay centipedes"
+}

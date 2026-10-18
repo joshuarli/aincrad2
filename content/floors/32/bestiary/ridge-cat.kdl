@@ -1,0 +1,94 @@
+// Imported from content cards.
+// Ridge Cat. A pale cat of the rim that never goes below the moss line, and lies in a hollow of old snow as white as the snow through a long wait. One rush closes the whole distance, and once it is on a fighter it does not climb away.
+
+world {
+    monster "Ridge Cat" {
+        level 37
+        col-min 54800
+        col-max 55895
+        drop "Ridge Cat Pelt" chance=600 quantity=1
+        drop "Ridge Cat Fang" chance=230 quantity=1
+    }
+}
+
+battle {
+    cue "ridge-cat-cavies-standing-one-way"
+    cue "ridge-cat-white-flank-rising"
+    cue "ridge-cat-snow-bursting-off-the-hollow"
+
+    // The cat comes out of the hollow in one bound and takes the nearest fighter to the gravel under its weight.
+    ability "ridge-cat-snow-rush" tags="melee skill edged natural" {
+        intent "damage" "control" "single"
+        phases startup=16 resolve=2 recovery=26
+        cost stamina=12
+        selector "enemy"
+        effect "damage" scale=1700 accuracy=6 channel="slash" {
+            on-hit {
+                effect "apply-status" "pinned" ticks=36
+            }
+        }
+        telegraph at=0 cue="ridge-cat-cavies-standing-one-way" specificity=1
+        telegraph at=8 cue="ridge-cat-white-flank-rising" specificity=2
+        telegraph at=12 cue="ridge-cat-snow-bursting-off-the-hollow" specificity=3
+        interrupt by="stagger"
+        cooldown 200
+    }
+
+    // Pinning the fighter with its forepaws, the cat rakes with both hind feet and does not look up.
+    ability "ridge-cat-held-down-rake" tags="melee skill edged natural" {
+        intent "damage" "single"
+        phases startup=10 resolve=2 recovery=20
+        cost stamina=8
+        selector "enemy"
+        effect "damage" scale=1500 accuracy=3 channel="slash" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=60
+            }
+        }
+        telegraph at=0 cue="ridge-cat-cavies-standing-one-way" specificity=1
+        interrupt by="stagger"
+        cooldown 60
+    }
+
+    equipment "ridge-cat-claws" slot="jaws" natural=#true {
+        weapon family="cat-claws" power=6 channel="slash" penetration=110 hands=0
+        modifier stat="accuracy" kind="flat" amount=-47
+        grants "ridge-cat-snow-rush"
+        grants "ridge-cat-held-down-rake"
+    }
+
+    equipment "ridge-cat-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 1
+            protection "pierce" 1
+            protection "blunt" 2
+            protection "fire" 1
+        }
+    }
+
+    // When the Hill Cavies on the gravel stop feeding and stand on their hind legs, all facing one way, there is a cat in that hollow. It does not break off after the first blow, and hurt to under four tenths of its life it throws its rakes one on another, so finish it or do not start.
+    species "ridge-cat" body="quadruped" doctrine="bold" bulk=600 tags="beast quadruped ambusher" mirrors-monster="Ridge Cat" {
+        attribute "might" 14
+        attribute "agility" 15
+        attribute "endurance" 13
+        attribute "perception" 15
+        attribute "experience" 20
+        attribute "will" 14
+        gauges "blood" "stamina" "shock" "poise"
+        natural "ridge-cat-claws"
+        natural "ridge-cat-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "ridge-cat-cavies-standing-one-way" "the Hill Cavies standing on their hind legs all facing one way"
+    term "cue" "ridge-cat-white-flank-rising" "a white flank lifting out of the hollow"
+    term "cue" "ridge-cat-snow-bursting-off-the-hollow" "snow bursting off the hollow's lip"
+    term "ability" "ridge-cat-snow-rush" "snow rush"
+    term "ability" "ridge-cat-held-down-rake" "held-down rake"
+    term "equipment" "ridge-cat-claws" "claws"
+    term "species" "ridge-cat" "ridge cat" plural="ridge cats"
+}

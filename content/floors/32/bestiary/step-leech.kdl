@@ -1,0 +1,92 @@
+// Imported from content cards.
+// Step Leech. A thin drop leech from the floor above that sits on every third step of the wet stair at the foot of the tower, no longer than a finger. It latches on a leg as a fighter climbs, and it can be peeled off by hand.
+
+world {
+    monster "Step Leech" {
+        level 36
+        col-min 50700
+        col-max 51800
+        drop "Step Leech Skin" chance=600 quantity=1
+    }
+}
+
+battle {
+    cue "step-leech-dark-bead-on-the-third-step"
+    cue "step-leech-body-drawing-up-thin"
+    cue "step-leech-sucker-reaching-for-the-boot"
+
+    // The leech throws itself off the step onto the calf of the climbing fighter and fastens its sucker over the skin.
+    ability "step-leech-leg-latch" tags="melee heavy pointed natural" {
+        intent "damage" "single"
+        phases startup=26 resolve=2 recovery=38
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=2400 accuracy=3 channel="pierce" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=96
+                effect "apply-status" "slowed" ticks=70
+            }
+        }
+        telegraph at=0 cue="step-leech-dark-bead-on-the-third-step" specificity=1
+        telegraph at=14 cue="step-leech-body-drawing-up-thin" specificity=2
+        telegraph at=22 cue="step-leech-sucker-reaching-for-the-boot" specificity=3
+        interrupt by="stagger"
+        cooldown 280
+    }
+
+    // With the sucker already fast, the leech draws, swelling, and the bite weeps after it is peeled.
+    ability "step-leech-blood-draw" tags="melee skill pointed natural" {
+        intent "damage" "single"
+        phases startup=12 resolve=2 recovery=22
+        cost stamina=6
+        selector "enemy"
+        effect "damage" scale=1300 accuracy=2 channel="pierce" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=50
+            }
+        }
+        telegraph at=0 cue="step-leech-dark-bead-on-the-third-step" specificity=1
+        interrupt by="stagger"
+        cooldown 80
+    }
+
+    equipment "step-leech-sucker" slot="jaws" natural=#true {
+        weapon family="leech-sucker" power=2 channel="pierce" penetration=20 hands=0
+        modifier stat="accuracy" kind="flat" amount=-48
+        grants "step-leech-leg-latch"
+        grants "step-leech-blood-draw"
+    }
+
+    equipment "step-leech-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 1
+            protection "blunt" 1
+        }
+    }
+
+    // A dark bead on every third step of the wet stair is a leech, and it latches on a leg as a fighter goes up and bleeds him slowly. It is thin and slow, so peel it off with the fingers and do not stand on a wet step to do it.
+    species "step-leech" body="serpent" doctrine="lurk" bulk=20 tags="serpent ambusher" mirrors-monster="Step Leech" {
+        attribute "might" 5
+        attribute "agility" 7
+        attribute "endurance" 9
+        attribute "perception" 8
+        attribute "experience" 20
+        attribute "will" 6
+        gauges "blood" "stamina" "shock" "poise"
+        natural "step-leech-sucker"
+        natural "step-leech-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "step-leech-dark-bead-on-the-third-step" "a dark bead on every third step"
+    term "cue" "step-leech-body-drawing-up-thin" "the thin body drawing up off the wet tread"
+    term "cue" "step-leech-sucker-reaching-for-the-boot" "the sucker reaching for the boot"
+    term "ability" "step-leech-leg-latch" "calf latch"
+    term "ability" "step-leech-blood-draw" "blood draw"
+    term "equipment" "step-leech-sucker" "sucker"
+    term "species" "step-leech" "step leech" plural="step leeches"
+}
