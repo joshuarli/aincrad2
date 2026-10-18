@@ -1,0 +1,182 @@
+pack "world"
+
+item "Stem and Seal" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 169700
+    sell-price 42425
+}
+
+book "Stem and Seal" {
+    craft "carpentry"
+    teaches "shape-kelp-stem-haft"
+    teaches "make-kelp-stem-staff"
+    teaches "make-bone-grip-skinning-knife"
+    teaches "make-kelp-stem-table"
+    teaches "make-shingle-line-rod"
+    min-proficiency 0
+    from how="shop" id="haulout-general"
+    price 169700
+}
+
+item "Steel and Stem" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 242500
+    sell-price 60625
+}
+
+book "Steel and Stem" {
+    craft "smithing"
+    teaches "fit-harpoon-fittings"
+    teaches "make-plaited-line-harpoon"
+    teaches "make-knob-headed-club"
+    teaches "make-kelp-stem-gaff"
+    teaches "make-seal-oil-lamp"
+    min-proficiency 0
+    from how="shop" id="haulout-general"
+    price 242500
+}
+
+item "Skin and Hoop" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 169700
+    sell-price 42425
+}
+
+book "Skin and Hoop" {
+    craft "tailoring"
+    teaches "make-flax-lined-sealskin-coat"
+    teaches "make-fur-seal-cap"
+    teaches "make-skin-wrapped-sleeve"
+    teaches "make-sealskin-round"
+    min-proficiency 0
+    from how="shop" id="haulout-general"
+    price 169700
+}
+
+item "The Render Slate" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 145500
+    sell-price 36375
+}
+
+book "The Render Slate" {
+    craft "cooking"
+    teaches "pot-lid-bannock"
+    teaches "peat-ash-goose"
+    teaches "run-water-bay-cod"
+    teaches "kelp-and-limpet-broth"
+    teaches "fat-fried-sticklebacks"
+    teaches "boiled-bachelor-meat"
+    teaches "hard-boiled-penguin-egg"
+    teaches "peat-berry-duff"
+    teaches "dressed-tussock-pith"
+    min-proficiency 0
+    from how="shop" id="haulout-general"
+    price 145500
+}
+
+item "Run and Berry" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 169700
+    sell-price 42425
+}
+
+book "Run and Berry" {
+    craft "mixing"
+    teaches "berry-run-water"
+    min-proficiency 0
+    from how="shop" id="haulout-general"
+    price 169700
+}
+
+item "Tooth and Hide" {
+    rarity "rare"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+
+book "Tooth and Hide" {
+    craft "tailoring"
+    teaches "make-shed-hide-jerkin"
+    teaches "make-crest-feather-cap"
+    teaches "make-quill-fringed-mittens"
+    teaches "make-trunk-skin-round"
+    min-proficiency 760
+    from how="chest" id="tussock-bank-pedestal-cache"
+    copies 1
+}
+
+item "Barb and Tooth" {
+    rarity "rare"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+
+book "Barb and Tooth" {
+    craft "smithing"
+    teaches "make-leopard-tooth-skinner"
+    teaches "make-wrack-cord-harpoon"
+    min-proficiency 760
+    from how="chest" id="leopard-pool-skin-box"
+    copies 2
+}
+
+item "Rack and Root" {
+    rarity "rare"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+
+book "Rack and Root" {
+    craft "carpentry"
+    teaches "make-root-hung-shelf"
+    teaches "make-notched-stick-rack"
+    teaches "make-brink-line-rod"
+    min-proficiency 760
+    from how="quest" id="pelts-for-the-loft"
+}
+
+item "The Pale and the Warm" {
+    rarity "epic"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+
+book "The Pale and the Warm" {
+    craft "carpentry"
+    teaches "make-pale-scale-gaff"
+    min-proficiency 890
+    from how="find" id="The Harem Sand"
+    copies 1
+}
+
+item "Bay, Run and Tarn" {
+    rarity "common"
+    kind "book"
+    buy-price 97300
+    sell-price 24325
+}
+
+book "Bay, Run and Tarn" {
+    fact "The Bay is in The Leopard Pool and begins a fresh day with ninety catches."
+    fact "Kelp cod lies under the kelp roots and bay smelt shoals with the Lift, and The Pale Cod takes smelt strip bait in clear weather between hours 17 and 21."
+    fact "The Peat Run is in Haulout and begins a fresh day with seventy catches."
+    fact "Dark bullhead sits under the Run Steps and dark lamprey holds on the stones of the gully."
+    fact "The Wallow Tarns are in The Tussock Bank and begin a fresh day with one hundred and ten catches."
+    fact "Tarn stickleback fills the pools and tarn loach lies in their mud, and The Warm Carp takes wallow larva bait in fog between hours 6 and 10."
+    fact "Neither The Pale Cod nor The Warm Carp can be held on any rod but the Brink-Line Rod."
+    fact "Tussock goose grazes the bank round Haulout all year."
+    fact "Bay steamer feeds in the shallows below the bank in autumn and winter, and is taken only between hours 7 and 12."
+    min-proficiency 0
+    from how="shop" id="haulout-general"
+    price 97300
+}

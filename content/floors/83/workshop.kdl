@@ -148,6 +148,578 @@ world {
         buy-price 0
         sell-price 0
     }
+
+    key "Wallow Heap's Shed Hide" {
+        from how="drop" id="Wallow Heap"
+        harvest part="body" state="broken"
+        chance 300
+    }
+
+    key "Rock Penguin's Crest Feather" {
+        from how="drop" id="Rock Penguin"
+        harvest part="front" state="broken"
+        chance 300
+    }
+
+    key "Tussock Skua's Wing Quill" {
+        from how="drop" id="Tussock Skua"
+        harvest part="left-wing" state="broken"
+        chance 300
+    }
+
+    key "Tide Leopard's Tooth" {
+        from how="boss-part" id="The Tide Leopard"
+        harvest part="head" state="broken"
+        chance 1000
+    }
+
+    key "Beachmaster's Trunk Skin" {
+        from how="boss-part" id="The Beachmaster"
+        harvest part="head" state="broken"
+        chance 1000
+    }
+
+    item "Pale Cod's Scale" {
+        rarity "epic"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Pale Cod's Scale" {
+        from how="fish" id="The Bay"
+        chance 1000
+    }
+
+    item "Warm Carp's Scale" {
+        rarity "epic"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Warm Carp's Scale" {
+        from how="fish" id="The Wallow Tarns"
+        chance 1000
+    }
+
+    item "Dry Gully Wrack Cord" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Dry Gully Wrack Cord" {
+        from how="chest" id="surge-cave-dry-gully-box"
+        chance 1000
+    }
+
+    item "Leaning Root Hank" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Leaning Root Hank" {
+        from how="chest" id="hanging-gallery-leaning-bay-box"
+        chance 1000
+    }
+
+    item "Tread Lichen Ball" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Tread Lichen Ball" {
+        from how="chest" id="dry-flight-true-flight-box"
+        chance 1000
+    }
+
+    item "Tally Notch Stick" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Tally Notch Stick" {
+        from how="quest" id="bone-for-the-grips"
+        chance 1000
+    }
+
+    recipe "shape-kelp-stem-haft" {
+        craft "carpentry"
+        station "bench"
+        tier "uncommon"
+        makes-part "haft" qty=1
+        difficulty 640
+        minutes 160
+        fuel "wood" 189
+        part "fittings" 1
+        in-book "Stem and Seal"
+    }
+
+    recipe "fit-harpoon-fittings" {
+        craft "smithing"
+        station "forge"
+        tier "uncommon"
+        makes-part "fittings" qty=1
+        difficulty 640
+        minutes 60
+        fuel "metal" 283
+        in-book "Steel and Stem"
+    }
+
+    recipe "make-kelp-stem-staff" {
+        craft "carpentry"
+        station "bench"
+        tier "common"
+        makes "Kelp-Stem Staff" qty=1
+        difficulty 460
+        minutes 110
+        fuel "wood" 649
+        fuel "hide" 107
+        part "haft" 1
+        part "grip" 1
+        in-book "Stem and Seal"
+    }
+
+    recipe "make-bone-grip-skinning-knife" {
+        craft "carpentry"
+        station "bench"
+        tier "common"
+        makes "Bone-Grip Skinning Knife" qty=1
+        difficulty 460
+        minutes 110
+        fuel "bone" 640
+        fuel "fibre" 107
+        part "grip" 1
+        in-book "Stem and Seal"
+    }
+
+    recipe "make-plaited-line-harpoon" {
+        craft "smithing"
+        station "forge"
+        tier "uncommon"
+        makes "Plaited-Line Harpoon" qty=1
+        difficulty 640
+        minutes 160
+        fuel "metal" 760
+        fuel "fibre" 214
+        part "grip" 1
+        in-book "Steel and Stem"
+    }
+
+    recipe "make-knob-headed-club" {
+        craft "smithing"
+        station "forge"
+        tier "uncommon"
+        makes "Knob-Headed Club" qty=1
+        difficulty 640
+        minutes 160
+        fuel "metal" 760
+        fuel "bone" 214
+        part "grip" 1
+        in-book "Steel and Stem"
+    }
+
+    recipe "make-kelp-stem-gaff" {
+        craft "smithing"
+        station "forge"
+        tier "uncommon"
+        makes "Kelp-Stem Gaff" qty=1
+        difficulty 640
+        minutes 160
+        fuel "metal" 760
+        fuel "bone" 214
+        part "grip" 1
+        in-book "Steel and Stem"
+    }
+
+    recipe "make-flax-lined-sealskin-coat" {
+        craft "tailoring"
+        station "curing-rack"
+        tier "common"
+        makes "Flax-Lined Sealskin Coat" qty=1
+        difficulty 460
+        minutes 110
+        fuel "fibre" 740
+        fuel "hide" 120
+        part "fittings" 1
+        in-book "Skin and Hoop"
+    }
+
+    recipe "make-fur-seal-cap" {
+        craft "tailoring"
+        station "loom"
+        tier "common"
+        makes "Fur-Seal Cap" qty=1
+        difficulty 460
+        minutes 110
+        fuel "fibre" 440
+        fuel "hide" 120
+        in-book "Skin and Hoop"
+    }
+
+    recipe "make-skin-wrapped-sleeve" {
+        craft "tailoring"
+        station "loom"
+        tier "uncommon"
+        makes "Skin-Wrapped Sleeve" qty=1
+        difficulty 640
+        minutes 160
+        fuel "hide" 700
+        fuel "fibre" 260
+        part "fittings" 1
+        in-book "Skin and Hoop"
+    }
+
+    recipe "make-sealskin-round" {
+        craft "tailoring"
+        station "loom"
+        tier "uncommon"
+        makes "Sealskin Round" qty=1
+        difficulty 640
+        minutes 160
+        fuel "fibre" 700
+        fuel "bone" 260
+        part "fittings" 1
+        in-book "Skin and Hoop"
+    }
+
+    item "Kelp-Stem Table" {
+        rarity "uncommon"
+        kind "furnishing"
+        buy-price 0
+        sell-price 0
+    }
+
+    furnishing "Kelp-Stem Table" {
+        kind "table"
+        comfort 2
+    }
+
+    recipe "make-kelp-stem-table" {
+        craft "carpentry"
+        station "bench"
+        tier "uncommon"
+        makes "Kelp-Stem Table" qty=1
+        difficulty 640
+        minutes 160
+        fuel "wood" 823
+        fuel "fibre" 118
+        part "fittings" 1
+        in-book "Stem and Seal"
+    }
+
+    item "Seal-Oil Lamp" {
+        rarity "uncommon"
+        kind "furnishing"
+        buy-price 0
+        sell-price 0
+    }
+
+    furnishing "Seal-Oil Lamp" {
+        kind "lamp"
+        comfort 1
+    }
+
+    recipe "make-seal-oil-lamp" {
+        craft "smithing"
+        station "forge"
+        tier "uncommon"
+        makes "Seal-Oil Lamp" qty=1
+        difficulty 640
+        minutes 160
+        fuel "metal" 823
+        fuel "bone" 118
+        part "fittings" 1
+        in-book "Steel and Stem"
+    }
+
+    item "Root-Hung Shelf" {
+        rarity "rare"
+        kind "furnishing"
+        buy-price 0
+        sell-price 0
+    }
+
+    furnishing "Root-Hung Shelf" {
+        kind "shelf"
+        comfort 2
+    }
+
+    recipe "make-root-hung-shelf" {
+        craft "carpentry"
+        station "bench"
+        tier "rare"
+        makes "Root-Hung Shelf" qty=1
+        difficulty 840
+        minutes 270
+        fuel "wood" 972
+        fuel "fibre" 162
+        part "fittings" 1
+        key "Leaning Root Hank" 1
+        in-book "Rack and Root"
+    }
+
+    item "Notched-Stick Rack" {
+        rarity "rare"
+        kind "furnishing"
+        buy-price 0
+        sell-price 0
+    }
+
+    furnishing "Notched-Stick Rack" {
+        kind "mantel-piece"
+        comfort 2
+    }
+
+    recipe "make-notched-stick-rack" {
+        craft "carpentry"
+        station "bench"
+        tier "rare"
+        makes "Notched-Stick Rack" qty=1
+        difficulty 840
+        minutes 270
+        fuel "wood" 972
+        fuel "fibre" 162
+        part "fittings" 1
+        key "Tally Notch Stick" 1
+        in-book "Rack and Root"
+    }
+
+    item "Shingle-Line Rod" {
+        rarity "uncommon"
+        kind "tool"
+        buy-price 0
+        sell-price 0
+    }
+
+    tool "Shingle-Line Rod" {
+        kind "rod"
+        grade-shift 0
+    }
+
+    recipe "make-shingle-line-rod" {
+        craft "carpentry"
+        station "bench"
+        tier "uncommon"
+        makes "Shingle-Line Rod" qty=1
+        difficulty 640
+        minutes 160
+        fuel "wood" 614
+        fuel "fibre" 142
+        part "fittings" 1
+        in-book "Stem and Seal"
+    }
+
+    item "Brink-Line Rod" {
+        rarity "rare"
+        kind "tool"
+        buy-price 0
+        sell-price 0
+    }
+
+    tool "Brink-Line Rod" {
+        kind "rod"
+        grade-shift 2
+        opens "The Pale Cod"
+        opens "The Warm Carp"
+    }
+
+    recipe "make-brink-line-rod" {
+        craft "carpentry"
+        station "bench"
+        tier "rare"
+        makes "Brink-Line Rod" qty=1
+        difficulty 840
+        minutes 270
+        fuel "wood" 992
+        fuel "fibre" 142
+        part "fittings" 1
+        key "Tread Lichen Ball" 1
+        in-book "Rack and Root"
+    }
+
+    item "Leopard-Tooth Skinner" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "knife"
+        attack 110
+        per-plus 4
+        max-plus 26
+        durability 360
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-leopard-tooth-skinner" {
+        craft "smithing"
+        station "forge"
+        tier "rare"
+        makes "Leopard-Tooth Skinner" qty=1
+        difficulty 840
+        minutes 270
+        fuel "metal" 919
+        fuel "bone" 215
+        part "grip" 1
+        key "Tide Leopard's Tooth" 1
+        in-book "Barb and Tooth"
+    }
+
+    item "Wrack-Cord Harpoon" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "harpoon"
+        attack 110
+        per-plus 4
+        max-plus 26
+        durability 360
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-wrack-cord-harpoon" {
+        craft "smithing"
+        station "forge"
+        tier "rare"
+        makes "Wrack-Cord Harpoon" qty=1
+        difficulty 840
+        minutes 270
+        fuel "metal" 919
+        fuel "fibre" 215
+        part "grip" 1
+        key "Dry Gully Wrack Cord" 1
+        in-book "Barb and Tooth"
+    }
+
+    item "Pale-Scale Gaff" {
+        rarity "epic"
+        kind "weapon"
+        weapon-type "halberd"
+        attack 118
+        per-plus 4
+        max-plus 28
+        durability 380
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-pale-scale-gaff" {
+        craft "carpentry"
+        station "bench"
+        tier "epic"
+        makes "Pale-Scale Gaff" qty=1
+        difficulty 950
+        minutes 480
+        fuel "wood" 1296
+        fuel "bone" 215
+        part "grip" 1
+        key "Pale Cod's Scale" 1
+        key "Warm Carp's Scale" 1
+        in-book "The Pale and the Warm"
+    }
+
+    item "Shed-Hide Jerkin" {
+        rarity "rare"
+        kind "armor"
+        armor-slot "torso"
+        defense 34
+        durability 440
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-shed-hide-jerkin" {
+        craft "tailoring"
+        station "curing-rack"
+        tier "rare"
+        makes "Shed-Hide Jerkin" qty=1
+        difficulty 840
+        minutes 270
+        fuel "hide" 1411
+        fuel "fibre" 353
+        part "fittings" 1
+        key "Wallow Heap's Shed Hide" 1
+        in-book "Tooth and Hide"
+    }
+
+    item "Crest-Feather Cap" {
+        rarity "rare"
+        kind "armor"
+        armor-slot "head"
+        defense 30
+        durability 400
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-crest-feather-cap" {
+        craft "tailoring"
+        station "loom"
+        tier "rare"
+        makes "Crest-Feather Cap" qty=1
+        difficulty 840
+        minutes 270
+        fuel "fibre" 1411
+        fuel "hide" 353
+        part "fittings" 1
+        key "Rock Penguin's Crest Feather" 1
+        in-book "Tooth and Hide"
+    }
+
+    item "Quill-Fringed Mittens" {
+        rarity "rare"
+        kind "armor"
+        armor-slot "arms"
+        defense 30
+        durability 410
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-quill-fringed-mittens" {
+        craft "tailoring"
+        station "loom"
+        tier "rare"
+        makes "Quill-Fringed Mittens" qty=1
+        difficulty 840
+        minutes 270
+        fuel "hide" 1411
+        fuel "fibre" 353
+        part "fittings" 1
+        key "Tussock Skua's Wing Quill" 1
+        in-book "Tooth and Hide"
+    }
+
+    item "Trunk-Skin Round" {
+        rarity "rare"
+        kind "armor"
+        armor-slot "shield"
+        defense 30
+        durability 400
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-trunk-skin-round" {
+        craft "tailoring"
+        station "loom"
+        tier "rare"
+        makes "Trunk-Skin Round" qty=1
+        difficulty 840
+        minutes 270
+        fuel "hide" 1411
+        fuel "fibre" 353
+        part "fittings" 1
+        key "Beachmaster's Trunk Skin" 1
+        in-book "Tooth and Hide"
+    }
 }
 
 battle {
@@ -205,6 +777,63 @@ battle {
             protection "blunt" 6
         }
     }
+
+    equipment "leopard-tooth-skinner" slot="main-hand" integrity=360 encumbrance=3 tags="able-to-parry" mirrors-item="Leopard-Tooth Skinner" {
+        weapon family="knife" power=34 channel="pierce" penetration=220 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=4
+    }
+
+    equipment "wrack-cord-harpoon" slot="main-hand" integrity=360 encumbrance=6 tags="able-to-parry" mirrors-item="Wrack-Cord Harpoon" {
+        weapon family="harpoon" power=34 channel="pierce" penetration=230 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=3
+    }
+
+    equipment "pale-scale-gaff" slot="main-hand" integrity=380 encumbrance=7 tags="able-to-parry" mirrors-item="Pale-Scale Gaff" {
+        weapon family="halberd" power=37 channel="slash" penetration=140 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=3
+    }
+
+    equipment "shed-hide-jerkin" slot="torso" integrity=440 encumbrance=8 mirrors-item="Shed-Hide Jerkin" {
+        armor layer=1 {
+            covers "torso" 574
+            covers "arm" 328
+            protection "slash" 9
+            protection "pierce" 8
+            protection "blunt" 10
+            protection "fire" 1
+        }
+    }
+
+    equipment "crest-feather-cap" slot="head" integrity=400 encumbrance=4 mirrors-item="Crest-Feather Cap" {
+        armor layer=2 {
+            covers "head" 840
+            protection "slash" 8
+            protection "pierce" 7
+            protection "blunt" 8
+            protection "fire" 1
+        }
+    }
+
+    equipment "quill-fringed-mittens" slot="arms" integrity=410 encumbrance=5 mirrors-item="Quill-Fringed Mittens" {
+        armor layer=2 {
+            covers "arm" 820
+            protection "slash" 8
+            protection "pierce" 8
+            protection "blunt" 8
+            protection "fire" 1
+        }
+    }
+
+    equipment "trunk-skin-round" slot="off-hand" integrity=400 encumbrance=5 mirrors-item="Trunk-Skin Round" {
+        armor layer=2 {
+            covers "arm" 400
+            covers "torso" 300
+            protection "slash" 8
+            protection "pierce" 7
+            protection "blunt" 8
+            protection "fire" 1
+        }
+    }
 }
 
 text {
@@ -217,4 +846,11 @@ text {
     term "equipment" "fur-seal-cap" "Fur-Seal Cap"
     term "equipment" "skin-wrapped-sleeve" "Skin-Wrapped Sleeve"
     term "equipment" "sealskin-round" "Sealskin Round"
+    term "equipment" "leopard-tooth-skinner" "Leopard-Tooth Skinner"
+    term "equipment" "wrack-cord-harpoon" "Wrack-Cord Harpoon"
+    term "equipment" "pale-scale-gaff" "Pale-Scale Gaff"
+    term "equipment" "shed-hide-jerkin" "Shed-Hide Jerkin"
+    term "equipment" "crest-feather-cap" "Crest-Feather Cap"
+    term "equipment" "quill-fringed-mittens" "Quill-Fringed Mittens"
+    term "equipment" "trunk-skin-round" "Trunk-Skin Round"
 }

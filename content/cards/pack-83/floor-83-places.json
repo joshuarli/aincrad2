@@ -38,7 +38,9 @@
         }
       ],
       "encounters_per_hour": 2,
-      "chests": [],
+      "chests": [
+        "surge-cave-dry-gully-box"
+      ],
       "holds": "The way on is the one gully where the wrack on the floor is dry and crisp and crunches underfoot."
     },
     {
@@ -78,7 +80,9 @@
         }
       ],
       "encounters_per_hour": 2,
-      "chests": [],
+      "chests": [
+        "hanging-gallery-leaning-bay-box"
+      ],
       "holds": "The way on is the bay where every root leans one way, toward the stair, as grass leans toward a door."
     },
     {
@@ -118,7 +122,9 @@
         }
       ],
       "encounters_per_hour": 2,
-      "chests": [],
+      "chests": [
+        "dry-flight-true-flight-box"
+      ],
       "holds": "The way on is the true flight, which has a grey ball in every corner of every tread; the false flight beside it is bare."
     },
     {
