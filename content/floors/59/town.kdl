@@ -8,6 +8,9 @@ floor-life "59" {
     weather "rain" 80
     weather-note "The best weather in the castle: under the roof of the core there is no wind, no frost and no heat, and mist stands in the hollows from dusk until the middle of the morning; at the rim a steady cool wind comes off the cloud, the sun is low and bright, and the only rain is the warm drip that sweats from the roof."
     scarce "wood"
+    tempering-key "Old Hawk's Pinion"
+    tempering-key "Unshorn Ram's Heavy Fleece"
+    tempering-key "Hill Ram's Horn Tip"
 }
 
 location "Danac" {
@@ -90,6 +93,14 @@ vendor "danac-grocer" {
     smith #false
     stock "Flour" price=46
     stock "Salt" price=96
+    stock "Lamb" price=3841
+    stock "Wether Mutton" price=3740
+    stock "Wool-Fat" price=581
+    stock "Hard Wheel Cheese" price=4978
+    stock "Clover Syrup" price=1567
+    stock "Hill Kale" price=657
+    stock "Pipe Leek Sets" price=5
+    stock "Hill Kale Seed" price=4
 }
 
 vendor "danac-smith" {
@@ -106,6 +117,14 @@ vendor "danac-general" {
     location "Danac"
     smith #false
     stock "Springhead Draught" price=56286
+    stock "Skimmings Bait" price=1718
+    stock "Run Shrimp Bait" price=1718
+    stock "Alder by Stint" price=52560
+    stock "Pipe and Hoop" price=75050
+    stock "Tawed and Felted" price=52560
+    stock "The Cook-Well Hours" price=44980
+    stock "Clover and Cellar" price=52560
+    stock "Weir, Run and Thread" price=30070
 }
 
 vendor "danac-apothecary" {
@@ -126,4 +145,51 @@ vendor "shearers-rest-grocer" {
     smith #false
     stock "Flour" price=48
     stock "Salt" price=100
+    stock "Wether Mutton" price=3790
+    stock "Wool-Fat" price=596
+    stock "Hill Kale" price=667
+    stock "Hill Kale Seed" price=4
+    stock "Pipe Leek Sets" price=5
+}
+
+vista "The Edge from the Lip" {
+    location "The Soft Rim"
+    describe "On the last bank of turf the ground rolls over in a lip with nothing under it, and the cloud lies below to the horizon, white and level; the afternoon sun comes in low across it and warms the grass and the backs of the legs, and along the rim to either hand the Threads smoke straight up in thirty feathers."
+    best-at "late afternoon"
+}
+
+vista "The Core from the Ridge" {
+    location "The Shearers' Ridge"
+    describe "From the outcrop at the top the two hills of the core lie below under the roof, Danac's plume of white steam on the near one and the Shearing Shed's long roof on the far one, with the Saddle road between them going down into a bank of mist that does not lift until the middle of the morning."
+    best-at "dawn"
+}
+
+errand "fleece-for-the-washers" {
+    title "Fleece for the Washers"
+    giver "Danac"
+    summary "The washers of the Fleece Weirs fill the head pool on hurdles, and the loose flocks of the hills lose fleece and wool in the clover that the hurdles do not carry, so the pool is short in a dry month. The head washer pays by the bundle for the ram's and the ewe's wool, and with the mark that lets a hand cut stints of the run alder."
+    needs "Hill Ram Fleece" 6
+    needs "Cast Ewe Wool" 4
+    reward-key "Stint Mark"
+    reward-col 32600
+}
+
+errand "feathers-for-the-fletching" {
+    title "Feathers for the Fletching"
+    giver "Shearers' Rest"
+    summary "The gangs of the Shed fletch the shafts of their marking-arrows with the pinions of the hawk of the hills, and the pelt of the warren's buck lines the quiver. The Classer pays in coin and in the book in which she keeps the tying of the slack line that she says no angler has ever finished."
+    needs "Hill Hawk Feather" 5
+    needs "Burrow Buck Pelt" 3
+    reward-book "The Slack Rod"
+    reward-col 37400
+}
+
+errand "hides-for-the-tawing" {
+    title "Hides for the Tawing"
+    giver "Danac"
+    summary "Lambskin is tawed in salt and wool-fat, and a wether's hide takes it as well as a lamb's, while a bullock's hide takes it better. The tawyer wants the hides by the dozen and pays with a pat of the butter that comes up two stairs from Marten, which Danac does not make."
+    needs "Lead Wether Hide" 6
+    needs "Hill Bullock Hide" 4
+    reward-ingredient "Marten Butter"
+    reward-col 33600
 }

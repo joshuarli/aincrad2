@@ -38,7 +38,9 @@
         }
       ],
       "encounters_per_hour": 2,
-      "chests": [],
+      "chests": [
+        "holding-pens-batten-box"
+      ],
       "holds": "The way on is the way the tags lean: every tag in the slats stands up and leans toward the stair, lifted by the draught that climbs it."
     },
     {
@@ -78,7 +80,9 @@
         }
       ],
       "encounters_per_hour": 2,
-      "chests": [],
+      "chests": [
+        "the-board-closed-shears-box"
+      ],
       "holds": "The way on is behind the one stand where the shears hang closed with the thong looped twice."
     },
     {
@@ -118,7 +122,9 @@
         }
       ],
       "encounters_per_hour": 2,
-      "chests": [],
+      "chests": [
+        "the-wool-room-unmarked-bale"
+      ],
       "holds": "The way on is behind the one bale that carries no flock mark."
     },
     {
@@ -690,7 +696,7 @@
       ],
       "furnish_slots": 6,
       "describe": "The house of the man who tallies the clip, with a kitchen on the warm side, a larder for the lamb that is salted for the floor above, and a rack where the sample fleeces of every flock are hung to be matched.",
-      "drawback": "The tally is kept in chalk on the kitchen wall and nobody wipes it off until the Dyers' carters have been."
+      "drawback": "The tally is kept in chalk on the kitchen wall and nobody wipes it off until the clip has gone up the stair."
     }
   ]
 }

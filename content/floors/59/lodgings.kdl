@@ -150,6 +150,6 @@ dwelling "Clip Tallier's House" {
     feature "curing-rack"
     furnish-slots 6
     describe "The house of the man who tallies the clip, with a kitchen on the warm side, a larder for the lamb that is salted for the floor above, and a rack where the sample fleeces of every flock are hung to be matched."
-    drawback "The tally is kept in chalk on the kitchen wall and nobody wipes it off until the Dyers' carters have been."
+    drawback "The tally is kept in chalk on the kitchen wall and nobody wipes it off until the clip has gone up the stair."
 }
 

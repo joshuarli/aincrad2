@@ -174,6 +174,545 @@ world {
         sell-price 0
     }
 
+    key "Old Hawk's Pinion" {
+        from how="boss-part" id="Old Hawk"
+        harvest part="left-wing" state="broken"
+        chance 1000
+    }
+
+    key "Unshorn Ram's Heavy Fleece" {
+        from how="boss-part" id="The Unshorn Ram"
+        harvest part="horns" state="broken"
+        chance 1000
+    }
+
+    key "Hill Ram's Horn Tip" {
+        from how="drop" id="Hill Ram"
+        harvest part="horns" state="broken"
+        chance 300
+    }
+
+    key "Hill Bullock's Hock Hide" {
+        from how="drop" id="Hill Bullock"
+        harvest part="hindlegs" state="broken"
+        chance 300
+    }
+
+    key "Burrow Buck's Thumping Foot" {
+        from how="drop" id="Burrow Buck"
+        harvest part="left-hindleg" state="broken"
+        chance 300
+    }
+
+    item "Old Grease Skin" {
+        rarity "epic"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Old Grease Skin" {
+        from how="fish" id="The Fleece Weirs"
+        chance 1000
+    }
+
+    item "Lipholder Hook-Jaw" {
+        rarity "epic"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Lipholder Hook-Jaw" {
+        from how="fish" id="The Threads"
+        chance 1000
+    }
+
+    item "Batten Tag" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Batten Tag" {
+        from how="chest" id="holding-pens-batten-box"
+        chance 1000
+    }
+
+    item "Unmarked Bale Tag" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Unmarked Bale Tag" {
+        from how="chest" id="the-wool-room-unmarked-bale"
+        chance 1000
+    }
+
+    item "Stint Mark" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Stint Mark" {
+        from how="quest" id="fleece-for-the-washers"
+        chance 1000
+    }
+
+    recipe "shape-run-alder-haft" {
+        craft "carpentry"
+        station "bench"
+        tier "uncommon"
+        makes-part "haft" qty=1
+        difficulty 640
+        minutes 50
+        fuel "wood" 189
+        part "fittings" 1
+        in-book "Alder by Stint"
+    }
+
+    recipe "fit-pipe-fittings" {
+        craft "smithing"
+        station "forge"
+        tier "uncommon"
+        makes-part "fittings" qty=1
+        difficulty 640
+        minutes 60
+        fuel "metal" 283
+        in-book "Pipe and Hoop"
+    }
+
+    recipe "make-alder-crook-staff" {
+        craft "carpentry"
+        station "bench"
+        tier "common"
+        makes "Alder Crook Staff" qty=1
+        difficulty 460
+        minutes 110
+        fuel "wood" 649
+        fuel "hide" 107
+        part "haft" 1
+        part "grip" 1
+        in-book "Alder by Stint"
+    }
+
+    recipe "make-clip-shears" {
+        craft "smithing"
+        station "forge"
+        tier "common"
+        makes "Clip Shears" qty=1
+        difficulty 460
+        minutes 110
+        fuel "metal" 640
+        fuel "fibre" 107
+        part "grip" 1
+        in-book "Pipe and Hoop"
+    }
+
+    recipe "make-lambskin-hill-sling" {
+        craft "tailoring"
+        station "loom"
+        tier "uncommon"
+        makes "Lambskin Hill Sling" qty=1
+        difficulty 640
+        minutes 160
+        fuel "fibre" 614
+        fuel "hide" 214
+        part "fittings" 1
+        in-book "Tawed and Felted"
+    }
+
+    recipe "make-pipe-tap-hammer" {
+        craft "smithing"
+        station "forge"
+        tier "uncommon"
+        makes "Pipe-Tap Hammer" qty=1
+        difficulty 640
+        minutes 160
+        fuel "metal" 760
+        fuel "bone" 214
+        part "grip" 1
+        in-book "Pipe and Hoop"
+    }
+
+    recipe "make-hedging-billhook" {
+        craft "smithing"
+        station "forge"
+        tier "uncommon"
+        makes "Hedging Billhook" qty=1
+        difficulty 640
+        minutes 160
+        fuel "metal" 760
+        fuel "bone" 214
+        part "grip" 1
+        in-book "Pipe and Hoop"
+    }
+
+    recipe "make-shearling-coat" {
+        craft "tailoring"
+        station "curing-rack"
+        tier "common"
+        makes "Shearling Coat" qty=1
+        difficulty 460
+        minutes 110
+        fuel "hide" 740
+        fuel "fibre" 120
+        part "fittings" 1
+        in-book "Tawed and Felted"
+    }
+
+    recipe "make-lamb-felt-cap" {
+        craft "tailoring"
+        station "loom"
+        tier "common"
+        makes "Lamb-Felt Cap" qty=1
+        difficulty 460
+        minutes 110
+        fuel "hide" 440
+        fuel "fibre" 120
+        in-book "Tawed and Felted"
+    }
+
+    recipe "make-tawed-lamb-mitts" {
+        craft "tailoring"
+        station "loom"
+        tier "uncommon"
+        makes "Tawed Lamb Mitts" qty=1
+        difficulty 640
+        minutes 160
+        fuel "fibre" 700
+        fuel "hide" 260
+        part "fittings" 1
+        in-book "Tawed and Felted"
+    }
+
+    recipe "make-quilted-felt-hood" {
+        craft "tailoring"
+        station "loom"
+        tier "uncommon"
+        makes "Quilted Felt Hood" qty=1
+        difficulty 640
+        minutes 160
+        fuel "fibre" 700
+        fuel "bone" 260
+        part "fittings" 1
+        in-book "Tawed and Felted"
+    }
+
+    item "Horn-Tipped Crook" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "staff"
+        attack 110
+        per-plus 4
+        max-plus 26
+        durability 360
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-horn-tipped-crook" {
+        craft "carpentry"
+        station "bench"
+        tier "rare"
+        makes "Horn-Tipped Crook" qty=1
+        difficulty 840
+        minutes 270
+        fuel "wood" 919
+        fuel "bone" 215
+        part "haft" 1
+        part "grip" 1
+        key "Hill Ram's Horn Tip" 1
+        in-book "The Slack Rod"
+    }
+
+    item "Hock-Hide Gaiters" {
+        rarity "rare"
+        kind "armor"
+        armor-slot "legs"
+        defense 30
+        durability 420
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-hock-hide-gaiters" {
+        craft "tailoring"
+        station "curing-rack"
+        tier "rare"
+        makes "Hock-Hide Gaiters" qty=1
+        difficulty 840
+        minutes 270
+        fuel "hide" 1411
+        fuel "fibre" 353
+        part "fittings" 1
+        key "Hill Bullock's Hock Hide" 1
+        in-book "Wool Turned In"
+    }
+
+    item "Pinion-Lined Shearling" {
+        rarity "rare"
+        kind "armor"
+        armor-slot "torso"
+        defense 34
+        durability 440
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-pinion-lined-shearling" {
+        craft "tailoring"
+        station "curing-rack"
+        tier "rare"
+        makes "Pinion-Lined Shearling" qty=1
+        difficulty 840
+        minutes 270
+        fuel "hide" 1411
+        fuel "fibre" 353
+        part "fittings" 1
+        key "Old Hawk's Pinion" 1
+        in-book "Wool Turned In"
+    }
+
+    item "Thump-Foot Mallet" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "hammer"
+        attack 110
+        per-plus 4
+        max-plus 26
+        durability 360
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-thump-foot-mallet" {
+        craft "smithing"
+        station "forge"
+        tier "rare"
+        makes "Thump-Foot Mallet" qty=1
+        difficulty 840
+        minutes 270
+        fuel "metal" 919
+        fuel "bone" 215
+        part "grip" 1
+        key "Burrow Buck's Thumping Foot" 1
+        in-book "Mallet and Hoop"
+    }
+
+    item "Slack-Line Rod" {
+        rarity "rare"
+        kind "tool"
+        buy-price 0
+        sell-price 0
+    }
+
+    tool "Slack-Line Rod" {
+        kind "rod"
+        grade-shift 2
+        opens "Old Grease"
+        opens "Lipholder"
+    }
+
+    recipe "make-slack-line-rod" {
+        craft "carpentry"
+        station "bench"
+        tier "rare"
+        makes "Slack-Line Rod" qty=1
+        difficulty 840
+        minutes 270
+        fuel "wood" 992
+        fuel "fibre" 142
+        part "fittings" 1
+        key "Unmarked Bale Tag" 1
+        in-book "The Slack Rod"
+    }
+
+    item "Weirs Reed Rod" {
+        rarity "uncommon"
+        kind "tool"
+        buy-price 0
+        sell-price 0
+    }
+
+    tool "Weirs Reed Rod" {
+        kind "rod"
+        grade-shift 0
+    }
+
+    recipe "make-weirs-reed-rod" {
+        craft "carpentry"
+        station "bench"
+        tier "uncommon"
+        makes "Weirs Reed Rod" qty=1
+        difficulty 640
+        minutes 160
+        fuel "wood" 614
+        fuel "fibre" 142
+        part "fittings" 1
+        in-book "Alder by Stint"
+    }
+
+    item "Tally Rail" {
+        rarity "rare"
+        kind "furnishing"
+        buy-price 0
+        sell-price 0
+    }
+
+    furnishing "Tally Rail" {
+        kind "mantel-piece"
+        comfort 2
+    }
+
+    recipe "make-tally-rail" {
+        craft "carpentry"
+        station "bench"
+        tier "rare"
+        makes "Tally Rail" qty=1
+        difficulty 840
+        minutes 270
+        fuel "wood" 972
+        fuel "fibre" 162
+        part "fittings" 1
+        key "Batten Tag" 1
+        in-book "The Slack Rod"
+    }
+
+    item "Stint Frame" {
+        rarity "rare"
+        kind "furnishing"
+        buy-price 0
+        sell-price 0
+    }
+
+    furnishing "Stint Frame" {
+        kind "shelf"
+        comfort 2
+    }
+
+    recipe "make-stint-frame" {
+        craft "carpentry"
+        station "bench"
+        tier "rare"
+        makes "Stint Frame" qty=1
+        difficulty 840
+        minutes 270
+        fuel "wood" 972
+        fuel "fibre" 162
+        part "fittings" 1
+        key "Stint Mark" 1
+        in-book "The Slack Rod"
+    }
+
+    item "Alder Pole Table" {
+        rarity "uncommon"
+        kind "furnishing"
+        buy-price 0
+        sell-price 0
+    }
+
+    furnishing "Alder Pole Table" {
+        kind "table"
+        comfort 2
+    }
+
+    recipe "make-alder-pole-table" {
+        craft "carpentry"
+        station "bench"
+        tier "uncommon"
+        makes "Alder Pole Table" qty=1
+        difficulty 640
+        minutes 160
+        fuel "wood" 823
+        fuel "fibre" 118
+        part "fittings" 1
+        in-book "Alder by Stint"
+    }
+
+    item "Mutton-Fat Lamp" {
+        rarity "uncommon"
+        kind "furnishing"
+        buy-price 0
+        sell-price 0
+    }
+
+    furnishing "Mutton-Fat Lamp" {
+        kind "lamp"
+        comfort 1
+    }
+
+    recipe "make-mutton-fat-lamp" {
+        craft "smithing"
+        station "forge"
+        tier "uncommon"
+        makes "Mutton-Fat Lamp" qty=1
+        difficulty 640
+        minutes 160
+        fuel "metal" 823
+        fuel "bone" 118
+        part "fittings" 1
+        in-book "Pipe and Hoop"
+    }
+
+    item "Grease Salve" {
+        rarity "rare"
+        kind "consumable"
+        buy-price 0
+        sell-price 0
+    }
+
+    remedy "Grease Salve" {
+        kind "salve"
+        condition "salved"
+        potency 1500
+    }
+
+    recipe "make-grease-salve" {
+        craft "mixing"
+        station "kitchen"
+        tier "rare"
+        makes "Grease Salve" qty=3
+        difficulty 840
+        minutes 90
+        key "Old Grease Skin" 1
+        ingredient "Wool-Fat" 2
+        ingredient-of "greens" 3
+        in-book "Clover and Cellar"
+    }
+
+    item "Heavy-Fleece Maul" {
+        rarity "epic"
+        kind "weapon"
+        weapon-type "maul"
+        attack 118
+        per-plus 4
+        max-plus 28
+        durability 380
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-heavy-fleece-maul" {
+        craft "smithing"
+        station "forge"
+        tier "epic"
+        makes "Heavy-Fleece Maul" qty=1
+        difficulty 950
+        minutes 480
+        fuel "metal" 1296
+        fuel "bone" 215
+        part "grip" 1
+        key "Unshorn Ram's Heavy Fleece" 1
+        key "Lipholder Hook-Jaw" 1
+        in-book "The Heavy Fleece"
+    }
+
 }
 
 battle {
@@ -231,6 +770,37 @@ battle {
             protection "fire" 1
         }
     }
+    equipment "horn-tipped-crook" slot="main-hand" integrity=360 encumbrance=6 tags="able-to-parry" mirrors-item="Horn-Tipped Crook" {
+        weapon family="staff" power=34 channel="blunt" penetration=80 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=3
+    }
+    equipment "hock-hide-gaiters" slot="legs" integrity=420 encumbrance=6 mirrors-item="Hock-Hide Gaiters" {
+        armor layer=2 {
+            covers "leg" 840
+            protection "slash" 8
+            protection "pierce" 8
+            protection "blunt" 9
+            protection "fire" 1
+        }
+    }
+    equipment "pinion-lined-shearling" slot="torso" integrity=440 encumbrance=8 mirrors-item="Pinion-Lined Shearling" {
+        armor layer=1 {
+            covers "torso" 574
+            covers "arm" 328
+            protection "slash" 9
+            protection "pierce" 8
+            protection "blunt" 10
+            protection "fire" 1
+        }
+    }
+    equipment "thump-foot-mallet" slot="main-hand" integrity=360 encumbrance=6 tags="able-to-parry" mirrors-item="Thump-Foot Mallet" {
+        weapon family="hammer" power=34 channel="blunt" penetration=180 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=1
+    }
+    equipment "heavy-fleece-maul" slot="main-hand" integrity=380 encumbrance=7 tags="able-to-parry" mirrors-item="Heavy-Fleece Maul" {
+        weapon family="maul" power=37 channel="blunt" penetration=190 reach=0 hands=2 block=4
+        modifier stat="accuracy" kind="flat" amount=1
+    }
 }
 
 text {
@@ -243,4 +813,9 @@ text {
     term "equipment" "lamb-felt-cap" "Lamb-Felt Cap"
     term "equipment" "tawed-lamb-mitts" "Tawed Lamb Mitts"
     term "equipment" "quilted-felt-hood" "Quilted Felt Hood"
+    term "equipment" "horn-tipped-crook" "Horn-Tipped Crook"
+    term "equipment" "hock-hide-gaiters" "Hock-Hide Gaiters"
+    term "equipment" "pinion-lined-shearling" "Pinion-Lined Shearling"
+    term "equipment" "thump-foot-mallet" "Thump-Foot Mallet"
+    term "equipment" "heavy-fleece-maul" "Heavy-Fleece Maul"
 }

@@ -33,6 +33,7 @@ dwelling "The Pipe Bed House" {
     feature "kitchen"
     feature "curing-rack"
     feature "bench"
+    feature "garden"
     furnish-slots 6
     describe "A long low house of sawn spring-stone on the sunny face of the hill, roofed in turf on alder poles, with its own cook-well hour, a rack for salted mutton under the eaves and a bench along the south wall where the household sits with its backs to the warm stone."
     drawback "The main pipe passes the bedroom wall and the house is never cold, so that the lodger who wants a cool night opens a window on the wind off the hill."
@@ -48,6 +49,7 @@ dwelling "The Springhead Hall" {
     feature "cellar"
     feature "bench"
     feature "view"
+    feature "garden"
     furnish-slots 8
     describe "The hall of a pipe-holding household at the head of the main, nearest the Springhead, with a cellar cut in the crust-stone where the clover wine is laid down warm, a kitchen with its own length of pipe, a bench in the window that looks down the slope to the Fleece Weirs, and a stout alder door banded in iron."
     drawback "The Springhead is a stone's throw above the house and breaks from the rock too hot to hold a hand in, so the household hears it at night, a muffled boiling under the floor."

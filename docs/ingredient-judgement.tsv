@@ -1238,3 +1238,29 @@ Plumb Bullhead	fish	40	safe-raw				Safe raw; no species-specific raw hazard beyo
 Underrun Burbot	fish	40	dangerous-unless-prepared	food-poisoned	400	dress	Burbot liver gripes the gut and is cut out and thrown away before the fish is cooked.
 The Bucket Trout	fish	40	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
 The White Burbot	fish	40	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Pipe Cress	greens	59	safe-raw				Safe raw; analogue: watercress
+Run Crowfoot	greens	59	poisonous-raw	food-poisoned		none	Run crowfoot is the double of the cress, with a burning leaf that cooking does not take out of it.
+Pipe Leek	greens	59	safe-raw				Safe raw; analogue: leek
+Lawn Crocus	greens	59	poisonous-raw	poisoning		none	Lawn crocus comes up in spring with a leaf like a leek's and a corm that poisons whoever eats it, raw or cooked.
+Hill Kale	greens	59	safe-raw				Safe raw; analogue: kale
+Fold Mushroom	mushroom	59	safe-raw				Safe raw; analogue: field mushroom
+Dip Mushroom	mushroom	59	poisonous-raw	food-poisoned		none	Dip mushroom is the double of the fold mushroom, yellowing at the cut and smelling of the dip, and cooking only strengthens the smell.
+Red Clover Head	sweet	59	safe-raw				Safe raw; analogue: red clover blossom
+Clover Quail Egg	fowl	59	safe-raw				Safe raw; analogue: quail egg
+Glass Minnow	fish	59	dangerous-unless-prepared	food-poisoned	600	cook-through	Minnows of the warm runs spoil within hours of the net and are cooked through the day they are taken.
+Warm Bullhead	fish	59	dangerous-unless-prepared	food-poisoned	600	cook-through	Bullhead that lie on the warm gravel carry the gut germs of the run and are cooked through.
+Weir Carp	fish	59	dangerous-unless-prepared	food-poisoned	600	cook-through	Carp that feed on the drift of the wash carry the wash with them and are cooked through.
+Weir Tench	fish	59	dangerous-unless-prepared	food-poisoned	600	cook-through	Tench rooted in the mud of the second pool carry its gut germs and are cooked through.
+Weir Eel	fish	59	dangerous-unless-prepared	violent-sickness	400	cook-through	Raw eel blood sickens violently, so the eel is cooked through.
+Rim Trout	fish	59	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Lip Chub	fish	59	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Old Grease	fish	59	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Lipholder	fish	59	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Lamb	red-meat	59	dangerous-unless-prepared	food-poisoned	400	cook-through	Raw lamb carries gut germs from the fold and must be cooked through.
+Wether Mutton	red-meat	59	dangerous-unless-prepared	food-poisoned	400	cook-through	Raw mutton carries gut germs from the hill and must be cooked through, or salted.
+Wool-Fat	spice	59	safe-raw				Safe raw; analogue: rendered mutton fat
+Hard Wheel Cheese	dairy	59	safe-raw				Safe raw; analogue: hard cheese
+Clover Syrup	sweet	59	safe-raw				Safe raw; analogue: boiled blossom syrup
+Marten Butter	dairy	59	safe-raw				Safe raw; analogue: butter
+Skimmings Bait	bait	59	dangerous-unless-prepared	food-poisoned		cook-through	Raw skimmings from the wash pans carry grease and gut germs and are not eaten uncooked.
+Run Shrimp Bait	bait	59	dangerous-unless-prepared	food-poisoned		cook-through	Raw run shrimp carry gut germs from the weed and are not eaten uncooked.
