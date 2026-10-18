@@ -1,0 +1,153 @@
+pack "world"
+
+trap "salt-furred-shelf-lip" {
+    location "Rack Shore"
+    kind "pit"
+    difficulty 450
+    describe "A length of the Shelf where the drip has run over the edge for so long that the salt has furred the rock to a pale slick skin, that takes a boot sideways off the ledge and drops the walker a fathom into the cold water below the racks."
+}
+
+trap "weeded-skerry-gap" {
+    location "The Skerries"
+    kind "pit"
+    difficulty 500
+    describe "A gap between two black humps, floored with weed laid flat and green as a lawn over a cleft that goes down to the Line, that holds a stepped foot for a breath and then lets it through to the thigh."
+}
+
+trap "wick-cotton-hollow" {
+    location "Cliff Heath"
+    kind "pit"
+    difficulty 550
+    describe "A hollow in the heath where the wick cotton stands white over standing water, that looks no different from the dry rises round it and takes a boot to the knee in cold peat with the cotton nodding above the hole."
+}
+
+trap "guano-glazed-shelf" {
+    location "Gull Ledges"
+    kind "pit"
+    difficulty 600
+    describe "A shelf of the south cliff glazed white with guano over a lip of loose rock, slick as a floor of tallow, that carries a walker's feet out from under him and over to the shelf below."
+}
+
+trap "rattling-shingle-slope" {
+    location "The Dark Arm"
+    kind "alarm"
+    difficulty 650
+    describe "A slope of fist-sized stones above the beach that roll against one another at the lightest step, so that the rattle comes back off the roof of the Arm as a second rattle behind the first and is heard to the inner end."
+}
+
+trap "unbroken-vat-rim" {
+    location "Vat Cellars"
+    kind "pit"
+    difficulty 680
+    describe "A vat rim thick with white salt in an aisle nobody walks, the crust unbroken and as firm as a floor to the eye, that gives under a boot and drops the leg into the vat to the hip, among the crabs."
+}
+
+trap "float-cord-snare" {
+    location "Float Loft"
+    kind "snare"
+    difficulty 720
+    describe "A bunch of the dry floats hung low on a cord looped through a split in the rafter, that swings aside at the touch of a shoulder and closes the cords round the arm and the neck of the one who pushed through."
+}
+
+trap "dry-arch-drop" {
+    location "Spray Gallery"
+    kind "pit"
+    difficulty 760
+    describe "A dry arch with grass in the cracks of its sill and dust on the floor, whose floor ends a pace inside in a shaft, that is dusty to the very edge because nobody has walked in it."
+}
+
+hidden-room "the-winter-pocket" {
+    location "The Skerries"
+    difficulty 1250
+    describe "A tiny shingle cove on the south wall under an overhang, reachable from the water in a dead calm and found by the echo, which comes back from it in two parts, the second from under the stone. Inside, a cord strung between two iron pins carries a row of stockfish dry as boards."
+    cache col=19100
+}
+
+hidden-room "the-warm-thread" {
+    location "Rack Shore"
+    difficulty 1300
+    describe "One thread of the north wall in the second reach that steams in the coldest weeks and never ices, its water lukewarm and tasting of iron, with moss and a green grass growing in its spray in every month; a hand held in it is the only warm thing on the floor, and six can lie in the lee of the rock beside it."
+    rest
+}
+
+chance-at "Rack Shore" {
+    happens "wounded-stranger" odds=40
+    happens "spring" odds=30
+}
+
+chance-at "The Skerries" {
+    happens "cache" odds=30
+    happens "met-in-the-dark" odds=40
+}
+
+chance-at "Cliff Heath" {
+    happens "wounded-stranger" odds=40
+    happens "cache" odds=25
+}
+
+chance-at "Gull Ledges" {
+    happens "spring" odds=40
+    happens "wounded-stranger" odds=25
+}
+
+chance-at "The Dark Arm" {
+    happens "met-in-the-dark" odds=50
+    happens "cache" odds=30
+}
+
+chance-at "Vat Cellars" {
+    happens "met-in-the-dark" odds=60
+    happens "collapsed-passage" odds=30
+}
+
+chance-at "Float Loft" {
+    happens "met-in-the-dark" odds=60
+    happens "wounded-stranger" odds=30
+    happens "collapsed-passage" odds=40
+}
+
+chance-at "Spray Gallery" {
+    happens "met-in-the-dark" odds=60
+    happens "cache" odds=30
+    happens "spring" odds=30
+}
+
+chest "the-gull-ledges-nest-cache" {
+    location "Gull Ledges"
+    describe "A pouch of sealskin wedged into the back of a nest-shelf, packed round with eggshell and old guano so that it looks like part of the nest, tied with a thong that has been pulled through a hook-iron."
+    searching-min 700
+    book "Under the Claw"
+    col 38700
+}
+
+chest "the-cliff-heath-cowberry-sack" {
+    location "Cliff Heath"
+    describe "A sack of oiled wool sunk in the peat at the foot of a dwarf birch, its mouth tied with a strip of cowberry-stained cord, that somebody who fowled the heath in the winter weeks left for the next one."
+    searching-min 820
+    book "Slate and Feather"
+    col 73800
+}
+
+chest "the-vat-cellars-sill-stone-box" {
+    location "Vat Cellars"
+    describe "In the one vat of the aisle whose rim is crusted white though the floor round it is trodden bare, a box of cod-liver leather with a chip of dark stone lying on its lid, set where the people who come would not look."
+    searching-min 900
+    key "Sill Stone Chip"
+    col 108500
+}
+
+chest "the-float-lofts-brand-box" {
+    location "Float Loft"
+    describe "A box roped to the underside of the highest cord of floats, where the lanterns of the fish-men do not shine, with a branded peg tied to the lid whose mark has been burnt out and burnt in again."
+    searching-min 960
+    key "Pole Yard Brand"
+    col 139300
+}
+
+chest "the-spray-gallerys-wet-arch-box" {
+    location "Spray Gallery"
+    describe "A box in the angle of the wet arch where the spray falls beside the sill, closed with a wad of oiled wool that is never dry, and kept above the line where the sill has been worn bare."
+    searching-min 1000
+    gear "Iron-Rimmed Sound Cap"
+    col 169000
+}

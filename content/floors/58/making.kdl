@@ -13,6 +13,7 @@ recipe "dulse-poultice" {
     minutes 45
     ingredient-of "greens" 1
     fuel "fibre" 6
+    in-book "Sealskin and Wool"
 }
 
 recipe "cod-liver-broth" {
@@ -25,6 +26,7 @@ recipe "cod-liver-broth" {
     ingredient-of "fish" 1
     ingredient-of "greens" 1
     fuel "bone" 2
+    in-book "Steeps and Skin Ale"
 }
 
 recipe "scurvygrass-steep" {
@@ -37,6 +39,7 @@ recipe "scurvygrass-steep" {
     ingredient-of "greens" 1
     ingredient-of "sweet" 1
     fuel "bone" 1
+    in-book "Steeps and Skin Ale"
 }
 
 recipe "sweethead-tonic" {
@@ -49,6 +52,7 @@ recipe "sweethead-tonic" {
     ingredient-of "sweet" 1
     ingredient-of "spice" 1
     fuel "bone" 1
+    in-book "Steeps and Skin Ale"
 }
 
 recipe "seal-oil-fire-flask" {
@@ -61,6 +65,7 @@ recipe "seal-oil-fire-flask" {
     ingredient-of "spice" 1
     fuel "fibre" 4
     part "pot" 1
+    in-book "Steeps and Skin Ale"
 }
 
 recipe "cod-line-throw-net" {
@@ -71,5 +76,150 @@ recipe "cod-line-throw-net" {
     difficulty 500
     minutes 60
     fuel "fibre" 10
+    in-book "Sealskin and Wool"
+}
+
+recipe "make-birch-shafted-boat-hook" {
+    craft "carpentry"
+    station "bench"
+    tier "common"
+    makes "Birch-Shafted Boat-Hook" qty=1
+    difficulty 460
+    minutes 110
+    fuel "wood" 649
+    fuel "hide" 107
+    part "haft" 1
+    part "grip" 1
+    in-book "Birch and Pole"
+}
+
+recipe "make-sealers-iron-capped-club" {
+    craft "carpentry"
+    station "bench"
+    tier "common"
+    makes "Sealer's Iron-Capped Club" qty=1
+    difficulty 460
+    minutes 110
+    fuel "wood" 649
+    fuel "hide" 107
+    part "haft" 1
+    part "grip" 1
+    in-book "Birch and Pole"
+}
+
+recipe "make-gutting-cleaver" {
+    craft "carpentry"
+    station "bench"
+    tier "common"
+    makes "Gutting Cleaver" qty=1
+    difficulty 460
+    minutes 110
+    fuel "wood" 649
+    fuel "hide" 107
+    part "haft" 1
+    part "grip" 1
+    in-book "Birch and Pole"
+}
+
+recipe "make-fish-knife" {
+    craft "carpentry"
+    station "bench"
+    tier "common"
+    makes "Fish Knife" qty=1
+    difficulty 460
+    minutes 110
+    fuel "wood" 560
+    fuel "metal" 160
+    part "grip" 1
+    in-book "Birch and Pole"
+}
+
+recipe "make-beating-mallet" {
+    craft "carpentry"
+    station "bench"
+    tier "common"
+    makes "Beating Mallet" qty=1
+    difficulty 460
+    minutes 110
+    fuel "wood" 560
+    fuel "metal" 160
+    part "grip" 1
+    in-book "Birch and Pole"
+}
+
+recipe "make-seal-harpoon" {
+    craft "carpentry"
+    station "bench"
+    tier "common"
+    makes "Seal Harpoon" qty=1
+    difficulty 460
+    minutes 110
+    fuel "wood" 560
+    fuel "metal" 160
+    part "grip" 1
+    in-book "Birch and Pole"
+}
+
+recipe "make-racker-gaff" {
+    craft "carpentry"
+    station "bench"
+    tier "common"
+    makes "Racker's Gaff" qty=1
+    difficulty 460
+    minutes 110
+    fuel "wood" 560
+    fuel "metal" 160
+    part "grip" 1
+    in-book "Birch and Pole"
+}
+
+recipe "make-oiled-wool-sleeves" {
+    craft "tailoring"
+    station "curing-rack"
+    tier "common"
+    makes "Oiled Wool Sleeves" qty=1
+    difficulty 460
+    minutes 110
+    fuel "hide" 740
+    fuel "fibre" 120
+    part "fittings" 1
+    in-book "Sealskin and Wool"
+}
+
+recipe "make-sealskin-leggings" {
+    craft "tailoring"
+    station "curing-rack"
+    tier "common"
+    makes "Sealskin Leggings" qty=1
+    difficulty 460
+    minutes 110
+    fuel "hide" 740
+    fuel "fibre" 120
+    part "fittings" 1
+    in-book "Sealskin and Wool"
+}
+
+pages "Birch and Pole" {
+    teaches "make-birch-shafted-boat-hook"
+    teaches "make-sealers-iron-capped-club"
+    teaches "make-gutting-cleaver"
+    teaches "make-fish-knife"
+    teaches "make-beating-mallet"
+    teaches "make-seal-harpoon"
+    teaches "make-racker-gaff"
+}
+
+pages "Sealskin and Wool" {
+    teaches "dulse-poultice"
+    teaches "cod-line-throw-net"
+    teaches "make-oiled-wool-sleeves"
+    teaches "make-sealskin-leggings"
+}
+
+pages "Steeps and Skin Ale" {
+    teaches "cod-liver-broth"
+    teaches "scurvygrass-steep"
+    teaches "sweethead-tonic"
+    teaches "seal-oil-fire-flask"
 }
 

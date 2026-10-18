@@ -8,6 +8,9 @@ floor-life "58" {
     weather "rain" 80
     weather-note "The Draw comes up the sound from the Mouth at a walking pace by day and runs out again at night, and when it is damp the Lift fills the sound from wall to wall with cloud so that a man cannot see his hand on the oar: the weeks of wind are the weeks the cod dry, and the nights of fog are the nights the fish-men come ashore, and the bell is rung every quarter hour until the cloud lifts."
     scarce "wood"
+    tempering-key "Rack Bull's Foreflipper Claw"
+    tempering-key "Skipper's Chain Link"
+    tempering-key "Black-Back's Flight Feather"
 }
 
 location "Stockfish" {
@@ -89,6 +92,11 @@ vendor "stockfish-grocer" {
     stock "Flour" price=70
     stock "Salt" price=58
     stock "Barley" price=88
+    stock "Hung Stockfish" price=3810
+    stock "Cod Tongue" price=2620
+    stock "Cod Liver" price=560
+    stock "Shingle Kale Seed" price=4
+    stock "Strand Orache Seed" price=4
     stock "Hoops and Hinges" price=180
     stock "Straight Seams" price=180
     stock "The Joiner's Rule" price=220
@@ -113,6 +121,13 @@ vendor "stockfish-general" {
     stock "Cowberry Draught" price=33000
     stock "Wire Snare" price=36
     stock "Hunting Bow" price=170
+    stock "Herring Strip Bait" price=1760
+    stock "Birch and Pole" price=52560
+    stock "Iron and Oil" price=75050
+    stock "Sealskin and Wool" price=52560
+    stock "The Rack Row Board" price=44980
+    stock "Steeps and Skin Ale" price=52560
+    stock "The Sound and the Line" price=30070
 }
 
 vendor "stockfish-apothecary" {
@@ -134,10 +149,56 @@ vendor "salters-strand-grocer" {
     stock "Flour" price=72
     stock "Salt" price=48
     stock "Barley" price=90
+    stock "Salt Cod" price=4780
+    stock "Seal Oil" price=570
+    stock "Strand Scurvygrass Seed" price=4
+    stock "Shingle Kale Seed" price=4
     stock "Hoops and Hinges" price=180
     stock "Straight Seams" price=180
     stock "The Joiner's Rule" price=220
     stock "The Common Pot" price=150
     stock "Small Beer and Better" price=200
     stock "On Keeping House" price=60
+}
+
+vista "The Foss from the Watch Ledge" {
+    location "Cliff Heath"
+    describe "The ledge cut in the north cliff at the height of the lip has the sound running back into the dark behind it, and below and ahead the Skin slides across the Sill to the lip a hundred paces off and goes over in one white fall into the cloud. At noon the spray throws a ring of colour onto the cloud, the whole circle round the dark shape of the watcher's own head, and it moves when he does."
+    best-at "noon"
+}
+
+vista "The Gold Quarter Hour" {
+    location "Rack Shore"
+    describe "In the afternoon, when the sun stands in the Mouth, the light comes up the whole five miles of the sound in one flat gold, along the water and the racks and up the east wall above the Head, and the cod turning on every beam are lit like brass for the quarter hour it lasts. The gulls go quiet in it, and the Shelf throws back every footfall."
+    best-at "late afternoon"
+}
+
+errand "hides-for-the-leatherworker" {
+    title "Hides for the Leatherworker"
+    giver "Stockfish"
+    summary "Leather on the floor is sealskin oiled in cod liver until it turns water, and the leatherworker of the Head is short of skins in a year when the sealers take few. He wants the bulls' hide from the beach by the six and the skerry seals' pelts by the four, and pays in coin and with a tally stick for poles owed him at the Pole Yard."
+    needs "Haul-Out Bull Hide" 6
+    needs "Skerry Seal Pelt" 4
+    reward-key "Pole Yard Tally"
+    reward-col 33000
+}
+
+errand "hooks-for-the-racks" {
+    title "Hooks for the Racks"
+    giver "Stockfish"
+    summary "Bar iron and hooks come up seven stairs from Hammerpond and are dear, so the smith of the Head takes iron he can melt down: the hook-irons off the rack climbers and the cleaver edges off the gutting knives. He pays in coin and in the book of the long line, which the boatmen fish with and do not lend."
+    needs "Rack Climber Hook-Iron" 5
+    needs "Gut Knife Cleaver-Edge" 3
+    reward-book "The Deep Line"
+    reward-col 37400
+}
+
+errand "shells-for-the-strand" {
+    title "Shells for the Strand"
+    giver "Salters' Strand"
+    summary "The Strand pays for the red crabs' shells by the half-dozen and the rack crabs' pincers by the handful, and does not say what it does with them. The cullers at the Head send down the pay, the cheeks of cod graded and kept back from the weigh-in."
+    needs "Redshell Crab Shell" 6
+    needs "Rack Crab Pincer" 4
+    reward-ingredient "Dried Cod Cheek"
+    reward-col 33600
 }

@@ -1,0 +1,604 @@
+pack "world"
+
+item "Wall Dulse" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+item "Line Kelp" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+item "Ledge Cowberry" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+item "Ledge Daphne" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+item "Gull Egg" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+item "Skerry Mussel" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+item "Slack Mussel" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+item "Shingle Kale" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+item "Strand Orache" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+item "Strand Henbane" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+item "Strand Scurvygrass" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+item "Sweethead" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Wall Dulse" {
+    group "greens"
+    from how="forage" id="Rack Shore"
+}
+
+ingredient "Line Kelp" {
+    group "greens"
+    from how="forage" id="The Skerries"
+}
+
+ingredient "Ledge Cowberry" {
+    group "fruit"
+    from how="forage" id="Gull Ledges"
+    season "autumn"
+}
+
+ingredient "Ledge Daphne" {
+    group "fruit"
+    from how="forage" id="Gull Ledges"
+    season "autumn"
+}
+
+ingredient "Gull Egg" {
+    group "fowl"
+    from how="forage" id="Gull Ledges"
+    raw-risk "food-poisoned"
+    prepare "boil"
+    season "spring"
+}
+
+ingredient "Skerry Mussel" {
+    group "fish"
+    from how="forage" id="The Dark Arm"
+    raw-risk "food-poisoned"
+    prepare "boil"
+}
+
+ingredient "Slack Mussel" {
+    group "fish"
+    from how="forage" id="The Dark Arm"
+}
+
+ingredient "Shingle Kale" {
+    group "greens"
+    from how="forage" id="Rack Shore"
+}
+
+ingredient "Strand Orache" {
+    group "greens"
+    from how="forage" id="Rack Shore"
+}
+
+ingredient "Strand Henbane" {
+    group "greens"
+    from how="forage" id="Rack Shore"
+}
+
+ingredient "Strand Scurvygrass" {
+    group "greens"
+    from how="forage" id="Rack Shore"
+}
+
+ingredient "Sweethead" {
+    group "sweet"
+    from how="forage" id="Cliff Heath"
+    season "spring"
+}
+
+find "Wall Dulse" {
+    location "Rack Shore"
+    hours 6 20
+    rule "settles-stomach"
+}
+
+find "Line Kelp" {
+    location "The Skerries"
+    hours 6 20
+    rule "fills-more" amount=2
+}
+
+find "Ledge Cowberry" {
+    location "Gull Ledges"
+    hours 7 19
+    rule "lifts-table" condition="in-good-spirits"
+    look-alike "Ledge Daphne" cooked-as="Daphne Compote" difficulty=560 chance=350 harm="poisoning" trained="Ledge Cowberry is a tart red berry that hangs in a cluster at the tip of the stem; Ledge Daphne carries its red berries singly along the length of the stem and not in a cluster."
+}
+
+find "Gull Egg" {
+    location "Gull Ledges"
+    hours 6 20
+    rule "keeps-walking" amount=240 condition="long-stride"
+}
+
+find "Skerry Mussel" {
+    location "The Dark Arm"
+    hours 0 23
+    rule "steadies-nerve" condition="steadied"
+    look-alike "Slack Mussel" cooked-as="Slack Mussel Boil" difficulty=580 chance=350 harm="poisoning" trained="Skerry Mussel clings in black beds to the rock of the skerry; Slack Mussel is the same black shell grown in the still water of the Arm on the bloom there, and no mark on the shell tells them apart but the water it grew in."
+}
+
+find "Shingle Kale" {
+    location "Rack Shore"
+    hours 0 23
+    rule "fills-more" amount=3
+}
+
+find "Strand Orache" {
+    location "Rack Shore"
+    hours 6 20
+    rule "no-kitchen"
+    look-alike "Strand Henbane" cooked-as="Henbane Wilt" difficulty=540 chance=350 harm="violent-sickness" trained="Strand Orache is a grey salt leaf, dry and mealy between the fingers and odourless; Strand Henbane is the same grey but sticky to the touch and foul-smelling."
+}
+
+find "Strand Scurvygrass" {
+    location "Rack Shore"
+    hours 0 23
+    rule "wakes" amount=180 condition="alert"
+}
+
+find "Sweethead" {
+    location "Cliff Heath"
+    weather "wind"
+    hours 0 23
+    rule "eases-homesick"
+}
+
+item "Dulse Chew" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Dulse Chew" {
+    savour "greens"
+    price 18
+}
+
+fare-rule "Dulse Chew" {
+    rule "settles-stomach"
+}
+
+recipe "dulse-chew" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Dulse Chew" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Wall Dulse" 2
+    servings 2
+}
+
+item "Kelp Strips" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Kelp Strips" {
+    savour "greens"
+    price 18
+}
+
+fare-rule "Kelp Strips" {
+    rule "fills-more" amount=2
+}
+
+recipe "kelp-strips" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Kelp Strips" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Line Kelp" 2
+    ingredient "Salt" 1
+    servings 2
+}
+
+item "Cowberry Mash" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Cowberry Mash" {
+    savour "sweet"
+    price 18
+}
+
+fare-rule "Cowberry Mash" {
+    rule "lifts-table" condition="in-good-spirits"
+}
+
+recipe "cowberry-mash" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Cowberry Mash" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Ledge Cowberry" 3
+    servings 2
+}
+
+item "Hard Gull Eggs" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Hard Gull Eggs" {
+    savour "red-meat"
+    price 18
+}
+
+fare-rule "Hard Gull Eggs" {
+    rule "keeps-walking" amount=240 condition="long-stride"
+}
+
+recipe "hard-gull-eggs" {
+    craft "cooking"
+    station "campfire"
+    tier "common"
+    makes "Hard Gull Eggs" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Gull Egg" 3
+    ingredient "Salt" 1
+    step "boil"
+    servings 2
+}
+
+item "Boiled Shingle Kale" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Boiled Shingle Kale" {
+    savour "greens"
+    price 18
+}
+
+fare-rule "Boiled Shingle Kale" {
+    rule "fills-more" amount=3
+}
+
+recipe "boiled-shingle-kale" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Boiled Shingle Kale" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Shingle Kale" 2
+    ingredient "Salt" 1
+    servings 2
+}
+
+item "Orache Wilt" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Orache Wilt" {
+    savour "greens"
+    price 18
+}
+
+fare-rule "Orache Wilt" {
+    rule "no-kitchen"
+}
+
+recipe "orache-wilt" {
+    craft "cooking"
+    station "campfire"
+    tier "common"
+    makes "Orache Wilt" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Strand Orache" 3
+    servings 2
+}
+
+item "Scurvygrass Chew" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Scurvygrass Chew" {
+    savour "greens"
+    price 18
+}
+
+fare-rule "Scurvygrass Chew" {
+    rule "wakes" amount=180 condition="alert"
+}
+
+recipe "scurvygrass-chew" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Scurvygrass Chew" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Strand Scurvygrass" 2
+    servings 2
+}
+
+item "Sweethead Drops" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Sweethead Drops" {
+    savour "sweet"
+    price 18
+}
+
+fare-rule "Sweethead Drops" {
+    rule "eases-homesick"
+}
+
+recipe "sweethead-drops" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Sweethead Drops" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Sweethead" 3
+    servings 2
+}
+
+item "Boiled Skerry Mussels" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Boiled Skerry Mussels" {
+    savour "fish"
+    price 18
+}
+
+fare-rule "Boiled Skerry Mussels" {
+    rule "steadies-nerve" condition="steadied"
+}
+
+recipe "boiled-skerry-mussels" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Boiled Skerry Mussels" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Skerry Mussel" 3
+    ingredient "Salt" 1
+    step "boil"
+    servings 2
+}
+
+item "Slack Mussel Boil" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Slack Mussel Boil" {
+    savour "fish"
+    price 18
+}
+
+recipe "slack-mussel-boil" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Slack Mussel Boil" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Slack Mussel" 3
+    ingredient "Salt" 1
+    servings 2
+}
+
+item "Daphne Compote" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Daphne Compote" {
+    savour "sweet"
+    price 18
+}
+
+recipe "daphne-compote" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Daphne Compote" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Ledge Daphne" 3
+    servings 2
+}
+
+item "Henbane Wilt" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Henbane Wilt" {
+    savour "greens"
+    price 18
+}
+
+recipe "henbane-wilt" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Henbane Wilt" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Strand Henbane" 3
+    servings 2
+}
+
+creature-taste "Rack Climber" {
+    loves "Hung Stockfish" does="leaves-fight"
+    hates "Vinegar" does="driven-off"
+    note "A climber will let go of a fight for a dry cod laid on the shingle at the foot of his post, and come down to it. Vinegar thrown on the post turns him away along the beam."
+}
+
+creature-taste "Lamp Fishman" {
+    loves "Line Cod" does="leaves-fight"
+    hates "Vinegar" does="driven-off"
+    note "A lamp fishman leaves his place for a cod thrown down in front of him and carries it off in the dark. Vinegar on the rock between him and the party turns him back."
+}
+
+creature-taste "Gut Knife" {
+    loves "Brine Skate" does="stops-to-eat"
+    hates "Black Pepper" does="enraged"
+    note "A gutting knife stops where he stands for a skate laid on the rock and eats it with the cleaver hung at his side. Pepper in the air makes him bellow and come at the nearest thing."
+}
+
+creature-taste "Haul-Out Bull" {
+    loves "Line Herring" does="stops-to-eat"
+    hates "Vinegar" does="driven-off"
+    note "A bull on the beach lets a party pass for herring thrown short of the water, and eats it where it falls. Vinegar thrown on the shingle sends him down into the sound."
+}
+
+creature-taste "Skerry Seal" {
+    loves "Line Pollack" does="leaves-fight"
+    hates "Black Pepper" does="driven-off"
+    note "A skerry seal lets go of the shallows for a pollack tossed out beyond the stones, and swims after it. Pepper blown across the water drives it out to deeper water."
+}
+
+creature-taste "Redshell Crab" {
+    loves "Skerry Mussel" does="stops-to-eat"
+    hates "Vinegar" does="driven-off"
+    note "A red crab stops with its claws closed over a mussel laid on the shingle and eats it where it stands. Vinegar poured on the shingle round it sends it sideways into the water."
+}
+
+creature-taste "Rack Crab" {
+    loves "Cod Tongue" does="stops-to-eat"
+    hates "Black Pepper" does="driven-off"
+    note "The crabs of a post leave a fighter for a cod tongue let fall from the beam and crowd over it. Pepper shaken into the beams drives them off the post."
+}
+
+creature-taste "Spider Crab" {
+    loves "Wall Dulse" does="leaves-fight"
+    hates "Vinegar" does="driven-off"
+    note "A spider crab on its stilts leaves a fight for dulse laid at the edge of the water and grazes it. Vinegar on the stones sends it back out to the far band."
+}
+
+creature-taste "Sound Gull" {
+    loves "Salt Cod" does="stops-to-eat"
+    hates "Vinegar" does="driven-off"
+    note "A gull that is screaming over a ration stops for a piece of salt cod thrown clear of the party and tears at it. Vinegar flicked into the air turns the whole flock away."
+}
+
+creature-taste "Black-Back Gull" {
+    loves "Gull Egg" does="stops-to-eat"
+    hates "Black Pepper" does="driven-off"
+    note "A black-back breaks its circle for a gull egg rolled out on the ledge and eats it standing. Pepper thrown into the wind sends it up the cliff."
+}
+
+creature-taste "Drift Log" {
+    loves "Seal Meat" does="stops-to-eat"
+    hates "Vinegar" does="driven-off"
+    note "A log in the shallows lets a boot alone for a piece of seal laid on the stones in front of its mouth. Vinegar poured into the water above it sends it out into deeper water."
+}
+
+gift-rule "Sweethead" {
+    welcome "longing" 0
+}
+
+gift-rule "Strand Scurvygrass" {
+    slight "sociability" 0
+}

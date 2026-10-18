@@ -1,0 +1,161 @@
+pack "world"
+
+moment "The ring round the watcher" {
+    title "The ring round the watcher"
+    describe "On the ledge cut in the north cliff the spray of the Foss climbs into the cloud below, and in the cloud a ring of colour lies round the dark shape of a watcher's own head, the whole circle, so that it moves when he turns. A gull rides up the face of the cliff beside the ledge without a wingbeat."
+    location "Cliff Heath"
+    occasion "vista"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 11 13
+    days 0 65535
+    notice 450
+    weather "clear"
+}
+
+moment "Clover heads on the heath" {
+    title "Clover heads on the heath"
+    describe "Dry dark pink-red heads the size of a thumb's end lie in the heather and in the hollows among the wick cotton, scattered by the wind the way no plant of the heath scatters anything. The heath has no clover, and a hare sits among them with its ears laid back."
+    location "Cliff Heath"
+    occasion "walk"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 6 18
+    days 14 65535
+    notice 350
+    weather "wind"
+    keepsake "Dry clover head"
+}
+
+item "Dry clover head" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+moment "A cough from the dark" {
+    title "A cough from the dark"
+    describe "On the Shelf at dusk a man coughs once, and his own cough comes back out of the dark a breath late in a stranger's throat, and again from farther off. The cod turn on the beams overhead with a sound like dry leaves, and nobody else makes a sound."
+    location "Rack Shore"
+    occasion "evening"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 17 21
+    days 0 65535
+    notice 400
+}
+
+moment "Cod turning in the Draw" {
+    title "Cod turning in the Draw"
+    describe "Down the Rack Shore the cod hang in pairs from every beam, tied by the tails, turning together in the Draw with a dry papery sound that runs from post to post, and the heads on the top bars look out over the water in a row. Under the racks the shingle is white with bones."
+    location "Rack Shore"
+    occasion "walk"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 8 17
+    days 0 65535
+    notice 450
+    weather "wind"
+}
+
+moment "The fall that never stops" {
+    title "The fall that never stops"
+    describe "The roar of the Foss comes down the sound from the Mouth and comes back from the Head a minute late, and again a minute later than that, lower each time, so that the whole water is filled with a roar behind a roar. Between the black humps of the skerries the seals lie with their heads up, and do not seem to hear it."
+    location "The Skerries"
+    occasion "vista"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 10 16
+    days 0 65535
+    notice 400
+}
+
+moment "Skerries white with gull" {
+    title "Skerries white with gull"
+    describe "Every shelf of the south cliff is packed edge to edge with Black-Backs on their nests, white to the water, and the din of them goes up the face of the cliff and comes back as one sound. A few of the nest-shelves are bare stone, ringed with eggshell and scoured clean."
+    location "Gull Ledges"
+    occasion "walk"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 5 10
+    days 0 65535
+    notice 400
+    weather "clear"
+    keepsake "Gull-white stone"
+}
+
+item "Gull-white stone" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+moment "Green smudges under the Line" {
+    title "Green smudges under the Line"
+    describe "Far down under the black water of the Arm small green smudges cross slowly from the north wall to the south, each one a lantern on a pole under the Line, and for a while there are three. The water above them does not stir, and the echo of a dropped pole comes back from the roof twice."
+    location "The Dark Arm"
+    occasion "evening"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 20 23
+    days 0 65535
+    notice 450
+}
+
+moment "Four posts and a patch of dark" {
+    title "Four posts and a patch of dark"
+    describe "On the stone shelf above the Bull Shingle four spruce posts stand in a row with three bars to each, the wood pale and the footings black. On the post nearest the door, a hand's breadth under the lowest bar and at the height of a shoulder, the grain is dark and worn smooth in a patch as wide as a hand, as though cloth had hung there year after year, and no fish hangs at that height."
+    location "The Dark Arm"
+    occasion "walk"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 0 23
+    days 0 65535
+    notice 500
+}
+
+moment "The worn aisle" {
+    title "The worn aisle"
+    describe "Row on row of stone vats stand with their rims thick with white salt, unbroken and bright, except along the one aisle that has been trodden to bare stone by the feet of those who come. The crabs rattle in the vats on both sides, and the salt on the rims holds the print of nothing."
+    location "Vat Cellars"
+    occasion "walk"
+    flavour "craft"
+    condition "inspired-craft"
+    hours 0 23
+    days 0 65535
+    notice 450
+    keepsake "Vat salt flake"
+}
+
+item "Vat salt flake" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+moment "The clap that comes back once" {
+    title "The clap that comes back once"
+    describe "In the hall of hanging floats a clap of the hands comes back at once and doubled from the dead ends, and late and singly from the one aisle that goes on, the floats knocking against each other in the wake of the sound. A short passage answers soon; a long one answers late."
+    location "Float Loft"
+    occasion "walk"
+    flavour "craft"
+    condition "inspired-craft"
+    hours 0 23
+    days 0 65535
+    notice 450
+}
+
+moment "Spray on the sill" {
+    title "Spray on the sill"
+    describe "The thread of water that falls through the crack in the roof of the Arm throws a fine spray across the sill of the nearest arch, grey with the only light in the stair, and the floor of that arch is worn to bare wet rock by the feet that pass. In the cracks of the others grass grows, and dust lies on their floors."
+    location "Spray Gallery"
+    occasion "walk"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 0 23
+    days 0 65535
+    notice 400
+}
