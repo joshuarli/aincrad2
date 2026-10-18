@@ -97,6 +97,47 @@ class EmptyTransport implements SdkTransport {
   }
 }
 
+class PositionRaceTransport implements SdkTransport {
+  readonly requests: BridgeOperation[] = [];
+  readonly commands: Command[] = [];
+  closed = false;
+  #observations = 0;
+  #opportunities = 0;
+
+  async request(operation: BridgeOperation): Promise<BridgePayload> {
+    this.requests.push(operation);
+    if ("observe" in operation) {
+      this.#observations += 1;
+      const position = this.#observations === 1 ? "1" : "2";
+      return payload<BridgePayload>({ observation: { identity: { ...identity(3, position) }, observation: observation(this.#observations - 1) } });
+    }
+    if ("opportunities" in operation) {
+      this.#opportunities += 1;
+      const position = this.#opportunities === 1 ? "2" : "2";
+      const id = this.#opportunities === 1 ? 10 : 11;
+      const minute = this.#opportunities === 1 ? 0 : 1;
+      return payload<BridgePayload>({ opportunities: { identity: { ...identity(3, position) }, opportunities: [opportunity(id, 3, minute)] } });
+    }
+    if ("submit-turn" in operation) {
+      this.commands.push(operation["submit-turn"].command);
+      return payload<BridgePayload>({ receipt: {
+        identity: identity(3, "2"),
+        receipt: { request_id: operation["submit-turn"].request_id, state: "received", position: null, reason: null, result: null },
+      } });
+    }
+    if ("events" in operation) return payload<BridgePayload>({ events: { identity: identity(3, "2"), events: [], cursor: null } });
+    if ("get-receipt" in operation) return payload<BridgePayload>({ receipt: {
+      identity: identity(3, "2"),
+      receipt: { request_id: operation["get-receipt"].request_id, state: "applied", position: "3", reason: null, result: null },
+    } });
+    throw new Error("unexpected operation");
+  }
+
+  async close(): Promise<void> {
+    this.closed = true;
+  }
+}
+
 describe("character_runner", () => {
   test("resume_never_replays_stale_choice", async () => {
     const transport = new JourneyTransport();
@@ -121,6 +162,26 @@ describe("character_runner", () => {
     expect(result.steps[0]!.requestId).toBe("turn-2");
     expect(result.steps[0]!.receipt.state).toBe("applied");
     expect(result.cursor).toBe("cursor-2");
+    expect(transport.closed).toBe(true);
+  });
+
+  test("a position change between observation and opportunity forces a fresh decision", async () => {
+    const transport = new PositionRaceTransport();
+    const decisions: Array<{ minute: number; opportunity: number }> = [];
+    const result = await runCharacter({
+      sdk: new RawSdk({ transport, profile: "alice" }),
+      maxSteps: 1,
+      createRequestId: () => "turn-fresh",
+      decide: ({ observation: view, opportunity: slot }) => {
+        decisions.push({ minute: view.time.minute_of_day, opportunity: Number(slot.id) });
+        return { acts: [], action: { wait: { minutes: 1 } } } as unknown as Turn;
+      },
+    });
+
+    expect(result.status).toBe("max-steps");
+    expect(decisions).toEqual([{ minute: 1, opportunity: 11 }]);
+    expect(transport.commands).toHaveLength(1);
+    expect((transport.commands[0]!.intent as { act: { opportunity: number } }).act.opportunity).toBe(11);
     expect(transport.closed).toBe(true);
   });
 

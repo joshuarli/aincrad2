@@ -78,6 +78,7 @@ export interface RawSdkOptions {
 export class RawSdk {
   readonly profile: string;
   readonly #transport: SdkTransport;
+  readonly #uncertainCommands = new Map<string, { readonly operation: "submit-turn" | "set-standing-plan"; readonly wire: string; readonly command: Command }>();
   #identity: BridgeIdentity | undefined;
   #closed = false;
   #needsObservation = false;
@@ -109,37 +110,25 @@ export class RawSdk {
   }
 
   async submitTurn(input: SubmitTurnInput): Promise<ReceiptView> {
-    validateSubmissionCommand(input.command);
-    if (!("act" in input.command.intent)) {
+    const command = validateSubmissionCommand(input.command);
+    if (!("act" in command.intent)) {
       throw new SdkError("invalid-input", "submitTurn requires an act command");
     }
-    this.#assertCommandIdentity(input.command);
-    const payload = await this.#request({
-      "submit-turn": { profile: this.profile, request_id: input.requestId, command: input.command },
-    }, { signal: input.signal });
-    const result = expectPayload(payload, "receipt");
-    this.#trackIdentity(result.identity, false);
-    return result;
+    return await this.#submitCommand("submit-turn", input.requestId, command, input.signal);
   }
 
   async setStandingPlan(input: SetStandingPlanInput): Promise<ReceiptView> {
-    validateSubmissionCommand(input.command);
-    if (!("set-plan" in input.command.intent)) {
+    const command = validateSubmissionCommand(input.command);
+    if (!("set-plan" in command.intent)) {
       throw new SdkError("invalid-input", "setStandingPlan requires a set-plan command");
     }
-    this.#assertCommandIdentity(input.command);
-    const payload = await this.#request({
-      "set-standing-plan": { profile: this.profile, request_id: input.requestId, command: input.command },
-    }, { signal: input.signal });
-    const result = expectPayload(payload, "receipt");
-    this.#trackIdentity(result.identity, false);
-    return result;
+    return await this.#submitCommand("set-standing-plan", input.requestId, command, input.signal);
   }
 
   async getReceipt(requestId: string, options: RequestOptions = {}): Promise<ReceiptView> {
     const payload = await this.#request({ "get-receipt": { profile: this.profile, request_id: requestId } }, options);
     const result = expectPayload(payload, "receipt");
-    this.#trackIdentity(result.identity, false);
+    this.#trackReadIdentity(result.identity);
     return result;
   }
 
@@ -160,6 +149,39 @@ export class RawSdk {
     if (this.#closed) return;
     this.#closed = true;
     await this.#transport.close();
+  }
+
+  async #submitCommand(
+    operation: "submit-turn" | "set-standing-plan",
+    requestId: string,
+    command: Command,
+    signal: AbortSignal | undefined,
+  ): Promise<ReceiptView> {
+    const wire = JSON.stringify(command);
+    const previous = this.#uncertainCommands.get(requestId);
+    let submitted: Command;
+    if (previous !== undefined) {
+      if (previous.operation !== operation || previous.wire !== wire) {
+        throw new SdkError("conflict", "request-id conflict: original command bytes differ");
+      }
+      submitted = previous.command;
+    } else {
+      this.#assertCommandIdentity(command);
+      submitted = JSON.parse(wire) as Command;
+      this.#uncertainCommands.set(requestId, { operation, wire, command: submitted });
+    }
+    const body = operation === "submit-turn"
+      ? { "submit-turn": { profile: this.profile, request_id: requestId, command: submitted } }
+      : { "set-standing-plan": { profile: this.profile, request_id: requestId, command: submitted } };
+    const payload = await this.#request(body, { signal });
+    const result = expectPayload(payload, "receipt");
+    if (previous === undefined) {
+      this.#trackIdentity(result.identity, false);
+    } else {
+      this.#trackReadIdentity(result.identity);
+    }
+    this.#uncertainCommands.delete(requestId);
+    return result;
   }
 
   #assertCommandIdentity(command: Command): void {
@@ -200,6 +222,20 @@ export class RawSdk {
     }
     this.#identity = identity;
     if (acceptGenerationChange) this.#needsObservation = false;
+  }
+
+  #trackReadIdentity(identity: BridgeIdentity): void {
+    const previous = this.#identity;
+    if (previous !== undefined) {
+      if (previous.release !== identity.release) {
+        throw new SdkError("release-mismatch", "profile response changed release identity");
+      }
+      if (previous.actor !== identity.actor) {
+        throw new SdkError("actor-mismatch", "profile response changed actor identity");
+      }
+      if (previous.generation !== identity.generation) this.#needsObservation = true;
+    }
+    this.#identity = identity;
   }
 }
 

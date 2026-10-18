@@ -104,7 +104,13 @@ async function runLoop(
       if (error instanceof SdkError && error.category === "stale-control") continue;
       throw error;
     }
-    const current = matchingOpportunity(opportunityView, observed);
+    let current: SessionOpportunity | undefined;
+    try {
+      current = matchingOpportunity(opportunityView, observed);
+    } catch (error) {
+      if (error instanceof SdkError && error.category === "stale-control") continue;
+      throw error;
+    }
     if (current === undefined) {
       try {
         const page = await options.sdk.events({ cursor: state.cursor ?? undefined, limit: wireLimits.MAX_EVENT_PAGE, signal: options.signal });
@@ -199,7 +205,7 @@ async function waitForReceipt(
 }
 
 function matchingOpportunity(view: OpportunityView, observed: ObservationView): SessionOpportunity | undefined {
-  if (view.identity.actor !== observed.identity.actor || view.identity.generation !== observed.identity.generation || view.identity.release !== observed.identity.release) {
+  if (view.identity.actor !== observed.identity.actor || view.identity.generation !== observed.identity.generation || view.identity.release !== observed.identity.release || view.identity.position !== observed.identity.position) {
     throw new SdkError("stale-control", "observation and opportunity identities differ; read the current observation again");
   }
   const matches = view.opportunities.filter((opportunity) => opportunity.actor === observed.identity.actor && opportunity.generation === observed.identity.generation);

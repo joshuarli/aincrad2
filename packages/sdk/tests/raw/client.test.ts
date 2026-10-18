@@ -31,6 +31,35 @@ class ScriptedTransport implements SdkTransport {
   }
 }
 
+class UncertainRetryTransport implements SdkTransport {
+  readonly requests: BridgeOperation[] = [];
+  closed = false;
+  #submissions = 0;
+
+  async request(operation: BridgeOperation): Promise<BridgePayload> {
+    this.requests.push(operation);
+    if ("profile" in operation) return { profile: { identity: identity(), active: true } };
+    if ("observe" in operation) return { observation: { identity: identity(4), observation: {} as never } };
+    if ("submit-turn" in operation) {
+      this.#submissions += 1;
+      if (this.#submissions === 1) throw new SdkError("transport", "response was lost", { retryable: true });
+      return { receipt: {
+        identity: identity(4),
+        receipt: { request_id: operation["submit-turn"].request_id, state: "received", position: null, reason: null, result: null },
+      } };
+    }
+    if ("get-receipt" in operation) return { receipt: {
+      identity: identity(5),
+      receipt: { request_id: operation["get-receipt"].request_id, state: "received", position: null, reason: null, result: null },
+    } };
+    throw new Error("unexpected operation");
+  }
+
+  async close(): Promise<void> {
+    this.closed = true;
+  }
+}
+
 function command(generation = 3): Command {
   return {
     actor: 4 as never,
@@ -73,6 +102,29 @@ describe("raw_sdk", () => {
     await expect(sdk.opportunities()).rejects.toMatchObject({ category: "stale-control" });
     await expect(sdk.submitTurn({ requestId: "turn-2", command: command() })).rejects.toMatchObject({ category: "stale-control" });
     expect(transport.requests).toHaveLength(2);
+  });
+
+  test("an uncertain command can be retried byte-for-byte after control changes", async () => {
+    const transport = new UncertainRetryTransport();
+    const sdk = new RawSdk({ transport, profile: "alice" });
+    const original = command();
+    await sdk.getProfile();
+    await expect(sdk.submitTurn({ requestId: "turn-uncertain", command: original })).rejects.toMatchObject({ category: "transport" });
+
+    const changed: Command = {
+      ...original,
+      intent: { act: { opportunity: 11, turn: { acts: [], action: { wait: { minutes: 2 } } } } },
+    };
+    await expect(sdk.submitTurn({ requestId: "turn-uncertain", command: changed })).rejects.toMatchObject({ category: "conflict" });
+
+    await sdk.observe();
+    const retried = await sdk.submitTurn({ requestId: "turn-uncertain", command: original });
+    expect(retried.receipt.request_id).toBe("turn-uncertain");
+    const submissions = transport.requests.filter((operation) => "submit-turn" in operation);
+    expect(submissions).toHaveLength(2);
+    expect(submissions[0]).toEqual(submissions[1]);
+    await expect(sdk.getReceipt("turn-uncertain")).resolves.toMatchObject({ identity: { generation: 5 } });
+    await expect(sdk.submitTurn({ requestId: "turn-new", command: command(5) })).rejects.toMatchObject({ category: "stale-control" });
   });
 
   test("client close is idempotent and stops future operations", async () => {
