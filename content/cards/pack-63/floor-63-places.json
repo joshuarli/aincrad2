@@ -444,7 +444,7 @@
       "floor": 63,
       "rarity": "common",
       "kind": "smoke-pot",
-      "describe": "A clay jar packed with wet reed round a live coal and stopped with a bung of oakum, such as the furnace-houses keep by the door for a flue fire. Thrown, it breaks and smoulders, and its thick grey smoke blinds whatever stands in it.",
+      "describe": "The jar the furnace-houses keep by the door for a flue fire: wet reed rammed round a live coal in a stoppered pot of the Row's red clay. Thrown, it breaks and smoulders, and the thick grey smoke blinds whatever stands in it.",
       "puts": "smoke-blind",
       "lasts_ticks": 450,
       "price": 51900,

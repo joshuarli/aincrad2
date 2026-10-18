@@ -152,6 +152,7 @@ vendor "pilot-s-roost-grocer" {
     stock "Boiling House Salt" price=270
     stock "Eel Fat" price=540
     stock "Step Crab Meat" price=4100
+    stock "Reed Grub Bait" price=2100
     stock "Roof Beet Seed" price=5
     stock "Soda Wort Seed" price=4
     stock "Hoops and Hinges" price=180
