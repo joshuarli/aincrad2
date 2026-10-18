@@ -24,7 +24,7 @@ eval "$setup_environment"
 unset setup_environment
 command -v python3 >/dev/null || fail "install Python 3.12 or newer"
 command -v jaq >/dev/null || fail "install jaq"
-command -v timeout >/dev/null || fail "install GNU coreutils timeout"
+command -v timeout >/dev/null || fail "install a timeout utility with -s and -k support"
 export TMPDIR="$output_root/tmp"
 export BUN_INSTALL_CACHE_DIR="$work_root/tools/bun/cache"
 mkdir -p "$TMPDIR" "$BUN_INSTALL_CACHE_DIR"
@@ -40,7 +40,7 @@ print(task["seed"], task["alice_profile"], task["actor"], task["bob_profile"], t
 PY
 )
 
-realm="aincradbench-demo-$(date +%s%N)"
+realm="aincradbench-demo-$(date +%s)-$$"
 socket="./$realm.sock"
 log_root="$output_root/$realm"
 sdk_root="$output_root/sdk"
@@ -158,12 +158,12 @@ fi
 
 cd "$sdk_root"
 A2_GATEWAY_URL=http://127.0.0.1:8080 \
-  timeout --signal=TERM --kill-after=5s 300s \
+  timeout -s TERM -k 5 300 \
   "$bun" --bun run examples/agent-journey.ts "$realm" "$alice_profile" "$expiry_minute" \
   >"$log_root/$alice_profile.log" 2>&1 &
 alice_pid=$!
 A2_GATEWAY_URL=http://127.0.0.1:8080 \
-  timeout --signal=TERM --kill-after=5s 300s \
+  timeout -s TERM -k 5 300 \
   "$bun" --bun run examples/agent-journey.ts "$realm" "$bob_profile" "$expiry_minute" \
   >"$log_root/$bob_profile.log" 2>&1 &
 bob_pid=$!

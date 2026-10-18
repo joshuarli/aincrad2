@@ -18,7 +18,7 @@ Place these three unchanged checkouts beside `aincrad2`:
 
 The setup requires Linux x86_64 and the pinned `x86_64-unknown-linux-musl` Rust host because
 Harbor task images need Linux executables. Install the pinned Rust toolchain, `kache`, `mold`,
-Python 3.12 or newer, `uv`, `jaq`, GNU coreutils, `curl`, `unzip`, and Docker Engine first. Run setup on a
+Python 3.12 or newer, `uv`, `jaq`, `curl`, `unzip`, and Docker Engine first. Run setup on a
 matching Linux host when working from macOS. The `opencode2` CLI is optional; deterministic tasks
 do not need it. Set `AINCRAD_OPENCODE2` to an explicit Linux x86_64 musl binary to stage one, or
 set it to an empty string to skip it.
@@ -103,6 +103,8 @@ OpenCode state stays under
 `/solution/.work/opencode`; its native JSONL session is captured in Harbor's agent log.
 
 To run a two-profile local demo, run the prepared realm script:
+
+The host must provide `timeout` with `-s` and `-k` options.
 
 ```sh
 tools/sdk-server/aincradbench-demo.sh 1
