@@ -1,0 +1,55 @@
+pack "world"
+
+plot "The Vent-Keeper's Hall" {
+    dwelling "The Vent-Keeper's Hall"
+    area 3
+    soil "stony"
+}
+
+plot "The Beet Farm House" {
+    dwelling "The Beet Farm House"
+    area 3
+    soil "loam"
+}
+
+plot "Pani allotment 1" {
+    location "Pani"
+    rent 6
+    area 2
+    soil "stony"
+}
+
+plot "Pani allotment 2" {
+    location "Pani"
+    rent 9
+    area 2
+    soil "stony"
+}
+
+plot "Pani allotment 3" {
+    location "Pani"
+    rent 9
+    area 3
+    soil "stony"
+}
+
+plot "Ventbake allotment 1" {
+    location "Ventbake"
+    rent 6
+    area 2
+    soil "loam"
+}
+
+plot "Ventbake allotment 2" {
+    location "Ventbake"
+    rent 9
+    area 3
+    soil "loam"
+}
+
+plot "Ventbake allotment 3" {
+    location "Ventbake"
+    rent 9
+    area 3
+    soil "loam"
+}
