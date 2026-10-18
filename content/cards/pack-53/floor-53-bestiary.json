@@ -1,0 +1,2932 @@
+{
+  "part": "floor-53-bestiary",
+  "cards": [
+    {
+      "card": "monster",
+      "id": "moraine-urchin",
+      "name": "Moraine Urchin",
+      "plural": "Moraine Urchins",
+      "floor": 53,
+      "zones": [
+        "the-flour-flats",
+        "the-moraine-crest",
+        "ice-pits"
+      ],
+      "level": 62,
+      "role": "guardian",
+      "body": "turtle",
+      "bulk": 1200,
+      "attributes": {
+        "might": 14,
+        "agility": 6,
+        "endurance": 18,
+        "perception": 8,
+        "will": 12,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "moraine-urchin-spines",
+          "name": "spines",
+          "type": "shoal-spines",
+          "power": 6,
+          "channel": "pierce",
+          "accuracy": 0,
+          "penetration": 120
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 9,
+        "pierce": 8,
+        "blunt": 3,
+        "fire": 0
+      },
+      "moves": [
+        "moraine-urchin-spine-fan",
+        "moraine-urchin-grazing-grind"
+      ],
+      "behavior": {
+        "doctrine": "warden",
+        "boldness": 600,
+        "retreat_below": 0,
+        "focus": "nearest",
+        "notes": "Rolls through the cobbles grazing and holds the stone it is on, and does not follow what leaves its reach; when it tips forward onto its brow it fans its spines to either side, and the grinding follows."
+      },
+      "group_min": 1,
+      "group_max": 2,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "shell",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "urchin-spine",
+          "chance": 600,
+          "quantity": 1
+        }
+      ],
+      "col_min": 141400,
+      "col_max": 154900,
+      "world": {
+        "hp": 2976,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A ball of grey spines as broad as a cartwheel that rolls through the cobbles of the flats and the ridges, grazing the film of lichen off the stones and then the stone itself, and leaving the cobbles in flour. Nothing of it shows but spines.",
+      "tell": "It shows its mouth only when it tips forward onto its brow to graze, and the tip comes on a count of three: the shell rocks, the spines open to either side and the grinding starts. Its spines turn the cut and the thrust and give way to a weight, so the maul and the mace go in first. The shell, broken, may yield the longest spine.",
+      "verbs": [
+        "fanned its spines over",
+        "ground into",
+        "rolled onto"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "silt-slug",
+      "name": "Silt Slug",
+      "plural": "Silt Slugs",
+      "floor": 53,
+      "zones": [
+        "the-flour-flats",
+        "the-outflow-fan",
+        "ice-pits"
+      ],
+      "level": 61,
+      "role": "guardian",
+      "body": "ooze",
+      "bulk": 2000,
+      "attributes": {
+        "might": 13,
+        "agility": 5,
+        "endurance": 17,
+        "perception": 6,
+        "will": 8,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "silt-slug-mouth",
+          "name": "mouth",
+          "type": "grit-mouth",
+          "power": 3,
+          "channel": "blunt",
+          "accuracy": 0,
+          "penetration": 40
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 4,
+        "pierce": 3,
+        "blunt": 2,
+        "fire": 0
+      },
+      "moves": [
+        "silt-slug-slime-spiral",
+        "silt-slug-dog-nip"
+      ],
+      "behavior": {
+        "doctrine": "warden",
+        "boldness": 500,
+        "retreat_below": 0,
+        "focus": "nearest",
+        "notes": "Crawls the flour and lays its slime in a spiral round whatever it faces, then nips at the nearest; it does not leave the ground it has made."
+      },
+      "group_min": 1,
+      "group_max": 3,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "pseudopods",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "silt-slug-skin",
+          "chance": 600,
+          "quantity": 1
+        }
+      ],
+      "col_min": 141200,
+      "col_max": 153800,
+      "world": {
+        "hp": 2928,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A slug the colour of skimmed milk and as long as a sledge, that crawls the flour of the flats eating it and leaves the silt finer and a milky film behind it where it has crossed. Its bite is no worse than a dog's nip, and the film is the danger.",
+      "tell": "Its head swings in a slow circle, and the milk wells from its foot as the circle closes and lays the slime in a spiral: a fighter who takes the slime on his feet is thrown off his balance. The slime is wet and dark when new and dries matte in about a quarter of an hour. Its soft skin turns an edge a little and a weight not at all.",
+      "verbs": [
+        "laid slime over",
+        "nipped at",
+        "slid across"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "cobble-mussel",
+      "name": "Cobble Mussel",
+      "plural": "Cobble Mussels",
+      "floor": 53,
+      "zones": [
+        "the-outflow-fan"
+      ],
+      "level": 61,
+      "role": "ambusher",
+      "body": "valved",
+      "bulk": 900,
+      "attributes": {
+        "might": 15,
+        "agility": 3,
+        "endurance": 17,
+        "perception": 10,
+        "will": 9,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "cobble-mussel-valves",
+          "name": "valves",
+          "type": "mussel-valves",
+          "power": 6,
+          "channel": "blunt",
+          "accuracy": 0,
+          "penetration": 60
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 9,
+        "pierce": 8,
+        "blunt": 3,
+        "fire": 0
+      },
+      "moves": [
+        "cobble-mussel-foot-clamp",
+        "cobble-mussel-shell-clap"
+      ],
+      "behavior": {
+        "doctrine": "lurk",
+        "boldness": 700,
+        "retreat_below": 0,
+        "focus": "nearest",
+        "notes": "Lies shut in the shallows as a cobble until something comes within its reach, then closes on it and holds; it never leaves the place it lies."
+      },
+      "group_min": 1,
+      "group_max": 3,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "rear-plate",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "cobble-mussel-shell",
+          "chance": 600,
+          "quantity": 1
+        }
+      ],
+      "col_min": 142600,
+      "col_max": 153900,
+      "world": {
+        "hp": 2928,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A mussel that lies in the shallows at the lake edge shut as a cobble, with a dull lime bloom on its shell, a seam where a knife would go and a ring of washed sand round it, and strains the gravel under the water for what has settled in it.",
+      "tell": "The seam opens a finger's width and the ring of sand stirs a breath before the shell closes on a foot that has come down, and it holds. Its shell turns the cut and the thrust and gives to a maul, and the hinge at the back is the part to break: broken, it may yield the hinge itself.",
+      "verbs": [
+        "closed on",
+        "clapped its valves on",
+        "gripped"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "harness-hound",
+      "name": "Harness Hound",
+      "plural": "Harness Hounds",
+      "floor": 53,
+      "zones": [
+        "the-flour-flats",
+        "store-ramp",
+        "ice-pits"
+      ],
+      "level": 62,
+      "role": "pack-hunter",
+      "body": "quadruped",
+      "bulk": 700,
+      "attributes": {
+        "might": 14,
+        "agility": 16,
+        "endurance": 12,
+        "perception": 14,
+        "will": 8,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "harness-hound-teeth",
+          "name": "teeth",
+          "type": "fold-dog-teeth",
+          "power": 6,
+          "channel": "pierce",
+          "accuracy": 1,
+          "penetration": 100
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 3,
+        "pierce": 2,
+        "blunt": 3,
+        "fire": 0
+      },
+      "moves": [
+        "harness-hound-turn-and-nip",
+        "harness-hound-ring-spring"
+      ],
+      "behavior": {
+        "doctrine": "harry",
+        "boldness": 500,
+        "retreat_below": 300,
+        "focus": "threat",
+        "notes": "Runs round the party in silence, claws clicking on the cobble, and comes in on the weakest one to nip or spring and break away; its mates do the same as their own bites are ready."
+      },
+      "group_min": 3,
+      "group_max": 4,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "head",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "harness-hound-pelt",
+          "chance": 550,
+          "quantity": 1
+        },
+        {
+          "item": "harness-hound-fang",
+          "chance": 250,
+          "quantity": 1
+        }
+      ],
+      "col_min": 143800,
+      "col_max": 155100,
+      "world": {
+        "hp": 2976,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A feral dog of the ice trade's teams, scarred still across the chest and the withers where the harness sat, that lies up in the fallen kennels of the Kennel Ring by day and runs the flats in a pack by night. It makes no sound but the click of its claws on the cobble.",
+      "tell": "The dogs run a ring round the party and the clicking of claws round it is the warning. One shortens its stride, leaves the ring and comes in, and the next is already gaining on the place it left: a fighter who turns to meet one has turned his back on another. Their hides are thin and turn little, and a broken jaw may yield a fang.",
+      "verbs": [
+        "nipped at",
+        "sprang on",
+        "bit"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "gravel-fox",
+      "name": "Gravel Fox",
+      "plural": "Gravel Foxes",
+      "floor": 53,
+      "zones": [
+        "the-middens",
+        "the-flour-flats",
+        "store-ramp",
+        "ice-pits"
+      ],
+      "level": 61,
+      "role": "skirmisher",
+      "body": "quadruped",
+      "bulk": 450,
+      "attributes": {
+        "might": 9,
+        "agility": 16,
+        "endurance": 10,
+        "perception": 16,
+        "will": 10,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "gravel-fox-teeth",
+          "name": "teeth",
+          "type": "bite",
+          "power": 4,
+          "channel": "pierce",
+          "accuracy": 1,
+          "penetration": 100
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 2,
+        "pierce": 2,
+        "blunt": 2,
+        "fire": 0
+      },
+      "moves": [
+        "gravel-fox-weaving-bite",
+        "gravel-fox-sick-snap"
+      ],
+      "behavior": {
+        "doctrine": "carrion",
+        "boldness": 450,
+        "retreat_below": 350,
+        "focus": "nearest",
+        "notes": "Trots level along the edge of the fight and does nothing until its own side has the better of it, then crosses to the one with the least life in him, bites and weaves out; a blow taken in company sends it off."
+      },
+      "group_min": 1,
+      "group_max": 2,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [],
+      "drops": [
+        {
+          "item": "gravel-fox-brush",
+          "chance": 600,
+          "quantity": 1
+        }
+      ],
+      "col_min": 141300,
+      "col_max": 152900,
+      "world": {
+        "hp": 2928,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A small grey fox that follows the herds of the outwash along their edge and takes the sick, the hare and the goose eggs. It is lean and quiet, and it keeps a stone's throw from whatever it follows.",
+      "tell": "It trots level with its head up, and when the head drops and it begins to weave it has picked: the pick is the fighter with the least life in him, and it crosses the whole width of the party to reach him. It leaves when it is struck in company. A party with all its life about it is not worth its trouble.",
+      "verbs": [
+        "bit at",
+        "wove in on",
+        "snapped at"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "moraine-cat",
+      "name": "Moraine Cat",
+      "plural": "Moraine Cats",
+      "floor": 53,
+      "zones": [
+        "the-moraine-crest",
+        "store-ramp"
+      ],
+      "level": 62,
+      "role": "ambusher",
+      "body": "quadruped",
+      "bulk": 1100,
+      "attributes": {
+        "might": 17,
+        "agility": 15,
+        "endurance": 14,
+        "perception": 15,
+        "will": 10,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "moraine-cat-claws",
+          "name": "claws",
+          "type": "cat-claws",
+          "power": 7,
+          "channel": "slash",
+          "accuracy": 0,
+          "penetration": 160
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 4,
+        "pierce": 3,
+        "blunt": 3,
+        "fire": 0
+      },
+      "moves": [
+        "moraine-cat-slope-slide",
+        "moraine-cat-climb-back-rake"
+      ],
+      "behavior": {
+        "doctrine": "lurk",
+        "boldness": 700,
+        "retreat_below": 0,
+        "focus": "nearest",
+        "notes": "Lies along the slope with her chin on her paws and does nothing until someone comes within her reach, then comes down on the nearest in a slide and carries on past him; she is slower coming again."
+      },
+      "group_min": 1,
+      "group_max": 1,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [],
+      "drops": [
+        {
+          "item": "moraine-cat-pelt",
+          "chance": 500,
+          "quantity": 1
+        },
+        {
+          "item": "moraine-cat-claw",
+          "chance": 200,
+          "quantity": 1
+        }
+      ],
+      "col_min": 144100,
+      "col_max": 155700,
+      "world": {
+        "hp": 2976,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A cat of the moraine, her coat the colour of the till, that lies along the slope of a ridge with her chin on her paws and takes hare, fox, goose and the calves of the hinds. She is one cat and never a pack.",
+      "tell": "The chin lifts off her paws a breath before she goes. She comes down the slope in a slide with all four paws into the nearest fighter and carries on past him, and she has to climb to come again: the climb is the time to hit her. She is dangerous coming down and slight going up.",
+      "verbs": [
+        "slid down on",
+        "raked",
+        "bore down on"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "cairn-cat",
+      "name": "Cairn Cat",
+      "plural": "Cairn Cats",
+      "floor": 53,
+      "zones": [
+        "store-ramp",
+        "ice-pits"
+      ],
+      "level": 61,
+      "role": "skirmisher",
+      "body": "quadruped",
+      "bulk": 1000,
+      "attributes": {
+        "might": 15,
+        "agility": 17,
+        "endurance": 13,
+        "perception": 16,
+        "will": 10,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "cairn-cat-claws",
+          "name": "claws",
+          "type": "trap-lynx-claws",
+          "power": 6,
+          "channel": "slash",
+          "accuracy": 1,
+          "penetration": 150
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 4,
+        "pierce": 3,
+        "blunt": 3,
+        "fire": 0
+      },
+      "moves": [
+        "cairn-cat-cairn-edge-rake",
+        "cairn-cat-drop-and-strike"
+      ],
+      "behavior": {
+        "doctrine": "harry",
+        "boldness": 500,
+        "retreat_below": 300,
+        "focus": "threat",
+        "notes": "Strikes from beside her cairn with her heaviest blow when it is ready and otherwise with a rake, and breaks away again at once; a wound sends her off."
+      },
+      "group_min": 1,
+      "group_max": 1,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "left-foreleg",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "cairn-cat-fur",
+          "chance": 500,
+          "quantity": 1
+        },
+        {
+          "item": "cairn-cat-claw",
+          "chance": 220,
+          "quantity": 1
+        }
+      ],
+      "col_min": 143300,
+      "col_max": 154600,
+      "world": {
+        "hp": 2928,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A cat that lies up behind a cutters' cairn on the sledge ways and the Store Ramp, in the lee of the flat stones and the midden beech pole, where neither a herd nor the cutters' file can see her. She hunts the same hare and fox as the cat of the slopes and shares nothing with her.",
+      "tell": "She strikes from the lee of the cairn and drops back behind it, and comes again when her heavy blow is ready; between times she takes a quick rake at the weakest. The lee face of a cairn is warm to a bare hand if she lies behind it, and the windward face is as cold as every stone on the floor. Her hide is thin over the ribs and turns little.",
+      "verbs": [
+        "dropped on",
+        "raked at",
+        "struck from the lee of the cairn at"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "beech-deer",
+      "name": "Beech Deer",
+      "plural": "Beech Deer",
+      "floor": 53,
+      "zones": [
+        "the-middens",
+        "the-moraine-crest"
+      ],
+      "level": 61,
+      "role": "bruiser",
+      "body": "ox",
+      "bulk": 1400,
+      "attributes": {
+        "might": 14,
+        "agility": 10,
+        "endurance": 15,
+        "perception": 12,
+        "will": 9,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "beech-deer-forefeet",
+          "name": "forefeet",
+          "type": "kulan-hooves",
+          "power": 5,
+          "channel": "blunt",
+          "accuracy": 0,
+          "penetration": 60
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 3,
+        "pierce": 3,
+        "blunt": 2,
+        "fire": 0
+      },
+      "moves": [
+        "beech-deer-footing-kick",
+        "beech-deer-warning-stamp"
+      ],
+      "behavior": {
+        "doctrine": "herd",
+        "boldness": 400,
+        "retreat_below": 350,
+        "focus": "nearest",
+        "notes": "Comes on with her mates and stamps at whoever is nearest, and bolts with them when one falls unless she is the one that leads; alone, or with nowhere to go, she stands and kicks."
+      },
+      "group_min": 2,
+      "group_max": 4,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "forelegs",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "beech-deer-hide",
+          "chance": 600,
+          "quantity": 1
+        },
+        {
+          "item": "beech-deer-hoof",
+          "chance": 260,
+          "quantity": 1
+        }
+      ],
+      "col_min": 141900,
+      "col_max": 153400,
+      "world": {
+        "hp": 2928,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A hornless hind of the beech scrub and the outwash grass who browses the wind beech, bud and leaf, and crops the rim tussock in the warm months, going with her calves to the same few middens year after year. Her forefeet are hard and she keeps them under her.",
+      "tell": "She stamps once with a forefoot, which is a warning, and the second stamp is the kick. Little hurt comes of one kick, but it takes the footing out, and three together hold a rank where it stands. She is lightly hided and a broken foreleg may yield the hoof.",
+      "verbs": [
+        "stamped on",
+        "kicked",
+        "drove back"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "velvet-stag",
+      "name": "Velvet Stag",
+      "plural": "Velvet Stags",
+      "floor": 53,
+      "zones": [
+        "the-middens"
+      ],
+      "level": 62,
+      "role": "bruiser",
+      "body": "ox",
+      "bulk": 1900,
+      "attributes": {
+        "might": 18,
+        "agility": 12,
+        "endurance": 16,
+        "perception": 12,
+        "will": 11,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "velvet-stag-antlers",
+          "name": "antlers",
+          "type": "elk-rack",
+          "power": 7,
+          "channel": "pierce",
+          "accuracy": 0,
+          "penetration": 120
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 4,
+        "pierce": 4,
+        "blunt": 3,
+        "fire": 0
+      },
+      "moves": [
+        "velvet-stag-low-head-swing",
+        "velvet-stag-cornered-toss"
+      ],
+      "behavior": {
+        "doctrine": "mob",
+        "boldness": 800,
+        "retreat_below": 0,
+        "focus": "threat",
+        "notes": "Comes straight on and swings his head from side to side, low, before each blow, fighting with the antlers as clubs; he does not give ground."
+      },
+      "group_min": 1,
+      "group_max": 1,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "horns",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "velvet-stag-hair",
+          "chance": 500,
+          "quantity": 1
+        },
+        {
+          "item": "shed-stag-antler",
+          "chance": 180,
+          "quantity": 1
+        }
+      ],
+      "col_min": 145200,
+      "col_max": 155700,
+      "world": {
+        "hp": 2976,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A summer stag who keeps apart from the hinds high on the ridges and comes down to the lee in the cold, whose new antlers are still in velvet, soft, warm and full of blood. He wants nothing of anyone, and fights when he is cornered.",
+      "tell": "He swings his head from side to side, low, before each blow, and the antlers come round like clubs. A blow that breaks the antlers lets the velvet bleed, and the antler, broken whole, may yield the velvet entire; struck anywhere else he keeps his feet and comes on.",
+      "verbs": [
+        "swung his antlers at",
+        "tossed",
+        "clubbed"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "lake-harrier",
+      "name": "Lake Harrier",
+      "plural": "Lake Harriers",
+      "floor": 53,
+      "zones": [
+        "the-outflow-fan"
+      ],
+      "level": 61,
+      "role": "skirmisher",
+      "body": "bird",
+      "bulk": 400,
+      "attributes": {
+        "might": 9,
+        "agility": 17,
+        "endurance": 8,
+        "perception": 17,
+        "will": 8,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "lake-harrier-talons",
+          "name": "talons",
+          "type": "osprey-talons",
+          "power": 5,
+          "channel": "pierce",
+          "accuracy": 1,
+          "penetration": 140
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 2,
+        "pierce": 2,
+        "blunt": 3,
+        "fire": 0
+      },
+      "moves": [
+        "lake-harrier-shin-take",
+        "lake-harrier-bank-rake"
+      ],
+      "behavior": {
+        "doctrine": "harry",
+        "boldness": 500,
+        "retreat_below": 300,
+        "focus": "threat",
+        "notes": "Quarters low over the water in a straight line and comes in on the weakest of the party with a heavy strike or a rake, then breaks off; its mates do the same."
+      },
+      "group_min": 1,
+      "group_max": 3,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "left-wing",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "lake-harrier-feather",
+          "chance": 600,
+          "quantity": 1
+        },
+        {
+          "item": "lake-harrier-talon",
+          "chance": 240,
+          "quantity": 1
+        }
+      ],
+      "col_min": 141800,
+      "col_max": 152500,
+      "world": {
+        "hp": 2928,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A harrier that quarters the shallows of the lakes and the fords at the height of a shin in a long straight line, taking smelt and perch, goslings and the mice of the lake edge, and the legs of anyone who wades.",
+      "tell": "It is a line, straight and low, until the end of each run, when it tilts onto one wing and shows the pale of its underside: that bank is the opening, for after it the bird is gone. Its hide is thin and a broken wing may yield a quill.",
+      "verbs": [
+        "swept the shins of",
+        "took the legs of",
+        "raked"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "carcass-hawk",
+      "name": "Carcass Hawk",
+      "plural": "Carcass Hawks",
+      "floor": 53,
+      "zones": [
+        "the-middens",
+        "the-outflow-fan",
+        "the-moraine-crest",
+        "ice-pits"
+      ],
+      "level": 62,
+      "role": "skirmisher",
+      "body": "bird",
+      "bulk": 500,
+      "attributes": {
+        "might": 11,
+        "agility": 15,
+        "endurance": 9,
+        "perception": 17,
+        "will": 9,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "carcass-hawk-talons",
+          "name": "talons",
+          "type": "buzzard-talons",
+          "power": 6,
+          "channel": "pierce",
+          "accuracy": 1,
+          "penetration": 150
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 3,
+        "pierce": 2,
+        "blunt": 3,
+        "fire": 0
+      },
+      "moves": [
+        "carcass-hawk-fallen-drop",
+        "carcass-hawk-strap-grip"
+      ],
+      "behavior": {
+        "doctrine": "carrion",
+        "boldness": 450,
+        "retreat_below": 350,
+        "focus": "nearest",
+        "notes": "Circles until its own side has the better of the fight, then drops on the one with the least life in him and carries him off his feet; a blow taken in company sends it up again."
+      },
+      "group_min": 1,
+      "group_max": 2,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "left-wing",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "carcass-hawk-feather",
+          "chance": 600,
+          "quantity": 1
+        },
+        {
+          "item": "carcass-hawk-talon",
+          "chance": 230,
+          "quantity": 1
+        }
+      ],
+      "col_min": 142700,
+      "col_max": 154300,
+      "world": {
+        "hp": 2976,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A hawk that waits over the herds and circles over a fight, and eats what the cats have left and what the cold has killed. It is a bird of the open ground and it settles on nothing that is on its feet.",
+      "tell": "It stops circling and hangs on the air with its wings held out and still before it drops, and it drops on the one with the least life in him, takes him by the pack strap or the collar and drags him toward the water. A party that is all on its feet is not touched.",
+      "verbs": [
+        "dropped on",
+        "gripped",
+        "dragged"
+      ]
+    },
+    {
+      "card": "boss",
+      "id": "crest-cat",
+      "title": "Crest Cat",
+      "floor": 53,
+      "room": "store-ramp",
+      "creature": {
+        "id": "crest-cat",
+        "name": "Crest Cat",
+        "plural": "Crest Cats",
+        "floor": 53,
+        "zones": [
+          "store-ramp"
+        ],
+        "level": 61,
+        "role": "field-boss",
+        "body": "quadruped",
+        "bulk": 2600,
+        "attributes": {
+          "might": 17,
+          "agility": 17,
+          "endurance": 16,
+          "perception": 16,
+          "will": 14,
+          "experience": 20
+        },
+        "natural_weapons": [
+          {
+            "id": "crest-cat-claws",
+            "name": "claws",
+            "type": "cat-claws",
+            "power": 8,
+            "channel": "slash",
+            "accuracy": 0,
+            "penetration": 220
+          }
+        ],
+        "wears": [],
+        "hide": {
+          "slash": 5,
+          "pierce": 4,
+          "blunt": 4,
+          "fire": 0
+        },
+        "moves": [
+          "crest-cat-ramp-foot-rake",
+          "crest-cat-crouched-spring",
+          "crest-cat-over-the-rank-leap",
+          "crest-cat-slope-rake",
+          "crest-cat-front-rank-leap"
+        ],
+        "behavior": {
+          "doctrine": "lurk",
+          "boldness": 800,
+          "retreat_below": 0,
+          "focus": "threat",
+          "notes": "Lies crouched on the highest cairn of the Store Ramp and does nothing while the party stands at its foot, wakes when the first of them sets a foot on the ramp, and later leaps over the front of the raid and fights low and quick from the slope, climbing to come again."
+        },
+        "group_min": 1,
+        "group_max": 1,
+        "resists": [],
+        "weak_to": [],
+        "breakable": [
+          {
+            "part": "left-foreleg",
+            "drop": "crest-cat-s-holding-claw",
+            "disables": []
+          }
+        ],
+        "drops": [],
+        "col_min": 0,
+        "col_max": 0,
+        "world": {
+          "hp": 10248,
+          "attack": 0,
+          "defense": 0
+        },
+        "lore": "A cat of the moraine crest, grey as the till, grown to the size of a pony on the calves of every herd of the outwash. She lies on the highest cairn at the head of the Store Ramp, above the door of the Ice Store, and stands over the herds like an owner.",
+        "tell": "She crouches and does nothing while the party stands at the foot of the ramp, and wakes when the first of them sets a foot on it. Before the leap a trickle of gravel runs from under her hind feet, because she sets her weight on the stones; the crouch is the same as the one the cutters held the ramp against, and the leap goes over the front rank. Break the forepaw and the claw she holds with comes away whole.",
+        "verbs": [
+          "leapt over the front onto",
+          "raked",
+          "bore down on"
+        ]
+      },
+      "phases": [
+        {
+          "below": 1000,
+          "pattern": "On the Crest",
+          "moves": [
+            "crest-cat-ramp-foot-rake",
+            "crest-cat-crouched-spring"
+          ],
+          "adds": null,
+          "status": null,
+          "behavior": "Crouches flat on the highest cairn and does nothing while the party stands at the foot of the ramp, and wakes onto the first of them who sets a foot on it."
+        },
+        {
+          "below": 450,
+          "pattern": "Down the Slope",
+          "moves": [
+            "crest-cat-over-the-rank-leap",
+            "crest-cat-slope-rake"
+          ],
+          "adds": {
+            "monster": "carcass-hawk",
+            "count": 1,
+            "per_raiders": 0
+          },
+          "status": null,
+          "behavior": "Comes down off the cairn onto the slope and leaps over the front rank of the raid into the ranks behind, fighting low and quick and climbing to come again, while a carcass hawk circles over the fight."
+        }
+      ],
+      "rumor": {
+        "phase": 2,
+        "believed": "The First Rank Leap",
+        "moves": [
+          "crest-cat-front-rank-leap"
+        ]
+      },
+      "reward": "till-grey-mantle",
+      "recommended_party": 8,
+      "recommended_level": 62
+    },
+    {
+      "card": "boss",
+      "id": "lead-dog",
+      "title": "Lead Dog",
+      "floor": 53,
+      "room": "team-court",
+      "creature": {
+        "id": "lead-dog",
+        "name": "Lead Dog",
+        "plural": "Lead Dogs",
+        "floor": 53,
+        "zones": [
+          "team-court"
+        ],
+        "level": 62,
+        "role": "field-boss",
+        "body": "quadruped",
+        "bulk": 9200,
+        "attributes": {
+          "might": 19,
+          "agility": 16,
+          "endurance": 18,
+          "perception": 15,
+          "will": 17,
+          "experience": 20
+        },
+        "natural_weapons": [
+          {
+            "id": "lead-dog-teeth",
+            "name": "teeth",
+            "type": "fold-dog-teeth",
+            "power": 9,
+            "channel": "pierce",
+            "accuracy": 0,
+            "penetration": 240
+          }
+        ],
+        "wears": [],
+        "hide": {
+          "slash": 5,
+          "pierce": 5,
+          "blunt": 4,
+          "fire": 0
+        },
+        "moves": [
+          "lead-dog-ring-bite-run",
+          "lead-dog-sledge-swing",
+          "lead-dog-team-snap",
+          "lead-dog-cut-trace-whip",
+          "lead-dog-dragged-sledge-ram",
+          "lead-dog-pivot-snap",
+          "lead-dog-slack-cut-across",
+          "lead-dog-trace-end-lash",
+          "lead-dog-sledge-runner-sweep"
+        ],
+        "behavior": {
+          "doctrine": "bold",
+          "boldness": 850,
+          "retreat_below": 0,
+          "focus": "threat",
+          "notes": "Runs the Team Court with the five dogs of his team in their traces and the sledge swinging behind, loses the team as the traces are cut, and at the last runs the court alone and quick, cutting across the ring."
+        },
+        "group_min": 1,
+        "group_max": 1,
+        "resists": [],
+        "weak_to": [],
+        "breakable": [
+          {
+            "part": "body",
+            "drop": "lead-dog-s-braided-trace",
+            "disables": []
+          }
+        ],
+        "drops": [],
+        "col_min": 0,
+        "col_max": 0,
+        "world": {
+          "hp": 26784,
+          "attack": 0,
+          "defense": 0
+        },
+        "lore": "The lead dog of the last sledge team of the ice trade, as big as a pony, with the five dogs of his team still in their traces and the sledge still behind them, in the Team Court of the Ice Store where the team came in and never left.",
+        "tell": "The slack of his trace is the tell: it hangs in a curve while the team circles and goes straight a breath before he cuts across the ring. The sledge is only the cover the team runs behind, and the dogs bite as they pass it. Each trace the raid cuts frees a dog that runs alone; break the lead trace and the team splits, and the braided trace comes away whole.",
+        "verbs": [
+          "ran down",
+          "cut across the ring at",
+          "bore down on"
+        ]
+      },
+      "phases": [
+        {
+          "below": 1000,
+          "pattern": "In Harness",
+          "moves": [
+            "lead-dog-ring-bite-run",
+            "lead-dog-sledge-swing",
+            "lead-dog-team-snap"
+          ],
+          "adds": null,
+          "status": null,
+          "behavior": "Runs the court in a ring with the team in its traces behind him, the dogs biting as they pass and the sledge swinging out behind them like a tail."
+        },
+        {
+          "below": 650,
+          "pattern": "Traces Cut",
+          "moves": [
+            "lead-dog-cut-trace-whip",
+            "lead-dog-dragged-sledge-ram",
+            "lead-dog-pivot-snap"
+          ],
+          "adds": {
+            "monster": "harness-hound",
+            "count": 4,
+            "per_raiders": 0
+          },
+          "status": null,
+          "behavior": "Loses the team trace by trace as the raid cuts them, each freed dog running the court alone, while the lead dog hauls the loose sledge round on his own trace."
+        },
+        {
+          "below": 300,
+          "pattern": "Lead Alone",
+          "moves": [
+            "lead-dog-slack-cut-across",
+            "lead-dog-trace-end-lash"
+          ],
+          "adds": null,
+          "status": "hasted",
+          "behavior": "Quick and heavy with nothing behind him, runs the court alone and cuts across the ring in single runs, with the slack of the lead trace the warning of each."
+        }
+      ],
+      "rumor": {
+        "phase": 1,
+        "believed": "The Loaded Sledge",
+        "moves": [
+          "lead-dog-sledge-runner-sweep"
+        ]
+      },
+      "reward": "runner-shoe-flail",
+      "recommended_party": 20,
+      "recommended_level": 62
+    },
+    {
+      "card": "armor",
+      "id": "till-grey-mantle",
+      "name": "Till-Grey Mantle",
+      "floor": 53,
+      "rarity": "rare",
+      "slot": "torso",
+      "class": "hide",
+      "protection": {
+        "slash": 9,
+        "pierce": 8,
+        "blunt": 10,
+        "fire": 0
+      },
+      "coverage": 840,
+      "encumbrance": 7,
+      "durability": 430,
+      "buy_price": null,
+      "sell_price": 112560,
+      "sources": [
+        {
+          "how": "boss-reward",
+          "from": "crest-cat"
+        }
+      ],
+      "flavor": "A mantle cut from the pelt of a cat the colour of the till, lined in quilted felt and hung from the shoulders to the knee, whose grey takes the colour of whatever ridge its wearer stands on, and whose weight turns a claw as the cat's own hide did."
+    },
+    {
+      "card": "move",
+      "id": "moraine-urchin-spine-fan",
+      "name": "spine fan",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "pierce",
+      "damage": 1300,
+      "accuracy": 0,
+      "startup": 22,
+      "active": 3,
+      "recovery": 34,
+      "stamina": 12,
+      "cooldown": 280,
+      "aimable": false,
+      "area": true,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 160,
+          "on_self": false,
+          "chance": 600
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "moraine-urchin-shell-rocking-forward",
+          "looks_like": "the shell rocking forward onto its brow",
+          "specificity": 2
+        },
+        {
+          "at": 11,
+          "cue": "moraine-urchin-spines-opening-to-either-side",
+          "looks_like": "the spines opening out to either side",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "fanned its spines over",
+        "raked with its spines",
+        "bristled at"
+      ],
+      "description": "The urchin tips onto its brow and throws its spines out to either side in a fan, to rake whoever is standing round it."
+    },
+    {
+      "card": "move",
+      "id": "moraine-urchin-grazing-grind",
+      "name": "grazing grind",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1500,
+      "accuracy": 2,
+      "startup": 14,
+      "active": 2,
+      "recovery": 26,
+      "stamina": 12,
+      "cooldown": 120,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "armor-cracked",
+          "ticks": 120,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "moraine-urchin-shell-rocking-forward",
+          "looks_like": "the shell rocking forward onto its brow",
+          "specificity": 2
+        },
+        {
+          "at": 9,
+          "cue": "moraine-urchin-grey-mouth-showing-under-the-brow",
+          "looks_like": "a grey mouth showing under the brow",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "ground at",
+        "gnawed",
+        "scraped across"
+      ],
+      "description": "The same tip with the spines held in, and the mouth that grinds stone put down on whatever is nearest."
+    },
+    {
+      "card": "move",
+      "id": "silt-slug-slime-spiral",
+      "name": "slime spiral",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "blunt",
+      "damage": 1000,
+      "accuracy": 0,
+      "startup": 22,
+      "active": 3,
+      "recovery": 34,
+      "stamina": 12,
+      "cooldown": 260,
+      "aimable": false,
+      "area": true,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 140,
+          "on_self": false,
+          "chance": 900
+        },
+        {
+          "effect": "apply-status",
+          "status": "slowed",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 400
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "silt-slug-head-circling-slowly",
+          "looks_like": "the head swinging in a slow circle",
+          "specificity": 2
+        },
+        {
+          "at": 12,
+          "cue": "silt-slug-milk-welling-from-the-foot",
+          "looks_like": "milk welling from under the foot",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "laid slime under",
+        "smeared a spiral round",
+        "slicked the ground under"
+      ],
+      "description": "The slug lays its slime round itself in a spiral, wet and milky, over every boot that stands within the turns."
+    },
+    {
+      "card": "move",
+      "id": "silt-slug-dog-nip",
+      "name": "dog nip",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1300,
+      "accuracy": 2,
+      "startup": 12,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 8,
+      "cooldown": 80,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "silt-slug-head-lifting-from-the-flour",
+          "looks_like": "the head lifting from the flour",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "nipped",
+        "bit at",
+        "snapped at"
+      ],
+      "description": "A short bite no worse than a dog's, thrown at whoever stands nearest the head."
+    },
+    {
+      "card": "move",
+      "id": "cobble-mussel-foot-clamp",
+      "name": "foot clamp",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 2800,
+      "accuracy": 0,
+      "startup": 26,
+      "active": 3,
+      "recovery": 40,
+      "stamina": 16,
+      "cooldown": 300,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "pinned",
+          "ticks": 140,
+          "on_self": false,
+          "chance": 800
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "cobble-mussel-lime-bloom-seam-opening",
+          "looks_like": "the seam of a lime-bloomed cobble opening a finger's width",
+          "specificity": 1
+        },
+        {
+          "at": 13,
+          "cue": "cobble-mussel-sand-ring-stirring",
+          "looks_like": "the ring of washed sand stirring round the stone",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "closed on",
+        "clamped",
+        "shut its valves on"
+      ],
+      "description": "The shell opens a finger's width as a foot comes down and shuts on it with the whole weight of the valves, and does not open again."
+    },
+    {
+      "card": "move",
+      "id": "cobble-mussel-shell-clap",
+      "name": "shell clap",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1400,
+      "accuracy": 2,
+      "startup": 14,
+      "active": 2,
+      "recovery": 28,
+      "stamina": 10,
+      "cooldown": 100,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "cobble-mussel-valves-gaping-a-hair",
+          "looks_like": "the valves gaping a hair",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "clapped",
+        "slapped shut on",
+        "snapped on"
+      ],
+      "description": "A short clap of the valves on whatever is within the sand ring, without the hold."
+    },
+    {
+      "card": "move",
+      "id": "harness-hound-turn-and-nip",
+      "name": "turn and nip",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1500,
+      "accuracy": 2,
+      "startup": 12,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 10,
+      "cooldown": 0,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "harness-hound-claws-clicking-round-the-party",
+          "looks_like": "claws clicking on the cobble in a ring round the party",
+          "specificity": 1
+        },
+        {
+          "at": 8,
+          "cue": "harness-hound-head-turning-in",
+          "looks_like": "a head turning in from the ring",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "nipped",
+        "snapped at",
+        "turned in on"
+      ],
+      "description": "A dog turns out of the ring, nips at the nearest and is gone again before it can be struck."
+    },
+    {
+      "card": "move",
+      "id": "harness-hound-ring-spring",
+      "name": "ring spring",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 2600,
+      "accuracy": 0,
+      "startup": 24,
+      "active": 3,
+      "recovery": 38,
+      "stamina": 14,
+      "cooldown": 260,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "harness-hound-claws-clicking-round-the-party",
+          "looks_like": "claws clicking on the cobble in a ring round the party",
+          "specificity": 1
+        },
+        {
+          "at": 8,
+          "cue": "harness-hound-leader-shortening-its-stride",
+          "looks_like": "the leading dog shortening its stride",
+          "specificity": 2
+        },
+        {
+          "at": 16,
+          "cue": "harness-hound-quarters-gathering",
+          "looks_like": "the quarters gathering under it",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "sprang on",
+        "bore down",
+        "took by the shoulder"
+      ],
+      "description": "The dog that has gained a body on the one before it leaves the ring in a single spring and takes the weakest of the party by the shoulder."
+    },
+    {
+      "card": "move",
+      "id": "gravel-fox-weaving-bite",
+      "name": "weaving bite",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 2500,
+      "accuracy": 0,
+      "startup": 24,
+      "active": 3,
+      "recovery": 36,
+      "stamina": 14,
+      "cooldown": 280,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 200,
+          "on_self": false,
+          "chance": 600
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "gravel-fox-trotting-level-along-the-edge",
+          "looks_like": "a fox trotting level along the edge of the band",
+          "specificity": 1
+        },
+        {
+          "at": 12,
+          "cue": "gravel-fox-head-dropping-to-weave",
+          "looks_like": "the head dropping as it begins to weave",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "bit",
+        "tore at",
+        "wove in on"
+      ],
+      "description": "The fox weaves across the party to the one it has picked and takes him by the leg in a single bite that tears."
+    },
+    {
+      "card": "move",
+      "id": "gravel-fox-sick-snap",
+      "name": "sick snap",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1400,
+      "accuracy": 2,
+      "startup": 12,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 8,
+      "cooldown": 70,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "gravel-fox-ears-flattening",
+          "looks_like": "the ears flattening to the skull",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "snapped at",
+        "nipped",
+        "darted at"
+      ],
+      "description": "A quick snap at the same man, thrown while the heavy bite is not yet ready."
+    },
+    {
+      "card": "move",
+      "id": "moraine-cat-slope-slide",
+      "name": "slope slide",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "slash",
+      "damage": 3000,
+      "accuracy": 0,
+      "startup": 28,
+      "active": 3,
+      "recovery": 42,
+      "stamina": 16,
+      "cooldown": 380,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 600
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "moraine-cat-chin-on-her-paws",
+          "looks_like": "a cat lying along the slope with her chin on her paws",
+          "specificity": 1
+        },
+        {
+          "at": 15,
+          "cue": "moraine-cat-chin-lifting-off-her-paws",
+          "looks_like": "the chin lifting off the paws",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "slid down on",
+        "took with all four paws",
+        "bore down on"
+      ],
+      "description": "She goes down the slope on her haunches with all four paws held out, into the nearest and past, and has to climb the slope again."
+    },
+    {
+      "card": "move",
+      "id": "moraine-cat-climb-back-rake",
+      "name": "climb-back rake",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "slash",
+      "damage": 1500,
+      "accuracy": 2,
+      "startup": 12,
+      "active": 2,
+      "recovery": 26,
+      "stamina": 10,
+      "cooldown": 90,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "moraine-cat-haunches-gathering-on-the-till",
+          "looks_like": "the haunches gathering on the till",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "raked",
+        "clawed at",
+        "swiped at"
+      ],
+      "description": "A rake thrown at whatever is within reach as she works her way back up the slope."
+    },
+    {
+      "card": "move",
+      "id": "cairn-cat-cairn-edge-rake",
+      "name": "cairn-edge rake",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "slash",
+      "damage": 1600,
+      "accuracy": 2,
+      "startup": 12,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 10,
+      "cooldown": 0,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 160,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "cairn-cat-ears-above-the-cairn-top",
+          "looks_like": "a pair of ears showing over the top of a cairn",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "raked",
+        "struck from the edge of the cairn at",
+        "clawed"
+      ],
+      "description": "A rake from beside the cairn's edge, thrown as she comes round it."
+    },
+    {
+      "card": "move",
+      "id": "cairn-cat-drop-and-strike",
+      "name": "drop and strike",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "slash",
+      "damage": 2700,
+      "accuracy": 0,
+      "startup": 24,
+      "active": 3,
+      "recovery": 38,
+      "stamina": 14,
+      "cooldown": 260,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "cairn-cat-ears-above-the-cairn-top",
+          "looks_like": "a pair of ears showing over the top of a cairn",
+          "specificity": 2
+        },
+        {
+          "at": 14,
+          "cue": "cairn-cat-shoulders-rolling-over-the-stones",
+          "looks_like": "the shoulders rolling over the top stones",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "dropped on",
+        "took with the full weight of",
+        "came over the cairn onto"
+      ],
+      "description": "She comes over the top of the cairn in one drop and takes the weakest of the file with the whole of her weight behind the claws."
+    },
+    {
+      "card": "move",
+      "id": "beech-deer-footing-kick",
+      "name": "footing kick",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1500,
+      "accuracy": 2,
+      "startup": 14,
+      "active": 2,
+      "recovery": 26,
+      "stamina": 10,
+      "cooldown": 140,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 160,
+          "on_self": false,
+          "chance": 800
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "beech-deer-forefoot-lifting",
+          "looks_like": "a forefoot lifting from the ground",
+          "specificity": 1
+        },
+        {
+          "at": 8,
+          "cue": "beech-deer-second-stamp-coming-down",
+          "looks_like": "the second stamp coming down hard",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "kicked",
+        "knocked the feet from under",
+        "stamped on"
+      ],
+      "description": "The second stamp, thrown hard at the shins, that takes the footing out from under the one it lands on."
+    },
+    {
+      "card": "move",
+      "id": "beech-deer-warning-stamp",
+      "name": "warning stamp",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1300,
+      "accuracy": 2,
+      "startup": 10,
+      "active": 2,
+      "recovery": 22,
+      "stamina": 6,
+      "cooldown": 60,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "beech-deer-forefoot-lifting",
+          "looks_like": "a forefoot lifting from the ground",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "stamped at",
+        "struck the ground by",
+        "pawed at"
+      ],
+      "description": "The first stamp, which is a warning, and which still lands if the fighter has not drawn back."
+    },
+    {
+      "card": "move",
+      "id": "velvet-stag-low-head-swing",
+      "name": "low head swing",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 2800,
+      "accuracy": 0,
+      "startup": 26,
+      "active": 3,
+      "recovery": 40,
+      "stamina": 16,
+      "cooldown": 300,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 600
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "velvet-stag-head-swinging-low-side-to-side",
+          "looks_like": "the head swinging low from side to side",
+          "specificity": 2
+        },
+        {
+          "at": 14,
+          "cue": "velvet-stag-antlers-coming-round-level",
+          "looks_like": "the antlers coming round level with the knee",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "clubbed",
+        "swept low at",
+        "swung his antlers into"
+      ],
+      "description": "The antlers swung round low and level as a club is swung, with the whole neck behind them."
+    },
+    {
+      "card": "move",
+      "id": "velvet-stag-cornered-toss",
+      "name": "cornered toss",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 3100,
+      "accuracy": 0,
+      "startup": 28,
+      "active": 3,
+      "recovery": 42,
+      "stamina": 16,
+      "cooldown": 360,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 180,
+          "on_self": false,
+          "chance": 600
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "velvet-stag-head-swinging-low-side-to-side",
+          "looks_like": "the head swinging low from side to side",
+          "specificity": 2
+        },
+        {
+          "at": 15,
+          "cue": "velvet-stag-chin-tucking-to-the-chest",
+          "looks_like": "the chin tucking to the chest",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "tossed",
+        "hooked up",
+        "ran through"
+      ],
+      "description": "The head put down and brought up under the target, to toss it on the tines of the new antlers."
+    },
+    {
+      "card": "move",
+      "id": "lake-harrier-shin-take",
+      "name": "shin take",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 2500,
+      "accuracy": 0,
+      "startup": 22,
+      "active": 3,
+      "recovery": 36,
+      "stamina": 14,
+      "cooldown": 260,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "hamstrung",
+          "ticks": 140,
+          "on_self": false,
+          "chance": 700
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "lake-harrier-low-straight-run",
+          "looks_like": "a bird running low and straight over the water",
+          "specificity": 1
+        },
+        {
+          "at": 11,
+          "cue": "lake-harrier-dropping-to-the-shin",
+          "looks_like": "the bird dropping to the height of a shin",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "took the legs of",
+        "swept the shins of",
+        "struck at the knees of"
+      ],
+      "description": "The harrier holds its line at the height of a shin and takes the legs of whoever stands in the water."
+    },
+    {
+      "card": "move",
+      "id": "lake-harrier-bank-rake",
+      "name": "bank rake",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "slash",
+      "damage": 1400,
+      "accuracy": 2,
+      "startup": 12,
+      "active": 2,
+      "recovery": 36,
+      "stamina": 8,
+      "cooldown": 90,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "lake-harrier-low-straight-run",
+          "looks_like": "a bird running low and straight over the water",
+          "specificity": 1
+        },
+        {
+          "at": 8,
+          "cue": "lake-harrier-tilting-onto-one-wing",
+          "looks_like": "the bird tilting onto one wing with the pale of its underside showing",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "raked",
+        "banked across",
+        "clawed at"
+      ],
+      "description": "A rake thrown at the end of a run as the bird tilts onto one wing, with a long recovery after it."
+    },
+    {
+      "card": "move",
+      "id": "carcass-hawk-fallen-drop",
+      "name": "fallen drop",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 2700,
+      "accuracy": 0,
+      "startup": 28,
+      "active": 3,
+      "recovery": 40,
+      "stamina": 14,
+      "cooldown": 300,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 2
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "carcass-hawk-circling-low",
+          "looks_like": "a hawk circling low over the fight",
+          "specificity": 1
+        },
+        {
+          "at": 12,
+          "cue": "carcass-hawk-hanging-on-the-air",
+          "looks_like": "the hawk hanging on the air with its wings held out and still",
+          "specificity": 2
+        },
+        {
+          "at": 20,
+          "cue": "carcass-hawk-wings-folding",
+          "looks_like": "the wings folding as it drops",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "dropped on",
+        "dragged",
+        "took by the collar"
+      ],
+      "description": "The hawk drops on the one who is down, takes him by the collar and drags him off along the ground."
+    },
+    {
+      "card": "move",
+      "id": "carcass-hawk-strap-grip",
+      "name": "strap grip",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1400,
+      "accuracy": 2,
+      "startup": 12,
+      "active": 2,
+      "recovery": 26,
+      "stamina": 8,
+      "cooldown": 80,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "carcass-hawk-circling-low",
+          "looks_like": "a hawk circling low over the fight",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "gripped",
+        "pulled at the strap of",
+        "snatched at"
+      ],
+      "description": "A grip on the pack strap that pulls the bearer off his stance, thrown while the heavy drop is not ready."
+    },
+    {
+      "card": "move",
+      "id": "crest-cat-ramp-foot-rake",
+      "name": "ramp-foot rake",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "slash",
+      "damage": 1500,
+      "accuracy": 2,
+      "startup": 12,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 10,
+      "cooldown": 0,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "crest-cat-crouch-on-the-cairn",
+          "looks_like": "a grey cat crouched flat on the top of the highest cairn",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "raked",
+        "struck down the ramp at",
+        "clawed"
+      ],
+      "description": "The first rake, thrown down the ramp at whoever has set a foot on it."
+    },
+    {
+      "card": "move",
+      "id": "crest-cat-crouched-spring",
+      "name": "crouched spring",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "slash",
+      "damage": 2900,
+      "accuracy": 0,
+      "startup": 28,
+      "active": 3,
+      "recovery": 42,
+      "stamina": 16,
+      "cooldown": 340,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 180,
+          "on_self": false,
+          "chance": 600
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "crest-cat-crouch-on-the-cairn",
+          "looks_like": "a grey cat crouched flat on the top of the highest cairn",
+          "specificity": 1
+        },
+        {
+          "at": 14,
+          "cue": "crest-cat-shoulders-rising-off-the-stone",
+          "looks_like": "the shoulders rising off the stone",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "sprang on",
+        "bore down on",
+        "took off the ramp"
+      ],
+      "description": "She springs from the cairn straight down the line of the ramp onto the first climber."
+    },
+    {
+      "card": "move",
+      "id": "crest-cat-over-the-rank-leap",
+      "name": "over-the-rank leap",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "slash",
+      "damage": 3300,
+      "accuracy": 0,
+      "startup": 30,
+      "active": 3,
+      "recovery": 44,
+      "stamina": 18,
+      "cooldown": 340,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 1
+        },
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 600
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "crest-cat-crouch-on-the-cairn",
+          "looks_like": "a grey cat crouched flat on the top of the highest cairn",
+          "specificity": 1
+        },
+        {
+          "at": 14,
+          "cue": "crest-cat-gravel-running-from-her-hind-feet",
+          "looks_like": "a trickle of gravel running from under her hind feet",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "leapt over the front onto",
+        "landed on",
+        "bore down on"
+      ],
+      "description": "She leaps over the front of the raid and lands among those behind it with her whole weight on the claws."
+    },
+    {
+      "card": "move",
+      "id": "crest-cat-slope-rake",
+      "name": "slope rake",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "slash",
+      "damage": 1600,
+      "accuracy": 2,
+      "startup": 12,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 10,
+      "cooldown": 80,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 140,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "crest-cat-haunches-low-on-the-till",
+          "looks_like": "the haunches low on the till",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "raked",
+        "clawed low at",
+        "swiped at"
+      ],
+      "description": "A low, quick rake thrown from the slope while the leap is not yet ready."
+    },
+    {
+      "card": "move",
+      "id": "crest-cat-front-rank-leap",
+      "name": "front-rank leap",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "slash",
+      "damage": 3300,
+      "accuracy": 0,
+      "startup": 30,
+      "active": 3,
+      "recovery": 44,
+      "stamina": 18,
+      "cooldown": 340,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 1
+        },
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 600
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "crest-cat-crouch-on-the-cairn",
+          "looks_like": "a grey cat crouched flat on the top of the highest cairn",
+          "specificity": 1
+        },
+        {
+          "at": 14,
+          "cue": "crest-cat-weight-set-on-the-front-paws",
+          "looks_like": "the weight set on the front paws toward the first rank",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": "crest-cat-over-the-rank-leap",
+      "verbs": [
+        "leapt into",
+        "bore down on",
+        "landed on"
+      ],
+      "description": "The leap the cutters' story gives her, straight down into the first rank, which is not the leap she makes."
+    },
+    {
+      "card": "move",
+      "id": "lead-dog-ring-bite-run",
+      "name": "ring bite run",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 3200,
+      "accuracy": 0,
+      "startup": 30,
+      "active": 3,
+      "recovery": 44,
+      "stamina": 18,
+      "cooldown": 320,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 600
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "lead-dog-team-running-the-ring",
+          "looks_like": "a team of dogs running the court in a ring behind the lead dog",
+          "specificity": 1
+        },
+        {
+          "at": 14,
+          "cue": "lead-dog-heads-turning-in-to-the-raid",
+          "looks_like": "the heads of the team turning in toward the raid",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "ran the ring at",
+        "bit as they passed",
+        "bore down on"
+      ],
+      "description": "The team runs the ring tighter and the dogs bite as they pass, with the sledge for cover behind them."
+    },
+    {
+      "card": "move",
+      "id": "lead-dog-sledge-swing",
+      "name": "sledge swing",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "blunt",
+      "damage": 1300,
+      "accuracy": 0,
+      "startup": 22,
+      "active": 3,
+      "recovery": 36,
+      "stamina": 12,
+      "cooldown": 260,
+      "aimable": false,
+      "area": true,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 80,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "lead-dog-sledge-swinging-wide-behind",
+          "looks_like": "the sledge swinging wide behind the running team",
+          "specificity": 2
+        },
+        {
+          "at": 12,
+          "cue": "lead-dog-runners-sweeping-the-floor",
+          "looks_like": "the iron runners sweeping across the floor of the court",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "swung the sledge at",
+        "swept the floor under",
+        "caught with the runners"
+      ],
+      "description": "The sledge swings out behind the team like a tail, and its runners sweep whoever stands in the ring."
+    },
+    {
+      "card": "move",
+      "id": "lead-dog-team-snap",
+      "name": "team snap",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1500,
+      "accuracy": 2,
+      "startup": 12,
+      "active": 2,
+      "recovery": 26,
+      "stamina": 10,
+      "cooldown": 90,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "lead-dog-team-running-the-ring",
+          "looks_like": "a team of dogs running the court in a ring behind the lead dog",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "snapped at",
+        "turned in on",
+        "bit"
+      ],
+      "description": "A single dog of the team turns out of its trace as it passes and snaps at the nearest."
+    },
+    {
+      "card": "move",
+      "id": "lead-dog-cut-trace-whip",
+      "name": "cut-trace whip",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "slash",
+      "damage": 1200,
+      "accuracy": 0,
+      "startup": 22,
+      "active": 3,
+      "recovery": 34,
+      "stamina": 12,
+      "cooldown": 280,
+      "aimable": false,
+      "area": true,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 160,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "lead-dog-cut-trace-whipping-loose",
+          "looks_like": "a cut trace whipping loose behind a dog",
+          "specificity": 2
+        },
+        {
+          "at": 12,
+          "cue": "lead-dog-trace-end-lashing-round",
+          "looks_like": "the free end of the trace lashing round",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "whipped the trace round",
+        "lashed",
+        "laid the cut trace across"
+      ],
+      "description": "A cut trace whips loose behind its dog and lashes the ground in a ring round the lead dog."
+    },
+    {
+      "card": "move",
+      "id": "lead-dog-dragged-sledge-ram",
+      "name": "dragged-sledge ram",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 3300,
+      "accuracy": 0,
+      "startup": 30,
+      "active": 3,
+      "recovery": 44,
+      "stamina": 18,
+      "cooldown": 340,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 1
+        },
+        {
+          "effect": "apply-status",
+          "status": "stunned",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "lead-dog-sledge-swinging-wide-behind",
+          "looks_like": "the sledge swinging wide behind the running team",
+          "specificity": 2
+        },
+        {
+          "at": 15,
+          "cue": "lead-dog-lead-dog-hauling-the-sledge-round",
+          "looks_like": "the lead dog hauling the sledge round on its trace",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "rammed the sledge into",
+        "hauled the sledge over",
+        "drove the runners through"
+      ],
+      "description": "The lead dog hauls the loaded sledge round on his own trace and rams it into the ranks with the weight of the load."
+    },
+    {
+      "card": "move",
+      "id": "lead-dog-pivot-snap",
+      "name": "pivot snap",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1700,
+      "accuracy": 2,
+      "startup": 12,
+      "active": 2,
+      "recovery": 26,
+      "stamina": 10,
+      "cooldown": 90,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 140,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "lead-dog-cut-trace-whipping-loose",
+          "looks_like": "a cut trace whipping loose behind a dog",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "snapped at",
+        "turned on",
+        "bit"
+      ],
+      "description": "The lead dog turns on his own trace and snaps at the nearest."
+    },
+    {
+      "card": "move",
+      "id": "lead-dog-slack-cut-across",
+      "name": "slack cut across",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 3500,
+      "accuracy": 0,
+      "startup": 30,
+      "active": 3,
+      "recovery": 44,
+      "stamina": 18,
+      "cooldown": 340,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "stunned",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 600
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "lead-dog-trace-hanging-in-a-curve",
+          "looks_like": "the lead trace hanging in a slack curve",
+          "specificity": 2
+        },
+        {
+          "at": 15,
+          "cue": "lead-dog-trace-going-straight",
+          "looks_like": "the trace going straight a breath before he moves",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "cut across the ring at",
+        "ran down",
+        "bore down on"
+      ],
+      "description": "The lead dog cuts across the ring in one run, with nothing behind him, and takes whoever is in his line."
+    },
+    {
+      "card": "move",
+      "id": "lead-dog-trace-end-lash",
+      "name": "trace-end lash",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "slash",
+      "damage": 1700,
+      "accuracy": 2,
+      "startup": 12,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 10,
+      "cooldown": 80,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 140,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "lead-dog-trace-hanging-in-a-curve",
+          "looks_like": "the lead trace hanging in a slack curve",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "lashed",
+        "whipped",
+        "laid the trace across"
+      ],
+      "description": "The loose end of the lead trace lashed round as he turns, between the long runs."
+    },
+    {
+      "card": "move",
+      "id": "lead-dog-sledge-runner-sweep",
+      "name": "sledge runner sweep",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 3200,
+      "accuracy": 0,
+      "startup": 30,
+      "active": 3,
+      "recovery": 44,
+      "stamina": 18,
+      "cooldown": 320,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 600
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "lead-dog-team-running-the-ring",
+          "looks_like": "a team of dogs running the court in a ring behind the lead dog",
+          "specificity": 1
+        },
+        {
+          "at": 14,
+          "cue": "lead-dog-runners-swinging-out-behind-the-team",
+          "looks_like": "the runners swinging out behind the team",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": "lead-dog-ring-bite-run",
+      "verbs": [
+        "swept the runners round",
+        "swung the sledge at",
+        "caught with the runners"
+      ],
+      "description": "The sweep of the runners that the cutters' story gives the team, which is not what the team does when it runs the ring."
+    }
+  ]
+}
