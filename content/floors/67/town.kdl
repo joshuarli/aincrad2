@@ -1,0 +1,129 @@
+pack "world"
+
+floor-life "67" {
+    weather "overcast" 330
+    weather "rain" 240
+    weather "clear" 190
+    weather "fog" 150
+    weather "wind" 90
+    weather-note "The Swallow throws its spray out over the crowns as a drip, so that under the figs it rains on a clear morning and not at all in the courts that have no tree over them; the sun reaches the paving only down the long axis in the first hours, and the Great Fig's own shade at the core is the grey of dusk at any hour."
+    scarce "wood"
+}
+
+location "Bailiff's Hall" {
+    kind "town"
+    safe #true
+    level-min 78
+    level-max 78
+    inn-price 27721
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+    tavern-session 690 780
+    tavern-session 1140 1260
+    tavern-session 1260 1380
+}
+
+location "Pantler's Court" {
+    kind "village"
+    safe #true
+    level-min 78
+    level-max 78
+    inn-price 27721
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+    tavern-session 720 780
+    tavern-session 1080 1260
+}
+
+edge "floor-67-stair" {
+    from "The Banner Room"
+    to "Bailiff's Hall"
+    minutes 10
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-67-gallery-road" {
+    from "Bailiff's Hall"
+    to "Pantler's Court"
+    minutes 50
+    hidden #false
+    encounter-rate 0
+}
+
+town "Bailiff's Hall" {
+    tavern "The Cellarer's Hatch"
+    describe "A counter of teak planks laid over jars along the south aisle of the hall, where the Cellarer's wine was drawn, with a bast curtain at each end of it and the flags in front worn to a trough by the Hall standing in a row to drink, as it stands to the roll. The pork comes out of the embers in its leaf and is opened on the counter, and the hall is warm all night from the pit."
+    house-dish "Pork in Fig and Laurel"
+    house-drink "Fig Wine"
+    kitchen-fee 8
+    market-day 3
+    grocer-lacks "Cream"
+    grocer-lacks "Butter"
+    grocer-lacks "Eggs"
+}
+
+town "Pantler's Court" {
+    tavern "The Ninth Oven"
+    describe "The last of the nine ovens along the old kitchens, the only one the bakers have never lit, so that it is the cold dome the folk sit in out of the smoke: a bench round its inside and a lamp on a shelf, and the flat loaves passed in through the mouth from the next oven along, hot enough to be broken with the sleeve."
+    house-dish "Fig-Paste Flatbread"
+    house-drink "Laurel Water"
+    kitchen-fee 8
+    market-day 6
+    grocer-lacks "Cream"
+    grocer-lacks "Butter"
+    grocer-lacks "Eggs"
+}
+
+vendor "bailiffs-hall-tavern" {
+    location "Bailiff's Hall"
+    smith #false
+    stock "Fig Wine" price=5525
+    stock "Laurel Water" price=896
+}
+
+vendor "bailiffs-hall-grocer" {
+    location "Bailiff's Hall"
+    smith #false
+    stock "Flour" price=190
+    stock "Salt" price=420
+}
+
+vendor "bailiffs-hall-smith" {
+    location "Bailiff's Hall"
+    smith #true
+}
+
+vendor "bailiffs-hall-armorer" {
+    location "Bailiff's Hall"
+    smith #false
+}
+
+vendor "bailiffs-hall-general" {
+    location "Bailiff's Hall"
+    smith #false
+    stock "Fig Syrup Draught" price=83163
+    stock "Wire Snare" price=30
+    stock "Hunting Bow" price=140
+}
+
+vendor "bailiffs-hall-apothecary" {
+    location "Bailiff's Hall"
+    smith #false
+}
+
+vendor "pantlers-court-tavern" {
+    location "Pantler's Court"
+    smith #false
+    stock "Laurel Water" price=956
+    stock "Fig Wine" price=5645
+}
+
+vendor "pantlers-court-grocer" {
+    location "Pantler's Court"
+    smith #false
+    stock "Flour" price=198
+    stock "Salt" price=436
+}
