@@ -22,6 +22,23 @@ fn database(url:&str)->a2_server::pg::Client {
 fn command(at:u32,generation:AuthorityGeneration,opportunity:u32)->Vec<u8> {
     a2_release::canonical_json(&Command{actor:PlayerId(0),generation,not_before:SimTime(at).into(),expires:None,intent:Intent::Act{opportunity,turn:Turn{acts:vec![],action:Action::Wait{minutes:2}}}}).unwrap()
 }
+fn advance_exact(writer:&mut RealmWriter,url:&str,realm:&str,binary:&std::path::Path,target:SimInstant) {
+    while writer.now().unwrap()<target {
+        let now=writer.now().unwrap();let through=now.checked_add_millis(60_000).map_or(target,|candidate|candidate.min(target));
+        match writer.advance(through) {
+            Ok(())=>assert_eq!(writer.now().unwrap(),through),
+            Err(error)=>{
+                assert!(error.contains("simulation work budget exhausted"),"{error}");
+                let mut store=Store::connect_nominated_build(url,binary).unwrap();
+                let health=store.health(realm).unwrap();assert_eq!(health.mode,"paused");
+                *writer=RealmWriter::take_over(store,realm).unwrap();
+                let recovered=writer.now().unwrap();assert!(recovered>now&&recovered<=through);
+                writer.resume().unwrap();
+            }
+        }
+    }
+    assert_eq!(writer.now().unwrap(),target);
+}
 #[test]
 #[ignore="requires explicit local PostgreSQL and compiled release"]
 fn durable_dedupe_conflicts_receipts_outbox_replay_and_revoke() {
@@ -57,10 +74,11 @@ fn durable_dedupe_conflicts_receipts_outbox_replay_and_revoke() {
 #[test]
 #[ignore="requires explicit local PostgreSQL and compiled release"]
 fn late_join_is_exactly_once() {
-    let (url,realm,_)=fixture();
+    let (url,realm,release_path)=fixture();
     let executable=std::path::Path::new(env!("CARGO_BIN_EXE_a2-server"));
     let mut writer=RealmWriter::take_over(Store::connect_nominated_build(&url,executable).unwrap(),&realm).unwrap();
-    writer.advance(SimTime(3*1440).into()).unwrap();
+    let existing=writer.claim_profile("first",PlayerId(0)).unwrap();
+    advance_exact(&mut writer,&url,&realm,executable,SimTime(3*1440).into());
     let request=BridgeRequest {protocol:BRIDGE_PROTOCOL,realm:realm.clone(),operation:BridgeOperation::Join {profile:"late".into(),request_id:"enroll-1".into()}};
     let response=writer.execute_bridge(request.clone());
     let receipt=match response.result.unwrap() {BridgePayload::Join {receipt}=>receipt,_=>panic!("join returned another payload")};
@@ -80,8 +98,38 @@ fn late_join_is_exactly_once() {
     assert_eq!(recovered.digest().unwrap(),digest);assert_eq!(recovered.position(),committed_position);
     let retried=match recovered.execute_bridge(request.clone()).result.unwrap() {BridgePayload::Join {receipt}=>receipt,_=>panic!("join retry returned another payload")};
     assert_eq!(retried,receipt);
-    let existing=recovered.claim_profile("first",PlayerId(0)).unwrap();
-    recovered.advance(SimTime(3*1440+30).into()).unwrap();
+    let mut commands=Vec::new();
+    for (profile,controlled,generation) in [("first",PlayerId(0),existing),("late",actor,generation)] {
+        let opportunity=recovered.opportunities(profile,controlled,generation).unwrap().into_iter().find(|opportunity|opportunity.encounter.is_none()).expect("idle controller has an ordinary decision opportunity");
+        let command=Command {actor:controlled,generation,not_before:recovered.now().unwrap(),expires:None,intent:Intent::Act {opportunity:opportunity.id,turn:Turn {acts:Vec::new(),action:Action::Wait {minutes:2}}}};
+        let submitted=recovered.execute_bridge(BridgeRequest {protocol:BRIDGE_PROTOCOL,realm:realm.clone(),operation:BridgeOperation::SubmitTurn {profile:profile.into(),request_id:"controller-progress".into(),command}}).result.unwrap();
+        assert!(matches!(submitted,BridgePayload::Receipt {receipt:a2_server::Receipt {state:ReceiptState::Received,..},..}));
+        commands.push((profile,controlled,opportunity.id));
+    }
+    recovered.advance(recovered.now().unwrap()).unwrap();
+    advance_exact(&mut recovered,&url,&realm,executable,SimTime(3*1440+30).into());
+    let mut ingress=Store::connect_nominated_build(&url,executable).unwrap();
+    for (profile,controlled,opportunity) in commands {
+        let receipt=ingress.receipt(&realm,profile,"controller-progress").unwrap();
+        assert_eq!(receipt.state,ReceiptState::Applied,"{profile}");
+        let events=ingress.events_since(&realm,profile,position.parse().unwrap(),-1,64).unwrap();
+        assert!(events.iter().any(|event|matches!(&event.payload,PublicationPayload::Lifecycle(held) if held.actor==controlled&&held.opportunity==opportunity&&Some(held.normalized_order)==receipt.normalized_order&&matches!(held.outcome,a2_protocol::LifecycleOutcome::Started {..}))),"{profile} command never started an episode");
+        assert!(events.iter().any(|event|matches!(&event.payload,PublicationPayload::Lifecycle(held) if held.actor==controlled&&held.opportunity==opportunity&&Some(held.normalized_order)==receipt.normalized_order&&matches!(held.outcome,a2_protocol::LifecycleOutcome::Completed {..}))),"{profile} command never completed its episode");
+    }
+    #[derive(serde::Deserialize)] struct RecordedBatch {inputs:Vec<a2_runtime::NormalizedInput>,through:SimInstant,budget:u32}
+    let release=a2_release::load(&release_path,&a2_release::EngineDescriptor::current()).unwrap();
+    let mut replay=a2_runtime::GameSession::new(a2_sim::World::new_shared(release.packs().content().clone(),release.packs().battle().clone(),17).told_in(release.packs().telling().clone()));
+    let mut database=database(&url);
+    for row in database.query("SELECT payload,execution_digest FROM journal_batches WHERE realm=$1 ORDER BY position",&[&realm]).unwrap() {
+        let batch:RecordedBatch=postcard::from_bytes(&row.get::<Vec<u8>>(0)).unwrap();
+        for input in batch.inputs {replay.submit_normalized(input).unwrap();}
+        replay.advance_through(batch.through,batch.budget).unwrap();
+        assert_eq!(replay.digest().as_slice(),row.get::<Vec<u8>>(1));
+    }
+    assert_eq!(replay.digest(),recovered.digest().unwrap());
+    recovered.checkpoint().unwrap();let checkpoint_digest=recovered.digest().unwrap();let checkpoint_position=recovered.position();drop(recovered);
+    let mut recovered=RealmWriter::take_over(Store::connect_nominated_build(&url,executable).unwrap(),&realm).unwrap();
+    assert_eq!(recovered.digest().unwrap(),checkpoint_digest);assert_eq!(recovered.position(),checkpoint_position);
     assert!(recovered.observe("first",PlayerId(0),existing).is_ok());
     assert!(recovered.observe("late",actor,generation).is_ok());
     let refusal=match recovered.execute_bridge(BridgeRequest {protocol:BRIDGE_PROTOCOL,realm:realm.clone(),operation:BridgeOperation::Join {profile:"late".into(),request_id:"enroll-2".into()}}).result.unwrap() {BridgePayload::Join {receipt:JoinReceipt::Refused {request_id,reason}}=>{assert_eq!(request_id,"enroll-2");reason},_=>panic!("used profile was not refused")};
@@ -415,4 +463,184 @@ fn delayed_received_input_cannot_backdate_a_cutoff_and_recorded_trace_matches_vi
         assert_eq!(virtual_host.digest().as_slice(),row.get::<Vec<u8>>(1));
     }
     assert_eq!(assigned,Some(after_cutoff));assert_eq!(virtual_host.digest(),writer.digest().unwrap());
+}
+
+#[test]
+#[ignore="requires explicit local PostgreSQL and compiled release"]
+fn admission_refusal_is_atomic() {
+    let binary=std::path::Path::new(env!("CARGO_BIN_EXE_a2-server"));
+    for (table,operation) in [("controller_profiles","INSERT"),("control_grants","INSERT"),("profile_join_requests","INSERT"),("journal_batches","INSERT"),("outbox","INSERT"),("realm_head","UPDATE")] {
+        let (url,realm,_)=fixture();
+        let mut writer=RealmWriter::take_over(Store::connect_nominated_build(&url,binary).unwrap(),&realm).unwrap();
+        let digest=writer.digest().unwrap();let position=writer.position();
+        let request=BridgeRequest {protocol:BRIDGE_PROTOCOL,realm:realm.clone(),operation:BridgeOperation::Join {profile:"entrant".into(),request_id:"atomic-enrollment".into()}};
+        let mut database=database(&url);
+        database.batch_execute("CREATE OR REPLACE FUNCTION reject_test_admission() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN RAISE EXCEPTION 'injected admission failure'; END $$;").unwrap();
+        let trigger=format!("admission_{}_{}",std::process::id(),NEXT.fetch_add(1,Ordering::SeqCst));
+        database.batch_execute(&format!("CREATE TRIGGER {trigger} BEFORE {operation} ON {table} FOR EACH ROW WHEN (NEW.realm = '{realm}') EXECUTE FUNCTION reject_test_admission()")).unwrap();
+        assert!(writer.execute_bridge(request.clone()).result.unwrap_err().message.contains("injected admission failure"),"{table}");
+        assert!(writer.digest().is_err(),"{table}");
+        database.batch_execute(&format!("DROP TRIGGER {trigger} ON {table}")).unwrap();
+        let mut store=Store::connect_nominated_build(&url,binary).unwrap();
+        assert_eq!(store.health(&realm).unwrap().position,position.to_string(),"{table}");
+        for held in ["controller_profiles","control_grants","profile_join_requests","journal_batches","outbox"] {
+            assert_eq!(database.query_one(&format!("SELECT count(*) FROM {held} WHERE realm=$1"),&[&realm]).unwrap().get::<i64>(0),0,"{table} left rows in {held}");
+        }
+        let mut recovered=RealmWriter::take_over(store,&realm).unwrap();
+        assert_eq!(recovered.digest().unwrap(),digest,"{table}");
+        let admitted=match recovered.execute_bridge(request.clone()).result.unwrap() {BridgePayload::Join {receipt:receipt@JoinReceipt::Admitted {..}}=>receipt,_=>panic!("retry did not admit after {table} rollback")};
+        let committed_digest=recovered.digest().unwrap();let committed_position=recovered.position();
+        match recovered.execute_bridge(request.clone()).result.unwrap() {BridgePayload::Join {receipt}=>assert_eq!(receipt,admitted),_=>panic!("retry returned another payload")};
+        assert_eq!(recovered.digest().unwrap(),committed_digest);assert_eq!(recovered.position(),committed_position);
+        let refusal=BridgeRequest {operation:BridgeOperation::Join {profile:"entrant".into(),request_id:"another-enrollment".into()},..request};
+        match recovered.execute_bridge(refusal.clone()).result.unwrap() {BridgePayload::Join {receipt:JoinReceipt::Refused {reason:JoinRefusal::ProfileUsed,..}}=>{},_=>panic!("profile reuse was not refused")};
+        assert_eq!(recovered.digest().unwrap(),committed_digest);assert_eq!(recovered.position(),committed_position);
+        drop(recovered);
+        let mut restored=RealmWriter::take_over(Store::connect_nominated_build(&url,binary).unwrap(),&realm).unwrap();
+        match restored.execute_bridge(refusal).result.unwrap() {BridgePayload::Join {receipt:JoinReceipt::Refused {reason:JoinRefusal::ProfileUsed,..}}=>{},_=>panic!("refusal did not survive recovery")};
+        assert_eq!(restored.digest().unwrap(),committed_digest);
+    }
+}
+
+fn edit_disposable_checkpoint(url:&str,realm:&str,release:&std::path::Path,edit:impl FnOnce(&mut a2_runtime::GameSession)) {
+    let release=a2_release::load(release,&a2_release::EngineDescriptor::current()).unwrap();
+    let mut database=database(url);
+    let row=database.query_one("SELECT c.id,c.snapshot FROM checkpoints c JOIN realm_head h ON h.realm=c.realm AND h.checkpoint=c.id WHERE h.realm=$1",&[&realm]).unwrap();
+    let id:i64=row.get(0);
+    let mut session=a2_runtime::GameSession::restore(release.packs().content(),release.packs().battle(),&row.get::<Vec<u8>>(1)).unwrap();
+    edit(&mut session);
+    let snapshot=session.checkpoint();let digest=session.digest().to_vec();let checksum=a2_release::Digest::of(&snapshot).bytes().to_vec();
+    a2_runtime::GameSession::restore(release.packs().content(),release.packs().battle(),&snapshot).unwrap();
+    let next_order=i64::from(session.last_order())+1;
+    let mut tx=database.transaction().unwrap();
+    tx.execute("UPDATE checkpoints SET snapshot=$2,snapshot_digest=$3,execution_digest=$4 WHERE id=$1",&[&id,&snapshot,&checksum,&digest]).unwrap();
+    tx.execute("UPDATE realm_head SET execution_digest=$2,next_order=$3 WHERE realm=$1",&[&realm,&digest,&next_order]).unwrap();
+    tx.commit().unwrap();
+}
+
+#[test]
+#[ignore="requires explicit local PostgreSQL and compiled release"]
+fn admission_limits_dead_profile_and_ended_realm_survive_recovery() {
+    let binary=std::path::Path::new(env!("CARGO_BIN_EXE_a2-server"));
+    for scenario in ["capacity","names","dead-profile","ended"] {
+        let (url,realm,release)=fixture();
+        if scenario=="dead-profile" {
+            let mut writer=RealmWriter::take_over(Store::connect_nominated_build(&url,binary).unwrap(),&realm).unwrap();
+            writer.claim_profile("entrant",PlayerId(0)).unwrap();writer.checkpoint().unwrap();
+        }
+        edit_disposable_checkpoint(&url,&realm,&release,|session| {
+            match scenario {
+                "capacity"|"names"=>{
+                    if scenario=="names" {
+                        let eligible:std::collections::BTreeSet<_>=(0..session.world.content.names.len()).map(|index|a2_base::ids::NameId(u16::try_from(index).unwrap())).filter(|name|!session.world.content.is_retired(*name)&&!session.world.content.cast.iter().any(|member|member.handle==*name)).collect();
+                        let used:std::collections::BTreeSet<_>=session.world.players.iter().map(|player|player.name).collect();
+                        let mut replacements=eligible.difference(&used).copied();
+                        for player in &mut session.world.players {if !eligible.contains(&player.name) {player.name=replacements.next().expect("fixture has unused eligible names");}}
+                    }
+                    loop {
+                    if scenario=="capacity"&&session.world.players.len()>=usize::from(a2_server::MAX_ADMISSION_POPULATION) {break;}
+                    let candidate=match session.world.admission_candidate(u16::MAX) {Ok(candidate)=>candidate,Err(a2_sim::world::AdmissionRefusal::NoName)=>break,Err(reason)=>panic!("unexpected fixture refusal: {reason:?}")};
+                    let order=session.last_order()+1;
+                    session.submit_normalized(a2_runtime::NormalizedInput {after:session.position(),at:session.now(),order,input:a2_runtime::SessionInput::Admit {actor:candidate.actor,name:candidate.name,population_limit:u16::MAX}}).unwrap();
+                    let result=session.advance_through(session.now(),1).unwrap();
+                    assert!(result.outcomes.iter().any(|outcome|outcome.order==order&&outcome.stage==a2_runtime::InputStage::Applied));
+                    }
+                },
+                "dead-profile"=>{let player=&mut session.world.players[0];player.body.hp=0;player.life=a2_sim::Life::Dead {at:SimTime::ZERO,event:a2_base::ids::EventId(0)};},
+                "ended"=>session.world.finish_stalled(),
+                _=>unreachable!(),
+            }
+        });
+        let mut writer=RealmWriter::take_over(Store::connect_nominated_build(&url,binary).unwrap(),&realm).unwrap();
+        let digest=writer.digest().unwrap();let position=writer.position();
+        let request=BridgeRequest {protocol:BRIDGE_PROTOCOL,realm:realm.clone(),operation:BridgeOperation::Join {profile:"entrant".into(),request_id:"refused".into()}};
+        let receipt=match writer.execute_bridge(request.clone()).result.unwrap() {BridgePayload::Join {receipt:receipt@JoinReceipt::Refused {..}}=>receipt,_=>panic!("{scenario} was admitted")};
+        let expected=match scenario {"capacity"=>JoinRefusal::Capacity,"names"=>JoinRefusal::NoName,"dead-profile"=>JoinRefusal::ProfileUsed,"ended"=>JoinRefusal::RealmEnded,_=>unreachable!()};
+        if let JoinReceipt::Refused {reason,..}=&receipt {
+            assert_eq!(*reason,expected,"{scenario}");
+        }
+        assert_eq!(writer.digest().unwrap(),digest);assert_eq!(writer.position(),position);
+        drop(writer);
+        let mut restored=RealmWriter::take_over(Store::connect_nominated_build(&url,binary).unwrap(),&realm).unwrap();
+        match restored.execute_bridge(request).result.unwrap() {BridgePayload::Join {receipt:held}=>assert_eq!(held,receipt),_=>panic!("refusal retry returned another payload")};
+        assert_eq!(restored.digest().unwrap(),digest);assert_eq!(restored.position(),position);
+    }
+}
+
+#[test]
+#[ignore="requires explicit local PostgreSQL and compiled release"]
+fn concurrent_profile_joins_preserve_dense_actors_and_exactly_once_receipts() {
+    let (url,realm,_)=fixture();
+    let binary=std::path::Path::new(env!("CARGO_BIN_EXE_a2-server"));
+    let writer=std::sync::Arc::new(std::sync::Mutex::new(RealmWriter::take_over(Store::connect_nominated_build(&url,binary).unwrap(),&realm).unwrap()));
+    let start=std::sync::Arc::new(std::sync::Barrier::new(4));
+    let joined=std::thread::scope(|scope| {
+    let workers:Vec<_>=["one","two","one","two"].into_iter().map(|profile| {
+        let writer=writer.clone();let start=start.clone();let realm=realm.clone();
+        scope.spawn(move|| {
+            start.wait();
+            let request=BridgeRequest {protocol:BRIDGE_PROTOCOL,realm,operation:BridgeOperation::Join {profile:profile.into(),request_id:"same-enrollment".into()}};
+            let receipt=match writer.lock().unwrap().execute_bridge(request).result.unwrap() {BridgePayload::Join {receipt}=>receipt,_=>panic!("join returned another payload")};
+            (profile,receipt)
+        })
+    }).collect();
+    workers.into_iter().map(|worker|worker.join().unwrap()).collect::<Vec<_>>()
+    });
+    let receipt_for=|profile|joined.iter().filter(|(held,_)|*held==profile).map(|(_,receipt)|receipt.clone()).collect::<Vec<_>>();
+    let first=receipt_for("one");let second=receipt_for("two");
+    assert_eq!(first[0],first[1]);assert_eq!(second[0],second[1]);
+    let mut actors:Vec<_>=[&first[0],&second[0]].into_iter().map(|receipt|match receipt {JoinReceipt::Admitted {identity,..}=>identity.actor,_=>panic!("concurrent join was refused")}).collect();actors.sort();
+    assert_eq!(actors[1].0,actors[0].0+1);
+    let mut database=database(&url);
+    for table in ["controller_profiles","control_grants","profile_join_requests","journal_batches"] {
+        assert_eq!(database.query_one(&format!("SELECT count(*) FROM {table} WHERE realm=$1"),&[&realm]).unwrap().get::<i64>(0),2,"{table}");
+    }
+    let digest=writer.lock().unwrap().digest().unwrap();drop(writer);
+    let restored=RealmWriter::take_over(Store::connect_nominated_build(&url,binary).unwrap(),&realm).unwrap();assert_eq!(restored.digest().unwrap(),digest);
+}
+
+#[test]
+#[ignore="requires explicit local PostgreSQL and compiled release"]
+fn admission_lost_commit_ack_recovers_the_original_join_receipt() {
+    use std::io::{Read,Write};use std::net::{TcpListener,TcpStream,Shutdown};use std::sync::{Arc,atomic::AtomicBool};
+    let (url,realm,_)=fixture();
+    let binary=std::path::Path::new(env!("CARGO_BIN_EXE_a2-server"));
+    let config=a2_server::pg::Config::parse(&url).unwrap();
+    let listener=TcpListener::bind("127.0.0.1:0").unwrap();let port=listener.local_addr().unwrap().port();
+    let drop_ack=Arc::new(AtomicBool::new(false));let control=drop_ack.clone();
+    std::thread::scope(|scope| {
+    let proxy=scope.spawn(move|| {
+        let (mut caller,_)=listener.accept().unwrap();let mut backend=TcpStream::connect((config.host.as_str(),config.port)).unwrap();
+        caller.set_read_timeout(Some(std::time::Duration::from_millis(a2_server::MAX_DATABASE_SILENCE_MILLIS))).unwrap();
+        backend.set_read_timeout(Some(std::time::Duration::from_millis(a2_server::MAX_DATABASE_SILENCE_MILLIS))).unwrap();
+        let mut request=caller.try_clone().unwrap();let mut upstream=backend.try_clone().unwrap();
+        std::thread::scope(|scope| {
+        let sender=scope.spawn(move||{let _=std::io::copy(&mut request,&mut upstream);});
+        loop {
+            let mut header=[0u8;5];if backend.read_exact(&mut header).is_err(){break;}
+            let length=u32::from_be_bytes(header[1..].try_into().unwrap());assert!((4..=16*1024*1024).contains(&length));
+            let mut payload=vec![0u8;(length-4) as usize];backend.read_exact(&mut payload).unwrap();
+            if header[0]==b'C'&&payload==b"COMMIT\0"&&control.load(Ordering::SeqCst) {backend.shutdown(Shutdown::Both).unwrap();caller.shutdown(Shutdown::Both).unwrap();break;}
+            if caller.write_all(&header).and_then(|()|caller.write_all(&payload)).is_err(){break;}
+        }
+        let _=backend.shutdown(Shutdown::Both);let _=caller.shutdown(Shutdown::Both);sender.join().unwrap();
+        });
+    });
+    let config=a2_server::pg::Config::parse(&url).unwrap();
+    let proxy_url=format!("postgres://{}@127.0.0.1:{}/{}",config.user,port,config.dbname.as_deref().unwrap_or(""));
+    let mut writer=RealmWriter::take_over(Store::connect_nominated_build(&proxy_url,binary).unwrap(),&realm).unwrap();
+    let position=writer.position();
+    let request=BridgeRequest {protocol:BRIDGE_PROTOCOL,realm:realm.clone(),operation:BridgeOperation::Join {profile:"entrant".into(),request_id:"uncertain-enrollment".into()}};
+    drop_ack.store(true,Ordering::SeqCst);
+    assert_eq!(writer.execute_bridge(request.clone()).result.unwrap_err().category,BridgeErrorCategory::UnavailableWriter);assert!(writer.digest().is_err());
+    drop(writer);proxy.join().unwrap();
+    let mut restored=RealmWriter::take_over(Store::connect_nominated_build(&url,binary).unwrap(),&realm).unwrap();
+    assert_eq!(restored.position(),position+1);let digest=restored.digest().unwrap();
+    let receipt=match restored.execute_bridge(request.clone()).result.unwrap() {BridgePayload::Join {receipt:receipt@JoinReceipt::Admitted {..}}=>receipt,_=>panic!("committed admission did not survive lost acknowledgement")};
+    assert_eq!(restored.position(),position+1);assert_eq!(restored.digest().unwrap(),digest);
+    drop(restored);
+    let mut recovered=RealmWriter::take_over(Store::connect_nominated_build(&url,binary).unwrap(),&realm).unwrap();
+    match recovered.execute_bridge(request).result.unwrap() {BridgePayload::Join {receipt:held}=>assert_eq!(held,receipt),_=>panic!("retry returned another payload")};
+    assert_eq!(recovered.digest().unwrap(),digest);
+    });
 }
