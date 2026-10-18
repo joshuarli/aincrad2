@@ -45,8 +45,10 @@ async function main(): Promise<void> {
   let expiresAt: ReturnType<typeof validateSimInstantWire>;
   try {
     const initial = await sdk.observe({ signal });
-    const now = initial.observation.time.day * 1_440 + initial.observation.time.minute_of_day;
-    expiresAt = validateSimInstantWire({ minute: now + 5, subminute_millis: 0 });
+    expiresAt = validateSimInstantWire({
+      minute: initial.now.minute + 5,
+      subminute_millis: initial.now.subminute_millis,
+    });
   } catch (cause) {
     try {
       await sdk.close();
