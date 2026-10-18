@@ -1,5 +1,5 @@
 // Imported from content cards.
-// Leaf Adder. A green wall viper of the floor above that lies flat on the leaf along the wall of the stair and strikes a hand laid on the wall. It eats the mice the leaf draws in and the sheet spider's leavings.
+// Leaf Adder. A green wall viper of the floor above that lies flat on the leaf along the wall of the stair and strikes a hand laid on the wall. It eats the mice the leaf draws in.
 
 world {
     monster "Leaf Adder" {

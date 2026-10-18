@@ -166,11 +166,11 @@ find "Cobble Haw" {
 
 ingredient "Crack Nut" {
     group "grain"
-    from how="forage" id="Hoist Landing"
+    from how="forage" id="Door Ledge"
 }
 
 find "Crack Nut" {
-    location "Hoist Landing"
+    location "Door Ledge"
     hours 0 23
     rule "no-kitchen"
 }

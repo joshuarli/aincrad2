@@ -62,8 +62,8 @@ battle {
         }
     }
 
-    // It does not run first, it bays: one bay from the kennel yard, and the next, nearer, on the left. A party that has been bayed at has been counted, so do not fight where the answers are still coming. The hounds come down a ride in a file of up to four and bite at the weakest fighter; a collar of iron rusted into the neck comes off with a blow to the head, but the same blow takes away the bite.
-    species "kennel-hound" body="quadruped" doctrine="wolf-pack" bulk=700 tags="beast quadruped packhunter" mirrors-monster="Kennel Hound" {
+    // It does not run first, it bays: one bay from the kennel yard, and the next, nearer, on the left. A party that has been bayed at has been counted, so do not fight where the answers are still coming. The hounds come down a ride in a file of up to four, each going for the fighter lowest on his feet, and the bay shakes whoever it is thrown at; a collar of iron rusted into the neck comes off with a blow to the head, but the same blow takes away the bite.
+    species "kennel-hound" body="quadruped" doctrine="harry" bulk=700 tags="beast quadruped packhunter" mirrors-monster="Kennel Hound" {
         attribute "might" 15
         attribute "agility" 14
         attribute "endurance" 13
