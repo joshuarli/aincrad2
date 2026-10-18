@@ -1,0 +1,91 @@
+// Imported from content cards.
+// Ledge Whelp. The young of the crystal wyverns before it can fly, a lean long-clawed runner that keeps to a shelf of the Whelp Ledges two carts wide, with a fall on one side and granite on the other. It bites low and runs back, and two on one ledge run it as a relay.
+
+world {
+    monster "Ledge Whelp" {
+        level 64
+        col-min 156800
+        col-max 160600
+        drop "Ledge Whelp Hide" chance=600 quantity=1
+    }
+}
+
+battle {
+    cue "ledge-whelp-head-dropping-to-the-shin"
+    cue "ledge-whelp-claws-skittering-on-the-shelf"
+    cue "ledge-whelp-running-low-at-the-legs"
+
+    // The whelp's jaws go for the leg of the nearest fighter and let go at once, and the leg that was bitten gives a little at the next step.
+    ability "ledge-whelp-leg-snap" tags="melee skill pointed natural" {
+        intent "damage" "single"
+        phases startup=10 resolve=1 recovery=20
+        cost stamina=8
+        selector "enemy"
+        effect "damage" scale=1400 channel="pierce" {
+            on-hit {
+                effect "apply-status" "hamstrung" ticks=40
+            }
+        }
+        telegraph at=0 cue="ledge-whelp-head-dropping-to-the-shin" specificity=2
+        interrupt by="stagger"
+        cooldown 100
+    }
+
+    // The whelp runs the whole width of its shelf on all fours and bites as it passes, and the fighter it passes goes off his feet on the narrow stone.
+    ability "ledge-whelp-ledge-run" tags="melee heavy pointed natural" {
+        intent "damage" "single"
+        phases startup=22 resolve=2 recovery=34
+        cost stamina=12
+        selector "enemy"
+        effect "damage" scale=2500 channel="pierce" {
+            on-hit {
+                effect "apply-status" "off-balance" ticks=50
+            }
+        }
+        telegraph at=0 cue="ledge-whelp-claws-skittering-on-the-shelf" specificity=1
+        telegraph at=12 cue="ledge-whelp-running-low-at-the-legs" specificity=3
+        interrupt by="stagger"
+        cooldown 280
+    }
+
+    equipment "ledge-whelp-claws" slot="jaws" natural=#true {
+        weapon family="wyvern-claws" power=5 channel="pierce" penetration=140 hands=0
+        modifier stat="accuracy" kind="flat" amount=-47
+        grants "ledge-whelp-leg-snap"
+        grants "ledge-whelp-ledge-run"
+    }
+
+    equipment "ledge-whelp-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 4
+            protection "pierce" 3
+            protection "blunt" 3
+        }
+    }
+
+    // Guard the shin when the head drops, and take the pair one at a time: the whelp that has just bitten is running back while the other comes in. A hurt whelp runs for the end of its shelf, and what falls from the ledges is eaten by the hounds below.
+    species "ledge-whelp" body="lizard" doctrine="harry" bulk=700 tags="lizard packhunter" mirrors-monster="Ledge Whelp" {
+        attribute "might" 13
+        attribute "agility" 18
+        attribute "endurance" 12
+        attribute "perception" 13
+        attribute "experience" 20
+        attribute "will" 9
+        gauges "blood" "stamina" "shock" "poise"
+        natural "ledge-whelp-claws"
+        natural "ledge-whelp-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "ledge-whelp-head-dropping-to-the-shin" "the head dropping to the height of a shin"
+    term "cue" "ledge-whelp-claws-skittering-on-the-shelf" "claws skittering along the shelf"
+    term "cue" "ledge-whelp-running-low-at-the-legs" "the whelp running low with its jaws at shin height"
+    term "ability" "ledge-whelp-leg-snap" "snap at the legs"
+    term "ability" "ledge-whelp-ledge-run" "run along the shelf"
+    term "equipment" "ledge-whelp-claws" "claws"
+    term "species" "ledge-whelp" "ledge whelp" plural="ledge whelps"
+}

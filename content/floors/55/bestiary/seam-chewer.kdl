@@ -1,0 +1,94 @@
+// Imported from content cards.
+// Seam Chewer. A long grey animal with a mouth of flat plates like a millstone, which backs into a crosscut of the Coal Seam and chews, and leaves the damp behind it to lie in the roof of the gallery. It is harmless alone and slow.
+
+world {
+    monster "Seam Chewer" {
+        level 64
+        col-min 155800
+        col-max 159600
+        drop "Seam Chewer Hide" chance=550 quantity=1
+        drop "Seam Chewer Mill-Plate" chance=200 quantity=1
+    }
+}
+
+battle {
+    cue "seam-chewer-grey-vapour-in-the-roof"
+    cue "seam-chewer-flame-leaning-toward-the-seam"
+    cue "seam-chewer-plates-grinding-slow"
+    cue "seam-chewer-body-drawing-back-into-the-crosscut"
+
+    // The damp the chewer leaves behind it lies in the roof of the gallery, and when a flame leans toward it the whole of it goes up in one flash across the front rank.
+    ability "seam-chewer-damp-flash" tags="melee area fire natural" {
+        intent "damage" "area"
+        phases startup=24 resolve=3 recovery=36
+        cost stamina=14
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=1400 channel="fire" {
+            on-hit {
+                effect "apply-status" "burning" ticks=80
+            }
+        }
+        telegraph at=0 cue="seam-chewer-grey-vapour-in-the-roof" specificity=1
+        telegraph at=12 cue="seam-chewer-flame-leaning-toward-the-seam" specificity=3
+        cooldown 300
+    }
+
+    // The chewer backs a little into its crosscut and brings the plates of its mouth down on whatever is in front of it, as a millstone comes down on grain.
+    ability "seam-chewer-millstone-grind" tags="melee heavy blunt natural" {
+        intent "damage" "single"
+        phases startup=28 resolve=3 recovery=42
+        cost stamina=16
+        selector "enemy"
+        effect "damage" scale=2600 channel="blunt" {
+            on-hit {
+                effect "drain" gauge="poise" amount=140
+            }
+        }
+        telegraph at=0 cue="seam-chewer-plates-grinding-slow" specificity=2
+        telegraph at=16 cue="seam-chewer-body-drawing-back-into-the-crosscut" specificity=3
+        interrupt by="stagger"
+        cooldown 380
+    }
+
+    equipment "seam-chewer-plates" slot="jaws" natural=#true {
+        weapon family="grit-mouth" power=5 channel="blunt" penetration=80 hands=0
+        modifier stat="accuracy" kind="flat" amount=-52
+        grants "seam-chewer-damp-flash"
+        grants "seam-chewer-millstone-grind"
+    }
+
+    equipment "seam-chewer-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 5
+            protection "pierce" 4
+            protection "blunt" 5
+        }
+    }
+
+    // Leave the lamp at the portal or fight it where the gallery's door is open to the air, because the flash that takes the front rank is its damp lit by a flame. Its hide has nothing against fire, and its plates grind slowly enough to be seen coming.
+    species "seam-chewer" body="grub" doctrine="warden" bulk=2000 tags="grub bruiser" mirrors-monster="Seam Chewer" {
+        attribute "might" 15
+        attribute "agility" 7
+        attribute "endurance" 18
+        attribute "perception" 8
+        attribute "experience" 20
+        attribute "will" 10
+        gauges "blood" "stamina" "shock" "poise"
+        natural "seam-chewer-plates"
+        natural "seam-chewer-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "seam-chewer-grey-vapour-in-the-roof" "grey vapour gathering in the roof of the gallery"
+    term "cue" "seam-chewer-flame-leaning-toward-the-seam" "a lamp flame leaning toward the seam"
+    term "cue" "seam-chewer-plates-grinding-slow" "the flat plates of the mouth grinding slowly together"
+    term "cue" "seam-chewer-body-drawing-back-into-the-crosscut" "the long body drawing back into the crosscut"
+    term "ability" "seam-chewer-damp-flash" "flash of the damp"
+    term "ability" "seam-chewer-millstone-grind" "millstone grind"
+    term "equipment" "seam-chewer-plates" "plates"
+    term "species" "seam-chewer" "seam chewer" plural="seam chewers"
+}
