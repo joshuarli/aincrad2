@@ -9,11 +9,15 @@ use a2_protocol::{Action, Turn};
 use a2_runtime::{AuthorityGeneration, SimInstant};
 use a2_server::{bridge::{BridgeErrorCategory, BridgeOperation, BridgeRequest, BridgePayload, JoinReceipt, JoinRefusal, BRIDGE_PROTOCOL}, Command, Intent, PublicationPayload, RealmWriter, ReceiptState, Store};
 static NEXT:AtomicU32=AtomicU32::new(0);
+fn test_binary()->&'static std::path::Path {
+    static BINARY:std::sync::LazyLock<PathBuf>=std::sync::LazyLock::new(||std::env::var_os("A2_SERVER_TEST_BINARY").map(PathBuf::from).unwrap_or_else(||PathBuf::from(env!("CARGO_BIN_EXE_a2-server"))));
+    BINARY.as_path()
+}
 fn fixture()->(String,String,PathBuf) {
     let url=std::env::var("A2_SERVER_TEST_DATABASE").expect("set A2_SERVER_TEST_DATABASE to a disposable local PostgreSQL database");
     let release=PathBuf::from(std::env::var("A2_SERVER_TEST_RELEASE").expect("set A2_SERVER_TEST_RELEASE to a compiled release directory"));
     let realm=format!("test-{}-{}",std::process::id(),NEXT.fetch_add(1,Ordering::SeqCst));
-    let mut store=Store::connect_nominated_build(&url,std::path::Path::new(env!("CARGO_BIN_EXE_a2-server"))).unwrap();store.migrate().unwrap();store.initialize(&realm,&release,17).unwrap();
+    let mut store=Store::connect_nominated_build(&url,test_binary()).unwrap();store.migrate().unwrap();store.initialize(&realm,&release,17).unwrap();
     (url,realm,release)
 }
 fn database(url:&str)->a2_server::pg::Client {
@@ -48,9 +52,9 @@ fn advance_exact(writer:&mut RealmWriter,url:&str,realm:&str,binary:&std::path::
 #[ignore="requires explicit local PostgreSQL and compiled release"]
 fn durable_dedupe_conflicts_receipts_outbox_replay_and_revoke() {
     let (url,realm,_)=fixture();
-    let mut writer=RealmWriter::take_over(Store::connect_nominated_build(&url,std::path::Path::new(env!("CARGO_BIN_EXE_a2-server"))).unwrap(),&realm).unwrap();
+    let mut writer=RealmWriter::take_over(Store::connect_nominated_build(&url,test_binary()).unwrap(),&realm).unwrap();
     let generation=writer.control("alice",PlayerId(0),true).unwrap();
-    let mut ingress=Store::connect_nominated_build(&url,std::path::Path::new(env!("CARGO_BIN_EXE_a2-server"))).unwrap();
+    let mut ingress=Store::connect_nominated_build(&url,test_binary()).unwrap();
     let payload=command(10,generation,u32::MAX);
     let first=ingress.submit(&realm,"alice","request1",&payload).unwrap();assert_eq!(first.state,ReceiptState::Received);
     let value:serde_json::Value=serde_json::from_slice(&payload).unwrap();let differently_spaced=serde_json::to_vec_pretty(&value).unwrap();
@@ -63,7 +67,7 @@ fn durable_dedupe_conflicts_receipts_outbox_replay_and_revoke() {
     let rejected=ingress.receipt(&realm,"alice","request1").unwrap();assert_eq!(rejected.state,ReceiptState::Rejected);assert_eq!(rejected.normalized_order,Some(2));
     let digest=writer.digest().unwrap();let position=writer.position();
     drop(writer);
-    let recovered=RealmWriter::take_over(Store::connect_nominated_build(&url,std::path::Path::new(env!("CARGO_BIN_EXE_a2-server"))).unwrap(),&realm).unwrap();
+    let recovered=RealmWriter::take_over(Store::connect_nominated_build(&url,test_binary()).unwrap(),&realm).unwrap();
     assert_eq!(recovered.digest().unwrap(),digest);assert_eq!(recovered.position(),position);assert_eq!(recovered.now().unwrap(),SimTime(10).into());
     assert_eq!(ingress.submit(&realm,"alice","request1",&payload).unwrap().state,ReceiptState::Rejected);
     assert!(ingress.submit(&realm,"alice","request1",&command(11,generation,u32::MAX)).unwrap_err().contains("conflict"));
@@ -80,7 +84,7 @@ fn durable_dedupe_conflicts_receipts_outbox_replay_and_revoke() {
 #[ignore="requires explicit local PostgreSQL and compiled release"]
 fn late_join_is_exactly_once() {
     let (url,realm,release_path)=fixture();
-    let executable=std::path::Path::new(env!("CARGO_BIN_EXE_a2-server"));
+    let executable=test_binary();
     let mut writer=RealmWriter::take_over(Store::connect_nominated_build(&url,executable).unwrap(),&realm).unwrap();
     let existing=writer.claim_profile("first",PlayerId(0)).unwrap();
     advance_exact(&mut writer,&url,&realm,executable,SimTime(3*1440).into());
@@ -147,7 +151,7 @@ fn late_join_is_exactly_once() {
 #[ignore="requires explicit local PostgreSQL and compiled release"]
 fn committed_reads_survive_takeover() {
     let (url,realm,_)=fixture();
-    let binary=std::path::Path::new(env!("CARGO_BIN_EXE_a2-server"));
+    let binary=test_binary();
     let mut first=RealmWriter::take_over(Store::connect_nominated_build(&url,binary).unwrap(),&realm).unwrap();
     let generation=first.claim_profile("alice",PlayerId(0)).unwrap();
     let digest=first.digest().unwrap();
@@ -199,7 +203,7 @@ fn committed_reads_survive_takeover() {
 #[ignore="requires explicit local PostgreSQL and compiled release"]
 fn bridge_submission_is_idempotent_across_control_generation() {
     let (url,realm,_)=fixture();
-    let binary=std::path::Path::new(env!("CARGO_BIN_EXE_a2-server"));
+    let binary=test_binary();
     let mut writer=RealmWriter::take_over(Store::connect_nominated_build(&url,binary).unwrap(),&realm).unwrap();
     let generation=writer.claim_profile("alice",PlayerId(0)).unwrap();
     let command=Command {actor:PlayerId(0),generation,not_before:writer.now().unwrap(),expires:None,intent:Intent::Act {opportunity:u32::MAX,turn:Turn {acts:Vec::new(),action:Action::Wait {minutes:2}}}};
@@ -226,7 +230,7 @@ fn old_writer_process_is_fenced_while_it_remains_alive() {
     let (url,realm,_)=fixture();
     let mut old=Process::new(env!("CARGO_BIN_EXE_a2-server")).args(["writer",&url,&realm]).stdin(Stdio::piped()).stdout(Stdio::piped()).stderr(Stdio::piped()).spawn().unwrap();
     let mut output=BufReader::new(old.stdout.take().unwrap());let mut line=String::new();output.read_line(&mut line).unwrap();assert!(line.contains("ready"));
-    let new=RealmWriter::take_over(Store::connect_nominated_build(&url,std::path::Path::new(env!("CARGO_BIN_EXE_a2-server"))).unwrap(),&realm).unwrap();assert!(old.try_wait().unwrap().is_none());
+    let new=RealmWriter::take_over(Store::connect_nominated_build(&url,test_binary()).unwrap(),&realm).unwrap();assert!(old.try_wait().unwrap().is_none());
     writeln!(old.stdin.as_mut().unwrap(),"advance 1").unwrap();
     line.clear();output.read_line(&mut line).unwrap();assert!(line.contains("fenced"),"{line}");
     assert!(!old.wait().unwrap().success());assert_eq!(new.now().unwrap(),SimInstant::ZERO);
@@ -238,15 +242,15 @@ fn terminated_process_restores_committed_head_without_wall_catchup() {
     let mut process=Process::new(env!("CARGO_BIN_EXE_a2-server")).args(["writer",&url,&realm]).stdin(Stdio::piped()).stdout(Stdio::piped()).spawn().unwrap();
     let mut output=BufReader::new(process.stdout.take().unwrap());let mut line=String::new();output.read_line(&mut line).unwrap();assert!(line.contains("ready"));
     writeln!(process.stdin.as_mut().unwrap(),"advance 2").unwrap();line.clear();output.read_line(&mut line).unwrap();assert!(line.contains("ok"),"{line}");
-    let mut store=Store::connect_nominated_build(&url,std::path::Path::new(env!("CARGO_BIN_EXE_a2-server"))).unwrap();let head=store.health(&realm).unwrap();
+    let mut store=Store::connect_nominated_build(&url,test_binary()).unwrap();let head=store.health(&realm).unwrap();
     process.kill().unwrap();assert!(!process.wait().unwrap().success());
-    let recovered=RealmWriter::take_over(Store::connect_nominated_build(&url,std::path::Path::new(env!("CARGO_BIN_EXE_a2-server"))).unwrap(),&realm).unwrap();assert_eq!(recovered.now().unwrap(),head.horizon);assert_eq!(recovered.position().to_string(),head.position);
+    let recovered=RealmWriter::take_over(Store::connect_nominated_build(&url,test_binary()).unwrap(),&realm).unwrap();assert_eq!(recovered.now().unwrap(),head.horizon);assert_eq!(recovered.position().to_string(),head.position);
 }
 #[test]
 #[ignore="requires explicit local PostgreSQL and compiled release"]
 fn failed_transaction_quarantines_speculative_session_and_replays_original_head() {
     let (url,realm,_)=fixture();
-    let mut writer=RealmWriter::take_over(Store::connect_nominated_build(&url,std::path::Path::new(env!("CARGO_BIN_EXE_a2-server"))).unwrap(),&realm).unwrap();let digest=writer.digest().unwrap();
+    let mut writer=RealmWriter::take_over(Store::connect_nominated_build(&url,test_binary()).unwrap(),&realm).unwrap();let digest=writer.digest().unwrap();
     let mut database=database(&url);
     database.batch_execute("CREATE OR REPLACE FUNCTION reject_test_batch() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN RAISE EXCEPTION 'injected journal failure'; END $$;").unwrap();
     let trigger=format!("CREATE TRIGGER reject_batch_{} BEFORE INSERT ON journal_batches FOR EACH ROW WHEN (NEW.realm = '{}') EXECUTE FUNCTION reject_test_batch()",std::process::id(),realm);
@@ -254,7 +258,7 @@ fn failed_transaction_quarantines_speculative_session_and_replays_original_head(
     assert!(writer.advance(SimTime(1).into()).unwrap_err().contains("injected journal failure"));
     assert!(writer.digest().unwrap_err().contains("recovery"));assert!(writer.resume().is_err());
     database.batch_execute(&format!("DROP TRIGGER reject_batch_{} ON journal_batches",std::process::id())).unwrap();
-    let recovered=RealmWriter::take_over(Store::connect_nominated_build(&url,std::path::Path::new(env!("CARGO_BIN_EXE_a2-server"))).unwrap(),&realm).unwrap();assert_eq!(recovered.digest().unwrap(),digest);assert_eq!(recovered.position(),0);
+    let recovered=RealmWriter::take_over(Store::connect_nominated_build(&url,test_binary()).unwrap(),&realm).unwrap();assert_eq!(recovered.digest().unwrap(),digest);assert_eq!(recovered.position(),0);
 }
 
 #[test]
@@ -286,11 +290,11 @@ fn lost_database_commit_acknowledgement_reconciles_the_committed_batch_once() {
         let _=backend.shutdown(Shutdown::Both);let _=caller.shutdown(Shutdown::Both);sender.join().unwrap();
     });
     let proxy_url=format!("postgres://{}@127.0.0.1:{}/{}",config.user,proxy_port,config.dbname.as_deref().unwrap_or(""));
-    let mut writer=RealmWriter::take_over(Store::connect_nominated_build(&proxy_url,std::path::Path::new(env!("CARGO_BIN_EXE_a2-server"))).unwrap(),&realm).unwrap();
+    let mut writer=RealmWriter::take_over(Store::connect_nominated_build(&proxy_url,test_binary()).unwrap(),&realm).unwrap();
     let position=writer.position();drop_ack.store(true,Ordering::SeqCst);
     assert!(writer.advance(SimTime(1).into()).unwrap_err().contains("uncertain"));assert!(writer.digest().is_err());
     drop(writer);proxy.join().unwrap();
-    let mut store=Store::connect_nominated_build(&url,std::path::Path::new(env!("CARGO_BIN_EXE_a2-server"))).unwrap();assert_eq!(store.health(&realm).unwrap().position,(position+1).to_string());
+    let mut store=Store::connect_nominated_build(&url,test_binary()).unwrap();assert_eq!(store.health(&realm).unwrap().position,(position+1).to_string());
     let mut restored=RealmWriter::take_over(store,&realm).unwrap();assert_eq!(restored.position(),position+1);assert_eq!(restored.now().unwrap(),SimTime(1).into());
     restored.advance(SimTime(1).into()).unwrap();assert_eq!(restored.position(),position+2);
 }
@@ -300,7 +304,7 @@ fn lost_database_commit_acknowledgement_reconciles_the_committed_batch_once() {
 fn authoritative_transaction_failpoints_leave_receipts_head_and_outbox_atomic() {
     for (table,operation) in [("journal_batches","INSERT"),("realm_head","UPDATE"),("command_requests","UPDATE"),("outbox","INSERT")] {
         let (url,realm,_)=fixture();
-        let binary=std::path::Path::new(env!("CARGO_BIN_EXE_a2-server"));
+        let binary=test_binary();
         let mut writer=RealmWriter::take_over(Store::connect_nominated_build(&url,binary).unwrap(),&realm).unwrap();
         let generation=writer.control("alice",PlayerId(0),true).unwrap();let digest=writer.digest().unwrap();let position=writer.position();
         let mut ingress=Store::connect_nominated_build(&url,binary).unwrap();let existing_events=ingress.events(&realm,"alice",64).unwrap().len();ingress.submit(&realm,"alice","atomic",&command(10,generation,u32::MAX)).unwrap();
@@ -318,7 +322,7 @@ fn authoritative_transaction_failpoints_leave_receipts_head_and_outbox_atomic() 
 #[test]
 #[ignore="requires explicit local PostgreSQL and compiled release"]
 fn checkpoint_write_failure_and_missing_journal_fail_closed() {
-    let (url,realm,_)=fixture();let binary=std::path::Path::new(env!("CARGO_BIN_EXE_a2-server"));
+    let (url,realm,_)=fixture();let binary=test_binary();
     let mut writer=RealmWriter::take_over(Store::connect_nominated_build(&url,binary).unwrap(),&realm).unwrap();
     writer.advance(SimTime(1).into()).unwrap();let digest=writer.digest().unwrap();
     let mut database=database(&url);
@@ -336,7 +340,7 @@ fn checkpoint_write_failure_and_missing_journal_fail_closed() {
 #[test]
 #[ignore="requires explicit local PostgreSQL and compiled release"]
 fn corrupt_checkpoint_and_wrong_runtime_build_refuse_readiness() {
-    let (url,realm,_)=fixture();let binary=std::path::Path::new(env!("CARGO_BIN_EXE_a2-server"));let mut database=database(&url);
+    let (url,realm,_)=fixture();let binary=test_binary();let mut database=database(&url);
     database.execute("UPDATE checkpoints SET snapshot_digest=$2 WHERE realm=$1",&[&realm,&vec![0u8;32]]).unwrap();
     let error=match RealmWriter::take_over(Store::connect_nominated_build(&url,binary).unwrap(),&realm) {Ok(_)=>panic!("corrupt checkpoint recovered"),Err(error)=>error};assert!(error.contains("checkpoint byte digest mismatch"),"{error}");
     let (_,other,_)=fixture();let bogus="0".repeat(64);
@@ -352,7 +356,7 @@ fn corrupt_checkpoint_and_wrong_runtime_build_refuse_readiness() {
 #[test]
 #[ignore="requires explicit local PostgreSQL and compiled release"]
 fn queue_backpressure_and_drain_preserve_future_accepted_positions() {
-    let (url,realm,_)=fixture();let binary=std::path::Path::new(env!("CARGO_BIN_EXE_a2-server"));
+    let (url,realm,_)=fixture();let binary=test_binary();
     let mut writer=RealmWriter::take_over(Store::connect_nominated_build(&url,binary).unwrap(),&realm).unwrap();
     let generation=writer.control("alice",PlayerId(0),true).unwrap();
     let payload=command(1000,generation,u32::MAX);let digest=a2_release::Digest::of(&payload).bytes().to_vec();
@@ -369,7 +373,7 @@ fn queue_backpressure_and_drain_preserve_future_accepted_positions() {
 #[test]
 #[ignore="requires explicit local PostgreSQL and compiled release"]
 fn expired_admission_and_superseded_intention_are_terminal_receipts() {
-    let (url,realm,_)=fixture();let binary=std::path::Path::new(env!("CARGO_BIN_EXE_a2-server"));
+    let (url,realm,_)=fixture();let binary=test_binary();
     let mut writer=RealmWriter::take_over(Store::connect_nominated_build(&url,binary).unwrap(),&realm).unwrap();let generation=writer.control("alice",PlayerId(0),true).unwrap();let mut ingress=Store::connect_nominated_build(&url,binary).unwrap();
     let mut expired:serde_json::Value=serde_json::from_slice(&command(10,generation,u32::MAX)).unwrap();expired["expires"]=serde_json::to_value(SimInstant::ZERO).unwrap();
     ingress.submit(&realm,"alice","expired",&serde_json::to_vec(&expired).unwrap()).unwrap();writer.advance(SimInstant::ZERO).unwrap();assert_eq!(ingress.receipt(&realm,"alice","expired").unwrap().state,ReceiptState::Expired);
@@ -383,7 +387,7 @@ fn expired_admission_and_superseded_intention_are_terminal_receipts() {
 #[test]
 #[ignore="requires explicit local PostgreSQL and compiled release"]
 fn missing_release_archive_reports_required_identity_and_path() {
-    let (url,realm,_)=fixture();let binary=std::path::Path::new(env!("CARGO_BIN_EXE_a2-server"));
+    let (url,realm,_)=fixture();let binary=test_binary();
     let mut database=database(&url);
     let row=database.query_one("SELECT r.release_id,r.artifact_path FROM realm_head h JOIN releases r USING(release_id) WHERE h.realm=$1",&[&realm]).unwrap();let release_id:String=row.get(0);let original:String=row.get(1);
     let missing=format!("/tmp/aincrad2-deliberately-missing-{}",realm);
@@ -398,7 +402,7 @@ fn missing_release_archive_reports_required_identity_and_path() {
 #[test]
 #[ignore="requires explicit local PostgreSQL and compiled release"]
 fn durable_ingress_and_transaction_start_connection_failure_reconcile_safely() {
-    let (url,realm,_)=fixture();let binary=std::path::Path::new(env!("CARGO_BIN_EXE_a2-server"));
+    let (url,realm,_)=fixture();let binary=test_binary();
     assert!(url.starts_with("postgres://")||url.starts_with("postgresql://"),"this drill requires a PostgreSQL URL");
     let tag=format!("a2-drill-{}",realm);let tagged=format!("{}{}application_name={}",url,if url.contains('?'){"&"}else{"?"},tag);
     let mut writer=RealmWriter::take_over(Store::connect_nominated_build(&tagged,binary).unwrap(),&realm).unwrap();let generation=writer.control("alice",PlayerId(0),true).unwrap();let digest=writer.digest().unwrap();let position=writer.position();
@@ -417,7 +421,7 @@ fn durable_ingress_and_transaction_start_connection_failure_reconcile_safely() {
 #[ignore="requires explicit local PostgreSQL and compiled release"]
 fn slow_database_pacing_records_pause_and_stops_instead_of_catching_up() {
     use std::time::{Duration,Instant};
-    let (url,realm,_)=fixture();let binary=std::path::Path::new(env!("CARGO_BIN_EXE_a2-server"));let mut database=database(&url);
+    let (url,realm,_)=fixture();let binary=test_binary();let mut database=database(&url);
     database.batch_execute("CREATE OR REPLACE FUNCTION delay_test_journal() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN PERFORM pg_sleep(0.4); RETURN NEW; END $$;").unwrap();let name=format!("delay_{}",std::process::id());
     database.batch_execute(&format!("CREATE TRIGGER {name} BEFORE INSERT ON journal_batches FOR EACH ROW WHEN (NEW.realm = '{realm}') EXECUTE FUNCTION delay_test_journal()")).unwrap();
     let mut process=Process::new(binary).args(["serve",&url,&realm,"250"]).stdin(Stdio::piped()).stdout(Stdio::piped()).stderr(Stdio::piped()).spawn().unwrap();
@@ -435,7 +439,7 @@ fn slow_database_pacing_records_pause_and_stops_instead_of_catching_up() {
 #[test]
 #[ignore="requires explicit local PostgreSQL and compiled release"]
 fn autonomous_progress_publishes_only_authorized_committed_projection_references() {
-    let (url,realm,_)=fixture();let binary=std::path::Path::new(env!("CARGO_BIN_EXE_a2-server"));
+    let (url,realm,_)=fixture();let binary=test_binary();
     let mut writer=RealmWriter::take_over(Store::connect_nominated_build(&url,binary).unwrap(),&realm).unwrap();let generation=writer.control("alice",PlayerId(0),true).unwrap();
     for publication in writer.publications().unwrap(){writer.acknowledge_publication(&publication).unwrap();}
     let before=writer.observe("alice",PlayerId(0),generation).unwrap().clone();
@@ -455,7 +459,7 @@ fn autonomous_progress_publishes_only_authorized_committed_projection_references
 fn delayed_received_input_cannot_backdate_a_cutoff_and_recorded_trace_matches_virtual_host() {
     use a2_runtime::{GameSession,NormalizedInput};
     #[derive(serde::Deserialize)] struct RecordedBatch {inputs:Vec<NormalizedInput>,through:SimInstant,budget:u32}
-    let (url,realm,release_path)=fixture();let binary=std::path::Path::new(env!("CARGO_BIN_EXE_a2-server"));
+    let (url,realm,release_path)=fixture();let binary=test_binary();
     let mut writer=RealmWriter::take_over(Store::connect_nominated_build(&url,binary).unwrap(),&realm).unwrap();let generation=writer.control("alice",PlayerId(0),true).unwrap();
     let opportunity=writer.opportunities("alice",PlayerId(0),generation).unwrap().into_iter().next().expect("external actor has a decision opportunity");
     let before_cutoff=if opportunity.cutoff.subminute_millis>0 {SimInstant::new(opportunity.cutoff.minute,opportunity.cutoff.subminute_millis-1).unwrap()}else{SimInstant::new(SimTime(opportunity.cutoff.minute.0.checked_sub(1).expect("future cutoff")),59_999).unwrap()};
@@ -480,7 +484,7 @@ fn delayed_received_input_cannot_backdate_a_cutoff_and_recorded_trace_matches_vi
 #[test]
 #[ignore="requires explicit local PostgreSQL and compiled release"]
 fn admission_refusal_is_atomic() {
-    let binary=std::path::Path::new(env!("CARGO_BIN_EXE_a2-server"));
+    let binary=test_binary();
     for (table,operation) in [("controller_profiles","INSERT"),("control_grants","INSERT"),("profile_join_requests","INSERT"),("journal_batches","INSERT"),("outbox","INSERT"),("realm_head","UPDATE")] {
         let (url,realm,_)=fixture();
         let mut writer=RealmWriter::take_over(Store::connect_nominated_build(&url,binary).unwrap(),&realm).unwrap();
@@ -533,7 +537,7 @@ fn edit_disposable_checkpoint(url:&str,realm:&str,release:&std::path::Path,edit:
 #[test]
 #[ignore="requires explicit local PostgreSQL and compiled release"]
 fn admission_limits_dead_profile_and_ended_realm_survive_recovery() {
-    let binary=std::path::Path::new(env!("CARGO_BIN_EXE_a2-server"));
+    let binary=test_binary();
     for scenario in ["capacity","names","dead-profile","ended"] {
         let (url,realm,release)=fixture();
         if scenario=="dead-profile" {
@@ -583,7 +587,7 @@ fn admission_limits_dead_profile_and_ended_realm_survive_recovery() {
 #[ignore="requires explicit local PostgreSQL and compiled release"]
 fn concurrent_profile_joins_preserve_dense_actors_and_exactly_once_receipts() {
     let (url,realm,_)=fixture();
-    let binary=std::path::Path::new(env!("CARGO_BIN_EXE_a2-server"));
+    let binary=test_binary();
     let writer=std::sync::Arc::new(std::sync::Mutex::new(RealmWriter::take_over(Store::connect_nominated_build(&url,binary).unwrap(),&realm).unwrap()));
     let start=std::sync::Arc::new(std::sync::Barrier::new(4));
     let joined=std::thread::scope(|scope| {
@@ -616,7 +620,7 @@ fn concurrent_profile_joins_preserve_dense_actors_and_exactly_once_receipts() {
 fn admission_lost_commit_ack_recovers_the_original_join_receipt() {
     use std::io::{Read,Write};use std::net::{TcpListener,TcpStream,Shutdown};use std::sync::{Arc,atomic::AtomicBool};
     let (url,realm,_)=fixture();
-    let binary=std::path::Path::new(env!("CARGO_BIN_EXE_a2-server"));
+    let binary=test_binary();
     let config=a2_server::pg::Config::parse(&url).unwrap();
     let listener=TcpListener::bind("127.0.0.1:0").unwrap();let port=listener.local_addr().unwrap().port();
     let drop_ack=Arc::new(AtomicBool::new(false));let control=drop_ack.clone();
