@@ -1,5 +1,6 @@
 #!/bin/bash
 set -euo pipefail
+export PATH="/sbin:/usr/sbin:$PATH"
 
 realm=@AINCRAD_REALM@
 seed=@AINCRAD_SEED@
