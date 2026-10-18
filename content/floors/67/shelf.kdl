@@ -1,0 +1,83 @@
+// Imported from content cards.
+// The shelf of floor 67: its remedies and its field tools, each one thing in the
+// world and one thing in a fight.
+
+world {
+    item "Bast Ash Dressing" {
+        rarity "common"
+        kind "consumable"
+        buy-price 58242
+        sell-price 14560
+    }
+
+    remedy "Bast Ash Dressing" {
+        kind "bandage"
+        condition "dressed"
+    }
+
+    item "Fig Steep" {
+        rarity "common"
+        kind "consumable"
+        buy-price 66829
+        sell-price 16707
+    }
+
+    remedy "Fig Steep" {
+        kind "slow-draught"
+        heals 4870
+    }
+
+    item "Galangal Draught" {
+        rarity "common"
+        kind "consumable"
+        buy-price 98563
+        sell-price 24640
+    }
+
+    remedy "Galangal Draught" {
+        kind "antidote"
+    }
+
+    item "Laurel Steam Cup" {
+        rarity "common"
+        kind "consumable"
+        buy-price 83256
+        sell-price 20814
+    }
+
+    remedy "Laurel Steam Cup" {
+        kind "tonic"
+    }
+
+    item "Oven-Smoke Jar" {
+        rarity "common"
+        kind "consumable"
+        buy-price 63095
+        sell-price 15773
+    }
+
+    remedy "Oven-Smoke Jar" {
+        kind "smoke-pot"
+    }
+
+    item "Bast Throw Net" {
+        rarity "common"
+        kind "consumable"
+        buy-price 68695
+        sell-price 17173
+    }
+
+    remedy "Bast Throw Net" {
+        kind "net"
+    }
+
+}
+
+battle {
+    item "bast-ash-dressing" ability="bind-wound" mirrors-item="Bast Ash Dressing"
+    item "fig-steep" ability="drink-slow-draught" mirrors-item="Fig Steep"
+    item "galangal-draught" ability="drink-antidote" mirrors-item="Galangal Draught"
+    item "laurel-steam-cup" ability="drink-tonic" mirrors-item="Laurel Steam Cup"
+    item "oven-smoke-jar" ability="throw-smoke" mirrors-item="Oven-Smoke Jar"
+    item "bast-throw-net" ability="throw-net" mirrors-item="Bast Throw Net"
+}

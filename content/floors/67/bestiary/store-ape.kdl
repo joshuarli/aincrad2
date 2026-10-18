@@ -1,0 +1,92 @@
+// Imported from content cards.
+// Store Ape. A grey langur with a black face that lives on the jars of the household's stores and breaks them to get at the paste and the oil. Meeting one means meeting its stack, and the whole stack throws.
+
+world {
+    monster "Store Ape" {
+        level 78
+        col-min 283600
+        col-max 288000
+        drop "Store Ape Pelt" chance=600 quantity=1
+        drop "Store Ape Knuckle" chance=220 quantity=1
+    }
+}
+
+battle {
+    cue "store-ape-jar-held-by-the-neck-over-a-shoulder"
+    cue "store-ape-cord-swinging-as-the-jar-goes-back"
+
+    // The ape swings a jar of black fig paste back by its neck and throws it, and the jar bursts on the fighter and leaves him wading in paste.
+    ability "store-ape-paste-jar" tags="melee heavy blunt natural" {
+        intent "damage" "single"
+        phases startup=24 resolve=3 recovery=38
+        cost stamina=15
+        selector "enemy"
+        effect "damage" scale=2500 accuracy=-1 channel="blunt" {
+            on-hit {
+                effect "apply-status" "slowed" ticks=96
+            }
+        }
+        telegraph at=0 cue="store-ape-jar-held-by-the-neck-over-a-shoulder" specificity=2
+        telegraph at=14 cue="store-ape-cord-swinging-as-the-jar-goes-back" specificity=3
+        interrupt by="stagger"
+        cooldown 320
+    }
+
+    // A jar of dark oil thrown short, to break on the paving at a fighter's feet and take his footing with it.
+    ability "store-ape-oil-jar" tags="melee skill blunt natural" {
+        intent "damage" "single"
+        phases startup=12 resolve=2 recovery=26
+        cost stamina=9
+        selector "enemy"
+        effect "damage" scale=1400 channel="blunt" {
+            on-hit {
+                effect "apply-status" "off-balance" ticks=63
+            }
+        }
+        telegraph at=0 cue="store-ape-jar-held-by-the-neck-over-a-shoulder" specificity=1
+        interrupt by="stagger"
+        cooldown 160
+    }
+
+    equipment "store-ape-fists" slot="jaws" natural=#true {
+        weapon family="ape-fists" power=5 channel="blunt" penetration=40 hands=0
+        modifier stat="accuracy" kind="flat" amount=-49
+        grants "store-ape-paste-jar"
+        grants "store-ape-oil-jar"
+    }
+
+    equipment "store-ape-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 2
+            protection "pierce" 2
+            protection "blunt" 3
+        }
+    }
+
+    // An ape holds a jar by its neck high over its shoulder before it throws, and that is the moment to be out of the line; the paste jar slows a fighter and the oil jar takes his footing, so the fast and the sure-footed are the ones to keep in front.
+    species "store-ape" body="giant" doctrine="thrower" bulk=1000 tags="beast giant skirmisher" mirrors-monster="Store Ape" {
+        attribute "might" 16
+        attribute "agility" 15
+        attribute "endurance" 14
+        attribute "perception" 14
+        attribute "experience" 20
+        attribute "will" 10
+        gauges "blood" "stamina" "shock" "poise"
+        natural "store-ape-fists"
+        natural "store-ape-hide"
+        natural "fists"
+        ability "advance"
+        ability "guard"
+    }
+}
+
+text {
+    term "cue" "store-ape-jar-held-by-the-neck-over-a-shoulder" "a tall jar held by its neck high over an ape's shoulder"
+    term "cue" "store-ape-cord-swinging-as-the-jar-goes-back" "the cord of the stopper swinging as the jar goes back"
+    term "ability" "store-ape-paste-jar" "paste jar"
+    term "ability" "store-ape-oil-jar" "oil jar"
+    term "equipment" "store-ape-fists" "fists"
+    term "species" "store-ape" "store ape" plural="store apes"
+}

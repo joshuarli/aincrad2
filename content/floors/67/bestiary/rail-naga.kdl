@@ -1,0 +1,89 @@
+// Imported from content cards.
+// Rail Naga. The balustrade of the Bridgeward's Causeway, cut as one serpent of seven heads reared at the posts with the rail between them for its body. It was cut to warn off those who were not called.
+
+world {
+    monster "Rail Naga" {
+        level 79
+        col-min 294500
+        col-max 300400
+        drop "Naga Sandstone Chip" chance=620 quantity=1
+        drop "Naga Hood-Stone" chance=200 quantity=1
+    }
+}
+
+battle {
+    cue "rail-naga-hoods-opening-along-the-rail"
+    cue "rail-naga-first-head-falling"
+    cue "rail-naga-hood-spread-over-a-post"
+
+    // Each head of the balustrade strikes in turn at the fighter nearest to it as he passes, one blow a head along the length of the causeway.
+    ability "rail-naga-seven-heads" tags="melee area pointed natural" {
+        intent "damage" "area"
+        phases startup=20 resolve=3 recovery=32
+        cost stamina=12
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=1300 accuracy=2 channel="pierce" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=32
+            }
+        }
+        telegraph at=0 cue="rail-naga-hoods-opening-along-the-rail" specificity=2
+        telegraph at=10 cue="rail-naga-first-head-falling" specificity=3
+        interrupt by="stagger"
+        cooldown 280
+    }
+
+    // One head of the rail, hood spread, comes down on the fighter nearest its post with the weight of the stone behind it.
+    ability "rail-naga-head-strike" tags="melee heavy pointed natural" {
+        intent "damage" "single"
+        phases startup=26 resolve=3 recovery=40
+        cost stamina=15
+        selector "enemy"
+        effect "damage" scale=2700 accuracy=2 channel="pierce"
+        telegraph at=0 cue="rail-naga-hoods-opening-along-the-rail" specificity=1
+        telegraph at=12 cue="rail-naga-hood-spread-over-a-post" specificity=3
+        interrupt by="stagger"
+        cooldown 320
+    }
+
+    equipment "rail-naga-heads" slot="jaws" natural=#true {
+        weapon family="snake-coil" power=6 channel="pierce" penetration=120 hands=0
+        modifier stat="accuracy" kind="flat" amount=-49
+        grants "rail-naga-seven-heads"
+        grants "rail-naga-head-strike"
+    }
+
+    equipment "rail-naga-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 7
+            protection "pierce" 8
+            protection "blunt" 7
+        }
+    }
+
+    // The hood opens a beat before the head falls; the heads strike in turn at the fighter nearest each, and a party that keeps to the apron at the causeway's foot is below the heads and out of their reach.
+    species "rail-naga" body="serpent" doctrine="warden" bulk=3200 tags="serpent guardian" mirrors-monster="Rail Naga" {
+        attribute "might" 18
+        attribute "agility" 8
+        attribute "endurance" 18
+        attribute "perception" 11
+        attribute "experience" 20
+        attribute "will" 9
+        gauges "blood" "stamina" "shock" "poise"
+        natural "rail-naga-heads"
+        natural "rail-naga-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "rail-naga-hoods-opening-along-the-rail" "stone hoods opening one after another along the balustrade"
+    term "cue" "rail-naga-first-head-falling" "the first head falling at the fighter nearest the first post"
+    term "cue" "rail-naga-hood-spread-over-a-post" "a single hood spread wide on its post, a beat before the head falls"
+    term "ability" "rail-naga-seven-heads" "seven heads"
+    term "ability" "rail-naga-head-strike" "head strike"
+    term "equipment" "rail-naga-heads" "heads"
+    term "species" "rail-naga" "rail naga" plural="rail nagas"
+}

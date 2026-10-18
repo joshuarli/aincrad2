@@ -1,0 +1,89 @@
+// Imported from content cards.
+// Seat Viper. A horned viper, ash-pale, with a scale like a horn over each eye, that lies on the seats of the Waiting Stair that the slot's light has warmed. It came down from the cleft in the floor above and has no vapour to lie in.
+
+world {
+    monster "Seat Viper" {
+        level 78
+        col-min 296000
+        col-max 301000
+        drop "Viper Skin" chance=600 quantity=1
+    }
+}
+
+battle {
+    cue "seat-viper-ash-pale-coil-on-a-warm-seat"
+    cue "seat-viper-horn-scale-lifting-over-an-eye"
+
+    // The viper strikes from the warm seat at a fighter who has sat on it or laid a hand on it, and the bite burns in the blood.
+    ability "seat-viper-seat-strike" tags="melee heavy pointed natural" {
+        intent "damage" "single"
+        phases startup=22 resolve=3 recovery=38
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=2500 accuracy=3 channel="pierce" {
+            on-hit {
+                effect "apply-status" "poisoned" ticks=170
+            }
+        }
+        telegraph at=0 cue="seat-viper-ash-pale-coil-on-a-warm-seat" specificity=1
+        telegraph at=12 cue="seat-viper-horn-scale-lifting-over-an-eye" specificity=3
+        interrupt by="stagger"
+        cooldown 320
+    }
+
+    // A quick snap from the edge of the seat at the hand or the leg that is nearest.
+    ability "seat-viper-warm-stone-snap" tags="melee skill pointed natural" {
+        intent "damage" "single"
+        phases startup=10 resolve=1 recovery=20
+        cost stamina=8
+        selector "enemy"
+        effect "damage" scale=1300 accuracy=3 channel="pierce" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=32
+            }
+        }
+        telegraph at=0 cue="seat-viper-ash-pale-coil-on-a-warm-seat" specificity=2
+        interrupt by="stagger"
+        cooldown 120
+    }
+
+    equipment "seat-viper-fangs" slot="jaws" natural=#true {
+        weapon family="bite" power=5 channel="pierce" penetration=130 hands=0
+        modifier stat="accuracy" kind="flat" amount=-47
+        grants "seat-viper-seat-strike"
+        grants "seat-viper-warm-stone-snap"
+    }
+
+    equipment "seat-viper-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 2
+            protection "pierce" 2
+            protection "blunt" 1
+        }
+    }
+
+    // It lies in the heat the seat has kept, and strikes the fighter who sits down on a seat or lays a hand on it; keep to the steps and leave the seats alone, and the venom is not met.
+    species "seat-viper" body="serpent" doctrine="lurk" bulk=90 tags="serpent ambusher" mirrors-monster="Seat Viper" {
+        attribute "might" 13
+        attribute "agility" 18
+        attribute "endurance" 10
+        attribute "perception" 17
+        attribute "experience" 20
+        attribute "will" 9
+        gauges "blood" "stamina" "shock" "poise"
+        natural "seat-viper-fangs"
+        natural "seat-viper-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "seat-viper-ash-pale-coil-on-a-warm-seat" "an ash-pale coil lying on a cut seat where the light has warmed it"
+    term "cue" "seat-viper-horn-scale-lifting-over-an-eye" "a scale like a horn lifting over an eye"
+    term "ability" "seat-viper-seat-strike" "seat strike"
+    term "ability" "seat-viper-warm-stone-snap" "warm-stone snap"
+    term "equipment" "seat-viper-fangs" "fangs"
+    term "species" "seat-viper" "seat viper" plural="seat vipers"
+}

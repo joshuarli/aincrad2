@@ -44,6 +44,11 @@ world {
         worth 112
     }
 
+    material "Parakeet Wing Feather" {
+        stock "fibre"
+        worth 114
+    }
+
     material "Pillar Roof-Flake" {
         stock "bone"
         worth 170
@@ -77,6 +82,11 @@ world {
     material "Eaglet Talon" {
         stock "bone"
         worth 266
+    }
+
+    material "Parakeet Beak Hook" {
+        stock "bone"
+        worth 282
     }
 
     item "Teak Haft Pole" {

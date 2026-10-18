@@ -1,0 +1,298 @@
+// Imported from content cards.
+// Fig Steward, lord of floor 67. A strangler fig that began as a seed in the back of the Steward's chair at the head of the Muniment Tower and sent its roots down through the tower and out through the walls, so that the tower is inside it and the Root Stair is its roots. The chair is where its heart is, a knot of red heartwood the size of a barrel grown into the seat's back.
+
+world {
+    pattern "Roots" {
+    }
+
+    pattern "Boughs" {
+    }
+
+    pattern "Fall" {
+    }
+
+    pattern "The Pillar" {
+    }
+
+    boss "Fig Steward" {
+        location "The Hall of Offices"
+        sentinel "Root Curtain"
+        reward "Steward's Heartwood Gavel"
+        recommended-power 31600
+        xp 15688750
+        col 1858820
+        raid-min-level 79
+        raid-min-size 3
+        phase 1 below-hp=1000 pattern="Roots" hp=5972
+        phase 2 below-hp=650 pattern="Boughs" hp=5972
+        phase 3 below-hp=300 pattern="Fall" hp=5119
+    }
+}
+
+battle {
+    cue "fig-steward-paving-lifting-in-a-ridge"
+    cue "fig-steward-roots-closing-over-the-boots"
+    cue "fig-steward-leaves-trembling-in-the-crown"
+    cue "fig-steward-red-fruit-falling"
+    cue "fig-steward-great-limb-leaning-off-its-beam"
+    cue "fig-steward-root-pillar-drawing-taut"
+    cue "fig-steward-dust-falling-from-the-roof-slabs"
+    cue "fig-steward-fig-shuddering-and-dropping-leaves"
+    cue "fig-steward-roof-sagging-over-the-cut-pillar"
+
+    // The roots of the hall floor rise through the paving at a fighter's feet and close over them.
+    ability "fig-steward-floor-root-seize" tags="melee heavy blunt natural roots" {
+        intent "damage" "control" "single"
+        phases startup=26 resolve=3 recovery=42
+        cost stamina=16
+        selector "enemy"
+        effect "damage" scale=2800 channel="blunt" {
+            on-hit {
+                effect "apply-status" "pinned" ticks=108
+            }
+        }
+        telegraph at=0 cue="fig-steward-paving-lifting-in-a-ridge" specificity=1
+        telegraph at=14 cue="fig-steward-roots-closing-over-the-boots" specificity=3
+        interrupt by="stagger"
+        cooldown 300
+    }
+
+    // A root comes up out of the paving and lashes across the fighters nearest it.
+    ability "fig-steward-root-lash" tags="melee skill blunt natural roots" {
+        intent "damage" "single"
+        phases startup=14 resolve=2 recovery=26
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=1500 channel="blunt" {
+            on-hit {
+                effect "drain" gauge="poise" amount=100
+            }
+        }
+        telegraph at=0 cue="fig-steward-paving-lifting-in-a-ridge" specificity=2
+        interrupt by="stagger"
+        cooldown 140
+    }
+
+    // Ripe fruit and small boughs come down off the roof beams across the front of the raid, and the paving under them goes slick.
+    ability "fig-steward-fruit-drop" tags="melee area blunt natural boughs" {
+        intent "damage" "area"
+        phases startup=22 resolve=3 recovery=34
+        cost stamina=12
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=1300 channel="blunt" {
+            on-hit {
+                effect "apply-status" "off-balance" ticks=40
+            }
+        }
+        telegraph at=0 cue="fig-steward-leaves-trembling-in-the-crown" specificity=2
+        telegraph at=11 cue="fig-steward-red-fruit-falling" specificity=3
+        interrupt by="stagger"
+        cooldown 260
+    }
+
+    // A great limb leans off its beam and falls on one fighter with the whole weight of the tree behind it.
+    ability "fig-steward-bough-fall" tags="melee heavy blunt natural boughs" {
+        intent "damage" "control" "single"
+        phases startup=30 resolve=3 recovery=44
+        cost stamina=18
+        selector "enemy"
+        effect "damage" scale=3000 channel="blunt" {
+            on-hit {
+                effect "apply-status" "stunned" ticks=54
+            }
+        }
+        telegraph at=0 cue="fig-steward-leaves-trembling-in-the-crown" specificity=1
+        telegraph at=16 cue="fig-steward-great-limb-leaning-off-its-beam" specificity=3
+        interrupt by="stagger"
+        cooldown 340
+    }
+
+    // A lower bough swings across the raid from the side.
+    ability "fig-steward-bough-lash" tags="melee skill blunt natural boughs" {
+        intent "damage" "single"
+        phases startup=14 resolve=2 recovery=28
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=1500 channel="blunt"
+        telegraph at=0 cue="fig-steward-leaves-trembling-in-the-crown" specificity=2
+        interrupt by="stagger"
+        cooldown 140
+    }
+
+    // The fig draws one of the hall's root-pillars toward its trunk, and the roof the pillar carried drops in a slab on the raid in front of it.
+    ability "fig-steward-pillar-pull" tags="melee heavy blunt natural fall" {
+        intent "damage" "control" "single"
+        phases startup=30 resolve=3 recovery=44
+        cost stamina=18
+        selector "enemy"
+        effect "damage" scale=3400 channel="blunt" {
+            on-hit {
+                effect "push" bands=1
+                effect "apply-status" "stunned" ticks=54
+            }
+        }
+        telegraph at=0 cue="fig-steward-root-pillar-drawing-taut" specificity=2
+        telegraph at=16 cue="fig-steward-dust-falling-from-the-roof-slabs" specificity=3
+        interrupt by="stagger"
+        cooldown 360
+    }
+
+    // A stage of the roof comes down in slabs across the front of the raid.
+    ability "fig-steward-roof-slab-fall" tags="melee area blunt natural fall" {
+        intent "damage" "area"
+        phases startup=24 resolve=3 recovery=38
+        cost stamina=14
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=1500 channel="blunt" {
+            on-hit {
+                effect "apply-status" "dazed" ticks=40
+            }
+        }
+        telegraph at=0 cue="fig-steward-dust-falling-from-the-roof-slabs" specificity=2
+        interrupt by="stagger"
+        cooldown 300
+    }
+
+    // A single lintel works loose over the raid and falls.
+    ability "fig-steward-lintel-drop" tags="melee skill blunt natural fall" {
+        intent "damage" "single"
+        phases startup=16 resolve=2 recovery=30
+        cost stamina=11
+        selector "enemy"
+        effect "damage" scale=1700 channel="blunt" {
+            on-hit {
+                effect "apply-status" "off-balance" ticks=40
+            }
+        }
+        telegraph at=0 cue="fig-steward-dust-falling-from-the-roof-slabs" specificity=1
+        interrupt by="stagger"
+        cooldown 160
+    }
+
+    // When a root-pillar is cut the fig shudders and drops its leaves, and the roof that the pillar held falls where the pillar was, on whoever has been cutting.
+    ability "fig-steward-cut-pillar-roof-fall" tags="melee heavy blunt natural the-pillar" {
+        intent "damage" "control" "single"
+        phases startup=28 resolve=3 recovery=44
+        cost stamina=18
+        selector "enemy"
+        effect "damage" scale=3500 channel="blunt" {
+            on-hit {
+                effect "apply-status" "stunned" ticks=70
+                effect "apply-status" "pinned" ticks=50
+            }
+        }
+        telegraph at=0 cue="fig-steward-root-pillar-drawing-taut" specificity=1
+        telegraph at=8 cue="fig-steward-fig-shuddering-and-dropping-leaves" specificity=2
+        telegraph at=14 cue="fig-steward-roof-sagging-over-the-cut-pillar" specificity=3
+        interrupt by="stagger"
+        cooldown 380
+    }
+
+    equipment "fig-steward-roots" slot="vines" natural=#true {
+        weapon family="lash" power=7 channel="blunt" penetration=220 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "fig-steward-floor-root-seize"
+        grants "fig-steward-root-lash"
+        grants "fig-steward-fruit-drop"
+        grants "fig-steward-bough-fall"
+        grants "fig-steward-bough-lash"
+        grants "fig-steward-pillar-pull"
+        grants "fig-steward-roof-slab-fall"
+        grants "fig-steward-lintel-drop"
+        grants "fig-steward-cut-pillar-roof-fall"
+    }
+
+    equipment "fig-steward-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 6
+            protection "pierce" 7
+            protection "blunt" 5
+        }
+    }
+
+    // It fights in three: the roots of the hall floor first, then boughs and fruit dropped from the roof beams, then the root-pillars pulled one after another and the roof brought down in stages. The thick pillar-root that comes down through the middle of the hall is a pillar, not a heart; cut it and the fig shudders and drops its leaves, and the roof comes down where the pillar was.
+    species "fig-steward" body="plant" doctrine="warden" bulk=14000 tags="plant boss fieldboss" {
+        attribute "might" 20
+        attribute "agility" 4
+        attribute "endurance" 20
+        attribute "perception" 12
+        attribute "experience" 20
+        attribute "will" 18
+        gauges "blood" "stamina" "shock" "poise"
+        scale "vitality" 4500
+        scale "blood" 3375
+        scale "shock" 2250
+        scale "poise" 2250
+        natural "fig-steward-roots"
+        natural "fig-steward-hide"
+        ability "advance"
+    }
+
+    // Raises the roots of the hall floor to seize feet and lash at the raid, while two curtains of its aerial roots drop from the beams to the paving behind the raid.
+    doctrine "fig-steward-phase-1" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="fig-steward-floor-root-seize" target="highest(threat)"
+        rule do="fig-steward-root-lash" target="highest(threat)"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=400 mobility=300 idle=10
+        boldness 1000
+    }
+
+    // Drops fruit and boughs from the roof beams, a rain of soft figs across the front of the raid and now and then a great limb on one fighter.
+    doctrine "fig-steward-phase-2" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="fig-steward-bough-fall" target="highest(threat)"
+        rule do="fig-steward-bough-lash" target="highest(threat)"
+        rule do="fig-steward-fruit-drop"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=200 mobility=300 idle=10
+        boldness 1000
+    }
+
+    // Pulls the root-pillars of the hall one after another toward its trunk, and each pillar pulled brings down the stage of roof it carried.
+    doctrine "fig-steward-phase-3" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="fig-steward-pillar-pull" target="highest(threat)"
+        rule do="fig-steward-lintel-drop" target="highest(threat)"
+        rule do="fig-steward-roof-slab-fall"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=200 mobility=300 idle=10
+        boldness 1000
+    }
+
+    boss mirrors-boss="Fig Steward" species="fig-steward" sentinel="root-curtain" {
+        phase below=1000 doctrine="fig-steward-phase-1" adds=2
+        phase below=650 doctrine="fig-steward-phase-2"
+        phase below=300 doctrine="fig-steward-phase-3"
+        pattern "Roots" tag="roots"
+        pattern "Boughs" tag="boughs"
+        pattern "Fall" tag="fall"
+        pattern "The Pillar" tag="the-pillar"
+        drop part="bulb" item="Fig Steward's Chair Knot"
+    }
+}
+
+text {
+    term "cue" "fig-steward-paving-lifting-in-a-ridge" "the paving lifting in a ridge toward the party's feet"
+    term "cue" "fig-steward-roots-closing-over-the-boots" "roots closing over the boots of a fighter in the hall"
+    term "cue" "fig-steward-leaves-trembling-in-the-crown" "the leaves of the crown trembling over the roof beams"
+    term "cue" "fig-steward-red-fruit-falling" "soft red fruit beginning to fall through the beams"
+    term "cue" "fig-steward-great-limb-leaning-off-its-beam" "a great limb leaning off the beam it is wedged on"
+    term "cue" "fig-steward-root-pillar-drawing-taut" "a root-pillar of the hall drawing taut from the floor to the crown"
+    term "cue" "fig-steward-dust-falling-from-the-roof-slabs" "dust falling from the joints of the roof slabs over the pillar"
+    term "cue" "fig-steward-fig-shuddering-and-dropping-leaves" "the fig shuddering and dropping its leaves"
+    term "cue" "fig-steward-roof-sagging-over-the-cut-pillar" "the roof sagging over the place where the pillar was cut"
+    term "ability" "fig-steward-floor-root-seize" "floor root seize"
+    term "ability" "fig-steward-root-lash" "root lash"
+    term "ability" "fig-steward-fruit-drop" "fruit drop"
+    term "ability" "fig-steward-bough-fall" "bough fall"
+    term "ability" "fig-steward-bough-lash" "bough lash"
+    term "ability" "fig-steward-pillar-pull" "pillar pull"
+    term "ability" "fig-steward-roof-slab-fall" "roof slab fall"
+    term "ability" "fig-steward-lintel-drop" "lintel drop"
+    term "ability" "fig-steward-cut-pillar-roof-fall" "roof fall where the pillar was"
+    term "equipment" "fig-steward-roots" "roots"
+    term "species" "fig-steward" "fig steward" plural="fig stewards"
+}

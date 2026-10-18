@@ -1,0 +1,155 @@
+pack "world"
+
+// Imported from content cards.
+// More rooms, houses and shops of floor 67 that can be lived in, for a world twice the
+// size the floor's first dwellings were written for.
+
+dwelling "Niche Nineteen" {
+    location "Bailiff's Hall"
+    rung "let-room"
+    rent-weekly 171739
+    beds 2
+    comfort 2
+    furnish-slots 3
+    describe "A numbered niche in the north aisle, a bed of floss on a stone shelf with a bast curtain across its arch, one of the sixty cells that the Bailiff's clerks kept and one of the twenty that the Hall lets by the week to people who have stopped being guests."
+    drawback "The niche is numbered over its arch and the Hall reads its numbers, so the lodger is counted on the mornings of the roll with the other tenants."
+}
+
+dwelling "Niche Thirty-Four" {
+    location "Bailiff's Hall"
+    rung "let-room"
+    rent-weekly 202727
+    beds 2
+    comfort 3
+    furnish-slots 4
+    describe "The niche beside the door of the stair-house at the north-east corner of the hall, where the stair from 66 comes up, with a deeper shelf and a bast curtain that the draught from the stair moves."
+    drawback "Everyone who comes up the stair passes the curtain, and the lodger learns the hour of each arrival by the draught."
+}
+
+dwelling "Pig Hollow Loft" {
+    location "Bailiff's Hall"
+    rung "let-room"
+    rent-weekly 265822
+    beds 3
+    comfort 3
+    feature "view"
+    furnish-slots 5
+    describe "A loft of teak poles over the root hollows at the north-west corner where the Hall's pigs live, warm from the animals below, with a slit in the wall that looks along the outside of the hall between its walls and the roots."
+    drawback "The pigs are fed at first light and the loft is woken by them, and the smell of the pen comes up through the poles."
+}
+
+dwelling "Great Door Bench Room" {
+    location "Bailiff's Hall"
+    rung "let-room"
+    rent-weekly 330038
+    beds 3
+    comfort 4
+    feature "bench"
+    furnish-slots 5
+    describe "A room against the inside of the great door of the hall, with a bench along the wall under the left-hand door-post and a hook for the bar, the best-kept lodging in the hall."
+    drawback "The door is barred at dusk and unbarred at dawn by everyone who is up, and the lodger sleeps through the bar and wakes at its fall."
+}
+
+dwelling "Rope-Walk House" {
+    location "Bailiff's Hall"
+    rung "lease"
+    rent-weekly 1105106
+    beds 6
+    comfort 3
+    feature "kitchen"
+    feature "cellar"
+    feature "bench"
+    furnish-slots 7
+    describe "The rope-walk's own house on the north side of Doorward's Court, a long low building with the walk running past its door and a kitchen under a stone hood, a cellar cut down to keep the figs cool and a bench by the door where the twisters rest."
+    drawback "The walk is a hundred paces of stretched rope and the house has to be gone round it, and the cellar floods in the wet weeks."
+}
+
+dwelling "Sawyers' Stint House" {
+    location "Bailiff's Hall"
+    rung "lease"
+    rent-weekly 1237644
+    beds 5
+    comfort 3
+    feature "kitchen"
+    feature "larder"
+    feature "curing-rack"
+    feature "shopfront"
+    furnish-slots 7
+    describe "The house of the sawyers who work the fallen beams, a pit-house with the saw-pit under its floor and a shopfront on the court where a stint of plank is sold, a kitchen with a stone hood and a rack under the eaves for cured pork."
+    drawback "The pit is used from first light and the saw is felt through the floor, and the shopfront is open to the court whatever the weather."
+}
+
+dwelling "Well-Side Cell" {
+    location "Pantler's Court"
+    rung "let-room"
+    rent-weekly 168752
+    beds 2
+    comfort 2
+    furnish-slots 3
+    describe "A cell against the wall of the shaft of the Pantler's Well, plastered with lime and floored with swept clay, where the cold comes through the wall at the foot of the bed and the sound of a bucket in the roots comes through at the head."
+    drawback "The court's children fish the well from the lip with bent pins, and the lodger hears them from first light."
+}
+
+dwelling "Fourth Oven Alcove" {
+    location "Pantler's Court"
+    rung "let-room"
+    rent-weekly 197127
+    beds 2
+    comfort 3
+    furnish-slots 4
+    describe "An alcove beside the fourth oven of the nine, a bed built into the thickness of the oven wall and a shelf for a lamp, warm enough to sleep in in the wet weeks without a blanket."
+    drawback "The oven is raked out at dawn and the alcove fills with the dust of the ash, and the lodger rises with the baker."
+}
+
+dwelling "Kitchen Garret" {
+    location "Pantler's Court"
+    rung "let-room"
+    rent-weekly 278143
+    beds 3
+    comfort 3
+    feature "view"
+    furnish-slots 5
+    describe "A garret over the old kitchens' south range with a window in the gable that looks across the court to the wall of the Great Fig's crown, dark green and always dripping."
+    drawback "The drip from the crown is heard on the roof tiles all night, and the garret is cold in the dry weeks when the ovens are let down."
+}
+
+dwelling "Bakehouse Bench Room" {
+    location "Pantler's Court"
+    rung "let-room"
+    rent-weekly 320704
+    beds 3
+    comfort 4
+    feature "bench"
+    furnish-slots 5
+    describe "A room beside the bakehouse floor with a bench along the wall where the loaves are set to cool, floury to the touch and smelling of the ovens at every hour."
+    drawback "The loaves are carried through the room at all hours and the lodger is asked to move his feet."
+}
+
+dwelling "Pantler's Under-Kitchen" {
+    location "Pantler's Court"
+    rung "lease"
+    rent-weekly 1077105
+    beds 6
+    comfort 3
+    feature "kitchen"
+    feature "cellar"
+    feature "bench"
+    furnish-slots 7
+    describe "The vaulted under-kitchen of the Pantler's own range, with a hearth that draws and a cellar cut below it for the pork and the figs, and a bench along the vault where the bakers sit between batches."
+    drawback "The vault carries every sound of the court to the bed, and the cellar is deep and the stair to it steep and wet."
+}
+
+dwelling "Spice Loft House" {
+    location "Pantler's Court"
+    rung "lease"
+    rent-weekly 1158121
+    beds 5
+    comfort 3
+    feature "kitchen"
+    feature "larder"
+    feature "curing-rack"
+    furnish-slots 6
+    describe "A house built into the loft where the Spicer's goods were weighed, a long room under the roof of the old kitchens with a kitchen at one end, a larder cut in the thickness of the wall and a rack under the rafters for the dried figs."
+    drawback "The loft is reached by a ladder from the court and all the house's goods are carried up it."
+}
+

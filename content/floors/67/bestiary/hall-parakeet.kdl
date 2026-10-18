@@ -1,0 +1,91 @@
+// Imported from content cards.
+// Hall Parakeet. A green parakeet with a hooked red beak that lives on the figs of the halls and on floss-seed, and fills whichever tree is fruiting with its noise. It nests in the hollows of the roots over the galleries.
+
+world {
+    monster "Hall Parakeet" {
+        level 78
+        col-min 298000
+        col-max 303000
+        drop "Parakeet Wing Feather" chance=600 quantity=1
+        drop "Parakeet Beak Hook" chance=220 quantity=1
+    }
+}
+
+battle {
+    cue "hall-parakeet-fruiting-crown-gone-quiet"
+    cue "hall-parakeet-green-wings-opening-in-the-leaves"
+    cue "hall-parakeet-beaks-opening-on-a-screech"
+
+    // The flock goes up out of the fruiting fig together and comes down on the fighter beneath it, wings and hooked beaks, and takes his footing.
+    ability "hall-parakeet-crown-burst" tags="melee heavy pointed natural" {
+        intent "damage" "single"
+        phases startup=20 resolve=3 recovery=38
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=2400 accuracy=3 channel="pierce" {
+            on-hit {
+                effect "apply-status" "off-balance" ticks=48
+            }
+        }
+        telegraph at=0 cue="hall-parakeet-fruiting-crown-gone-quiet" specificity=2
+        telegraph at=10 cue="hall-parakeet-green-wings-opening-in-the-leaves" specificity=3
+        interrupt by="stagger"
+        cooldown 300
+    }
+
+    // A knot of the flock flings itself at a fighter's head with a scream, and the beaks nip at whatever they find.
+    ability "hall-parakeet-screeching-flurry" tags="melee skill pointed natural" {
+        intent "damage" "single"
+        phases startup=10 resolve=2 recovery=20
+        cost stamina=8
+        selector "enemy"
+        effect "damage" scale=1400 accuracy=2 channel="pierce" {
+            on-hit {
+                effect "apply-status" "dazed" ticks=32
+            }
+        }
+        telegraph at=0 cue="hall-parakeet-beaks-opening-on-a-screech" specificity=1
+        interrupt by="stagger"
+        cooldown 100
+    }
+
+    equipment "hall-parakeet-beak" slot="jaws" natural=#true {
+        weapon family="beak" power=3 channel="pierce" penetration=80 hands=0
+        modifier stat="accuracy" kind="flat" amount=-47
+        grants "hall-parakeet-crown-burst"
+        grants "hall-parakeet-screeching-flurry"
+    }
+
+    equipment "hall-parakeet-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 1
+            protection "pierce" 1
+        }
+    }
+
+    // The flock goes quiet a breath before it rises, and then the whole crown comes down at once on the one who stands beneath it; a fighter who has walked out from under the fruiting fig has nothing to fear from it.
+    species "hall-parakeet" body="bird" doctrine="mob" bulk=50 tags="bird swarm" mirrors-monster="Hall Parakeet" {
+        attribute "might" 6
+        attribute "agility" 17
+        attribute "endurance" 7
+        attribute "perception" 14
+        attribute "experience" 20
+        attribute "will" 8
+        gauges "blood" "stamina" "shock" "poise"
+        natural "hall-parakeet-beak"
+        natural "hall-parakeet-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "hall-parakeet-fruiting-crown-gone-quiet" "the noise of the fruiting crown stopping at once"
+    term "cue" "hall-parakeet-green-wings-opening-in-the-leaves" "green wings opening all through the leaves overhead"
+    term "cue" "hall-parakeet-beaks-opening-on-a-screech" "beaks opening on a screech"
+    term "ability" "hall-parakeet-crown-burst" "crown burst"
+    term "ability" "hall-parakeet-screeching-flurry" "screeching flurry"
+    term "equipment" "hall-parakeet-beak" "hooked beak"
+    term "species" "hall-parakeet" "hall parakeet" plural="hall parakeets"
+}

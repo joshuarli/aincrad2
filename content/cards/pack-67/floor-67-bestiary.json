@@ -795,6 +795,89 @@
       ]
     },
     {
+      "card": "monster",
+      "id": "hall-parakeet",
+      "name": "Hall Parakeet",
+      "plural": "Hall Parakeets",
+      "floor": 67,
+      "zones": [
+        "the-remembrancers-gallery",
+        "the-cornice-heap"
+      ],
+      "level": 78,
+      "role": "swarm",
+      "body": "bird",
+      "bulk": 50,
+      "attributes": {
+        "might": 6,
+        "agility": 17,
+        "endurance": 7,
+        "perception": 14,
+        "will": 8,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "hall-parakeet-beak",
+          "name": "hooked beak",
+          "type": "beak",
+          "power": 4,
+          "channel": "pierce",
+          "accuracy": 3,
+          "penetration": 80
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 1,
+        "pierce": 1,
+        "blunt": 0,
+        "fire": 0
+      },
+      "moves": [
+        "hall-parakeet-crown-burst",
+        "hall-parakeet-screeching-flurry"
+      ],
+      "behavior": {
+        "doctrine": "mob",
+        "boldness": 600,
+        "retreat_below": 0,
+        "focus": "nearest",
+        "notes": "Sits in the fruiting fig in a noisy flock and goes up all together at whoever passes beneath it, then settles back into the crown between bursts."
+      },
+      "group_min": 2,
+      "group_max": 4,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [],
+      "drops": [
+        {
+          "item": "parakeet-wing-feather",
+          "chance": 600,
+          "quantity": 1
+        },
+        {
+          "item": "parakeet-beak-hook",
+          "chance": 220,
+          "quantity": 1
+        }
+      ],
+      "col_min": 298000,
+      "col_max": 303000,
+      "world": {
+        "hp": 3744,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A green parakeet with a hooked red beak that lives on the figs of the halls and on floss-seed, and fills whichever tree is fruiting with its noise. It nests in the hollows of the roots over the galleries.",
+      "tell": "The flock goes quiet a breath before it rises, and then the whole crown comes down at once on the one who stands beneath it; a fighter who has walked out from under the fruiting fig has nothing to fear from it.",
+      "verbs": [
+        "burst down on",
+        "nipped",
+        "screeched at"
+      ]
+    },
+    {
       "card": "boss",
       "id": "troop-king",
       "title": "Troop King",
@@ -2022,7 +2105,7 @@
         {
           "at": 10,
           "cue": "troop-king-both-hands-sweeping-the-heap",
-          "looks_like": "both hands sweeping a handful of small carved stones off the heap",
+          "looks_like": "the arms sweeping a handful of small carved stones off the heap",
           "specificity": 2
         }
       ],
@@ -2032,7 +2115,7 @@
         "swept stones across",
         "pelted"
       ],
-      "description": "He sweeps up the small stones of the heap in both hands and throws them across the whole front of the party."
+      "description": "He sweeps up the small stones of the heap in a double armful and throws them across the whole front of the party."
     },
     {
       "card": "move",
@@ -2130,7 +2213,7 @@
         "knocked down",
         "cleared the paving with a beam"
       ],
-      "description": "He swings the beam low and flat across the front of the party and takes the feet from under it."
+      "description": "The ape heaves a squared beam of teak round on his haunches in a long flat arc, and the end of it clears the ground in front of the line at the height of an ankle."
     },
     {
       "card": "move",
@@ -2627,6 +2710,100 @@
         "dropped the roof where the pillar had been on"
       ],
       "description": "When a root-pillar is cut the fig shudders and drops its leaves, and the roof that the pillar held falls where the pillar was, on whoever has been cutting."
+    },
+    {
+      "card": "move",
+      "id": "hall-parakeet-crown-burst",
+      "name": "crown burst",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 2400,
+      "accuracy": 3,
+      "startup": 20,
+      "active": 3,
+      "recovery": 38,
+      "stamina": 14,
+      "cooldown": 300,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 80,
+          "on_self": false,
+          "chance": 600
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "hall-parakeet-fruiting-crown-gone-quiet",
+          "looks_like": "the noise of the fruiting crown stopping at once",
+          "specificity": 2
+        },
+        {
+          "at": 10,
+          "cue": "hall-parakeet-green-wings-opening-in-the-leaves",
+          "looks_like": "green wings opening all through the leaves overhead",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "burst down on",
+        "fell out of the crown on",
+        "drove back"
+      ],
+      "description": "The flock goes up out of the fruiting fig together and comes down on the fighter beneath it, wings and hooked beaks, and takes his footing."
+    },
+    {
+      "card": "move",
+      "id": "hall-parakeet-screeching-flurry",
+      "name": "screeching flurry",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1400,
+      "accuracy": 2,
+      "startup": 10,
+      "active": 2,
+      "recovery": 20,
+      "stamina": 8,
+      "cooldown": 100,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "dazed",
+          "ticks": 80,
+          "on_self": false,
+          "chance": 400
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "hall-parakeet-beaks-opening-on-a-screech",
+          "looks_like": "beaks opening on a screech",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "screeched at",
+        "nipped at",
+        "flurried about"
+      ],
+      "description": "A knot of the flock flings itself at a fighter's head with a scream, and the beaks nip at whatever they find."
     }
   ]
 }

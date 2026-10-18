@@ -1,0 +1,94 @@
+// Imported from content cards.
+// Fig Pillar. A root-pillar of a strangler fig, grown down through Wardrober's Hall until it carries a span of the roof, that walks when it is disturbed. The column leans after every step it takes, and grit comes down before the stone does.
+
+world {
+    monster "Fig Pillar" {
+        level 79
+        col-min 281500
+        col-max 285200
+        drop "Pillar Root-Bark" chance=620 quantity=1
+        drop "Pillar Roof-Flake" chance=220 quantity=1
+    }
+}
+
+battle {
+    cue "fig-pillar-grit-sifting-from-the-joints"
+    cue "fig-pillar-root-lifting-out-of-the-paving"
+    cue "fig-pillar-column-settling-with-a-groan"
+
+    // The pillar lifts a root out of the paving and sets it down a pace on, and the span of roof it was carrying slides off the column and rains cut stone down on the front rank.
+    ability "fig-pillar-root-step" tags="melee area blunt natural" {
+        intent "damage" "control" "area"
+        phases startup=26 resolve=3 recovery=36
+        cost stamina=14
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=1400 channel="blunt" {
+            on-hit {
+                effect "apply-status" "stunned" ticks=56
+            }
+        }
+        telegraph at=0 cue="fig-pillar-grit-sifting-from-the-joints" specificity=1
+        telegraph at=12 cue="fig-pillar-root-lifting-out-of-the-paving" specificity=3
+        interrupt by="stagger"
+        cooldown 300
+    }
+
+    // When the column has settled, a root comes low along the paving to the nearest feet and coils them down.
+    ability "fig-pillar-root-lash" tags="melee skill blunt natural" {
+        intent "damage" "control" "single"
+        phases startup=14 resolve=2 recovery=28
+        cost stamina=9
+        selector "enemy"
+        effect "damage" scale=1500 accuracy=1 channel="blunt" {
+            on-hit {
+                effect "apply-status" "pinned" ticks=60
+            }
+        }
+        telegraph at=0 cue="fig-pillar-column-settling-with-a-groan" specificity=2
+        interrupt by="stagger"
+        cooldown 140
+    }
+
+    equipment "fig-pillar-roots" slot="jaws" natural=#true {
+        weapon family="treant-limbs" power=6 channel="blunt" penetration=60 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "fig-pillar-root-step"
+        grants "fig-pillar-root-lash"
+    }
+
+    equipment "fig-pillar-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 6
+            protection "pierce" 7
+            protection "blunt" 6
+        }
+    }
+
+    // Grit sifts from the joints a breath before each step, and the stone that follows falls on the front rank, so the rank to hold back is the front one; the lash comes after the pillar has settled, at the nearest feet.
+    species "fig-pillar" body="giant" doctrine="warden" bulk=6000 tags="plant giant guardian" mirrors-monster="Fig Pillar" {
+        attribute "might" 19
+        attribute "agility" 5
+        attribute "endurance" 20
+        attribute "perception" 8
+        attribute "experience" 20
+        attribute "will" 12
+        gauges "blood" "stamina" "shock" "poise"
+        natural "fig-pillar-roots"
+        natural "fig-pillar-hide"
+        natural "fists"
+        ability "advance"
+        ability "guard"
+    }
+}
+
+text {
+    term "cue" "fig-pillar-grit-sifting-from-the-joints" "grit sifting down from the joints of the roof over the pillar"
+    term "cue" "fig-pillar-root-lifting-out-of-the-paving" "a root lifting out of the paving a pace ahead of the column"
+    term "cue" "fig-pillar-column-settling-with-a-groan" "the column settling on its new root with a groan"
+    term "ability" "fig-pillar-root-step" "root step"
+    term "ability" "fig-pillar-root-lash" "root lash"
+    term "equipment" "fig-pillar-roots" "roots"
+    term "species" "fig-pillar" "fig pillar" plural="fig pillars"
+}
