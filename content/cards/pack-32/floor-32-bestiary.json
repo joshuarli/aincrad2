@@ -157,7 +157,7 @@
         "defense": 0
       },
       "lore": "A small red and black frog that breeds and sings in the rain cups of the redpeel limbs, its trill the one sound the floor has. It is not a fighter, and what it is dangerous for is being touched.",
-      "tell": "The rim of a rain cup stained black marks where the frogs sit thick. A fighter who takes hold of the limb above it, or brushes the cup, is poisoned, and a second touch stacks on the first; keep the hands on the hand-line, which hangs below the limbs, and fight from the root.",
+      "tell": "The rim of a rain cup stained black marks where the frogs sit thick. A fighter who takes hold of the limb above it, or brushes the cup, is poisoned, and each further smear stacks on the last, to three; keep the hands on the hand-line, which hangs below the limbs, and fight from the root.",
       "verbs": [
         "smeared",
         "brushed",
@@ -555,7 +555,7 @@
         "boldness": 400,
         "retreat_below": 300,
         "focus": "weakest",
-        "notes": "Feints with a leap that lands a pace short, then bites from the flank the fighter turned to, and slips aside after each bite."
+        "notes": "Bites from the flank the fighter turned to and slips aside, and between bites leaps short to draw him round; it leaves when hurt below three tenths of its life."
       },
       "group_min": 1,
       "group_max": 2,
@@ -577,7 +577,7 @@
         "defense": 0
       },
       "lore": "A grey-green jumping spider as broad as a palm that hunts from the moss cushions and is the colour of the moss it sits on. Between leaps it is as still as the cushion.",
-      "tell": "Two green points of light on a cushion, where a lamp swings across it, are its eyes. The first leap lands a pace short and is a feint; the bite comes from the side the fighter turned to, so do not turn toward the leap.",
+      "tell": "Two green points of light on a cushion, where a lamp swings across it, are its eyes. Its short leaps land a pace in front of the fighter and are feints; the bite comes from the side he turned to, so do not turn toward a short leap.",
       "verbs": [
         "pounced on",
         "bit",
@@ -715,7 +715,7 @@
         "boldness": 900,
         "retreat_below": 0,
         "focus": "threat",
-        "notes": "Lies white on white in a hollow of old snow through a long wait, closes the whole distance in one rush and goes on at the same fighter until it is dead; it never retreats."
+        "notes": "Lies white on white in a hollow of old snow through a long wait, then comes straight at the nearest fighter and stays on him with plain claw blows, never giving ground and never fleeing; hurt below four tenths of its life it adds a pinning rush and a held-down rake, and goes on until it is dead."
       },
       "group_min": 1,
       "group_max": 1,
@@ -741,8 +741,8 @@
         "attack": 0,
         "defense": 0
       },
-      "lore": "A pale cat of the rim that never goes below the moss line, and lies in a hollow of old snow as white as the snow through a long wait. One rush closes the whole distance, and once it is on a fighter it does not climb away.",
-      "tell": "When the Hill Cavies on the gravel stop feeding and stand on their hind legs, all facing one way, there is a cat in that hollow. It does not break off after the first blow, and hurt to under four tenths of its life it throws its rakes one on another, so finish it or do not start.",
+      "lore": "A pale cat of the rim that never goes below the moss line, and lies in a hollow of old snow as white as the snow through a long wait. Once it is out it comes straight on, and it does not climb away.",
+      "tell": "When the Hill Cavies on the gravel stop feeding and stand on their hind legs, all facing one way, there is a cat in that hollow. It does not break off after a blow and does not flee; hurt to under four tenths of its life it pins a fighter under it and rakes him with its hind feet, so finish it or do not start.",
       "verbs": [
         "rushed",
         "raked",
@@ -799,7 +799,7 @@
         "boldness": 600,
         "retreat_below": 0,
         "focus": "threat",
-        "notes": "Walks ahead of a file at the distance of a shout, stops at the first turn and turns on the two fighters nearest behind it; the hump on its back is armour and the shape that fools the file."
+        "notes": "Holds the ground it has stopped on, shoving the nearest fighter back with the hump and, when two are in reach, sweeping both with its arms; the hump on its back is armour and the shape that fools the file."
       },
       "group_min": 1,
       "group_max": 1,
@@ -832,7 +832,7 @@
         "defense": 0
       },
       "lore": "A slow long-armed climber that goes on all fours in the limbs and on two along the path, with a hump of moss on its back the shape of a porter's load. At the edge of a lamp it is a figure on the line ahead, walking the way the file walks.",
-      "tell": "A porter's load shifts as he steps and the hump never does, and the walker never answers a knock: a porter who gets no answer from the line ahead stops where he is and knocks again. It stops at the first turn and turns, and the two fighters nearest behind it are in reach of both arms.",
+      "tell": "A porter's load shifts as he steps and the hump never does, and the walker never answers a knock: a porter who gets no answer from the line ahead stops where he is and knocks again. It stops at the first turn and turns, and the two fighters nearest behind it are in reach of both arms; in the fight it shoves with the hump and sweeps two with its arms in turn.",
       "verbs": [
         "cuffed",
         "grabbed",
@@ -1076,7 +1076,7 @@
           "defense": 0
         },
         "lore": "A cat as big as a pony, grown over with a moss a hand deep, who holds the foot of the Redpeel Stair and the three limbs of the great tree that overhang the clearing. She does not leap at a party; she drops on the last of it and goes back to a limb.",
-        "tell": "A pinch of moss falling from a limb a moment before she comes is all the warning there is, and the drop is on the last of the file, so close the file. While the moss is on her a blade lands in it as in a cushion; cut it from the right shoulder and the pelt comes away whole, though no move of hers goes with it, since her claws are on the left.",
+        "tell": "A pinch of moss falling from a limb a moment before she comes is all the warning there is, and the drop is on the last of the file, so close the file. While the moss is on her a blade lands in it as in a cushion; cut the right shoulder and the pelt comes away whole, and the cut takes no move from her.",
         "verbs": [
           "dropped on",
           "clawed",
@@ -1108,7 +1108,7 @@
           ],
           "adds": null,
           "status": null,
-          "behavior": "Stays on the clearing with the moss cut from her shoulders, thin, bare and quick, and goes through the lead fighter and across the rank behind him in two strokes; a pinch of moss falls from the limb above a moment before she comes."
+          "behavior": "Below half her strength the moss has come off her shoulders and she stays on the clearing, thin, bare and quick, going through the lead fighter and across the rank behind him in two strokes; a pinch of moss falls from the limb above a moment before she comes."
         }
       ],
       "rumor": {
@@ -1204,7 +1204,7 @@
           "defense": 0
         },
         "lore": "A moth with a wingspan like a bedsheet, hanging from the roof of the Top Hall of the Redpeel Stair, whose scale makes a cloud that fills the hall by degrees. The cloud is the fight.",
-        "tell": "The beat of her wing is a slow soft knock like a hand on a hollow log, and the front rank asks with a stave on the stone and the rear rank answers; a rank that does not answer has been taken. Break the forewing, the beating one, and the plate of scale comes off whole, though it takes no move from her: her wings are not the weapon she fights with.",
+        "tell": "The beat of her wing is a slow soft knock like a hand on a hollow log, and the front rank asks with a stave on the stone and the rear rank answers; a rank that does not answer has been taken. Break the forewing, the beating one, and the plate of scale comes off whole; the break takes no move from her and the fight goes on as it was.",
         "verbs": [
           "dusted",
           "stooped on",
@@ -2089,20 +2089,20 @@
       "tells": [
         {
           "at": 0,
-          "cue": "ridge-cat-cavies-standing-one-way",
-          "looks_like": "the Hill Cavies standing on their hind legs all facing one way",
+          "cue": "ridge-cat-ears-laid-flat",
+          "looks_like": "the ears laid flat to the skull",
           "specificity": 1
         },
         {
           "at": 8,
-          "cue": "ridge-cat-white-flank-rising",
-          "looks_like": "a white flank lifting out of the hollow",
+          "cue": "ridge-cat-white-flank-gathering",
+          "looks_like": "a white flank gathering low",
           "specificity": 2
         },
         {
           "at": 12,
-          "cue": "ridge-cat-snow-bursting-off-the-hollow",
-          "looks_like": "snow bursting off the hollow's lip",
+          "cue": "ridge-cat-hind-feet-bunching",
+          "looks_like": "the hind feet bunching under the body",
           "specificity": 3
         }
       ],
@@ -2112,7 +2112,7 @@
         "bore down on",
         "raked"
       ],
-      "description": "The cat comes out of the hollow in one bound and takes the nearest fighter to the gravel under its weight."
+      "description": "Hurt, the cat throws itself at the nearest fighter in one bound and takes him to the gravel under its weight."
     },
     {
       "card": "move",
@@ -2145,8 +2145,8 @@
       "tells": [
         {
           "at": 0,
-          "cue": "ridge-cat-cavies-standing-one-way",
-          "looks_like": "the Hill Cavies standing on their hind legs all facing one way",
+          "cue": "ridge-cat-forepaws-pressing-down",
+          "looks_like": "the forepaws pressing down on a fighter",
           "specificity": 1
         }
       ],
@@ -2552,7 +2552,7 @@
       "active": 2,
       "recovery": 22,
       "stamina": 8,
-      "cooldown": 0,
+      "cooldown": 300,
       "aimable": false,
       "area": false,
       "min_proficiency": 0,
@@ -2656,7 +2656,7 @@
       "active": 3,
       "recovery": 36,
       "stamina": 14,
-      "cooldown": 260,
+      "cooldown": 340,
       "aimable": false,
       "area": false,
       "min_proficiency": 0,

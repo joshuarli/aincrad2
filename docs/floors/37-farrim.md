@@ -209,8 +209,8 @@ moss and a crack fern in the cracks, and the Well Fern on the sides of the wells
 shallows of the Floor Pool. The gardens grow Bench Taro, with the Spray Arum, taken for it, wild in the spray
 beside it, and on the terraces Slope Loquat, which flowers in the cold and fruits at the end of it, and Slope
 Pomelo, which ripens in autumn. The floor grows no grain. People eat bought flour and salt; the taro, the lotus
-root, the loquat, the pomelo, the star pod and the heartleaf; ducks and their eggs, fish, snail and crab; the Grike
-Cony, the Bench Partridge and the Fern Muntjac.
+root, the loquat, the pomelo, the fig, the star pod and the heartleaf; the acorn soaked for a day and the crack fern
+boiled; ducks and their eggs, fish, snail and crab; the Grike Cony, the Bench Partridge and the Fern Muntjac.
 
 What lives on the pavement lives on the lichen. The Lip Snail grazes it, a snail with a white shell the size of a
 fist that seals its mouth to the stone with a chalk door in the dry and opens it in the dew, and if it lives it
@@ -223,15 +223,15 @@ the beds the Bed Slug eats the leaves of the taro and the heartleaf, and the duc
 Snail.
 
 The Box Moth is the pale moth whose caterpillar strips a Ledge Box to twigs in a season, which is why the box is
-scarce; it flies at dusk, and the Pit Bat eats it and every other moth that crosses the pits. The bat's dung is the
-floor's riches: the Shelf Roach lives on it, the beds take what the roach leaves, and the vines of the walls root
-in what dribbles down. The Shaft Weaver eats the moths that cross its pit and now and then a bat. The Cliff Pitcher
-takes flies, roaches and moths that come for its water, and a Spray Frog that slips in; the False Rope hauls what
-it catches to the lip, where its root is, and the Long Rope eats the same and the guano that runs down its wall. No
-Rope Ape goes near either. The Pit Ape eats fig, loquat, snail and Shelf Roach and takes a Fern Muntjac fawn when
-it can; in the weeks when loquats lie fermented on the ground it is slow and sour. The Fern Muntjac browses the
-fern and fallen fig, and the Bench Partridge scratches the leaf mould for seed, snail and roach and nests in the
-bamboo.
+scarce; it flies at dusk, and the Pit Bat eats it and every other moth that crosses the pits, and a Shelf Roach that
+strays off the dung. The bat's dung is the floor's riches: the Shelf Roach lives on it, the beds take what the roach
+leaves, and the vines of the walls root in what dribbles down. The Shaft Weaver eats the moths that cross its pit and
+now and then a bat. The Cliff Pitcher takes flies, roaches and moths that come for its water, and a Spray Frog that
+slips in; the False Rope hauls what it catches to the lip, where its root is, and the Long Rope eats the same and the
+guano that runs down its wall. No Rope Ape goes near either. The Pit Ape eats fig, loquat, snail and Shelf Roach and
+takes a Fern Muntjac fawn when it can; in the weeks when loquats lie fermented on the ground it is slow and sour. The
+Fern Muntjac browses the fern and fallen fig, and the Bench Partridge scratches the leaf mould for seed, snail and
+roach and nests in the bamboo.
 
 In the water the Sump Crab eats what the Floor Pool brings through to the arch: fig, drowned moth, dead carp, snail
 shell. The Pale Frog in the dark behind it eats the pale shrimp of the Sump and the crab's young, and nothing eats
@@ -294,7 +294,7 @@ shells at the mouth of the crack, each with a round hole drilled in it, and the 
 falls, and the Gorse Weaver of 15 hauls a fighter in on a line that is cut at the thorn. The **Shaft Weaver** hangs
 an orb web as wide as a barn door across a lesser pit, at the depth the noon light reaches, where the moths cross
 to the lip, and a ladder runs through it. It keeps to the hub and never comes down, and it has no line to cut: from
-the hub it whirls a bead of glue on a thread at one fighter, a long reach that pins an arm, and reels the bead back
+the hub it whirls a bead of glue on a thread at one fighter that pins an arm, and reels the bead back
 to throw again. The tell is the glint of the web at the depth where the light lies, and under it on the rungs the
 dry husks of moths and a drift of little bones.
 
@@ -332,7 +332,7 @@ Pit Stair, from a root-crown in a crack of the north-west lip, and lies in coils
 It is a False Rope that nobody has cut down, and it has taken thirty years of climbers' ropes into itself: every
 rope a party has let down beside it for a belay, tied to it for an anchor or laid across it, it has grown round, so
 that its trunk is wound with old rope at the height of two men in a matted knot the length of a boat. A party can
-take it. It is fought in two phases. In **The Hang** it does nothing until someone grips it, and then it moves very
+take it. It is fought in two phases. In **The Slack** it does nothing until someone grips it, and then it moves very
 fast: a fighter who takes hold is wrapped in a turn, hauled up the wall to the knot and held there against the
 stone, and the party answers with blades and poles from the side and never grips. In **The Whip**, once its upper
 hold is cut or it is hurt enough to let go, the free length comes down and lashes the width of the ledge before the
@@ -348,7 +348,7 @@ the width of the ledge, onto the raid that stands there.
 **The Great Roost.** The whole colony of the upper cliff as one body, in the Roost Hall at the top of the Pit
 Stair, with a mother at its centre as large as a door. She needs a real raid. The hall is a gallery as long as a
 street, open to the pit on one side behind a low parapet of fallen blocks, and the roost hangs from its roof. It is
-fought in three phases. In **The Hang** the roost holds the roof, a hum over the raid and a rain of dung, and drops
+fought in three phases. In **The Roof** the roost holds the roof, a hum over the raid and a rain of dung, and drops
 a handful at a time on whoever strikes the wall or the roof. In **The Column** it leaves the roof all at once and
 comes down the length of the hall as a cloud, so that a raid inside it cannot see its own rear rank and fights by
 the bite that lands, with the parapet and the drop at its back. In **The Mother** the cloud pours out over the
@@ -404,11 +404,23 @@ Design reasons the content does not state:
   scales and whitened with lime, so that a climber is seen at a lip at dusk.
 - The cooks have taro boiled and pounded to a stiff paste in a bamboo trough; Lip Snails stewed in their shells
   with star pod and heartleaf; the Limed Egg, a duck's egg buried for a season in lime and ash and sliced thin;
-  duck braised with loquat; and pomelo rind candied in bowls. The drink is the Clear Spring and loquat wine. The
-  medicine is a pad of pavement lichen bound on a cut, which stops it, and the juice of the heartleaf laid on the
-  wound of a Dart Snail's tooth. The keys that finish good gear come from fights read rightly: the Long Rope's
-  heart coil, the Great Roost's mother-skin, a Pit Bat's thumb-hook, a Pavement Snail's chalk door, a Dart Snail's
-  tooth, a Shaft Weaver's bead thread, and the two fish of legend.
+  duck braised with loquat; and pomelo rind candied in bowls. The Basket Hook Board chalks the rest: lotus root stewed
+  with star pod, carp steamed in heartleaf, loach fried whole, gudgeon steamed in taro, crab boiled in spring water,
+  cony stewed with taro, partridge roasted with pomelo, muntjac basted with loquat, barbel simmered with star pod,
+  sucker and loach chowdered with lotus and, for twelve, the Shaft Table. The drink is the Clear Spring, loquat wine
+  and, in Pitless, pomelo cut and steeped in water. The medicine is a pad of pavement lichen bound on a cut, which
+  stops it, and the juice of the heartleaf laid on the wound of a Dart Snail's tooth; the apothecary also keeps a
+  broth of duck and pounded taro for the mauled, a tonic of star pod steeped with candied rind, pomelo juice in a
+  stoppered bamboo joint, a pot of smouldering hangmoss that blinds, and a net of split bamboo weighted with shell
+  lime.
+- The Hauler's tally is a knotted cord in the Well House that the drums wear through each season. He ties the new
+  one of False Rope bast and plaits the loops with Rope Ape hair. The households of Pitless that hold the ladders to
+  the lesser pits splice every rung with Shaft Weaver silk, wrap the splices in Pit Bat wing-skin and are paid in kiln
+  ash, which is buried with duck eggs; the Whitener feeds the kilns the shells of the Pavement and Dart Snails that
+  the wind does not bring.
+- The keys that finish good gear come from fights read rightly: the Long Rope's heart coil, the Great Roost's
+  mother-skin, a Pit Bat's thumb-hook, a Pavement Snail's chalk door, a Dart Snail's tooth, a Shaft Weaver's bead
+  thread, and the two fish of legend.
 
 **What the content is committed to.** Game, three, each stalked in an unsafe field near a town or village: the
 **Grike Cony** (Field Hare), about all day and all year, in the cracks of the pavement round Pitless; the **Bench
@@ -470,15 +482,16 @@ village with a stair cut beside the grooves goes on counting them.
   the Dry Bench, the Breakdown, the Floor Pool, the Sump, the Tufa, Soundless, Shaftless and the Lime Row, with
   ledge box as the scarce wood, and the Lip Snail, Box Moth, Shelf Roach, Bed Slug, Spray Frog and the ducks as the
   food web's small things, which are not roster creatures.
-- **What the engine carries.** A creature's weapon carries no reach, no pull and no withdrawal, and a status only moves
-  stats, so the cards keep the habits in the words and the blows to what is done. The Pit Ape is met in groups of at
-  most four, not as a troop of six. The Rope Ape's ladder-taking, the Pale Frog's last sound, the Dart Snail's reeling
-  and the Shaft Weaver's bead are told in the lore and the tells and come out in the fight as a status on the nearest
-  fighter: the ape's hands go for the footing, the frog's blow is a blow on the nearest fighter, and a bead or a thread
-  slows. The Great Roost's weapon rides the head, so breaking the wing-arm gives the wing-skin and stops nothing, while
-  the Long Rope's rides the knot, so breaking the knot stops it. Day and dusk are not conditions of a fight: the Pit Bat
-  drops a handful on a struck wall and settles as a cloud on a struck column whatever the hour. The game that keeps
-  two hours of the day keeps one window of it, and the partridge and the muntjac are stalked in the wood of the Great
-  Pit.
+- **What the engine carries.** A creature's weapon carries no reach, no pull and no withdrawal, and a status only
+  moves stats, so the cards keep the habits in the words and the blows to what is done. The Pit Ape is met in groups
+  of at most four, not as a troop of six. The Rope Ape's ladder-taking, the Pale Frog's last sound, the Dart Snail's
+  reeling and the Shaft Weaver's bead are told in the lore and the tells and come out in the fight as a status on the
+  nearest fighter: the ape's hands go for the footing, the frog's blow is a blow on the nearest fighter, and a bead or
+  a thread slows. The Great Roost's weapon rides the head, so breaking the wing-arm gives the wing-skin and stops
+  nothing, while the Long Rope's rides the knot, so breaking the knot stops it. The Long Rope does not wait to be
+  gripped: its doctrine closes on the nearest fighter and turns on whoever has threatened it most. Day and dusk are
+  not conditions of a fight: the Pit Bat drops a handful on a struck wall and settles as a cloud on a struck column
+  whatever the hour. The game that keeps two hours of the day keeps one window of it, and the partridge and the
+  muntjac are stalked in the wood of the Great Pit.
 - **Against the spine.** None. The six grooves are in the lip of the nearest pit to the stair, and what falls from
   above, what the tower shows and where the water goes are the spine's.
