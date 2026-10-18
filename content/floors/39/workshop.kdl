@@ -1,0 +1,872 @@
+world {
+    material "Stag Neck Hide" {
+        stock "hide"
+        worth 80
+    }
+
+    material "Hind Hide" {
+        stock "hide"
+        worth 82
+    }
+
+    material "Hound Pelt" {
+        stock "hide"
+        worth 84
+    }
+
+    material "Herd Wolf Pelt" {
+        stock "hide"
+        worth 86
+    }
+
+    material "Bracken Bristle" {
+        stock "fibre"
+        worth 88
+    }
+
+    material "Pannage Hide" {
+        stock "hide"
+        worth 90
+    }
+
+    material "Pollard Bark" {
+        stock "fibre"
+        worth 92
+    }
+
+    material "Oak Withy" {
+        stock "fibre"
+        worth 94
+    }
+
+    material "Rook Quill" {
+        stock "fibre"
+        worth 96
+    }
+
+    material "Tawny Down" {
+        stock "fibre"
+        worth 98
+    }
+
+    material "Stair Goat Hair" {
+        stock "fibre"
+        worth 100
+    }
+
+    material "Crow Pinion" {
+        stock "fibre"
+        worth 102
+    }
+
+    material "Stag Rack Tine" {
+        stock "bone"
+        worth 140
+    }
+
+    material "Hound Fang" {
+        stock "bone"
+        worth 154
+    }
+
+    material "Herd Wolf Fang" {
+        stock "bone"
+        worth 168
+    }
+
+    material "Bracken Tusk" {
+        stock "bone"
+        worth 182
+    }
+
+    material "Hollow Heartwood" {
+        stock "wood"
+        worth 196
+    }
+
+    material "Tawny Talon" {
+        stock "bone"
+        worth 210
+    }
+
+    material "Goat Horn Boss" {
+        stock "bone"
+        worth 224
+    }
+
+    item "Tusk-Headed Boar Spear" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "spear"
+        attack 102
+        per-plus 4
+        max-plus 6
+        durability 358
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Hound-Fang Skinning Knife" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "knife"
+        attack 102
+        per-plus 4
+        max-plus 6
+        durability 352
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Stag-Tine Hunting Bow" {
+        rarity "uncommon"
+        kind "weapon"
+        weapon-type "bow"
+        attack 106
+        per-plus 4
+        max-plus 9
+        durability 372
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Rack-Tine Pole Hook" {
+        rarity "uncommon"
+        kind "weapon"
+        weapon-type "halberd"
+        attack 106
+        per-plus 4
+        max-plus 9
+        durability 372
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Heartwood Billhook" {
+        rarity "uncommon"
+        kind "weapon"
+        weapon-type "billhook"
+        attack 106
+        per-plus 4
+        max-plus 9
+        durability 372
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Oak-Tanned Jerkin" {
+        rarity "common"
+        kind "armor"
+        armor-slot "torso"
+        defense 22
+        durability 420
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Pig-Hide Cap" {
+        rarity "common"
+        kind "armor"
+        armor-slot "head"
+        defense 12
+        durability 380
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Hound-Proof Gloves" {
+        rarity "uncommon"
+        kind "armor"
+        armor-slot "arms"
+        defense 20
+        durability 410
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Tusk-Turn Cap" {
+        rarity "uncommon"
+        kind "armor"
+        armor-slot "head"
+        defense 20
+        durability 400
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Brow-Tine Pike" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "spear"
+        attack 110
+        per-plus 4
+        max-plus 26
+        durability 360
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Collar-Iron Billhook" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "billhook"
+        attack 110
+        per-plus 4
+        max-plus 26
+        durability 360
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Rack-Hooked Halberd" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "halberd"
+        attack 110
+        per-plus 4
+        max-plus 26
+        durability 360
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Knuckle-Headed Maul" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "hammer"
+        attack 110
+        per-plus 4
+        max-plus 26
+        durability 360
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Cut-Pole Longbow" {
+        rarity "epic"
+        kind "weapon"
+        weapon-type "bow"
+        attack 118
+        per-plus 4
+        max-plus 28
+        durability 380
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Tawny Quill Hood" {
+        rarity "rare"
+        kind "armor"
+        armor-slot "head"
+        defense 28
+        durability 410
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Lip-Wood Bracers" {
+        rarity "rare"
+        kind "armor"
+        armor-slot "arms"
+        defense 28
+        durability 420
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Pollard Slab Table" {
+        rarity "uncommon"
+        kind "furnishing"
+        buy-price 0
+        sell-price 0
+    }
+    furnishing "Pollard Slab Table" {
+        kind "table"
+        comfort 2
+    }
+
+    item "Antler-Peg Lamp" {
+        rarity "uncommon"
+        kind "furnishing"
+        buy-price 0
+        sell-price 0
+    }
+    furnishing "Antler-Peg Lamp" {
+        kind "lamp"
+        comfort 1
+    }
+
+    item "Ash Hook Rod" {
+        rarity "uncommon"
+        kind "tool"
+        buy-price 0
+        sell-price 0
+    }
+    tool "Ash Hook Rod" {
+        kind "rod"
+        grade-shift 0
+    }
+
+    item "Yew-Stave Rod" {
+        rarity "rare"
+        kind "tool"
+        buy-price 0
+        sell-price 0
+    }
+    tool "Yew-Stave Rod" {
+        kind "rod"
+        grade-shift 2
+        opens "The Gate Pike"
+        opens "The Stew Mother"
+    }
+
+    item "Cull Tally Board" {
+        rarity "rare"
+        kind "furnishing"
+        buy-price 0
+        sell-price 0
+    }
+    furnishing "Cull Tally Board" {
+        kind "mantel-piece"
+        comfort 2
+    }
+
+    item "Reader's Panel" {
+        rarity "rare"
+        kind "furnishing"
+        buy-price 0
+        sell-price 0
+    }
+    furnishing "Reader's Panel" {
+        kind "shelf"
+        comfort 2
+    }
+
+    item "Gold-Scale Salve" {
+        rarity "rare"
+        kind "consumable"
+        buy-price 0
+        sell-price 0
+    }
+    remedy "Gold-Scale Salve" {
+        kind "salve"
+        condition "salved"
+        potency 1500
+    }
+
+    key "Old Hart's Brow Tine" {
+        from how="boss-part" id="Old Hart"
+        harvest part="horns" state="broken"
+        chance 1000
+    }
+
+    key "Hollin's Cut Pole" {
+        from how="boss-part" id="Hollin The Great Pollard"
+        harvest part="left-vine" state="broken"
+        chance 1000
+    }
+
+    key "Kennel Hound's Collar Iron" {
+        from how="drop" id="Kennel Hound"
+        harvest part="head" state="broken"
+        chance 300
+    }
+
+    key "Tawny Owl's Quill" {
+        from how="drop" id="Tawny Owl"
+        harvest part="left-wing" state="broken"
+        chance 300
+    }
+
+    key "Park Stag's Thrashed Rack" {
+        from how="drop" id="Park Stag"
+        harvest part="horns" state="broken"
+        chance 300
+    }
+
+    key "Knuckle Oak's Knuckle" {
+        from how="drop" id="Knuckle Oak"
+        harvest part="left-vine" state="broken"
+        chance 300
+    }
+
+    key "Hollow Pollard's Lip Wood" {
+        from how="drop" id="Hollow Pollard"
+        harvest part="bulb" state="broken"
+        chance 300
+    }
+
+    key "Gate Pike's Grid-Tooth" {
+        from how="fish" id="The Lawn Reach"
+        chance 1000
+    }
+
+    key "Stew Mother's Gold Scale" {
+        from how="fish" id="The Stew Ponds"
+        chance 1000
+    }
+
+    key "Yew Stinting Stave" {
+        from how="chest" id="rack-rooms-tines-down-cache"
+        chance 1000
+    }
+
+    key "Pegged Cull Tally" {
+        from how="chest" id="cull-hall-hook-rail-box"
+        chance 1000
+    }
+
+    key "Reader's Mark" {
+        from how="quest" id="marks-for-the-reader"
+        chance 1000
+    }
+
+    recipe "shape-lodge-haft" {
+        craft "carpentry"
+        station "bench"
+        tier "uncommon"
+        makes-part "haft" qty=1
+        difficulty 640
+        minutes 50
+        fuel "wood" 189
+        part "fittings" 1
+        in-book "Pollard Pole Work"
+    }
+
+    recipe "fit-lodge-iron-fittings" {
+        craft "smithing"
+        station "forge"
+        tier "uncommon"
+        makes-part "fittings" qty=1
+        difficulty 640
+        minutes 60
+        fuel "metal" 283
+        in-book "Billhook and Spike"
+    }
+
+    recipe "make-tusk-headed-boar-spear" {
+        craft "carpentry"
+        station "bench"
+        tier "common"
+        makes "Tusk-Headed Boar Spear" qty=1
+        difficulty 460
+        minutes 110
+        fuel "bone" 649
+        fuel "hide" 107
+        part "haft" 1
+        part "grip" 1
+        in-book "Pollard Pole Work"
+    }
+
+    recipe "make-hound-fang-skinning-knife" {
+        craft "carpentry"
+        station "bench"
+        tier "common"
+        makes "Hound-Fang Skinning Knife" qty=1
+        difficulty 460
+        minutes 110
+        fuel "bone" 640
+        fuel "fibre" 107
+        part "grip" 1
+        in-book "Pollard Pole Work"
+    }
+
+    recipe "make-stag-tine-hunting-bow" {
+        craft "carpentry"
+        station "bench"
+        tier "uncommon"
+        makes "Stag-Tine Hunting Bow" qty=1
+        difficulty 640
+        minutes 160
+        fuel "bone" 614
+        fuel "fibre" 214
+        part "fittings" 1
+        in-book "Pollard Pole Work"
+    }
+
+    recipe "make-rack-tine-pole-hook" {
+        craft "smithing"
+        station "forge"
+        tier "uncommon"
+        makes "Rack-Tine Pole Hook" qty=1
+        difficulty 640
+        minutes 160
+        fuel "metal" 760
+        fuel "bone" 214
+        part "grip" 1
+        in-book "Billhook and Spike"
+    }
+
+    recipe "make-heartwood-billhook" {
+        craft "smithing"
+        station "forge"
+        tier "uncommon"
+        makes "Heartwood Billhook" qty=1
+        difficulty 640
+        minutes 160
+        fuel "metal" 760
+        fuel "wood" 214
+        part "grip" 1
+        in-book "Billhook and Spike"
+    }
+
+    recipe "make-oak-tanned-jerkin" {
+        craft "tailoring"
+        station "curing-rack"
+        tier "common"
+        makes "Oak-Tanned Jerkin" qty=1
+        difficulty 460
+        minutes 110
+        fuel "hide" 740
+        fuel "fibre" 120
+        part "fittings" 1
+        in-book "Oak-Bark Tanning"
+    }
+
+    recipe "make-pig-hide-cap" {
+        craft "tailoring"
+        station "loom"
+        tier "common"
+        makes "Pig-Hide Cap" qty=1
+        difficulty 460
+        minutes 110
+        fuel "hide" 440
+        fuel "fibre" 120
+        in-book "Oak-Bark Tanning"
+    }
+
+    recipe "make-hound-proof-gloves" {
+        craft "tailoring"
+        station "loom"
+        tier "uncommon"
+        makes "Hound-Proof Gloves" qty=1
+        difficulty 640
+        minutes 160
+        fuel "hide" 700
+        fuel "bone" 260
+        part "fittings" 1
+        in-book "Oak-Bark Tanning"
+    }
+
+    recipe "make-tusk-turn-cap" {
+        craft "tailoring"
+        station "loom"
+        tier "uncommon"
+        makes "Tusk-Turn Cap" qty=1
+        difficulty 640
+        minutes 160
+        fuel "fibre" 700
+        fuel "bone" 260
+        part "fittings" 1
+        in-book "Oak-Bark Tanning"
+    }
+
+    recipe "make-pollard-slab-table" {
+        craft "carpentry"
+        station "bench"
+        tier "uncommon"
+        makes "Pollard Slab Table" qty=1
+        difficulty 640
+        minutes 160
+        fuel "wood" 823
+        fuel "fibre" 118
+        part "fittings" 1
+        in-book "Pollard Pole Work"
+    }
+
+    recipe "make-antler-peg-lamp" {
+        craft "smithing"
+        station "forge"
+        tier "uncommon"
+        makes "Antler-Peg Lamp" qty=1
+        difficulty 640
+        minutes 160
+        fuel "bone" 823
+        fuel "metal" 118
+        part "fittings" 1
+        in-book "Billhook and Spike"
+    }
+
+    recipe "make-ash-hook-rod" {
+        craft "carpentry"
+        station "bench"
+        tier "uncommon"
+        makes "Ash Hook Rod" qty=1
+        difficulty 640
+        minutes 160
+        fuel "wood" 614
+        fuel "fibre" 142
+        part "fittings" 1
+        in-book "Pollard Pole Work"
+    }
+
+    recipe "make-brow-tine-pike" {
+        craft "smithing"
+        station "forge"
+        tier "rare"
+        makes "Brow-Tine Pike" qty=1
+        difficulty 840
+        minutes 270
+        fuel "metal" 919
+        fuel "bone" 215
+        part "haft" 1
+        part "grip" 1
+        key "Old Hart's Brow Tine" 1
+        in-book "Under the Brow Tine"
+    }
+
+    recipe "make-collar-iron-billhook" {
+        craft "smithing"
+        station "forge"
+        tier "rare"
+        makes "Collar-Iron Billhook" qty=1
+        difficulty 840
+        minutes 270
+        fuel "metal" 919
+        fuel "bone" 215
+        part "grip" 1
+        key "Kennel Hound's Collar Iron" 1
+        in-book "Under the Brow Tine"
+    }
+
+    recipe "make-rack-hooked-halberd" {
+        craft "smithing"
+        station "forge"
+        tier "rare"
+        makes "Rack-Hooked Halberd" qty=1
+        difficulty 840
+        minutes 270
+        fuel "metal" 919
+        fuel "bone" 215
+        part "grip" 1
+        key "Park Stag's Thrashed Rack" 1
+        in-book "Under the Brow Tine"
+    }
+
+    recipe "make-knuckle-headed-maul" {
+        craft "smithing"
+        station "forge"
+        tier "rare"
+        makes "Knuckle-Headed Maul" qty=1
+        difficulty 840
+        minutes 270
+        fuel "metal" 919
+        fuel "wood" 215
+        part "grip" 1
+        key "Knuckle Oak's Knuckle" 1
+        in-book "Under the Brow Tine"
+    }
+
+    recipe "make-tawny-quill-hood" {
+        craft "tailoring"
+        station "curing-rack"
+        tier "rare"
+        makes "Tawny Quill Hood" qty=1
+        difficulty 840
+        minutes 270
+        fuel "hide" 1411
+        fuel "fibre" 353
+        part "fittings" 1
+        key "Tawny Owl's Quill" 1
+        in-book "The Quill and the Lip"
+    }
+
+    recipe "make-lip-wood-bracers" {
+        craft "tailoring"
+        station "curing-rack"
+        tier "rare"
+        makes "Lip-Wood Bracers" qty=1
+        difficulty 840
+        minutes 270
+        fuel "hide" 1411
+        fuel "wood" 353
+        part "fittings" 1
+        key "Hollow Pollard's Lip Wood" 1
+        in-book "The Quill and the Lip"
+    }
+
+    recipe "make-yew-stave-rod" {
+        craft "carpentry"
+        station "bench"
+        tier "rare"
+        makes "Yew-Stave Rod" qty=1
+        difficulty 840
+        minutes 270
+        fuel "wood" 992
+        fuel "fibre" 142
+        part "fittings" 1
+        key "Yew Stinting Stave" 1
+        in-book "The Stinted Stave"
+    }
+
+    recipe "make-cull-tally-board" {
+        craft "carpentry"
+        station "bench"
+        tier "rare"
+        makes "Cull Tally Board" qty=1
+        difficulty 840
+        minutes 270
+        fuel "bone" 972
+        fuel "fibre" 162
+        part "fittings" 1
+        key "Pegged Cull Tally" 1
+        in-book "The Stinted Stave"
+    }
+
+    recipe "make-reader-panel" {
+        craft "carpentry"
+        station "bench"
+        tier "rare"
+        makes "Reader's Panel" qty=1
+        difficulty 840
+        minutes 270
+        fuel "wood" 972
+        fuel "fibre" 162
+        part "fittings" 1
+        key "Reader's Mark" 1
+        in-book "The Stinted Stave"
+    }
+
+    recipe "make-gold-scale-salve" {
+        craft "mixing"
+        station "kitchen"
+        tier "rare"
+        makes "Gold-Scale Salve" qty=3
+        difficulty 840
+        minutes 90
+        key "Stew Mother's Gold Scale" 1
+        ingredient "Lawn Sorrel" 2
+        ingredient-of "greens" 3
+        in-book "Acorn and Sloe"
+    }
+
+    recipe "make-cut-pole-longbow" {
+        craft "carpentry"
+        station "bench"
+        tier "epic"
+        makes "Cut-Pole Longbow" qty=1
+        difficulty 950
+        minutes 480
+        fuel "wood" 1296
+        fuel "fibre" 215
+        part "haft" 1
+        part "grip" 1
+        key "Hollin's Cut Pole" 1
+        key "Gate Pike's Grid-Tooth" 1
+        in-book "The Cut Pole"
+    }
+}
+
+battle {
+    equipment "tusk-headed-boar-spear" slot="main-hand" integrity=358 encumbrance=5 tags="able-to-parry" mirrors-item="Tusk-Headed Boar Spear" {
+        weapon family="spear" power=32 channel="pierce" penetration=150 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=2
+    }
+    equipment "hound-fang-skinning-knife" slot="main-hand" integrity=352 encumbrance=2 tags="able-to-parry" mirrors-item="Hound-Fang Skinning Knife" {
+        weapon family="knife" power=31 channel="pierce" penetration=170 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=4
+    }
+    equipment "stag-tine-hunting-bow" slot="main-hand" integrity=372 encumbrance=6 tags="able-to-parry" mirrors-item="Stag-Tine Hunting Bow" {
+        weapon family="bow" power=32 channel="pierce" penetration=190 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=0
+    }
+    equipment "rack-tine-pole-hook" slot="main-hand" integrity=372 encumbrance=9 tags="able-to-parry" mirrors-item="Rack-Tine Pole Hook" {
+        weapon family="halberd" power=32 channel="slash" penetration=140 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=-2
+    }
+    equipment "heartwood-billhook" slot="main-hand" integrity=372 encumbrance=4 tags="able-to-parry" mirrors-item="Heartwood Billhook" {
+        weapon family="billhook" power=33 channel="slash" penetration=150 reach=0 hands=1 block=4
+        modifier stat="accuracy" kind="flat" amount=1
+    }
+    equipment "oak-tanned-jerkin" slot="torso" integrity=420 encumbrance=6 mirrors-item="Oak-Tanned Jerkin" {
+        armor layer=1 {
+            covers "torso" 640
+            covers "arm" 300
+            protection "slash" 6
+            protection "pierce" 5
+            protection "blunt" 5
+        }
+    }
+    equipment "pig-hide-cap" slot="head" integrity=380 encumbrance=3 mirrors-item="Pig-Hide Cap" {
+        armor layer=1 {
+            covers "head" 800
+            protection "slash" 4
+            protection "pierce" 3
+            protection "blunt" 5
+        }
+    }
+    equipment "hound-proof-gloves" slot="arms" integrity=410 encumbrance=4 mirrors-item="Hound-Proof Gloves" {
+        armor layer=1 {
+            covers "arm" 780
+            protection "slash" 6
+            protection "pierce" 5
+            protection "blunt" 6
+        }
+    }
+    equipment "tusk-turn-cap" slot="head" integrity=400 encumbrance=4 mirrors-item="Tusk-Turn Cap" {
+        armor layer=2 {
+            covers "head" 820
+            protection "slash" 8
+            protection "pierce" 6
+            protection "blunt" 6
+            protection "fire" 1
+        }
+    }
+    equipment "brow-tine-pike" slot="main-hand" integrity=360 encumbrance=5 tags="able-to-parry" mirrors-item="Brow-Tine Pike" {
+        weapon family="spear" power=34 channel="pierce" penetration=220 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=2
+    }
+    equipment "collar-iron-billhook" slot="main-hand" integrity=360 encumbrance=4 tags="able-to-parry" mirrors-item="Collar-Iron Billhook" {
+        weapon family="billhook" power=35 channel="slash" penetration=190 reach=0 hands=1 block=4
+        modifier stat="accuracy" kind="flat" amount=2
+    }
+    equipment "rack-hooked-halberd" slot="main-hand" integrity=360 encumbrance=9 tags="able-to-parry" mirrors-item="Rack-Hooked Halberd" {
+        weapon family="halberd" power=34 channel="slash" penetration=190 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=-1
+    }
+    equipment "knuckle-headed-maul" slot="main-hand" integrity=360 encumbrance=8 tags="able-to-parry" mirrors-item="Knuckle-Headed Maul" {
+        weapon family="hammer" power=34 channel="blunt" penetration=180 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=0
+    }
+    equipment "cut-pole-longbow" slot="main-hand" integrity=380 encumbrance=6 tags="able-to-parry" mirrors-item="Cut-Pole Longbow" {
+        weapon family="bow" power=37 channel="pierce" penetration=230 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=4
+    }
+    equipment "tawny-quill-hood" slot="head" integrity=410 encumbrance=4 mirrors-item="Tawny Quill Hood" {
+        armor layer=2 {
+            covers "head" 840
+            protection "slash" 8
+            protection "pierce" 7
+            protection "blunt" 8
+            protection "fire" 2
+        }
+    }
+    equipment "lip-wood-bracers" slot="arms" integrity=420 encumbrance=5 mirrors-item="Lip-Wood Bracers" {
+        armor layer=1 {
+            covers "arm" 820
+            protection "slash" 9
+            protection "pierce" 8
+            protection "blunt" 9
+            protection "fire" 1
+        }
+    }
+}
+
+text {
+    term "equipment" "tusk-headed-boar-spear" "Tusk-Headed Boar Spear"
+    term "equipment" "hound-fang-skinning-knife" "Hound-Fang Skinning Knife"
+    term "equipment" "stag-tine-hunting-bow" "Stag-Tine Hunting Bow"
+    term "equipment" "rack-tine-pole-hook" "Rack-Tine Pole Hook"
+    term "equipment" "heartwood-billhook" "Heartwood Billhook"
+    term "equipment" "oak-tanned-jerkin" "Oak-Tanned Jerkin"
+    term "equipment" "pig-hide-cap" "Pig-Hide Cap"
+    term "equipment" "hound-proof-gloves" "Hound-Proof Gloves"
+    term "equipment" "tusk-turn-cap" "Tusk-Turn Cap"
+    term "equipment" "brow-tine-pike" "Brow-Tine Pike"
+    term "equipment" "collar-iron-billhook" "Collar-Iron Billhook"
+    term "equipment" "rack-hooked-halberd" "Rack-Hooked Halberd"
+    term "equipment" "knuckle-headed-maul" "Knuckle-Headed Maul"
+    term "equipment" "cut-pole-longbow" "Cut-Pole Longbow"
+    term "equipment" "tawny-quill-hood" "Tawny Quill Hood"
+    term "equipment" "lip-wood-bracers" "Lip-Wood Bracers"
+}

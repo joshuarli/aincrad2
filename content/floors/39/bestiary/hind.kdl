@@ -1,0 +1,92 @@
+// Imported from content cards.
+// Hind. A hind of the park, grey-brown with a white rump, grazing in a herd of ten that has never been driven off by anything it has met. She is not first to anything and guards nothing; the lawns are cropped to cloth by her kind.
+
+world {
+    monster "Hind" {
+        level 44
+        col-min 71800
+        col-max 73000
+        drop "Hind Hide" chance=640 quantity=1
+    }
+}
+
+battle {
+    cue "hind-white-rump-lifting"
+    cue "hind-hoofbeats-gathering"
+    cue "hind-ears-flat-to-the-neck"
+
+    // The herd bolts all together and the line of it goes through the party, hoof on shoulder, whoever is in the way knocked aside as it passes.
+    ability "hind-herd-run-through" tags="melee skill blunt natural" {
+        intent "damage" "single"
+        phases startup=18 resolve=3 recovery=28
+        cost stamina=8
+        selector "enemy"
+        effect "damage" scale=1300 channel="blunt" {
+            on-hit {
+                effect "push" bands=1
+                effect "apply-status" "off-balance" ticks=48
+            }
+        }
+        telegraph at=0 cue="hind-white-rump-lifting" specificity=1
+        telegraph at=10 cue="hind-hoofbeats-gathering" specificity=3
+        interrupt by="stagger"
+        cooldown 240
+    }
+
+    // A hind with no way out rears and kicks forward with both forefeet, a blow that takes the wind from a body.
+    ability "hind-cornered-forekick" tags="melee skill blunt natural" {
+        intent "damage" "single"
+        phases startup=12 resolve=2 recovery=26
+        cost stamina=8
+        selector "enemy"
+        effect "damage" scale=1500 channel="blunt" {
+            on-hit {
+                effect "apply-status" "winded" ticks=30
+            }
+        }
+        telegraph at=0 cue="hind-ears-flat-to-the-neck" specificity=2
+        interrupt by="stagger"
+        cooldown 140
+    }
+
+    equipment "hind-hooves" slot="jaws" natural=#true {
+        weapon family="deer-hooves" power=4 channel="blunt" penetration=40 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "hind-herd-run-through"
+        grants "hind-cornered-forekick"
+    }
+
+    equipment "hind-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 2
+            protection "pierce" 1
+            protection "blunt" 2
+        }
+    }
+
+    // Watch the lead hind: when she lifts her head the white rump goes up and the herd goes wherever she looks, through anything in the line. Keep out of that line and the party stays whole; stand in it and the herd's run knocks a fighter down as it passes. A hind that is cornered kicks forward with both feet and takes the wind out of whoever she hits.
+    species "hind" body="ox" doctrine="herd" bulk=1200 tags="beast ox fodder" mirrors-monster="Hind" {
+        attribute "might" 13
+        attribute "agility" 15
+        attribute "endurance" 13
+        attribute "perception" 15
+        attribute "experience" 20
+        attribute "will" 8
+        gauges "blood" "stamina" "shock" "poise"
+        natural "hind-hooves"
+        natural "hind-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "hind-white-rump-lifting" "the white rump lifting as the lead hind raises her head"
+    term "cue" "hind-hoofbeats-gathering" "the hoofbeats of the whole herd gathering into one"
+    term "cue" "hind-ears-flat-to-the-neck" "the ears laid flat to the neck"
+    term "ability" "hind-herd-run-through" "herd run-through"
+    term "ability" "hind-cornered-forekick" "cornered forekick"
+    term "equipment" "hind-hooves" "hooves"
+    term "species" "hind" "hind" plural="hinds"
+}

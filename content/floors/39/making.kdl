@@ -1,0 +1,223 @@
+pack "world"
+
+// Imported from content cards.
+// How the remedies, field tools and plain gear that floor 39 gained are made, and the
+// pages that put each recipe in the floor's book of its craft.
+
+recipe "limed-hide-bandage" {
+    craft "tailoring"
+    station "loom"
+    tier "common"
+    makes "Limed Hide Bandage" qty=2
+    difficulty 380
+    minutes 50
+    fuel "hide" 4
+    fuel "fibre" 3
+    in-book "Oak-Bark Tanning"
+}
+
+recipe "bark-pith-poultice" {
+    craft "mixing"
+    station "kitchen"
+    tier "common"
+    makes "Bark Pith Poultice" qty=2
+    difficulty 420
+    minutes 90
+    ingredient-of "greens" 1
+    fuel "wood" 3
+    in-book "Acorn and Sloe"
+}
+
+recipe "oak-bark-water" {
+    craft "mixing"
+    station "still"
+    tier "common"
+    makes "Oak-Bark Water" qty=2
+    difficulty 440
+    minutes 65
+    ingredient-of "fruit" 1
+    fuel "wood" 3
+    in-book "Acorn and Sloe"
+}
+
+recipe "ride-tonic" {
+    craft "mixing"
+    station "kitchen"
+    tier "common"
+    makes "Ride Tonic" qty=2
+    difficulty 480
+    minutes 70
+    ingredient-of "greens" 2
+    fuel "wood" 1
+    in-book "Acorn and Sloe"
+}
+
+recipe "wet-bracken-smudge" {
+    craft "mixing"
+    station "kitchen"
+    tier "common"
+    makes "Wet-Bracken Smudge" qty=2
+    difficulty 380
+    minutes 40
+    fuel "fibre" 5
+    part "pot" 1
+    in-book "Acorn and Sloe"
+}
+
+recipe "hazel-hurdle-net" {
+    craft "tailoring"
+    station "loom"
+    tier "common"
+    makes "Hazel Hurdle Net" qty=1
+    difficulty 400
+    minutes 60
+    fuel "fibre" 10
+    fuel "wood" 2
+    in-book "Oak-Bark Tanning"
+}
+
+recipe "make-stinted-yew-bow" {
+    craft "carpentry"
+    station "bench"
+    tier "common"
+    makes "Stinted Yew Bow" qty=1
+    difficulty 460
+    minutes 110
+    fuel "bone" 640
+    fuel "fibre" 107
+    part "grip" 1
+    in-book "Pollard Pole Work"
+}
+
+recipe "make-cross-barred-boar-spear" {
+    craft "carpentry"
+    station "bench"
+    tier "common"
+    makes "Cross-Barred Boar Spear" qty=1
+    difficulty 460
+    minutes 110
+    fuel "bone" 649
+    fuel "hide" 107
+    part "haft" 1
+    part "grip" 1
+    in-book "Pollard Pole Work"
+}
+
+recipe "make-long-pollard-billhook" {
+    craft "carpentry"
+    station "bench"
+    tier "common"
+    makes "Long Pollard Billhook" qty=1
+    difficulty 460
+    minutes 110
+    fuel "bone" 640
+    fuel "fibre" 107
+    part "grip" 1
+    in-book "Pollard Pole Work"
+}
+
+recipe "make-lopping-hook" {
+    craft "carpentry"
+    station "bench"
+    tier "common"
+    makes "Lopping Hook" qty=1
+    difficulty 460
+    minutes 110
+    fuel "bone" 649
+    fuel "hide" 107
+    part "haft" 1
+    part "grip" 1
+    in-book "Pollard Pole Work"
+}
+
+recipe "make-faggot-hand-axe" {
+    craft "carpentry"
+    station "bench"
+    tier "common"
+    makes "Faggot Hand-Axe" qty=1
+    difficulty 460
+    minutes 110
+    fuel "bone" 649
+    fuel "hide" 107
+    part "haft" 1
+    part "grip" 1
+    in-book "Pollard Pole Work"
+}
+
+recipe "make-antler-hafted-knife" {
+    craft "carpentry"
+    station "bench"
+    tier "common"
+    makes "Antler-Hafted Knife" qty=1
+    difficulty 460
+    minutes 110
+    fuel "bone" 640
+    fuel "fibre" 107
+    part "grip" 1
+    in-book "Pollard Pole Work"
+}
+
+recipe "make-leap-hurdle-maul" {
+    craft "carpentry"
+    station "bench"
+    tier "common"
+    makes "Leap Hurdle Maul" qty=1
+    difficulty 460
+    minutes 110
+    fuel "bone" 649
+    fuel "hide" 107
+    part "haft" 1
+    part "grip" 1
+    in-book "Pollard Pole Work"
+}
+
+recipe "make-boiled-hide-bracers" {
+    craft "tailoring"
+    station "curing-rack"
+    tier "common"
+    makes "Boiled-Hide Bracers" qty=1
+    difficulty 460
+    minutes 110
+    fuel "hide" 740
+    fuel "fibre" 120
+    part "fittings" 1
+    in-book "Oak-Bark Tanning"
+}
+
+recipe "make-oak-tanned-leggings" {
+    craft "tailoring"
+    station "curing-rack"
+    tier "common"
+    makes "Oak-Tanned Leggings" qty=1
+    difficulty 460
+    minutes 110
+    fuel "hide" 740
+    fuel "fibre" 120
+    part "fittings" 1
+    in-book "Oak-Bark Tanning"
+}
+
+pages "Acorn and Sloe" {
+    teaches "bark-pith-poultice"
+    teaches "oak-bark-water"
+    teaches "ride-tonic"
+    teaches "wet-bracken-smudge"
+}
+
+pages "Oak-Bark Tanning" {
+    teaches "limed-hide-bandage"
+    teaches "hazel-hurdle-net"
+    teaches "make-boiled-hide-bracers"
+    teaches "make-oak-tanned-leggings"
+}
+
+pages "Pollard Pole Work" {
+    teaches "make-stinted-yew-bow"
+    teaches "make-cross-barred-boar-spear"
+    teaches "make-long-pollard-billhook"
+    teaches "make-lopping-hook"
+    teaches "make-faggot-hand-axe"
+    teaches "make-antler-hafted-knife"
+    teaches "make-leap-hurdle-maul"
+}
+

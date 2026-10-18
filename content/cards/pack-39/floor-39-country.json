@@ -1,0 +1,579 @@
+{
+  "part": "floor-39-country",
+  "cards": [
+    {
+      "card": "zone",
+      "id": "the-verge",
+      "name": "The Verge",
+      "floor": 39,
+      "kind": "field",
+      "safe": false,
+      "hidden": false,
+      "level_min": 44,
+      "level_max": 45,
+      "description": "The strip of wind-cut turf along the north rim, outside the pale and in the lawns inside it, where the stair from below comes up in a stone landing-house with a grass roof and the river goes under the wall by the water-gate. Old thorn leans inland over the turf, a few pollards stand on the lee of each swell, and the one gap in the wall looks out on the lip, with the herd standing at it at dusk.",
+      "connects": [
+        {
+          "to": "nolfret",
+          "minutes": 25
+        },
+        {
+          "to": "treeless",
+          "minutes": 40
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "hind",
+          "count_min": 2,
+          "count_max": 3,
+          "weight": 35
+        },
+        {
+          "monster": "herd-wolf",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 25
+        },
+        {
+          "monster": "park-rook",
+          "count_min": 2,
+          "count_max": 3,
+          "weight": 25
+        },
+        {
+          "monster": "bracken-boar",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 15
+        }
+      ],
+      "encounters_per_hour": 3,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "treeless",
+      "name": "Treeless",
+      "floor": 39,
+      "kind": "field",
+      "safe": false,
+      "hidden": false,
+      "level_min": 44,
+      "level_max": 45,
+      "description": "The great lawn of the middle of the park, long swells of cropped turf with no oak on them for a bowshot in any direction, where the river loops across the grass and the herds drink at the same fords at the same hours. Where the water has crossed, the ground goes black and sucks at the boot, and there are fords of laid stone and nowhere else to cross.",
+      "connects": [
+        {
+          "to": "the-verge",
+          "minutes": 40
+        },
+        {
+          "to": "swine-walks",
+          "minutes": 45
+        },
+        {
+          "to": "old-kennels",
+          "minutes": 50
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "hind",
+          "count_min": 3,
+          "count_max": 4,
+          "weight": 35
+        },
+        {
+          "monster": "park-stag",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 20
+        },
+        {
+          "monster": "herd-wolf",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 25
+        },
+        {
+          "monster": "park-rook",
+          "count_min": 2,
+          "count_max": 3,
+          "weight": 20
+        }
+      ],
+      "encounters_per_hour": 3,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "swine-walks",
+      "name": "Swine Walks",
+      "floor": 39,
+      "kind": "forest",
+      "safe": false,
+      "hidden": false,
+      "level_min": 44,
+      "level_max": 45,
+      "description": "The ground under the oldest oaks of the park, where acorn litter lies ankle deep and cracks like beetles underfoot and the town's pigs are turned out each autumn to eat the mast. The rows of grey pollards stand a long bowshot apart over bracken, and the bark of the nearest is rubbed bright at the height of a tusk.",
+      "connects": [
+        {
+          "to": "treeless",
+          "minutes": 45
+        },
+        {
+          "to": "ring-walks",
+          "minutes": 45
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "pannage-pig",
+          "count_min": 3,
+          "count_max": 3,
+          "weight": 35
+        },
+        {
+          "monster": "bracken-boar",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 25
+        },
+        {
+          "monster": "park-rook",
+          "count_min": 2,
+          "count_max": 3,
+          "weight": 20
+        },
+        {
+          "monster": "park-stag",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 20
+        }
+      ],
+      "encounters_per_hour": 3,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "old-kennels",
+      "name": "Old Kennels",
+      "floor": 39,
+      "kind": "ruin",
+      "safe": false,
+      "hidden": false,
+      "level_min": 44,
+      "level_max": 45,
+      "description": "Three kennel yards behind low walls of dry-laid sandstone at the foot of a swell, roofless and grown with nettle, where the park's hounds were kept for the deer and were let go when the kennels were left. Rusted rings hang in the walls at the height of a hound's collar, and a ride runs from the yard gate toward the core.",
+      "connects": [
+        {
+          "to": "treeless",
+          "minutes": 50
+        },
+        {
+          "to": "ring-walks",
+          "minutes": 40
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "kennel-hound",
+          "count_min": 3,
+          "count_max": 4,
+          "weight": 40
+        },
+        {
+          "monster": "herd-wolf",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 20
+        },
+        {
+          "monster": "bracken-boar",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 20
+        },
+        {
+          "monster": "tawny-owl",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 20
+        }
+      ],
+      "encounters_per_hour": 3,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "ring-walks",
+      "name": "Ring Walks",
+      "floor": 39,
+      "kind": "forest",
+      "safe": false,
+      "hidden": false,
+      "level_min": 44,
+      "level_max": 45,
+      "description": "Two avenues of old pollards leading in from the Ring Ride to the Ring, wide enough for two sleds, with a tarred cord of unlaid hank tied from bole to bole at the height of a hand. Hollow Pollards stand in the walks among the sound ones, and the light under their crowns is a green dusk with sun spots in it.",
+      "connects": [
+        {
+          "to": "swine-walks",
+          "minutes": 45
+        },
+        {
+          "to": "old-kennels",
+          "minutes": 40
+        },
+        {
+          "to": "the-ring",
+          "minutes": 30
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "hollow-pollard",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 35
+        },
+        {
+          "monster": "knuckle-oak",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 25
+        },
+        {
+          "monster": "tawny-owl",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 20
+        },
+        {
+          "monster": "park-rook",
+          "count_min": 2,
+          "count_max": 3,
+          "weight": 20
+        }
+      ],
+      "encounters_per_hour": 3,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "the-ring",
+      "name": "The Ring",
+      "floor": 39,
+      "kind": "field",
+      "safe": false,
+      "hidden": false,
+      "level_min": 44,
+      "level_max": 45,
+      "description": "Five hollow pollards in a ring round the foot of a steep green knoll at the heart of the park, a long stone's throw apart, their crowns trained inward so that every pole leans at the top of the knoll. A sixth gap in the ring is twice as wide as the others, and the wide steps of the Great Lodge go up through it, with an old hart standing at the foot of them.",
+      "connects": [
+        {
+          "to": "ring-walks",
+          "minutes": 30
+        },
+        {
+          "to": "wallless",
+          "minutes": 20
+        },
+        {
+          "to": "cull-hall",
+          "minutes": 15
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "knuckle-oak",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 30
+        },
+        {
+          "monster": "hollow-pollard",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 30
+        },
+        {
+          "monster": "tawny-owl",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 20
+        },
+        {
+          "monster": "park-stag",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 20
+        }
+      ],
+      "encounters_per_hour": 3,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "crown-hall",
+      "name": "Crown Hall",
+      "floor": 39,
+      "kind": "boss-room",
+      "safe": false,
+      "hidden": false,
+      "level_min": 45,
+      "level_max": 45,
+      "description": "The top hall of the Great Lodge, where the oldest oak in the park has grown up through the roof and the lodge was built round it: a hollow trunk a man could live in, with its crown carried on the lodge's beams, lifted off their walls by the limbs. The stair up begins at the far end of the hall.",
+      "connects": [],
+      "encounters": [],
+      "encounters_per_hour": 0,
+      "inn_price": null
+    },
+    {
+      "card": "weapon",
+      "id": "stinted-yew-bow",
+      "name": "Stinted Yew Bow",
+      "type": "bow",
+      "floor": 39,
+      "rarity": "common",
+      "power": 11,
+      "channel": "pierce",
+      "accuracy": 0,
+      "penetration": 190,
+      "durability": 352,
+      "encumbrance": 6,
+      "upgrade_cap": 5,
+      "buy_price": 42600,
+      "sell_price": 14200,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "nolfret-smith"
+        }
+      ],
+      "flavor": "A bow cut from a stave of the Deerless yew, one tree in a decade by the foresters' stint and two years seasoning before it is tillered; the horns at the tips are cast antler, and the string is nine-sinew twist that came up from Sledgemark."
+    },
+    {
+      "card": "weapon",
+      "id": "cross-barred-boar-spear",
+      "name": "Cross-Barred Boar Spear",
+      "type": "spear",
+      "floor": 39,
+      "rarity": "common",
+      "power": 11,
+      "channel": "pierce",
+      "accuracy": 1,
+      "penetration": 130,
+      "durability": 346,
+      "encumbrance": 5,
+      "upgrade_cap": 5,
+      "buy_price": 43500,
+      "sell_price": 14500,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "nolfret-smith"
+        }
+      ],
+      "flavor": "A spear on a shaft of pollard pole with a leaf-shaped head of Holdweir iron socketed on and a crossbar lashed behind it, so that a boar run onto the point cannot run up the shaft; the iron is marked with its owner's sign."
+    },
+    {
+      "card": "weapon",
+      "id": "long-pollard-billhook",
+      "name": "Long Pollard Billhook",
+      "type": "billhook",
+      "floor": 39,
+      "rarity": "common",
+      "power": 11,
+      "channel": "slash",
+      "accuracy": 0,
+      "penetration": 120,
+      "durability": 368,
+      "encumbrance": 7,
+      "upgrade_cap": 5,
+      "buy_price": 44700,
+      "sell_price": 14900,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "nolfret-smith"
+        }
+      ],
+      "flavor": "The long-hafted billhook of the lopping, a hooked blade of finished steel on an ash shaft, with a notch ground into the back to hold a pole while the cut is made; the shaft is wrapped in hank yarn where it is gripped."
+    },
+    {
+      "card": "weapon",
+      "id": "lopping-hook",
+      "name": "Lopping Hook",
+      "type": "halberd",
+      "floor": 39,
+      "rarity": "common",
+      "power": 11,
+      "channel": "slash",
+      "accuracy": -1,
+      "penetration": 150,
+      "durability": 372,
+      "encumbrance": 8,
+      "upgrade_cap": 5,
+      "buy_price": 46200,
+      "sell_price": 15400,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "nolfret-smith"
+        }
+      ],
+      "flavor": "A hooked pole of the lopping, a curved blade and a spike on a shaft long enough to reach the second crown of a row, that a household carries out on the first hard frost and to a boar in the bracken the rest of the year."
+    },
+    {
+      "card": "weapon",
+      "id": "faggot-hand-axe",
+      "name": "Faggot Hand-Axe",
+      "type": "hand-axe",
+      "floor": 39,
+      "rarity": "common",
+      "power": 11,
+      "channel": "slash",
+      "accuracy": 1,
+      "penetration": 120,
+      "durability": 360,
+      "encumbrance": 4,
+      "upgrade_cap": 5,
+      "buy_price": 47700,
+      "sell_price": 15900,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "nolfret-smith"
+        }
+      ],
+      "flavor": "A short axe with a broad head and a haft of hornbeam, for the faggot piles at the rides and for the poles too thick for a billhook; the poll is flat and worn from being used as a hammer."
+    },
+    {
+      "card": "weapon",
+      "id": "antler-hafted-knife",
+      "name": "Antler-Hafted Knife",
+      "type": "knife",
+      "floor": 39,
+      "rarity": "common",
+      "power": 11,
+      "channel": "pierce",
+      "accuracy": 4,
+      "penetration": 170,
+      "durability": 350,
+      "encumbrance": 2,
+      "upgrade_cap": 5,
+      "buy_price": 49500,
+      "sell_price": 16500,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "nolfret-smith"
+        }
+      ],
+      "flavor": "The parker's knife for the cull on the Bell Table, a narrow blade ground from an iron bar with a hilt of cast antler pegged on, kept in the same sheath for the hind and for anything that comes at the hind."
+    },
+    {
+      "card": "weapon",
+      "id": "leap-hurdle-maul",
+      "name": "Leap Hurdle Maul",
+      "type": "hammer",
+      "floor": 39,
+      "rarity": "common",
+      "power": 11,
+      "channel": "blunt",
+      "accuracy": 0,
+      "penetration": 60,
+      "durability": 364,
+      "encumbrance": 7,
+      "upgrade_cap": 5,
+      "buy_price": 51300,
+      "sell_price": 17100,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "nolfret-smith"
+        }
+      ],
+      "flavor": "A maul of oak with an iron-bound head, for driving the stakes of the hazel hurdle across the sill of the Leap in the rut; it is heavier than it looks, and the foresters swing it at a Kennel Hound the same way."
+    },
+    {
+      "card": "armor",
+      "id": "boiled-hide-bracers",
+      "name": "Boiled-Hide Bracers",
+      "floor": 39,
+      "rarity": "common",
+      "slot": "arms",
+      "class": "hide",
+      "protection": {
+        "slash": 5,
+        "pierce": 5,
+        "blunt": 5,
+        "fire": 0
+      },
+      "coverage": 790,
+      "encumbrance": 4,
+      "durability": 400,
+      "buy_price": 144000,
+      "sell_price": 48000,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "nolfret-armorer"
+        }
+      ],
+      "flavor": "Bracers cut from the hide of a hind and boiled in oak-bark liquor until they ring when struck, laced up the forearm with hank yarn; they turn a boar's tusk where it glances along the arm, and crack if they are left to dry before a fire."
+    },
+    {
+      "card": "armor",
+      "id": "oak-tanned-leggings",
+      "name": "Oak-Tanned Leggings",
+      "floor": 39,
+      "rarity": "common",
+      "slot": "legs",
+      "class": "hide",
+      "protection": {
+        "slash": 5,
+        "pierce": 4,
+        "blunt": 5,
+        "fire": 1
+      },
+      "coverage": 800,
+      "encumbrance": 5,
+      "durability": 396,
+      "buy_price": 158400,
+      "sell_price": 52800,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "nolfret-armorer"
+        }
+      ],
+      "flavor": "Leggings of pig hide limed in the pits and tanned in oak bark in the Tan-Yard below the town, tied at the knee with a thong, that keep the thorn of the Verge and the bracken of the swine walks out of the skin of the shin."
+    },
+    {
+      "card": "weapon",
+      "id": "hollins-cut-staff",
+      "name": "Hollin's Cut Staff",
+      "type": "staff",
+      "floor": 39,
+      "rarity": "rare",
+      "power": 12,
+      "channel": "blunt",
+      "accuracy": 2,
+      "penetration": 240,
+      "durability": 372,
+      "encumbrance": 7,
+      "upgrade_cap": 5,
+      "buy_price": null,
+      "sell_price": 96000,
+      "sources": [
+        {
+          "how": "boss-reward",
+          "from": "hollin-the-great-pollard"
+        }
+      ],
+      "flavor": "A pole of the old oak's cutting, grey and ridged and thick as a wrist at the tip, with the mark of a billhook on it where the one lopping of the lodge's roof timbers took it off; bound with hank yarn at the grip, it is as heavy as an iron bar and it rings like the trees."
+    }
+  ]
+}

@@ -1,0 +1,514 @@
+pack "world"
+
+item "Park Acorn" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Park Acorn" {
+    group "grain"
+    from how="forage" id="Swine Walks"
+    raw-risk "food-poisoned"
+    prepare "soak"
+    season "autumn"
+}
+
+find "Park Acorn" {
+    location "Swine Walks"
+    hours 0 23
+    rule "fills-more" amount=3
+}
+
+item "Ride Hazel" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Ride Hazel" {
+    group "grain"
+    from how="forage" id="Ring Walks"
+    season "autumn"
+}
+
+find "Ride Hazel" {
+    location "Ring Walks"
+    hours 6 18
+    rule "keeps-walking" amount=200 condition="long-stride"
+}
+
+item "Lawn Sorrel" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Lawn Sorrel" {
+    group "greens"
+    from how="forage" id="Treeless"
+}
+
+find "Lawn Sorrel" {
+    location "Treeless"
+    hours 6 19
+    rule "settles-stomach"
+}
+
+item "Ride Garlic" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+item "Ride Arum" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Ride Garlic" {
+    group "greens"
+    from how="forage" id="Old Kennels"
+    season "spring"
+}
+
+ingredient "Ride Arum" {
+    group "greens"
+    from how="forage" id="Old Kennels"
+    season "spring"
+}
+
+find "Ride Garlic" {
+    location "Old Kennels"
+    hours 0 23
+    rule "sharpens-notice" amount=200 condition="keen-notice"
+    look-alike "Ride Arum" cooked-as="Ride Arum Wilt" difficulty=560 chance=350 harm="violent-sickness" trained="Ride Garlic has flat arrow-less leaves that smell of garlic when one is bruised, and a ball of white stars in spring; Ride Arum has the same leaf with a pair of barbs at the base, a purple-hooded spike among them and no smell at all."
+}
+
+item "Lawn Cap" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+item "Lawn Veil" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Lawn Cap" {
+    group "mushroom"
+    from how="forage" id="Treeless"
+    season "autumn"
+}
+
+ingredient "Lawn Veil" {
+    group "mushroom"
+    from how="forage" id="Treeless"
+    season "autumn"
+}
+
+find "Lawn Cap" {
+    location "Treeless"
+    hours 0 23
+    after "rain"
+    rule "steadies-nerve" condition="steadied"
+    look-alike "Lawn Veil" cooked-as="Lawn Veil Fry" difficulty=580 chance=350 harm="poisoning" trained="Lawn Cap is a low white button that smells of meal and has pink gills and a plain stem; Lawn Veil stands a little taller, with white gills, a torn ring hanging on the stem and a swollen foot in a cup."
+}
+
+item "Pollard Tongue" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+item "Pollard Shelf" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Pollard Tongue" {
+    group "mushroom"
+    from how="forage" id="Ring Walks"
+    season "autumn"
+}
+
+ingredient "Pollard Shelf" {
+    group "mushroom"
+    from how="forage" id="The Ring"
+    raw-risk "food-poisoned"
+    season "autumn"
+}
+
+find "Pollard Tongue" {
+    location "Ring Walks"
+    hours 0 23
+    after "rain"
+    rule "warms" amount=240 condition="warmed-through"
+}
+
+find "Pollard Shelf" {
+    location "The Ring"
+    hours 0 23
+    rule "lifts-table" condition="in-good-spirits"
+}
+
+item "Pale Sloe" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Pale Sloe" {
+    group "fruit"
+    from how="forage" id="The Verge"
+    season "autumn"
+}
+
+find "Pale Sloe" {
+    location "The Verge"
+    hours 7 18
+    weather "clear"
+    rule "eases-homesick"
+}
+
+item "Soaked Park Acorn" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Soaked Park Acorn" {
+    savour "grain"
+    price 18
+}
+
+fare-rule "Soaked Park Acorn" {
+    rule "fills-more" amount=3
+}
+
+recipe "soaked-park-acorn" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Soaked Park Acorn" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Park Acorn" 2
+    ingredient "Salt" 1
+    step "soak"
+    servings 2
+}
+
+item "Hazel Bowl" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Hazel Bowl" {
+    savour "grain"
+    price 18
+}
+
+fare-rule "Hazel Bowl" {
+    rule "keeps-walking" amount=200 condition="long-stride"
+}
+
+recipe "hazel-bowl" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Hazel Bowl" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Ride Hazel" 2
+    ingredient "Pannage Lard" 1
+    servings 2
+}
+
+item "Sorrel Broth" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Sorrel Broth" {
+    savour "greens"
+    price 18
+}
+
+fare-rule "Sorrel Broth" {
+    rule "settles-stomach"
+}
+
+recipe "sorrel-broth" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Sorrel Broth" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Lawn Sorrel" 2
+    ingredient "Salt" 1
+    servings 2
+}
+
+item "Wilted Ride Garlic" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Wilted Ride Garlic" {
+    savour "greens"
+    price 18
+}
+
+fare-rule "Wilted Ride Garlic" {
+    rule "sharpens-notice" amount=200 condition="keen-notice"
+}
+
+recipe "wilted-ride-garlic" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Wilted Ride Garlic" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Ride Garlic" 2
+    ingredient "Pannage Lard" 1
+    servings 2
+}
+
+item "Ride Arum Wilt" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Ride Arum Wilt" {
+    savour "greens"
+    price 18
+}
+
+recipe "ride-arum-wilt" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Ride Arum Wilt" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Ride Arum" 2
+    ingredient "Pannage Lard" 1
+    servings 2
+}
+
+item "Lawn Cap Fry" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Lawn Cap Fry" {
+    savour "greens"
+    price 18
+}
+
+fare-rule "Lawn Cap Fry" {
+    rule "steadies-nerve" condition="steadied"
+}
+
+recipe "lawn-cap-fry" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Lawn Cap Fry" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Lawn Cap" 1
+    ingredient "Pannage Lard" 1
+    servings 2
+}
+
+item "Lawn Veil Fry" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Lawn Veil Fry" {
+    savour "greens"
+    price 18
+}
+
+recipe "lawn-veil-fry" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Lawn Veil Fry" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Lawn Veil" 1
+    ingredient "Pannage Lard" 1
+    servings 2
+}
+
+item "Pollard Tongue Steak" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Pollard Tongue Steak" {
+    savour "greens"
+    price 18
+}
+
+fare-rule "Pollard Tongue Steak" {
+    rule "warms" amount=240 condition="warmed-through"
+}
+
+recipe "pollard-tongue-steak" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Pollard Tongue Steak" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Pollard Tongue" 1
+    ingredient "Pannage Lard" 1
+    servings 2
+}
+
+item "Pollard Shelf Slices" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Pollard Shelf Slices" {
+    savour "greens"
+    price 18
+}
+
+fare-rule "Pollard Shelf Slices" {
+    rule "lifts-table" condition="in-good-spirits"
+}
+
+recipe "pollard-shelf-slices" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Pollard Shelf Slices" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Pollard Shelf" 1
+    ingredient "Pannage Lard" 1
+    servings 2
+}
+
+item "Sloe Steep" {
+    rarity "uncommon"
+    kind "drink"
+    buy-price 18
+    sell-price 3
+}
+
+drink "Sloe Steep" {
+    kind "soft"
+    strength 0
+}
+
+fare-rule "Sloe Steep" {
+    rule "eases-homesick"
+}
+
+recipe "sloe-steep" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Sloe Steep" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Pale Sloe" 2
+    servings 2
+}
+
+creature-taste "Park Stag" {
+    loves "Park Acorn" does="stops-to-eat"
+    hates "Black Pepper" does="driven-off"
+    note "A stag in his stand will stop for the mast held out on the flat of the hand, rut or no rut, and eat it with his head turned from the hand. Pepper on the air makes him swing his rack away and walk off."
+}
+
+creature-taste "Hind" {
+    loves "Ride Hazel" does="stops-to-eat"
+    hates "Vinegar" does="driven-off"
+    note "A hind of the herd comes to a hazel nut held out in the open palm, with the rest of the herd watching her, and the herd waits while she eats. Vinegar on the wind turns the lead hind's white rump to the party and the herd goes with it."
+}
+
+creature-taste "Kennel Hound" {
+    loves "Hind Loin" does="stops-to-eat"
+    hates "Black Pepper" does="driven-off"
+    note "A hound that has been bayed up the ride will stop for a loin thrown behind it and eat where it lies, and the pack waits for its turn. Pepper in the air sends the whole file back toward the kennel yard."
+}
+
+creature-taste "Herd Wolf" {
+    loves "Field Hare" does="leaves-fight"
+    hates "Vinegar" does="driven-off"
+    note "A wolf at the edge of a herd will leave the fight for a hare laid out on the turf, since it has been following the herd for a lame beast and will take any. Vinegar on the cloth turns it back along the edge."
+}
+
+creature-taste "Bracken Boar" {
+    loves "Park Acorn" does="stops-to-eat"
+    hates "Black Pepper" does="enraged"
+    note "A boar fat on the mast stops in the first rush for a drift of acorn thrown across its path, and roots in it with its tusks. Pepper in its snout makes it wild, and it charges at whatever is nearest, which is the one who threw it."
+}
+
+creature-taste "Pannage Pig" {
+    loves "Pollard Borer Bait" does="stops-to-eat"
+    hates "Vinegar" does="driven-off"
+    note "A pig turned out into the walks stops for a grub dug out of a dead stub and held out, and the file bunches behind it to share. Vinegar on a rag sends the line away down the walk."
+}
+
+creature-taste "Park Rook" {
+    loves "Stew Offal Bait" does="leaves-fight"
+    hates "Black Pepper" does="driven-off"
+    note "A rookery mobbing a party goes up and wheels away to the offal heaped on a stone, and does not come back for an hour. Pepper dust on the wind makes the whole wheel climb out of range of the rides."
+}
+
+creature-taste "Tawny Owl" {
+    loves "Game Bird" does="stops-to-eat"
+    hates "Black Pepper" does="driven-off"
+    note "An owl woken by a party comes down to a bird laid on the turf in the dusk, and takes it where it lies with its back to the hollow. Pepper in the draught from the hollow makes it blink and go up into the crown."
+}
+
+gift-rule "Pale Sloe" {
+    welcome "sociability" 0
+}
+
+gift-rule "Lawn Veil" {
+    slight "sociability" 0
+}

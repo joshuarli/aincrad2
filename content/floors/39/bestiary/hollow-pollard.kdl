@@ -1,0 +1,92 @@
+// Imported from content cards.
+// Hollow Pollard. An old pollard of the Ring Walks, cut every winter for longer than anyone has counted, until it went wrong. The hollow in its bole opens at the height of a man's chest with the wood round the lip worn smooth and dark like a doorpost, and something nests in every hollow; this one is a mouth and a door.
+
+world {
+    monster "Hollow Pollard" {
+        level 45
+        col-min 73000
+        col-max 74800
+        drop "Pollard Bark" chance=640 quantity=1
+        drop "Hollow Heartwood" chance=220 quantity=1
+    }
+}
+
+battle {
+    cue "hollow-pollard-no-bird-on-the-bole"
+    cue "hollow-pollard-lip-wood-opening"
+    cue "hollow-pollard-wood-creaking-round-the-lip"
+
+    // The hollow opens at the height of a man's chest over the fighter who stands close, closes on him and holds him in the wood.
+    ability "hollow-pollard-hollow-close" tags="melee heavy blunt natural" {
+        intent "damage" "control" "single"
+        phases startup=28 resolve=3 recovery=42
+        cost stamina=18
+        selector "enemy"
+        effect "damage" scale=2600 channel="blunt" {
+            on-hit {
+                effect "apply-status" "pinned" ticks=100
+            }
+        }
+        telegraph at=0 cue="hollow-pollard-no-bird-on-the-bole" specificity=1
+        telegraph at=16 cue="hollow-pollard-lip-wood-opening" specificity=3
+        interrupt by="stagger"
+        cooldown 320
+    }
+
+    // While it holds a fighter the pollard works its lip on him, grinding whatever armor he has on until it cracks.
+    ability "hollow-pollard-chew" tags="melee skill blunt natural" {
+        intent "damage" "single"
+        phases startup=14 resolve=2 recovery=28
+        cost stamina=8
+        selector "enemy"
+        effect "damage" scale=1500 channel="blunt" {
+            on-hit {
+                effect "apply-status" "armor-cracked" ticks=50
+            }
+        }
+        telegraph at=0 cue="hollow-pollard-wood-creaking-round-the-lip" specificity=2
+        interrupt by="stagger"
+        cooldown 140
+    }
+
+    equipment "hollow-pollard-limbs" slot="jaws" natural=#true {
+        weapon family="treant-limbs" power=6 channel="blunt" penetration=40 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "hollow-pollard-hollow-close"
+        grants "hollow-pollard-chew"
+    }
+
+    equipment "hollow-pollard-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 3
+            protection "pierce" 5
+            protection "blunt" 4
+        }
+    }
+
+    // The tell is the silence: every pollard in a row is drummed by woodpeckers, and this one has no hole on it from root to crown and no pellet, dropping or feather under its hollow. It opens over a fighter who stands close, closes on him and holds him in it while it chews, so do not stand under the lip to shelter from the rain. The lip is the bulb of the tree, and a blow that breaks it also takes away the limbs.
+    species "hollow-pollard" body="plant" doctrine="lurk" bulk=5000 tags="plant ambusher" mirrors-monster="Hollow Pollard" {
+        attribute "might" 17
+        attribute "agility" 3
+        attribute "endurance" 20
+        attribute "perception" 9
+        attribute "experience" 20
+        attribute "will" 12
+        gauges "blood" "stamina" "shock" "poise"
+        natural "hollow-pollard-limbs"
+        natural "hollow-pollard-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "hollow-pollard-no-bird-on-the-bole" "a bole with no hole on it from root to crown"
+    term "cue" "hollow-pollard-lip-wood-opening" "the dark lip of the hollow opening at the height of a chest"
+    term "cue" "hollow-pollard-wood-creaking-round-the-lip" "the wood creaking round the worn lip"
+    term "ability" "hollow-pollard-hollow-close" "hollow close"
+    term "ability" "hollow-pollard-chew" "chew"
+    term "equipment" "hollow-pollard-limbs" "limbs"
+    term "species" "hollow-pollard" "hollow pollard" plural="hollow pollards"
+}

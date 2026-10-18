@@ -1,0 +1,213 @@
+// Imported from content cards.
+// Old Hart, the field boss of floor 39, whose fall opens the way into its labyrinth. The old hart of the park, white about the muzzle and grey in the hide, with the rack of an oak. He stands apart at the foot of the wide steps of the Great Lodge and lets no hind near, and he has run the avenue and the lawn before it every dawn for as long as the foresters can remember.
+
+world {
+    pattern "The Walk" {
+    }
+
+    pattern "The Lawn Sweep" {
+    }
+
+    pattern "The Counted Charge" {
+    }
+
+    boss "Old Hart" {
+        location "The Ring"
+        sentinel "Park Rook"
+        reward "Old Hart's Grey Mantle"
+        recommended-power 7200
+        xp 135500
+        col 189660
+        raid-min-level 44
+        raid-min-size 1
+        phase 1 below-hp=1000 pattern="The Walk" hp=1270
+        phase 2 below-hp=450 pattern="The Lawn Sweep" hp=1039
+    }
+}
+
+battle {
+    cue "old-hart-head-coming-up"
+    cue "old-hart-forefeet-digging-the-walk"
+    cue "old-hart-neck-thrown-forward"
+    cue "old-hart-brow-tine-dropping"
+    cue "old-hart-rack-swinging-low"
+    cue "old-hart-shoulders-turning-on-the-lawn"
+    cue "old-hart-hooves-tearing-the-ring"
+    cue "old-hart-rack-levelling-on-the-lawn"
+    cue "old-hart-rack-lowered-slow"
+
+    // From the raised head he comes along the walk between the two pollards in a straight charge, hooking whoever is caught in the lane of trees.
+    ability "old-hart-raised-head-charge" tags="melee heavy pointed natural the-walk" {
+        intent "damage" "single"
+        phases startup=28 resolve=3 recovery=44
+        cost stamina=18
+        selector "enemy"
+        effect "damage" scale=3000 accuracy=2 channel="pierce" {
+            on-hit {
+                effect "push" bands=1
+                effect "apply-status" "off-balance" ticks=54
+            }
+        }
+        telegraph at=0 cue="old-hart-head-coming-up" specificity=1
+        telegraph at=16 cue="old-hart-forefeet-digging-the-walk" specificity=2
+        telegraph at=24 cue="old-hart-neck-thrown-forward" specificity=3
+        interrupt by="stagger"
+        cooldown 340
+    }
+
+    // A short stab of the brow tine at whoever stands nearest in the lane, with the weight of the neck behind it.
+    ability "old-hart-lane-gore" tags="melee skill pointed natural the-walk" {
+        intent "damage" "single"
+        phases startup=14 resolve=2 recovery=26
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=1600 accuracy=2 channel="pierce" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=60
+            }
+        }
+        telegraph at=0 cue="old-hart-brow-tine-dropping" specificity=1
+        interrupt by="stagger"
+        cooldown 100
+    }
+
+    // Out on the lawn he swings the rack low and wide, and the fighter who stepped aside from the charge is in reach of the tines.
+    ability "old-hart-low-sweep" tags="melee area pointed natural the-lawn-sweep" {
+        intent "damage" "area"
+        phases startup=24 resolve=3 recovery=36
+        cost stamina=12
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=1400 channel="pierce" {
+            on-hit {
+                effect "drain" gauge="poise" amount=160
+                effect "apply-status" "off-balance" ticks=35
+            }
+        }
+        telegraph at=0 cue="old-hart-rack-swinging-low" specificity=1
+        telegraph at=12 cue="old-hart-shoulders-turning-on-the-lawn" specificity=2
+        interrupt by="stagger"
+        cooldown 280
+    }
+
+    // Without the trees to funnel it, the charge goes across the whole open lawn with the rack lowered, and takes whoever it finds along the way.
+    ability "old-hart-lawn-run" tags="melee heavy pointed natural the-lawn-sweep" {
+        intent "damage" "control" "single"
+        phases startup=30 resolve=3 recovery=44
+        cost stamina=18
+        selector "enemy"
+        effect "damage" scale=3300 channel="pierce" {
+            on-hit {
+                effect "push" bands=2
+                effect "apply-status" "stunned" ticks=21
+            }
+        }
+        telegraph at=0 cue="old-hart-hooves-tearing-the-ring" specificity=1
+        telegraph at=18 cue="old-hart-rack-levelling-on-the-lawn" specificity=3
+        interrupt by="stagger"
+        cooldown 320
+    }
+
+    // The charge the raid expects: a lowered rack, a long pause and three counted breaths. He has never made it.
+    ability "old-hart-counted-charge" tags="melee heavy pointed natural the-counted-charge" {
+        intent "damage" "single"
+        phases startup=28 resolve=3 recovery=44
+        cost stamina=18
+        selector "enemy"
+        effect "damage" scale=3000 accuracy=2 channel="pierce" {
+            on-hit {
+                effect "push" bands=1
+            }
+        }
+        telegraph at=0 cue="old-hart-head-coming-up" specificity=1
+        telegraph at=18 cue="old-hart-rack-lowered-slow" specificity=3
+        interrupt by="stagger"
+        cooldown 340
+    }
+
+    equipment "old-hart-rack" slot="horns" natural=#true {
+        weapon family="horn" power=6 channel="pierce" penetration=220 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "old-hart-raised-head-charge"
+        grants "old-hart-lane-gore"
+        grants "old-hart-low-sweep"
+        grants "old-hart-lawn-run"
+        grants "old-hart-counted-charge"
+    }
+
+    equipment "old-hart-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 5
+            protection "pierce" 5
+            protection "blunt" 5
+            protection "fire" 1
+        }
+    }
+
+    // The lawn tells: at the foot of the steps it is a trodden ring, and bare in a line along the walk where he has run it every dawn. He charges first from the raised head, with nothing counted and nothing slow about it; the lowered rack is the sweep that follows, so a fighter who stepped aside from the charge is in reach of it. Break the brow tine and it comes away whole.
+    species "old-hart" body="ox" doctrine="bold" bulk=3600 tags="beast ox boss fieldboss" {
+        attribute "might" 19
+        attribute "agility" 12
+        attribute "endurance" 19
+        attribute "perception" 14
+        attribute "experience" 20
+        attribute "will" 16
+        gauges "blood" "stamina" "shock" "poise"
+        scale "vitality" 1093
+        scale "blood" 819
+        scale "shock" 546
+        scale "poise" 546
+        natural "old-hart-rack"
+        natural "old-hart-hide"
+        ability "advance"
+    }
+
+    // Stands between the two pollards of the lodge's avenue and charges along it from the raised head, which funnels a party into a lane of trees, while the rooks of the pollard heads go up and wheel over the fight.
+    doctrine "old-hart-phase-1" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="old-hart-raised-head-charge" target="highest(threat)"
+        rule do="old-hart-lane-gore" target="highest(threat)"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=400 mobility=300 idle=10
+        boldness 1000
+    }
+
+    // Leaves the avenue for the open turf, where the rack comes round low and wide and a fighter who sidestepped the charge is within the swing; when the party scatters he runs the lawn after them.
+    doctrine "old-hart-phase-2" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="old-hart-lawn-run" target="highest(threat)"
+        rule do="old-hart-low-sweep"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=200 mobility=300 idle=10
+        boldness 1000
+    }
+
+    boss mirrors-boss="Old Hart" species="old-hart" sentinel="park-rook" {
+        phase below=1000 doctrine="old-hart-phase-1" adds=2
+        phase below=450 doctrine="old-hart-phase-2"
+        pattern "The Walk" tag="the-walk"
+        pattern "The Lawn Sweep" tag="the-lawn-sweep"
+        pattern "The Counted Charge" tag="the-counted-charge"
+        drop part="horns" item="Old Hart's Brow Tine"
+    }
+}
+
+text {
+    term "cue" "old-hart-head-coming-up" "the head coming up with the rack laid back along the shoulders"
+    term "cue" "old-hart-forefeet-digging-the-walk" "the forefeet digging into the trodden walk"
+    term "cue" "old-hart-neck-thrown-forward" "the neck thrown forward along the line of the avenue"
+    term "cue" "old-hart-brow-tine-dropping" "the brow tine dropping toward the nearest fighter"
+    term "cue" "old-hart-rack-swinging-low" "the rack swung low and wide to the one side"
+    term "cue" "old-hart-shoulders-turning-on-the-lawn" "the shoulders turning on the trodden ring of the lawn"
+    term "cue" "old-hart-hooves-tearing-the-ring" "the hooves tearing the trodden ring bare"
+    term "cue" "old-hart-rack-levelling-on-the-lawn" "the rack levelled on the open lawn"
+    term "cue" "old-hart-rack-lowered-slow" "the rack lowered slowly, as if to be counted"
+    term "ability" "old-hart-raised-head-charge" "raised-head charge"
+    term "ability" "old-hart-lane-gore" "lane gore"
+    term "ability" "old-hart-low-sweep" "low sweep"
+    term "ability" "old-hart-lawn-run" "lawn run"
+    term "ability" "old-hart-counted-charge" "counted charge"
+    term "equipment" "old-hart-rack" "rack"
+    term "species" "old-hart" "old hart" plural="old harts"
+}

@@ -1,0 +1,712 @@
+{
+  "part": "floor-39-places",
+  "cards": [
+    {
+      "card": "level",
+      "id": "cull-hall",
+      "name": "Cull Hall",
+      "floor": 39,
+      "labyrinth": "cull-hall",
+      "order": 1,
+      "level_min": 44,
+      "level_max": 45,
+      "stair_difficulty": 540,
+      "barred_by": "old-hart",
+      "describe": "The lowest hall of the Great Lodge, a long room of dressed stone hung with a hundred antler tines pegged into oak rails to carry carcasses, with a cold floor of worn flags and three doors in its end wall. Tarred fibre from the landings is snagged on a latch and the dust on the sills is scuffed, and the smell of old blood has soaked into the rails.",
+      "ground": [
+        "narrow",
+        "dark"
+      ],
+      "encounters": [
+        {
+          "monster": "stair-goat",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 50
+        },
+        {
+          "monster": "basket-crow",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 50
+        }
+      ],
+      "encounters_per_hour": 2,
+      "chests": [
+        "cull-hall-hook-rail-box"
+      ],
+      "holds": "The way on is the third door: tarred fibre from the landings is caught on its latch and goat pellets lie across the sill, where the doors of the two larders have only dust, and both larders end in a wall."
+    },
+    {
+      "card": "level",
+      "id": "rack-rooms",
+      "name": "Rack Rooms",
+      "floor": 39,
+      "labyrinth": "cull-hall",
+      "order": 2,
+      "level_min": 44,
+      "level_max": 45,
+      "stair_difficulty": 580,
+      "barred_by": null,
+      "describe": "Seven rooms in a ring in the heart of the slope, every wall hung with the racks cast and taken, one for each winter the park has been cut, grey and brown and white in tiers up to the beams. The tines catch at a sleeve, and the light from the slits falls in bars across the antler.",
+      "ground": [
+        "dark",
+        "overlooked"
+      ],
+      "encounters": [
+        {
+          "monster": "stair-goat",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 40
+        },
+        {
+          "monster": "basket-crow",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 35
+        },
+        {
+          "monster": "tawny-owl",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 25
+        }
+      ],
+      "encounters_per_hour": 2,
+      "chests": [
+        "rack-rooms-tines-down-cache"
+      ],
+      "holds": "The way on is the fifth room: the foresters of Wallless hung one rack tines down at the foot of the stair there, the one mark they have ever left in the lodge for whoever comes next."
+    },
+    {
+      "card": "level",
+      "id": "beam-stair",
+      "name": "Beam Stair",
+      "floor": 39,
+      "labyrinth": "cull-hall",
+      "order": 3,
+      "level_min": 44,
+      "level_max": 45,
+      "stair_difficulty": 620,
+      "barred_by": null,
+      "describe": "Three flights of oak steps going up through the roof timbers to the crown of the knoll, each ending at a slit in the stone, with hanks of black tarred hoist rope hung from hooks on the beams by one end. A goat stands braced on a landing and a black crow works at a rope end.",
+      "ground": [
+        "narrow",
+        "heights"
+      ],
+      "encounters": [
+        {
+          "monster": "stair-goat",
+          "count_min": 2,
+          "count_max": 2,
+          "weight": 30
+        },
+        {
+          "monster": "basket-crow",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 35
+        },
+        {
+          "monster": "tawny-owl",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 35
+        }
+      ],
+      "encounters_per_hour": 2,
+      "chests": [],
+      "holds": "The way on is the flight whose slit shows a pillar of grey rock going up and up in a light that comes from no slit; the other two show only the roof's own stone."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "the-verge",
+      "ground": [
+        "open",
+        "heights"
+      ],
+      "note": "The turf is wind-cut and open, with the thorn leaning inland and nothing to stand behind, and the lip beyond the one gap in the pale is tilted a little outward and worn smooth, so that a fighter driven back along the sill goes over it."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "treeless",
+      "ground": [
+        "open",
+        "loose-footing"
+      ],
+      "note": "A bowshot of cropped turf in every direction gives the herds the whole of the sight and the party none of the cover, and where the river crosses the lawn the ground goes black and sucks at the boot, so that a fighter forced off a ford is held where he stands."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "swine-walks",
+      "ground": [
+        "wooded",
+        "loose-footing"
+      ],
+      "note": "The acorn litter under the oldest oaks is ankle deep and cracks underfoot, so nothing moves quietly, and the bracken between the boles hides a bed until a boot is in it."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "old-kennels",
+      "ground": [
+        "narrow",
+        "overlooked"
+      ],
+      "note": "The yards are walled in dry sandstone with the gate in one corner, so that a party is in a pen the hounds know and has one door to come out by, and the hound on the wall sees the whole of the yard."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "ring-walks",
+      "ground": [
+        "wooded",
+        "dark"
+      ],
+      "note": "The crowns of the two avenues close overhead into a green dusk, with the sun in spots on the grass, and every pollard in the walks is the same tree to a fighter who has turned round."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "the-ring",
+      "ground": [
+        "open",
+        "overlooked"
+      ],
+      "note": "The knoll rises steeply in the middle of five trees, and a fighter on the green ground below is under the whole length of the wide steps of the lodge and the crowns bent in over the top of it."
+    },
+    {
+      "card": "creature-kinds",
+      "floor": 39,
+      "of": [
+        {
+          "creature": "park-stag",
+          "kinds": [
+            "beast"
+          ]
+        },
+        {
+          "creature": "hind",
+          "kinds": [
+            "beast"
+          ]
+        },
+        {
+          "creature": "kennel-hound",
+          "kinds": [
+            "beast"
+          ]
+        },
+        {
+          "creature": "herd-wolf",
+          "kinds": [
+            "beast"
+          ]
+        },
+        {
+          "creature": "bracken-boar",
+          "kinds": [
+            "beast"
+          ]
+        },
+        {
+          "creature": "pannage-pig",
+          "kinds": [
+            "beast"
+          ]
+        },
+        {
+          "creature": "hollow-pollard",
+          "kinds": [
+            "plant"
+          ]
+        },
+        {
+          "creature": "knuckle-oak",
+          "kinds": [
+            "plant"
+          ]
+        },
+        {
+          "creature": "park-rook",
+          "kinds": [
+            "bird"
+          ]
+        },
+        {
+          "creature": "tawny-owl",
+          "kinds": [
+            "bird"
+          ]
+        },
+        {
+          "creature": "stair-goat",
+          "kinds": [
+            "beast"
+          ]
+        },
+        {
+          "creature": "basket-crow",
+          "kinds": [
+            "bird"
+          ]
+        },
+        {
+          "creature": "old-hart",
+          "kinds": [
+            "beast"
+          ]
+        },
+        {
+          "creature": "hollin-the-great-pollard",
+          "kinds": [
+            "plant"
+          ]
+        }
+      ]
+    },
+    {
+      "card": "remedy",
+      "id": "limed-hide-bandage",
+      "name": "Limed Hide Bandage",
+      "floor": 39,
+      "rarity": "common",
+      "kind": "bandage",
+      "describe": "A strip of deerskin limed in the Tan-Yard and rolled with a pinch of oak-bark powder in its fold, bound over a cut with the grain side in the way the foresters bind a gash from a tusk. It stops bleeding, and does nothing for a poison or a break.",
+      "heals": null,
+      "over_ticks": null,
+      "treats": "bleeding",
+      "gives": null,
+      "lasts_ticks": null,
+      "price": 16200,
+      "sold_by": [
+        "nolfret-apothecary"
+      ],
+      "making": {
+        "craft": "tailoring",
+        "station": "loom",
+        "difficulty": 380,
+        "minutes": 50,
+        "makes_qty": 2,
+        "ingredients": [],
+        "fuel": [
+          {
+            "stock": "hide",
+            "amount": 4
+          },
+          {
+            "stock": "fibre",
+            "amount": 3
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "remedy",
+      "id": "bark-pith-poultice",
+      "name": "Bark Pith Poultice",
+      "floor": 39,
+      "rarity": "common",
+      "kind": "slow-draught",
+      "describe": "The white pith from under the bark of a lopped pole, pounded wet and laid on a burn under a leaf and a wrapping of hank yarn, the way the town dresses a scald from the tan-yard pits. It mends a body slowly over the hours after, and leaves a poison or an open cut to other remedies.",
+      "heals": 2910,
+      "over_ticks": 2400,
+      "treats": null,
+      "gives": null,
+      "lasts_ticks": null,
+      "price": 24300,
+      "sold_by": [
+        "nolfret-apothecary"
+      ],
+      "making": {
+        "craft": "mixing",
+        "station": "kitchen",
+        "difficulty": 420,
+        "minutes": 90,
+        "makes_qty": 2,
+        "ingredients": [
+          {
+            "id": null,
+            "group": "greens",
+            "qty": 1
+          }
+        ],
+        "fuel": [
+          {
+            "stock": "wood",
+            "amount": 3
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "remedy",
+      "id": "oak-bark-water",
+      "name": "Oak-Bark Water",
+      "floor": 39,
+      "rarity": "common",
+      "kind": "antidote",
+      "describe": "Oak bark steeped for a night in a crock of the leat's water until it is the colour of strong tea, the dose the Mast Mill gives to a child who has eaten something it should not. It draws a poison out of the gut, and does nothing for a wound.",
+      "heals": null,
+      "over_ticks": null,
+      "treats": "poisoned",
+      "gives": null,
+      "lasts_ticks": 600,
+      "price": 28600,
+      "sold_by": [
+        "nolfret-apothecary"
+      ],
+      "making": {
+        "craft": "mixing",
+        "station": "still",
+        "difficulty": 440,
+        "minutes": 65,
+        "makes_qty": 2,
+        "ingredients": [
+          {
+            "id": null,
+            "group": "fruit",
+            "qty": 1
+          }
+        ],
+        "fuel": [
+          {
+            "stock": "wood",
+            "amount": 3
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "remedy",
+      "id": "ride-tonic",
+      "name": "Ride Tonic",
+      "floor": 39,
+      "rarity": "common",
+      "kind": "tonic",
+      "describe": "A hot cup of ride garlic and sorrel bruised in water, the cup a forester drinks at the gate before a day of the long rides. It clears the breath and sets the feet, and lasts for a long walk on the turf.",
+      "heals": null,
+      "over_ticks": null,
+      "treats": "winded",
+      "gives": "braced",
+      "lasts_ticks": 600,
+      "price": 34100,
+      "sold_by": [
+        "nolfret-apothecary"
+      ],
+      "making": {
+        "craft": "mixing",
+        "station": "kitchen",
+        "difficulty": 480,
+        "minutes": 70,
+        "makes_qty": 2,
+        "ingredients": [
+          {
+            "id": null,
+            "group": "greens",
+            "qty": 2
+          }
+        ],
+        "fuel": [
+          {
+            "stock": "wood",
+            "amount": 1
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "field-tool",
+      "id": "wet-bracken-smudge",
+      "name": "Wet-Bracken Smudge",
+      "floor": 39,
+      "rarity": "common",
+      "kind": "smoke-pot",
+      "describe": "A clay pot packed with wet bracken round a live coal and stoppered with a turf plug, the smudge that foresters set at a boar's bed to smoke it out of the lie. Thrown, it fills a space with a brown smoke that smoulders for an hour and blinds whatever stands in it.",
+      "puts": "smoke-blind",
+      "lasts_ticks": 450,
+      "price": 15200,
+      "sold_by": [
+        "nolfret-apothecary"
+      ],
+      "making": {
+        "craft": "mixing",
+        "station": "kitchen",
+        "difficulty": 380,
+        "minutes": 40,
+        "makes_qty": 2,
+        "ingredients": [],
+        "fuel": [
+          {
+            "stock": "fibre",
+            "amount": 5
+          }
+        ],
+        "parts": [
+          {
+            "id": "pot",
+            "qty": 1
+          }
+        ]
+      }
+    },
+    {
+      "card": "field-tool",
+      "id": "hazel-hurdle-net",
+      "name": "Hazel Hurdle Net",
+      "floor": 39,
+      "rarity": "common",
+      "kind": "net",
+      "describe": "A net of hank yarn knotted over a frame of hazel rods, thrown the way a swineherd throws one at a pig gone wild in the walks. Where it lands it tangles the legs and holds them fast for a good while.",
+      "puts": "netted",
+      "lasts_ticks": 220,
+      "price": 17400,
+      "sold_by": [
+        "nolfret-apothecary"
+      ],
+      "making": {
+        "craft": "tailoring",
+        "station": "loom",
+        "difficulty": 400,
+        "minutes": 60,
+        "makes_qty": 1,
+        "ingredients": [],
+        "fuel": [
+          {
+            "stock": "fibre",
+            "amount": 10
+          },
+          {
+            "stock": "wood",
+            "amount": 2
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "dwelling",
+      "id": "nolfret-pole-loft",
+      "name": "Pole Loft",
+      "floor": 39,
+      "zone": "nolfret",
+      "rung": "let-room",
+      "rent_weekly": 55400,
+      "price": null,
+      "beds": 2,
+      "comfort": 2,
+      "features": [],
+      "furnish_slots": 3,
+      "describe": "A loft under the roof of one of the lane houses, framed in pollard poles with the oak shakes cleft from the same poles laid over them, where the lodger sleeps with the bark still on the rafters over his face.",
+      "drawback": "The shakes are re-laid by the household every spring, and for the week of it the loft has a view of the sky and the rain."
+    },
+    {
+      "card": "dwelling",
+      "id": "nolfret-acorn-store-room",
+      "name": "Acorn Store Room",
+      "floor": 39,
+      "zone": "nolfret",
+      "rung": "let-room",
+      "rent_weekly": 63900,
+      "price": null,
+      "beds": 2,
+      "comfort": 3,
+      "features": [
+        "stable"
+      ],
+      "furnish_slots": 3,
+      "describe": "A room cut off the end of the Mast Barn's acorn store with a plank partition, the floor swept of mast and the beams still dark with the oil of it, and a hatch in the floor that opens onto a stall for a single beast.",
+      "drawback": "The blankets and the walls smell of oak for as long as the lodger stays, and the pigs are driven through the barn at the end of every autumn."
+    },
+    {
+      "card": "dwelling",
+      "id": "nolfret-tower-stair-room",
+      "name": "Tower Stair Room",
+      "floor": 39,
+      "zone": "nolfret",
+      "rung": "let-room",
+      "rent_weekly": 74200,
+      "price": null,
+      "beds": 3,
+      "comfort": 3,
+      "features": [
+        "view"
+      ],
+      "furnish_slots": 4,
+      "describe": "A room at the head of the south gate tower's stair, with a slit toward the arch from which the grid on its black rope can be seen hanging, and the tavern's chimney warm along one wall.",
+      "drawback": "The grid comes down at the dusk bell with a long iron shriek, and the whole room hears it."
+    },
+    {
+      "card": "dwelling",
+      "id": "nolfret-bark-pit-room",
+      "name": "Bark Pit Room",
+      "floor": 39,
+      "zone": "nolfret",
+      "rung": "let-room",
+      "rent_weekly": 86600,
+      "price": null,
+      "beds": 3,
+      "comfort": 4,
+      "features": [
+        "bench"
+      ],
+      "furnish_slots": 4,
+      "describe": "A long room over the bark store of the Tan-Yard, with a bench of cleft oak under the window where the lodger can mend gear by the light off the river, and a floor warm with the damp heat of the bark.",
+      "drawback": "The bark mill below begins before first light, and the whole building shakes with the wheel."
+    },
+    {
+      "card": "dwelling",
+      "id": "nolfret-hide-reeves-house",
+      "name": "Hide Reeve's House",
+      "floor": 39,
+      "zone": "nolfret",
+      "rung": "lease",
+      "rent_weekly": 394800,
+      "price": null,
+      "beds": 6,
+      "comfort": 4,
+      "features": [
+        "kitchen",
+        "cellar",
+        "bench"
+      ],
+      "furnish_slots": 7,
+      "describe": "The house of the man who weighs the town's hides at the Tan-Yard, a frame of pollard pole with a daubed and limed wall and a floor of cleft oak, a kitchen with a hearth of river stone, a cellar for the cured hams cut into the gravel and a bench under the window where the hides are inspected.",
+      "drawback": "The hides are brought to the door at dawn on the day of the weighing, and the whole lane smells of lime until noon."
+    },
+    {
+      "card": "dwelling",
+      "id": "nolfret-bell-rope-house",
+      "name": "Bell Rope House",
+      "floor": 39,
+      "zone": "nolfret",
+      "rung": "lease",
+      "rent_weekly": 331100,
+      "price": null,
+      "beds": 5,
+      "comfort": 3,
+      "features": [
+        "kitchen",
+        "larder",
+        "curing-rack",
+        "shopfront"
+      ],
+      "furnish_slots": 7,
+      "describe": "The rope-splicer's house in the lane under the north tower, with a shutter on the street that lets down into a counter for the sale of spliced hank and yarn, a rack across the beams where the splices are hung to take their set, and a larder dug into the north wall.",
+      "drawback": "The splicing begins before the dawn bell, and a hank is walked the length of the lane to be laid out straight."
+    },
+    {
+      "card": "dwelling",
+      "id": "wallless-stump-store-room",
+      "name": "Stump Store Room",
+      "floor": 39,
+      "zone": "wallless",
+      "rung": "let-room",
+      "rent_weekly": 53200,
+      "price": null,
+      "beds": 2,
+      "comfort": 2,
+      "features": [],
+      "furnish_slots": 3,
+      "describe": "A room in a house of pole and clay with a hollow stump let into the yard wall for a store, thatched in bracken cut after the first frost, where the lodger sleeps on a pallet of dried fern with the sound of the woodpeckers coming down the wall.",
+      "drawback": "The stump is the household's larder, and the shutter is open to it from first light."
+    },
+    {
+      "card": "dwelling",
+      "id": "wallless-horn-peg-room",
+      "name": "Horn Peg Room",
+      "floor": 39,
+      "zone": "wallless",
+      "rung": "let-room",
+      "rent_weekly": 60800,
+      "price": null,
+      "beds": 2,
+      "comfort": 3,
+      "features": [
+        "view"
+      ],
+      "furnish_slots": 3,
+      "describe": "The loft of the house beside the Horn, with a window cut toward the lodge steps and a row of pegs on the inside wall where the antler horns that the eldest forester does not blow hang by length.",
+      "drawback": "The first horn of the relay is blown from the step below, and the pegs hum with it."
+    },
+    {
+      "card": "dwelling",
+      "id": "wallless-ring-steps-room",
+      "name": "Ring Steps Room",
+      "floor": 39,
+      "zone": "wallless",
+      "rung": "let-room",
+      "rent_weekly": 71700,
+      "price": null,
+      "beds": 3,
+      "comfort": 3,
+      "features": [
+        "bench"
+      ],
+      "furnish_slots": 4,
+      "describe": "A low room at the end of the hamlet nearest the Ring, with its door toward the steps and a bench along the wall where the foresters' billhooks are ground, and the oldest tree of the Ring seen through the doorway.",
+      "drawback": "The foresters pass the door at first grey with a hand on the cord, and the knock of the last tree comes in with them."
+    },
+    {
+      "card": "dwelling",
+      "id": "wallless-bracken-thatch-loft",
+      "name": "Bracken Thatch Loft",
+      "floor": 39,
+      "zone": "wallless",
+      "rung": "let-room",
+      "rent_weekly": 93500,
+      "price": null,
+      "beds": 3,
+      "comfort": 4,
+      "features": [
+        "stable"
+      ],
+      "furnish_slots": 4,
+      "describe": "A deep loft under a roof of bracken thatch, warm as a nest, over a stall where the forester's dun pony stands in the evening, with a ladder up the end wall and a heap of fern for a bed.",
+      "drawback": "The thatch is cut after the first frost and is renewed in a single day by every household in the hamlet, with the loft open to the sky."
+    },
+    {
+      "card": "dwelling",
+      "id": "wallless-ham-house",
+      "name": "Ham House",
+      "floor": 39,
+      "zone": "wallless",
+      "rung": "lease",
+      "rent_weekly": 421600,
+      "price": null,
+      "beds": 6,
+      "comfort": 4,
+      "features": [
+        "kitchen",
+        "cellar",
+        "bench"
+      ],
+      "furnish_slots": 8,
+      "describe": "The house where Wallless's hams are cured, a long frame of pole and clay with a kitchen hearth under a smoke hood, a cellar dug into the dry red earth below the yard for the hams and a bench worn pale by the salting.",
+      "drawback": "The salt comes up the stair in the sack of whoever brings it, and the house is never without a guest to be fed from it."
+    },
+    {
+      "card": "dwelling",
+      "id": "wallless-antler-racker-house",
+      "name": "Antler Racker's House",
+      "floor": 39,
+      "zone": "wallless",
+      "rung": "lease",
+      "rent_weekly": 357900,
+      "price": null,
+      "beds": 5,
+      "comfort": 3,
+      "features": [
+        "kitchen",
+        "larder",
+        "curing-rack",
+        "shopfront"
+      ],
+      "furnish_slots": 7,
+      "describe": "The racker's house at the edge of the hamlet, where the cast antlers of the winter are sorted by length into racks for the lodge ridge, with a counter let down from the front wall for the sale of pegs and toggles, a drying rack across the beams and a larder in the north wall.",
+      "drawback": "The antler arrives by the sled-load after the rut, and the yard is stacked with tines to the eaves until they are sorted."
+    }
+  ]
+}

@@ -1,0 +1,89 @@
+// Imported from content cards.
+// Basket Crow. A rope crow of the floor above, black as tar, that picks at the ends of hoist rope on the landings for the grubs in the beams. It takes a thing a fighter has laid down and carries it down the stair, and does not do well on a floor of rope that holds nothing.
+
+world {
+    monster "Basket Crow" {
+        level 44
+        col-min 71800
+        col-max 73200
+        drop "Crow Pinion" chance=640 quantity=1
+    }
+}
+
+battle {
+    cue "basket-crow-eye-on-the-dropped-weapon"
+    cue "basket-crow-hank-end-unpicked-to-hair"
+    cue "basket-crow-wings-folding"
+
+    // The crow drops on whatever a fighter has laid down or loosened his hold of, and tears at the hands that were holding it, so that the grip goes slack.
+    ability "basket-crow-laid-down-snatch" tags="melee skill pointed natural" {
+        intent "damage" "single"
+        phases startup=10 resolve=1 recovery=20
+        cost stamina=6
+        selector "enemy"
+        effect "damage" scale=1400 accuracy=6 channel="pierce" {
+            on-hit {
+                effect "drain" gauge="stamina" amount=150
+            }
+        }
+        telegraph at=0 cue="basket-crow-eye-on-the-dropped-weapon" specificity=2
+        interrupt by="stagger"
+        cooldown 200
+    }
+
+    // A crow leaves its rope end and drops on the nearest face with its bill, then goes up again at once.
+    ability "basket-crow-rope-end-dive" tags="melee heavy pointed natural" {
+        intent "damage" "single"
+        phases startup=20 resolve=2 recovery=32
+        cost stamina=12
+        selector "enemy"
+        effect "damage" scale=2400 accuracy=3 channel="pierce" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=24
+            }
+        }
+        telegraph at=0 cue="basket-crow-hank-end-unpicked-to-hair" specificity=1
+        telegraph at=10 cue="basket-crow-wings-folding" specificity=3
+        interrupt by="stagger"
+        cooldown 260
+    }
+
+    equipment "basket-crow-bill" slot="jaws" natural=#true {
+        weapon family="crow-bill" power=3 channel="pierce" penetration=100 hands=0
+        modifier stat="accuracy" kind="flat" amount=-46
+        grants "basket-crow-laid-down-snatch"
+        grants "basket-crow-rope-end-dive"
+    }
+
+    equipment "basket-crow-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 1
+        }
+    }
+
+    // A hank of rope with its end unpicked to hair is a hank a crow has worked. It drops on what a fighter has laid down or loosened his grip on, so keep a hand on the weapon, and it dives at the face from the rope end and goes up again at once. Do not chase it up the stair; wait for the dive.
+    species "basket-crow" body="bird" doctrine="harry" bulk=80 tags="bird skirmisher" mirrors-monster="Basket Crow" {
+        attribute "might" 7
+        attribute "agility" 18
+        attribute "endurance" 7
+        attribute "perception" 17
+        attribute "experience" 20
+        attribute "will" 10
+        gauges "blood" "stamina" "shock" "poise"
+        natural "basket-crow-bill"
+        natural "basket-crow-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "basket-crow-eye-on-the-dropped-weapon" "the black eye on a weapon that has been laid down"
+    term "cue" "basket-crow-hank-end-unpicked-to-hair" "a hank of rope with its end unpicked to hair"
+    term "cue" "basket-crow-wings-folding" "the wings folding for the drop"
+    term "ability" "basket-crow-laid-down-snatch" "laid-down snatch"
+    term "ability" "basket-crow-rope-end-dive" "rope-end dive"
+    term "equipment" "basket-crow-bill" "bill"
+    term "species" "basket-crow" "basket crow" plural="basket crows"
+}

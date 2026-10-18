@@ -4,7 +4,7 @@ A park of old pollards grazed to a lawn by deer, one wall round it and one gate 
 aloud each dawn what the park gave up. The rich floor of the Deep Woods: the only ground in the stratum that feeds the
 people standing on it.
 
-Written ahead of its content: the floor has no directory in the tree yet and is not listed in
+Built in `content/floors/39/` and `content/cards/pack-39/`, and not yet listed in
 `content/pack.kdl`. Its interfaces are in [SPINE.md](SPINE.md) and its roster in
 [31-40-stratum.md](31-40-stratum.md). Words, cards and KDL follow this book, which keeps the design they will not
 state.
@@ -443,3 +443,32 @@ Nobody in Nolfret tells of a sixth.
   sketch's trade table is agreed, and the book names where the iron, salt and cloth come from.
 - **Against the spine.** None. The water, the rope that falls, the antlers that go over the rim, the woodpeckers, the
   Deer Leap at dusk, the lopping, the ring of five and the tower's rope and pillars are the spine's.
+- **In the content, where the cards and the compiler cannot say what the book says.** The six open zones are the
+  Verge, Treeless, the Swine Walks, the Old Kennels, the Ring Walks and the Ring, and the Crown Hall is the boss room.
+  Birdless is a hidden room of the Ring Walks and Deerless of Treeless; the Roof Fall is the head of the Fall Pool in the
+  words of Wallless, and the Tan-Yard, the Mast Mill and the Mast Barn are in the words of Nolfret, not places of their
+  own. A water has one place, so the Fall Pool is fished from Wallless, the Lawn Reach from Treeless and the Stew Ponds
+  from Nolfret, and the Gate Pike is a fish of the Lawn Reach, which runs on to the arch. The tower is Cull Hall, Rack
+  Rooms and Beam Stair, the first level taking the labyrinth's name; the Great Lodge is the building and not a place.
+  The stair into the floor starts from the Low Hall, the boss room of floor 38, and lands in Nolfret twelve minutes from
+  the Verge; Wallless is 250 minutes from Nolfret by the hand road and has no inn, but is given the same bed price as
+  Nolfret so that its long house can be rested in.
+- **Game.** A game has one range of hours, so the Park Fallow is a deer of the first hours (4 to 9) and not of dawn and
+  dusk, and the Lawn Hare and the Ride Woodcock are stalked on the Verge, the woodcock from 17 to 21 in autumn and
+  winter.
+- **The doctrines.** The Kennel Hound and the Herd Wolf fight under `wolf-pack`, which fires only the plain bite
+  of the family, so their bay, their stepped-over bite, their hurt-one cut and their edge-run snap are written as
+  skills and are never thrown; what a party meets is a file of three or four going for the lowest fighter. The Park Rook
+  fights under `mob`, which turns on the fighter who has done the crowd the most harm, not on the first to strike. The
+  Basket Crow's snatch wears the stamina out of a fighter's grip and carries nothing off, since a status can only move
+  stats. The Park Stag and the Hind fight under `herd`, so the bellow and the charge, the run-through and the kick are
+  skills, and the heavy blow a herd throws only alone or cornered is not in their cards. The Knuckle Oak's regrowing
+  is a heal of 80 per mille on its fist drive, not an arm that grows back, and breaking an arm's knuckle takes nothing
+  from its other arms. The hollow of the Hollow Pollard is its bulb, and the weapon rides there, so a blow that breaks
+  the lip takes the limbs with it.
+- **Trade.** Wool, bark cloth, felt, truffles, carved cedar, burl and cypress board are not goods of the content:
+  the cypress is only the doors of the town, in words. The grocer's salt is priced like every other floor's, not
+  dearer. The roast of Skyless is not made, since floor 32 is not in this tree; the Horn pours a sloe cordial
+  instead, and the seventh plain weapon, beyond the book's six, is the hurdle maul of the Leap.
+- **Names.** A phase pattern is named once in the whole tree, and floor 31 has The Sweep, so Old Hart's second phase is
+  The Lawn Sweep.
