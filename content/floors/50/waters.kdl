@@ -1,0 +1,278 @@
+pack "world"
+
+item "Red Carp" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 4170
+    sell-price 4170
+}
+
+fish "Red Carp" {
+}
+
+item "Basin Barb" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 4290
+    sell-price 4290
+}
+
+fish "Basin Barb" {
+}
+
+item "Lane Loach" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 3640
+    sell-price 3640
+}
+
+fish "Lane Loach" {
+}
+
+item "Dye Catfish" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 3830
+    sell-price 3830
+}
+
+fish "Dye Catfish" {
+}
+
+item "Grate Mullet" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 4410
+    sell-price 4410
+}
+
+fish "Grate Mullet" {
+}
+
+item "Sluice Murrel" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 4530
+    sell-price 4530
+}
+
+fish "Sluice Murrel" {
+}
+
+item "The Basin Mother" {
+    rarity "epic"
+    kind "ingredient"
+    buy-price 442500
+    sell-price 442500
+}
+
+fish "The Basin Mother" {
+    named #true
+    strength 950
+    lore "Said at the Basin to be a carp as long as a door and red as the cascades, come over the rim with the first overflow, so that the stone was cut round her. The keepers say they have not seen her; they say only that the weed lies down in a line, and that the line is as long as a door."
+}
+
+item "Longdrain" {
+    rarity "epic"
+    kind "ingredient"
+    buy-price 442500
+    sell-price 442500
+}
+
+fish "Longdrain" {
+    named #true
+    strength 950
+    lore "Said in the Sluice Yard to be an eel as black as a drain and as long as a lane, lying in the Underbrick and coming to the grates in the dry, and to have eaten a dog. Nobody has seen more of him than a black back turning under a grate."
+}
+
+water "The Head Basin" {
+    location "Algade"
+    describe "The stone pool at the foot of the Red Steps, as wide as a market square, warm and red with the ironstone of the cascades, fished from its stone edge by the keepers and any child they will let. The weed stands thick along the walls, and the fish feed in it and on what the last tank sends down."
+    stock-per-day 110
+    named-fish "The Basin Mother"
+    catch "Red Carp" weight=559 min-proficiency=0
+    catch "Basin Barb" weight=440 min-proficiency=450
+    catch "The Basin Mother" weight=1 min-proficiency=950 from-hour=5 to-hour=9 weather="overcast" bait="Lotus Paste Bait"
+}
+
+water "The Reaches" {
+    location "Greenwall"
+    describe "The canals between the Rows and Greenwall, broad and slow and the colour of weak tea, fished from any bridge by anyone with a hook. The water is warm in every month, and the fish lie in the slack under the piers and below the outfalls of the vats."
+    stock-per-day 90
+    catch "Lane Loach" weight=520 min-proficiency=0
+    catch "Dye Catfish" weight=480 min-proficiency=350
+}
+
+water "The Sluice Pool" {
+    location "The Bund"
+    describe "The deep water under the five gates of the Sluice Yard, where the fish crowd to the grates in the cool of the evening and the keepers net them. It is grey and warm, and the sheet that leaves it over the rim makes a long steady sound from the lip."
+    stock-per-day 70
+    named-fish "Longdrain"
+    catch "Grate Mullet" weight=559 min-proficiency=0
+    catch "Sluice Murrel" weight=440 min-proficiency=450
+    catch "Longdrain" weight=1 min-proficiency=950 from-hour=18 to-hour=22 weather="rain" bait="Rat Offal Bait"
+}
+
+battle {
+    cue "basin-mother-lays-the-weed-flat-along-the-wall"
+    status "work-basin-mother-line-fouled" tags="work-mishap" { duration 180; lasting }
+    ability "work-basin-mother-phase-1" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="basin-mother-lays-the-weed-flat-along-the-wall" specificity=1
+        telegraph at=12 cue="basin-mother-lays-the-weed-flat-along-the-wall" specificity=2
+        telegraph at=24 cue="basin-mother-lays-the-weed-flat-along-the-wall" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-give-line-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-basin-mother-line-fouled"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+    cue "basin-mother-turns-red-under-the-cascade-foam"
+    status "work-basin-mother-line-snagged" tags="work-mishap" { duration 180; lasting }
+    ability "work-basin-mother-phase-2" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="basin-mother-turns-red-under-the-cascade-foam" specificity=1
+        telegraph at=12 cue="basin-mother-turns-red-under-the-cascade-foam" specificity=2
+        telegraph at=24 cue="basin-mother-turns-red-under-the-cascade-foam" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-turn-the-fish-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-basin-mother-line-snagged"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+    cue "basin-mother-rolls-a-door-wide-flank-and-sounds"
+    status "work-basin-mother-hook-slipped" tags="work-mishap" { duration 180; lasting }
+    ability "work-basin-mother-phase-3" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="basin-mother-rolls-a-door-wide-flank-and-sounds" specificity=1
+        telegraph at=12 cue="basin-mother-rolls-a-door-wide-flank-and-sounds" specificity=2
+        telegraph at=24 cue="basin-mother-rolls-a-door-wide-flank-and-sounds" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-strike-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-basin-mother-hook-slipped"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+    species "work-basin-mother" body="humanoid" doctrine="idle" tags="work-challenge" {
+        attribute "agility" 10
+        attribute "endurance" 10
+        attribute "will" 10
+        attribute "perception" 10
+        gauges "work-quality" "heat" "moisture" "patience" "morale"
+        ability "work-basin-mother-phase-1"
+        ability "work-basin-mother-phase-2"
+        ability "work-basin-mother-phase-3"
+    }
+    work-bout "work-basin-mother" kind="line" title="The Basin Mother" worker="work-worker" challenge="work-basin-mother" quality="work-quality" finish-ticks=150 read-attribute="perception" read-base=8 read-skill=20 trained-at=500 fish="The Basin Mother" {
+        grades 30 50 70 90
+        phase "the weed lying down along the wall" ability="work-basin-mother-phase-1" response="work-give-line" cue="basin-mother-lays-the-weed-flat-along-the-wall" mishap="work-basin-mother-line-fouled"
+        phase "the red flank turning under the foam of the last tank" ability="work-basin-mother-phase-2" response="work-turn-the-fish" cue="basin-mother-turns-red-under-the-cascade-foam" mishap="work-basin-mother-line-snagged"
+        phase "the door-wide back rolling and going down" ability="work-basin-mother-phase-3" response="work-strike" cue="basin-mother-rolls-a-door-wide-flank-and-sounds" mishap="work-basin-mother-hook-slipped"
+    }
+
+    cue "longdrain-darkens-the-water-under-the-grate"
+    status "work-longdrain-line-fouled" tags="work-mishap" { duration 180; lasting }
+    ability "work-longdrain-phase-1" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="longdrain-darkens-the-water-under-the-grate" specificity=1
+        telegraph at=12 cue="longdrain-darkens-the-water-under-the-grate" specificity=2
+        telegraph at=24 cue="longdrain-darkens-the-water-under-the-grate" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-give-line-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-longdrain-line-fouled"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+    cue "longdrain-hauls-for-the-drain-mouth"
+    status "work-longdrain-line-snagged" tags="work-mishap" { duration 180; lasting }
+    ability "work-longdrain-phase-2" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="longdrain-hauls-for-the-drain-mouth" specificity=1
+        telegraph at=12 cue="longdrain-hauls-for-the-drain-mouth" specificity=2
+        telegraph at=24 cue="longdrain-hauls-for-the-drain-mouth" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-turn-the-fish-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-longdrain-line-snagged"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+    cue "longdrain-lies-black-along-the-gate-sill-and-turns"
+    status "work-longdrain-hook-slipped" tags="work-mishap" { duration 180; lasting }
+    ability "work-longdrain-phase-3" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="longdrain-lies-black-along-the-gate-sill-and-turns" specificity=1
+        telegraph at=12 cue="longdrain-lies-black-along-the-gate-sill-and-turns" specificity=2
+        telegraph at=24 cue="longdrain-lies-black-along-the-gate-sill-and-turns" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-strike-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-longdrain-hook-slipped"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+    species "work-longdrain" body="humanoid" doctrine="idle" tags="work-challenge" {
+        attribute "agility" 10
+        attribute "endurance" 10
+        attribute "will" 10
+        attribute "perception" 10
+        gauges "work-quality" "heat" "moisture" "patience" "morale"
+        ability "work-longdrain-phase-1"
+        ability "work-longdrain-phase-2"
+        ability "work-longdrain-phase-3"
+    }
+    work-bout "work-longdrain" kind="line" title="Longdrain" worker="work-worker" challenge="work-longdrain" quality="work-quality" finish-ticks=150 read-attribute="perception" read-base=8 read-skill=20 trained-at=500 fish="Longdrain" {
+        grades 30 50 70 90
+        phase "the water going dark under the grate" ability="work-longdrain-phase-1" response="work-give-line" cue="longdrain-darkens-the-water-under-the-grate" mishap="work-longdrain-line-fouled"
+        phase "the black back hauling for the drain mouth" ability="work-longdrain-phase-2" response="work-turn-the-fish" cue="longdrain-hauls-for-the-drain-mouth" mishap="work-longdrain-line-snagged"
+        phase "the long black length turning along the sill" ability="work-longdrain-phase-3" response="work-strike" cue="longdrain-lies-black-along-the-gate-sill-and-turns" mishap="work-longdrain-hook-slipped"
+    }
+
+}

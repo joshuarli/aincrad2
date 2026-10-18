@@ -1,0 +1,187 @@
+pack "world"
+
+item "Pole and Peg" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 26540
+    sell-price 6635
+}
+
+book "Pole and Peg" {
+    craft "carpentry"
+    teaches "shape-mulberry-haft"
+    teaches "make-mulberry-pole"
+    teaches "make-cocoon-cutting-spike"
+    teaches "make-slatted-tray-table"
+    teaches "make-lattice-lamp"
+    teaches "make-mulberry-pole-rod"
+    min-proficiency 0
+    from how="shop" id="palebank-general"
+    price 26540
+}
+
+item "Iron from Below" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 37900
+    sell-price 9475
+}
+
+book "Iron from Below" {
+    craft "smithing"
+    teaches "fit-sluice-fittings"
+    teaches "make-sluice-peg-mallet"
+    teaches "make-leaf-hook-bill"
+    min-proficiency 0
+    from how="shop" id="palebank-general"
+    price 37900
+}
+
+item "Silk and Gauze" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 26540
+    sell-price 6635
+}
+
+book "Silk and Gauze" {
+    craft "tailoring"
+    teaches "make-reed-cord-sling"
+    teaches "make-waste-silk-quilted-coat"
+    teaches "make-reelers-gauze-veil"
+    teaches "make-gauze-cuffed-mitts"
+    teaches "make-pickers-dust-veil"
+    min-proficiency 0
+    from how="shop" id="palebank-general"
+    price 26540
+}
+
+item "The Fourth Sleep Board" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 22710
+    sell-price 5677
+}
+
+book "The Fourth Sleep Board" {
+    craft "cooking"
+    teaches "carp-in-pupa-oil"
+    teaches "soybeans-in-mustard"
+    teaches "crucian-and-loach-fry"
+    teaches "bream-in-leaf"
+    teaches "leaf-carp-with-spinach"
+    teaches "mud-eel-pot"
+    teaches "hare-in-mustard"
+    teaches "teal-with-mulberry"
+    teaches "reed-deer-with-beans"
+    teaches "mulberry-fruit-cake"
+    teaches "hare-strips"
+    teaches "duck-egg-loaf"
+    teaches "milk-pond-pot"
+    teaches "the-pale-table"
+    min-proficiency 0
+    from how="shop" id="palebank-general"
+    price 22710
+}
+
+item "Leaf and Lees" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 26540
+    sell-price 6635
+}
+
+book "Leaf and Lees" {
+    craft "mixing"
+    teaches "mulberry-leaf-tea"
+    teaches "mulberry-wine"
+    teaches "make-ear-stone-salve"
+    min-proficiency 0
+    from how="shop" id="palebank-general"
+    price 26540
+}
+
+item "Rust, Milk and Pit" {
+    rarity "common"
+    kind "book"
+    buy-price 15190
+    sell-price 3797
+}
+
+book "Rust, Milk and Pit" {
+    fact "The Rustwater is at The Rustwater and begins a fresh day with one hundred catches."
+    fact "Rust crucian work the clay under the head ponds, and ditch loach is taken only by an angler who knows the water."
+    fact "The Milk Ponds are at The Milk Ponds and begin a fresh day with ninety catches."
+    fact "Milk carp and pupa bream lie under the outfalls, and leaf carp is taken only by an angler who knows the water."
+    fact "The Pale Rope takes silk pupae bait in clear weather between hours 20 and 23."
+    fact "The Pit Pond is at Sweetmud and begins a fresh day with seventy catches."
+    fact "Mud eel lies in the black water of the Pit Pond, and Old Gold takes pit snail bait in a fog between hours 5 and 9."
+    fact "Neither Old Gold nor The Pale Rope can be held on any rod but the Bell-Float Rod."
+    fact "Dyke hare lies out on The Milk Ponds all year, and pond teal keeps to the water there in autumn and winter."
+    fact "Reed deer lies up in the reed on The South Rows and is taken only between hours 4 and 8."
+    min-proficiency 0
+    from how="shop" id="palebank-general"
+    price 15190
+}
+
+item "The Quilted Gland" {
+    rarity "rare"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+
+book "The Quilted Gland" {
+    craft "tailoring"
+    teaches "make-gland-silk-quilted-coat"
+    teaches "make-orb-web-gauze-veil"
+    min-proficiency 760
+    from how="chest" id="the-milk-ponds-gum-box"
+    copies 1
+}
+
+item "The Brass Scale" {
+    rarity "rare"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+
+book "The Brass Scale" {
+    craft "smithing"
+    teaches "make-brass-scale-sluice-mallet"
+    min-proficiency 760
+    from how="chest" id="the-dyke-end-lip-box"
+    copies 2
+}
+
+item "The Bell Rod" {
+    rarity "rare"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+
+book "The Bell Rod" {
+    craft "carpentry"
+    teaches "make-bell-float-rod"
+    teaches "make-straw-mount-rack"
+    teaches "make-reel-basin-mantel"
+    min-proficiency 760
+    from how="quest" id="web-thread-for-the-veil-mender"
+}
+
+item "The Seventh Cocoon" {
+    rarity "epic"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+
+book "The Seventh Cocoon" {
+    craft "carpentry"
+    teaches "make-moth-beam-pole"
+    min-proficiency 890
+    from how="find" id="Beam Hall"
+    copies 1
+}

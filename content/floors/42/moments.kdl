@@ -1,0 +1,223 @@
+pack "world"
+
+moment "A spire laid on the cloud" {
+    title "A spire laid on the cloud"
+    describe "From the flat crown at the head of the clay stair, with the sun down behind the whole width of the floor, the shadow of the mound runs out over the lip and lies on the cloud below, a spire a mile long with a bent tip. The other towers of the rim lie beside it in a row, each with its own small shadow, and there is no wall and no rail between the crown and the cloud."
+    location "The Tallest Mound"
+    occasion "vista"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 17 20
+    days 0 65535
+    notice 350
+    weather "clear"
+}
+
+moment "Thorns with their points up" {
+    title "Thorns with their points up"
+    describe "Along the foot of the rim lie long white thorns, three inches and straight as needles, a few at the edge of the grass and drifts of them where the wind has swept the lip, every one lying with its point to the sky. No tree on the floor bears them, and the clay on which they lie has not a termite track across it."
+    location "The Tallest Mound"
+    occasion "walk"
+    flavour "craft"
+    condition "inspired-craft"
+    hours 6 19
+    days 0 65535
+    notice 400
+    keepsake "White thorn"
+}
+
+item "White thorn" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+moment "Five in a niche" {
+    title "Five in a niche"
+    describe "On the landward face of the mound, at the height of a man, a niche as wide as a baking oven holds five clay figures, none higher than a hand, standing in a row. Each has a thumb pressed for a face and a pinched nose and arms drawn out of the body with the fingers; one carries a pack, one a staff, one wears a broad hat, one is bent in the back and one has a cloak thrown over a shoulder. The plaster comes up to within a finger of the niche on every side and stops."
+    location "The Tallest Mound"
+    occasion "walk"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 6 19
+    days 0 65535
+    notice 500
+}
+
+moment "The ledger in the next room" {
+    title "The ledger in the next room"
+    describe "Between the wedges every mound gives off a dry, even whisper, like a man turning the pages of a ledger in the next room, and with a hundred in earshot it is the only sound there is. A palm laid on a wall feels it as a tremor in the clay, and the lane seems to be the corridor of a house in which somebody is working late."
+    location "Wedge Rows"
+    occasion "evening"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 18 22
+    days 0 65535
+    notice 350
+}
+
+moment "Faces orange, lanes black" {
+    title "Faces orange, lanes black"
+    describe "The low sun comes in over the rim and lays the shadow of every wedge across the grass to the west, long and sharp at the edge. The faces turned to it glow orange to the top, the lanes between them are black, and the rows go away towards the core like the ribs of a hull."
+    location "Wedge Rows"
+    occasion "walk"
+    flavour "resolve"
+    condition "inspired-resolve"
+    hours 6 9
+    days 0 65535
+    notice 400
+    weather "clear"
+    keepsake "Orange clay flake"
+}
+
+item "Orange clay flake" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+moment "Brown water at a walking pace" {
+    title "Brown water at a walking pace"
+    describe "Under the low white cloud the swales have filled together, and a skin of brown water as wide as the eye can see creeps south across the floor at about the pace of a man walking, taking the cracks first and then the plates between them. The mounds stand in it as islands the colour of liver, and a boot comes out of it red to the calf."
+    location "Long Pools"
+    occasion "walk"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 0 23
+    days 0 65535
+    notice 400
+    weather "rain"
+}
+
+moment "Nine pools, green to brown" {
+    title "Nine pools, green to brown"
+    describe "The waterholes lie along the swale like beads on a cord, green at the head and brown at the foot, each ringed with reeds. A wallaby stands in the shallows of one to the hocks, drinking with its ears turned to the mounds, and the reeds tick as the archers knock insects off them with jets of water."
+    location "Long Pools"
+    occasion "vista"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 6 9
+    days 0 65535
+    notice 400
+    weather "clear"
+}
+
+moment "A frill spread to the wind" {
+    title "A frill spread to the wind"
+    describe "On a baked patch of the rings a lizard has reared on its hind legs with its frill spread to the full, rust-coloured and rimmed with pale scales, and the wind lifts the fine clay off the mounds into a red haze round it. It holds the pose against nothing at all, and then drops to all fours and walks off as though it had won."
+    location "Combed Rings"
+    occasion "walk"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 9 16
+    days 0 65535
+    notice 350
+    weather "wind"
+}
+
+moment "A low lamp on the Ridge" {
+    title "A low lamp on the Ridge"
+    describe "A lamp hung at the height of a knee over a step of the Ridge throws a ring of light on the crust no wider than a table. The crust has given up its heat, the bitterbark at the edge of the ring is black, and the litter under it lies deep and still and gives nothing away."
+    location "The Ridge"
+    occasion "evening"
+    flavour "resolve"
+    condition "inspired-resolve"
+    hours 19 23
+    days 0 65535
+    notice 450
+}
+
+moment "The door that never dries" {
+    title "The door that never dries"
+    describe "In the foot of the Cathedral's wall is the one gap in the clay that is plastered thick and wet, over layers of cracked plaster older still. A palm laid on it comes away red, while the wall a step to either side is warm and dry."
+    location "The Court"
+    occasion "walk"
+    flavour "craft"
+    condition "inspired-craft"
+    hours 6 19
+    days 0 65535
+    notice 450
+}
+
+moment "The organ nobody plays" {
+    title "The organ nobody plays"
+    describe "The wind finds the fluted ridges of the Cathedral, buttresses as tall as walls, and sets each one humming on its own note, so that the whole mound sounds like the case of an organ with no one at the keys. The notes slide a little with every gust and the gravel under the boot buzzes with them."
+    location "The Court"
+    occasion "walk"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 0 23
+    days 14 65535
+    notice 400
+    weather "wind"
+}
+
+moment "The one warm wall" {
+    title "The one warm wall"
+    describe "The low galleries are cool as a cellar except for one length of wall, which is warm to the palm at any hour and ticks faintly under it. The pellets of the floor run down in front of it in a little fan, as though they had been pushed."
+    location "Skirt Galleries"
+    occasion "walk"
+    flavour "craft"
+    condition "inspired-craft"
+    hours 0 23
+    days 0 65535
+    notice 450
+}
+
+moment "The flute that hums low" {
+    title "The flute that hums low"
+    describe "The clay pipes of the hall stand as tall as trees and hum on the draught from the vent, each on its own note, and one of them hums lower than the rest. At its foot a plug of fresh clay stops the mouth, still dark with the damp of the hand that pressed it in."
+    location "Flute Hall"
+    occasion "walk"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 0 23
+    days 0 65535
+    notice 450
+    keepsake "Pipe plug"
+}
+
+item "Pipe plug" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+moment "Thorns against the door" {
+    title "Thorns against the door"
+    describe "On the upper landings the brick of the walls is bare and dry where everything below is plaster, and the floor is littered with white thorns that the draught from above has drifted against the foot of the door at the top. A small pale-trunked tree grows out of a split in the brick in the light that comes down the chimney."
+    location "Brood Floors"
+    occasion "walk"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 0 23
+    days 0 65535
+    notice 500
+}
+
+moment "Plums on the slope" {
+    title "Plums on the slope"
+    describe "On the slopes of the Ridge the plums hang yellow with a red cheek on the sun side, and the ground under the bushes is sticky with the fallen. The fruit is tart enough to close the throat, and a second one is wanted before the first is swallowed."
+    location "The Ridge"
+    occasion "forage"
+    flavour "appetite"
+    condition "inspired-appetite"
+    hours 6 19
+    days 0 65535
+    notice 450
+}
+
+moment "Blossom and mistletoe in one crown" {
+    title "Blossom and mistletoe in one crown"
+    describe "In the crown of an ashbark the cream catkins of the tree and the green-white clusters of the mistletoe in its fork are in flower on the same bough, so alike at arm's length that the hand has to choose."
+    location "Combed Rings"
+    occasion "forage"
+    flavour "craft"
+    condition "inspired-craft"
+    hours 6 18
+    days 0 65535
+    notice 500
+}

@@ -53,3 +53,78 @@ plot "Sweetmud allotment 3" {
     area 3
     soil "clay"
 }
+
+item "Dyke Soybean Seed" {
+    rarity "common"
+    kind "seed"
+    buy-price 4
+    sell-price 1
+}
+
+item "Mustard Green Seed" {
+    rarity "common"
+    kind "seed"
+    buy-price 4
+    sell-price 1
+}
+
+item "Pond Spinach Cutting" {
+    rarity "common"
+    kind "seed"
+    buy-price 4
+    sell-price 1
+}
+
+item "Mulberry Cutting" {
+    rarity "common"
+    kind "seed"
+    buy-price 5
+    sell-price 1
+}
+
+crop "Dyke Soybean" {
+    seed "Dyke Soybean Seed"
+    days 80
+    yield 3
+    season "spring" yield=600
+    season "summer" yield=1000
+    season "autumn" yield=800
+    thirst 2
+    blight 4
+    stray "Goldenrain Pod" chance=120
+}
+
+crop "Mustard Greens" {
+    seed "Mustard Green Seed"
+    days 45
+    yield 3
+    season "spring" yield=1000
+    season "summer" yield=700
+    season "autumn" yield=1000
+    season "winter" yield=500
+    hardy #true
+    thirst 2
+    blight 3
+}
+
+crop "Pond Spinach" {
+    seed "Pond Spinach Cutting"
+    days 50
+    yield 3
+    season "spring" yield=900
+    season "summer" yield=1000
+    season "autumn" yield=700
+    thirst 3
+    blight 4
+}
+
+crop "Dyke Mulberry" {
+    seed "Mulberry Cutting"
+    days 90
+    yield 3
+    season "spring" yield=1000
+    season "summer" yield=800
+    thirst 2
+    blight 5
+    stray "Pigeonberry" chance=120
+}

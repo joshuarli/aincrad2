@@ -1,0 +1,188 @@
+pack "world"
+
+item "Cane and Copper" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 29270
+    sell-price 7317
+}
+
+book "Cane and Copper" {
+    craft "carpentry"
+    teaches "shape-pool-cane-haft"
+    teaches "make-pool-cane-pole"
+    teaches "make-cane-corpse-hook"
+    teaches "make-cane-rack-table"
+    min-proficiency 0
+    from how="shop" id="floria-general"
+    price 29270
+}
+
+item "Copper and Steel" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 41790
+    sell-price 10447
+}
+
+book "Copper and Steel" {
+    craft "smithing"
+    teaches "fit-hill-copper-fittings"
+    teaches "make-chitin-pruning-knife"
+    teaches "make-copper-bar-maul"
+    teaches "make-copper-still-lamp"
+    min-proficiency 0
+    from how="shop" id="floria-general"
+    price 41790
+}
+
+item "Vat and Cord" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 29270
+    sell-price 7317
+}
+
+book "Vat and Cord" {
+    craft "tailoring"
+    teaches "make-petal-cord-sling"
+    teaches "make-vat-dyed-hide-jerkin"
+    teaches "make-buck-hide-hood"
+    teaches "make-dyed-cord-mitts"
+    teaches "make-chitin-plated-hood"
+    min-proficiency 0
+    from how="shop" id="floria-general"
+    price 29270
+}
+
+item "The Vat House Board" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 25040
+    sell-price 6260
+}
+
+book "The Vat House Board" {
+    craft "cooking"
+    teaches "sandbulb-and-thistle"
+    teaches "sun-daisy-fritters"
+    teaches "trout-and-minnow-fry"
+    teaches "chub-and-loach-pan"
+    teaches "barbel-and-cane-shoots"
+    teaches "tench-and-ground-fig"
+    teaches "eel-in-thistle"
+    teaches "hare-in-cup-syrup"
+    teaches "grouse-with-ground-fig"
+    teaches "thistle-rubbed-buck"
+    teaches "boiled-cress-in-tallow"
+    teaches "stock-seed-cake"
+    teaches "bower-pool-pot"
+    teaches "the-petal-table"
+    min-proficiency 0
+    from how="shop" id="floria-general"
+    price 25040
+}
+
+item "Still and Cellar" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 29270
+    sell-price 7317
+}
+
+book "Still and Cellar" {
+    craft "mixing"
+    teaches "night-cordial"
+    teaches "petal-wine"
+    min-proficiency 0
+    from how="shop" id="floria-general"
+    price 29270
+}
+
+item "Landing, Gutter and Bower" {
+    rarity "common"
+    kind "book"
+    buy-price 16750
+    sell-price 4187
+}
+
+book "Landing, Gutter and Bower" {
+    fact "The Landing Pond is in Bluefall and begins a fresh day with one hundred catches."
+    fact "Landing trout rise to the drowned mayflies, and fall minnow is taken only by an angler who knows the water."
+    fact "Bluescale takes drowned mayfly bait in a clear sky between hours 18 and 22."
+    fact "The Gutter is in Daisy Meadows and begins a fresh day with one hundred and ten catches."
+    fact "Gutter chub take what the water drifts, and gutter loach is taken only by an angler who knows the water."
+    fact "The Bower Pool is in The Bowers and begins a fresh day with eighty catches."
+    fact "Bower barbel take midge larvae, bower tench is taken only by an angler who knows the water, and bower eel is taken between hours 22 and 4."
+    fact "The Bower Cat takes grub bait under an overcast sky between hours 0 and 4."
+    fact "Neither Bluescale nor The Bower Cat can be held on any rod but the Pool Cane Rod."
+    fact "Scrub hare lies out on Daisy Meadows all year, and dawn grouse keeps to Bluefall and is taken only between hours 5 and 8."
+    fact "Bloom buck comes down to Copper Hill in winter."
+    min-proficiency 0
+    from how="shop" id="floria-general"
+    price 16750
+}
+
+item "The Guard and the Edge" {
+    rarity "rare"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+
+book "The Guard and the Edge" {
+    craft "smithing"
+    teaches "make-guard-limb-sword"
+    teaches "make-rotyard-seal-lamp"
+    min-proficiency 760
+    from how="chest" id="the-meadow-lip-slag-cache"
+    copies 1
+}
+
+item "Veil, Plate and Scale" {
+    rarity "rare"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+
+book "Veil, Plate and Scale" {
+    craft "tailoring"
+    teaches "make-hinge-latch-mitts"
+    teaches "make-struck-wing-veil"
+    teaches "make-ring-plate-greaves"
+    teaches "make-black-scale-jerkin"
+    min-proficiency 760
+    from how="chest" id="the-pith-scale-tread-box"
+    copies 1
+}
+
+item "The Cutters' Rod" {
+    rarity "rare"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+
+book "The Cutters' Rod" {
+    craft "carpentry"
+    teaches "make-pool-cane-rod"
+    teaches "make-green-petal-frame"
+    min-proficiency 760
+    from how="quest" id="spurs-for-the-cane-cutters"
+}
+
+item "Vine and Rod-Tip" {
+    rarity "epic"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+
+book "Vine and Rod-Tip" {
+    craft "smithing"
+    teaches "make-surveyors-vine-lance"
+    min-proficiency 890
+    from how="find" id="The Petal Bowl"
+    copies 1
+}
