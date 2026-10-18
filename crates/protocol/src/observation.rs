@@ -935,8 +935,8 @@ contract! {
         pub target_group:u32,
     }
 
-    /// A fight waiting on this player. The view is theirs alone: what they perceive,
-    /// what they know, and what they may do. The answer is `Action::BattleMove`.
+    /// The player's current subjective fight state and choices for an upcoming decision.
+    /// A queued `Action::BattleMove` is revalidated at its bound readiness.
     pub struct BattleRequest {
         /// Which encounter of the episode this is.
         pub encounter: u16,

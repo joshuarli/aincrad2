@@ -2,7 +2,7 @@ use std::io::{self, Read, Write};
 use std::path::Path;
 use std::time::Duration;
 use serde::{Deserialize, Serialize};
-use a2_base::ids::PlayerId;
+use a2_base::{ids::PlayerId,SimInstant};
 use a2_protocol::{Observation, PROTOCOL_VERSION};
 use a2_release::Digest;
 use a2_runtime::{AuthorityGeneration, NormalizedInput, Opportunity, SessionInput};
@@ -53,7 +53,7 @@ pub struct BridgeResponse {
 #[serde(rename_all = "kebab-case")]
 pub enum BridgePayload {
     Profile { identity: BridgeIdentity, active: bool },
-    Observation { identity: BridgeIdentity, observation: Observation, opportunities: Vec<Opportunity> },
+    Observation { identity: BridgeIdentity, now: SimInstant, observation: Observation, opportunities: Vec<Opportunity> },
     Opportunities { identity: BridgeIdentity, opportunities: Vec<Opportunity> },
     Receipt { identity: BridgeIdentity, receipt: Receipt },
     Events { identity: BridgeIdentity, events: Vec<Event>, cursor: Option<EventCursor> },
@@ -238,9 +238,10 @@ impl RealmWriter {
                 crate::fence(&mut tx,&self.realm,self.epoch,self.position).map_err(|error|BridgeError::new(BridgeErrorCategory::UnavailableWriter,error))?;
                 crate::require_grant(&mut tx,&self.realm,profile,record.actor,generation).map_err(|error|BridgeError::new(BridgeErrorCategory::UnavailableWriter,error))?;
                 let observation=self.projections.get(&record.actor).ok_or_else(||BridgeError::new(BridgeErrorCategory::UnavailableWriter,"no committed observation for actor"))?.observation.clone();
-                let opportunities=self.session.as_ref().ok_or_else(||BridgeError::new(BridgeErrorCategory::UnavailableWriter,"writer requires recovery"))?.opportunities().into_iter().filter(|opportunity|opportunity.actor==record.actor).collect();
+                let session=self.session.as_ref().ok_or_else(||BridgeError::new(BridgeErrorCategory::UnavailableWriter,"writer requires recovery"))?;
+                let now=session.now();let opportunities=session.opportunities().into_iter().filter(|opportunity|opportunity.actor==record.actor).collect();
                 tx.commit().map_err(|error|BridgeError::new(BridgeErrorCategory::UnavailableWriter,error.to_string()))?;
-                Ok(BridgePayload::Observation {identity,observation,opportunities})
+                Ok(BridgePayload::Observation {identity,now,observation,opportunities})
             }
             BridgeOperation::Opportunities {profile} => {
                 let record=self.bridge_active_profile(profile)?;

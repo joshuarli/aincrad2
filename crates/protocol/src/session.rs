@@ -33,7 +33,7 @@ pub struct StandingPlan {
     pub commitments:Vec<CommitmentId>, pub combat:Policy, pub fallback:Action,
 }
 #[derive(Clone,Debug,PartialEq,Eq,Serialize,Deserialize)]
-pub struct EncounterContext {pub episode:EpisodeId,pub index:u16,pub generation:u32}
+pub struct EncounterContext {pub episode:EpisodeId,pub index:u16,pub generation:u32,pub clock:u8,pub clock_generation:u32,pub ready_tick:u32}
 #[derive(Clone,Debug,PartialEq,Eq,Serialize,Deserialize)]
 pub struct SessionOpportunity {
     pub id:u32, pub actor:PlayerId, pub generation:AuthorityGeneration,

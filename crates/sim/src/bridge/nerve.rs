@@ -197,7 +197,7 @@ mod tests {
         ];
         let engine=a2_battle::Battle::try_new(&world.battle,&prepared.setup,Recorder::Log).unwrap();
         let encounter=crate::encounters::EncounterId {episode,index:0};world.encounter_owners[0]=Some(crate::encounters::EncounterBinding {id:encounter,actor:ActorId(0),instant:a2_base::SimInstant::ZERO,terminal:false});
-        world.active_encounters.push(crate::encounters::ActiveEncounter {nerve:Default::default(),id:encounter,generation:1,battle_fingerprint:world.battle_fp,anchor:a2_base::SimInstant::ZERO,frontier:a2_base::SimInstant::ZERO,participants:vec![id],engine_snapshot:engine.snapshot(),settled:false,event_watermark:0,choices:Vec::new(),queued:Vec::new(),boundaries:Vec::new(),boss:None,owner:crate::encounters::EncounterOwner::World(prepared)});
+        world.active_encounters.push(crate::encounters::ActiveEncounter {nerve:Default::default(),id:encounter,generation:1,battle_fingerprint:world.battle_fp,anchor:a2_base::SimInstant::ZERO,frontier:a2_base::SimInstant::ZERO,participants:vec![id],engine_snapshot:engine.snapshot(),settled:false,event_watermark:0,choices:Vec::new(),boundaries:Vec::new(),boss:None,owner:crate::encounters::EncounterOwner::World(prepared)});
         while !world.active_encounters[0].settled {let next=world.next_encounter_instant().unwrap();world.advance_encounters_through(next,1).unwrap();}
         let engine=a2_battle::Battle::try_restore(&world.battle,&world.active_encounters[0].engine_snapshot).unwrap();
         assert_eq!(engine.now(),ending);assert_eq!(engine.state().nerve_tests[0].tick,crossing);assert_eq!(engine.carryover()[0].nerve_reprieve_ticks,remaining);
@@ -295,7 +295,7 @@ mod tests {
         prepared.setup.script=vec![ScriptStep {when:ScriptWhen::At(1),action:ScriptAction::Effect(ActorId(1),a2_battle::pack::Effect::Gauge {gauge:world.battle.core.blood.unwrap(),amount:a2_battle::expr::Quantity::Const(-10000),share:false,who:a2_battle::pack::Who::Actor})}];
         let engine=a2_battle::Battle::try_new(&world.battle,&prepared.setup,Recorder::Log).unwrap();
         for (slot,player) in pair.iter().enumerate() {world.encounter_owners[player.index()]=Some(crate::encounters::EncounterBinding {id:crate::encounters::EncounterId {episode,index:0},actor:ActorId(u16::try_from(slot).unwrap()),instant:world.time.into(),terminal:false});}
-        world.active_encounters.push(crate::encounters::ActiveEncounter {nerve:Default::default(),id:crate::encounters::EncounterId {episode,index:0},generation:1,battle_fingerprint:world.battle_fp,anchor:world.time.into(),frontier:world.time.into(),participants:pair.to_vec(),engine_snapshot:engine.snapshot(),settled:false,event_watermark:0,choices:Vec::new(),queued:Vec::new(),boundaries:Vec::new(),boss:None,owner:crate::encounters::EncounterOwner::World(prepared)});
+        world.active_encounters.push(crate::encounters::ActiveEncounter {nerve:Default::default(),id:crate::encounters::EncounterId {episode,index:0},generation:1,battle_fingerprint:world.battle_fp,anchor:world.time.into(),frontier:world.time.into(),participants:pair.to_vec(),engine_snapshot:engine.snapshot(),settled:false,event_watermark:0,choices:Vec::new(),boundaries:Vec::new(),boss:None,owner:crate::encounters::EncounterOwner::World(prepared)});
         let content=world.content.clone();let battle=world.battle.clone();let mut saw_death=false;
         while world.active_encounters.iter().any(|encounter|!encounter.settled) {
             let next=world.next_encounter_instant().unwrap();world.advance_encounters_through(next,1).unwrap();

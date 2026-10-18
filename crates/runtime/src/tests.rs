@@ -228,7 +228,7 @@ fn seek_safety_uses_the_first_step_of_a_known_two_hop_route() {
 #[test]
 fn restore_rejects_previous_session_format_before_decoding_world_state() {
     let game=session();let mut checkpoint=game.checkpoint();checkpoint[4..8].copy_from_slice(&1u32.to_le_bytes());
-    assert_eq!(GameSession::restore(&game.world.content,&game.world.battle,&checkpoint).unwrap_err(),"session format 1, expected 3");
+    assert_eq!(GameSession::restore(&game.world.content,&game.world.battle,&checkpoint).unwrap_err(),"session format 1, expected 4");
 }
 
 #[test]
@@ -353,4 +353,100 @@ fn read_hooks_are_parity_neutral_on_a_populated_session() {
     finish(&mut touched,SimTime(5).into(),10000);finish(&mut reference,SimTime(5).into(),10000);
     let _=(touched.controls(),touched.turns(),touched.decisions());
     assert_eq!(touched.digest(),reference.digest());assert_eq!(touched.world.hash(),reference.world.hash());
+}
+
+fn combat_session()->GameSession {
+    let root=std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content");
+    let mut content=a2_cardinal::compile(&root).unwrap();content.population.count=2;
+    let battle=a2_cardinal::battle::compile_battle(&root).unwrap();
+    let mut game=GameSession::new(World::new(&content,&battle,51));let actor=PlayerId(0);let victim=PlayerId(1);
+    let field=game.world.content.locations.iter().find(|location|!location.safe).unwrap().id;
+    for player in [actor,victim] {game.world.players[player.index()].body.location=field;}
+    let evil=game.world.content.runtime.trait_kind(a2_content::runtime::TraitName::Evil).unwrap();game.world.players[0].sheet.hold(evil,1);
+    take_control(&mut game,actor,1);
+    let report=game.world.apply(actor,Turn {acts:vec![a2_protocol::Act::AttackPlayer {target:victim,situation:a2_protocol::AttackSituation::Evil}],action:Action::Wait {minutes:1}});
+    assert!(report.act_failures.is_empty());assert!(report.action_failure.is_none());game.refresh_slots();
+    for _ in 0..10000 {
+        if game.opportunities().iter().any(|slot|slot.actor==actor&&slot.encounter.is_some()&&slot.cutoff>game.now()) {return game;}
+        game.advance_through(SimTime(5).into(),1).unwrap();
+    }
+    panic!("combat did not offer an advance intention");
+}
+
+fn offered_combat_turn(game:&GameSession)->(Opportunity,Turn) {
+    let actor=PlayerId(0);let slot=game.opportunities().into_iter().find(|slot|slot.actor==actor&&slot.encounter.is_some()).unwrap();
+    let request=game.observe(actor).unwrap().battle.unwrap();
+    let (option,offered)=request.options.iter().enumerate().find(|(_,option)|!option.sources.is_empty()&&!request.target_groups[option.target_group as usize].is_empty()).unwrap();
+    let target=request.target_groups[offered.target_group as usize][0].actor;
+    (slot,Turn {acts:Vec::new(),action:Action::BattleMove {option:u32::try_from(option).unwrap(),instance:offered.sources[0].instance,target,aim:None}})
+}
+
+#[test]
+fn advance_combat_intention_survives_checkpoint_and_applies_only_at_readiness() {
+    let mut game=combat_session();let (slot,turn)=offered_combat_turn(&game);let actor=PlayerId(0);
+    assert!(slot.opened<slot.cutoff);let before=game.now();
+    game.submit_normalized(NormalizedInput {at:before,after:game.position(),order:2,input:SessionInput::Act {actor,generation:AuthorityGeneration(1),opportunity:slot.id,turn}}).unwrap();
+    let admitted=game.advance_through(before,1).unwrap();assert!(admitted.outcomes.iter().any(|outcome|outcome.order==2&&outcome.stage==InputStage::Scheduled));
+    assert!(!admitted.outcomes.iter().any(|outcome|outcome.order==2&&outcome.stage==InputStage::Applied));
+    assert!(matches!(game.turns.get(&slot.id).unwrap().decision,QueuedDecision::Combat {..}));
+    let mut restored=GameSession::restore(&game.world.content,&game.world.battle,&game.checkpoint()).unwrap();assert_eq!(restored.digest(),game.digest());
+    let mut observed=Vec::new();
+    for current in [&mut game,&mut restored] {
+        let mut outcomes=Vec::new();let mut events=Vec::new();
+        loop {let progress=current.advance_through(slot.cutoff,1).unwrap();outcomes.extend(progress.outcomes);events.extend(progress.lifecycle_events);if !progress.more_due {break;}}
+        assert!(outcomes.iter().any(|outcome|outcome.order==2&&outcome.stage==InputStage::Applied&&outcome.at==slot.cutoff));
+        assert!(events.iter().any(|event|event.normalized_order==2&&matches!(event.outcome,LifecycleOutcome::Immediate {..})));
+        observed.push(current.digest());
+    }
+    assert_eq!(observed[0],observed[1]);assert!(game.world.encounter_for(actor).unwrap().choices.len()>0);
+}
+
+#[test]
+fn invalidated_combat_context_refuses_the_queued_intention() {
+    let mut game=combat_session();let (slot,turn)=offered_combat_turn(&game);let actor=PlayerId(0);
+    for field in 0..3 {
+        let mut stale=slot.encounter.clone().unwrap();match field {0=>stale.clock=stale.clock.checked_add(1).unwrap(),1=>stale.clock_generation+=1,_=>stale.ready_tick+=1};
+        assert_eq!(game.world.live_battle_intent(actor,&stale,&turn).unwrap_err(),"stale encounter clock context");
+        let mut corrupt=game.clone();corrupt.slots.iter_mut().find(|held|held.opportunity.id==slot.id).unwrap().opportunity.encounter=Some(stale);
+        assert_eq!(GameSession::restore(&corrupt.world.content,&corrupt.world.battle,&corrupt.checkpoint()).unwrap_err(),"combat opportunity clock context violated");
+    }
+    game.submit_normalized(NormalizedInput {at:game.now(),after:game.position(),order:2,input:SessionInput::Act {actor,generation:AuthorityGeneration(1),opportunity:slot.id,turn}}).unwrap();game.advance_through(game.now(),1).unwrap();
+    let encounter=game.world.encounter_for(actor).unwrap();let id=encounter.id;
+    game.world.active_encounters.iter_mut().find(|encounter|encounter.id==id).unwrap().generation+=1;
+    game.refresh_slots();let mut outcomes=Vec::new();let mut events=Vec::new();game.discard_orphaned_turns(&mut outcomes,&mut events).unwrap();
+    assert!(outcomes.iter().any(|outcome|outcome.order==2&&outcome.stage==InputStage::Rejected));
+    assert!(events.iter().any(|event|event.normalized_order==2&&matches!(event.outcome,LifecycleOutcome::Refused {reason:LifecycleRefusal::Input {..}})));
+    assert!(game.turns.is_empty());
+}
+
+#[test]
+fn combat_legality_change_reports_typed_doctrine_fallback_after_restore() {
+    let mut game=combat_session();let (slot,turn)=offered_combat_turn(&game);let actor=PlayerId(0);
+    game.submit_normalized(NormalizedInput {at:game.now(),after:game.position(),order:2,input:SessionInput::Act {actor,generation:AuthorityGeneration(1),opportunity:slot.id,turn}}).unwrap();game.advance_through(game.now(),1).unwrap();
+    let QueuedDecision::Combat {intent,..}=&game.turns[&slot.id].decision else {panic!("queued native combat intention");};
+    let context=slot.encounter.as_ref().unwrap();let encounter=game.world.encounter_for(actor).unwrap();let id=encounter.id;
+    let engine=a2_battle::Battle::try_restore(&game.world.battle,&encounter.engine_snapshot).unwrap();let mut changed=engine.state().clone();
+    changed.actors[0].abilities[intent.instance.index()].ready_at=context.ready_tick+1;
+    let frame=postcard::to_extend(&changed,encounter.engine_snapshot[..40].to_vec()).unwrap();a2_battle::Battle::try_restore(&game.world.battle,&frame).unwrap();
+    game.world.active_encounters.iter_mut().find(|encounter|encounter.id==id).unwrap().engine_snapshot=frame;game.refresh_slots();
+    assert!(game.slots.iter().any(|held|held.opportunity.id==slot.id));
+    let mut game=GameSession::restore(&game.world.content,&game.world.battle,&game.checkpoint()).unwrap();
+    let mut outcomes=Vec::new();let mut events=Vec::new();
+    loop {let progress=game.advance_through(slot.cutoff,1).unwrap();outcomes.extend(progress.outcomes);events.extend(progress.lifecycle_events);if !progress.more_due {break;}}
+    assert!(outcomes.iter().any(|outcome|outcome.order==2&&outcome.stage==InputStage::Rejected));
+    assert!(!outcomes.iter().any(|outcome|outcome.order==2&&outcome.stage==InputStage::Applied));
+    assert!(events.iter().any(|event|event.normalized_order==2&&matches!(event.outcome,LifecycleOutcome::Refused {reason:LifecycleRefusal::CombatFallback {..}})));
+    assert!(game.world.active_encounters.iter().any(|encounter|encounter.id==id&&!encounter.choices.is_empty()));
+}
+
+#[test]
+fn combat_intention_admitted_at_cutoff_precedes_ordinary_readiness_settlement() {
+    let mut game=combat_session();let (slot,turn)=offered_combat_turn(&game);let actor=PlayerId(0);
+    game.submit_normalized(NormalizedInput {at:slot.cutoff,after:game.position(),order:2,input:SessionInput::Act {actor,generation:AuthorityGeneration(1),opportunity:slot.id,turn:turn.clone()}}).unwrap();
+    let mut outcomes=Vec::new();
+    loop {let progress=game.advance_through(slot.cutoff,1).unwrap();outcomes.extend(progress.outcomes);if !progress.more_due {break;}}
+    assert!(outcomes.iter().any(|outcome|outcome.order==2&&outcome.stage==InputStage::Scheduled));
+    assert!(outcomes.iter().any(|outcome|outcome.order==2&&outcome.stage==InputStage::Applied&&outcome.at==slot.cutoff));
+    game.submit_normalized(NormalizedInput {at:slot.cutoff,after:game.position(),order:3,input:SessionInput::Act {actor,generation:AuthorityGeneration(1),opportunity:slot.id,turn}}).unwrap();
+    let late=game.advance_through(slot.cutoff,1).unwrap();assert!(late.outcomes.iter().any(|outcome|outcome.order==3&&outcome.stage==InputStage::Rejected));
 }

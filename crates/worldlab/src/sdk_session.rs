@@ -533,9 +533,9 @@ mod tests {
     #[test]
     fn ndjson_frames_accept_split_utf8_and_multiple_requests() {
         let bytes = concat!(
-            "{\"protocol\":45,\"operation\":{\"restore\":{\"checkpoint\":\"",
+            "{\"protocol\":46,\"operation\":{\"restore\":{\"checkpoint\":\"",
             "界",
-            "\"}}}\n{\"protocol\":45,\"operation\":{\"close\":{}}}\n"
+            "\"}}}\n{\"protocol\":46,\"operation\":{\"close\":{}}}\n"
         ).as_bytes().to_vec();
         let mut reader = BufReader::with_capacity(3, Chunked { bytes: Cursor::new(bytes), chunk: 2 });
         let first = read_frame(&mut reader, MAX_FRAME_BYTES).unwrap().unwrap();
@@ -549,7 +549,7 @@ mod tests {
 
     #[test]
     fn ndjson_frames_reject_truncated_and_oversized_input() {
-        let mut truncated = Cursor::new(b"{\"protocol\":45}".to_vec());
+        let mut truncated = Cursor::new(b"{\"protocol\":46}".to_vec());
         assert_eq!(read_frame(&mut truncated, 32).unwrap_err().kind(), io::ErrorKind::UnexpectedEof);
         let mut oversized = Cursor::new(b"12345\n".to_vec());
         assert_eq!(read_frame(&mut oversized, 4).unwrap_err().kind(), io::ErrorKind::InvalidData);

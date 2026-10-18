@@ -31,7 +31,7 @@ pub enum LifecycleInterruption {ActivityInterrupted,Death}
 
 #[derive(Clone,Debug,PartialEq,Eq,Serialize,Deserialize)]
 #[serde(rename_all="kebab-case")]
-pub enum LifecycleRefusal {Input {reason:String},Turn {report:TurnReport},Superseded}
+pub enum LifecycleRefusal {Input {reason:String},Turn {report:TurnReport},Superseded,CombatFallback {reason:String}}
 
 #[derive(Clone,Debug,PartialEq,Eq,Serialize,Deserialize)]
 #[serde(deny_unknown_fields)]

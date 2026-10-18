@@ -146,11 +146,12 @@ fn committed_reads_survive_takeover() {
     let digest=first.digest().unwrap();
     assert!(first.claim_profile("bob",PlayerId(0)).is_err());
     assert_eq!(first.digest().unwrap(),digest,"a rejected claim leaves the writer usable");
+    let now=SimInstant::new(SimTime::ZERO,2048).unwrap();first.advance(now).unwrap();
     let request=|operation|BridgeRequest {protocol:BRIDGE_PROTOCOL,realm:realm.clone(),operation};
     let observed=first.execute_bridge(request(BridgeOperation::Observe {profile:"alice".into()})).result.unwrap();
     let opportunities=first.execute_bridge(request(BridgeOperation::Opportunities {profile:"alice".into()})).result.unwrap();
     match (&observed,&opportunities) {
-        (BridgePayload::Observation {identity:observed_identity,opportunities:observed_opportunities,..},BridgePayload::Opportunities {identity,opportunities})=>{assert_eq!(observed_identity,identity);assert_eq!(observed_opportunities,opportunities);},
+        (BridgePayload::Observation {identity:observed_identity,now:observed_now,opportunities:observed_opportunities,..},BridgePayload::Opportunities {identity,opportunities})=>{assert_eq!(observed_identity,identity);assert_eq!(*observed_now,now);assert_eq!(observed_opportunities,opportunities);},
         _=>panic!("coherent observation did not include its opportunities"),
     }
     let position=first.position().to_string();

@@ -145,7 +145,6 @@ fn encounter_backing(encounter: &crate::encounters::ActiveEncounter) -> u64 {
     };
     vec_backing(&encounter.participants) + vec_backing(&encounter.engine_snapshot)
         + table(&encounter.choices, |(_,intent)| intent_backing(intent))
-        + table(&encounter.queued, |(_,intent)| intent_backing(intent))
         + vec_backing(&encounter.boundaries) + owned
         + vec_backing(&encounter.nerve.last) + vec_backing(&encounter.nerve.causes) + vec_backing(&encounter.nerve.sources)
         + encounter.boss.as_ref().map_or(0, |boss| vec_backing(&boss.prepared))

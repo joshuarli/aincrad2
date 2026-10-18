@@ -20,6 +20,9 @@ pub const TRIGGER_DEPTH: u8 = 4;
 /// Reactions one combatant may make on a single tick.
 pub const REACTIONS_PER_TICK: u8 = 2;
 
+#[derive(Clone,Debug,PartialEq,Eq)]
+pub struct UpcomingChoice {pub clock:u8,pub generation:u32,pub ready_tick:u32,pub view:CombatView}
+
 struct Admission {observations:bool,error:Option<String>}
 
 /// A scheduler may stop between occurrences without changing combat phase order.
@@ -590,6 +593,24 @@ impl<'p> Battle<'p> {
         let request = ChoiceRequest { actor: self.st.actors[usize::from(actor)].id, view: view.clone(), deadline_tick: self.st.now };
         self.scratch = view;
         Step::Need(request)
+    }
+
+    pub fn upcoming_choice(&self,actor:ActorId)->Option<UpcomingChoice> {
+        if self.st.over {return None;}
+        let index=self.index_of(actor)?;let fighter=&self.st.actors[index];
+        if fighter.life!=LifeState::Active {return None;}
+        let (ready_tick,clock)=if let Some((_,clock))=self.st.pending.filter(|(pending,_)|usize::from(*pending)==index) {
+            (self.st.now,clock)
+        } else {
+            self.st.queue.iter().filter_map(|Reverse(occurrence)|match occurrence.what {
+                What::Ready {actor,clock,generation} if usize::from(actor)==index&&fighter.clocks[usize::from(clock)].generation==generation=>Some((occurrence.tick,clock)),
+                _=>None,
+            }).min()?
+        };
+        let state=&fighter.clocks[usize::from(clock)];
+        if state.part.is_some_and(|part|crate::stats::effective(self.pack,&self.pack.bodies[fighter.body.index()],&fighter.parts,part.index())>=Condition::Crippled) {return None;}
+        let mut view=CombatView::default();self.build_view(index,clock,&mut view,&mut Vec::new());
+        Some(UpcomingChoice {clock,generation:state.generation,ready_tick,view})
     }
 
     pub fn submit(&mut self, actor: ActorId, intent: ActionIntent) -> Result<(), Reject> {
@@ -1404,5 +1425,31 @@ mod snapshot_identity_tests {
         frame.extend_from_slice(&pack.fingerprint());
         assert_eq!(snapshots.try_restore(&frame).err().unwrap(),"battle snapshot content mismatch");
         assert_eq!(snapshots.try_restore(b"bad").err().unwrap(),"invalid or incompatible battle snapshot header");
+    }
+}
+
+#[cfg(test)]
+mod upcoming_choice_tests {
+    use super::*;
+
+    #[test]
+    fn upcoming_choice_uses_only_current_knowledge_without_executing_occurrences() {
+        let (pack,setup)=super::privacy_tests::fixture(true);
+        let mut battle=Battle::new(&pack,&setup,Recorder::Log);let mut doctrine=crate::Doctrine::new(&pack);
+        let upcoming=loop {
+            if let Some(upcoming)=battle.upcoming_choice(ActorId(0))&&upcoming.ready_tick>battle.now() {break upcoming;}
+            match battle.advance_through(u32::MAX,1) {
+                BoundedStep::Need(request)=>{use crate::Decider;let intent=doctrine.choose(&request.view);battle.submit(request.actor,intent).unwrap();},
+                BoundedStep::Yield {..}=>{},BoundedStep::Done(_)=>panic!("fixture ended before recovery"),
+            }
+        };
+        let before=battle.snapshot();
+        assert_eq!(upcoming.view.now,battle.now());assert!(upcoming.ready_tick>upcoming.view.now);
+        assert!(upcoming.view.enemies.iter().all(|enemy|!enemy.visible&&enemy.distance==u8::MAX));
+        for _ in 0..3 {assert_eq!(battle.upcoming_choice(ActorId(0)).unwrap(),upcoming);assert_eq!(battle.snapshot(),before);}
+        let mut expected=CombatView::default();battle.build_view(0,upcoming.clock,&mut expected,&mut Vec::new());assert_eq!(upcoming.view,expected);
+        let mut changed=Battle::try_restore(&pack,&before).unwrap();
+        changed.st.actors[1].gauges[0].cur=1;
+        assert_eq!(changed.upcoming_choice(ActorId(0)).unwrap(),upcoming);
     }
 }
