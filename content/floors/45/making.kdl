@@ -13,6 +13,7 @@ recipe "gauze-pupa-oil-dressing" {
     minutes 45
     fuel "fibre" 8
     fuel "hide" 2
+    in-book "Silk and Gauze"
 }
 
 recipe "mulberry-leaf-broth" {
@@ -24,6 +25,7 @@ recipe "mulberry-leaf-broth" {
     minutes 80
     ingredient-of "greens" 2
     fuel "bone" 2
+    in-book "Leaf and Lees"
 }
 
 recipe "leaf-tea-antidote" {
@@ -36,6 +38,7 @@ recipe "leaf-tea-antidote" {
     ingredient-of "greens" 1
     ingredient-of "fruit" 1
     fuel "bone" 1
+    in-book "Leaf and Lees"
 }
 
 recipe "dyke-walkers-tonic" {
@@ -48,6 +51,7 @@ recipe "dyke-walkers-tonic" {
     ingredient-of "greens" 1
     ingredient-of "grain" 1
     fuel "bone" 1
+    in-book "Leaf and Lees"
 }
 
 recipe "whiteleaf-smoke-pot" {
@@ -59,6 +63,7 @@ recipe "whiteleaf-smoke-pot" {
     minutes 40
     fuel "fibre" 5
     part "pot" 1
+    in-book "Leaf and Lees"
 }
 
 recipe "silk-throw-net" {
@@ -69,5 +74,150 @@ recipe "silk-throw-net" {
     difficulty 420
     minutes 60
     fuel "fibre" 10
+    in-book "Silk and Gauze"
+}
+
+recipe "make-pollard-stave" {
+    craft "carpentry"
+    station "bench"
+    tier "common"
+    makes "Pollard Stave" qty=1
+    difficulty 460
+    minutes 110
+    fuel "wood" 649
+    fuel "hide" 107
+    part "haft" 1
+    part "grip" 1
+    in-book "Pole and Peg"
+}
+
+recipe "make-pruning-hook" {
+    craft "carpentry"
+    station "bench"
+    tier "common"
+    makes "Pruning Hook" qty=1
+    difficulty 460
+    minutes 110
+    fuel "wood" 560
+    fuel "bone" 160
+    part "grip" 1
+    in-book "Pole and Peg"
+}
+
+recipe "make-hooked-leaf-knife" {
+    craft "carpentry"
+    station "bench"
+    tier "common"
+    makes "Hooked Leaf Knife" qty=1
+    difficulty 460
+    minutes 110
+    fuel "wood" 560
+    fuel "bone" 160
+    part "grip" 1
+    in-book "Pole and Peg"
+}
+
+recipe "make-iron-pointed-reed-spear" {
+    craft "carpentry"
+    station "bench"
+    tier "common"
+    makes "Iron-Pointed Reed Spear" qty=1
+    difficulty 460
+    minutes 110
+    fuel "wood" 649
+    fuel "hide" 107
+    part "haft" 1
+    part "grip" 1
+    in-book "Pole and Peg"
+}
+
+recipe "make-palebank-beater" {
+    craft "carpentry"
+    station "bench"
+    tier "common"
+    makes "Palebank Beater" qty=1
+    difficulty 460
+    minutes 110
+    fuel "wood" 560
+    fuel "bone" 160
+    part "grip" 1
+    in-book "Pole and Peg"
+}
+
+recipe "make-upstair-short-sword" {
+    craft "carpentry"
+    station "bench"
+    tier "common"
+    makes "Upstair Short Sword" qty=1
+    difficulty 460
+    minutes 110
+    fuel "wood" 560
+    fuel "bone" 160
+    part "grip" 1
+    in-book "Pole and Peg"
+}
+
+recipe "make-table-cutting-hatchet" {
+    craft "carpentry"
+    station "bench"
+    tier "common"
+    makes "Table-Cutting Hatchet" qty=1
+    difficulty 460
+    minutes 110
+    fuel "wood" 649
+    fuel "hide" 107
+    part "haft" 1
+    part "grip" 1
+    in-book "Pole and Peg"
+}
+
+recipe "make-quilted-silk-sleeves" {
+    craft "tailoring"
+    station "loom"
+    tier "common"
+    makes "Quilted Silk Sleeves" qty=1
+    difficulty 460
+    minutes 110
+    fuel "fibre" 740
+    fuel "hide" 120
+    part "fittings" 1
+    in-book "Silk and Gauze"
+}
+
+recipe "make-mulberry-wood-clogs" {
+    craft "tailoring"
+    station "loom"
+    tier "common"
+    makes "Mulberry Wood Clogs" qty=1
+    difficulty 460
+    minutes 110
+    fuel "fibre" 740
+    fuel "hide" 120
+    part "fittings" 1
+    in-book "Silk and Gauze"
+}
+
+pages "Leaf and Lees" {
+    teaches "mulberry-leaf-broth"
+    teaches "leaf-tea-antidote"
+    teaches "dyke-walkers-tonic"
+    teaches "whiteleaf-smoke-pot"
+}
+
+pages "Pole and Peg" {
+    teaches "make-pollard-stave"
+    teaches "make-pruning-hook"
+    teaches "make-hooked-leaf-knife"
+    teaches "make-iron-pointed-reed-spear"
+    teaches "make-palebank-beater"
+    teaches "make-upstair-short-sword"
+    teaches "make-table-cutting-hatchet"
+}
+
+pages "Silk and Gauze" {
+    teaches "gauze-pupa-oil-dressing"
+    teaches "silk-throw-net"
+    teaches "make-quilted-silk-sleeves"
+    teaches "make-mulberry-wood-clogs"
 }
 

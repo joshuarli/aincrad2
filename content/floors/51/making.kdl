@@ -13,6 +13,7 @@ recipe "waste-wool-lint-dressing" {
     minutes 45
     fuel "fibre" 8
     fuel "hide" 2
+    in-book "Quilt and Nail-Head"
 }
 
 recipe "eel-liquor-broth" {
@@ -25,6 +26,7 @@ recipe "eel-liquor-broth" {
     ingredient-of "fish" 1
     ingredient-of "greens" 1
     fuel "bone" 2
+    in-book "Hop and Gill"
 }
 
 recipe "charcoal-slurry-antidote" {
@@ -36,6 +38,7 @@ recipe "charcoal-slurry-antidote" {
     minutes 60
     ingredient-of "greens" 1
     fuel "wood" 3
+    in-book "Hop and Gill"
 }
 
 recipe "cinder-wash-tonic" {
@@ -48,6 +51,7 @@ recipe "cinder-wash-tonic" {
     ingredient-of "fruit" 1
     ingredient-of "greens" 1
     fuel "bone" 1
+    in-book "Hop and Gill"
 }
 
 recipe "withy-throw-net" {
@@ -59,6 +63,7 @@ recipe "withy-throw-net" {
     minutes 60
     fuel "fibre" 10
     fuel "wood" 3
+    in-book "Quilt and Nail-Head"
 }
 
 recipe "clinker-fire-flask" {
@@ -70,5 +75,154 @@ recipe "clinker-fire-flask" {
     minutes 40
     fuel "metal" 4
     part "pot" 1
+    in-book "Forge and Quench"
+}
+
+recipe "make-founders-sledge" {
+    craft "smithing"
+    station "forge"
+    tier "common"
+    makes "Founder's Sledge" qty=1
+    difficulty 460
+    minutes 110
+    fuel "metal" 560
+    fuel "bone" 160
+    part "grip" 1
+    in-book "Forge and Quench"
+}
+
+recipe "make-woodmans-axe" {
+    craft "carpentry"
+    station "bench"
+    tier "common"
+    makes "Woodman's Axe" qty=1
+    difficulty 460
+    minutes 110
+    fuel "wood" 649
+    fuel "hide" 107
+    part "haft" 1
+    part "grip" 1
+    in-book "Ash and Hornbeam"
+}
+
+recipe "make-coppice-billhook" {
+    craft "smithing"
+    station "forge"
+    tier "common"
+    makes "Coppice Billhook" qty=1
+    difficulty 460
+    minutes 110
+    fuel "metal" 560
+    fuel "bone" 160
+    part "grip" 1
+    in-book "Forge and Quench"
+}
+
+recipe "make-faced-forge-sword" {
+    craft "smithing"
+    station "forge"
+    tier "common"
+    makes "Faced Forge Sword" qty=1
+    difficulty 460
+    minutes 110
+    fuel "metal" 560
+    fuel "bone" 160
+    part "grip" 1
+    in-book "Forge and Quench"
+}
+
+recipe "make-iron-hooped-beetle" {
+    craft "carpentry"
+    station "bench"
+    tier "common"
+    makes "Iron-Hooped Beetle" qty=1
+    difficulty 460
+    minutes 110
+    fuel "wood" 649
+    fuel "hide" 107
+    part "haft" 1
+    part "grip" 1
+    in-book "Ash and Hornbeam"
+}
+
+recipe "make-cleaving-wedge-pick" {
+    craft "carpentry"
+    station "bench"
+    tier "common"
+    makes "Cleaving Wedge Pick" qty=1
+    difficulty 460
+    minutes 110
+    fuel "wood" 649
+    fuel "hide" 107
+    part "haft" 1
+    part "grip" 1
+    in-book "Ash and Hornbeam"
+}
+
+recipe "make-vent-pole" {
+    craft "carpentry"
+    station "bench"
+    tier "common"
+    makes "Vent Pole" qty=1
+    difficulty 460
+    minutes 110
+    fuel "wood" 649
+    fuel "hide" 107
+    part "haft" 1
+    part "grip" 1
+    in-book "Ash and Hornbeam"
+}
+
+recipe "make-black-deerskin-bracers" {
+    craft "tailoring"
+    station "curing-rack"
+    tier "common"
+    makes "Black Deerskin Bracers" qty=1
+    difficulty 460
+    minutes 110
+    fuel "hide" 740
+    fuel "fibre" 120
+    part "fittings" 1
+    in-book "Quilt and Nail-Head"
+}
+
+recipe "make-waste-wool-leggings" {
+    craft "tailoring"
+    station "curing-rack"
+    tier "common"
+    makes "Waste-Wool Leggings" qty=1
+    difficulty 460
+    minutes 110
+    fuel "hide" 740
+    fuel "fibre" 120
+    part "fittings" 1
+    in-book "Quilt and Nail-Head"
+}
+
+pages "Ash and Hornbeam" {
+    teaches "make-woodmans-axe"
+    teaches "make-iron-hooped-beetle"
+    teaches "make-cleaving-wedge-pick"
+    teaches "make-vent-pole"
+}
+
+pages "Forge and Quench" {
+    teaches "clinker-fire-flask"
+    teaches "make-founders-sledge"
+    teaches "make-coppice-billhook"
+    teaches "make-faced-forge-sword"
+}
+
+pages "Hop and Gill" {
+    teaches "eel-liquor-broth"
+    teaches "charcoal-slurry-antidote"
+    teaches "cinder-wash-tonic"
+}
+
+pages "Quilt and Nail-Head" {
+    teaches "waste-wool-lint-dressing"
+    teaches "withy-throw-net"
+    teaches "make-black-deerskin-bracers"
+    teaches "make-waste-wool-leggings"
 }
 

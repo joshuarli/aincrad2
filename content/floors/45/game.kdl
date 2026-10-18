@@ -1,0 +1,32 @@
+pack "world"
+
+game "Dyke Hare" {
+    location "The Milk Ponds"
+    meat "Field Hare"
+    stock 12
+    regrow 3
+    wariness 150
+    hide 1
+}
+
+game "Pond Teal" {
+    location "The Milk Ponds"
+    meat "Game Bird"
+    stock 9
+    regrow 2
+    wariness 220
+    season "autumn"
+    season "winter"
+}
+
+game "Reed Deer" {
+    location "The South Rows"
+    meat "Venison"
+    stock 6
+    regrow 1
+    wariness 420
+    hide 3
+    bone 2
+    from-hour 4
+    to-hour 8
+}
