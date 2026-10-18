@@ -1,8 +1,8 @@
 // Imported from content cards.
-// Ghorran The Pillar Ram, lord of floor 40. The old ram that stands apart on the crown of the Great Pillar, in the Footless Hall, where the floor is the top of the pillar and the edge is all round. He has fought the rams of the pillars across the gaps on every dawn of the rut for longer than the herds remember, and nothing has ever come to the crown that he did not turn from it.
+// Ghorran The Pillar Ram, lord of floor 40. The old ram that stands apart on the crown of the Great Pillar, in the Footless Hall, where the floor is the top of the pillar and the edge is all round. He fought the rams of the pillars across the gaps on the dawns of the rut until none of them would cross to him, and he has stood alone on the crown since.
 
 world {
-    pattern "The Stand" {
+    pattern "The Hold" {
     }
 
     pattern "The Run (Ghorran The Pillar Ram)" {
@@ -23,7 +23,7 @@ world {
         col 497880
         raid-min-level 47
         raid-min-size 3
-        phase 1 below-hp=1000 pattern="The Stand" hp=3553
+        phase 1 below-hp=1000 pattern="The Hold" hp=3553
         phase 2 below-hp=650 pattern="The Run (Ghorran The Pillar Ram)" hp=3553
         phase 3 below-hp=300 pattern="The Leap" hp=3045
     }
@@ -40,7 +40,7 @@ battle {
     cue "ghorran-the-pillar-ram-head-swinging-low-round-the-rim"
 
     // He holds the middle of the hall and puts the whole weight of his shoulders into whoever is nearest, and the push is toward the rim.
-    ability "ghorran-the-pillar-ram-outward-shove" tags="melee heavy blunt natural the-stand" {
+    ability "ghorran-the-pillar-ram-outward-shove" tags="melee heavy blunt natural the-hold" {
         intent "damage" "single"
         phases startup=28 resolve=3 recovery=42
         cost stamina=18
@@ -58,7 +58,7 @@ battle {
     }
 
     // A short butt between shoves, with the horns turned flat, at whoever stands closest to the middle of the hall.
-    ability "ghorran-the-pillar-ram-nearest-butt" tags="melee skill blunt natural the-stand" {
+    ability "ghorran-the-pillar-ram-nearest-butt" tags="melee skill blunt natural the-hold" {
         intent "damage" "single"
         phases startup=12 resolve=2 recovery=24
         cost stamina=10
@@ -212,7 +212,7 @@ battle {
         }
     }
 
-    // The second knock is the tell: a horn knocked once on the stone is the butt, and the horn knocked twice is the run, end to end, and the fighter in the line goes over the opposite edge unless he is out of it. His butts go toward the rim, so the raid is kept off the rim by its ranks and not by its backs. Break the horn he leads with and the horn comes away whole.
+    // The second knock is the tell: a horn knocked once on the stone is the butt, and the horn knocked twice is the run, end to end of the hall, which carries whoever is in the line to the far side unless he is out of it. His shoves push outward toward the rim, so a raid that stands with its back to the edge has nowhere left to be pushed to. Break the horn he leads with and the horn comes away whole.
     species "ghorran-the-pillar-ram" body="ox" doctrine="bold" bulk=11500 tags="beast ox boss fieldboss" {
         attribute "might" 20
         attribute "agility" 13
@@ -266,7 +266,7 @@ battle {
         phase below=1000 doctrine="ghorran-the-pillar-ram-phase-1"
         phase below=650 doctrine="ghorran-the-pillar-ram-phase-2"
         phase below=300 doctrine="ghorran-the-pillar-ram-phase-3" adds=2
-        pattern "The Stand" tag="the-stand"
+        pattern "The Hold" tag="the-hold"
         pattern "The Run (Ghorran The Pillar Ram)" tag="the-run-ghorran-the-pillar-ram"
         pattern "The Leap" tag="the-leap"
         pattern "The Backed Ram" tag="the-backed-ram"

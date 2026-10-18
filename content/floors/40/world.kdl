@@ -272,9 +272,8 @@ encounter-table "The Rope Gaps" {
 }
 
 encounter-table "Hoist Landing" {
-    group "Salt Goat" count=1 weight=15
-    group "Salt Goat" count=2 weight=10
-    group "Salt Goat" count=3 weight=5
+    group "Salt Goat" count=2 weight=20
+    group "Salt Goat" count=3 weight=10
     group "Rope Spider" count=1 weight=16
     group "Rope Spider" count=2 weight=8
     group "Rope Crow" count=1 weight=16
@@ -283,19 +282,18 @@ encounter-table "Hoist Landing" {
 }
 
 encounter-table "Door Ledge" {
-    group "Pillar Goat" count=1 weight=15
-    group "Pillar Goat" count=2 weight=10
-    group "Pillar Goat" count=3 weight=5
-    group "Salt Goat" count=1 weight=16
-    group "Salt Goat" count=2 weight=8
+    group "Pillar Goat" count=2 weight=20
+    group "Pillar Goat" count=3 weight=10
+    group "Salt Goat" count=2 weight=16
+    group "Salt Goat" count=3 weight=8
     group "Edge Eagle" count=1 weight=25
     group "Rope Crow" count=1 weight=13
     group "Rope Crow" count=2 weight=6
 }
 
 encounter-table "Shaft Stair" {
-    group "Salt Goat" count=1 weight=26
-    group "Salt Goat" count=2 weight=13
+    group "Salt Goat" count=2 weight=26
+    group "Salt Goat" count=3 weight=13
     group "Rope Spider" count=1 weight=20
     group "Rope Spider" count=2 weight=10
     group "Ravine Bat" count=2 weight=20

@@ -233,7 +233,7 @@
       "encounters": [
         {
           "monster": "salt-goat",
-          "count_min": 1,
+          "count_min": 2,
           "count_max": 3,
           "weight": 30
         },
@@ -283,14 +283,14 @@
       "encounters": [
         {
           "monster": "pillar-goat",
-          "count_min": 1,
+          "count_min": 2,
           "count_max": 3,
           "weight": 30
         },
         {
           "monster": "salt-goat",
-          "count_min": 1,
-          "count_max": 2,
+          "count_min": 2,
+          "count_max": 3,
           "weight": 25
         },
         {

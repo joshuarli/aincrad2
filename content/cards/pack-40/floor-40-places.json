@@ -20,8 +20,8 @@
       "encounters": [
         {
           "monster": "salt-goat",
-          "count_min": 1,
-          "count_max": 2,
+          "count_min": 2,
+          "count_max": 3,
           "weight": 40
         },
         {
@@ -38,7 +38,9 @@
         }
       ],
       "encounters_per_hour": 2,
-      "chests": [],
+      "chests": [
+        "shaft-stair-haul-line-box"
+      ],
       "holds": "The way on is the arch whose sill is grooved across by a rope, since the shaft's haul line ran over it."
     },
     {
@@ -78,7 +80,9 @@
         }
       ],
       "encounters_per_hour": 2,
-      "chests": [],
+      "chests": [
+        "rope-lofts-black-coil-box"
+      ],
       "holds": "The way on is the loft that smells of tar."
     },
     {

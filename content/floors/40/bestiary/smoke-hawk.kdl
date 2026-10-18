@@ -78,7 +78,7 @@ battle {
 text {
     term "cue" "smoke-hawk-circling-the-light-once" "a dark bird circling the light once"
     term "cue" "smoke-hawk-wings-folding-on-the-flame" "the wings folding as it drops on the flame"
-    term "ability" "smoke-hawk-lamp-dive" "lamp dive"
+    term "ability" "smoke-hawk-lamp-dive" "flame dive"
     term "ability" "smoke-hawk-circle-rake" "circle rake"
     term "equipment" "smoke-hawk-talons" "talons"
     term "species" "smoke-hawk" "smoke hawk" plural="smoke hawks"

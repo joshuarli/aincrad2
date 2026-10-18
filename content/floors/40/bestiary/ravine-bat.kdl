@@ -72,7 +72,7 @@ battle {
 text {
     term "cue" "ravine-bat-grey-dust-lifting-along-the-ledge" "a grey dust lifting out of the cloud along the face of the ledge"
     term "cue" "ravine-bat-dark-shapes-under-the-lip" "dark shapes streaming under the lip of the ledge"
-    term "ability" "ravine-bat-lip-bite" "lip bite"
+    term "ability" "ravine-bat-lip-bite" "under-lip bite"
     term "ability" "ravine-bat-under-pass" "under pass"
     term "equipment" "ravine-bat-fangs" "fangs"
     term "species" "ravine-bat" "ravine bat" plural="ravine bats"

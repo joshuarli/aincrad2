@@ -1257,8 +1257,8 @@
           "attack": 0,
           "defense": 0
         },
-        "lore": "The old ram that stands apart on the crown of the Great Pillar, in the Footless Hall, where the floor is the top of the pillar and the edge is all round. He has fought the rams of the pillars across the gaps on every dawn of the rut for longer than the herds remember, and nothing has ever come to the crown that he did not turn from it.",
-        "tell": "The second knock is the tell: a horn knocked once on the stone is the butt, and the horn knocked twice is the run, end to end, and the fighter in the line goes over the opposite edge unless he is out of it. His butts go toward the rim, so the raid is kept off the rim by its ranks and not by its backs. Break the horn he leads with and the horn comes away whole.",
+        "lore": "The old ram that stands apart on the crown of the Great Pillar, in the Footless Hall, where the floor is the top of the pillar and the edge is all round. He fought the rams of the pillars across the gaps on the dawns of the rut until none of them would cross to him, and he has stood alone on the crown since.",
+        "tell": "The second knock is the tell: a horn knocked once on the stone is the butt, and the horn knocked twice is the run, end to end of the hall, which carries whoever is in the line to the far side unless he is out of it. His shoves push outward toward the rim, so a raid that stands with its back to the edge has nowhere left to be pushed to. Break the horn he leads with and the horn comes away whole.",
         "verbs": [
           "shoved",
           "ran down",
@@ -1268,7 +1268,7 @@
       "phases": [
         {
           "below": 1000,
-          "pattern": "The Stand",
+          "pattern": "The Hold",
           "moves": [
             "ghorran-the-pillar-ram-outward-shove",
             "ghorran-the-pillar-ram-nearest-butt"
@@ -1927,7 +1927,7 @@
     {
       "card": "move",
       "id": "ravine-bat-lip-bite",
-      "name": "lip bite",
+      "name": "under-lip bite",
       "known_as": null,
       "user": "natural",
       "kind": "skill",
@@ -2389,7 +2389,7 @@
     {
       "card": "move",
       "id": "smoke-hawk-lamp-dive",
-      "name": "lamp dive",
+      "name": "flame dive",
       "known_as": null,
       "user": "natural",
       "kind": "heavy",
