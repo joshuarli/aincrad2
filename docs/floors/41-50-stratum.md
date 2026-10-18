@@ -5,7 +5,7 @@ of its small and many, which creature fills which role, and what the stratum ask
 shared arsenal and rules before any floor is written. [SPINE.md](SPINE.md) is law for the
 water, what falls, the sound, the edge, the day of the year, the traces and the tower rows;
 this page repeats them only where a roster or a trade depends on them. A floor book that
-departs from either says so at its end. Nothing here is built, and floors 41 to 50 stay out
+departs from either says so at its end. The shared pieces of section 7 are built; nothing else here is, and floors 41 to 50 stay out
 of `content/pack.kdl`. Levels and money are those of [LADDER.md](../LADDER.md): new levels
 47 to 48 on floor 41, rising to 58 to 59 on floor 50.
 
@@ -675,63 +675,395 @@ figure with its own sound laid under it.
 
 ## 7. Shared pieces the stratum needs
 
-**Reuse first**, by id as found in `content/` and in the Marches' request list
-([11-20-stratum.md](11-20-stratum.md) section 7), which this page assumes is built:
+The cards for these pieces are written and imported. `content/cards/bloom/shared.json` holds the beater, the
+spit and barb natural weapons, three statuses, the crawler and grub body plans and the cards of the break-off
+that go with them; `shared-families-41.json`, `-45.json` and `-49.json` hold the three plain families that
+are new here, in the file of the floor where each first appears (the other seven floors add none). The
+`pile-on` and `sentinel` doctrines are in `content/rules/battle/doctrines.kdl`, and `beset` is written by hand
+in `content/rules/statuses/beset.kdl`. A floor's cards name them by id, and check with `a2-cards check-cards
+content/cards/marches content/cards/lakes content/cards/bloom content/cards/pack-<n> --world content --battle
+content`: the Bloom's cards name statuses that the Marches and the Lakes define, so their shared directories go
+in too, as for any floor pack (and the Deep Woods' once it is merged, for floors that use its families).
 
-- Weapon types: sword, curved-sword, rapier, spear, mace, knife, hand-axe, greatsword,
-  greataxe, staff, halberd, hammer, war-pick (`arsenal/`), the Marches' billhook and flail, and
-  the Lakes' proposed bow, harpoon, sling and loop-pole if they are built. The Ochre Warden's
-  hooked pole is a loop-pole or a staff, the Hatch Caller's trident is a spear, the Rod
-  Fencer's rod is a rapier of cane, and the Cutter Major's mandible is a natural weapon.
-- Natural families: sting (the wasps, the bees and the Spider Wasp), mandible (ants, termites),
-  claw, horn (the kudu, the Bachelor Bull), tusk (the Thorn Tusker, the Coppice Boar), slam, tail,
-  beak, bite, lash, wolf-jaws (`arsenal/natural/`), the Marches' tongue (the frogs) and
-  raptorial (the Sword Mantis), and the Lakes' hoof (the Longneck and the Stilt Gerenuk), wing
-  (the Black Kite's buffet, the Egg Moth) and thrown stone (the Stone Otter's dropped stone).
-- Statuses (`rules/statuses.kdl`, `rules/battle/statuses.kdl`): pinned, constricted, netted
-  (resin, a thread, a thrown net), hamstrung, armor-cracked, off-balance, dazed (spit in the
-  eyes, a dazzling lamp), stunned, poisoned, bleeding, burning, slowed, smoke-blind (smoke
-  dulls bees and wasps as it dulls the skeps of floor 15), shaken, taunted, berserk, winded,
-  disarmed, mending, hasted, parrying, `wasp-venom`; and the Marches' dust-choked (pollen,
-  scales, spice, spores, sand).
-- Body plans: insect (bees, wasps, moths), spider, serpent, bird, bat, quadruped, ox, tusker
-  (the elephant), burrower, lizard, humanoid (lizard-men, fish-men), plant and
-  flowering-plant (cups, lilies, blooms), the Marches' swarm (every cluster here), mantis and
-  amphibian (the Lakes' frog is the same plan under another name; the Dyke Toad and the Chorus
-  Frog take whichever is built), and the Lakes' tailed-quadruped (the Leat Mink, Stone Otter
-  and Mill Ferret).
-- Doctrines: mob, bold, cautious, guard-when-low, vanguard, captain, opportunist, duelist,
-  support, wolf-pack, honorable (the Bachelor Bull's spar), skilled, and the Marches' and Lakes'
-  proposals: lurk or lurker (the Death Adder, Path Adder, Hognose, Tree Leopard, Pitcher Bloom,
-  Snap Lily, Dyke Orb and Tea Looper), warden (the Comb Guard, Mill Wasp, Chain Dog, Egg Moth
-  and Dyke Toad), thrower (the Glue Soldier, Spit Cobra, Pot Thrower, Bone Vulture, Chilli Macaque
-  and Bolas Spider) and harry (the Bush Serval, Hoolock and Black Kite). The two lanes name one
-  lurking doctrine twice, and one name should survive.
+**Reuse first**, by id as found in `content/`: weapon types sword, curved-sword, rapier, spear, mace, knife,
+hand-axe, greatsword, greataxe, staff, halberd, hammer, war-pick, the Marches' billhook and flail and the Lakes'
+bow, harpoon, sling and loop-pole (the Ochre Warden's hooked pole is a loop-pole or a staff, the Hatch Caller's
+trident a spear, the Rod Fencer's rod a plain family and the Cutter Major's mandible a natural one); the
+statuses of `rules/statuses.kdl`, `rules/battle/statuses.kdl` and `rules/statuses/` (pinned, constricted,
+netted, hamstrung, armor-cracked, off-balance, dazed, stunned, poisoned, bleeding, burning, slowed,
+smoke-blind, shaken, taunted, berserk, winded, disarmed, mending, hasted, parrying, `wasp-venom`,
+dust-choked, soaked, tarred, chilled and fly-bitten); the body plans `insect`, `spider`, `serpent`, `bird`,
+`bat`, `quadruped`, `ox`, `tusker`, `burrower`, `lizard`, `humanoid`, `plant`, `flowering-plant`, `swarm`,
+`mantis`, `amphibian` and `tailed-quadruped`; and the doctrines mob, bold, cautious, guard-when-low,
+vanguard, captain, opportunist, duelist, support, wolf-pack, honorable, skilled, lurk, herd, carrion, warden,
+harry and thrower. The sketch's two lurking doctrines are settled as `lurk`, which is built.
 
-**New**, each with the floor it first appears on:
+The weapon-family budget governs everything below. The battle pack numbers families with a `u8`
+(`define_id!(FamilyId(u8))`, `crates/battle/src/ids.rs`), so a tree holds 256 at most; there were 179 after the
+Lakes, the Deep Woods add 19, and this stratum adds **6**, of the 9 it was given: `beater`, `spit`, `barb`,
+`crowd-bites`, `grub-bodies` and `langur-hands`. That is 204 once the Deep Woods are merged, 52 left for floors 51
+to 100. The 119 creatures below share 45 families, of which 40 exist already, and none has a family of its own.
 
-| Kind | Id | First | What it does | Why the stratum needs it |
+### Player weapon types (1, written)
+
+| Type | First | Plain weapon | Moves | What it does and why |
 |---|---|---|---|---|
-| Weapon type | beater | 41 | One hand; a flat paddle of leather and wire on a short pole. Its plain blow sweeps the whole band at light force, and it puts out burning and clears beset from whoever it is used beside. No heavy technique, and little reach | Met in the Burn Warden's rack at Ashgreen and sold there. Every shipped weapon's plain blow hits one body, and the area techniques of the greataxe, halberd, staff and sword are skills that cost proficiency and breath. The stratum's crowds are counts of small bodies, and nothing in the arsenal answers one with its plain blow. The Leopard Cat, Red Mite, Drain Tide, Roof Rat and Burrow Biter are its work |
-| Natural weapon | spit | 42 | A ranged blow from three bands off: resin, venom or acid thrown at the face, a status and little damage | The Glue Soldier (netted), the Spit Cobra (dazed), the Garden Tender (armor-cracked): the first natural ranged blow in the tree that is not breath |
-| Natural weapon | barb | 44 | A sting that stays in: one heavy sting whose poison ticks until it is scraped out, and whose user is spent by it (a bee dies; a cluster loses a clump) | The Cliff Bee, the Comb Guard and the Window Bee. Floor 1's sting costs its wasp nothing, and a hive that does cost its bees is the whole difference between a hive and a nest |
-| Status | beset | 41 | Stacks to four, one for each small bite of a crowd; each stack lowers evasion and guard a little; ends with a sweeping blow, with fire or with time | The Burrow Biter, Meat Ant, Pot Thrower, Whistle Wasp, Comb Guard, Honey Buzzard, Trail Scout, Terrace Mother's brood, Drain Tide, Roof Rat, House Crow and the Long Coat. It lets a crowd threaten without a heavy blow and lets a sweep be the answer |
-| Status | drawn | 42 | A lure: the bearer must close on its source for a short count and cannot be turned from it, a control status with an immunity window | The Death Adder, Pitcher Bloom, Corpse Bloom, Pool Pitcher, Mother Nepent and Long Coat. The plants that hunt of floors 1 to 3 had a hold and no bait the fighter felt; the bait here is the weapon |
-| Status | waning | 42 | A life with an end: every few ticks the bearer loses a stage of power and a little vitality, until it dies or the fight is over | The Rain Alate, Week Moth and Moon Moth: the floors' creatures that are fought by waiting |
-| Doctrine | pile-on | 41 | Advance on the enemy that carries the most of its own crowd's marks (beset, bee-venom), strike it with the basic technique, and break off and flee when fewer than two allies remain; no retreat threshold | The Burrow Biter, Meat Ant, Whistle Wasp, Comb Guard, Drain Tide, House Crow and Red Mite. `mob` goes to the highest threat and never leaves, `wolf-pack` goes to the lowest vitality; neither follows a mark, and the Bloom's crowds follow nothing else |
-| Doctrine | lookout | 41 | Holds back out of reach; at the first enemy within the far band, uses its one speech technique (a warning that sharpens the group's reading of blows, or a scent that marks a fighter), then goes to the nearest cover; fights only when cornered | The Sod Sentry and Trail Scout. The captain's rally stands and shouts; these run |
-| Body plan | crawler | 42 | A wingless six-legged insect: head with jaws, thorax, abdomen, a left and a right set of legs; a slot for jaws or a stinger | The termites and ants of floors 42 and 46, about a dozen creatures. The insect plan has wings and no legs |
-| Body plan | grub | 45 | A soft segmented body with no limbs: head, three segments and a tail or horn slot | The Silkworm, Horn Worm, Landing Worm, Tea Looper, Tea Tortrix and Funnel Digger |
+| beater | 41 | 1 hand, short, blunt, power 13 | `beater-sweep` (area), `beater-placed-slap`, `beater-parting-flick`; `flat-beat` 220, `hem-beat` 400 (area, off-balance), `wire-rake` 560 (bleeding), `fire-line-sweep` 700 (area, drains stamina), `smother-fall` 860 (staggered); `burn-break` (area, staggered, poise) | a paddle of leather and wire on a short pole. Its basic blow is an area move at 650, so it is the one plain blow in the tree that takes a crowd of small bodies and not one. It has no heavy technique. The Burn Warden's rack at Ashgreen sells it |
 
-The beater carries an aptitude trait in the pattern of `aptitude-halberd` in
-`rules/world/traits.kdl` and a `weapon-type` entry in the arsenal; it is not dealt at spawn,
-being bought on 41 and above. No ranged weapon type is proposed here: the Lakes' bow, harpoon
-and sling serve the Bloom if they are built. No `blinded`, `gummed` or `calmed` status is
-proposed: dazed, netted and smoke-blind already read as spit, resin and smoked bees.
+Look-alike pairs share their opening cues and differ late: `flat-beat` and `wire-rake`, `hem-beat` and
+`fire-line-sweep`, `smother-fall` and `burn-break`. The beater is bought and never dealt, so it carries no
+aptitude trait (below).
 
-The compiler allows one to four monsters to an encounter group, so none of the new pieces
-assumes a larger crowd: a crowd is a `swarm` body with its clumps as parts, and a boss calls
-the rest as adds.
+### Natural weapons (2 shared, 3 plain)
+
+| Family | First | Moves, by the kind a doctrine asks for |
+|---|---|---|
+| spit | 42 | `spit-glob` basic (blunt 700, accuracy 6). It carries no status: the Glue Soldier (netted), Spit Cobra (dazed) and Garden Tender (armor-cracked) each write their own throw as a skill or heavy |
+| barb | 44 | `barb-jab` basic; `barbed-sting` heavy (pierce 1500, cooldown 120): poisoned for 360 ticks on the target and `sting-spent` for 120 on the user |
+| crowd-bites | 41 | `crowd-nip` basic (pierce 700), which leaves a fighter beset for 120 ticks |
+| grub-bodies | 45 | `grub-thrash` basic (blunt 850); `grub-bodies-break-off` utility |
+| langur-hands | 49 | `langur-cuff` basic (blunt 1000); `langur-hands-break-off` utility |
+
+`barb` carries a heavy, so its three users (the Window Bee, Comb Guard and Cliff Bee) are on doctrines that fire
+heavy first and their own two moves are skills or areas, never heavies: the barbed sting is the signature. The
+barb cannot kill its bee: `sting-spent` takes 5.5 per cent of vitality every 20 ticks for 120 ticks, a third
+of the cluster of the Comb Guard or a bee crippled for the Cliff Bee, and a floor that wants the bee dead
+writes a second move of its own. The other four have only a basic blow and a break-off, and outrank nothing.
+
+### Statuses (4)
+
+| Status | Modifiers | Ticks | Tags | Applied by |
+|---|---|---|---|---|
+| beset | evasion -60 and guard -40 per stack, stacking to 4 | 120 | crowd, bite | `crowd-nip`, and the floors' own bites, areas and marks |
+| drawn | fleet -400, guard -200, evasion -150 | 60 | lure | the floors' own lures (card) |
+| waning | power one stage down, rate -100, 6 damage every 20 ticks | 1200 | spent-life | the floors' own moves, or a phase (card) |
+| sting-spent | evasion -300, rate -200, 8 damage every 20 ticks | 120 | spent | `barbed-sting` |
+
+`beset` is the one status kept by hand. The card cannot say `stacking "add" max=4` or a modifier `per-stack`,
+and a status the tree keeps by hand is refused if a card defines it again, so the shared part holds no beset
+card; the file has no import header, which is what keeps it from being rewritten or removed. It exists in the
+tree only because `crowd-nip` applies it (the compiler refuses a status nothing applies). A fresh tree
+therefore needs the card before the file is written: add the status card to `shared.json`, import, replace the
+generated `rules/statuses/beset.kdl` with the stacking version and take the card out again.
+
+`drawn` and `waning` have no file yet: the importer writes a status only when a move applies it, so the file
+appears with the first move of floor 42 or 45 that names it. A card cannot say the compelled advance a lure
+wants, and the card gives `drawn` the stat penalties of a fighter who is held to the spot; when the file is
+written, add `bias "compel" "mobility"` and `control immunity=120` to it by hand. `waning` cannot step down a
+stage every few ticks, only lose a stage of power once and a little vitality continuously, so a floor that
+needs the Moon Moth to be dead at the end of its week sets that in the phase.
+
+Met by an existing status: poisoned (the barb's poison; no `bee-venom` is added), netted (resin, thread,
+net), dazed (spit in the eyes, a dazzling lamp), smoke-blind (smoke on bees and wasps), dust-choked (pollen,
+scales, spice, spores, sand), winded, armor-cracked, off-balance, pinned, constricted, hamstrung, parrying,
+burning, bleeding, disarmed, mending, shaken, taunted and berserk.
+
+### Doctrines (2, written)
+
+| Doctrine | Fires, in order | Why no existing doctrine fits |
+|---|---|---|
+| pile-on | flees when fewer than two allies remain; advances on the lowest-vitality enemy when nothing is engaged; `basic` at the lowest-vitality enemy; no retreat threshold | `mob` goes to the highest threat and never leaves, `wolf-pack` breaks off only when hurt and nothing in the file leaves when its own number thins |
+| sentinel | flees when an enemy is close or its vitality is under 950; `utility` (its one call or mark) when an enemy is within the far band; `basic` at the nearest only when cornered; else waits | `captain` stands and shouts and `guard-when-low` trades blows; nothing keeps out of reach and only calls |
+
+The sketch called the second doctrine `lookout`, which the layered test pack (`tests/battle/content/arcane.kdl`)
+already defines for another purpose, and a layer may not redefine a name of the pack below it; so it is
+`sentinel`. Floor 41's book names it `lookout` in its list of shared pieces and should read `sentinel`.
+
+`pile-on` leaves the moment a creature stands alone or with one mate, so it is for creatures met in groups of
+three or four (the Burrow Biter, Wood Chewer, Meat Ant and House Crow): a creature that is one cluster of many
+clumps, like the Whistle Wasp, Gall Cluster, Chalk Crayfish, Water Vole and Drain Tide, would flee at once, and
+is on `mob`. The sketch had pile-on follow the enemy carrying the most of its crowd's marks. A doctrine reads
+another fighter's vitality and not its statuses (`status_stacks` in `perception.rs` returns 0 for anyone but
+the reader), so pile-on goes for the lowest vitality, the nearest thing the engine can say.
+
+Which doctrine fights which role here, and the kinds of move it can reach (a creature's own moves are written
+to be reached):
+
+| Role | Doctrine | Fires |
+|---|---|---|
+| crowd of three or four | `pile-on` | basic only: the blow is the family's, `crowd-nip` where it leaves a mark |
+| one cluster, brute | `mob` | heavy, basic |
+| ground holder, guardian | `warden` | heavy, area (against two or more in reach), skill, basic; guards when hurt only on a humanoid or giant body |
+| lurker, ambusher, plant | `lurk` | heavy, area, skill, basic |
+| harrier | `harry` | utility (the family's break-off), heavy, skill; basic after a quiet spell |
+| thrower | `thrower` | heavy, skill, basic; closes only when the tide is 25 or more |
+| watcher, runner | `sentinel` | utility, then basic only when cornered |
+| herd animal | `herd` | skill, basic; heavy only alone or cornered |
+| finisher | `carrion` | heavy, skill, basic once the tide is up |
+| trained fighter | `skilled`, `duelist`, `honorable` | skill above 60 per cent stamina, basic; the duelist's riposte and feint |
+| pack, tender | `wolf-pack`, `support`, `bold` | basic only (`bold`: skill below 40 per cent vitality) |
+
+The creatures on the basic-only doctrines are the Undertaker (`support`), Drain Rat and Pariah Dog
+(`wolf-pack`) and, but for a skill in the last 40 per cent, the Stair Moth (`bold`). Their signature is the
+family's blow, and their own two moves are seen only in the codex; the Pariah Dog's lead bitch and the
+Undertaker's rousing are what a floor adds at the boss's phase or the creature's behaviour. The Stair Pangolin's
+curl and the Sword Mantis's parry are defensive moves that no doctrine fires, so each is written as a skill that
+puts its stance on the user. The table departs from the sketch where the sketch's doctrine could not reach what
+the creature does: the Kettle Vulture is `carrion` and not a pile-on, the Comb Guard `warden` and not a pile-on
+(it holds a comb), the Nurse Bee `skilled` (its mending is a skill), and the Nuptial Queen `sentinel` (she runs).
+
+### Body plans (2, written)
+
+| Plan | First | What it does and why |
+|---|---|---|
+| crawler | 42 | `thorax` (vital, torso), `head` (vital, sense, severable: it carries the jaws), a severable `abdomen` (tagged tail), `left-legs` and `right-legs`; the termites and ants of 41, 42, 45 and 46 |
+| grub | 45 | `first-segment` (vital, torso), a severable `head` (jaws), `middle-segment`, `rear-segment` and a severable `tail-horn` (horn); no limbs, so the segments share the movement; the Funnel Digger, Ant Guest, Horn Worm, Chain Worm, Tea Looper, Tea Tortrix and Stair Looper |
+
+The Silkworm and Landing Worm keep `grub` as well. Reused: `insect` (every bee, wasp, moth and winged queen),
+`spider`, `serpent`, `bird`, `bat`, `quadruped`, `ox`, `tusker`, `burrower`, `lizard`, `humanoid`, `plant`,
+`flowering-plant`, `swarm` (every cluster), `mantis`, `amphibian` and `tailed-quadruped`.
+
+### Not written
+
+- **The beater's aptitude trait.** The sheet generator deals weapon aptitudes from the trait pool and hands a
+  person the practice weapon of their best aptitude, so a new aptitude changes who is dealt what on floors 1 to
+  10 (the Lakes took theirs out for the same reason). The beater is bought and never dealt.
+- **A cleansing beater.** Its blow clears beset and puts out burning in the sketch. A card cannot remove a
+  status (`effect "remove-status" tag=...` is KDL only), and the arsenal file is rewritten on every import. The
+  beater answers a crowd by what it does to small bodies, which is its area sweep.
+- **A pile-on that follows marks, a haft that wears, a clump that is lost and a bee that dies**: see below.
+
+### What a card cannot say yet
+
+Each is a change to the card importer (`crates/cards/src/`) or the engine, not to content, and none is made here.
+The first two are the Lakes'.
+
+- **A creature's reach.** The importer writes `reach` on a named player weapon and never on a creature's
+  natural weapon, so every thrown blow selects at its own band. The thirteen throwers (Glue Soldier, Pot Thrower,
+  Spit Cobra, Landing Worm, Silkworm, Garden Tender, Bolas Spider, Chorus Frog, Bloom Bat, Bone Vulture, Rod
+  Fencer, Chilli Macaque and Clinker Kobold) wait for the party to come to their band until it does.
+- **A step back.** No species holds `withdraw`, so a harrier's break-off is a dodging stance.
+- **A status on another fighter read by a doctrine.** Pile-on cannot follow a crowd's marks (above).
+- **Stacking and cleansing in a card.** `beset` is kept by hand; the beater cannot clear it.
+- **A compelled status.** `drawn` has no `bias` in its card.
+- **A speech act.** `effect "warn"` and `effect "tell"` are KDL only, so the Sod Sentry's call and the Trail
+  Scout's mark are statuses its floor defines, and `sentinel` fires the move by its kind (`utility`). The
+  floor's cards need a status for what the call does to the group (the sketch's `warned`); the shared part
+  does not hold one, and the floor-41 lane writes it.
+- **A weapon worn by a bite.** The Wood Chewer eats hafts; no effect damages a held weapon. Its blow is the
+  family's, and the wear is the book's.
+- **A clump or a bee lost by a sting**, only the `sting-spent` drain; **a sting that kills its bee**, above.
+
+### Blockers
+
+1. **`FamilyId(u8)` limits the tree to 256 weapon families.** A family for each creature of this stratum alone
+   would be 119, on top of the 198 in use after the Deep Woods; the import fails at `duplicate term` when the numbering wraps
+   (`crates/cardinal/src/battle/text.rs`). The stratum shares 45 families, and the later strata cannot give each
+   creature one either until the id is widened to `u16` (in `ids.rs` and the places that build it from a `u8`).
+   That is an engine change and is not made here. A shared plain family loses a creature's own verbs for its
+   basic blow and keeps everything that matters for the fight.
+2. **A creature's reach**, above: thirteen throwers wait.
+3. **Doctrine reads another fighter's statuses**, above: the exact word is `status-stacks(beset)` (and any
+   other status) on an enemy, which `Quantity::StatusStacks` returns as 0.
+4. No doctrine word is missing: `pile-on` and `sentinel` are written over words the compiler has.
+
+### Creature weapon families
+
+A family that carries a heavy, area or skill move outranks a creature's own move of that kind under any
+doctrine that asks for the kind, so every ordinary creature has a family whose only moves are one basic blow
+and, for a harrier, a break-off (a `utility` technique that puts a dodging stance on its user for 60 ticks,
+with a cooldown of 90), or the stock `bite`, whose other move is a parting snap that no doctrine asks for. A
+creature's own moves are therefore never of kind basic, and the import's note of a move that comes out second
+cannot name a creature of a plain family. The three users of `barb` are the exception
+that is meant: its heavy is their signature, and they write skills or areas of their own. Families are shared
+by body, not by creature, so a family named for one animal serves several (`mandible-grind` the ants and
+termites, `raptor-talon` the eagles and hawks that wait, `pitcher-leaves` every plant that hunts); only the
+basic blow's words are another animal's. The break-off is on every family a `harry` creature uses; a creature
+of another doctrine that shares such a family never throws it.
+
+The 6 new families are `beater`, `spit`, `barb`, `crowd-bites`, `grub-bodies` and `langur-hands` (the beater
+is held and used by no creature). The 40 that exist and are reused are the stock `bite`; the Marches' `boar-tusk`,
+`butting-horn`, `hedger-billhook`, `hornet-sting`, `mandible-grind`, `newt-tail`, `ox-tread`, `pecking-beak`,
+`raptor-talon`, `snake-coil` and `wing-buffet`; and the Lakes' `beetle-shell`, `berry-bear-paws`, `bone-spear`,
+`cairn-boulders`, `cat-claws`, `centipede-jaws`, `cow-elk-hooves`, `crayfish-claws`, `fold-dog-teeth`,
+`goshawk-talons`, `hut-cat-claws`, `ibex-horns`, `jerboa-feet`, `mastiff-jaws`, `mink-teeth`, `mole-claws`,
+`moth-wing-dust`, `peeper-body`, `pitcher-leaves`, `ram-horns`, `scree-wolf-teeth`, `sow-paws`, `thrown-lamp`,
+`toad-bodies`, `trap-lynx-claws`, `turf-stings`, `weighted-cord` and `worm-maw`.
+
+**Floor 41: Tallgreen**
+
+| Creature | Role | Doctrine | Family | Basic blow |
+|---|---|---|---|---|
+| Sod Sentry | support | sentinel | `bite` | bite |
+| Burrow Biter | fodder | pile-on | `crowd-bites` | nip from the crowd (beset) |
+| Bluestem Bull | bruiser | mob | `butting-horn` | butt of the horns |
+| Bachelor Bull | skirmisher | honorable | `butting-horn` | butt of the horns |
+| Cast Worm | skirmisher | lurk | `worm-maw` | maw from under the floor |
+| Flint Coyote | skirmisher | harry | `scree-wolf-teeth` | snap on the scree; break-off |
+| Prairie Falcon | ambusher | lurk | `raptor-talon` | grab of the talons |
+| Kettle Vulture | bruiser | carrion | `pecking-beak` | peck of the beak |
+| Bullsnake | skirmisher | lurk | `snake-coil` | slap of the coil |
+| Hognose | ambusher | lurk | `bite` | bite |
+| Heap Termite | fodder | warden | `mandible-grind` | nip of the mandibles |
+| Stair Pangolin | guardian | warden | `mole-claws` | claw from the mound |
+
+**Floor 42: Ochre Mounds**
+
+| Creature | Role | Doctrine | Family | Basic blow |
+|---|---|---|---|---|
+| Wood Chewer | fodder | pile-on | `mandible-grind` | nip of the mandibles |
+| Glue Soldier | skirmisher | thrower | `spit` | glob of spit |
+| Rain Alate | support | warden | `wing-buffet` | flap of the wings |
+| Clay Builder | guardian | warden | `mandible-grind` | nip of the mandibles |
+| Meat Ant | fodder | pile-on | `crowd-bites` | nip from the crowd (beset) |
+| Frill Lizard | skirmisher | harry | `jerboa-feet` | tripping hop; break-off |
+| Pot Thrower | support | thrower | `cairn-boulders` | lob of a cairn stone |
+| Spine Roller | guardian | warden | `mole-claws` | claw from the mound |
+| Wedge Eagle | elite | lurk | `raptor-talon` | grab of the talons |
+| Death Adder | ambusher | lurk | `bite` | bite |
+| Stair Dikdik | fodder | herd | `cow-elk-hooves` | forehoof stamp |
+| Gall Cluster | skirmisher | mob | `crowd-bites` | nip from the crowd (beset) |
+
+**Floor 43: Thornscent**
+
+| Creature | Role | Doctrine | Family | Basic blow |
+|---|---|---|---|---|
+| Longneck | bruiser | mob | `ox-tread` | barge of the shoulder |
+| Spiral Kudu | elite | warden | `ibex-horns` | rake along the ledge |
+| Hooklip | bruiser | mob | `ram-horns` | butt of the curled horns |
+| Stilt Gerenuk | guardian | warden | `butting-horn` | butt of the horns |
+| Bush Serval | skirmisher | harry | `hut-cat-claws` | claw from the rafter; break-off |
+| Tree Leopard | elite | lurk | `cat-claws` | claw from the ledge |
+| Whistle Wasp | skirmisher | mob | `crowd-bites` | nip from the crowd (beset) |
+| Stride Hawk | guardian | warden | `raptor-talon` | grab of the talons |
+| Spit Cobra | skirmisher | thrower | `spit` | glob of spit |
+| Path Adder | ambusher | lurk | `bite` | bite |
+| Window Bee | fodder | warden | `barb` | short jab of the sting; its heavy is the barbed sting |
+| Comb Thief | skirmisher | warden | `raptor-talon` | grab of the talons |
+
+**Floor 44: Amber Cliffs**
+
+| Creature | Role | Doctrine | Family | Basic blow |
+|---|---|---|---|---|
+| Comb Guard | guardian | warden | `barb` | short jab of the sting; its heavy is the barbed sting |
+| Cliff Bee | bruiser | mob | `barb` | short jab of the sting; its heavy is the barbed sting |
+| Nurse Bee | support | skilled | `turf-stings` | ground sting |
+| Pollen Bee | fodder | mob | `turf-stings` | ground sting |
+| Hive Hornet | elite | skilled | `hornet-sting` | jab of the sting |
+| Beewolf | ambusher | harry | `centipede-jaws` | bite from the hole; break-off |
+| Honey Bear | bruiser | mob | `sow-paws` | guarding swipe |
+| Collared Bear | elite | skilled | `berry-bear-paws` | swipe out of the cane |
+| Honey Buzzard | skirmisher | harry | `goshawk-talons` | stooping strike; break-off |
+| Bone Vulture | skirmisher | thrower | `pecking-beak` | peck of the beak |
+| Landing Worm | fodder | thrower | `spit` | glob of spit |
+| Stair Moth | fodder | bold | `moth-wing-dust` | dust beat (smoke-blind) |
+
+**Floor 45: Whiteleaf**
+
+| Creature | Role | Doctrine | Family | Basic blow |
+|---|---|---|---|---|
+| Silkworm | fodder | thrower | `spit` | glob of spit |
+| Horn Worm | bruiser | lurk | `grub-bodies` | thrash of the soft body |
+| Week Moth | skirmisher | mob | `wing-buffet` | flap of the wings |
+| Egg Moth | guardian | warden | `moth-wing-dust` | dust beat (smoke-blind) |
+| Chain Worm | fodder | herd | `grub-bodies` | thrash of the soft body |
+| Bolas Spider | skirmisher | thrower | `weighted-cord` | lash of the weighted cord |
+| Dyke Orb | guardian | lurk | `bite` | bite |
+| Silver Spider | ambusher | lurk | `bite` | bite |
+| Chorus Frog | support | thrower | `peeper-body` | peeper leap |
+| Dyke Toad | guardian | warden | `toad-bodies` | flop underfoot |
+| Stair Bearer | fodder | warden | `mandible-grind` | nip of the mandibles |
+| Column Spider | ambusher | lurk | `bite` | bite |
+
+**Floor 46: Ant Hill**
+
+| Creature | Role | Doctrine | Family | Basic blow |
+|---|---|---|---|---|
+| Leaf Bearer | fodder | warden | `mandible-grind` | nip of the mandibles |
+| Cutter Major | bruiser | mob | `mandible-grind` | nip of the mandibles |
+| Trail Scout | support | sentinel | `mandible-grind` | nip of the mandibles |
+| Garden Tender | support | thrower | `spit` | glob of spit |
+| Undertaker | support | support | `mandible-grind` | nip of the mandibles |
+| Nuptial Queen | elite | sentinel | `mandible-grind` | nip of the mandibles |
+| Funnel Digger | ambusher | lurk | `grub-bodies` | thrash of the soft body |
+| Ant-Mimic Spider | ambusher | lurk | `bite` | bite |
+| Road Viper | skirmisher | warden | `bite` | bite |
+| Ant Guest | ambusher | lurk | `grub-bodies` | thrash of the soft body |
+| Crack Lily | ambusher | lurk | `pitcher-leaves` | slap of the sticky leaf |
+| Beam Bee | skirmisher | harry | `centipede-jaws` | bite from the hole; break-off |
+
+**Floor 47: Floria**
+
+| Creature | Role | Doctrine | Family | Basic blow |
+|---|---|---|---|---|
+| Pitcher Bloom | ambusher | lurk | `pitcher-leaves` | slap of the sticky leaf |
+| Snap Lily | ambusher | lurk | `pitcher-leaves` | slap of the sticky leaf |
+| Corpse Bloom | bruiser | warden | `pitcher-leaves` | slap of the sticky leaf |
+| Midday Flower | skirmisher | warden | `pitcher-leaves` | slap of the sticky leaf |
+| Burst Pod | skirmisher | lurk | `pitcher-leaves` | slap of the sticky leaf |
+| Sword Mantis | elite | duelist | `cat-claws` | claw from the ledge |
+| Violet Bee | bruiser | mob | `beetle-shell` | ram of the horned shell |
+| Spider Wasp | skirmisher | harry | `centipede-jaws` | bite from the hole; break-off |
+| Bloom Bat | support | thrower | `wing-buffet` | flap of the wings |
+| Ring Lizard | guardian | warden | `newt-tail` | flick of the tail |
+| Seep Vole | skirmisher | harry | `mink-teeth` | bank nip; break-off |
+| Stair Crayfish | skirmisher | warden | `crayfish-claws` | closing pincer |
+
+**Floor 48: Lindarth**
+
+| Creature | Role | Doctrine | Family | Basic blow |
+|---|---|---|---|---|
+| Leat Mink | skirmisher | harry | `mink-teeth` | bank nip; break-off |
+| Mill Ferret | ambusher | lurk | `bite` | bite |
+| Stone Otter | bruiser | mob | `cairn-boulders` | lob of a cairn stone |
+| Rod Fencer | skirmisher | thrower | `bone-spear` | bone spear thrust |
+| Weed Cutter | bruiser | lurk | `hedger-billhook` | short chop with the hook |
+| Chalk Crayfish | fodder | mob | `crowd-bites` | nip from the crowd (beset) |
+| Water Vole | fodder | mob | `crowd-bites` | nip from the crowd (beset) |
+| Signal Crayfish | bruiser | mob | `crayfish-claws` | closing pincer |
+| Mill Wasp | guardian | warden | `hornet-sting` | jab of the sting |
+| Stair Cat | skirmisher | harry | `hut-cat-claws` | claw from the rafter; break-off |
+| Stair Looper | ambusher | lurk | `grub-bodies` | thrash of the soft body |
+
+**Floor 49: Myujen**
+
+| Creature | Role | Doctrine | Family | Basic blow |
+|---|---|---|---|---|
+| Leopard Cat | skirmisher | harry | `hut-cat-claws` | claw from the rafter; break-off |
+| Cloud Leopard | elite | harry | `trap-lynx-claws` | rake at the pack; break-off |
+| Mist Langur | guardian | warden | `langur-hands` | grab and cuff |
+| Hoolock | skirmisher | harry | `langur-hands` | grab and cuff; break-off |
+| Hill Pit Viper | ambusher | lurk | `bite` | bite |
+| Hood Cobra | bruiser | mob | `snake-coil` | slap of the coil |
+| Red Mite | fodder | lurk | `bite` | bite |
+| Net-Caster | ambusher | lurk | `weighted-cord` | lash of the weighted cord |
+| Tea Looper | ambusher | lurk | `grub-bodies` | thrash of the soft body |
+| Tea Tortrix | skirmisher | harry | `grub-bodies` | thrash of the soft body; break-off |
+| Drain Rat | fodder | wolf-pack | `bite` | bite |
+| Landing Dog | skirmisher | harry | `fold-dog-teeth` | turning nip; break-off |
+
+**Floor 50: Algade**
+
+| Creature | Role | Doctrine | Family | Basic blow |
+|---|---|---|---|---|
+| Drain Tide | fodder | mob | `crowd-bites` | nip from the crowd (beset) |
+| Roof Rat | fodder | lurk | `bite` | bite |
+| Pariah Dog | skirmisher | wolf-pack | `fold-dog-teeth` | turning nip |
+| Chain Dog | guardian | warden | `mastiff-jaws` | bite at the hearth ring |
+| Black Kite | skirmisher | harry | `goshawk-talons` | stooping strike; break-off |
+| House Crow | fodder | pile-on | `crowd-bites` | nip from the crowd (beset) |
+| Awning Langur | skirmisher | harry | `langur-hands` | grab and cuff; break-off |
+| Chilli Macaque | support | thrower | `langur-hands` | grab and cuff |
+| Mad Dog | bruiser | mob | `bite` | bite |
+| Fallen Kite | ambusher | lurk | `weighted-cord` | lash of the weighted cord |
+| Clinker Kobold | skirmisher | thrower | `thrown-lamp` | lamp hurl (burning) |
+| Coppice Boar | bruiser | mob | `boar-tusk` | gore with the tusks |
+
+### Bosses and the part a weapon rides
+
+The import grants all of a creature's own moves through its first natural weapon, so breaking the part that
+weapon rides removes every one of them and breaking any other part removes none. A boss rides stock families
+and names its moves by id in its phases, so nothing outranks them; where a natural weapon rides, on the new
+plans:
+
+| Body plan | `horn` | `tail` | `claw` | `slam` | any other |
+|---|---|---|---|---|---|
+| crawler | head | abdomen | left-legs | thorax | head |
+| grub | tail-horn | first-segment | first-segment | first-segment | head |
+
+A part not in a row carries no weapon of those types, so the book says only what breaking it does to the
+creature's movement or its drop. The Hill Mother's abdomen carries a `tail` weapon and the Grove Eater's head
+carries its jaws and its thread; breaking the Grove Eater's silk glands is the head.
 
 ## 8. What the towers show
 
