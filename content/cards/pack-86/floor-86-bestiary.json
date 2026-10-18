@@ -441,7 +441,7 @@
         "defense": 0
       },
       "lore": "A dark swiftlet of the cave floor above, nesting in the niches of the Turning Well where the draught from the cave reaches the Cleft, and flying by sound: its click goes ahead of it down the stair. It comes at the file in a quick flurry, cutting at whoever is in reach, and turns at the tail to come again.",
-      "tell": "The clicking comes down the stair a breath before the birds do, and stops. Its two blows are the flurry down the file and the turn at the tail, both heavy, thrown in turn at the fighter who is the greatest threat; there is no lighter one. The wing-claw is the part worth breaking, and nothing the swiftlet throws is lost with it.",
+      "tell": "The clicking comes down the stair a breath before the birds do, and stops. Its two heavy blows are the flurry down the file and the turn at the tail, thrown in turn at the fighter who is the greatest threat, with a plain flap of the wings between. The wing-claw is the part worth breaking, and nothing the swiftlet throws is lost with it.",
       "verbs": [
         "flew down the file at",
         "cut with a wing-claw",
@@ -733,9 +733,9 @@
     },
     {
       "card": "monster",
-      "id": "cleft-shrimp",
-      "name": "Cleft Shrimp",
-      "plural": "Cleft Shrimp",
+      "id": "cleft-pool-shrimp",
+      "name": "Cleft Pool Shrimp",
+      "plural": "Cleft Pool Shrimp",
       "floor": 86,
       "zones": [
         "gorge-foot"
@@ -754,7 +754,7 @@
       },
       "natural_weapons": [
         {
-          "id": "cleft-shrimp-nips",
+          "id": "cleft-pool-shrimp-nips",
           "name": "claws",
           "type": "crowd-bites",
           "power": 3,
@@ -771,8 +771,8 @@
         "fire": 0
       },
       "moves": [
-        "cleft-shrimp-spring-from-the-gravel",
-        "cleft-shrimp-tail-snap"
+        "cleft-pool-shrimp-spring-from-the-gravel",
+        "cleft-pool-shrimp-tail-snap"
       ],
       "behavior": {
         "doctrine": "mob",
@@ -821,7 +821,7 @@
     },
     {
       "card": "move",
-      "id": "cleft-shrimp-spring-from-the-gravel",
+      "id": "cleft-pool-shrimp-spring-from-the-gravel",
       "name": "spring from the gravel",
       "known_as": null,
       "user": "natural",
@@ -871,7 +871,7 @@
     },
     {
       "card": "move",
-      "id": "cleft-shrimp-tail-snap",
+      "id": "cleft-pool-shrimp-tail-snap",
       "name": "snap of the tail",
       "known_as": null,
       "user": "natural",
@@ -1823,7 +1823,7 @@
           "defense": 0
         },
         "lore": "The root the whole Grove shares, filling the Hold at the head of the Cleft where the stair ends: the living strip of every tree that has died by strips has grown down through the cracks into it, and it comes into the chamber from every side and holds the stair as a root holds a crack. It hunts nothing and has never taken what it was not given.",
-        "tell": "A bead of resin forms at the end of a root a breath before it pulls. In the first part it grips the steps and the fighters on them; in the second the walls draw in on the beat of the sap; in the third every root works at once and two Grike Roots come down the walls to join them. The Gall, a swelling of resin and root as big as a cask in the roof above the last step, is the part: it carries every move the Taproot has of its own, and when it is broken the roots throw nothing.",
+        "tell": "A bead of resin forms at the end of a root a breath before it pulls. In the first part it grips the steps and the fighters on them; in the second the walls draw in on the beat of the sap; in the third every root works at once and two Grike Roots come down the walls to join them. The Gall, a swelling of resin and root as big as a cask in the roof above the last step, is the part: it carries every move the Taproot has of its own, and with it broken only the plain shove and crush of the walls are left.",
         "verbs": [
           "gripped the steps under",
           "drew the walls in on",

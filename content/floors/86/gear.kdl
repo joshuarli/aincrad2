@@ -17,7 +17,7 @@ world {
     }
 
     // An adze with a head of steel from the forges of Dukhmalt on a bent haft of dead bristlecone, carried up the stair in the cutters' packs and kept sharp on the edge of the Slab.
-    item "Cutter's Adze" {
+    item "Cutters' Yard Adze" {
         rarity "common"
         kind "weapon"
         weapon-type "hand-axe"
@@ -83,7 +83,7 @@ battle {
         modifier stat="accuracy" kind="flat" amount=3
     }
 
-    equipment "cutters-adze" slot="main-hand" integrity=360 encumbrance=4 tags="able-to-parry" mirrors-item="Cutter's Adze" {
+    equipment "cutters-yard-adze" slot="main-hand" integrity=360 encumbrance=4 tags="able-to-parry" mirrors-item="Cutters' Yard Adze" {
         weapon family="hand-axe" power=31 channel="slash" penetration=150 reach=0 hands=1 block=4
         modifier stat="accuracy" kind="flat" amount=1
     }
@@ -124,7 +124,7 @@ battle {
 
 text {
     term "equipment" "bristlecone-shaft-spear" "Bristlecone Shaft Spear"
-    term "equipment" "cutters-adze" "Cutter's Adze"
+    term "equipment" "cutters-yard-adze" "Cutters' Yard Adze"
     term "equipment" "hold-root-maul" "Hold-Root Maul"
     term "equipment" "quill-ringed-hood" "Quill-Ringed Hood"
     term "equipment" "resin-gloved-deer-hide-sleeves" "Resin-Gloved Deer-Hide Sleeves"

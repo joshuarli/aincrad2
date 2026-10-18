@@ -148,8 +148,8 @@ encounter-table "The Silver Ground" {
 }
 
 encounter-table "The Gorge Foot" {
-    group "Cleft Shrimp" count=3 weight=33
-    group "Cleft Shrimp" count=4 weight=16
+    group "Cleft Pool Shrimp" count=3 weight=33
+    group "Cleft Pool Shrimp" count=4 weight=16
     group "Beck Midge" count=1 weight=33
     group "Beck Midge" count=2 weight=16
 }
@@ -158,8 +158,8 @@ encounter-table "The Turning Well" {
     group "Stair Swiftlet" count=2 weight=22
     group "Stair Swiftlet" count=3 weight=15
     group "Stair Swiftlet" count=4 weight=7
-    group "Cleft Shrimp" count=3 weight=16
-    group "Cleft Shrimp" count=4 weight=8
+    group "Cleft Pool Shrimp" count=3 weight=16
+    group "Cleft Pool Shrimp" count=4 weight=8
     group "Grike Root" count=1 weight=30
 }
 

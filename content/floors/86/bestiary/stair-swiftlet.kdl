@@ -57,7 +57,7 @@ battle {
         grants "stair-swiftlet-turn-at-the-tail"
     }
 
-    // The clicking comes down the stair a breath before the birds do, and stops. Its two blows are the flurry down the file and the turn at the tail, both heavy, thrown in turn at the fighter who is the greatest threat; there is no lighter one. The wing-claw is the part worth breaking, and nothing the swiftlet throws is lost with it.
+    // The clicking comes down the stair a breath before the birds do, and stops. Its two heavy blows are the flurry down the file and the turn at the tail, thrown in turn at the fighter who is the greatest threat, with a plain flap of the wings between. The wing-claw is the part worth breaking, and nothing the swiftlet throws is lost with it.
     species "stair-swiftlet" body="bird" doctrine="mob" bulk=40 tags="bird swarm" mirrors-monster="Stair Swiftlet" {
         attribute "might" 8
         attribute "agility" 19

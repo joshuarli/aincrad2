@@ -1,0 +1,179 @@
+pack "world"
+
+item "Ring and Plank" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 154000
+    sell-price 38500
+}
+
+book "Ring and Plank" {
+    craft "carpentry"
+    teaches "shape-dead-wood-haft"
+    teaches "make-dead-wood-felling-pole"
+    teaches "make-bark-sheath-knife"
+    teaches "make-dead-wood-table"
+    teaches "make-plank-edge-line-rod"
+    min-proficiency 0
+    from how="shop" id="drywood-general"
+    price 154000
+}
+
+item "Wedge and Head" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 220000
+    sell-price 55000
+}
+
+book "Wedge and Head" {
+    craft "smithing"
+    teaches "fit-wedge-driving-fittings"
+    teaches "make-wedge-driving-mace"
+    teaches "make-hooked-cache-pole"
+    teaches "make-dead-strip-billhook"
+    teaches "make-plank-hung-oil-lamp"
+    min-proficiency 0
+    from how="shop" id="drywood-general"
+    price 220000
+}
+
+item "Felt and Plate" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 154000
+    sell-price 38500
+}
+
+book "Felt and Plate" {
+    craft "tailoring"
+    teaches "make-bark-plated-felt-coat"
+    teaches "make-bark-slit-guard"
+    teaches "make-hide-gloved-felt-sleeve"
+    teaches "make-old-wood-hoop-round"
+    min-proficiency 0
+    from how="shop" id="drywood-general"
+    price 154000
+}
+
+item "The Slow Fire Slate" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 132000
+    sell-price 33000
+}
+
+book "The Slow Fire Slate" {
+    craft "cooking"
+    teaches "floor-baked-flatbread"
+    teaches "houseleek-braised-hare"
+    teaches "grouse-on-old-wood"
+    teaches "boiled-grike-tongue"
+    teaches "cone-seed-cakes"
+    teaches "rain-cap-stew"
+    min-proficiency 0
+    from how="shop" id="drywood-general"
+    price 132000
+}
+
+item "Steep and Strain" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 154000
+    sell-price 38500
+}
+
+book "Steep and Strain" {
+    craft "mixing"
+    teaches "needle-tea"
+    min-proficiency 0
+    from how="shop" id="drywood-general"
+    price 154000
+}
+
+item "Silver and Ring" {
+    rarity "rare"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+
+book "Silver and Ring" {
+    craft "carpentry"
+    teaches "make-silver-wood-shelf"
+    teaches "make-ring-count-rack"
+    teaches "make-root-curtain-line-rod"
+    teaches "make-quill-banded-felling-pole"
+    min-proficiency 760
+    from how="chest" id="wet-rim-nest-basket-cache"
+    copies 2
+}
+
+item "Quill and Flint" {
+    rarity "rare"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+
+book "Quill and Flint" {
+    craft "smithing"
+    teaches "make-crown-shard-hook-pole"
+    teaches "make-flint-edge-bark-knife"
+    min-proficiency 760
+    from how="quest" id="gauze-for-the-shelf"
+}
+
+item "Knot and Claw" {
+    rarity "rare"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+
+book "Knot and Claw" {
+    craft "tailoring"
+    teaches "make-knot-plated-felt-coat"
+    teaches "make-pinion-crested-slit-guard"
+    teaches "make-claw-stitched-felt-sleeves"
+    teaches "make-resin-hard-hoop-round"
+    min-proficiency 760
+    from how="quest" id="nests-for-the-sick-room"
+}
+
+item "Carp and Burbot" {
+    rarity "epic"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+
+book "Carp and Burbot" {
+    craft "smithing"
+    teaches "make-rain-scale-spear"
+    min-proficiency 890
+    from how="find" id="The Hold"
+    copies 1
+}
+
+item "Rain, Cleft and Beck" {
+    rarity "common"
+    kind "book"
+    buy-price 88400
+    sell-price 22100
+}
+
+book "Rain, Cleft and Beck" {
+    fact "The Rain Pool is in The Wet Rim and begins a fresh day with ninety catches."
+    fact "Rain loach picks the bottom of the Rain Pool and rain chub takes what floats on it, and The Rain Carp takes nest scrap bait in rain between hours 6 and 9."
+    fact "The Cleft Pool is in The Gorge Foot and begins a fresh day with seventy catches."
+    fact "Cleft eel and cleft blindfish come out of the stone with the spring, and The Cleft Burbot takes swiftlet feather bait in clear weather between hours 18 and 22."
+    fact "Drywood Beck is in Drywood and begins a fresh day with one hundred and ten catches."
+    fact "Beck minnow lies in the shallows over the midge larvae and beck bullhead lies under the stones."
+    fact "Neither The Rain Carp nor The Cleft Burbot can be held on any rod but the Root-Curtain Line Rod."
+    fact "Clint hare keeps to the clints of The Silver Ground all year."
+    fact "Seed grouse scratches under the old trees of The Silver Ground in autumn and winter, and is taken only between hours 5 and 9."
+    min-proficiency 0
+    from how="shop" id="drywood-general"
+    price 88400
+}

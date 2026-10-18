@@ -19,7 +19,7 @@
       ],
       "encounters": [
         {
-          "monster": "cleft-shrimp",
+          "monster": "cleft-pool-shrimp",
           "count_min": 3,
           "count_max": 4,
           "weight": 50
@@ -32,7 +32,9 @@
         }
       ],
       "encounters_per_hour": 2,
-      "chests": [],
+      "chests": [
+        "gorge-foot-bare-mouth-box"
+      ],
       "holds": "The way on is the stair that begins in the one crack with no moss at its mouth, where a cold damp air comes out along the floor and fans the dust."
     },
     {
@@ -59,7 +61,7 @@
           "weight": 45
         },
         {
-          "monster": "cleft-shrimp",
+          "monster": "cleft-pool-shrimp",
           "count_min": 3,
           "count_max": 4,
           "weight": 25
@@ -72,7 +74,9 @@
         }
       ],
       "encounters_per_hour": 2,
-      "chests": [],
+      "chests": [
+        "turning-well-cup-tread-box"
+      ],
       "holds": "The way on is the flight that has a cup worn in each tread under the drip, where the water has fallen on the same place for longer than the stair has been cut."
     },
     {
@@ -106,7 +110,9 @@
         }
       ],
       "encounters_per_hour": 2,
-      "chests": [],
+      "chests": [
+        "root-walls-green-glow-box"
+      ],
       "holds": "The way on is the path toward the faint green glow behind the roots, which is the only light in the gorge that is not a lamp's or the white stone's."
     },
     {
@@ -156,7 +162,7 @@
           ]
         },
         {
-          "creature": "cleft-shrimp",
+          "creature": "cleft-pool-shrimp",
           "kinds": [
             "crawler"
           ]

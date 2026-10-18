@@ -1,0 +1,8 @@
+pack "world"
+
+quest "The Wedge Store's Quill-Banded Pole" {
+    location "Drywood"
+    needs "Keening Raven's Throat-Feather"
+    quantity 1
+    reward "Quill-Banded Felling Pole"
+}

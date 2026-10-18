@@ -1,8 +1,8 @@
 // Imported from content cards.
-// Cleft Shrimp. A white blind shrimp of the Cleft Pool, no longer than a hand, that eats what the spring brings and crowds the shallows at the foot of the gorge. It sees nothing and goes for the boot that shakes the gravel.
+// Cleft Pool Shrimp. A white blind shrimp of the Cleft Pool, no longer than a hand, that eats what the spring brings and crowds the shallows at the foot of the gorge. It sees nothing and goes for the boot that shakes the gravel.
 
 world {
-    monster "Cleft Shrimp" {
+    monster "Cleft Pool Shrimp" {
         level 93
         col-min 730000
         col-max 750000
@@ -17,7 +17,7 @@ battle {
     cue "cleft-shrimp-tails-curling-under"
 
     // The shrimp of the shallows rise together out of the gravel at one fighter's legs and hang on by their claws.
-    ability "cleft-shrimp-spring-from-the-gravel" tags="melee heavy pointed natural" {
+    ability "cleft-pool-shrimp-spring-from-the-gravel" tags="melee heavy pointed natural" {
         intent "damage" "single"
         phases startup=16 resolve=2 recovery=26
         cost stamina=12
@@ -34,7 +34,7 @@ battle {
     }
 
     // The shrimp double up and straighten, and the tails come against the shins and the ankles.
-    ability "cleft-shrimp-tail-snap" tags="melee heavy blunt natural" {
+    ability "cleft-pool-shrimp-tail-snap" tags="melee heavy blunt natural" {
         intent "damage" "single"
         phases startup=20 resolve=2 recovery=30
         cost stamina=14
@@ -50,14 +50,14 @@ battle {
         cooldown 360
     }
 
-    equipment "cleft-shrimp-nips" slot="jaws" natural=#true {
+    equipment "cleft-pool-shrimp-nips" slot="jaws" natural=#true {
         weapon family="crowd-bites" power=2 channel="pierce" penetration=20 hands=0
         modifier stat="accuracy" kind="flat" amount=-50
-        grants "cleft-shrimp-spring-from-the-gravel"
-        grants "cleft-shrimp-tail-snap"
+        grants "cleft-pool-shrimp-spring-from-the-gravel"
+        grants "cleft-pool-shrimp-tail-snap"
     }
 
-    equipment "cleft-shrimp-hide" slot="hide" natural=#true {
+    equipment "cleft-pool-shrimp-hide" slot="hide" natural=#true {
         armor layer=1 {
             covers "vital" 900
             covers "limb" 700
@@ -68,7 +68,7 @@ battle {
     }
 
     // The gravel stirs at the edge of the pool before they come. The spring from the shallows is their heavy blow, a pinch that holds on, and the snap of the tail is the other; they come in threes and fours at whoever stands nearest.
-    species "cleft-shrimp" body="crawler" doctrine="mob" bulk=120 tags="crawler fodder" mirrors-monster="Cleft Shrimp" {
+    species "cleft-pool-shrimp" body="crawler" doctrine="mob" bulk=120 tags="crawler fodder" mirrors-monster="Cleft Pool Shrimp" {
         attribute "might" 7
         attribute "agility" 14
         attribute "endurance" 9
@@ -76,8 +76,8 @@ battle {
         attribute "experience" 14
         attribute "will" 6
         gauges "blood" "stamina" "shock" "poise"
-        natural "cleft-shrimp-nips"
-        natural "cleft-shrimp-hide"
+        natural "cleft-pool-shrimp-nips"
+        natural "cleft-pool-shrimp-hide"
         ability "advance"
     }
 }
@@ -86,8 +86,8 @@ text {
     term "cue" "cleft-shrimp-gravel-stirring-at-the-pool-edge" "gravel stirring at the edge of the pool"
     term "cue" "cleft-shrimp-white-backs-bunching" "white backs bunching to spring"
     term "cue" "cleft-shrimp-tails-curling-under" "pale tails curling under the bodies"
-    term "ability" "cleft-shrimp-spring-from-the-gravel" "spring from the gravel"
-    term "ability" "cleft-shrimp-tail-snap" "snap of the tail"
-    term "equipment" "cleft-shrimp-nips" "claws"
-    term "species" "cleft-shrimp" "cleft shrimp" plural="cleft shrimp"
+    term "ability" "cleft-pool-shrimp-spring-from-the-gravel" "spring from the gravel"
+    term "ability" "cleft-pool-shrimp-tail-snap" "snap of the tail"
+    term "equipment" "cleft-pool-shrimp-nips" "claws"
+    term "species" "cleft-pool-shrimp" "cleft pool shrimp" plural="cleft pool shrimp"
 }

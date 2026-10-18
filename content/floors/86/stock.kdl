@@ -19,6 +19,6 @@ shelf "drywood-armorer" {
 
 shelf "drywood-smith" {
     stock "Bristlecone Shaft Spear" price=462000
-    stock "Cutter's Adze" price=489000
+    stock "Cutters' Yard Adze" price=489000
 }
 

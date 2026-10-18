@@ -129,8 +129,8 @@
     },
     {
       "card": "weapon",
-      "id": "cutters-adze",
-      "name": "Cutter's Adze",
+      "id": "cutters-yard-adze",
+      "name": "Cutters' Yard Adze",
       "type": "hand-axe",
       "floor": 86,
       "rarity": "common",
