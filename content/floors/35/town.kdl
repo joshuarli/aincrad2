@@ -1,0 +1,142 @@
+pack "world"
+
+floor-life "35" {
+    weather "overcast" 300
+    weather "rain" 260
+    weather "clear" 160
+    weather "fog" 140
+    weather "wind" 140
+    weather-note "Rain is slow to reach the moss and slower to leave it: the crowns hold a shower for the length of a meal and let it down in single heavy drops for half an hour after the sky has cleared, so that a glade is dry in the open and wet at its edge, and the floor keeps one light, green and low, that the trunks eat within a few hundred paces of the rim and that a column of day in each glade turns round the moss like the shadow of a dial's pin."
+    scarce "wood"
+}
+
+location "Mishe" {
+    kind "town"
+    safe #true
+    level-min 40
+    level-max 40
+    inn-price 5817
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+    tavern-session 330 450
+    tavern-session 510 720
+}
+
+location "Midway" {
+    kind "village"
+    safe #true
+    level-min 40
+    level-max 40
+    inn-price 5817
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+    tavern-session 1020 1140
+    tavern-session 1140 1260
+}
+
+edge "floor-35-stair" {
+    from "The Mat"
+    to "Mishe"
+    minutes 10
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-35-long-way" {
+    from "Mishe"
+    to "Midway"
+    minutes 360
+    hidden #false
+    encounter-rate 0
+}
+
+town "Mishe" {
+    tavern "The Hearing"
+    describe "A long low room of single slabs against the east flank of the Hall, opened at first light and shut at noon, with a bench down each wall that faces the wall and none that faces the door; the roast is poured from a pot hollowed out of one granite boulder, and nobody speaks until the dawn calls have reached the Hall."
+    house-dish "Yam on the Granite"
+    house-drink "Hearing Roast"
+    kitchen-fee 8
+    market-day 3
+    grocer-lacks "Cream"
+    grocer-lacks "Butter"
+    grocer-lacks "Eggs"
+}
+
+town "Midway" {
+    tavern "The Seventh Note"
+    describe "The long roof of cedar slab on its four standing butts, with the hearth of stacked stone in the middle and the benches ranged round it by troop and by route; the camp is found by a call of seven notes, and the tavern is named for the note in the middle."
+    house-dish "Roe on a Splint"
+    house-drink "Bilberry Cordial"
+    kitchen-fee 8
+    market-day 6
+    grocer-lacks "Cream"
+    grocer-lacks "Butter"
+    grocer-lacks "Eggs"
+}
+
+vendor "mishe-tavern" {
+    location "Mishe"
+    smith #false
+    stock "Small Beer" price=11
+    stock "Table Wine" price=124
+    stock "Hearing Roast" price=820
+}
+
+vendor "mishe-grocer" {
+    location "Mishe"
+    smith #false
+    stock "Flour" price=48
+    stock "Salt" price=66
+    stock "Hoops and Hinges" price=180
+    stock "Straight Seams" price=180
+    stock "The Joiner's Rule" price=220
+    stock "The Common Pot" price=150
+    stock "Small Beer and Better" price=200
+    stock "On Keeping House" price=60
+}
+
+vendor "mishe-smith" {
+    location "Mishe"
+    smith #true
+}
+
+vendor "mishe-armorer" {
+    location "Mishe"
+    smith #false
+}
+
+vendor "mishe-general" {
+    location "Mishe"
+    smith #false
+    stock "Resin Draught" price=17451
+    stock "Wire Snare" price=30
+    stock "Hunting Bow" price=140
+}
+
+vendor "mishe-apothecary" {
+    location "Mishe"
+    smith #false
+}
+
+vendor "midway-tavern" {
+    location "Midway"
+    smith #false
+    stock "Small Beer" price=12
+    stock "Table Wine" price=130
+    stock "Bilberry Cordial" price=1480
+}
+
+vendor "midway-grocer" {
+    location "Midway"
+    smith #false
+    stock "Flour" price=52
+    stock "Salt" price=70
+    stock "Hoops and Hinges" price=180
+    stock "Straight Seams" price=180
+    stock "The Joiner's Rule" price=220
+    stock "The Common Pot" price=150
+    stock "Small Beer and Better" price=200
+    stock "On Keeping House" price=60
+}

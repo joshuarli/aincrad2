@@ -1,0 +1,250 @@
+world {
+    item "Chewed Cedar Bark" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 6700
+    }
+
+    item "Lookout Ape Hair" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 6935
+    }
+
+    item "Elder Ape Mane" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 7170
+    }
+
+    item "Glade Wolf Pelt" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 7405
+    }
+
+    item "Tail Wolf Pelt" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 7640
+    }
+
+    item "Weaver Orb Silk" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 7875
+    }
+
+    item "Peeled Pale Bark" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 8110
+    }
+
+    item "Seedling Root Mat" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 8345
+    }
+
+    item "Crier Neck Quill" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 8580
+    }
+
+    item "Tie Worm Silk" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 8815
+    }
+
+    item "Lane Spider Silk" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 9050
+    }
+
+    item "Leaf Adder Skin" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 9285
+    }
+
+    item "Cedar Ape Canine" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 10600
+    }
+
+    item "Elder Ape Wrist Bone" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 10990
+    }
+
+    item "Glade Wolf Fang" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 11380
+    }
+
+    item "Tail Wolf Dewclaw" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 11770
+    }
+
+    item "Glade Weaver Fang" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 12160
+    }
+
+    item "Nurse Log Heartwood" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 12550
+    }
+
+    item "Crier Foot Bone" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 12940
+    }
+
+    item "Lane Spider Fang" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 13330
+    }
+
+    item "Leaf Adder Fang" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 13720
+    }
+
+    item "Great Lookout's Call Limb" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 44940
+    }
+
+    item "Ouran's Throat Bone" {
+        rarity "epic"
+        kind "key"
+        buy-price 0
+        sell-price 83860
+    }
+
+    item "Elder Ape's Club-Limb" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Glade Wolf's Ring-Claw" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Nurse Log's Seedling Root" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Glade Weaver's Drop-Line" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Resin Draught" {
+        rarity "common"
+        kind "consumable"
+        buy-price 17451
+        sell-price 5817
+    }
+
+    remedy "Resin Draught" {
+        kind "quick-draught"
+        heals 1315
+    }
+
+    item "Yam on the Granite" {
+        rarity "common"
+        kind "food"
+        buy-price 7900
+        sell-price 1975
+    }
+    dish "Yam on the Granite" {
+        savour "greens"
+        price 7900
+    }
+
+    item "Roe on a Splint" {
+        rarity "common"
+        kind "food"
+        buy-price 7720
+        sell-price 1930
+    }
+    dish "Roe on a Splint" {
+        savour "red-meat"
+        price 7720
+    }
+
+    item "Hearing Roast" {
+        rarity "common"
+        kind "drink"
+        buy-price 820
+        sell-price 205
+    }
+    drink "Hearing Roast" {
+        kind "soft"
+        strength 0
+    }
+
+    item "Bilberry Cordial" {
+        rarity "common"
+        kind "drink"
+        buy-price 1480
+        sell-price 370
+    }
+    drink "Bilberry Cordial" {
+        kind "wine"
+        strength 240
+    }
+}
+
+battle {
+    item "resin-draught" ability="drink-draught" mirrors-item="Resin Draught"
+}

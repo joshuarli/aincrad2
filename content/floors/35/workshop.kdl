@@ -1,0 +1,275 @@
+world {
+    material "Chewed Cedar Bark" {
+        stock "fibre"
+        worth 90
+    }
+
+    material "Lookout Ape Hair" {
+        stock "fibre"
+        worth 92
+    }
+
+    material "Elder Ape Mane" {
+        stock "fibre"
+        worth 94
+    }
+
+    material "Glade Wolf Pelt" {
+        stock "hide"
+        worth 96
+    }
+
+    material "Tail Wolf Pelt" {
+        stock "hide"
+        worth 98
+    }
+
+    material "Weaver Orb Silk" {
+        stock "fibre"
+        worth 100
+    }
+
+    material "Peeled Pale Bark" {
+        stock "fibre"
+        worth 102
+    }
+
+    material "Seedling Root Mat" {
+        stock "fibre"
+        worth 104
+    }
+
+    material "Crier Neck Quill" {
+        stock "fibre"
+        worth 106
+    }
+
+    material "Tie Worm Silk" {
+        stock "fibre"
+        worth 108
+    }
+
+    material "Lane Spider Silk" {
+        stock "fibre"
+        worth 110
+    }
+
+    material "Leaf Adder Skin" {
+        stock "hide"
+        worth 112
+    }
+
+    material "Cedar Ape Canine" {
+        stock "bone"
+        worth 150
+    }
+
+    material "Elder Ape Wrist Bone" {
+        stock "bone"
+        worth 164
+    }
+
+    material "Glade Wolf Fang" {
+        stock "bone"
+        worth 178
+    }
+
+    material "Tail Wolf Dewclaw" {
+        stock "bone"
+        worth 192
+    }
+
+    material "Glade Weaver Fang" {
+        stock "bone"
+        worth 206
+    }
+
+    material "Nurse Log Heartwood" {
+        stock "wood"
+        worth 220
+    }
+
+    material "Crier Foot Bone" {
+        stock "bone"
+        worth 234
+    }
+
+    material "Lane Spider Fang" {
+        stock "bone"
+        worth 248
+    }
+
+    material "Leaf Adder Fang" {
+        stock "bone"
+        worth 262
+    }
+
+    item "Cedar-Pole Spear" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "spear"
+        attack 102
+        per-plus 4
+        max-plus 6
+        durability 358
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Windfall Heart Knife" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "knife"
+        attack 102
+        per-plus 4
+        max-plus 6
+        durability 352
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Camellia Splint Bow" {
+        rarity "uncommon"
+        kind "weapon"
+        weapon-type "bow"
+        attack 106
+        per-plus 4
+        max-plus 9
+        durability 372
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Blaze-Cut Hand-Axe" {
+        rarity "uncommon"
+        kind "weapon"
+        weapon-type "hand-axe"
+        attack 106
+        per-plus 4
+        max-plus 9
+        durability 372
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Heartwood Guide Staff" {
+        rarity "uncommon"
+        kind "weapon"
+        weapon-type "staff"
+        attack 106
+        per-plus 4
+        max-plus 9
+        durability 372
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Cedar-Splint Jerkin" {
+        rarity "common"
+        kind "armor"
+        armor-slot "torso"
+        defense 22
+        durability 420
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Roe-Hide Cap" {
+        rarity "common"
+        kind "armor"
+        armor-slot "head"
+        defense 12
+        durability 380
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Bast-Strip Gloves" {
+        rarity "uncommon"
+        kind "armor"
+        armor-slot "arms"
+        defense 20
+        durability 410
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Splint-Plate Cap" {
+        rarity "uncommon"
+        kind "armor"
+        armor-slot "head"
+        defense 20
+        durability 400
+        buy-price 0
+        sell-price 0
+    }
+}
+
+battle {
+    equipment "cedar-pole-spear" slot="main-hand" integrity=358 encumbrance=5 tags="able-to-parry" mirrors-item="Cedar-Pole Spear" {
+        weapon family="spear" power=32 channel="pierce" penetration=150 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=2
+    }
+    equipment "windfall-heart-knife" slot="main-hand" integrity=352 encumbrance=2 tags="able-to-parry" mirrors-item="Windfall Heart Knife" {
+        weapon family="knife" power=31 channel="pierce" penetration=170 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=4
+    }
+    equipment "camellia-splint-bow" slot="main-hand" integrity=372 encumbrance=6 tags="able-to-parry" mirrors-item="Camellia Splint Bow" {
+        weapon family="bow" power=32 channel="pierce" penetration=190 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=0
+    }
+    equipment "blaze-cut-hand-axe" slot="main-hand" integrity=372 encumbrance=5 tags="able-to-parry" mirrors-item="Blaze-Cut Hand-Axe" {
+        weapon family="hand-axe" power=32 channel="slash" penetration=130 reach=0 hands=1 block=4
+        modifier stat="accuracy" kind="flat" amount=0
+    }
+    equipment "heartwood-guide-staff" slot="main-hand" integrity=372 encumbrance=6 tags="able-to-parry" mirrors-item="Heartwood Guide Staff" {
+        weapon family="staff" power=32 channel="blunt" penetration=60 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=3
+    }
+    equipment "cedar-splint-jerkin" slot="torso" integrity=420 encumbrance=6 mirrors-item="Cedar-Splint Jerkin" {
+        armor layer=1 {
+            covers "torso" 640
+            covers "arm" 300
+            protection "slash" 6
+            protection "pierce" 5
+            protection "blunt" 5
+        }
+    }
+    equipment "roe-hide-cap" slot="head" integrity=380 encumbrance=3 mirrors-item="Roe-Hide Cap" {
+        armor layer=1 {
+            covers "head" 800
+            protection "slash" 4
+            protection "pierce" 3
+            protection "blunt" 5
+        }
+    }
+    equipment "bast-strip-gloves" slot="arms" integrity=410 encumbrance=4 mirrors-item="Bast-Strip Gloves" {
+        armor layer=1 {
+            covers "arm" 780
+            protection "slash" 6
+            protection "pierce" 5
+            protection "blunt" 6
+        }
+    }
+    equipment "splint-plate-cap" slot="head" integrity=400 encumbrance=4 mirrors-item="Splint-Plate Cap" {
+        armor layer=2 {
+            covers "head" 820
+            protection "slash" 8
+            protection "pierce" 6
+            protection "blunt" 6
+            protection "fire" 1
+        }
+    }
+}
+
+text {
+    term "equipment" "cedar-pole-spear" "Cedar-Pole Spear"
+    term "equipment" "windfall-heart-knife" "Windfall Heart Knife"
+    term "equipment" "camellia-splint-bow" "Camellia Splint Bow"
+    term "equipment" "blaze-cut-hand-axe" "Blaze-Cut Hand-Axe"
+    term "equipment" "heartwood-guide-staff" "Heartwood Guide Staff"
+    term "equipment" "cedar-splint-jerkin" "Cedar-Splint Jerkin"
+    term "equipment" "roe-hide-cap" "Roe-Hide Cap"
+    term "equipment" "bast-strip-gloves" "Bast-Strip Gloves"
+    term "equipment" "splint-plate-cap" "Splint-Plate Cap"
+}
