@@ -188,6 +188,575 @@ world {
         buy-price 0
         sell-price 0
     }
+
+    key "Sinter Bear's Crust Plate" {
+        from how="boss-part" id="Sinter Bear"
+        harvest part="left-foreleg" state="broken"
+        chance 1000
+    }
+
+    key "Throat Serpent's Throat Scale" {
+        from how="boss-part" id="Throat Serpent"
+        harvest part="head" state="broken"
+        chance 1000
+    }
+
+    key "Pool Coil's Scale" {
+        from how="drop" id="Pool Coil"
+        harvest part="tail" state="broken"
+        chance 300
+    }
+
+    key "Basin Snapper's Shell" {
+        from how="drop" id="Basin Snapper"
+        harvest part="shell" state="broken"
+        chance 300
+    }
+
+    key "Sinter Crab's Claw" {
+        from how="drop" id="Sinter Crab"
+        harvest part="forelegs" state="broken"
+        chance 300
+    }
+
+    key "Rut Bull's Tine" {
+        from how="drop" id="Rut Bull"
+        harvest part="horns" state="broken"
+        chance 300
+    }
+
+    item "Kettle Carp Scale" {
+        rarity "epic"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Kettle Carp Scale" {
+        from how="fish" id="The Lip Pools"
+        chance 1000
+    }
+
+    item "Downgoer Pale Scale" {
+        rarity "epic"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Downgoer Pale Scale" {
+        from how="fish" id="The Dye Run"
+        chance 1000
+    }
+
+    item "Bare Tread Chip" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Bare Tread Chip" {
+        from how="chest" id="the-lower-flue-bare-tread-box"
+        chance 1000
+    }
+
+    item "Court Drift Tag" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Court Drift Tag" {
+        from how="chest" id="the-court-stair-drift-box"
+        chance 1000
+    }
+
+    item "Wool-Tied Pinch" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Wool-Tied Pinch" {
+        from how="quest" id="clay-for-the-vat-linings"
+        chance 1000
+    }
+
+    recipe "shape-snag-haft" {
+        craft "carpentry"
+        station "bench"
+        tier "uncommon"
+        makes-part "haft" qty=1
+        difficulty 640
+        minutes 50
+        fuel "wood" 189
+        part "fittings" 1
+        in-book "Rim Pine and Snag"
+    }
+
+    recipe "fit-vat-hook-fittings" {
+        craft "smithing"
+        station "forge"
+        tier "uncommon"
+        makes-part "fittings" qty=1
+        difficulty 640
+        minutes 60
+        fuel "metal" 283
+        in-book "Wedge and Hook"
+    }
+
+    recipe "make-pale-snag-stake-spear" {
+        craft "carpentry"
+        station "bench"
+        tier "common"
+        makes "Pale Snag Stake Spear" qty=1
+        difficulty 460
+        minutes 110
+        fuel "wood" 649
+        fuel "hide" 107
+        part "haft" 1
+        part "grip" 1
+        in-book "Rim Pine and Snag"
+    }
+
+    recipe "make-elk-bone-skinning-knife" {
+        craft "carpentry"
+        station "bench"
+        tier "common"
+        makes "Elk-Bone Skinning Knife" qty=1
+        difficulty 460
+        minutes 110
+        fuel "bone" 640
+        fuel "fibre" 107
+        part "grip" 1
+        in-book "Rim Pine and Snag"
+    }
+
+    recipe "make-rim-pine-bath-pole" {
+        craft "carpentry"
+        station "bench"
+        tier "uncommon"
+        makes "Rim Pine Bath Pole" qty=1
+        difficulty 640
+        minutes 160
+        fuel "wood" 680
+        fuel "hide" 214
+        part "fittings" 1
+        in-book "Rim Pine and Snag"
+    }
+
+    recipe "make-sinter-headed-chip-maul" {
+        craft "smithing"
+        station "forge"
+        tier "uncommon"
+        makes "Sinter-Headed Chip Maul" qty=1
+        difficulty 640
+        minutes 160
+        fuel "metal" 760
+        fuel "bone" 214
+        part "grip" 1
+        in-book "Wedge and Hook"
+    }
+
+    recipe "make-dyers-vat-hook" {
+        craft "smithing"
+        station "forge"
+        tier "uncommon"
+        makes "Dyers' Vat Hook" qty=1
+        difficulty 640
+        minutes 160
+        fuel "metal" 760
+        fuel "bone" 214
+        part "grip" 1
+        in-book "Wedge and Hook"
+    }
+
+    recipe "make-pool-felt-jerkin" {
+        craft "tailoring"
+        station "curing-rack"
+        tier "common"
+        makes "Pool-Felt Jerkin" qty=1
+        difficulty 460
+        minutes 110
+        fuel "hide" 740
+        fuel "fibre" 120
+        part "fittings" 1
+        in-book "Felt and Alum"
+    }
+
+    recipe "make-felted-wool-cap" {
+        craft "tailoring"
+        station "loom"
+        tier "common"
+        makes "Felted Wool Cap" qty=1
+        difficulty 460
+        minutes 110
+        fuel "hide" 440
+        fuel "fibre" 120
+        in-book "Felt and Alum"
+    }
+
+    recipe "make-alum-tawed-elk-sleeves" {
+        craft "tailoring"
+        station "loom"
+        tier "uncommon"
+        makes "Alum-Tawed Elk Sleeves" qty=1
+        difficulty 640
+        minutes 160
+        fuel "fibre" 700
+        fuel "hide" 260
+        part "fittings" 1
+        in-book "Felt and Alum"
+    }
+
+    recipe "make-coil-scaled-pool-felt-coat" {
+        craft "tailoring"
+        station "loom"
+        tier "uncommon"
+        makes "Coil-Scaled Pool-Felt Coat" qty=1
+        difficulty 640
+        minutes 160
+        fuel "fibre" 700
+        fuel "bone" 260
+        part "fittings" 1
+        in-book "Felt and Alum"
+    }
+
+    item "Terrace Slab Table" {
+        rarity "uncommon"
+        kind "furnishing"
+        buy-price 0
+        sell-price 0
+    }
+
+    furnishing "Terrace Slab Table" {
+        kind "table"
+        comfort 2
+    }
+
+    recipe "make-terrace-slab-table" {
+        craft "carpentry"
+        station "bench"
+        tier "uncommon"
+        makes "Terrace Slab Table" qty=1
+        difficulty 640
+        minutes 160
+        fuel "wood" 823
+        fuel "fibre" 118
+        part "fittings" 1
+        in-book "Rim Pine and Snag"
+    }
+
+    item "Shuttered Tallow Lantern" {
+        rarity "uncommon"
+        kind "furnishing"
+        buy-price 0
+        sell-price 0
+    }
+
+    furnishing "Shuttered Tallow Lantern" {
+        kind "lamp"
+        comfort 1
+    }
+
+    recipe "make-shuttered-tallow-lantern" {
+        craft "smithing"
+        station "forge"
+        tier "uncommon"
+        makes "Shuttered Tallow Lantern" qty=1
+        difficulty 640
+        minutes 160
+        fuel "metal" 823
+        fuel "bone" 118
+        part "fittings" 1
+        in-book "Wedge and Hook"
+    }
+
+    item "Cut Bank Rod" {
+        rarity "uncommon"
+        kind "tool"
+        buy-price 0
+        sell-price 0
+    }
+
+    tool "Cut Bank Rod" {
+        kind "rod"
+        grade-shift 0
+    }
+
+    recipe "make-cut-bank-rod" {
+        craft "carpentry"
+        station "bench"
+        tier "uncommon"
+        makes "Cut Bank Rod" qty=1
+        difficulty 640
+        minutes 160
+        fuel "wood" 614
+        fuel "fibre" 142
+        part "fittings" 1
+        in-book "Rim Pine and Snag"
+    }
+
+    item "Crab-Claw Wedge Pick" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "war-pick"
+        attack 110
+        per-plus 4
+        max-plus 26
+        durability 360
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-crab-claw-wedge-pick" {
+        craft "smithing"
+        station "forge"
+        tier "rare"
+        makes "Crab-Claw Wedge Pick" qty=1
+        difficulty 840
+        minutes 270
+        fuel "metal" 919
+        fuel "bone" 215
+        part "grip" 1
+        key "Sinter Crab's Claw" 1
+        in-book "Wedge and Claw"
+    }
+
+    item "Tine-Pronged Pool Spear" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "spear"
+        attack 110
+        per-plus 4
+        max-plus 26
+        durability 360
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-tine-pronged-pool-spear" {
+        craft "smithing"
+        station "forge"
+        tier "rare"
+        makes "Tine-Pronged Pool Spear" qty=1
+        difficulty 840
+        minutes 270
+        fuel "metal" 919
+        fuel "bone" 215
+        part "grip" 1
+        key "Rut Bull's Tine" 1
+        in-book "Wedge and Claw"
+    }
+
+    item "Crust-Plated Pool-Felt Vest" {
+        rarity "rare"
+        kind "armor"
+        armor-slot "torso"
+        defense 34
+        durability 440
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-crust-plated-pool-felt-vest" {
+        craft "tailoring"
+        station "curing-rack"
+        tier "rare"
+        makes "Crust-Plated Pool-Felt Vest" qty=1
+        difficulty 840
+        minutes 270
+        fuel "hide" 1411
+        fuel "fibre" 353
+        part "fittings" 1
+        key "Sinter Bear's Crust Plate" 1
+        in-book "Coil and Crust"
+    }
+
+    item "Coil-Scale Wading Gaiters" {
+        rarity "rare"
+        kind "armor"
+        armor-slot "legs"
+        defense 30
+        durability 420
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-coil-scale-wading-gaiters" {
+        craft "tailoring"
+        station "curing-rack"
+        tier "rare"
+        makes "Coil-Scale Wading Gaiters" qty=1
+        difficulty 840
+        minutes 270
+        fuel "hide" 1411
+        fuel "fibre" 353
+        part "fittings" 1
+        key "Pool Coil's Scale" 1
+        in-book "Coil and Crust"
+    }
+
+    item "Shell-Backed Felt Bracers" {
+        rarity "rare"
+        kind "armor"
+        armor-slot "arms"
+        defense 28
+        durability 420
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-shell-backed-felt-bracers" {
+        craft "tailoring"
+        station "curing-rack"
+        tier "rare"
+        makes "Shell-Backed Felt Bracers" qty=1
+        difficulty 840
+        minutes 270
+        fuel "hide" 1411
+        fuel "fibre" 353
+        part "fittings" 1
+        key "Basin Snapper's Shell" 1
+        in-book "Coil and Crust"
+    }
+
+    item "Sinter Reed Rod" {
+        rarity "rare"
+        kind "tool"
+        buy-price 0
+        sell-price 0
+    }
+
+    tool "Sinter Reed Rod" {
+        kind "rod"
+        grade-shift 2
+        opens "The Kettle Carp"
+        opens "The Downgoer"
+    }
+
+    recipe "make-sinter-reed-rod" {
+        craft "carpentry"
+        station "bench"
+        tier "rare"
+        makes "Sinter Reed Rod" qty=1
+        difficulty 840
+        minutes 270
+        fuel "wood" 992
+        fuel "fibre" 142
+        part "fittings" 1
+        key "Bare Tread Chip" 1
+        in-book "The Sinter Rod"
+    }
+
+    item "Turn-Cup Mantel" {
+        rarity "rare"
+        kind "furnishing"
+        buy-price 0
+        sell-price 0
+    }
+
+    furnishing "Turn-Cup Mantel" {
+        kind "mantel-piece"
+        comfort 2
+    }
+
+    recipe "make-turn-cup-mantel" {
+        craft "carpentry"
+        station "bench"
+        tier "rare"
+        makes "Turn-Cup Mantel" qty=1
+        difficulty 840
+        minutes 270
+        fuel "wood" 972
+        fuel "fibre" 162
+        part "fittings" 1
+        key "Court Drift Tag" 1
+        in-book "The Sinter Rod"
+    }
+
+    item "Whitefall Shelf" {
+        rarity "rare"
+        kind "furnishing"
+        buy-price 0
+        sell-price 0
+    }
+
+    furnishing "Whitefall Shelf" {
+        kind "shelf"
+        comfort 2
+    }
+
+    recipe "make-whitefall-shelf" {
+        craft "carpentry"
+        station "bench"
+        tier "rare"
+        makes "Whitefall Shelf" qty=1
+        difficulty 840
+        minutes 270
+        fuel "wood" 972
+        fuel "fibre" 162
+        part "fittings" 1
+        key "Wool-Tied Pinch" 1
+        in-book "The Sinter Rod"
+    }
+
+    item "Kettle Salve" {
+        rarity "rare"
+        kind "consumable"
+        buy-price 0
+        sell-price 0
+    }
+
+    remedy "Kettle Salve" {
+        kind "salve"
+        condition "salved"
+        potency 1500
+    }
+
+    recipe "make-kettle-salve" {
+        craft "mixing"
+        station "kitchen"
+        tier "rare"
+        makes "Kettle Salve" qty=3
+        difficulty 840
+        minutes 90
+        ingredient "Bath Radish" 2
+        ingredient-of "greens" 3
+        key "Kettle Carp Scale" 1
+        in-book "Bilberry and Cut"
+    }
+
+    item "Throat-Scale Quarry Maul" {
+        rarity "epic"
+        kind "weapon"
+        weapon-type "maul"
+        attack 118
+        per-plus 4
+        max-plus 28
+        durability 380
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-throat-scale-quarry-maul" {
+        craft "smithing"
+        station "forge"
+        tier "epic"
+        makes "Throat-Scale Quarry Maul" qty=1
+        difficulty 950
+        minutes 480
+        fuel "metal" 1296
+        fuel "bone" 215
+        part "grip" 1
+        key "Throat Serpent's Throat Scale" 1
+        key "Downgoer Pale Scale" 1
+        in-book "The Throat Scale"
+    }
+
 }
 
 
@@ -247,6 +816,46 @@ battle {
             protection "fire" 1
         }
     }
+    equipment "crab-claw-wedge-pick" slot="main-hand" integrity=360 encumbrance=5 tags="able-to-parry" mirrors-item="Crab-Claw Wedge Pick" {
+        weapon family="war-pick" power=35 channel="pierce" penetration=260 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=2
+    }
+    equipment "tine-pronged-pool-spear" slot="main-hand" integrity=360 encumbrance=5 tags="able-to-parry" mirrors-item="Tine-Pronged Pool Spear" {
+        weapon family="spear" power=34 channel="pierce" penetration=230 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=2
+    }
+    equipment "crust-plated-pool-felt-vest" slot="torso" integrity=440 encumbrance=8 mirrors-item="Crust-Plated Pool-Felt Vest" {
+        armor layer=1 {
+            covers "torso" 574
+            covers "arm" 328
+            protection "slash" 9
+            protection "pierce" 8
+            protection "blunt" 10
+            protection "fire" 1
+        }
+    }
+    equipment "coil-scale-wading-gaiters" slot="legs" integrity=420 encumbrance=6 mirrors-item="Coil-Scale Wading Gaiters" {
+        armor layer=2 {
+            covers "leg" 840
+            protection "slash" 8
+            protection "pierce" 8
+            protection "blunt" 9
+            protection "fire" 1
+        }
+    }
+    equipment "shell-backed-felt-bracers" slot="arms" integrity=420 encumbrance=5 mirrors-item="Shell-Backed Felt Bracers" {
+        armor layer=2 {
+            covers "arm" 820
+            protection "slash" 8
+            protection "pierce" 8
+            protection "blunt" 9
+            protection "fire" 1
+        }
+    }
+    equipment "throat-scale-quarry-maul" slot="main-hand" integrity=380 encumbrance=7 tags="able-to-parry" mirrors-item="Throat-Scale Quarry Maul" {
+        weapon family="maul" power=37 channel="blunt" penetration=190 reach=0 hands=2 block=4
+        modifier stat="accuracy" kind="flat" amount=3
+    }
 }
 
 text {
@@ -259,4 +868,10 @@ text {
     term "equipment" "felted-wool-cap" "Felted Wool Cap"
     term "equipment" "alum-tawed-elk-sleeves" "Alum-Tawed Elk Sleeves"
     term "equipment" "coil-scaled-pool-felt-coat" "Coil-Scaled Pool-Felt Coat"
+    term "equipment" "crab-claw-wedge-pick" "Crab-Claw Wedge Pick"
+    term "equipment" "tine-pronged-pool-spear" "Tine-Pronged Pool Spear"
+    term "equipment" "crust-plated-pool-felt-vest" "Crust-Plated Pool-Felt Vest"
+    term "equipment" "coil-scale-wading-gaiters" "Coil-Scale Wading Gaiters"
+    term "equipment" "shell-backed-felt-bracers" "Shell-Backed Felt Bracers"
+    term "equipment" "throat-scale-quarry-maul" "Throat-Scale Quarry Maul"
 }
