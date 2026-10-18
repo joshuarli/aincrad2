@@ -4,6 +4,7 @@ import {
   RawSdk,
   runCharacter,
   validateGatewayCommandWire,
+  validateSimInstantWire,
   type GatewayCommand,
   type Turn,
 } from "../../src/index";
@@ -41,9 +42,23 @@ async function main(): Promise<void> {
   });
   const sdk = new RawSdk({ transport, profile });
   const signal = AbortSignal.timeout(LIVE_STEP_DEADLINE_MILLIS);
+  let expiresAt: ReturnType<typeof validateSimInstantWire>;
+  try {
+    const initial = await sdk.observe({ signal });
+    const now = initial.observation.time.day * 1_440 + initial.observation.time.minute_of_day;
+    expiresAt = validateSimInstantWire({ minute: now + 5, subminute_millis: 0 });
+  } catch (cause) {
+    try {
+      await sdk.close();
+    } catch (cleanupError) {
+      throw new AggregateError([cause, cleanupError], "live SDK setup and cleanup both failed");
+    }
+    throw cause;
+  }
   const result = await runCharacter({
     sdk,
     maxSteps: 1,
+    expiresAt,
     signal,
     createRequestId: () => requestId,
     decide: ({ observation, opportunity }) => {

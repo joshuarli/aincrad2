@@ -1,11 +1,12 @@
 import { describe, expect, test } from "bun:test";
 import type { BridgeOperation, BridgePayload, Command, Observation, SessionOpportunity, Turn } from "../../src/raw/generated";
-import { validateLifecycleEventWire, wireLimits } from "../../src/raw/generated";
+import { validateLifecycleEventWire, validateSimInstantWire, wireLimits } from "../../src/raw/generated";
 import { RawSdk, type SdkTransport } from "../../src/raw/client";
 import { SdkError } from "../../src/raw/errors";
-import { runCharacter, type RunnerClock } from "../../src/runner/character";
+import { runCharacter, type RunCharacterOptions, type RunnerClock } from "../../src/runner/character";
 
 const release = "0".repeat(64);
+const TEST_EXPIRY = validateSimInstantWire({ minute: 100, subminute_millis: 0 });
 
 function identity(generation: number, position: string) {
   return { release, actor: 4, generation, position };
@@ -219,6 +220,7 @@ describe("character_runner", () => {
     const result = await runCharacter({
       sdk: new RawSdk({ transport, profile: "alice" }),
       maxSteps: 1,
+      expiresAt: TEST_EXPIRY,
       createRequestId: () => `turn-${++request}`,
       decide: ({ observation: view, opportunity: slot }) => {
         decisions.push({ minute: view.time.minute_of_day, opportunity: Number(slot.id) });
@@ -245,6 +247,7 @@ describe("character_runner", () => {
     const result = await runCharacter({
       sdk: new RawSdk({ transport, profile: "alice" }),
       maxSteps: 1,
+      expiresAt: TEST_EXPIRY,
       createRequestId: () => "turn-fresh",
       decide: ({ observation: view, opportunity: slot }) => {
         decisions.push({ minute: view.time.minute_of_day, opportunity: Number(slot.id) });
@@ -292,6 +295,7 @@ describe("character_runner", () => {
     const result = await runCharacter({
       sdk: new RawSdk({ transport, profile: "alice" }),
       decide: () => ({ acts: [], action: "explore" }),
+      expiresAt: TEST_EXPIRY,
       signal: abort.signal,
       clock,
     });
@@ -306,8 +310,21 @@ describe("character_runner", () => {
     await expect(runCharacter({
       sdk: new RawSdk({ transport, profile: "alice" }),
       decide: () => ({ acts: [], action: "explore" }),
+      expiresAt: TEST_EXPIRY,
       maxSteps: 17,
     })).rejects.toMatchObject({ category: "invalid-input" });
+    expect(transport.closed).toBe(true);
+  });
+
+  test("missing simulation expiry fails before network access and closes the SDK", async () => {
+    const transport = new EmptyTransport();
+    const options = {
+      sdk: new RawSdk({ transport, profile: "alice" }),
+      decide: () => ({ acts: [], action: "explore" }),
+    } as unknown as RunCharacterOptions;
+
+    await expect(runCharacter(options)).rejects.toMatchObject({ category: "invalid-input" });
+    expect(transport.requests).toEqual([]);
     expect(transport.closed).toBe(true);
   });
 });

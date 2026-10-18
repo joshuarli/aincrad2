@@ -43,7 +43,7 @@ const result = await runCharacter({
 console.log(result.status, result.steps.length);
 ```
 
-`expiresAt` is a simulation instant. It does not use wall-clock time. The runner closes the SDK after the run, including when the decision function throws.
+Every `runCharacter` call requires `expiresAt`, a simulation instant. It does not use wall-clock time. Pass `signal` when you also need wall-clock cancellation. The runner closes the SDK after the run, including when the decision function throws.
 
 Base each decision on the `observation` and `opportunity` passed to `decide`. If the profile changes actor or authority generation, the runner reads a fresh observation before deciding again.
 

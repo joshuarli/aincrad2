@@ -46,7 +46,7 @@ Offline methods include `advance({ through, budget })`, `currentInstant()`, and 
 
 ## runCharacter
 
-`runCharacter` accepts a `RawSdk`, a `decide` callback, an optional simulation expiry, and an optional step limit. The callback receives the current observation, matching decision opportunity, and optional abort signal. The runner reads a fresh observation after stale identities, polls pending receipt and lifecycle pages, and stops on abort, run end, actor death, or the simulation expiry. If expiry arrives while an admitted activity is still running, the result retains its `pendingRequestId` so the caller can track the activity later. It closes the SDK in a `finally` path, including when decision code throws.
+`runCharacter` requires a `RawSdk`, a `decide` callback, and a simulation `expiresAt`. It accepts an optional step limit and abort signal. The callback receives the current observation, matching decision opportunity, and optional abort signal. The runner reads a fresh observation after stale identities, polls pending receipt and lifecycle pages, and stops on abort, run end, actor death, or the simulation expiry. JavaScript callers that omit `expiresAt` receive an `invalid-input` error before the runner sends a request. If expiry arrives while an admitted activity is still running, the result retains its `pendingRequestId` so the caller can track the activity later. The runner closes the SDK even when validation or decision code throws.
 
 The runner returns a `CharacterRunResult` containing its status, settled command steps, event cursor, and lifecycle sequence. The optional step limit cannot exceed the runner's built-in maximum.
 

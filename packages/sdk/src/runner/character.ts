@@ -37,7 +37,7 @@ export interface RunCharacterOptions {
   readonly sdk: RawSdk;
   readonly decide: (context: CharacterDecisionContext) => Turn | Promise<Turn>;
   readonly maxSteps?: number;
-  readonly expiresAt?: SimInstant;
+  readonly expiresAt: SimInstant;
   readonly cursor?: string;
   readonly afterSequence?: number;
   readonly signal?: AbortSignal;
@@ -52,6 +52,13 @@ export async function runCharacter(options: RunCharacterOptions): Promise<Charac
   let pendingRequestId: string | undefined;
   let primaryFailure: unknown;
   try {
+    const expiresAt = (options as { readonly expiresAt?: unknown }).expiresAt;
+    if (expiresAt === undefined) throw new SdkError("invalid-input", "runCharacter requires expiresAt");
+    try {
+      validateSimInstantWire(expiresAt);
+    } catch (cause) {
+      throw new SdkError("invalid-input", "expiresAt must be a valid SimInstant", { cause });
+    }
     const maxSteps = options.maxSteps ?? MAX_CHARACTER_STEPS;
     if (!Number.isInteger(maxSteps) || maxSteps < 1 || maxSteps > MAX_CHARACTER_STEPS) {
       throw new SdkError("invalid-input", `maxSteps must be an integer from 1 through ${MAX_CHARACTER_STEPS}`);
