@@ -24,7 +24,7 @@ while (!stopping) {
     break;
   }
   injectedRestarts += 1;
-  await Bun.sleep(500);
+  await Bun.sleep(100);
 }
 
 export {};

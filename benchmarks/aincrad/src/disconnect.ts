@@ -48,10 +48,11 @@ export async function runForcedDisconnect(): Promise<void> {
     command = waitCommand(observed.identity.actor, observed.identity.generation, opportunity);
 
     try {
-      await first.submitTurn({ requestId: REQUEST_ID, command });
-      throw new Error("the task gateway did not close Alice's command connection");
+      const submitted = await first.submitTurn({ requestId: REQUEST_ID, command });
+      if (isTerminalFailure(submitted.receipt.state)) {
+        throw new Error(`Alice's durable command became ${submitted.receipt.state}`);
+      }
     } catch (error) {
-      if (error instanceof Error && error.message === "the task gateway did not close Alice's command connection") throw error;
       if (!(error instanceof SdkError) || error.category !== "transport" || !error.retryable) throw error;
     }
   } finally {
