@@ -38,7 +38,9 @@
         }
       ],
       "encounters_per_hour": 2,
-      "chests": [],
+      "chests": [
+        "drift-flights-jam-box"
+      ],
       "holds": "Of all the flights only one goes on, and it has a wall dark to head height where the water comes down it; the blind flights are dry, and the timber in them is white."
     },
     {
@@ -78,7 +80,9 @@
         }
       ],
       "encounters_per_hour": 2,
-      "chests": [],
+      "chests": [
+        "gravel-hall-buried-case"
+      ],
       "holds": "The way on is under the one willow seedling, a hand high, that grows out of the gravel: willow roots only where the gravel is wet, and the wet comes from the stair beneath it."
     },
     {

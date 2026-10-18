@@ -1,0 +1,172 @@
+pack "world"
+
+trap "apron-scour-pit" {
+    location "Gravel Fans"
+    kind "pit"
+    difficulty 450
+    describe "A hole a house deep dug into the apron by one of the threads that fall from the rim, its lip a skin of gravel that looks like the rest of the fan and goes in a stride before the edge. The gravel beside it rings under a boot."
+}
+
+trap "silt-ford-sink" {
+    location "The Braids"
+    kind "pit"
+    difficulty 500
+    describe "A flat of silt in the lee of a bar, grey on top and soft to the thigh underneath, that holds a boot for a stride and lets go only as the water reaches the ankle. The gravel beside it rings; this does not."
+}
+
+trap "bast-line-alarm" {
+    location "The Thicket"
+    kind "alarm"
+    difficulty 500
+    describe "A hank of bast hung between two willows at the height of a wader's hand with a ferry bell knotted into it, left from a crossing that moved, that jingles at a touch and carries across the water to every bear that listens."
+}
+
+trap "pool-edge-sink" {
+    location "The Flats"
+    kind "pit"
+    difficulty 550
+    describe "The rim of a cut-off pool where the silt has slumped under a crust of dry mud, so that the edge takes a man to the waist and the water of the pool closes over the hole behind him."
+}
+
+trap "slack-stake-line" {
+    location "Old Willows"
+    kind "snare"
+    difficulty 550
+    describe "An old crossing line left slack along the ground between two stakes and half buried in the leaf-litter, a loop of willow bast that takes an ankle and runs tight when the foot is lifted."
+}
+
+trap "rise-undercut-bank" {
+    location "Back Channel"
+    kind "pit"
+    difficulty 600
+    describe "A bank of the back channel undercut by the afternoon rise, whose turf holds a boot and then gives it up with the whole lip, a body's length down to the wet gravel."
+}
+
+trap "jam-log-snare" {
+    location "Drift Flights"
+    kind "snare"
+    difficulty 650
+    describe "A log of the jam wedged cross-wise on a flight with its far end resting on a stub, so that a hand put to it rolls it and the others bear down on the wrist."
+}
+
+trap "gravel-hollow" {
+    location "Gravel Hall"
+    kind "pit"
+    difficulty 700
+    describe "A bar of gravel with nothing under it, where the flood scoured the floor out from beneath and left the crust, that holds a boot to the knee and drops the rest of the leg through to the stair below."
+}
+
+trap "worn-step-slip" {
+    location "Weir Steps"
+    kind "pit"
+    difficulty 750
+    describe "A step slick with moss at the lip of the weir, whose tread is rounded by the water and gives a boot nothing to hold, so that the foot goes down the flight with the current."
+}
+
+hidden-room "underbed-hole" {
+    location "The Braids"
+    difficulty 1250
+    describe "A stretch of the main braid that runs under its own gravel, with a dry bar of cobbles above it and a river loud beneath the boots, and at its head a hole in the gravel the size of a table that the ferrymen steer round; six can lie on the dry cobbles over the sound of the water."
+    rest
+}
+
+hidden-room "dry-braid-gallery" {
+    location "The Thicket"
+    difficulty 1400
+    describe "A channel the water left some years ago, its bed now dry gravel under a gallery of willow stems arched over it for a mile, where the sky is not seen and a shift does not reach, and where the hounds of an old crossing still keep their pack."
+    lair "Stake Hound" count=2
+}
+
+hidden-room "willow-snag-hollow" {
+    location "Old Willows"
+    difficulty 1300
+    describe "A hollow between two buttress roots of the oldest willow where the drift of the last shift lodged, a snag of white logs hung with kneelers, and in the heap of leaf-litter behind it a little col that a crew lost from a pouch."
+    cache col=3420
+}
+
+chance-at "Gravel Fans" {
+    happens "wounded-stranger" odds=40
+    happens "cache" odds=25
+}
+
+chance-at "The Braids" {
+    happens "spring" odds=40
+    happens "met-in-the-dark" odds=25
+}
+
+chance-at "The Thicket" {
+    happens "met-in-the-dark" odds=40
+    happens "wounded-stranger" odds=25
+}
+
+chance-at "The Flats" {
+    happens "spring" odds=40
+    happens "cache" odds=30
+}
+
+chance-at "Old Willows" {
+    happens "wounded-stranger" odds=40
+    happens "cache" odds=30
+}
+
+chance-at "Back Channel" {
+    happens "met-in-the-dark" odds=50
+    happens "spring" odds=40
+}
+
+chance-at "Drift Flights" {
+    happens "collapsed-passage" odds=60
+    happens "met-in-the-dark" odds=30
+}
+
+chance-at "Gravel Hall" {
+    happens "met-in-the-dark" odds=60
+    happens "wounded-stranger" odds=30
+    happens "collapsed-passage" odds=40
+}
+
+chance-at "Weir Steps" {
+    happens "met-in-the-dark" odds=60
+    happens "cache" odds=30
+    happens "spring" odds=30
+}
+
+chest "old-willows-withy-box" {
+    location "Old Willows"
+    describe "A box of split redpeel sealed with fish glue is wedged into the fork of a dead limb on the lee side of the grove, where a withy was once cut and a fine paid, with a hank of bast tied round the lid."
+    searching-min 700
+    book "The Palm and the Pinion"
+    col 9900
+}
+
+chest "braids-snag-cache" {
+    location "The Braids"
+    describe "A cache dug into the heart of a drift snag on a bar that has stood a few years, its mouth shut with a slab of slate and the bast of a crossing line tied through a hole in it, where a crew that lost its stake left what it could not carry."
+    searching-min 820
+    book "Under the Iron Cap"
+    col 18800
+}
+
+chest "drift-flights-jam-box" {
+    location "Drift Flights"
+    describe "In the lee of a jammed flight, between two logs bleached white, a box of drift redpeel lies under a layer of bark with the head of a ferry stake stowed in it, its groove worn through the bark into the heartwood."
+    searching-min 900
+    key "Notched Stake Head"
+    col 27700
+}
+
+chest "gravel-hall-buried-case" {
+    location "Gravel Hall"
+    describe "Under the gravel at the root of the willow seedling lies a case of tarred bark cloth, buried by the flood and set there by nobody, with a straight stave of redpeel laid across the lid and a kneeler grown round one end of it."
+    searching-min 1000
+    key "Straight Redpeel Stave"
+    col 35500
+}
+
+chest "back-channel-stake-cache" {
+    location "Back Channel"
+    describe "At the foot of the shelf wall, above the line of the afternoon rise, a niche in the slate shut with a flat stone holds a hide bundle: a spare kit left behind by a crew that went up the stair and did not come down."
+    searching-min 1100
+    gear "Scrap-Plated Hood"
+    col 43300
+}

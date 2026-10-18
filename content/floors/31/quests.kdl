@@ -1,0 +1,8 @@
+pack "world"
+
+quest "The Smith's Iron-Cap Pole" {
+    location "Farbank"
+    needs "Stake Bull's Iron Cap"
+    quantity 1
+    reward "Iron-Cap Ferry Pole"
+}

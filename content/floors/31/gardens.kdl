@@ -1,0 +1,106 @@
+pack "world"
+
+plot "The Whitefish Rack House" {
+    dwelling "The Whitefish Rack House"
+    area 4
+    soil "loam"
+}
+
+plot "The Old Bar House" {
+    dwelling "The Old Bar House"
+    area 3
+    soil "stony"
+}
+
+plot "Farbank allotment 1" {
+    location "Farbank"
+    rent 6
+    area 2
+    soil "loam"
+}
+
+plot "Farbank allotment 2" {
+    location "Farbank"
+    rent 9
+    area 2
+    soil "loam"
+}
+
+plot "Farbank allotment 3" {
+    location "Farbank"
+    rent 9
+    area 3
+    soil "stony"
+}
+
+plot "Overbar allotment 1" {
+    location "Overbar"
+    rent 6
+    area 2
+    soil "stony"
+}
+
+plot "Overbar allotment 2" {
+    location "Overbar"
+    rent 9
+    area 2
+    soil "sand"
+}
+
+plot "Overbar allotment 3" {
+    location "Overbar"
+    rent 9
+    area 3
+    soil "stony"
+}
+
+item "Yard Turnip Seed" {
+    rarity "common"
+    kind "seed"
+    buy-price 5
+    sell-price 1
+}
+
+item "Sorrel Crowns" {
+    rarity "common"
+    kind "seed"
+    buy-price 4
+    sell-price 1
+}
+
+item "Yard Turnip" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 5
+    sell-price 1
+}
+
+ingredient "Yard Turnip" {
+    group "greens"
+    from how="garden"
+}
+
+crop "Yard Turnip" {
+    seed "Yard Turnip Seed"
+    days 60
+    yield 3
+    season "spring" yield=900
+    season "summer" yield=800
+    season "autumn" yield=1000
+    season "winter" yield=400
+    hardy #true
+    thirst 4
+    blight 6
+}
+
+crop "Bar Sorrel" {
+    seed "Sorrel Crowns"
+    days 45
+    yield 3
+    season "spring" yield=1000
+    season "summer" yield=800
+    season "autumn" yield=900
+    hardy #true
+    thirst 4
+    blight 5
+}

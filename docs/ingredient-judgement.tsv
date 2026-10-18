@@ -1002,3 +1002,28 @@ Fell Char	fish	30	safe-raw				Safe raw; no species-specific raw hazard beyond th
 The Sail Fin	fish	30	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
 The Blind Char	fish	30	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
 Winter Burbot	fish	30	dangerous-unless-prepared	violent-sickness	400	dress	Burbot liver and roe sicken violently and are cut out and thrown away before the fish is cooked.
+Felt Willow Bark	spice	31	dangerous-unless-prepared	food-poisoned		boil	Raw willow bark is a bitter astringent that upsets the stomach, and it is boiled until the water runs brown before it is drunk.
+Bar Root	greens	31	safe-raw				Safe raw; analogue: alpine sweetvetch root
+Bar Vetch	greens	31	poisonous-raw	violent-sickness		none	Bar vetch is a look-alike of the bar root, a pea whose root holds an alkaloid no cooking spoils, and it sickens violently whoever eats it, raw or cooked.
+Bar Sorrel	greens	31	safe-raw				Safe raw; analogue: mountain sorrel
+Bar Cranberry	fruit	31	safe-raw				Safe raw; analogue: lingonberry
+Bar Hip	fruit	31	dangerous-unless-prepared	food-poisoned		dress	The seed of a rose hip is packed in irritant hairs that sicken the gut, and a hip is dressed, split and scraped clean of its seed, before it is eaten.
+Poplar Morel	mushroom	31	dangerous-unless-prepared	food-poisoned		cook-through	A raw morel holds a heat-labile toxin that sickens the gut, and it is cooked through before it is eaten.
+Poplar Brain	mushroom	31	poisonous-raw	violent-sickness		none	Poplar brain is a look-alike of the poplar morel, a brain-folded false morel with a poison that heat does not take out, and it sickens violently whoever eats it, raw or cooked.
+Flat Sedge Shoot	greens	31	safe-raw				Safe raw; analogue: sedge shoot
+Yard Turnip	greens	31	safe-raw				Safe raw; analogue: turnip
+Braid Moose Haunch	red-meat	31	dangerous-unless-prepared	violent-sickness	400	cook-through	Moose carry tapeworm cysts in the muscle, and the meat must be cooked through.
+Dried Whitefish	fish	31	safe-raw				Safe raw; analogue: dried whitefish
+Whitefish Oil	spice	31	safe-raw				Safe raw; analogue: fish oil
+Cranberry Crock	sweet	31	safe-raw				Safe raw; analogue: cranberry preserve
+Caddis Bait	bait	31	dangerous-unless-prepared	food-poisoned		cook-through	Raw caddis larvae carry gut germs from the silt and are not eaten uncooked.
+Whitefish Gut Bait	bait	31	dangerous-unless-prepared	food-poisoned		cook-through	Raw fish gut carries germs and tapeworm cysts and is not eaten uncooked.
+Sedge Grub Bait	bait	31	safe-raw				Safe raw; analogue: grub bait
+Braid Sculpin	fish	31	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Braid Grayling	fish	31	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Creek Stickleback	fish	31	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Creek Whitefish	fish	31	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+The Shift Fish	fish	31	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+The Stake Pike	fish	31	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Pool Blackfish	fish	31	dangerous-unless-prepared	food-poisoned		cook-through	Blackfish live in mud and standing water and carry gut germs and parasites in the flesh, and must be cooked through.
+Pool Pike	fish	31	dangerous-unless-prepared	violent-sickness	400	cook-through	Pike roe sickens violently raw, and the fish is cooked through, roe and all, before it is eaten.

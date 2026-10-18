@@ -1,0 +1,178 @@
+pack "world"
+
+item "Redpeel and Willow" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 13410
+    sell-price 3352
+}
+book "Redpeel and Willow" {
+    craft "carpentry"
+    teaches "shape-drift-haft"
+    teaches "make-redpeel-boat-spear"
+    teaches "make-bone-handled-gutting-knife"
+    teaches "make-sinew-strung-willow-bow"
+    teaches "make-redpeel-slab-table"
+    teaches "make-bast-hook-rod"
+    min-proficiency 0
+    from how="shop" id="farbank-general"
+    price 13410
+}
+
+item "Hook and Shoe" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 19140
+    sell-price 4785
+}
+book "Hook and Shoe" {
+    craft "smithing"
+    teaches "fit-ferry-iron-fittings"
+    teaches "make-pool-harpoon"
+    teaches "make-drift-hand-axe"
+    teaches "make-whitefish-oil-lamp"
+    min-proficiency 0
+    from how="shop" id="farbank-general"
+    price 19140
+}
+
+item "Hide and Bast" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 13410
+    sell-price 3352
+}
+book "Hide and Bast" {
+    craft "tailoring"
+    teaches "make-moose-hide-jacket"
+    teaches "make-willow-bast-cap"
+    teaches "make-antler-scrap-sleeves"
+    teaches "make-scrap-plated-hood"
+    min-proficiency 0
+    from how="shop" id="farbank-general"
+    price 13410
+}
+
+item "The Last Fare Board" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 11490
+    sell-price 2872
+}
+book "The Last Fare Board" {
+    craft "cooking"
+    teaches "clay-baked-grayling"
+    teaches "whitefish-on-hot-stone-cakes"
+    teaches "mashed-bar-root"
+    teaches "hare-with-turnips"
+    teaches "pike-baked-in-clay"
+    teaches "blackfish-and-bar-root"
+    teaches "sculpin-soup"
+    teaches "fried-sticklebacks"
+    teaches "ringing-whitefish-strips"
+    teaches "hot-stone-cakes"
+    teaches "goose-with-sorrel"
+    teaches "moose-with-cranberries"
+    teaches "whitefish-chowder"
+    teaches "the-shift-supper"
+    min-proficiency 0
+    from how="shop" id="farbank-general"
+    price 11490
+}
+
+item "Bark and Berry" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 13400
+    sell-price 3350
+}
+book "Bark and Berry" {
+    craft "mixing"
+    teaches "willow-bark-tea"
+    teaches "cranberry-water"
+    teaches "make-scale-oil-salve"
+    min-proficiency 0
+    from how="shop" id="farbank-general"
+    price 13400
+}
+
+item "The Braids and the Bars" {
+    rarity "common"
+    kind "book"
+    buy-price 7670
+    sell-price 1917
+}
+book "The Braids and the Bars" {
+    fact "The Braids is in The Braids and begins a fresh day with one hundred catches."
+    fact "Braid grayling lies in the slack behind a bar and braid sculpin under the flat stones."
+    fact "The Shift Fish takes caddis bait under an overcast sky between hours 13 and 17."
+    fact "The Pools is in The Flats and begins a fresh day with eighty catches."
+    fact "Pool blackfish takes any bait at any hour, and pool pike takes sedge grub bait between hours 6 and 11."
+    fact "The Stake Pike takes whitefish gut bait under a clear sky between hours 18 and 22."
+    fact "The Risings is in Farbank and begins a fresh day with ninety catches."
+    fact "Creek whitefish takes any bait at any hour, and creek stickleback holds every bend of the creeks."
+    fact "Neither The Shift Fish nor The Stake Pike can be held on any rod but the Pole-Line Rod."
+    fact "Bar hare lies out in The Thicket all year, and channel goose keeps to The Flats in autumn between hours 5 and 9."
+    min-proficiency 0
+    from how="shop" id="farbank-general"
+    price 7670
+}
+
+item "Under the Iron Cap" {
+    rarity "rare"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+book "Under the Iron Cap" {
+    craft "smithing"
+    teaches "make-iron-cap-ferry-pole"
+    teaches "make-hound-tooth-boat-hook"
+    min-proficiency 760
+    from how="chest" id="braids-snag-cache"
+    copies 2
+}
+
+item "The Palm and the Pinion" {
+    rarity "rare"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+book "The Palm and the Pinion" {
+    craft "tailoring"
+    teaches "make-rack-palm-jacket"
+    teaches "make-pinion-hood"
+    min-proficiency 760
+    from how="chest" id="old-willows-withy-box"
+    copies 1
+}
+
+item "The Pole-Line Rod" {
+    rarity "rare"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+book "The Pole-Line Rod" {
+    craft "carpentry"
+    teaches "make-pole-line-rod"
+    teaches "make-stake-notch-board"
+    teaches "make-tally-plank-panel"
+    min-proficiency 760
+    from how="quest" id="grips-for-the-ferry-poles"
+}
+
+item "The Heap and the Claw" {
+    rarity "epic"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+book "The Heap and the Claw" {
+    craft "smithing"
+    teaches "make-long-claw-pike-harpoon"
+    min-proficiency 890
+    from how="find" id="Spill Hall"
+    copies 1
+}

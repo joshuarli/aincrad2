@@ -1,0 +1,278 @@
+pack "world"
+
+item "Braid Sculpin" {
+    rarity "poor"
+    kind "ingredient"
+    buy-price 191
+    sell-price 191
+}
+
+fish "Braid Sculpin" {
+}
+
+item "Braid Grayling" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 1540
+    sell-price 1540
+}
+
+fish "Braid Grayling" {
+}
+
+item "Creek Stickleback" {
+    rarity "poor"
+    kind "ingredient"
+    buy-price 191
+    sell-price 191
+}
+
+fish "Creek Stickleback" {
+}
+
+item "Creek Whitefish" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 1702
+    sell-price 1702
+}
+
+fish "Creek Whitefish" {
+}
+
+item "Pool Blackfish" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 7645
+    sell-price 7645
+}
+
+fish "Pool Blackfish" {
+    raw-risk "food-poisoned"
+}
+
+item "Pool Pike" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 6500
+    sell-price 6500
+}
+
+fish "Pool Pike" {
+    raw-risk "violent-sickness" chance=400
+}
+
+item "The Shift Fish" {
+    rarity "epic"
+    kind "ingredient"
+    buy-price 182300
+    sell-price 182300
+}
+
+fish "The Shift Fish" {
+    named #true
+    strength 950
+    lore "Farbank says it goes up the main braid the afternoon before a shift, longer than a ferry-pole, and that the ferrymen watch the pool above Underbed for it and do nothing else about it."
+}
+
+item "The Stake Pike" {
+    rarity "epic"
+    kind "ingredient"
+    buy-price 182300
+    sell-price 182300
+}
+
+fish "The Stake Pike" {
+    named #true
+    strength 950
+    lore "Farbank says it lies in the pool of the Old Bar round the first stake, and that nobody has landed it."
+}
+
+water "The Braids" {
+    location "The Braids"
+    describe "The main channels of the plain, grey with stone dust and cold enough to ache, with grayling in the slack behind every bar and sculpin under each flat stone; in the pool the main braid pauses in above Underbed lies the fish the ferrymen say goes up before a shift."
+    stock-per-day 100
+    named-fish "The Shift Fish"
+    catch "Braid Grayling" weight=520 min-proficiency=0
+    catch "Braid Sculpin" weight=479 min-proficiency=350
+    catch "The Shift Fish" weight=1 min-proficiency=950 from-hour=13 to-hour=17 weather="overcast" bait="Caddis Bait"
+}
+
+water "The Pools" {
+    location "The Flats"
+    describe "The hollows a shift leaves when a channel is cut off at both ends, warm and still and rich, holding whatever fish were in it when it closed; pike and blackfish are taken a pool's worth at once, and a pool sinks into the gravel in a week."
+    stock-per-day 80
+    named-fish "The Stake Pike"
+    catch "Pool Blackfish" weight=560 min-proficiency=0
+    catch "Pool Pike" weight=439 min-proficiency=480 from-hour=6 to-hour=11 bait="Sedge Grub Bait"
+    catch "The Stake Pike" weight=1 min-proficiency=950 from-hour=18 to-hour=22 weather="clear" bait="Whitefish Gut Bait"
+}
+
+water "The Risings" {
+    location "Farbank"
+    describe "The clear creeks at the foot of the shelf over a floor of clean pebbles, as cold in July as in January, where the whitefish come up from the braids to spawn in autumn in thousands and sticklebacks hold every bend all year."
+    stock-per-day 90
+    catch "Creek Whitefish" weight=600 min-proficiency=0
+    catch "Creek Stickleback" weight=400 min-proficiency=350
+}
+
+battle {
+    cue "shift-fish-noses-up-into-the-slack"
+    status "work-the-shift-fish-line-fouled" tags="work-mishap" { duration 180; lasting }
+    ability "work-the-shift-fish-phase-1" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="shift-fish-noses-up-into-the-slack" specificity=1
+        telegraph at=12 cue="shift-fish-noses-up-into-the-slack" specificity=2
+        telegraph at=24 cue="shift-fish-noses-up-into-the-slack" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-give-line-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-the-shift-fish-line-fouled"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+    cue "shift-fish-runs-the-pool-downstream"
+    status "work-the-shift-fish-line-snagged" tags="work-mishap" { duration 180; lasting }
+    ability "work-the-shift-fish-phase-2" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="shift-fish-runs-the-pool-downstream" specificity=1
+        telegraph at=12 cue="shift-fish-runs-the-pool-downstream" specificity=2
+        telegraph at=24 cue="shift-fish-runs-the-pool-downstream" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-turn-the-fish-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-the-shift-fish-line-snagged"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+    cue "shift-fish-rolls-long-at-the-surface"
+    status "work-the-shift-fish-hook-slipped" tags="work-mishap" { duration 180; lasting }
+    ability "work-the-shift-fish-phase-3" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="shift-fish-rolls-long-at-the-surface" specificity=1
+        telegraph at=12 cue="shift-fish-rolls-long-at-the-surface" specificity=2
+        telegraph at=24 cue="shift-fish-rolls-long-at-the-surface" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-strike-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-the-shift-fish-hook-slipped"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+    species "work-the-shift-fish" body="humanoid" doctrine="idle" tags="work-challenge" {
+        attribute "agility" 10
+        attribute "endurance" 10
+        attribute "will" 10
+        attribute "perception" 10
+        gauges "work-quality" "heat" "moisture" "patience" "morale"
+        ability "work-the-shift-fish-phase-1"
+        ability "work-the-shift-fish-phase-2"
+        ability "work-the-shift-fish-phase-3"
+    }
+    work-bout "work-the-shift-fish" kind="line" title="The Shift Fish" worker="work-worker" challenge="work-the-shift-fish" quality="work-quality" finish-ticks=150 read-attribute="perception" read-base=8 read-skill=20 trained-at=500 fish="The Shift Fish" {
+        grades 30 50 70 90
+        phase "the long fish nosing up into the slack above Underbed" ability="work-the-shift-fish-phase-1" response="work-give-line" cue="shift-fish-noses-up-into-the-slack" mishap="work-the-shift-fish-line-fouled"
+        phase "the fish running the length of the pool downstream" ability="work-the-shift-fish-phase-2" response="work-turn-the-fish" cue="shift-fish-runs-the-pool-downstream" mishap="work-the-shift-fish-line-snagged"
+        phase "the long back rolling at the surface of the pool" ability="work-the-shift-fish-phase-3" response="work-strike" cue="shift-fish-rolls-long-at-the-surface" mishap="work-the-shift-fish-hook-slipped"
+    }
+    cue "stake-pike-hangs-under-the-first-stake"
+    status "work-the-stake-pike-line-fouled" tags="work-mishap" { duration 180; lasting }
+    ability "work-the-stake-pike-phase-1" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="stake-pike-hangs-under-the-first-stake" specificity=1
+        telegraph at=12 cue="stake-pike-hangs-under-the-first-stake" specificity=2
+        telegraph at=24 cue="stake-pike-hangs-under-the-first-stake" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-give-line-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-the-stake-pike-line-fouled"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+    cue "stake-pike-drives-for-the-gravel-lip"
+    status "work-the-stake-pike-line-snagged" tags="work-mishap" { duration 180; lasting }
+    ability "work-the-stake-pike-phase-2" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="stake-pike-drives-for-the-gravel-lip" specificity=1
+        telegraph at=12 cue="stake-pike-drives-for-the-gravel-lip" specificity=2
+        telegraph at=24 cue="stake-pike-drives-for-the-gravel-lip" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-turn-the-fish-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-the-stake-pike-line-snagged"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+    cue "stake-pike-rolls-pale-in-the-pool"
+    status "work-the-stake-pike-hook-slipped" tags="work-mishap" { duration 180; lasting }
+    ability "work-the-stake-pike-phase-3" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="stake-pike-rolls-pale-in-the-pool" specificity=1
+        telegraph at=12 cue="stake-pike-rolls-pale-in-the-pool" specificity=2
+        telegraph at=24 cue="stake-pike-rolls-pale-in-the-pool" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-strike-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-the-stake-pike-hook-slipped"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+    species "work-the-stake-pike" body="humanoid" doctrine="idle" tags="work-challenge" {
+        attribute "agility" 10
+        attribute "endurance" 10
+        attribute "will" 10
+        attribute "perception" 10
+        gauges "work-quality" "heat" "moisture" "patience" "morale"
+        ability "work-the-stake-pike-phase-1"
+        ability "work-the-stake-pike-phase-2"
+        ability "work-the-stake-pike-phase-3"
+    }
+    work-bout "work-the-stake-pike" kind="line" title="The Stake Pike" worker="work-worker" challenge="work-the-stake-pike" quality="work-quality" finish-ticks=150 read-attribute="perception" read-base=8 read-skill=20 trained-at=500 fish="The Stake Pike" {
+        grades 30 50 70 90
+        phase "the pike hanging under the first stake" ability="work-the-stake-pike-phase-1" response="work-give-line" cue="stake-pike-hangs-under-the-first-stake" mishap="work-the-stake-pike-line-fouled"
+        phase "the pike driving for the gravel lip of the pool" ability="work-the-stake-pike-phase-2" response="work-turn-the-fish" cue="stake-pike-drives-for-the-gravel-lip" mishap="work-the-stake-pike-line-snagged"
+        phase "the pale belly rolling over in the pool" ability="work-the-stake-pike-phase-3" response="work-strike" cue="stake-pike-rolls-pale-in-the-pool" mishap="work-the-stake-pike-hook-slipped"
+    }
+}

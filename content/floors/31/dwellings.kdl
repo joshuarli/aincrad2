@@ -33,6 +33,7 @@ dwelling "The Whitefish Rack House" {
     feature "kitchen"
     feature "curing-rack"
     feature "bench"
+    feature "garden"
     furnish-slots 6
     describe "A house of drift posts and silt-plastered wattle on the Fish Bars side of the shelf, with a kitchen at the gable, a bench along the lee wall where the whitefish are gutted and a rack of willow lath across the roof-tree where the strips are hung to ring."
     drawback "Every strip on the rack is turned by hand twice a day in the weeks of the run, and the house smells of whitefish oil all the year."
@@ -48,6 +49,7 @@ dwelling "The Old Bar House" {
     feature "cellar"
     feature "bench"
     feature "view"
+    feature "garden"
     furnish-slots 8
     describe "The one house on the shelf built of redpeel logs and not posts, sunk to its sill in the cemented gravel of the Old Bar with its back to the Old Willows, and a cellar cut in the slate under the hearth, a kitchen with a stone trough and a bench in the window that looks along the six stakes."
     drawback "The ravens go up into the willows behind it at dusk and are loud until the cold comes, and a withy from the grove costs the whole town a fine."
