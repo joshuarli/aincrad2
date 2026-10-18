@@ -49,14 +49,14 @@ world {
         kind "tonic"
     }
 
-    item "Reed-Smoke Pot" {
+    item "Whiteleaf Smoke Pot" {
         rarity "common"
         kind "consumable"
         buy-price 21600
         sell-price 5400
     }
 
-    remedy "Reed-Smoke Pot" {
+    remedy "Whiteleaf Smoke Pot" {
         kind "smoke-pot"
     }
 
@@ -78,6 +78,6 @@ battle {
     item "mulberry-leaf-broth" ability="drink-slow-draught" mirrors-item="Mulberry Leaf Broth"
     item "leaf-tea-antidote" ability="drink-antidote" mirrors-item="Leaf Tea Antidote"
     item "dyke-walkers-tonic" ability="drink-tonic" mirrors-item="Dyke-Walker's Tonic"
-    item "reed-smoke-pot" ability="throw-smoke" mirrors-item="Reed-Smoke Pot"
+    item "whiteleaf-smoke-pot" ability="throw-smoke" mirrors-item="Whiteleaf Smoke Pot"
     item "silk-throw-net" ability="throw-net" mirrors-item="Silk Throw Net"
 }

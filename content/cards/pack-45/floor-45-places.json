@@ -435,8 +435,8 @@
     },
     {
       "card": "field-tool",
-      "id": "reed-smoke-pot",
-      "name": "Reed-Smoke Pot",
+      "id": "whiteleaf-smoke-pot",
+      "name": "Whiteleaf Smoke Pot",
       "floor": 45,
       "rarity": "common",
       "kind": "smoke-pot",

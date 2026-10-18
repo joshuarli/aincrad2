@@ -8,7 +8,7 @@ shelf "palebank-apothecary" {
     stock "Mulberry Leaf Broth" price=22900
     stock "Leaf Tea Antidote" price=33700
     stock "Dyke-Walker's Tonic" price=28500
-    stock "Reed-Smoke Pot" price=21600
+    stock "Whiteleaf Smoke Pot" price=21600
     stock "Silk Throw Net" price=23500
 }
 

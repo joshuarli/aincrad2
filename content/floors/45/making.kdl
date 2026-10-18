@@ -50,11 +50,11 @@ recipe "dyke-walkers-tonic" {
     fuel "bone" 1
 }
 
-recipe "reed-smoke-pot" {
+recipe "whiteleaf-smoke-pot" {
     craft "mixing"
     station "kitchen"
     tier "common"
-    makes "Reed-Smoke Pot" qty=2
+    makes "Whiteleaf Smoke Pot" qty=2
     difficulty 400
     minutes 40
     fuel "fibre" 5
