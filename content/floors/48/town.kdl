@@ -8,6 +8,9 @@ floor-life "48" {
     weather "wind" 100
     weather-note "The light is white-green and never still, since the water throws what it is given up onto every wall and eave in nets of brightness that slide and fold: a clear day on the Meet is the brightest the floor has and an overcast one the softest, a mist stands on the carriers at dawn and is gone by mid-morning, rain comes down the valley along the line of the river, and under the roof the only wind is the one that follows the water east."
     scarce "wood"
+    tempering-key "Hatch Caller's Pipe"
+    tempering-key "Black Claw's Crank Claw"
+    tempering-key "Stone Otter's Chip"
 }
 
 location "Lindarth" {
@@ -38,7 +41,7 @@ location "Cressbeds" {
 }
 
 edge "floor-48-stair" {
-    from "Crown of the Stem"
+    from "The Petal Bowl"
     to "Lindarth"
     minutes 10
     hidden #false
@@ -90,6 +93,8 @@ vendor "lindarth-grocer" {
     smith #false
     stock "Flour" price=30
     stock "Salt" price=118
+    stock "Mill Leek Sets" price=5
+    stock "Carrier Kale Seed" price=4
     stock "Hoops and Hinges" price=180
     stock "Straight Seams" price=180
     stock "The Joiner's Rule" price=220
@@ -114,6 +119,13 @@ vendor "lindarth-general" {
     stock "Apprentice's Draught" price=32910
     stock "Wire Snare" price=30
     stock "Hunting Bow" price=140
+    stock "Shrimp Bait" price=1000
+    stock "Ash and Alder" price=30700
+    stock "Brass and Helve" price=43900
+    stock "Bark and Pelt" price=30700
+    stock "The Peal Board" price=26300
+    stock "Bell and Tea" price=30700
+    stock "Brooks, Pond and Carriers" price=17600
 }
 
 vendor "lindarth-apothecary" {
@@ -134,10 +146,53 @@ vendor "cressbeds-grocer" {
     smith #false
     stock "Flour" price=34
     stock "Salt" price=122
+    stock "Mill Leek Sets" price=5
+    stock "Carrier Kale Seed" price=4
     stock "Hoops and Hinges" price=180
     stock "Straight Seams" price=180
     stock "The Joiner's Rule" price=220
     stock "The Common Pot" price=150
     stock "Small Beer and Better" price=200
     stock "On Keeping House" price=60
+}
+
+vista "The Mayflies at the Last Weir" {
+    location "The Last Weir"
+    describe "At the end of the afternoon the sun comes down the valley behind the watcher and the mayflies rise off the weir pool into it, a column higher than the roof of the last mill with every fly lit from behind, thick enough to hide the sheet of the weir and rising and falling in itself like smoke in a still room. The sheet falls through the foot of the column with dark flakes in it and takes the colour of the sky as it goes."
+    best-at "dusk"
+}
+
+vista "Steam on the Heads" {
+    location "The Hanger"
+    describe "When the frost lies on the down the four springs at the foot of the Hanger smoke in the cold, the Whitebrook white over its marl and the Greybrook grey over its flint, the Bluebrook blue out of its boil and the Brownbrook the colour of weak tea, and the steam of each stands over its own run of beds and lifts into the beech wood as the light reaches it."
+    best-at "dawn"
+}
+
+errand "pelts-for-the-alder-tannery" {
+    title "Pelts for the Alder Tannery"
+    giver "Lindarth"
+    summary "All the leather of the floor is brown and all of it is tanned in alder bark, and there is no hide on it but the pelts of mink and ferret and a drowned pony's. The tanner at the foot of the terrace buys the pelts the leats and the mill walls give up, and pays for a lot of ten with a tally cut from the alder he tans in."
+    needs "Leat Mink Pelt" 6
+    needs "Mill Ferret Pelt" 4
+    reward-key "Tanner's Alder Tally"
+    reward-col 19000
+}
+
+errand "voles-off-the-wall" {
+    title "Voles Off the Wall"
+    giver "Cressbeds"
+    summary "A bed with no vole on its wall grows clean cress, and the growers of the Whitebrook village pay by the pelt for every vole that is taken off the stream side. The eldest grower of the village keeps a book of the methods of the weir people's carpenters, which she gives to whoever clears the wall."
+    needs "Water Vole Pelt" 8
+    reward-book "Cane and Comb"
+    reward-col 21800
+}
+
+errand "black-claws-from-the-streams" {
+    title "Black Claws from the Streams"
+    giver "Cressbeds"
+    summary "The signal crayfish has cleared every stream it has reached of the chalk crayfish, and the cress growers date its coming by the alder, since it was not here when the stools on the Whitebrook were last cut. They pay for every black claw and shell that is brought up, and give a side of their own smoked brook trout with the coin."
+    needs "Signal Crayfish Claw" 4
+    needs "Signal Crayfish Shell" 4
+    reward-ingredient "Smoked Brook Trout"
+    reward-col 19700
 }

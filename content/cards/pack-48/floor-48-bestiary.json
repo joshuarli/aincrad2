@@ -83,7 +83,7 @@
         "defense": 0
       },
       "lore": "The mink of the leats, long and dark and quick, that has run the banks of the carriers end to end since the first of them was cut. It is a poor thing for its fur, which is worth little in a country warm all the way down, and a good one for killing: it does not stop at what it needs.",
-      "tell": "Its held bite leaves a fighter bleeding and the return bite follows almost at once, with only a short pause between them, so a party that gets the wounded out of its reach after the first has taken only one bite.",
+      "tell": "Its held bite leaves a fighter bleeding and the return bite follows almost at once, with only a short pause between them.",
       "verbs": [
         "bit",
         "held",
@@ -498,7 +498,7 @@
         "boldness": 650,
         "retreat_below": 0,
         "focus": "nearest",
-        "notes": "A pot of six clumps of the white-clawed crayfish in a bed of cress, each pinching an ankle; it backs away tail first and comes again, and a blow that lands before it backs is the whole of the fight."
+        "notes": "A pot of six clumps of the white-clawed crayfish in a bed of cress, each pinching an ankle; it backs away tail first and comes again."
       },
       "group_min": 2,
       "group_max": 4,
@@ -526,7 +526,7 @@
         "defense": 0
       },
       "lore": "The white-clawed crayfish of the cress beds, a pot of them to a bed, white at the tip of the claw and grey-brown on the back. They eat cress leaf, shrimps and whatever is dead, and have been cleared from every stream the black-clawed invader has reached.",
-      "tell": "Each clump pinches an ankle and the pinch leaves a fighter beset, so the count of them on one leg is the harm; the tails snap as the pot backs away, and the pot comes back as soon as it is out of reach.",
+      "tell": "Each clump pinches an ankle and the pinch leaves a fighter beset, so the count of them on one leg is the harm; the tails snap as the pot backs away, and it comes back as soon as it is out of reach.",
       "verbs": [
         "pinched",
         "closed on",
@@ -584,7 +584,7 @@
         "boldness": 650,
         "retreat_below": 0,
         "focus": "nearest",
-        "notes": "Six clumps keep a leat bank and go over one fighter together; struck, they go under as one and come up behind the party after a count."
+        "notes": "Six clumps keep a leat bank and go over one fighter together, then dive as one and come up behind the party after a count."
       },
       "group_min": 2,
       "group_max": 3,
@@ -880,7 +880,7 @@
         "defense": 0
       },
       "lore": "A spotted cat of the leaf shade, small and long in the leg, that has come down the stair with the draught and is ill at home on a wet step. It lives on the rats of the Lofts and the voles that come in from the pit.",
-      "tell": "The spotted shape low in the mist is the whole warning, and the bite at the back of the knee follows at once; the cat goes into the mist after each bite, so the fighter who stays upright and does not chase it takes the least.",
+      "tell": "The spotted shape low in the mist is the whole warning, and the bite at the back of the knee follows at once; the cat goes into the mist after each bite.",
       "verbs": [
         "bit the leg of",
         "raked",
@@ -1322,7 +1322,7 @@
     {
       "card": "move",
       "id": "leat-mink-held-bite",
-      "name": "held bite",
+      "name": "throat hold",
       "known_as": null,
       "user": "natural",
       "kind": "heavy",
@@ -1372,7 +1372,7 @@
     {
       "card": "move",
       "id": "leat-mink-return-bite",
-      "name": "return bite",
+      "name": "return nip",
       "known_as": null,
       "user": "natural",
       "kind": "skill",
@@ -1458,7 +1458,7 @@
     {
       "card": "move",
       "id": "mill-ferret-boot-bite",
-      "name": "boot bite",
+      "name": "cuff nip",
       "known_as": null,
       "user": "natural",
       "kind": "skill",
@@ -1594,7 +1594,7 @@
     {
       "card": "move",
       "id": "rod-fencer-placed-thrust",
-      "name": "placed thrust",
+      "name": "slackline thrust",
       "known_as": null,
       "user": "natural",
       "kind": "heavy",
@@ -1980,7 +1980,7 @@
     {
       "card": "move",
       "id": "signal-crayfish-strap-cut",
-      "name": "strap cut",
+      "name": "strap-cutting close",
       "known_as": null,
       "user": "natural",
       "kind": "heavy",
@@ -2360,7 +2360,7 @@
     {
       "card": "move",
       "id": "great-mayfly-wave-over",
-      "name": "wave over",
+      "name": "dun wave",
       "known_as": null,
       "user": "natural",
       "kind": "heavy",
@@ -2510,7 +2510,7 @@
     {
       "card": "move",
       "id": "hatch-caller-sill-jab",
-      "name": "sill jab",
+      "name": "sill-edge jab",
       "known_as": null,
       "user": "natural",
       "kind": "skill",

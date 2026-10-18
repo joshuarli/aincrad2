@@ -1,0 +1,393 @@
+pack "world"
+
+item "Brook Cress" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+item "Mead Smock" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+item "Bank Butterbur" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+item "Screen Leaf" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+item "Hanger Blusher" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+item "Hanger Spotcap" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Brook Cress" {
+    group "greens"
+    from how="forage" id="The Hanger"
+    raw-risk "food-poisoned" chance=500
+}
+
+find "Brook Cress" {
+    location "The Hanger"
+    hours 0 23
+    rule "wakes" amount=180 condition="alert"
+}
+
+ingredient "Mead Smock" {
+    group "greens"
+    from how="forage" id="Greenmeads"
+    season "spring"
+}
+
+find "Mead Smock" {
+    location "Greenmeads"
+    hours 0 23
+    rule "sharpens-notice" amount=200 condition="keen-notice"
+}
+
+ingredient "Bank Butterbur" {
+    group "greens"
+    from how="forage" id="Greenmeads"
+    raw-risk "poisoning" chance=500
+    prepare "boil"
+}
+
+find "Bank Butterbur" {
+    location "Greenmeads"
+    hours 0 23
+    rule "fills-more" amount=2
+}
+
+ingredient "Screen Leaf" {
+    group "spice"
+    from how="forage" id="The Last Weir"
+}
+
+find "Screen Leaf" {
+    location "The Last Weir"
+    hours 0 23
+    rule "keeps-walking" amount=240 condition="long-stride"
+}
+
+ingredient "Hanger Blusher" {
+    group "mushroom"
+    from how="forage" id="The Hanger"
+    raw-risk "food-poisoned" chance=500
+    season "autumn"
+}
+
+find "Hanger Blusher" {
+    location "The Hanger"
+    hours 0 23
+    after "rain"
+    rule "steadies-nerve" condition="steadied"
+    look-alike "Hanger Spotcap" cooked-as="Hanger Spotcap Fry" difficulty=560 chance=350 harm="poisoning" trained="Hanger Blusher flushes pink where a knife has cut it and the flush stays; Hanger Spotcap is brown and warted and ringed the same, and the cut flesh stays as white as it was."
+}
+
+ingredient "Hanger Spotcap" {
+    group "mushroom"
+    from how="forage" id="The Hanger"
+    season "autumn"
+}
+
+item "Boiled Brook Cress" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Boiled Brook Cress" {
+    savour "greens"
+    price 18
+}
+
+fare-rule "Boiled Brook Cress" {
+    rule "wakes" amount=180 condition="alert"
+}
+
+recipe "boiled-brook-cress" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Boiled Brook Cress" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Brook Cress" 3
+    ingredient "Salt" 1
+    servings 2
+}
+
+item "Smock and Salt" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Smock and Salt" {
+    savour "greens"
+    price 18
+}
+
+fare-rule "Smock and Salt" {
+    rule "sharpens-notice" amount=200 condition="keen-notice"
+}
+
+recipe "smock-and-salt" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Smock and Salt" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Mead Smock" 2
+    ingredient "Salt" 1
+    servings 2
+}
+
+item "Butterbur Greens" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Butterbur Greens" {
+    savour "greens"
+    price 18
+}
+
+fare-rule "Butterbur Greens" {
+    rule "fills-more" amount=2
+}
+
+recipe "butterbur-greens" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Butterbur Greens" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Bank Butterbur" 2
+    ingredient "Salt" 1
+    step "boil"
+    servings 2
+}
+
+item "Screen Leaf Broth" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Screen Leaf Broth" {
+    savour "greens"
+    price 18
+}
+
+fare-rule "Screen Leaf Broth" {
+    rule "keeps-walking" amount=240 condition="long-stride"
+}
+
+recipe "screen-leaf-broth" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Screen Leaf Broth" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Screen Leaf" 2
+    ingredient "Salt" 1
+    servings 2
+}
+
+item "Blusher Fry" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Blusher Fry" {
+    savour "greens"
+    price 18
+}
+
+fare-rule "Blusher Fry" {
+    rule "steadies-nerve" condition="steadied"
+}
+
+recipe "blusher-fry" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Blusher Fry" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Hanger Blusher" 1
+    ingredient "Flour" 1
+    servings 2
+}
+
+item "Leek Broth" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Leek Broth" {
+    savour "greens"
+    price 18
+}
+
+fare-rule "Leek Broth" {
+    rule "warms" amount=240 condition="warmed-through"
+}
+
+recipe "leek-broth" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Leek Broth" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Mill Leek" 2
+    ingredient "Salt" 1
+    servings 2
+}
+
+item "Kale Cakes" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Kale Cakes" {
+    savour "grain"
+    price 18
+}
+
+fare-rule "Kale Cakes" {
+    rule "fills-more" amount=2
+}
+
+recipe "kale-cakes" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Kale Cakes" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Carrier Kale" 2
+    ingredient "Flour" 1
+    servings 2
+}
+
+item "Hanger Spotcap Fry" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Hanger Spotcap Fry" {
+    savour "greens"
+    price 18
+}
+
+recipe "hanger-spotcap-fry" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Hanger Spotcap Fry" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Hanger Spotcap" 1
+    ingredient "Flour" 1
+    servings 2
+}
+
+creature-taste "Leat Mink" {
+    loves "Chalk Trout" does="stops-to-eat"
+    hates "Vinegar" does="driven-off"
+    note "A mink on the bank will stop for a trout laid at the water's edge and eat it where it lies. Vinegar splashed on the bank sends it back along the leat."
+}
+
+creature-taste "Stone Otter" {
+    loves "Chalk Crayfish Meat" does="stops-to-eat"
+    hates "Black Pepper" does="driven-off"
+    note "An otter will stop for crayfish meat laid on a flat stone and crack it open on its chest. Pepper thrown on the water sends it under the bank."
+}
+
+creature-taste "Chalk Crayfish" {
+    loves "Brook Cress" does="stops-to-eat"
+    hates "Vinegar" does="driven-off"
+    note "A pot of crayfish comes out of the gravel for a handful of cress thrown into the bed and eats it leaf by leaf. Vinegar in the water drives the pot back under the stones."
+}
+
+creature-taste "Water Vole" {
+    loves "Mead Smock" does="leaves-fight"
+    hates "Black Pepper" does="driven-off"
+    note "A vole on its bank will leave a fight for smock leaf scattered in the sedge. Pepper blown into the holes sends the clumps deeper into the bank."
+}
+
+creature-taste "Signal Crayfish" {
+    loves "Chalk Crayfish Meat" does="leaves-fight"
+    hates "Vinegar" does="driven-off"
+    note "The black-clawed crayfish will let go of a fight for crayfish meat of the native kind dropped in the race, which it eats where it falls. Vinegar in the water turns it back to the stones."
+}
+
+creature-taste "Mill Wasp" {
+    loves "Brook Cress" does="stops-to-eat"
+    hates "Vinegar" does="driven-off"
+    note "A wasp of the beam comes down for the flower of a cress bed brought into the mill and works at it where it is laid. Vinegar on a cloth under the beam sends the nest back into the paper."
+}
+
+creature-taste "Rod Fencer" {
+    loves "Chalk Trout" does="leaves-fight"
+    hates "Black Pepper" does="driven-off"
+    note "One of the weir people will leave a fight for a trout from the Brooks held out on the bank. Pepper in the air over the pool sends him back under the water."
+}
+
+creature-taste "Weed Cutter" {
+    loves "Carrier Eel" does="stops-to-eat"
+    hates "Vinegar" does="driven-off"
+    note "A cutter at his work stops for an eel from the carriers and eats it standing in the weed. Vinegar poured on the bed sends him up the bank."
+}
+
+creature-taste "Stair Cat" {
+    loves "Field Hare" does="leaves-fight"
+    hates "Black Pepper" does="driven-off"
+    note "A cat in the mist leaves a fight for a hare laid on a tier and takes it up the ramp. Pepper in the draught sends it out of the mist."
+}
+
+creature-taste "Stair Looper" {
+    loves "Screen Leaf" does="stops-to-eat"
+    hates "Vinegar" does="driven-off"
+    note "A twig on the tier edge unbends for screen leaf laid before it and eats the leaf where it lies. Vinegar on the tier sends it back along the step."
+}

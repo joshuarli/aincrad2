@@ -13,6 +13,7 @@ recipe "sack-linen-dressing" {
     minutes 45
     fuel "fibre" 6
     fuel "hide" 2
+    in-book "Bark and Pelt"
 }
 
 recipe "screen-tea-compress" {
@@ -24,6 +25,7 @@ recipe "screen-tea-compress" {
     minutes 80
     ingredient-of "spice" 2
     fuel "fibre" 2
+    in-book "Bell and Tea"
 }
 
 recipe "smock-and-butterbur-draught" {
@@ -35,6 +37,7 @@ recipe "smock-and-butterbur-draught" {
     minutes 60
     ingredient-of "greens" 2
     fuel "bone" 1
+    in-book "Bell and Tea"
 }
 
 recipe "bluebrook-eye-wash" {
@@ -47,6 +50,7 @@ recipe "bluebrook-eye-wash" {
     ingredient-of "spice" 1
     ingredient-of "greens" 1
     fuel "bone" 1
+    in-book "Bell and Tea"
 }
 
 recipe "carrier-eel-net" {
@@ -57,6 +61,7 @@ recipe "carrier-eel-net" {
     difficulty 420
     minutes 60
     fuel "fibre" 10
+    in-book "Bark and Pelt"
 }
 
 recipe "brass-weed-smoke-pot" {
@@ -68,5 +73,152 @@ recipe "brass-weed-smoke-pot" {
     minutes 40
     fuel "fibre" 5
     part "pot" 1
+    in-book "Bell and Tea"
+}
+
+recipe "make-brass-shod-ash-stave" {
+    craft "carpentry"
+    station "bench"
+    tier "common"
+    makes "Brass-Shod Ash Stave" qty=1
+    difficulty 460
+    minutes 110
+    fuel "wood" 649
+    fuel "hide" 107
+    part "haft" 1
+    part "grip" 1
+    in-book "Ash and Alder"
+}
+
+recipe "make-tally-hatchet" {
+    craft "carpentry"
+    station "bench"
+    tier "common"
+    makes "Tally Hatchet" qty=1
+    difficulty 460
+    minutes 110
+    fuel "wood" 649
+    fuel "hide" 107
+    part "haft" 1
+    part "grip" 1
+    in-book "Ash and Alder"
+}
+
+recipe "make-brass-mill-bill" {
+    craft "carpentry"
+    station "bench"
+    tier "common"
+    makes "Brass Mill Bill" qty=1
+    difficulty 460
+    minutes 110
+    fuel "wood" 649
+    fuel "hide" 107
+    part "haft" 1
+    part "grip" 1
+    in-book "Ash and Alder"
+}
+
+recipe "make-battery-hammer" {
+    craft "carpentry"
+    station "bench"
+    tier "common"
+    makes "Battery Hammer" qty=1
+    difficulty 460
+    minutes 110
+    fuel "wood" 649
+    fuel "hide" 107
+    part "haft" 1
+    part "grip" 1
+    in-book "Ash and Alder"
+}
+
+recipe "make-cress-knife" {
+    craft "carpentry"
+    station "bench"
+    tier "common"
+    makes "Cress Knife" qty=1
+    difficulty 460
+    minutes 110
+    fuel "bone" 640
+    fuel "fibre" 107
+    part "grip" 1
+    in-book "Ash and Alder"
+}
+
+recipe "make-brass-headed-eel-spear" {
+    craft "carpentry"
+    station "bench"
+    tier "common"
+    makes "Brass-Headed Eel-Spear" qty=1
+    difficulty 460
+    minutes 110
+    fuel "wood" 649
+    fuel "hide" 107
+    part "haft" 1
+    part "grip" 1
+    in-book "Ash and Alder"
+}
+
+recipe "make-drowners-pruning-hook" {
+    craft "carpentry"
+    station "bench"
+    tier "common"
+    makes "Drowner's Pruning Hook" qty=1
+    difficulty 460
+    minutes 110
+    fuel "bone" 640
+    fuel "fibre" 107
+    part "grip" 1
+    in-book "Ash and Alder"
+}
+
+recipe "make-alder-tanned-bracers" {
+    craft "tailoring"
+    station "curing-rack"
+    tier "common"
+    makes "Alder-Tanned Bracers" qty=1
+    difficulty 460
+    minutes 110
+    fuel "hide" 740
+    fuel "fibre" 120
+    part "fittings" 1
+    in-book "Bark and Pelt"
+}
+
+recipe "make-pony-hide-gaiters" {
+    craft "tailoring"
+    station "curing-rack"
+    tier "common"
+    makes "Pony-Hide Gaiters" qty=1
+    difficulty 460
+    minutes 110
+    fuel "hide" 740
+    fuel "fibre" 120
+    part "fittings" 1
+    in-book "Bark and Pelt"
+}
+
+pages "Ash and Alder" {
+    teaches "make-brass-shod-ash-stave"
+    teaches "make-tally-hatchet"
+    teaches "make-brass-mill-bill"
+    teaches "make-battery-hammer"
+    teaches "make-cress-knife"
+    teaches "make-brass-headed-eel-spear"
+    teaches "make-drowners-pruning-hook"
+}
+
+pages "Bark and Pelt" {
+    teaches "sack-linen-dressing"
+    teaches "carrier-eel-net"
+    teaches "make-alder-tanned-bracers"
+    teaches "make-pony-hide-gaiters"
+}
+
+pages "Bell and Tea" {
+    teaches "screen-tea-compress"
+    teaches "smock-and-butterbur-draught"
+    teaches "bluebrook-eye-wash"
+    teaches "brass-weed-smoke-pot"
 }
 

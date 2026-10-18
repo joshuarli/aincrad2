@@ -38,7 +38,9 @@
         }
       ],
       "encounters_per_hour": 2,
-      "chests": [],
+      "chests": [
+        "the-pit-porters-door-box"
+      ],
       "holds": "The way on is the porters' door in the bay where the green on the walls stops."
     },
     {
@@ -84,7 +86,9 @@
         }
       ],
       "encounters_per_hour": 2,
-      "chests": [],
+      "chests": [
+        "the-stone-floors-rope-end-box"
+      ],
       "holds": "The way on is the lid of the hoist trap, at the centre of the arc the hanging rope has cleaned."
     },
     {
@@ -552,7 +556,7 @@
     {
       "card": "dwelling",
       "id": "lindarth-quern-room",
-      "name": "Quern Room",
+      "name": "Hearth-Quern Room",
       "floor": 48,
       "zone": "lindarth",
       "rung": "let-room",

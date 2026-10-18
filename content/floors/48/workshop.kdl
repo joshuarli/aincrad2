@@ -199,6 +199,507 @@ world {
         sell-price 0
     }
 
+    key "Hatch Caller's Pipe" {
+        from how="boss-part" id="Hatch Caller"
+        harvest part="left-hand" state="broken"
+        chance 1000
+    }
+
+    key "Black Claw's Crank Claw" {
+        from how="boss-part" id="Black Claw"
+        harvest part="forelegs" state="broken"
+        chance 1000
+    }
+
+    key "Stone Otter's Chip" {
+        from how="drop" id="Stone Otter"
+        harvest part="left-foreleg" state="broken"
+        chance 300
+    }
+
+    key "Rod Fencer's Cane Rod" {
+        from how="drop" id="Rod Fencer"
+        harvest part="right-hand" state="broken"
+        chance 300
+    }
+
+    key "Weed Cutter's Chain" {
+        from how="drop" id="Weed Cutter"
+        harvest part="right-arm" state="broken"
+        chance 300
+    }
+
+    item "Meadow Trout Back-Scale" {
+        rarity "epic"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Meadow Trout Back-Scale" {
+        from how="fish" id="The Carriers"
+        chance 1000
+    }
+
+    item "Sill Grayling Sail-Ray" {
+        rarity "epic"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Sill Grayling Sail-Ray" {
+        from how="fish" id="The Head Pond"
+        chance 1000
+    }
+
+    item "Dry Wheel Comb" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Dry Wheel Comb" {
+        from how="chest" id="the-dry-wheel-comb-box"
+        chance 1000
+    }
+
+    item "Tanner's Alder Tally" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Tanner's Alder Tally" {
+        from how="quest" id="pelts-for-the-alder-tannery"
+        chance 1000
+    }
+
+    recipe "shape-ash-haft" {
+        craft "carpentry"
+        station "bench"
+        tier "uncommon"
+        makes-part "haft" qty=1
+        difficulty 640
+        minutes 50
+        fuel "wood" 189
+        part "fittings" 1
+        in-book "Ash and Alder"
+    }
+
+    recipe "fit-mill-brass-fittings" {
+        craft "smithing"
+        station "forge"
+        tier "uncommon"
+        makes-part "fittings" qty=1
+        difficulty 640
+        minutes 60
+        fuel "metal" 283
+        in-book "Brass and Helve"
+    }
+
+    recipe "make-alder-stave" {
+        craft "carpentry"
+        station "bench"
+        tier "common"
+        makes "Alder Stave" qty=1
+        difficulty 460
+        minutes 110
+        fuel "wood" 649
+        fuel "hide" 107
+        part "haft" 1
+        part "grip" 1
+        in-book "Ash and Alder"
+    }
+
+    recipe "make-cane-splitters-knife" {
+        craft "carpentry"
+        station "bench"
+        tier "common"
+        makes "Cane Splitter's Knife" qty=1
+        difficulty 460
+        minutes 110
+        fuel "bone" 640
+        fuel "fibre" 107
+        part "grip" 1
+        in-book "Ash and Alder"
+    }
+
+    recipe "make-willow-shafted-eel-spear" {
+        craft "smithing"
+        station "forge"
+        tier "uncommon"
+        makes "Willow-Shafted Eel-Spear" qty=1
+        difficulty 640
+        minutes 160
+        fuel "metal" 760
+        fuel "bone" 214
+        part "grip" 1
+        in-book "Brass and Helve"
+    }
+
+    recipe "make-wheelwrights-mallet" {
+        craft "smithing"
+        station "forge"
+        tier "uncommon"
+        makes "Wheelwright's Mallet" qty=1
+        difficulty 640
+        minutes 160
+        fuel "metal" 760
+        fuel "bone" 214
+        part "grip" 1
+        in-book "Brass and Helve"
+    }
+
+    recipe "make-dressers-pick" {
+        craft "smithing"
+        station "forge"
+        tier "uncommon"
+        makes "Dresser's Pick" qty=1
+        difficulty 640
+        minutes 160
+        fuel "metal" 760
+        fuel "bone" 214
+        part "grip" 1
+        in-book "Brass and Helve"
+    }
+
+    recipe "make-alder-bark-jerkin" {
+        craft "tailoring"
+        station "curing-rack"
+        tier "common"
+        makes "Alder-Bark Jerkin" qty=1
+        difficulty 460
+        minutes 110
+        fuel "hide" 740
+        fuel "fibre" 120
+        part "fittings" 1
+        in-book "Bark and Pelt"
+    }
+
+    recipe "make-pony-hide-hood" {
+        craft "tailoring"
+        station "loom"
+        tier "common"
+        makes "Pony-Hide Hood" qty=1
+        difficulty 460
+        minutes 110
+        fuel "hide" 440
+        fuel "fibre" 120
+        in-book "Bark and Pelt"
+    }
+
+    recipe "make-mink-fur-mitts" {
+        craft "tailoring"
+        station "loom"
+        tier "uncommon"
+        makes "Mink-Fur Mitts" qty=1
+        difficulty 640
+        minutes 160
+        fuel "fibre" 700
+        fuel "hide" 260
+        part "fittings" 1
+        in-book "Bark and Pelt"
+    }
+
+    recipe "make-brass-scaled-hood" {
+        craft "tailoring"
+        station "loom"
+        tier "uncommon"
+        makes "Brass-Scaled Hood" qty=1
+        difficulty 640
+        minutes 160
+        fuel "fibre" 700
+        fuel "metal" 260
+        part "fittings" 1
+        in-book "Bark and Pelt"
+    }
+
+    item "Ash-Plank Table" {
+        rarity "uncommon"
+        kind "furnishing"
+        buy-price 0
+        sell-price 0
+    }
+
+    furnishing "Ash-Plank Table" {
+        kind "table"
+        comfort 2
+    }
+
+    recipe "make-ash-plank-table" {
+        craft "carpentry"
+        station "bench"
+        tier "uncommon"
+        makes "Ash-Plank Table" qty=1
+        difficulty 640
+        minutes 160
+        fuel "wood" 823
+        fuel "fibre" 118
+        part "fittings" 1
+        in-book "Ash and Alder"
+    }
+
+    item "Bell-Frame Lamp" {
+        rarity "uncommon"
+        kind "furnishing"
+        buy-price 0
+        sell-price 0
+    }
+
+    furnishing "Bell-Frame Lamp" {
+        kind "lamp"
+        comfort 1
+    }
+
+    recipe "make-bell-frame-lamp" {
+        craft "smithing"
+        station "forge"
+        tier "uncommon"
+        makes "Bell-Frame Lamp" qty=1
+        difficulty 640
+        minutes 160
+        fuel "metal" 823
+        fuel "bone" 118
+        part "fittings" 1
+        in-book "Brass and Helve"
+    }
+
+    item "Alder Reel Rod" {
+        rarity "uncommon"
+        kind "tool"
+        buy-price 0
+        sell-price 0
+    }
+
+    tool "Alder Reel Rod" {
+        kind "rod"
+        grade-shift 0
+    }
+
+    recipe "make-alder-reel-rod" {
+        craft "carpentry"
+        station "bench"
+        tier "uncommon"
+        makes "Alder Reel Rod" qty=1
+        difficulty 640
+        minutes 160
+        fuel "wood" 614
+        fuel "fibre" 142
+        part "fittings" 1
+        in-book "Ash and Alder"
+    }
+
+    item "Piper's Eel-Spear" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "spear"
+        attack 110
+        per-plus 4
+        max-plus 26
+        durability 360
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-pipers-eel-spear" {
+        craft "smithing"
+        station "forge"
+        tier "rare"
+        makes "Piper's Eel-Spear" qty=1
+        difficulty 840
+        minutes 270
+        fuel "metal" 919
+        fuel "bone" 215
+        part "grip" 1
+        key "Hatch Caller's Pipe" 1
+        in-book "Under the Weir"
+    }
+
+    item "Chip-Faced Mill Bill" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "war-pick"
+        attack 110
+        per-plus 4
+        max-plus 26
+        durability 360
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-chip-faced-mill-bill" {
+        craft "smithing"
+        station "forge"
+        tier "rare"
+        makes "Chip-Faced Mill Bill" qty=1
+        difficulty 840
+        minutes 270
+        fuel "metal" 919
+        fuel "bone" 215
+        part "grip" 1
+        key "Stone Otter's Chip" 1
+        in-book "Under the Weir"
+    }
+
+    item "Weed Chain Hauberk" {
+        rarity "rare"
+        kind "armor"
+        armor-slot "torso"
+        defense 34
+        durability 440
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-weed-chain-hauberk" {
+        craft "smithing"
+        station "forge"
+        tier "rare"
+        makes "Weed Chain Hauberk" qty=1
+        difficulty 840
+        minutes 270
+        fuel "metal" 1411
+        fuel "fibre" 353
+        part "fittings" 1
+        key "Weed Cutter's Chain" 1
+        in-book "Under the Weir"
+    }
+
+    item "Weir Cane Rod" {
+        rarity "rare"
+        kind "tool"
+        buy-price 0
+        sell-price 0
+    }
+
+    tool "Weir Cane Rod" {
+        kind "rod"
+        grade-shift 2
+        opens "The Meadow Trout"
+        opens "The Sill Grayling"
+    }
+
+    recipe "make-weir-cane-rod" {
+        craft "carpentry"
+        station "bench"
+        tier "rare"
+        makes "Weir Cane Rod" qty=1
+        difficulty 840
+        minutes 270
+        fuel "wood" 992
+        fuel "fibre" 142
+        part "fittings" 1
+        key "Rod Fencer's Cane Rod" 1
+        in-book "Cane and Comb"
+    }
+
+    item "Comb-Paper Shelf" {
+        rarity "rare"
+        kind "furnishing"
+        buy-price 0
+        sell-price 0
+    }
+
+    furnishing "Comb-Paper Shelf" {
+        kind "shelf"
+        comfort 2
+    }
+
+    recipe "make-comb-paper-shelf" {
+        craft "carpentry"
+        station "bench"
+        tier "rare"
+        makes "Comb-Paper Shelf" qty=1
+        difficulty 840
+        minutes 270
+        fuel "wood" 972
+        fuel "fibre" 162
+        part "fittings" 1
+        key "Dry Wheel Comb" 1
+        in-book "Cane and Comb"
+    }
+
+    item "Alder Tally Board" {
+        rarity "rare"
+        kind "furnishing"
+        buy-price 0
+        sell-price 0
+    }
+
+    furnishing "Alder Tally Board" {
+        kind "mantel-piece"
+        comfort 2
+    }
+
+    recipe "make-alder-tally-board" {
+        craft "carpentry"
+        station "bench"
+        tier "rare"
+        makes "Alder Tally Board" qty=1
+        difficulty 840
+        minutes 270
+        fuel "wood" 972
+        fuel "fibre" 162
+        part "fittings" 1
+        key "Tanner's Alder Tally" 1
+        in-book "Cane and Comb"
+    }
+
+    item "Sail-Ray Salve" {
+        rarity "rare"
+        kind "consumable"
+        buy-price 0
+        sell-price 0
+    }
+
+    remedy "Sail-Ray Salve" {
+        kind "salve"
+        condition "salved"
+        potency 1500
+    }
+
+    recipe "make-sail-ray-salve" {
+        craft "mixing"
+        station "kitchen"
+        tier "rare"
+        makes "Sail-Ray Salve" qty=3
+        difficulty 840
+        minutes 90
+        key "Sill Grayling Sail-Ray" 1
+        ingredient "Mead Smock" 2
+        ingredient-of "greens" 3
+        in-book "Bell and Tea"
+    }
+
+    item "Crank-Claw Tilt Maul" {
+        rarity "epic"
+        kind "weapon"
+        weapon-type "hammer"
+        attack 118
+        per-plus 4
+        max-plus 28
+        durability 380
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-crank-claw-tilt-maul" {
+        craft "smithing"
+        station "forge"
+        tier "epic"
+        makes "Crank-Claw Tilt Maul" qty=1
+        difficulty 950
+        minutes 480
+        fuel "metal" 1296
+        fuel "bone" 215
+        part "grip" 1
+        key "Black Claw's Crank Claw" 1
+        key "Meadow Trout Back-Scale" 1
+        in-book "The Last Fall"
+    }
 }
 
 battle {
@@ -256,6 +757,28 @@ battle {
             protection "fire" 1
         }
     }
+    equipment "pipers-eel-spear" slot="main-hand" integrity=360 encumbrance=5 tags="able-to-parry" mirrors-item="Piper's Eel-Spear" {
+        weapon family="spear" power=34 channel="pierce" penetration=220 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=2
+    }
+    equipment "chip-faced-mill-bill" slot="main-hand" integrity=360 encumbrance=6 tags="able-to-parry" mirrors-item="Chip-Faced Mill Bill" {
+        weapon family="war-pick" power=34 channel="pierce" penetration=260 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=1
+    }
+    equipment "weed-chain-hauberk" slot="torso" integrity=440 encumbrance=8 mirrors-item="Weed Chain Hauberk" {
+        armor layer=2 {
+            covers "torso" 574
+            covers "arm" 328
+            protection "slash" 9
+            protection "pierce" 8
+            protection "blunt" 10
+            protection "fire" 1
+        }
+    }
+    equipment "crank-claw-tilt-maul" slot="main-hand" integrity=380 encumbrance=7 tags="able-to-parry" mirrors-item="Crank-Claw Tilt Maul" {
+        weapon family="hammer" power=37 channel="blunt" penetration=180 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=3
+    }
 }
 
 text {
@@ -268,4 +791,8 @@ text {
     term "equipment" "pony-hide-hood" "Pony-Hide Hood"
     term "equipment" "mink-fur-mitts" "Mink-Fur Mitts"
     term "equipment" "brass-scaled-hood" "Brass-Scaled Hood"
+    term "equipment" "pipers-eel-spear" "Piper's Eel-Spear"
+    term "equipment" "chip-faced-mill-bill" "Chip-Faced Mill Bill"
+    term "equipment" "weed-chain-hauberk" "Weed Chain Hauberk"
+    term "equipment" "crank-claw-tilt-maul" "Crank-Claw Tilt Maul"
 }

@@ -1,0 +1,8 @@
+pack "world"
+
+quest "The Smith's Piper Spear" {
+    location "Lindarth"
+    needs "Hatch Caller's Pipe"
+    quantity 1
+    reward "Piper's Eel-Spear"
+}

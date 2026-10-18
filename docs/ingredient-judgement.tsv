@@ -1238,3 +1238,25 @@ Plumb Bullhead	fish	40	safe-raw				Safe raw; no species-specific raw hazard beyo
 Underrun Burbot	fish	40	dangerous-unless-prepared	food-poisoned	400	dress	Burbot liver gripes the gut and is cut out and thrown away before the fish is cooked.
 The Bucket Trout	fish	40	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
 The White Burbot	fish	40	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Brook Cress	greens	48	dangerous-unless-prepared	food-poisoned	500	cook-through	Raw brook cress carries the liver fluke that the water voles drop on the beds, and only cooking right through kills it.
+Mead Smock	greens	48	safe-raw				Safe raw; analogue: lady's smock
+Bank Butterbur	greens	48	dangerous-unless-prepared	poisoning	500	boil	Raw bank butterbur holds a liver poison in its leaf that two boilings take out, and the first water is thrown away.
+Screen Leaf	spice	48	safe-raw				Safe raw; analogue: dried tea leaf
+Hanger Blusher	mushroom	48	dangerous-unless-prepared	food-poisoned	500	cook-through	A raw hanger blusher upsets the gut and only cooking right through makes it safe.
+Hanger Spotcap	mushroom	48	poisonous-raw	poisoning		none	Hanger spotcap is a look-alike of the blusher, brown and warted and ringed the same, that does not flush where it is cut, and it poisons whoever eats it, raw or cooked.
+Mill Leek	greens	48	safe-raw				Safe raw; analogue: leek
+Carrier Kale	greens	48	safe-raw				Safe raw; analogue: kale
+Chalk Crayfish Meat	fish	48	dangerous-unless-prepared	food-poisoned	500	cook-through	Raw chalk crayfish carry lung-fluke cysts and must be cooked through.
+Smoked Brook Trout	fish	48	safe-raw				Safe raw; analogue: smoked trout
+Shrimp Bait	bait	48	safe-raw				Safe raw; analogue: freshwater shrimp
+Mayfly Nymph Bait	bait	48	dangerous-unless-prepared	food-poisoned		cook-through	Raw mayfly nymphs carry gut germs from the silt and are not eaten uncooked.
+Chalk Trout	fish	48	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Chalk Grayling	fish	48	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Miller's Thumb	fish	48	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Pond Roach	fish	48	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Pond Perch	fish	48	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Pond Pike	fish	48	safe-raw				Safe raw (left so by policy); analogue: pike
+Carrier Eel	fish	48	dangerous-unless-prepared	violent-sickness	400	cook-through	Raw eel blood holds a toxin that sickens, which cooking breaks down, so an eel is never eaten raw.
+Carrier Tench	fish	48	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+The Meadow Trout	fish	48	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+The Sill Grayling	fish	48	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
