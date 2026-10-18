@@ -924,7 +924,7 @@
         "fire": 1
       },
       "moves": [
-        "landing-snail-shell-lean",
+        "landing-snail-shell-press",
         "landing-snail-slime-drag"
       ],
       "behavior": {
@@ -2292,8 +2292,8 @@
     },
     {
       "card": "move",
-      "id": "landing-snail-shell-lean",
-      "name": "shell lean",
+      "id": "landing-snail-shell-press",
+      "name": "shell press",
       "known_as": null,
       "user": "natural",
       "kind": "heavy",
@@ -2338,7 +2338,7 @@
         "leaned on",
         "ground against"
       ],
-      "description": "The snail leans its whole shell on the fighter who struck it, slowly, and the weight carries him back across the landing."
+      "description": "The snail presses its whole shell against the fighter within its reach, slowly, and the weight carries him back across the landing."
     },
     {
       "card": "move",

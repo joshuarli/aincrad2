@@ -474,7 +474,7 @@ world {
         difficulty 452
         minutes 25
         ingredient "Stair Roast Grounds" 2
-        in-book "Roast and Cordial"
+        in-book "Cup, Cordial and Salve"
     }
 
     item "Clip Bilberry Cordial" {
@@ -502,7 +502,7 @@ world {
         batch-days 10
         ages #true
         needs-cask #true
-        in-book "Roast and Cordial"
+        in-book "Cup, Cordial and Salve"
     }
 
 }

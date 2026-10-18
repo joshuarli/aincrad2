@@ -727,7 +727,7 @@ world {
         key "Roof Fish Pale Scale" 1
         ingredient "Ravine Leek" 2
         ingredient-of "greens" 3
-        in-book "Roast and Cordial"
+        in-book "Cup, Cordial and Salve"
     }
 
     item "Skein-Hilted Tunnel Blade" {

@@ -80,13 +80,13 @@ book "The Turned Shell Board" {
     price 14660
 }
 
-item "Roast and Cordial" {
+item "Cup, Cordial and Salve" {
     rarity "uncommon"
     kind "book"
     buy-price 17100
     sell-price 4275
 }
-book "Roast and Cordial" {
+book "Cup, Cordial and Salve" {
     craft "mixing"
     teaches "turned-shell-roast"
     teaches "clip-bilberry-cordial"

@@ -123,7 +123,7 @@ vendor "blindpath-general" {
     stock "Hook and Hasp" price=24430
     stock "Waxed Cloth and Felt" price=17110
     stock "The Turned Shell Board" price=14660
-    stock "Roast and Cordial" price=17100
+    stock "Cup, Cordial and Salve" price=17100
     stock "Tunnels and Pools" price=9780
 }
 
