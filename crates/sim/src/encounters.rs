@@ -9,6 +9,22 @@ use a2_content::DrawKind;
 use serde::{Serialize,Deserialize};
 use crate::{World,state::*,combat::{Met,PreparedEngagement},rng::RngTag};
 
+#[derive(Default)]
+pub(crate) struct EncounterReads(std::sync::Mutex<Vec<EncounterRead>>);
+struct EncounterRead {id:EncounterId,bytes:Vec<u8>,snapshots:a2_battle::engine::BattleSnapshots,read:std::sync::Arc<a2_battle::engine::BattleSnapshotRead>}
+impl Clone for EncounterReads {fn clone(&self)->Self {Self::default()}}
+impl PartialEq for EncounterReads {fn eq(&self,_other:&Self)->bool {true}}
+impl Eq for EncounterReads {}
+impl std::fmt::Debug for EncounterReads {fn fmt(&self,f:&mut std::fmt::Formatter<'_>)->std::fmt::Result {f.write_str("EncounterReads")}}
+impl EncounterReads {
+    fn lock(&self)->std::sync::MutexGuard<'_,Vec<EncounterRead>> {self.0.lock().expect("encounter projection cache lock poisoned")}
+    fn retain(&self,encounters:&[ActiveEncounter]) {self.lock().retain(|entry|encounters.iter().any(|encounter|!encounter.settled&&encounter.id==entry.id));}
+    pub(crate) fn backing(&self)->u64 {
+        let entries=self.lock();
+        crate::memory::vec_backing(&entries)+entries.iter().map(|entry|crate::memory::vec_backing(&entry.bytes)+entry.read.resident_state_bytes()+u64::try_from(2*std::mem::size_of::<usize>()).expect("Arc header fits")).sum::<u64>()
+    }
+}
+
 #[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Debug, Serialize, Deserialize)]
 pub struct EncounterId {pub episode:EpisodeId,pub index:u16}
 
@@ -75,9 +91,24 @@ mod tests {
     fn retained_snapshot_decoder_matches_full_pack_verification_each_occurrence() {
         let mut cached=live_world(1);hunt(&mut cached,PlayerId(0));
         let mut verified=cached.clone();
+        let mut checked_accounting=false;
         loop {
             verified.battle_snapshots.0=None;
+            verified.encounter_reads.lock().clear();
             let next=cached.next_encounter_instant().unwrap();
+            for encounter in &cached.active_encounters {
+                let engine=Battle::try_restore(&cached.battle,&encounter.engine_snapshot).unwrap();
+                let read=cached.encounter_read(encounter).unwrap();
+                assert_eq!(read.is_over(),engine.is_over());assert_eq!(read.due_tick(),engine.next_tick().unwrap_or(engine.now()));
+                for (slot,actor) in engine.carryover().iter().enumerate() {assert_eq!(read.consumed(ActorId(u16::try_from(slot).unwrap())).unwrap(),actor.consumed);}
+            }
+            if !checked_accounting&&!cached.encounter_reads.lock().is_empty() {
+                let backing=cached.encounter_reads.backing();assert!(backing>0);
+                let before=crate::memory::state_allocation_bound(&cached);
+                let held=std::mem::take(&mut *cached.encounter_reads.lock());
+                assert_eq!(before-crate::memory::state_allocation_bound(&cached),backing);
+                *cached.encounter_reads.lock()=held;checked_accounting=true;
+            }
             assert_eq!(verified.next_encounter_instant(),Some(next));
             cached.advance_encounters_through(next,1).unwrap();
             verified.advance_encounters_through(next,1).unwrap();
@@ -85,9 +116,16 @@ mod tests {
             assert_eq!(cached,verified);
             if !cached.active_encounters.is_empty()&&cached.active_encounters.iter().all(|encounter|encounter.settled) {break;}
         }
+        assert!(checked_accounting);
+        cached.next_encounter_instant();assert!(cached.encounter_reads.lock().is_empty());
+        cached.active_encounters[0].settled=false;
+        cached.encounter_read(&cached.active_encounters[0]).unwrap();
+        let original=cached.active_encounters[0].engine_snapshot.clone();cached.active_encounters[0].engine_snapshot[8]^=1;
+        assert!(cached.encounter_read(&cached.active_encounters[0]).is_err());cached.active_encounters[0].engine_snapshot=original;
         let mut changed=cached.battle.clone();
         std::sync::Arc::make_mut(&mut changed).tags.push("changed".into());
         cached.battle=changed;
+        assert!(cached.encounter_read(&cached.active_encounters[0]).is_err());
         assert!(cached.battle_snapshots().uses(&cached.battle));
         assert!(cached.battle_snapshots().try_restore(&cached.active_encounters[0].engine_snapshot).is_err());
     }
@@ -321,11 +359,19 @@ impl World {
         }
     }
 
-    fn encounter_due(&self,encounter:&ActiveEncounter)->SimInstant {
+    fn encounter_read(&self,encounter:&ActiveEncounter)->Result<std::sync::Arc<a2_battle::engine::BattleSnapshotRead>,String> {
+        let mut entries=self.encounter_reads.lock();
+        if let Some(entry)=entries.iter().find(|entry|entry.id==encounter.id&&entry.bytes==encounter.engine_snapshot&&entry.snapshots.uses(&self.battle)) {return Ok(entry.read.clone());}
         let snapshots=self.battle_snapshots();
-        let engine=snapshots.try_restore(&encounter.engine_snapshot).expect("retained encounter is valid");
-        if engine.is_over() {return encounter.frontier;}
-        let due=tick_instant(encounter.anchor,engine.next_tick().unwrap_or(engine.now()),self.battle_tick_millis).expect("encounter timeline fits").max(encounter.frontier);
+        let read=std::sync::Arc::new(snapshots.read(&encounter.engine_snapshot)?);
+        entries.retain(|entry|entry.id!=encounter.id&&self.active_encounters.iter().any(|held|!held.settled&&held.id==entry.id));
+        if !encounter.settled {entries.push(EncounterRead {id:encounter.id,bytes:encounter.engine_snapshot.clone(),snapshots,read:read.clone()});}
+        Ok(read)
+    }
+    fn encounter_due(&self,encounter:&ActiveEncounter)->SimInstant {
+        let read=self.encounter_read(encounter).expect("retained encounter is valid");
+        if read.is_over() {return encounter.frontier;}
+        let due=tick_instant(encounter.anchor,read.due_tick(),self.battle_tick_millis).expect("encounter timeline fits").max(encounter.frontier);
         self.encounter_boundaries.iter().filter(|boundary|boundary.id==encounter.id).map(|boundary|boundary.at).min().map_or(due,|boundary|due.min(boundary))
     }
 
@@ -349,9 +395,8 @@ impl World {
     pub fn encounter_consumed(&self,id:EncounterId,player:PlayerId)->Result<Vec<(ItemKindId,u16)>,String> {
         let encounter=self.active_encounters.iter().find(|encounter|encounter.id==id).ok_or("encounter is unknown")?;
         let slot=encounter.participants.iter().position(|member|*member==player).ok_or("player is not an encounter participant")?;
-        let snapshots=self.battle_snapshots();
-        let engine=snapshots.try_restore(&encounter.engine_snapshot)?;
-        engine.carryover()[slot].consumed.iter().map(|(item,quantity)|{
+        let read=self.encounter_read(encounter)?;
+        read.consumed(ActorId(u16::try_from(slot).map_err(|_|"encounter actor slot exceeds domain")?))?.iter().map(|(item,quantity)|{
             let kind=self.links.consumables.iter().position(|linked|*linked==Some(*item)).ok_or("battle consumable has no world counterpart")?;
             Ok((ItemKindId(u16::try_from(kind).expect("item kind fits")),*quantity))
         }).collect()
@@ -509,6 +554,7 @@ impl World {
     }
 
     pub fn next_encounter_instant(&self)->Option<SimInstant> {
+        self.encounter_reads.retain(&self.active_encounters);
         let active=self.active_encounters.iter().filter(|encounter|!encounter.settled||encounter.owner.world().is_none()).map(|encounter|self.encounter_due(encounter));
         let scheduled=self.live_episodes.iter().filter(|episode|!episode.retreated&&!self.active_encounters.iter().any(|encounter|!encounter.settled&&encounter.id.episode==episode.activity.id)).filter_map(|episode|episode.encounters.get(usize::from(episode.next_index)).map(|meeting|meeting.at));
         active.chain(scheduled).min()

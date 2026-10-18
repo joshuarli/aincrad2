@@ -54,7 +54,7 @@ pub fn capture(world: &World) {
 /// library node layout described below; native and WebAssembly sizes differ.
 pub fn state_allocation_bound(world: &World) -> u64 {
     let World {
-        battle_snapshots: _, active_encounters, live_episodes, episode_transitions, lifecycle_capture: _, live_encounters: _, battle_tick_millis: _,
+        battle_snapshots: _, encounter_reads, active_encounters, live_episodes, episode_transitions, lifecycle_capture: _, live_encounters: _, battle_tick_millis: _,
         scheduler_minute: _, scheduler_decided: _, scheduler_watched, wallet_debits,
         external_consent, encounter_owners, encounter_boundaries,
         crimes, violence,
@@ -66,6 +66,7 @@ pub fn state_allocation_bound(world: &World) -> u64 {
         moments, waters, game, chests, batches, apprenticeships, songs, dwellings, garden, taverns, weather: _, weather_history: _, weather_day: _, first_made, lots, cook_offs, traps, rooms, patronage,
     } = world;
     bytes(1, size_of::<World>())
+        + encounter_reads.backing()
         + table(active_encounters, encounter_backing)
         + table(live_episodes, |episode| activity_backing(&episode.activity) + vec_backing(&episode.members) + vec_backing(&episode.encounters)
             + table(&episode.before, |before| vec_backing(&before.inventory) + vec_backing(&before.beliefs)))

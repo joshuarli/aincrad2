@@ -42,6 +42,24 @@ pub struct BattleSnapshots {
     fingerprint: [u8; 32],
 }
 
+#[derive(Debug)]
+pub struct BattleSnapshotRead {
+    over: bool,
+    due_tick: u32,
+    consumed: Vec<Vec<(crate::ItemRef,u16)>>,
+}
+
+impl BattleSnapshotRead {
+    pub fn is_over(&self)->bool {self.over}
+    pub fn due_tick(&self)->u32 {self.due_tick}
+    pub fn consumed(&self,actor:ActorId)->Result<&[(crate::ItemRef,u16)],String> {
+        self.consumed.get(actor.index()).map(Vec::as_slice).ok_or_else(||"snapshot actor is unknown".into())
+    }
+    pub fn resident_state_bytes(&self)->u64 {
+        u64::try_from(std::mem::size_of::<Self>()+self.consumed.capacity()*std::mem::size_of::<Vec<(crate::ItemRef,u16)>>()+self.consumed.iter().map(|items|items.capacity()*std::mem::size_of::<(crate::ItemRef,u16)>()).sum::<usize>()).expect("snapshot projection bytes fit")
+    }
+}
+
 impl BattleSnapshots {
     pub fn new(pack: std::sync::Arc<BattlePack>) -> Self {
         let fingerprint = pack.fingerprint();
@@ -54,6 +72,10 @@ impl BattleSnapshots {
 
     pub fn try_restore(&self, bytes: &[u8]) -> Result<Battle<'_>, String> {
         Battle::restore_identified(&self.pack, self.fingerprint, bytes)
+    }
+    pub fn read(&self,bytes:&[u8])->Result<BattleSnapshotRead,String> {
+        let engine=self.try_restore(bytes)?;
+        Ok(BattleSnapshotRead {over:engine.is_over(),due_tick:engine.next_tick().unwrap_or(engine.now()),consumed:engine.st.actors.iter().map(|actor|actor.items.iter().filter(|item|item.2>0).map(|item|(item.0,item.2)).collect()).collect()})
     }
 }
 
