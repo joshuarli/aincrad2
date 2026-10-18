@@ -148,8 +148,619 @@ world {
         buy-price 0
         sell-price 0
     }
-}
 
+    key "Grike Root's Knot" {
+        from how="drop" id="Grike Root"
+        harvest part="bulb" state="broken"
+        chance 300
+    }
+
+    key "Cache Raven's Pinion" {
+        from how="drop" id="Cache Raven"
+        harvest part="left-wing" state="broken"
+        chance 300
+    }
+
+    key "Stair Swiftlet's Wing-Claw" {
+        from how="drop" id="Stair Swiftlet"
+        harvest part="left-wing" state="broken"
+        chance 300
+    }
+
+    key "Keening Raven's Throat-Feather" {
+        from how="boss-part" id="The Keening Raven"
+        harvest part="head" state="broken"
+        chance 1000
+    }
+
+    key "Taproot's Gall-Resin" {
+        from how="boss-part" id="The Taproot"
+        harvest part="bulb" state="broken"
+        chance 1000
+    }
+
+    item "Rain Carp's White Scale" {
+        rarity "epic"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Rain Carp's White Scale" {
+        from how="fish" id="The Rain Pool"
+        chance 1000
+    }
+
+    item "Cleft Burbot's Ear-Stone" {
+        rarity "epic"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Cleft Burbot's Ear-Stone" {
+        from how="fish" id="The Cleft Pool"
+        chance 1000
+    }
+
+    item "Gorge Dust Flint" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Gorge Dust Flint" {
+        from how="chest" id="gorge-foot-bare-mouth-box"
+        chance 1000
+    }
+
+    item "Drip-Cup Stone" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Drip-Cup Stone" {
+        from how="chest" id="turning-well-cup-tread-box"
+        chance 1000
+    }
+
+    item "Glow-Moss Tuft" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Glow-Moss Tuft" {
+        from how="chest" id="root-walls-green-glow-box"
+        chance 1000
+    }
+
+    item "Pipe Tree Crown Shard" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Pipe Tree Crown Shard" {
+        from how="chest" id="silver-ground-pipe-crown-box"
+        chance 1000
+    }
+
+    item "Ring-Count Tally Stick" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Ring-Count Tally Stick" {
+        from how="quest" id="wedges-for-the-yard"
+        chance 1000
+    }
+
+    recipe "shape-dead-wood-haft" {
+        craft "carpentry"
+        station "bench"
+        tier "uncommon"
+        makes-part "haft" qty=1
+        difficulty 640
+        minutes 160
+        fuel "wood" 189
+        part "fittings" 1
+        in-book "Ring and Plank"
+    }
+
+    recipe "fit-wedge-driving-fittings" {
+        craft "smithing"
+        station "forge"
+        tier "uncommon"
+        makes-part "fittings" qty=1
+        difficulty 640
+        minutes 60
+        fuel "metal" 283
+        in-book "Wedge and Head"
+    }
+
+    recipe "make-dead-wood-felling-pole" {
+        craft "carpentry"
+        station "bench"
+        tier "common"
+        makes "Dead-Wood Felling Pole" qty=1
+        difficulty 460
+        minutes 110
+        fuel "wood" 649
+        fuel "hide" 107
+        part "haft" 1
+        part "grip" 1
+        in-book "Ring and Plank"
+    }
+
+    recipe "make-bark-sheath-knife" {
+        craft "carpentry"
+        station "bench"
+        tier "common"
+        makes "Bark-Sheath Knife" qty=1
+        difficulty 460
+        minutes 110
+        fuel "bone" 640
+        fuel "fibre" 107
+        part "grip" 1
+        in-book "Ring and Plank"
+    }
+
+    recipe "make-wedge-driving-mace" {
+        craft "smithing"
+        station "forge"
+        tier "uncommon"
+        makes "Wedge-Driving Mace" qty=1
+        difficulty 640
+        minutes 160
+        fuel "metal" 760
+        fuel "bone" 214
+        part "grip" 1
+        in-book "Wedge and Head"
+    }
+
+    recipe "make-hooked-cache-pole" {
+        craft "smithing"
+        station "forge"
+        tier "uncommon"
+        makes "Hooked Cache-Pole" qty=1
+        difficulty 640
+        minutes 160
+        fuel "metal" 760
+        fuel "fibre" 214
+        part "grip" 1
+        in-book "Wedge and Head"
+    }
+
+    recipe "make-dead-strip-billhook" {
+        craft "smithing"
+        station "forge"
+        tier "uncommon"
+        makes "Dead-Strip Billhook" qty=1
+        difficulty 640
+        minutes 160
+        fuel "metal" 760
+        fuel "bone" 214
+        part "grip" 1
+        in-book "Wedge and Head"
+    }
+
+    recipe "make-bark-plated-felt-coat" {
+        craft "tailoring"
+        station "curing-rack"
+        tier "common"
+        makes "Bark-Plated Felt Coat" qty=1
+        difficulty 460
+        minutes 110
+        fuel "fibre" 740
+        fuel "hide" 120
+        part "fittings" 1
+        in-book "Felt and Plate"
+    }
+
+    recipe "make-bark-slit-guard" {
+        craft "tailoring"
+        station "loom"
+        tier "common"
+        makes "Bark Slit-Guard" qty=1
+        difficulty 460
+        minutes 110
+        fuel "fibre" 440
+        fuel "hide" 120
+        in-book "Felt and Plate"
+    }
+
+    recipe "make-hide-gloved-felt-sleeve" {
+        craft "tailoring"
+        station "loom"
+        tier "uncommon"
+        makes "Hide-Gloved Felt Sleeve" qty=1
+        difficulty 640
+        minutes 160
+        fuel "hide" 700
+        fuel "fibre" 260
+        part "fittings" 1
+        in-book "Felt and Plate"
+    }
+
+    recipe "make-old-wood-hoop-round" {
+        craft "tailoring"
+        station "loom"
+        tier "uncommon"
+        makes "Old-Wood Hoop Round" qty=1
+        difficulty 640
+        minutes 160
+        fuel "fibre" 700
+        fuel "bone" 260
+        part "fittings" 1
+        in-book "Felt and Plate"
+    }
+
+    item "Dead-Wood Table" {
+        rarity "uncommon"
+        kind "furnishing"
+        buy-price 0
+        sell-price 0
+    }
+
+    furnishing "Dead-Wood Table" {
+        kind "table"
+        comfort 2
+    }
+
+    recipe "make-dead-wood-table" {
+        craft "carpentry"
+        station "bench"
+        tier "uncommon"
+        makes "Dead-Wood Table" qty=1
+        difficulty 640
+        minutes 160
+        fuel "wood" 823
+        fuel "fibre" 118
+        part "fittings" 1
+        in-book "Ring and Plank"
+    }
+
+    item "Plank-Hung Oil Lamp" {
+        rarity "uncommon"
+        kind "furnishing"
+        buy-price 0
+        sell-price 0
+    }
+
+    furnishing "Plank-Hung Oil Lamp" {
+        kind "lamp"
+        comfort 1
+    }
+
+    recipe "make-plank-hung-oil-lamp" {
+        craft "smithing"
+        station "forge"
+        tier "uncommon"
+        makes "Plank-Hung Oil Lamp" qty=1
+        difficulty 640
+        minutes 160
+        fuel "metal" 823
+        fuel "bone" 118
+        part "fittings" 1
+        in-book "Wedge and Head"
+    }
+
+    item "Silver-Wood Shelf" {
+        rarity "rare"
+        kind "furnishing"
+        buy-price 0
+        sell-price 0
+    }
+
+    furnishing "Silver-Wood Shelf" {
+        kind "shelf"
+        comfort 2
+    }
+
+    recipe "make-silver-wood-shelf" {
+        craft "carpentry"
+        station "bench"
+        tier "rare"
+        makes "Silver-Wood Shelf" qty=1
+        difficulty 840
+        minutes 270
+        fuel "wood" 972
+        fuel "fibre" 162
+        part "fittings" 1
+        key "Glow-Moss Tuft" 1
+        in-book "Silver and Ring"
+    }
+
+    item "Ring-Count Rack" {
+        rarity "rare"
+        kind "furnishing"
+        buy-price 0
+        sell-price 0
+    }
+
+    furnishing "Ring-Count Rack" {
+        kind "mantel-piece"
+        comfort 2
+    }
+
+    recipe "make-ring-count-rack" {
+        craft "carpentry"
+        station "bench"
+        tier "rare"
+        makes "Ring-Count Rack" qty=1
+        difficulty 840
+        minutes 270
+        fuel "wood" 972
+        fuel "fibre" 162
+        part "fittings" 1
+        key "Ring-Count Tally Stick" 1
+        in-book "Silver and Ring"
+    }
+
+    item "Plank-Edge Line Rod" {
+        rarity "uncommon"
+        kind "tool"
+        buy-price 0
+        sell-price 0
+    }
+
+    tool "Plank-Edge Line Rod" {
+        kind "rod"
+        grade-shift 0
+    }
+
+    recipe "make-plank-edge-line-rod" {
+        craft "carpentry"
+        station "bench"
+        tier "uncommon"
+        makes "Plank-Edge Line Rod" qty=1
+        difficulty 640
+        minutes 160
+        fuel "wood" 614
+        fuel "fibre" 142
+        part "fittings" 1
+        in-book "Ring and Plank"
+    }
+
+    item "Root-Curtain Line Rod" {
+        rarity "rare"
+        kind "tool"
+        buy-price 0
+        sell-price 0
+    }
+
+    tool "Root-Curtain Line Rod" {
+        kind "rod"
+        grade-shift 2
+        opens "The Rain Carp"
+        opens "The Cleft Burbot"
+    }
+
+    recipe "make-root-curtain-line-rod" {
+        craft "carpentry"
+        station "bench"
+        tier "rare"
+        makes "Root-Curtain Line Rod" qty=1
+        difficulty 840
+        minutes 270
+        fuel "wood" 992
+        fuel "fibre" 142
+        part "fittings" 1
+        key "Drip-Cup Stone" 1
+        in-book "Silver and Ring"
+    }
+
+    item "Quill-Banded Felling Pole" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "staff"
+        attack 110
+        per-plus 4
+        max-plus 26
+        durability 360
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-quill-banded-felling-pole" {
+        craft "carpentry"
+        station "bench"
+        tier "rare"
+        makes "Quill-Banded Felling Pole" qty=1
+        difficulty 840
+        minutes 270
+        fuel "wood" 919
+        fuel "fibre" 215
+        part "haft" 1
+        part "grip" 1
+        key "Keening Raven's Throat-Feather" 1
+        in-book "Silver and Ring"
+    }
+
+    item "Crown-Shard Hook-Pole" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "halberd"
+        attack 110
+        per-plus 4
+        max-plus 26
+        durability 360
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-crown-shard-hook-pole" {
+        craft "smithing"
+        station "forge"
+        tier "rare"
+        makes "Crown-Shard Hook-Pole" qty=1
+        difficulty 840
+        minutes 270
+        fuel "metal" 919
+        fuel "bone" 215
+        part "grip" 1
+        key "Pipe Tree Crown Shard" 1
+        in-book "Quill and Flint"
+    }
+
+    item "Flint-Edge Bark Knife" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "knife"
+        attack 110
+        per-plus 4
+        max-plus 26
+        durability 360
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-flint-edge-bark-knife" {
+        craft "smithing"
+        station "forge"
+        tier "rare"
+        makes "Flint-Edge Bark Knife" qty=1
+        difficulty 840
+        minutes 270
+        fuel "metal" 919
+        fuel "bone" 215
+        part "grip" 1
+        key "Gorge Dust Flint" 1
+        in-book "Quill and Flint"
+    }
+
+    item "Rain-Scale Spear" {
+        rarity "epic"
+        kind "weapon"
+        weapon-type "spear"
+        attack 118
+        per-plus 4
+        max-plus 28
+        durability 380
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-rain-scale-spear" {
+        craft "smithing"
+        station "forge"
+        tier "epic"
+        makes "Rain-Scale Spear" qty=1
+        difficulty 950
+        minutes 480
+        fuel "metal" 1296
+        fuel "bone" 215
+        part "grip" 1
+        key "Rain Carp's White Scale" 1
+        key "Cleft Burbot's Ear-Stone" 1
+        in-book "Carp and Burbot"
+    }
+
+    item "Knot-Plated Felt Coat" {
+        rarity "rare"
+        kind "armor"
+        armor-slot "torso"
+        defense 34
+        durability 440
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-knot-plated-felt-coat" {
+        craft "tailoring"
+        station "curing-rack"
+        tier "rare"
+        makes "Knot-Plated Felt Coat" qty=1
+        difficulty 840
+        minutes 270
+        fuel "hide" 1411
+        fuel "fibre" 353
+        part "fittings" 1
+        key "Grike Root's Knot" 1
+        in-book "Knot and Claw"
+    }
+
+    item "Pinion-Crested Slit-Guard" {
+        rarity "rare"
+        kind "armor"
+        armor-slot "head"
+        defense 30
+        durability 400
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-pinion-crested-slit-guard" {
+        craft "tailoring"
+        station "loom"
+        tier "rare"
+        makes "Pinion-Crested Slit-Guard" qty=1
+        difficulty 840
+        minutes 270
+        fuel "fibre" 1411
+        fuel "hide" 353
+        part "fittings" 1
+        key "Cache Raven's Pinion" 1
+        in-book "Knot and Claw"
+    }
+
+    item "Claw-Stitched Felt Sleeves" {
+        rarity "rare"
+        kind "armor"
+        armor-slot "arms"
+        defense 30
+        durability 410
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-claw-stitched-felt-sleeves" {
+        craft "tailoring"
+        station "loom"
+        tier "rare"
+        makes "Claw-Stitched Felt Sleeves" qty=1
+        difficulty 840
+        minutes 270
+        fuel "hide" 1411
+        fuel "fibre" 353
+        part "fittings" 1
+        key "Stair Swiftlet's Wing-Claw" 1
+        in-book "Knot and Claw"
+    }
+
+    item "Resin-Hard Hoop Round" {
+        rarity "rare"
+        kind "armor"
+        armor-slot "shield"
+        defense 30
+        durability 400
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-resin-hard-hoop-round" {
+        craft "tailoring"
+        station "loom"
+        tier "rare"
+        makes "Resin-Hard Hoop Round" qty=1
+        difficulty 840
+        minutes 270
+        fuel "hide" 1411
+        fuel "fibre" 353
+        part "fittings" 1
+        key "Taproot's Gall-Resin" 1
+        in-book "Knot and Claw"
+    }
+
+}
 
 battle {
     equipment "dead-wood-felling-pole" slot="main-hand" integrity=358 encumbrance=6 tags="able-to-parry" mirrors-item="Dead-Wood Felling Pole" {
@@ -206,6 +817,68 @@ battle {
             protection "blunt" 6
         }
     }
+
+    equipment "quill-banded-felling-pole" slot="main-hand" integrity=360 encumbrance=6 tags="able-to-parry" mirrors-item="Quill-Banded Felling Pole" {
+        weapon family="staff" power=34 channel="blunt" penetration=110 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=3
+    }
+
+    equipment "crown-shard-hook-pole" slot="main-hand" integrity=360 encumbrance=7 tags="able-to-parry" mirrors-item="Crown-Shard Hook-Pole" {
+        weapon family="halberd" power=34 channel="slash" penetration=220 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=2
+    }
+
+    equipment "flint-edge-bark-knife" slot="main-hand" integrity=360 encumbrance=3 tags="able-to-parry" mirrors-item="Flint-Edge Bark Knife" {
+        weapon family="knife" power=34 channel="pierce" penetration=220 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=4
+    }
+
+    equipment "rain-scale-spear" slot="main-hand" integrity=380 encumbrance=5 tags="able-to-parry" mirrors-item="Rain-Scale Spear" {
+        weapon family="spear" power=37 channel="pierce" penetration=190 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=3
+    }
+
+    equipment "knot-plated-felt-coat" slot="torso" integrity=440 encumbrance=8 mirrors-item="Knot-Plated Felt Coat" {
+        armor layer=1 {
+            covers "torso" 574
+            covers "arm" 328
+            protection "slash" 9
+            protection "pierce" 8
+            protection "blunt" 10
+            protection "fire" 1
+        }
+    }
+
+    equipment "pinion-crested-slit-guard" slot="head" integrity=400 encumbrance=4 mirrors-item="Pinion-Crested Slit-Guard" {
+        armor layer=2 {
+            covers "head" 840
+            protection "slash" 8
+            protection "pierce" 7
+            protection "blunt" 8
+            protection "fire" 1
+        }
+    }
+
+    equipment "claw-stitched-felt-sleeves" slot="arms" integrity=410 encumbrance=5 mirrors-item="Claw-Stitched Felt Sleeves" {
+        armor layer=2 {
+            covers "arm" 820
+            protection "slash" 8
+            protection "pierce" 8
+            protection "blunt" 8
+            protection "fire" 1
+        }
+    }
+
+    equipment "resin-hard-hoop-round" slot="off-hand" integrity=400 encumbrance=5 mirrors-item="Resin-Hard Hoop Round" {
+        armor layer=2 {
+            covers "arm" 400
+            covers "torso" 300
+            protection "slash" 8
+            protection "pierce" 7
+            protection "blunt" 8
+            protection "fire" 1
+        }
+    }
 }
 
 text {
@@ -218,4 +891,12 @@ text {
     term "equipment" "bark-slit-guard" "Bark Slit-Guard"
     term "equipment" "hide-gloved-felt-sleeve" "Hide-Gloved Felt Sleeve"
     term "equipment" "old-wood-hoop-round" "Old-Wood Hoop Round"
+    term "equipment" "quill-banded-felling-pole" "Quill-Banded Felling Pole"
+    term "equipment" "crown-shard-hook-pole" "Crown-Shard Hook-Pole"
+    term "equipment" "flint-edge-bark-knife" "Flint-Edge Bark Knife"
+    term "equipment" "rain-scale-spear" "Rain-Scale Spear"
+    term "equipment" "knot-plated-felt-coat" "Knot-Plated Felt Coat"
+    term "equipment" "pinion-crested-slit-guard" "Pinion-Crested Slit-Guard"
+    term "equipment" "claw-stitched-felt-sleeves" "Claw-Stitched Felt Sleeves"
+    term "equipment" "resin-hard-hoop-round" "Resin-Hard Hoop Round"
 }

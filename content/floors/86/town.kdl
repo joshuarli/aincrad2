@@ -6,6 +6,9 @@ floor-life "86" {
     weather "overcast" 130
     weather "rain" 70
     weather-note "The wind that comes in over the rim is the floor's weather and it does not stop: it keeps the air dry, the white stone bright and every dead trunk sounding, so that most days are clear and loud. Rain is no weather here but the fall of the cave river, which breaks in the air, drifts down the rim on the wind and wets the Wet Rim and a little of the ground inland of it; the Silver Ground and the Slab get none."
+    tempering-key "Keening Raven's Throat-Feather"
+    tempering-key "Taproot's Gall-Resin"
+    tempering-key "Cache Raven's Pinion"
 }
 
 location "Drywood" {
@@ -82,9 +85,57 @@ vendor "drywood-general" {
     stock "Houseleek Juice Draught" price=208600
     stock "Wire Snare" price=30
     stock "Hunting Bow" price=140
+    stock "Nest Scrap Bait" price=5000
+    stock "Swiftlet Feather Bait" price=5000
+    stock "Ring and Plank" price=154000
+    stock "Wedge and Head" price=220000
+    stock "Felt and Plate" price=154000
+    stock "The Slow Fire Slate" price=132000
+    stock "Rain, Cleft and Beck" price=88400
 }
 
 vendor "drywood-apothecary" {
     location "Drywood"
     smith #false
+}
+
+vista "The Elder Tree at Noon" {
+    location "The Wet Rim"
+    describe "From the Lookers' Clint, the last slab the planks reach, the oldest tree on the rim stands on the next clint across a grike a stride and a half wide: a rope of grey wood twisted three times about itself and split to the heart, polished like a bone, with a single living strip up the north side and one tuft of dark needles at its top. It leans a little over the drop. Beyond it there is nothing but cloud, grey and lit from underneath, and the flank of the castle going down into it, and at the hour when the light is highest the tree's shadow is drawn in to its own foot."
+    best-at "noon"
+}
+
+vista "The Silver Ground in the Wind" {
+    location "The Silver Ground"
+    describe "The pavement runs white to the roof-dark in every direction, with trunks as thick as a cart standing on it silver and split and a few boughs of green among them. The wind goes through every hollow trunk at once and the whole is one high thin keen that rises and falls as the wind does, like a crowd of voices a long way off, and the eye shuts against the light that comes up off the stone."
+    best-at "wind"
+}
+
+errand "wedges-for-the-yard" {
+    title "Wedges for the Yard"
+    giver "Drywood"
+    summary "The Cutters' Yard wears out its wedge-handles faster than it can season new ones, and a handle of the polished wood from a Grike Root's cable does not splinter where the iron bites. It wants the wood and the cable-strands to lash the heads, and pays with the tally stick of a Yard household that has died out."
+    needs "Polished Root-Wood" 6
+    needs "Grike-Cable Strand" 4
+    reward-key "Ring-Count Tally Stick"
+    reward-col 201400
+}
+
+errand "nests-for-the-sick-room" {
+    title "Nests for the Sick-Room"
+    giver "Drywood"
+    summary "The sick-room of the Slab makes its broth in swiftlet nests, and the nests only come to the hamlet on the day after the cave river has risen. The children have brought in few this season. The room wants a basket more from the Wet Rim, and pays with a book left by a household that has died out."
+    needs "Swiftlet Nest" 6
+    reward-book "Knot and Claw"
+    reward-col 193200
+}
+
+errand "gauze-for-the-shelf" {
+    title "Gauze for the Slow Fire's Shelf"
+    giver "Drywood"
+    summary "The keeper of the Slow Fire keeps a shelf of light things for the Carriers to take down the stair, the wing-gauze of the Beck's midges and the pale shells of the blind shrimp among them. The shelf is bare, and he pays with a copy of the house's book for whatever fills it."
+    needs "Midge Wing-Gauze" 6
+    needs "Pale Shrimp Shell" 4
+    reward-book "Quill and Flint"
+    reward-col 212800
 }
