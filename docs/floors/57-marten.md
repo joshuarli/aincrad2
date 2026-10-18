@@ -462,4 +462,10 @@ Her hut is the milking room, and the dairy was built on to it.
   of the tower. The places beyond the sketch are ours, and so is the game. Tallow goes to Granzam as
   well as Cutters' Fall, since book 55 buys it.
 - **Against the spine.** None.
-
+- **In the data.** The two strays of the tower are the Rind Gull and the Pool Seal, not the Sound
+  Gull and the Skerry Seal, which are floor 58's own roster, and ids and names are one to a tree.
+  The boss room is Horn Ledge, since a tavern of floor 39 is The Horn, and the third level of the
+  tower is Wall Walk, since The Walk is a phase of floor 39. The field boss's phases are Challenge
+  and Herd Rush, and the floor boss's are Stamp and Scree, Locked Horns and Fall of Horn, because
+  Ledge is a phase of floor 26. The stair from Pani starts at "The Spring Chamber", the boss room floor 56's cards name; its book does not. Marten's tavern is the Kettle Room and Cellarside's is the Chestnut Ramp, which the book
+  leaves unnamed.

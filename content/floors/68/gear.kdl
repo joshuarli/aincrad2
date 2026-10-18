@@ -1,0 +1,206 @@
+// Imported from content cards.
+// The weapons and armor of floor 68: the world's items, and for what is carried into a
+// fight, the piece it is there and what it is called.
+
+world {
+    // A pole of Crag Laurel as long as the goatherd who cut it by stint, hooked at the head and shod at the foot with a ring of iron that has come up twenty stairs, that is planted on a ledge to lean on and swung when something comes along it.
+    item "Iron-Shod Crook" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "staff"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 346
+        buy-price 177000
+        sell-price 59000
+    }
+
+    // A shaft of laurel with a leaf head of bronze cast in the pit at the Stoa's end, thrown at an eagle on a ledge or at a quail in the plots and carried point up on the crook arm of every herder who goes up the crag.
+    item "Goatherd's Javelin" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "spear"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 358
+        buy-price 183000
+        sell-price 61000
+    }
+
+    // A hooked blade beaten out of a strap of harness iron from Chamberlain's Hall and set in a laurel haft, that takes the spiny shoots off the kermes scrub and the tips off the laurels the stint allows, and is not meant for anything with an edge of its own.
+    item "Harness-Iron Billhook" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "billhook"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 362
+        buy-price 189000
+        sell-price 63000
+    }
+
+    // The mallet that knocks the clay mould from a cast bell, a bronze head on a laurel handle blackened with charcoal, kept on a hook beside the pit at the Stoa's end and carried up the stair by whoever needs a hammer.
+    item "Bell-Founder's Mallet" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "hammer"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 360
+        buy-price 195000
+        sell-price 65000
+    }
+
+    // A narrow bronze blade with a bone grip that opens a goat hide on its laurel block and trims the mask to the brow, kept in a sheath on the left hip and whetted on the same leather as the shears.
+    item "Dresser's Mask Knife" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "knife"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 350
+        buy-price 201000
+        sell-price 67000
+    }
+
+    // A short axe with a head of hard iron ground wedge-thin, that cuts the bronze of a fallen dedication at the joint where the cast met and is carried by the men who work the grass beside the Way and leave every figure that stands.
+    item "Salvager's Cutting Axe" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "hand-axe"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 364
+        buy-price 207000
+        sell-price 69000
+    }
+
+    // A mace cast from the bronze of the Choragus's staff-arm, its head the size of a fist and its flanges worn bright by a single blow struck on a stone, that rings once when it comes down and carries the note into the haft.
+    item "Epode Mace" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "mace"
+        attack 110
+        per-plus 4
+        max-plus 5
+        durability 372
+        buy-price 0
+        sell-price 330000
+    }
+
+    // A cloak woven of the combings of a beard as long as a man's forearm and glued in three layers with whey, with the stain of the gas on its lowest hem where Billy stood, that sheds a horn along the weave and a rain of spray off its back alike.
+    item "Greybeard Hair Cloak" {
+        rarity "rare"
+        kind "armor"
+        armor-slot "torso"
+        defense 27
+        durability 410
+        buy-price 0
+        sell-price 220000
+    }
+
+    // Bracers of goat hide laid in three layers and glued with whey, rubbed with the red paint that lies on every ledge, and edged with a strip of bronze from the salvage along the forearm, as the masks of the Row are made.
+    item "Three-Layer Hide Bracers" {
+        rarity "common"
+        kind "armor"
+        armor-slot "arms"
+        defense 15
+        durability 400
+        buy-price 600000
+        sell-price 200000
+    }
+
+    // Gaiters of kid hide tanned in kermes bark and built up in three layers with whey-glue, painted red to the knee, that a goatherd wears up and down the Steps and over the polished risers of the rows.
+    item "Painted Hide Gaiters" {
+        rarity "common"
+        kind "armor"
+        armor-slot "legs"
+        defense 15
+        durability 396
+        buy-price 630000
+        sell-price 210000
+    }
+
+}
+
+battle {
+    equipment "iron-shod-crook" slot="main-hand" integrity=346 encumbrance=6 tags="able-to-parry" mirrors-item="Iron-Shod Crook" {
+        weapon family="staff" power=31 channel="blunt" penetration=60 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=2
+    }
+
+    equipment "goatherds-javelin" slot="main-hand" integrity=358 encumbrance=5 tags="able-to-parry" mirrors-item="Goatherd's Javelin" {
+        weapon family="spear" power=31 channel="pierce" penetration=130 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=1
+    }
+
+    equipment "harness-iron-billhook" slot="main-hand" integrity=362 encumbrance=5 tags="able-to-parry" mirrors-item="Harness-Iron Billhook" {
+        weapon family="billhook" power=30 channel="slash" penetration=150 reach=0 hands=1 block=4
+    }
+
+    equipment "bell-founders-mallet" slot="main-hand" integrity=360 encumbrance=6 tags="able-to-parry" mirrors-item="Bell-Founder's Mallet" {
+        weapon family="hammer" power=31 channel="blunt" penetration=110 reach=0 hands=1 block=7
+    }
+
+    equipment "dressers-mask-knife" slot="main-hand" integrity=350 encumbrance=2 tags="able-to-parry" mirrors-item="Dresser's Mask Knife" {
+        weapon family="knife" power=31 channel="pierce" penetration=170 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=4
+    }
+
+    equipment "salvagers-cutting-axe" slot="main-hand" integrity=364 encumbrance=4 tags="able-to-parry" mirrors-item="Salvager's Cutting Axe" {
+        weapon family="hand-axe" power=31 channel="slash" penetration=120 reach=0 hands=1 block=4
+        modifier stat="accuracy" kind="flat" amount=1
+    }
+
+    equipment "epode-mace" slot="main-hand" integrity=372 encumbrance=7 tags="able-to-parry" mirrors-item="Epode Mace" {
+        weapon family="mace" power=33 channel="blunt" penetration=250 reach=0 hands=1 block=4
+    }
+
+    equipment "greybeard-hair-cloak" slot="torso" integrity=410 encumbrance=5 mirrors-item="Greybeard Hair Cloak" {
+        armor layer=1 {
+            covers "torso" 546
+            covers "arm" 312
+            protection "slash" 8
+            protection "pierce" 9
+            protection "blunt" 9
+        }
+    }
+
+    equipment "three-layer-hide-bracers" slot="arms" integrity=400 encumbrance=4 mirrors-item="Three-Layer Hide Bracers" {
+        armor layer=1 {
+            covers "arm" 780
+            protection "slash" 5
+            protection "pierce" 4
+            protection "blunt" 5
+        }
+    }
+
+    equipment "painted-hide-gaiters" slot="legs" integrity=396 encumbrance=5 mirrors-item="Painted Hide Gaiters" {
+        armor layer=1 {
+            covers "leg" 800
+            protection "slash" 5
+            protection "pierce" 5
+            protection "blunt" 5
+            protection "fire" 1
+        }
+    }
+}
+
+text {
+    term "equipment" "iron-shod-crook" "Iron-Shod Crook"
+    term "equipment" "goatherds-javelin" "Goatherd's Javelin"
+    term "equipment" "harness-iron-billhook" "Harness-Iron Billhook"
+    term "equipment" "bell-founders-mallet" "Bell-Founder's Mallet"
+    term "equipment" "dressers-mask-knife" "Dresser's Mask Knife"
+    term "equipment" "salvagers-cutting-axe" "Salvager's Cutting Axe"
+    term "equipment" "epode-mace" "Epode Mace"
+    term "equipment" "greybeard-hair-cloak" "Greybeard Hair Cloak"
+    term "equipment" "three-layer-hide-bracers" "Three-Layer Hide Bracers"
+    term "equipment" "painted-hide-gaiters" "Painted Hide Gaiters"
+}

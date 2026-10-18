@@ -1,0 +1,95 @@
+// Imported from content cards.
+// Yew Guard. A file of five yews clipped as soldiers, all of a height, set in the lawn at the head of the Great Avenue, that stand as yew until a party is level with the first. Nothing nests in them and the ground under each foot is swept bare.
+
+world {
+    monster "Yew Guard" {
+        level 75
+        col-min 260000
+        col-max 264500
+        drop "Yew Clipping" chance=600 quantity=1
+        drop "Yew Heartwood Billet" chance=220 quantity=1
+    }
+}
+
+battle {
+    cue "yew-guard-front-two-stepping-out-of-the-file"
+    cue "yew-guard-back-three-closing-behind-them"
+    cue "yew-guard-file-of-yews-level-with-the-first"
+    cue "yew-guard-rank-turning-to-face-the-party"
+
+    // The front two stand forward as a pair and thrust their boughs together while the back three cover them.
+    ability "yew-guard-front-two-thrust" tags="melee heavy pointed natural" {
+        intent "damage" "single"
+        phases startup=28 resolve=3 recovery=42
+        cost stamina=16
+        selector "enemy"
+        effect "damage" scale=2800 channel="pierce" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=64
+            }
+        }
+        telegraph at=0 cue="yew-guard-front-two-stepping-out-of-the-file" specificity=2
+        telegraph at=14 cue="yew-guard-back-three-closing-behind-them" specificity=3
+        interrupt by="stagger"
+        cooldown 300
+    }
+
+    // The five yews turn from a file to a rank, and the rank comes across the lawn in one stroke.
+    ability "yew-guard-rank-sweep" tags="melee area blunt natural" {
+        intent "damage" "single"
+        phases startup=22 resolve=3 recovery=34
+        cost stamina=12
+        selector "enemy"
+        effect "damage" scale=1300 channel="blunt" {
+            on-hit {
+                effect "apply-status" "off-balance" ticks=40
+            }
+        }
+        telegraph at=0 cue="yew-guard-file-of-yews-level-with-the-first" specificity=1
+        telegraph at=11 cue="yew-guard-rank-turning-to-face-the-party" specificity=3
+        interrupt by="stagger"
+        cooldown 280
+    }
+
+    equipment "yew-guard-boughs" slot="natural" natural=#true {
+        weapon family="plant-lash" power=5 channel="blunt" penetration=60 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "yew-guard-front-two-thrust"
+        grants "yew-guard-rank-sweep"
+    }
+
+    equipment "yew-guard-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 5
+            protection "pierce" 5
+            protection "blunt" 3
+        }
+    }
+
+    // The ends of the file are the weakest, having a neighbour on one side only, and a party that opens an end has opened the rank. Fire runs the length of it. When the rank breaks each yew stands where it is, as yew again, and the fight is over. The heartwood of an end yew, if its arm is broken, comes away whole.
+    species "yew-guard" body="effigy" doctrine="lurk" bulk=2600 tags="plant effigy guardian" mirrors-monster="Yew Guard" {
+        attribute "might" 17
+        attribute "agility" 8
+        attribute "endurance" 18
+        attribute "perception" 10
+        attribute "experience" 20
+        attribute "will" 14
+        gauges "blood" "stamina" "shock" "poise"
+        natural "yew-guard-boughs"
+        natural "yew-guard-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "yew-guard-front-two-stepping-out-of-the-file" "the front two yews stepping out of the file"
+    term "cue" "yew-guard-back-three-closing-behind-them" "the back three closing behind the front two"
+    term "cue" "yew-guard-file-of-yews-level-with-the-first" "a file of clipped yews with the party level with the first"
+    term "cue" "yew-guard-rank-turning-to-face-the-party" "the file turning into a rank"
+    term "ability" "yew-guard-front-two-thrust" "front-two thrust"
+    term "ability" "yew-guard-rank-sweep" "rank sweep"
+    term "equipment" "yew-guard-boughs" "boughs"
+    term "species" "yew-guard" "yew guard" plural="yew guards"
+}

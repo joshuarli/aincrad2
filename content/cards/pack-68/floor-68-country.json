@@ -1,0 +1,463 @@
+{
+  "part": "floor-68-country",
+  "cards": [
+    {
+      "card": "zone",
+      "id": "the-top-row",
+      "name": "The Top Row",
+      "floor": 68,
+      "kind": "mountain",
+      "safe": false,
+      "hidden": false,
+      "level_min": 79,
+      "level_max": 80,
+      "description": "The crest of the north crag, where the last row of seats runs along the lip with nothing behind it and the Purifier's Basin sits in its bowl of dressed stone on the shelf beside it. The fall from the floor above is broken to spray by the wind before it arrives, and the spray lies over the stone all day as a cold wet that grows moss and old laurel; the eagles' ledges are in the face above, and the cloud lies level a long way below the rim.",
+      "connects": [
+        {
+          "to": "dresser-s-row",
+          "minutes": 35
+        },
+        {
+          "to": "the-orchestra",
+          "minutes": 30
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "fold-goat",
+          "count_min": 3,
+          "count_max": 4,
+          "weight": 60
+        },
+        {
+          "monster": "crag-eagles",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 40
+        }
+      ],
+      "encounters_per_hour": 3,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "the-orchestra",
+      "name": "The Orchestra",
+      "floor": 68,
+      "kind": "ruin",
+      "safe": false,
+      "hidden": false,
+      "level_min": 79,
+      "level_max": 80,
+      "description": "The round of white flags at the foot of the rows with its white kerb, and the long stone stage that stands out over the Cleft's lip behind it on eight arches. The paving outside the kerb is grey, so the Hollow knows the line by the colour of the flag; a slot along the back of the stage lets the gas up through the boards, and the bronze lid of the Prompter's box is the square in front of the stage's centre.",
+      "connects": [
+        {
+          "to": "prompter-s-hollow",
+          "minutes": 15
+        },
+        {
+          "to": "the-top-row",
+          "minutes": 30
+        },
+        {
+          "to": "stage-cleft",
+          "minutes": 30
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "stage-buck",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 25
+        },
+        {
+          "monster": "chorus-dancers",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 25
+        },
+        {
+          "monster": "prompter",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 25
+        },
+        {
+          "monster": "mask-bearer",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 25
+        }
+      ],
+      "encounters_per_hour": 3,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "the-sacred-way",
+      "name": "The Sacred Way",
+      "floor": 68,
+      "kind": "field",
+      "safe": false,
+      "hidden": false,
+      "level_min": 79,
+      "level_max": 80,
+      "description": "The processional road, a paved zigzag of seven reaches down the terraces, each reach straight and each ending in a turn, with the square plinths of a hundred dedications beside it cut with the names of donors nobody now reads. The salvagers cut bronze from fallen figures in the grass beside the Way, and kermes scrub covers the banks between the reaches.",
+      "connects": [
+        {
+          "to": "prompter-s-hollow",
+          "minutes": 25
+        },
+        {
+          "to": "the-foldmaster-s-steps",
+          "minutes": 30
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "bronze-charioteer",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 40
+        },
+        {
+          "monster": "fold-goat",
+          "count_min": 2,
+          "count_max": 3,
+          "weight": 35
+        },
+        {
+          "monster": "crag-eagles",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 25
+        }
+      ],
+      "encounters_per_hour": 3,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "the-foldmaster-s-steps",
+      "name": "The Foldmaster's Steps",
+      "floor": 68,
+      "kind": "field",
+      "safe": false,
+      "hidden": false,
+      "level_min": 79,
+      "level_max": 80,
+      "description": "Eleven long steps cut in the slope below the Way, each walled in dry stone shoulder high and planted in lentils and onions along the sluices of the Leat, with a fold for the herds at the end of each and kermes scrub and laurel on the banks. There is no village on them, and at the foot of the lowest step the Leat goes into the Swallow with a long slow noise.",
+      "connects": [
+        {
+          "to": "the-sacred-way",
+          "minutes": 30
+        },
+        {
+          "to": "stage-cleft",
+          "minutes": 35
+        },
+        {
+          "to": "dresser-s-row",
+          "minutes": 45
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "fold-goat",
+          "count_min": 2,
+          "count_max": 3,
+          "weight": 55
+        },
+        {
+          "monster": "crag-eagles",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 45
+        }
+      ],
+      "encounters_per_hour": 3,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "stage-cleft",
+      "name": "Stage Cleft",
+      "floor": 68,
+      "kind": "field",
+      "safe": false,
+      "hidden": false,
+      "level_min": 79,
+      "level_max": 80,
+      "description": "The gorge across the middle of the floor below the stage, sixty paces wide and as deep, its walls banded grey and ochre and its floor clean pebble where the Leat runs, with a low pale haze lying over the water. A gas rises from the cracks of the floor and the walls, sweet and heavier than air, so that the air is still and the shimmer stands at the stage's back; the gorge pinches to a throat the width of a cart where the Slab lies across it, and Cleft Billy holds the bare apron before it.",
+      "connects": [
+        {
+          "to": "the-orchestra",
+          "minutes": 30
+        },
+        {
+          "to": "the-foldmaster-s-steps",
+          "minutes": 35
+        },
+        {
+          "to": "footing-cells",
+          "minutes": 20
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "cleft-viper",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 60
+        },
+        {
+          "monster": "fold-goat",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 40
+        }
+      ],
+      "encounters_per_hour": 3,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "tripod-platform",
+      "name": "Tripod Platform",
+      "floor": 68,
+      "kind": "boss-room",
+      "safe": false,
+      "hidden": false,
+      "level_min": 80,
+      "level_max": 80,
+      "description": "A round of paving at the top of the drum of the Tripod Tower, where a victor's tripod once stood, with a stone at its centre and five places marked round it in a ring. It is the orchestra made small, open at the edge to the roof and the notch of sky, and the stair to the floor above goes on behind the figure that stands on it.",
+      "connects": [],
+      "encounters": [],
+      "encounters_per_hour": 0,
+      "inn_price": null
+    },
+    {
+      "card": "weapon",
+      "id": "iron-shod-crook",
+      "name": "Iron-Shod Crook",
+      "type": "staff",
+      "floor": 68,
+      "rarity": "common",
+      "power": 11,
+      "channel": "blunt",
+      "accuracy": 2,
+      "penetration": 60,
+      "durability": 346,
+      "encumbrance": 6,
+      "upgrade_cap": 5,
+      "buy_price": 177000,
+      "sell_price": 59000,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "hollow-smith"
+        }
+      ],
+      "flavor": "A pole of Crag Laurel as long as the goatherd who cut it by stint, hooked at the head and shod at the foot with a ring of iron that has come up twenty stairs, that is planted on a ledge to lean on and swung when something comes along it."
+    },
+    {
+      "card": "weapon",
+      "id": "goatherds-javelin",
+      "name": "Goatherd's Javelin",
+      "type": "spear",
+      "floor": 68,
+      "rarity": "common",
+      "power": 11,
+      "channel": "pierce",
+      "accuracy": 1,
+      "penetration": 130,
+      "durability": 358,
+      "encumbrance": 5,
+      "upgrade_cap": 5,
+      "buy_price": 183000,
+      "sell_price": 61000,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "hollow-smith"
+        }
+      ],
+      "flavor": "A shaft of laurel with a leaf head of bronze cast in the pit at the Stoa's end, thrown at an eagle on a ledge or at a quail in the plots and carried point up on the crook arm of every herder who goes up the crag."
+    },
+    {
+      "card": "weapon",
+      "id": "harness-iron-billhook",
+      "name": "Harness-Iron Billhook",
+      "type": "billhook",
+      "floor": 68,
+      "rarity": "common",
+      "power": 11,
+      "channel": "slash",
+      "accuracy": 0,
+      "penetration": 150,
+      "durability": 362,
+      "encumbrance": 5,
+      "upgrade_cap": 5,
+      "buy_price": 189000,
+      "sell_price": 63000,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "hollow-smith"
+        }
+      ],
+      "flavor": "A hooked blade beaten out of a strap of harness iron from Chamberlain's Hall and set in a laurel haft, that takes the spiny shoots off the kermes scrub and the tips off the laurels the stint allows, and is not meant for anything with an edge of its own."
+    },
+    {
+      "card": "weapon",
+      "id": "bell-founders-mallet",
+      "name": "Bell-Founder's Mallet",
+      "type": "hammer",
+      "floor": 68,
+      "rarity": "common",
+      "power": 11,
+      "channel": "blunt",
+      "accuracy": 0,
+      "penetration": 110,
+      "durability": 360,
+      "encumbrance": 6,
+      "upgrade_cap": 5,
+      "buy_price": 195000,
+      "sell_price": 65000,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "hollow-smith"
+        }
+      ],
+      "flavor": "The mallet that knocks the clay mould from a cast bell, a bronze head on a laurel handle blackened with charcoal, kept on a hook beside the pit at the Stoa's end and carried up the stair by whoever needs a hammer."
+    },
+    {
+      "card": "weapon",
+      "id": "dressers-mask-knife",
+      "name": "Dresser's Mask Knife",
+      "type": "knife",
+      "floor": 68,
+      "rarity": "common",
+      "power": 11,
+      "channel": "pierce",
+      "accuracy": 4,
+      "penetration": 170,
+      "durability": 350,
+      "encumbrance": 2,
+      "upgrade_cap": 5,
+      "buy_price": 201000,
+      "sell_price": 67000,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "hollow-smith"
+        }
+      ],
+      "flavor": "A narrow bronze blade with a bone grip that opens a goat hide on its laurel block and trims the mask to the brow, kept in a sheath on the left hip and whetted on the same leather as the shears."
+    },
+    {
+      "card": "weapon",
+      "id": "salvagers-cutting-axe",
+      "name": "Salvager's Cutting Axe",
+      "type": "hand-axe",
+      "floor": 68,
+      "rarity": "common",
+      "power": 11,
+      "channel": "slash",
+      "accuracy": 1,
+      "penetration": 120,
+      "durability": 364,
+      "encumbrance": 4,
+      "upgrade_cap": 5,
+      "buy_price": 207000,
+      "sell_price": 69000,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "hollow-smith"
+        }
+      ],
+      "flavor": "A short axe with a head of hard iron ground wedge-thin, that cuts the bronze of a fallen dedication at the joint where the cast met and is carried by the men who work the grass beside the Way and leave every figure that stands."
+    },
+    {
+      "card": "weapon",
+      "id": "epode-mace",
+      "name": "Epode Mace",
+      "type": "mace",
+      "floor": 68,
+      "rarity": "rare",
+      "power": 12,
+      "channel": "blunt",
+      "accuracy": 0,
+      "penetration": 250,
+      "durability": 372,
+      "encumbrance": 7,
+      "upgrade_cap": 5,
+      "buy_price": null,
+      "sell_price": 330000,
+      "sources": [
+        {
+          "how": "boss-reward",
+          "from": "the-choragus"
+        }
+      ],
+      "flavor": "A mace cast from the bronze of the Choragus's staff-arm, its head the size of a fist and its flanges worn bright by a single blow struck on a stone, that rings once when it comes down and carries the note into the haft."
+    },
+    {
+      "card": "armor",
+      "id": "three-layer-hide-bracers",
+      "name": "Three-Layer Hide Bracers",
+      "floor": 68,
+      "rarity": "common",
+      "slot": "arms",
+      "class": "hide",
+      "protection": {
+        "slash": 5,
+        "pierce": 4,
+        "blunt": 5,
+        "fire": 0
+      },
+      "coverage": 780,
+      "encumbrance": 4,
+      "durability": 400,
+      "buy_price": 600000,
+      "sell_price": 200000,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "hollow-armorer"
+        }
+      ],
+      "flavor": "Bracers of goat hide laid in three layers and glued with whey, rubbed with the red paint that lies on every ledge, and edged with a strip of bronze from the salvage along the forearm, as the masks of the Row are made."
+    },
+    {
+      "card": "armor",
+      "id": "painted-hide-gaiters",
+      "name": "Painted Hide Gaiters",
+      "floor": 68,
+      "rarity": "common",
+      "slot": "legs",
+      "class": "hide",
+      "protection": {
+        "slash": 5,
+        "pierce": 5,
+        "blunt": 5,
+        "fire": 1
+      },
+      "coverage": 800,
+      "encumbrance": 5,
+      "durability": 396,
+      "buy_price": 630000,
+      "sell_price": 210000,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "hollow-armorer"
+        }
+      ],
+      "flavor": "Gaiters of kid hide tanned in kermes bark and built up in three layers with whey-glue, painted red to the knee, that a goatherd wears up and down the Steps and over the polished risers of the rows."
+    }
+  ]
+}

@@ -1,0 +1,83 @@
+// Imported from content cards.
+// The shelf of floor 70: its remedies and its field tools, each one thing in the
+// world and one thing in a fight.
+
+world {
+    item "Rind-Tanned Dressing" {
+        rarity "common"
+        kind "consumable"
+        buy-price 67425
+        sell-price 16856
+    }
+
+    remedy "Rind-Tanned Dressing" {
+        kind "bandage"
+        condition "dressed"
+    }
+
+    item "Syrup Posset" {
+        rarity "common"
+        kind "consumable"
+        buy-price 77366
+        sell-price 19341
+    }
+
+    remedy "Syrup Posset" {
+        kind "slow-draught"
+        heals 5080
+    }
+
+    item "Rind Decoction" {
+        rarity "common"
+        kind "consumable"
+        buy-price 114103
+        sell-price 28525
+    }
+
+    remedy "Rind Decoction" {
+        kind "antidote"
+    }
+
+    item "Pomegranate Cooler" {
+        rarity "common"
+        kind "consumable"
+        buy-price 96383
+        sell-price 24095
+    }
+
+    remedy "Pomegranate Cooler" {
+        kind "tonic"
+    }
+
+    item "Date-Stone Smoke Jar" {
+        rarity "common"
+        kind "consumable"
+        buy-price 73043
+        sell-price 18260
+    }
+
+    remedy "Date-Stone Smoke Jar" {
+        kind "smoke-pot"
+    }
+
+    item "Palm-Rope Throw Net" {
+        rarity "common"
+        kind "consumable"
+        buy-price 79527
+        sell-price 19881
+    }
+
+    remedy "Palm-Rope Throw Net" {
+        kind "net"
+    }
+
+}
+
+battle {
+    item "rind-tanned-dressing" ability="bind-wound" mirrors-item="Rind-Tanned Dressing"
+    item "syrup-posset" ability="drink-slow-draught" mirrors-item="Syrup Posset"
+    item "rind-decoction" ability="drink-antidote" mirrors-item="Rind Decoction"
+    item "pomegranate-cooler" ability="drink-tonic" mirrors-item="Pomegranate Cooler"
+    item "date-stone-smoke-jar" ability="throw-smoke" mirrors-item="Date-Stone Smoke Jar"
+    item "palm-rope-throw-net" ability="throw-net" mirrors-item="Palm-Rope Throw Net"
+}

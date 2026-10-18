@@ -1,0 +1,90 @@
+// Imported from content cards.
+// House Crow. A grey-necked crow of the wires and the roof coops, that eats the grain, the eggs of the lofts and the scraps of the stalls and follows a crowd for the dropping of it. A mob of them rings the one it has picked, and the noise of them is the worst of it.
+
+world {
+    monster "House Crow" {
+        level 58
+        col-min 122000
+        col-max 123600
+        drop "House Crow Quill" chance=640 quantity=1
+    }
+}
+
+battle {
+    cue "house-crow-ring-of-heads-turning-inward"
+    cue "house-crow-one-crow-calling-from-the-wire"
+    cue "house-crow-flock-dropping-off-the-wire"
+
+    // Each crow of the ring puts in one peck at the fighter it has been called to, and the pecks are too many to count.
+    ability "house-crow-ring-peck" tags="melee skill pointed natural" {
+        intent "damage" "single"
+        phases startup=10 resolve=2 recovery=18
+        cost stamina=7
+        selector "enemy"
+        effect "damage" scale=1300 accuracy=4 channel="pierce" {
+            on-hit {
+                effect "apply-status" "beset" ticks=96
+            }
+        }
+        telegraph at=0 cue="house-crow-ring-of-heads-turning-inward" specificity=1
+        interrupt by="stagger"
+        cooldown 100
+    }
+
+    // The crow that calls goes first, and the rest follow it down onto the fighter it called at.
+    ability "house-crow-callers-dive" tags="melee heavy pointed natural" {
+        intent "damage" "single"
+        phases startup=18 resolve=3 recovery=32
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=2400 accuracy=2 channel="pierce" {
+            on-hit {
+                effect "apply-status" "shaken" ticks=98
+            }
+        }
+        telegraph at=0 cue="house-crow-one-crow-calling-from-the-wire" specificity=2
+        telegraph at=9 cue="house-crow-flock-dropping-off-the-wire" specificity=3
+        interrupt by="stagger"
+        cooldown 260
+    }
+
+    equipment "house-crow-bills" slot="jaws" natural=#true {
+        weapon family="crowd-bites" power=2 channel="pierce" hands=0
+        modifier stat="accuracy" kind="flat" amount=-47
+        grants "house-crow-ring-peck"
+        grants "house-crow-callers-dive"
+    }
+
+    equipment "house-crow-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 1
+            protection "pierce" 1
+        }
+    }
+
+    // A mob rings the strongest fighter and each crow leaves a peck that stacks on the last, so he is beset before he has struck. The crows break up when only one or two are left.
+    species "house-crow" body="bird" doctrine="pile-on" bulk=70 tags="bird fodder" mirrors-monster="House Crow" {
+        attribute "might" 6
+        attribute "agility" 17
+        attribute "endurance" 7
+        attribute "perception" 16
+        attribute "experience" 20
+        attribute "will" 9
+        gauges "blood" "stamina" "shock" "poise"
+        natural "house-crow-bills"
+        natural "house-crow-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "house-crow-ring-of-heads-turning-inward" "a ring of black heads turning inward"
+    term "cue" "house-crow-one-crow-calling-from-the-wire" "one crow calling from the wire"
+    term "cue" "house-crow-flock-dropping-off-the-wire" "the whole flock dropping off the wire"
+    term "ability" "house-crow-ring-peck" "ring peck"
+    term "ability" "house-crow-callers-dive" "caller's dive"
+    term "equipment" "house-crow-bills" "bills"
+    term "species" "house-crow" "house crow" plural="house crows"
+}

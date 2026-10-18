@@ -1,0 +1,83 @@
+// Imported from content cards.
+// The shelf of floor 63: its remedies and its field tools, each one thing in the
+// world and one thing in a fight.
+
+world {
+    item "Eel Oil Dressing" {
+        rarity "common"
+        kind "consumable"
+        buy-price 49500
+        sell-price 12375
+    }
+
+    remedy "Eel Oil Dressing" {
+        kind "bandage"
+        condition "dressed"
+    }
+
+    item "Eel Bone Broth" {
+        rarity "common"
+        kind "consumable"
+        buy-price 61500
+        sell-price 15375
+    }
+
+    remedy "Eel Bone Broth" {
+        kind "slow-draught"
+        heals 4590
+    }
+
+    item "Wort Ash Water" {
+        rarity "common"
+        kind "consumable"
+        buy-price 74200
+        sell-price 18550
+    }
+
+    remedy "Wort Ash Water" {
+        kind "antidote"
+    }
+
+    item "Pan Lettuce Tonic" {
+        rarity "common"
+        kind "consumable"
+        buy-price 68300
+        sell-price 17075
+    }
+
+    remedy "Pan Lettuce Tonic" {
+        kind "tonic"
+    }
+
+    item "Reed Smoke Jar" {
+        rarity "common"
+        kind "consumable"
+        buy-price 51900
+        sell-price 12975
+    }
+
+    remedy "Reed Smoke Jar" {
+        kind "smoke-pot"
+    }
+
+    item "Bead-Weighted Cast Net" {
+        rarity "common"
+        kind "consumable"
+        buy-price 56500
+        sell-price 14125
+    }
+
+    remedy "Bead-Weighted Cast Net" {
+        kind "net"
+    }
+
+}
+
+battle {
+    item "eel-oil-dressing" ability="bind-wound" mirrors-item="Eel Oil Dressing"
+    item "eel-bone-broth" ability="drink-slow-draught" mirrors-item="Eel Bone Broth"
+    item "wort-ash-water" ability="drink-antidote" mirrors-item="Wort Ash Water"
+    item "pan-lettuce-tonic" ability="drink-tonic" mirrors-item="Pan Lettuce Tonic"
+    item "reed-smoke-jar" ability="throw-smoke" mirrors-item="Reed Smoke Jar"
+    item "bead-weighted-cast-net" ability="throw-net" mirrors-item="Bead-Weighted Cast Net"
+}

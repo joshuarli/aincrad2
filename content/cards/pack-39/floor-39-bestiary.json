@@ -1207,7 +1207,7 @@
         "boldness": 700,
         "retreat_below": 0,
         "focus": "threat",
-        "notes": "Stands his ground when he is alone and charges at whoever has hurt him most, the bellow first and the rack lowered after it; with the rest of the herd about him he goes with them when they bolt."
+        "notes": "Stands his ground when he is alone and goes for the nearest fighter, the bellow first and the rack lowered after it; with the rest of the herd about him he goes with them when they bolt."
       },
       "group_min": 1,
       "group_max": 1,
@@ -1296,7 +1296,7 @@
         "boldness": 300,
         "retreat_below": 400,
         "focus": "nearest",
-        "notes": "Never begins a fight and is not afraid of the town or the bow; the herd runs together when one falls or is hurt, and a hind with nowhere to go kicks out in front of her."
+        "notes": "Guards nothing and is not afraid of the town or the bow; the herd runs through the party together when one falls or is hurt, and a hind with nowhere to go kicks out in front of her."
       },
       "group_min": 3,
       "group_max": 4,
@@ -1317,7 +1317,7 @@
         "attack": 0,
         "defense": 0
       },
-      "lore": "A hind of the park, grey-brown with a white rump, grazing in a herd of ten that has never been driven off by anything it has met. She is not first to anything and guards nothing; the lawns are cropped to cloth by her kind.",
+      "lore": "A hind of the park, grey-brown with a white rump, grazing in a herd of ten that has never been driven off by anything it has met. She guards nothing; the lawns are cropped to cloth by her kind.",
       "tell": "Watch the lead hind: when she lifts her head the white rump goes up and the herd goes wherever she looks, through anything in the line. Keep out of that line and the party stays whole; stand in it and the herd's run knocks a fighter down as it passes. A hind that is cornered kicks forward with both feet and takes the wind out of whoever she hits.",
       "verbs": [
         "ran through",
@@ -1369,11 +1369,11 @@
         "kennel-hound-stepped-over-bite"
       ],
       "behavior": {
-        "doctrine": "wolf-pack",
+        "doctrine": "harry",
         "boldness": 600,
         "retreat_below": 300,
         "focus": "weakest",
-        "notes": "Comes down the ride in file with the rest of the pack and bites at whichever fighter is lowest on his feet; a hound that has lost its pack does not bay and does not press."
+        "notes": "Comes down the ride in file with the rest of the pack, each hound closing on whichever fighter is lowest on his feet: the long bay that leaves him shaken and the bite over a hound's shoulder come as each is ready, a plain bite follows only after a quiet spell, and a hound that is badly hurt turns back."
       },
       "group_min": 3,
       "group_max": 4,
@@ -1406,7 +1406,7 @@
         "defense": 0
       },
       "lore": "A heavy hound of the park's old kennels, kept once to run the deer and loose since the kennels were left, some with an iron collar rusted into the neck. It bays before it runs, and every bay is answered from further off.",
-      "tell": "It does not run first, it bays: one bay from the kennel yard, and the next, nearer, on the left. A party that has been bayed at has been counted, so do not fight where the answers are still coming. The hounds come down a ride in a file of up to four and bite at the weakest fighter; a collar of iron rusted into the neck comes off with a blow to the head, but the same blow takes away the bite.",
+      "tell": "It does not run first, it bays: one bay from the kennel yard, and the next, nearer, on the left. A party that has been bayed at has been counted, so do not fight where the answers are still coming. The hounds come down a ride in a file of up to four, each going for the fighter lowest on his feet, and the bay shakes whoever it is thrown at; a collar of iron rusted into the neck comes off with a blow to the head, but the same blow takes away the bite.",
       "verbs": [
         "bit",
         "bayed at",
@@ -1459,11 +1459,11 @@
         "herd-wolf-edge-run-snap"
       ],
       "behavior": {
-        "doctrine": "wolf-pack",
+        "doctrine": "harry",
         "boldness": 500,
         "retreat_below": 300,
         "focus": "weakest",
-        "notes": "Runs the edge of the herds and never tries a sound beast; in a party it takes the lowest fighter, so the fight tells the party who is hurt before the party knows."
+        "notes": "Runs the edge of the herds and never tries a sound beast; in a party each wolf closes on the lowest fighter, the cut at the hurt one and the snap at the back of a leg coming as each is ready and a plain bite only after a quiet spell, so the fight tells the party who is hurt before the party knows; a wolf that is badly hurt turns back."
       },
       "group_min": 2,
       "group_max": 3,

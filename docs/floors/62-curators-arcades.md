@@ -450,3 +450,18 @@ pier stands lower now than it did.
   the Rib Rat come up the stair among the boat ribs; it came down it. The Channel Bat and the Landing Lizard of 61 are
   made cousins of the Spandrel Bat and the Sunward Lizard.
 - **Against the spine.** None.
+- **Against the ladder's volumes.** `a2-cards check-cards` asks floor 62 for ten ordinary creatures, five open zones and
+  the boss room, and two moves a creature. The book has nine creatures and more places than five zones, so: a tenth
+  creature, the **Pier Beetle**, a dung beetle of the piers (the beetles the Voussoir Scorpion eats), which also follows
+  the Keystone Roller as its reinforcements; the **Fallen Reach** is the southern ground of the zone **The Last Arch**,
+  which holds the standing arch and the fallen arcade below it; the **Receiver's Basin** is a water fished from Leveller's
+  Row and not a zone, and the Basin Teal is stalked in the Pier Fields; the **Stamper's Yard** is a hidden way off
+  Plumber's Valley and not a zone. The field boss is fought in **The Approach**, the zone that holds the Gate Arch.
+- **Moves.** The Voussoir Scorpion's stone tip is its heavy and its hole sting its skill (the stratum table has them the
+  other way), so that under `lurk` the stone tips before the sting comes. The Sunward Lizard's quickness is a dart that
+  hastes it for a spell; the cards cannot say that a fighter's shadow slows it. Each lead keeper has a second move the
+  stratum page does not name, since a creature has two. The Curator's third phase calls the Line Walker as its one
+  reinforcement, and the Keystone Roller's first calls two Pier Beetles.
+- **Names.** The floor boss's room is the **Dividing Room**, the first level of the tower the **Sluice Gallery**, the
+  second the **Silt Chambers** and the third the **Brine Stair**. The Roller's first phase is **The Stone Run**, since
+  "The Roll" is a phase of floors 17 and 27.

@@ -1,0 +1,81 @@
+pack "world"
+
+dwelling "The Pipe-Wall Room" {
+    location "Danac"
+    rung "let-room"
+    rent-weekly 146050
+    beds 2
+    comfort 2
+    feature "bench"
+    furnish-slots 3
+    describe "A low room in a terrace of sawn spring-stone with the iron pipe running through the wall at the height of the bed, so that the wall sweats, the window runs and the whole room smells of wet stone and wool-fat."
+    drawback "The cock that stops or opens the pipe is in the passage outside, and the Pipe Warden's hammer goes down the length of the wall at dawn, a clean pipe ringing and a furred one thudding."
+}
+
+dwelling "The Cook-Well Room" {
+    location "Danac"
+    rung "let-room"
+    rent-weekly 197100
+    beds 2
+    comfort 3
+    feature "view"
+    furnish-slots 4
+    describe "A room over the lip of the hot run below the Springhead, with a window on the twelve cook-wells and their chains, where a lodger can see which household's pot has gone down in the morning and which has been drawn up at dusk."
+    drawback "The chains run on their drums from first light, and the lodger learns the town's hours by the order in which the pots come up."
+}
+
+dwelling "The Pipe Bed House" {
+    location "Danac"
+    rung "lease"
+    rent-weekly 992550
+    beds 5
+    comfort 3
+    feature "kitchen"
+    feature "curing-rack"
+    feature "bench"
+    feature "garden"
+    furnish-slots 6
+    describe "A long low house of sawn spring-stone on the sunny face of the hill, roofed in turf on alder poles, with its own cook-well hour, a rack for salted mutton under the eaves and a bench along the south wall where the household sits with its backs to the warm stone."
+    drawback "The main pipe passes the bedroom wall and the house is never cold, so that the lodger who wants a cool night opens a window on the wind off the hill."
+}
+
+dwelling "The Springhead Hall" {
+    location "Danac"
+    rung "deed"
+    price 88540000
+    beds 5
+    comfort 5
+    feature "kitchen"
+    feature "cellar"
+    feature "bench"
+    feature "view"
+    feature "garden"
+    furnish-slots 8
+    describe "The hall of a pipe-holding household at the head of the main, nearest the Springhead, with a cellar cut in the crust-stone where the clover wine is laid down warm, a kitchen with its own length of pipe, a bench in the window that looks down the slope to the Fleece Weirs, and a stout alder door banded in iron."
+    drawback "The Springhead is a stone's throw above the house and breaks from the rock too hot to hold a hand in, so the household hears it at night, a muffled boiling under the floor."
+}
+
+dwelling "The Bunk Loft" {
+    location "Shearers' Rest"
+    rung "let-room"
+    rent-weekly 125590
+    beds 1
+    comfort 2
+    furnish-slots 3
+    describe "A loft over the wool stores with a plank bed and a slit window on the pens, warmed from below by the stores and by the shed's spring, where the gangs' cooks sleep in the shearing weeks."
+    drawback "The loft smells of greasy wool from the first bale to the last, and the stores below are opened before light."
+}
+
+dwelling "The Classer's House" {
+    location "Shearers' Rest"
+    rung "lease"
+    rent-weekly 844980
+    beds 4
+    comfort 3
+    feature "kitchen"
+    feature "bench"
+    feature "cellar"
+    furnish-slots 6
+    describe "The turf house at the end of the Classer's rooms, built on stone footings against the spring, with a kitchen that has its own stone for melting cheese, a cellar cut down to the warm rock for the clip's samples, and a bench by the door where the grading is argued over."
+    drawback "The Classer's rooms open on the same yard, and the household is woken in the clip weeks by the pens being filled before dawn."
+}

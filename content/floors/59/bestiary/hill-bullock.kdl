@@ -1,0 +1,94 @@
+// Imported from content cards.
+// Hill Bullock. The last of the beef herds that Danac let go when wool paid better, a steer the size of a haycart, red-brown going grey at the muzzle, that nobody caught. He is mild, and the children of Danac sit in his shade.
+
+world {
+    monster "Hill Bullock" {
+        level 69
+        col-min 231000
+        col-max 313000
+        drop "Hill Bullock Hide" chance=580 quantity=1
+        drop "Hill Bullock Horn" chance=210 quantity=1
+    }
+}
+
+battle {
+    cue "hill-bullock-backs-a-step"
+    cue "hill-bullock-head-comes-down"
+    cue "hill-bullock-stops-backing"
+
+    // The bullock backs a step from whoever is pressing him and swings the lowered head sideways, once, to clear a space.
+    ability "hill-bullock-lowered-head-swing" tags="melee skill blunt natural" {
+        intent "damage" "single"
+        phases startup=12 resolve=2 recovery=26
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=1500 accuracy=1 channel="blunt" {
+            on-hit {
+                effect "apply-status" "staggered" ticks=15
+            }
+        }
+        telegraph at=0 cue="hill-bullock-backs-a-step" specificity=2
+        telegraph at=7 cue="hill-bullock-head-comes-down" specificity=3
+        interrupt by="stagger"
+        cooldown 140
+    }
+
+    // Having backed until something touched him, he stops, sets his weight on the forelegs and comes in a straight line with everything he has, and he does not turn.
+    ability "hill-bullock-straight-rush" tags="melee heavy blunt natural" {
+        intent "damage" "single"
+        phases startup=34 resolve=2 recovery=44
+        cost stamina=18
+        selector "enemy"
+        effect "damage" scale=3400 channel="blunt" {
+            on-hit {
+                effect "push" bands=2
+                effect "apply-status" "off-balance" ticks=72
+            }
+        }
+        telegraph at=0 cue="hill-bullock-backs-a-step" specificity=2
+        telegraph at=18 cue="hill-bullock-stops-backing" specificity=3
+        interrupt by="stagger"
+        cooldown 360
+    }
+
+    equipment "hill-bullock-shoulders" slot="jaws" natural=#true {
+        weapon family="ox-tread" power=6 channel="blunt" penetration=110 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "hill-bullock-lowered-head-swing"
+        grants "hill-bullock-straight-rush"
+    }
+
+    equipment "hill-bullock-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 5
+            protection "pierce" 5
+            protection "blunt" 4
+        }
+    }
+
+    // The tell is a bullock that stops backing: the straight rush comes after it, and one fighter stepping off the line is passed. The rush needs him cornered or alone in the fight, and the lowered-head swing is all he throws before it. His hide is thick and his hind legs carry the weight.
+    species "hill-bullock" body="ox" doctrine="herd" bulk=2600 tags="beast ox elite" mirrors-monster="Hill Bullock" {
+        attribute "might" 19
+        attribute "agility" 9
+        attribute "endurance" 18
+        attribute "perception" 10
+        attribute "experience" 20
+        attribute "will" 11
+        gauges "blood" "stamina" "shock" "poise"
+        natural "hill-bullock-shoulders"
+        natural "hill-bullock-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "hill-bullock-backs-a-step" "the bullock backing a step with his rump toward the wall"
+    term "cue" "hill-bullock-head-comes-down" "the grey-muzzled head swinging down and sideways"
+    term "cue" "hill-bullock-stops-backing" "the bullock stopping dead with his weight on his forelegs"
+    term "ability" "hill-bullock-lowered-head-swing" "lowered-head swing"
+    term "ability" "hill-bullock-straight-rush" "straight rush"
+    term "equipment" "hill-bullock-shoulders" "shoulders"
+    term "species" "hill-bullock" "hill bullock" plural="hill bullocks"
+}

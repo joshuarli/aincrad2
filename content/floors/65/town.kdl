@@ -1,0 +1,145 @@
+pack "world"
+
+floor-life "65" {
+    weather "clear" 300
+    weather "overcast" 260
+    weather "rain" 200
+    weather "fog" 140
+    weather "wind" 100
+    weather-note "The sun comes in level under the roof and lays the wall white from the Postern to the Cote, and the yews take it a hundred paces in; under the trees the day is the grey-green of a pond's bottom with one coin of sun on the needles at noon, and nobody on the floor keeps a clock by it. Rain is gathered off the Court's roofs and is the only water that does not come down the chase, and in the dry weeks the wall lets fall its mortar over the Ledge and the Outer Ward in a grit a finger can write in."
+}
+
+location "Porter's Lodge" {
+    kind "town"
+    safe #true
+    level-min 76
+    level-max 76
+    inn-price 25144
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+    tavern-session 690 780
+    tavern-session 1020 1140
+    tavern-session 1140 1260
+}
+
+location "Verger's Row" {
+    kind "village"
+    safe #true
+    level-min 76
+    level-max 76
+    inn-price 25144
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+    tavern-session 720 780
+    tavern-session 1020 1200
+}
+
+edge "floor-65-stair" {
+    from "Roof Garden"
+    to "Porter's Lodge"
+    minutes 10
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-65-yew-walk-road" {
+    from "Porter's Lodge"
+    to "Verger's Row"
+    minutes 45
+    hidden #false
+    encounter-rate 0
+}
+
+town "Porter's Lodge" {
+    tavern "The Dole Hatch"
+    describe "The tavern is a window and not a room: the hatch in the passage wall of the old guard room where the household handed its gate-dole out, with a board laid across the sill and a bench along the passage opposite. The Lodge's cook serves rabbit stew with sorrel and the cold bean pottage across it, and a lamp is lent against a token to anyone who means to eat after the ring."
+    house-dish "Rabbit Stew with Sorrel"
+    house-drink "Ward Sorrel Water"
+    kitchen-fee 8
+    market-day 4
+    grocer-lacks "Cream"
+    grocer-lacks "Milk"
+    grocer-lacks "Butter"
+}
+
+town "Verger's Row" {
+    tavern "The Pouring Shed"
+    describe "The Chandlers' shed at the Walk's end, a long roof on posts in the cool of the yews with the candle-moulds hung from the beams and the pouring bench cleared at evening for bowls. The pottage is eaten cold from them, and the talk is kept to the voice the Row uses for a sickroom."
+    house-dish "Cold Bean Pottage"
+    house-drink "Aril Cordial"
+    kitchen-fee 8
+    market-day 1
+    grocer-lacks "Cream"
+    grocer-lacks "Milk"
+    grocer-lacks "Butter"
+}
+
+vendor "porters-lodge-tavern" {
+    location "Porter's Lodge"
+    smith #false
+    stock "Small Beer" price=14
+    stock "Table Wine" price=150
+    stock "Ward Sorrel Water" price=813
+}
+
+vendor "porters-lodge-grocer" {
+    location "Porter's Lodge"
+    smith #false
+    stock "Flour" price=49
+    stock "Salt" price=90
+    stock "Hoops and Hinges" price=180
+    stock "Straight Seams" price=180
+    stock "The Joiner's Rule" price=220
+    stock "The Common Pot" price=150
+    stock "Small Beer and Better" price=200
+    stock "On Keeping House" price=60
+}
+
+vendor "porters-lodge-smith" {
+    location "Porter's Lodge"
+    smith #true
+}
+
+vendor "porters-lodge-armorer" {
+    location "Porter's Lodge"
+    smith #false
+}
+
+vendor "porters-lodge-general" {
+    location "Porter's Lodge"
+    smith #false
+    stock "Sorrel Draught" price=75432
+    stock "Wire Snare" price=30
+    stock "Hunting Bow" price=140
+    stock "Yew Work" price=70400
+    stock "Iron and Lead" price=100576
+    stock "Wool and Sheepskin" price=70400
+}
+
+vendor "porters-lodge-apothecary" {
+    location "Porter's Lodge"
+    smith #false
+}
+
+vendor "vergers-row-tavern" {
+    location "Verger's Row"
+    smith #false
+    stock "Small Beer" price=15
+    stock "Table Wine" price=156
+    stock "Aril Cordial" price=1650
+}
+
+vendor "vergers-row-grocer" {
+    location "Verger's Row"
+    smith #false
+    stock "Flour" price=51
+    stock "Salt" price=94
+    stock "Hoops and Hinges" price=180
+    stock "Straight Seams" price=180
+    stock "The Joiner's Rule" price=220
+    stock "The Common Pot" price=150
+    stock "Small Beer and Better" price=200
+    stock "On Keeping House" price=60
+}

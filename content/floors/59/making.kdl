@@ -1,0 +1,226 @@
+pack "world"
+
+// Imported from content cards.
+// How the remedies, field tools and plain gear that floor 59 gained are made, and the
+// pages that put each recipe in the floor's book of its craft.
+
+recipe "red-clover-tea" {
+    craft "mixing"
+    station "kitchen"
+    tier "common"
+    makes "Red Clover Tea" qty=2
+    difficulty 440
+    minutes 80
+    ingredient-of "sweet" 2
+    fuel "fibre" 2
+    in-book "Clover and Cellar"
+}
+
+recipe "mutton-fat-dressing" {
+    craft "tailoring"
+    station "loom"
+    tier "common"
+    makes "Mutton-Fat Dressing" qty=2
+    difficulty 420
+    minutes 45
+    ingredient-of "red-meat" 1
+    fuel "fibre" 6
+    fuel "hide" 2
+    in-book "Tawed and Felted"
+}
+
+recipe "sulphur-salve" {
+    craft "mixing"
+    station "kitchen"
+    tier "common"
+    makes "Sulphur Salve" qty=2
+    difficulty 460
+    minutes 60
+    ingredient-of "red-meat" 1
+    fuel "bone" 1
+    in-book "Clover and Cellar"
+}
+
+recipe "clover-syrup-tonic" {
+    craft "mixing"
+    station "kitchen"
+    tier "common"
+    makes "Clover Syrup Tonic" qty=2
+    difficulty 500
+    minutes 70
+    ingredient-of "sweet" 2
+    ingredient-of "greens" 1
+    fuel "bone" 1
+    in-book "Clover and Cellar"
+}
+
+recipe "hurdle-throw-net" {
+    craft "tailoring"
+    station "loom"
+    tier "common"
+    makes "Hurdle Throw Net" qty=1
+    difficulty 420
+    minutes 60
+    fuel "fibre" 10
+    in-book "Tawed and Felted"
+}
+
+recipe "yellow-dust-pot" {
+    craft "mixing"
+    station "kitchen"
+    tier "common"
+    makes "Yellow Dust Pot" qty=2
+    difficulty 400
+    minutes 40
+    fuel "fibre" 5
+    part "pot" 1
+    in-book "Clover and Cellar"
+}
+
+recipe "make-run-alder-crook" {
+    craft "carpentry"
+    station "bench"
+    tier "common"
+    makes "Run-Alder Crook" qty=1
+    difficulty 460
+    minutes 110
+    fuel "wood" 649
+    fuel "hide" 107
+    part "haft" 1
+    part "grip" 1
+    in-book "Alder by Stint"
+}
+
+recipe "make-flock-shears" {
+    craft "smithing"
+    station "forge"
+    tier "common"
+    makes "Flock Shears" qty=1
+    difficulty 460
+    minutes 110
+    fuel "metal" 640
+    fuel "fibre" 107
+    part "grip" 1
+    in-book "Pipe and Hoop"
+}
+
+recipe "make-hurdle-billhook" {
+    craft "smithing"
+    station "forge"
+    tier "common"
+    makes "Hurdle Billhook" qty=1
+    difficulty 460
+    minutes 110
+    fuel "metal" 640
+    fuel "fibre" 107
+    part "grip" 1
+    in-book "Pipe and Hoop"
+}
+
+recipe "make-plaited-hill-sling" {
+    craft "smithing"
+    station "forge"
+    tier "common"
+    makes "Plaited Hill Sling" qty=1
+    difficulty 460
+    minutes 110
+    fuel "metal" 640
+    fuel "fibre" 107
+    part "grip" 1
+    in-book "Pipe and Hoop"
+}
+
+recipe "make-greased-stair-sword" {
+    craft "smithing"
+    station "forge"
+    tier "common"
+    makes "Greased Stair Sword" qty=1
+    difficulty 460
+    minutes 110
+    fuel "metal" 640
+    fuel "fibre" 107
+    part "grip" 1
+    in-book "Pipe and Hoop"
+}
+
+recipe "make-hoop-hammer" {
+    craft "carpentry"
+    station "bench"
+    tier "common"
+    makes "Hoop Hammer" qty=1
+    difficulty 460
+    minutes 110
+    fuel "wood" 649
+    fuel "hide" 107
+    part "haft" 1
+    part "grip" 1
+    in-book "Alder by Stint"
+}
+
+recipe "make-alder-hafted-spear" {
+    craft "carpentry"
+    station "bench"
+    tier "common"
+    makes "Alder-Hafted Spear" qty=1
+    difficulty 460
+    minutes 110
+    fuel "wood" 649
+    fuel "hide" 107
+    part "haft" 1
+    part "grip" 1
+    in-book "Alder by Stint"
+}
+
+recipe "make-tawed-lambskin-bracers" {
+    craft "tailoring"
+    station "curing-rack"
+    tier "common"
+    makes "Tawed Lambskin Bracers" qty=1
+    difficulty 460
+    minutes 110
+    fuel "hide" 740
+    fuel "fibre" 120
+    part "fittings" 1
+    in-book "Tawed and Felted"
+}
+
+recipe "make-shearling-leggings" {
+    craft "tailoring"
+    station "curing-rack"
+    tier "common"
+    makes "Shearling Leggings" qty=1
+    difficulty 460
+    minutes 110
+    fuel "hide" 740
+    fuel "fibre" 120
+    part "fittings" 1
+    in-book "Tawed and Felted"
+}
+
+pages "Alder by Stint" {
+    teaches "make-run-alder-crook"
+    teaches "make-hoop-hammer"
+    teaches "make-alder-hafted-spear"
+}
+
+pages "Clover and Cellar" {
+    teaches "red-clover-tea"
+    teaches "sulphur-salve"
+    teaches "clover-syrup-tonic"
+    teaches "yellow-dust-pot"
+}
+
+pages "Pipe and Hoop" {
+    teaches "make-flock-shears"
+    teaches "make-hurdle-billhook"
+    teaches "make-plaited-hill-sling"
+    teaches "make-greased-stair-sword"
+}
+
+pages "Tawed and Felted" {
+    teaches "mutton-fat-dressing"
+    teaches "hurdle-throw-net"
+    teaches "make-tawed-lambskin-bracers"
+    teaches "make-shearling-leggings"
+}
+

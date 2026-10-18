@@ -1,0 +1,85 @@
+pack "world"
+
+dwelling "The Wool-Fat Loft" {
+    location "Bathers' Basin"
+    rung "let-room"
+    rent-weekly 167400
+    beds 2
+    comfort 2
+    feature "bath"
+    furnish-slots 3
+    describe "A loft over the wool-fat store at the foot of a lane, where the scoured fleeces from Danac wait their turn at the grease and a trough of used bath water runs under the planks, with a felt hung across the hatch to hold the warmth."
+    drawback "The fat is rendered out in the yard below on the days the dyers send for it, and the felt over the hatch is never quite dry."
+}
+
+dwelling "The Turn-Knock Room" {
+    location "Bathers' Basin"
+    rung "let-room"
+    rent-weekly 215400
+    beds 2
+    comfort 3
+    feature "view"
+    furnish-slots 3
+    describe "A room built against the wall of the lowest public bath, with a slit of window that looks down the rows of turn-cups, and the knock of each one tipping into its pool comes through the stone at the foot of the bed."
+    drawback "The knock comes every watch of the day and the lodger who has not learned to sleep through it counts the bathers out of the pool in his sleep."
+}
+
+dwelling "The Three-Trough House" {
+    location "Bathers' Basin"
+    rung "lease"
+    rent-weekly 1042500
+    beds 5
+    comfort 3
+    feature "kitchen"
+    feature "bench"
+    feature "cellar"
+    feature "bath"
+    feature "garden"
+    furnish-slots 6
+    describe "A stone box of terrace slab roofed in dressed felt on poles of Rim Pine, with three troughs of used water running under its floors, a kitchen in the north room where a pot sits in a channel and a yard behind it, between the troughs' outfall and the lane, laid with warm beds."
+    drawback "The troughs are cleared of lime by hand at the turn of each season, and for the week of it the floors are lifted and the family sleeps in the yard."
+}
+
+dwelling "The Quarry Master's House" {
+    location "Bathers' Basin"
+    rung "deed"
+    price 92970000
+    beds 5
+    comfort 5
+    feature "kitchen"
+    feature "cellar"
+    feature "bench"
+    feature "bath"
+    feature "view"
+    feature "garden"
+    furnish-slots 8
+    describe "The oldest slab house on the terrace, cut out of the stone of the first dead pool and left with its lip standing as a bath in the front room, floored over four troughs and roofed in felt that has been dressed with wool-fat every year, with a bench in the window that looks up the Way to the Whitecut and a walled yard of warm beds behind."
+    drawback "The stone of the house was cut from a dead pool and sweats lime on the damp mornings, and the channel the kitchen pot stands in furs shut with it every month and has to be scraped open with a bar."
+}
+
+dwelling "The Vat Master's House" {
+    location "Dyers' Steps"
+    rung "lease"
+    rent-weekly 943000
+    beds 4
+    comfort 3
+    feature "kitchen"
+    feature "bench"
+    feature "cellar"
+    feature "bath"
+    furnish-slots 6
+    describe "A stone house on the third step of the Steps, with a vat-water trough under its floor that is stained a new colour every week and a bench along the front where the master lays out the swatches of the day's dye to dry."
+    drawback "The trough runs the colour of the week under the floor and into the kitchen's pot, and a house that does not know the colour of its own water is the master's joke."
+}
+
+dwelling "The Bale Bench Room" {
+    location "Dyers' Steps"
+    rung "let-room"
+    rent-weekly 228200
+    beds 1
+    comfort 2
+    feature "bench"
+    furnish-slots 3
+    describe "A room partitioned off the end of the Wool House with a plank wall, with the bale ropes of the last three carrying seasons hung from nails and a bench along the wall where a pack is set down to be opened."
+    drawback "The carriers come in off the stair at any hour of the night to sleep on the bales beyond the wall, and the lodger hears every pack drop."
+}

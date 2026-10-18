@@ -1,0 +1,146 @@
+pack "world"
+
+floor-life "51" {
+    weather "overcast" 300
+    weather "rain" 260
+    weather "clear" 200
+    weather "fog" 160
+    weather "wind" 80
+    weather-note "The weather is the wood's: a damp green overcast most days, rain that turns the clay of the rides to paste in the wet months, and a fog that lies in the gills in the morning and is burned off the ridges by noon; the smoke of the furnaces and the clamps hangs low in still weather and leans the same way as the rain."
+    scarce "fibre"
+}
+
+location "Hammerpond" {
+    kind "town"
+    safe #true
+    level-min 59
+    level-max 59
+    inn-price 12700
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+    tavern-session 690 780
+    tavern-session 1080 1200
+    tavern-session 1200 1380
+}
+
+location "Burners' Green" {
+    kind "village"
+    safe #true
+    level-min 59
+    level-max 59
+    inn-price 12700
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+    tavern-session 720 780
+    tavern-session 1080 1260
+}
+
+edge "floor-51-stair" {
+    from "The Weighing Room"
+    to "Hammerpond"
+    minutes 30
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-51-long-ride" {
+    from "Hammerpond"
+    to "Burners' Green"
+    minutes 90
+    hidden #false
+    encounter-rate 0
+}
+
+town "Hammerpond" {
+    tavern "The Tilt"
+    describe "A long room on piles over the forge's tail race, so that the tables shiver with the water going under them and the cups walk a little toward the wall; the hammermen and nailers eat here between the casts, and whoever sets a cup down where it will walk off the edge buys the next."
+    house-dish "Eel and Sorrel Pot"
+    house-drink "Wild Hop Beer"
+    kitchen-fee 6
+    market-day 2
+    grocer-lacks "Cream"
+    grocer-lacks "Butter"
+    grocer-lacks "Eggs"
+}
+
+town "Burners' Green" {
+    tavern "The Turf Hut"
+    describe "The largest of the huts built round the first clamp and the only one still roofed with turf, a low round room whose rafters are hung with the burnt ends of splints, one nailed up for each year a founder has trusted a burner, and whose door is propped open in clamp week so that the watchers at the vents can be seen from the benches."
+    house-dish "Burner's Loaf"
+    house-drink "Cold Gill Water"
+    kitchen-fee 6
+    market-day 5
+    grocer-lacks "Cream"
+    grocer-lacks "Butter"
+    grocer-lacks "Eggs"
+}
+
+vendor "hammerpond-tavern" {
+    location "Hammerpond"
+    smith #false
+    stock "Small Beer" price=14
+    stock "Table Wine" price=170
+    stock "Wild Hop Beer" price=2530
+}
+
+vendor "hammerpond-grocer" {
+    location "Hammerpond"
+    smith #false
+    stock "Flour" price=58
+    stock "Salt" price=170
+    stock "Vinegar" price=120
+    stock "Cooking Oil" price=210
+    stock "Hoops and Hinges" price=180
+    stock "Straight Seams" price=180
+    stock "The Joiner's Rule" price=220
+    stock "The Common Pot" price=150
+    stock "Small Beer and Better" price=200
+    stock "On Keeping House" price=60
+}
+
+vendor "hammerpond-smith" {
+    location "Hammerpond"
+    smith #true
+}
+
+vendor "hammerpond-armorer" {
+    location "Hammerpond"
+    smith #false
+}
+
+vendor "hammerpond-general" {
+    location "Hammerpond"
+    smith #false
+    stock "Pitstead Draught" price=38100
+    stock "Wire Snare" price=30
+    stock "Hunting Bow" price=140
+}
+
+vendor "hammerpond-apothecary" {
+    location "Hammerpond"
+    smith #false
+}
+
+vendor "burners-green-tavern" {
+    location "Burners' Green"
+    smith #false
+    stock "Small Beer" price=15
+    stock "Table Wine" price=176
+    stock "Cold Gill Water" price=410
+}
+
+vendor "burners-green-grocer" {
+    location "Burners' Green"
+    smith #false
+    stock "Flour" price=60
+    stock "Salt" price=176
+    stock "Vinegar" price=124
+    stock "Hoops and Hinges" price=180
+    stock "Straight Seams" price=180
+    stock "The Joiner's Rule" price=220
+    stock "The Common Pot" price=150
+    stock "Small Beer and Better" price=200
+    stock "On Keeping House" price=60
+}

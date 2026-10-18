@@ -457,3 +457,11 @@ sweepings lying on the water.
   lagoon's salt as the brine of old pans with no source, drawn on and not renewed.
 - **Against the spine.** None. The garden cascade lands in the lagoon, the sweet water spills at one low point, box
   clippings fall on the rim, the Harbour Tower is the edge at dawn, and the high water is the day of the year.
+
+## Where the content departs from this book
+
+- **Five open zones, not six.** The volume table for ten ordinary creatures asks for five: The Drowned Streets, The Long Bridge (with the Old Bunds beside it), Examiner's Row, The Reed Flats (with the Fall Pool and the Walk Bar) and The Ropewalk, then the Tide Room as the boss room. The Harbour Tower, the Spill, the Beadmaster's Quay and the Boarding Basin are places of the country and the codex, not zones. The two hidden places are hidden rooms of zones, not zones.
+- **A third level for the stair.** The book makes the Tide Room the third level and the floor boss's. The tower has three labyrinth levels and a boss room, so the levels are Tidewaiters' Gallery, Bond Loft and Searchers' Stair (the stair from the Loft to the Tide Room, where the Clipping Spider hangs at its second turn).
+- **The parts.** A post is no part of a body plan, so the Roof Serpent's part is its tail, which carries the coil, and the Chain-Master's is the right arm that carries the anchor link. Neither takes a move away; the import grants every move through the first natural weapon.
+- **What the engine does not say.** The hold of the Chainhand ends by time and not on a cut chain; the Wrack Crab strikes what comes within reach and not only what strikes it; the Ropewalk Rat's refusal of water, the Bead Diver's pause when his bag is cut and the Lantern's blindness when its chest is broken are not carried in the data, and the cards and the codex do not claim them.
+- **Names the book does not give.** The village tavern is The Bell Rope; the house of the Stair's smoke racks, the high berth and the other let rooms and leases are named for what the book says of each place. The floor boss's room is the Tide Room; the stair below it is written from the Curator's room of floor 62, whose name is taken from its book as the Dividing Room.

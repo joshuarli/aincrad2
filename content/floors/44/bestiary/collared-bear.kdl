@@ -1,0 +1,93 @@
+// Imported from content cards.
+// Collared Bear. The black bear of the Redbell thicket, pale-chested and heavy with autumn currants. It stands to look bigger than it is, and then it is exactly as big as it is.
+
+world {
+    monster "Collared Bear" {
+        level 51
+        col-min 97500
+        col-max 100000
+        drop "Collared Bear Hide" chance=600 quantity=1
+        drop "Collared Bear Claw" chance=220 quantity=1
+    }
+}
+
+battle {
+    cue "collared-bear-forepaws-leaving-the-ground"
+    cue "collared-bear-pale-chest-opening-to-the-front"
+    cue "collared-bear-both-paws-raised-together"
+
+    // The bear rises to its full height and roars over the party, and the roar goes through the nerve of the fighters in front.
+    ability "collared-bear-rise-and-roar" tags="melee skill blunt natural" {
+        intent "damage" "single"
+        phases startup=14 resolve=1 recovery=26
+        cost stamina=8
+        selector "enemy"
+        effect "damage" scale=1300 channel="blunt" {
+            on-hit {
+                effect "apply-status" "shaken" ticks=200
+                effect "drain" gauge="morale" amount=200
+            }
+        }
+        telegraph at=0 cue="collared-bear-forepaws-leaving-the-ground" specificity=2
+        telegraph at=10 cue="collared-bear-pale-chest-opening-to-the-front" specificity=3
+        interrupt by="stagger"
+        cooldown 600
+    }
+
+    // Both paws raised together and brought down on the front fighter from the full height of the bear.
+    ability "collared-bear-standing-bring-down" tags="melee skill edged natural" {
+        intent "damage" "single"
+        phases startup=16 resolve=2 recovery=30
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=1800 channel="slash" {
+            on-hit {
+                effect "apply-status" "staggered" ticks=48
+            }
+        }
+        telegraph at=0 cue="collared-bear-forepaws-leaving-the-ground" specificity=2
+        telegraph at=12 cue="collared-bear-both-paws-raised-together" specificity=3
+        interrupt by="stagger"
+    }
+
+    equipment "collared-bear-paws" slot="jaws" natural=#true {
+        weapon family="berry-bear-paws" power=6 channel="slash" penetration=120 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "collared-bear-rise-and-roar"
+        grants "collared-bear-standing-bring-down"
+    }
+
+    equipment "collared-bear-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 5
+            protection "pierce" 4
+            protection "blunt" 5
+        }
+    }
+
+    // The first roar shakes the party, and the nerve of the fighters is what is on trial in it. Upright its belly is open, and the bring-down that comes from the stand is slower than its swipe from the ground. A bear that stands is not only looking. The pale crescent of hide on its chest comes away whole from a body broken there.
+    species "collared-bear" body="quadruped" doctrine="skilled" bulk=3000 tags="beast quadruped elite" mirrors-monster="Collared Bear" {
+        attribute "might" 19
+        attribute "agility" 11
+        attribute "endurance" 18
+        attribute "perception" 14
+        attribute "experience" 20
+        attribute "will" 16
+        gauges "blood" "stamina" "shock" "poise"
+        natural "collared-bear-paws"
+        natural "collared-bear-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "collared-bear-forepaws-leaving-the-ground" "the forepaws leaving the ground"
+    term "cue" "collared-bear-pale-chest-opening-to-the-front" "the pale chest opening to the front"
+    term "cue" "collared-bear-both-paws-raised-together" "both paws raised together over the head"
+    term "ability" "collared-bear-rise-and-roar" "rise and roar"
+    term "ability" "collared-bear-standing-bring-down" "standing bring-down"
+    term "equipment" "collared-bear-paws" "paws"
+    term "species" "collared-bear" "collared bear" plural="collared bears"
+}

@@ -1,0 +1,67 @@
+pack "world"
+
+// Imported from content cards.
+// The labyrinth of floor 70 as the chain of levels it is climbed by, and what the
+// ground of each of the floor's places is.
+
+labyrinth "Cooling Hall" {
+    entrance "floor-70-labyrinth-door"
+    level "Cooling Hall" stair="floor-70-level-1-stair" difficulty=540 barred-by="The Old Porcupine" {
+        describe "The round room at the foot of the Wind Tower's stair, floored in wet tiles and ringed with shallow clay pans into which the falls overflow, so that the draught is cooled over water before it goes out. Every pan is skinned with grit like every other standing water on the floor, except one, whose skin is broken into slow rings."
+        holds "The way on is the door behind the one pan whose skin a draught from the wall behind it breaks into slow rings."
+    }
+    level "Falls Stair" stair="floor-70-level-2-stair" difficulty=580 {
+        describe "A stair winding up the outside of the shaft with the five gutters of the falls running in their slots in the inner wall, and at every landing a door in the outer wall to a cell where the keepers of the falls lived. On the upper flights teak leaves lie in drifts on the landings, green and whole, and the walls are dark with a seep that comes through the stone from above."
+        holds "The way on is the door at the landing that is one voice short, where the fifth slot is dry and only four falls are heard."
+    }
+    level "Louver Gallery" stair="floor-70-level-3-stair" difficulty=620 {
+        describe "The ring under the roof behind the louvres of the Wind Tower, with the five bores opening in the stone above and a hush over the head like rain. The floor is a hand of drift dust swept by the draught into long ridges that all lie one way, toward the louvres of the dry side."
+        holds "The way on is the strip scoured to bare brick across the ridges of dust, which runs to the stair door of the Turn Room."
+    }
+}
+
+ground "The Sinker's Line" {
+    is "open"
+    is "loose-footing"
+    note "The track runs along the tops of the spoil mounds in sand blown into ripples, with a stone cover at every shaft and nothing to stand behind; a fighter driven off the track goes down the side of a mound."
+}
+
+ground "The Garden Walls" {
+    is "narrow"
+    is "overlooked"
+    note "The clay path between the walls is baked into plates that tilt and ring underfoot, and a wall rises the height of a man on either hand with a crown overhead; whatever is in the brick or the fronds has the whole of the party in sight."
+}
+
+ground "The Channel" {
+    is "narrow"
+    is "loose-footing"
+    note "The bed is a stride wide, slimed green while the water is in it and grey dust when it is not, with a bank on either side to step up to; a fighter in the bed has the gate behind him and the channel running at his shins."
+}
+
+ground "The Orchard Wall" {
+    is "open"
+    is "heights"
+    note "The ground is bare gravel under combed-flat palms with the rim of the floor a few paces beyond the wall, and the wind pushes everyone on it toward the edge; the Tail Pool has a rail the height of a knee, and the conduit beyond it has none."
+}
+
+ground "The Mother Well" {
+    is "dark"
+    is "overlooked"
+    note "The court is a sunk square with brick steps down all four sides, so that every fighter on the floor of it is seen from the rim of it; the vessel stands in the middle, and the stone is wet and cold underfoot."
+}
+
+ground "Cooling Hall" {
+    is "loose-footing"
+    is "dark"
+}
+
+ground "Falls Stair" {
+    is "narrow"
+    is "dark"
+}
+
+ground "Louver Gallery" {
+    is "loose-footing"
+    is "narrow"
+}
+

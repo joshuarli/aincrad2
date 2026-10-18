@@ -1,0 +1,83 @@
+// Imported from content cards.
+// The shelf of floor 46: its remedies and its field tools, each one thing in the
+// world and one thing in a fight.
+
+world {
+    item "Palm Frond Dressing" {
+        rarity "common"
+        kind "consumable"
+        buy-price 23500
+        sell-price 5875
+    }
+
+    remedy "Palm Frond Dressing" {
+        kind "bandage"
+        condition "dressed"
+    }
+
+    item "Heap Gourd Broth" {
+        rarity "common"
+        kind "consumable"
+        buy-price 24000
+        sell-price 6000
+    }
+
+    remedy "Heap Gourd Broth" {
+        kind "slow-draught"
+        heals 3400
+    }
+
+    item "Palm Fruit Antidote" {
+        rarity "common"
+        kind "consumable"
+        buy-price 35300
+        sell-price 8825
+    }
+
+    remedy "Palm Fruit Antidote" {
+        kind "antidote"
+    }
+
+    item "Gritty Road Tonic" {
+        rarity "common"
+        kind "consumable"
+        buy-price 29900
+        sell-price 7475
+    }
+
+    remedy "Gritty Road Tonic" {
+        kind "tonic"
+    }
+
+    item "Elbowwood Smoke Jar" {
+        rarity "common"
+        kind "consumable"
+        buy-price 22600
+        sell-price 5650
+    }
+
+    remedy "Elbowwood Smoke Jar" {
+        kind "smoke-pot"
+    }
+
+    item "Frond Throw Net" {
+        rarity "common"
+        kind "consumable"
+        buy-price 24700
+        sell-price 6175
+    }
+
+    remedy "Frond Throw Net" {
+        kind "net"
+    }
+
+}
+
+battle {
+    item "palm-frond-dressing" ability="bind-wound" mirrors-item="Palm Frond Dressing"
+    item "heap-gourd-broth" ability="drink-slow-draught" mirrors-item="Heap Gourd Broth"
+    item "palm-fruit-antidote" ability="drink-antidote" mirrors-item="Palm Fruit Antidote"
+    item "gritty-road-tonic" ability="drink-tonic" mirrors-item="Gritty Road Tonic"
+    item "elbowwood-smoke-jar" ability="throw-smoke" mirrors-item="Elbowwood Smoke Jar"
+    item "frond-throw-net" ability="throw-net" mirrors-item="Frond Throw Net"
+}

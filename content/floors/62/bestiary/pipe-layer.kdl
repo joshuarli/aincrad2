@@ -1,0 +1,95 @@
+// Imported from content cards.
+// Pipe Layer. A lead man with a length of lead pipe across both shoulders, stamped along its side with a name nobody can read, who works the lanes where the live pipes lie side by side in the valleys. He lays no pipe and mends none; he carries his length from one end of his reach of the lane to the other.
+
+world {
+    monster "Pipe Layer" {
+        level 73
+        col-min 230800
+        col-max 234400
+        drop "Pipe Solder" chance=600 quantity=1
+        drop "Pipe Flange" chance=250 quantity=1
+    }
+}
+
+battle {
+    cue "pipe-layer-high-note-from-the-pipe"
+    cue "pipe-layer-pipe-raised-over-one-fighter"
+    cue "pipe-layer-low-note-from-the-pipe"
+    cue "pipe-layer-pipe-flat-across-the-rank"
+
+    // The length of pipe is stood on end and brought down on one fighter, and the stamp along its side is driven into the ground with a ring. A grey dust comes off the lead.
+    ability "pipe-layer-high-drop" tags="melee heavy blunt natural" {
+        intent "damage" "single"
+        phases startup=28 resolve=3 recovery=42
+        cost stamina=18
+        selector "enemy"
+        effect "damage" scale=3200 channel="blunt" {
+            on-hit {
+                effect "apply-status" "poisoned" ticks=140
+            }
+        }
+        telegraph at=0 cue="pipe-layer-high-note-from-the-pipe" specificity=2
+        telegraph at=14 cue="pipe-layer-pipe-raised-over-one-fighter" specificity=3
+        interrupt by="stagger"
+        cooldown 280
+    }
+
+    // The whole length is swung flat across the front rank at the height of a knee, sounding low.
+    ability "pipe-layer-low-sweep" tags="melee area blunt natural" {
+        intent "damage" "single"
+        phases startup=22 resolve=3 recovery=34
+        cost stamina=12
+        selector "enemy"
+        effect "damage" scale=1300 channel="blunt" {
+            on-hit {
+                effect "apply-status" "off-balance" ticks=60
+            }
+        }
+        telegraph at=0 cue="pipe-layer-low-note-from-the-pipe" specificity=2
+        telegraph at=11 cue="pipe-layer-pipe-flat-across-the-rank" specificity=3
+        interrupt by="stagger"
+        cooldown 260
+    }
+
+    equipment "pipe-layer-pipe-length" slot="jaws" natural=#true {
+        weapon family="bearer-cross" power=6 channel="blunt" penetration=100 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "pipe-layer-high-drop"
+        grants "pipe-layer-low-sweep"
+    }
+
+    equipment "pipe-layer-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 6
+            protection "pierce" 6
+            protection "blunt" 3
+        }
+    }
+
+    // The pipe sounds as it swings, and the note is the warning: a low note is the sweep, flat across the whole front rank, and a high note is the drop on a single fighter, which poisons. A party that spreads out for the low note gives the sweep little to take, and the stamp can be got by striking the left arm that holds the pipe's end.
+    species "pipe-layer" body="statue" doctrine="warden" bulk=1700 tags="statue guardian" mirrors-monster="Pipe Layer" {
+        attribute "might" 18
+        attribute "agility" 7
+        attribute "endurance" 18
+        attribute "perception" 11
+        attribute "experience" 20
+        attribute "will" 12
+        gauges "blood" "stamina" "shock" "poise"
+        natural "pipe-layer-pipe-length"
+        natural "pipe-layer-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "pipe-layer-high-note-from-the-pipe" "the pipe sounding high as it comes up off the shoulders"
+    term "cue" "pipe-layer-pipe-raised-over-one-fighter" "the length of pipe held up on end over a single fighter"
+    term "cue" "pipe-layer-low-note-from-the-pipe" "the pipe sounding low as it swings out from the shoulders"
+    term "cue" "pipe-layer-pipe-flat-across-the-rank" "the pipe level at the height of a knee, swinging across the front rank"
+    term "ability" "pipe-layer-high-drop" "high drop"
+    term "ability" "pipe-layer-low-sweep" "low sweep"
+    term "equipment" "pipe-layer-pipe-length" "pipe length"
+    term "species" "pipe-layer" "pipe layer" plural="pipe layers"
+}

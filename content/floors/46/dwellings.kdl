@@ -1,0 +1,81 @@
+pack "world"
+
+dwelling "The Ironstone Back Room" {
+    location "Redwalk"
+    rung "let-room"
+    rent-weekly 77500
+    beds 2
+    comfort 2
+    feature "bench"
+    furnish-slots 3
+    describe "A room cut back into the Shoulder behind a front of laid ironstone, with a bench on the long wall for the lodger's boots and a crack over the door sized for a petal, and no window but the door."
+    drawback "The rock behind the bed holds the day's heat until midnight, and the lodger learns to sleep with the door open on the hiss of the road."
+}
+
+dwelling "The Pole Rack Room" {
+    location "Redwalk"
+    rung "let-room"
+    rent-weekly 104500
+    beds 2
+    comfort 3
+    feature "view"
+    furnish-slots 4
+    describe "A slab-roofed room at the end of the Pole House's rack, with a slit that looks along the shelf's lip to the Road Gate and the Peg Stone, so that the lodger sees the first guide out and the last in."
+    drawback "The rack is unhooked at first light and the poles are knocked once each against the floor to prove them, so nobody in the room is asleep at dawn."
+}
+
+dwelling "The Clerk's House" {
+    location "Redwalk"
+    rung "lease"
+    rent-weekly 526000
+    beds 5
+    comfort 3
+    feature "kitchen"
+    feature "curing-rack"
+    feature "bench"
+    feature "garden"
+    furnish-slots 6
+    describe "A house of laid ironstone on the inner side of the shelf where a Pole Clerk's household keeps the crossing ledger, with a slab hood over the hearth, a rack under the eaves for hanging hides, a bench under the ledger window and a patch of carted black soil behind the back wall."
+    drawback "The ledger is read aloud at the door at the end of every week, and the household is never out of earshot of a crossing."
+}
+
+dwelling "The Peg Stone Hall" {
+    location "Redwalk"
+    rung "deed"
+    price 46960000
+    beds 5
+    comfort 5
+    feature "kitchen"
+    feature "cellar"
+    feature "bench"
+    feature "view"
+    feature "garden"
+    furnish-slots 8
+    describe "The hall of an old guiding household on the shelf above the Road Gate, with a front of dressed ironstone, a cellar cut into the Shoulder for the jars, a bench in the window that looks down on the Peg Stone, and a trough of black soil carted from the heaps along the sunny wall."
+    drawback "The pegs are set in the stone below the window at dawn, and the household has the news of every road before it has dressed."
+}
+
+dwelling "The Jar Loft" {
+    location "Sourpost"
+    rung "let-room"
+    rent-weekly 66600
+    beds 1
+    comfort 2
+    furnish-slots 3
+    describe "A plank bed over the jar-store of the post-house, with a slit on the yard and the smell of clay and acid coming up through the boards from the racks."
+    drawback "The jars are turned at night and the lodger sleeps over the sound of stoppers."
+}
+
+dwelling "The Yard House" {
+    location "Sourpost"
+    rung "lease"
+    rent-weekly 448000
+    beds 4
+    comfort 3
+    feature "kitchen"
+    feature "bench"
+    feature "cellar"
+    furnish-slots 6
+    describe "The house of the Post Keeper's under-keepers on the yard's north side, low and thick-walled in ironstone, with a kitchen that cooks on the yard hearth, a cellar for the jars of the year and a bench by the gate where the loads are counted."
+    drawback "The loads hall opens at first light, and the house is awake for every cart that comes into the yard."
+}

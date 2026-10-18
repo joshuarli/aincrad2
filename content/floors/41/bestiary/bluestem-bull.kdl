@@ -1,0 +1,96 @@
+// Imported from content cards.
+// Bluestem Bull. A bull bison, brown-black with a mane that hangs to the knees and a tail like a tuft on a cord, that grazes at the edge of the herd in the swales and the unburnt grass. Every child at Bluestem knows what his tail does, and no other animal on the floor gives so much warning of so heavy a blow.
+
+world {
+    monster "Bluestem Bull" {
+        level 48
+        col-min 80600
+        col-max 85000
+        drop "Bluestem Bull Hide" chance=600 quantity=1
+        drop "Bluestem Bull Horn" chance=220 quantity=1
+    }
+}
+
+battle {
+    cue "bluestem-bull-tail-rising-like-a-stalk"
+    cue "bluestem-bull-head-dropping-between-the-knees"
+    cue "bluestem-bull-hooves-gathered-under-the-hump"
+    cue "bluestem-bull-neck-swelling-to-the-turn"
+
+    // The tail goes up and the bull comes on down the line it chose, short and with all his weight, and what he meets is thrown a band back off its feet; then he stands with his head down for a count, blowing.
+    ability "bluestem-bull-tail-up-charge" tags="melee heavy blunt natural" {
+        intent "damage" "single"
+        phases startup=34 resolve=3 recovery=44
+        cost stamina=18
+        selector "enemy"
+        effect "damage" scale=3000 channel="blunt" {
+            on-hit {
+                effect "push" bands=1
+                effect "apply-status" "off-balance" ticks=80
+            }
+        }
+        telegraph at=0 cue="bluestem-bull-tail-rising-like-a-stalk" specificity=2
+        telegraph at=14 cue="bluestem-bull-head-dropping-between-the-knees" specificity=3
+        telegraph at=26 cue="bluestem-bull-hooves-gathered-under-the-hump" specificity=3
+        interrupt by="stagger"
+        cooldown 340
+    }
+
+    // Round on his hind legs after the charge, the bull throws his horns sideways at whatever is beside him and does not look to see what they hit.
+    ability "bluestem-bull-turning-hook" tags="melee heavy blunt natural" {
+        intent "damage" "single"
+        phases startup=20 resolve=2 recovery=30
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=2500 channel="blunt" {
+            on-hit {
+                effect "apply-status" "dazed" ticks=40
+            }
+        }
+        telegraph at=0 cue="bluestem-bull-neck-swelling-to-the-turn" specificity=1
+        interrupt by="stagger"
+        cooldown 220
+    }
+
+    equipment "bluestem-bull-horns" slot="jaws" natural=#true {
+        weapon family="butting-horn" power=6 channel="blunt" penetration=100 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "bluestem-bull-tail-up-charge"
+        grants "bluestem-bull-turning-hook"
+    }
+
+    equipment "bluestem-bull-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 4
+            protection "pierce" 4
+            protection "blunt" 5
+        }
+    }
+
+    // The tail going up is the whole warning, and the charge arrives a long breath after it, so a fighter who steps out of the line on the tail is not touched and one who stays in it is thrown a band back off his feet. After a charge he is slow to come round, and the hook he throws as he turns is the blow to watch for. In a swale the grass hides the tail until he is close, which is why the swales are his.
+    species "bluestem-bull" body="ox" doctrine="mob" bulk=1500 tags="beast ox bruiser" mirrors-monster="Bluestem Bull" {
+        attribute "might" 18
+        attribute "agility" 10
+        attribute "endurance" 17
+        attribute "perception" 9
+        attribute "experience" 20
+        attribute "will" 12
+        gauges "blood" "stamina" "shock" "poise"
+        natural "bluestem-bull-horns"
+        natural "bluestem-bull-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "bluestem-bull-tail-rising-like-a-stalk" "the tail going up straight like a stalk"
+    term "cue" "bluestem-bull-head-dropping-between-the-knees" "the head dropping between the forelegs"
+    term "cue" "bluestem-bull-hooves-gathered-under-the-hump" "the hooves gathered under the hump"
+    term "cue" "bluestem-bull-neck-swelling-to-the-turn" "the neck swelling as the bull turns"
+    term "ability" "bluestem-bull-tail-up-charge" "tail-up charge"
+    term "ability" "bluestem-bull-turning-hook" "turning hook"
+    term "equipment" "bluestem-bull-horns" "horns"
+    term "species" "bluestem-bull" "bluestem bull" plural="bluestem bulls"
+}

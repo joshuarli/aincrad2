@@ -1,0 +1,153 @@
+pack "world"
+
+trap "spray-glazed-row" {
+    location "The Top Row"
+    kind "pit"
+    difficulty 500
+    describe "A stretch of the last row where the spray has glazed the stone to a skin of wet and green moss, sloping to the lip. It looks like the dry seat beside it and takes a heel off it toward the rim."
+}
+
+trap "paint-rolled-flags" {
+    location "The Orchestra"
+    kind "pit"
+    difficulty 450
+    describe "A drift of red paint lying a finger deep over a worn flag at the edge of the kerb, that rolls under a heel like flour on a board and lets the foot go out sideways onto the stone."
+}
+
+trap "bend-worn-smooth" {
+    location "The Sacred Way"
+    kind "pit"
+    difficulty 500
+    describe "The inner side of a turn of the Way, where feet and hooves have worn the paving smooth as soap and the paint lies over it, with a drop of the wall's height on the outer edge."
+}
+
+trap "slick-wall-top" {
+    location "The Foldmaster's Steps"
+    kind "pit"
+    difficulty 550
+    describe "The coping of a dry-stone terrace wall slick with a skin of paint and spray, that takes a hand or a boot for a hold and puts it off at the first weight, with the next terrace a body's length below."
+}
+
+trap "gas-pocket-in-the-pebbles" {
+    location "Stage Cleft"
+    kind "gas"
+    difficulty 600
+    describe "A hollow in the pebble floor of the gorge where the gas lies deepest and still, sweet and heavier than air, that makes a fighter giddy and then slow before he knows he has stepped into it."
+}
+
+trap "pellet-drift-sill" {
+    location "Footing Cells"
+    kind "pit"
+    difficulty 650
+    describe "The sill of a cell with goat pellets drifted across it to the same depth as in the cell that leads on, over a step cut away behind, so that a foot set down in the pellets goes down the shaft's first flight."
+}
+
+trap "stair-dish-step" {
+    location "Frieze Stair"
+    kind "pit"
+    difficulty 700
+    describe "A step worn to a dish at its middle, with the carved figure on its riser so rubbed that the face is gone, and the lip of the dish crumbled, so that the foot slides along the figure's back and off the flight."
+}
+
+trap "deep-drift-step" {
+    location "Tripod Stair"
+    kind "snare"
+    difficulty 750
+    describe "A tread so deep in red sand that the step under it cannot be seen, with a hollow under the drift where the sand has run into a crack, that takes a boot to the knee and holds it."
+}
+
+hidden-room "crowners-garth" {
+    location "The Top Row"
+    difficulty 1250
+    describe "A fold of the north crag above the Basin, reached by a gap stair from the north end of the last row, with a grove of laurels as tall as three people standing wet with spray and a floor of dry glossy leaves. It is the only timber on the floor large enough to build with, nobody cuts it, and the seat-keepers take one wreath from it in a year; six can lie on the leaves."
+    rest
+}
+
+hidden-room "prop-store" {
+    location "Stage Cleft"
+    difficulty 1300
+    describe "The lowest bay of the Hollow on the Cleft's side, bricked up, where the gas pools to a man's height. Masks and thrones stand along the wall in the dusk, and a thunder-sheet of bronze as large as a door leans against the end; whoever opens the brick goes in on a rope and is hauled out by it."
+    cache col=20800
+}
+
+chance-at "The Top Row" {
+    happens "spring" odds=40
+    happens "cache" odds=25
+}
+
+chance-at "The Orchestra" {
+    happens "wounded-stranger" odds=40
+    happens "cache" odds=25
+}
+
+chance-at "The Sacred Way" {
+    happens "wounded-stranger" odds=40
+    happens "spring" odds=25
+}
+
+chance-at "The Foldmaster's Steps" {
+    happens "spring" odds=40
+    happens "cache" odds=30
+}
+
+chance-at "Stage Cleft" {
+    happens "met-in-the-dark" odds=40
+    happens "collapsed-passage" odds=25
+}
+
+chance-at "Footing Cells" {
+    happens "met-in-the-dark" odds=60
+    happens "collapsed-passage" odds=30
+}
+
+chance-at "Frieze Stair" {
+    happens "met-in-the-dark" odds=60
+    happens "wounded-stranger" odds=30
+    happens "collapsed-passage" odds=40
+}
+
+chance-at "Tripod Stair" {
+    happens "met-in-the-dark" odds=60
+    happens "cache" odds=30
+    happens "spring" odds=30
+}
+
+chest "the-top-row-laurel-shelf-case" {
+    location "The Top Row"
+    describe "A case of laurel plank bound with goat-hair cord and wedged into a dry crack behind the roots of an old bay on the wet shelf beside the Basin, left there by a seat-keeper who cut the wedge and never came back for the case."
+    searching-min 700
+    book "Horn and Fang"
+    col 60000
+}
+
+chest "the-sacred-way-plinth-case" {
+    location "The Sacred Way"
+    describe "A case of hide stitched with bronze wire and fixed in the socket of a plinth where a bronze foot once stood, closed with a pin whose head is cut with the name of a donor that nobody now reads."
+    searching-min 820
+    book "Mask and Hide"
+    col 114500
+}
+
+chest "stage-cleft-slab-cache" {
+    location "Stage Cleft"
+    describe "A cache under the end of the Slab where the gas curls, in a hollow of the gorge's edge closed with a flat stone and a rag of cord, left by a salvager who tied it off at the lip and was not hauled up in time to take it."
+    searching-min 1100
+    gear "Bronze-Capped Hide Hood"
+    col 263000
+}
+
+chest "footing-cells-gutter-peg-box" {
+    location "Footing Cells"
+    describe "In the cell where a clap comes back, behind the lowest of the cut seats, a box of laurel with the sluice peg inside it, an iron-shod peg of the Gutter's, worn smooth by the water it was driven against."
+    searching-min 900
+    key "Gutter Sluice Peg"
+    col 168500
+}
+
+chest "frieze-stair-sandal-box" {
+    location "Frieze Stair"
+    describe "On a landing under the carved figure of a dancer whose sandal has been chipped away, a box with a hasp of bronze, left by whoever last climbed the flight against the faces and found the door bricked."
+    searching-min 1000
+    gear "Layered Hide Sleeves"
+    col 216000
+}

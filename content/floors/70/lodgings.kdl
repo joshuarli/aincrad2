@@ -1,0 +1,155 @@
+pack "world"
+
+// Imported from content cards.
+// More rooms, houses and shops of floor 70 that can be lived in, for a world twice the
+// size the floor's first dwellings were written for.
+
+dwelling "Vaulted Cool Cell" {
+    location "Boardkeeper's Garden"
+    rung "let-room"
+    rent-weekly 198000
+    beds 2
+    comfort 2
+    furnish-slots 3
+    describe "One of the vaulted rooms cut down under the gate-house, with a bed built into the wall and a draught from the Stair Well through it, so that a guest sleeps under a blanket at noon."
+    drawback "The draught comes through at every hour and the lodger is never warm, however hot the day above."
+}
+
+dwelling "Date Store Annex" {
+    location "Boardkeeper's Garden"
+    rung "let-room"
+    rent-weekly 214000
+    beds 2
+    comfort 2
+    furnish-slots 3
+    describe "A narrow room off the court of the domed Date Store, with a sunk floor that keeps the heat out and the sweet smell of the heaped Rim Dates through the wall."
+    drawback "The traders from the stair bargain in the court before the door from first light, and the lodger learns the price of a jar before he is dressed."
+}
+
+dwelling "Tank-Side Room" {
+    location "Boardkeeper's Garden"
+    rung "let-room"
+    rent-weekly 248000
+    beds 3
+    comfort 3
+    feature "view"
+    furnish-slots 4
+    describe "A room against the wall of the household's tank in the first garden, with a window of tamarisk lattice over the water, green and still under its covering of teak leaves."
+    drawback "The tank is drawn down at the household's turn, and the lodger is told the hour of it by the sound of the pit emptying."
+}
+
+dwelling "Measuring Stone Room" {
+    location "Boardkeeper's Garden"
+    rung "let-room"
+    rent-weekly 289000
+    beds 3
+    comfort 3
+    feature "bench"
+    furnish-slots 4
+    describe "A room beside the headwall of the Mouth with a bench under the window and a view of the slab cut with a ladder of lines, where the household reads how high the water stands."
+    drawback "The household comes to read the slab at first light and at dusk, and the lodger lies and hears the water given its number."
+}
+
+dwelling "Gate-House Wall House" {
+    location "Boardkeeper's Garden"
+    rung "lease"
+    rent-weekly 1236000
+    beds 6
+    comfort 3
+    feature "kitchen"
+    feature "cellar"
+    feature "bench"
+    furnish-slots 7
+    describe "A house built against the gate-house wall where the tamarisk tally boards hang, with a kitchen under a clay hood, a cellar cut down in the clay for the heat, and a bench the length of the room for the trueing of boards."
+    drawback "The knife goes down the wall at every ring of the bowl, and the cellar is cool in the day and cold in the night."
+}
+
+dwelling "Pomegranate Bed House" {
+    location "Boardkeeper's Garden"
+    rung "lease"
+    rent-weekly 1364000
+    beds 5
+    comfort 3
+    feature "kitchen"
+    feature "larder"
+    feature "curing-rack"
+    feature "shopfront"
+    furnish-slots 7
+    describe "A house in the shade of the pomegranates of the first garden, with a hatch to the clay path for the sale of dried melon and pressed date, a rack under the beams, a larder sunk below the floor and a kitchen with a clay hood."
+    drawback "The pomegranates fruit in the autumn and the split rind of the windfalls draws the hornets to the hatch."
+}
+
+dwelling "Silt Cart Loft" {
+    location "Gatewright's Row"
+    rung "let-room"
+    rent-weekly 205000
+    beds 2
+    comfort 2
+    furnish-slots 3
+    describe "A loft over the shed where the carts that carry the raked silt to the Pits are kept, floored in split palm trunk and warm through the boards from the kilns."
+    drawback "The donkeys are put to the carts at first light, and the lodger hears every one of them go out."
+}
+
+dwelling "Old Sill Room" {
+    location "Gatewright's Row"
+    rung "let-room"
+    rent-weekly 231000
+    beds 2
+    comfort 3
+    furnish-slots 4
+    describe "A room whose door is hung on an old marble sill grooved down its length, one of the sills laid as kerbs along the street when the gates they carried were mended."
+    drawback "The groove in the sill holds the water the household sluices the step with, and it is never quite dry."
+}
+
+dwelling "Drying Yard Room" {
+    location "Gatewright's Row"
+    rung "let-room"
+    rent-weekly 262000
+    beds 3
+    comfort 3
+    feature "view"
+    furnish-slots 5
+    describe "A room above a drying yard where the new gate-slabs stand in rows to harden before the firing, with a window that looks down on the yard and a roof of tamarisk poles under clay."
+    drawback "The slabs are turned at dawn and the yard rings with it, and the lodger sees nothing of the day but the slabs."
+}
+
+dwelling "Lucerne Stall Room" {
+    location "Gatewright's Row"
+    rung "let-room"
+    rent-weekly 296000
+    beds 3
+    comfort 3
+    feature "stable"
+    furnish-slots 4
+    describe "A room built on the end of the Row's donkey lines, with a stall under it for the lodger's beast and the green smell of the lucerne loft through the wall."
+    drawback "The twelve donkeys of the Row are fed at dawn and dusk, and the lodger's beast takes up the braying of them."
+}
+
+dwelling "Gate Bench House" {
+    location "Gatewright's Row"
+    rung "lease"
+    rent-weekly 1218000
+    beds 6
+    comfort 3
+    feature "kitchen"
+    feature "cellar"
+    feature "bench"
+    furnish-slots 7
+    describe "A house on the street of the kilns with a long bench in the yard where a gate-slab is trued before the firing, a kitchen that cooks on the embers raked from the kiln mouth, and a cellar cut into the clay."
+    drawback "The kiln mouth is raked out at dawn and the house wakes to the smell of the burnt stones."
+}
+
+dwelling "Kiln Wall House" {
+    location "Gatewright's Row"
+    rung "lease"
+    rent-weekly 1330000
+    beds 5
+    comfort 3
+    feature "kitchen"
+    feature "larder"
+    feature "curing-rack"
+    furnish-slots 6
+    describe "A house built against the warm wall of a kiln house, with a rack under the beams where the melon strips are dried in the heat that comes through the brick, a larder, and a kitchen with a clay hood."
+    drawback "The wall is never cool and the larder has to be dug a spade deeper than the others to keep anything."
+}
+

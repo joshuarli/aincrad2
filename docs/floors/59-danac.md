@@ -3,9 +3,10 @@
 Green hills on warm stone, flocks that graze in every month, and a town whose walls are heated by the spring it stands
 on. The quiet floor of Iron and Ice: little hunts here, and the one hunter takes only the walker who is alone.
 
-This book comes before the floor's content: there is no directory for floor 59 in the tree and `content/pack.kdl` does
-not list it. Its interfaces are fixed in [SPINE.md](SPINE.md) and its roster in [51-60-stratum.md](51-60-stratum.md);
-the words, cards and KDL are written from here, and this page keeps the design reasons they will not state.
+This book comes before the floor's content: `content/pack.kdl` does not list floor 59. Its interfaces are fixed in
+[SPINE.md](SPINE.md) and its roster in [51-60-stratum.md](51-60-stratum.md); the words, cards and KDL in
+`content/floors/59/` and `content/cards/pack-59/` are written from here, and this page keeps the design reasons they
+will not state.
 
 ## The country
 
@@ -428,3 +429,37 @@ no heft will have one moved.
   book's own. The strays of the tower are the sketch's, with their fights as it gives them.
 - **Against the spine.** None. The water that rises is the roof's sweat of the floor above, the dust that falls is yellow with
   a smell, and the clover that goes over the lip is the red heads, as the rows say.
+
+## What the content does differently
+
+- **The two strays are the Board Adder and the Trough Newt.** The Steam Adder and the Spring Newt are floor 60's own
+  creatures, and a creature's name and id are one in the tree, so the snake of the duct under the Board and the newt of
+  the scour trough are written under the shed's names. They are the sketch's strays in every other way, and they stand on
+  the second and third levels of the tower only.
+- **Ten creatures, not eleven.** The checker's volume for floors 51 to 60 is eleven ordinary creatures and 36 moves; this
+  floor holds the eight of the sketch and the two strays, and `check-cards` reports `has 10 monster cards; the request
+  asks for 11` and `has 34 move cards; the request asks for 36`. Nothing was written to fill the count.
+- **Five open zones, not six.** The checker asks five for eleven creatures. The Drove is the road and not a zone: the
+  Saddle road is the hand edge from Danac to Shearers' Rest, and the drove roads to the four old hefts are the ways from
+  the village to the Soft Rim, the Cast Hollows and the Beef Flat. The five are the Soft Rim, the Netters' Warren, the
+  Cast Hollows, the Beef Flat and the Shearers' Ridge, which is the labyrinth's one door and Old Hawk's room.
+- **The hidden places** are two hidden rooms: the Alder Main under the lower end of the Beef Flat, the nearest zone to the
+  Saddle it runs under, and the Cold Hollow among the Cast Hollows. **The waters** are the Warm Runs, fished from the Beef
+  Flat, the Fleece Weirs, fished from Danac, and the Threads, fished from the Soft Rim.
+- **The Unshorn Ram has a third phase.** A floor boss has three, so between Fleeced and Shorn stands The Clip, in which the
+  lower layers come away, he runs the loft with the rest dragging, and two hill rams come in at the loading door as the
+  reinforcement. His left horn is the `horns` part of the ox body, and breaking it frees the heavy fleece; the six layers
+  are the hide (little against a stroke down the lie, much against a thrust or a blow across it) and not six parts.
+- **Old Hawk's reinforcement** is a hogget flock that runs to the crowd of the fight in Quartering.
+- **What the engine cannot say.** The Hill Ram's standing over a fallen man, the Cast Ewe being rolled and going off, the
+  Lead Wether's flock turning and wandering, and the Hill Bullock's being passed by when left a way out are in the lore
+  and the tells only as what the hill does; the fight is the moves. The Hill Hawk is on the `strays` doctrine and presses
+  only a fight with one enemy in it, so a party that meets her is waited on. The Bullock's straight rush comes when he is
+  cornered or has no mate in the fight. The Burrow Buck's thump summons a swarm, and the hind foot is the part to break.
+- **The stair's `from` is `The Ways`,** the name floor 58's book gives the vault where the Skipper's hulk lies. Floors 41
+  to 58 are not in this tree, so the checks of this lane were run with the stair held on floor 40's `Footless Hall`, and
+  the name must be checked against floor 58's boss room at the merge.
+- **Game and finds.** The Sward Hare lies on the Beef Flat and the Clover Quail in the Cast Hollows. Pipe Cress and Run
+  Crowfoot are foraged on the Beef Flat, Pipe Leek and Lawn Crocus in the Netters' Warren, Fold Mushroom, Dip Mushroom and
+  the quail egg in the Cast Hollows and the red clover head on the Soft Rim; the leek and the kale are also sown in the
+  Pipe Beds.

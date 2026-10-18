@@ -1,0 +1,95 @@
+// Imported from content cards.
+// Cleft Viper. A horned viper, thick and ash-pale, with a scale like a horn over each eye, that lies on the warm lip of the Cleft under the stage where the gas has slowed the lizards and the mice it eats. It keeps the one spot and will wait there for a month for what comes within reach.
+
+world {
+    monster "Cleft Viper" {
+        level 79
+        col-min 294500
+        col-max 299000
+        drop "Viper Horn-Scale" chance=600 quantity=1
+        drop "Viper Venom Tooth" chance=220 quantity=1
+    }
+}
+
+battle {
+    cue "cleft-viper-still-patch-in-the-shimmer"
+    cue "cleft-viper-forebody-lifting-off-the-rock"
+    cue "cleft-viper-tongue-tasting-the-haze"
+    cue "cleft-viper-neck-drawing-into-an-s"
+
+    // The forebody goes out over the lip in one long throw, the horned head at the end of it, and takes whoever has leaned out to look, to fish or to reach.
+    ability "cleft-viper-vapour-strike" tags="melee heavy pointed natural" {
+        intent "damage" "single"
+        phases startup=24 resolve=3 recovery=34
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=2700 accuracy=3 channel="pierce" {
+            on-hit {
+                effect "apply-status" "poisoned" ticks=192
+            }
+        }
+        telegraph at=0 cue="cleft-viper-still-patch-in-the-shimmer" specificity=2
+        telegraph at=13 cue="cleft-viper-forebody-lifting-off-the-rock" specificity=3
+        interrupt by="stagger"
+        cooldown 280
+    }
+
+    // A short snap from the coil on the lip at a leg within an arm's length, then the head is back in the coil before the leg has moved.
+    ability "cleft-viper-lip-snap" tags="melee skill pointed natural" {
+        intent "damage" "single"
+        phases startup=11 resolve=2 recovery=20
+        cost stamina=9
+        selector "enemy"
+        effect "damage" scale=1400 accuracy=3 channel="pierce" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=50
+            }
+        }
+        telegraph at=0 cue="cleft-viper-tongue-tasting-the-haze" specificity=1
+        telegraph at=6 cue="cleft-viper-neck-drawing-into-an-s" specificity=2
+        interrupt by="stagger"
+        cooldown 120
+    }
+
+    equipment "cleft-viper-fangs" slot="jaws" natural=#true {
+        weapon family="bite" power=6 channel="pierce" penetration=220 hands=0
+        modifier stat="accuracy" kind="flat" amount=-47
+        grants "cleft-viper-vapour-strike"
+        grants "cleft-viper-lip-snap"
+    }
+
+    equipment "cleft-viper-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 3
+            protection "pierce" 2
+            protection "blunt" 2
+        }
+    }
+
+    // The patch of the haze where the shimmer does not stir is the viper, so it can be seen before it throws. It strikes at whoever is within reach of the lip and does not go after one who has stepped back, so a pole or a bow from beyond the throw takes it without a bite. A broken head may yield a fang.
+    species "cleft-viper" body="serpent" doctrine="lurk" bulk=380 tags="serpent ambusher" mirrors-monster="Cleft Viper" {
+        attribute "might" 11
+        attribute "agility" 17
+        attribute "endurance" 12
+        attribute "perception" 17
+        attribute "experience" 20
+        attribute "will" 12
+        gauges "blood" "stamina" "shock" "poise"
+        natural "cleft-viper-fangs"
+        natural "cleft-viper-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "cleft-viper-still-patch-in-the-shimmer" "a patch in the shimmer over the lip that does not move"
+    term "cue" "cleft-viper-forebody-lifting-off-the-rock" "the forebody lifting off the rock in a long loop"
+    term "cue" "cleft-viper-tongue-tasting-the-haze" "the tongue flickering in the haze"
+    term "cue" "cleft-viper-neck-drawing-into-an-s" "the neck drawn back into an S"
+    term "ability" "cleft-viper-vapour-strike" "vapour strike"
+    term "ability" "cleft-viper-lip-snap" "lip snap"
+    term "equipment" "cleft-viper-fangs" "fangs"
+    term "species" "cleft-viper" "cleft viper" plural="cleft vipers"
+}

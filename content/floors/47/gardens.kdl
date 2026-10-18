@@ -1,0 +1,55 @@
+pack "world"
+
+plot "The Stillmaster's House" {
+    dwelling "The Stillmaster's House"
+    area 3
+    soil "sand"
+}
+
+plot "The First House" {
+    dwelling "The First House"
+    area 4
+    soil "sand"
+}
+
+plot "Floria allotment 1" {
+    location "Floria"
+    rent 6
+    area 2
+    soil "sand"
+}
+
+plot "Floria allotment 2" {
+    location "Floria"
+    rent 9
+    area 2
+    soil "sand"
+}
+
+plot "Floria allotment 3" {
+    location "Floria"
+    rent 9
+    area 3
+    soil "stony"
+}
+
+plot "Copperbed allotment 1" {
+    location "Copperbed"
+    rent 6
+    area 2
+    soil "stony"
+}
+
+plot "Copperbed allotment 2" {
+    location "Copperbed"
+    rent 9
+    area 2
+    soil "sand"
+}
+
+plot "Copperbed allotment 3" {
+    location "Copperbed"
+    rent 9
+    area 3
+    soil "stony"
+}

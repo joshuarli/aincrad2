@@ -1,0 +1,84 @@
+// Imported from content cards.
+// Chorus Frog. A whole pond of small green frogs singing in rounds from dusk, pond by pond. The town does not break their rhythm with a louder noise, because noise carries to the trays.
+
+world {
+    monster "Chorus Frog" {
+        level 52
+        col-min 95800
+        col-max 98400
+        drop "Chorus Frog Skin" chance=600 quantity=1
+    }
+}
+
+battle {
+    cue "chorus-frog-throats-filling-all-round"
+    cue "chorus-frog-one-long-note-held"
+
+    // Each round of the song ends in one long croak from the whole pond, and the noise of it lands on the fighters at the water's edge.
+    ability "chorus-frog-round-end-croak" tags="melee heavy blunt natural" {
+        intent "damage" "single"
+        phases startup=24 resolve=3 recovery=38
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=2400 channel="blunt" {
+            on-hit {
+                effect "apply-status" "dazed" ticks=126
+            }
+        }
+        telegraph at=0 cue="chorus-frog-throats-filling-all-round" specificity=1
+        telegraph at=12 cue="chorus-frog-one-long-note-held" specificity=3
+        interrupt by="stagger"
+        cooldown 320
+    }
+
+    // A frog nearest the edge leaps in the gap between two rounds, a small hard knock and no more.
+    ability "chorus-frog-answering-round" tags="melee skill blunt natural" {
+        intent "damage" "single"
+        phases startup=10 resolve=1 recovery=22
+        cost stamina=8
+        selector "enemy"
+        effect "damage" scale=1300 channel="blunt"
+        telegraph at=0 cue="chorus-frog-throats-filling-all-round" specificity=1
+        interrupt by="stagger"
+    }
+
+    equipment "chorus-frog-leap" slot="jaws" natural=#true {
+        weapon family="peeper-body" power=2 channel="blunt" penetration=20 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "chorus-frog-round-end-croak"
+        grants "chorus-frog-answering-round"
+    }
+
+    equipment "chorus-frog-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 1
+            protection "pierce" 1
+            protection "blunt" 3
+        }
+    }
+
+    // Throats fill all round the pond before the croak that ends a round, and the croak dazes everyone near the water. It is slow to come and heavy when it does, so a party spread along the dyke takes it a fighter at a time. Between rounds the nearest frogs only knock at the shins.
+    species "chorus-frog" body="amphibian" doctrine="thrower" bulk=300 tags="swarm amphibian swarm" mirrors-monster="Chorus Frog" {
+        attribute "might" 7
+        attribute "agility" 13
+        attribute "endurance" 9
+        attribute "perception" 12
+        attribute "experience" 20
+        attribute "will" 10
+        gauges "blood" "stamina" "shock" "poise"
+        natural "chorus-frog-leap"
+        natural "chorus-frog-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "chorus-frog-throats-filling-all-round" "throats filling all round the pond"
+    term "cue" "chorus-frog-one-long-note-held" "one long note held by every throat at once"
+    term "ability" "chorus-frog-round-end-croak" "croak at the round's end"
+    term "ability" "chorus-frog-answering-round" "answering round"
+    term "equipment" "chorus-frog-leap" "leap"
+    term "species" "chorus-frog" "chorus frog" plural="chorus frogs"
+}

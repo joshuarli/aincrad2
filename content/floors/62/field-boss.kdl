@@ -1,0 +1,209 @@
+// Imported from content cards.
+// Keystone Roller, the field boss of floor 62, whose fall opens the way into its labyrinth. A scarab as big as an ox, working a fallen keystone the size of a hay-cart across the road at the foot of the Approach. It rolls as its kind does, with its hind legs and its back to the way it is going, so the stone is behind it; it began on a ball of the bats' dung from the arch above and went on adding silt and sinter until the ball closed round the keystone.
+
+world {
+    pattern "The Stone Run" {
+    }
+
+    pattern "The Swing" {
+    }
+
+    pattern "The Ball in Front" {
+    }
+
+    boss "Keystone Roller" {
+        location "The Approach"
+        sentinel "Pier Beetle"
+        reward "Roller Wing-Case Plate"
+        recommended-power 11680
+        xp 6782700
+        col 582570
+        raid-min-level 72
+        raid-min-size 1
+        phase 1 below-hp=1000 pattern="The Stone Run" hp=2079
+        phase 2 below-hp=450 pattern="The Swing" hp=1701
+    }
+}
+
+battle {
+    cue "keystone-roller-hind-legs-digging-in"
+    cue "keystone-roller-stone-starting-down-the-arch"
+    cue "keystone-roller-stone-turning-at-the-far-end"
+    cue "keystone-roller-forelegs-planted-for-the-pivot"
+    cue "keystone-roller-stone-lifting-on-the-hind-legs"
+    cue "keystone-roller-stone-trailing-low-round-the-body"
+
+    // The beetle drives the keystone down the length of the Gate Arch over the front rank in one long run.
+    ability "keystone-roller-arch-run" tags="melee heavy blunt natural the-stone-run" {
+        intent "damage" "single"
+        phases startup=34 resolve=3 recovery=44
+        cost stamina=18
+        selector "enemy"
+        effect "damage" scale=3400 channel="blunt" {
+            on-hit {
+                effect "push" bands=1
+                effect "apply-status" "downed" ticks=60
+            }
+        }
+        telegraph at=0 cue="keystone-roller-hind-legs-digging-in" specificity=2
+        telegraph at=17 cue="keystone-roller-stone-starting-down-the-arch" specificity=3
+        interrupt by="stagger"
+        cooldown 340
+    }
+
+    // At the far end of the run the stone is turned in a wide slow arc, and the edge of it takes anything that has followed.
+    ability "keystone-roller-slow-turn" tags="melee skill blunt natural the-stone-run" {
+        intent "damage" "single"
+        phases startup=16 resolve=2 recovery=30
+        cost stamina=12
+        selector "enemy"
+        effect "damage" scale=1500 channel="blunt"
+        telegraph at=0 cue="keystone-roller-stone-turning-at-the-far-end" specificity=2
+        interrupt by="stagger"
+        cooldown 100
+    }
+
+    // The beetle pivots on its forelegs and swings the stone round on its hind legs in an arc that takes the flank of the line.
+    ability "keystone-roller-flank-swing" tags="melee heavy blunt natural the-swing" {
+        intent "damage" "control" "single"
+        phases startup=30 resolve=3 recovery=44
+        cost stamina=18
+        selector "enemy"
+        effect "damage" scale=3300 channel="blunt" {
+            on-hit {
+                effect "push" bands=1
+                effect "apply-status" "stunned" ticks=50
+            }
+        }
+        telegraph at=0 cue="keystone-roller-forelegs-planted-for-the-pivot" specificity=2
+        telegraph at=15 cue="keystone-roller-stone-lifting-on-the-hind-legs" specificity=3
+        interrupt by="stagger"
+        cooldown 320
+    }
+
+    // A second, lower turn of the stone, dragged round the body at the height of a shin.
+    ability "keystone-roller-arc-sweep" tags="melee area blunt natural the-swing" {
+        intent "damage" "single"
+        phases startup=22 resolve=3 recovery=36
+        cost stamina=12
+        selector "enemy"
+        effect "damage" scale=1400 channel="blunt" {
+            on-hit {
+                effect "apply-status" "off-balance" ticks=40
+            }
+        }
+        telegraph at=0 cue="keystone-roller-forelegs-planted-for-the-pivot" specificity=2
+        telegraph at=11 cue="keystone-roller-stone-trailing-low-round-the-body" specificity=3
+        interrupt by="stagger"
+        cooldown 280
+    }
+
+    // The swing as the raid that goes round behind the beetle believes it to be, a pivot that leaves the stone's own place empty.
+    ability "keystone-roller-behind-swing" tags="melee heavy blunt natural the-ball-in-front" {
+        intent "damage" "control" "single"
+        phases startup=30 resolve=3 recovery=44
+        cost stamina=18
+        selector "enemy"
+        effect "damage" scale=3300 channel="blunt" {
+            on-hit {
+                effect "push" bands=1
+                effect "apply-status" "stunned" ticks=50
+            }
+        }
+        telegraph at=0 cue="keystone-roller-forelegs-planted-for-the-pivot" specificity=2
+        telegraph at=15 cue="keystone-roller-stone-lifting-on-the-hind-legs" specificity=3
+        interrupt by="stagger"
+        cooldown 320
+    }
+
+    equipment "keystone-roller-stone" slot="natural" natural=#true {
+        weapon family="slam" power=6 channel="blunt" penetration=180 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "keystone-roller-arch-run"
+        grants "keystone-roller-slow-turn"
+        grants "keystone-roller-flank-swing"
+        grants "keystone-roller-arc-sweep"
+        grants "keystone-roller-behind-swing"
+    }
+
+    equipment "keystone-roller-mandibles" slot="jaws" natural=#true {
+        weapon family="mandible" power=5 channel="pierce" penetration=150 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+    }
+
+    equipment "keystone-roller-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 7
+            protection "pierce" 7
+            protection "blunt" 6
+            protection "fire" 1
+        }
+    }
+
+    // The stone is at its tail and its hind legs are on it, so a party that goes round behind the beetle goes to where it swings. In the first phase it drives the stone down the arch in a long run and turns it slowly at the far end, and in the second it pivots on its forelegs and swings the stone through the flank. Strike the hind legs and the claw comes away whole.
+    species "keystone-roller" body="crawler" doctrine="warden" bulk=3600 tags="insect crawler boss fieldboss" {
+        attribute "might" 18
+        attribute "agility" 8
+        attribute "endurance" 19
+        attribute "perception" 10
+        attribute "experience" 20
+        attribute "will" 12
+        gauges "blood" "stamina" "shock" "poise"
+        scale "vitality" 1093
+        scale "blood" 819
+        scale "shock" 546
+        scale "poise" 546
+        natural "keystone-roller-stone"
+        natural "keystone-roller-mandibles"
+        natural "keystone-roller-hide"
+        ability "advance"
+    }
+
+    // Drives the keystone down the length of the Gate Arch over the front rank in a long run and turns it slowly at the far end, while two pier beetles that follow it through the dung work at the party's ankles.
+    doctrine "keystone-roller-phase-1" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="keystone-roller-arch-run" target="highest(threat)"
+        rule do="keystone-roller-slow-turn" target="highest(threat)"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=400 mobility=300 idle=10
+        boldness 1000
+    }
+
+    // Stands its ground with the forelegs planted and swings the stone round on its hind legs in an arc that takes the flank, trailing it low round its body for a second turn.
+    doctrine "keystone-roller-phase-2" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="keystone-roller-flank-swing" target="highest(threat)"
+        rule do="keystone-roller-arc-sweep" target="highest(threat)"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=200 mobility=300 idle=10
+        boldness 1000
+    }
+
+    boss mirrors-boss="Keystone Roller" species="keystone-roller" sentinel="pier-beetle" {
+        phase below=1000 doctrine="keystone-roller-phase-1" adds=2
+        phase below=450 doctrine="keystone-roller-phase-2"
+        pattern "The Stone Run" tag="the-stone-run"
+        pattern "The Swing" tag="the-swing"
+        pattern "The Ball in Front" tag="the-ball-in-front"
+        drop part="left-legs" item="Keystone Roller's Hind-Leg Claw"
+    }
+}
+
+text {
+    term "cue" "keystone-roller-hind-legs-digging-in" "the hind legs digging into the road behind the stone"
+    term "cue" "keystone-roller-stone-starting-down-the-arch" "the stone beginning to move down the length of the arch"
+    term "cue" "keystone-roller-stone-turning-at-the-far-end" "the stone grinding round at the far end of the arch"
+    term "cue" "keystone-roller-forelegs-planted-for-the-pivot" "the forelegs planted and the body pivoting on them"
+    term "cue" "keystone-roller-stone-lifting-on-the-hind-legs" "the stone lifting off the ground on the hind legs"
+    term "cue" "keystone-roller-stone-trailing-low-round-the-body" "the stone trailing low round the body"
+    term "ability" "keystone-roller-arch-run" "arch run"
+    term "ability" "keystone-roller-slow-turn" "slow turn"
+    term "ability" "keystone-roller-flank-swing" "flank swing"
+    term "ability" "keystone-roller-arc-sweep" "arc sweep"
+    term "ability" "keystone-roller-behind-swing" "behind swing"
+    term "equipment" "keystone-roller-stone" "stone"
+    term "equipment" "keystone-roller-mandibles" "mandibles"
+    term "species" "keystone-roller" "keystone roller" plural="keystone rollers"
+}

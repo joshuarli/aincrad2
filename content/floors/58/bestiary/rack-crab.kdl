@@ -1,0 +1,92 @@
+// Imported from content cards.
+// Rack Crab. A crab the size of a hand that rattles in the posts and beams of the racks and in the salting vats of the Salt Stair, biting at cod and at the fingers of the careless. A crowd of them comes whenever anyone stands under a rack.
+
+world {
+    monster "Rack Crab" {
+        level 67
+        col-min 181000
+        col-max 183600
+        drop "Rack Crab Leg-Shell" chance=600 quantity=1
+        drop "Rack Crab Pincer" chance=230 quantity=1
+    }
+}
+
+battle {
+    cue "rack-crab-rattle-in-the-post"
+    cue "rack-crab-claws-spread-over-the-hand"
+    cue "rack-crab-shells-heaped-above"
+
+    // The crabs of the post go for the hand held up to the cod, a bite at the fingers that keeps bleeding.
+    ability "rack-crab-finger-bite" tags="melee heavy pointed natural" {
+        intent "damage" "single"
+        phases startup=20 resolve=2 recovery=34
+        cost stamina=12
+        selector "enemy"
+        effect "damage" scale=2400 channel="pierce" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=80
+            }
+        }
+        telegraph at=0 cue="rack-crab-rattle-in-the-post" specificity=1
+        telegraph at=10 cue="rack-crab-claws-spread-over-the-hand" specificity=2
+        interrupt by="stagger"
+        cooldown 260
+    }
+
+    // A heap of small shells let fall from the beam or the vat rim onto whoever stands below, each crab nipping at the straps as it lands.
+    ability "rack-crab-pile-on" tags="melee heavy blunt natural" {
+        intent "damage" "single"
+        phases startup=24 resolve=3 recovery=38
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=2500 channel="blunt" {
+            on-hit {
+                effect "apply-status" "armor-cracked" ticks=70
+            }
+        }
+        telegraph at=0 cue="rack-crab-rattle-in-the-post" specificity=1
+        telegraph at=12 cue="rack-crab-shells-heaped-above" specificity=3
+        interrupt by="stagger"
+        cooldown 300
+    }
+
+    equipment "rack-crab-claws" slot="natural" natural=#true {
+        weapon family="crayfish-claws" power=3 channel="pierce" penetration=60 hands=0
+        modifier stat="accuracy" kind="flat" amount=-49
+        grants "rack-crab-finger-bite"
+        grants "rack-crab-pile-on"
+    }
+
+    equipment "rack-crab-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 1
+            protection "pierce" 1
+        }
+    }
+
+    // They come three or four at a time and there is nothing in a thin shell to turn a blow, so a sweep that catches the crowd pays, and a single blow does not. The bite at the fingers bleeds, and the heap that falls from above cracks armour: stand clear of the beam.
+    species "rack-crab" body="swarm" doctrine="mob" bulk=600 tags="turtle swarm swarm" mirrors-monster="Rack Crab" {
+        attribute "might" 11
+        attribute "agility" 12
+        attribute "endurance" 9
+        attribute "perception" 12
+        attribute "experience" 20
+        attribute "will" 7
+        gauges "blood" "stamina" "shock" "poise"
+        natural "rack-crab-claws"
+        natural "rack-crab-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "rack-crab-rattle-in-the-post" "a rattle in the post of the rack"
+    term "cue" "rack-crab-claws-spread-over-the-hand" "the small claws spread over the hand"
+    term "cue" "rack-crab-shells-heaped-above" "the shells heaped on the beam above"
+    term "ability" "rack-crab-finger-bite" "finger bite"
+    term "ability" "rack-crab-pile-on" "pile on"
+    term "equipment" "rack-crab-claws" "claws"
+    term "species" "rack-crab" "rack crab" plural="rack crabs"
+}

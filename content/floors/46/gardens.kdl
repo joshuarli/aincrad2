@@ -1,0 +1,55 @@
+pack "world"
+
+plot "The Clerk's House" {
+    dwelling "The Clerk's House"
+    area 3
+    soil "loam"
+}
+
+plot "The Peg Stone Hall" {
+    dwelling "The Peg Stone Hall"
+    area 3
+    soil "loam"
+}
+
+plot "Redwalk allotment 1" {
+    location "Redwalk"
+    rent 6
+    area 2
+    soil "stony"
+}
+
+plot "Redwalk allotment 2" {
+    location "Redwalk"
+    rent 9
+    area 2
+    soil "stony"
+}
+
+plot "Redwalk allotment 3" {
+    location "Redwalk"
+    rent 9
+    area 3
+    soil "stony"
+}
+
+plot "Sourpost allotment 1" {
+    location "Sourpost"
+    rent 6
+    area 2
+    soil "stony"
+}
+
+plot "Sourpost allotment 2" {
+    location "Sourpost"
+    rent 9
+    area 2
+    soil "stony"
+}
+
+plot "Sourpost allotment 3" {
+    location "Sourpost"
+    rent 9
+    area 3
+    soil "stony"
+}

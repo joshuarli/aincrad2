@@ -1,0 +1,180 @@
+pack "world"
+
+item "Alder by Stint" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 52560
+    sell-price 13140
+}
+book "Alder by Stint" {
+    craft "carpentry"
+    teaches "shape-run-alder-haft"
+    teaches "make-alder-crook-staff"
+    teaches "make-alder-pole-table"
+    teaches "make-weirs-reed-rod"
+    min-proficiency 0
+    from how="shop" id="danac-general"
+    price 52560
+}
+
+item "Pipe and Hoop" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 75050
+    sell-price 18762
+}
+book "Pipe and Hoop" {
+    craft "smithing"
+    teaches "fit-pipe-fittings"
+    teaches "make-clip-shears"
+    teaches "make-pipe-tap-hammer"
+    teaches "make-hedging-billhook"
+    teaches "make-mutton-fat-lamp"
+    min-proficiency 0
+    from how="shop" id="danac-general"
+    price 75050
+}
+
+item "Tawed and Felted" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 52560
+    sell-price 13140
+}
+book "Tawed and Felted" {
+    craft "tailoring"
+    teaches "make-shearling-coat"
+    teaches "make-lamb-felt-cap"
+    teaches "make-tawed-lamb-mitts"
+    teaches "make-quilted-felt-hood"
+    teaches "make-lambskin-hill-sling"
+    min-proficiency 0
+    from how="shop" id="danac-general"
+    price 52560
+}
+
+item "The Cook-Well Hours" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 44980
+    sell-price 11245
+}
+book "The Cook-Well Hours" {
+    craft "cooking"
+    teaches "well-broth"
+    teaches "mutton-and-kale"
+    teaches "lamb-in-the-sealed-pot"
+    teaches "hare-in-a-pot"
+    teaches "eel-in-its-own-fat"
+    teaches "carp-and-tench-stew"
+    teaches "quail-eggs-in-the-run"
+    teaches "minnows-pressed-in-cress"
+    teaches "run-bullhead-pot"
+    teaches "trout-and-chub-in-the-wells"
+    teaches "leek-and-kale-soup"
+    teaches "cheese-on-a-hot-stone"
+    teaches "steamed-loaf"
+    teaches "clover-head-syrup"
+    teaches "the-two-waters-pot"
+    min-proficiency 0
+    from how="shop" id="danac-general"
+    price 44980
+}
+
+item "Clover and Cellar" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 52560
+    sell-price 13140
+}
+book "Clover and Cellar" {
+    craft "mixing"
+    teaches "clover-wine"
+    teaches "clover-tea"
+    teaches "make-grease-salve"
+    min-proficiency 0
+    from how="shop" id="danac-general"
+    price 52560
+}
+
+item "Weir, Run and Thread" {
+    rarity "common"
+    kind "book"
+    buy-price 30070
+    sell-price 7517
+}
+book "Weir, Run and Thread" {
+    fact "The Warm Runs are in The Beef Flat and begin a fresh day with one hundred and ten catches."
+    fact "Glass minnow shoals in the spring-heads, and warm bullhead is taken only by an angler who knows the water."
+    fact "The Fleece Weirs are in Danac and begin a fresh day with ninety catches."
+    fact "Weir carp take any bait below the weirs, weir tench lie deeper, and weir eel takes the bait of a patient hand."
+    fact "Old Grease takes skimmings bait under an overcast sky between hours 18 and 23."
+    fact "The Threads are in The Soft Rim and begin a fresh day with seventy catches."
+    fact "Rim trout hold in the tails of the runs, and lip chub is taken only by an angler who knows the water."
+    fact "Lipholder takes run shrimp bait in a clear sky between hours 5 and 10."
+    fact "Neither Old Grease nor Lipholder can be held on any rod but the Slack-Line Rod."
+    fact "Sward hare lies out on The Beef Flat all year, and clover quail keeps to the clover of The Cast Hollows from spring to autumn."
+    fact "Clover quail is taken only between hours 5 and 10."
+    min-proficiency 0
+    from how="shop" id="danac-general"
+    price 30070
+}
+
+item "Mallet and Hoop" {
+    rarity "rare"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+book "Mallet and Hoop" {
+    craft "smithing"
+    teaches "make-thump-foot-mallet"
+    min-proficiency 760
+    from how="chest" id="the-soft-rim-yellow-sack-cache"
+    copies 2
+}
+
+item "Wool Turned In" {
+    rarity "rare"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+book "Wool Turned In" {
+    craft "tailoring"
+    teaches "make-hock-hide-gaiters"
+    teaches "make-pinion-lined-shearling"
+    min-proficiency 760
+    from how="chest" id="the-cast-hollows-cast-ewe-bundle"
+    copies 1
+}
+
+item "The Slack Rod" {
+    rarity "rare"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+book "The Slack Rod" {
+    craft "carpentry"
+    teaches "make-slack-line-rod"
+    teaches "make-tally-rail"
+    teaches "make-stint-frame"
+    teaches "make-horn-tipped-crook"
+    min-proficiency 760
+    from how="quest" id="feathers-for-the-fletching"
+}
+
+item "The Heavy Fleece" {
+    rarity "epic"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+book "The Heavy Fleece" {
+    craft "smithing"
+    teaches "make-heavy-fleece-maul"
+    min-proficiency 890
+    from how="find" id="The Top Loft"
+    copies 1
+}

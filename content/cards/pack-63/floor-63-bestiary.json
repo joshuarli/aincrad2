@@ -1,0 +1,2847 @@
+{
+  "part": "floor-63-bestiary",
+  "cards": [
+    {
+      "card": "monster",
+      "id": "glass-gaffer",
+      "name": "Glass Gaffer",
+      "plural": "Glass Gaffers",
+      "floor": 63,
+      "zones": [
+        "examiner-s-row"
+      ],
+      "level": 74,
+      "role": "guardian",
+      "body": "statue",
+      "bulk": 1100,
+      "attributes": {
+        "might": 15,
+        "agility": 8,
+        "endurance": 14,
+        "perception": 12,
+        "will": 13,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "glass-gaffer-blowpipe",
+          "name": "blowpipe",
+          "type": "bone-spear",
+          "power": 6,
+          "channel": "pierce",
+          "accuracy": 0,
+          "penetration": 120
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 3,
+        "pierce": 2,
+        "blunt": 1,
+        "fire": 6
+      },
+      "moves": [
+        "glass-gaffer-bubble-burst",
+        "glass-gaffer-pipe-twirl"
+      ],
+      "behavior": {
+        "doctrine": "warden",
+        "boldness": 500,
+        "retreat_below": 0,
+        "focus": "threat",
+        "notes": "Holds the far yard of the Row with his back to a cold furnace mouth and blows at whatever comes within the length of his pipe; he does not leave the yard and nothing draws him out of it."
+      },
+      "group_min": 1,
+      "group_max": 1,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "right-arm",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "gaffer-cullet",
+          "chance": 600,
+          "quantity": 1
+        },
+        {
+          "item": "gaffer-red-core",
+          "chance": 220,
+          "quantity": 1
+        }
+      ],
+      "col_min": 241900,
+      "col_max": 243800,
+      "world": {
+        "hp": 3552,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A glass master standing in the far yard of Examiner's Row, clear all through but for a core of red glass low in the body that shows through him like a banked fire. He has never been seen to turn from the dead furnace behind him, and what he blows on his pipe is meant for the front rank.",
+      "tell": "The wall of the bubble on his pipe keeps the count: clear at the start, a faint bloom the width of a thumbnail as it thins, and when the sky shows through it as a bruise it has a breath left. A blow that staggers him while it swells stops the burst, and the arm that holds the pipe is the part.",
+      "verbs": [
+        "burst a bubble over",
+        "showered shards on",
+        "swung the pipe at"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "harbour-lantern",
+      "name": "Harbour Lantern",
+      "plural": "Harbour Lanterns",
+      "floor": 63,
+      "zones": [
+        "the-drowned-streets",
+        "examiner-s-row",
+        "the-ropewalk",
+        "tidewaiters-gallery"
+      ],
+      "level": 74,
+      "role": "guardian",
+      "body": "statue",
+      "bulk": 900,
+      "attributes": {
+        "might": 13,
+        "agility": 9,
+        "endurance": 13,
+        "perception": 14,
+        "will": 12,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "harbour-lantern-pole",
+          "name": "pole",
+          "type": "elder-staff",
+          "power": 6,
+          "channel": "blunt",
+          "accuracy": 1,
+          "penetration": 100
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 3,
+        "pierce": 2,
+        "blunt": 1,
+        "fire": 6
+      },
+      "moves": [
+        "harbour-lantern-coat-flare",
+        "harbour-lantern-pole-strike"
+      ],
+      "behavior": {
+        "doctrine": "warden",
+        "boldness": 600,
+        "retreat_below": 0,
+        "focus": "threat",
+        "notes": "Keeps its water-stair and nothing past it; it opens its coat on whoever stands in reach and strikes with the pole while the light is still in their eyes."
+      },
+      "group_min": 1,
+      "group_max": 2,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "torso",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "lantern-glass-chip",
+          "chance": 580,
+          "quantity": 1
+        },
+        {
+          "item": "lantern-frame-ring",
+          "chance": 210,
+          "quantity": 1
+        }
+      ],
+      "col_min": 233100,
+      "col_max": 234800,
+      "world": {
+        "hp": 3552,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A glass figure at a water-stair with the harbour light in its chest, a flame of old oil that has never gone out. A lit lantern on a post beside a dark one is the sign that one stands there.",
+      "tell": "The flame is the tell: it stands straight up as a candle does in still air, and before the coat swings open it leans toward the nearest face. The flare is thrown across everyone within reach and the pole follows it, and the pane of the chest is the part.",
+      "verbs": [
+        "flared at",
+        "struck with the pole",
+        "dazzled"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "chainhand",
+      "name": "Chainhand",
+      "plural": "Chainhands",
+      "floor": 63,
+      "zones": [
+        "the-drowned-streets",
+        "the-long-bridge",
+        "the-reed-flats",
+        "tidewaiters-gallery"
+      ],
+      "level": 73,
+      "role": "guardian",
+      "body": "humanoid",
+      "bulk": 900,
+      "attributes": {
+        "might": 16,
+        "agility": 9,
+        "endurance": 15,
+        "perception": 11,
+        "will": 12,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "chainhand-chain",
+          "name": "chain",
+          "type": "keeper-chain",
+          "power": 6,
+          "channel": "blunt",
+          "accuracy": 0,
+          "penetration": 120
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 4,
+        "pierce": 3,
+        "blunt": 3,
+        "fire": 1
+      },
+      "moves": [
+        "chainhand-loop-and-haul",
+        "chainhand-post-lean"
+      ],
+      "behavior": {
+        "doctrine": "warden",
+        "boldness": 550,
+        "retreat_below": 0,
+        "focus": "threat",
+        "notes": "Stands on his mooring post with one foot on the cap and throws the chain's loop at whoever is in reach of it; he never steps down from the post to follow a fighter."
+      },
+      "group_min": 1,
+      "group_max": 2,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "right-arm",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "chainhand-leather-strip",
+          "chance": 560,
+          "quantity": 1
+        },
+        {
+          "item": "chainhand-chain-link",
+          "chance": 230,
+          "quantity": 1
+        }
+      ],
+      "col_min": 237500,
+      "col_max": 239400,
+      "world": {
+        "hp": 3504,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A pale fish-man of the harbour chain gang, in greased leather, with a length of the chain over his shoulder and one foot always on the cap of a mooring post. He is slow out of the water and has never needed to be quick.",
+      "tell": "The free foot is the tell: it lifts off the cap a breath before the throw. The loop reaches the width of a bridge from his post and holds whoever it closes on under for a time; a stagger on him in the windup stops the throw, and the arm the chain rides on is the part.",
+      "verbs": [
+        "hauled under",
+        "threw the loop at",
+        "leaned on the chain against"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "bead-diver",
+      "name": "Bead Diver",
+      "plural": "Bead Divers",
+      "floor": 63,
+      "zones": [
+        "the-long-bridge",
+        "the-reed-flats"
+      ],
+      "level": 73,
+      "role": "skirmisher",
+      "body": "humanoid",
+      "bulk": 750,
+      "attributes": {
+        "might": 12,
+        "agility": 16,
+        "endurance": 11,
+        "perception": 14,
+        "will": 12,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "bead-diver-stones",
+          "name": "handful of beads",
+          "type": "yearling-stones",
+          "power": 5,
+          "channel": "blunt",
+          "accuracy": 2,
+          "penetration": 60
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 2,
+        "pierce": 3,
+        "blunt": 2,
+        "fire": 0
+      },
+      "moves": [
+        "bead-diver-bead-handful",
+        "bead-diver-second-handful"
+      ],
+      "behavior": {
+        "doctrine": "thrower",
+        "boldness": 450,
+        "retreat_below": 250,
+        "focus": "threat",
+        "notes": "Stands in the water at the foot of a bridge and throws handfuls of beads across the planking from there; it does not come up onto the bridge except to finish a fighter already hurt."
+      },
+      "group_min": 1,
+      "group_max": 2,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "left-arm",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "bead-diver-net-cord",
+          "chance": 600,
+          "quantity": 1
+        },
+        {
+          "item": "bead-diver-seed-beads",
+          "chance": 240,
+          "quantity": 1
+        }
+      ],
+      "col_min": 245200,
+      "col_max": 247100,
+      "world": {
+        "hp": 3504,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A fish-man with a net bag of blue and white glass beads from the drowned cellars, the Reach's coin, who works from the water at the foot of a bridge. He is pale, wet to the hair and unhurried.",
+      "tell": "He dips his hand in the bag and closes it on a handful before every throw, and the throw goes wide across the planking so that the beads roll under the feet of whoever stands on it. The bag hangs on the left arm, and the arm is the part.",
+      "verbs": [
+        "scattered beads at",
+        "flung a handful over",
+        "threw seed beads under"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "wrack-crab",
+      "name": "Wrack Crab",
+      "plural": "Wrack Crabs",
+      "floor": 63,
+      "zones": [
+        "the-drowned-streets",
+        "examiner-s-row",
+        "the-ropewalk"
+      ],
+      "level": 73,
+      "role": "ambusher",
+      "body": "turtle",
+      "bulk": 1300,
+      "attributes": {
+        "might": 13,
+        "agility": 8,
+        "endurance": 15,
+        "perception": 13,
+        "will": 11,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "wrack-crab-claws",
+          "name": "claws",
+          "type": "crab-pincer",
+          "power": 6,
+          "channel": "blunt",
+          "accuracy": 0,
+          "penetration": 140
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 5,
+        "pierce": 5,
+        "blunt": 3,
+        "fire": 2
+      },
+      "moves": [
+        "wrack-crab-splinter-spray",
+        "wrack-crab-boot-pinch"
+      ],
+      "behavior": {
+        "doctrine": "lurk",
+        "boldness": 500,
+        "retreat_below": 0,
+        "focus": "nearest",
+        "notes": "Lies where it is dressed in a dark wet heap and does not move; whatever comes within reach of its legs is sprayed with splinters and then pinched by the boot."
+      },
+      "group_min": 1,
+      "group_max": 1,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "shell",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "wrack-crab-dried-wrack",
+          "chance": 570,
+          "quantity": 1
+        },
+        {
+          "item": "wrack-crab-claw",
+          "chance": 230,
+          "quantity": 1
+        }
+      ],
+      "col_min": 235300,
+      "col_max": 237200,
+      "world": {
+        "hp": 3504,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A spider crab the size of a wash-tub, dressed in wrack, rope-ends and glass splinters set in its shell, so that on a roof it passes for a heap of rubbish. The Stair knows which roofs have one and walks round.",
+      "tell": "Dried wrack on a dry roof is only rubbish, and a heap that is dark and wet is a crab. It does not leave its place, and what comes in reach of it gets the splinters across everyone near and a pincer on the boot; the shell is where the splinters are set, and it is the part.",
+      "verbs": [
+        "sprayed splinters over",
+        "pinched the boot of",
+        "cut with shards"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "bridge-turtle",
+      "name": "Bridge Turtle",
+      "plural": "Bridge Turtles",
+      "floor": 63,
+      "zones": [
+        "the-long-bridge",
+        "the-reed-flats"
+      ],
+      "level": 74,
+      "role": "ambusher",
+      "body": "turtle",
+      "bulk": 3600,
+      "attributes": {
+        "might": 17,
+        "agility": 7,
+        "endurance": 18,
+        "perception": 13,
+        "will": 12,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "bridge-turtle-beak",
+          "name": "beak",
+          "type": "turtle-neck",
+          "power": 6,
+          "channel": "blunt",
+          "accuracy": 0,
+          "penetration": 150
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 7,
+        "pierce": 7,
+        "blunt": 5,
+        "fire": 2
+      },
+      "moves": [
+        "bridge-turtle-span-tip",
+        "bridge-turtle-next-span-rise"
+      ],
+      "behavior": {
+        "doctrine": "lurk",
+        "boldness": 450,
+        "retreat_below": 0,
+        "focus": "nearest",
+        "notes": "Lies in the brine channel under a plank bridge and comes up beneath the span when a fighter is on it; it does not leave the water and does not reach a roof or a quay."
+      },
+      "group_min": 1,
+      "group_max": 1,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "shell",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "bridge-turtle-hide",
+          "chance": 540,
+          "quantity": 1
+        },
+        {
+          "item": "bridge-turtle-scute-plate",
+          "chance": 200,
+          "quantity": 1
+        }
+      ],
+      "col_min": 249100,
+      "col_max": 251000,
+      "world": {
+        "hp": 3552,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A sea turtle of the brine channels under the plank bridges, with a back as wide as a door. It lies under the middle of a span, and the plank bridges of the Reach are laid across its water.",
+      "tell": "The gulp of the water under a span stops for a breath when a turtle is beneath it, and then the planks lift in the middle. Everyone on the span goes into the lane, and it dives and rises under the next; the scutes of the shell are the part.",
+      "verbs": [
+        "tipped the span under",
+        "heaved up under",
+        "threw into the lane"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "ropewalk-rat",
+      "name": "Ropewalk Rat",
+      "plural": "Ropewalk Rats",
+      "floor": 63,
+      "zones": [
+        "the-long-bridge",
+        "the-ropewalk",
+        "tidewaiters-gallery"
+      ],
+      "level": 73,
+      "role": "swarm",
+      "body": "swarm",
+      "bulk": 400,
+      "attributes": {
+        "might": 9,
+        "agility": 15,
+        "endurance": 10,
+        "perception": 12,
+        "will": 8,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "ropewalk-rat-teeth",
+          "name": "teeth",
+          "type": "chisel-teeth",
+          "power": 5,
+          "channel": "pierce",
+          "accuracy": 0,
+          "penetration": 60
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 1,
+        "pierce": 1,
+        "blunt": 0,
+        "fire": 0
+      },
+      "moves": [
+        "ropewalk-rat-foot-to-knee-climb",
+        "ropewalk-rat-belt-weight"
+      ],
+      "behavior": {
+        "doctrine": "mob",
+        "boldness": 800,
+        "retreat_below": 0,
+        "focus": "threat",
+        "notes": "Comes on along the planks and climbs whoever is nearest, foot to knee to belt, and keeps coming until it is dead."
+      },
+      "group_min": 3,
+      "group_max": 4,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "front",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "ropewalk-rat-pelt",
+          "chance": 560,
+          "quantity": 1
+        }
+      ],
+      "col_min": 230900,
+      "col_max": 232700,
+      "world": {
+        "hp": 3504,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "One of the swarm of the long rope-shed, which has always stripped rope and now strips what it finds. By day it keeps to the roof and the dry rooms of the shed, and at dusk it comes down the bridges to the Stair.",
+      "tell": "Hemp dust stands over the planks as a low fog and a hiss like fire in reed comes before the swarm. The climb is the attack: every rat on a fighter is a weight, and the weight winds him and pins him where he stands.",
+      "verbs": [
+        "climbed",
+        "swarmed over",
+        "stripped"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "doorway-snake",
+      "name": "Doorway Snake",
+      "plural": "Doorway Snakes",
+      "floor": 63,
+      "zones": [
+        "the-drowned-streets",
+        "the-reed-flats"
+      ],
+      "level": 73,
+      "role": "ambusher",
+      "body": "serpent",
+      "bulk": 800,
+      "attributes": {
+        "might": 11,
+        "agility": 16,
+        "endurance": 10,
+        "perception": 15,
+        "will": 11,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "doorway-snake-fangs",
+          "name": "fangs",
+          "type": "bite",
+          "power": 6,
+          "channel": "pierce",
+          "accuracy": 2,
+          "penetration": 110
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 3,
+        "pierce": 3,
+        "blunt": 2,
+        "fire": 0
+      },
+      "moves": [
+        "doorway-snake-lintel-strike",
+        "doorway-snake-water-bite"
+      ],
+      "behavior": {
+        "doctrine": "lurk",
+        "boldness": 500,
+        "retreat_below": 0,
+        "focus": "nearest",
+        "notes": "Lies coiled over the lintel of a half-sunk door and strikes at the first fighter who comes under it; it does not come down into the lane unless it is knocked from the beam."
+      },
+      "group_min": 1,
+      "group_max": 1,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "head",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "doorway-snake-skin",
+          "chance": 560,
+          "quantity": 1
+        },
+        {
+          "item": "doorway-snake-fang",
+          "chance": 230,
+          "quantity": 1
+        }
+      ],
+      "col_min": 239700,
+      "col_max": 241600,
+      "world": {
+        "hp": 3504,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A marsh snake as thick as an arm, coiled over the lintel of a door that stands half in the water. It waits for someone to wade under it, stooping, with the water to the thigh and no room to turn.",
+      "tell": "The Step Roach of a lane go through every door but this one and turn back at its threshold; that is the sign. The strike comes down from the beam once for each fighter who passes, and it poisons.",
+      "verbs": [
+        "struck down at",
+        "bit from the lintel",
+        "dropped on"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "stair-hedge",
+      "name": "Stair Hedge",
+      "plural": "Stair Hedges",
+      "floor": 63,
+      "zones": [
+        "tidewaiters-gallery"
+      ],
+      "level": 74,
+      "role": "guardian",
+      "body": "plant",
+      "bulk": 1000,
+      "attributes": {
+        "might": 14,
+        "agility": 8,
+        "endurance": 15,
+        "perception": 10,
+        "will": 9,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "stair-hedge-stems",
+          "name": "stems",
+          "type": "plant-lash",
+          "power": 5,
+          "channel": "slash",
+          "accuracy": 0,
+          "penetration": 80
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 5,
+        "pierce": 4,
+        "blunt": 2,
+        "fire": 0
+      },
+      "moves": [
+        "stair-hedge-ankle-lash",
+        "stair-hedge-cut-end-whip"
+      ],
+      "behavior": {
+        "doctrine": "warden",
+        "boldness": 500,
+        "retreat_below": 0,
+        "focus": "threat",
+        "notes": "Fills its stair with a path cut through it the width of one body, and lashes at the ankles of whoever cuts at it; it cannot leave the stair."
+      },
+      "group_min": 1,
+      "group_max": 1,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "left-vine",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "stair-hedge-box-sprig",
+          "chance": 580,
+          "quantity": 1
+        }
+      ],
+      "col_min": 244200,
+      "col_max": 245900,
+      "world": {
+        "hp": 3552,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A length of box grown across a stair from a clipping that blew in at a window and rooted in the cracks, a stray of the gardens above. The leaves are small, dark and glossy, and the whole stair smells bitter.",
+      "tell": "The smell is the tell, bitter and a little rank, and stronger at every cut. It lashes at the ankles of whoever is cutting through it, and a fighter who stands out of the reach of its stems is not lashed.",
+      "verbs": [
+        "lashed at the ankles of",
+        "whipped across",
+        "tripped"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "clipping-spider",
+      "name": "Clipping Spider",
+      "plural": "Clipping Spiders",
+      "floor": 63,
+      "zones": [
+        "tidewaiters-gallery"
+      ],
+      "level": 74,
+      "role": "ambusher",
+      "body": "spider",
+      "bulk": 350,
+      "attributes": {
+        "might": 11,
+        "agility": 15,
+        "endurance": 11,
+        "perception": 16,
+        "will": 12,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "clipping-spider-fangs",
+          "name": "fangs",
+          "type": "raft-spider-fangs",
+          "power": 5,
+          "channel": "pierce",
+          "accuracy": 1,
+          "penetration": 100
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 4,
+        "pierce": 3,
+        "blunt": 2,
+        "fire": 0
+      },
+      "moves": [
+        "clipping-spider-turn-back-net",
+        "clipping-spider-web-bite"
+      ],
+      "behavior": {
+        "doctrine": "lurk",
+        "boldness": 500,
+        "retreat_below": 0,
+        "focus": "nearest",
+        "notes": "Hangs in its web at a turn of the stair and lets a party go up past it; it throws the net at whoever turns back down and bites what stays within reach."
+      },
+      "group_min": 1,
+      "group_max": 1,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "spinnerets",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "clipping-spider-silk",
+          "chance": 580,
+          "quantity": 1
+        },
+        {
+          "item": "clipping-spider-fang",
+          "chance": 220,
+          "quantity": 1
+        }
+      ],
+      "col_min": 250600,
+      "col_max": 252500,
+      "world": {
+        "hp": 3552,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A grey spider that came down the stair after the box clippings and the caterpillars on them, and hangs in a web at the second turn above the Loft. It lives on the green things that drop with the leaves.",
+      "tell": "It leaves a party alone going up and waits for whoever turns back down: the web hangs across the turn and the net comes down the stair on a thread. The spinnerets are the part.",
+      "verbs": [
+        "netted",
+        "bit from the web",
+        "hung over"
+      ]
+    },
+    {
+      "card": "boss",
+      "id": "roof-serpent",
+      "title": "Roof Serpent",
+      "floor": 63,
+      "room": "the-ropewalk",
+      "creature": {
+        "id": "roof-serpent",
+        "name": "Roof Serpent",
+        "plural": "Roof Serpents",
+        "floor": 63,
+        "zones": [
+          "the-ropewalk"
+        ],
+        "level": 73,
+        "role": "field-boss",
+        "body": "serpent",
+        "bulk": 4200,
+        "attributes": {
+          "might": 17,
+          "agility": 13,
+          "endurance": 16,
+          "perception": 14,
+          "will": 13,
+          "experience": 20
+        },
+        "natural_weapons": [
+          {
+            "id": "roof-serpent-fangs",
+            "name": "fangs",
+            "type": "bite",
+            "power": 8,
+            "channel": "pierce",
+            "accuracy": 0,
+            "penetration": 200
+          }
+        ],
+        "wears": [],
+        "hide": {
+          "slash": 5,
+          "pierce": 5,
+          "blunt": 4,
+          "fire": 1
+        },
+        "moves": [
+          "roof-serpent-post-spring-strike",
+          "roof-serpent-tie-beam-bite",
+          "roof-serpent-water-foot-strike",
+          "roof-serpent-tail-sweep",
+          "roof-serpent-slack-coil-drop"
+        ],
+        "behavior": {
+          "doctrine": "lurk",
+          "boldness": 700,
+          "retreat_below": 0,
+          "focus": "threat",
+          "notes": "Holds the last roof-post before the Roof Door and coils on it at the height of the walk; it strikes from the coil, and dropped to the water it strikes out of the water at the post's foot. It does not leave the post."
+        },
+        "group_min": 1,
+        "group_max": 1,
+        "resists": [],
+        "weak_to": [],
+        "breakable": [
+          {
+            "part": "tail",
+            "drop": "roof-serpent-s-shed-skin",
+            "disables": []
+          }
+        ],
+        "drops": [],
+        "col_min": 0,
+        "col_max": 0,
+        "world": {
+          "hp": 12264,
+          "attack": 0,
+          "defense": 0
+        },
+        "lore": "A serpent as thick as a thigh and as long as a barge, in the roof of the Ropewalk where the rats are, holding the last post before the join with the Custom House. It comes down through a hole in the tiles it has worn.",
+        "tell": "The post is the tell: it creaks as it takes the weight of the coil, and the strike comes from that creak at twice the reach the body seems to have. The coil is not a hold but a spring; the tail that carries the coil is the part, and the shed skin comes off it whole.",
+        "verbs": [
+          "sprang at",
+          "struck out of the water at",
+          "swept"
+        ]
+      },
+      "phases": [
+        {
+          "below": 1000,
+          "pattern": "The Held Coil",
+          "moves": [
+            "roof-serpent-post-spring-strike",
+            "roof-serpent-tie-beam-bite"
+          ],
+          "adds": {
+            "monster": "ropewalk-rat",
+            "count": 2,
+            "per_raiders": 0
+          },
+          "status": null,
+          "behavior": "Coiled on the last post at the height of the walk, it springs at whoever comes along the planks and bites along the tie-beam between springs, while two rats of the shed run the walk under its coils."
+        },
+        {
+          "below": 450,
+          "pattern": "The Foot of the Post",
+          "moves": [
+            "roof-serpent-water-foot-strike",
+            "roof-serpent-tail-sweep"
+          ],
+          "adds": null,
+          "status": null,
+          "behavior": "Drops down the post into the black water at its foot and strikes out of it from beneath the walk, sweeping the planks with its tail."
+        }
+      ],
+      "rumor": {
+        "phase": 1,
+        "believed": "The Coiled Spring",
+        "moves": [
+          "roof-serpent-slack-coil-drop"
+        ]
+      },
+      "reward": "tile-scale-hood",
+      "recommended_party": 8,
+      "recommended_level": 74
+    },
+    {
+      "card": "boss",
+      "id": "chain-master",
+      "title": "Chain-Master",
+      "floor": 63,
+      "room": "tide-room",
+      "creature": {
+        "id": "chain-master",
+        "name": "Chain-Master",
+        "plural": "Chain-Masters",
+        "floor": 63,
+        "zones": [
+          "tide-room"
+        ],
+        "level": 74,
+        "role": "field-boss",
+        "body": "humanoid",
+        "bulk": 10000,
+        "attributes": {
+          "might": 18,
+          "agility": 12,
+          "endurance": 18,
+          "perception": 13,
+          "will": 16,
+          "experience": 20
+        },
+        "natural_weapons": [
+          {
+            "id": "chain-master-chain",
+            "name": "chain",
+            "type": "slam",
+            "power": 9,
+            "channel": "blunt",
+            "accuracy": 0,
+            "penetration": 220
+          }
+        ],
+        "wears": [],
+        "hide": {
+          "slash": 6,
+          "pierce": 6,
+          "blunt": 6,
+          "fire": 1
+        },
+        "moves": [
+          "chain-master-toll-sweep",
+          "chain-master-loop-cuff",
+          "chain-master-boom-door-run",
+          "chain-master-door-hold",
+          "chain-master-slack-whip",
+          "chain-master-anchor-cast",
+          "chain-master-anchor-haul",
+          "chain-master-staple-draw-sweep",
+          "chain-master-staked-chain-swing"
+        ],
+        "behavior": {
+          "doctrine": "bold",
+          "boldness": 850,
+          "retreat_below": 0,
+          "focus": "threat",
+          "notes": "Holds the Tide Room from the window wall in a pilot's coat of oiled sailcloth two hands too long for him, with a loop of the harbour chain drawn in along one wall; he fights where he stands and sends no one anywhere."
+        },
+        "group_min": 1,
+        "group_max": 1,
+        "resists": [],
+        "weak_to": [],
+        "breakable": [
+          {
+            "part": "right-arm",
+            "drop": "chain-master-s-anchor-link",
+            "disables": []
+          }
+        ],
+        "drops": [],
+        "col_min": 0,
+        "col_max": 0,
+        "world": {
+          "hp": 31968,
+          "attack": 0,
+          "defense": 0
+        },
+        "lore": "The master of the Reach's chain gang, in the Tide Room at the top of the Custom House, in a pilot's coat of oiled sailcloth taken from a peg at the Roost. The harbour chain comes in over the sill of the room's one window, staked to the wall by a ring, and the bell of the tower is his.",
+        "tell": "The bell is the tell, as the Reach hears it from below: two strokes before the Toll, one before the Boom, and none before the Anchor. The chain is staked to the wall and the free part is wound on his arm; in the last phase he draws the staple and the room is the chain's length from wherever he stands. The anchor link on the arm is the part, and it comes away whole.",
+        "verbs": [
+          "swept",
+          "ran the chain across",
+          "cast the anchor at"
+        ]
+      },
+      "phases": [
+        {
+          "below": 1000,
+          "pattern": "Toll",
+          "moves": [
+            "chain-master-toll-sweep",
+            "chain-master-loop-cuff"
+          ],
+          "adds": null,
+          "status": null,
+          "behavior": "Sweeps the chain low across the floor of the Tide Room so that the front rank must jump it, and cuffs the nearest fighter with a loop of the coils between sweeps."
+        },
+        {
+          "below": 650,
+          "pattern": "Boom",
+          "moves": [
+            "chain-master-boom-door-run",
+            "chain-master-door-hold",
+            "chain-master-slack-whip"
+          ],
+          "adds": {
+            "monster": "chainhand",
+            "count": 2,
+            "per_raiders": 0
+          },
+          "status": null,
+          "behavior": "Runs the chain across the door of the room and leans on it, whipping the slack round at the knee, while two Chainhands come up out of the Basin to hold the far end at the door posts."
+        },
+        {
+          "below": 300,
+          "pattern": "Anchor",
+          "moves": [
+            "chain-master-anchor-cast",
+            "chain-master-anchor-haul",
+            "chain-master-staple-draw-sweep"
+          ],
+          "adds": null,
+          "status": null,
+          "behavior": "Casts the heavy end of the chain overhand like a hook with no bell before it, hauls whoever is hooked, and draws the staple from the wall so that the whole length of the chain is his to swing from wherever he stands."
+        }
+      ],
+      "rumor": {
+        "phase": 3,
+        "believed": "The Staple",
+        "moves": [
+          "chain-master-staked-chain-swing"
+        ]
+      },
+      "reward": "anchor-head-mace",
+      "recommended_party": 20,
+      "recommended_level": 74
+    },
+    {
+      "card": "move",
+      "id": "glass-gaffer-bubble-burst",
+      "name": "bubble burst",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "slash",
+      "damage": 1400,
+      "accuracy": 0,
+      "startup": 36,
+      "active": 3,
+      "recovery": 40,
+      "stamina": 14,
+      "cooldown": 320,
+      "aimable": false,
+      "area": true,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 200,
+          "on_self": false,
+          "chance": 800
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "glass-gaffer-bubble-clear-on-the-pipe",
+          "looks_like": "a bubble swelling clear on the end of the pipe",
+          "specificity": 1
+        },
+        {
+          "at": 14,
+          "cue": "glass-gaffer-bubble-wall-gone-cloudy",
+          "looks_like": "the wall of the bubble gone faintly cloudy, a thumbnail wide",
+          "specificity": 2
+        },
+        {
+          "at": 28,
+          "cue": "glass-gaffer-sky-bruised-through-the-bubble",
+          "looks_like": "the sky showing through the bubble as a bruise",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "burst a bubble over",
+        "showered shards on",
+        "cut with glass"
+      ],
+      "description": "The bubble on the pipe has swelled through a long count, and it bursts over the front rank in a spray of shards that open every hand and cheek they reach."
+    },
+    {
+      "card": "move",
+      "id": "glass-gaffer-pipe-twirl",
+      "name": "pipe twirl",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1400,
+      "accuracy": 0,
+      "startup": 12,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 10,
+      "cooldown": 100,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 120,
+          "on_self": false,
+          "chance": 400
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "glass-gaffer-pipe-hand-drawing-back",
+          "looks_like": "the pipe-hand drawing back along the arm",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "swung the pipe at",
+        "twirled the pipe into",
+        "cracked the pipe across"
+      ],
+      "description": "While the next bubble is gathered he turns the pipe in a short round, and the iron end of it comes across at the nearest fighter's knee."
+    },
+    {
+      "card": "move",
+      "id": "harbour-lantern-coat-flare",
+      "name": "coat flare",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "fire",
+      "damage": 1200,
+      "accuracy": 2,
+      "startup": 22,
+      "active": 3,
+      "recovery": 36,
+      "stamina": 12,
+      "cooldown": 300,
+      "aimable": false,
+      "area": true,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "dazed",
+          "ticks": 140,
+          "on_self": false,
+          "chance": 900
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "harbour-lantern-flame-standing-straight",
+          "looks_like": "the flame standing straight up in the chest",
+          "specificity": 1
+        },
+        {
+          "at": 10,
+          "cue": "harbour-lantern-flame-leaning-to-the-nearest-face",
+          "looks_like": "the flame leaning toward the nearest face",
+          "specificity": 2
+        },
+        {
+          "at": 18,
+          "cue": "harbour-lantern-coat-swinging-open",
+          "looks_like": "the coat swinging open on the light",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "flared at",
+        "lit the faces of",
+        "dazzled"
+      ],
+      "description": "The coat swings open and the flame flares out of the chest into every face turned toward it, so that the whole rank is blinking at once."
+    },
+    {
+      "card": "move",
+      "id": "harbour-lantern-pole-strike",
+      "name": "pole strike",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 2600,
+      "accuracy": 0,
+      "startup": 26,
+      "active": 2,
+      "recovery": 40,
+      "stamina": 16,
+      "cooldown": 280,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "harbour-lantern-pole-drawn-back-along-the-arm",
+          "looks_like": "the lantern pole drawn back along the arm",
+          "specificity": 2
+        },
+        {
+          "at": 14,
+          "cue": "harbour-lantern-pole-level-at-the-chest",
+          "looks_like": "the pole levelled at a fighter's chest",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "struck with the pole",
+        "drove the pole into",
+        "swung the pole across"
+      ],
+      "description": "The lantern pole comes round in one long stroke while the faces it is meant for are still shut against the flare."
+    },
+    {
+      "card": "move",
+      "id": "chainhand-loop-and-haul",
+      "name": "loop and haul",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 2700,
+      "accuracy": 0,
+      "startup": 28,
+      "active": 2,
+      "recovery": 42,
+      "stamina": 16,
+      "cooldown": 330,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "held-under",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 900
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "chainhand-free-foot-lifting-off-the-cap",
+          "looks_like": "the free foot lifting off the cap of the post",
+          "specificity": 2
+        },
+        {
+          "at": 12,
+          "cue": "chainhand-loop-swinging-out-low",
+          "looks_like": "the loop of the chain swinging out low over the water",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "hauled under",
+        "threw the loop round",
+        "dragged into the lane"
+      ],
+      "description": "The loop goes out low across the water and takes a fighter at the ankles, and the haul that follows brings him down into the lane and keeps him there."
+    },
+    {
+      "card": "move",
+      "id": "chainhand-post-lean",
+      "name": "post lean",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1500,
+      "accuracy": 0,
+      "startup": 12,
+      "active": 2,
+      "recovery": 22,
+      "stamina": 10,
+      "cooldown": 100,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "chainhand-shoulder-dropping-to-the-chain",
+          "looks_like": "the shoulder dropping under the weight of the chain",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "leaned the chain into",
+        "swung the chain at",
+        "hauled on the chain against"
+      ],
+      "description": "Without leaving the post he leans his whole weight on the chain and swings the free end at whoever is closest to the cap."
+    },
+    {
+      "card": "move",
+      "id": "bead-diver-bead-handful",
+      "name": "bead handful",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 2400,
+      "accuracy": 2,
+      "startup": 24,
+      "active": 2,
+      "recovery": 38,
+      "stamina": 14,
+      "cooldown": 300,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 160,
+          "on_self": false,
+          "chance": 900
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "bead-diver-hand-dipping-into-the-bag",
+          "looks_like": "the hand dipping into the net bag",
+          "specificity": 1
+        },
+        {
+          "at": 12,
+          "cue": "bead-diver-fist-closed-on-blue-and-white",
+          "looks_like": "a fist closed on a handful of blue and white",
+          "specificity": 2
+        },
+        {
+          "at": 18,
+          "cue": "bead-diver-arm-swinging-wide-over-the-planks",
+          "looks_like": "the arm swinging wide over the planking",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "scattered beads at",
+        "flung a handful over",
+        "rolled beads under"
+      ],
+      "description": "A whole fistful goes out wide across the planks, and the beads bounce and roll until every foot on the span is standing on marbles."
+    },
+    {
+      "card": "move",
+      "id": "bead-diver-second-handful",
+      "name": "second handful",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1400,
+      "accuracy": 2,
+      "startup": 10,
+      "active": 1,
+      "recovery": 20,
+      "stamina": 9,
+      "cooldown": 90,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "bead-diver-hand-dipping-into-the-bag",
+          "looks_like": "the hand dipping into the net bag",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "threw seed beads at",
+        "flicked beads under",
+        "pelted"
+      ],
+      "description": "A smaller handful thrown off the back of the first, snapped out of the bag by the wrist and aimed at a fighter's feet."
+    },
+    {
+      "card": "move",
+      "id": "wrack-crab-splinter-spray",
+      "name": "splinter spray",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "slash",
+      "damage": 1300,
+      "accuracy": 0,
+      "startup": 20,
+      "active": 3,
+      "recovery": 36,
+      "stamina": 12,
+      "cooldown": 300,
+      "aimable": false,
+      "area": true,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 160,
+          "on_self": false,
+          "chance": 900
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "wrack-crab-heap-shifting-in-the-wet",
+          "looks_like": "the dark wet heap shifting on the roof",
+          "specificity": 1
+        },
+        {
+          "at": 10,
+          "cue": "wrack-crab-legs-gathered-under-the-wrack",
+          "looks_like": "the legs drawn in under the wrack",
+          "specificity": 2
+        },
+        {
+          "at": 16,
+          "cue": "wrack-crab-shell-shaking-out-its-glass",
+          "looks_like": "the shell shaking and the glass in it flashing",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "sprayed splinters over",
+        "shook shards across",
+        "cut with glass"
+      ],
+      "description": "The shell is shaken once, hard, and every splinter set in it flies out across the roof at the height of a hand or a face."
+    },
+    {
+      "card": "move",
+      "id": "wrack-crab-boot-pinch",
+      "name": "boot pinch",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1500,
+      "accuracy": 0,
+      "startup": 12,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 10,
+      "cooldown": 110,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "pinned",
+          "ticks": 120,
+          "on_self": false,
+          "chance": 800
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "wrack-crab-claw-opening-at-the-boot",
+          "looks_like": "a claw opening at the height of a boot",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "pinched the boot of",
+        "closed a claw on",
+        "gripped"
+      ],
+      "description": "A claw comes out of the heap low and shuts on the nearest boot, and the crab holds it with the whole weight of its shell."
+    },
+    {
+      "card": "move",
+      "id": "bridge-turtle-span-tip",
+      "name": "span tip",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "blunt",
+      "damage": 1400,
+      "accuracy": 0,
+      "startup": 30,
+      "active": 3,
+      "recovery": 44,
+      "stamina": 16,
+      "cooldown": 360,
+      "aimable": false,
+      "area": true,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "downed",
+          "ticks": 120,
+          "on_self": false,
+          "chance": 900
+        },
+        {
+          "effect": "apply-status",
+          "status": "soaked",
+          "ticks": 160,
+          "on_self": false,
+          "chance": 1000
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "bridge-turtle-gulp-under-the-span-stopping",
+          "looks_like": "the gulp of the water under the span stopping for a breath",
+          "specificity": 2
+        },
+        {
+          "at": 14,
+          "cue": "bridge-turtle-planks-lifting-in-the-middle",
+          "looks_like": "the planks lifting in the middle of the span",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "tipped the span under",
+        "threw into the lane",
+        "heaved up under"
+      ],
+      "description": "The turtle comes up under the middle of the span with its back as wide as a door, and every fighter on the planks goes into the water."
+    },
+    {
+      "card": "move",
+      "id": "bridge-turtle-next-span-rise",
+      "name": "next span rise",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1500,
+      "accuracy": 0,
+      "startup": 14,
+      "active": 2,
+      "recovery": 26,
+      "stamina": 10,
+      "cooldown": 120,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "soaked",
+          "ticks": 140,
+          "on_self": false,
+          "chance": 700
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "bridge-turtle-swell-moving-on-to-the-next-span",
+          "looks_like": "the swell moving off toward the next span",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "rose under",
+        "shouldered up beneath",
+        "butted from below"
+      ],
+      "description": "It dives, and a long swell runs under the planks to the next span, and it rises there against the fighters who have climbed back on."
+    },
+    {
+      "card": "move",
+      "id": "ropewalk-rat-foot-to-knee-climb",
+      "name": "foot to knee climb",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 2400,
+      "accuracy": 0,
+      "startup": 18,
+      "active": 2,
+      "recovery": 32,
+      "stamina": 12,
+      "cooldown": 260,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "armor-cracked",
+          "ticks": 140,
+          "on_self": false,
+          "chance": 800
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "ropewalk-rat-hemp-dust-lifting-over-the-planks",
+          "looks_like": "the hemp dust lifting over the planks",
+          "specificity": 1
+        },
+        {
+          "at": 9,
+          "cue": "ropewalk-rat-hiss-like-fire-in-reed",
+          "looks_like": "a hiss like fire in dry reed",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "climbed",
+        "swarmed up",
+        "stripped the straps of"
+      ],
+      "description": "The first rats go up a fighter's boot and along the straps of his greaves, gnawing at the lacing as they climb."
+    },
+    {
+      "card": "move",
+      "id": "ropewalk-rat-belt-weight",
+      "name": "belt weight",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 2500,
+      "accuracy": 0,
+      "startup": 22,
+      "active": 2,
+      "recovery": 36,
+      "stamina": 14,
+      "cooldown": 300,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "winded",
+          "ticks": 140,
+          "on_self": false,
+          "chance": 800
+        },
+        {
+          "effect": "apply-status",
+          "status": "pinned",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "ropewalk-rat-hemp-dust-lifting-over-the-planks",
+          "looks_like": "the hemp dust lifting over the planks",
+          "specificity": 1
+        },
+        {
+          "at": 12,
+          "cue": "ropewalk-rat-grey-fur-banked-at-the-belt",
+          "looks_like": "grey fur banked up to a fighter's belt",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "weighed down",
+        "pinned under their weight",
+        "smothered"
+      ],
+      "description": "By the time they reach the belt there are enough of them on one fighter to be a weight, and he is winded under it and cannot move his feet."
+    },
+    {
+      "card": "move",
+      "id": "doorway-snake-lintel-strike",
+      "name": "lintel strike",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 2900,
+      "accuracy": 2,
+      "startup": 24,
+      "active": 2,
+      "recovery": 38,
+      "stamina": 14,
+      "cooldown": 320,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "poisoned",
+          "ticks": 200,
+          "on_self": false,
+          "chance": 900
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "doorway-snake-roach-turning-back-at-the-threshold",
+          "looks_like": "the roach of the lane turning back at the threshold",
+          "specificity": 1
+        },
+        {
+          "at": 10,
+          "cue": "doorway-snake-coil-tightening-over-the-lintel",
+          "looks_like": "the coil tightening on the beam over the door",
+          "specificity": 2
+        },
+        {
+          "at": 18,
+          "cue": "doorway-snake-head-dropping-below-the-beam",
+          "looks_like": "the head dropping below the beam",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "struck down at",
+        "bit from the lintel",
+        "dropped on"
+      ],
+      "description": "The head comes down out of the dark over the door, straight into the stooping fighter's neck and shoulder, and the fangs stay in a breath."
+    },
+    {
+      "card": "move",
+      "id": "doorway-snake-water-bite",
+      "name": "water bite",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1300,
+      "accuracy": 0,
+      "startup": 10,
+      "active": 2,
+      "recovery": 20,
+      "stamina": 8,
+      "cooldown": 90,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "poisoned",
+          "ticks": 120,
+          "on_self": false,
+          "chance": 300
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "doorway-snake-neck-drawing-in",
+          "looks_like": "the neck drawing in on itself",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "bit",
+        "snapped at",
+        "lashed at the leg of"
+      ],
+      "description": "A short bite at the nearest leg, low, from a snake that has lost the beam and is lying in the water."
+    },
+    {
+      "card": "move",
+      "id": "stair-hedge-ankle-lash",
+      "name": "ankle lash",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "slash",
+      "damage": 1500,
+      "accuracy": 0,
+      "startup": 12,
+      "active": 2,
+      "recovery": 22,
+      "stamina": 10,
+      "cooldown": 100,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "hamstrung",
+          "ticks": 140,
+          "on_self": false,
+          "chance": 800
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "stair-hedge-cut-stems-trembling",
+          "looks_like": "the cut stems trembling at the path's edge",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "lashed at the ankles of",
+        "whipped at the legs of",
+        "tripped"
+      ],
+      "description": "The stems at the foot of the hedge whip across the path at the height of an ankle, and a fighter cutting at it is caught mid-stride."
+    },
+    {
+      "card": "move",
+      "id": "stair-hedge-cut-end-whip",
+      "name": "cut-end whip",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 2500,
+      "accuracy": 0,
+      "startup": 22,
+      "active": 2,
+      "recovery": 38,
+      "stamina": 14,
+      "cooldown": 280,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "stair-hedge-bitter-smell-sharpening-at-the-cut",
+          "looks_like": "the bitter smell sharpening at the cut",
+          "specificity": 2
+        },
+        {
+          "at": 12,
+          "cue": "stair-hedge-stem-drawing-back-across-the-path",
+          "looks_like": "a thick stem drawing back across the path",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "whipped across",
+        "swept the stair with",
+        "lashed"
+      ],
+      "description": "A stem as thick as a wrist draws back along the wall and comes across the whole width of the stair at the knee."
+    },
+    {
+      "card": "move",
+      "id": "clipping-spider-turn-back-net",
+      "name": "turn-back net",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 2600,
+      "accuracy": 0,
+      "startup": 26,
+      "active": 2,
+      "recovery": 40,
+      "stamina": 14,
+      "cooldown": 320,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "netted",
+          "ticks": 160,
+          "on_self": false,
+          "chance": 900
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "clipping-spider-web-hung-across-the-turn",
+          "looks_like": "the web hung across the turn of the stair",
+          "specificity": 1
+        },
+        {
+          "at": 12,
+          "cue": "clipping-spider-thread-paying-out-down-the-stair",
+          "looks_like": "a thread paying out down the stair",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "netted",
+        "dropped a web on",
+        "wrapped"
+      ],
+      "description": "The web across the turn comes down the stair on a long thread and wraps the legs of the fighter who has stopped and turned."
+    },
+    {
+      "card": "move",
+      "id": "clipping-spider-web-bite",
+      "name": "web bite",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1400,
+      "accuracy": 0,
+      "startup": 12,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 10,
+      "cooldown": 100,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "poisoned",
+          "ticks": 120,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "clipping-spider-legs-feeling-the-web",
+          "looks_like": "the legs feeling along the web",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "bit",
+        "struck from the web",
+        "stabbed"
+      ],
+      "description": "A bite from the web at the nearest fighter, quick and hard, with the venom of a spider that eats caterpillars."
+    },
+    {
+      "card": "move",
+      "id": "roof-serpent-post-spring-strike",
+      "name": "post spring strike",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 3300,
+      "accuracy": 0,
+      "startup": 30,
+      "active": 3,
+      "recovery": 44,
+      "stamina": 18,
+      "cooldown": 340,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "poisoned",
+          "ticks": 220,
+          "on_self": false,
+          "chance": 800
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "roof-serpent-post-creaking-under-the-coil",
+          "looks_like": "the roof-post creaking under the weight of the coil",
+          "specificity": 2
+        },
+        {
+          "at": 15,
+          "cue": "roof-serpent-coils-drawn-tight-on-the-post",
+          "looks_like": "the coils drawn tight on the post",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "sprang at",
+        "struck out of the coil at",
+        "drove its head into"
+      ],
+      "description": "The coil on the post is a spring, and when it lets go the head crosses twice the distance the body seemed to leave it, straight at whoever stands on the walk."
+    },
+    {
+      "card": "move",
+      "id": "roof-serpent-tie-beam-bite",
+      "name": "tie-beam bite",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1600,
+      "accuracy": 0,
+      "startup": 12,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 10,
+      "cooldown": 100,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "poisoned",
+          "ticks": 160,
+          "on_self": false,
+          "chance": 600
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "roof-serpent-head-swaying-over-the-walk",
+          "looks_like": "the head swaying over the plank walk",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "bit",
+        "snapped from the beam at",
+        "lashed its head at"
+      ],
+      "description": "Between springs it lowers its head along the tie-beam and bites at the nearest fighter on the walk, then draws back to the post."
+    },
+    {
+      "card": "move",
+      "id": "roof-serpent-water-foot-strike",
+      "name": "water foot strike",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 3400,
+      "accuracy": 0,
+      "startup": 30,
+      "active": 3,
+      "recovery": 44,
+      "stamina": 18,
+      "cooldown": 340,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "poisoned",
+          "ticks": 220,
+          "on_self": false,
+          "chance": 800
+        },
+        {
+          "effect": "apply-status",
+          "status": "soaked",
+          "ticks": 140,
+          "on_self": false,
+          "chance": 700
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "roof-serpent-black-water-swelling-at-the-post-foot",
+          "looks_like": "the black water swelling at the foot of the post",
+          "specificity": 2
+        },
+        {
+          "at": 14,
+          "cue": "roof-serpent-neck-rising-out-of-the-water",
+          "looks_like": "the neck rising out of the water",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "struck out of the water at",
+        "rose against",
+        "drove up out of the lane at"
+      ],
+      "description": "Dropped down the post to the water, it strikes from beneath the walk, out of the black water at the post's foot, with the same spring in a longer body."
+    },
+    {
+      "card": "move",
+      "id": "roof-serpent-tail-sweep",
+      "name": "tail sweep",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "blunt",
+      "damage": 1400,
+      "accuracy": 0,
+      "startup": 24,
+      "active": 3,
+      "recovery": 36,
+      "stamina": 12,
+      "cooldown": 300,
+      "aimable": false,
+      "area": true,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 120,
+          "on_self": false,
+          "chance": 700
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "roof-serpent-tail-lifting-from-the-water",
+          "looks_like": "the thick tail lifting out of the water",
+          "specificity": 2
+        },
+        {
+          "at": 12,
+          "cue": "roof-serpent-tail-sweeping-the-walk",
+          "looks_like": "the tail swinging in across the walk",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "swept",
+        "swung its tail across",
+        "knocked flat"
+      ],
+      "description": "The long tail comes out of the water and across the planks of the walk, and everyone on it is swept toward the edge."
+    },
+    {
+      "card": "move",
+      "id": "roof-serpent-slack-coil-drop",
+      "name": "slack coil drop",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 3000,
+      "accuracy": 0,
+      "startup": 34,
+      "active": 3,
+      "recovery": 44,
+      "stamina": 18,
+      "cooldown": 340,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "poisoned",
+          "ticks": 220,
+          "on_self": false,
+          "chance": 800
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "roof-serpent-post-creaking-under-the-coil",
+          "looks_like": "the roof-post creaking under the weight of the coil",
+          "specificity": 2
+        },
+        {
+          "at": 24,
+          "cue": "roof-serpent-coils-sagging-loose-on-the-post",
+          "looks_like": "the coils sagging loose on the post",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": "roof-serpent-post-spring-strike",
+      "verbs": [
+        "slid down at",
+        "dropped onto",
+        "poured over"
+      ],
+      "description": "The same creak and the same weight on the post, but the coils slacken and the head drops slowly down the post instead of springing, which no serpent of this roof has been seen to do."
+    },
+    {
+      "card": "move",
+      "id": "chain-master-toll-sweep",
+      "name": "toll sweep",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "blunt",
+      "damage": 1500,
+      "accuracy": 0,
+      "startup": 26,
+      "active": 3,
+      "recovery": 40,
+      "stamina": 14,
+      "cooldown": 300,
+      "aimable": false,
+      "area": true,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "downed",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 700
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "chain-master-bell-struck-twice",
+          "looks_like": "the bell above struck twice, as for the chain down",
+          "specificity": 3
+        },
+        {
+          "at": 16,
+          "cue": "chain-master-chain-dragging-low-across-the-floor",
+          "looks_like": "the chain dragging low across the floor",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "swept the floor under",
+        "dragged the chain across",
+        "took the feet of"
+      ],
+      "description": "The chain is swept the width of the Tide Room along the floor at the height of an ankle, and the front rank has to jump it or go down."
+    },
+    {
+      "card": "move",
+      "id": "chain-master-loop-cuff",
+      "name": "loop cuff",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1400,
+      "accuracy": 0,
+      "startup": 12,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 10,
+      "cooldown": 110,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "chain-master-free-hand-gathering-chain",
+          "looks_like": "the free hand gathering chain off the floor",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "cuffed",
+        "struck with the loop",
+        "swung the coils at"
+      ],
+      "description": "A loop of the coils on his arm is swung in a short arc at the nearest fighter while the long part lies ready on the floor."
+    },
+    {
+      "card": "move",
+      "id": "chain-master-boom-door-run",
+      "name": "boom door run",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 3300,
+      "accuracy": 0,
+      "startup": 30,
+      "active": 3,
+      "recovery": 44,
+      "stamina": 18,
+      "cooldown": 360,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 2
+        },
+        {
+          "effect": "apply-status",
+          "status": "stunned",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 700
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "chain-master-bell-struck-once",
+          "looks_like": "the bell above struck once, as for the chain up",
+          "specificity": 3
+        },
+        {
+          "at": 16,
+          "cue": "chain-master-chain-run-out-toward-the-door",
+          "looks_like": "the chain run out hand over hand toward the door",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "ran the chain across",
+        "drove back from the door",
+        "barred with the chain"
+      ],
+      "description": "The chain is run across the door of the room at the height of a man's chest, and whoever is in the way of it is driven back from the door."
+    },
+    {
+      "card": "move",
+      "id": "chain-master-door-hold",
+      "name": "door hold",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1600,
+      "accuracy": 0,
+      "startup": 12,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 10,
+      "cooldown": 120,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "pinned",
+          "ticks": 120,
+          "on_self": false,
+          "chance": 600
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "chain-master-chain-taut-between-the-door-posts",
+          "looks_like": "the chain drawn taut between the door posts",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "held with the chain",
+        "pressed against the door",
+        "pinned"
+      ],
+      "description": "With the chain taut across the door he leans on it, and a fighter caught between the chain and the jamb cannot get out."
+    },
+    {
+      "card": "move",
+      "id": "chain-master-slack-whip",
+      "name": "slack whip",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "blunt",
+      "damage": 1300,
+      "accuracy": 0,
+      "startup": 22,
+      "active": 3,
+      "recovery": 34,
+      "stamina": 12,
+      "cooldown": 280,
+      "aimable": false,
+      "area": true,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 120,
+          "on_self": false,
+          "chance": 700
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "chain-master-slack-lifting-off-the-floor",
+          "looks_like": "the slack of the chain lifting off the floor",
+          "specificity": 2
+        },
+        {
+          "at": 12,
+          "cue": "chain-master-slack-coming-round-the-room",
+          "looks_like": "the slack coming round the room at knee height",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "whipped the slack round",
+        "swept",
+        "caught the knees of"
+      ],
+      "description": "The slack of the chain, forty links of it, is flung round the room at the knee and takes whatever stands along the wall."
+    },
+    {
+      "card": "move",
+      "id": "chain-master-anchor-cast",
+      "name": "anchor cast",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 3400,
+      "accuracy": 0,
+      "startup": 30,
+      "active": 3,
+      "recovery": 44,
+      "stamina": 18,
+      "cooldown": 360,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "held-under",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 800
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "chain-master-heavy-end-swinging-out-from-the-arm",
+          "looks_like": "the heavy end of the chain swinging out from the arm",
+          "specificity": 2
+        },
+        {
+          "at": 14,
+          "cue": "chain-master-anchor-link-turned-hook-down",
+          "looks_like": "the anchor link turned hook-down at the top of the swing",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "cast the anchor at",
+        "hooked",
+        "dragged down"
+      ],
+      "description": "The heavy end is cast overhand like a hook, with no bell before it, and the anchor link takes a fighter at the shoulder and hauls him down."
+    },
+    {
+      "card": "move",
+      "id": "chain-master-anchor-haul",
+      "name": "anchor haul",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1700,
+      "accuracy": 0,
+      "startup": 12,
+      "active": 2,
+      "recovery": 26,
+      "stamina": 12,
+      "cooldown": 120,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "slowed",
+          "ticks": 140,
+          "on_self": false,
+          "chance": 700
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "chain-master-arms-drawing-the-chain-in",
+          "looks_like": "the arms drawing the chain in against the body",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "hauled on the chain against",
+        "dragged",
+        "wrenched"
+      ],
+      "description": "The master draws the chain in against his body behind the hooked fighter and hauls, a long wrench that leaves its victim reeling."
+    },
+    {
+      "card": "move",
+      "id": "chain-master-staple-draw-sweep",
+      "name": "staple draw sweep",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "blunt",
+      "damage": 1400,
+      "accuracy": 0,
+      "startup": 24,
+      "active": 3,
+      "recovery": 36,
+      "stamina": 12,
+      "cooldown": 300,
+      "aimable": false,
+      "area": true,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "downed",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 600
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "chain-master-staple-ring-wrenched-from-the-wall",
+          "looks_like": "the staple wrenched from its ring in the wall",
+          "specificity": 3
+        },
+        {
+          "at": 12,
+          "cue": "chain-master-chain-swung-out-the-whole-length",
+          "looks_like": "the whole length of the chain swung out round him",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "swung the whole chain round",
+        "swept the room with",
+        "mowed down"
+      ],
+      "description": "With the staple drawn from the wall the chain is free, and he turns on his heel with all of it out round him, as far as it reaches from where he stands."
+    },
+    {
+      "card": "move",
+      "id": "chain-master-staked-chain-swing",
+      "name": "staked chain swing",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 3000,
+      "accuracy": 0,
+      "startup": 34,
+      "active": 3,
+      "recovery": 44,
+      "stamina": 18,
+      "cooldown": 360,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "held-under",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 800
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "chain-master-heavy-end-swinging-out-from-the-arm",
+          "looks_like": "the heavy end of the chain swinging out from the arm",
+          "specificity": 2
+        },
+        {
+          "at": 26,
+          "cue": "chain-master-chain-pulled-up-short-at-the-staple",
+          "looks_like": "the chain pulled up short at the staple in the wall",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": "chain-master-anchor-cast",
+      "verbs": [
+        "swung the staked chain at",
+        "reached for",
+        "hooked short of"
+      ],
+      "description": "The same swing from the arm, but the chain comes up short at the staple and the hook falls only as far as the wall allows, which no part of this master's fighting has been seen to do."
+    },
+    {
+      "card": "armor",
+      "id": "tile-scale-hood",
+      "name": "Tile-Scale Hood",
+      "floor": 63,
+      "rarity": "rare",
+      "slot": "head",
+      "class": "hide",
+      "protection": {
+        "slash": 9,
+        "pierce": 9,
+        "blunt": 10,
+        "fire": 1
+      },
+      "coverage": 820,
+      "encumbrance": 5,
+      "durability": 420,
+      "buy_price": null,
+      "sell_price": 183300,
+      "sources": [
+        {
+          "how": "boss-reward",
+          "from": "roof-serpent"
+        }
+      ],
+      "flavor": "A hood cut from the long scale-skin the Roof Serpent leaves on the tie-beams when it sheds, grey-green and lapped like roof tiles, lined with sailcloth against the cold of the neck. It is worn on the planks by the roof-menders, who say it is the only cap on the Reach that a slate cannot dent."
+    }
+  ]
+}

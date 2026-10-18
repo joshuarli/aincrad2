@@ -1,0 +1,680 @@
+{
+  "part": "floor-65-places",
+  "cards": [
+    {
+      "card": "level",
+      "id": "the-ossuary",
+      "name": "The Ossuary",
+      "floor": 65,
+      "labyrinth": "the-ossuary",
+      "order": 1,
+      "level_min": 76,
+      "level_max": 77,
+      "stair_difficulty": 540,
+      "barred_by": "the-lychgate-grim",
+      "describe": "A hall of bays in the foot of the keep in which the household's older dead are stacked by kind, skulls in one bay and long bones in the next, with passages branching between them. The floor of one passage is worn to a shallow trough down its middle, and the floor of every other is dust.",
+      "ground": [
+        "narrow",
+        "dark"
+      ],
+      "encounters": [
+        {
+          "monster": "bier-bearers",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 50
+        },
+        {
+          "monster": "niche-spider",
+          "count_min": 2,
+          "count_max": 3,
+          "weight": 50
+        }
+      ],
+      "encounters_per_hour": 2,
+      "chests": [],
+      "holds": "The way on is the passage worn to a shallow trough down its middle by feet running in step, and every passage with a floor of dust ends blind."
+    },
+    {
+      "card": "level",
+      "id": "the-vent-galleries",
+      "name": "The Vent Galleries",
+      "floor": 65,
+      "labyrinth": "the-ossuary",
+      "order": 2,
+      "level_min": 76,
+      "level_max": 77,
+      "stair_difficulty": 580,
+      "barred_by": null,
+      "describe": "Low galleries cut to carry the crypts' breath to the cowls of the yard, with a shaft in the roof every few paces. On every sigh a flame held at the mouth of a gallery leans for a breath.",
+      "ground": [
+        "narrow",
+        "dark"
+      ],
+      "encounters": [
+        {
+          "monster": "vent-bat",
+          "count_min": 2,
+          "count_max": 4,
+          "weight": 55
+        },
+        {
+          "monster": "niche-spider",
+          "count_min": 1,
+          "count_max": 3,
+          "weight": 45
+        }
+      ],
+      "encounters_per_hour": 2,
+      "chests": [],
+      "holds": "The way on is the gallery in which a flame held at its mouth leans along it toward the Stair at the sigh; in every other it flicks up a shaft."
+    },
+    {
+      "card": "level",
+      "id": "the-wall-stair",
+      "name": "The Wall Stair",
+      "floor": 65,
+      "labyrinth": "the-ossuary",
+      "order": 3,
+      "level_min": 76,
+      "level_max": 77,
+      "stair_difficulty": 620,
+      "barred_by": null,
+      "describe": "A stair in the thickness of the keep wall with square-turned flights, arrow slits that look inward over the yard, and funeral banners on hooks along the wall, rotted to rags of black. A thin cold stream of air comes down it from above and sings in the slits.",
+      "ground": [
+        "narrow",
+        "overlooked"
+      ],
+      "encounters": [
+        {
+          "monster": "slit-jackdaw",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 55
+        },
+        {
+          "monster": "rag-bat",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 45
+        }
+      ],
+      "encounters_per_hour": 2,
+      "chests": [],
+      "holds": "The way on is under the open joints of the wall, where the mortar falls and the treads of the true flights are white with it; the flights that end blind are clean."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "the-outer-ward",
+      "ground": [
+        "open",
+        "heights"
+      ],
+      "note": "The turf is cropped short and the Wall Yews stand against the stones with nothing else to stand behind, so a party in the Ward is seen from the Cote to the Lodge; at the end of the Ledge the rock has no parapet but its own lip, and beyond it there is cloud."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "the-yew-walk",
+      "ground": [
+        "wooded",
+        "dark"
+      ],
+      "note": "Under the two lines of yews the light is a green dusk at noon and the needles lie a hand deep over the roots; a fighter in the Walk cannot see past the next pair of trunks, and sound does not carry in it."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "the-lower-court",
+      "ground": [
+        "dark",
+        "overlooked"
+      ],
+      "note": "The court is paved in white slab laid over drains and cellars, and a slab with an iron ring let into it is a lid; the cells and the kennels are dark, and the windows of the Guardroom look down on all of it."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "the-chapel-yard",
+      "ground": [
+        "open",
+        "overlooked"
+      ],
+      "note": "The yard path runs straight between the graves to the chapel door with the keep wall standing over the whole of it, so a fighter on the path is seen from the chapel; the flags under each Sigh are fanned white with what the colony leaves."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "the-long-charnel",
+      "ground": [
+        "narrow",
+        "dark"
+      ],
+      "note": "The vault is the width of a bier, with a row of niches down each side at the height of a standing man's face and yew roots hanging among the bones; nothing in it is lit but what is carried, and the cold is the same in every season."
+    },
+    {
+      "card": "creature-kinds",
+      "floor": 65,
+      "of": [
+        {
+          "creature": "postern-porter",
+          "kinds": [
+            "humanoid"
+          ]
+        },
+        {
+          "creature": "turnkey",
+          "kinds": [
+            "humanoid"
+          ]
+        },
+        {
+          "creature": "bier-bearers",
+          "kinds": [
+            "humanoid"
+          ]
+        },
+        {
+          "creature": "thurifer",
+          "kinds": [
+            "humanoid"
+          ]
+        },
+        {
+          "creature": "tomb-knight",
+          "kinds": [
+            "statue"
+          ]
+        },
+        {
+          "creature": "vent-bat",
+          "kinds": [
+            "bat"
+          ]
+        },
+        {
+          "creature": "niche-spider",
+          "kinds": [
+            "spider"
+          ]
+        },
+        {
+          "creature": "yard-hound",
+          "kinds": [
+            "beast"
+          ]
+        },
+        {
+          "creature": "slit-jackdaw",
+          "kinds": [
+            "bird"
+          ]
+        },
+        {
+          "creature": "rag-bat",
+          "kinds": [
+            "bat"
+          ]
+        },
+        {
+          "creature": "the-lychgate-grim",
+          "kinds": [
+            "beast"
+          ]
+        },
+        {
+          "creature": "the-seneschal",
+          "kinds": [
+            "humanoid"
+          ]
+        }
+      ]
+    },
+    {
+      "card": "remedy",
+      "id": "tallow-burn-dressing",
+      "name": "Tallow Burn Dressing",
+      "floor": 65,
+      "rarity": "common",
+      "kind": "bandage",
+      "describe": "Sheep tallow rendered white and spread on a strip of tawed linen, the Row's dressing for a burn from a candle mould or a lamp. Bound over a cut it closes it and stops the bleeding, and it does nothing for venom or for a break.",
+      "heals": null,
+      "over_ticks": null,
+      "treats": "bleeding",
+      "gives": null,
+      "lasts_ticks": null,
+      "price": 54000,
+      "sold_by": [
+        "porters-lodge-apothecary"
+      ],
+      "making": {
+        "craft": "tailoring",
+        "station": "loom",
+        "difficulty": 400,
+        "minutes": 45,
+        "makes_qty": 2,
+        "ingredients": [
+          {
+            "id": null,
+            "group": "spice",
+            "qty": 1
+          }
+        ],
+        "fuel": [
+          {
+            "stock": "fibre",
+            "amount": 6
+          },
+          {
+            "stock": "hide",
+            "amount": 2
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "remedy",
+      "id": "wall-meal-lime-wash",
+      "name": "Wall-Meal Lime Wash",
+      "floor": 65,
+      "rarity": "common",
+      "kind": "slow-draught",
+      "describe": "Wall-meal steeped in rain caught off the Court's roofs and left to settle until the water stands clear, laid on a sore with a cloth by the Line-washers. It mends a body slowly after a fall or a mauling and leaves poison and open cuts to other remedies.",
+      "heals": 4730,
+      "over_ticks": 2400,
+      "treats": null,
+      "gives": null,
+      "lasts_ticks": null,
+      "price": 61000,
+      "sold_by": [
+        "porters-lodge-apothecary"
+      ],
+      "making": {
+        "craft": "mixing",
+        "station": "kitchen",
+        "difficulty": 440,
+        "minutes": 80,
+        "makes_qty": 2,
+        "ingredients": [],
+        "fuel": [
+          {
+            "stock": "bone",
+            "amount": 1
+          }
+        ],
+        "parts": [
+          {
+            "id": "pot",
+            "qty": 1
+          }
+        ]
+      }
+    },
+    {
+      "card": "remedy",
+      "id": "sloe-paste",
+      "name": "Sloe Paste",
+      "floor": 65,
+      "rarity": "common",
+      "kind": "antidote",
+      "describe": "Wall sloes boiled to a stiff black paste and eaten by the spoon, the Row's cure for a loose belly. It draws a poison out of the blood and does nothing for a wound.",
+      "heals": null,
+      "over_ticks": null,
+      "treats": "poisoned",
+      "gives": null,
+      "lasts_ticks": null,
+      "price": 88000,
+      "sold_by": [
+        "porters-lodge-apothecary"
+      ],
+      "making": {
+        "craft": "mixing",
+        "station": "still",
+        "difficulty": 460,
+        "minutes": 60,
+        "makes_qty": 2,
+        "ingredients": [
+          {
+            "id": null,
+            "group": "fruit",
+            "qty": 2
+          }
+        ],
+        "fuel": [
+          {
+            "stock": "bone",
+            "amount": 1
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "remedy",
+      "id": "pennywort-leaf-wrap",
+      "name": "Pennywort Leaf Wrap",
+      "floor": 65,
+      "rarity": "common",
+      "kind": "tonic",
+      "describe": "Round fleshy pennywort leaves from the joints of the wall, bruised and bound round a chilblained foot under a wrap of sheepskin. A walker who has bound his feet in it stands braced on the flags for the length of a long watch.",
+      "heals": null,
+      "over_ticks": null,
+      "treats": null,
+      "gives": "braced",
+      "lasts_ticks": 600,
+      "price": 72000,
+      "sold_by": [
+        "porters-lodge-apothecary"
+      ],
+      "making": {
+        "craft": "mixing",
+        "station": "kitchen",
+        "difficulty": 500,
+        "minutes": 70,
+        "makes_qty": 2,
+        "ingredients": [
+          {
+            "id": null,
+            "group": "greens",
+            "qty": 2
+          }
+        ],
+        "fuel": [
+          {
+            "stock": "bone",
+            "amount": 1
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "field-tool",
+      "id": "rush-smoke-jar",
+      "name": "Rush-Smoke Jar",
+      "floor": 65,
+      "rarity": "common",
+      "kind": "smoke-pot",
+      "describe": "A clay jar packed with split rush pith and tallow round a live coal and stopped with a plug of turf, of the kind the Chandlers keep for a shed where a mould has cracked. Thrown, it breaks and smoulders, and its thick grey smoke blinds whatever stands in it.",
+      "puts": "smoke-blind",
+      "lasts_ticks": 450,
+      "price": 58000,
+      "sold_by": [
+        "porters-lodge-apothecary"
+      ],
+      "making": {
+        "craft": "mixing",
+        "station": "kitchen",
+        "difficulty": 400,
+        "minutes": 40,
+        "makes_qty": 2,
+        "ingredients": [],
+        "fuel": [
+          {
+            "stock": "fibre",
+            "amount": 5
+          }
+        ],
+        "parts": [
+          {
+            "id": "pot",
+            "qty": 1
+          }
+        ]
+      }
+    },
+    {
+      "card": "field-tool",
+      "id": "tallow-fire-pot",
+      "name": "Tallow Fire-Pot",
+      "floor": 65,
+      "rarity": "common",
+      "kind": "fire-flask",
+      "describe": "A pot of sheep tallow rendered hot and stopped with a wick of rush, thrown from a distance so that it breaks and its fat catches. Whatever it falls on burns until the fat is gone, and the household's dry brown dead burn well.",
+      "puts": "burning",
+      "lasts_ticks": 120,
+      "price": 66000,
+      "sold_by": [
+        "porters-lodge-apothecary"
+      ],
+      "making": {
+        "craft": "mixing",
+        "station": "kitchen",
+        "difficulty": 420,
+        "minutes": 40,
+        "makes_qty": 2,
+        "ingredients": [
+          {
+            "id": null,
+            "group": "spice",
+            "qty": 2
+          }
+        ],
+        "fuel": [],
+        "parts": [
+          {
+            "id": "pot",
+            "qty": 1
+          }
+        ]
+      }
+    },
+    {
+      "card": "dwelling",
+      "id": "porters-lodge-lamp-store-room",
+      "name": "Lamp Store Room",
+      "floor": 65,
+      "zone": "porter-s-lodge",
+      "rung": "let-room",
+      "rent_weekly": 188000,
+      "price": null,
+      "beds": 2,
+      "comfort": 2,
+      "features": [],
+      "furnish_slots": 3,
+      "describe": "The room off the Lodge passage where the lamps are kept that the Lodge lends by the head against a token, a rack of hooks along one wall with a lamp hung on each and a bench under them, let by the week to a lodger who does not mind sleeping beside the light.",
+      "drawback": "Every lamp that leaves the rack is hung back on its own hook by the borrower, and the room is entered at all hours by people with tokens."
+    },
+    {
+      "card": "dwelling",
+      "id": "porters-lodge-ward-slit-room",
+      "name": "Ward Slit Room",
+      "floor": 65,
+      "zone": "porter-s-lodge",
+      "rung": "let-room",
+      "rent_weekly": 231000,
+      "price": null,
+      "beds": 2,
+      "comfort": 3,
+      "features": [
+        "view"
+      ],
+      "furnish_slots": 4,
+      "describe": "A room in the wall of the Lodge court with a slit that looks out over the Outer Ward, where the sheep crop the turf by day and the rabbits come out of the Warren Bank at dusk, the slit glazed with horn scraped thin.",
+      "drawback": "The wind off the Ward comes in at the slit in every season, and in the dry weeks the mortar ticks down on the sill."
+    },
+    {
+      "card": "dwelling",
+      "id": "porters-lodge-wedge-shed-room",
+      "name": "Wedge Shed Room",
+      "floor": 65,
+      "zone": "porter-s-lodge",
+      "rung": "let-room",
+      "rent_weekly": 285000,
+      "price": null,
+      "beds": 3,
+      "comfort": 2,
+      "features": [
+        "bench"
+      ],
+      "furnish_slots": 4,
+      "describe": "The shed at the back of the Lodge court where the yew wedges are cut to the gap of a leaf, a long room with a bench down one side, shavings in the corners and the red smell of the wood, let with the bench left in.",
+      "drawback": "The wedges are cut in the room by day and the dust of the yew is a sickness, so the lodger keeps the door open and a cloth over his mouth."
+    },
+    {
+      "card": "dwelling",
+      "id": "porters-lodge-fold-gate-room",
+      "name": "Fold Gate Room",
+      "floor": 65,
+      "zone": "porter-s-lodge",
+      "rung": "let-room",
+      "rent_weekly": 340000,
+      "price": null,
+      "beds": 2,
+      "comfort": 3,
+      "features": [],
+      "furnish_slots": 4,
+      "describe": "A room over the gate of the fold where the Row's sheep are shut in at the ring, floored in oak board with a sheepskin hung at the window and a door that opens onto the stair.",
+      "drawback": "The sheep are driven in under the floor at dusk and out again at the grey, and the lodger is told the hour by the noise."
+    },
+    {
+      "card": "dwelling",
+      "id": "porters-lodge-register-keepers-house",
+      "name": "Register Keeper's House",
+      "floor": 65,
+      "zone": "porter-s-lodge",
+      "rung": "lease",
+      "rent_weekly": 1450000,
+      "price": null,
+      "beds": 6,
+      "comfort": 3,
+      "features": [
+        "kitchen",
+        "bench",
+        "cellar"
+      ],
+      "furnish_slots": 6,
+      "describe": "The house of a Lodge-keeper beside the slope desk on which the register stands, two storeys of white block under lead with a cellar cut below the court, a kitchen on the hearth side, and a bench at the door where the book is brought out each morning to be ruled.",
+      "drawback": "Whoever has the book asks at this door the hour a party went in and what it said, and the house is woken at any hour by a party come out to be ruled through."
+    },
+    {
+      "card": "dwelling",
+      "id": "porters-lodge-goose-wardens-house",
+      "name": "Goose Warden's House",
+      "floor": 65,
+      "zone": "porter-s-lodge",
+      "rung": "lease",
+      "rent_weekly": 1190000,
+      "price": null,
+      "beds": 6,
+      "comfort": 3,
+      "features": [
+        "kitchen",
+        "larder",
+        "bench"
+      ],
+      "furnish_slots": 6,
+      "describe": "A house against the goose run, with a larder cut into the cold wall for the eggs, a kitchen with a hearth-hood, and a bench along the street side where the gate of the run is mended.",
+      "drawback": "The geese cry at anything that crosses the court after the ring, and the house is woken by them as the Lodge is."
+    },
+    {
+      "card": "dwelling",
+      "id": "vergers-row-cottage-end-room",
+      "name": "Cottage End Room",
+      "floor": 65,
+      "zone": "verger-s-row",
+      "rung": "let-room",
+      "rent_weekly": 172000,
+      "price": null,
+      "beds": 3,
+      "comfort": 2,
+      "features": [
+        "kitchen"
+      ],
+      "furnish_slots": 4,
+      "describe": "A room at the end of one of the Row's eleven cottages, of white block under slab, with no window on the yard side, a plank bed, a kitchen shelf and a hearth, and an iron bracket at its door with a hook for every soul under the roof and one over.",
+      "drawback": "The lamps are lit on the hooks at dusk and the shutters closed on them, and the lodger who is out after that does not find the door open until the grey."
+    },
+    {
+      "card": "dwelling",
+      "id": "vergers-row-tallow-store-room",
+      "name": "Tallow Store Room",
+      "floor": 65,
+      "zone": "verger-s-row",
+      "rung": "let-room",
+      "rent_weekly": 214000,
+      "price": null,
+      "beds": 2,
+      "comfort": 2,
+      "features": [
+        "curing-rack"
+      ],
+      "furnish_slots": 3,
+      "describe": "A stone store behind the Chandlers' shed where the cakes of tallow are laid on racks in the cold to harden, with a plank bed set against the one dry wall.",
+      "drawback": "The store smells of rendered fat in every season, and the cakes are carried in and out at the first light."
+    },
+    {
+      "card": "dwelling",
+      "id": "vergers-row-basin-garden-room",
+      "name": "Basin Garden Room",
+      "floor": 65,
+      "zone": "verger-s-row",
+      "rung": "let-room",
+      "rent_weekly": 252000,
+      "price": null,
+      "beds": 2,
+      "comfort": 3,
+      "features": [
+        "view"
+      ],
+      "furnish_slots": 4,
+      "describe": "A room on the garden side of the Row with a window on the privet hedge, over which the Gate Basin lies in view below the Water-gate, the clearest water on the floor.",
+      "drawback": "The leather buckets of the Row go down to the Basin all morning and come back up the path under the window."
+    },
+    {
+      "card": "dwelling",
+      "id": "vergers-row-wash-house-room",
+      "name": "Wash-House Room",
+      "floor": 65,
+      "zone": "verger-s-row",
+      "rung": "let-room",
+      "rent_weekly": 198000,
+      "price": null,
+      "beds": 2,
+      "comfort": 2,
+      "features": [
+        "bench"
+      ],
+      "furnish_slots": 3,
+      "describe": "The room beside the Line-washers' trough, where wall-meal is ground and soaked to a milk for the reach lines, with a bench along the wall where the brushes are tied.",
+      "drawback": "The meal is ground at first light and the dust of it comes through the wall, white on the bedding."
+    },
+    {
+      "card": "dwelling",
+      "id": "vergers-row-stew-keepers-house",
+      "name": "Stew-Keeper's House",
+      "floor": 65,
+      "zone": "verger-s-row",
+      "rung": "lease",
+      "rent_weekly": 1180000,
+      "price": null,
+      "beds": 6,
+      "comfort": 3,
+      "features": [
+        "kitchen",
+        "larder",
+        "cellar"
+      ],
+      "furnish_slots": 6,
+      "describe": "The house of a Stew-keeper at the edge of the wood, with a larder cut into the cold side for the fish, a kitchen with a clay oven for baking pike, a cellar under the floor and a rack by the door for the leather buckets.",
+      "drawback": "Fish come in at all hours from the kerbs of the Stews and the step of the Basin, and the larder door is never closed on the smell."
+    },
+    {
+      "card": "dwelling",
+      "id": "vergers-row-line-washers-house",
+      "name": "Line-Washer's House",
+      "floor": 65,
+      "zone": "verger-s-row",
+      "rung": "lease",
+      "rent_weekly": 1020000,
+      "price": null,
+      "beds": 6,
+      "comfort": 3,
+      "features": [
+        "kitchen",
+        "bench",
+        "cellar"
+      ],
+      "furnish_slots": 6,
+      "describe": "The house of one of the Line-washers, with a stone trough in the yard where the wall-meal is soaked, a bench along the wall where the brushes are tied up, a kitchen on the cold side and a cellar for the sacks.",
+      "drawback": "The reach lines are washed from this door at each dawn, and the house is out of its beds before the sun."
+    }
+  ]
+}

@@ -85,7 +85,7 @@ world {
 
     ingredient "Tufa Film Bait" {
         group "bait"
-        from how="forage" id="Sump Mouth"
+        from how="forage" id="Lipless"
     }
 
     recipe "shell-stewed-lip-snail" {

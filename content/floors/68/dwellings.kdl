@@ -1,0 +1,80 @@
+pack "world"
+
+dwelling "The Third Bay Alcove" {
+    location "Prompter's Hollow"
+    rung "let-room"
+    rent-weekly 226600
+    beds 2
+    comfort 2
+    feature "bench"
+    furnish-slots 3
+    describe "A shelf of room cut into the end wall of the barrel-vaulted bay where the Prompter's pipe comes down through the roof, floored with limestone flags and walled to a door and a window behind a sill a hand high."
+    drawback "Every cue the keeper reads comes down the bore and out of the wall at the bed's head, then a long still, and the lodger learns the length of the still by lying awake in it."
+}
+
+dwelling "The Pillar Bay Room" {
+    location "Prompter's Hollow"
+    rung "let-room"
+    rent-weekly 305800
+    beds 2
+    comfort 3
+    feature "bench"
+    feature "view"
+    furnish-slots 4
+    describe "A bay built against one of the nine thick pillars that carry the stage floor, with the pillar for its back wall and a window in the front one that looks across the Hollow to the lamps of the Cue-Pipe."
+    drawback "The stage is above the ceiling, and on the one evening of the year when the rows are filled the whole room hums under the households' feet."
+}
+
+dwelling "The Cheese Store Bay" {
+    location "Prompter's Hollow"
+    rung "lease"
+    rent-weekly 1540000
+    beds 5
+    comfort 3
+    feature "kitchen"
+    feature "cellar"
+    feature "bench"
+    furnish-slots 6
+    describe "A bay on the cool inland side of the Hollow, with stone shelves round three walls for the clay jars and a floor sloped to a drain, a hearth of kermes charcoal at the door end and a cellar hole in the flags where the brine is kept."
+    drawback "The whey drains out under the sill in the morning, and the whole bay smells of it from the first jar to the last."
+}
+
+dwelling "The Great Bay Hall" {
+    location "Prompter's Hollow"
+    rung "deed"
+    price 137400000
+    beds 6
+    comfort 5
+    feature "kitchen"
+    feature "cellar"
+    feature "bench"
+    feature "view"
+    furnish-slots 8
+    describe "The largest bay of the Hollow, where the stage's trap once let the gods down and the stair now comes up, with a pair of teak doors on its door and a hearth, a brine cellar and a bench in the window that looks out along the Hollow's pillars to the Stoa."
+    drawback "Everyone who comes up from below arrives in the middle of the house, and the doors cannot be shut against the stair."
+}
+
+dwelling "The Mask-Maker's Back Chamber" {
+    location "Dresser's Row"
+    rung "let-room"
+    rent-weekly 194900
+    beds 1
+    comfort 2
+    furnish-slots 3
+    describe "The inner room of a dressing chamber cut into the face of the north crag, with a ledge of rock for a bed and the dressers' blocks of laurel stacked against the wall behind it, and a window the size of a hand cut through to the ledge."
+    drawback "The glue pot stands at the door from morning and the whole chamber smells of whey and hide until the evening."
+}
+
+dwelling "The Ledge-Front House" {
+    location "Dresser's Row"
+    rung "lease"
+    rent-weekly 1311000
+    beds 4
+    comfort 3
+    feature "kitchen"
+    feature "bench"
+    feature "garden"
+    furnish-slots 6
+    describe "A dressing chamber with its ledge-front a cart wide, a hearth of kermes charcoal inside the door, a bench along the front where the family sits to mend, and a trough of soil along the ledge's lip, with the mask of the house hung on each jamb."
+    drawback "The lip of the ledge has no rail, and the children are called in by name every time the eagles are seen."
+}

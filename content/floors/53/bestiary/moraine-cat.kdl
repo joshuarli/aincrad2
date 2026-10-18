@@ -1,0 +1,88 @@
+// Imported from content cards.
+// Moraine Cat. A cat of the moraine, her coat the colour of the till, that lies along the slope of a ridge with her chin on her paws and takes hare, fox, goose and the calves of the hinds. She is one cat and never a pack.
+
+world {
+    monster "Moraine Cat" {
+        level 62
+        col-min 144100
+        col-max 155700
+        drop "Moraine Cat Pelt" chance=500 quantity=1
+        drop "Moraine Cat Claw" chance=200 quantity=1
+    }
+}
+
+battle {
+    cue "moraine-cat-chin-on-her-paws"
+    cue "moraine-cat-chin-lifting-off-her-paws"
+    cue "moraine-cat-haunches-gathering-on-the-till"
+
+    // She goes down the slope on her haunches with all four paws held out, into the nearest and past, and has to climb the slope again.
+    ability "moraine-cat-slope-slide" tags="melee heavy edged natural" {
+        intent "damage" "single"
+        phases startup=28 resolve=3 recovery=42
+        cost stamina=16
+        selector "enemy"
+        effect "damage" scale=3000 channel="slash" {
+            on-hit {
+                effect "apply-status" "off-balance" ticks=60
+            }
+        }
+        telegraph at=0 cue="moraine-cat-chin-on-her-paws" specificity=1
+        telegraph at=15 cue="moraine-cat-chin-lifting-off-her-paws" specificity=3
+        interrupt by="stagger"
+        cooldown 380
+    }
+
+    // A rake thrown at whatever is within reach as she works her way back up the slope.
+    ability "moraine-cat-climb-back-rake" tags="melee skill edged natural" {
+        intent "damage" "single"
+        phases startup=12 resolve=2 recovery=26
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=1500 accuracy=2 channel="slash"
+        telegraph at=0 cue="moraine-cat-haunches-gathering-on-the-till" specificity=2
+        interrupt by="stagger"
+        cooldown 90
+    }
+
+    equipment "moraine-cat-claws" slot="jaws" natural=#true {
+        weapon family="cat-claws" power=6 channel="slash" penetration=160 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "moraine-cat-slope-slide"
+        grants "moraine-cat-climb-back-rake"
+    }
+
+    equipment "moraine-cat-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 4
+            protection "pierce" 3
+            protection "blunt" 3
+        }
+    }
+
+    // The chin lifts off her paws a breath before she goes. She comes down the slope in a slide with all four paws into the nearest fighter and carries on past him, and she has to climb to come again: the climb is the time to hit her. She is dangerous coming down and slight going up.
+    species "moraine-cat" body="quadruped" doctrine="lurk" bulk=1100 tags="beast quadruped ambusher" mirrors-monster="Moraine Cat" {
+        attribute "might" 17
+        attribute "agility" 15
+        attribute "endurance" 14
+        attribute "perception" 15
+        attribute "experience" 20
+        attribute "will" 10
+        gauges "blood" "stamina" "shock" "poise"
+        natural "moraine-cat-claws"
+        natural "moraine-cat-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "moraine-cat-chin-on-her-paws" "a cat lying along the slope with her chin on her paws"
+    term "cue" "moraine-cat-chin-lifting-off-her-paws" "the chin lifting off the paws"
+    term "cue" "moraine-cat-haunches-gathering-on-the-till" "the haunches gathering on the till"
+    term "ability" "moraine-cat-slope-slide" "slope slide"
+    term "ability" "moraine-cat-climb-back-rake" "climb-back rake"
+    term "equipment" "moraine-cat-claws" "claws"
+    term "species" "moraine-cat" "moraine cat" plural="moraine cats"
+}

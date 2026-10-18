@@ -1,0 +1,95 @@
+// Imported from content cards.
+// Harbour Lantern. A glass figure at a water-stair with the harbour light in its chest, a flame of old oil that has never gone out. A lit lantern on a post beside a dark one is the sign that one stands there.
+
+world {
+    monster "Harbour Lantern" {
+        level 74
+        col-min 233100
+        col-max 234800
+        drop "Lantern Glass Chip" chance=580 quantity=1
+        drop "Lantern Frame Ring" chance=210 quantity=1
+    }
+}
+
+battle {
+    cue "harbour-lantern-flame-standing-straight"
+    cue "harbour-lantern-flame-leaning-to-the-nearest-face"
+    cue "harbour-lantern-coat-swinging-open"
+    cue "harbour-lantern-pole-drawn-back-along-the-arm"
+    cue "harbour-lantern-pole-level-at-the-chest"
+
+    // The coat swings open and the flame flares out of the chest into every face turned toward it, so that the whole rank is blinking at once.
+    ability "harbour-lantern-coat-flare" tags="melee area fire natural" {
+        intent "damage" "area"
+        phases startup=22 resolve=3 recovery=36
+        cost stamina=12
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=1200 accuracy=2 channel="fire" {
+            on-hit {
+                effect "apply-status" "dazed" ticks=126
+            }
+        }
+        telegraph at=0 cue="harbour-lantern-flame-standing-straight" specificity=1
+        telegraph at=10 cue="harbour-lantern-flame-leaning-to-the-nearest-face" specificity=2
+        telegraph at=18 cue="harbour-lantern-coat-swinging-open" specificity=3
+        interrupt by="stagger"
+        cooldown 300
+    }
+
+    // The lantern pole comes round in one long stroke while the faces it is meant for are still shut against the flare.
+    ability "harbour-lantern-pole-strike" tags="melee heavy blunt natural" {
+        intent "damage" "single"
+        phases startup=26 resolve=2 recovery=40
+        cost stamina=16
+        selector "enemy"
+        effect "damage" scale=2600 channel="blunt"
+        telegraph at=0 cue="harbour-lantern-pole-drawn-back-along-the-arm" specificity=2
+        telegraph at=14 cue="harbour-lantern-pole-level-at-the-chest" specificity=3
+        interrupt by="stagger"
+        cooldown 280
+    }
+
+    equipment "harbour-lantern-pole" slot="jaws" natural=#true {
+        weapon family="elder-staff" power=5 channel="blunt" penetration=100 hands=0
+        modifier stat="accuracy" kind="flat" amount=-49
+        grants "harbour-lantern-coat-flare"
+        grants "harbour-lantern-pole-strike"
+    }
+
+    equipment "harbour-lantern-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 3
+            protection "pierce" 2
+            protection "blunt" 1
+            protection "fire" 6
+        }
+    }
+
+    // The flame is the tell: it stands straight up as a candle does in still air, and before the coat swings open it leans toward the nearest face. The flare is thrown across everyone within reach and the pole follows it, and the pane of the chest is the part.
+    species "harbour-lantern" body="statue" doctrine="warden" bulk=900 tags="statue guardian" mirrors-monster="Harbour Lantern" {
+        attribute "might" 13
+        attribute "agility" 9
+        attribute "endurance" 13
+        attribute "perception" 14
+        attribute "experience" 20
+        attribute "will" 12
+        gauges "blood" "stamina" "shock" "poise"
+        natural "harbour-lantern-pole"
+        natural "harbour-lantern-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "harbour-lantern-flame-standing-straight" "the flame standing straight up in the chest"
+    term "cue" "harbour-lantern-flame-leaning-to-the-nearest-face" "the flame leaning toward the nearest face"
+    term "cue" "harbour-lantern-coat-swinging-open" "the coat swinging open on the light"
+    term "cue" "harbour-lantern-pole-drawn-back-along-the-arm" "the lantern pole drawn back along the arm"
+    term "cue" "harbour-lantern-pole-level-at-the-chest" "the pole levelled at a fighter's chest"
+    term "ability" "harbour-lantern-coat-flare" "coat flare"
+    term "ability" "harbour-lantern-pole-strike" "pole strike"
+    term "equipment" "harbour-lantern-pole" "pole"
+    term "species" "harbour-lantern" "harbour lantern" plural="harbour lanterns"
+}

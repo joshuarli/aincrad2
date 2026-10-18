@@ -1,0 +1,705 @@
+{
+  "part": "floor-70-places",
+  "cards": [
+    {
+      "card": "level",
+      "id": "cooling-hall",
+      "name": "Cooling Hall",
+      "floor": 70,
+      "labyrinth": "cooling-hall",
+      "order": 1,
+      "level_min": 82,
+      "level_max": 83,
+      "stair_difficulty": 540,
+      "barred_by": "the-old-porcupine",
+      "describe": "The round room at the foot of the Wind Tower's stair, floored in wet tiles and ringed with shallow clay pans into which the falls overflow, so that the draught is cooled over water before it goes out. Every pan is skinned with grit like every other standing water on the floor, except one, whose skin is broken into slow rings.",
+      "ground": [
+        "loose-footing",
+        "dark"
+      ],
+      "encounters": [
+        {
+          "monster": "channel-keeper",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 35
+        },
+        {
+          "monster": "channel-skimmer",
+          "count_min": 2,
+          "count_max": 3,
+          "weight": 35
+        },
+        {
+          "monster": "shaft-gerbil",
+          "count_min": 2,
+          "count_max": 3,
+          "weight": 30
+        }
+      ],
+      "encounters_per_hour": 2,
+      "chests": [],
+      "holds": "The way on is the door behind the one pan whose skin a draught from the wall behind it breaks into slow rings."
+    },
+    {
+      "card": "level",
+      "id": "falls-stair",
+      "name": "Falls Stair",
+      "floor": 70,
+      "labyrinth": "cooling-hall",
+      "order": 2,
+      "level_min": 82,
+      "level_max": 83,
+      "stair_difficulty": 580,
+      "barred_by": null,
+      "describe": "A stair winding up the outside of the shaft with the five gutters of the falls running in their slots in the inner wall, and at every landing a door in the outer wall to a cell where the keepers of the falls lived. On the upper flights teak leaves lie in drifts on the landings, green and whole, and the walls are dark with a seep that comes through the stone from above.",
+      "ground": [
+        "narrow",
+        "dark"
+      ],
+      "encounters": [
+        {
+          "monster": "teak-cub",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 35
+        },
+        {
+          "monster": "lintel-leech",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 35
+        },
+        {
+          "monster": "wall-hornet",
+          "count_min": 2,
+          "count_max": 3,
+          "weight": 30
+        }
+      ],
+      "encounters_per_hour": 2,
+      "chests": [],
+      "holds": "The way on is the door at the landing that is one voice short, where the fifth slot is dry and only four falls are heard."
+    },
+    {
+      "card": "level",
+      "id": "louver-gallery",
+      "name": "Louver Gallery",
+      "floor": 70,
+      "labyrinth": "cooling-hall",
+      "order": 3,
+      "level_min": 82,
+      "level_max": 83,
+      "stair_difficulty": 620,
+      "barred_by": null,
+      "describe": "The ring under the roof behind the louvres of the Wind Tower, with the five bores opening in the stone above and a hush over the head like rain. The floor is a hand of drift dust swept by the draught into long ridges that all lie one way, toward the louvres of the dry side.",
+      "ground": [
+        "loose-footing",
+        "narrow"
+      ],
+      "encounters": [
+        {
+          "monster": "louver-keeper",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 40
+        },
+        {
+          "monster": "teak-cub",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 30
+        },
+        {
+          "monster": "lintel-leech",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 30
+        }
+      ],
+      "encounters_per_hour": 2,
+      "chests": [],
+      "holds": "The way on is the strip scoured to bare brick across the ridges of dust, which runs to the stair door of the Turn Room."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "the-sinkers-line",
+      "ground": [
+        "open",
+        "loose-footing"
+      ],
+      "note": "The track runs along the tops of the spoil mounds in sand blown into ripples, with a stone cover at every shaft and nothing to stand behind; a fighter driven off the track goes down the side of a mound."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "the-garden-walls",
+      "ground": [
+        "narrow",
+        "overlooked"
+      ],
+      "note": "The clay path between the walls is baked into plates that tilt and ring underfoot, and a wall rises the height of a man on either hand with a crown overhead; whatever is in the brick or the fronds has the whole of the party in sight."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "the-channel",
+      "ground": [
+        "narrow",
+        "loose-footing"
+      ],
+      "note": "The bed is a stride wide, slimed green while the water is in it and grey dust when it is not, with a bank on either side to step up to; a fighter in the bed has the gate behind him and the channel running at his shins."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "the-orchard-wall",
+      "ground": [
+        "open",
+        "heights"
+      ],
+      "note": "The ground is bare gravel under combed-flat palms with the rim of the floor a few paces beyond the wall, and the wind pushes everyone on it toward the edge; the Tail Pool has a rail the height of a knee, and the conduit beyond it has none."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "the-mother-well",
+      "ground": [
+        "dark",
+        "overlooked"
+      ],
+      "note": "The court is a sunk square with brick steps down all four sides, so that every fighter on the floor of it is seen from the rim of it; the vessel stands in the middle, and the stone is wet and cold underfoot."
+    },
+    {
+      "card": "creature-kinds",
+      "floor": 70,
+      "of": [
+        {
+          "creature": "bowl-keeper",
+          "kinds": [
+            "statue"
+          ]
+        },
+        {
+          "creature": "channel-keeper",
+          "kinds": [
+            "statue"
+          ]
+        },
+        {
+          "creature": "louver-keeper",
+          "kinds": [
+            "statue"
+          ]
+        },
+        {
+          "creature": "cover-snake",
+          "kinds": [
+            "serpent"
+          ]
+        },
+        {
+          "creature": "channel-skimmer",
+          "kinds": [
+            "bat"
+          ]
+        },
+        {
+          "creature": "wall-hornet",
+          "kinds": [
+            "insect"
+          ]
+        },
+        {
+          "creature": "palm-squirrel",
+          "kinds": [
+            "beast"
+          ]
+        },
+        {
+          "creature": "teak-cub",
+          "kinds": [
+            "beast"
+          ]
+        },
+        {
+          "creature": "lintel-leech",
+          "kinds": [
+            "serpent"
+          ]
+        },
+        {
+          "creature": "shaft-gerbil",
+          "kinds": [
+            "beast"
+          ]
+        },
+        {
+          "creature": "the-old-porcupine",
+          "kinds": [
+            "beast"
+          ]
+        },
+        {
+          "creature": "the-water-reeve",
+          "kinds": [
+            "statue"
+          ]
+        }
+      ]
+    },
+    {
+      "card": "remedy",
+      "id": "rind-tanned-dressing",
+      "name": "Rind-Tanned Dressing",
+      "floor": 70,
+      "rarity": "common",
+      "kind": "bandage",
+      "describe": "A strip of hare skin tanned in pomegranate rind, pale and stiff, laid over a cut and bound with palm fibre, whose tannin shrinks the edges of the wound together. It stops a bleeding, and does nothing for venom or for a break.",
+      "heals": null,
+      "over_ticks": null,
+      "treats": "bleeding",
+      "gives": null,
+      "lasts_ticks": null,
+      "price": 67425,
+      "sold_by": [
+        "boardkeeper-apothecary"
+      ],
+      "making": {
+        "craft": "tailoring",
+        "station": "loom",
+        "difficulty": 400,
+        "minutes": 45,
+        "makes_qty": 2,
+        "ingredients": [
+          {
+            "id": null,
+            "group": "fruit",
+            "qty": 1
+          }
+        ],
+        "fuel": [
+          {
+            "stock": "fibre",
+            "amount": 6
+          },
+          {
+            "stock": "hide",
+            "amount": 2
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "remedy",
+      "id": "syrup-posset",
+      "name": "Syrup Posset",
+      "floor": 70,
+      "rarity": "common",
+      "kind": "slow-draught",
+      "describe": "Date syrup stirred hot into a cup of water with a sprig of mint and drunk slowly, the cure the pickers have for a cough. It mends a body gradually after a fall or a mauling, and leaves poison and open cuts to other remedies.",
+      "heals": 5080,
+      "over_ticks": 2400,
+      "treats": null,
+      "gives": null,
+      "lasts_ticks": null,
+      "price": 77366,
+      "sold_by": [
+        "boardkeeper-apothecary"
+      ],
+      "making": {
+        "craft": "mixing",
+        "station": "kitchen",
+        "difficulty": 440,
+        "minutes": 80,
+        "makes_qty": 2,
+        "ingredients": [
+          {
+            "id": null,
+            "group": "sweet",
+            "qty": 1
+          },
+          {
+            "id": null,
+            "group": "spice",
+            "qty": 1
+          }
+        ],
+        "fuel": [
+          {
+            "stock": "bone",
+            "amount": 2
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "remedy",
+      "id": "rind-decoction",
+      "name": "Rind Decoction",
+      "floor": 70,
+      "rarity": "common",
+      "kind": "antidote",
+      "describe": "The rind of the Garden Pomegranate boiled down in a pot with a handful of channel mint until the water is the colour of tea and bitter on the tongue, the gardeners' cure for the flux. It draws a poison out of the blood, and does nothing for a wound.",
+      "heals": null,
+      "over_ticks": null,
+      "treats": "poisoned",
+      "gives": null,
+      "lasts_ticks": 600,
+      "price": 114103,
+      "sold_by": [
+        "boardkeeper-apothecary"
+      ],
+      "making": {
+        "craft": "mixing",
+        "station": "still",
+        "difficulty": 460,
+        "minutes": 60,
+        "makes_qty": 2,
+        "ingredients": [
+          {
+            "id": null,
+            "group": "fruit",
+            "qty": 1
+          },
+          {
+            "id": null,
+            "group": "spice",
+            "qty": 1
+          }
+        ],
+        "fuel": [
+          {
+            "stock": "bone",
+            "amount": 1
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "remedy",
+      "id": "pomegranate-cooler",
+      "name": "Pomegranate Cooler",
+      "floor": 70,
+      "rarity": "common",
+      "kind": "tonic",
+      "describe": "Pomegranate juice sweetened with a spoon of date syrup and cooled in the cellars under the gate-house, handed to a guest who has come in from the plain. It clears the breath for a long walk and steadies the footing.",
+      "heals": null,
+      "over_ticks": null,
+      "treats": "winded",
+      "gives": "braced",
+      "lasts_ticks": 700,
+      "price": 96383,
+      "sold_by": [
+        "boardkeeper-apothecary"
+      ],
+      "making": {
+        "craft": "mixing",
+        "station": "kitchen",
+        "difficulty": 500,
+        "minutes": 70,
+        "makes_qty": 2,
+        "ingredients": [
+          {
+            "id": null,
+            "group": "fruit",
+            "qty": 1
+          },
+          {
+            "id": null,
+            "group": "sweet",
+            "qty": 1
+          }
+        ],
+        "fuel": [
+          {
+            "stock": "bone",
+            "amount": 1
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "field-tool",
+      "id": "date-stone-smoke-jar",
+      "name": "Date-Stone Smoke Jar",
+      "floor": 70,
+      "rarity": "common",
+      "kind": "smoke-pot",
+      "describe": "Crushed date stones and frond-butts, the fuel the kilns of the Row burn, packed round a live coal in a small clay jar with a clay stopper. Thrown against a wall or a fighter, the jar breaks and the stones smoulder into a thick brown smoke that blinds anything standing in it.",
+      "puts": "smoke-blind",
+      "lasts_ticks": 450,
+      "price": 73043,
+      "sold_by": [
+        "boardkeeper-apothecary"
+      ],
+      "making": {
+        "craft": "mixing",
+        "station": "kitchen",
+        "difficulty": 400,
+        "minutes": 40,
+        "makes_qty": 2,
+        "ingredients": [],
+        "fuel": [
+          {
+            "stock": "fibre",
+            "amount": 5
+          }
+        ],
+        "parts": [
+          {
+            "id": "pot",
+            "qty": 1
+          }
+        ]
+      }
+    },
+    {
+      "card": "field-tool",
+      "id": "palm-rope-throw-net",
+      "name": "Palm-Rope Throw Net",
+      "floor": 70,
+      "rarity": "common",
+      "kind": "net",
+      "describe": "Palm rope twisted tight and knotted in a wide mesh, with beads of fired clay from the Row sewn along its rim to carry it open through the air. Cast over a creature, it tangles the legs and keeps them tangled for a good while.",
+      "puts": "netted",
+      "lasts_ticks": 220,
+      "price": 79527,
+      "sold_by": [
+        "boardkeeper-apothecary"
+      ],
+      "making": {
+        "craft": "tailoring",
+        "station": "loom",
+        "difficulty": 420,
+        "minutes": 60,
+        "makes_qty": 1,
+        "ingredients": [],
+        "fuel": [
+          {
+            "stock": "fibre",
+            "amount": 10
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "dwelling",
+      "id": "garden-vaulted-cool-cell",
+      "name": "Vaulted Cool Cell",
+      "floor": 70,
+      "zone": "boardkeeper-s-garden",
+      "rung": "let-room",
+      "rent_weekly": 198000,
+      "price": null,
+      "beds": 2,
+      "comfort": 2,
+      "features": [],
+      "furnish_slots": 3,
+      "describe": "One of the vaulted rooms cut down under the gate-house, with a bed built into the wall and a draught from the Stair Well through it, so that a guest sleeps under a blanket at noon.",
+      "drawback": "The draught comes through at every hour and the lodger is never warm, however hot the day above."
+    },
+    {
+      "card": "dwelling",
+      "id": "garden-date-store-annex",
+      "name": "Date Store Annex",
+      "floor": 70,
+      "zone": "boardkeeper-s-garden",
+      "rung": "let-room",
+      "rent_weekly": 214000,
+      "price": null,
+      "beds": 2,
+      "comfort": 2,
+      "features": [],
+      "furnish_slots": 3,
+      "describe": "A narrow room off the court of the domed Date Store, with a sunk floor that keeps the heat out and the sweet smell of the heaped Rim Dates through the wall.",
+      "drawback": "The traders from the stair bargain in the court before the door from first light, and the lodger learns the price of a jar before he is dressed."
+    },
+    {
+      "card": "dwelling",
+      "id": "garden-tank-side-room",
+      "name": "Tank-Side Room",
+      "floor": 70,
+      "zone": "boardkeeper-s-garden",
+      "rung": "let-room",
+      "rent_weekly": 248000,
+      "price": null,
+      "beds": 3,
+      "comfort": 3,
+      "features": [
+        "view"
+      ],
+      "furnish_slots": 4,
+      "describe": "A room against the wall of the household's tank in the first garden, with a window of tamarisk lattice over the water, green and still under its covering of teak leaves.",
+      "drawback": "The tank is drawn down at the household's turn, and the lodger is told the hour of it by the sound of the pit emptying."
+    },
+    {
+      "card": "dwelling",
+      "id": "garden-measuring-stone-room",
+      "name": "Measuring Stone Room",
+      "floor": 70,
+      "zone": "boardkeeper-s-garden",
+      "rung": "let-room",
+      "rent_weekly": 289000,
+      "price": null,
+      "beds": 3,
+      "comfort": 3,
+      "features": [
+        "bench"
+      ],
+      "furnish_slots": 4,
+      "describe": "A room beside the headwall of the Mouth with a bench under the window and a view of the slab cut with a ladder of lines, where the household reads how high the water stands.",
+      "drawback": "The household comes to read the slab at first light and at dusk, and the lodger lies and hears the water given its number."
+    },
+    {
+      "card": "dwelling",
+      "id": "garden-gate-house-wall-house",
+      "name": "Gate-House Wall House",
+      "floor": 70,
+      "zone": "boardkeeper-s-garden",
+      "rung": "lease",
+      "rent_weekly": 1236000,
+      "price": null,
+      "beds": 6,
+      "comfort": 3,
+      "features": [
+        "kitchen",
+        "cellar",
+        "bench"
+      ],
+      "furnish_slots": 7,
+      "describe": "A house built against the gate-house wall where the tamarisk tally boards hang, with a kitchen under a clay hood, a cellar cut down in the clay for the heat, and a bench the length of the room for the trueing of boards.",
+      "drawback": "The knife goes down the wall at every ring of the bowl, and the cellar is cool in the day and cold in the night."
+    },
+    {
+      "card": "dwelling",
+      "id": "garden-pomegranate-bed-house",
+      "name": "Pomegranate Bed House",
+      "floor": 70,
+      "zone": "boardkeeper-s-garden",
+      "rung": "lease",
+      "rent_weekly": 1364000,
+      "price": null,
+      "beds": 5,
+      "comfort": 3,
+      "features": [
+        "kitchen",
+        "larder",
+        "curing-rack",
+        "shopfront"
+      ],
+      "furnish_slots": 7,
+      "describe": "A house in the shade of the pomegranates of the first garden, with a hatch to the clay path for the sale of dried melon and pressed date, a rack under the beams, a larder sunk below the floor and a kitchen with a clay hood.",
+      "drawback": "The pomegranates fruit in the autumn and the split rind of the windfalls draws the hornets to the hatch."
+    },
+    {
+      "card": "dwelling",
+      "id": "row-silt-cart-loft",
+      "name": "Silt Cart Loft",
+      "floor": 70,
+      "zone": "gatewright-s-row",
+      "rung": "let-room",
+      "rent_weekly": 205000,
+      "price": null,
+      "beds": 2,
+      "comfort": 2,
+      "features": [],
+      "furnish_slots": 3,
+      "describe": "A loft over the shed where the carts that carry the raked silt to the Pits are kept, floored in split palm trunk and warm through the boards from the kilns.",
+      "drawback": "The donkeys are put to the carts at first light, and the lodger hears every one of them go out."
+    },
+    {
+      "card": "dwelling",
+      "id": "row-old-sill-room",
+      "name": "Old Sill Room",
+      "floor": 70,
+      "zone": "gatewright-s-row",
+      "rung": "let-room",
+      "rent_weekly": 231000,
+      "price": null,
+      "beds": 2,
+      "comfort": 3,
+      "features": [],
+      "furnish_slots": 4,
+      "describe": "A room whose door is hung on an old marble sill grooved down its length, one of the sills laid as kerbs along the street when the gates they carried were mended.",
+      "drawback": "The groove in the sill holds the water the household sluices the step with, and it is never quite dry."
+    },
+    {
+      "card": "dwelling",
+      "id": "row-drying-yard-room",
+      "name": "Drying Yard Room",
+      "floor": 70,
+      "zone": "gatewright-s-row",
+      "rung": "let-room",
+      "rent_weekly": 262000,
+      "price": null,
+      "beds": 3,
+      "comfort": 3,
+      "features": [
+        "view"
+      ],
+      "furnish_slots": 5,
+      "describe": "A room above a drying yard where the new gate-slabs stand in rows to harden before the firing, with a window that looks down on the yard and a roof of tamarisk poles under clay.",
+      "drawback": "The slabs are turned at dawn and the yard rings with it, and the lodger sees nothing of the day but the slabs."
+    },
+    {
+      "card": "dwelling",
+      "id": "row-lucerne-stall-room",
+      "name": "Lucerne Stall Room",
+      "floor": 70,
+      "zone": "gatewright-s-row",
+      "rung": "let-room",
+      "rent_weekly": 296000,
+      "price": null,
+      "beds": 3,
+      "comfort": 3,
+      "features": [
+        "stable"
+      ],
+      "furnish_slots": 4,
+      "describe": "A room built on the end of the Row's donkey lines, with a stall under it for the lodger's beast and the green smell of the lucerne loft through the wall.",
+      "drawback": "The twelve donkeys of the Row are fed at dawn and dusk, and the lodger's beast takes up the braying of them."
+    },
+    {
+      "card": "dwelling",
+      "id": "row-gate-bench-house",
+      "name": "Gate Bench House",
+      "floor": 70,
+      "zone": "gatewright-s-row",
+      "rung": "lease",
+      "rent_weekly": 1218000,
+      "price": null,
+      "beds": 6,
+      "comfort": 3,
+      "features": [
+        "kitchen",
+        "cellar",
+        "bench"
+      ],
+      "furnish_slots": 7,
+      "describe": "A house on the street of the kilns with a long bench in the yard where a gate-slab is trued before the firing, a kitchen that cooks on the embers raked from the kiln mouth, and a cellar cut into the clay.",
+      "drawback": "The kiln mouth is raked out at dawn and the house wakes to the smell of the burnt stones."
+    },
+    {
+      "card": "dwelling",
+      "id": "row-kiln-wall-house",
+      "name": "Kiln Wall House",
+      "floor": 70,
+      "zone": "gatewright-s-row",
+      "rung": "lease",
+      "rent_weekly": 1330000,
+      "price": null,
+      "beds": 5,
+      "comfort": 3,
+      "features": [
+        "kitchen",
+        "larder",
+        "curing-rack"
+      ],
+      "furnish_slots": 6,
+      "describe": "A house built against the warm wall of a kiln house, with a rack under the beams where the melon strips are dried in the heat that comes through the brick, a larder, and a kitchen with a clay hood.",
+      "drawback": "The wall is never cool and the larder has to be dug a spade deeper than the others to keep anything."
+    }
+  ]
+}

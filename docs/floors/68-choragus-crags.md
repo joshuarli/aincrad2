@@ -434,3 +434,26 @@ those two seats, because the front row is nearest the stage; the children's weig
   sketch's tension (c) is settled here by renaming this floor's day.
 - **Against the spine.** None. The spine's row calls the day of the year the Sitting and not the play, because floor 60's great
   play is one word away.
+- **Against the build.** The ladder's volume table asks ten ordinary creatures of every floor from 61 to 70 and the card check is
+  exact, so the book's nine become ten: a **Fold Goat** (cattle and goats, the Row's belled goat, `herd` doctrine, dropping Fold
+  Goat Hair and a Cast Goat Bell) walks the Top Row, the Way, the Steps and the Cleft. Drop it if the check learns to take nine.
+  The table also asks five open zones, not six: **The Top Row** (with the Basin and the eagles' ledges), **The Orchestra** (with
+  the stage), **The Sacred Way**, **The Foldmaster's Steps** and **Stage Cleft**; the Stoa is the market of the Hollow and not a
+  zone, and Crowner's Garth and the Prop Store are hidden rooms of the Top Row and Stage Cleft.
+- **Names the tree already held.** The Cleft is **Stage Cleft** (floor 25 has The Cleft), the tower's ground storey is **Footing
+  Cells** (floor 25 has The Footing), the boss room is **Tripod Platform**, the Leat and the Swallow are the waters **Cleft Leat**
+  and **Swallow Pit** (floor 26 has The Leat), the Row's tavern is **The Ledge Bench**, its whey is **Row Whey**, and the fisher's
+  book is **Basin, Leat and Swallow**. The tower's stair is **the Tripod Stair** as the book says.
+- **What a card cannot say, said here.** The Mask Bearer's laughing mask dazes, since a move cannot put `berserk` on its target.
+  Nothing the Prompter reads staggers or hastens the other keepers, and the dead Prompter does not stagger them; the cue hastens the
+  Prompter itself. The Ring is one creature of five dancers, the Crag Eagles one creature of two birds, so a struck bird does not
+  break the pair. The gas is not a status: the Viper does not slow a fighter who stands in it, and the zone says only that it
+  lies in the Cleft. The Choragus's open hand carries no weapon and its breaking changes no sweep; the key comes from the
+  staff arm. Billy's horn is the part that yields the key, and a broken horn does not turn the run into a skid. The Kermes Boar
+  asks for no spear in the content, and the tea of the Cue-Pipe is plain, as the fig paste comes up only after the Fig Steward
+  is taken. The flower of the Cleft's lip and its turner are not built; the book gives them no name.
+- **Keys.** Nine from the fights (seven creatures and the two bosses) and one from a chest, the Gutter Sluice Peg, that rigs the
+  rod for the two fish of legend; the tempering keys are Cleft Billy's Horn, the Choragus's Staff-Head and the Charioteer's
+  Rein-Ring.
+- **The stair.** `floor-68-stair` starts from `The Hall of Offices`, the name floor 67's cards give its boss room; if floor 67 spells
+  it otherwise this line changes with it. Floor 79's book also names a **Dresser's Row**, which this floor holds.

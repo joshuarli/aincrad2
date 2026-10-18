@@ -1,0 +1,91 @@
+// Imported from content cards.
+// Silkworm. A pale, finger-thick caterpillar gone feral from the town's own trays, ringed at the neck and blind to everything but the leaf under it. A tray of them feeds on a mulberry bough with a sound like rain, and the sound goes on until the leaf is gone.
+
+world {
+    monster "Silkworm" {
+        level 52
+        col-min 95900
+        col-max 98800
+        drop "Silkworm Floss" chance=620 quantity=1
+    }
+}
+
+battle {
+    cue "silkworm-head-lifting-off-the-leaf"
+    cue "silkworm-whole-tray-turning-to-face"
+    cue "silkworm-thread-drawn-from-the-lip"
+
+    // The worms of a tray throw their threads together at one fighter until a dozen of them cross him, and he is tied where he stands.
+    ability "silkworm-dozen-threads" tags="melee heavy blunt natural" {
+        intent "damage" "control" "single"
+        phases startup=24 resolve=2 recovery=38
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=2500 accuracy=2 channel="blunt" {
+            on-hit {
+                effect "apply-status" "netted" ticks=128
+            }
+        }
+        telegraph at=0 cue="silkworm-head-lifting-off-the-leaf" specificity=2
+        telegraph at=12 cue="silkworm-whole-tray-turning-to-face" specificity=3
+        interrupt by="stagger"
+        cooldown 280
+    }
+
+    // One worm throws one thread across a fighter's arm or legs, short and quick, and a knife cuts it in a breath.
+    ability "silkworm-thread-cast" tags="melee skill blunt natural" {
+        intent "damage" "control" "single"
+        phases startup=12 resolve=1 recovery=22
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=1400 accuracy=2 channel="blunt" {
+            on-hit {
+                effect "apply-status" "netted" ticks=48
+            }
+        }
+        telegraph at=0 cue="silkworm-head-lifting-off-the-leaf" specificity=1
+        telegraph at=7 cue="silkworm-thread-drawn-from-the-lip" specificity=3
+        interrupt by="stagger"
+    }
+
+    equipment "silkworm-spit" slot="jaws" natural=#true {
+        weapon family="spit" power=2 channel="blunt" penetration=40 hands=0
+        modifier stat="accuracy" kind="flat" amount=-48
+        grants "silkworm-dozen-threads"
+        grants "silkworm-thread-cast"
+    }
+
+    equipment "silkworm-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 2
+            protection "pierce" 1
+            protection "blunt" 3
+        }
+    }
+
+    // A worm with its head lifted off the leaf is about to throw, and the thread lands where the leaf was touched. A dozen threads bind a fighter for a good while, and a knife cuts one thread as readily as a dozen, so a blade ready before the touch is worth more than any guard.
+    species "silkworm" body="grub" doctrine="thrower" bulk=350 tags="grub fodder" mirrors-monster="Silkworm" {
+        attribute "might" 9
+        attribute "agility" 12
+        attribute "endurance" 10
+        attribute "perception" 12
+        attribute "experience" 20
+        attribute "will" 8
+        gauges "blood" "stamina" "shock" "poise"
+        natural "silkworm-spit"
+        natural "silkworm-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "silkworm-head-lifting-off-the-leaf" "the head lifted off the leaf and swaying"
+    term "cue" "silkworm-whole-tray-turning-to-face" "every worm of the tray turning toward the touched leaf"
+    term "cue" "silkworm-thread-drawn-from-the-lip" "a bright thread drawn from the lip"
+    term "ability" "silkworm-dozen-threads" "dozen threads"
+    term "ability" "silkworm-thread-cast" "thread cast"
+    term "equipment" "silkworm-spit" "spit"
+    term "species" "silkworm" "silkworm" plural="silkworms"
+}

@@ -1,0 +1,81 @@
+pack "world"
+
+dwelling "The Tail Race Loft" {
+    location "Hammerpond"
+    rung "let-room"
+    rent-weekly 98800
+    beds 2
+    comfort 2
+    feature "bench"
+    furnish-slots 3
+    describe "A loft over the forge's tail race, floored with planks laid across the joists, so that the lodger lies above the water going out from under the wheel and feels the tilt hammer in the bed frame each time it falls."
+    drawback "The hammer stops when the water is shut off, and the lodger who has slept on the beat wakes at once in the silence."
+}
+
+dwelling "The Nailers' Row Room" {
+    location "Hammerpond"
+    rung "let-room"
+    rent-weekly 133400
+    beds 2
+    comfort 3
+    feature "view"
+    furnish-slots 4
+    describe "A room above the nailers' benches on the Forge Road, tile-hung against the damp, with a window on the Forge Pond below the second furnace, brown as strong tea in the evening light."
+    drawback "The nailers start at first light and the heads are struck on the anvil all morning, so that the lodger counts the nails through the floor."
+}
+
+dwelling "The Pondback House" {
+    location "Hammerpond"
+    rung "lease"
+    rent-weekly 671800
+    beds 5
+    comfort 3
+    feature "kitchen"
+    feature "curing-rack"
+    feature "bench"
+    feature "garden"
+    furnish-slots 6
+    describe "A timber house hung with red clay tiles on the long street along the top of the bay, with its back to the pond like every founder's, a hearth that burns charcoal, a rack under the beams for eel smoked over hornbeam chips, and a bench along the wall where the nails are counted."
+    drawback "The house keeps its shutters to the pond side closed, and the lodger who opens them is told that nobody looks at the water who does not work it."
+}
+
+dwelling "The Bay House" {
+    location "Hammerpond"
+    rung "deed"
+    price 59930000
+    beds 5
+    comfort 5
+    feature "kitchen"
+    feature "cellar"
+    feature "bench"
+    feature "view"
+    feature "garden"
+    furnish-slots 8
+    describe "A founder's house on the crown of the bay between the Old Furnace and the Hammer Pond, with a cellar dug in the puddled clay, a kitchen under a charcoal hood, a bench in the window that looks along the tops of both furnaces, and a bed of garlic and sorrel laid where the clay was cut out for the bay."
+    drawback "The bellows' long breath comes through the party wall of the Blowing House, and the house is put to sleep at the same hour each night whether it will or no."
+}
+
+dwelling "The Charcoal Barn Loft" {
+    location "Burners' Green"
+    rung "let-room"
+    rent-weekly 85000
+    beds 1
+    comfort 2
+    furnish-slots 3
+    describe "A loft over a bark-roofed barn at the edge of the black earth, with a pallet on the boards and a gap in the bark through which the year's vents can be seen glowing, where the lodger is paid for nothing but being there when the barn is filled."
+    drawback "The charcoal dust comes through the floor boards and the lodger's bedding is black by the week's end."
+}
+
+dwelling "The Measure House" {
+    location "Burners' Green"
+    rung "lease"
+    rent-weekly 571800
+    beds 4
+    comfort 3
+    feature "kitchen"
+    feature "bench"
+    feature "cellar"
+    furnish-slots 6
+    describe "A timber cottage with a tile-hung gable beside the hopper of ash planks where every burner's sack is tallied, with a kitchen that cooks over charcoal, a cellar for the grain the Green buys from the town, and a bench by the door where the tally is cut on sticks."
+    drawback "The hopper is struck with a hoop at each tally and the house is woken in the night by every burner who comes in off the ride."
+}

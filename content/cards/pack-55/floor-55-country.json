@@ -1,0 +1,517 @@
+{
+  "part": "floor-55-country",
+  "cards": [
+    {
+      "card": "zone",
+      "id": "the-foot",
+      "floor": 55,
+      "name": "The Foot",
+      "kind": "field",
+      "safe": false,
+      "hidden": false,
+      "level_min": 64,
+      "level_max": 65,
+      "description": "The plain of frost-heaved gravel, creeping willow and drifted snow that runs out from the foot of the dome to the rim of the floor, crossed by the Tail Road between banded poles from the Stair House to the Weir. Three stone Horn Posts stand a half mile apart along the road, each with a horn on a hook and a lamp lit at dusk, and in the damp hollows between the willow the pale spike of the bistort stands out of the snow.",
+      "connects": [
+        {
+          "to": "granzam",
+          "minutes": 35
+        },
+        {
+          "to": "tip-ground",
+          "minutes": 45
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "snow-bear",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 35
+        },
+        {
+          "monster": "ledge-whelp",
+          "count_min": 2,
+          "count_max": 3,
+          "weight": 35
+        },
+        {
+          "monster": "spoil-wolf",
+          "count_min": 2,
+          "count_max": 3,
+          "weight": 30
+        }
+      ],
+      "encounters_per_hour": 3,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "tip-ground",
+      "floor": 55,
+      "name": "Tip Ground",
+      "kind": "mountain",
+      "safe": false,
+      "hidden": false,
+      "level_min": 64,
+      "level_max": 65,
+      "description": "The spoil tips of the Shelf, mounds of crushed granite the carts have tipped from the crests for as long as the workings have run, with the rock cuts of the ore rails between them. The best-drained ground on the floor, matted red with cranberry, it is held by the wolves along the crests and strafed by the wyverns in the sun, and the carts on the rails never stop.",
+      "connects": [
+        {
+          "to": "granzam",
+          "minutes": 20
+        },
+        {
+          "to": "the-foot",
+          "minutes": 45
+        },
+        {
+          "to": "whelp-ledges",
+          "minutes": 30
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "spoil-wolf",
+          "count_min": 2,
+          "count_max": 3,
+          "weight": 30
+        },
+        {
+          "monster": "spar-wyvern",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 25
+        },
+        {
+          "monster": "rail-hound",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 25
+        },
+        {
+          "monster": "rust-louse",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 20
+        }
+      ],
+      "encounters_per_hour": 3,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "whelp-ledges",
+      "floor": 55,
+      "name": "Whelp Ledges",
+      "kind": "mountain",
+      "safe": false,
+      "hidden": false,
+      "level_min": 64,
+      "level_max": 65,
+      "description": "The granite face above Shaftfoot, a stair of shelves two carts wide with a fall on one side and the rock on the other, on which the wyverns hatch. The shelves are streaked white with droppings and strewn with the gravel of crushed quartz, and the hounds wait in the scree at the foot of the face for whatever falls.",
+      "connects": [
+        {
+          "to": "tip-ground",
+          "minutes": 30
+        },
+        {
+          "to": "shaftfoot",
+          "minutes": 25
+        },
+        {
+          "to": "black-measures",
+          "minutes": 35
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "ledge-whelp",
+          "count_min": 2,
+          "count_max": 2,
+          "weight": 45
+        },
+        {
+          "monster": "spar-wyvern",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 30
+        },
+        {
+          "monster": "rail-hound",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 25
+        }
+      ],
+      "encounters_per_hour": 3,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "black-measures",
+      "floor": 55,
+      "name": "Black Measures",
+      "kind": "cave",
+      "safe": false,
+      "hidden": false,
+      "level_min": 64,
+      "level_max": 65,
+      "description": "The coal country on the northern flank of the dome, a collar of dark shale and sandstone with a seam of coal in it as thick as a door. Crosscuts and old portals open into the hill along the whole of it, each with a wet scree below it and a smell of damp in its mouth, and the bears winter in the worked-out adits.",
+      "connects": [
+        {
+          "to": "whelp-ledges",
+          "minutes": 35
+        },
+        {
+          "to": "shaftfoot",
+          "minutes": 30
+        },
+        {
+          "to": "lode-cuttings",
+          "minutes": 40
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "seam-chewer",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 35
+        },
+        {
+          "monster": "adit-bear",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 30
+        },
+        {
+          "monster": "rust-louse",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 20
+        },
+        {
+          "monster": "spoil-wolf",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 15
+        }
+      ],
+      "encounters_per_hour": 3,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "lode-cuttings",
+      "floor": 55,
+      "name": "Lode Cuttings",
+      "kind": "mountain",
+      "safe": false,
+      "hidden": false,
+      "level_min": 64,
+      "level_max": 65,
+      "description": "The open pits along the Lode, where the iron-stained quartz stands in vugs in the white wall of every cutting and the stone-eaters have hollowed them. The Snowfield lies above the rim of the highest pit, blue and without a footprint, and in the floor of the deepest the Great Vug opens, the cavern the first miners broke into, where the Incline goes down into the Deep Level.",
+      "connects": [
+        {
+          "to": "black-measures",
+          "minutes": 40
+        },
+        {
+          "to": "pump-level",
+          "minutes": 30
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "geode-hermit",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 30
+        },
+        {
+          "monster": "spar-angler",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 25
+        },
+        {
+          "monster": "vug-bear",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 25
+        },
+        {
+          "monster": "snow-bear",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 20
+        }
+      ],
+      "encounters_per_hour": 3,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "vein-mouth",
+      "floor": 55,
+      "name": "Vein Mouth",
+      "kind": "boss-room",
+      "safe": false,
+      "hidden": false,
+      "level_min": 65,
+      "level_max": 65,
+      "description": "A shelf of rock on the Cliff with the vein opening behind it, where the gallery floored with white grit comes out into the air and the dragon passes its meal. The stone of the ledge is broken and pale with grit, a rail of iron runs along its lip, and the cloud lies below; the stair up begins behind the Mouth.",
+      "connects": [],
+      "encounters": [],
+      "encounters_per_hour": 0,
+      "inn_price": null
+    },
+    {
+      "card": "weapon",
+      "id": "adit-steel-pick",
+      "name": "Adit Steel Pick",
+      "type": "war-pick",
+      "floor": 55,
+      "rarity": "common",
+      "power": 11,
+      "channel": "pierce",
+      "accuracy": 1,
+      "penetration": 230,
+      "durability": 364,
+      "encumbrance": 5,
+      "upgrade_cap": 5,
+      "buy_price": 93000,
+      "sell_price": 31000,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "granzam-smith"
+        }
+      ],
+      "flavor": "The miner's pick of ore steel from the slitting shed, tough and springy, with its head fitted to a helve of Shelf Rowan and a point drawn out for the wet seams of the adits. The helve is the dearest part, and every pick in Granzam is hafted with it."
+    },
+    {
+      "card": "weapon",
+      "id": "rowan-shafted-spear",
+      "name": "Rowan-Shafted Spear",
+      "type": "spear",
+      "floor": 55,
+      "rarity": "common",
+      "power": 11,
+      "channel": "pierce",
+      "accuracy": 2,
+      "penetration": 150,
+      "durability": 358,
+      "encumbrance": 5,
+      "upgrade_cap": 5,
+      "buy_price": 96000,
+      "sell_price": 32000,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "granzam-smith"
+        }
+      ],
+      "flavor": "A spear with a head of ore steel on a shaft of Shelf Rowan, cut from the one tree the mountain grows and too hard for a borer. The Bear Watch carries it along the fence at dusk with the horn."
+    },
+    {
+      "card": "weapon",
+      "id": "great-sledge",
+      "name": "Great Sledge",
+      "type": "maul",
+      "floor": 55,
+      "rarity": "common",
+      "power": 11,
+      "channel": "blunt",
+      "accuracy": 0,
+      "penetration": 150,
+      "durability": 372,
+      "encumbrance": 9,
+      "upgrade_cap": 5,
+      "buy_price": 99000,
+      "sell_price": 33000,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "granzam-smith"
+        }
+      ],
+      "flavor": "The heavy hammer of the Furnace Tier on a long rowan helve, the tool of the hammermen and the one the youngest journeyman of the Old Furnace swings on the first dark bar of the year. It is slow to start and answers a plate or a shell."
+    },
+    {
+      "card": "weapon",
+      "id": "pit-long-knife",
+      "name": "Pit Long Knife",
+      "type": "knife",
+      "floor": 55,
+      "rarity": "common",
+      "power": 11,
+      "channel": "pierce",
+      "accuracy": 4,
+      "penetration": 170,
+      "durability": 350,
+      "encumbrance": 2,
+      "upgrade_cap": 5,
+      "buy_price": 102000,
+      "sell_price": 34000,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "granzam-smith"
+        }
+      ],
+      "flavor": "A long knife of ore steel with a point for prying vugs and cutting rope, worn at the belt of every carter and miner in the Portals. It is the first thing a man takes up in a seam where an axe will not swing."
+    },
+    {
+      "card": "weapon",
+      "id": "gallery-axe",
+      "name": "Gallery Axe",
+      "type": "hand-axe",
+      "floor": 55,
+      "rarity": "common",
+      "power": 11,
+      "channel": "slash",
+      "accuracy": 1,
+      "penetration": 130,
+      "durability": 366,
+      "encumbrance": 4,
+      "upgrade_cap": 5,
+      "buy_price": 105000,
+      "sell_price": 35000,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "granzam-smith"
+        }
+      ],
+      "flavor": "A short axe with a head of ore steel and a haft of rowan, light enough to swing in the narrow bore of a gallery. The wedge-cutters keep an edge on it with a stone from the spoil."
+    },
+    {
+      "card": "weapon",
+      "id": "banded-pole-staff",
+      "name": "Banded Pole Staff",
+      "type": "staff",
+      "floor": 55,
+      "rarity": "common",
+      "power": 11,
+      "channel": "blunt",
+      "accuracy": 2,
+      "penetration": 60,
+      "durability": 346,
+      "encumbrance": 6,
+      "upgrade_cap": 5,
+      "buy_price": 108000,
+      "sell_price": 36000,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "granzam-smith"
+        }
+      ],
+      "flavor": "A staff of Shelf Rowan banded black and white like the poles that mark the roads across the dome, shod at the foot with a ring of steel. The pole-setters probe the snow with it before every step."
+    },
+    {
+      "card": "weapon",
+      "id": "incline-brake-mace",
+      "name": "Incline Brake Mace",
+      "type": "mace",
+      "floor": 55,
+      "rarity": "common",
+      "power": 11,
+      "channel": "blunt",
+      "accuracy": 0,
+      "penetration": 140,
+      "durability": 366,
+      "encumbrance": 7,
+      "upgrade_cap": 5,
+      "buy_price": 111000,
+      "sell_price": 37000,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "granzam-smith"
+        }
+      ],
+      "flavor": "The lever of an Incline brake cut down to the length of an arm and capped with a head of ore steel, kept by the brakemen at the Lamp Hall. It is heavy at the end and does not slip in a wet hand."
+    },
+    {
+      "card": "weapon",
+      "id": "crystal-wing-bone-spear",
+      "name": "Crystal Wing-Bone Spear",
+      "type": "spear",
+      "floor": 55,
+      "rarity": "rare",
+      "power": 12,
+      "channel": "pierce",
+      "accuracy": 3,
+      "penetration": 300,
+      "durability": 372,
+      "encumbrance": 6,
+      "upgrade_cap": 5,
+      "buy_price": null,
+      "sell_price": 140000,
+      "sources": [
+        {
+          "how": "boss-reward",
+          "from": "the-dragon"
+        }
+      ],
+      "flavor": "A spear whose shaft is a long bone of the dragon's wing, crystal through and through and clear as a bottle, with a head of ore steel set in the knuckle. Light comes through it green, and it keeps an edge on the hardest scale in the mountain."
+    },
+    {
+      "card": "armor",
+      "id": "scale-sewn-hide-bracers",
+      "name": "Scale-Sewn Hide Bracers",
+      "floor": 55,
+      "rarity": "common",
+      "slot": "arms",
+      "class": "hide",
+      "protection": {
+        "slash": 5,
+        "pierce": 4,
+        "blunt": 5,
+        "fire": 0
+      },
+      "coverage": 780,
+      "encumbrance": 4,
+      "durability": 400,
+      "buy_price": 333000,
+      "sell_price": 111000,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "granzam-armorer"
+        }
+      ],
+      "flavor": "Bracers of hide from Marten laced up the forearm and sewn over with steel scales cut in the slitting shed, overlapping like slates. The best plate in the stratum is made this way, and the bracers are the plainest of it."
+    },
+    {
+      "card": "armor",
+      "id": "scale-sewn-hide-greaves",
+      "name": "Scale-Sewn Hide Greaves",
+      "floor": 55,
+      "rarity": "common",
+      "slot": "legs",
+      "class": "hide",
+      "protection": {
+        "slash": 5,
+        "pierce": 5,
+        "blunt": 5,
+        "fire": 1
+      },
+      "coverage": 800,
+      "encumbrance": 5,
+      "durability": 396,
+      "buy_price": 363000,
+      "sell_price": 121000,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "granzam-armorer"
+        }
+      ],
+      "flavor": "Greaves of hide with rows of small steel scales sewn down the shin, black with the coal smoke of the Furnace Tier. They turn a blow from a pick and a claw alike, and a carter wears them on the rails."
+    }
+  ]
+}

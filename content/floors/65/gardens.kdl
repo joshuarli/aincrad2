@@ -1,0 +1,87 @@
+pack "world"
+
+plot "The Sheepfold House" {
+    dwelling "The Sheepfold House"
+    area 3
+    soil "loam"
+}
+
+plot "The Ledge Hall" {
+    dwelling "The Ledge Hall"
+    area 3
+    soil "stony"
+}
+
+plot "Porter's Lodge allotment 1" {
+    location "Porter's Lodge"
+    rent 6
+    area 2
+    soil "stony"
+}
+
+plot "Porter's Lodge allotment 2" {
+    location "Porter's Lodge"
+    rent 9
+    area 2
+    soil "loam"
+}
+
+plot "Porter's Lodge allotment 3" {
+    location "Porter's Lodge"
+    rent 9
+    area 3
+    soil "stony"
+}
+
+plot "Verger's Row allotment 1" {
+    location "Verger's Row"
+    rent 6
+    area 2
+    soil "loam"
+}
+
+plot "Verger's Row allotment 2" {
+    location "Verger's Row"
+    rent 9
+    area 2
+    soil "loam"
+}
+
+plot "Verger's Row allotment 3" {
+    location "Verger's Row"
+    rent 9
+    area 3
+    soil "clay"
+}
+
+item "Row Bean Seed" {
+    rarity "common"
+    kind "seed"
+    buy-price 4
+    sell-price 1
+}
+
+item "Row Bean" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 7
+    sell-price 1
+}
+
+ingredient "Row Bean" {
+    group "grain"
+    from how="garden"
+    raw-risk "food-poisoned"
+    prepare "boil"
+}
+
+crop "Row Bean" {
+    seed "Row Bean Seed"
+    days 75
+    yield 3
+    season "spring" yield=900
+    season "summer" yield=1000
+    season "autumn" yield=700
+    thirst 3
+    blight 5
+}

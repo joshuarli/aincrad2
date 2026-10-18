@@ -1,0 +1,236 @@
+world {
+    item "Cutter Leaf Disc" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 11900
+    }
+
+    item "Major Chitin Flake" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 12315
+    }
+
+    item "Scout Feeler" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 12730
+    }
+
+    item "Spent Comb Crumb" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 13145
+    }
+
+    item "Undertaker Head Bloom" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 13560
+    }
+
+    item "Queen Wing Membrane" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 13975
+    }
+
+    item "Digger Sand Husk" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 14390
+    }
+
+    item "Mimic Spider Silk" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 14805
+    }
+
+    item "Road Viper Skin" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 15220
+    }
+
+    item "Guest Grub Shell" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 15635
+    }
+
+    item "Crack Lily Petal" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 16050
+    }
+
+    item "Beam Bee Wing" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 16465
+    }
+
+    item "Bearer Mandible" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 18900
+    }
+
+    item "Major Mandible" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 19420
+    }
+
+    item "Tender Spore Sac" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 19940
+    }
+
+    item "Queen Wing Vein" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 20460
+    }
+
+    item "Digger Hook Jaw" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 20980
+    }
+
+    item "Mimic Spider Fang" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 21500
+    }
+
+    item "Road Viper Fang" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 22020
+    }
+
+    item "Crack Lily Tooth" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 22540
+    }
+
+    item "Beam Bee Mandible" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 23060
+    }
+
+    item "Anchor Soldier's Jaws" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 80000
+    }
+
+    item "Hill Mother's Abdomen Plate" {
+        rarity "epic"
+        kind "key"
+        buy-price 0
+        sell-price 149000
+    }
+
+    item "Cutter Major's Head Plate" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Nuptial Queen's Wing" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Basin Draught" {
+        rarity "common"
+        kind "consumable"
+        buy-price 29800
+        sell-price 9950
+    }
+    remedy "Basin Draught" {
+        kind "quick-draught"
+        heals 2000
+    }
+
+    item "Fried Queens" {
+        rarity "common"
+        kind "food"
+        buy-price 13530
+        sell-price 3382
+    }
+    dish "Fried Queens" {
+        savour "red-meat"
+        price 13530
+        keeps #true
+    }
+
+    item "Hen with Sour Ant" {
+        rarity "common"
+        kind "food"
+        buy-price 13200
+        sell-price 3300
+    }
+    dish "Hen with Sour Ant" {
+        savour "red-meat"
+        price 13200
+    }
+
+    item "Ditch Palm Wine" {
+        rarity "common"
+        kind "drink"
+        buy-price 1980
+        sell-price 495
+    }
+    drink "Ditch Palm Wine" {
+        kind "wine"
+        strength 120
+    }
+
+    item "Tank Water" {
+        rarity "common"
+        kind "drink"
+        buy-price 320
+        sell-price 80
+    }
+    drink "Tank Water" {
+        kind "soft"
+        strength 0
+    }
+}
+
+battle {
+    item "basin-draught" ability="drink-draught" mirrors-item="Basin Draught"
+}
