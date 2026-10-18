@@ -11,7 +11,7 @@
   "scripts": {
     "typecheck": "tsc --noEmit",
     "test": "bun test",
-    "protocol:check": "cargo run --manifest-path ../../tools/protocol-export/Cargo.toml -- --check"
+    "protocol:check": "../../tools/protocol-export/run.sh --check"
   },
   "devDependencies": {
     "typescript": "7.0.2",

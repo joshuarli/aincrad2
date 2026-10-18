@@ -95,6 +95,40 @@ function appliedReceipt(requestId: string, normalizedOrder: number | null = 19) 
 }
 
 describe("raw_sdk", () => {
+  test("join preserves admitted identity and requires an observation before acting", async () => {
+    const transport = new ScriptedTransport([
+      { join: { receipt: { admitted: { request_id: "join-1", identity: identity() } } } },
+      { observation: { identity: identity(), observation: {} as never } },
+      { receipt: { identity: identity(), receipt: appliedReceipt("turn-after-join") } },
+    ]);
+    const sdk = new RawSdk({ transport, profile: "alice" });
+
+    const joined = await sdk.join({ requestId: "join-1" });
+
+    expect(joined.receipt).toEqual({ admitted: { request_id: "join-1", identity: identity() } });
+    await expect(sdk.submitTurn({ requestId: "turn-before-observe", command: command() }))
+      .rejects.toMatchObject({ category: "stale-control" });
+    await sdk.observe();
+    const submitted = await sdk.submitTurn({ requestId: "turn-after-join", command: command() });
+    expect(submitted.receipt.request_id).toBe("turn-after-join");
+    expect(transport.requests).toEqual([
+      { join: { profile: "alice", request_id: "join-1" } },
+      { observe: { profile: "alice" } },
+      { "submit-turn": { profile: "alice", request_id: "turn-after-join", command: command() } },
+    ]);
+  });
+
+  test("join returns typed refusal without assigning an actor", async () => {
+    const transport = new ScriptedTransport([
+      { join: { receipt: { refused: { request_id: "join-used", reason: "profile-used" } } } },
+    ]);
+    const sdk = new RawSdk({ transport, profile: "alice" });
+
+    await expect(sdk.join({ requestId: "join-used" })).resolves.toEqual({
+      receipt: { refused: { request_id: "join-used", reason: "profile-used" } },
+    });
+  });
+
   test("request methods bind the configured profile and keep receipt identity nested", async () => {
     const transport = new ScriptedTransport([
       { profile: { identity: identity(), active: true } },

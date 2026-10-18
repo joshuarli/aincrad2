@@ -89,13 +89,14 @@ Run the package checks from `packages/sdk`:
 ```sh
 bun --bun run typecheck
 bun test
-bun run protocol:check
+bun --bun run protocol:check
 ```
 
-When changing Rust wire types, regenerate the TypeScript and enum witnesses from the repository root, refresh Rust-serialized enum cases, then check determinism:
+When changing Rust wire types, regenerate the TypeScript and enum witnesses from the repository root, refresh Rust-serialized enum cases, then check the generated output and Rust oracle:
 
 ```sh
-cargo run --manifest-path tools/protocol-export/Cargo.toml -- --write
-cargo test --manifest-path tools/protocol-export/Cargo.toml --test serde_oracle -- --ignored refresh_rust_serialized_enum_witnesses --exact
-cargo run --manifest-path tools/protocol-export/Cargo.toml -- --check
+tools/protocol-export/run.sh --write
+tools/protocol-export/run.sh test --test serde_oracle -- --ignored refresh_rust_serialized_enum_witnesses --exact
+tools/protocol-export/run.sh --check
+tools/protocol-export/run.sh test --test serde_oracle generated_enum_witnesses_match_rust_serde -- --exact
 ```

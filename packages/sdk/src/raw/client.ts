@@ -11,6 +11,7 @@ import {
   type LifecycleInterruption,
   type LifecyclePage,
   type LifecycleRefusal,
+  type JoinReceipt,
   type Observation,
   type Opportunity,
   type Receipt,
@@ -65,6 +66,10 @@ export interface SubmitTurnInput {
   readonly signal?: AbortSignal;
 }
 
+export interface JoinInput extends RequestOptions {
+  readonly requestId: string;
+}
+
 export interface SetStandingPlanInput {
   readonly requestId: string;
   readonly command: Command;
@@ -103,6 +108,10 @@ export interface EventView {
   readonly cursor?: EventCursor | null;
 }
 
+export interface JoinView {
+  readonly receipt: JoinReceipt;
+}
+
 export interface RawSdkOptions {
   readonly transport: SdkTransport;
   readonly profile: string;
@@ -125,6 +134,16 @@ export class RawSdk {
     const payload = await this.#request({ profile: { profile: this.profile } }, options);
     const result = expectPayload(payload, "profile");
     this.#trackIdentity(result.identity, true);
+    return result;
+  }
+
+  async join(input: JoinInput): Promise<JoinView> {
+    const payload = await this.#request({ join: { profile: this.profile, request_id: input.requestId } }, { signal: input.signal });
+    const result = expectPayload(payload, "join");
+    if ("admitted" in result.receipt) {
+      this.#trackReadIdentity(result.receipt.admitted.identity);
+      this.#needsObservation = true;
+    }
     return result;
   }
 
@@ -391,7 +410,7 @@ function validateSubmissionCommand(command: Command): Command {
   }
 }
 
-type PayloadName = "profile" | "observation" | "opportunities" | "receipt" | "events";
+type PayloadName = "profile" | "observation" | "opportunities" | "receipt" | "events" | "join";
 
 function expectPayload<N extends PayloadName>(payload: BridgePayload, expected: N): Extract<BridgePayload, Record<N, unknown>>[N] {
   if (!(expected in payload)) throw new SdkError("malformed-response", `expected ${expected} payload`);

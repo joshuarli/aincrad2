@@ -2394,6 +2394,21 @@
               "profile": ""
             }
           }
+        },
+        {
+          "serialized": {
+            "join": {
+              "profile": "",
+              "request_id": ""
+            }
+          },
+          "tag": "join",
+          "wire": {
+            "join": {
+              "profile": "",
+              "request_id": ""
+            }
+          }
         }
       ]
     },
@@ -2920,6 +2935,39 @@
                 "generation": 0,
                 "position": "",
                 "release": "0000000000000000000000000000000000000000000000000000000000000000"
+              }
+            }
+          }
+        },
+        {
+          "serialized": {
+            "join": {
+              "receipt": {
+                "admitted": {
+                  "identity": {
+                    "actor": 0,
+                    "generation": 0,
+                    "position": "",
+                    "release": "0000000000000000000000000000000000000000000000000000000000000000"
+                  },
+                  "request_id": ""
+                }
+              }
+            }
+          },
+          "tag": "join",
+          "wire": {
+            "join": {
+              "receipt": {
+                "admitted": {
+                  "identity": {
+                    "actor": 0,
+                    "generation": 0,
+                    "position": "",
+                    "release": "0000000000000000000000000000000000000000000000000000000000000000"
+                  },
+                  "request_id": ""
+                }
               }
             }
           }
@@ -4169,6 +4217,76 @@
               }
             }
           }
+        }
+      ]
+    },
+    {
+      "name": "JoinReceipt",
+      "variants": [
+        {
+          "serialized": {
+            "admitted": {
+              "identity": {
+                "actor": 0,
+                "generation": 0,
+                "position": "",
+                "release": "0000000000000000000000000000000000000000000000000000000000000000"
+              },
+              "request_id": ""
+            }
+          },
+          "tag": "admitted",
+          "wire": {
+            "admitted": {
+              "identity": {
+                "actor": 0,
+                "generation": 0,
+                "position": "",
+                "release": "0000000000000000000000000000000000000000000000000000000000000000"
+              },
+              "request_id": ""
+            }
+          }
+        },
+        {
+          "serialized": {
+            "refused": {
+              "reason": "profile-used",
+              "request_id": ""
+            }
+          },
+          "tag": "refused",
+          "wire": {
+            "refused": {
+              "reason": "profile-used",
+              "request_id": ""
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "JoinRefusal",
+      "variants": [
+        {
+          "serialized": "profile-used",
+          "tag": "profile-used",
+          "wire": "profile-used"
+        },
+        {
+          "serialized": "capacity",
+          "tag": "capacity",
+          "wire": "capacity"
+        },
+        {
+          "serialized": "no-name",
+          "tag": "no-name",
+          "wire": "no-name"
+        },
+        {
+          "serialized": "realm-ended",
+          "tag": "realm-ended",
+          "wire": "realm-ended"
         }
       ]
     },
@@ -5538,6 +5656,35 @@
         },
         {
           "serialized": {
+            "join": {
+              "admitted": {
+                "identity": {
+                  "actor": 0,
+                  "generation": 0,
+                  "position": "",
+                  "release": "0000000000000000000000000000000000000000000000000000000000000000"
+                },
+                "request_id": ""
+              }
+            }
+          },
+          "tag": "join",
+          "wire": {
+            "join": {
+              "admitted": {
+                "identity": {
+                  "actor": 0,
+                  "generation": 0,
+                  "position": "",
+                  "release": "0000000000000000000000000000000000000000000000000000000000000000"
+                },
+                "request_id": ""
+              }
+            }
+          }
+        },
+        {
+          "serialized": {
             "projection-ref": {
               "actor": 0,
               "generation": 0,
@@ -5815,6 +5962,23 @@
     {
       "name": "SessionInput",
       "variants": [
+        {
+          "serialized": {
+            "admit": {
+              "actor": 0,
+              "name": 0,
+              "population_limit": 0
+            }
+          },
+          "tag": "admit",
+          "wire": {
+            "admit": {
+              "actor": 0,
+              "name": 0,
+              "population_limit": 0
+            }
+          }
+        },
         {
           "serialized": {
             "take-control": {

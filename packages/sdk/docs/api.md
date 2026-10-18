@@ -8,6 +8,7 @@ Construct `RawSdk` with a transport and profile name. Every operation uses that 
 
 | Method | Result | Purpose |
 |---|---|---|
+| `join({ requestId })` | `JoinView` | Request profile admission; the typed receipt includes the request ID for admitted and refused outcomes. |
 | `getProfile()` | `ProfileView` | Read the active profile and its current actor identity. |
 | `observe()` | `ObservationView` | Read the actor's current subjective observation. |
 | `opportunities()` | `OpportunityView` | Read the actor's currently available decision opportunities. |
@@ -20,13 +21,15 @@ Construct `RawSdk` with a transport and profile name. Every operation uses that 
 
 `submitTurn` and `setStandingPlan` return admission receipts. A receipt state of `applied` means the runtime accepted and applied the command. It does not mean a longer activity has finished. Use `completed` with a `submitTurn` request ID; standing-plan changes do not produce lifecycle events. It returns `pending` with its next cursor until the matching lifecycle event appears; terminal results preserve completed action evidence, immediate turn reports, refusal reasons, or interruption reasons. Expired receipts and unavailable offline history have distinct statuses. It reads at most one event page per call.
 
+`join` returns a typed `admitted` or `refused` receipt. After admission, call `observe` before submitting a command. Offline sessions choose their actor at startup and do not support profile joining.
+
 Every method that reads or writes the realm accepts an optional `AbortSignal` through its options or input object. `expiresAt` bounds admission while the receipt is still `received`; a command with a normalized order is already admitted and can finish after that deadline. `RawSdk` tracks release, actor, and authority generation. A changed generation requires a fresh observation before a new command ID can be submitted. If delivery was uncertain, retry the same request ID with the exact original command; the SDK preserves those bytes and lets server idempotency return the original receipt. Receipt reads can reveal a changed generation and make new commands require a fresh observation.
 
 ## HttpTransport
 
 Construct `HttpTransport` with `baseUrl`, `realm`, and `profile`. The transport maps the raw client operations to the gateway's HTTP endpoints.
 
-Command submissions carry the request ID as the idempotency key. The transport retries retryable command failures up to three attempts within ten seconds. Every attempt uses the same encoded command and idempotency key. `close()` aborts active HTTP requests.
+Command submissions and joins carry the request ID as the idempotency key. The transport retries retryable writes up to three attempts within ten seconds. Every attempt reuses the same request ID and body. `close()` aborts active HTTP requests.
 
 Optional `fetch` and `retryClock` fields let tests provide deterministic network behavior and retry timing.
 
@@ -66,6 +69,6 @@ Each decision returns `status: "ready"` with a `Turn` and evidence, or `status: 
 
 ## Wire types and errors
 
-The public wire types and `validate*Wire` decoders are in [`src/raw/generated.ts`](../src/raw/generated.ts). The protocol exporter generates this file from the Rust serde contract. Run `bun run protocol:check` to detect stale output. For Rust wire changes, run the generator with `--write`, refresh the Rust-serialized enum witnesses with the ignored `refresh_rust_serialized_enum_witnesses` oracle test, then run `--check` and the normal Rust oracle test. The normal oracle test compares every generated input witness with Rust serde's actual serialized output.
+The public wire types and `validate*Wire` decoders are in [`src/raw/generated.ts`](../src/raw/generated.ts). The protocol exporter generates this file from the Rust serde contract. Run `bun --bun run protocol:check` to detect stale output. For Rust wire changes, run `tools/protocol-export/run.sh --write`, refresh the Rust-serialized enum witnesses with `tools/protocol-export/run.sh test --test serde_oracle -- --ignored refresh_rust_serialized_enum_witnesses --exact`, then run `--check` and the normal Rust oracle test through the same wrapper. The wrapper keeps exporter builds under `.work` and uses `kache`.
 
 SDK failures use `SdkError`. Its `category` identifies the failure, `retryable` says whether the transport may retry the command, and `status` holds an HTTP status when available.

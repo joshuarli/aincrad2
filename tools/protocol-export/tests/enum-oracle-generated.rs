@@ -169,6 +169,14 @@ pub fn serialize_enum_case(name: &str, wire: serde_json::Value) -> Result<serde_
             let decoded = serde_json::from_value::<a2_server::Intent>(wire).map_err(|error| error.to_string())?;
             serde_json::to_value(decoded).map_err(|error| error.to_string())
         },
+        "JoinReceipt" => {
+            let decoded = serde_json::from_value::<a2_server::bridge::JoinReceipt>(wire).map_err(|error| error.to_string())?;
+            serde_json::to_value(decoded).map_err(|error| error.to_string())
+        },
+        "JoinRefusal" => {
+            let decoded = serde_json::from_value::<a2_server::bridge::JoinRefusal>(wire).map_err(|error| error.to_string())?;
+            serde_json::to_value(decoded).map_err(|error| error.to_string())
+        },
         "JournalSubject" => {
             let decoded = serde_json::from_value::<a2_protocol::observation::JournalSubject>(wire).map_err(|error| error.to_string())?;
             serde_json::to_value(decoded).map_err(|error| error.to_string())

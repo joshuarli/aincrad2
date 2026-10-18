@@ -96,6 +96,8 @@ type EventPosition = {
   readonly ordinal: number;
 };
 
+type OfflineOperation = Exclude<BridgeOperation, { readonly join: unknown }>;
+
 export class OfflineTransport implements SdkTransport {
   readonly profile: string;
   readonly actor: PlayerId;
@@ -131,6 +133,9 @@ export class OfflineTransport implements SdkTransport {
       validated = validateBridgeOperationWire(operation);
     } catch (cause) {
       return Promise.reject(new SdkError("invalid-input", "operation does not match the Rust wire contract", { cause }));
+    }
+    if ("join" in validated) {
+      return Promise.reject(new SdkError("invalid-input", "offline sessions select their actor at startup and cannot join profiles"));
     }
     return this.#enqueue(async () => {
       await this.#ready;
@@ -279,7 +284,7 @@ export class OfflineTransport implements SdkTransport {
     }
   }
 
-  async #request(operation: BridgeOperation): Promise<BridgePayload> {
+  async #request(operation: OfflineOperation): Promise<BridgePayload> {
     this.#assertProfile(operation);
     if ("profile" in operation) {
       const response = await this.#observe();
@@ -349,7 +354,7 @@ export class OfflineTransport implements SdkTransport {
     this.#projectionWire = projection;
   }
 
-  #assertProfile(operation: BridgeOperation): void {
+  #assertProfile(operation: OfflineOperation): void {
     const data = "profile" in operation ? operation.profile
       : "observe" in operation ? operation.observe
       : "opportunities" in operation ? operation.opportunities

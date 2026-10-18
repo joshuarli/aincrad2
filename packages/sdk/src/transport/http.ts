@@ -13,8 +13,8 @@ import {
 import { SdkError } from "../raw/errors";
 import type { RequestOptions, SdkTransport } from "../raw/client";
 
-const MAX_COMMAND_ATTEMPTS = 3;
-const COMMAND_RETRY_WINDOW_MILLIS = 10_000;
+const MAX_IDEMPOTENT_WRITE_ATTEMPTS = 3;
+const WRITE_RETRY_WINDOW_MILLIS = 10_000;
 const RETRY_DELAYS_MILLIS = [50, 100] as const;
 
 export type Fetcher = (input: URL, init: RequestInit) => Promise<Response>;
@@ -38,7 +38,7 @@ type RequestDescription = {
   readonly path: string;
   readonly body?: string;
   readonly idempotencyKey?: string;
-  readonly retryCommands: boolean;
+  readonly retryIdempotentWrite: boolean;
 };
 
 export class HttpTransport implements SdkTransport {
@@ -89,15 +89,15 @@ export class HttpTransport implements SdkTransport {
     const root = `/v1/realms/${encodeURIComponent(this.#realm)}/profiles/${encodeURIComponent(this.#profile)}`;
     if ("profile" in operation) {
       this.#assertProfile(operation.profile.profile);
-      return { method: "GET", path: root, retryCommands: false };
+      return { method: "GET", path: root, retryIdempotentWrite: false };
     }
     if ("observe" in operation) {
       this.#assertProfile(operation.observe.profile);
-      return { method: "GET", path: `${root}/observation`, retryCommands: false };
+      return { method: "GET", path: `${root}/observation`, retryIdempotentWrite: false };
     }
     if ("opportunities" in operation) {
       this.#assertProfile(operation.opportunities.profile);
-      return { method: "GET", path: `${root}/opportunities`, retryCommands: false };
+      return { method: "GET", path: `${root}/opportunities`, retryIdempotentWrite: false };
     }
     if ("events" in operation) {
       this.#assertProfile(operation.events.profile);
@@ -109,14 +109,14 @@ export class HttpTransport implements SdkTransport {
         query.set("cursor", operation.events.cursor);
       }
       query.set("limit", String(operation.events.limit));
-      return { method: "GET", path: `${root}/events?${query.toString()}`, retryCommands: false };
+      return { method: "GET", path: `${root}/events?${query.toString()}`, retryIdempotentWrite: false };
     }
     if ("get-receipt" in operation) {
       this.#assertProfile(operation["get-receipt"].profile);
       return {
         method: "GET",
         path: `${root}/commands/${encodeURIComponent(operation["get-receipt"].request_id)}`,
-        retryCommands: false,
+        retryIdempotentWrite: false,
       };
     }
     if ("submit-turn" in operation || "set-standing-plan" in operation) {
@@ -128,7 +128,17 @@ export class HttpTransport implements SdkTransport {
         path: `${root}/commands`,
         body,
         idempotencyKey: command.request_id,
-        retryCommands: true,
+        retryIdempotentWrite: true,
+      };
+    }
+    if ("join" in operation) {
+      this.#assertProfile(operation.join.profile);
+      return {
+        method: "POST",
+        path: `${root}/join`,
+        body: JSON.stringify({ protocol: wireLimits.PROTOCOL_VERSION }),
+        idempotencyKey: operation.join.request_id,
+        retryIdempotentWrite: true,
       };
     }
     return assertNever(operation);
@@ -139,13 +149,13 @@ export class HttpTransport implements SdkTransport {
   }
 
   async #send(request: RequestDescription, signal: AbortSignal): Promise<BridgePayload> {
-    if (!request.retryCommands) return await this.#sendAttempts(request, signal, this.#retryClock.now());
+    if (!request.retryIdempotentWrite) return await this.#sendAttempts(request, signal, this.#retryClock.now());
     const started = this.#retryClock.now();
     const deadline = new AbortController();
     let timedOut = false;
-    const cancelTimer = this.#retryClock.schedule(COMMAND_RETRY_WINDOW_MILLIS, () => {
+    const cancelTimer = this.#retryClock.schedule(WRITE_RETRY_WINDOW_MILLIS, () => {
       timedOut = true;
-      deadline.abort(new Error("command retry window elapsed"));
+      deadline.abort(new Error("write retry window elapsed"));
     });
     const linked = linkSignals([signal, deadline.signal]);
     try {
@@ -153,7 +163,7 @@ export class HttpTransport implements SdkTransport {
     } catch (error) {
       if (signal.aborted) throw normalizeFailure(error, signal);
       if (timedOut) {
-        throw new SdkError("transport", "gateway command exceeded the 10-second retry window", { retryable: true, cause: error });
+        throw new SdkError("transport", "gateway write exceeded the 10-second retry window", { retryable: true, cause: error });
       }
       throw error;
     } finally {
@@ -190,10 +200,10 @@ export class HttpTransport implements SdkTransport {
         }
       } catch (error) {
         const failure = normalizeFailure(error, signal);
-        if (!request.retryCommands || !failure.retryable || attempt >= MAX_COMMAND_ATTEMPTS) throw failure;
+        if (!request.retryIdempotentWrite || !failure.retryable || attempt >= MAX_IDEMPOTENT_WRITE_ATTEMPTS) throw failure;
         const elapsed = this.#retryClock.now() - started;
         const delay = RETRY_DELAYS_MILLIS[attempt - 1] ?? RETRY_DELAYS_MILLIS.at(-1)!;
-        if (elapsed + delay >= COMMAND_RETRY_WINDOW_MILLIS) throw failure;
+        if (elapsed + delay >= WRITE_RETRY_WINDOW_MILLIS) throw failure;
         await this.#retryClock.sleep(delay, signal).catch((sleepError: unknown) => {
           throw normalizeFailure(sleepError, signal);
         });

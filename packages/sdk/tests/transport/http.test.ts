@@ -97,6 +97,47 @@ describe("http_transport", () => {
     expect(calls[0]!.url.searchParams.get("limit")).toBe("12");
   });
 
+  test("profile join retries the same HTTP admission request", async () => {
+    const attempts: Array<{ url: URL; body: BodyInit | null | undefined; headers: Headers }> = [];
+    const clock = testClock();
+    let count = 0;
+    const http = transport(async (input, init = {}) => {
+      attempts.push({ url: new URL(input.toString()), body: init.body, headers: new Headers(init.headers) });
+      count += 1;
+      if (count === 1) return gatewayResponse({ err: { category: "busy", message: "capacity is full" } }, 503);
+      return gatewayResponse({ ok: { join: { receipt: { admitted: {
+        request_id: "join-1",
+        identity: { release, actor, generation, position: "12" },
+      } } } } });
+    }, clock.clock);
+
+    const payload = await http.request({ join: { profile, request_id: "join-1" } });
+    const body = JSON.stringify({ protocol: wireLimits.PROTOCOL_VERSION });
+
+    expectWire(payload, { join: { receipt: { admitted: {
+      request_id: "join-1",
+      identity: { release, actor, generation, position: "12" },
+    } } } });
+    expect(attempts).toHaveLength(2);
+    expect(attempts.every((attempt) => attempt.url.pathname === `/v1/realms/${realm}/profiles/${profile}/join`)).toBe(true);
+    expect(attempts.map((attempt) => attempt.headers.get("Idempotency-Key"))).toEqual(["join-1", "join-1"]);
+    expect(attempts.map((attempt) => attempt.body)).toEqual([body, body]);
+    expect(attempts.every((attempt) => attempt.headers.get("Content-Type") === "application/json")).toBe(true);
+    expect(clock.sleeps).toEqual([50]);
+  });
+
+  test("join refusal remains a typed receipt in a successful response", async () => {
+    const http = transport(async () => gatewayResponse({ ok: { join: { receipt: {
+      refused: { request_id: "join-capacity", reason: "capacity" },
+    } } } }));
+
+    const payload = await http.request({ join: { profile, request_id: "join-capacity" } });
+
+    expectWire(payload, { join: { receipt: {
+      refused: { request_id: "join-capacity", reason: "capacity" },
+    } } });
+  });
+
   test("command retries reuse the exact request id and serialized body", async () => {
     const attempts: Array<{ url: URL; body: BodyInit | null | undefined; headers: Headers }> = [];
     const clock = testClock();
