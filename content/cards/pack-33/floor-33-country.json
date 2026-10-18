@@ -1,0 +1,571 @@
+{
+  "part": "floor-33-country",
+  "cards": [
+    {
+      "card": "zone",
+      "id": "fern-lip",
+      "name": "The Fern Lip",
+      "floor": 33,
+      "kind": "mountain",
+      "safe": false,
+      "hidden": false,
+      "level_min": 37,
+      "level_max": 38,
+      "description": "The rim where the Long Gully's stream slides to the brink in a brown tongue, goes white and falls into nothing, with the lip woods thinned to bleached, wind-torn tree ferns and a ledge of cedar rails worn dark at the height of a leaning chest. The pegged rope ends at a cedar stump with its top worn smooth by hands, and below the fall is a white floor of cloud.",
+      "connects": [
+        {
+          "to": "the-groves",
+          "minutes": 50
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "catch-spider",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 30
+        },
+        {
+          "monster": "fern-fly",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 25
+        },
+        {
+          "monster": "torrent-frog",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 25
+        },
+        {
+          "monster": "frond-scorpion",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 20
+        }
+      ],
+      "encounters_per_hour": 3,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "the-groves",
+      "name": "The Groves",
+      "floor": 33,
+      "kind": "forest",
+      "safe": false,
+      "hidden": false,
+      "level_min": 37,
+      "level_max": 38,
+      "description": "The old stands of tree fern on the shelves between a gully and its ridge, trunk after trunk of black fibre as thick as a barrel, standing like a colonnade with nothing over them but their own fronds. The litter lies knee-deep and soft between the trunks, and the brushing of the crowns is loud overhead and the same from every side.",
+      "connects": [
+        {
+          "to": "fern-lip",
+          "minutes": 50
+        },
+        {
+          "to": "long-gully",
+          "minutes": 45
+        },
+        {
+          "to": "floorless",
+          "minutes": 40
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "frond-constrictor",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 30
+        },
+        {
+          "monster": "gully-viper",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 25
+        },
+        {
+          "monster": "drop-leech",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 25
+        },
+        {
+          "monster": "frond-scorpion",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 20
+        }
+      ],
+      "encounters_per_hour": 3,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "long-ridge",
+      "name": "The Long Ridge",
+      "floor": 33,
+      "kind": "forest",
+      "safe": false,
+      "hidden": false,
+      "level_min": 37,
+      "level_max": 38,
+      "description": "The track and the cutting front along the north side of the Long Gully, cedar bolts laid in pairs like rails under boles that rise a hundred feet without a branch, with a bark-cloth rope pegged along the gully lip beside them and the offcut heaps of the splitting yards stacked at every landing. A length of the bolts is replaced each season, and no stretch of the track is the age of the next.",
+      "connects": [
+        {
+          "to": "underfern",
+          "minutes": 35
+        },
+        {
+          "to": "old-cuttings",
+          "minutes": 40
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "drop-leech",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 30
+        },
+        {
+          "monster": "splinter-centipede",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 25
+        },
+        {
+          "monster": "timber-beetle",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 25
+        },
+        {
+          "monster": "gully-viper",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 20
+        }
+      ],
+      "encounters_per_hour": 3,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "long-gully",
+      "name": "The Long Gully",
+      "floor": 33,
+      "kind": "swamp",
+      "safe": false,
+      "hidden": false,
+      "level_min": 37,
+      "level_max": 38,
+      "description": "The floor's main gully, a trench as deep as a cedar is tall and so full of tree fern that from its lip nothing in it can be seen but fern. Its stream falls in runs and clay steps over wet rock, loud, and crosses the way in pools whose stones are scoured grey where leeches lie, with a ladder going down at every knot of the rope.",
+      "connects": [
+        {
+          "to": "the-stump",
+          "minutes": 40
+        },
+        {
+          "to": "the-groves",
+          "minutes": 45
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "stream-leech",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 30
+        },
+        {
+          "monster": "torrent-frog",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 30
+        },
+        {
+          "monster": "catch-spider",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 20
+        },
+        {
+          "monster": "fern-fly",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 20
+        }
+      ],
+      "encounters_per_hour": 3,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "the-stump",
+      "name": "The Stump",
+      "floor": 33,
+      "kind": "swamp",
+      "safe": false,
+      "hidden": false,
+      "level_min": 37,
+      "level_max": 38,
+      "description": "The stump of the largest tree ever felled in Underfern, wider across than the street is long, with its roots standing round it in buttresses as high as houses and the six amber heads dripping beside it under cedars so close overhead that the roof is never seen. Between the buttresses the taproot has rotted out and the seep has filled the basin: the Pool, amber at the edge and black at the middle, with a skin of fern litter that drifts, and the door of the stair under its water.",
+      "connects": [
+        {
+          "to": "underfern",
+          "minutes": 20
+        },
+        {
+          "to": "long-gully",
+          "minutes": 40
+        },
+        {
+          "to": "buttress-vaults",
+          "minutes": 15
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "gully-viper",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 25
+        },
+        {
+          "monster": "drop-leech",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 25
+        },
+        {
+          "monster": "frond-constrictor",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 25
+        },
+        {
+          "monster": "splinter-centipede",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 25
+        }
+      ],
+      "encounters_per_hour": 3,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "old-cuttings",
+      "name": "Old Cuttings",
+      "floor": 33,
+      "kind": "mountain",
+      "safe": false,
+      "hidden": false,
+      "level_min": 37,
+      "level_max": 38,
+      "description": "The ridges beyond the cutting front, from which the yards have gone, where a fern grows out of every stump and the offcut heaps left behind have rotted to red. A cedar cut here is not replaced in any life, and the clay between the stumps is slick under a skin of litter.",
+      "connects": [
+        {
+          "to": "long-ridge",
+          "minutes": 40
+        },
+        {
+          "to": "floorless",
+          "minutes": 35
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "timber-beetle",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 30
+        },
+        {
+          "monster": "splinter-centipede",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 30
+        },
+        {
+          "monster": "frond-scorpion",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 20
+        },
+        {
+          "monster": "gully-viper",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 20
+        }
+      ],
+      "encounters_per_hour": 3,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "the-bore",
+      "name": "The Bore",
+      "floor": 33,
+      "kind": "boss-room",
+      "safe": false,
+      "hidden": false,
+      "level_min": 38,
+      "level_max": 38,
+      "description": "A round chamber at the top of a spiral tunnel as wide as a cart, the tunnel walls polished smooth by a body, with brown dust hanging in the air above a floor of fine borings; the stair to the floor above leaves by the far end of the bore.",
+      "connects": [],
+      "encounters": [],
+      "encounters_per_hour": 0,
+      "inn_price": null
+    },
+    {
+      "card": "weapon",
+      "id": "stream-pine-maul",
+      "name": "Stream-Pine Maul",
+      "type": "hammer",
+      "floor": 33,
+      "rarity": "common",
+      "power": 11,
+      "channel": "blunt",
+      "accuracy": 1,
+      "penetration": 120,
+      "durability": 372,
+      "encumbrance": 8,
+      "upgrade_cap": 5,
+      "buy_price": 31700,
+      "sell_price": 10566,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "underfern-smith"
+        }
+      ],
+      "flavor": "A maul with a head cut from the heart of a stream pine, gold and oily and slow-grown, on a haft of cedar. The head is the scarce part: it costs a descent into a gully, and the household that owns one leaves it to a child."
+    },
+    {
+      "card": "weapon",
+      "id": "splitters-greataxe",
+      "name": "Splitter's Greataxe",
+      "type": "greataxe",
+      "floor": 33,
+      "rarity": "common",
+      "power": 11,
+      "channel": "slash",
+      "accuracy": -1,
+      "penetration": 140,
+      "durability": 366,
+      "encumbrance": 12,
+      "upgrade_cap": 5,
+      "buy_price": 32500,
+      "sell_price": 10833,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "underfern-smith"
+        }
+      ],
+      "flavor": "A long-hafted axe with a broad bit of hard steel, kept for trimming the bark and the knots from a split bolt. The bit came up ten stairs from Holdweir as a bar, and the dresser drew it out at his hearth of cedar charcoal."
+    },
+    {
+      "card": "weapon",
+      "id": "yard-hand-axe",
+      "name": "Yard Hand-Axe",
+      "type": "hand-axe",
+      "floor": 33,
+      "rarity": "common",
+      "power": 11,
+      "channel": "slash",
+      "accuracy": 1,
+      "penetration": 130,
+      "durability": 358,
+      "encumbrance": 4,
+      "upgrade_cap": 5,
+      "buy_price": 33300,
+      "sell_price": 11100,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "underfern-smith"
+        }
+      ],
+      "flavor": "A short axe of hard steel on a stream-pine haft, for squaring the pegs of the Lip rope and for the offcut heaps, where a long handle fouls on the stacked slabs."
+    },
+    {
+      "card": "weapon",
+      "id": "hooked-point-brush-hook",
+      "name": "Hooked-Point Brush Hook",
+      "type": "billhook",
+      "floor": 33,
+      "rarity": "common",
+      "power": 11,
+      "channel": "slash",
+      "accuracy": 2,
+      "penetration": 100,
+      "durability": 350,
+      "encumbrance": 6,
+      "upgrade_cap": 5,
+      "buy_price": 34100,
+      "sell_price": 11366,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "underfern-smith"
+        }
+      ],
+      "flavor": "A splitter's billhook with the point turned back into a hook, that parts the litter and the hanging fronds so that a hand never has to. The edge is for the thin stuff and the hook for what lies below it."
+    },
+    {
+      "card": "weapon",
+      "id": "curved-cane-knife",
+      "name": "Curved Cane Knife",
+      "type": "curved-sword",
+      "floor": 33,
+      "rarity": "common",
+      "power": 11,
+      "channel": "slash",
+      "accuracy": 2,
+      "penetration": 240,
+      "durability": 354,
+      "encumbrance": 5,
+      "upgrade_cap": 5,
+      "buy_price": 34900,
+      "sell_price": 11633,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "underfern-smith"
+        }
+      ],
+      "flavor": "A curved blade with its weight at the point, for cutting a way through the cut-over ridges where the ferns have closed the old track. It is carried on the hip in a sheath of pigskin tanned in cedar bark."
+    },
+    {
+      "card": "weapon",
+      "id": "steel-shod-spear",
+      "name": "Steel-Shod Spear",
+      "type": "spear",
+      "floor": 33,
+      "rarity": "common",
+      "power": 11,
+      "channel": "pierce",
+      "accuracy": 1,
+      "penetration": 150,
+      "durability": 360,
+      "encumbrance": 5,
+      "upgrade_cap": 5,
+      "buy_price": 35700,
+      "sell_price": 11900,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "underfern-smith"
+        }
+      ],
+      "flavor": "A spear on a cedar shaft whose head is a hand of hard steel, drawn at the Underfern dresser's hearth from a bar that came up the stair, and socketed so that the head can be changed when it is worn."
+    },
+    {
+      "card": "weapon",
+      "id": "dressers-froe",
+      "name": "Dresser's Froe",
+      "type": "knife",
+      "floor": 33,
+      "rarity": "common",
+      "power": 11,
+      "channel": "slash",
+      "accuracy": 3,
+      "penetration": 170,
+      "durability": 350,
+      "encumbrance": 3,
+      "upgrade_cap": 5,
+      "buy_price": 36500,
+      "sell_price": 12166,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "underfern-smith"
+        }
+      ],
+      "flavor": "A froe-blade ground down to a knife with the owner's sign cut in the back of it, the dearest tool of a household after the wedge. It is struck down the grain of a bolt with a maul, and carried to the track with the maul left at home."
+    },
+    {
+      "card": "weapon",
+      "id": "stump-heart-maul",
+      "name": "Stump-Heart Maul",
+      "type": "hammer",
+      "floor": 33,
+      "rarity": "rare",
+      "power": 12,
+      "channel": "blunt",
+      "accuracy": 2,
+      "penetration": 240,
+      "durability": 372,
+      "encumbrance": 9,
+      "upgrade_cap": 5,
+      "buy_price": null,
+      "sell_price": 69000,
+      "sources": [
+        {
+          "how": "boss-reward",
+          "from": "sarvan-the-timber-centipede"
+        }
+      ],
+      "flavor": "A maul head turned from the heartwood of the Stump where the bore wore it bare, dark and as hard as iron, and set on a haft of stream pine; the grain runs round it in a spiral, and it has the weight of the long body behind it."
+    },
+    {
+      "card": "armor",
+      "id": "moss-quilted-bark-sleeves",
+      "name": "Moss-Quilted Bark Sleeves",
+      "floor": 33,
+      "rarity": "common",
+      "slot": "arms",
+      "class": "cloth",
+      "protection": {
+        "slash": 5,
+        "pierce": 4,
+        "blunt": 5,
+        "fire": 0
+      },
+      "coverage": 780,
+      "encumbrance": 4,
+      "durability": 400,
+      "buy_price": 112000,
+      "sell_price": 37333,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "underfern-armorer"
+        }
+      ],
+      "flavor": "Sleeves of beaten bark cloth quilted in rows with moss felt between the layers, the moss from Skyless and the cloth beaten from the inner bark of cedar, laced from the wrist to the shoulder and stiffened at the cuff with a strip of cedar bark."
+    },
+    {
+      "card": "armor",
+      "id": "pigskin-gaiters",
+      "name": "Pigskin Gaiters",
+      "floor": 33,
+      "rarity": "common",
+      "slot": "legs",
+      "class": "leather",
+      "protection": {
+        "slash": 5,
+        "pierce": 5,
+        "blunt": 5,
+        "fire": 1
+      },
+      "coverage": 800,
+      "encumbrance": 5,
+      "durability": 396,
+      "buy_price": 124000,
+      "sell_price": 41333,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "underfern-armorer"
+        }
+      ],
+      "flavor": "Gaiters of pigskin tanned in cedar bark, laced from the ankle to the knee over a layer of moss felt, that keep the litter and the leeches off the shin as far as a lace will."
+    }
+  ]
+}
