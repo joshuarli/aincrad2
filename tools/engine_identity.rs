@@ -4,6 +4,9 @@ use std::path::{Path, PathBuf};
 
 const CAUSAL_CRATES: &[&str] = &["base", "content", "protocol", "model", "agent", "sim", "battle", "runtime"];
 const PRODUCER_CRATES: &[&str] = &["cardinal", "battle-text", "story", "release", "worldlab"];
+#[cfg(test)]
+#[path = "../crates/release/build.rs"]
+mod build_script_entry;
 
 fn collect(root: &Path, directory: &Path, files: &mut BTreeMap<String, Vec<u8>>) {
     println!("cargo:rerun-if-changed={}", directory.display());
@@ -88,14 +91,6 @@ fn add_compiler_inputs(causal: &mut BTreeMap<String, Vec<u8>>, toolchain: &str, 
     causal.insert("@rustc/v1".into(), toolchain.as_bytes().to_vec());
     causal.insert("@rustc-flags/v1".into(), flags.as_bytes().to_vec());
     record_target(causal, target);
-}
-
-#[cfg(test)]
-fn source_identity_from_manifest_dir(manifest_dir: &Path) -> String {
-    let root = workspace_root_from_manifest_dir(manifest_dir).canonicalize().expect("workspace root");
-    let mut causal = causal_sources(&root);
-    add_compiler_inputs(&mut causal, "rustc-test", "", "test-target");
-    digest(&causal, b"aincrad2-engine-source-v1\0")
 }
 
 // Feature selection is empty while the only optional simulation features count
@@ -188,6 +183,10 @@ mod tests {
 
     #[test]
     fn invocation_manifest_directory_selects_source_identity() {
+        if std::env::var_os("A2_ENGINE_IDENTITY_CHILD").is_some() {
+            super::build_script_entry::main();
+            return;
+        }
         let repository = Path::new(env!("CARGO_MANIFEST_DIR")).parent().and_then(Path::parent).unwrap();
         let scratch = repository.join(".work/tmp").join(format!("a2-engine-invocation-root-{}", std::process::id()));
         std::fs::create_dir_all(&scratch).unwrap();
@@ -207,8 +206,32 @@ mod tests {
             }
             std::fs::create_dir_all(root.join("crates/release")).unwrap();
         }
-        let left_identity = source_identity_from_manifest_dir(&left.join("crates/release"));
-        let right_identity = source_identity_from_manifest_dir(&right.join("crates/release"));
+        let identity = |manifest_dir: &Path| {
+            let output = std::process::Command::new(std::env::current_exe().unwrap())
+                .args([
+                    "--exact",
+                    "engine_identity_tests::tests::invocation_manifest_directory_selects_source_identity",
+                    "--nocapture",
+                ])
+                .env("A2_ENGINE_IDENTITY_CHILD", "1")
+                .env("CARGO_MANIFEST_DIR", manifest_dir)
+                .env("RUSTC", "rustc")
+                .env("TARGET", "test-target")
+                .output()
+                .unwrap();
+            assert!(output.status.success(), "{}", String::from_utf8_lossy(&output.stderr));
+            let stdout = String::from_utf8(output.stdout).unwrap();
+            let identity = stdout
+                .lines()
+                .find_map(|line| line.strip_prefix("cargo:rustc-env=A2_SEMANTICS_SOURCE_ID="))
+                .expect("build script emitted the causal source identity")
+                .to_owned();
+            let expected_watch = format!("cargo:rerun-if-changed={}", manifest_dir.parent().unwrap().parent().unwrap().join("crates/base").display());
+            assert!(stdout.lines().any(|line| line == expected_watch));
+            identity
+        };
+        let left_identity = identity(&left.join("crates/release"));
+        let right_identity = identity(&right.join("crates/release"));
         assert_ne!(left_identity, right_identity);
         std::fs::remove_dir_all(scratch).unwrap();
     }
