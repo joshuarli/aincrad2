@@ -1289,7 +1289,6 @@ Jar Cheese	dairy	68	safe-raw				Safe raw; analogue: hard cheese
 Kid Haunch	red-meat	68	dangerous-unless-prepared	food-poisoned	400	cook-through	Raw kid carries gut germs from the folds and must be cooked through.
 Kid Fat	spice	68	safe-raw				Safe raw; analogue: rendered fat
 Brine-Washed Cheese	dairy	68	safe-raw				Safe raw; analogue: washed-rind cheese
-||||||| 0c206013
 Draw Plum	fruit	41	safe-raw				Safe raw; analogue: wild plum
 Draw Grape	fruit	41	safe-raw				Safe raw; analogue: wild grape
 Draw Moonseed	fruit	41	poisonous-raw	poisoning		none	Draw moonseed is a look-alike of the grape whose blue-black berries each hold one crescent seed that carries a poison no cooking drives out, and it poisons whoever eats it, raw or cooked.
