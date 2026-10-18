@@ -408,9 +408,9 @@ recipe "moss-tuber-mash" {
 }
 
 creature-taste "Moss Frog" {
-    loves "Felt Grub Bait" does="stops-to-eat"
+    loves "Beetle Grub Bait" does="stops-to-eat"
     hates "Black Pepper" does="driven-off"
-    note "A frog on its cushion at the root's edge turns its head to a grub rolled across the moss and takes it without leaving the cushion. Pepper in the air makes it flatten and creep off the root."
+    note "A frog on its cushion at the root's edge turns its head to a beetle grub rolled across the moss and takes it without leaving the cushion. Pepper in the air makes it flatten and creep off the root."
 }
 
 creature-taste "Cup Frog" {

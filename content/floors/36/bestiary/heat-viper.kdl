@@ -1,5 +1,5 @@
 // Imported from content cards.
-// Heat Viper. A short thick pit viper of the dark ravine heads that sees the warmth of a body, and hunts the dark from dusk until the first grey, on voles, on hares in the tunnels and on the bats of the roosts. Smoke does not help, dark does not help and a hidden fighter is no better hidden.
+// Heat Viper. A short thick pit viper of the dark ravine heads that sees the warmth of a body, and hunts the dark from dusk until the first grey, on voles, on hares in the tunnels and on the bats of the roosts. It picks the fighter who has just fought, the warmest in the file.
 
 world {
     monster "Heat Viper" {
@@ -15,7 +15,7 @@ battle {
     cue "heat-viper-flat-stone-with-bare-mould"
     cue "heat-viper-pits-turning-to-the-warmest"
 
-    // Out of the dark it strikes at the fighter who has just fought, the warmest in the file, and smoke or dark or a hidden step makes no difference to where it strikes.
+    // Out of the dark it strikes at the fighter who has just fought, the warmest in the file.
     ability "heat-viper-warmest-strike" tags="melee skill pointed natural" {
         intent "damage" "single"
         phases startup=12 resolve=2 recovery=24
@@ -65,7 +65,7 @@ battle {
         }
     }
 
-    // A flat stone above the path with a coil's worth of bare mould round it, and bat dung under it with no bat in the roof, is a Heat Viper's. It picks the warmest, the fighter who has just fought, so let the one it picks be the one who can stand it.
+    // A flat stone above the path with a coil's worth of bare mould round it, and bat dung under it with no bat in the roof, is a Heat Viper's. Let the fighter it picks be the one who can stand it.
     species "heat-viper" body="serpent" doctrine="skilled" bulk=250 tags="serpent skirmisher" mirrors-monster="Heat Viper" {
         attribute "might" 12
         attribute "agility" 16

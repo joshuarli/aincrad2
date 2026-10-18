@@ -1,5 +1,5 @@
 // Imported from content cards.
-// Fern Fly. A black fly bred in the moss of the gully mouths, in clouds at dawn and dusk. No single bite matters, but the bites swell and spoil the aim of whoever the cloud settles on, and the cloud wears the stamina of him.
+// Fern Fly. A black fly bred in the moss of the gully mouths, in clouds at dawn and dusk. No single bite matters, but the bites swell and spoil the aim of whoever the cloud settles on, and the cloud wears down the stamina of whoever it is on.
 
 world {
     monster "Fern Fly" {
