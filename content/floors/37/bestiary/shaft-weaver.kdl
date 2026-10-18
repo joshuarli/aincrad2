@@ -36,7 +36,7 @@ battle {
         cooldown 300
     }
 
-    // The weaver hauls the thread back with the bead on it and whatever the bead is stuck to, so that the fighter is dragged off his stance.
+    // The weaver hauls the thread back with the bead on it and whatever the bead is stuck to, so that the fighter is jerked off his stance.
     ability "shaft-weaver-bead-reel" tags="melee skill blunt natural" {
         intent "damage" "single"
         phases startup=14 resolve=2 recovery=26

@@ -69,7 +69,7 @@ battle {
         }
     }
 
-    // Nothing on a dry wall is wet, and the water in the cup does not stir when the wind does: every cup on the floor trembles to the roar of the falls, and this one stands like glass. A fighter who drinks from it is taken across the face as the lid comes down.
+    // Nothing on a dry wall is wet, and the water in the cup does not stir when the wind does: every cup on the floor trembles to the roar of the falls, and this one stands like glass. A fighter who bends to it is taken across the face as the lid comes down.
     species "cliff-pitcher" body="plant" doctrine="lurk" bulk=600 tags="plant ambusher" mirrors-monster="Cliff Pitcher" {
         attribute "might" 11
         attribute "agility" 5

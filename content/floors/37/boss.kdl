@@ -2,7 +2,7 @@
 // The Great Roost, lord of floor 37. The whole colony of the upper cliff of the Great Pit as one body, with a mother at its centre as large as a door, in the Roost Hall at the top of the Pit Stair. The hall is a gallery as long as a street, open to the pit on one side behind a low parapet of fallen blocks, and the roost hangs from its roof.
 
 world {
-    pattern "The Hang (The Great Roost)" {
+    pattern "The Roof" {
     }
 
     pattern "The Column" {
@@ -23,7 +23,7 @@ world {
         col 430090
         raid-min-level 43
         raid-min-size 3
-        phase 1 below-hp=1000 pattern="The Hang (The Great Roost)" hp=3250
+        phase 1 below-hp=1000 pattern="The Roof" hp=3250
         phase 2 below-hp=650 pattern="The Column" hp=3250
         phase 3 below-hp=300 pattern="The Mother" hp=2786
     }
@@ -48,7 +48,7 @@ battle {
     cue "great-roost-roof-thinning-toward-the-mouth"
 
     // A clump of the colony comes away from the roof of the hall in one piece and lands on the raider who struck the wall, every bat in it biting on the way down.
-    ability "great-roost-wall-drop" tags="melee heavy pointed natural the-hang-the-great-roost" {
+    ability "great-roost-wall-drop" tags="melee heavy pointed natural the-roof" {
         intent "damage" "single"
         phases startup=24 resolve=3 recovery=36
         cost stamina=16
@@ -67,7 +67,7 @@ battle {
     }
 
     // The roost lets fall a sheet of dung from the roof that fills the eyes and the mouth of the raid beneath it.
-    ability "great-roost-dung-rain" tags="melee skill blunt natural the-hang-the-great-roost" {
+    ability "great-roost-dung-rain" tags="melee skill blunt natural the-roof" {
         intent "damage" "single"
         phases startup=14 resolve=2 recovery=26
         cost stamina=12
@@ -281,7 +281,7 @@ battle {
         phase below=1000 doctrine="the-great-roost-phase-1"
         phase below=650 doctrine="the-great-roost-phase-2"
         phase below=300 doctrine="the-great-roost-phase-3" adds=1 per=5
-        pattern "The Hang (The Great Roost)" tag="the-hang-the-great-roost"
+        pattern "The Roof" tag="the-roof"
         pattern "The Column" tag="the-column"
         pattern "The Mother" tag="the-mother"
         pattern "The Dusk Flush" tag="the-dusk-flush"

@@ -35,7 +35,7 @@ battle {
         cooldown 400
     }
 
-    // The snail draws in the thread with the fighter on it, dragging him a step toward the crack.
+    // The snail draws in the thread with the fighter on it, and he stumbles on the slime.
     ability "dart-snail-thread-reel" tags="melee skill blunt natural" {
         intent "damage" "single"
         phases startup=14 resolve=2 recovery=28

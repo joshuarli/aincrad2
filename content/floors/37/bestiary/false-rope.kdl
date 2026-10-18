@@ -16,7 +16,7 @@ battle {
     cue "false-rope-wall-creaking"
     cue "false-rope-coil-drawing-in"
 
-    // The vine turns twice round the fighter who took it and hauls him up the wall toward its root, holding him there against the stone.
+    // The vine turns twice round the fighter who took it and draws him in against the wall, holding him there against the stone.
     ability "false-rope-haul-up" tags="melee heavy blunt natural" {
         intent "damage" "control" "single"
         phases startup=26 resolve=3 recovery=40
@@ -68,7 +68,7 @@ battle {
         }
     }
 
-    // A rope has a lay, three strands twisted, and the vine has leaf scars in a spiral; a real rope swings in the draught from the wells and the vine hangs still; and the Rope Ape, which takes every rope on the floor, has never taken this one. A fighter who takes it is wrapped and hauled toward the lip, and the party's work is to cut him down.
+    // A rope has a lay, three strands twisted, and the vine has leaf scars in a spiral; a real rope swings in the draught from the wells and the vine hangs still; and the Rope Ape, which takes every rope on the floor, has never taken this one. A fighter who takes it is wrapped and held fast to the wall, and the party's work is to cut him free.
     species "false-rope" body="plant" doctrine="lurk" bulk=1100 tags="plant ambusher" mirrors-monster="False Rope" {
         attribute "might" 13
         attribute "agility" 8
@@ -88,7 +88,7 @@ text {
     term "cue" "false-rope-lay-loosening" "the strands of the lay loosening round the fighter's wrist"
     term "cue" "false-rope-wall-creaking" "the vine creaking as it takes weight"
     term "cue" "false-rope-coil-drawing-in" "the coil drawing in on the fighter's arm"
-    term "ability" "false-rope-haul-up" "haul up"
+    term "ability" "false-rope-haul-up" "wall bind"
     term "ability" "false-rope-hitch-tightening" "hitch tightening"
     term "equipment" "false-rope-vine" "vine"
     term "species" "false-rope" "false rope" plural="false ropes"

@@ -68,7 +68,7 @@ battle {
         }
     }
 
-    // A click from the water that answers a click is the frog: knock two stones on the rim and a tick comes back out of the dark. It strikes at the sound it last heard, so a fighter who acts without a noise, on guard or watching or waiting, is not struck, and a pebble thrown to the far side draws its blow to the pebble.
+    // A click from the water that answers a click is the frog: knock two stones on the rim and a tick comes back out of the dark. It strikes hard with its whole weight and follows with a flick at the knee, so fight it from the stones and not from the rim of the water.
     species "pale-frog" body="amphibian" doctrine="lurk" bulk=500 tags="amphibian ambusher" mirrors-monster="Pale Frog" {
         attribute "might" 9
         attribute "agility" 12

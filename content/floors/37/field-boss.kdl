@@ -2,7 +2,7 @@
 // The Long Rope, the field boss of floor 37, whose fall opens the way into its labyrinth. A vine as thick as a thigh that hangs the whole depth of the Roost Wall beside the door of the Pit Stair, from a root-crown in a crack of the north-west lip, and lies in coils on the ledge across the doorway. It is a False Rope that nobody has cut down, and it has grown round thirty years of climbers' ropes: every rope let down beside it for a belay, tied to it for an anchor or laid across it, so that its trunk is wound at the height of two men in a matted knot the length of a boat.
 
 world {
-    pattern "The Hang (The Long Rope)" {
+    pattern "The Slack" {
     }
 
     pattern "The Whip" {
@@ -20,7 +20,7 @@ world {
         col 172040
         raid-min-level 42
         raid-min-size 1
-        phase 1 below-hp=1000 pattern="The Hang (The Long Rope)" hp=1212
+        phase 1 below-hp=1000 pattern="The Slack" hp=1212
         phase 2 below-hp=450 pattern="The Whip" hp=992
     }
 }
@@ -35,8 +35,8 @@ battle {
     cue "the-long-rope-coils-sliding"
     cue "the-long-rope-free-length-slackening"
 
-    // The vine takes a turn round the fighter who gripped it faster than he can let go, and hauls him up the wall to the knot.
-    ability "the-long-rope-grip-turn" tags="melee heavy blunt natural the-hang-the-long-rope" {
+    // The vine takes a turn round the fighter who gripped it faster than he can let go, and binds him to the wall at the knot.
+    ability "the-long-rope-grip-turn" tags="melee heavy blunt natural the-slack" {
         intent "damage" "control" "single"
         phases startup=14 resolve=3 recovery=40
         cost stamina=18
@@ -53,8 +53,8 @@ battle {
         cooldown 300
     }
 
-    // The fighter hauled to the knot is held against the stone with the old rope wound round him, and the vine leans on him.
-    ability "the-long-rope-knot-hold" tags="melee skill blunt natural the-hang-the-long-rope" {
+    // The fighter bound at the knot is held against the stone with the old rope wound round him, and the vine leans on him.
+    ability "the-long-rope-knot-hold" tags="melee skill blunt natural the-slack" {
         intent "damage" "control" "single"
         phases startup=14 resolve=2 recovery=28
         cost stamina=12
@@ -160,7 +160,7 @@ battle {
         ability "advance"
     }
 
-    // Hangs from its upper hold and does nothing until someone grips it, and then moves very fast: it wraps the one who did, hauls him to the knot and holds him against the stone, while two lesser vines of its own hang beside it.
+    // Hangs from its upper hold and does nothing until someone grips it, and then moves very fast: it wraps the one who did, binds him at the knot and holds him against the stone, while two lesser vines of its own hang beside it.
     doctrine "the-long-rope-phase-1" {
         rule do="advance" target="nearest" when="not(in-range(engaged))"
         rule do="the-long-rope-grip-turn" target="highest(threat)"
@@ -183,7 +183,7 @@ battle {
     boss mirrors-boss="The Long Rope" species="the-long-rope" sentinel="false-rope" {
         phase below=1000 doctrine="the-long-rope-phase-1" adds=2
         phase below=450 doctrine="the-long-rope-phase-2"
-        pattern "The Hang (The Long Rope)" tag="the-hang-the-long-rope"
+        pattern "The Slack" tag="the-slack"
         pattern "The Whip" tag="the-whip"
         pattern "The Cut Rope" tag="the-cut-rope"
         drop part="bulb" item="Long Rope's Heart Coil"
