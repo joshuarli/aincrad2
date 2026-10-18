@@ -447,3 +447,15 @@ the niche so that the figures would stand out of the wet.
   sketch calls the oldest.
 - **Against the spine.** None. A stream on 43 can only reach this floor over the rim, and the spine's rows
   read it so.
+
+## Where the data departs
+
+What the finished floor does differently from the sections above, so that the book and the content agree.
+
+- **What a creature does is what the engine does.** The Wood Chewer's jaws leave a fighter off balance (haft gnaw) and drain poise (rim gnaw); nothing wears the wood in a fighter's hand, and iron and fire make no difference to it. The Rain Alate's cloud blinds the front rank and the shed wings daze one fighter; it has no clock and does not die within the hour. The Clay Builder braces itself behind a screen and does not wall in an ally. The Meat Ant goes for the fighter with the least left in him, not for whoever bleeds. The Spine Roller's roll leaves its target bleeding and nothing costs the attacker; its hide holds against edge and point and gives to a blunt blow, and the curl is a parry. The Wedge Eagle's seizure pins one fighter, and breaking its wing yields the feather and does not drop it. The Pot Thrower is no slower at dawn than at noon. The Death Adder's tail leaves the nearest fighter drawn on, slow and open, by a `drawn` status that the importer cannot write and the file keeps by hand.
+- **Waters.** The Long Pools are fished as **The Nine Pools**, so that the water and the zone do not share a name. The Spill Pool and the Nine Pools are fished from Dunwatch; Redwash Tank is fished from Redwash and only between hours 17 and 20, its three catches each carrying those hours.
+- **Look-alikes grow where their twin grows.** The engine asks a double and its twin to share a place, so Swale Plum stands at the foot of the Ridge slope with the Ochre Plum, and Air Yam in the Long Pools with the Swale Yam.
+- **The dry and the wet.** The first rain falls in summer on this floor, so the dry months are winter and spring (Ashbark Blossom, the Swale Wallaby) and the wet months summer and autumn (Ochre Plum, Pool Lily Seed, Winged Termite). The Dust Hare is stalked between hours 17 and 6, one window for its dusk and dawn.
+- **Keys.** The four keys of fights read rightly are the Warden's Coat Slab and the Python's Jaw (tempering keys with the Wedge Eagle's Flight Feather), the Glue Soldier's Snout, and one key from each legend: Greybeard's Rope Barbel from the Spill Pool and the Tank Cod's Plate Scale from Redwash Tank. The Snout finishes the Resin-Ringed Rod, which alone holds both legends; the Python's Jaw and the Plate Scale together finish the Jaw-Hooked Halberd. No chest holds a key.
+- **Gardens and the Tile House.** The Tile House gains the `garden` feature and its plot, since a let room cannot have one; the other plots are allotments at both settlements.
+- **Bitterbark** is the name of the scarce wood in the words and no item.
