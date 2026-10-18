@@ -118,6 +118,76 @@ world {
         sell-price 74444
     }
 
+    item "Bowl Keeper's Bowl" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Channel Keeper's Pole-Shoe" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Louver Keeper's Palm Cords" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Sand-Grey Coil Skin" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Skimmer's Long Wing" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Hornet's Comb-Paper" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Squirrel's Banded Tail" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Teak Cub's Hooked Claw" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Old Porcupine's Rattle" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 257951
+    }
+
+    item "Water-Reeve's Rod" {
+        rarity "epic"
+        kind "key"
+        buy-price 0
+        sell-price 481350
+    }
+
     item "Channel Mint Draught" {
         rarity "common"
         kind "consumable"
