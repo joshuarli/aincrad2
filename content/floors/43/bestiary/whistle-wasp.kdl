@@ -57,7 +57,7 @@ battle {
         grants "whistle-wasp-collar-dive"
     }
 
-    // A hissing gall is a cluster and a whistling gall is empty, so the dark tree that hisses is the one to leave alone, and a limb cut from it brings the whole cluster. Every sting leaves a fighter beset, and smoke blinds them, so a smoke pot at the gall is the way out; the sealed gall comes from the rear of a cluster that has been smoked in.
+    // A hissing gall is a cluster and a whistling gall is empty, so the dark tree that hisses is the one to leave alone, and a limb cut from it brings the whole cluster. Every sting leaves a fighter beset, and smoke blinds them, so a smoke pot at the gall is the way out; the sealed gall comes away from the rear of the cluster when it is broken.
     species "whistle-wasp" body="swarm" doctrine="mob" bulk=100 tags="insect swarm skirmisher" mirrors-monster="Whistle Wasp" {
         attribute "might" 5
         attribute "agility" 17

@@ -1,0 +1,179 @@
+pack "world"
+
+trap "dung-crust-over-the-pit" {
+    location "The Lawns"
+    kind "pit"
+    difficulty 450
+    describe "A crust of dried dung over the old pit of a boma that was moved, grown over with green grass like the ground round it, that takes a boot to the knee and the weight of a fighter after it."
+}
+
+trap "loosened-lip-slab" {
+    location "The Last Boma"
+    kind "pit"
+    difficulty 500
+    describe "A slab of pale lime at the edge of the shelf, split from the Foot by the drip and held only by the thorns on top of it, that looks like the rest of the lip and goes over with a heel."
+}
+
+trap "thorn-drift-hollow" {
+    location "The Browse Line"
+    kind "pit"
+    difficulty 500
+    describe "A drift of white thorns blown over a split in the pan, level with the loam on either side, that lets a foot through to the ankle and holds it among the points."
+}
+
+trap "pot-on-the-cord" {
+    location "The Hush"
+    kind "alarm"
+    difficulty 550
+    describe "A clay pot hung on a thong across the trench of the track at the height of a knee, left by a herder who wanted to know who passes, that rings when it is struck and goes on ringing down the Hush to the wallow."
+}
+
+trap "hooked-sleeve-snare" {
+    location "The Hookthorn Belt"
+    kind "snare"
+    difficulty 550
+    describe "A hookthorn bough bent across a gap in the stand and held by its hooks to its neighbour, so that a sleeve brushed against it takes the hooks and the bough springs back across the track with its weight on the arm."
+}
+
+trap "trodden-limb-roll" {
+    location "The Stripping Ground"
+    kind "pit"
+    difficulty 600
+    describe "A heap of the trodden white limbs laid over the dead thorns and the dust, three hands deep, that rolls as one under a boot and takes the fighter down into the thorns beneath."
+}
+
+trap "paper-floor-puff" {
+    location "Gall Rooms"
+    kind "gas"
+    difficulty 650
+    describe "The papery floor of an empty gall, thin as a wasp's own walls and dry as tinder, that crumbles under the heel and lifts a fine bitter dust of old comb and bark into the throat and the eyes."
+}
+
+trap "clear-glaze-over-the-hollow" {
+    location "Gum Stair"
+    kind "pit"
+    difficulty 700
+    describe "A stretch of the amber glaze, clear and thin over a hollow in the castle's stair, that rings when it is tapped and gives way under a boot onto the step below, with the old gum cutting like glass."
+}
+
+trap "wax-scrap-slide" {
+    location "Wax Landings"
+    kind "pit"
+    difficulty 750
+    describe "A scatter of soft wax scraps on the top step of a flight, dropped from the sill above and trodden flat, that takes a foot out from under its owner and sends him down the flight on the wax."
+}
+
+hidden-room "cold-hole" {
+    location "The Hush"
+    difficulty 1250
+    describe "A sinkhole the width of a cartwheel under a roof of hookthorn leaf, north of the track, where a hookthorn that fell across the hole has grown into a lid. The seep comes up clear and cold and unstained, a pale fish moves in it, and six can lie on the dry lime beside it out of the wind."
+    rest
+}
+
+hidden-room "singing-stand" {
+    location "The Hookthorn Belt"
+    difficulty 1200
+    describe "A rise east of the well with forty old whistle thorns on it, grown three men taller than the scrub round them, each twig hung with the empty galls of wasps that left in one year. The air in the lee of the rise is still, and the sound over it is a chord."
+    quiet
+}
+
+hidden-room "burnt-ring" {
+    location "The Last Boma"
+    difficulty 1300
+    describe "A black ring in the scrub where a boma fence was burned and the posts were left standing, with a pouch of rawhide caught on one of them by a herder who was in a hurry to drive his flock out, and the ash round the posts still soft."
+    cache col=6100
+}
+
+hidden-room "bone-fork" {
+    location "The Hush"
+    difficulty 1400
+    describe "A fork of a whistle thorn at the end of a dead side-track, stained dark on the upper limb and hung with a tuft of hair, with a heap of dikdik and warthog bones at its foot gone white; the limb is rubbed smooth along the top and whatever lies up there does not give the place up."
+    lair "Tree Leopard" count=1
+}
+
+chance-at "The Lawns" {
+    happens "wounded-stranger" odds=40
+    happens "cache" odds=25
+}
+
+chance-at "The Last Boma" {
+    happens "spring" odds=40
+    happens "cache" odds=25
+}
+
+chance-at "The Browse Line" {
+    happens "met-in-the-dark" odds=40
+    happens "wounded-stranger" odds=25
+}
+
+chance-at "The Hush" {
+    happens "collapsed-passage" odds=40
+    happens "cache" odds=30
+}
+
+chance-at "The Hookthorn Belt" {
+    happens "wounded-stranger" odds=40
+    happens "spring" odds=30
+}
+
+chance-at "The Stripping Ground" {
+    happens "met-in-the-dark" odds=50
+    happens "spring" odds=40
+}
+
+chance-at "Gall Rooms" {
+    happens "met-in-the-dark" odds=60
+    happens "collapsed-passage" odds=30
+}
+
+chance-at "Gum Stair" {
+    happens "met-in-the-dark" odds=60
+    happens "wounded-stranger" odds=30
+    happens "collapsed-passage" odds=40
+}
+
+chance-at "Wax Landings" {
+    happens "met-in-the-dark" odds=60
+    happens "cache" odds=30
+    happens "spring" odds=30
+}
+
+chest "the-hush-bone-fork-cache" {
+    location "The Hush"
+    describe "A pouch of tanned hide wedged into the crotch of a dead thorn beside the track, closed with a thong that has a different knot tied in it at every hand's breadth, left by a herder who wanted to be certain it would be his."
+    searching-min 820
+    book "Under the Long Tusk"
+    col 33800
+}
+
+chest "the-browse-line-gerenuk-bark-box" {
+    location "The Browse Line"
+    describe "A box of hookthorn bark sewn at the corners with rawhide, set in the cropped crown of a tree under the pale stripe where a gerenuk's forefeet rest, tied round with a cord that carries a clipped tuft of hair."
+    searching-min 700
+    book "Sinew and Quill"
+    col 17700
+}
+
+chest "gall-rooms-whistling-door-box" {
+    location "Gall Rooms"
+    describe "In the one whistling room whose floor is not papery but bare wood, behind a loose panel of the gall's wall, a box of old olive wood has been left that holds a splinter with a hole bored through it, worn smooth by a thumb."
+    searching-min 900
+    key "Gall Door Splint"
+    col 49800
+}
+
+chest "gum-stair-cloudy-glaze-box" {
+    location "Gum Stair"
+    describe "Under the one cloudy stretch of the glaze, in the hollow it covers, a box has been left against the old wall that holds a chip of the amber itself, clear as a pane, with a tiny fly set in it."
+    searching-min 1000
+    key "Amber Glaze Chip"
+    col 63800
+}
+
+chest "stripping-ground-bone-white-cache" {
+    location "The Stripping Ground"
+    describe "A cache under a trodden limb at the foot of the great tree, in a hollow lined with dung-dried grass, closed by a flat slab with a rawhide thong knotted through a hole in it."
+    searching-min 1100
+    gear "Lac-Lacquered Cap"
+    col 77700
+}

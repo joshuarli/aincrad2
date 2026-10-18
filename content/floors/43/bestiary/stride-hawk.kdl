@@ -90,7 +90,7 @@ text {
     term "cue" "stride-hawk-long-leg-swinging-low" "the long leg swinging low over the dust"
     term "cue" "stride-hawk-wings-half-spread-for-balance" "the wings half spread for balance"
     term "ability" "stride-hawk-pinning-stamp" "pinning stamp"
-    term "ability" "stride-hawk-low-sweep" "low sweep"
+    term "ability" "stride-hawk-low-sweep" "dust sweep"
     term "equipment" "stride-hawk-talons" "talons"
     term "species" "stride-hawk" "stride hawk" plural="stride hawks"
 }

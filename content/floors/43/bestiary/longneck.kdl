@@ -89,7 +89,7 @@ text {
     term "cue" "longneck-hindquarters-settling-on-bent-hocks" "the hindquarters settling on bent hocks"
     term "cue" "longneck-hocks-bunched-under-the-belly" "the hocks bunched under the belly"
     term "ability" "longneck-neck-swing" "neck swing"
-    term "ability" "longneck-double-kick" "double kick"
+    term "ability" "longneck-double-kick" "hock drive"
     term "equipment" "longneck-hooves" "shoulder and hooves"
     term "species" "longneck" "longneck" plural="longnecks"
 }

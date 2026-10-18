@@ -88,7 +88,7 @@ text {
     term "cue" "spiral-kudu-horns-lying-along-the-spine" "the horns lying along the spine"
     term "cue" "spiral-kudu-forefeet-set-square-on-the-rise" "the forefeet set square on the rise"
     term "cue" "spiral-kudu-neck-bowed-to-the-nearest" "the neck bowed to the nearest fighter"
-    term "ability" "spiral-kudu-horn-rake" "horn rake"
+    term "ability" "spiral-kudu-horn-rake" "spiral rake"
     term "ability" "spiral-kudu-turn-and-a-half-gore" "turn-and-a-half gore"
     term "equipment" "spiral-kudu-horns" "spiral horns"
     term "species" "spiral-kudu" "spiral kudu" plural="spiral kudus"

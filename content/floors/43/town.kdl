@@ -7,6 +7,9 @@ floor-life "43" {
     weather "overcast" 100
     weather "rain" 100
     scarce "wood"
+    tempering-key "Thorn Tusker's Long Tusk"
+    tempering-key "Fever Leopard's Hauling Claws"
+    tempering-key "Longneck's Hock Sinew"
     weather-note "The light is white and comes in flat: the sun reaches the scrub level for the first hour and the last, the shadow of every parasol thorn lies across the ground like a plate set down, and at noon a thorn throws a lace of shade that cools nothing. The wind never stops, and it is the only sound there is, because every gall of an empty tree plays it; in the wet months the pools fill and spill down the dry bed, and in the dry the far scrub is the colour of milky tea."
 }
 
@@ -88,6 +91,19 @@ vendor "yellowbark-grocer" {
     smith #false
     stock "Flour" price=48
     stock "Salt" price=100
+    stock "Soured Milk" price=300
+    stock "Ewe Curd" price=720
+    stock "Red Sheep Mutton" price=1760
+    stock "Sheep Tail Fat" price=270
+    stock "Stair Honey" price=2300
+    stock "Nightshade Seed" price=5
+    stock "Rain Melon Seed" price=4
+    stock "Hoops and Hinges" price=180
+    stock "Straight Seams" price=180
+    stock "The Joiner's Rule" price=220
+    stock "The Common Pot" price=150
+    stock "Small Beer and Better" price=200
+    stock "On Keeping House" price=60
 }
 
 vendor "yellowbark-smith" {
@@ -106,6 +122,14 @@ vendor "yellowbark-general" {
     stock "Gum Honey Draught" price=25785
     stock "Wire Snare" price=30
     stock "Hunting Bow" price=140
+    stock "Gum Crumb Bait" price=790
+    stock "Lamp Tallow Bait" price=790
+    stock "Thorn and Olive" price=24100
+    stock "Spearhead and Hook" price=34400
+    stock "Bark and Rawhide" price=24100
+    stock "The Smoked Gourd Board" price=20600
+    stock "Gum and Gourd" price=24100
+    stock "Pool, Well and Spill" price=13800
 }
 
 vendor "yellowbark-apothecary" {
@@ -126,4 +150,56 @@ vendor "saffron-well-grocer" {
     smith #false
     stock "Flour" price=50
     stock "Salt" price=106
+    stock "Soured Milk" price=300
+    stock "Sheep Tail Fat" price=270
+    stock "Nightshade Seed" price=5
+    stock "Rain Melon Seed" price=4
+    stock "Hoops and Hinges" price=180
+    stock "Straight Seams" price=180
+    stock "The Joiner's Rule" price=220
+    stock "The Common Pot" price=150
+    stock "Small Beer and Better" price=200
+    stock "On Keeping House" price=60
+}
+
+vista "Browsers at Veil Pool" {
+    location "The Last Boma"
+    describe "At first light the Longnecks come down to the pool at the foot of the Foot in a line, with their necks against the cloud like a fence, and the drip of the floor above lights up behind them as a veil that the wind pulls sideways. Then the wasps come out of the thorn behind the boma, all along the rim at once, a thin gold smoke going out over the lip."
+    best-at "dawn"
+}
+
+vista "A Chord from the Rise" {
+    location "The Hookthorn Belt"
+    describe "On a still night the whole of a rise to the east plays together, forty old trees with an empty gall on every twig, and the chord carries over the hookthorn stands for miles, high and thin and ragged, swelling and falling with a wind that does not seem to reach the ground. The herders at the well say nothing, and keep to the lee."
+    best-at "night"
+}
+
+errand "thongs-for-the-knot-board" {
+    title "Thongs for the Knot Board"
+    giver "Yellowbark"
+    summary "The Knotter keeps a plank at the gate with a thong tied for every household on the floor, and each year at the new thorn every thong is cut off and tied again, and he has never had enough rawhide to do it before dusk. He pays for the hides of the browsers that have died by the pool, and for the mane of the old kudu, which is plaited into the cord that the thongs hang on."
+    needs "Longneck Hide" 8
+    needs "Spiral Kudu Mane" 3
+    reward-key "Knotter's Gate Knot"
+    reward-col 14900
+}
+
+errand "reeds-for-the-lamp-line" {
+    title "Reeds for the Lamp Line"
+    giver "Saffron Well"
+    summary "A cutter at the well lowers a lamp on a line at night to look at what lives in the dark water, and the line wants a float of quill and a binding of snakeskin, which a cutter cannot get from the bark. She pays for the long flight quills of the Stride Hawk and for the skins of the cobras that spit at the camp's goats, in coin and in the book of the rod she lowers the lamp with."
+    needs "Stride Hawk Quill" 5
+    needs "Spit Cobra Skin" 3
+    reward-book "The Dusk Rod"
+    reward-col 17100
+}
+
+errand "hides-for-the-boma-gates" {
+    title "Hides for the Boma Gates"
+    giver "Yellowbark"
+    summary "Every gate on the floor is hung on hinges of rawhide that rot by the end of the dry months, and the households at the grove cannot cure enough from their own flocks to hang them all by the new thorn. A herder pays for the pelts of the gerenuk and the serval, which are tough and take the tan, in coin and in a piece of the waxfall comb that the Last Boma gathers."
+    needs "Gerenuk Pelt" 4
+    needs "Bush Serval Pelt" 4
+    reward-ingredient "Waxfall Comb"
+    reward-col 15400
 }

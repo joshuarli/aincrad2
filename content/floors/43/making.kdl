@@ -14,6 +14,7 @@ recipe "gum-and-ash-dressing" {
     ingredient-of "sweet" 1
     fuel "fibre" 6
     fuel "hide" 2
+    in-book "Bark and Rawhide"
 }
 
 recipe "honey-whey-posset" {
@@ -26,6 +27,7 @@ recipe "honey-whey-posset" {
     ingredient-of "dairy" 1
     ingredient-of "sweet" 1
     fuel "bone" 2
+    in-book "Gum and Gourd"
 }
 
 recipe "bark-tan-antidote" {
@@ -38,6 +40,7 @@ recipe "bark-tan-antidote" {
     ingredient-of "greens" 1
     fuel "wood" 1
     fuel "bone" 1
+    in-book "Gum and Gourd"
 }
 
 recipe "milk-eye-wash" {
@@ -49,6 +52,7 @@ recipe "milk-eye-wash" {
     minutes 45
     ingredient-of "dairy" 1
     fuel "fibre" 1
+    in-book "Gum and Gourd"
 }
 
 recipe "gall-smoke-pot" {
@@ -61,6 +65,7 @@ recipe "gall-smoke-pot" {
     fuel "fibre" 5
     fuel "wood" 1
     part "pot" 1
+    in-book "Gum and Gourd"
 }
 
 recipe "rawhide-thong-net" {
@@ -72,5 +77,151 @@ recipe "rawhide-thong-net" {
     minutes 60
     fuel "hide" 9
     fuel "fibre" 4
+    in-book "Bark and Rawhide"
+}
+
+recipe "make-iron-headed-herders-spear" {
+    craft "carpentry"
+    station "bench"
+    tier "common"
+    makes "Iron-Headed Herder's Spear" qty=1
+    difficulty 460
+    minutes 110
+    fuel "wood" 649
+    fuel "hide" 107
+    part "haft" 1
+    part "grip" 1
+    in-book "Thorn and Olive"
+}
+
+recipe "make-knobbed-boma-club" {
+    craft "carpentry"
+    station "bench"
+    tier "common"
+    makes "Knobbed Boma Club" qty=1
+    difficulty 460
+    minutes 110
+    fuel "wood" 649
+    fuel "hide" 107
+    part "haft" 1
+    part "grip" 1
+    in-book "Thorn and Olive"
+}
+
+recipe "make-hurdle-hook-knife" {
+    craft "carpentry"
+    station "bench"
+    tier "common"
+    makes "Hurdle Hook-Knife" qty=1
+    difficulty 460
+    minutes 110
+    fuel "bone" 640
+    fuel "fibre" 107
+    part "grip" 1
+    in-book "Thorn and Olive"
+}
+
+recipe "make-scrub-hunting-bow" {
+    craft "carpentry"
+    station "bench"
+    tier "common"
+    makes "Scrub Hunting Bow" qty=1
+    difficulty 460
+    minutes 110
+    fuel "bone" 640
+    fuel "fibre" 107
+    part "grip" 1
+    in-book "Thorn and Olive"
+}
+
+recipe "make-hookthorn-herding-staff" {
+    craft "carpentry"
+    station "bench"
+    tier "common"
+    makes "Hookthorn Herding Staff" qty=1
+    difficulty 460
+    minutes 110
+    fuel "wood" 649
+    fuel "hide" 107
+    part "haft" 1
+    part "grip" 1
+    in-book "Thorn and Olive"
+}
+
+recipe "make-boma-cutting-axe" {
+    craft "carpentry"
+    station "bench"
+    tier "common"
+    makes "Boma Cutting Axe" qty=1
+    difficulty 460
+    minutes 110
+    fuel "wood" 649
+    fuel "hide" 107
+    part "haft" 1
+    part "grip" 1
+    in-book "Thorn and Olive"
+}
+
+recipe "make-gum-cutters-knife" {
+    craft "carpentry"
+    station "bench"
+    tier "common"
+    makes "Gum-Cutter's Knife" qty=1
+    difficulty 460
+    minutes 110
+    fuel "bone" 640
+    fuel "fibre" 107
+    part "grip" 1
+    in-book "Thorn and Olive"
+}
+
+recipe "make-tanned-hook-sleeves" {
+    craft "tailoring"
+    station "curing-rack"
+    tier "common"
+    makes "Tanned Hook Sleeves" qty=1
+    difficulty 460
+    minutes 110
+    fuel "hide" 740
+    fuel "fibre" 120
+    part "fittings" 1
+    in-book "Bark and Rawhide"
+}
+
+recipe "make-two-hide-gaiters" {
+    craft "tailoring"
+    station "curing-rack"
+    tier "common"
+    makes "Two-Hide Gaiters" qty=1
+    difficulty 460
+    minutes 110
+    fuel "hide" 740
+    fuel "fibre" 120
+    part "fittings" 1
+    in-book "Bark and Rawhide"
+}
+
+pages "Bark and Rawhide" {
+    teaches "gum-and-ash-dressing"
+    teaches "rawhide-thong-net"
+    teaches "make-tanned-hook-sleeves"
+    teaches "make-two-hide-gaiters"
+}
+
+pages "Gum and Gourd" {
+    teaches "honey-whey-posset"
+    teaches "bark-tan-antidote"
+    teaches "milk-eye-wash"
+    teaches "gall-smoke-pot"
+}
+
+pages "Thorn and Olive" {
+    teaches "make-iron-headed-herders-spear"
+    teaches "make-knobbed-boma-club"
+    teaches "make-hurdle-hook-knife"
+    teaches "make-scrub-hunting-bow"
+    teaches "make-hookthorn-herding-staff"
+    teaches "make-boma-cutting-axe"
+    teaches "make-gum-cutters-knife"
 }
 

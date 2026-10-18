@@ -33,6 +33,7 @@ dwelling "The Fever Smoke House" {
     feature "kitchen"
     feature "curing-rack"
     feature "bench"
+    feature "garden"
     furnish-slots 6
     describe "A household's domes joined by a roofed passage on the windward side of the grove, walls red with dung and ochre, a hearth of three stones under a hide hood, a rack of whistling-thorn pole for the dikdik smoked on the thorn, and a bench in the passage where the gate-knot is tied each dusk."
     drawback "The dung smoke is burned under the fever trees all night, and it gets into the blankets, the meat and the lodger."
@@ -48,6 +49,7 @@ dwelling "The Windward House" {
     feature "cellar"
     feature "bench"
     feature "view"
+    feature "garden"
     furnish-slots 8
     describe "The longest household in Yellowbark, a ring of domes round a yard with a boma wall of whistling thorn and its own gate-bar, red walls daubed with ochre, a cellar sunk into the lime of the pan below the hearth, a kitchen under a hide hood and a bench in the lee wall that looks across the pool to the fever trees."
     drawback "Its gate-knot is cut off and tied new at the new thorn, the whole household is up before light to burn the fence, and a lodger is expected to hold a brand."
