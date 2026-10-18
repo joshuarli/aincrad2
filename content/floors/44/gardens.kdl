@@ -1,0 +1,114 @@
+pack "world"
+
+plot "The Chandler's Row House" {
+    dwelling "The Chandler's Row House"
+    area 3
+    soil "loam"
+}
+
+plot "The Platform Warden's Hall" {
+    dwelling "The Platform Warden's Hall"
+    area 4
+    soil "loam"
+}
+
+plot "Brightwax allotment 1" {
+    location "Brightwax"
+    rent 6
+    area 2
+    soil "loam"
+}
+
+plot "Brightwax allotment 2" {
+    location "Brightwax"
+    rent 9
+    area 2
+    soil "loam"
+}
+
+plot "Brightwax allotment 3" {
+    location "Brightwax"
+    rent 9
+    area 3
+    soil "stony"
+}
+
+plot "Smokewatch allotment 1" {
+    location "Smokewatch"
+    rent 6
+    area 2
+    soil "stony"
+}
+
+plot "Smokewatch allotment 2" {
+    location "Smokewatch"
+    rent 9
+    area 2
+    soil "stony"
+}
+
+plot "Smokewatch allotment 3" {
+    location "Smokewatch"
+    rent 9
+    area 3
+    soil "loam"
+}
+
+item "Hill Buckwheat Seed" {
+    rarity "common"
+    kind "seed"
+    buy-price 4
+    sell-price 1
+}
+
+item "Rim Radish Seed" {
+    rarity "common"
+    kind "seed"
+    buy-price 4
+    sell-price 1
+}
+
+item "Gold Aster Seed" {
+    rarity "common"
+    kind "seed"
+    buy-price 4
+    sell-price 1
+}
+
+crop "Hill Buckwheat" {
+    seed "Hill Buckwheat Seed"
+    days 60
+    yield 3
+    season "spring" yield=800
+    season "summer" yield=1000
+    season "autumn" yield=900
+    hardy #true
+    thirst 2
+    blight 4
+    stray "Cockle Seed" chance=120
+}
+
+crop "Rim Radish" {
+    seed "Rim Radish Seed"
+    days 35
+    yield 3
+    season "spring" yield=1000
+    season "summer" yield=700
+    season "autumn" yield=900
+    season "winter" yield=300
+    hardy #true
+    thirst 2
+    blight 4
+    stray "Hood Root" chance=120
+}
+
+crop "Gold Aster Flower" {
+    seed "Gold Aster Seed"
+    days 80
+    yield 3
+    season "summer" yield=800
+    season "autumn" yield=1000
+    thirst 3
+    blight 5
+    stray "Slope Arnica" chance=120
+}

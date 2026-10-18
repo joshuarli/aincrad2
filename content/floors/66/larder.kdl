@@ -1,0 +1,262 @@
+world {
+
+    item "Stank Midge Bait" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 2800
+        sell-price 700
+    }
+
+    ingredient "Stank Midge Bait" {
+        group "bait"
+        from how="shop" id="chamberlains-hall-general"
+    }
+
+    item "Well Shrimp Bait" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 2800
+        sell-price 700
+    }
+
+    ingredient "Well Shrimp Bait" {
+        group "bait"
+        from how="shop" id="chamberlains-hall-general"
+    }
+
+    recipe "hare-with-leek-and-lentil" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Hare with Leek and Lentil" qty=1
+        difficulty 470
+        minutes 80
+        ingredient "Field Hare" 2
+        ingredient "Solar Leek" 1
+        ingredient "Solar Lentil" 2
+        ingredient "Salt" 1
+        step "boil"
+        servings 3
+        in-book "The Ewery Table"
+    }
+
+    item "Pigeon in a Pie" {
+        rarity "common"
+        kind "food"
+        buy-price 38600
+        sell-price 9650
+    }
+
+    dish "Pigeon in a Pie" {
+        savour "red-meat"
+        price 38600
+    }
+
+    recipe "pigeon-in-a-pie" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Pigeon in a Pie" qty=1
+        difficulty 466
+        minutes 90
+        ingredient "Game Bird" 2
+        ingredient "Flour" 2
+        ingredient "Salt" 1
+        servings 3
+        in-book "The Ewery Table"
+    }
+
+    item "Partridge with Rocket and Houseleek" {
+        rarity "uncommon"
+        kind "food"
+        buy-price 128400
+        sell-price 32100
+    }
+
+    dish "Partridge with Rocket and Houseleek" {
+        savour "red-meat"
+        price 128400
+    }
+
+    recipe "partridge-with-rocket-and-houseleek" {
+        craft "cooking"
+        station "kitchen"
+        tier "uncommon"
+        makes "Partridge with Rocket and Houseleek" qty=1
+        difficulty 650
+        minutes 70
+        ingredient "Game Bird" 2
+        ingredient "Merlon Rocket" 1
+        ingredient "Roof Houseleek" 1
+        ingredient "Salt" 1
+        servings 3
+        in-book "The Ewery Table"
+    }
+
+    item "Carp Baked in Fosse Clay" {
+        rarity "uncommon"
+        kind "food"
+        buy-price 122000
+        sell-price 30500
+    }
+
+    dish "Carp Baked in Fosse Clay" {
+        savour "fish"
+        price 122000
+    }
+
+    recipe "carp-baked-in-fosse-clay" {
+        craft "cooking"
+        station "kitchen"
+        tier "uncommon"
+        makes "Carp Baked in Fosse Clay" qty=1
+        difficulty 655
+        minutes 100
+        ingredient "Stank Carp" 1
+        ingredient-of "fish" 1
+        ingredient "Salt" 2
+        servings 3
+        in-book "The Ewery Table"
+    }
+
+    item "Well Eel in Its Fat" {
+        rarity "uncommon"
+        kind "food"
+        buy-price 125200
+        sell-price 31300
+    }
+
+    dish "Well Eel in Its Fat" {
+        savour "fish"
+        price 125200
+    }
+
+    recipe "well-eel-in-its-fat" {
+        craft "cooking"
+        station "kitchen"
+        tier "uncommon"
+        makes "Well Eel in Its Fat" qty=1
+        difficulty 655
+        minutes 90
+        ingredient "Well Eel" 2
+        ingredient "Salt" 1
+        servings 3
+        in-book "The Ewery Table"
+    }
+
+    recipe "fig-jam-on-flat-bread" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Fig Jam on Flat Bread" qty=1
+        difficulty 462
+        minutes 50
+        ingredient "Walk Fig" 3
+        ingredient "Flour" 2
+        servings 3
+        in-book "The Ewery Table"
+    }
+
+    item "Fried Beam Oyster" {
+        rarity "common"
+        kind "food"
+        buy-price 39100
+        sell-price 9775
+    }
+
+    dish "Fried Beam Oyster" {
+        savour "greens"
+        price 39100
+    }
+
+    recipe "fried-beam-oyster" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Fried Beam Oyster" qty=1
+        difficulty 462
+        minutes 40
+        ingredient "Beam Oyster" 3
+        ingredient "Salt" 1
+        servings 3
+        in-book "The Ewery Table"
+    }
+
+    item "Lentil and Leek Pottage" {
+        rarity "common"
+        kind "food"
+        buy-price 38500
+        sell-price 9625
+    }
+
+    dish "Lentil and Leek Pottage" {
+        savour "grain"
+        price 38500
+    }
+
+    recipe "lentil-and-leek-pottage" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Lentil and Leek Pottage" qty=1
+        difficulty 462
+        minutes 60
+        ingredient "Solar Lentil" 3
+        ingredient "Solar Leek" 1
+        step "boil"
+        servings 3
+        in-book "The Ewery Table"
+    }
+
+    item "Hard Wall Biscuit" {
+        rarity "common"
+        kind "food"
+        buy-price 38000
+        sell-price 9500
+    }
+
+    dish "Hard Wall Biscuit" {
+        savour "grain"
+        price 38000
+        keeps #true
+    }
+
+    recipe "hard-wall-biscuit" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Hard Wall Biscuit" qty=1
+        difficulty 466
+        minutes 70
+        ingredient "Flour" 3
+        ingredient "Salt" 1
+        servings 4
+        in-book "The Ewery Table"
+    }
+
+    recipe "walk-fig-water" {
+        craft "mixing"
+        station "cellar"
+        tier "common"
+        makes "Walk-Fig Water" qty=1
+        difficulty 440
+        minutes 30
+        ingredient "Walk Fig" 4
+        batch-days 4
+        ages #true
+        needs-cask #true
+        in-book "Fig and Cress"
+    }
+
+    recipe "trough-cress-draught" {
+        craft "mixing"
+        station "kitchen"
+        tier "common"
+        makes "Trough Cress Draught" qty=1
+        difficulty 440
+        minutes 30
+        ingredient "Gutter Cress" 3
+        in-book "Fig and Cress"
+    }
+
+}

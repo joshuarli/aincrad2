@@ -1,0 +1,187 @@
+pack "world"
+
+item "Bitterbark and Adze" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 21840
+    sell-price 5460
+}
+
+book "Bitterbark and Adze" {
+    craft "carpentry"
+    teaches "shape-bitterbark-haft"
+    teaches "make-bitterbark-spear"
+    teaches "make-adder-fang-knife"
+    teaches "make-brick-slab-table"
+    teaches "make-ridge-reed-pole-rod"
+    min-proficiency 0
+    from how="shop" id="redwash-general"
+    price 21840
+}
+
+item "Iron and Kiln" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 31190
+    sell-price 7797
+}
+
+book "Iron and Kiln" {
+    craft "smithing"
+    teaches "fit-adze-fittings"
+    teaches "make-termite-jaw-axe"
+    teaches "make-ant-pincer-pick"
+    teaches "make-pan-hearth-lamp"
+    min-proficiency 0
+    from how="shop" id="redwash-general"
+    price 31190
+}
+
+item "Red Hide and Quill" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 21840
+    sell-price 5460
+}
+
+book "Red Hide and Quill" {
+    craft "tailoring"
+    teaches "make-tanned-mound-jerkin"
+    teaches "make-red-leather-cap"
+    teaches "make-lizard-hide-bracers"
+    teaches "make-roller-quill-cap"
+    teaches "make-pellet-sling"
+    min-proficiency 0
+    from how="shop" id="redwash-general"
+    price 21840
+}
+
+item "The Wing Pan Board" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 18690
+    sell-price 4672
+}
+
+book "The Wing Pan Board" {
+    craft "cooking"
+    teaches "griddle-damper"
+    teaches "clay-shell-bream"
+    teaches "whisker-in-clay"
+    teaches "perch-baked-in-clay"
+    teaches "archer-and-reed"
+    teaches "tank-bake"
+    teaches "hare-and-yam"
+    teaches "fowl-and-plum"
+    teaches "wallaby-on-paperbark"
+    teaches "winged-ones-fried-dry"
+    teaches "ridge-nut-bread"
+    teaches "lily-seed-cakes"
+    teaches "egg-and-purslane"
+    teaches "eel-and-bream-pot"
+    teaches "the-ochre-table"
+    min-proficiency 0
+    from how="shop" id="redwash-general"
+    price 18690
+}
+
+item "Reed and Ochre" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 21840
+    sell-price 5460
+}
+
+book "Reed and Ochre" {
+    craft "mixing"
+    teaches "lemon-reed-water"
+    teaches "blossom-beer"
+    teaches "make-barbel-rope-salve"
+    min-proficiency 0
+    from how="shop" id="redwash-general"
+    price 21840
+}
+
+item "Spill, Pools and Tank" {
+    rarity "common"
+    kind "book"
+    buy-price 12500
+    sell-price 3125
+}
+
+book "Spill, Pools and Tank" {
+    fact "The Spill Pool is in Dunwatch and begins a fresh day with ninety catches."
+    fact "Foam perch work the foam at the foot of the fall, spill whisker lies on the bottom, and spill bass is taken only by an angler who knows the water."
+    fact "Greybeard takes drowned ant bait in clear weather between hours 4 and 8."
+    fact "The Nine Pools are in Dunwatch and begin a fresh day with one hundred and ten catches."
+    fact "Pool archer lie at the reeds, dun bream feed over the mud, and pool eel is taken only by an angler who knows the water."
+    fact "Redwash Tank is in Redwash, is fished only between hours 17 and 20, and begins a fresh day with seventy catches."
+    fact "Tank shiner flick under the lily, and clay perch is taken only by an angler who knows the water."
+    fact "The Tank Cod takes termite brood bait under an overcast sky between hours 17 and 20."
+    fact "Neither Greybeard nor The Tank Cod can be held on any rod but the Resin-Ringed Rod."
+    fact "Dust hare lies out on Combed Rings all year, and mound fowl keeps to The Ridge all year."
+    fact "Dust hare is taken only between hours 17 and 6."
+    fact "Swale wallaby grazes Long Pools in winter and spring and is taken only with a hunting bow."
+    min-proficiency 0
+    from how="shop" id="redwash-general"
+    price 12500
+}
+
+item "Pinion Work" {
+    rarity "rare"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+
+book "Pinion Work" {
+    craft "smithing"
+    teaches "make-pinion-fletched-spear"
+    min-proficiency 760
+    from how="chest" id="the-ridge-litter-box"
+    copies 2
+}
+
+item "Plaster and Hide" {
+    rarity "rare"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+
+book "Plaster and Hide" {
+    craft "tailoring"
+    teaches "make-slab-plated-jerkin"
+    min-proficiency 760
+    from how="chest" id="the-court-plaster-cache"
+    copies 1
+}
+
+item "The Ringed Rod" {
+    rarity "rare"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+
+book "The Ringed Rod" {
+    craft "carpentry"
+    teaches "make-resin-ringed-rod"
+    min-proficiency 760
+    from how="quest" id="cord-for-the-beam"
+}
+
+item "The Brooder's Halberd" {
+    rarity "epic"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+
+book "The Brooder's Halberd" {
+    craft "smithing"
+    teaches "make-jaw-hooked-halberd"
+    min-proficiency 890
+    from how="find" id="The Chimney"
+    copies 1
+}

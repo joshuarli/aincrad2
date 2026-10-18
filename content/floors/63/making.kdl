@@ -14,6 +14,7 @@ recipe "eel-oil-dressing" {
     ingredient-of "fish" 1
     fuel "fibre" 6
     fuel "hide" 2
+    in-book "Sailcloth and Bead"
 }
 
 recipe "eel-bone-broth" {
@@ -26,6 +27,7 @@ recipe "eel-bone-broth" {
     ingredient-of "fish" 1
     ingredient-of "greens" 1
     fuel "bone" 2
+    in-book "Wort Ash and Eel Oil"
 }
 
 recipe "wort-ash-water" {
@@ -37,6 +39,7 @@ recipe "wort-ash-water" {
     minutes 60
     ingredient-of "greens" 1
     fuel "bone" 1
+    in-book "Wort Ash and Eel Oil"
 }
 
 recipe "pan-lettuce-tonic" {
@@ -49,6 +52,7 @@ recipe "pan-lettuce-tonic" {
     ingredient-of "greens" 1
     ingredient-of "spice" 1
     fuel "bone" 1
+    in-book "Wort Ash and Eel Oil"
 }
 
 recipe "reed-smoke-jar" {
@@ -60,6 +64,7 @@ recipe "reed-smoke-jar" {
     minutes 40
     fuel "fibre" 5
     part "pot" 1
+    in-book "Wort Ash and Eel Oil"
 }
 
 recipe "bead-weighted-cast-net" {
@@ -70,6 +75,7 @@ recipe "bead-weighted-cast-net" {
     difficulty 430
     minutes 60
     fuel "fibre" 10
+    in-book "Sailcloth and Bead"
 }
 
 recipe "make-reach-boathook" {
@@ -82,6 +88,7 @@ recipe "make-reach-boathook" {
     fuel "bone" 640
     fuel "fibre" 107
     part "grip" 1
+    in-book "Alder and Gutter Box"
 }
 
 recipe "make-drain-leister" {
@@ -94,6 +101,7 @@ recipe "make-drain-leister" {
     fuel "bone" 640
     fuel "fibre" 107
     part "grip" 1
+    in-book "Alder and Gutter Box"
 }
 
 recipe "make-caulking-mallet" {
@@ -107,6 +115,7 @@ recipe "make-caulking-mallet" {
     fuel "hide" 107
     part "haft" 1
     part "grip" 1
+    in-book "Alder and Gutter Box"
 }
 
 recipe "make-gutting-knife" {
@@ -119,6 +128,7 @@ recipe "make-gutting-knife" {
     fuel "bone" 640
     fuel "fibre" 107
     part "grip" 1
+    in-book "Alder and Gutter Box"
 }
 
 recipe "make-reed-cutters-flail" {
@@ -131,6 +141,7 @@ recipe "make-reed-cutters-flail" {
     fuel "bone" 640
     fuel "fibre" 107
     part "grip" 1
+    in-book "Alder and Gutter Box"
 }
 
 recipe "make-rope-makers-fid" {
@@ -144,6 +155,7 @@ recipe "make-rope-makers-fid" {
     fuel "hide" 107
     part "haft" 1
     part "grip" 1
+    in-book "Alder and Gutter Box"
 }
 
 recipe "make-eel-skin-gauntlets" {
@@ -156,6 +168,7 @@ recipe "make-eel-skin-gauntlets" {
     fuel "fibre" 740
     fuel "hide" 120
     part "fittings" 1
+    in-book "Sailcloth and Bead"
 }
 
 recipe "make-eel-skin-boots" {
@@ -168,5 +181,29 @@ recipe "make-eel-skin-boots" {
     fuel "fibre" 740
     fuel "hide" 120
     part "fittings" 1
+    in-book "Sailcloth and Bead"
+}
+
+pages "Alder and Gutter Box" {
+    teaches "make-reach-boathook"
+    teaches "make-drain-leister"
+    teaches "make-caulking-mallet"
+    teaches "make-gutting-knife"
+    teaches "make-reed-cutters-flail"
+    teaches "make-rope-makers-fid"
+}
+
+pages "Sailcloth and Bead" {
+    teaches "eel-oil-dressing"
+    teaches "bead-weighted-cast-net"
+    teaches "make-eel-skin-gauntlets"
+    teaches "make-eel-skin-boots"
+}
+
+pages "Wort Ash and Eel Oil" {
+    teaches "eel-bone-broth"
+    teaches "wort-ash-water"
+    teaches "pan-lettuce-tonic"
+    teaches "reed-smoke-jar"
 }
 

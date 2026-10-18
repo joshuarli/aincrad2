@@ -14,6 +14,7 @@ recipe "rind-tanned-dressing" {
     ingredient-of "fruit" 1
     fuel "fibre" 6
     fuel "hide" 2
+    in-book "Bast and Rind"
 }
 
 recipe "syrup-posset" {
@@ -26,6 +27,7 @@ recipe "syrup-posset" {
     ingredient-of "sweet" 1
     ingredient-of "spice" 1
     fuel "bone" 2
+    in-book "Syrup and Mint"
 }
 
 recipe "rind-decoction" {
@@ -38,6 +40,7 @@ recipe "rind-decoction" {
     ingredient-of "fruit" 1
     ingredient-of "spice" 1
     fuel "bone" 1
+    in-book "Syrup and Mint"
 }
 
 recipe "pomegranate-cooler" {
@@ -50,6 +53,7 @@ recipe "pomegranate-cooler" {
     ingredient-of "fruit" 1
     ingredient-of "sweet" 1
     fuel "bone" 1
+    in-book "Syrup and Mint"
 }
 
 recipe "date-stone-smoke-jar" {
@@ -61,6 +65,7 @@ recipe "date-stone-smoke-jar" {
     minutes 40
     fuel "fibre" 5
     part "pot" 1
+    in-book "Syrup and Mint"
 }
 
 recipe "palm-rope-throw-net" {
@@ -71,5 +76,135 @@ recipe "palm-rope-throw-net" {
     difficulty 420
     minutes 60
     fuel "fibre" 10
+    in-book "Bast and Rind"
+}
+
+recipe "make-shod-gate-pole" {
+    craft "carpentry"
+    station "bench"
+    tier "common"
+    makes "Shod Gate-Pole" qty=1
+    difficulty 460
+    minutes 110
+    fuel "wood" 649
+    fuel "hide" 107
+    part "haft" 1
+    part "grip" 1
+    in-book "Tamarisk and Palm"
+}
+
+recipe "make-silt-hoe" {
+    craft "carpentry"
+    station "bench"
+    tier "common"
+    makes "Silt Hoe" qty=1
+    difficulty 460
+    minutes 110
+    fuel "bone" 640
+    fuel "fibre" 107
+    part "grip" 1
+    in-book "Tamarisk and Palm"
+}
+
+recipe "make-palm-pickers-knife" {
+    craft "carpentry"
+    station "bench"
+    tier "common"
+    makes "Palm Picker's Knife" qty=1
+    difficulty 460
+    minutes 110
+    fuel "bone" 640
+    fuel "fibre" 107
+    part "grip" 1
+    in-book "Tamarisk and Palm"
+}
+
+recipe "make-frond-plait-sling" {
+    craft "carpentry"
+    station "bench"
+    tier "common"
+    makes "Frond-Plait Sling" qty=1
+    difficulty 460
+    minutes 110
+    fuel "bone" 640
+    fuel "fibre" 107
+    part "grip" 1
+    in-book "Tamarisk and Palm"
+}
+
+recipe "make-climbers-crown-axe" {
+    craft "carpentry"
+    station "bench"
+    tier "common"
+    makes "Climber's Crown Axe" qty=1
+    difficulty 460
+    minutes 110
+    fuel "wood" 649
+    fuel "hide" 107
+    part "haft" 1
+    part "grip" 1
+    in-book "Tamarisk and Palm"
+}
+
+recipe "make-board-notching-knife" {
+    craft "carpentry"
+    station "bench"
+    tier "common"
+    makes "Board-Notching Knife" qty=1
+    difficulty 460
+    minutes 110
+    fuel "bone" 640
+    fuel "fibre" 107
+    part "grip" 1
+    in-book "Tamarisk and Palm"
+}
+
+recipe "make-hide-faced-bast-sleeves" {
+    craft "tailoring"
+    station "curing-rack"
+    tier "common"
+    makes "Hide-Faced Bast Sleeves" qty=1
+    difficulty 460
+    minutes 110
+    fuel "fibre" 740
+    fuel "hide" 120
+    part "fittings" 1
+    in-book "Bast and Rind"
+}
+
+recipe "make-rind-tanned-gaiters" {
+    craft "tailoring"
+    station "curing-rack"
+    tier "common"
+    makes "Rind-Tanned Gaiters" qty=1
+    difficulty 460
+    minutes 110
+    fuel "fibre" 740
+    fuel "hide" 120
+    part "fittings" 1
+    in-book "Bast and Rind"
+}
+
+pages "Bast and Rind" {
+    teaches "rind-tanned-dressing"
+    teaches "palm-rope-throw-net"
+    teaches "make-hide-faced-bast-sleeves"
+    teaches "make-rind-tanned-gaiters"
+}
+
+pages "Syrup and Mint" {
+    teaches "syrup-posset"
+    teaches "rind-decoction"
+    teaches "pomegranate-cooler"
+    teaches "date-stone-smoke-jar"
+}
+
+pages "Tamarisk and Palm" {
+    teaches "make-shod-gate-pole"
+    teaches "make-silt-hoe"
+    teaches "make-palm-pickers-knife"
+    teaches "make-frond-plait-sling"
+    teaches "make-climbers-crown-axe"
+    teaches "make-board-notching-knife"
 }
 

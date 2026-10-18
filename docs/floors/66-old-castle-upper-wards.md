@@ -462,3 +462,29 @@ Nobody on the floor saw them hung, and the Book has two pages of arms that no ho
   Raven and Banner Bat. 67 gives 66 its figs, its drip and the Stair Macaque and Root Snake; teak and rope come down
   from 67.
 - **Against the spine.** None. The spine's parakeets are a green feather in the stair and a scream in the roof.
+
+## Where the first lane and the second departed
+
+- **The Conduit Court is not a zone.** The six zones are the Walk, Rider's Reach, Armoury Court, Hall Court, Marshal's Hall and
+  the Banner Room. The Siphon Room is a hidden room of the Hall Court, entered beside the Chase Head, and the Under-Walk a hidden
+  room of the Walk; no tank is fished.
+- **The Ostler's Yard is a village, not a zone,** so what the book grows on its slab roofs is foraged in the Armoury Court, and the
+  Tilt Hare and the Mews Pigeon are both stalked there; the Rampart Partridge is stalked on the Walk in winter.
+- **Game hours.** The compiler gives one window: the Mews Pigeon between hours 4 and 9 (dawn, not dusk), the Rampart Partridge
+  between 5 and 9.
+- **Waters.** The Stank and the Solar well are fished from the Chamberlain's Hall, the Horse Pond from the Ostler's Yard. The Horn Carp
+  takes stank midge bait about noon in clear weather and the Well Pike well shrimp bait in the small hours under an overcast sky;
+  both need the Horn-Line Rod.
+- **Stair.** The stair starts at the Seneschal's Landing, the boss room of floor 65's card. Floors 52 to 65 were not in the tree
+  when this page was finished, so the checks ran against a stub that put the stair at floor 51's boss room; that stub is not
+  committed.
+- **Tempering keys** are the Pikeman's Pike-Head, the Wall Rider's Girth and the Castellan's Pin. Drops that finish gear: the
+  pike-head, the ferrule, the pulley, the ewer, the fork, the drum, the pinion and the bat's wing; the girth and the pin from the
+  bosses; the scale and the tooth of the two legends. Three chests of the tower hold a latch, a peg and a rung, and the Press-Master's
+  tally-stick is an errand's reward.
+- **Not written.** The flower of the helms has no name and no recipe, the cooks' list has no tallow (fried oyster takes salt only),
+  and the rubbing-leaf for rust is not an ingredient. Fig syrup is the remedy of the card, not a separate cook's dish.
+- **Extra recipes and rows.** Trough Cress Draught and Walk-Fig Water have recipes; Stank Midge Bait and Well Shrimp Bait have rows in
+  `docs/ingredient-judgement.tsv` beside the book's.
+- **The First Company** is the two cloths on the staff, which the moment "The two cloths on the staff" shows as the Hall sees them;
+  what falls over the rim is the fig, in "Figs on the Walk".

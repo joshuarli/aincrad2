@@ -1,0 +1,96 @@
+pack "world"
+
+plot "The Mowings Barn House" {
+    dwelling "The Mowings Barn House"
+    area 3
+    soil "loam"
+}
+
+plot "The Beam Hall" {
+    dwelling "The Beam Hall"
+    area 4
+    soil "loam"
+}
+
+plot "Marten allotment 1" {
+    location "Marten"
+    rent 6
+    area 2
+    soil "loam"
+}
+
+plot "Marten allotment 2" {
+    location "Marten"
+    rent 9
+    area 2
+    soil "loam"
+}
+
+plot "Marten allotment 3" {
+    location "Marten"
+    rent 9
+    area 3
+    soil "loam"
+}
+
+plot "Cellarside allotment 1" {
+    location "Cellarside"
+    rent 6
+    area 2
+    soil "stony"
+}
+
+plot "Cellarside allotment 2" {
+    location "Cellarside"
+    rent 9
+    area 2
+    soil "stony"
+}
+
+plot "Cellarside allotment 3" {
+    location "Cellarside"
+    rent 9
+    area 3
+    soil "stony"
+}
+
+item "Byre Spinach Seed" {
+    rarity "common"
+    kind "seed"
+    buy-price 4
+    sell-price 1
+}
+
+item "Cellar Beet Sets" {
+    rarity "common"
+    kind "seed"
+    buy-price 5
+    sell-price 1
+}
+
+crop "Byre Spinach" {
+    seed "Byre Spinach Seed"
+    days 45
+    yield 3
+    season "spring" yield=900
+    season "summer" yield=600
+    season "autumn" yield=1000
+    season "winter" yield=300
+    hardy #true
+    thirst 2
+    blight 4
+    stray "Shade Mercury" chance=120
+}
+
+crop "Cellar Beet" {
+    seed "Cellar Beet Sets"
+    days 65
+    yield 3
+    season "spring" yield=800
+    season "summer" yield=1000
+    season "autumn" yield=900
+    season "winter" yield=300
+    hardy #true
+    thirst 2
+    blight 3
+}

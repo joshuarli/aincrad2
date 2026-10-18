@@ -1,0 +1,8 @@
+pack "world"
+
+quest "The Smith's Marshal Maul" {
+    location "Brightwax"
+    needs "Hornet Marshal's Head"
+    quantity 1
+    reward "Marshal-Capped Ladder Maul"
+}

@@ -204,6 +204,513 @@ world {
         sell-price 0
     }
 
+    item "Black Gallery Peg" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Pipe-Mouth Clay Ring" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Crossing Tally" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Gold Cichlid's Pollen-Scale" {
+        rarity "epic"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Old Sleeper's Clay Cocoon" {
+        rarity "epic"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Anchor Soldier's Jaws" {
+        from how="boss-part" id="The Ant Bridge"
+        harvest part="head" state="broken"
+        chance 1000
+    }
+
+    key "Hill Mother's Abdomen Plate" {
+        from how="boss-part" id="The Hill Mother"
+        harvest part="abdomen" state="broken"
+        chance 1000
+    }
+
+    key "Cutter Major's Head Plate" {
+        from how="drop" id="Cutter Major"
+        harvest part="head" state="broken"
+        chance 300
+    }
+
+    key "Nuptial Queen's Wing" {
+        from how="drop" id="Nuptial Queen"
+        harvest part="left-wing" state="broken"
+        chance 300
+    }
+
+    key "Gold Cichlid's Pollen-Scale" {
+        from how="fish" id="The Yellow Basin"
+        chance 1000
+    }
+
+    key "Old Sleeper's Clay Cocoon" {
+        from how="fish" id="The Long Ditch"
+        chance 1000
+    }
+
+    key "Black Gallery Peg" {
+        from how="chest" id="nursery-black-gallery-box"
+        chance 1000
+    }
+
+    key "Pipe-Mouth Clay Ring" {
+        from how="chest" id="gardens-pipe-mouth-box"
+        chance 1000
+    }
+
+    key "Crossing Tally" {
+        from how="quest" id="cord-for-the-crossing-ledger"
+        chance 1000
+    }
+
+    recipe "shape-elbowwood-haft" {
+        craft "carpentry"
+        station "bench"
+        tier "uncommon"
+        makes-part "haft" qty=1
+        difficulty 640
+        minutes 50
+        fuel "wood" 189
+        part "fittings" 1
+        in-book "Pole and Stave"
+    }
+
+    recipe "fit-iron-shoe-fittings" {
+        craft "smithing"
+        station "forge"
+        tier "uncommon"
+        makes-part "fittings" qty=1
+        difficulty 640
+        minutes 60
+        fuel "metal" 283
+        in-book "Pegs and Pole Shoes"
+    }
+
+    recipe "make-elbowwood-walking-staff" {
+        craft "carpentry"
+        station "bench"
+        tier "common"
+        makes "Elbowwood Walking Staff" qty=1
+        difficulty 460
+        minutes 110
+        fuel "wood" 649
+        fuel "hide" 107
+        part "haft" 1
+        part "grip" 1
+        in-book "Pole and Stave"
+    }
+
+    recipe "make-bearer-mandible-knife" {
+        craft "carpentry"
+        station "bench"
+        tier "common"
+        makes "Bearer-Mandible Knife" qty=1
+        difficulty 460
+        minutes 110
+        fuel "bone" 640
+        fuel "fibre" 107
+        part "grip" 1
+        in-book "Pole and Stave"
+    }
+
+    recipe "make-palm-fibre-sling" {
+        craft "tailoring"
+        station "loom"
+        tier "uncommon"
+        makes "Palm-Fibre Sling" qty=1
+        difficulty 640
+        minutes 160
+        fuel "fibre" 614
+        fuel "hide" 214
+        part "fittings" 1
+        in-book "Quilt and Chitin"
+    }
+
+    recipe "make-elbow-haft-hammer" {
+        craft "smithing"
+        station "forge"
+        tier "uncommon"
+        makes "Elbow-Haft Hammer" qty=1
+        difficulty 640
+        minutes 160
+        fuel "metal" 760
+        fuel "bone" 214
+        part "grip" 1
+        in-book "Pegs and Pole Shoes"
+    }
+
+    recipe "make-roadside-billhook" {
+        craft "smithing"
+        station "forge"
+        tier "uncommon"
+        makes "Roadside Billhook" qty=1
+        difficulty 640
+        minutes 160
+        fuel "metal" 760
+        fuel "bone" 214
+        part "grip" 1
+        in-book "Pegs and Pole Shoes"
+    }
+
+    recipe "make-dun-leather-jerkin" {
+        craft "tailoring"
+        station "curing-rack"
+        tier "common"
+        makes "Dun Leather Jerkin" qty=1
+        difficulty 460
+        minutes 110
+        fuel "hide" 740
+        fuel "fibre" 120
+        part "fittings" 1
+        in-book "Quilt and Chitin"
+    }
+
+    recipe "make-milkbark-cured-hood" {
+        craft "tailoring"
+        station "loom"
+        tier "common"
+        makes "Milkbark-Cured Hood" qty=1
+        difficulty 460
+        minutes 110
+        fuel "hide" 440
+        fuel "fibre" 120
+        in-book "Quilt and Chitin"
+    }
+
+    recipe "make-silk-quilted-mitts" {
+        craft "tailoring"
+        station "loom"
+        tier "uncommon"
+        makes "Silk-Quilted Mitts" qty=1
+        difficulty 640
+        minutes 160
+        fuel "fibre" 700
+        fuel "hide" 260
+        part "fittings" 1
+        in-book "Quilt and Chitin"
+    }
+
+    recipe "make-chitin-plated-cap" {
+        craft "tailoring"
+        station "loom"
+        tier "uncommon"
+        makes "Chitin-Plated Cap" qty=1
+        difficulty 640
+        minutes 160
+        fuel "fibre" 700
+        fuel "bone" 260
+        part "fittings" 1
+        in-book "Quilt and Chitin"
+    }
+
+    item "Slab-Top Table" {
+        rarity "uncommon"
+        kind "furnishing"
+        buy-price 0
+        sell-price 0
+    }
+
+    furnishing "Slab-Top Table" {
+        kind "table"
+        comfort 2
+    }
+
+    recipe "make-slab-top-table" {
+        craft "carpentry"
+        station "bench"
+        tier "uncommon"
+        makes "Slab-Top Table" qty=1
+        difficulty 640
+        minutes 160
+        fuel "wood" 823
+        fuel "fibre" 118
+        part "fittings" 1
+        in-book "Pole and Stave"
+    }
+
+    item "Hooked Peg Lamp" {
+        rarity "uncommon"
+        kind "furnishing"
+        buy-price 0
+        sell-price 0
+    }
+
+    furnishing "Hooked Peg Lamp" {
+        kind "lamp"
+        comfort 1
+    }
+
+    recipe "make-hooked-peg-lamp" {
+        craft "smithing"
+        station "forge"
+        tier "uncommon"
+        makes "Hooked Peg Lamp" qty=1
+        difficulty 640
+        minutes 160
+        fuel "metal" 823
+        fuel "bone" 118
+        part "fittings" 1
+        in-book "Pegs and Pole Shoes"
+    }
+
+    item "Ditch Net Rod" {
+        rarity "uncommon"
+        kind "tool"
+        buy-price 0
+        sell-price 0
+    }
+
+    tool "Ditch Net Rod" {
+        kind "rod"
+        grade-shift 0
+    }
+
+    recipe "make-ditch-net-rod" {
+        craft "carpentry"
+        station "bench"
+        tier "uncommon"
+        makes "Ditch Net Rod" qty=1
+        difficulty 640
+        minutes 160
+        fuel "wood" 614
+        fuel "fibre" 142
+        part "fittings" 1
+        in-book "Pole and Stave"
+    }
+
+    item "Anchor-Jaw Billhook" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "billhook"
+        attack 110
+        per-plus 4
+        max-plus 26
+        durability 360
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-anchor-jaw-billhook" {
+        craft "smithing"
+        station "forge"
+        tier "rare"
+        makes "Anchor-Jaw Billhook" qty=1
+        difficulty 840
+        minutes 270
+        fuel "metal" 919
+        fuel "bone" 215
+        part "grip" 1
+        key "Anchor Soldier's Jaws" 1
+        in-book "Under the Plate"
+    }
+
+    item "Major-Plate Cuirass" {
+        rarity "rare"
+        kind "armor"
+        armor-slot "torso"
+        defense 34
+        durability 440
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-major-plate-cuirass" {
+        craft "tailoring"
+        station "curing-rack"
+        tier "rare"
+        makes "Major-Plate Cuirass" qty=1
+        difficulty 840
+        minutes 270
+        fuel "hide" 1411
+        fuel "fibre" 353
+        part "fittings" 1
+        key "Cutter Major's Head Plate" 1
+        in-book "Plate on Silk"
+    }
+
+    item "Wing-Vein Bow" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "bow"
+        attack 110
+        per-plus 4
+        max-plus 26
+        durability 360
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-wing-vein-bow" {
+        craft "carpentry"
+        station "bench"
+        tier "rare"
+        makes "Wing-Vein Bow" qty=1
+        difficulty 840
+        minutes 270
+        fuel "wood" 919
+        fuel "fibre" 215
+        part "grip" 1
+        key "Nuptial Queen's Wing" 1
+        in-book "The Pipe-Ring Rod"
+    }
+
+    item "Pipe-Ring Rod" {
+        rarity "rare"
+        kind "tool"
+        buy-price 0
+        sell-price 0
+    }
+
+    tool "Pipe-Ring Rod" {
+        kind "rod"
+        grade-shift 2
+        opens "The Gold Cichlid"
+        opens "Old Sleeper"
+    }
+
+    recipe "make-pipe-ring-rod" {
+        craft "carpentry"
+        station "bench"
+        tier "rare"
+        makes "Pipe-Ring Rod" qty=1
+        difficulty 840
+        minutes 270
+        fuel "wood" 992
+        fuel "fibre" 142
+        part "fittings" 1
+        key "Pipe-Mouth Clay Ring" 1
+        in-book "The Pipe-Ring Rod"
+    }
+
+    item "Guide's Peg Board" {
+        rarity "rare"
+        kind "furnishing"
+        buy-price 0
+        sell-price 0
+    }
+
+    furnishing "Guide's Peg Board" {
+        kind "mantel-piece"
+        comfort 2
+    }
+
+    recipe "make-guides-peg-board" {
+        craft "carpentry"
+        station "bench"
+        tier "rare"
+        makes "Guide's Peg Board" qty=1
+        difficulty 840
+        minutes 270
+        fuel "wood" 972
+        fuel "fibre" 162
+        part "fittings" 1
+        key "Black Gallery Peg" 1
+        in-book "The Pipe-Ring Rod"
+    }
+
+    item "Ledger Rack" {
+        rarity "rare"
+        kind "furnishing"
+        buy-price 0
+        sell-price 0
+    }
+
+    furnishing "Ledger Rack" {
+        kind "shelf"
+        comfort 2
+    }
+
+    recipe "make-ledger-rack" {
+        craft "carpentry"
+        station "bench"
+        tier "rare"
+        makes "Ledger Rack" qty=1
+        difficulty 840
+        minutes 270
+        fuel "wood" 972
+        fuel "fibre" 162
+        part "fittings" 1
+        key "Crossing Tally" 1
+        in-book "The Pipe-Ring Rod"
+    }
+
+    item "Cichlid-Scale Salve" {
+        rarity "rare"
+        kind "consumable"
+        buy-price 0
+        sell-price 0
+    }
+
+    remedy "Cichlid-Scale Salve" {
+        kind "salve"
+        condition "salved"
+        potency 1500
+    }
+
+    recipe "make-cichlid-scale-salve" {
+        craft "mixing"
+        station "kitchen"
+        tier "rare"
+        makes "Cichlid-Scale Salve" qty=3
+        difficulty 840
+        minutes 90
+        key "Gold Cichlid's Pollen-Scale" 1
+        ingredient "Ditch Palm Fruit" 2
+        ingredient-of "greens" 3
+        in-book "Sour Water and Palm"
+    }
+
+    item "Brood-Plate Maul" {
+        rarity "epic"
+        kind "weapon"
+        weapon-type "hammer"
+        attack 118
+        per-plus 4
+        max-plus 28
+        durability 380
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-brood-plate-maul" {
+        craft "smithing"
+        station "forge"
+        tier "epic"
+        makes "Brood-Plate Maul" qty=1
+        difficulty 950
+        minutes 480
+        fuel "metal" 1296
+        fuel "bone" 215
+        part "grip" 1
+        key "Hill Mother's Abdomen Plate" 1
+        key "Old Sleeper's Clay Cocoon" 1
+        in-book "The Sleeping Plate"
+    }
 }
 
 battle {
@@ -261,6 +768,29 @@ battle {
             protection "fire" 1
         }
     }
+
+    equipment "anchor-jaw-billhook" slot="main-hand" integrity=360 encumbrance=5 tags="able-to-parry" mirrors-item="Anchor-Jaw Billhook" {
+        weapon family="billhook" power=34 channel="slash" penetration=220 reach=0 hands=1 block=4
+        modifier stat="accuracy" kind="flat" amount=2
+    }
+    equipment "wing-vein-bow" slot="main-hand" integrity=360 encumbrance=6 tags="able-to-parry" mirrors-item="Wing-Vein Bow" {
+        weapon family="bow" power=34 channel="pierce" penetration=220 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=3
+    }
+    equipment "major-plate-cuirass" slot="torso" integrity=440 encumbrance=8 mirrors-item="Major-Plate Cuirass" {
+        armor layer=1 {
+            covers "torso" 574
+            covers "arm" 328
+            protection "slash" 9
+            protection "pierce" 8
+            protection "blunt" 10
+            protection "fire" 1
+        }
+    }
+    equipment "brood-plate-maul" slot="main-hand" integrity=380 encumbrance=7 tags="able-to-parry" mirrors-item="Brood-Plate Maul" {
+        weapon family="hammer" power=37 channel="blunt" penetration=260 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=2
+    }
 }
 
 text {
@@ -273,4 +803,8 @@ text {
     term "equipment" "milkbark-cured-hood" "Milkbark-Cured Hood"
     term "equipment" "silk-quilted-mitts" "Silk-Quilted Mitts"
     term "equipment" "chitin-plated-cap" "Chitin-Plated Cap"
+    term "equipment" "anchor-jaw-billhook" "Anchor-Jaw Billhook"
+    term "equipment" "wing-vein-bow" "Wing-Vein Bow"
+    term "equipment" "major-plate-cuirass" "Major-Plate Cuirass"
+    term "equipment" "brood-plate-maul" "Brood-Plate Maul"
 }

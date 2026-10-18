@@ -44,7 +44,9 @@
         }
       ],
       "encounters_per_hour": 2,
-      "chests": [],
+      "chests": [
+        "the-cast-house-swivel-box"
+      ],
       "holds": "The way on is the hall where the sand along the long channel is fused to a black glaze; the soft pale sand has been raked by kobolds and leads to a wall."
     },
     {
@@ -90,7 +92,9 @@
         }
       ],
       "encounters_per_hour": 2,
-      "chests": [],
+      "chests": [
+        "the-bosh-splint-box"
+      ],
       "holds": "The way on is the one eye that is not clayed shut: a flame held to the ring leans into it, for the stack still draws like a chimney."
     },
     {

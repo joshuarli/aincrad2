@@ -1,0 +1,330 @@
+pack "world"
+
+moment "The net of light on the garden floor" {
+    title "The net of light on the garden floor"
+    describe "Over the middle of the Reach the underside of the garden floor hangs a hundred metres up, grey and striped green where the garden water has run, and the lagoon throws its light up onto it. The ceiling is a net of moving light, drawn and redrawn with every slap of the water, and it falls back to ripple on every wall and every face below."
+    location "The Drowned Streets"
+    occasion "walk"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 9 16
+    days 0 65535
+    notice 400
+    weather "clear"
+}
+
+moment "Seed beads over the sill" {
+    title "Seed beads over the sill"
+    describe "Straight below the rail of the tower the Spill slides over its stone sill as smooth as glass, and the sheet is sparkling with seed beads, blue and white, too fine to string, going over with the sweet water in a bright dust. None of them lands within sight, and the sheet is silent."
+    location "The Drowned Streets"
+    occasion "vista"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 5 8
+    days 14 65535
+    notice 400
+    weather "clear"
+    keepsake "Spill bead"
+}
+
+moment "Cullet taking the first sun" {
+    title "Cullet taking the first sun"
+    describe "The yards between the furnace-houses are laid with brick in sand and spread thick with cullet, and when the first sun comes flat across the lagoon every shard lights white and blue at once. The ground glitters under the boot as the whole Row does from the tower, and for the length of a breath nothing in the yard is dull."
+    location "Examiner's Row"
+    occasion "walk"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 6 9
+    days 28 65535
+    notice 400
+    weather "clear"
+}
+
+moment "Leaf on the water" {
+    title "Leaf on the water"
+    describe "Along the east shore a raft of small oval leaves, dark and glossy and a thumbnail long, rides the sweet water a hand thick, with the cut ends of the stems pale. It smells bitter and a little rank, and the line of it is on every wall of every lane, at the height of the water."
+    location "The Reed Flats"
+    occasion "walk"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 7 17
+    days 42 65535
+    notice 400
+    keepsake "Box sweeping"
+}
+
+moment "The bell and the drawn plank" {
+    title "The bell and the drawn plank"
+    describe "The bell of the Roost is a rope and a hand, and when it has rung every household draws in its plank, so that the bridges go bare one after another down the Reach. After the last stroke there is nobody on a span, and the lanes are crossed by boat or not at all."
+    location "Pilot's Roost"
+    occasion "evening"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 18 21
+    days 0 65535
+    notice 400
+}
+
+moment "Behind the bund" {
+    title "Behind the bund"
+    describe "On the north side of the walk a brick wall runs along beside the tiles, and on the far side of it the slap of the lagoon stops. A walker who halts there hears his own breath and the tiles ticking above him, and a little salt blows over the top of the wall and settles on his sleeve."
+    location "The Ropewalk"
+    occasion "walk"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 9 17
+    days 14 65535
+    notice 450
+}
+
+moment "The first ripple" {
+    title "The first ripple"
+    describe "The lagoon lies silver and still, because the wind does not come until the sun has been up an hour, and the city stands in it twice, roofs and reflected roofs. Then one ripple crosses it from the east, and the doubled city breaks into pieces and settles into the single one."
+    location "The Drowned Streets"
+    occasion "vista"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 6 8
+    days 28 65535
+    notice 400
+    weather "clear"
+}
+
+moment "Four sounds from one water" {
+    title "Four sounds from one water"
+    describe "A wind-lap on a flat step is a quick wet slap, a drift against a house wall a slow hollow knock, a swell under a plank bridge a gulp that fills the span, and a culvert booms. Standing on the planks with the eyes shut the water can be told apart by each, and the span says what the wind is doing a street away."
+    location "The Long Bridge"
+    occasion "walk"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 0 23
+    days 42 65535
+    notice 400
+    weather "wind"
+}
+
+moment "A line through the bar" {
+    title "A line through the bar"
+    describe "A guest at the Lumpers' Hatch lowers a line through the gap beside the bar plank, and a roach comes up out of the black water in the lamplight, silver and stiff. It goes to the fire at the back of the room, and is on the plank in front of its catcher in the time it takes to finish a cup."
+    location "Tidewaiter's Stair"
+    occasion "evening"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 18 22
+    days 0 65535
+    notice 350
+}
+
+moment "Roach at the water-stair" {
+    title "Roach at the water-stair"
+    describe "The Step Roach shoal where the white steps go down into the lagoon, a hundred of them turning together in the green film on the stone, and a hand held still in the water draws them up to nibble the skin. They scatter all at once when a skiff touches the stair, and come back before the ripples are gone."
+    location "Tidewaiter's Stair"
+    occasion "walk"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 9 16
+    days 14 65535
+    notice 350
+    weather "clear"
+}
+
+moment "The smell of the Stair" {
+    title "The smell of the Stair"
+    describe "A stranger finds the Stair by the smell: the Smoke Lofts over the roofs smoke the eels in reed smoke, and the smoke runs along the lane in a low blue sheet before it climbs. By the time the market steps are reached every sleeve in the party smells of it, and so does the bread."
+    location "Tidewaiter's Stair"
+    occasion "walk"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 6 10
+    days 28 65535
+    notice 350
+}
+
+moment "A bow in the mist" {
+    title "A bow in the mist"
+    describe "In the mist that stands over the east rim from the Fall until the middle of the morning, a low arch of colour hangs in the sun over the Pool, faint and wide, and moves along with the boat as it is poled. It is gone when the mist thins."
+    location "The Reed Flats"
+    occasion "walk"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 6 10
+    days 42 65535
+    notice 400
+    weather "clear"
+}
+
+moment "Mullet cracked from its crust" {
+    title "Mullet cracked from its crust"
+    describe "The Bell Rope brings the mullet to the table baked in a crust of the grey salt, and cracks it with the back of a knife. The crust comes away in one piece, the white flesh steams under it, and the whole room smells of the Boiling House."
+    location "Pilot's Roost"
+    occasion "evening"
+    flavour "appetite"
+    condition "inspired-appetite"
+    hours 18 22
+    days 0 65535
+    notice 350
+}
+
+moment "A soft crab out of its shell" {
+    title "A soft crab out of its shell"
+    describe "On a green water-stair a step crab hand-wide stands pale and soft out of its shell at its moult, with the empty shell lying whole beside it on the stone. It is the hour to take it, and every household on the Stair knows to the tread where to look."
+    location "The Drowned Streets"
+    occasion "forage"
+    flavour "appetite"
+    condition "inspired-appetite"
+    hours 4 9
+    days 14 65535
+    notice 450
+}
+
+moment "Mussels on the pile" {
+    title "Mussels on the pile"
+    describe "Under the brown wrack on a pile in the band where the sweet water meets the brine hang the black mussels in clusters, shut tight and cold to the hand. A fistful pulled off comes away with a thread of weed, and smells of nothing but the lane."
+    location "The Long Bridge"
+    occasion "forage"
+    flavour "appetite"
+    condition "inspired-appetite"
+    hours 0 23
+    days 28 65535
+    notice 400
+}
+
+moment "Eel off the rack" {
+    title "Eel off the rack"
+    describe "The Smoke Lofts take the eels down warm from the reed smoke and sell them on a tread, split along the back, and the first of the day is eaten there and then with the fingers, the fat running down the wrist. Nothing else on the Stair is bought so quickly."
+    location "Tidewaiter's Stair"
+    occasion "evening"
+    flavour "appetite"
+    condition "inspired-appetite"
+    hours 17 21
+    days 42 65535
+    notice 350
+}
+
+moment "The gather on the pipe" {
+    title "The gather on the pipe"
+    describe "At the mouth of a living furnace a glassman turns the pipe without a pause, so that the gather hangs true, and the shape comes up out of the glow slowly, as bread comes up in a bowl. The turning is the whole craft, and he does not look at his hands."
+    location "Examiner's Row"
+    occasion "walk"
+    flavour "craft"
+    condition "inspired-craft"
+    hours 9 15
+    days 0 65535
+    notice 450
+}
+
+moment "Six riddles of brass" {
+    title "Six riddles of brass"
+    describe "On the lowest quay on the floor families from the Roost shake the diver's beads through brass riddles of six sizes, and string what stays in each. The sizes are the Reach's coin; what is too fine to string goes off the end of the quay in the wash, and over the Spill."
+    location "The Drowned Streets"
+    occasion "walk"
+    flavour "craft"
+    condition "inspired-craft"
+    hours 9 16
+    days 14 65535
+    notice 450
+    keepsake "Riddled seed"
+}
+
+moment "A rope laid straight" {
+    title "A rope laid straight"
+    describe "The Ropewalk is three hundred paces long and built straight, because a rope had to be laid out and twisted without a bend, and the posts stand beside the plank walk at even spans from end to end. Where the strands were once spun there is a groove worn in the tie-beam, a finger deep."
+    location "The Ropewalk"
+    occasion "walk"
+    flavour "craft"
+    condition "inspired-craft"
+    hours 9 17
+    days 28 65535
+    notice 450
+}
+
+moment "Stamps in a row" {
+    title "Stamps in a row"
+    describe "On a sill of the Examiners' Hall a row of iron stamps lies cold in order of size, each worn bright on its face, and the pieces held to their standard were stamped one by one for the Custom House. A shard of a stamped piece lies in the sand under the sill."
+    location "Examiner's Row"
+    occasion "walk"
+    flavour "craft"
+    condition "inspired-craft"
+    hours 9 17
+    days 42 65535
+    notice 450
+}
+
+moment "The bowl in its jar" {
+    title "The bowl in its jar"
+    describe "On the floor of the lantern gallery lies a copper bowl with a hole in its base, on its side in a dry glass jar. It timed how long a boat might lie at the water-stair before the tidewaiter boarded her, and the jar is empty and has been for a long time."
+    location "The Drowned Streets"
+    occasion "walk"
+    flavour "resolve"
+    condition "inspired-resolve"
+    hours 5 8
+    days 0 65535
+    notice 450
+    weather "clear"
+}
+
+moment "Two floats in the arch" {
+    title "Two floats in the arch"
+    describe "Two blown-glass floats hang from nails in the arch of the Ferry House door at the foot of the Stair, balls of thick pale green glass the size of a child's head, each on a cord of hemp, each with a pontil scar a little off centre and a small clear bubble in the wall. They are the heaviest glass in the Reach, and a ferryman going out touches one."
+    location "Tidewaiter's Stair"
+    occasion "walk"
+    flavour "resolve"
+    condition "inspired-resolve"
+    hours 6 18
+    days 14 65535
+    notice 500
+}
+
+moment "The white step" {
+    title "The white step"
+    describe "On the second dry step of every door on the Stair a stripe of fresh whitewash runs to the same height, and on a door whose white lies under the water the step has gone past its mark. A buyer reads the white before he reads the roof."
+    location "Tidewaiter's Stair"
+    occasion "walk"
+    flavour "resolve"
+    condition "inspired-resolve"
+    hours 8 17
+    days 28 65535
+    notice 400
+    weather "clear"
+    keepsake "Whitewash flake"
+}
+
+moment "One stroke or two" {
+    title "One stroke or two"
+    describe "The Custom House bell strikes once across the water and out in the Basin the harbour chain comes up out of the silt to stand a hand above the surface, black and dripping, from the window of the Tide Room to the corner of the Bonded Shed. A little later it strikes twice and the chain goes down."
+    location "The Ropewalk"
+    occasion "walk"
+    flavour "resolve"
+    condition "inspired-resolve"
+    hours 8 18
+    days 42 65535
+    notice 450
+}
+
+item "Spill bead" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+item "Box sweeping" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+item "Riddled seed" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+item "Whitewash flake" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}

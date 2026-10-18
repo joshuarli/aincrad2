@@ -1,0 +1,245 @@
+pack "world"
+
+plot "The Under-Palm House" {
+    dwelling "The Under-Palm House"
+    area 4
+    soil "loam"
+}
+
+plot "The Kiln Yard House" {
+    dwelling "The Kiln Yard House"
+    area 3
+    soil "clay"
+}
+
+plot "Boardkeeper's Garden allotment 1" {
+    location "Boardkeeper's Garden"
+    rent 6
+    area 2
+    soil "loam"
+}
+
+plot "Boardkeeper's Garden allotment 2" {
+    location "Boardkeeper's Garden"
+    rent 9
+    area 2
+    soil "loam"
+}
+
+plot "Boardkeeper's Garden allotment 3" {
+    location "Boardkeeper's Garden"
+    rent 9
+    area 3
+    soil "loam"
+}
+
+plot "Gatewright's Row allotment 1" {
+    location "Gatewright's Row"
+    rent 6
+    area 2
+    soil "clay"
+}
+
+plot "Gatewright's Row allotment 2" {
+    location "Gatewright's Row"
+    rent 9
+    area 2
+    soil "clay"
+}
+
+plot "Gatewright's Row allotment 3" {
+    location "Gatewright's Row"
+    rent 9
+    area 3
+    soil "clay"
+}
+
+item "Bed Onion Sets" {
+    rarity "common"
+    kind "seed"
+    buy-price 5
+    sell-price 1
+}
+
+item "Bed Bean Seed" {
+    rarity "common"
+    kind "seed"
+    buy-price 5
+    sell-price 1
+}
+
+item "Bed Melon Seed" {
+    rarity "common"
+    kind "seed"
+    buy-price 6
+    sell-price 1
+}
+
+item "Bed Sesame Seed" {
+    rarity "common"
+    kind "seed"
+    buy-price 5
+    sell-price 1
+}
+
+item "Channel Mint Sets" {
+    rarity "common"
+    kind "seed"
+    buy-price 7
+    sell-price 1
+}
+
+item "Pomegranate Cuttings" {
+    rarity "common"
+    kind "seed"
+    buy-price 19
+    sell-price 4
+}
+
+item "Date Offsets" {
+    rarity "common"
+    kind "seed"
+    buy-price 31
+    sell-price 6
+}
+
+item "Bed Onion" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 5
+    sell-price 1
+}
+
+ingredient "Bed Onion" {
+    group "greens"
+    from how="garden"
+}
+
+item "Bed Bean" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 5
+    sell-price 1
+}
+
+ingredient "Bed Bean" {
+    group "greens"
+    from how="garden"
+    raw-risk "food-poisoned"
+    prepare "boil"
+}
+
+item "Bed Sesame" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 5
+    sell-price 1
+}
+
+ingredient "Bed Sesame" {
+    group "grain"
+    from how="garden"
+}
+
+item "Garden Pomegranate" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 9
+    sell-price 2
+}
+
+ingredient "Garden Pomegranate" {
+    group "fruit"
+    from how="garden"
+}
+
+item "Garden Date" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 12
+    sell-price 3
+}
+
+ingredient "Garden Date" {
+    group "fruit"
+    from how="garden"
+}
+
+crop "Bed Onion" {
+    seed "Bed Onion Sets"
+    days 60
+    yield 3
+    season "spring" yield=900
+    season "autumn" yield=1000
+    season "winter" yield=700
+    hardy #true
+    thirst 3
+    blight 4
+}
+
+crop "Bed Bean" {
+    seed "Bed Bean Seed"
+    days 75
+    yield 3
+    season "spring" yield=1000
+    season "summer" yield=800
+    season "autumn" yield=900
+    thirst 4
+    blight 5
+}
+
+crop "Bed Melon" {
+    seed "Bed Melon Seed"
+    days 80
+    yield 3
+    season "spring" yield=800
+    season "summer" yield=1000
+    season "autumn" yield=700
+    thirst 6
+    blight 5
+    stray "Gravel Gourd" chance=120
+}
+
+crop "Bed Sesame" {
+    seed "Bed Sesame Seed"
+    days 90
+    yield 4
+    season "spring" yield=900
+    season "summer" yield=1000
+    hardy #true
+    thirst 3
+    blight 4
+}
+
+crop "Channel Mint" {
+    seed "Channel Mint Sets"
+    days 50
+    yield 3
+    season "spring" yield=1000
+    season "summer" yield=900
+    season "autumn" yield=900
+    season "winter" yield=400
+    thirst 6
+    blight 4
+}
+
+crop "Garden Pomegranate" {
+    seed "Pomegranate Cuttings"
+    days 130
+    yield 2
+    season "summer" yield=500
+    season "autumn" yield=1000
+    thirst 4
+    blight 6
+}
+
+crop "Garden Date" {
+    seed "Date Offsets"
+    days 150
+    yield 3
+    season "summer" yield=600
+    season "autumn" yield=1000
+    hardy #true
+    thirst 3
+    blight 8
+}

@@ -1,0 +1,8 @@
+pack "world"
+
+quest "The Smith's Guard-Limb Sword" {
+    location "Floria"
+    needs "Sword Mantis's Guard Limb"
+    quantity 1
+    reward "Guard-Limb Sword"
+}
