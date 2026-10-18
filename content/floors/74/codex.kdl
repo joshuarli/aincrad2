@@ -22,42 +22,42 @@ fodder "Curers' Scraps" "The trim of the curing at the Ham Lofts that will not m
 fodder "Fir Grouse" "The grouse of the fir stands, which feeds on the tips, the bilberry and grit under the trees and is brought to the eagles by the retainers."
 fodder "Young Roe" "The young of the Beech Roe, small and spotted, that a loose eagle takes at the wood's edge with the hare."
 creature "Stone-Bearer" {
-    says "A small narrow lizard-man in a hide apron wet to the knee, with a pole as long as himself and a flat plate of the dark rock in a leather sling at its end, red from the pit. He swings the plate like a flail at the nearest fighter, a blow that burns and throws the man off his feet, and whirls it round the front of the party when several stand close; between swings he fights with the plain pole, and he breaks off for a pit when he is badly hurt. The right hand that holds the pole gives up the sling whole when it is broken."
+    says "A small narrow lizard-man in a hide apron wet to the knee, with a pole as long as himself and a flat plate of the dark rock in a leather sling at its end, red from the pit. He swings the plate like a flail at the nearest fighter, a blow that burns and throws the man off his feet, and whirls it round the front of the party when several stand close; between swings he fights with the plain pole, and he breaks off for a pit when he is badly hurt. Break the hand that holds the pole and the sling comes away with it."
     sign "A leather sling smoking at the end of a pole, the hiss of a wet apron, and after dark a trot of red glow through the beech trunks."
     eats "Wild Pork" "Field Hare" "Venison" "Rot Grubs" "Beech Dormice"
 }
 creature "Seat Warden" {
-    says "The largest of the retainers, the size of a bull and grey-green, with a tall board shield on his left arm and a halberd in his right, who stands at the foot of a seat's steps. He thrusts with the halberd at the nearest fighter and gives no ground; a body that size keeps the night's heat into the morning, so there is no slow hour to take him in. The left arm that carries the shield gives up its rim whole when it is broken."
+    says "The largest of the retainers, the size of a bull and grey-green, with a tall board shield on his left arm and a halberd in his right, who stands at the foot of a seat's steps. He thrusts with the halberd at the nearest fighter and gives no ground; a body that size keeps the night's heat into the morning, so there is no slow hour to take him in. Break the arm that carries the board and its iron rim is left to be taken up."
     sign "Bare grey shoulders at dawn, when everything else, a Skirmisher included, is white with frost; and a tall board standing at the foot of a flight of steps."
     eats "Wild Pork" "Field Hare" "Venison" "Rot Grubs" "Beech Dormice"
 }
 creature "Patch Skirmisher" {
-    says "A village's own lizard-man, small, with a short spear and none of a lord's bulk to keep him warm. He lunges at the nearest fighter, is quicker for a while after it, and darts in again with a short flick of the spear, and he breaks off when he is badly hurt. The hand that holds the spear gives up its head whole when it is broken."
+    says "A village's own lizard-man, small, with a short spear and none of a lord's bulk to keep him warm. He lunges at the nearest fighter, is quicker for a while after it, and darts in again with a short flick of the spear, and he breaks off when he is badly hurt. Break the spear hand and the spear-head drops out of it."
     sign "A lizard-man standing in a coin of sunlight on the litter, and the coin empty when he is gone."
     eats "Wild Pork" "Field Hare" "Venison" "Rot Grubs" "Beech Dormice"
 }
 creature "Seat Hound" {
-    says "A tall grey hound the lords keep at their seats, trained from the pup to hold quarry and not to kill it. They are met as a pair; one closes and takes a fighter by the sleeve, which pins him where he stands, and does him little harm, while the other keeps off with its head turned along the road toward the village. Either leaves the fight when badly hurt, and a broken head gives up the collar stud whole."
+    says "A tall grey hound the lords keep at their seats, trained from the pup to hold quarry and not to kill it. They are met as a pair; one closes and takes a fighter by the sleeve, which pins him where he stands, and does him little harm, while the other keeps off with its head turned along the road toward the village. Either leaves the fight when badly hurt, and a hound with its head broken leaves its collar behind."
     sign "A grey hound standing off from the fight with its head turned the wrong way, and a mate sitting back on its haunches with a mouthful of sleeve."
     eats "Field Hare" "Offal Scraps"
 }
 creature "Fir Bear" {
-    says "A brown long-legged bear whose forearms are matted grey-gold with resin and cone scale that rattles when she moves. She rises to her full height against a trunk and strikes down onto the head of the front fighter, which puts him on the ground; the rise takes a full round, so a blow while she is up is free. On all fours she is a plain heavy bear who lunges and rakes. A broken foreleg gives up a torn cone whole."
+    says "A brown long-legged bear whose forearms are matted grey-gold with resin and cone scale that rattles when she moves. She rises to her full height against a trunk and strikes down onto the head of the front fighter, which puts him on the ground; the rise takes a full round, so a blow while she is up is free. On all fours she is a plain heavy bear who lunges and rakes. Break a foreleg and a cone torn half bare falls from the resin on it."
     sign "A cone cracking in a crown and its scale pattering down, a pale drift of torn scale under a fir, and the turf rooted up for the grubs of the dead wood."
     eats "Cone Scale" "Rot Grubs" "Fir Resin" "Grouse Eggs"
 }
 creature "Hearth Boar" {
-    says "A bristled grey boar the shape of a barrel, fed so long that it cannot charge. It comes at a walk and leans, shouldering the front of the line back a band at a time, and rakes with a tusk as it goes by. A slash slides off the fat and only a deep thrust reaches anything. The left tusk is given up whole when it is broken."
+    says "A bristled grey boar the shape of a barrel, fed so long that it cannot charge. It comes at a walk and leans, shouldering the front of the line back a band at a time, and rakes with a tusk as it goes by. A slash slides off the fat and only a deep thrust reaches anything. Of the parts, the left tusk is the one worth breaking; it comes out whole."
     sign "Steam going up off a bristled back on a cold morning, and a smear of black pitch worn thin on the shoulder."
     eats "Mast Litter" "Turnip Tops" "Curers' Scraps"
 }
 creature "Seat Eagle" {
-    says "A golden eagle of the kind the lords keep hooded on a stone perch beside a seat, in a hood of boar leather with a plume of grouse feather on its crown, for the hares of the bowls. Loose in the field it hunts for itself: it stoops at the head of a fighter, which stuns him, and closes its talons on an arm when it has missed. A broken head gives up the hood whole."
+    says "A golden eagle of the kind the lords keep hooded on a stone perch beside a seat, in a hood of boar leather with a plume of grouse feather on its crown, for the hares of the bowls. Loose in the field it hunts for itself: it stoops at the head of a fighter, which stuns him, and closes its talons on an arm when it has missed. With the head broken the hood is what is left behind."
     sign "A grouse plume trembling on a hood, and a bird on a stone perch shifting its feet."
     eats "Field Hare" "Fir Grouse" "Young Roe"
 }
 creature "Gate Warden" {
-    says "A keeper of white stone pitted fine with sand, with a stone sword at its side and a stone shield on its arm, carved for a niche in a gate on the floor above and set at the barred gate of the Foot Flight by retainers who found it standing there and took it for part of the gate. It brings the stone sword down in one slow blow that cracks armour, and sets the shield square against whoever stands close. The sword arm gives up the hilt whole when it is broken. It is held together by a pin at the nape and takes no food."
+    says "A keeper of white stone pitted fine with sand, with a stone sword at its side and a stone shield on its arm, carved for a niche in a gate on the floor above and set at the barred gate of the Foot Flight by retainers who found it standing there and took it for part of the gate. It brings the stone sword down in one slow blow that cracks armour, and sets the shield square against whoever stands close. Break the sword arm and the stone hilt is taken whole. It is held together by a pin at the nape and takes no food."
     sign "A pale keeper beside a barred gate with grit trickling from its sword arm, and in the vault above the bar an iron eye worn bright by a rope."
     eats-nothing
 }
@@ -91,16 +91,16 @@ item "Bear Claw Tip" "The black tip of a Fir Bear's claw, curved, as long as a f
 item "Boar Tusk Chip" "A yellow chip of tusk from a Hearth Boar, grown fat and soft at the root. The carver works it as bone."
 item "Eagle Talon Sheath" "The horn sheath of a Seat Eagle's talon, a curved black thimble as long as a finger and as sharp. The workshop reckons it as bone."
 item "Stone Sword Shard" "A flat white shard of a Gate Warden's stone sword, edged on one side and worn on the other. It serves the bench as bone."
-item "The Old Mast Bear's Claw" "The great claw of the Old Mast Bear's left forepaw, taken whole when the foot was broken, grey to the root and rubbed smooth on one face by the bark of the Old Beech."
-item "The Seat Lord's Bed-Stone Chip" "A chip of the bed-stone that lies in the groove under the great seat, the dark slab where the bearers lay their stones, taken whole when the hand that gripped the hot stone was broken. The rock keeps heat, and the chip is slow to cool."
-item "Stone-Bearer's Sling" "The leather sling of a Stone-Bearer, taken off its pole whole when the hand that held the pole was broken, black along the plate's seat and stiff with scorching."
-item "Seat Warden's Shield Rim" "The iron rim of a Seat Warden's board shield, taken off whole when the arm that carried it was broken, dented where halberds have glanced from it."
-item "Patch Skirmisher's Spear-Head" "The head of a Patch Skirmisher's short spear in its socket of bound boar leather, taken whole when the hand that held it was broken."
-item "Seat Hound's Collar" "A hound's collar of grey leather studded with brass, taken whole when the hound's head was broken."
-item "Fir Bear's Torn Cone" "A fir cone as long as a hand with half its scales stripped, left in the resin of a bear's forearm and taken whole when the foreleg was broken. It smells of pitch."
+item "The Old Mast Bear's Claw" "The great claw of the Old Mast Bear's left forepaw, grey to the root and rubbed smooth on one face by the bark of the Old Beech; it comes off when the foot is broken."
+item "The Seat Lord's Bed-Stone Chip" "A chip of the bed-stone that lies in the groove under the great seat, the dark slab where the bearers lay their stones, it came away from the Seat Lord's right hand, the one that grips the hot stone, when that was broken. The rock keeps heat, and the chip is slow to cool."
+item "Stone-Bearer's Sling" "The leather sling of a Stone-Bearer, black along the seat of the plate and stiff with scorching; it came away with the broken hand that held the pole."
+item "Seat Warden's Shield Rim" "The iron rim of a Seat Warden's board shield, dented where halberds have glanced from it, left behind when the arm that carried the board was broken."
+item "Patch Skirmisher's Spear-Head" "The head of a Patch Skirmisher's short spear in its socket of bound boar leather, dropped from the Skirmisher's broken hand."
+item "Seat Hound's Collar" "A hound's collar of grey leather studded with brass, left behind by a hound whose head was broken."
+item "Fir Bear's Torn Cone" "A fir cone as long as a hand with half its scales stripped, dropped from the resin of a bear's forearm when the foreleg was broken. It smells of pitch."
 item "Hearth Boar's Tusk" "The whole left tusk of a Hearth Boar, yellow and thick as a thumb at the root, with a smear of black pitch dried into the grooves."
-item "Seat Eagle's Hood" "A hood of boar leather with a plume of grouse feather on the crown, taken whole off a Seat Eagle's head when it was broken. It has no holes for the eyes."
-item "Gate Warden's Sword-Hilt" "The stone hilt of the Gate Warden's sword, carved in the shape of a clasped hand, taken whole when the sword arm was broken."
+item "Seat Eagle's Hood" "A hood of boar leather with a plume of grouse feather on the crown, left behind when a Seat Eagle's head was broken. It has no holes for the eyes."
+item "Gate Warden's Sword-Hilt" "The stone hilt of the Gate Warden's sword, carved in the shape of a clasped hand, which is what a broken sword arm leaves."
 item "Hall Trout's Hearth-Scale" "A scale of The Hall Trout as long as a thumb and dark gold, with a ring of burn round its edge as if it had lain against a hearth."
 item "Funnel Pike's Draught-Tooth" "A tooth of The Funnel Pike as long as a finger, white, with a bloom of lime on it like the rings on the wall of the Funnel, taken from the fish when it was landed."
 item "Peg-Coil Bast Rope" "A hank of bast rope coiled on a beech peg, soft with use and tarred at the ends, found behind the coil on the peg under the lowest row of the Foot Flight."
