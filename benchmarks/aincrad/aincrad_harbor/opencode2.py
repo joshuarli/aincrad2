@@ -227,6 +227,7 @@ timeout = float(sys.argv[1])
 grace = float(sys.argv[2])
 output_path = sys.argv[3]
 command = sys.argv[4:]
+max_frame_bytes = 1048576
 process = None
 selector = None
 reaped = False
@@ -314,17 +315,44 @@ with open(output_path, 'wb') as output:
     deadline = time.monotonic() + timeout
     eof = False
     exit_code = None
+    shutdown_started = False
+    drain_deadline = None
+    def inspect_frame(frame):
+        global exit_code
+        if output_has_rate_limit(frame):
+            exit_code = 75
+            return False
+        return True
+    def capture(chunk):
+        global pending, exit_code
+        output.write(chunk)
+        output.flush()
+        pending.extend(chunk)
+        while b'\\n' in pending:
+            line, _, rest = pending.partition(b'\\n')
+            pending = bytearray(rest)
+            if not inspect_frame(line):
+                return False
+        if len(pending) > max_frame_bytes:
+            exit_code = 74
+            return False
+        return True
     try:
-        while not eof or exit_status() is None:
+        while not eof:
             observed_exit = exit_status()
-            if observed_exit is not None:
+            if observed_exit is not None and not shutdown_started:
                 exit_code = observed_exit
                 terminate()
-                break
-            remaining = deadline - time.monotonic()
-            if remaining <= 0:
+                shutdown_started = True
+                drain_deadline = time.monotonic() + grace
+            now = time.monotonic()
+            if not shutdown_started and now >= deadline:
                 exit_code = 124
                 terminate()
+                shutdown_started = True
+                drain_deadline = time.monotonic() + grace
+            remaining = (drain_deadline - now) if shutdown_started else (deadline - now)
+            if remaining <= 0:
                 break
             for key, _ in selector.select(min(remaining, 0.05)):
                 chunk = os.read(key.fd, 65536)
@@ -332,24 +360,15 @@ with open(output_path, 'wb') as output:
                     eof = True
                     selector.unregister(key.fileobj)
                     continue
-                output.write(chunk)
-                output.flush()
-                pending.extend(chunk)
-                while b'\\n' in pending:
-                    line, _, rest = pending.partition(b'\\n')
-                    pending = bytearray(rest)
-                    if output_has_rate_limit(line):
-                        exit_code = 75
-                        terminate()
-                        eof = True
-                        break
-                if exit_code is not None:
+                if not capture(chunk):
+                    terminate()
+                    shutdown_started = True
+                    drain_deadline = time.monotonic() + grace
                     break
+        if pending and not inspect_frame(pending):
+            terminate()
         if exit_code is None:
             exit_code = exit_status()
-        if pending and output_has_rate_limit(pending):
-            exit_code = 75
-            terminate()
     finally:
         terminate()
         selector.close()

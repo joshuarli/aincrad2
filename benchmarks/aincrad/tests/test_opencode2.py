@@ -83,6 +83,73 @@ class OpenCodeProcessTests(unittest.TestCase):
             self.assertEqual(result.returncode, 23)
             self.assertIn('"captured"', output.read_text())
 
+    def test_cli_exit_drains_buffered_events_and_the_final_partial_frame(self):
+        with tempfile.TemporaryDirectory(dir=os.environ["TMPDIR"]) as temporary:
+            root = Path(temporary)
+            binary = root / "opencode2"
+            output = root / "logs" / "opencode.txt"
+            events = (
+                b'{"type":"step_start","n":1}\n'
+                b'{"type":"text","n":2}\n'
+                b'{"type":"text","n":3}'
+            )
+            binary.write_text(
+                "#!/bin/sh\n"
+                "printf '%s\\n' '{\"type\":\"step_start\",\"n\":1}'\n"
+                "printf '%s\\n' '{\"type\":\"text\",\"n\":2}'\n"
+                "printf '%s' '{\"type\":\"text\",\"n\":3}'\n"
+                "exit 23\n"
+            )
+            binary.chmod(0o755)
+            environment = {**os.environ, "PATH": f"{root}:{os.environ['PATH']}"}
+            command = run_command(
+                "opencode/beam-free",
+                "finish",
+                str(output),
+                timeout_seconds=3,
+                state_root=str(root / "state"),
+            )
+
+            result = subprocess.run(
+                ["bash", "-o", "pipefail", "-c", command],
+                env=environment,
+                capture_output=True,
+                text=False,
+                check=False,
+                timeout=5,
+            )
+
+            self.assertEqual(result.returncode, 23)
+            self.assertEqual(output.read_bytes(), events)
+
+    def test_unterminated_jsonl_frame_is_bounded(self):
+        with tempfile.TemporaryDirectory(dir=os.environ["TMPDIR"]) as temporary:
+            root = Path(temporary)
+            binary = root / "opencode2"
+            output = root / "logs" / "opencode.txt"
+            binary.write_text("#!/bin/sh\nhead -c 1048577 /dev/zero\n")
+            binary.chmod(0o755)
+            environment = {**os.environ, "PATH": f"{root}:{os.environ['PATH']}"}
+            command = run_command(
+                "opencode/beam-free",
+                "emit an unbounded frame",
+                str(output),
+                timeout_seconds=3,
+                state_root=str(root / "state"),
+            )
+
+            result = subprocess.run(
+                ["bash", "-o", "pipefail", "-c", command],
+                env=environment,
+                capture_output=True,
+                text=False,
+                check=False,
+                timeout=5,
+            )
+
+            self.assertEqual(result.returncode, 74)
+            self.assertLessEqual(output.stat().st_size, 1048577)
+
     def test_timeout_terminates_the_cli_process_group(self):
         with tempfile.TemporaryDirectory(dir=os.environ["TMPDIR"]) as temporary:
             root = Path(temporary)
