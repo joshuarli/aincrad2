@@ -1,0 +1,210 @@
+// Imported from content cards.
+// The Wall Rider, the field boss of floor 66, whose fall opens the way into its labyrinth. A dead horseman on a dead horse, a bay mare shod in iron and dried to the bone, who rides the Rider's Reach with the watch-spear couched and strikes it on the stone at each tower. The Walk is a pace and a half wide and the canter cannot be got out of except by stepping into an embrasure.
+
+world {
+    pattern "The Canter" {
+    }
+
+    pattern "On Foot" {
+    }
+
+    pattern "The Corner Window" {
+    }
+
+    boss "The Wall Rider" {
+        location "Rider's Reach"
+        sentinel "Wall Raven"
+        reward "Rider's Spurred Greaves"
+        recommended-power 12480
+        xp 13642400
+        col 708120
+        raid-min-level 77
+        raid-min-size 1
+        phase 1 below-hp=1000 pattern="The Canter" hp=2223
+        phase 2 below-hp=450 pattern="On Foot" hp=1818
+    }
+}
+
+battle {
+    cue "the-wall-rider-spear-couched-under-the-arm"
+    cue "the-wall-rider-mare-gathering-for-the-run"
+    cue "the-wall-rider-reins-drawn-in-at-the-tower"
+    cue "the-wall-rider-forehooves-leaving-the-stone"
+    cue "the-wall-rider-mace-raised-of-office"
+    cue "the-wall-rider-shoulders-turning-in"
+    cue "the-wall-rider-mace-swung-low"
+    cue "the-wall-rider-mare-standing-short-at-the-corner"
+
+    // The spear is couched and the mare is put at the Walk at a canter, from one tower toward the next, and nothing in the way stands but whoever steps into an embrasure.
+    ability "the-wall-rider-couched-charge" tags="melee heavy pointed natural the-canter" {
+        intent "damage" "control" "single"
+        phases startup=32 resolve=3 recovery=44
+        cost stamina=18
+        selector "enemy"
+        effect "damage" scale=3500 channel="pierce" {
+            on-hit {
+                effect "push" bands=2
+                effect "apply-status" "stunned" ticks=72
+            }
+        }
+        telegraph at=0 cue="the-wall-rider-spear-couched-under-the-arm" specificity=2
+        telegraph at=16 cue="the-wall-rider-mare-gathering-for-the-run" specificity=3
+        interrupt by="stagger"
+        cooldown 360
+    }
+
+    // Where the Walk widens round a tower the mare rears to turn and brings her iron forehooves down on whoever stands in the turn.
+    ability "the-wall-rider-tower-rear" tags="melee area blunt natural the-canter" {
+        intent "damage" "single"
+        phases startup=22 resolve=3 recovery=34
+        cost stamina=12
+        selector "enemy"
+        effect "damage" scale=1400 channel="blunt" {
+            on-hit {
+                effect "apply-status" "off-balance" ticks=45
+            }
+        }
+        telegraph at=0 cue="the-wall-rider-reins-drawn-in-at-the-tower" specificity=2
+        telegraph at=11 cue="the-wall-rider-forehooves-leaving-the-stone" specificity=3
+        interrupt by="stagger"
+        cooldown 280
+    }
+
+    // On foot, with the mare down behind him, the rider swings the mace that was made to mark a rider as a club, and it lands with the weight of the plate.
+    ability "the-wall-rider-office-mace-blow" tags="melee heavy blunt natural on-foot" {
+        intent "damage" "control" "single"
+        phases startup=30 resolve=3 recovery=44
+        cost stamina=18
+        selector "enemy"
+        effect "damage" scale=3300 channel="blunt" {
+            on-hit {
+                effect "apply-status" "stunned" ticks=50
+            }
+        }
+        telegraph at=0 cue="the-wall-rider-mace-raised-of-office" specificity=2
+        telegraph at=15 cue="the-wall-rider-shoulders-turning-in" specificity=3
+        interrupt by="stagger"
+        cooldown 320
+    }
+
+    // A short swing of the mace at whoever is nearest, a quick blow between the heavy ones.
+    ability "the-wall-rider-mace-rap" tags="melee skill blunt natural on-foot" {
+        intent "damage" "single"
+        phases startup=12 resolve=2 recovery=24
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=1500 accuracy=2 channel="blunt"
+        telegraph at=0 cue="the-wall-rider-mace-swung-low" specificity=1
+        interrupt by="stagger"
+    }
+
+    // The mare pulls up short at the corner and stands, as the raid has been told she must, before she goes on.
+    ability "the-wall-rider-corner-check" tags="melee area blunt natural the-corner-window" {
+        intent "damage" "single"
+        phases startup=22 resolve=3 recovery=34
+        cost stamina=12
+        selector "enemy"
+        effect "damage" scale=1300 channel="blunt" {
+            on-hit {
+                effect "apply-status" "off-balance" ticks=45
+            }
+        }
+        telegraph at=0 cue="the-wall-rider-reins-drawn-in-at-the-tower" specificity=2
+        telegraph at=11 cue="the-wall-rider-mare-standing-short-at-the-corner" specificity=3
+        interrupt by="stagger"
+        cooldown 280
+    }
+
+    equipment "the-wall-rider-forehooves" slot="jaws" natural=#true {
+        weapon family="hoof" power=7 channel="blunt" penetration=200 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "the-wall-rider-couched-charge"
+        grants "the-wall-rider-tower-rear"
+        grants "the-wall-rider-office-mace-blow"
+        grants "the-wall-rider-mace-rap"
+        grants "the-wall-rider-corner-check"
+    }
+
+    equipment "the-wall-rider-watch-spear" slot="torso" natural=#true {
+        weapon family="bone-spear" power=6 channel="pierce" penetration=250 hands=0
+        modifier stat="accuracy" kind="flat" amount=-49
+    }
+
+    equipment "the-wall-rider-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 6
+            protection "pierce" 6
+            protection "blunt" 4
+            protection "fire" 1
+        }
+    }
+
+    // The spear couched under the arm and the mare's quarters gathering are the warning of the charge, which cannot be outrun on a Walk this narrow and is stepped out of only by an embrasure. At each tower she rears to turn, and the hooves land where the raid has been told he checks. When the mare goes down he rises with the mace. The girth under the barrel of the mare can be reached only at a tower, and a broken girth may come away whole.
+    species "the-wall-rider" body="quadruped" doctrine="bold" bulk=3200 tags="skeletal-humanoid beast quadruped boss fieldboss" {
+        attribute "might" 19
+        attribute "agility" 14
+        attribute "endurance" 17
+        attribute "perception" 14
+        attribute "experience" 20
+        attribute "will" 14
+        gauges "blood" "stamina" "shock" "poise"
+        scale "vitality" 1093
+        scale "blood" 819
+        scale "shock" 546
+        scale "poise" 546
+        natural "the-wall-rider-forehooves"
+        natural "the-wall-rider-watch-spear"
+        natural "the-wall-rider-hide"
+        ability "advance"
+    }
+
+    // Rides the reach and back at a canter with the spear couched, rears the mare to turn at each tower, and is joined at the tower by the raven that keeps it, which goes for whoever has no helm.
+    doctrine "the-wall-rider-phase-1" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="the-wall-rider-couched-charge" target="highest(threat)"
+        rule do="the-wall-rider-tower-rear" target="highest(threat)"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=400 mobility=300 idle=10
+        boldness 1000
+    }
+
+    // The mare is down and the rider is up with the mace of his office, and he has the whole Walk to himself, standing his ground where he stands.
+    doctrine "the-wall-rider-phase-2" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="the-wall-rider-office-mace-blow" target="highest(threat)"
+        rule do="the-wall-rider-mace-rap" target="highest(threat)"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=200 mobility=300 idle=10
+        boldness 1000
+    }
+
+    boss mirrors-boss="The Wall Rider" species="the-wall-rider" sentinel="wall-raven" {
+        phase below=1000 doctrine="the-wall-rider-phase-1" adds=1
+        phase below=450 doctrine="the-wall-rider-phase-2"
+        pattern "The Canter" tag="the-canter"
+        pattern "On Foot" tag="on-foot"
+        pattern "The Corner Window" tag="the-corner-window"
+        drop part="body" item="Wall Rider's Girth"
+    }
+}
+
+text {
+    term "cue" "the-wall-rider-spear-couched-under-the-arm" "the watch-spear couched under the arm"
+    term "cue" "the-wall-rider-mare-gathering-for-the-run" "the mare's quarters gathering for the run"
+    term "cue" "the-wall-rider-reins-drawn-in-at-the-tower" "the reins drawn in at the foot of a tower"
+    term "cue" "the-wall-rider-forehooves-leaving-the-stone" "the iron-shod forehooves leaving the stone"
+    term "cue" "the-wall-rider-mace-raised-of-office" "the mace of his office raised overhead"
+    term "cue" "the-wall-rider-shoulders-turning-in" "the shoulders turning in behind the blow"
+    term "cue" "the-wall-rider-mace-swung-low" "the mace swung low at the knee"
+    term "cue" "the-wall-rider-mare-standing-short-at-the-corner" "the mare standing short at the corner"
+    term "ability" "the-wall-rider-couched-charge" "couched charge"
+    term "ability" "the-wall-rider-tower-rear" "tower rear"
+    term "ability" "the-wall-rider-office-mace-blow" "office mace blow"
+    term "ability" "the-wall-rider-mace-rap" "mace rap"
+    term "ability" "the-wall-rider-corner-check" "corner check"
+    term "equipment" "the-wall-rider-forehooves" "forehooves"
+    term "equipment" "the-wall-rider-watch-spear" "watch-spear"
+    term "species" "the-wall-rider" "the wall rider" plural="wall riders"
+}

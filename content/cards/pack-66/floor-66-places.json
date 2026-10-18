@@ -76,7 +76,7 @@
       "floor": 66,
       "labyrinth": "mural-stair",
       "order": 3,
-      "level_min": 78,
+      "level_min": 77,
       "level_max": 78,
       "stair_difficulty": 620,
       "barred_by": null,
@@ -260,8 +260,8 @@
         "makes_qty": 2,
         "ingredients": [
           {
-            "id": "roof-houseleek",
-            "group": null,
+            "id": null,
+            "group": "greens",
             "qty": 2
           }
         ],
@@ -299,8 +299,8 @@
         "makes_qty": 2,
         "ingredients": [
           {
-            "id": "walk-fig",
-            "group": null,
+            "id": null,
+            "group": "fruit",
             "qty": 3
           }
         ],
@@ -338,14 +338,9 @@
         "makes_qty": 2,
         "ingredients": [
           {
-            "id": "solar-leek",
-            "group": null,
-            "qty": 1
-          },
-          {
-            "id": "gutter-cress",
-            "group": null,
-            "qty": 1
+            "id": null,
+            "group": "greens",
+            "qty": 2
           }
         ],
         "fuel": [
@@ -382,8 +377,8 @@
         "makes_qty": 2,
         "ingredients": [
           {
-            "id": "merlon-rocket",
-            "group": null,
+            "id": null,
+            "group": "greens",
             "qty": 2
           }
         ],
@@ -466,7 +461,7 @@
       "id": "chamberlains-hall-lamp-stair-room",
       "name": "Lamp Stair Room",
       "floor": 66,
-      "zone": "chamberlains-hall",
+      "zone": "chamberlain-s-hall",
       "rung": "let-room",
       "rent_weekly": 165100,
       "price": null,
@@ -482,7 +477,7 @@
       "id": "chamberlains-hall-linen-press-room",
       "name": "Linen Press Room",
       "floor": 66,
-      "zone": "chamberlains-hall",
+      "zone": "chamberlain-s-hall",
       "rung": "let-room",
       "rent_weekly": 191300,
       "price": null,
@@ -498,7 +493,7 @@
       "id": "chamberlains-hall-thread-room",
       "name": "Thread Room",
       "floor": 66,
-      "zone": "chamberlains-hall",
+      "zone": "chamberlain-s-hall",
       "rung": "let-room",
       "rent_weekly": 252000,
       "price": null,
@@ -516,7 +511,7 @@
       "id": "chamberlains-hall-ewery-wall-room",
       "name": "Ewery Wall Room",
       "floor": 66,
-      "zone": "chamberlains-hall",
+      "zone": "chamberlain-s-hall",
       "rung": "let-room",
       "rent_weekly": 314300,
       "price": null,
@@ -534,7 +529,7 @@
       "id": "chamberlains-hall-dye-vat-house",
       "name": "Dye-Vat House",
       "floor": 66,
-      "zone": "chamberlains-hall",
+      "zone": "chamberlain-s-hall",
       "rung": "lease",
       "rent_weekly": 1052500,
       "price": null,
@@ -554,7 +549,7 @@
       "id": "chamberlains-hall-gold-wire-house",
       "name": "Gold-Wire House",
       "floor": 66,
-      "zone": "chamberlains-hall",
+      "zone": "chamberlain-s-hall",
       "rung": "lease",
       "rent_weekly": 1178700,
       "price": null,
@@ -575,7 +570,7 @@
       "id": "ostlers-yard-ramp-foot-room",
       "name": "Ramp Foot Room",
       "floor": 66,
-      "zone": "ostlers-yard",
+      "zone": "ostler-s-yard",
       "rung": "let-room",
       "rent_weekly": 160700,
       "price": null,
@@ -588,10 +583,10 @@
     },
     {
       "card": "dwelling",
-      "id": "ostlers-yard-hay-loft-room",
-      "name": "Hay Loft Room",
+      "id": "ostlers-yard-stall-loft-room",
+      "name": "Stall Loft Room",
       "floor": 66,
-      "zone": "ostlers-yard",
+      "zone": "ostler-s-yard",
       "rung": "let-room",
       "rent_weekly": 187800,
       "price": null,
@@ -607,7 +602,7 @@
       "id": "ostlers-yard-pond-kerb-room",
       "name": "Pond Kerb Room",
       "floor": 66,
-      "zone": "ostlers-yard",
+      "zone": "ostler-s-yard",
       "rung": "let-room",
       "rent_weekly": 264600,
       "price": null,
@@ -625,7 +620,7 @@
       "id": "ostlers-yard-horn-post-room",
       "name": "Horn Post Room",
       "floor": 66,
-      "zone": "ostlers-yard",
+      "zone": "ostler-s-yard",
       "rung": "let-room",
       "rent_weekly": 307300,
       "price": null,
@@ -643,7 +638,7 @@
       "id": "ostlers-yard-ostlers-house",
       "name": "Ostlers' House",
       "floor": 66,
-      "zone": "ostlers-yard",
+      "zone": "ostler-s-yard",
       "rung": "lease",
       "rent_weekly": 1067200,
       "price": null,
@@ -663,7 +658,7 @@
       "id": "ostlers-yard-pointers-house",
       "name": "Pointers' House",
       "floor": 66,
-      "zone": "ostlers-yard",
+      "zone": "ostler-s-yard",
       "rung": "lease",
       "rent_weekly": 1139300,
       "price": null,

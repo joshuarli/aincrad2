@@ -1,0 +1,78 @@
+// Imported from content cards.
+// Cupbearer. A dead boy in the household's livery worn to a net, with a brass ewer in one hand and a cup on a cord, standing at the end of the High Table to pour for a table that has not sat down in years. He is brown, dry and light, and he is the one who tends the rest.
+
+world {
+    monster "Cupbearer" {
+        level 77
+        col-min 266400
+        col-max 269800
+        drop "Livery Net" chance=600 quantity=1
+    }
+}
+
+battle {
+    cue "cupbearer-ewer-tilting-over-the-cup"
+    cue "cupbearer-cup-swung-back-on-its-cord"
+
+    // The dead boy tips the bird-lipped ewer over his own head and shoulders and stands the straighter for it.
+    ability "cupbearer-pour-the-ewer" tags="melee skill blunt natural" {
+        intent "defense"
+        phases startup=14 resolve=2 recovery=26
+        cost stamina=12
+        effect "heal" share=300 who="actor"
+        telegraph at=0 cue="cupbearer-ewer-tilting-over-the-cup" specificity=3
+        interrupt by="stagger"
+        cooldown 360
+    }
+
+    // The cup is swung on its cord at the nearest face, a weak blow from a boy who is not a fighter.
+    ability "cupbearer-cup-flung" tags="melee skill blunt natural" {
+        intent "damage" "single"
+        phases startup=12 resolve=2 recovery=22
+        cost stamina=8
+        selector "enemy"
+        effect "damage" scale=1300 accuracy=1 channel="blunt"
+        telegraph at=0 cue="cupbearer-cup-swung-back-on-its-cord" specificity=1
+        interrupt by="stagger"
+    }
+
+    equipment "cupbearer-ewer" slot="jaws" natural=#true {
+        weapon family="weighted-cord" power=2 channel="blunt" penetration=20 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "cupbearer-pour-the-ewer"
+        grants "cupbearer-cup-flung"
+    }
+
+    equipment "cupbearer-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 2
+            protection "pierce" 2
+            protection "blunt" 1
+        }
+    }
+
+    // The ewer tilting over the cup is the sign of the pour, which mends the boy himself and not the dead beside him. Alone he strikes weakly with the cup. He is brittle bone in a net of cloth and falls fast to any blade, and the ewer, brass with a lip like a bird's, may come away whole from a broken hand.
+    species "cupbearer" body="skeletal-humanoid" doctrine="skilled" bulk=400 tags="skeletal-humanoid skirmisher" mirrors-monster="Cupbearer" {
+        attribute "might" 6
+        attribute "agility" 11
+        attribute "endurance" 10
+        attribute "perception" 12
+        attribute "experience" 20
+        attribute "will" 15
+        gauges "blood" "stamina" "shock" "poise"
+        natural "cupbearer-ewer"
+        natural "cupbearer-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "cupbearer-ewer-tilting-over-the-cup" "the brass ewer tilting over the cup"
+    term "cue" "cupbearer-cup-swung-back-on-its-cord" "the cup swung back on its cord"
+    term "ability" "cupbearer-pour-the-ewer" "pour the ewer"
+    term "ability" "cupbearer-cup-flung" "cup flung"
+    term "equipment" "cupbearer-ewer" "ewer and cup"
+    term "species" "cupbearer" "cupbearer" plural="cupbearers"
+}

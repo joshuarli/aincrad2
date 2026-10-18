@@ -22,7 +22,7 @@
           "minutes": 35
         },
         {
-          "to": "ostlers-yard",
+          "to": "ostler-s-yard",
           "minutes": 20
         }
       ],
@@ -114,7 +114,7 @@
           "minutes": 30
         },
         {
-          "to": "ostlers-yard",
+          "to": "ostler-s-yard",
           "minutes": 20
         }
       ],
@@ -148,7 +148,7 @@
       "description": "The flagged square between the Keep and the Marshal's Hall, with the stone trough along the Keep's north face where the drip stands, the Chase Head open in the pavement at the Keep's foot, and the Upper Gate on the east side under a row of floor-holes in its vault. Every roof of the court is sheeted in lead with a gutter under the eave, and a fine rain slants across it all day. A lane runs behind the Marshal's Hall to the kitchens.",
       "connects": [
         {
-          "to": "chamberlains-hall",
+          "to": "chamberlain-s-hall",
           "minutes": 15
         },
         {
@@ -367,8 +367,8 @@
     },
     {
       "card": "weapon",
-      "id": "stair-carried-sword",
-      "name": "Stair-Carried Sword",
+      "id": "carriers-sword",
+      "name": "Carrier's Sword",
       "type": "sword",
       "floor": 66,
       "rarity": "common",

@@ -1,0 +1,89 @@
+// Imported from content cards.
+// Banner Harness. A suit of plate set at a tower or between two, carrying a pole that flies a rag of the household's brocade rotted to dust. Every harness on the wall has one, and the wind off the cloud cracks them all together.
+
+world {
+    monster "Banner Harness" {
+        level 77
+        col-min 268200
+        col-max 272900
+        drop "Brocade Rag" chance=600 quantity=1
+        drop "Harness Brass" chance=240 quantity=1
+    }
+}
+
+battle {
+    cue "banner-harness-rag-lifted-on-its-pole"
+    cue "banner-harness-cloth-cracking-round"
+    cue "banner-harness-butt-dropping-below-the-rag"
+
+    // The pole comes round at the height of a face and the rotted brocade throws its dust over the front rank.
+    ability "banner-harness-rag-sweep" tags="melee area blunt natural" {
+        intent "damage" "single"
+        phases startup=22 resolve=3 recovery=34
+        cost stamina=12
+        selector "enemy"
+        effect "damage" scale=1300 channel="blunt" {
+            on-hit {
+                effect "apply-status" "smoke-blind" ticks=84
+            }
+        }
+        telegraph at=0 cue="banner-harness-rag-lifted-on-its-pole" specificity=1
+        telegraph at=11 cue="banner-harness-cloth-cracking-round" specificity=3
+        interrupt by="stagger"
+        cooldown 280
+    }
+
+    // Under the cover of the cloth the pole is turned end for end and the butt is driven in low.
+    ability "banner-harness-butt-under-the-pole" tags="melee skill blunt natural" {
+        intent "damage" "single"
+        phases startup=12 resolve=2 recovery=24
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=1500 accuracy=2 channel="blunt"
+        telegraph at=0 cue="banner-harness-butt-dropping-below-the-rag" specificity=2
+        interrupt by="stagger"
+        cooldown 120
+    }
+
+    equipment "banner-harness-pole" slot="jaws" natural=#true {
+        weapon family="scarecrow-pole" power=5 channel="blunt" penetration=100 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "banner-harness-rag-sweep"
+        grants "banner-harness-butt-under-the-pole"
+    }
+
+    equipment "banner-harness-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 8
+            protection "pierce" 7
+            protection "blunt" 5
+            protection "fire" 2
+        }
+    }
+
+    // The rag cracks as the pole comes round, and that crack is the warning of the sweep; the dust of the cloth fills the eyes of the front rank. The butt strikes low under the rag in the gaps. The harness is iron and takes a hammer worse than a blade, and a blow at the pin under its gorget ends it. A broken arm may yield the ferrule of the pole.
+    species "banner-harness" body="statue" doctrine="warden" bulk=1900 tags="statue guardian" mirrors-monster="Banner Harness" {
+        attribute "might" 17
+        attribute "agility" 8
+        attribute "endurance" 18
+        attribute "perception" 12
+        attribute "experience" 20
+        attribute "will" 13
+        gauges "blood" "stamina" "shock" "poise"
+        natural "banner-harness-pole"
+        natural "banner-harness-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "banner-harness-rag-lifted-on-its-pole" "the rag of brocade lifted on its pole above the helm"
+    term "cue" "banner-harness-cloth-cracking-round" "the cloth cracking as the pole comes round"
+    term "cue" "banner-harness-butt-dropping-below-the-rag" "the butt of the pole dropping below the rag"
+    term "ability" "banner-harness-rag-sweep" "rag sweep"
+    term "ability" "banner-harness-butt-under-the-pole" "butt under the pole"
+    term "equipment" "banner-harness-pole" "pole"
+    term "species" "banner-harness" "banner harness" plural="banner harnesses"
+}

@@ -1,0 +1,155 @@
+pack "world"
+
+// Imported from content cards.
+// More rooms, houses and shops of floor 66 that can be lived in, for a world twice the
+// size the floor's first dwellings were written for.
+
+dwelling "Lamp Stair Room" {
+    location "Chamberlain's Hall"
+    rung "let-room"
+    rent-weekly 165100
+    beds 2
+    comfort 2
+    furnish-slots 3
+    describe "A box of banner-cloth strung on poles beside the iron door at the head of the stair, close enough to the lamp that burns there to read by it, rented by the week to a lodger who has stopped being a new arrival."
+    drawback "The iron door is never barred from this side, and the draught that climbs the three hundred steps lies across the foot of the bed all night."
+}
+
+dwelling "Linen Press Room" {
+    location "Chamberlain's Hall"
+    rung "let-room"
+    rent-weekly 191300
+    beds 2
+    comfort 3
+    furnish-slots 4
+    describe "One of the forty presses of black oak that stand along the walls of the Hall, tall as a house door, with its shelves taken out and a bed built in and a curtain of banner-cloth in front of it."
+    drawback "The press is shut with a latch from outside by custom, and the lodger who forgets his own key is let out in the morning by whoever hears him."
+}
+
+dwelling "Thread Room" {
+    location "Chamberlain's Hall"
+    rung "let-room"
+    rent-weekly 252000
+    beds 3
+    comfort 3
+    feature "view"
+    furnish-slots 5
+    describe "A room off the Solar where the thread drawn from the old banners is wound on cards in the window, with a bed under the sill and the heap of grey and faded red and yellow reaching the foot of it."
+    drawback "The looms start at first light and the lodger sleeps to the sound of twenty of them, and the cards at the window are not his to move."
+}
+
+dwelling "Ewery Wall Room" {
+    location "Chamberlain's Hall"
+    rung "let-room"
+    rent-weekly 314300
+    beds 3
+    comfort 4
+    feature "bench"
+    furnish-slots 5
+    describe "A room let into the thickness of the wall behind the Ewery, with a bench along it and the sound of the basin running through the stone from the first hour to the last."
+    drawback "The basin is never turned off, and a lodger who is woken by the sound learns that the Hall counts it as the clock."
+}
+
+dwelling "Dye-Vat House" {
+    location "Chamberlain's Hall"
+    rung "lease"
+    rent-weekly 1052500
+    beds 6
+    comfort 3
+    feature "kitchen"
+    feature "cellar"
+    feature "bench"
+    furnish-slots 7
+    describe "A house of the wardrobe households between two presses of the Hall, with a kitchen under a slab hood, a cellar cut down for the vats of pulped walk-fig and ash, and a bench along the wall where the rewoven cloth is laid out to be dyed."
+    drawback "The vats are stirred before dawn and the whole house is dyed red-brown to the elbow in a week, and so are its guests."
+}
+
+dwelling "Gold-Wire House" {
+    location "Chamberlain's Hall"
+    rung "lease"
+    rent-weekly 1178700
+    beds 5
+    comfort 3
+    feature "kitchen"
+    feature "larder"
+    feature "shopfront"
+    feature "curing-rack"
+    furnish-slots 7
+    describe "The house of a household that sells the wire drawn from old brocade by the weight, with a shopfront cut in its door, a larder for the flat bread and jam of the trade, and a rack where the thread is hung to dry."
+    drawback "The gold is weighed twice a day on a beam that must not be breathed on, and nobody in the house sneezes in the shopfront."
+}
+
+dwelling "Ramp Foot Room" {
+    location "Ostler's Yard"
+    rung "let-room"
+    rent-weekly 160700
+    beds 2
+    comfort 2
+    furnish-slots 3
+    describe "A narrow stall at the foot of the ramp that leads horses up onto the Walk, with a bed in the manger and a sack hung across the door against the night."
+    drawback "Every pony that goes up the ramp goes past the bed, and the lodger learns the weather from their hooves."
+}
+
+dwelling "Stall Loft Room" {
+    location "Ostler's Yard"
+    rung "let-room"
+    rent-weekly 187800
+    beds 2
+    comfort 3
+    furnish-slots 4
+    describe "A loft over a range of stone stalls, floored with boards and open to the slab roof, with a bed on the hay that comes up the stair a basket at a time."
+    drawback "The hay is carried up from below on backs and is the dearest thing in the loft, and the lodger is forbidden to sleep on it."
+}
+
+dwelling "Pond Kerb Room" {
+    location "Ostler's Yard"
+    rung "let-room"
+    rent-weekly 264600
+    beds 3
+    comfort 3
+    feature "view"
+    furnish-slots 5
+    describe "A room above the stone kerb of the Horse Pond with a window on the water, filled by the spouts from the stall roofs, and the ponies lined up below it at dusk."
+    drawback "The spouts run loud with every squall, and the ponies come to the kerb to drink at the same hour as the lodger rises."
+}
+
+dwelling "Horn Post Room" {
+    location "Ostler's Yard"
+    rung "let-room"
+    rent-weekly 307300
+    beds 3
+    comfort 4
+    feature "bench"
+    furnish-slots 5
+    describe "A room under the Walk beneath the Horn Post, with a bench along the wall and the stair to the post at its end, from which the horn can be heard through the stone."
+    drawback "The horn is blown at noon whatever the weather, and the lodger who has been resting since the dawn will not be asleep for it."
+}
+
+dwelling "Ostlers' House" {
+    location "Ostler's Yard"
+    rung "lease"
+    rent-weekly 1067200
+    beds 6
+    comfort 3
+    feature "kitchen"
+    feature "cellar"
+    feature "bench"
+    furnish-slots 7
+    describe "The house of the keepers of the Yard's forty ponies, with a kitchen over the stalls for their warmth, a cellar cut for the figs that are gathered unburst at dawn, and a bench where the harness is mended."
+    drawback "The ponies are fed before the house is, and the kitchen is not lit until the last stall has been mucked."
+}
+
+dwelling "Pointers' House" {
+    location "Ostler's Yard"
+    rung "lease"
+    rent-weekly 1139300
+    beds 5
+    comfort 3
+    feature "kitchen"
+    feature "larder"
+    feature "curing-rack"
+    furnish-slots 6
+    describe "The house of the pointers who lay and rake the mortar of the wall, with a larder for the goat cheese that comes down the stair from the crags and a rack under the eaves where the lime is dried."
+    drawback "The lime rakings are sieved every morning on the step, and the whole house is white to the knee with them until the first rain."
+}
+

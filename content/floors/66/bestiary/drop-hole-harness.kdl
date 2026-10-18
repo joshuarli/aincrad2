@@ -1,0 +1,87 @@
+// Imported from content cards.
+// Drop-Hole Harness. A suit of plate crouched over the row of floor-holes in the vault of the Upper Gate, where the household went in state, with a block of cut stone in its arms. Nobody who lives on the floor goes under it.
+
+world {
+    monster "Drop-Hole Harness" {
+        level 78
+        col-min 273800
+        col-max 279300
+        drop "Gate Plate Scrap" chance=560 quantity=1
+    }
+}
+
+battle {
+    cue "drop-hole-harness-block-lifted-over-the-hole"
+    cue "drop-hole-harness-arms-opening"
+    cue "drop-hole-harness-rope-creaking"
+
+    // The block is let fall through the floor-hole on whoever stands in the gate below, and the harness must haul up another before it can do it again.
+    ability "drop-hole-harness-block-drop" tags="melee heavy blunt natural" {
+        intent "damage" "control" "single"
+        phases startup=32 resolve=3 recovery=44
+        cost stamina=18
+        selector "enemy"
+        effect "damage" scale=3400 channel="blunt" {
+            on-hit {
+                effect "apply-status" "stunned" ticks=72
+            }
+        }
+        telegraph at=0 cue="drop-hole-harness-block-lifted-over-the-hole" specificity=2
+        telegraph at=18 cue="drop-hole-harness-arms-opening" specificity=3
+        interrupt by="stagger"
+        cooldown 400
+    }
+
+    // With the other block still coming up on its rope the harness lashes out with a free arm at what stands at the lip of the opening.
+    ability "drop-hole-harness-hauling-cuff" tags="melee skill blunt natural" {
+        intent "damage" "single"
+        phases startup=12 resolve=2 recovery=24
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=1400 accuracy=1 channel="blunt"
+        telegraph at=0 cue="drop-hole-harness-rope-creaking" specificity=1
+        interrupt by="stagger"
+    }
+
+    equipment "drop-hole-harness-block" slot="jaws" natural=#true {
+        weapon family="wall-slab" power=6 channel="blunt" penetration=180 hands=0
+        modifier stat="accuracy" kind="flat" amount=-51
+        grants "drop-hole-harness-block-drop"
+        grants "drop-hole-harness-hauling-cuff"
+    }
+
+    equipment "drop-hole-harness-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 9
+            protection "pierce" 8
+            protection "blunt" 6
+            protection "fire" 2
+        }
+    }
+
+    // The block is lifted over the hole before it falls, and the long creak of the rope through the haul that follows is the count in which the gate is clear. The harness is iron plate and takes a hammer worse than a blade; a blow at the pin under its gorget ends it. A broken arm may yield the pulley it hauls on.
+    species "drop-hole-harness" body="statue" doctrine="warden" bulk=2100 tags="statue guardian" mirrors-monster="Drop-Hole Harness" {
+        attribute "might" 19
+        attribute "agility" 6
+        attribute "endurance" 19
+        attribute "perception" 12
+        attribute "experience" 20
+        attribute "will" 14
+        gauges "blood" "stamina" "shock" "poise"
+        natural "drop-hole-harness-block"
+        natural "drop-hole-harness-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "drop-hole-harness-block-lifted-over-the-hole" "the cut block lifted in the arms over the floor-hole"
+    term "cue" "drop-hole-harness-arms-opening" "the arms opening above the gate"
+    term "cue" "drop-hole-harness-rope-creaking" "the rope creaking through the haul of a fresh block"
+    term "ability" "drop-hole-harness-block-drop" "block drop"
+    term "ability" "drop-hole-harness-hauling-cuff" "hauling cuff"
+    term "equipment" "drop-hole-harness-block" "block"
+    term "species" "drop-hole-harness" "drop-hole harness" plural="drop-hole harnesses"
+}

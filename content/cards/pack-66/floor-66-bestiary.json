@@ -785,7 +785,7 @@
         "defense": 0
       },
       "lore": "A small brown ape of the fig trees that has come down the stair from the floor above and lives badly on the red fruit that falls into it. It throws trodden fig where its cousins above throw jars and cut stone.",
-      "tell": "A hand closing on a red handful is the sign of the single throw, and both hands full of fig with the arms drawn back is the sign of the volley; each puts pulp in the eyes. It goes up the wall after throwing and does not come down. It is light and soft and takes any blade.",
+      "tell": "A hand closing on a red handful is the sign of the single throw, and a heaped handful of fig with the arm drawn back is the sign of the volley; each puts pulp in the eyes. It goes up the wall after throwing and does not come down. It is light and soft and takes any blade.",
       "verbs": [
         "pelted",
         "threw a fig at",
@@ -1394,7 +1394,7 @@
         {
           "at": 0,
           "cue": "drop-hole-harness-block-lifted-over-the-hole",
-          "looks_like": "the cut block lifted in both arms over the floor-hole",
+          "looks_like": "the cut block lifted in the arms over the floor-hole",
           "specificity": 2
         },
         {
@@ -1547,7 +1547,7 @@
       "effects": [
         {
           "effect": "apply-status",
-          "status": "disarmed",
+          "status": "reeling",
           "ticks": 120,
           "on_self": false,
           "chance": 500
@@ -1916,14 +1916,14 @@
       "tells": [
         {
           "at": 0,
-          "cue": "stair-macaque-both-hands-full-of-trodden-fig",
-          "looks_like": "both hands full of trodden fig",
+          "cue": "stair-macaque-heaped-handful-of-trodden-fig",
+          "looks_like": "a heaped handful of trodden fig held high",
           "specificity": 2
         },
         {
           "at": 13,
-          "cue": "stair-macaque-arms-drawn-back-over-the-shoulder",
-          "looks_like": "both arms drawn back over the shoulder",
+          "cue": "stair-macaque-arm-drawn-back-over-the-shoulder",
+          "looks_like": "the arm drawn back over the shoulder",
           "specificity": 3
         }
       ],
@@ -1933,7 +1933,7 @@
         "flung a double handful at",
         "plastered"
       ],
-      "description": "Both hands of trodden fruit are flung at once into a fighter's face, red pulp and seed."
+      "description": "A heaped handful of trodden fruit is flung at once into a fighter's face, red pulp and seed."
     },
     {
       "card": "move",
@@ -2457,8 +2457,8 @@
         },
         {
           "at": 16,
-          "cue": "the-castellan-both-hands-high-on-the-haft",
-          "looks_like": "both hands high on the haft",
+          "cue": "the-castellan-grip-slid-high-on-the-haft",
+          "looks_like": "the grip slid high on the haft",
           "specificity": 3
         }
       ],
