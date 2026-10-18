@@ -183,6 +183,544 @@ world {
         buy-price 0
         sell-price 0
     }
+
+    key "The Long Lid's Blue Sheet" {
+        from how="boss-part" id="The Long Lid"
+        harvest part="left-flank" state="broken"
+        chance 1000
+    }
+
+    key "The Standing Ice's Dark Foot" {
+        from how="boss-part" id="The Standing Ice"
+        harvest part="left-leg" state="broken"
+        chance 1000
+    }
+
+    key "Helm Dropper's Long Quill" {
+        from how="drop" id="Helm Dropper"
+        harvest part="left-wing" state="broken"
+        chance 300
+    }
+
+    key "Rest Stone's Shell" {
+        from how="drop" id="Rest Stone"
+        harvest part="shell" state="broken"
+        chance 300
+    }
+
+    key "Fixed Rope's Anchor End" {
+        from how="drop" id="Fixed Rope"
+        harvest part="tail" state="broken"
+        chance 300
+    }
+
+    item "Block Char Clear Scale" {
+        rarity "epic"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Block Char Clear Scale" {
+        from how="fish" id="The Under Pool"
+        chance 1000
+    }
+
+    item "Throat Pike Gill-Raker" {
+        rarity "epic"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Throat Pike Gill-Raker" {
+        from how="fish" id="The Rinse"
+        chance 1000
+    }
+
+    item "Red-Wool Wand" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Red-Wool Wand" {
+        from how="chest" id="the-rifts-red-wand-box"
+        chance 1000
+    }
+
+    item "Hooded Glint" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Hooded Glint" {
+        from how="chest" id="the-worm-halls-hooded-glint-box"
+        chance 1000
+    }
+
+    item "Wand Rack Peg" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Wand Rack Peg" {
+        from how="quest" id="hulls-for-the-terrace-cairn"
+        chance 1000
+    }
+
+    recipe "shape-fall-timber-haft" {
+        craft "carpentry"
+        station "bench"
+        tier "uncommon"
+        makes-part "haft" qty=1
+        difficulty 640
+        minutes 50
+        fuel "wood" 189
+        part "fittings" 1
+        in-book "Fall Timber and Hazel"
+    }
+
+    recipe "fit-pipe-shed-fittings" {
+        craft "smithing"
+        station "forge"
+        tier "uncommon"
+        makes-part "fittings" qty=1
+        difficulty 640
+        minutes 60
+        fuel "metal" 283
+        in-book "Ore Steel and Horn"
+    }
+
+    recipe "make-fall-timber-pole-spear" {
+        craft "carpentry"
+        station "bench"
+        tier "common"
+        makes "Fall Timber Pole-Spear" qty=1
+        difficulty 460
+        minutes 110
+        fuel "wood" 649
+        fuel "hide" 107
+        part "haft" 1
+        part "grip" 1
+        in-book "Fall Timber and Hazel"
+    }
+
+    recipe "make-cutters-knife" {
+        craft "smithing"
+        station "forge"
+        tier "common"
+        makes "Cutters' Knife" qty=1
+        difficulty 460
+        minutes 110
+        fuel "metal" 640
+        fuel "fibre" 107
+        part "grip" 1
+        in-book "Ore Steel and Horn"
+    }
+
+    recipe "make-chip-adze" {
+        craft "smithing"
+        station "forge"
+        tier "uncommon"
+        makes "Chip Adze" qty=1
+        difficulty 640
+        minutes 160
+        fuel "metal" 760
+        fuel "bone" 214
+        part "grip" 1
+        in-book "Ore Steel and Horn"
+    }
+
+    recipe "make-gleaning-hook" {
+        craft "smithing"
+        station "forge"
+        tier "uncommon"
+        makes "Gleaning Hook" qty=1
+        difficulty 640
+        minutes 160
+        fuel "metal" 760
+        fuel "bone" 214
+        part "grip" 1
+        in-book "Ore Steel and Horn"
+    }
+
+    recipe "make-twisted-gut-bow" {
+        craft "carpentry"
+        station "bench"
+        tier "uncommon"
+        makes "Twisted-Gut Bow" qty=1
+        difficulty 640
+        minutes 160
+        fuel "wood" 614
+        fuel "fibre" 142
+        part "fittings" 1
+        in-book "Fall Timber and Hazel"
+    }
+
+    recipe "make-dressed-ibex-jerkin" {
+        craft "tailoring"
+        station "curing-rack"
+        tier "common"
+        makes "Dressed Ibex Jerkin" qty=1
+        difficulty 460
+        minutes 110
+        fuel "hide" 740
+        fuel "fibre" 120
+        part "fittings" 1
+        in-book "Quilt and Horn Plate"
+    }
+
+    recipe "make-ibex-horn-cap" {
+        craft "tailoring"
+        station "loom"
+        tier "common"
+        makes "Ibex Horn Cap" qty=1
+        difficulty 460
+        minutes 110
+        fuel "hide" 440
+        fuel "fibre" 120
+        in-book "Quilt and Horn Plate"
+    }
+
+    recipe "make-quilted-fall-mitts" {
+        craft "tailoring"
+        station "loom"
+        tier "uncommon"
+        makes "Quilted Fall Mitts" qty=1
+        difficulty 640
+        minutes 160
+        fuel "fibre" 700
+        fuel "hide" 260
+        part "fittings" 1
+        in-book "Quilt and Horn Plate"
+    }
+
+    recipe "make-horn-plate-cap" {
+        craft "tailoring"
+        station "loom"
+        tier "uncommon"
+        makes "Horn-Plate Cap" qty=1
+        difficulty 640
+        minutes 160
+        fuel "fibre" 700
+        fuel "bone" 260
+        part "fittings" 1
+        in-book "Quilt and Horn Plate"
+    }
+
+    item "Saw-Bench Table" {
+        rarity "uncommon"
+        kind "furnishing"
+        buy-price 0
+        sell-price 0
+    }
+
+    furnishing "Saw-Bench Table" {
+        kind "table"
+        comfort 2
+    }
+
+    recipe "make-saw-bench-table" {
+        craft "carpentry"
+        station "bench"
+        tier "uncommon"
+        makes "Saw-Bench Table" qty=1
+        difficulty 640
+        minutes 160
+        fuel "wood" 823
+        fuel "fibre" 118
+        part "fittings" 1
+        in-book "Fall Timber and Hazel"
+    }
+
+    item "Tallow Pan Lamp" {
+        rarity "uncommon"
+        kind "furnishing"
+        buy-price 0
+        sell-price 0
+    }
+
+    furnishing "Tallow Pan Lamp" {
+        kind "lamp"
+        comfort 1
+    }
+
+    recipe "make-tallow-pan-lamp" {
+        craft "smithing"
+        station "forge"
+        tier "uncommon"
+        makes "Tallow Pan Lamp" qty=1
+        difficulty 640
+        minutes 160
+        fuel "metal" 823
+        fuel "bone" 118
+        part "fittings" 1
+        in-book "Ore Steel and Horn"
+    }
+
+    item "Ledge Hazel Rod" {
+        rarity "uncommon"
+        kind "tool"
+        buy-price 0
+        sell-price 0
+    }
+
+    tool "Ledge Hazel Rod" {
+        kind "rod"
+        grade-shift 0
+    }
+
+    recipe "make-ledge-hazel-rod" {
+        craft "carpentry"
+        station "bench"
+        tier "uncommon"
+        makes "Ledge Hazel Rod" qty=1
+        difficulty 640
+        minutes 160
+        fuel "wood" 614
+        fuel "fibre" 142
+        part "fittings" 1
+        in-book "Fall Timber and Hazel"
+    }
+
+    item "Sheet-Slit Goggles" {
+        rarity "rare"
+        kind "armor"
+        armor-slot "head"
+        defense 28
+        durability 420
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-sheet-slit-goggles" {
+        craft "tailoring"
+        station "loom"
+        tier "rare"
+        makes "Sheet-Slit Goggles" qty=1
+        difficulty 840
+        minutes 270
+        fuel "hide" 1100
+        fuel "fibre" 353
+        part "fittings" 1
+        key "The Long Lid's Blue Sheet" 1
+        in-book "Sheet and Shell"
+    }
+
+    item "Seat-Shell Jerkin" {
+        rarity "rare"
+        kind "armor"
+        armor-slot "torso"
+        defense 34
+        durability 440
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-seat-shell-jerkin" {
+        craft "tailoring"
+        station "curing-rack"
+        tier "rare"
+        makes "Seat-Shell Jerkin" qty=1
+        difficulty 840
+        minutes 270
+        fuel "hide" 1411
+        fuel "fibre" 353
+        part "fittings" 1
+        key "Rest Stone's Shell" 1
+        in-book "Sheet and Shell"
+    }
+
+    item "Quill-Nocked Bow" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "bow"
+        attack 110
+        per-plus 4
+        max-plus 26
+        durability 360
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-quill-nocked-bow" {
+        craft "carpentry"
+        station "bench"
+        tier "rare"
+        makes "Quill-Nocked Bow" qty=1
+        difficulty 840
+        minutes 270
+        fuel "wood" 919
+        fuel "fibre" 215
+        part "fittings" 1
+        key "Helm Dropper's Long Quill" 1
+        in-book "The Window Rod"
+    }
+
+    item "Stake-Cutter's Knife" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "knife"
+        attack 110
+        per-plus 4
+        max-plus 26
+        durability 360
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-stake-cutters-knife" {
+        craft "smithing"
+        station "forge"
+        tier "rare"
+        makes "Stake-Cutter's Knife" qty=1
+        difficulty 840
+        minutes 270
+        fuel "metal" 919
+        fuel "bone" 215
+        part "grip" 1
+        key "Fixed Rope's Anchor End" 1
+        in-book "Cut the Sucker"
+    }
+
+    item "Window Rod" {
+        rarity "rare"
+        kind "tool"
+        buy-price 0
+        sell-price 0
+    }
+
+    tool "Window Rod" {
+        kind "rod"
+        grade-shift 2
+        opens "The Block Char"
+        opens "The Throat Pike"
+    }
+
+    recipe "make-window-rod" {
+        craft "carpentry"
+        station "bench"
+        tier "rare"
+        makes "Window Rod" qty=1
+        difficulty 840
+        minutes 270
+        fuel "wood" 992
+        fuel "fibre" 142
+        part "fittings" 1
+        key "Red-Wool Wand" 1
+        in-book "The Window Rod"
+    }
+
+    item "Glint-Hooded Lamp" {
+        rarity "rare"
+        kind "furnishing"
+        buy-price 0
+        sell-price 0
+    }
+
+    furnishing "Glint-Hooded Lamp" {
+        kind "lamp"
+        comfort 2
+    }
+
+    recipe "make-glint-hooded-lamp" {
+        craft "smithing"
+        station "forge"
+        tier "rare"
+        makes "Glint-Hooded Lamp" qty=1
+        difficulty 840
+        minutes 270
+        fuel "metal" 972
+        fuel "bone" 162
+        part "fittings" 1
+        key "Hooded Glint" 1
+        in-book "Cut the Sucker"
+    }
+
+    item "Wand Rack Shelf" {
+        rarity "rare"
+        kind "furnishing"
+        buy-price 0
+        sell-price 0
+    }
+
+    furnishing "Wand Rack Shelf" {
+        kind "shelf"
+        comfort 2
+    }
+
+    recipe "make-wand-rack-shelf" {
+        craft "carpentry"
+        station "bench"
+        tier "rare"
+        makes "Wand Rack Shelf" qty=1
+        difficulty 840
+        minutes 270
+        fuel "wood" 972
+        fuel "fibre" 162
+        part "fittings" 1
+        key "Wand Rack Peg" 1
+        in-book "The Window Rod"
+    }
+
+    item "Char-Scale Salve" {
+        rarity "rare"
+        kind "consumable"
+        buy-price 0
+        sell-price 0
+    }
+
+    remedy "Char-Scale Salve" {
+        kind "salve"
+        condition "salved"
+        potency 1500
+    }
+
+    recipe "make-char-scale-salve" {
+        craft "mixing"
+        station "kitchen"
+        tier "rare"
+        makes "Char-Scale Salve" qty=3
+        difficulty 840
+        minutes 90
+        key "Block Char Clear Scale" 1
+        ingredient "Fall Tallow" 2
+        ingredient-of "greens" 3
+        in-book "Buckthorn and Melt"
+    }
+
+    item "Foot-Headed Pole-Spear" {
+        rarity "epic"
+        kind "weapon"
+        weapon-type "spear"
+        attack 118
+        per-plus 4
+        max-plus 28
+        durability 380
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-foot-headed-pole-spear" {
+        craft "smithing"
+        station "forge"
+        tier "epic"
+        makes "Foot-Headed Pole-Spear" qty=1
+        difficulty 950
+        minutes 480
+        fuel "metal" 1296
+        fuel "bone" 215
+        part "grip" 1
+        key "The Standing Ice's Dark Foot" 1
+        key "Throat Pike Gill-Raker" 1
+        in-book "The Foot of the Fall"
+    }
 }
 
 battle {
@@ -240,6 +778,38 @@ battle {
             protection "fire" 1
         }
     }
+
+    equipment "sheet-slit-goggles" slot="head" integrity=420 encumbrance=4 mirrors-item="Sheet-Slit Goggles" {
+        armor layer=2 {
+            covers "head" 830
+            protection "slash" 9
+            protection "pierce" 8
+            protection "blunt" 8
+            protection "fire" 1
+        }
+    }
+    equipment "seat-shell-jerkin" slot="torso" integrity=440 encumbrance=8 mirrors-item="Seat-Shell Jerkin" {
+        armor layer=1 {
+            covers "torso" 574
+            covers "arm" 328
+            protection "slash" 8
+            protection "pierce" 9
+            protection "blunt" 10
+            protection "fire" 1
+        }
+    }
+    equipment "quill-nocked-bow" slot="main-hand" integrity=360 encumbrance=6 tags="able-to-parry" mirrors-item="Quill-Nocked Bow" {
+        weapon family="bow" power=34 channel="pierce" penetration=240 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=3
+    }
+    equipment "stake-cutters-knife" slot="main-hand" integrity=360 encumbrance=2 tags="able-to-parry" mirrors-item="Stake-Cutter's Knife" {
+        weapon family="knife" power=34 channel="pierce" penetration=230 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=4
+    }
+    equipment "foot-headed-pole-spear" slot="main-hand" integrity=380 encumbrance=7 tags="able-to-parry" mirrors-item="Foot-Headed Pole-Spear" {
+        weapon family="spear" power=37 channel="pierce" penetration=300 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=3
+    }
 }
 
 text {
@@ -252,4 +822,9 @@ text {
     term "equipment" "ibex-horn-cap" "Ibex Horn Cap"
     term "equipment" "quilted-fall-mitts" "Quilted Fall Mitts"
     term "equipment" "horn-plate-cap" "Horn-Plate Cap"
+    term "equipment" "sheet-slit-goggles" "Sheet-Slit Goggles"
+    term "equipment" "seat-shell-jerkin" "Seat-Shell Jerkin"
+    term "equipment" "quill-nocked-bow" "Quill-Nocked Bow"
+    term "equipment" "stake-cutters-knife" "Stake-Cutter's Knife"
+    term "equipment" "foot-headed-pole-spear" "Foot-Headed Pole-Spear"
 }

@@ -13,6 +13,7 @@ recipe "wool-fat-dressing" {
     minutes 45
     fuel "fibre" 6
     fuel "hide" 2
+    in-book "Quilt and Horn Plate"
 }
 
 recipe "buckthorn-juice-cup" {
@@ -24,6 +25,7 @@ recipe "buckthorn-juice-cup" {
     minutes 70
     ingredient-of "fruit" 2
     fuel "bone" 2
+    in-book "Buckthorn and Melt"
 }
 
 recipe "melt-rind-antidote" {
@@ -36,6 +38,7 @@ recipe "melt-rind-antidote" {
     ingredient-of "dairy" 1
     ingredient-of "greens" 1
     fuel "bone" 1
+    in-book "Buckthorn and Melt"
 }
 
 recipe "footing-tonic" {
@@ -48,6 +51,7 @@ recipe "footing-tonic" {
     ingredient-of "spice" 1
     ingredient-of "fruit" 1
     fuel "bone" 1
+    in-book "Buckthorn and Melt"
 }
 
 recipe "tallow-cord-throw-net" {
@@ -58,6 +62,7 @@ recipe "tallow-cord-throw-net" {
     difficulty 420
     minutes 60
     fuel "fibre" 10
+    in-book "Quilt and Horn Plate"
 }
 
 recipe "henbane-phial" {
@@ -69,5 +74,152 @@ recipe "henbane-phial" {
     minutes 40
     fuel "bone" 3
     part "pot" 1
+    in-book "Buckthorn and Melt"
+}
+
+recipe "make-pipesmiths-ice-axe" {
+    craft "smithing"
+    station "forge"
+    tier "common"
+    makes "Pipesmith's Ice-Axe" qty=1
+    difficulty 460
+    minutes 110
+    fuel "metal" 640
+    fuel "fibre" 107
+    part "grip" 1
+    in-book "Ore Steel and Horn"
+}
+
+recipe "make-granzam-headed-pole-spear" {
+    craft "carpentry"
+    station "bench"
+    tier "common"
+    makes "Granzam-Headed Pole-Spear" qty=1
+    difficulty 460
+    minutes 110
+    fuel "wood" 649
+    fuel "hide" 107
+    part "haft" 1
+    part "grip" 1
+    in-book "Fall Timber and Hazel"
+}
+
+recipe "make-level-hand-adze" {
+    craft "carpentry"
+    station "bench"
+    tier "common"
+    makes "Level Hand-Adze" qty=1
+    difficulty 460
+    minutes 110
+    fuel "wood" 649
+    fuel "hide" 107
+    part "haft" 1
+    part "grip" 1
+    in-book "Fall Timber and Hazel"
+}
+
+recipe "make-hammerpond-maul" {
+    craft "smithing"
+    station "forge"
+    tier "common"
+    makes "Hammerpond Maul" qty=1
+    difficulty 460
+    minutes 110
+    fuel "metal" 640
+    fuel "fibre" 107
+    part "grip" 1
+    in-book "Ore Steel and Horn"
+}
+
+recipe "make-gut-strung-fall-bow" {
+    craft "smithing"
+    station "forge"
+    tier "common"
+    makes "Gut-Strung Fall Bow" qty=1
+    difficulty 460
+    minutes 110
+    fuel "metal" 640
+    fuel "fibre" 107
+    part "grip" 1
+    in-book "Ore Steel and Horn"
+}
+
+recipe "make-wall-scoring-knife" {
+    craft "smithing"
+    station "forge"
+    tier "common"
+    makes "Wall-Scoring Knife" qty=1
+    difficulty 460
+    minutes 110
+    fuel "metal" 640
+    fuel "fibre" 107
+    part "grip" 1
+    in-book "Ore Steel and Horn"
+}
+
+recipe "make-gleanings-long-hook" {
+    craft "smithing"
+    station "forge"
+    tier "common"
+    makes "Gleanings Long Hook" qty=1
+    difficulty 460
+    minutes 110
+    fuel "metal" 640
+    fuel "fibre" 107
+    part "grip" 1
+    in-book "Ore Steel and Horn"
+}
+
+recipe "make-quilted-horn-sleeves" {
+    craft "tailoring"
+    station "curing-rack"
+    tier "common"
+    makes "Quilted Horn Sleeves" qty=1
+    difficulty 460
+    minutes 110
+    fuel "hide" 740
+    fuel "fibre" 120
+    part "fittings" 1
+    in-book "Quilt and Horn Plate"
+}
+
+recipe "make-hobnailed-boot-gaiters" {
+    craft "tailoring"
+    station "curing-rack"
+    tier "common"
+    makes "Hobnailed Boot Gaiters" qty=1
+    difficulty 460
+    minutes 110
+    fuel "hide" 740
+    fuel "fibre" 120
+    part "fittings" 1
+    in-book "Quilt and Horn Plate"
+}
+
+pages "Buckthorn and Melt" {
+    teaches "buckthorn-juice-cup"
+    teaches "melt-rind-antidote"
+    teaches "footing-tonic"
+    teaches "henbane-phial"
+}
+
+pages "Fall Timber and Hazel" {
+    teaches "make-granzam-headed-pole-spear"
+    teaches "make-level-hand-adze"
+}
+
+pages "Ore Steel and Horn" {
+    teaches "make-pipesmiths-ice-axe"
+    teaches "make-hammerpond-maul"
+    teaches "make-gut-strung-fall-bow"
+    teaches "make-wall-scoring-knife"
+    teaches "make-gleanings-long-hook"
+}
+
+pages "Quilt and Horn Plate" {
+    teaches "wool-fat-dressing"
+    teaches "tallow-cord-throw-net"
+    teaches "make-quilted-horn-sleeves"
+    teaches "make-hobnailed-boot-gaiters"
 }
 

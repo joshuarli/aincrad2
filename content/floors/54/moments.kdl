@@ -1,0 +1,170 @@
+pack "world"
+
+moment "Blue up the walls" {
+    title "Blue up the walls"
+    describe "Lying on the Nose on a rope hitched to a stake, a person looks down into a crack that runs sixty paces and goes out through the lip into cloud. The sun stands over it, and the whole of the crevasse lights from the top to the bottom at once, and the blue comes up the walls onto the face."
+    location "The Bank"
+    occasion "vista"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 11 13
+    days 0 65535
+    notice 450
+    weather "clear"
+}
+
+moment "One note, then another" {
+    title "One note, then another"
+    describe "In the hard cold after dark the whole fall speaks from the Step to the rim in single notes, a ring after a boom and a flat thud after a ring, and no two are alike. A person standing still on the Wall's grit hears them go away up the field one at a time, as though something very large were turning over."
+    location "The Blue Wall"
+    occasion "evening"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 20 23
+    days 28 65535
+    notice 400
+}
+
+moment "A glove where it fell" {
+    title "A glove where it fell"
+    describe "On the Level a glove dropped at the door of a hut lies where it fell, and a child set to watch it sees that it does not slide, turn or settle. It is the one stretch of ground under the Step where that is so, and the children of the camp show it to strangers."
+    location "Cutters' Fall"
+    occasion "walk"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 8 16
+    days 0 65535
+    notice 350
+}
+
+moment "The Window" {
+    title "The Window"
+    describe "In a cave off a worm tunnel the roof of ice is thin enough to see the sky through, and a ring of daylight lies on the black water below it without a ripple. Nothing in the cave moves but the light, which goes slowly across the guano shelf and up the wall."
+    location "The Blue Wall"
+    occasion "walk"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 10 14
+    days 14 65535
+    notice 500
+}
+
+moment "A third of the body" {
+    title "A third of the body"
+    describe "At the door of the Rope House a guide shows a newcomer the first step of the fall: the front foot goes out, takes a third of the body and waits, and the back foot does not leave until the front has said yes. A day of it is slow, and a week of it is the whole of the lesson."
+    location "Rope House"
+    occasion "walk"
+    flavour "resolve"
+    condition "inspired-resolve"
+    hours 6 10
+    days 0 65535
+    notice 400
+}
+
+moment "Four stakes in a row" {
+    title "Four stakes in a row"
+    describe "Across the Near Slot four iron stakes stand in a row, two on the lip of the Level and two on the foot of the Buttress, each as long as a man's arm and driven to the eye in the living rock. The eyes are worn bright on the side that faces the slot, and between the inner pair a pale braid hangs over the dark."
+    location "Rope House"
+    occasion "walk"
+    flavour "resolve"
+    condition "inspired-resolve"
+    hours 7 17
+    days 42 65535
+    notice 450
+}
+
+moment "Glints in the chips" {
+    title "Glints in the chips"
+    describe "The children of the Saw House sit round a heap of chips from the day's cutting and pick out of it the needles of clear quartz that came down over the rim, six-sided, thumb-long, each one a fault in some block. They drop them into a pot, and the pot rings a little each time."
+    location "Cutters' Fall"
+    occasion "walk"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 11 16
+    days 0 65535
+    notice 400
+    keepsake "Glint needle"
+}
+
+item "Glint needle" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+moment "The sack comes up" {
+    title "The sack comes up"
+    describe "The apprentices of the Rope House stand in a line on the rim of Haul Tarn, hauling a weighted sack out of the black water on a rope, hand over hand, with a guide calling the stroke. The sack breaks the surface streaming, and the line gives a short shout and begins again."
+    location "The Terrace Way"
+    occasion "walk"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 9 15
+    days 56 65535
+    notice 350
+}
+
+moment "Held to the lamp" {
+    title "Held to the lamp"
+    describe "In the Saw House a sawyer lifts a block of the Wall's ice to a pan lamp and turns it, and the flame stands inside the block as a flame, clean and still. He sets it in the basket without a word. The next block throws a spark across the bench, and it goes in the pail for melting."
+    location "Cutters' Fall"
+    occasion "walk"
+    flavour "craft"
+    condition "inspired-craft"
+    hours 8 15
+    days 0 65535
+    notice 400
+}
+
+moment "A grease line on the glass" {
+    title "A grease line on the glass"
+    describe "On the face of the Wall a cutter draws a line of grease across the blue the length of an arm, saws a groove along it, drives in the wedges one after another and waits. The block lets go along the line with a sound like a plank breaking, and comes off the size of a loaf."
+    location "The Blue Wall"
+    occasion "walk"
+    flavour "craft"
+    condition "inspired-craft"
+    hours 7 14
+    days 14 65535
+    notice 450
+    keepsake "Wedge chip"
+}
+
+item "Wedge chip" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+moment "The cup with a block in it" {
+    title "The cup with a block in it"
+    describe "In the Bight a cup of cold buckthorn cordial comes across the bar with a hand-block of the clearest ice standing in it, and the berry-orange colour goes up the block in threads as it turns. It is the one luxury the Fall has, and the room goes quiet while a stranger tastes it."
+    location "Cutters' Fall"
+    occasion "evening"
+    flavour "appetite"
+    condition "inspired-appetite"
+    hours 17 21
+    days 0 65535
+    notice 350
+}
+
+moment "Standing at the rack" {
+    title "Standing at the rack"
+    describe "At the Wand Rack the guides eat on their feet in the lamplight with the red-wooled wands behind them, hare out of the tallow pan on a slab of vent bread, one hand free. The ladle goes round from hand to hand and is not set down."
+    location "Rope House"
+    occasion "evening"
+    flavour "appetite"
+    condition "inspired-appetite"
+    hours 17 20
+    days 0 65535
+    notice 400
+    keepsake "Flag wool"
+}
+
+item "Flag wool" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}

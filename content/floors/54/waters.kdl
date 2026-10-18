@@ -1,0 +1,280 @@
+pack "world"
+
+item "Rinse Bullhead" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 4570
+    sell-price 4570
+}
+
+fish "Rinse Bullhead" {
+}
+
+item "Rinse Trout" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 4790
+    sell-price 4790
+}
+
+fish "Rinse Trout" {
+}
+
+item "Blue Loach" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 5250
+    sell-price 5250
+}
+
+fish "Blue Loach" {
+    raw-risk "food-poisoned" chance=600
+    prepare "soak"
+}
+
+item "Window Burbot" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 19980
+    sell-price 19980
+}
+
+fish "Window Burbot" {
+    raw-risk "food-poisoned" chance=600
+    prepare "dress"
+}
+
+item "Haul Stickleback" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 4640
+    sell-price 4640
+}
+
+fish "Haul Stickleback" {
+}
+
+item "Haul Char" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 4490
+    sell-price 4490
+}
+
+fish "Haul Char" {
+}
+
+item "The Throat Pike" {
+    rarity "epic"
+    kind "ingredient"
+    buy-price 560200
+    sell-price 560200
+}
+
+fish "The Throat Pike" {
+    named #true
+    strength 950
+    lore "Said at Cutters' Fall to hold at the lip of the shaft where the overflow of the Rinse goes over into the dark, and to be as long as a man's thigh; nobody has landed him."
+}
+
+item "The Block Char" {
+    rarity "epic"
+    kind "ingredient"
+    buy-price 560200
+    sell-price 560200
+}
+
+fish "The Block Char" {
+    named #true
+    strength 950
+    lore "Said by the cutters to be as clear as the ice, seen whole in one block in a thousand and swimming when the block melts; no char has been landed from the Under Pool."
+}
+
+water "The Rinse" {
+    location "Cutters' Fall"
+    describe "The stone-lined pool at the foot of the Blue Wall where the blocks are rinsed of grit, fished with a line from the step of the Saw House, cold and clear over a bed of fine grit. The bullheads lie over the grit and the trout hold in the clear above them, and the overflow of the pool goes over a lip into the Drain."
+    stock-per-day 110
+    named-fish "The Throat Pike"
+    catch "Rinse Bullhead" weight=540 min-proficiency=0
+    catch "Rinse Trout" weight=459 min-proficiency=350
+    catch "The Throat Pike" weight=1 min-proficiency=950 from-hour=18 to-hour=23 weather="overcast" bait="Grit Larva Bait"
+}
+
+water "The Under Pool" {
+    location "The Blue Wall"
+    describe "The black still water in a cave off a worm tunnel under the Blue Wall, fished on a short line from the shelf of bat guano along one edge, in the blue light that comes down through the Window. The loach feed under the shelf and the burbot lie in the dark below them."
+    stock-per-day 70
+    named-fish "The Block Char"
+    catch "Blue Loach" weight=520 min-proficiency=0
+    catch "Window Burbot" weight=479 min-proficiency=480
+    catch "The Block Char" weight=1 min-proficiency=950 from-hour=5 to-hour=9 weather="fog" bait="Moth Wing Bait"
+}
+
+water "Haul Tarn" {
+    location "The Terrace Way"
+    describe "The black pool in a rock bowl half an hour along the Way, fished from its sedge in the thaw, when the skin of ice is off it; the rest of the year the hole in the ice is the rescue drill's. The sticklebacks hold in the sedge and the char lie in the dark water beyond it."
+    stock-per-day 90
+    catch "Haul Stickleback" weight=560 min-proficiency=0
+    catch "Haul Char" weight=440 min-proficiency=450
+}
+
+battle {
+    cue "throat-pike-mouthing-the-larvae-at-the-lip"
+    status "work-throat-pike-line-fouled" tags="work-mishap" { duration 180; lasting }
+    ability "work-throat-pike-phase-1" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="throat-pike-mouthing-the-larvae-at-the-lip" specificity=1
+        telegraph at=12 cue="throat-pike-mouthing-the-larvae-at-the-lip" specificity=2
+        telegraph at=24 cue="throat-pike-mouthing-the-larvae-at-the-lip" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-give-line-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-throat-pike-line-fouled"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+    cue "throat-pike-turning-back-from-the-drain"
+    status "work-throat-pike-line-snagged" tags="work-mishap" { duration 180; lasting }
+    ability "work-throat-pike-phase-2" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="throat-pike-turning-back-from-the-drain" specificity=1
+        telegraph at=12 cue="throat-pike-turning-back-from-the-drain" specificity=2
+        telegraph at=24 cue="throat-pike-turning-back-from-the-drain" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-turn-the-fish-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-throat-pike-line-snagged"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+    cue "throat-pike-long-flank-in-the-overflow"
+    status "work-throat-pike-hook-slipped" tags="work-mishap" { duration 180; lasting }
+    ability "work-throat-pike-phase-3" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="throat-pike-long-flank-in-the-overflow" specificity=1
+        telegraph at=12 cue="throat-pike-long-flank-in-the-overflow" specificity=2
+        telegraph at=24 cue="throat-pike-long-flank-in-the-overflow" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-strike-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-throat-pike-hook-slipped"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+    species "work-throat-pike" body="humanoid" doctrine="idle" tags="work-challenge" {
+        attribute "agility" 10
+        attribute "endurance" 10
+        attribute "will" 10
+        attribute "perception" 10
+        gauges "work-quality" "heat" "moisture" "patience" "morale"
+        ability "work-throat-pike-phase-1"
+        ability "work-throat-pike-phase-2"
+        ability "work-throat-pike-phase-3"
+    }
+    work-bout "work-throat-pike" kind="line" title="The Throat Pike" worker="work-worker" challenge="work-throat-pike" quality="work-quality" finish-ticks=150 read-attribute="perception" read-base=8 read-skill=20 trained-at=500 fish="The Throat Pike" {
+        grades 30 50 70 90
+        phase "the pike lifting to the larvae at the lip of the shaft" ability="work-throat-pike-phase-1" response="work-give-line" cue="throat-pike-mouthing-the-larvae-at-the-lip" mishap="work-throat-pike-line-fouled"
+        phase "the long fish turning back against the pull of the Drain" ability="work-throat-pike-phase-2" response="work-turn-the-fish" cue="throat-pike-turning-back-from-the-drain" mishap="work-throat-pike-line-snagged"
+        phase "the flank flashing in the overflow before the lip" ability="work-throat-pike-phase-3" response="work-strike" cue="throat-pike-long-flank-in-the-overflow" mishap="work-throat-pike-hook-slipped"
+    }
+    cue "block-char-ghosting-up-to-the-moth-wing"
+    status "work-block-char-line-fouled" tags="work-mishap" { duration 180; lasting }
+    ability "work-block-char-phase-1" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="block-char-ghosting-up-to-the-moth-wing" specificity=1
+        telegraph at=12 cue="block-char-ghosting-up-to-the-moth-wing" specificity=2
+        telegraph at=24 cue="block-char-ghosting-up-to-the-moth-wing" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-give-line-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-block-char-line-fouled"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+    cue "block-char-turning-under-the-window"
+    status "work-block-char-line-snagged" tags="work-mishap" { duration 180; lasting }
+    ability "work-block-char-phase-2" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="block-char-turning-under-the-window" specificity=1
+        telegraph at=12 cue="block-char-turning-under-the-window" specificity=2
+        telegraph at=24 cue="block-char-turning-under-the-window" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-turn-the-fish-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-block-char-line-snagged"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+    cue "block-char-clear-flank-in-the-blue-light"
+    status "work-block-char-hook-slipped" tags="work-mishap" { duration 180; lasting }
+    ability "work-block-char-phase-3" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="block-char-clear-flank-in-the-blue-light" specificity=1
+        telegraph at=12 cue="block-char-clear-flank-in-the-blue-light" specificity=2
+        telegraph at=24 cue="block-char-clear-flank-in-the-blue-light" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-strike-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-block-char-hook-slipped"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+    species "work-block-char" body="humanoid" doctrine="idle" tags="work-challenge" {
+        attribute "agility" 10
+        attribute "endurance" 10
+        attribute "will" 10
+        attribute "perception" 10
+        gauges "work-quality" "heat" "moisture" "patience" "morale"
+        ability "work-block-char-phase-1"
+        ability "work-block-char-phase-2"
+        ability "work-block-char-phase-3"
+    }
+    work-bout "work-block-char" kind="line" title="The Block Char" worker="work-worker" challenge="work-block-char" quality="work-quality" finish-ticks=150 read-attribute="perception" read-base=8 read-skill=20 trained-at=500 fish="The Block Char" {
+        grades 30 50 70 90
+        phase "the clear char ghosting up to the bait under the Window" ability="work-block-char-phase-1" response="work-give-line" cue="block-char-ghosting-up-to-the-moth-wing" mishap="work-block-char-line-fouled"
+        phase "the char turning back into the black of the pool" ability="work-block-char-phase-2" response="work-turn-the-fish" cue="block-char-turning-under-the-window" mishap="work-block-char-line-snagged"
+        phase "the clear flank flashing in the blue light" ability="work-block-char-phase-3" response="work-strike" cue="block-char-clear-flank-in-the-blue-light" mishap="work-block-char-hook-slipped"
+    }
+}

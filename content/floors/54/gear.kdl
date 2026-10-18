@@ -158,7 +158,7 @@ battle {
         modifier stat="accuracy" kind="flat" amount=1
     }
 
-    equipment "hammerpond-maul" slot="main-hand" integrity=372 encumbrance=9 mirrors-item="Hammerpond Maul" {
+    equipment "hammerpond-maul" slot="main-hand" integrity=372 encumbrance=9 tags="able-to-parry" mirrors-item="Hammerpond Maul" {
         weapon family="maul" power=33 channel="blunt" penetration=150 reach=0 hands=2 block=4
         modifier stat="accuracy" kind="flat" amount=-1
     }
