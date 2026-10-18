@@ -38,7 +38,9 @@
         }
       ],
       "encounters_per_hour": 2,
-      "chests": [],
+      "chests": [
+        "cooling-hall-ringed-pan-box"
+      ],
       "holds": "The way on is the door behind the one pan whose skin a draught from the wall behind it breaks into slow rings."
     },
     {
@@ -78,7 +80,9 @@
         }
       ],
       "encounters_per_hour": 2,
-      "chests": [],
+      "chests": [
+        "falls-stair-dry-slot-box"
+      ],
       "holds": "The way on is the door at the landing that is one voice short, where the fifth slot is dry and only four falls are heard."
     },
     {
@@ -118,7 +122,9 @@
         }
       ],
       "encounters_per_hour": 2,
-      "chests": [],
+      "chests": [
+        "louver-gallery-scoured-strip-box"
+      ],
       "holds": "The way on is the strip scoured to bare brick across the ridges of dust, which runs to the stair door of the Turn Room."
     },
     {
