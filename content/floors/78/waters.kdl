@@ -1,0 +1,286 @@
+pack "world"
+
+item "Basin Killifish" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 14700
+    sell-price 14700
+}
+
+fish "Basin Killifish" {
+}
+
+item "Basin Stickleback" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 15500
+    sell-price 15500
+}
+
+fish "Basin Stickleback" {
+}
+
+item "Sink Barbel" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 16400
+    sell-price 16400
+}
+
+fish "Sink Barbel" {
+}
+
+item "Sink Loach" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 17100
+    sell-price 17100
+}
+
+fish "Sink Loach" {
+}
+
+item "Cellar Tench" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 17800
+    sell-price 17800
+}
+
+fish "Cellar Tench" {
+}
+
+item "Cellar Rudd" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 16000
+    sell-price 16000
+}
+
+fish "Cellar Rudd" {
+}
+
+item "The Red Tench" {
+    rarity "epic"
+    kind "ingredient"
+    buy-price 1806000
+    sell-price 1806000
+}
+
+fish "The Red Tench" {
+    named #true
+    strength 950
+    lore "Said to lie under the Beam's end of the hall, the colour of a tear, and to be fed a crumb of every consignment; the Beam-Holders' table has never been served it, and nobody has landed it."
+}
+
+item "The Sink Trout" {
+    rarity "epic"
+    kind "ingredient"
+    buy-price 1806000
+    sell-price 1806000
+}
+
+fish "The Sink Trout" {
+    named #true
+    strength 950
+    lore "Said to lie where the overflow goes down into the limestone, a trout the size of a goat's kid, and to be seen when the runnels run hardest; the one family with a line long enough for the Sink has never landed it."
+}
+
+water "The Basins" {
+    location "The Old Groves"
+    describe "The stone bowls cut round the roots of the umbrella trees, a pace across and two hands deep, lined with clay and mossed on the wall, each with a lip and a notch. The children fish them with a thorn hook and a crumb of bread, and the killifish and the stickleback that were put in to keep the midge larvae down lie in the shadow of the wall."
+    stock-per-day 90
+    catch "Basin Killifish" weight=520 min-proficiency=0
+    catch "Basin Stickleback" weight=480 min-proficiency=450
+}
+
+water "The Sink" {
+    location "The Goat Slopes"
+    describe "The mouth in the slope below the Old Groves, rimmed with Basin Moss, into which every runnel of the floor runs and drops into the limestone, fished from its lip on a line long enough to reach the pools where the runnels gather before the drop. The barbel lies in the pale water of the pools and the loach turns the grit."
+    stock-per-day 70
+    named-fish "The Sink Trout"
+    catch "Sink Barbel" weight=450 min-proficiency=400
+    catch "Sink Loach" weight=549 min-proficiency=480
+    catch "The Sink Trout" weight=1 min-proficiency=950 from-hour=6 to-hour=10 weather="fog" bait="Runnel Shrimp Bait"
+}
+
+water "The Cellar Cistern" {
+    location "Mashkama"
+    describe "The stone tank at the far end of the cellar, cold and still under a lid, where the tench and the rudd are kept for the Beam-Holders' table and the cistern weed is cut and fed back to them. The tench lies on the bottom and the rudd rises to the midges that settle on the water."
+    stock-per-day 110
+    named-fish "The Red Tench"
+    catch "Cellar Tench" weight=520 min-proficiency=0
+    catch "Cellar Rudd" weight=479 min-proficiency=400
+    catch "The Red Tench" weight=1 min-proficiency=950 from-hour=17 to-hour=21 weather="clear" bait="Cellar Crumb Bait"
+}
+
+battle {
+    cue "red-tench-mouths-the-crumb-under-the-beam"
+    status "work-the-red-tench-line-fouled" tags="work-mishap" { duration 180; lasting }
+    ability "work-the-red-tench-phase-1" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="red-tench-mouths-the-crumb-under-the-beam" specificity=1
+        telegraph at=12 cue="red-tench-mouths-the-crumb-under-the-beam" specificity=2
+        telegraph at=24 cue="red-tench-mouths-the-crumb-under-the-beam" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-give-line-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-the-red-tench-line-fouled"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+
+    cue "red-tench-turns-red-along-the-tank-wall"
+    status "work-the-red-tench-line-snagged" tags="work-mishap" { duration 180; lasting }
+    ability "work-the-red-tench-phase-2" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="red-tench-turns-red-along-the-tank-wall" specificity=1
+        telegraph at=12 cue="red-tench-turns-red-along-the-tank-wall" specificity=2
+        telegraph at=24 cue="red-tench-turns-red-along-the-tank-wall" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-turn-the-fish-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-the-red-tench-line-snagged"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+
+    cue "red-tench-breaks-the-still-water"
+    status "work-the-red-tench-hook-slipped" tags="work-mishap" { duration 180; lasting }
+    ability "work-the-red-tench-phase-3" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="red-tench-breaks-the-still-water" specificity=1
+        telegraph at=12 cue="red-tench-breaks-the-still-water" specificity=2
+        telegraph at=24 cue="red-tench-breaks-the-still-water" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-strike-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-the-red-tench-hook-slipped"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+
+    species "work-the-red-tench" body="humanoid" doctrine="idle" tags="work-challenge" {
+        attribute "agility" 10
+        attribute "endurance" 10
+        attribute "will" 10
+        attribute "perception" 10
+        gauges "work-quality" "heat" "moisture" "patience" "morale"
+        ability "work-the-red-tench-phase-1"
+        ability "work-the-red-tench-phase-2"
+        ability "work-the-red-tench-phase-3"
+    }
+    work-bout "work-the-red-tench" kind="line" title="The Red Tench" worker="work-worker" challenge="work-the-red-tench" quality="work-quality" finish-ticks=150 read-attribute="perception" read-base=8 read-skill=20 trained-at=500 fish="The Red Tench" {
+        grades 30 50 70 90
+        phase "the tench mouthing the crumb under the end of the Beam" ability="work-the-red-tench-phase-1" response="work-give-line" cue="red-tench-mouths-the-crumb-under-the-beam" mishap="work-the-red-tench-line-fouled"
+        phase "the tench turning red along the wall of the tank" ability="work-the-red-tench-phase-2" response="work-turn-the-fish" cue="red-tench-turns-red-along-the-tank-wall" mishap="work-the-red-tench-line-snagged"
+        phase "the red flank breaking the still water" ability="work-the-red-tench-phase-3" response="work-strike" cue="red-tench-breaks-the-still-water" mishap="work-the-red-tench-hook-slipped"
+    }
+
+
+
+    cue "sink-trout-rises-to-the-runnel-shrimp"
+    status "work-the-sink-trout-line-fouled" tags="work-mishap" { duration 180; lasting }
+    ability "work-the-sink-trout-phase-1" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="sink-trout-rises-to-the-runnel-shrimp" specificity=1
+        telegraph at=12 cue="sink-trout-rises-to-the-runnel-shrimp" specificity=2
+        telegraph at=24 cue="sink-trout-rises-to-the-runnel-shrimp" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-give-line-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-the-sink-trout-line-fouled"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+
+    cue "sink-trout-runs-the-runnel-to-the-drop"
+    status "work-the-sink-trout-line-snagged" tags="work-mishap" { duration 180; lasting }
+    ability "work-the-sink-trout-phase-2" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="sink-trout-runs-the-runnel-to-the-drop" specificity=1
+        telegraph at=12 cue="sink-trout-runs-the-runnel-to-the-drop" specificity=2
+        telegraph at=24 cue="sink-trout-runs-the-runnel-to-the-drop" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-turn-the-fish-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-the-sink-trout-line-snagged"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+
+    cue "sink-trout-turns-in-the-grit-above-the-sink"
+    status "work-the-sink-trout-hook-slipped" tags="work-mishap" { duration 180; lasting }
+    ability "work-the-sink-trout-phase-3" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="sink-trout-turns-in-the-grit-above-the-sink" specificity=1
+        telegraph at=12 cue="sink-trout-turns-in-the-grit-above-the-sink" specificity=2
+        telegraph at=24 cue="sink-trout-turns-in-the-grit-above-the-sink" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-strike-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-the-sink-trout-hook-slipped"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+
+    species "work-the-sink-trout" body="humanoid" doctrine="idle" tags="work-challenge" {
+        attribute "agility" 10
+        attribute "endurance" 10
+        attribute "will" 10
+        attribute "perception" 10
+        gauges "work-quality" "heat" "moisture" "patience" "morale"
+        ability "work-the-sink-trout-phase-1"
+        ability "work-the-sink-trout-phase-2"
+        ability "work-the-sink-trout-phase-3"
+    }
+    work-bout "work-the-sink-trout" kind="line" title="The Sink Trout" worker="work-worker" challenge="work-the-sink-trout" quality="work-quality" finish-ticks=150 read-attribute="perception" read-base=8 read-skill=20 trained-at=500 fish="The Sink Trout" {
+        grades 30 50 70 90
+        phase "the trout rising to the shrimp in the pool" ability="work-the-sink-trout-phase-1" response="work-give-line" cue="sink-trout-rises-to-the-runnel-shrimp" mishap="work-the-sink-trout-line-fouled"
+        phase "the trout running the runnel toward the drop" ability="work-the-sink-trout-phase-2" response="work-turn-the-fish" cue="sink-trout-runs-the-runnel-to-the-drop" mishap="work-the-sink-trout-line-snagged"
+        phase "the trout turning in the grit above the mouth of the Sink" ability="work-the-sink-trout-phase-3" response="work-strike" cue="sink-trout-turns-in-the-grit-above-the-sink" mishap="work-the-sink-trout-hook-slipped"
+    }
+
+}

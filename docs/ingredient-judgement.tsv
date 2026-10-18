@@ -1778,7 +1778,7 @@ Old Sleeper	fish	46	safe-raw				Safe raw; no species-specific raw hazard beyond 
 Pollen Paste Bait	bait	46	safe-raw				Safe raw; analogue: pollen paste
 Guest Grub Bait	bait	46	dangerous-unless-prepared	food-poisoned		cook-through	Raw beetle grubs carry gut germs and are not eaten uncooked.
 Walnut Oil	spice	61	safe-raw				Safe raw; analogue: walnut oil
-Goat Cheese	dairy	61	safe-raw				Safe raw; analogue: goat cheese
+Goat Cheese	dairy	61,78	safe-raw				Safe raw; analogue: goat cheese
 Marl Snail Bait	bait	61	dangerous-unless-prepared	food-poisoned		cook-through	Raw snails from the stonewort shelves carry gut germs and the lake's lime, and are never eaten uncooked.
 Lamp Midge Bait	bait	61	dangerous-unless-prepared	food-poisoned		cook-through	Raw midge larvae dipped from the lamplit canals spoil within a day, so they are boiled before anyone eats them.
 Grey Potting Salt	spice	61	safe-raw				Safe raw; analogue: rock salt
@@ -1952,3 +1952,22 @@ Cistern Tench	fish	65	safe-raw				Safe raw; no species-specific raw hazard beyon
 The Vigil Carp	fish	65	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
 Cistern Eel	fish	65	dangerous-unless-prepared	violent-sickness	300	cook-through	Raw eel blood holds a toxin, so the eel is cooked through before it is eaten.
 The Lime Eel	fish	65	dangerous-unless-prepared	violent-sickness	300	cook-through	Raw eel blood holds a toxin, so the eel is cooked through before it is eaten.
+Rock Pomegranate	fruit	78	safe-raw				Safe raw; analogue: pomegranate
+Mist Sorrel	greens	78	safe-raw				Safe raw; analogue: sorrel
+Basin Arum	greens	78	poisonous-raw	violent-sickness		none	The sorrel's double: the leaf swells the tongue and the throat and the sickness follows, raw or cooked.
+Pit Barley	grain	78	safe-raw				Safe raw; analogue: barley
+Pit Lentil	greens	78	dangerous-unless-prepared	food-poisoned		boil	The dry lentil of the Red Pits, which gripes raw and is boiled before it is eaten.
+Rock Aloe	greens	78	dangerous-unless-prepared	food-poisoned		dress	The peeled gel is safe; the yellow juice under the rind gripes.
+Windfall	fruit	78	safe-raw				Safe raw; analogue: persimmon
+Ghee	dairy	78	safe-raw				Safe raw; analogue: ghee
+Whey	dairy	78	safe-raw				Safe raw; analogue: whey
+Cellar Crumb Bait	bait	78	safe-raw				Safe raw; analogue: bread crumb
+Runnel Shrimp Bait	bait	78	safe-raw				Safe raw; analogue: freshwater shrimp
+Basin Killifish	fish	78	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Basin Stickleback	fish	78	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Sink Barbel	fish	78	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Sink Loach	fish	78	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Cellar Tench	fish	78	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Cellar Rudd	fish	78	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+The Red Tench	fish	78	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+The Sink Trout	fish	78	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
