@@ -1,0 +1,92 @@
+// Imported from content cards.
+// Bowl Keeper. A clay figure of a kneeling man, glazed green where the damp has found it, at the stone vessel in the middle of the Mother Well, with a copper bowl bored through its base afloat before it. After every ring the bowl is set afloat again by a hand that nobody sees, and the figure goes on kneeling.
+
+world {
+    monster "Bowl Keeper" {
+        level 83
+        col-min 338000
+        col-max 346000
+        drop "Green Glaze Flake" chance=600 quantity=1
+        drop "Bowl-Rim Copper" chance=300 quantity=1
+    }
+}
+
+battle {
+    cue "bowl-keeper-bowl-tilting-as-it-sinks"
+    cue "bowl-keeper-arm-rising-in-the-last-of-the-sink"
+    cue "bowl-keeper-bowl-about-to-touch-the-jar"
+    cue "bowl-keeper-crossed-forearms-shifting"
+
+    // The bowl touches the floor of the jar and rings, and the arm that has been rising through the last of the sink comes down on the note with the weight of the whole figure behind it.
+    ability "bowl-keeper-ring-blow" tags="melee heavy blunt natural" {
+        intent "damage" "single"
+        phases startup=36 resolve=3 recovery=44
+        cost stamina=18
+        selector "enemy"
+        effect "damage" scale=3200 channel="blunt" {
+            on-hit {
+                effect "apply-status" "dazed" ticks=54
+            }
+        }
+        telegraph at=0 cue="bowl-keeper-bowl-tilting-as-it-sinks" specificity=2
+        telegraph at=14 cue="bowl-keeper-arm-rising-in-the-last-of-the-sink" specificity=2
+        telegraph at=28 cue="bowl-keeper-bowl-about-to-touch-the-jar" specificity=3
+        interrupt by="stagger"
+        cooldown 400
+    }
+
+    // The crossed forearms, held up over the bowl, rap whatever comes against them and fall back into the guard.
+    ability "bowl-keeper-forearm-rap" tags="melee skill blunt natural" {
+        intent "damage" "single"
+        phases startup=12 resolve=2 recovery=24
+        cost stamina=9
+        selector "enemy"
+        effect "damage" scale=1400 channel="blunt"
+        telegraph at=0 cue="bowl-keeper-crossed-forearms-shifting" specificity=1
+        interrupt by="stagger"
+        cooldown 110
+    }
+
+    equipment "bowl-keeper-forearm" slot="jaws" natural=#true {
+        weapon family="tallyman-mace" power=6 channel="blunt" penetration=80 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "bowl-keeper-ring-blow"
+        grants "bowl-keeper-forearm-rap"
+    }
+
+    equipment "bowl-keeper-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 4
+            protection "pierce" 5
+            protection "blunt" 2
+            protection "fire" 3
+        }
+    }
+
+    // Count the bowl down: it sinks, rings against the jar, and the arm comes down on the note, a slow blow with the whole figure behind it, so the answer is to be out of the arc before the copper touches. Between rings the crossed forearms only rap. The left arm carries the bowl; break it and the bowl comes away whole, and the figure fights as before.
+    species "bowl-keeper" body="statue" doctrine="warden" bulk=2200 tags="statue guardian" mirrors-monster="Bowl Keeper" {
+        attribute "might" 17
+        attribute "agility" 8
+        attribute "endurance" 18
+        attribute "perception" 10
+        attribute "experience" 20
+        attribute "will" 15
+        gauges "blood" "stamina" "shock" "poise"
+        natural "bowl-keeper-forearm"
+        natural "bowl-keeper-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "bowl-keeper-bowl-tilting-as-it-sinks" "the copper bowl tilting as it sinks"
+    term "cue" "bowl-keeper-arm-rising-in-the-last-of-the-sink" "the arm rising in the last of the sink"
+    term "cue" "bowl-keeper-bowl-about-to-touch-the-jar" "the bowl about to touch the floor of the jar"
+    term "cue" "bowl-keeper-crossed-forearms-shifting" "the crossed forearms shifting over the bowl"
+    term "ability" "bowl-keeper-ring-blow" "ring blow"
+    term "ability" "bowl-keeper-forearm-rap" "forearm rap"
+    term "equipment" "bowl-keeper-forearm" "forearm"
+    term "species" "bowl-keeper" "bowl keeper" plural="bowl keepers"
+}

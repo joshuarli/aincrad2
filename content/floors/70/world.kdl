@@ -1,0 +1,274 @@
+pack "world"
+
+// Imported from content cards.
+
+// The track along the mounds of the shafts, where the sinkers threw up the spoil, and the only road from the Mouth to the Mother Well. Each shaft is a brick-lined well a stride across, stopped with a cover of pale stone slab with a hand-hole through it, and sand blows over every cover and lies in ripples; the mounds are riddled with holes, and the shafts grow deeper toward the tower.
+location "The Sinker's Line" {
+    kind "field"
+    safe #false
+    level-min 82
+    level-max 83
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "The Sinker's Line"
+}
+
+// The line of date gardens down the channel, each a square of mud-brick wall the height of a man with palms standing out of it and a gate on the channel side, with clay path between the walls and gravel and grey thorn beyond them on both sides. The walls are thickest and pitted deepest by the Mouth; the palms are the only green on the floor and their shade the only shade.
+location "The Garden Walls" {
+    kind "field"
+    safe #false
+    level-min 82
+    level-max 83
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "The Garden Walls"
+}
+
+// The one lined channel a stride wide that goes down the line of gardens from the Mouth, with a gate-board across it at every garden and a skin of green slime on the water while the water is in it and grey dust on the bed when it is not. Between the gates it runs warm by day, and at dusk the midges stand over it in columns.
+location "The Channel" {
+    kind "field"
+    safe #false
+    level-min 82
+    level-max 83
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "The Channel"
+}
+
+// The outer wall of the last garden, waist-high and coped with pale clay, with the palms of the garden close behind it so that the edge is trunks and open sky between. The Tail Pool lies still at the left of the wall under a scum of dust, and the wind makes a roar of the fronds.
+location "The Orchard Wall" {
+    kind "field"
+    safe #false
+    level-min 82
+    level-max 83
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "The Orchard Wall"
+}
+
+// A sunk court sixty paces across with brick steps down all four sides, cold at noon, where the five streams from the tower come out under an arch and run together in the stone vessel in the middle. The roof sweats in a ring round the tower and the stone smells of wet slate; the tower's own door is a deep brick arch at the head of the steps.
+location "The Mother Well" {
+    kind "field"
+    safe #false
+    level-min 82
+    level-max 83
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "The Mother Well"
+}
+
+// The round room at the top of the Wind Tower where the master bowl stands in its jar, with the louvres of the tower's top storey on every side and the whole oasis lying below them. The stair beyond it goes on through the roof beside the five bores, wet to the last tread.
+location "Turn Room" {
+    kind "boss"
+    safe #false
+    level-min 83
+    level-max 83
+    inn-price 0
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+}
+
+// The round room at the foot of the Wind Tower's stair, floored in wet tiles and ringed with shallow clay pans into which the falls overflow, so that the draught is cooled over water before it goes out. Every pan is skinned with grit like every other standing water on the floor, except one, whose skin is broken into slow rings.
+location "Cooling Hall" {
+    kind "labyrinth"
+    safe #false
+    level-min 82
+    level-max 83
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "Cooling Hall"
+}
+
+// A stair winding up the outside of the shaft with the five gutters of the falls running in their slots in the inner wall, and at every landing a door in the outer wall to a cell where the keepers of the falls lived. On the upper flights teak leaves lie in drifts on the landings, green and whole, and the walls are dark with a seep that comes through the stone from above.
+location "Falls Stair" {
+    kind "labyrinth"
+    safe #false
+    level-min 82
+    level-max 83
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "Falls Stair"
+}
+
+// The ring under the roof behind the louvres of the Wind Tower, with the five bores opening in the stone above and a hush over the head like rain. The floor is a hand of drift dust swept by the draught into long ridges that all lie one way, toward the louvres of the dry side.
+location "Louver Gallery" {
+    kind "labyrinth"
+    safe #false
+    level-min 82
+    level-max 83
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "Louver Gallery"
+}
+
+edge "floor-70-route-0" {
+    from "Boardkeeper's Garden"
+    to "The Sinker's Line"
+    minutes 30
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-70-route-1" {
+    from "The Mother Well"
+    to "The Sinker's Line"
+    minutes 45
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-70-route-2" {
+    from "Boardkeeper's Garden"
+    to "The Garden Walls"
+    minutes 25
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-70-route-3" {
+    from "The Channel"
+    to "The Garden Walls"
+    minutes 35
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-70-route-4" {
+    from "Gatewright's Row"
+    to "The Channel"
+    minutes 30
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-70-route-5" {
+    from "The Channel"
+    to "The Orchard Wall"
+    minutes 50
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-70-labyrinth-door" {
+    from "Cooling Hall"
+    to "The Mother Well"
+    minutes 20
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-70-level-1-stair" {
+    from "Cooling Hall"
+    to "Falls Stair"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+edge "floor-70-level-2-stair" {
+    from "Falls Stair"
+    to "Louver Gallery"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+edge "floor-70-level-3-stair" {
+    from "Louver Gallery"
+    to "Turn Room"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+encounter-table "The Sinker's Line" {
+    group "Cover Snake" count=1 weight=30
+    group "Shaft Gerbil" count=2 weight=17
+    group "Shaft Gerbil" count=3 weight=11
+    group "Shaft Gerbil" count=4 weight=5
+    group "Channel Skimmer" count=2 weight=23
+    group "Channel Skimmer" count=3 weight=11
+}
+
+encounter-table "The Garden Walls" {
+    group "Wall Hornet" count=2 weight=17
+    group "Wall Hornet" count=3 weight=11
+    group "Wall Hornet" count=4 weight=5
+    group "Palm Squirrel" count=1 weight=20
+    group "Palm Squirrel" count=2 weight=10
+    group "Shaft Gerbil" count=2 weight=13
+    group "Shaft Gerbil" count=3 weight=6
+    group "Channel Keeper" count=1 weight=15
+}
+
+encounter-table "The Channel" {
+    group "Channel Skimmer" count=2 weight=17
+    group "Channel Skimmer" count=3 weight=11
+    group "Channel Skimmer" count=4 weight=5
+    group "Channel Keeper" count=1 weight=25
+    group "Wall Hornet" count=2 weight=13
+    group "Wall Hornet" count=3 weight=6
+    group "Palm Squirrel" count=1 weight=13
+    group "Palm Squirrel" count=2 weight=6
+}
+
+encounter-table "The Orchard Wall" {
+    group "Palm Squirrel" count=1 weight=23
+    group "Palm Squirrel" count=2 weight=11
+    group "Wall Hornet" count=2 weight=15
+    group "Wall Hornet" count=3 weight=10
+    group "Wall Hornet" count=4 weight=5
+    group "Channel Keeper" count=1 weight=15
+    group "Channel Skimmer" count=2 weight=13
+    group "Channel Skimmer" count=3 weight=6
+}
+
+encounter-table "The Mother Well" {
+    group "Bowl Keeper" count=1 weight=35
+    group "Cover Snake" count=1 weight=25
+    group "Channel Skimmer" count=2 weight=13
+    group "Channel Skimmer" count=3 weight=6
+    group "Shaft Gerbil" count=2 weight=13
+    group "Shaft Gerbil" count=3 weight=6
+}
+
+encounter-table "Cooling Hall" {
+    group "Channel Keeper" count=1 weight=35
+    group "Channel Skimmer" count=2 weight=23
+    group "Channel Skimmer" count=3 weight=11
+    group "Shaft Gerbil" count=2 weight=20
+    group "Shaft Gerbil" count=3 weight=10
+}
+
+encounter-table "Falls Stair" {
+    group "Teak Cub" count=1 weight=35
+    group "Lintel Leech" count=1 weight=23
+    group "Lintel Leech" count=2 weight=11
+    group "Wall Hornet" count=2 weight=20
+    group "Wall Hornet" count=3 weight=10
+}
+
+encounter-table "Louver Gallery" {
+    group "Louver Keeper" count=1 weight=40
+    group "Teak Cub" count=1 weight=30
+    group "Lintel Leech" count=1 weight=20
+    group "Lintel Leech" count=2 weight=10
+}
+
