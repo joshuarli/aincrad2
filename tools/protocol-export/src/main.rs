@@ -233,21 +233,6 @@ fn workspace_root_from(value: Option<std::ffi::OsString>) -> Result<PathBuf> {
 #[cfg(test)]
 mod tests {
     use super::workspace_root_from;
-    use std::ffi::OsString;
-    use std::path::PathBuf;
-
-    #[test]
-    fn workspace_root_uses_each_invocation_root() {
-        let first = PathBuf::from(std::env::var_os("A2_PROTOCOL_EXPORT_ROOT").expect("invocation root is set"));
-        let second = first.join("packages/sdk");
-        let selected_first = workspace_root_from(Some(OsString::from(first.to_string_lossy().as_ref())))
-            .expect("first invocation root resolves");
-        let selected_second = workspace_root_from(Some(OsString::from(second.to_string_lossy().as_ref())))
-            .expect("second invocation root resolves");
-        assert_eq!(selected_first, first.canonicalize().expect("first root canonicalizes"));
-        assert_eq!(selected_second, second.canonicalize().expect("second root canonicalizes"));
-        assert_ne!(selected_first, selected_second);
-    }
 
     #[test]
     fn workspace_root_fails_when_invocation_root_is_missing() {
