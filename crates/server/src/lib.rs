@@ -10,6 +10,7 @@ use pg::{Client, Row, Transaction};
 use serde::{Deserialize, Serialize};
 
 pub mod pg;
+pub mod bridge;
 
 pub type Result<T> = std::result::Result<T, String>;
 pub const MAX_COMMAND_BYTES: usize = 64 * 1024;
@@ -17,6 +18,7 @@ pub const MAX_PENDING: i64 = 1024;
 pub const MAX_BATCH: i64 = 64;
 pub const MAX_OUTBOX_PENDING: i64 = 4096;
 pub const MAX_WORK: u32 = 4096;
+pub const MAX_EVENT_PAGE: u32 = 64;
 pub const MAX_DATABASE_WAIT_MILLIS:u64=5000;
 /// A database connection that neither accepts nor sends bytes for this long while a
 /// reply is due is treated as lost. It exceeds the statement and lock timeouts so a slow
@@ -48,7 +50,7 @@ impl ReceiptState {
 pub struct Receipt { pub request_id: String, pub state: ReceiptState, pub position: Option<String>, pub reason: Option<String>, pub result:Option<TurnReport> }
 #[derive(Clone, Debug, Serialize)]
 pub struct Health { pub realm: String, pub epoch: String, pub position: String, pub horizon: SimInstant, pub mode: String, pub pending: i64, pub unpublished: i64 }
-#[derive(Clone, Debug, Serialize)]
+#[derive(Clone, Debug, Serialize, Deserialize)]
 pub struct Event { pub id: String, pub payload: PublicationPayload }
 #[derive(Clone,Debug,Serialize,Deserialize)]
 #[serde(rename_all="kebab-case")]
@@ -60,6 +62,8 @@ pub enum PublicationPayload {
 struct Projection {principal:String,generation:AuthorityGeneration,observation:Observation}
 #[derive(Clone,Debug,Serialize)]
 pub struct Publication {pub principal:String,pub event:Event}
+#[derive(Clone,Debug,PartialEq,Eq)]
+pub struct ControllerProfile {pub profile:String,pub actor:PlayerId,pub generation:Option<AuthorityGeneration>,pub active:bool,pub principal:Option<String>}
 
 pub struct Store { client: Client, build_id:String, build_path:String }
 impl Store {
@@ -105,6 +109,16 @@ impl Store {
     pub fn receipt(&mut self, realm: &str, principal: &str, request_id: &str) -> Result<Receipt> {
         self.client.query_opt("SELECT request_id,state,position,reason,result FROM command_requests WHERE realm=$1 AND principal=$2 AND request_id=$3", &[&realm,&principal,&request_id]).map_err(db)?.as_ref().ok_or_else(||"receipt not found for principal".into()).and_then(receipt)
     }
+    pub fn profile(&mut self,realm:&str,profile:&str)->Result<Option<ControllerProfile>> {
+        identity(profile)?;
+        self.client.query_opt("SELECT p.actor,g.generation,g.active,g.principal FROM controller_profiles p LEFT JOIN control_grants g ON g.realm=p.realm AND g.actor=p.actor WHERE p.realm=$1 AND p.profile=$2",&[&realm,&profile]).map_err(db)?.map(|row|Ok(ControllerProfile {
+            profile:profile.into(),
+            actor:PlayerId(u32::try_from(row.get::<i64>(0)).map_err(|_|"profile actor is outside PlayerId range")?),
+            generation:row.get::<Option<i64>>(1).map(|value|u32::try_from(value).map(AuthorityGeneration).map_err(|_|"profile generation is outside u32 range")).transpose()?,
+            active:row.get::<Option<bool>>(2).unwrap_or(false),
+            principal:row.get(3),
+        })).transpose()
+    }
     pub fn submit(&mut self, realm: &str, principal: &str, request_id: &str, bytes: &[u8]) -> Result<Receipt> {
         identity(principal)?; identity(request_id)?;
         if bytes.len()>MAX_COMMAND_BYTES { return Err("command body exceeds 65536 bytes".into()); }
@@ -129,17 +143,17 @@ impl Store {
     /// Delivery acknowledgements never mutate gameplay. A lost acknowledgement
     /// repeats the same durable event identity on the next bounded read.
     pub fn events(&mut self, realm: &str, principal: &str, limit: u32) -> Result<Vec<Event>> {
-        if limit==0 || limit>64 { return Err("event limit must be 1..=64".into()); }
+        if limit==0 || limit>MAX_EVENT_PAGE { return Err(format!("event limit must be 1..={MAX_EVENT_PAGE}")); }
         self.client.query("SELECT position,ordinal,payload FROM outbox WHERE realm=$1 AND principal=$2 AND NOT delivered ORDER BY position,ordinal LIMIT $3", &[&realm,&principal,&i64::from(limit)]).map_err(db)?.into_iter().map(|row| Ok(Event{id:format!("{}:{}:{}",realm,row.get::<i64>(0),row.get::<i32>(1)),payload:decode(&row.get::<Vec<u8>>(2))?})).collect()
     }
     /// Clients resume their own cursor independently of the publication gateway.
     /// An offline client therefore cannot hold the gateway's outbox queue open.
     pub fn events_since(&mut self,realm:&str,principal:&str,position:i64,ordinal:i32,limit:u32)->Result<Vec<Event>> {
-        if limit==0 || limit>64 {return Err("event limit must be 1..=64".into());}
+        if limit==0 || limit>MAX_EVENT_PAGE {return Err(format!("event limit must be 1..={MAX_EVENT_PAGE}"));}
         self.client.query("SELECT position,ordinal,payload FROM outbox WHERE realm=$1 AND principal=$2 AND (position,ordinal)>($3,$4) ORDER BY position,ordinal LIMIT $5", &[&realm,&principal,&position,&ordinal,&i64::from(limit)]).map_err(db)?.into_iter().map(|row|Ok(Event{id:format!("{}:{}:{}",realm,row.get::<i64>(0),row.get::<i32>(1)),payload:decode(&row.get::<Vec<u8>>(2))?})).collect()
     }
     pub fn publications(&mut self,realm:&str,limit:u32)->Result<Vec<Publication>> {
-        if limit==0 || limit>64 {return Err("publication limit must be 1..=64".into());}
+        if limit==0 || limit>MAX_EVENT_PAGE {return Err(format!("publication limit must be 1..={MAX_EVENT_PAGE}"));}
         self.client.query("SELECT position,ordinal,principal,payload FROM outbox WHERE realm=$1 AND NOT delivered ORDER BY position,ordinal LIMIT $2", &[&realm,&i64::from(limit)]).map_err(db)?.into_iter().map(|row|Ok(Publication{principal:row.get(2),event:Event{id:format!("{}:{}:{}",realm,row.get::<i64>(0),row.get::<i32>(1)),payload:decode(&row.get::<Vec<u8>>(3))?}})).collect()
     }
     pub fn acknowledge(&mut self, realm: &str, principal: &str, position: i64, ordinal: i32) -> Result<()> {
@@ -244,41 +258,61 @@ impl RealmWriter {
         tx.commit().map_err(db)
     }
     pub fn control(&mut self,principal:&str,actor:PlayerId,active:bool)->Result<AuthorityGeneration> {
-        let result=self.control_inner(principal,actor,active);
-        if result.is_err(){self.session=None;self.projections.clear();}
-        result
+        self.control_inner(principal,actor,active,None)
     }
-    fn control_inner(&mut self,principal:&str,actor:PlayerId,active:bool)->Result<AuthorityGeneration> {
-        identity(principal)?;
-        let now=self.now()?;
-        let mut tx=self.store.client.transaction().map_err(db)?;
-        fence(&mut tx,&self.realm,self.epoch,self.position)?;
-        let controlled=count(&mut tx,"SELECT count(*) FROM control_grants WHERE realm=$1 AND active",&self.realm)?;
-        if count(&mut tx,"SELECT count(*) FROM outbox WHERE realm=$1 AND NOT delivered",&self.realm)? > MAX_OUTBOX_PENDING-controlled-1 {
-            tx.execute("UPDATE realm_head SET mode='paused' WHERE realm=$1", &[&self.realm]).map_err(db)?;
-            tx.commit().map_err(db)?;
-            self.change_pause(true)?;
-            return Err("realm paused: outbox delivery backlog".into());
-        }
-        let previous=tx.query_opt("SELECT generation,principal FROM control_grants WHERE realm=$1 AND actor=$2", &[&self.realm,&i64::from(actor.0)]).map_err(db)?;
-        if !active && previous.as_ref().is_none_or(|row|row.get::<String>(1)!=principal) {return Err("control grant not owned by principal".into());}
-        let generation=AuthorityGeneration(u32::try_from(previous.as_ref().map_or(1,|row|row.get::<i64>(0)+1)).map_err(|_|"authority generation exhausted")?);
-        // The realm lock remains held until the causal input and protected grant
-        // commit together, so ingress cannot observe half a control change.
-        let input=if active {SessionInput::TakeControl{actor,generation}} else {SessionInput::RevokeControl{actor,generation}};
-        let normalized=NormalizedInput{at:now,after:self.session.as_ref().ok_or("writer requires recovery")?.position(),order:self.next_order,input};
-        let batch=Batch{inputs:vec![normalized],through:now,budget:MAX_WORK};
-        let session=self.session.as_mut().ok_or("writer requires recovery")?;
-        let result=apply_batch(session,&batch)?;
-        result.outcomes.iter().find(|outcome|outcome.order==self.next_order).ok_or("control input did not execute")?.result.as_ref().map_err(Clone::clone)?;
-        let mut transitions=Vec::new();
-        collect_outcomes(&mut tx,&self.realm,result.outcomes,&mut transitions)?;
-        tx.execute("INSERT INTO control_grants (realm,actor,principal,generation,active) VALUES ($1,$2,$3,$4,$5) ON CONFLICT (realm,actor) DO UPDATE SET principal=EXCLUDED.principal,generation=EXCLUDED.generation,active=EXCLUDED.active", &[&self.realm,&i64::from(actor.0),&principal,&i64::from(generation.0),&active]).map_err(db)?;
-        let next_order=self.next_order.checked_add(1).ok_or("input order exhausted")?;
-        let committed=persist_batch(&mut tx,&self.realm,self.epoch,self.position,&self.release,&batch,session,&transitions,next_order,&self.projections).and_then(|projections|tx.commit().map_err(db).map(|()|projections));
-        let projections=committed.map_err(|error|format!("control commit uncertain; recovery required: {error}"))?;
-        self.position+=1;self.next_order=next_order;self.projections=projections;
-        Ok(generation)
+    pub fn claim_profile(&mut self,profile:&str,actor:PlayerId)->Result<AuthorityGeneration> {
+        self.control_inner(profile,actor,true,Some(profile))
+    }
+    fn control_inner(&mut self,principal:&str,actor:PlayerId,active:bool,claim:Option<&str>)->Result<AuthorityGeneration> {
+        let mut speculative=false;
+        let result=(|| {
+            identity(principal)?;
+            if let Some(profile)=claim {identity(profile)?;}
+            let now=self.now()?;
+            let mut tx=self.store.client.transaction().map_err(db)?;
+            fence(&mut tx,&self.realm,self.epoch,self.position)?;
+            let session=self.session.as_ref().ok_or("writer requires recovery")?;
+            let player=session.world.players.get(actor.index()).ok_or("unknown actor")?;
+            if active&&!player.is_alive() {return Err("cannot control a dead actor".into());}
+            if let Some(profile)=claim {
+                if tx.query_opt("SELECT 1 FROM controller_profiles WHERE realm=$1 AND (profile=$2 OR actor=$3)",&[&self.realm,&profile,&i64::from(actor.0)]).map_err(db)?.is_some() {
+                    return Err("profile or actor already has a lifetime profile claim".into());
+                }
+                if tx.query_opt("SELECT 1 FROM control_grants WHERE realm=$1 AND actor=$2 AND active",&[&self.realm,&i64::from(actor.0)]).map_err(db)?.is_some() {
+                    return Err("actor already has an active controller".into());
+                }
+            }
+            let controlled=count(&mut tx,"SELECT count(*) FROM control_grants WHERE realm=$1 AND active",&self.realm)?;
+            if count(&mut tx,"SELECT count(*) FROM outbox WHERE realm=$1 AND NOT delivered",&self.realm)? > MAX_OUTBOX_PENDING-controlled-1 {
+                tx.execute("UPDATE realm_head SET mode='paused' WHERE realm=$1", &[&self.realm]).map_err(db)?;
+                tx.commit().map_err(db)?;
+                self.change_pause(true)?;
+                return Err("realm paused: outbox delivery backlog".into());
+            }
+            let previous=tx.query_opt("SELECT generation,principal FROM control_grants WHERE realm=$1 AND actor=$2", &[&self.realm,&i64::from(actor.0)]).map_err(db)?;
+            if !active && previous.as_ref().is_none_or(|row|row.get::<String>(1)!=principal) {return Err("control grant not owned by principal".into());}
+            let generation=AuthorityGeneration(u32::try_from(previous.as_ref().map_or(1,|row|row.get::<i64>(0)+1)).map_err(|_|"authority generation exhausted")?);
+            let input=if active {SessionInput::TakeControl{actor,generation}} else {SessionInput::RevokeControl{actor,generation}};
+            let normalized=NormalizedInput{at:now,after:session.position(),order:self.next_order,input};
+            let batch=Batch{inputs:vec![normalized],through:now,budget:MAX_WORK};
+            speculative=true;
+            let session=self.session.as_mut().ok_or("writer requires recovery")?;
+            let result=apply_batch(session,&batch)?;
+            result.outcomes.iter().find(|outcome|outcome.order==self.next_order).ok_or("control input did not execute")?.result.as_ref().map_err(Clone::clone)?;
+            let mut transitions=Vec::new();
+            collect_outcomes(&mut tx,&self.realm,result.outcomes,&mut transitions)?;
+            tx.execute("INSERT INTO control_grants (realm,actor,principal,generation,active) VALUES ($1,$2,$3,$4,$5) ON CONFLICT (realm,actor) DO UPDATE SET principal=EXCLUDED.principal,generation=EXCLUDED.generation,active=EXCLUDED.active", &[&self.realm,&i64::from(actor.0),&principal,&i64::from(generation.0),&active]).map_err(db)?;
+            if let Some(profile)=claim {
+                tx.execute("INSERT INTO controller_profiles (realm,profile,actor) VALUES ($1,$2,$3)",&[&self.realm,&profile,&i64::from(actor.0)]).map_err(db)?;
+            }
+            let next_order=self.next_order.checked_add(1).ok_or("input order exhausted")?;
+            let committed=persist_batch(&mut tx,&self.realm,self.epoch,self.position,&self.release,&batch,session,&transitions,next_order,&self.projections).and_then(|projections|tx.commit().map_err(db).map(|()|projections));
+            let projections=committed.map_err(|error|format!("control commit uncertain; recovery required: {error}"))?;
+            self.position+=1;self.next_order=next_order;self.projections=projections;
+            Ok(generation)
+        })();
+        if speculative&&result.is_err() {self.session=None;self.projections.clear();}
+        result
     }
     pub fn advance(&mut self,through:SimInstant)->Result<()> {
         let result=self.commit_batch(through,false);

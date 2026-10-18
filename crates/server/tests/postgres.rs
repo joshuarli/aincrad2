@@ -7,7 +7,7 @@ use a2_base::ids::PlayerId;
 use a2_base::SimTime;
 use a2_protocol::{Action, Turn};
 use a2_runtime::{AuthorityGeneration, SimInstant};
-use a2_server::{Command, Intent, PublicationPayload, RealmWriter, ReceiptState, Store};
+use a2_server::{bridge::{BridgeErrorCategory, BridgeOperation, BridgeRequest, BridgePayload, BRIDGE_PROTOCOL}, Command, Intent, PublicationPayload, RealmWriter, ReceiptState, Store};
 static NEXT:AtomicU32=AtomicU32::new(0);
 fn fixture()->(String,String,PathBuf) {
     let url=std::env::var("A2_SERVER_TEST_DATABASE").expect("set A2_SERVER_TEST_DATABASE to a disposable local PostgreSQL database");
@@ -52,6 +52,45 @@ fn durable_dedupe_conflicts_receipts_outbox_replay_and_revoke() {
     assert!(ingress.events(&realm,"alice",64).unwrap().iter().all(|event|event.id!=events[0].id));
     assert!(ingress.events_since(&realm,"alice",0,-1,64).unwrap().iter().any(|event|event.id==events[0].id));
     assert!(ingress.submit(&realm,"alice","after-revoke",&payload).is_err());
+}
+
+#[test]
+#[ignore="requires explicit local PostgreSQL and compiled release"]
+fn committed_reads_survive_takeover() {
+    let (url,realm,_)=fixture();
+    let binary=std::path::Path::new(env!("CARGO_BIN_EXE_a2-server"));
+    let mut first=RealmWriter::take_over(Store::connect_nominated_build(&url,binary).unwrap(),&realm).unwrap();
+    let generation=first.claim_profile("alice",PlayerId(0)).unwrap();
+    let digest=first.digest().unwrap();
+    assert!(first.claim_profile("bob",PlayerId(0)).is_err());
+    assert_eq!(first.digest().unwrap(),digest,"a rejected claim leaves the writer usable");
+    let request=|operation|BridgeRequest {protocol:BRIDGE_PROTOCOL,realm:realm.clone(),operation};
+    let observed=first.execute_bridge(request(BridgeOperation::Observe {profile:"alice".into()})).result.unwrap();
+    let opportunities=first.execute_bridge(request(BridgeOperation::Opportunities {profile:"alice".into()})).result.unwrap();
+    let position=first.position().to_string();
+    for payload in [&observed,&opportunities] {
+        let identity=match payload {BridgePayload::Observation {identity,..}|BridgePayload::Opportunities {identity,..}=>identity,_=>panic!("unexpected bridge payload")};
+        assert_eq!(identity.actor,PlayerId(0));
+        assert_eq!(identity.generation,generation);
+        assert_eq!(identity.position,position);
+    }
+    let mut store=Store::connect_nominated_build(&url,binary).unwrap();
+    let profile=store.profile(&realm,"alice").unwrap().unwrap();
+    assert_eq!(profile.actor,PlayerId(0));
+    assert_eq!(profile.generation,Some(generation));
+    assert!(profile.active);
+
+    let mut second=RealmWriter::take_over(Store::connect_nominated_build(&url,binary).unwrap(),&realm).unwrap();
+    let fenced=first.execute_bridge(request(BridgeOperation::Observe {profile:"alice".into()})).result.unwrap_err();
+    assert_eq!(fenced.category,BridgeErrorCategory::UnavailableWriter);
+    let restored=second.execute_bridge(request(BridgeOperation::Observe {profile:"alice".into()})).result.unwrap();
+    assert!(matches!(restored,BridgePayload::Observation {identity,..} if identity.actor==PlayerId(0)&&identity.generation==generation&&identity.position==second.position().to_string()));
+
+    let replacement=second.control("alice",PlayerId(0),true).unwrap();
+    assert!(replacement>generation);
+    let stale_command=Command {actor:PlayerId(0),generation,not_before:second.now().unwrap(),expires:None,intent:Intent::Act {opportunity:u32::MAX,turn:Turn {acts:Vec::new(),action:Action::Wait {minutes:2}}}};
+    let stale=second.execute_bridge(request(BridgeOperation::SubmitTurn {profile:"alice".into(),request_id:"stale-generation".into(),command:stale_command})).result.unwrap_err();
+    assert_eq!(stale.category,BridgeErrorCategory::StaleControl);
 }
 #[test]
 #[ignore="requires explicit local PostgreSQL and compiled release"]
