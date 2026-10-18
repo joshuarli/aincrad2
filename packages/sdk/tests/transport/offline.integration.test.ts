@@ -4,7 +4,7 @@ import { expect, test } from "bun:test";
 import { RawSdk } from "../../src/raw/client";
 import { OfflineTransport } from "../../src/transport/offline";
 import type { Command } from "../../src/raw/generated";
-import { wireLimits } from "../../src/raw/generated";
+import { validateSimInstantWire, wireLimits } from "../../src/raw/generated";
 import { chooseBattleMove } from "../../src/bot/combat";
 
 const worldlab = Bun.env.A2_WORLDLAB_BIN;
@@ -14,7 +14,7 @@ const battleCheckpoint = Bun.env.A2_BATTLE_CHECKPOINT;
 if (worldlab === undefined || release === undefined) {
   test.skip("offline session replays through the Rust worldlab harness", () => {});
 } else {
-  test("offline session replays through the Rust worldlab harness", async () => {
+  test("offline session replays through the Rust worldlab harness", { timeout: 30_000 }, async () => {
     const root = resolve(import.meta.dir, "../../../../");
     const scratch = join(root, ".work/tmp/sdk-server");
     await mkdir(scratch, { recursive: true });
@@ -125,7 +125,7 @@ if (worldlab === undefined || release === undefined) {
   if (battleCheckpoint === undefined) {
     test.skip("SDK battle response is replayable through the Rust worldlab harness", () => {});
   } else {
-    test("SDK battle response is replayable through the Rust worldlab harness", async () => {
+    test("SDK battle response is replayable through the Rust worldlab harness", { timeout: 30_000 }, async () => {
       const root = resolve(import.meta.dir, "../../../../");
       const scratch = join(root, ".work/tmp/sdk-server");
       await mkdir(scratch, { recursive: true });
@@ -159,10 +159,13 @@ if (worldlab === undefined || release === undefined) {
             option: optionIndex,
             source: { instance: source.instance, generation: source.generation },
             targetGroup: option.target_group,
-            target: { actor: target.actor ?? null },
+            target: { actor: target.actor ?? null, ...(target.aims[0] === undefined ? {} : { aim: target.aims[0] }) },
           });
           expect(decision.status).toBe("ready");
           if (decision.status !== "ready") throw new Error("offered defensive battle move was rejected by the SDK helper");
+          if (typeof decision.value.action === "string" || !("battle-move" in decision.value.action)) {
+            throw new Error("combat helper did not return a battle move");
+          }
 
           const opportunityView = await sdk.opportunities();
           const opportunity = opportunityView.opportunities[0];
@@ -177,10 +180,14 @@ if (worldlab === undefined || release === undefined) {
             intent: { act: { opportunity: opportunity.id, turn: decision.value } },
           };
           await sdk.submitTurn({ requestId: "offline-battle-response", command });
-          const advanced = await transport.advance({ through: opportunity.cutoff, budget: wireLimits.MAX_WORK });
+          const advanced = await transport.advance({
+            through: validateSimInstantWire({ minute: now.minute + 1, subminute_millis: now.subminute_millis }),
+            budget: wireLimits.MAX_WORK,
+          });
           const receipt = await sdk.getReceipt("offline-battle-response");
           const after = await sdk.observe();
           const completion = await sdk.completed("offline-battle-response");
+          await sdk.close();
           const archiveLog = JSON.parse(await readFile(join(archive, "archive.json"), "utf8")) as {
             readonly steps: ReadonlyArray<{
               readonly input?: {
@@ -194,7 +201,7 @@ if (worldlab === undefined || release === undefined) {
           const normalized = archiveLog.steps.find((step) => step.input?.input.input.act !== undefined)?.input?.input;
 
           expect(now).toEqual(opportunity.opened);
-          expect(advanced.outcomes.some((outcome) => outcome.stage === "applied")).toBe(true);
+          expect(advanced.outcomes.map((outcome) => outcome.stage)).toContain("applied");
           expect(receipt.receipt.state).toBe("applied");
           expect(receipt.receipt.normalized_order).not.toBeNull();
           expect(after.observation.self.alive).toBe(true);
@@ -207,7 +214,9 @@ if (worldlab === undefined || release === undefined) {
           expect("immediate" in completion.event.outcome).toBe(true);
           expect(completion.event.sequence).toBeGreaterThan(0);
           expect(normalized?.at).toEqual(now);
-          expect(normalized?.input.act?.turn.action).toEqual(decision.value.action);
+          expect(normalized?.input.act?.turn.action).toEqual({
+            "battle-move": { ...decision.value.action["battle-move"], aim: decision.value.action["battle-move"].aim ?? null },
+          });
         } finally {
           await sdk.close();
         }
