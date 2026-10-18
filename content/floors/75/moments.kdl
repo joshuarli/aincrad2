@@ -80,7 +80,6 @@ moment "Mist with no draught" {
     hours 0 23
     days 14 65535
     notice 350
-    weather "overcast"
 }
 
 moment "The Margin at dusk" {
@@ -153,7 +152,7 @@ moment "Carts out before light" {
 
 moment "The Pit-Keepers' bones" {
     title "The Pit-Keepers' bones"
-    describe "In the yard under the north tiers two families of the Brown Ward break the bones for the kennels on a flat stone and feed the three lions of the cell ring through a grate. Nobody pays them and nobody has asked them to stop, and they are the only people in the city who go below the sand on an ordinary day."
+    describe "Along the grates of the cell ring two families of the Brown Ward come down with a barrow of salt boar and push it through to the three lions, and break the bones on a flat stone in the passage for the kennels. Nobody pays them and nobody has asked them to stop, and they are the only people in the city who go below the sand on an ordinary day."
     location "Cell Ring"
     occasion "walk"
     flavour "resolve"
