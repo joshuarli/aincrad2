@@ -1708,3 +1708,29 @@ The Gold Cichlid	fish	46	safe-raw				Safe raw; no species-specific raw hazard be
 Old Sleeper	fish	46	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
 Pollen Paste Bait	bait	46	safe-raw				Safe raw; analogue: pollen paste
 Guest Grub Bait	bait	46	dangerous-unless-prepared	food-poisoned		cook-through	Raw beetle grubs carry gut germs and are not eaten uncooked.
+Walnut Oil	spice	61	safe-raw				Safe raw; analogue: walnut oil
+Goat Cheese	dairy	61	safe-raw				Safe raw; analogue: goat cheese
+Marl Snail Bait	bait	61	dangerous-unless-prepared	food-poisoned		cook-through	Raw snails from the stonewort shelves carry gut germs and the lake's lime, and are never eaten uncooked.
+Lamp Midge Bait	bait	61	dangerous-unless-prepared	food-poisoned		cook-through	Raw midge larvae dipped from the lamplit canals spoil within a day, so they are boiled before anyone eats them.
+Grey Potting Salt	spice	61	safe-raw				Safe raw; analogue: rock salt
+Hill Pear	fruit	61	safe-raw				Safe raw; analogue: pear
+Hill Walnut	grain	61	safe-raw				Safe raw; analogue: walnut
+Terrace Onion	greens	61	safe-raw				Safe raw; analogue: onion
+Terrace Narcissus	greens	61	poisonous-raw	violent-sickness		none	Terrace narcissus passes for the terrace onion, a pale bulb from the same beds that sickens violently whether it is eaten raw or cooked.
+Terrace Pea	greens	61	safe-raw				Safe raw; analogue: garden pea
+Terrace Sweetpea	greens	61	poisonous-raw	poisoning		none	Terrace sweetpea passes for the terrace pea, a downy pod from the climber on the pea strings, and it poisons the eater, raw or cooked alike.
+Terrace Cardoon	greens	61	safe-raw				Safe raw; analogue: cardoon
+Landing Cap	mushroom	61	dangerous-unless-prepared	food-poisoned		cook-through	A raw landing cap holds a bitter juice in its pink gills that turns the gut, and only cooking right through drives it out.
+Pale Angel	mushroom	61	poisonous-raw	poisoning		none	Pale angel passes for the landing cap, a white-gilled cap whose poison no cooking drives out, and it poisons whoever eats it, raw or fried.
+Walk Lime Flower	spice	61	safe-raw				Safe raw; analogue: linden flower
+Marl Whitefish	fish	61	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Deep Char	fish	61	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Reed Tench	fish	61	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Canal Roach	fish	61	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Canal Perch	fish	61	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Canal Crayfish	fish	61	dangerous-unless-prepared	food-poisoned	400	cook-through	Raw canal crayfish carry lung-fluke cysts, and the shell hides them until the pot has cooked them through.
+Race Trout	fish	61	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Race Bleak	fish	61	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Sluice Barbel	fish	61	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+The Marble Pike	fish	61	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+The Night Char	fish	61	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
