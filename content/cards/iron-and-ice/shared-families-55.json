@@ -1,0 +1,8 @@
+{
+  "part": "shared",
+  "cards": [
+    {"card": "weapon-type", "id": "wyvern-claws", "name": "wyvern claws", "plural": "wyvern claws", "hands": 1, "reach": "short", "channels": ["pierce"], "identity": "The hooked foreclaws of a wyvern, thrown out at the end of a low pass: they rake once, hard, and the wyvern is past before the answer comes.", "basic_move": "strafing-claw", "moves": ["strafing-claw", "wyvern-claws-break-off"], "first_floor": 55},
+    {"card": "move", "id": "strafing-claw", "name": "claw thrown out in passing", "known_as": null, "user": "wyvern-claws", "kind": "basic", "channel": "pierce", "damage": 1050, "accuracy": 4, "startup": 9, "active": 2, "recovery": 15, "stamina": 6, "cooldown": 0, "aimable": false, "area": false, "min_proficiency": 0, "interruptible": false, "effects": [], "tells": [], "lookalike_of": null, "verbs": ["raked", "struck in passing", "tore at"], "description": "The foreclaws thrown out as the wyvern passes low over a head, and drawn back as it goes."},
+    {"card": "move", "id": "wyvern-claws-break-off", "name": "wheeling away down the wind", "known_as": null, "user": "wyvern-claws", "kind": "utility", "channel": null, "damage": 0, "accuracy": 0, "startup": 3, "active": 1, "recovery": 12, "stamina": 4, "cooldown": 90, "aimable": false, "area": false, "min_proficiency": 0, "interruptible": false, "effects": [{"effect": "apply-status", "status": "dodging", "ticks": 60, "on_self": true, "chance": 1000}], "tells": [], "lookalike_of": null, "verbs": [], "description": "The wyvern banks away from the fight on its wings and is out of the next blow's reach; what it raked is still bleeding."}
+  ]
+}
