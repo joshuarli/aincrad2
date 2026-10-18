@@ -83,6 +83,8 @@ No implementation item waits for the owner to make an ordinary technical decisio
   Preserve existing realm data and its original executable and release. Do not migrate or erase an
   existing realm without a separate operator instruction. New-format tests use disposable realms.
 - AincradBench uses Harbor's standard task and runner format, as RuneBench does.
+- Tokio is forbidden. Use the local `~/d/h12tiny`, `~/d/hyper-futures-lite`, and
+  `~/d/h2-futures-lite` checkouts for the network edge. Do not modify those repositories.
 - Build the infrastructure before spending on model evaluation. Paid model calls are permitted only
   at final verification and only within a separately explicit monetary cap. No cap has been supplied,
   so the current paid-call budget is zero. Do not make a paid call to discover pricing or connectivity.
@@ -473,8 +475,9 @@ Append one line for each material delegated choice, including reason and a condi
 2026-10-18: protocol tooling uses a dev-only fail-closed `syn` AST exporter. Both reviewed derive-based
 tools require causal source annotations and cannot directly represent the custom outcome codec.
 Revisit only if an independently checked replacement preserves every fixture with a smaller surface.
-2026-10-18: HTTP edge uses Hyper 1 and Tokio 1 outside causal crates, with bounded bridge work.
-The standard library has no HTTP parser. Final size/build gates still apply to these dependencies.
+2026-10-18: HTTP edge uses local h12tiny 0.3.0 and its futures-lite Hyper/H2 forks, per owner instruction.
+Enable HTTP/1 only. Relative sibling dependencies preserve the owner's workspace layout; linked
+campaign worktrees use sibling symlinks under `.work/wt/`. Final size/build gates still apply.
 2026-10-18: evaluation calls remain disabled; installed Harbor 0.24.0 locally under `.work/tools/harbor`.
 
 ## Campaign log
