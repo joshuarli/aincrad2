@@ -1,0 +1,87 @@
+// Imported from content cards.
+// Stair Moth. A silk moth that comes down the stair from the floor above to any lamp a party hangs, and has no mouth to feed with. It burns in the lamp it came for.
+
+world {
+    monster "Stair Moth" {
+        level 50
+        col-min 91000
+        col-max 92300
+        drop "Stair Moth Wing-Dust" chance=650 quantity=1
+    }
+}
+
+battle {
+    cue "stair-moth-circling-the-lamp-flame"
+    cue "stair-moth-wings-catching-light"
+
+    // The moth flies into the flame of the lamp and comes out of it as a spark on the hand that holds it.
+    ability "stair-moth-lamp-flare" tags="melee skill fire natural" {
+        intent "damage" "single"
+        phases startup=10 resolve=1 recovery=20
+        cost stamina=6
+        selector "enemy"
+        effect "damage" scale=1300 channel="fire" {
+            on-hit {
+                effect "apply-status" "burning" ticks=80
+            }
+        }
+        telegraph at=0 cue="stair-moth-circling-the-lamp-flame" specificity=2
+        telegraph at=6 cue="stair-moth-wings-catching-light" specificity=3
+        interrupt by="stagger"
+        cooldown 200
+    }
+
+    // The last of the moth burns off in one spark, thrown at the nearest hand.
+    ability "stair-moth-spark-burst" tags="melee skill fire natural" {
+        intent "damage" "single"
+        phases startup=12 resolve=1 recovery=22
+        cost stamina=8
+        selector "enemy"
+        effect "damage" scale=1400 channel="fire" {
+            on-hit {
+                effect "apply-status" "burning" ticks=108
+            }
+        }
+        telegraph at=0 cue="stair-moth-circling-the-lamp-flame" specificity=2
+        interrupt by="stagger"
+        cooldown 300
+    }
+
+    equipment "stair-moth-wings" slot="jaws" natural=#true {
+        weapon family="moth-wing-dust" power=2 channel="blunt" penetration=30 hands=0
+        modifier stat="accuracy" kind="flat" amount=-48
+        grants "stair-moth-lamp-flare"
+        grants "stair-moth-spark-burst"
+    }
+
+    equipment "stair-moth-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "blunt" 1
+        }
+    }
+
+    // The dust of its wings blinds as much as it hurts, and it comes at the fighter who holds the lamp. A hurt moth flares in the flame and sets the hand that holds the lamp alight for a count. A lamp put down draws them off the hand.
+    species "stair-moth" body="insect" doctrine="bold" bulk=40 tags="insect fodder" mirrors-monster="Stair Moth" {
+        attribute "might" 4
+        attribute "agility" 15
+        attribute "endurance" 6
+        attribute "perception" 11
+        attribute "experience" 20
+        attribute "will" 8
+        gauges "blood" "stamina" "shock" "poise"
+        natural "stair-moth-wings"
+        natural "stair-moth-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "stair-moth-circling-the-lamp-flame" "the moth circling the lamp flame"
+    term "cue" "stair-moth-wings-catching-light" "the dusty wings catching the light"
+    term "ability" "stair-moth-lamp-flare" "lamp flare"
+    term "ability" "stair-moth-spark-burst" "spark burst"
+    term "equipment" "stair-moth-wings" "wings"
+    term "species" "stair-moth" "stair moth" plural="stair moths"
+}

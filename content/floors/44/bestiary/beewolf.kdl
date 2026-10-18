@@ -1,0 +1,88 @@
+// Imported from content cards.
+// Beewolf. A digger wasp of the Warm Sands that stocks a burrow with paralysed bees for its young and drinks only nectar itself. It has come out for a bee and takes a fighter for one.
+
+world {
+    monster "Beewolf" {
+        level 50
+        col-min 91100
+        col-max 93000
+        drop "Beewolf Down" chance=550 quantity=1
+    }
+}
+
+battle {
+    cue "beewolf-rising-out-of-its-sand-mouth"
+    cue "beewolf-abdomen-curling-under"
+    cue "beewolf-sting-drawn-forward"
+
+    // A single sting driven into the shoulder or the neck, at a place where the wasp has felt for a bee's nerve, and the limb below it goes dead.
+    ability "beewolf-paralysing-sting" tags="melee heavy pointed natural" {
+        intent "damage" "control" "single"
+        phases startup=22 resolve=1 recovery=40
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=2600 accuracy=6 channel="pierce" {
+            on-hit {
+                effect "apply-status" "pinned" ticks=90
+            }
+        }
+        telegraph at=0 cue="beewolf-rising-out-of-its-sand-mouth" specificity=1
+        telegraph at=10 cue="beewolf-abdomen-curling-under" specificity=2
+        telegraph at=16 cue="beewolf-sting-drawn-forward" specificity=3
+        interrupt by="stagger"
+        cooldown 360
+    }
+
+    // A short dart out of the sand mouth and back, made at whichever fighter stands nearest the hole.
+    ability "beewolf-burrow-dart" tags="melee skill pointed natural" {
+        intent "damage" "single"
+        phases startup=10 resolve=1 recovery=20
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=1500 accuracy=5 channel="pierce"
+        telegraph at=0 cue="beewolf-rising-out-of-its-sand-mouth" specificity=1
+        interrupt by="stagger"
+        cooldown 160
+    }
+
+    equipment "beewolf-jaws" slot="jaws" natural=#true {
+        weapon family="centipede-jaws" power=4 channel="pierce" penetration=100 hands=0
+        modifier stat="accuracy" kind="flat" amount=-47
+        grants "beewolf-paralysing-sting"
+        grants "beewolf-burrow-dart"
+    }
+
+    equipment "beewolf-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 2
+            protection "pierce" 2
+            protection "blunt" 1
+        }
+    }
+
+    // One sting pins a fighter where he stands for a short count, and then the wasp is gone, because she came for a bee. Nothing else of her hurts much; what follows the sting is whatever else is on the slope. Cover the fighter that was stung and let the rest of the party be the wasp's second thought.
+    species "beewolf" body="insect" doctrine="harry" bulk=80 tags="insect ambusher" mirrors-monster="Beewolf" {
+        attribute "might" 11
+        attribute "agility" 18
+        attribute "endurance" 11
+        attribute "perception" 17
+        attribute "experience" 20
+        attribute "will" 12
+        gauges "blood" "stamina" "shock" "poise"
+        natural "beewolf-jaws"
+        natural "beewolf-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "beewolf-rising-out-of-its-sand-mouth" "the wasp rising out of its sand mouth"
+    term "cue" "beewolf-abdomen-curling-under" "the abdomen curling under the body"
+    term "cue" "beewolf-sting-drawn-forward" "the sting drawn forward"
+    term "ability" "beewolf-paralysing-sting" "paralysing sting"
+    term "ability" "beewolf-burrow-dart" "burrow dart"
+    term "equipment" "beewolf-jaws" "jaws"
+    term "species" "beewolf" "beewolf" plural="beewolves"
+}

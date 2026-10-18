@@ -1,0 +1,84 @@
+// Imported from content cards.
+// Landing Worm. A silkworm of the floor above living badly on the landings of the Amber Comb, on the dry mulberry leaf the stair brings down. It eats the leaf and wants nothing else.
+
+world {
+    monster "Landing Worm" {
+        level 50
+        col-min 91000
+        col-max 92500
+        drop "Landing Worm Silk" chance=650 quantity=1
+    }
+}
+
+battle {
+    cue "landing-worm-head-raised-from-the-leaf"
+    cue "landing-worm-thread-drawn-from-the-mouth"
+
+    // The worm lifts its head from the leaf and throws a white thread of its silk at the nearest fighter.
+    ability "landing-worm-leaf-thread" tags="melee heavy blunt natural" {
+        intent "damage" "control" "single"
+        phases startup=24 resolve=2 recovery=38
+        cost stamina=12
+        selector "enemy"
+        effect "damage" scale=2400 accuracy=2 channel="blunt" {
+            on-hit {
+                effect "apply-status" "netted" ticks=60
+            }
+        }
+        telegraph at=0 cue="landing-worm-head-raised-from-the-leaf" specificity=2
+        telegraph at=12 cue="landing-worm-thread-drawn-from-the-mouth" specificity=3
+        interrupt by="stagger"
+        cooldown 300
+    }
+
+    // A chew at whatever hand is nearest the leaf.
+    ability "landing-worm-leaf-chew" tags="melee skill pointed natural" {
+        intent "damage" "single"
+        phases startup=12 resolve=1 recovery=24
+        cost stamina=6
+        selector "enemy"
+        effect "damage" scale=1300 channel="pierce"
+        telegraph at=0 cue="landing-worm-head-raised-from-the-leaf" specificity=2
+        interrupt by="stagger"
+    }
+
+    equipment "landing-worm-spit" slot="jaws" natural=#true {
+        weapon family="spit" power=2 channel="blunt" penetration=40 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "landing-worm-leaf-thread"
+        grants "landing-worm-leaf-chew"
+    }
+
+    equipment "landing-worm-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 1
+            protection "pierce" 1
+            protection "blunt" 1
+        }
+    }
+
+    // Its one worth is the thread: it spits it at the party and the fighter it lands on is netted for a short count. The worm itself is soft and slow, and the thread is the danger of a group. It is the first sign of the floor above.
+    species "landing-worm" body="grub" doctrine="thrower" bulk=120 tags="insect grub fodder" mirrors-monster="Landing Worm" {
+        attribute "might" 4
+        attribute "agility" 6
+        attribute "endurance" 10
+        attribute "perception" 9
+        attribute "experience" 20
+        attribute "will" 6
+        gauges "blood" "stamina" "shock" "poise"
+        natural "landing-worm-spit"
+        natural "landing-worm-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "landing-worm-head-raised-from-the-leaf" "the worm's head lifted from the leaf"
+    term "cue" "landing-worm-thread-drawn-from-the-mouth" "a white thread drawn out of the mouth"
+    term "ability" "landing-worm-leaf-thread" "leaf thread"
+    term "ability" "landing-worm-leaf-chew" "leaf chew"
+    term "equipment" "landing-worm-spit" "spit"
+    term "species" "landing-worm" "landing worm" plural="landing worms"
+}
