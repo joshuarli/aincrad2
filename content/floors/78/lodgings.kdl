@@ -1,0 +1,156 @@
+pack "world"
+
+// Imported from content cards.
+// More rooms, houses and shops of floor 78 that can be lived in, for a world twice the
+// size the floor's first dwellings were written for.
+
+dwelling "Parapet Cell" {
+    location "Rahtala"
+    rung "let-room"
+    rent-weekly 292000
+    beds 2
+    comfort 2
+    furnish-slots 3
+    describe "A cell built into the corner of a parapet on the Mist Line, with a bed-shelf, a window the width of a hand and the smell of drying resin through the lime of the wall."
+    drawback "The household above spreads its tears on the roof floor at first light and the lodger hears the cloth drawn out over his head."
+}
+
+dwelling "Basket Loft" {
+    location "Rahtala"
+    rung "let-room"
+    rent-weekly 316000
+    beds 2
+    comfort 2
+    furnish-slots 3
+    describe "A loft over the basket-store of a tapper's house at the Yards' wall, with a floor of dead umbrella wood on goat-hair cord and a rack of empty baskets standing in rows along one wall."
+    drawback "The baskets come in from the groves at dusk and go out at dawn, and the stair to the loft is the stair they use."
+}
+
+dwelling "Terrace Back Room" {
+    location "Rahtala"
+    rung "let-room"
+    rent-weekly 366000
+    beds 3
+    comfort 3
+    feature "view"
+    furnish-slots 4
+    describe "A room behind the Sorting Terrace with a window of lattice that looks down on the Sorters spreading the tears by colour under their roof of goat-hair, and on the pale line of the Scarp beyond."
+    drawback "The Sorters begin at first light and talk grades over the lodger's window until the last tear is graded."
+}
+
+dwelling "Cut Shop Attic" {
+    location "Rahtala"
+    rung "let-room"
+    rent-weekly 426000
+    beds 3
+    comfort 3
+    feature "bench"
+    furnish-slots 4
+    describe "An attic over the Cut Shop with a bench along its one wall, where billhooks, bowls and pegs hang from the rafters and the smell of ghee rises through the boards."
+    drawback "The shop opens early for the tappers who go out before the mist lifts, and the stair below rings with their boots."
+}
+
+dwelling "Sorters' Row House" {
+    location "Rahtala"
+    rung "lease"
+    rent-weekly 1800000
+    beds 6
+    comfort 3
+    feature "kitchen"
+    feature "cellar"
+    feature "bench"
+    furnish-slots 7
+    describe "A two-storey limestone house in the row of the Sorters, with a kitchen under a clay hood, a cellar cut into the foot of the Scarp where the tears keep hard, and a bench along the roof-floor parapet."
+    drawback "The row is judged by its neighbours on the whiteness of its pale tears, and a household that sorts badly is told so across the street."
+}
+
+dwelling "West Side Water House" {
+    location "Rahtala"
+    rung "lease"
+    rent-weekly 2010000
+    beds 5
+    comfort 3
+    feature "kitchen"
+    feature "larder"
+    feature "curing-rack"
+    feature "shopfront"
+    furnish-slots 7
+    describe "A house at the west end of the Yards where the water is sold jar by jar from the porters' stack, with a shopfront on the paving, a larder in the rock, a kitchen and a rack for curing hides."
+    drawback "The jars are broken open in front of the buyers on the paving under the shop's window, and the clay seals crack all day long."
+}
+
+dwelling "Porters' Side Hall" {
+    location "Mashkama"
+    rung "let-room"
+    rent-weekly 298000
+    beds 2
+    comfort 2
+    furnish-slots 3
+    describe "A bay of one of the cellar's side halls, red to the height of a man from the baskets, with a bed-shelf cut in the rock, a mat and a felted blanket."
+    drawback "The side halls are the porters' families' homes, and the stair at the far end of the cellar is climbed at every hour with a load."
+}
+
+dwelling "Weighing Alcove" {
+    location "Mashkama"
+    rung "let-room"
+    rent-weekly 324000
+    beds 2
+    comfort 2
+    furnish-slots 3
+    describe "An alcove cut beside the long hall where the Beam hangs, so near the great scale that its chains can be seen from the bed."
+    drawback "Every consignment is weighed in the hall, and the whole cellar learns the weight by the ring of the Beam."
+}
+
+dwelling "Cistern-Side Bay" {
+    location "Mashkama"
+    rung "let-room"
+    rent-weekly 372000
+    beds 3
+    comfort 3
+    feature "view"
+    furnish-slots 4
+    describe "A bay at the far end of the hall beside the stone tank under its lid, cold and still, with a bed-shelf and a niche that looks along the length of the cellar to the daylight at the door."
+    drawback "The cistern is opened for the Beam-Holders' table, and the lodger is woken by the lifting of the lid."
+}
+
+dwelling "Stair-Foot Niche" {
+    location "Mashkama"
+    rung "let-room"
+    rent-weekly 432000
+    beds 3
+    comfort 3
+    feature "bench"
+    furnish-slots 4
+    describe "A niche in the rock at the foot of the stair that comes up from the Fat Tree of the floor below, with a bench cut along its wall where the porters set their loads down."
+    drawback "Everything that comes up the stair stops at the niche to be counted, and the lodger hears the tally of the day."
+}
+
+dwelling "Long Hall Store House" {
+    location "Mashkama"
+    rung "lease"
+    rent-weekly 1830000
+    beds 6
+    comfort 3
+    feature "kitchen"
+    feature "cellar"
+    feature "bench"
+    furnish-slots 7
+    describe "A store cut into the rock off the long hall and made over into a house: a hearth in a niche under a hood, a pit below the floor where the tears keep hard, and a stone bench along the wall."
+    drawback "The hall's cold comes into the rooms at all hours, and nothing in the house is ever warm."
+}
+
+dwelling "Whorl Post House" {
+    location "Mashkama"
+    rung "lease"
+    rent-weekly 2040000
+    beds 5
+    comfort 3
+    feature "kitchen"
+    feature "larder"
+    feature "curing-rack"
+    feature "shopfront"
+    furnish-slots 7
+    describe "A house by the cellar door with the two Whorl Posts at its step, a shopfront on the paving, a larder in the rock, a kitchen and a curing-rack, where buyers come to read the tiles."
+    drawback "The buyers who come to read the whorls stand on the step at all hours, and the house is never alone."
+}
+

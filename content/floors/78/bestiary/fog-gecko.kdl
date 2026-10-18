@@ -1,0 +1,87 @@
+// Imported from content cards.
+// Fog Gecko. A gecko as long as a hound, with a skin that has no scale to turn water: it drinks through it, breathes through it and runs like a dog on the sheerest rock. It has the flock's kids and nothing hunts it, which is why it is the size it is.
+
+world {
+    monster "Fog Gecko" {
+        level 89
+        col-min 490000
+        col-max 498000
+        drop "Fog Gecko Skin" chance=600 quantity=1
+        drop "Gecko Pad-Tendon" chance=250 quantity=1
+    }
+}
+
+battle {
+    cue "fog-gecko-flat-wet-clack"
+    cue "fog-gecko-mist-moving-on-the-rock-face"
+
+    // The gecko comes off the rock at the last fighter in the file and takes him by the leg, and is back in the bank before the rest have turned.
+    ability "fog-gecko-leg-take" tags="melee heavy pointed natural" {
+        intent "damage" "single"
+        phases startup=12 resolve=2 recovery=20
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=2400 accuracy=4 channel="pierce" {
+            on-hit {
+                effect "apply-status" "hamstrung" ticks=70
+            }
+        }
+        telegraph at=0 cue="fog-gecko-flat-wet-clack" specificity=1
+        telegraph at=7 cue="fog-gecko-mist-moving-on-the-rock-face" specificity=3
+        interrupt by="stagger"
+        cooldown 260
+    }
+
+    // A quick run across the wall and a clack of the wet tongue, the pads taking a new hold before the last has let go.
+    ability "fog-gecko-wet-clack" tags="melee skill pointed natural" {
+        intent "damage" "single"
+        phases startup=8 resolve=2 recovery=14
+        cost stamina=7
+        selector "enemy"
+        effect "damage" scale=1300 accuracy=3 channel="pierce"
+        effect "apply-status" "hasted" ticks=56 who="actor"
+        telegraph at=0 cue="fog-gecko-flat-wet-clack" specificity=2
+        interrupt by="stagger"
+        cooldown 90
+    }
+
+    equipment "fog-gecko-jaws" slot="jaws" natural=#true {
+        weapon family="lizard-snap" power=5 channel="pierce" penetration=110 hands=0
+        modifier stat="accuracy" kind="flat" amount=-46
+        grants "fog-gecko-leg-take"
+        grants "fog-gecko-wet-clack"
+    }
+
+    equipment "fog-gecko-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 1
+            protection "pierce" 1
+            protection "blunt" 1
+        }
+    }
+
+    // A flat wet clack from one side and then the other, with the mist along the rock face moving a breath before it comes, is the gecko arriving: it takes the weakest fighter by the leg and is gone, and the run between takes quickens it. The toe-pad comes from a broken forefoot.
+    species "fog-gecko" body="lizard" doctrine="harry" bulk=450 tags="lizard skirmisher" mirrors-monster="Fog Gecko" {
+        attribute "might" 13
+        attribute "agility" 20
+        attribute "endurance" 12
+        attribute "perception" 16
+        attribute "experience" 20
+        attribute "will" 9
+        gauges "blood" "stamina" "shock" "poise"
+        natural "fog-gecko-jaws"
+        natural "fog-gecko-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "fog-gecko-flat-wet-clack" "a flat wet clack, like a tongue let go from a palate, from one side"
+    term "cue" "fog-gecko-mist-moving-on-the-rock-face" "the mist along a rock face moving a breath before it comes"
+    term "ability" "fog-gecko-leg-take" "leg take"
+    term "ability" "fog-gecko-wet-clack" "wet clack"
+    term "equipment" "fog-gecko-jaws" "jaws"
+    term "species" "fog-gecko" "fog gecko" plural="fog geckos"
+}

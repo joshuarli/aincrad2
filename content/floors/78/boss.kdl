@@ -1,0 +1,286 @@
+// Imported from content cards.
+// The Basin Gecko, lord of floor 78. The oldest Fog Gecko of the floor, the length of a boat, in the Crown Basin of the Basin Tower, where the mist pools between the shutters. She is pale and wet and the colour of the basin water, and her toe-pads are broad as shields.
+
+world {
+    pattern "In the Mist" {
+    }
+
+    pattern "Mist Running Off" {
+    }
+
+    pattern "Mist Drawn" {
+    }
+
+    pattern "The Open Shutters" {
+    }
+
+    boss "The Basin Gecko" {
+        location "The Crown Basin"
+        sentinel "Fog Gecko"
+        reward "Shutter-Pin Pick"
+        recommended-power 36000
+        xp 72990250
+        col 3179190
+        raid-min-level 90
+        raid-min-size 3
+        phase 1 below-hp=1000 pattern="In the Mist" hp=6998
+        phase 2 below-hp=640 pattern="Mist Running Off" hp=6609
+        phase 3 below-hp=300 pattern="Mist Drawn" hp=5832
+    }
+}
+
+battle {
+    cue "basin-gecko-blue-white-of-the-wall"
+    cue "basin-gecko-mist-lifting-off-the-slats"
+    cue "basin-gecko-grey-of-the-drained-basin"
+    cue "basin-gecko-pads-spread-on-the-floor"
+    cue "basin-gecko-basin-filling-black-and-thick"
+    cue "basin-gecko-tail-swinging-through-the-mist"
+
+    // She drops off the slats onto whoever walks last, closes the jaws on his shin and has gone up the wall again while the file is still turning round.
+    ability "basin-gecko-wall-take" tags="melee heavy pointed natural in-the-mist" {
+        intent "damage" "single"
+        phases startup=14 resolve=2 recovery=28
+        cost stamina=18
+        selector "enemy"
+        effect "damage" scale=3400 accuracy=4 channel="pierce" {
+            on-hit {
+                effect "apply-status" "hamstrung" ticks=96
+            }
+        }
+        telegraph at=0 cue="basin-gecko-blue-white-of-the-wall" specificity=2
+        telegraph at=8 cue="basin-gecko-mist-lifting-off-the-slats" specificity=3
+        interrupt by="stagger"
+        cooldown 340
+    }
+
+    // A flat wet clack from the roof, and a run across the stone before the last pad has let go.
+    ability "basin-gecko-roof-clack" tags="melee skill pointed natural in-the-mist" {
+        intent "damage" "single"
+        phases startup=8 resolve=2 recovery=14
+        cost stamina=9
+        selector "enemy"
+        effect "damage" scale=1700 accuracy=3 channel="pierce"
+        effect "apply-status" "hasted" ticks=80 who="actor"
+        telegraph at=0 cue="basin-gecko-blue-white-of-the-wall" specificity=1
+        interrupt by="stagger"
+        cooldown 70
+    }
+
+    // A quick run along the slats of the wall and a sideways snap at whoever stands under it.
+    ability "basin-gecko-wall-run" tags="melee skill pointed natural in-the-mist" {
+        intent "damage" "single"
+        phases startup=10 resolve=2 recovery=18
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=1800 accuracy=3 channel="pierce" {
+            on-hit {
+                effect "apply-status" "off-balance" ticks=24
+            }
+        }
+        telegraph at=0 cue="basin-gecko-blue-white-of-the-wall" specificity=1
+        interrupt by="stagger"
+        cooldown 90
+    }
+
+    // The basin is dry and the wind has dropped, and the gecko lunges from the stone floor, low and slowly, with nothing wet about her.
+    ability "basin-gecko-dull-lunge" tags="melee heavy pointed natural mist-running-off" {
+        intent "damage" "single"
+        phases startup=30 resolve=3 recovery=44
+        cost stamina=17
+        selector "enemy"
+        effect "damage" scale=3200 accuracy=2 channel="pierce" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=60
+            }
+        }
+        telegraph at=0 cue="basin-gecko-grey-of-the-drained-basin" specificity=2
+        telegraph at=15 cue="basin-gecko-pads-spread-on-the-floor" specificity=3
+        interrupt by="stagger"
+        cooldown 340
+    }
+
+    // A snap of the long jaws from a crouch, from the same grey skin.
+    ability "basin-gecko-slow-snap" tags="melee skill pointed natural mist-running-off" {
+        intent "damage" "single"
+        phases startup=12 resolve=2 recovery=26
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=1700 accuracy=1 channel="pierce"
+        telegraph at=0 cue="basin-gecko-grey-of-the-drained-basin" specificity=1
+        interrupt by="stagger"
+        cooldown 100
+    }
+
+    // The wind turns, the basin fills again and the gecko sweeps the whole ring of the raid with her tail through the thickened mist.
+    ability "basin-gecko-drawn-sweep" tags="melee area blunt natural mist-drawn" {
+        intent "damage" "area"
+        phases startup=22 resolve=3 recovery=36
+        cost stamina=15
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=1500 channel="blunt" {
+            on-hit {
+                effect "apply-status" "off-balance" ticks=70
+            }
+        }
+        telegraph at=0 cue="basin-gecko-basin-filling-black-and-thick" specificity=2
+        telegraph at=11 cue="basin-gecko-tail-swinging-through-the-mist" specificity=3
+        interrupt by="stagger"
+        cooldown 300
+    }
+
+    // The wall and the roof both, in one breath: the gecko takes a fighter by the leg and is on him again from the other side before the mist has closed.
+    ability "basin-gecko-double-take" tags="melee heavy pointed natural mist-drawn" {
+        intent "damage" "single"
+        phases startup=14 resolve=2 recovery=26
+        cost stamina=18
+        selector "enemy"
+        effect "damage" scale=3600 accuracy=4 channel="pierce" {
+            on-hit {
+                effect "apply-status" "hamstrung" ticks=112
+                effect "push" bands=1
+            }
+        }
+        telegraph at=0 cue="basin-gecko-blue-white-of-the-wall" specificity=2
+        telegraph at=8 cue="basin-gecko-mist-lifting-off-the-slats" specificity=3
+        interrupt by="stagger"
+        cooldown 340
+    }
+
+    // A broad wet pad slapped down on a fighter in passing, from the same filling of the basin.
+    ability "basin-gecko-pad-slap" tags="melee skill blunt natural mist-drawn" {
+        intent "damage" "single"
+        phases startup=10 resolve=2 recovery=20
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=1800 accuracy=2 channel="blunt" {
+            on-hit {
+                effect "apply-status" "off-balance" ticks=35
+            }
+        }
+        telegraph at=0 cue="basin-gecko-basin-filling-black-and-thick" specificity=1
+        interrupt by="stagger"
+        cooldown 80
+    }
+
+    // A lunge from a crouch on the floor of the basin, as if the gecko had gone dull in the light of open shutters.
+    ability "basin-gecko-shutter-sun" tags="melee heavy pointed natural the-open-shutters" {
+        intent "damage" "single"
+        phases startup=30 resolve=3 recovery=44
+        cost stamina=17
+        selector "enemy"
+        effect "damage" scale=3200 accuracy=2 channel="pierce" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=60
+            }
+        }
+        telegraph at=0 cue="basin-gecko-grey-of-the-drained-basin" specificity=2
+        telegraph at=15 cue="basin-gecko-pads-spread-on-the-floor" specificity=3
+        cooldown 340
+    }
+
+    equipment "the-basin-gecko-jaws" slot="jaws" natural=#true {
+        weapon family="lizard-snap" power=7 channel="pierce" penetration=240 hands=0
+        modifier stat="accuracy" kind="flat" amount=-48
+        grants "basin-gecko-wall-take"
+        grants "basin-gecko-roof-clack"
+        grants "basin-gecko-wall-run"
+        grants "basin-gecko-dull-lunge"
+        grants "basin-gecko-slow-snap"
+        grants "basin-gecko-drawn-sweep"
+        grants "basin-gecko-double-take"
+        grants "basin-gecko-pad-slap"
+        grants "basin-gecko-shutter-sun"
+    }
+
+    equipment "the-basin-gecko-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 3
+            protection "pierce" 3
+            protection "blunt" 2
+        }
+    }
+
+    // Her colour is the clock: she is blue-white when the basin is full, and greys a breath before the mist runs off. Full, she takes a fighter from the wall or the roof and is back before the raid has turned; drained, she is a plain gecko on the floor, slow to come; filled again she sweeps the whole ring and takes two fighters in a breath. The idea that a dull gecko is dull in the sun and that the shutters can be opened to let it in is only a story, and the lunge she makes on the floor is the same lunge with open shutters or without. The forelegs carry the pads; break them and she fights from the floor.
+    species "the-basin-gecko" body="lizard" doctrine="bold" bulk=9000 tags="lizard boss fieldboss" {
+        attribute "might" 20
+        attribute "agility" 16
+        attribute "endurance" 19
+        attribute "perception" 17
+        attribute "experience" 20
+        attribute "will" 18
+        gauges "blood" "stamina" "shock" "poise"
+        scale "vitality" 4500
+        scale "blood" 3375
+        scale "shock" 2250
+        scale "poise" 2250
+        natural "the-basin-gecko-jaws"
+        natural "the-basin-gecko-hide"
+        ability "advance"
+    }
+
+    // Holds the wall and the roof of the full basin and takes the last fighter in the file by the leg, running and clacking between takes.
+    doctrine "the-basin-gecko-phase-1" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="basin-gecko-wall-take" target="highest(threat)"
+        rule do="basin-gecko-wall-run" target="highest(threat)"
+        rule do="basin-gecko-roof-clack" target="highest(threat)"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=400 mobility=300 idle=10
+        boldness 1000
+    }
+
+    // The basin runs dry, the wind drops and she goes grey, down off the wall to the floor, where she lunges and snaps in plain sight.
+    doctrine "the-basin-gecko-phase-2" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="basin-gecko-dull-lunge" target="highest(threat)"
+        rule do="basin-gecko-slow-snap" target="highest(threat)"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=200 mobility=300 idle=10
+        boldness 1000
+    }
+
+    // The wind turns and the basin fills again, thicker: she sweeps the whole ring with her tail, takes fighters twice in a breath, and two Fog Geckos come down out of the mist.
+    doctrine "the-basin-gecko-phase-3" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="basin-gecko-double-take" target="highest(threat)"
+        rule do="basin-gecko-pad-slap" target="highest(threat)"
+        rule do="basin-gecko-drawn-sweep"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=200 mobility=300 idle=10
+        boldness 1000
+    }
+
+    boss mirrors-boss="The Basin Gecko" species="the-basin-gecko" sentinel="fog-gecko" {
+        phase below=1000 doctrine="the-basin-gecko-phase-1"
+        phase below=640 doctrine="the-basin-gecko-phase-2"
+        phase below=300 doctrine="the-basin-gecko-phase-3" adds=2
+        pattern "In the Mist" tag="in-the-mist"
+        pattern "Mist Running Off" tag="mist-running-off"
+        pattern "Mist Drawn" tag="mist-drawn"
+        pattern "The Open Shutters" tag="the-open-shutters"
+        drop part="forelegs" item="Basin Gecko's Pad"
+    }
+}
+
+text {
+    term "cue" "basin-gecko-blue-white-of-the-wall" "the wet blue-white of the gecko against the wall"
+    term "cue" "basin-gecko-mist-lifting-off-the-slats" "the mist lifting off the slats along her side"
+    term "cue" "basin-gecko-grey-of-the-drained-basin" "the grey of the drained basin on her skin"
+    term "cue" "basin-gecko-pads-spread-on-the-floor" "the broad pads spread on the floor"
+    term "cue" "basin-gecko-basin-filling-black-and-thick" "the basin filling again, black and thick"
+    term "cue" "basin-gecko-tail-swinging-through-the-mist" "her tail swinging through the thickened mist"
+    term "ability" "basin-gecko-wall-take" "wall take"
+    term "ability" "basin-gecko-roof-clack" "roof clack"
+    term "ability" "basin-gecko-wall-run" "wall run"
+    term "ability" "basin-gecko-dull-lunge" "dull lunge"
+    term "ability" "basin-gecko-slow-snap" "slow snap"
+    term "ability" "basin-gecko-drawn-sweep" "drawn sweep"
+    term "ability" "basin-gecko-double-take" "double take"
+    term "ability" "basin-gecko-pad-slap" "pad slap"
+    term "ability" "basin-gecko-shutter-sun" "shutter sun"
+    term "equipment" "the-basin-gecko-jaws" "long jaws"
+    term "species" "the-basin-gecko" "the basin gecko" plural="basin geckos"
+}
