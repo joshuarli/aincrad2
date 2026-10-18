@@ -17,10 +17,6 @@ use std::thread::JoinHandle;
 use std::thread;
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
-#[cfg(target_os = "linux")]
-#[path = "../../server/src/bridge_socket.rs"]
-mod bridge_socket;
-
 const GATEWAY_SHUTDOWN_DEADLINE: Duration = Duration::from_secs(5);
 const HTTP_IO_DEADLINE: Duration = Duration::from_secs(10);
 const CHILD_STARTUP_DEADLINE: Duration = Duration::from_secs(10);
@@ -1378,13 +1374,12 @@ fn request_json(address: SocketAddr, request: &[u8]) -> (u16, HttpEnvelope) {
 mod o1_measurement {
 use super::*;
 use a2_server::bridge::{BridgeOperation, BridgeRequest, BRIDGE_PROTOCOL};
-use a2_server::{Command as WriterCommand, Intent, PublicationPayload, MAX_EVENT_PAGE};
+use a2_server::{Command as WriterCommand, Intent};
 use serde::Serialize;
 use std::collections::BTreeSet;
 
 const O1_READS: usize = 208;
 const O1_ACTORS: usize = 16;
-const O1_ADVANCES: usize = 10;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum PollingPath {
@@ -1398,7 +1393,7 @@ struct PollingCase {
     width: usize,
 }
 
-#[derive(Clone, Debug, Deserialize, PartialEq, Eq, Serialize)]
+#[derive(Clone, Debug, Deserialize, PartialEq, Eq)]
 struct O1Receipt {
     request_id: String,
     state: ReceiptState,
@@ -1407,7 +1402,7 @@ struct O1Receipt {
     lifecycle_completed: bool,
 }
 
-#[derive(Clone, Debug, Deserialize, Serialize)]
+#[derive(Clone, Debug, Deserialize)]
 struct O1WriterReport {
     digest: String,
     final_minute: u32,
@@ -1439,13 +1434,13 @@ struct O1Sample {
 }
 
 #[test]
-#[ignore = "requires P2 approval and A2_SERVER_TEST_DATABASE, A2_SERVER_TEST_RELEASE and A2_SERVER_TEST_SERVER_BINARY"]
+#[ignore = "requires P2 approval and A2_SERVER_TEST_DATABASE, A2_SERVER_TEST_RELEASE, A2_SERVER_TEST_SERVER_BINARY and A2_O1_WRITER_BINARY"]
 fn polling_paths_preserve_digest_at_one_and_sixteen_controllers() {
     let database_url = std::env::var("A2_SERVER_TEST_DATABASE").expect("set A2_SERVER_TEST_DATABASE");
     let release_path = PathBuf::from(std::env::var_os("A2_SERVER_TEST_RELEASE").expect("set A2_SERVER_TEST_RELEASE"));
     let server_binary = PathBuf::from(std::env::var_os("A2_SERVER_TEST_SERVER_BINARY").expect("set A2_SERVER_TEST_SERVER_BINARY"));
     let gateway_binary = PathBuf::from(env!("CARGO_BIN_EXE_a2-gateway"));
-    let child_executable = std::env::current_exe().unwrap();
+    let writer_binary = PathBuf::from(std::env::var_os("A2_O1_WRITER_BINARY").expect("set A2_O1_WRITER_BINARY"));
     let clock_ticks_per_second = Process::new("getconf").arg("CLK_TCK").output().unwrap();
     assert!(clock_ticks_per_second.status.success());
     let clock_ticks_per_second: u64 = String::from_utf8(clock_ticks_per_second.stdout).unwrap().trim().parse().unwrap();
@@ -1492,7 +1487,7 @@ fn polling_paths_preserve_digest_at_one_and_sixteen_controllers() {
             assert!(socket_path.as_os_str().as_bytes().len() < 100);
             prepare_o1_sample(&database_url, &release_path, &server_binary, &realm);
             let mut writer_process = start_o1_writer(
-                &child_executable,
+                &writer_binary,
                 &database_url,
                 &server_binary,
                 &realm,
@@ -1560,15 +1555,6 @@ fn polling_paths_preserve_digest_at_one_and_sixteen_controllers() {
     }
 }
 
-#[test]
-#[ignore = "invoked only by the ignored O1 measurement harness"]
-fn o1_writer_process_child() {
-    if std::env::var_os("A2_O1_WRITER_CHILD").is_none() {
-        return;
-    }
-    run_o1_writer_process();
-}
-
 fn prepare_o1_sample(database_url: &str, release_path: &Path, server_binary: &Path, realm: &str) {
     let mut store = Store::connect_nominated_build(database_url, server_binary).unwrap();
     store.migrate().unwrap();
@@ -1625,95 +1611,6 @@ fn prepare_o1_sample(database_url: &str, release_path: &Path, server_binary: &Pa
     }
     acknowledge_o1_publications(&mut writer);
     writer.checkpoint().unwrap();
-}
-
-fn run_o1_writer_process() {
-    let database_url = std::env::var("A2_O1_DATABASE").expect("set A2_O1_DATABASE");
-    let server_binary = PathBuf::from(std::env::var_os("A2_SERVER_TEST_SERVER_BINARY").expect("set A2_SERVER_TEST_SERVER_BINARY"));
-    let realm = std::env::var("A2_O1_REALM").expect("set A2_O1_REALM");
-    let socket_path = PathBuf::from(std::env::var_os("A2_O1_SOCKET").expect("set A2_O1_SOCKET"));
-    let mut writer = RealmWriter::take_over(
-        Store::connect_nominated_build(&database_url, &server_binary).unwrap(),
-        &realm,
-    )
-    .unwrap();
-    assert_eq!(writer.now().unwrap(), o1_instant(25));
-    let mut bridge = bridge_socket::BridgeSocket::bind(&socket_path, &realm).unwrap();
-    let writer_cpu_start = current_process_cpu_ticks();
-    println!("O1_READY");
-    std::io::stdout().flush().unwrap();
-    let thresholds = (1..=O1_ADVANCES)
-        .map(|step| (O1_READS * step).div_ceil(O1_ADVANCES))
-        .collect::<Vec<_>>();
-    let mut next_threshold = 0;
-    let mut reads = 0;
-    while reads < O1_READS {
-        let mut dispatched = false;
-        for _ in 0..8 {
-            let Some(incoming) = bridge.try_receive().unwrap() else { break };
-            let request = incoming.request.unwrap();
-            assert!(matches!(&request.operation, BridgeOperation::Observe { .. }));
-            let response = writer.execute_bridge(request);
-            bridge.respond(incoming.id, incoming.stream, response).unwrap();
-            reads += 1;
-            dispatched = true;
-            while next_threshold < thresholds.len() && reads >= thresholds[next_threshold] {
-                writer.advance(o1_instant(26 + next_threshold as u32)).unwrap();
-                acknowledge_o1_publications(&mut writer);
-                next_threshold += 1;
-            }
-        }
-        if !dispatched {
-            thread::sleep(Duration::from_millis(1));
-        }
-    }
-    assert_eq!(next_threshold, O1_ADVANCES);
-    assert_eq!(writer.now().unwrap(), o1_instant(35));
-    let mut finish = String::new();
-    assert_ne!(std::io::stdin().lock().read_line(&mut finish).unwrap(), 0);
-    assert_eq!(finish.trim(), "finish");
-    let mut store = Store::connect_nominated_build(&database_url, &server_binary).unwrap();
-    let receipts = (0..O1_ACTORS)
-        .map(|actor_index| {
-            let receipt = store.receipt(&realm, &o1_profile(actor_index), &o1_request_id(actor_index)).unwrap();
-            let completed_order = receipt.normalized_order.expect("applied action has a normalized order");
-            let lifecycle_completed = o1_events_since(&mut store, &realm, &o1_profile(actor_index)).iter().any(|event| {
-                matches!(
-                    &event.payload,
-                    PublicationPayload::Lifecycle(lifecycle)
-                        if lifecycle.normalized_order == completed_order
-                            && matches!(
-                                &lifecycle.outcome,
-                                a2_protocol::LifecycleOutcome::Completed { evidence, .. }
-                                    if evidence.minutes == 1
-                                        && matches!(&evidence.action, a2_protocol::Action::Wait { minutes: 1 })
-                            )
-                )
-            });
-            O1Receipt {
-                request_id: receipt.request_id,
-                state: receipt.state,
-                normalized_order: receipt.normalized_order,
-                position: receipt.position,
-                lifecycle_completed,
-            }
-        })
-        .collect::<Vec<_>>();
-    let applied_commands = receipts.iter().filter(|receipt| receipt.state == ReceiptState::Applied).count();
-    let completed_actions = receipts.iter().filter(|receipt| receipt.lifecycle_completed).count();
-    let digest = a2_release::Digest::from(writer.digest().unwrap()).hex();
-    bridge.close().unwrap();
-    let report = O1WriterReport {
-        digest,
-        final_minute: writer.now().unwrap().minute.0,
-        reads,
-        applied_commands,
-        completed_actions,
-        receipts,
-        writer_cpu_ticks: current_process_cpu_ticks().saturating_sub(writer_cpu_start),
-        writer_max_rss_kib: process_max_rss_kib(std::process::id()),
-    };
-    println!("O1_RESULT {}", serde_json::to_string(&report).unwrap());
 }
 
 struct O1WriterProcess {
@@ -1799,11 +1696,6 @@ fn start_o1_writer(
     socket_path: &Path,
 ) -> O1WriterProcess {
     let mut child = Process::new(executable)
-        .arg("o1_writer_process_child")
-        .arg("--ignored")
-        .arg("--nocapture")
-        .arg("--test-threads=1")
-        .env("A2_O1_WRITER_CHILD", "1")
         .env("A2_O1_DATABASE", database_url)
         .env("A2_O1_REALM", realm)
         .env("A2_O1_SOCKET", socket_path)
@@ -1942,26 +1834,6 @@ fn acknowledge_o1_publications(writer: &mut RealmWriter) {
     }
 }
 
-fn o1_events_since(store: &mut Store, realm: &str, profile: &str) -> Vec<Event> {
-    let mut events = Vec::new();
-    let mut cursor = (0_i64, -1_i32);
-    loop {
-        let page = store.events_since(realm, profile, cursor.0, cursor.1, MAX_EVENT_PAGE).unwrap();
-        if page.is_empty() {
-            return events;
-        }
-        let complete_page = page.len() == MAX_EVENT_PAGE as usize;
-        let last_event = page.last().expect("nonempty event page has a final entry");
-        let suffix = last_event.id.strip_prefix(&format!("{realm}:")).expect("profile event belongs to the measured realm");
-        let (position, ordinal) = suffix.split_once(':').expect("profile event cursor has two numbers");
-        cursor = (position.parse().unwrap(), ordinal.parse().unwrap());
-        events.extend(page);
-        if !complete_page {
-            return events;
-        }
-    }
-}
-
 fn o1_profile(index: usize) -> String {
     format!("poller-{index:02}")
 }
@@ -1976,10 +1848,6 @@ fn o1_instant(minute: u32) -> a2_runtime::SimInstant {
 
 fn process_cpu_ticks(pid: u32) -> u64 {
     process_stat_ticks(&PathBuf::from(format!("/proc/{pid}/stat")))
-}
-
-fn current_process_cpu_ticks() -> u64 {
-    process_stat_ticks(Path::new("/proc/self/stat"))
 }
 
 fn process_stat_ticks(path: &Path) -> u64 {
