@@ -71,6 +71,7 @@ cargo_bin="${CARGO_BIN_DIR:-$cargo_home/bin}"
 rustc_wrapper="${RUSTC_WRAPPER:-$cargo_bin/kache}"
 
 mkdir -p "$work_root" "$tmp_root" "$target_root" "$tools_root" "$release_root"
+mkdir -p "$output_root/jobs"
 export TMPDIR="$tmp_root"
 export UV_CACHE_DIR="$tools_root/uv-cache"
 export UV_PROJECT_ENVIRONMENT="$harbor_root"
@@ -90,9 +91,24 @@ command -v curl >/dev/null || fail "install curl to provision Bun 1.4.3"
 command -v unzip >/dev/null || fail "install unzip to provision Bun 1.4.3"
 command -v docker >/dev/null || fail "install Docker to provision the disposable PostgreSQL fixture"
 docker info >/dev/null 2>&1 || fail "start Docker before provisioning the disposable PostgreSQL fixture"
+if [[ ${AINCRAD_OPENCODE2+x} ]]; then
+  opencode2="$AINCRAD_OPENCODE2"
+else
+  opencode2="$(command -v opencode2 || true)"
+fi
 
 rustc_host="$(rustc -vV | sed -n 's/^host: //p')"
 [[ "$rustc_host" == x86_64-unknown-linux-musl ]] || fail "the task image currently requires the pinned x86_64-unknown-linux-musl Rust toolchain; found $rustc_host"
+if [[ -n "$opencode2" ]]; then
+  [[ -x "$opencode2" ]] || fail "AINCRAD_OPENCODE2 must be an executable Linux x86_64 musl CLI"
+  command -v file >/dev/null || fail "install file to validate the optional OpenCode CLI"
+  command -v ldd >/dev/null || fail "install ldd to validate the optional OpenCode musl runtime"
+  opencode_description="$(file -L "$opencode2")"
+  [[ "$opencode_description" == *"ELF 64-bit"* && "$opencode_description" == *"x86-64"* ]] || fail "AINCRAD_OPENCODE2 must be a Linux x86_64 executable"
+  opencode_dependencies="$(ldd "$opencode2" 2>&1 || true)"
+  [[ "$opencode_dependencies" == *"ld-musl-x86_64.so.1"* ]] || fail "AINCRAD_OPENCODE2 must use the x86_64 musl runtime required by task images"
+  "$opencode2" --version >&2
+fi
 bun_version="$(jaq -r '.packageManager | select(startswith("bun@")) | split("@")[1]' "$repo_root/benchmarks/aincrad/package.json")"
 sdk_bun_version="$(jaq -r '.packageManager | select(startswith("bun@")) | split("@")[1]' "$repo_root/packages/sdk/package.json")"
 [[ -n "$bun_version" && "$bun_version" == "$sdk_bun_version" ]] || fail "benchmark and SDK packageManager pins must identify the same Bun version"
@@ -171,8 +187,11 @@ demo_database_url="postgres://aincrad@127.0.0.1:$pg_port/aincraddemo"
 
 cardinal="$target_root/iteration/a2-cardinal"
 worldlab="$target_root/iteration/worldlab"
+server="$target_root/iteration/a2-server"
+gateway="$target_root/iteration/a2-gateway"
 fixture_checker="$target_root/iteration/aincrad-fixtures"
-for executable in "$cardinal" "$worldlab" "$target_root/iteration/a2-server" "$target_root/iteration/a2-gateway"; do
+fixture_prepare="$target_root/iteration/aincrad-fixture-prepare"
+for executable in "$cardinal" "$worldlab" "$server" "$gateway"; do
   [[ -x "$executable" ]] || fail "Cargo did not produce $executable"
 done
 
@@ -181,10 +200,12 @@ done
   cargo build --locked --manifest-path benchmarks/aincrad/fixtures/Cargo.toml \
     --profile iteration --target-dir "$target_root"
 )
-[[ -x "$fixture_checker" ]] || fail "Cargo did not produce $fixture_checker"
+for executable in "$fixture_checker" "$fixture_prepare"; do
+  [[ -x "$executable" ]] || fail "Cargo did not produce $executable"
+done
 
 rm -rf "$candidate_release"
-"$cardinal" release build content --out "$candidate_release"
+"$cardinal" release build content --out "$candidate_release" >&2
 release_id="$("$cardinal" release verify "$candidate_release" | sed -n 's/^verified release //p')"
 [[ "$release_id" =~ ^[0-9a-f]{64}$ ]] || fail "cardinal returned an invalid release identity"
 release_path="$release_root/$release_id"
@@ -194,22 +215,33 @@ if [[ -d "$release_path" ]]; then
 else
   mv "$candidate_release" "$release_path"
 fi
-"$target_root/iteration/a2-server" migrate "$database_url"
-"$target_root/iteration/a2-server" migrate "$demo_database_url"
+"$server" migrate "$database_url" >&2
+"$server" migrate "$demo_database_url" >&2
 
+rm -rf "$output_root/checkpoints"
 for strategy in oracle wrong noop; do
-  python3 "$repo_root/benchmarks/aincrad/tools/stage.py" \
-    --tasks "$repo_root/benchmarks/aincrad/tasks" \
-    --sdk "$sdk_root" \
-    --release "$release_path" \
-    --release-id "$release_id" \
-    --worldlab "$worldlab" \
-    --bun "$task_bun" \
-    --fixture-checker "$fixture_checker" \
-    --reference "$repo_root/benchmarks/aincrad/src/reference.ts" \
-    --strategy "$strategy" \
-    --work-root "$work_root" \
-    --output "$output_root/stages/$strategy" >&2
+  stage_args=(
+    --tasks "$repo_root/benchmarks/aincrad/tasks"
+    --sdk "$sdk_root"
+    --release "$release_path"
+    --release-id "$release_id"
+    --worldlab "$worldlab"
+    --server "$server"
+    --gateway "$gateway"
+    --bun "$task_bun"
+    --fixture-checker "$fixture_checker"
+    --fixture-prepare "$fixture_prepare"
+    --reference "$repo_root/benchmarks/aincrad/src/reference.ts"
+    --disconnect "$repo_root/benchmarks/aincrad/src/disconnect.ts"
+    --checkpoints "$output_root/checkpoints"
+    --strategy "$strategy"
+    --work-root "$work_root"
+    --output "$output_root/stages/$strategy"
+  )
+  if [[ -n "$opencode2" ]]; then
+    stage_args+=(--opencode2 "$opencode2")
+  fi
+  python3 "$repo_root/benchmarks/aincrad/tools/stage.py" "${stage_args[@]}" >&2
 done
 
 harbor="$harbor_root/bin/harbor"
@@ -220,6 +252,7 @@ printf 'export AINCRADBENCH_RELEASE_ID=%q\n' "$release_id"
 printf 'export AINCRADBENCH_TARGET=%q\n' "$target_root"
 printf 'export AINCRADBENCH_HARBOR=%q\n' "$harbor"
 printf 'export AINCRADBENCH_BUN=%q\n' "$host_bun"
+printf 'export AINCRADBENCH_JOBS=%q\n' "$output_root/jobs"
 printf 'export AINCRADBENCH_ORACLE_TASKS=%q\n' "$output_root/stages/oracle/harbor/tasks"
 printf 'export AINCRADBENCH_WRONG_TASKS=%q\n' "$output_root/stages/wrong/harbor/tasks"
 printf 'export AINCRADBENCH_NOOP_TASKS=%q\n' "$output_root/stages/noop/harbor/tasks"

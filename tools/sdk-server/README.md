@@ -1,8 +1,10 @@
 # AincradBench setup
 
 `make aincradbench-setup` provisions the pinned local tools, builds the matching iteration
-binaries and release, creates isolated PostgreSQL databases, emits the five authored task
-checkpoints, and stages Harbor tasks. It does not start a realm or contact a model provider.
+binaries and release, creates isolated PostgreSQL databases, emits the four offline task
+checkpoints, and stages Harbor tasks. The forced-disconnect task prepares its realm inside
+its own disposable Harbor environment. Setup does not start a host realm or contact a model
+provider.
 The direct entry point is `tools/sdk-server/aincradbench-setup.sh`.
 
 Place these three unchanged checkouts beside `aincrad2`:
@@ -15,8 +17,10 @@ Place these three unchanged checkouts beside `aincrad2`:
 ```
 
 The setup requires Linux x86_64 and the pinned `x86_64-unknown-linux-musl` Rust host because
-Harbor task images need Linux executables. It reports this prerequisite before staging host
-binaries. Run it on a matching Linux host when working from macOS. It installs the Bun and
+Harbor task images need Linux executables. The `opencode2` CLI is optional; deterministic tasks
+do not need it. Set `AINCRAD_OPENCODE2` to an explicit Linux x86_64 musl binary to stage one, or
+set it to an empty string to skip it. Run setup on a matching Linux host when working from macOS.
+It installs the Bun and
 Harbor versions pinned by their package manifests and puts Rust targets, package installs,
 staged tasks, task checkpoints, immutable releases, and scratch beneath the repository's
 `.work/` directory. It uses the pinned Rust toolchain through `kache` with two Cargo jobs by
@@ -25,8 +29,8 @@ three sibling network crates are required by the gateway build and are never cha
 
 On success, the command prints shell exports for `A2_SERVER_TEST_DATABASE`,
 `AINCRADBENCH_DEMO_DATABASE`, `AINCRADBENCH_RELEASE`, `AINCRADBENCH_RELEASE_ID`,
-`AINCRADBENCH_TARGET`, `AINCRADBENCH_HARBOR`, `AINCRADBENCH_BUN`, and the oracle,
-wrong-strategy, and no-op task roots. The benchmark
+`AINCRADBENCH_TARGET`, `AINCRADBENCH_HARBOR`, `AINCRADBENCH_BUN`, `AINCRADBENCH_JOBS`,
+and the oracle, wrong-strategy, and no-op task roots. The benchmark
 and demo databases are `aincradbench` and `aincraddemo` inside the owned
 `sdk-server-baseline` PostgreSQL container. Both databases are migrated; neither contains
 an initialized realm. The test database is disposable. The demo database is separate so a
@@ -38,16 +42,47 @@ Run setup in the current shell so the printed paths are available to later comma
 eval "$(tools/sdk-server/aincradbench-setup.sh)"
 ```
 
-Run a deterministic Harbor task with Harbor's standard runner:
+Run deterministic trials with Harbor's standard runner. Each strategy is staged as an
+otherwise identical task and keeps Harbor responsible for scheduling and verification:
 
 ```sh
-"$AINCRADBENCH_HARBOR" run --path "$AINCRADBENCH_ORACLE_TASKS/unknown-route" --agent oracle --model oracle
+"$AINCRADBENCH_HARBOR" run --path "$AINCRADBENCH_ORACLE_TASKS/unknown-route" --agent oracle --n-concurrent 1 --jobs-dir "$AINCRADBENCH_JOBS/oracle-unknown-route"
+"$AINCRADBENCH_HARBOR" run --path "$AINCRADBENCH_WRONG_TASKS/unknown-route" --agent oracle --n-concurrent 1 --jobs-dir "$AINCRADBENCH_JOBS/wrong-unknown-route"
+"$AINCRADBENCH_HARBOR" run --path "$AINCRADBENCH_NOOP_TASKS/unknown-route" --agent oracle --n-concurrent 1 --jobs-dir "$AINCRADBENCH_JOBS/noop-unknown-route"
 ```
 
 The corresponding wrong-strategy and no-op task paths are printed by setup. Their task
 instructions, release, actor, seed, deadline, verifier, and command cap are identical to the
-oracle task. The `forced-disconnect` task stays fail-closed until it can use the live gateway
-disconnect harness; it cannot earn a reward from the offline session archive.
+oracle task. The `forced-disconnect` task uses its live loopback gateway and a disposable
+PostgreSQL server in the Harbor environment; its verifier checks durable recovery state.
+
+The scripted oracle and negative controls make no model calls. For a separately requested model
+trial, inspect the standalone model list and choose a model advertised there. Setup can run
+without `opencode2`; the custom agent fails clearly if selected without it. The adapter fetches
+the current Models.dev cost record before installation and immediately before the run, and
+refuses models with missing or nonzero prices. A rate-limit event ends the run and Harbor retries
+are disabled:
+
+```sh
+opencode2 models --standalone
+model=opencode/beam-free
+opencode2 models --standalone | rg -Fx "$model"
+PYTHONPATH="$PWD/benchmarks/aincrad${PYTHONPATH:+:$PYTHONPATH}" \
+  "$AINCRADBENCH_HARBOR" run \
+  --path "$AINCRADBENCH_ORACLE_TASKS/unknown-route" \
+  --agent aincrad_harbor.opencode2:OpenCode2 \
+  --model "$model" \
+  --agent-kwarg "verified_free_model=$model" \
+  --max-retries 0 \
+  --n-concurrent 1 \
+  --jobs-dir "$AINCRADBENCH_JOBS/free-model-unknown-route"
+```
+
+The adapter requires the explicit model and matching `verified_free_model`, checks that the
+task image advertises it through `opencode2 models --standalone`, and rejects any provider/model
+identity reported by the session if it differs. Its agent execution limit is five minutes.
+OpenCode state stays under
+`/solution/.work/opencode`; its native JSONL session is captured in Harbor's agent log.
 
 To run a two-profile local demo, open two terminals after setup. In the first, initialize a
 fresh realm and run the loopback gateway through the local server bridge:
