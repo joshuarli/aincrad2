@@ -38,7 +38,9 @@
         }
       ],
       "encounters_per_hour": 2,
-      "chests": [],
+      "chests": [
+        "pile-rooms-frog-sill-box"
+      ],
       "holds": "The way on is the door with a frog on its sill, since the Black Bullfrogs sit where the cool draught from the drum's heart comes through."
     },
     {
@@ -78,7 +80,9 @@
         }
       ],
       "encounters_per_hour": 2,
-      "chests": [],
+      "chests": [
+        "galleries-hollow-board-box"
+      ],
       "holds": "The way on is the gallery whose wall answers a knock, for boards over solid stone say nothing and boards over the hollow of the stair ring back."
     },
     {

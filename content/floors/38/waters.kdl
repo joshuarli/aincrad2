@@ -1,0 +1,287 @@
+pack "world"
+
+item "Pour Chub" {
+    rarity "poor"
+    kind "ingredient"
+    buy-price 270
+    sell-price 270
+}
+
+fish "Pour Chub" {
+}
+
+item "Pour Trout" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 2165
+    sell-price 2165
+}
+
+fish "Pour Trout" {
+    raw-risk "food-poisoned" chance=300
+}
+
+item "Lane Pike" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 2390
+    sell-price 2390
+}
+
+fish "Lane Pike" {
+    raw-risk "food-poisoned" chance=300
+}
+
+item "Peat Bream" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 2690
+    sell-price 2690
+}
+
+fish "Peat Bream" {
+    raw-risk "food-poisoned" chance=350
+    prepare "soak"
+}
+
+item "Sink Catfish" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 9140
+    sell-price 9140
+}
+
+fish "Sink Catfish" {
+    raw-risk "food-poisoned" chance=400
+    prepare "dress"
+}
+
+item "Throat Eel" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 10750
+    sell-price 10750
+}
+
+fish "Throat Eel" {
+    raw-risk "violent-sickness" chance=450
+}
+
+item "The Keel Gar" {
+    rarity "epic"
+    kind "ingredient"
+    buy-price 256400
+    sell-price 256400
+}
+
+fish "The Keel Gar" {
+    named #true
+    strength 950
+    lore "Bottomless says it is as long as a lane boat, with a white stripe down its back, that it lies under the Slipwater, and that it is where the stripe on every keel came from; nobody has landed it, and the yards will not say they have not tried."
+}
+
+item "The Draw Eel" {
+    rarity "epic"
+    kind "ingredient"
+    buy-price 256400
+    sell-price 256400
+}
+
+fish "The Draw Eel" {
+    named #true
+    strength 950
+    lore "Landless says it is as long as the Low Hall and lives in the pipes under the throat pools, that it is what draws the throats and the reason the water goes down, and that a line let down a collar in a rest has come up with its bast bitten through clean at the depth of a man."
+}
+
+water "The Pour Basin" {
+    location "Bottomless"
+    describe "The bowl in the rock that the Pour has scoured at the foot of the Edge Landing, the one clear water on the floor, cold and shallow with the drizzle pocking it when the wind is north. The chub school at its lip and the trout keep in the fall of the rain, and every house of Bottomless dips its cup in it."
+    stock-per-day 100
+    catch "Pour Chub" weight=520 min-proficiency=0
+    catch "Pour Trout" weight=480 min-proficiency=350
+}
+
+water "The Lanes" {
+    location "Landless"
+    describe "The open black water of the middle, laid out in lanes of white caps among the lily and the reed edges, with the deep holes of the Drownwood at the crossing a day's pole from the Landing. A cup dipped in a lane is clear as glass in the hand and black in the boat; the pike lie under the lily, the bream round the mats and the catfish at the bottom of the holes."
+    stock-per-day 90
+    named-fish "The Keel Gar"
+    catch "Lane Pike" weight=450 min-proficiency=0
+    catch "Peat Bream" weight=350 min-proficiency=350
+    catch "Sink Catfish" weight=199 min-proficiency=550 from-hour=19 to-hour=4 bait="Mat Crayfish Bait"
+    catch "The Keel Gar" weight=1 min-proficiency=950 from-hour=18 to-hour=22 weather="fog" bait="Tea Shrimp Bait"
+}
+
+water "The Throat Pools" {
+    location "The Domes"
+    describe "The dark pools inside the stone collars of the throats, where the water swings a man's depth between a run and a rest and the wet stone of the collar is slick with green. The eels climb the collar and live in the pipes below, and a line goes down only in a rest, from a boat tied to the piles, on bast."
+    stock-per-day 70
+    named-fish "The Draw Eel"
+    catch "Throat Eel" weight=999 min-proficiency=700 from-hour=5 to-hour=11 bait="Mat Crayfish Bait"
+    catch "The Draw Eel" weight=1 min-proficiency=950 from-hour=6 to-hour=10 weather="overcast" bait="Mat Crayfish Bait"
+}
+
+
+battle {
+
+    cue "keel-gar-rolls-its-white-stripe"
+    status "work-the-keel-gar-line-fouled" tags="work-mishap" { duration 180; lasting }
+    ability "work-the-keel-gar-phase-1" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="keel-gar-rolls-its-white-stripe" specificity=1
+        telegraph at=12 cue="keel-gar-rolls-its-white-stripe" specificity=2
+        telegraph at=24 cue="keel-gar-rolls-its-white-stripe" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-give-line-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-the-keel-gar-line-fouled"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+    cue "keel-gar-runs-down-the-lane"
+    status "work-the-keel-gar-line-snagged" tags="work-mishap" { duration 180; lasting }
+    ability "work-the-keel-gar-phase-2" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="keel-gar-runs-down-the-lane" specificity=1
+        telegraph at=12 cue="keel-gar-runs-down-the-lane" specificity=2
+        telegraph at=24 cue="keel-gar-runs-down-the-lane" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-turn-the-fish-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-the-keel-gar-line-snagged"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+    cue "keel-gar-turns-its-long-head"
+    status "work-the-keel-gar-hook-slipped" tags="work-mishap" { duration 180; lasting }
+    ability "work-the-keel-gar-phase-3" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="keel-gar-turns-its-long-head" specificity=1
+        telegraph at=12 cue="keel-gar-turns-its-long-head" specificity=2
+        telegraph at=24 cue="keel-gar-turns-its-long-head" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-strike-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-the-keel-gar-hook-slipped"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+    species "work-the-keel-gar" body="humanoid" doctrine="idle" tags="work-challenge" {
+        attribute "agility" 10
+        attribute "endurance" 10
+        attribute "will" 10
+        attribute "perception" 10
+        gauges "work-quality" "heat" "moisture" "patience" "morale"
+        ability "work-the-keel-gar-phase-1"
+        ability "work-the-keel-gar-phase-2"
+        ability "work-the-keel-gar-phase-3"
+    }
+    work-bout "work-the-keel-gar" kind="line" title="The Keel Gar" worker="work-worker" challenge="work-the-keel-gar" quality="work-quality" finish-ticks=150 read-attribute="perception" read-base=8 read-skill=20 trained-at=500 fish="The Keel Gar" {
+        grades 30 50 70 90
+        phase "the white stripe rolling under the Slipwater" ability="work-the-keel-gar-phase-1" response="work-give-line" cue="keel-gar-rolls-its-white-stripe" mishap="work-the-keel-gar-line-fouled"
+        phase "the gar running down the dark lane" ability="work-the-keel-gar-phase-2" response="work-turn-the-fish" cue="keel-gar-runs-down-the-lane" mishap="work-the-keel-gar-line-snagged"
+        phase "the long head turning on the drift" ability="work-the-keel-gar-phase-3" response="work-strike" cue="keel-gar-turns-its-long-head" mishap="work-the-keel-gar-hook-slipped"
+    }
+
+    cue "draw-eel-takes-the-crayfish-down"
+    status "work-the-draw-eel-line-fouled" tags="work-mishap" { duration 180; lasting }
+    ability "work-the-draw-eel-phase-1" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="draw-eel-takes-the-crayfish-down" specificity=1
+        telegraph at=12 cue="draw-eel-takes-the-crayfish-down" specificity=2
+        telegraph at=24 cue="draw-eel-takes-the-crayfish-down" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-give-line-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-the-draw-eel-line-fouled"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+    cue "draw-eel-runs-for-the-pipe"
+    status "work-the-draw-eel-line-snagged" tags="work-mishap" { duration 180; lasting }
+    ability "work-the-draw-eel-phase-2" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="draw-eel-runs-for-the-pipe" specificity=1
+        telegraph at=12 cue="draw-eel-runs-for-the-pipe" specificity=2
+        telegraph at=24 cue="draw-eel-runs-for-the-pipe" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-turn-the-fish-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-the-draw-eel-line-snagged"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+    cue "draw-eel-coils-in-the-collar"
+    status "work-the-draw-eel-hook-slipped" tags="work-mishap" { duration 180; lasting }
+    ability "work-the-draw-eel-phase-3" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="draw-eel-coils-in-the-collar" specificity=1
+        telegraph at=12 cue="draw-eel-coils-in-the-collar" specificity=2
+        telegraph at=24 cue="draw-eel-coils-in-the-collar" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-strike-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-the-draw-eel-hook-slipped"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+    species "work-the-draw-eel" body="humanoid" doctrine="idle" tags="work-challenge" {
+        attribute "agility" 10
+        attribute "endurance" 10
+        attribute "will" 10
+        attribute "perception" 10
+        gauges "work-quality" "heat" "moisture" "patience" "morale"
+        ability "work-the-draw-eel-phase-1"
+        ability "work-the-draw-eel-phase-2"
+        ability "work-the-draw-eel-phase-3"
+    }
+    work-bout "work-the-draw-eel" kind="line" title="The Draw Eel" worker="work-worker" challenge="work-the-draw-eel" quality="work-quality" finish-ticks=150 read-attribute="perception" read-base=8 read-skill=20 trained-at=500 fish="The Draw Eel" {
+        grades 30 50 70 90
+        phase "the eel taking the crayfish and drawing the line down" ability="work-the-draw-eel-phase-1" response="work-give-line" cue="draw-eel-takes-the-crayfish-down" mishap="work-the-draw-eel-line-fouled"
+        phase "the line running for the mouth of the pipe" ability="work-the-draw-eel-phase-2" response="work-turn-the-fish" cue="draw-eel-runs-for-the-pipe" mishap="work-the-draw-eel-line-snagged"
+        phase "the pale eel coiling in the throat of the collar" ability="work-the-draw-eel-phase-3" response="work-strike" cue="draw-eel-coils-in-the-collar" mishap="work-the-draw-eel-hook-slipped"
+    }
+
+}

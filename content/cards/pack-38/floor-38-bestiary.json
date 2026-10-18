@@ -141,7 +141,13 @@
       "group_max": 2,
       "resists": [],
       "weak_to": [],
-      "breakable": [],
+      "breakable": [
+        {
+          "part": "tail",
+          "drop": null,
+          "disables": []
+        }
+      ],
       "drops": [
         {
           "item": "hull-gator-belly-skin",
@@ -226,7 +232,13 @@
       "group_max": 1,
       "resists": [],
       "weak_to": [],
-      "breakable": [],
+      "breakable": [
+        {
+          "part": "head",
+          "drop": null,
+          "disables": []
+        }
+      ],
       "drops": [
         {
           "item": "whitemouth-skin",
@@ -305,7 +317,13 @@
       "group_max": 1,
       "resists": [],
       "weak_to": [],
-      "breakable": [],
+      "breakable": [
+        {
+          "part": "tail",
+          "drop": null,
+          "disables": []
+        }
+      ],
       "drops": [
         {
           "item": "drowner-python-skin",
@@ -391,7 +409,13 @@
       "group_max": 1,
       "resists": [],
       "weak_to": [],
-      "breakable": [],
+      "breakable": [
+        {
+          "part": "head",
+          "drop": null,
+          "disables": []
+        }
+      ],
       "drops": [
         {
           "item": "stump-turtle-shell-flake",

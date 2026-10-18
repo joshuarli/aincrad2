@@ -194,6 +194,568 @@ world {
         sell-price 0
     }
 
+
+    key "Old Stump's Scute" {
+        from how="boss-part" id="Old Stump"
+        harvest part="shell" state="broken"
+        chance 1000
+    }
+
+    key "Orrigan's Tail Plate" {
+        from how="boss-part" id="Orrigan The Blackwater Gator"
+        harvest part="tail" state="broken"
+        chance 1000
+    }
+
+    key "Hull Gator's Seam Scute" {
+        from how="drop" id="Hull Gator"
+        harvest part="tail" state="broken"
+        chance 300
+    }
+
+    key "Whitemouth's Fang" {
+        from how="drop" id="Whitemouth"
+        harvest part="head" state="broken"
+        chance 300
+    }
+
+    key "Drowner Python's Scale" {
+        from how="drop" id="Drowner Python"
+        harvest part="tail" state="broken"
+        chance 300
+    }
+
+    key "Stump Turtle's Beak" {
+        from how="drop" id="Stump Turtle"
+        harvest part="head" state="broken"
+        chance 300
+    }
+
+    item "Keel Gar's Stripe Scale" {
+        rarity "epic"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Keel Gar's Stripe Scale" {
+        from how="fish" id="The Lanes"
+        chance 1000
+    }
+
+    item "Draw Eel's Gill Ring" {
+        rarity "epic"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Draw Eel's Gill Ring" {
+        from how="fish" id="The Throat Pools"
+        chance 1000
+    }
+
+    item "Throat Cypress Stave" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Throat Cypress Stave" {
+        from how="chest" id="pile-rooms-frog-sill-box"
+        chance 1000
+    }
+
+    item "Knocker's Tally Stick" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Knocker's Tally Stick" {
+        from how="chest" id="galleries-hollow-board-box"
+        chance 1000
+    }
+
+    item "Yard Knock Mark" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Yard Knock Mark" {
+        from how="quest" id="tines-for-the-stakes"
+        chance 1000
+    }
+
+    recipe "shape-cypress-haft" {
+        craft "carpentry"
+        station "bench"
+        tier "uncommon"
+        makes-part "haft" qty=1
+        difficulty 640
+        minutes 50
+        fuel "wood" 189
+        part "fittings" 1
+        in-book "Cypress and Knee Work"
+    }
+
+    recipe "fit-clench-fittings" {
+        craft "smithing"
+        station "forge"
+        tier "uncommon"
+        makes-part "fittings" qty=1
+        difficulty 640
+        minutes 60
+        fuel "metal" 283
+        in-book "Clench Nails and Adzes"
+    }
+
+    recipe "make-antler-barbed-gig" {
+        craft "carpentry"
+        station "bench"
+        tier "common"
+        makes "Antler-Barbed Gig" qty=1
+        difficulty 460
+        minutes 110
+        fuel "wood" 649
+        fuel "bone" 107
+        part "haft" 1
+        in-book "Cypress and Knee Work"
+    }
+
+    recipe "make-iron-shod-cypress-pole" {
+        craft "carpentry"
+        station "bench"
+        tier "common"
+        makes "Iron-Shod Cypress Pole" qty=1
+        difficulty 460
+        minutes 110
+        fuel "wood" 640
+        fuel "metal" 107
+        part "grip" 1
+        in-book "Cypress and Knee Work"
+    }
+
+    recipe "make-caulkers-mallet" {
+        craft "carpentry"
+        station "bench"
+        tier "uncommon"
+        makes "Caulker's Mallet" qty=1
+        difficulty 640
+        minutes 160
+        fuel "wood" 614
+        fuel "metal" 214
+        part "fittings" 1
+        in-book "Cypress and Knee Work"
+    }
+
+    recipe "make-boatwrights-hand-axe" {
+        craft "smithing"
+        station "forge"
+        tier "uncommon"
+        makes "Boatwright's Hand-Axe" qty=1
+        difficulty 640
+        minutes 160
+        fuel "metal" 760
+        fuel "wood" 214
+        part "grip" 1
+        in-book "Clench Nails and Adzes"
+    }
+
+    recipe "make-slip-adze" {
+        craft "smithing"
+        station "forge"
+        tier "uncommon"
+        makes "Slip Adze" qty=1
+        difficulty 640
+        minutes 160
+        fuel "metal" 760
+        fuel "wood" 214
+        part "grip" 1
+        in-book "Clench Nails and Adzes"
+    }
+
+    recipe "make-moss-quilted-jerkin" {
+        craft "tailoring"
+        station "curing-rack"
+        tier "common"
+        makes "Moss-Quilted Jerkin" qty=1
+        difficulty 460
+        minutes 110
+        fuel "fibre" 740
+        fuel "hide" 120
+        part "fittings" 1
+        in-book "Bark Cloth and Shell"
+    }
+
+    recipe "make-hood-and-veil" {
+        craft "tailoring"
+        station "loom"
+        tier "common"
+        makes "Hood and Veil" qty=1
+        difficulty 460
+        minutes 110
+        fuel "fibre" 440
+        fuel "hide" 120
+        in-book "Bark Cloth and Shell"
+    }
+
+    recipe "make-slat-faced-gloves" {
+        craft "tailoring"
+        station "loom"
+        tier "uncommon"
+        makes "Slat-Faced Gloves" qty=1
+        difficulty 640
+        minutes 160
+        fuel "hide" 700
+        fuel "wood" 260
+        part "fittings" 1
+        in-book "Bark Cloth and Shell"
+    }
+
+    recipe "make-turtle-shell-cap" {
+        craft "tailoring"
+        station "loom"
+        tier "uncommon"
+        makes "Turtle-Shell Cap" qty=1
+        difficulty 640
+        minutes 160
+        fuel "fibre" 700
+        fuel "bone" 260
+        part "fittings" 1
+        in-book "Bark Cloth and Shell"
+    }
+
+    item "Knee-Slat Table" {
+        rarity "uncommon"
+        kind "furnishing"
+        buy-price 0
+        sell-price 0
+    }
+    furnishing "Knee-Slat Table" {
+        kind "table"
+        comfort 2
+    }
+
+    recipe "make-knee-slat-table" {
+        craft "carpentry"
+        station "bench"
+        tier "uncommon"
+        makes "Knee-Slat Table" qty=1
+        difficulty 640
+        minutes 160
+        fuel "wood" 823
+        fuel "fibre" 118
+        part "fittings" 1
+        in-book "Cypress and Knee Work"
+    }
+
+    item "Green-Jar Hanger" {
+        rarity "uncommon"
+        kind "furnishing"
+        buy-price 0
+        sell-price 0
+    }
+    furnishing "Green-Jar Hanger" {
+        kind "lamp"
+        comfort 1
+    }
+
+    recipe "make-green-jar-hanger" {
+        craft "smithing"
+        station "forge"
+        tier "uncommon"
+        makes "Green-Jar Hanger" qty=1
+        difficulty 640
+        minutes 160
+        fuel "metal" 823
+        fuel "wood" 118
+        part "fittings" 1
+        in-book "Clench Nails and Adzes"
+    }
+
+    item "Lane Hook Rod" {
+        rarity "uncommon"
+        kind "tool"
+        buy-price 0
+        sell-price 0
+    }
+    tool "Lane Hook Rod" {
+        kind "rod"
+        grade-shift 0
+    }
+
+    recipe "make-lane-hook-rod" {
+        craft "carpentry"
+        station "bench"
+        tier "uncommon"
+        makes "Lane Hook Rod" qty=1
+        difficulty 640
+        minutes 160
+        fuel "wood" 614
+        fuel "fibre" 142
+        part "fittings" 1
+        in-book "Cypress and Knee Work"
+    }
+
+    item "Fang-Barbed Gig" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "harpoon"
+        attack 110
+        per-plus 4
+        max-plus 26
+        durability 360
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-fang-barbed-gig" {
+        craft "carpentry"
+        station "bench"
+        tier "rare"
+        makes "Fang-Barbed Gig" qty=1
+        difficulty 840
+        minutes 270
+        fuel "wood" 992
+        fuel "fibre" 142
+        part "haft" 1
+        part "grip" 1
+        key "Whitemouth's Fang" 1
+        in-book "Under the White Gape"
+    }
+
+    item "Beak-Banded Mallet" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "hammer"
+        attack 110
+        per-plus 4
+        max-plus 26
+        durability 360
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-beak-banded-mallet" {
+        craft "carpentry"
+        station "bench"
+        tier "rare"
+        makes "Beak-Banded Mallet" qty=1
+        difficulty 840
+        minutes 270
+        fuel "wood" 972
+        fuel "metal" 215
+        part "grip" 1
+        key "Stump Turtle's Beak" 1
+        in-book "Under the White Gape"
+    }
+
+    item "Gator-Seam Cuirass" {
+        rarity "rare"
+        kind "armor"
+        armor-slot "torso"
+        defense 34
+        durability 440
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-gator-seam-cuirass" {
+        craft "tailoring"
+        station "curing-rack"
+        tier "rare"
+        makes "Gator-Seam Cuirass" qty=1
+        difficulty 840
+        minutes 270
+        fuel "hide" 1411
+        fuel "fibre" 353
+        part "fittings" 1
+        key "Hull Gator's Seam Scute" 1
+        in-book "Scute and Scale"
+    }
+
+    item "Python-Scale Hood" {
+        rarity "rare"
+        kind "armor"
+        armor-slot "head"
+        defense 28
+        durability 410
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-python-scale-hood" {
+        craft "tailoring"
+        station "curing-rack"
+        tier "rare"
+        makes "Python-Scale Hood" qty=1
+        difficulty 840
+        minutes 270
+        fuel "hide" 1411
+        fuel "fibre" 353
+        part "fittings" 1
+        key "Drowner Python's Scale" 1
+        in-book "Scute and Scale"
+    }
+
+    item "Stump-Scute Bracers" {
+        rarity "rare"
+        kind "armor"
+        armor-slot "arms"
+        defense 30
+        durability 420
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-stump-scute-bracers" {
+        craft "tailoring"
+        station "loom"
+        tier "rare"
+        makes "Stump-Scute Bracers" qty=1
+        difficulty 840
+        minutes 270
+        fuel "hide" 1411
+        fuel "bone" 353
+        part "fittings" 1
+        key "Old Stump's Scute" 1
+        in-book "Scute and Scale"
+    }
+
+    item "Throat Fisher's Rod" {
+        rarity "rare"
+        kind "tool"
+        buy-price 0
+        sell-price 0
+    }
+    tool "Throat Fisher's Rod" {
+        kind "rod"
+        grade-shift 2
+        opens "The Keel Gar"
+        opens "The Draw Eel"
+    }
+
+    recipe "make-throat-fishers-rod" {
+        craft "carpentry"
+        station "bench"
+        tier "rare"
+        makes "Throat Fisher's Rod" qty=1
+        difficulty 840
+        minutes 270
+        fuel "wood" 992
+        fuel "fibre" 142
+        part "fittings" 1
+        key "Throat Cypress Stave" 1
+        in-book "The Throat Rod"
+    }
+
+    item "Stake Roll Board" {
+        rarity "rare"
+        kind "furnishing"
+        buy-price 0
+        sell-price 0
+    }
+    furnishing "Stake Roll Board" {
+        kind "mantel-piece"
+        comfort 2
+    }
+
+    recipe "make-stake-roll-board" {
+        craft "carpentry"
+        station "bench"
+        tier "rare"
+        makes "Stake Roll Board" qty=1
+        difficulty 840
+        minutes 270
+        fuel "wood" 972
+        fuel "fibre" 162
+        part "fittings" 1
+        key "Knocker's Tally Stick" 1
+        in-book "The Throat Rod"
+    }
+
+    item "Knock Mallet Rack" {
+        rarity "rare"
+        kind "furnishing"
+        buy-price 0
+        sell-price 0
+    }
+    furnishing "Knock Mallet Rack" {
+        kind "shelf"
+        comfort 2
+    }
+
+    recipe "make-knock-mallet-rack" {
+        craft "carpentry"
+        station "bench"
+        tier "rare"
+        makes "Knock Mallet Rack" qty=1
+        difficulty 840
+        minutes 270
+        fuel "wood" 972
+        fuel "fibre" 162
+        part "fittings" 1
+        key "Yard Knock Mark" 1
+        in-book "The Throat Rod"
+    }
+
+    item "Gill-Ring Salve" {
+        rarity "rare"
+        kind "consumable"
+        buy-price 0
+        sell-price 0
+    }
+    remedy "Gill-Ring Salve" {
+        kind "salve"
+        condition "salved"
+        potency 1500
+    }
+
+    recipe "make-gill-ring-salve" {
+        craft "mixing"
+        station "kitchen"
+        tier "rare"
+        makes "Gill-Ring Salve" qty=3
+        difficulty 840
+        minutes 90
+        ingredient "Peat Bay" 2
+        ingredient-of "greens" 3
+        key "Draw Eel's Gill Ring" 1
+        in-book "Tea and Wine"
+    }
+
+    item "Keel-Plate Maul" {
+        rarity "epic"
+        kind "weapon"
+        weapon-type "hammer"
+        attack 118
+        per-plus 4
+        max-plus 28
+        durability 380
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-keel-plate-maul" {
+        craft "smithing"
+        station "forge"
+        tier "epic"
+        makes "Keel-Plate Maul" qty=1
+        difficulty 950
+        minutes 480
+        fuel "metal" 1296
+        fuel "wood" 215
+        part "haft" 1
+        part "grip" 1
+        key "Orrigan's Tail Plate" 1
+        key "Keel Gar's Stripe Scale" 1
+        in-book "The Keel and the Hall"
+    }
 }
 
 battle {
@@ -251,6 +813,47 @@ battle {
             protection "fire" 1
         }
     }
+
+    equipment "fang-barbed-gig" slot="main-hand" integrity=360 encumbrance=6 tags="able-to-parry" mirrors-item="Fang-Barbed Gig" {
+        weapon family="harpoon" power=34 channel="pierce" penetration=220 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=2
+    }
+    equipment "beak-banded-mallet" slot="main-hand" integrity=360 encumbrance=8 tags="able-to-parry" mirrors-item="Beak-Banded Mallet" {
+        weapon family="hammer" power=34 channel="blunt" penetration=190 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=0
+    }
+    equipment "gator-seam-cuirass" slot="torso" integrity=440 encumbrance=8 mirrors-item="Gator-Seam Cuirass" {
+        armor layer=1 {
+            covers "torso" 574
+            covers "arm" 328
+            protection "slash" 9
+            protection "pierce" 8
+            protection "blunt" 10
+            protection "fire" 1
+        }
+    }
+    equipment "python-scale-hood" slot="head" integrity=410 encumbrance=4 mirrors-item="Python-Scale Hood" {
+        armor layer=2 {
+            covers "head" 840
+            protection "slash" 8
+            protection "pierce" 7
+            protection "blunt" 8
+            protection "fire" 2
+        }
+    }
+    equipment "stump-scute-bracers" slot="arms" integrity=420 encumbrance=5 mirrors-item="Stump-Scute Bracers" {
+        armor layer=2 {
+            covers "arm" 840
+            protection "slash" 9
+            protection "pierce" 8
+            protection "blunt" 9
+            protection "fire" 1
+        }
+    }
+    equipment "keel-plate-maul" slot="main-hand" integrity=380 encumbrance=9 tags="able-to-parry" mirrors-item="Keel-Plate Maul" {
+        weapon family="hammer" power=37 channel="blunt" penetration=230 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=2
+    }
 }
 
 text {
@@ -263,4 +866,10 @@ text {
     term "equipment" "hood-and-veil" "Hood and Veil"
     term "equipment" "slat-faced-gloves" "Slat-Faced Gloves"
     term "equipment" "turtle-shell-cap" "Turtle-Shell Cap"
+    term "equipment" "fang-barbed-gig" "Fang-Barbed Gig"
+    term "equipment" "beak-banded-mallet" "Beak-Banded Mallet"
+    term "equipment" "gator-seam-cuirass" "Gator-Seam Cuirass"
+    term "equipment" "python-scale-hood" "Python-Scale Hood"
+    term "equipment" "stump-scute-bracers" "Stump-Scute Bracers"
+    term "equipment" "keel-plate-maul" "Keel-Plate Maul"
 }

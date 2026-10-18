@@ -2,7 +2,7 @@ pack "world"
 
 // Imported from content cards.
 
-// The one stretch of lane water with a boom across it, a broad black reach below the stilt houses of Bottomless where the six yards put their hulls in and the unfinished ones lie moored in rows. The logs of the boom are drawn across its far end at dusk, and what lives in the reach has learned that a hull holds people.
+// The one stretch of lane water with a boom across it, a broad black reach below the stilt houses of Bottomless where the six yards put their hulls in and the unfinished ones lie moored in rows, with the bare stone of the shelf running out along its landward side. The logs of the boom are drawn across its far end at dusk, and what lives in the reach has learned that a hull holds people.
 location "The Slipwater" {
     kind "field"
     safe #false

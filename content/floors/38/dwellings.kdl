@@ -48,8 +48,9 @@ dwelling "The Fire Row House" {
     feature "cellar"
     feature "bench"
     feature "view"
+    feature "garden"
     furnish-slots 8
-    describe "A house of black cypress built on the bare stone beside the Fire Row, not on piles, where a real fire may be lit, with a hearth of laid stone, a cellar cut into the rock below it that stays dry, a bench in the window that looks down the shelf to the stakes, and a lean-to at the gable where the forge charcoal is stacked."
+    describe "A house of black cypress built on the bare stone beside the Fire Row, not on piles, where a real fire may be lit, with a hearth of laid stone, a cellar cut into the rock below it that stays dry, a bench in the window that looks down the shelf to the stakes, a lean-to at the gable where the forge charcoal is stacked, and a bed of cut peat carried up from the mats by the basketful and walled in with laid stone beyond it."
     drawback "The smokehouses and the pitch pot are lit at first light a wall away, and the house smells of birch tar from the first boil to the last."
 }
 
@@ -74,7 +75,8 @@ dwelling "The Sinker House" {
     feature "kitchen"
     feature "bench"
     feature "cellar"
+    feature "garden"
     furnish-slots 6
-    describe "The house of a family of sinker-raisers on the largest raft of Landless, framed in black sunk cypress that rings under a knuckle, with a kitchen on a clay hearth-box, a cellar sunk into the log tiers where the cured moss keeps dry, and a bench along the wall where the windlass rope is spliced."
+    describe "The house of a family of sinker-raisers on the largest raft of Landless, framed in black sunk cypress that rings under a knuckle, with a kitchen on a clay hearth-box, a cellar sunk into the log tiers where the cured moss keeps dry, a bench along the wall where the windlass rope is spliced, and a raft garden of cured moss and black silt boxed in sunk cypress at the stern."
     drawback "The windlass on the moored stage outside the door is wound at first light and the rope groans through the wall of the house until the log is up."
 }

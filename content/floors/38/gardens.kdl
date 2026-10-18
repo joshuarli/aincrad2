@@ -1,0 +1,95 @@
+pack "world"
+
+plot "The Fire Row House" {
+    dwelling "The Fire Row House"
+    area 3
+    soil "stony"
+}
+
+plot "The Sinker House" {
+    dwelling "The Sinker House"
+    area 4
+    soil "loam"
+}
+
+plot "Bottomless allotment 1" {
+    location "Bottomless"
+    rent 6
+    area 2
+    soil "stony"
+}
+
+plot "Bottomless allotment 2" {
+    location "Bottomless"
+    rent 9
+    area 2
+    soil "stony"
+}
+
+plot "Bottomless allotment 3" {
+    location "Bottomless"
+    rent 9
+    area 3
+    soil "stony"
+}
+
+plot "Landless allotment 1" {
+    location "Landless"
+    rent 6
+    area 2
+    soil "loam"
+}
+
+plot "Landless allotment 2" {
+    location "Landless"
+    rent 9
+    area 2
+    soil "loam"
+}
+
+plot "Landless allotment 3" {
+    location "Landless"
+    rent 9
+    area 3
+    soil "loam"
+}
+
+item "Mat Cattail Sets" {
+    rarity "common"
+    kind "seed"
+    buy-price 5
+    sell-price 1
+}
+
+item "Lane Heart Sets" {
+    rarity "common"
+    kind "seed"
+    buy-price 4
+    sell-price 1
+}
+
+crop "Mat Cattail" {
+    seed "Mat Cattail Sets"
+    days 40
+    yield 3
+    season "spring" yield=900
+    season "summer" yield=1000
+    season "autumn" yield=800
+    season "winter" yield=300
+    hardy #true
+    thirst 2
+    blight 4
+}
+
+crop "Lane Heart" {
+    seed "Lane Heart Sets"
+    days 55
+    yield 3
+    season "spring" yield=800
+    season "summer" yield=1000
+    season "autumn" yield=700
+    hardy #true
+    thirst 3
+    blight 5
+    stray "Stake Arum" chance=120
+}
