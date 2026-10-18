@@ -2098,8 +2098,6 @@ Trough Minnow	fish	75	safe-raw				Safe raw; no species-specific raw hazard beyon
 Trough Loach	fish	75	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
 The Drain Eel	fish	75	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
 The First Carp	fish	75	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
-||||||| 86eb4489
-||||||| fb75461c
 Bird Fat	spice	79	safe-raw				Safe raw; analogue: rendered poultry fat
 Runner Meat	red-meat	79	dangerous-unless-prepared	food-poisoned		cook-through	Raw runner flesh carries germs that cooking through kills.
 Cliff Berry	fruit	79	safe-raw				Safe raw; the sweet flesh after a week on the ground; fresh it is bitter, and the stone is spat
