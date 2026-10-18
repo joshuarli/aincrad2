@@ -89,6 +89,7 @@ export interface ProfileView {
 
 export interface ObservationView {
   readonly identity: BridgeIdentity;
+  readonly now: SimInstant;
   readonly observation: Observation;
   readonly opportunities: ReadonlyArray<SessionOpportunity>;
 }
@@ -387,14 +388,7 @@ function validateSequence(value: number): number {
 async function completionExpired(sdk: RawSdk, options: CompletionOptions): Promise<boolean> {
   if (options.expiresAt === undefined) return false;
   const observed = await sdk.observe({ signal: options.signal });
-  const clock = observed.observation.time;
-  const minute = clock.day * 1_440 + clock.minute_of_day;
-  if (!Number.isSafeInteger(minute)) throw new SdkError("malformed-response", "observation clock cannot be represented as a simulation instant");
-  try {
-    return compareInstant(validateSimInstantWire({ minute, subminute_millis: 0 }), options.expiresAt) >= 0;
-  } catch (cause) {
-    throw new SdkError("malformed-response", "observation clock is outside the simulation instant range", { cause });
-  }
+  return compareInstant(observed.now, options.expiresAt) >= 0;
 }
 
 function compareInstant(left: SimInstant, right: SimInstant): number {

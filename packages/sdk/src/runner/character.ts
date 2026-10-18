@@ -264,14 +264,7 @@ function matchingOpportunity(observed: ObservationView): SessionOpportunity | un
 
 function expiredAtObservation(observed: ObservationView, expiresAt: SimInstant | undefined): boolean {
   if (expiresAt === undefined) return false;
-  const time = observed.observation.time;
-  const minute = time.day * 1_440 + time.minute_of_day;
-  if (!Number.isSafeInteger(minute)) throw new SdkError("malformed-response", "observation clock cannot be represented as SimInstant");
-  try {
-    return compareInstant(validateSimInstantWire({ minute, subminute_millis: 0 }), expiresAt) >= 0;
-  } catch (cause) {
-    throw new SdkError("malformed-response", "observation clock is outside the SimInstant range", { cause });
-  }
+  return compareInstant(observed.now, expiresAt) >= 0;
 }
 
 function compareInstant(left: SimInstant, right: SimInstant): number {

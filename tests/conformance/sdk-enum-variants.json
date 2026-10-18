@@ -2449,6 +2449,10 @@
                 "position": "",
                 "release": "0000000000000000000000000000000000000000000000000000000000000000"
               },
+              "now": {
+                "minute": 0,
+                "subminute_millis": 0
+              },
               "observation": {
                 "battle": null,
                 "beliefs": [],
@@ -2696,6 +2700,10 @@
                 "generation": 0,
                 "position": "",
                 "release": "0000000000000000000000000000000000000000000000000000000000000000"
+              },
+              "now": {
+                "minute": 0,
+                "subminute_millis": 0
               },
               "observation": {
                 "beliefs": [],
@@ -4558,6 +4566,19 @@
           "serialized": "superseded",
           "tag": "superseded",
           "wire": "superseded"
+        },
+        {
+          "serialized": {
+            "combat-fallback": {
+              "reason": ""
+            }
+          },
+          "tag": "combat-fallback",
+          "wire": {
+            "combat-fallback": {
+              "reason": ""
+            }
+          }
         }
       ]
     },

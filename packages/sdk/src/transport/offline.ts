@@ -302,7 +302,7 @@ export class OfflineTransport implements SdkTransport {
       const opportunities = expectArrayTag(opportunitiesResponse.result, "opportunities", validateSessionOpportunityWire);
       this.#identity = opportunitiesIdentity;
       this.#now = opportunitiesResponse.now;
-      return validateBridgePayloadWire({ observation: { identity: observedIdentity, observation, opportunities } });
+      return validateBridgePayloadWire({ observation: { identity: observedIdentity, now: response.now, observation, opportunities } });
     }
     if ("opportunities" in operation) {
       const response = await this.#exchange({ opportunities: { actor: this.actor } });

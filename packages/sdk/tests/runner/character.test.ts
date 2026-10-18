@@ -35,6 +35,10 @@ function observation(minute: number): Observation {
   } as unknown as Observation;
 }
 
+function now(minute: number, subminuteMillis = 0) {
+  return validateSimInstantWire({ minute, subminute_millis: subminuteMillis });
+}
+
 function completedEvent(order: number, opportunityId: number, minute = 4) {
   return validateLifecycleEventWire({
     sequence: order,
@@ -72,8 +76,8 @@ class JourneyTransport implements SdkTransport {
   readonly commands: Command[] = [];
   closed = false;
   #observations = [
-    payload<BridgePayload>({ observation: { identity: identity(3, "1"), observation: observation(0), opportunities: [opportunity(10, 3, 0)] } }),
-    payload<BridgePayload>({ observation: { identity: identity(3, "2"), observation: observation(1), opportunities: [opportunity(11, 3, 1)] } }),
+    payload<BridgePayload>({ observation: { identity: identity(3, "1"), now: now(0), observation: observation(0), opportunities: [opportunity(10, 3, 0)] } }),
+    payload<BridgePayload>({ observation: { identity: identity(3, "2"), now: now(1), observation: observation(1), opportunities: [opportunity(11, 3, 1)] } }),
   ];
   #submissions = 0;
 
@@ -110,11 +114,37 @@ class EmptyTransport implements SdkTransport {
     this.requests.push(operation);
     if ("observe" in operation) return payload<BridgePayload>({ observation: {
       identity: identity(3, "1"),
+      now: now(0),
       observation: observation(0),
       opportunities: [],
     } });
     if ("opportunities" in operation) return payload<BridgePayload>({ opportunities: { identity: identity(3, "1"), opportunities: [] } });
     if ("events" in operation) return payload<BridgePayload>({ events: { identity: identity(3, "1"), events: [], cursor: null } });
+    throw new Error("unexpected operation");
+  }
+
+  async close(): Promise<void> {
+    this.closed = true;
+  }
+}
+
+class T0DisplayOffsetTransport implements SdkTransport {
+  readonly requests: BridgeOperation[] = [];
+  closed = false;
+  readonly now: ReturnType<typeof validateSimInstantWire>;
+
+  constructor(minute: number, subminuteMillis: number) {
+    this.now = now(minute, subminuteMillis);
+  }
+
+  async request(operation: BridgeOperation): Promise<BridgePayload> {
+    this.requests.push(operation);
+    if ("observe" in operation) return payload<BridgePayload>({ observation: {
+      identity: identity(3, "1"),
+      now: this.now,
+      observation: observation(1_080),
+      opportunities: [opportunity(40, 3, 0)],
+    } });
     throw new Error("unexpected operation");
   }
 
@@ -136,6 +166,7 @@ class PositionRaceTransport implements SdkTransport {
       const minute = this.#position - 1;
       return payload<BridgePayload>({ observation: {
         identity: identity(3, String(this.#position)),
+        now: now(minute),
         observation: observation(minute),
         opportunities: [opportunity(9 + this.#position, 3, minute)],
       } });
@@ -183,6 +214,7 @@ class FutureCutoffTransport implements SdkTransport {
       const minute = this.ready ? 42 : 7;
       return payload<BridgePayload>({ observation: {
         identity: identity(3, this.ready ? "2" : "1"),
+        now: now(minute),
         observation: observation(minute),
         opportunities: this.ready ? [] : [opportunity(31, 3, 7, 42)],
       } });
@@ -235,6 +267,7 @@ class AdmittedPastDeadlineTransport implements SdkTransport {
       this.#observations += 1;
       return payload<BridgePayload>({ observation: {
         identity: identity(3, this.#observations === 1 ? "1" : "2"),
+        now: now(this.#observations === 1 ? 0 : 1),
         observation: observation(this.#observations === 1 ? 0 : 1),
         opportunities: this.#observations === 1 ? [opportunity(12, 3, 0)] : [],
       } });
@@ -368,6 +401,36 @@ describe("character_runner", () => {
     expect(transport.requests.filter((request) => "events" in request)).toHaveLength(1);
     expect(transport.requests.filter((request) => "observe" in request)).toHaveLength(2);
     expect(transport.closed).toBe(true);
+  });
+
+  test("runner compares expiry with exact simulation time instead of the 18:00 display clock", async () => {
+    const cases = [
+      { now: now(0), expiresAt: now(5), status: "decision" },
+      { now: now(5, 250), expiresAt: now(5, 250), status: "expired" },
+      { now: now(5, 250), expiresAt: now(5, 251), status: "decision" },
+    ] as const;
+
+    for (const item of cases) {
+      const transport = new T0DisplayOffsetTransport(item.now.minute, item.now.subminute_millis);
+      let decisions = 0;
+      const run = runCharacter({
+        sdk: new RawSdk({ transport, profile: "alice" }),
+        maxSteps: 1,
+        expiresAt: item.expiresAt,
+        decide: () => {
+          decisions += 1;
+          throw new Error("decision reached");
+        },
+      });
+      if (item.status === "expired") {
+        expect((await run).status).toBe("expired");
+        expect(decisions).toBe(0);
+      } else {
+        await expect(run).rejects.toThrow("decision reached");
+        expect(decisions).toBe(1);
+      }
+      expect(transport.closed).toBe(true);
+    }
   });
 
   test("abort during an idle wait returns without submitting a turn", async () => {

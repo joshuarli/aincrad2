@@ -10,7 +10,7 @@ Construct `RawSdk` with a transport and profile name. Every operation uses that 
 |---|---|---|
 | `join({ requestId })` | `JoinView` | Request profile admission; the typed receipt includes the request ID for admitted and refused outcomes. |
 | `getProfile()` | `ProfileView` | Read the active profile and its current actor identity. |
-| `observe()` | `ObservationView` | Read the actor's subjective observation and opportunities from one server snapshot. |
+| `observe()` | `ObservationView` | Read the actor's subjective observation, opportunities, and exact simulation instant from one server snapshot. |
 | `opportunities()` | `OpportunityView` | Read the actor's currently available decision opportunities. |
 | `submitTurn({ requestId, command })` | `ReceiptView` | Submit a command whose intent is an `act` turn. |
 | `setStandingPlan({ requestId, command })` | `ReceiptView` | Submit a command whose intent is a standing plan. |
@@ -53,6 +53,8 @@ Offline methods include `advance({ through, budget })`, `currentInstant()`, and 
 ## runCharacter
 
 `runCharacter` requires a `RawSdk`, a `decide` callback, and a simulation `expiresAt`. It accepts an optional step limit and abort signal. The callback receives the current observation, an opportunity from that observation's same server snapshot, and the optional abort signal. The separate `opportunities()` method remains available for callers that need an independent read. The runner polls pending receipt and lifecycle pages, and stops on abort, run end, actor death, or the simulation expiry. JavaScript callers that omit `expiresAt` receive an `invalid-input` error before the runner sends a request. If expiry arrives while an admitted activity is still running, the result retains its `pendingRequestId` so the caller can track the activity later. The runner closes the SDK even when validation or decision code throws.
+
+`ObservationView.now` is the exact simulation instant for the snapshot. `ObservationView.observation.time` is the actor-facing display clock; use `now` for expiry calculations.
 
 The runner returns a `CharacterRunResult` containing its status, settled command steps, event cursor, and lifecycle sequence. The optional step limit cannot exceed the runner's built-in maximum.
 

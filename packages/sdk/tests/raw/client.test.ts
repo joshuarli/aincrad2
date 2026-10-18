@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import type { BridgeOperation, BridgePayload, Command } from "../../src/raw/generated";
-import { validateLifecycleEventWire } from "../../src/raw/generated";
+import { validateLifecycleEventWire, validateSimInstantWire } from "../../src/raw/generated";
 import { RawSdk, type SdkTransport } from "../../src/raw/client";
 import { SdkError } from "../../src/raw/errors";
 
@@ -40,7 +40,7 @@ class UncertainRetryTransport implements SdkTransport {
   async request(operation: BridgeOperation): Promise<BridgePayload> {
     this.requests.push(operation);
     if ("profile" in operation) return { profile: { identity: identity(), active: true } };
-    if ("observe" in operation) return { observation: { identity: identity(4), observation: {} as never, opportunities: [] } };
+    if ("observe" in operation) return { observation: { identity: identity(4), now: { minute: 0 as never, subminute_millis: 0 }, observation: {} as never, opportunities: [] } };
     if ("submit-turn" in operation) {
       this.#submissions += 1;
       if (this.#submissions === 1) throw new SdkError("transport", "response was lost", { retryable: true });
@@ -98,7 +98,7 @@ describe("raw_sdk", () => {
   test("join preserves admitted identity and requires an observation before acting", async () => {
     const transport = new ScriptedTransport([
       { join: { receipt: { admitted: { request_id: "join-1", identity: identity() } } } },
-      { observation: { identity: identity(), observation: {} as never, opportunities: [] } },
+      { observation: { identity: identity(), now: { minute: 0 as never, subminute_millis: 0 }, observation: {} as never, opportunities: [] } },
       { receipt: { identity: identity(), receipt: appliedReceipt("turn-after-join") } },
     ]);
     const sdk = new RawSdk({ transport, profile: "alice" });
@@ -263,6 +263,37 @@ describe("raw_sdk", () => {
     expect(pending.status).toBe("pending");
     expect(pending.afterSequence).toBe(0);
     await admittedSdk.close();
+  });
+
+  test("received-command expiry uses exact simulation time, including subminute boundaries", async () => {
+    const run = async (now: number, subminuteMillis: number, expiresAt: number, expiresSubminuteMillis: number) => {
+      const transport = new ScriptedTransport([
+        { receipt: { identity: identity(), receipt: {
+          request_id: "turn-pending",
+          state: "received",
+          normalized_order: null,
+          position: null,
+          reason: null,
+          result: null,
+        } } },
+        { observation: {
+          identity: identity(),
+          now: validateSimInstantWire({ minute: now, subminute_millis: subminuteMillis }),
+          observation: { time: { day: 0, minute_of_day: 1_080 } } as never,
+          opportunities: [],
+        } },
+      ]);
+      const sdk = new RawSdk({ transport, profile: "alice" });
+      const result = await sdk.completed("turn-pending", {
+        expiresAt: validateSimInstantWire({ minute: expiresAt, subminute_millis: expiresSubminuteMillis }),
+      });
+      await sdk.close();
+      return result.status;
+    };
+
+    await expect(run(0, 0, 5, 0)).resolves.toBe("pending");
+    await expect(run(5, 250, 5, 250)).resolves.toBe("expired");
+    await expect(run(5, 250, 5, 251)).resolves.toBe("pending");
   });
 
   test("completion reports immediate refusal and interruption evidence", async () => {
