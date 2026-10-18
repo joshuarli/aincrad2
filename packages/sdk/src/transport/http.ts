@@ -1,10 +1,12 @@
 import {
-  type BridgeErrorCategory,
   type BridgeOperation,
   type BridgePayload,
   type Command,
-  validateBridgeErrorCategoryWire,
+  type GatewayEnvelope,
   validateCommandWire,
+  validateBridgeOperationWire,
+  validateGatewayCommandWire,
+  validateGatewayEnvelopeWire,
   validateBridgePayloadWire,
   wireLimits,
 } from "../raw/generated";
@@ -20,6 +22,7 @@ export type Fetcher = (input: URL, init: RequestInit) => Promise<Response>;
 export interface RetryClock {
   now(): number;
   sleep(milliseconds: number, signal?: AbortSignal): Promise<void>;
+  schedule(milliseconds: number, callback: () => void): () => void;
 }
 
 export interface HttpTransportOptions {
@@ -36,12 +39,6 @@ type RequestDescription = {
   readonly body?: string;
   readonly idempotencyKey?: string;
   readonly retryCommands: boolean;
-};
-
-type GatewayEnvelope = {
-  readonly protocol: number;
-  readonly realm?: string;
-  readonly result: { readonly ok: unknown } | { readonly err: { readonly category: unknown; readonly message: unknown } };
 };
 
 export class HttpTransport implements SdkTransport {
@@ -67,7 +64,13 @@ export class HttpTransport implements SdkTransport {
     this.#active.add(controller);
     const linked = linkSignals([options.signal, controller.signal]);
     try {
-      const request = this.#describe(operation);
+      let validated: BridgeOperation;
+      try {
+        validated = validateBridgeOperationWire(operation);
+      } catch (cause) {
+        throw new SdkError("invalid-input", "operation does not match the Rust wire contract", { cause });
+      }
+      const request = this.#describe(validated);
       const payload = await this.#send(request, linked.signal);
       return payload;
     } finally {
@@ -98,6 +101,9 @@ export class HttpTransport implements SdkTransport {
     }
     if ("events" in operation) {
       this.#assertProfile(operation.events.profile);
+      if (!Number.isInteger(operation.events.limit) || operation.events.limit < 1 || operation.events.limit > wireLimits.MAX_EVENT_PAGE) {
+        throw new SdkError("invalid-input", `event limit must be an integer from 1 through ${wireLimits.MAX_EVENT_PAGE}`);
+      }
       const query = new URLSearchParams();
       if (operation.events.cursor !== null && operation.events.cursor !== undefined) {
         query.set("cursor", operation.events.cursor);
@@ -133,7 +139,30 @@ export class HttpTransport implements SdkTransport {
   }
 
   async #send(request: RequestDescription, signal: AbortSignal): Promise<BridgePayload> {
+    if (!request.retryCommands) return await this.#sendAttempts(request, signal, this.#retryClock.now());
     const started = this.#retryClock.now();
+    const deadline = new AbortController();
+    let timedOut = false;
+    const cancelTimer = this.#retryClock.schedule(COMMAND_RETRY_WINDOW_MILLIS, () => {
+      timedOut = true;
+      deadline.abort(new Error("command retry window elapsed"));
+    });
+    const linked = linkSignals([signal, deadline.signal]);
+    try {
+      return await this.#sendAttempts(request, linked.signal, started);
+    } catch (error) {
+      if (signal.aborted) throw normalizeFailure(error, signal);
+      if (timedOut) {
+        throw new SdkError("transport", "gateway command exceeded the 10-second retry window", { retryable: true, cause: error });
+      }
+      throw error;
+    } finally {
+      cancelTimer();
+      linked.dispose();
+    }
+  }
+
+  async #sendAttempts(request: RequestDescription, signal: AbortSignal, started: number): Promise<BridgePayload> {
     let attempt = 0;
     for (;;) {
       if (signal.aborted) throw aborted(signal.reason);
@@ -145,11 +174,11 @@ export class HttpTransport implements SdkTransport {
           body: request.body,
           signal,
         });
-        const envelope = await decodeEnvelope(response, this.#realm);
+        const envelope = await decodeEnvelope(response, this.#realm, signal);
         if ("err" in envelope.result) {
-          const category = validateCategory(envelope.result.err.category);
+          const category = envelope.result.err.category;
           const retryable = response.status === 503 && (category === "busy" || category === "unavailable-writer");
-          throw new SdkError(category, requireMessage(envelope.result.err.message), { retryable, status: response.status });
+          throw new SdkError(category, envelope.result.err.message, { retryable, status: response.status });
         }
         if (!response.ok) {
           throw new SdkError("malformed-response", "gateway returned success data with an error status", { status: response.status });
@@ -181,7 +210,7 @@ function serializeCommand(command: Command): string {
   }
   let body: string;
   try {
-    body = JSON.stringify({ protocol: wireLimits.PROTOCOL_VERSION, command });
+    body = JSON.stringify(validateGatewayCommandWire({ protocol: wireLimits.PROTOCOL_VERSION, command }));
   } catch (cause) {
     throw new SdkError("invalid-input", "command could not be encoded as JSON", { cause });
   }
@@ -198,56 +227,50 @@ function headers(request: RequestDescription): HeadersInit {
   return result;
 }
 
-async function decodeEnvelope(response: Response, expectedRealm: string): Promise<GatewayEnvelope> {
-  const body = await responseBody(response);
+async function decodeEnvelope(response: Response, expectedRealm: string, signal: AbortSignal): Promise<GatewayEnvelope> {
+  const body = await responseBody(response, signal);
   let value: unknown;
   try {
     value = JSON.parse(body);
   } catch (cause) {
     throw new SdkError("malformed-response", "gateway response is not valid JSON", { status: response.status, cause });
   }
-  if (!isRecord(value) || !Number.isInteger(value.protocol) || !isRecord(value.result)) {
-    throw new SdkError("malformed-response", "gateway response envelope has an invalid shape", { status: response.status });
+  let envelope: GatewayEnvelope;
+  try {
+    envelope = validateGatewayEnvelopeWire(value);
+  } catch (cause) {
+    throw new SdkError("malformed-response", "gateway response does not match the Rust envelope contract", { status: response.status, cause });
   }
-  if (value.protocol !== wireLimits.PROTOCOL_VERSION) {
-    throw new SdkError("incompatible-version", `gateway protocol ${String(value.protocol)} differs from SDK protocol ${wireLimits.PROTOCOL_VERSION}`, { status: response.status });
+  if (envelope.protocol !== wireLimits.PROTOCOL_VERSION) {
+    throw new SdkError("incompatible-version", `gateway protocol ${envelope.protocol} differs from SDK protocol ${wireLimits.PROTOCOL_VERSION}`, { status: response.status });
   }
-  if (value.realm !== undefined && value.realm !== expectedRealm) {
+  if (envelope.realm != null && envelope.realm !== expectedRealm) {
     throw new SdkError("internal", "gateway response names a different realm", { status: response.status });
   }
-  const result = value.result;
-  const keys = Object.keys(result);
-  if (keys.length !== 1 || (keys[0] !== "ok" && keys[0] !== "err")) {
-    throw new SdkError("malformed-response", "gateway result must have exactly one ok or err tag", { status: response.status });
-  }
-  if (keys[0] === "ok") {
-    if (value.realm !== expectedRealm) {
+  if ("ok" in envelope.result) {
+    if (envelope.realm !== expectedRealm) {
       throw new SdkError("malformed-response", "successful gateway responses must identify their realm", { status: response.status });
     }
-    return { protocol: value.protocol, realm: value.realm, result: { ok: result.ok } };
+    return envelope;
   }
-  if (value.realm !== undefined && typeof value.realm !== "string") {
-    throw new SdkError("malformed-response", "gateway error realm must be a string when present", { status: response.status });
-  }
-  if (!isRecord(result.err)) {
-    throw new SdkError("malformed-response", "gateway error has an invalid shape", { status: response.status });
-  }
-  const error = result.err;
-  if (!("category" in error) || !("message" in error)) {
-    throw new SdkError("malformed-response", "gateway error is missing its category or message", { status: response.status });
-  }
-  return { protocol: value.protocol, ...(value.realm === undefined ? {} : { realm: value.realm }), result: { err: error as { readonly category: unknown; readonly message: unknown } } };
+  return envelope;
 }
 
-async function responseBody(response: Response): Promise<string> {
+async function responseBody(response: Response, signal: AbortSignal): Promise<string> {
   const reader = response.body?.getReader();
   if (reader === undefined) return "";
   const chunks: Uint8Array[] = [];
   let total = 0;
+  let complete = false;
+  const cancel = () => { void reader.cancel(signal.reason).catch(() => undefined); };
+  signal.addEventListener("abort", cancel, { once: true });
   try {
     for (;;) {
-      const next = await reader.read();
-      if (next.done) break;
+      const next = await readWithAbort(reader, signal);
+      if (next.done) {
+        complete = true;
+        break;
+      }
       total += next.value.byteLength;
       if (total > wireLimits.MAX_BRIDGE_FRAME_BYTES) {
         throw new SdkError("malformed-response", `gateway response exceeds ${wireLimits.MAX_BRIDGE_FRAME_BYTES} bytes`, { status: response.status });
@@ -255,11 +278,12 @@ async function responseBody(response: Response): Promise<string> {
       chunks.push(next.value);
     }
   } catch (cause) {
-    const cleanup = await reader.cancel().then(() => undefined, (error: unknown) => error);
-    if (cleanup !== undefined) throw new AggregateError([cause, cleanup], "reading gateway response and releasing its stream both failed");
+    cancel();
     throw cause;
   } finally {
-    reader.releaseLock();
+    signal.removeEventListener("abort", cancel);
+    if (!complete) cancel();
+    try { reader.releaseLock(); } catch {}
   }
   const bytes = new Uint8Array(total);
   let offset = 0;
@@ -274,23 +298,21 @@ async function responseBody(response: Response): Promise<string> {
   }
 }
 
-function validateCategory(value: unknown): BridgeErrorCategory {
-  try {
-    return validateBridgeErrorCategoryWire(value);
-  } catch (cause) {
-    throw new SdkError("malformed-response", "gateway returned an unknown error category", { cause });
-  }
-}
-
-function requireMessage(value: unknown): string {
-  if (typeof value !== "string") throw new SdkError("malformed-response", "gateway error message is not a string");
-  return value;
-}
-
 function normalizeFailure(error: unknown, signal: AbortSignal): SdkError {
   if (error instanceof SdkError) return error;
   if (signal.aborted || (error instanceof Error && error.name === "AbortError")) return aborted(signal.reason ?? error);
   return new SdkError("transport", "gateway request failed before a valid response arrived", { retryable: true, cause: error });
+}
+
+type StreamRead<T> = { readonly done: true; readonly value: T | undefined } | { readonly done: false; readonly value: T };
+
+function readWithAbort<T>(reader: ReadableStreamDefaultReader<T>, signal: AbortSignal): Promise<StreamRead<T>> {
+  if (signal.aborted) return Promise.reject(aborted(signal.reason));
+  return new Promise((resolve, reject) => {
+    const onAbort = () => reject(aborted(signal.reason));
+    signal.addEventListener("abort", onAbort, { once: true });
+    reader.read().then((value) => resolve(value as StreamRead<T>), reject).finally(() => signal.removeEventListener("abort", onAbort));
+  });
 }
 
 function aborted(cause: unknown): SdkError {
@@ -317,12 +339,6 @@ function linkSignals(signals: readonly (AbortSignal | undefined)[]): { signal: A
   };
 }
 
-function isRecord(value: unknown): value is Record<string, unknown> {
-  if (typeof value !== "object" || value === null || Array.isArray(value)) return false;
-  const prototype = Object.getPrototypeOf(value);
-  return prototype === Object.prototype || prototype === null;
-}
-
 function assertNever(value: never): never {
   throw new SdkError("malformed-response", `unsupported operation ${JSON.stringify(value)}`);
 }
@@ -330,6 +346,10 @@ function assertNever(value: never): never {
 const defaultRetryClock: RetryClock = {
   now: () => performance.now(),
   sleep: (milliseconds, signal) => sleep(milliseconds, signal),
+  schedule: (milliseconds, callback) => {
+    const timer = setTimeout(callback, milliseconds);
+    return () => clearTimeout(timer);
+  },
 };
 
 function sleep(milliseconds: number, signal?: AbortSignal): Promise<void> {

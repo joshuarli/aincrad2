@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import { HttpTransport, type Fetcher, type RetryClock } from "../../src/transport/http";
-import { validateCommandWire, wireLimits, type BridgeOperation, type Command } from "../../src/raw/generated";
+import { validateCommandWire, validateGatewayEnvelopeWire, wireLimits, type BridgeOperation, type Command } from "../../src/raw/generated";
 import { SdkError } from "../../src/raw/errors";
 
 const realm = "harbor";
@@ -28,7 +28,7 @@ function receiptPayload() {
   };
 }
 
-function gatewayResponse(result: unknown, status = 200, responseRealm: string | undefined = realm): Response {
+function gatewayResponse(result: unknown, status = 200, responseRealm: string | null | undefined = realm): Response {
   return new Response(JSON.stringify({
     protocol: wireLimits.PROTOCOL_VERSION,
     ...(responseRealm === undefined ? {} : { realm: responseRealm }),
@@ -40,17 +40,27 @@ function expectWire(actual: unknown, expected: unknown): void {
   expect(actual).toEqual(expected);
 }
 
-function testClock(): { clock: RetryClock; sleeps: number[] } {
+function testClock(): { clock: RetryClock; sleeps: number[]; fireTimers(): void } {
   let now = 0;
   const sleeps: number[] = [];
+  const timers = new Set<() => void>();
   return {
     sleeps,
+    fireTimers() {
+      for (const timer of [...timers]) timer();
+      timers.clear();
+    },
     clock: {
       now: () => now,
       sleep: async (milliseconds, signal) => {
         if (signal?.aborted) throw new DOMException("Aborted", "AbortError");
         sleeps.push(milliseconds);
         now += milliseconds;
+      },
+      schedule: (_milliseconds, callback) => {
+        const timer = () => callback();
+        timers.add(timer);
+        return () => timers.delete(timer);
       },
     },
   };
@@ -135,6 +145,30 @@ describe("http_transport", () => {
     await expect(wrongRealm.request({ profile: { profile } })).rejects.toMatchObject({ category: "internal" });
   });
 
+  test("generated gateway envelope accepts serde's omitted and null error realms", async () => {
+    const http = transport(async () => gatewayResponse({ err: { category: "missing-profile", message: "profile does not exist" } }, 404, undefined));
+    await expect(http.request({ profile: { profile } })).rejects.toMatchObject({ category: "missing-profile", status: 404 });
+    const nullRealm = transport(async () => gatewayResponse({ err: { category: "missing-profile", message: "profile does not exist" } }, 404, null));
+    await expect(nullRealm.request({ profile: { profile } })).rejects.toMatchObject({ category: "missing-profile", status: 404 });
+    expect(validateGatewayEnvelopeWire({
+      protocol: wireLimits.PROTOCOL_VERSION,
+      realm: null,
+      result: { err: { category: "missing-profile", message: "profile does not exist" } },
+    }).realm).toBeNull();
+  });
+
+  test("direct transport calls reject event limits outside the Rust bound", async () => {
+    let attempts = 0;
+    const http = transport(async () => {
+      attempts += 1;
+      return gatewayResponse({ ok: receiptPayload() });
+    });
+
+    await expect(http.request({ events: { profile, cursor: null, limit: wireLimits.MAX_EVENT_PAGE + 1 } }))
+      .rejects.toMatchObject({ category: "invalid-input" });
+    expect(attempts).toBe(0);
+  });
+
   test("response frames over the Rust bridge limit are rejected before parsing", async () => {
     const oversized = transport(async () => new Response(new Uint8Array(wireLimits.MAX_BRIDGE_FRAME_BYTES + 1)));
     await expect(oversized.request({ profile: { profile } })).rejects.toMatchObject({
@@ -156,5 +190,30 @@ describe("http_transport", () => {
 
     await expect(pending).rejects.toBeInstanceOf(SdkError);
     await expect(http.request({ profile: { profile } })).rejects.toMatchObject({ category: "transport" });
+  });
+
+  test("command retry deadline aborts both a pending fetch and a pending response body", async () => {
+    const fetchClock = testClock();
+    let fetchEntered: () => void = () => {};
+    const fetchStarted = new Promise<void>((resolve) => { fetchEntered = resolve; });
+    const pendingFetch = transport((_input, init = {}) => new Promise<Response>((_resolve, reject) => {
+      fetchEntered();
+      init.signal?.addEventListener("abort", () => reject(new DOMException("Aborted", "AbortError")), { once: true });
+    }), fetchClock.clock);
+    const fetchRequest = pendingFetch.request({ "submit-turn": { profile, request_id: "fetch-timeout", command: command() } });
+    await fetchStarted;
+    fetchClock.fireTimers();
+    await expect(fetchRequest).rejects.toMatchObject({ category: "transport", retryable: true });
+
+    const bodyClock = testClock();
+    let bodyEntered: () => void = () => {};
+    const bodyStarted = new Promise<void>((resolve) => { bodyEntered = resolve; });
+    const pendingBody = transport(async (_input, init = {}) => new Response(new ReadableStream<Uint8Array>({
+      start() { bodyEntered(); },
+    })), bodyClock.clock);
+    const bodyRequest = pendingBody.request({ "submit-turn": { profile, request_id: "body-timeout", command: command() } });
+    await bodyStarted;
+    bodyClock.fireTimers();
+    await expect(bodyRequest).rejects.toMatchObject({ category: "transport", retryable: true });
   });
 });

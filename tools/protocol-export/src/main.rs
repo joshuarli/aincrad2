@@ -17,6 +17,7 @@ struct SerdeAttrs {
     deny_unknown_fields: bool,
     default: bool,
     with: Option<String>,
+    skip_serializing_if: bool,
 }
 
 #[derive(Clone, Default)]
@@ -346,17 +347,24 @@ fn resolve_type_aliases(ty: &mut Type, aliases: &BTreeMap<String, String>) {
         Type::Tuple(tuple) => tuple.elems.iter_mut().for_each(|inner| resolve_type_aliases(inner, aliases)),
         Type::Group(group) => resolve_type_aliases(&mut group.elem, aliases),
         Type::Paren(paren) => resolve_type_aliases(&mut paren.elem, aliases),
+        Type::Reference(reference) => resolve_type_aliases(&mut reference.elem, aliases),
         _ => {}
     }
 }
 
 fn select_definitions(all: &BTreeMap<String, Definition>, constants: &BTreeMap<String, Expr>) -> Result<BTreeMap<String, Definition>> {
     let mut selected = BTreeSet::new();
+    let server_roots = [
+        "Command", "Intent", "ReceiptState", "Receipt", "Event", "PublicationPayload",
+        "BridgeRequest", "BridgeOperation", "EventCursor", "BridgeResponse", "BridgePayload",
+        "BridgeIdentity", "BridgeErrorCategory", "BridgeError",
+    ];
+    let gateway_roots = ["GatewayCommand", "GatewayEnvelope", "GatewayResult", "GatewayFailure"];
     for definition in all.values() {
         let protocol = definition.source.starts_with("crates/protocol/src/");
-        let server = definition.source.starts_with("crates/server/src/") && !definition.source.contains("/pg/") && !definition.source.ends_with("/pg.rs") && definition.name != "Health";
+        let server = definition.source.starts_with("crates/server/src/") && !definition.source.contains("/pg/") && !definition.source.ends_with("/pg.rs") && server_roots.contains(&definition.name.as_str());
         let runtime = definition.source == "crates/runtime/src/lib.rs" && definition.name == "AdvanceResult";
-        let gateway = definition.source.starts_with("crates/gateway/src/");
+        let gateway = definition.source.starts_with("crates/gateway/src/") && gateway_roots.contains(&definition.name.as_str());
         if protocol || server || runtime || gateway || definition.name == "Signed" {
             selected.insert(definition.name.clone());
         }
@@ -403,6 +411,7 @@ fn type_references_from_type(ty: &Type, output: &mut BTreeSet<String>) {
         Type::Array(array) => type_references_from_type(&array.elem, output),
         Type::Tuple(tuple) => tuple.elems.iter().for_each(|ty| type_references_from_type(ty, output)),
         Type::Group(group) => type_references_from_type(&group.elem, output),
+        Type::Reference(reference) => type_references_from_type(&reference.elem, output),
         _ => {}
     }
 }
@@ -700,13 +709,20 @@ fn parse_serde_attrs(attrs: &[Attribute]) -> Result<SerdeAttrs> {
             } else if meta.path.is_ident("with") {
                 result.with = Some(meta.value()?.parse::<LitStr>()?.value());
                 Ok(())
+            } else if meta.path.is_ident("skip_serializing_if") {
+                let predicate = meta.value()?.parse::<LitStr>()?.value();
+                if predicate != "Option::is_none" && predicate != "std::option::Option::is_none" {
+                    return Err(meta.error(format!("unsupported skip_serializing_if predicate {predicate}")));
+                }
+                result.skip_serializing_if = true;
+                Ok(())
             } else {
                 Err(meta.error("unsupported serde attribute in protocol exporter"))
             }
         }).map_err(|error| format!("serde attribute: {error}"))?;
     }
     if let Some(rename_all) = &result.rename_all {
-        if rename_all != "kebab-case" {
+        if rename_all != "kebab-case" && rename_all != "lowercase" {
             return Err(format!("unsupported serde rename_all value {rename_all}"));
         }
     }
@@ -752,11 +768,7 @@ fn schema_for_definition(definition: &Definition, definitions: &BTreeMap<String,
             let mut output = Vec::new();
             for field in fields {
                 let wire_name = wire_field_name(field, definition.attrs.rename_all.as_deref())?;
-                if field.attrs.with.is_some() {
-                    output.push((wire_name, field_required(field, &definition.attrs), custom_field_schema(field, definitions, constants)?));
-                } else {
-                    output.push((wire_name, field_required(field, &definition.attrs), schema_for_type(&field.ty, &field.attrs, definitions, constants)?));
-                }
+                output.push((wire_name, field_required(field, &definition.attrs), schema_for_field(field, definitions, constants)?));
             }
             Ok(Schema::Object { fields: output, deny_unknown_fields: definition.attrs.deny_unknown_fields })
         }
@@ -774,7 +786,7 @@ fn schema_for_definition(definition: &Definition, definitions: &BTreeMap<String,
                     Style::Named => {
                         let fields = variant.fields.iter().map(|field| {
                             let wire_name = wire_field_name(field, variant.attrs.rename_all.as_deref())?;
-                            Ok((wire_name, field_required(field, &SerdeAttrs::default()), custom_field_schema(field, definitions, constants)?))
+                            Ok((wire_name, field_required(field, &SerdeAttrs::default()), schema_for_field(field, definitions, constants)?))
                         }).collect::<Result<Vec<_>>>()?;
                         SchemaVariant::Object { fields, deny_unknown_fields: definition.attrs.deny_unknown_fields || variant.attrs.deny_unknown_fields }
                     }
@@ -799,6 +811,13 @@ fn custom_field_schema(field: &WireField, definitions: &BTreeMap<String, Definit
         Some(codec) => Err(format!("unsupported custom serde codec {codec}")),
         None => schema_for_type(&field.ty, &field.attrs, definitions, constants),
     }
+}
+
+fn schema_for_field(field: &WireField, definitions: &BTreeMap<String, Definition>, constants: &BTreeMap<String, Expr>) -> Result<Schema> {
+    if field.attrs.skip_serializing_if && field.attrs.with.is_none() && is_option(&field.ty) {
+        return schema_for_type(&field.ty, &SerdeAttrs::default(), definitions, constants);
+    }
+    custom_field_schema(field, definitions, constants)
 }
 
 fn result_arguments(ty: &Type) -> Result<(&Type, &Type)> {
@@ -861,6 +880,7 @@ fn schema_for_type(ty: &Type, field_attrs: &SerdeAttrs, definitions: &BTreeMap<S
                 }
             }
         }
+        Type::Reference(reference) => schema_for_type(&reference.elem, field_attrs, definitions, constants),
         Type::Array(array) => {
             let exact = eval_usize(&array.len, constants)?;
             Ok(Schema::Array { item: Box::new(schema_for_type(&array.elem, &SerdeAttrs::default(), definitions, constants)?), max: Some(exact), exact: Some(exact) })
@@ -898,6 +918,7 @@ fn quote_type(ty: &Type) -> String {
         Type::Path(path) => path.path.segments.iter().map(|segment| segment.ident.to_string()).collect::<Vec<_>>().join("::"),
         Type::Array(array) => format!("[{}; ...]", quote_type(&array.elem)),
         Type::Tuple(tuple) => format!("({})", tuple.elems.iter().map(quote_type).collect::<Vec<_>>().join(",")),
+        Type::Reference(reference) => format!("&{}", quote_type(&reference.elem)),
         _ => "unsupported type syntax".into(),
     }
 }
@@ -907,7 +928,7 @@ fn is_option(ty: &Type) -> bool {
 }
 
 fn field_required(field: &WireField, attrs: &SerdeAttrs) -> bool {
-    !attrs.default && !field.attrs.default && !is_option(&field.ty)
+    !attrs.default && !field.attrs.default && !field.attrs.skip_serializing_if && !is_option(&field.ty)
 }
 
 fn wire_field_name(field: &WireField, rename_all: Option<&str>) -> Result<String> {
@@ -963,6 +984,7 @@ fn rename(value: &str, rule: Option<&str>) -> Option<String> {
             }
             Some(output)
         }
+        Some("lowercase") => Some(value.to_lowercase()),
         Some(_) => None,
     }
 }
@@ -1053,6 +1075,7 @@ fn type_to_ts(ty: &Type, definitions: &BTreeMap<String, Definition>, constants: 
                 }
             }
         }
+        Type::Reference(reference) => type_to_ts(&reference.elem, definitions, constants),
         Type::Array(array) => {
             let capacity = eval_usize(&array.len, constants)?;
             let inner = type_to_ts(&array.elem, definitions, constants)?;
@@ -1088,7 +1111,9 @@ fn ts_string(value: &str) -> String {
 }
 
 fn field_type_to_ts(field: &WireField, definitions: &BTreeMap<String, Definition>, constants: &BTreeMap<String, Expr>) -> Result<String> {
-    if field.attrs.with.as_deref() == Some("outcome_result") {
+    if field.attrs.skip_serializing_if && field.attrs.with.is_none() && is_option(&field.ty) {
+        type_to_ts(&field.ty, definitions, constants)
+    } else if field.attrs.with.as_deref() == Some("outcome_result") {
         let (success, error) = result_arguments(&field.ty)?;
         Ok(format!("{{ readonly ok: {} }} | {{ readonly err: {} }}", type_to_ts(success, definitions, constants)?, type_to_ts(error, definitions, constants)?))
     } else {
