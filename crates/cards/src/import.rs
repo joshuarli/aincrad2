@@ -645,11 +645,11 @@ pub(crate) mod tests {
     }
 
     /// The statuses, body plans and natural weapons the shared parts of the upper floors
-    /// brought are imported files; those that no kept file names go with the floors.
+    /// brought, imported or written by hand beside them, go with the floors when no kept file names them.
     fn drop_pieces_only_upper_floors_use(dir: &Path) {
         let mut pieces: Vec<PathBuf> = ["arsenal/natural", "rules/statuses", "rules/battle/body-plans"].iter()
             .flat_map(|place| std::fs::read_dir(dir.join(place)).into_iter().flatten().map(|entry| entry.unwrap().path()))
-            .filter(|path| path.extension().is_some_and(|extension| extension == "kdl") && marked(path)).collect();
+            .filter(|path| path.extension().is_some_and(|extension| extension == "kdl")).collect();
         let mut kept: Vec<String> = sources(dir).into_iter().filter(|(path, _)| !pieces.iter().any(|piece| piece.ends_with(path))).map(|(_, text)| text).collect();
         loop {
             let (named, unnamed): (Vec<PathBuf>, Vec<PathBuf>) = pieces.into_iter().partition(|piece| {
