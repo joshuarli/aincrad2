@@ -52,7 +52,7 @@ item "The Deep Eel" {
 fish "The Deep Eel" {
     named #true
     strength 950
-    lore "Underfern says it lies in the deepest head with its tail under the clay and its head at the surface, and that it is not an amber eel; the people who take eels know it by the line it leaves, which comes up bitten through at the height of a thigh."
+    lore "The people who take eels know it by the line it leaves, which comes up bitten through at the height of a thigh, and they say the deepest head is where it lies."
 }
 
 item "The Lip Leaper" {

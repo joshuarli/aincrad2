@@ -107,7 +107,7 @@ world {
         sell-price 69000
     }
 
-    // The black hide cut from the back of the leech that held the Pool, cured in cedar bark until it shed water like a roof and hung stiff as a shake; the leech's ring has been left off, and a collar of cedar bark is sewn at the neck.
+    // The black hide cut from the back of the leech that held the Pool, cured in cedar bark until water ran off it and it hung stiff as a shake; the leech's ring has been left off, and a collar of cedar bark is sewn at the neck.
     item "Great Leech Pool-Hide Cloak" {
         rarity "rare"
         kind "armor"
