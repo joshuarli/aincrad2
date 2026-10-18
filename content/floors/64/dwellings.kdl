@@ -1,0 +1,81 @@
+pack "world"
+
+dwelling "The Barrow Rack Loft" {
+    location "Under-Gardener's Lodge"
+    rung "let-room"
+    rent-weekly 186400
+    beds 2
+    comfort 2
+    feature "bench"
+    furnish-slots 3
+    describe "A loft over the tool-house with a ladder down to the floor where the stair from the Custom House comes up between the barrow rack and the garden-line pegs, floored in limestone slabs under a pitched roof of the same, and a bench along the wall where the shears are laid out to be ground."
+    drawback "Every barrow in the rack is trundled out at first light, and the lodger learns from the boards under his bed how many hands the Lodge has that day."
+}
+
+dwelling "The Flued Room" {
+    location "Under-Gardener's Lodge"
+    rung "let-room"
+    rent-weekly 251500
+    beds 2
+    comfort 3
+    feature "view"
+    furnish-slots 4
+    describe "A room in the lodge range built against the back of the Hot Wall, with a flue behind the bed that is fired at dusk with box faggots, and a window that looks along the Fruiterer's Walls to the Golden Walk and the laburnum hung along the far wall."
+    drawback "The box faggots smell of the box all night, and the wall is warm to the hand in any month the flues are fired."
+}
+
+dwelling "The Lodge Range House" {
+    location "Under-Gardener's Lodge"
+    rung "lease"
+    rent-weekly 1266800
+    beds 5
+    comfort 3
+    feature "kitchen"
+    feature "curing-rack"
+    feature "bench"
+    feature "garden"
+    furnish-slots 6
+    describe "A low brick house drawn a stint at a time from the garden wall itself and roofed in limestone slabs, with a kitchen under a brick hood on the Hot Wall's chimney, a rack for hare and pheasant under the eaves, a bench against the wall where the skins are limed, and a bed of the Lodge's own ground behind that was laid out by line and is cut by it."
+    drawback "The Hot Wall's flues are fired from the kitchen side, and the house is woken at dusk by the faggots."
+}
+
+dwelling "The Fruiterer's Brick House" {
+    location "Under-Gardener's Lodge"
+    rung "deed"
+    price 113000000
+    beds 5
+    comfort 5
+    feature "kitchen"
+    feature "cellar"
+    feature "bench"
+    feature "view"
+    feature "garden"
+    furnish-slots 8
+    describe "The house of the Fruiterer's Walls, set in the brick of the sunny wall with its back to the flues, with a kitchen under a brick hood, a cellar cut under the wall for the quince paste and the perry, a bench in the south window that looks down the length of the Golden Walk, and a plot of the walled kitchen garden fenced against the hares."
+    drawback "The wall is warm through the plaster of the best room in every month the flues are fired, and the house lies awake in the dead months when they are not."
+}
+
+dwelling "The Pipe-Menders' Loft" {
+    location "Fountainier's Yard"
+    rung "let-room"
+    rent-weekly 160300
+    beds 1
+    comfort 2
+    furnish-slots 3
+    describe "A cut in the stair-house over the manifold with a plank bed and a floor of lead sheet, through which the knock of the valves comes up, and a slit that looks along the arcades of the Orangery to the tubs of bitter orange in the court."
+    drawback "A valve is turned in the manifold at every hour, and the lodger learns from the knock which of the five mains is being drawn."
+}
+
+dwelling "The Still House" {
+    location "Fountainier's Yard"
+    rung "lease"
+    rent-weekly 1078500
+    beds 4
+    comfort 3
+    feature "kitchen"
+    feature "bench"
+    feature "cellar"
+    furnish-slots 6
+    describe "The house at the end of the Orangery's arcade where the two stills stand under the arches, with a kitchen that cooks over box faggots, a cellar cut under the arcade for the phials and the perry, and a bench by the door where the lead is mended."
+    drawback "The stills are lit for the attar in the weeks the roses are in, and the house smells of the roses until the faggots are out."
+}

@@ -457,3 +457,16 @@ book. The hedge was clipped round the niche when the pair was set.
   goes up and its brass as brass fittings that go down to Selmburg. The game are a hare and a pheasant, with no deer.
 - **Against the spine.** None. The water that rises is the head of fall of the crypt drains, the box that falls over the rim
   is the rim hedges' clippings and the shaping's, and the yew in the cracks of the tower came down the stair.
+- **As built so far** (the cards and the hand files that must build first; the words, larder, waters, game, library,
+  dungeon and moments are not yet written). The volume table asks of floor 64 five open zones, not six, so the
+  zones are the Great Avenue (with the Fruiterer's Walls at the gate and the Wilderness rides running off it,
+  where the pheasant is stalked), the Knot-Gardener's Parterre, the Head Court (with the Dialist's Court opening
+  off it), the Statuary (whose last terrace is the Belvedere) and the Maze, with the Roof Garden as the boss room;
+  the Rills, the Mirror and the Cascade are waters fished from the Parterre, the Head Court and the Statuary.
+  The Pleached Gate bars the first stair from the Great Avenue, since the avenue ends in the Gate Court.
+- **Statuses the check allows.** The Briar Rose's hoop and the Statue Ivy's catch put `pinned` on the fighter,
+  because `cornered` and `disarmed` are not statuses a move may put on its target.
+- **Shared names.** The tea of the Seed Loft is the item Avenue Lime Tea, since floor 61 holds Lime-Flower Tea. The
+  Yew Aril is defined here as a forage at the Statuary (floor 65's lane must not define it again).
+- **The stair.** The stair's `from` is the Tide Room, the boss room of floor 63 as its book names it; floor 63 is
+  not in the tree yet, so the floor builds only with a scratch location of that name.
