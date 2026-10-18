@@ -856,7 +856,7 @@ fn two_profiles_restart_without_duplicate_effects() {
 
 #[test]
 #[ignore = "requires A2_SERVER_TEST_DATABASE, A2_SERVER_TEST_RELEASE, A2_SERVER_TEST_SERVER_BINARY, A2_SERVER_TEST_BATTLE_CHECKPOINT and A2_SERVER_TEST_SDK_BUN"]
-fn live_battle_uses_current_offered_move_through_http_gateway() {
+fn live_battle_queues_offered_move_until_future_cutoff_through_http_gateway() {
     let database_url = std::env::var("A2_SERVER_TEST_DATABASE").expect("set A2_SERVER_TEST_DATABASE");
     let release_path = PathBuf::from(std::env::var_os("A2_SERVER_TEST_RELEASE").expect("set A2_SERVER_TEST_RELEASE"));
     let server_binary = PathBuf::from(std::env::var_os("A2_SERVER_TEST_SERVER_BINARY").expect("set A2_SERVER_TEST_SERVER_BINARY"));
@@ -958,11 +958,14 @@ fn live_battle_uses_current_offered_move_through_http_gateway() {
     let (observation_status, observation_response) =
         get_json(gateway_process.address, &format!("{profile_path}/observation"));
     assert_eq!(observation_status, 200);
-    let offered_observation = match observation_response.result {
-        HttpResult::Ok(BridgePayload::Observation { identity: observed, observation, opportunities, .. }) => {
+    let (offered_now, offered_observation, offered_opportunity) = match observation_response.result {
+        HttpResult::Ok(BridgePayload::Observation { identity: observed, now, observation, opportunities, .. }) => {
             assert_same_control_identity(&observed, &identity);
-            assert!(opportunities.iter().any(|opportunity| opportunity.actor == actor));
-            observation
+            let opportunity = opportunities.into_iter()
+                .find(|opportunity| opportunity.actor == actor && opportunity.encounter.is_some())
+                .expect("battle observation contains its offered future decision cutoff");
+            assert!(opportunity.cutoff > now, "the battle offer is available before its bound readiness");
+            (now, observation, opportunity)
         }
         HttpResult::Ok(payload) => panic!("expected battle observation, got {payload:?}"),
         HttpResult::Err(error) => panic!("battle observation failed: {:?}: {}", error.category, error.message),
@@ -981,6 +984,9 @@ fn live_battle_uses_current_offered_move_through_http_gateway() {
         generation.0,
         Some("battle"),
     );
+    assert_eq!(output.gateway_command.command.not_before, offered_opportunity.cutoff);
+    assert!(output.gateway_command.command.not_before > offered_now);
+    assert!(output.gateway_command.command.expires.is_none_or(|expires| expires >= offered_opportunity.cutoff));
     assert_battle_command_was_offered(&output.gateway_command, &offered_observation);
     assert!(matches!(
         &output.lifecycle_event.outcome,
