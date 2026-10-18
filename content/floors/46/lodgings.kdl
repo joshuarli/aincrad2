@@ -1,0 +1,155 @@
+pack "world"
+
+// Imported from content cards.
+// More rooms, houses and shops of floor 46 that can be lived in, for a world twice the
+// size the floor's first dwellings were written for.
+
+dwelling "Lamp Niche Room" {
+    location "Redwalk"
+    rung "let-room"
+    rent-weekly 61000
+    beds 2
+    comfort 2
+    furnish-slots 3
+    describe "A room cut back into the Shoulder with a niche in the wall for the lamp and a crack over the door sized for a petal, plain, close and dry."
+    drawback "The lamp is the only light and the crack over the door lets the hiss of the road in, so the lodger sleeps to it."
+}
+
+dwelling "Road Gate Room" {
+    location "Redwalk"
+    rung "let-room"
+    rent-weekly 70800
+    beds 2
+    comfort 3
+    furnish-slots 4
+    describe "A room in the wall by the Road Gate with a slit on the shelf's lip, where the first guide out and the last guide home go by under the window."
+    drawback "The gate is shut at dusk with a clap of the bar, and the lodger learns the hour by it."
+}
+
+dwelling "Peg Stone Room" {
+    location "Redwalk"
+    rung "let-room"
+    rent-weekly 92000
+    beds 3
+    comfort 3
+    feature "view"
+    furnish-slots 5
+    describe "A room over the Peg Stone with a window on the plain, where the red and black clay pegs are set in the holes at dawn and the twelve roads can be counted in the evening."
+    drawback "The pegs are set before light, and the lodger is told the news of every road before he has dressed."
+}
+
+dwelling "Stair Cut Room" {
+    location "Redwalk"
+    rung "let-room"
+    rent-weekly 112500
+    beds 3
+    comfort 4
+    feature "bench"
+    furnish-slots 5
+    describe "A room cut into the wall of the Stair Cut where the stair from Whiteleaf comes up in its slot of rock, with a bench worn by the boots of those who have just come up."
+    drawback "The stair brings its draught into the room, and the lodger hears every party that comes up it."
+}
+
+dwelling "Pole Clerks' House" {
+    location "Redwalk"
+    rung "lease"
+    rent-weekly 366000
+    beds 6
+    comfort 3
+    feature "kitchen"
+    feature "cellar"
+    feature "bench"
+    furnish-slots 7
+    describe "A house of laid ironstone held by a household of the Pole Clerks, with a kitchen under a slab hood, a cellar cut into the Shoulder for the jars and a bench along the wall where the ledger is copied out."
+    drawback "The household copies the day's crossings aloud every evening, and the house is never quiet before the lamps are out."
+}
+
+dwelling "Sour Cup House" {
+    location "Redwalk"
+    rung "lease"
+    rent-weekly 398000
+    beds 5
+    comfort 3
+    feature "kitchen"
+    feature "larder"
+    feature "curing-rack"
+    feature "shopfront"
+    furnish-slots 7
+    describe "The house at the corner of the Sour Cup's porch, with a hatch to the shelf where fried queens and relish are sold by the bowl, a larder cut into the rock and a rack under the eaves for the fried queens in tallow."
+    drawback "The sour ants for the relish are crushed by the bowl at the hatch, and the house smells of them from the first light."
+}
+
+dwelling "Yard Bench Room" {
+    location "Sourpost"
+    rung "let-room"
+    rent-weekly 60200
+    beds 2
+    comfort 2
+    furnish-slots 3
+    describe "A room off the post-house yard with a plank bed and a bench in the doorway where the carriers sit to wait for the loads hall to open."
+    drawback "The carts come in from first light, and the yard is never quiet after it."
+}
+
+dwelling "Tank Side Room" {
+    location "Sourpost"
+    rung "let-room"
+    rent-weekly 70000
+    beds 2
+    comfort 3
+    furnish-slots 4
+    describe "A cool room cut into the outcrop beside the tank where the Head Ditch ends, with the sound of the water coming through the rock and a jar on the sill that is never opened."
+    drawback "The pipe takes the flow on under the Last Ditch with a knock, and the lodger hears every stoppage."
+}
+
+dwelling "Pipe Mouth Room" {
+    location "Sourpost"
+    rung "let-room"
+    rent-weekly 99000
+    beds 3
+    comfort 3
+    feature "view"
+    furnish-slots 5
+    describe "A room at the end of the outcrop with a window over the Last Ditch and the Hill on the skyline, from which the tank's pipe can be seen running down into the dark."
+    drawback "The ants hold the crossing, and the lodger is shown by lamp where nobody may walk."
+}
+
+dwelling "Jar Keepers' Room" {
+    location "Sourpost"
+    rung "let-room"
+    rent-weekly 111200
+    beds 3
+    comfort 4
+    feature "bench"
+    furnish-slots 5
+    describe "A room beside the jar-store with a bench worn by the stoppering, warm and dry, and the clay smell of the racks coming through the wall."
+    drawback "The jars are turned in the night and the keeper looks in with a lamp."
+}
+
+dwelling "Load Hall House" {
+    location "Sourpost"
+    rung "lease"
+    rent-weekly 372000
+    beds 6
+    comfort 3
+    feature "kitchen"
+    feature "cellar"
+    feature "bench"
+    furnish-slots 7
+    describe "The house of the load-clerks beside the hall for loads, with a kitchen cooking on the yard hearth, a cellar cut in the outcrop for the jars of the year and a bench in the yard wall."
+    drawback "The hall opens at first light and the house keeps the hours of the carts."
+}
+
+dwelling "Post Keeper's Lodge" {
+    location "Sourpost"
+    rung "lease"
+    rent-weekly 391000
+    beds 5
+    comfort 3
+    feature "kitchen"
+    feature "larder"
+    feature "curing-rack"
+    furnish-slots 6
+    describe "A low ironstone house round a small yard behind the post-house, with a larder cut into the rock, a curing rack under the eaves and a kitchen whose smoke goes out by a slit in the slab."
+    drawback "The Post Keeper's bell rings from the yard at dawn and at dusk, and the house gets up by it."
+}
+
