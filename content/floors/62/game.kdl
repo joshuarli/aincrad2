@@ -1,0 +1,29 @@
+pack "world"
+
+game "Valley Hare" {
+    location "Pier Fields"
+    meat "Field Hare"
+    stock 12
+    regrow 3
+    wariness 150
+    hide 1
+}
+
+game "Arch Dove" {
+    location "Plumber's Valley"
+    meat "Game Bird"
+    stock 9
+    regrow 2
+    wariness 220
+    from-hour 5
+    to-hour 8
+}
+
+game "Basin Teal" {
+    location "Pier Fields"
+    meat "Game Bird"
+    stock 8
+    regrow 2
+    wariness 240
+    season "autumn"
+}

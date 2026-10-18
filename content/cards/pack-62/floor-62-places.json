@@ -44,7 +44,9 @@
         }
       ],
       "encounters_per_hour": 2,
-      "chests": [],
+      "chests": [
+        "the-sluice-gallery-spindle-box"
+      ],
       "holds": "The way on is the north gallery, because it breathes: the draught blows along it, and the other two are still."
     },
     {
@@ -130,7 +132,9 @@
         }
       ],
       "encounters_per_hour": 2,
-      "chests": [],
+      "chests": [
+        "the-brine-stair-rib-box"
+      ],
       "holds": "The way on is the salt: a flight with none leads to a dead landing, and a finger put to the crust tastes sharp."
     },
     {

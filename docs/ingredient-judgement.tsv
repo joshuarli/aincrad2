@@ -1442,6 +1442,26 @@ Conduit Dace	fish	69	safe-raw				Safe raw; no species-specific raw hazard beyond
 Well Catfish	fish	69	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
 The Weighed Carp	fish	69	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
 The Heavy Catfish	fish	69	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Pier Thistle	greens	62	safe-raw				Safe raw; analogue: wild artichoke
+Pier Pea	grain	62	dangerous-unless-prepared	food-poisoned	400	cook-through	A raw pier pea holds a lectin that sickens the gut, and only cooking right through drives it out.
+Pier Vetch	grain	62	poisonous-raw	poisoning		none	Pier vetch wears the pea's vine and pod, but the mottled seed inside holds a poison that no cooking drives out, so raw and boiled it harms alike.
+Pier Lettuce	greens	62	safe-raw				Safe raw; analogue: wild lettuce
+Pier Mandrake	greens	62	poisonous-raw	poisoning		none	Pier mandrake grows among the lettuce with a broader, darker leaf, and the poison in it survives boiling and frying, so it harms whoever eats it.
+Arch Pellitory	greens	62	safe-raw				Safe raw; analogue: pellitory-of-the-wall
+Basin Reed	greens	62	safe-raw				Safe raw; analogue: reed shoot
+Basin Flag	greens	62	poisonous-raw	food-poisoned		none	Basin flag stands among the reed as an iris shoot so acrid that it turns the gut, eaten raw or fried.
+Spill Eel	fish	62	dangerous-unless-prepared	food-poisoned	400	cook-through	Raw eel blood holds a toxin that cooking destroys, so a spill eel is never eaten raw.
+Pipe Elver	fish	62	dangerous-unless-prepared	food-poisoned	400	cook-through	The young eel holds the same toxin as the grown; heat that reaches the middle destroys it, and raw it sickens.
+Basin Mullet	fish	62	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Spill Carp	fish	62	safe-raw				Safe raw (left so by policy); analogue: carp
+Pipe Roach	fish	62	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Brack Minnow	fish	62	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Brack Shrimp	fish	62	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+The Pipe Eel	fish	62	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+The Eye Pike	fish	62	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Basin Midge Bait	bait	62	safe-raw				Safe raw; analogue: midge larvae
+Roost Grub Bait	bait	62	dangerous-unless-prepared	food-poisoned		cook-through	Raw grubs from the pier roosts carry gut germs and dung and are not eaten uncooked.
+Jarred Thistle Hearts	greens	62	safe-raw				Safe raw; analogue: marinated artichoke hearts
 Foot Bistort Bulbil	grain	55	safe-raw				Safe raw; analogue: bistort bulbil
 Tip Cranberry	fruit	55	safe-raw				Safe raw; analogue: cranberry
 Tip Baneberry	fruit	55	poisonous-raw	poisoning		none	Tip baneberry is a look-alike of the cranberry whose glossy red berries poison whoever eats them, raw or cooked.
@@ -1801,4 +1821,3 @@ Milkmouth	fish	53	safe-raw				Safe raw; no species-specific raw hazard beyond th
 Hole Perch	fish	53	dangerous-unless-prepared	food-poisoned	500	cook-through	Hole perch feed in the weed beds under the cut holes and carry gut germs that only cooking right through drives out.
 Channel Trout	fish	53	dangerous-unless-prepared	food-poisoned	500	cook-through	Channel trout feed on the perch of the weed bed and carry gut germs that only cooking right through drives out.
 Gale Perch	fish	53	dangerous-unless-prepared	food-poisoned	500	cook-through	Gale perch feed on the windward shelf where the bottom is stirred and carry gut germs that only cooking right through drives out.
-||||||| a96957af

@@ -1,0 +1,400 @@
+pack "world"
+
+item "Pier Thistle" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+item "Pier Pea" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+item "Pier Vetch" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+item "Pier Lettuce" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+item "Pier Mandrake" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+item "Arch Pellitory" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+item "Basin Reed" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+item "Basin Flag" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Pier Thistle" {
+    group "greens"
+    from how="forage" id="Pier Fields"
+}
+
+ingredient "Pier Pea" {
+    group "grain"
+    from how="forage" id="Plumber's Valley"
+    raw-risk "food-poisoned" chance=400
+    season "spring"
+    season "summer"
+}
+
+ingredient "Pier Vetch" {
+    group "grain"
+    from how="forage" id="Plumber's Valley"
+    season "spring"
+    season "summer"
+}
+
+ingredient "Pier Lettuce" {
+    group "greens"
+    from how="forage" id="The Last Arch"
+}
+
+ingredient "Pier Mandrake" {
+    group "greens"
+    from how="forage" id="The Last Arch"
+}
+
+ingredient "Arch Pellitory" {
+    group "greens"
+    from how="forage" id="The Approach"
+}
+
+ingredient "Basin Reed" {
+    group "greens"
+    from how="forage" id="Pier Fields"
+    season "spring"
+    season "summer"
+}
+
+ingredient "Basin Flag" {
+    group "greens"
+    from how="forage" id="Pier Fields"
+    season "spring"
+    season "summer"
+}
+
+find "Pier Thistle" {
+    location "Pier Fields"
+    hours 0 23
+    rule "fills-more" amount=2
+}
+
+find "Pier Pea" {
+    location "Plumber's Valley"
+    hours 6 20
+    rule "warms" amount=240 condition="warmed-through"
+    look-alike "Pier Vetch" cooked-as="Vetch Mash" difficulty=540 chance=350 harm="poisoning" trained="Pier Pea climbs the pier feet in a vine whose pod holds round seeds all of one pale colour; Pier Vetch is the same vine on the same stones with a pod of the same shape, and the seed in it is mottled."
+}
+
+find "Pier Lettuce" {
+    location "The Last Arch"
+    hours 0 23
+    rule "lifts-table" condition="in-good-spirits"
+    look-alike "Pier Mandrake" cooked-as="Mandrake Salad" difficulty=560 chance=350 harm="poisoning" trained="Pier Lettuce is a grey rosette lying flat in the dust of the old channels; Pier Mandrake comes up among it with a leaf that is broader and darker, and stands a little higher off the dust."
+}
+
+find "Arch Pellitory" {
+    location "The Approach"
+    hours 0 23
+    rule "settles-stomach"
+}
+
+find "Basin Reed" {
+    location "Pier Fields"
+    hours 6 19
+    rule "no-kitchen"
+    look-alike "Basin Flag" cooked-as="Flag Shoot Fry" difficulty=540 chance=350 harm="food-poisoned" trained="Basin Reed comes up along the sunk edge of the Basin as a round pale shoot; Basin Flag stands among it as the shoot of an iris, flat as a folded blade, and is acrid in the mouth."
+}
+
+item "Blanched Thistle Heart" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Blanched Thistle Heart" {
+    savour "greens"
+    price 18
+}
+
+fare-rule "Blanched Thistle Heart" {
+    rule "fills-more" amount=2
+}
+
+recipe "blanched-thistle-heart" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Blanched Thistle Heart" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Pier Thistle" 2
+    ingredient "Cooking Oil" 1
+    servings 2
+}
+
+item "Boiled Pier Pea" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Boiled Pier Pea" {
+    savour "grain"
+    price 18
+}
+
+fare-rule "Boiled Pier Pea" {
+    rule "warms" amount=240 condition="warmed-through"
+}
+
+recipe "boiled-pier-pea" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Boiled Pier Pea" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Pier Pea" 3
+    ingredient "Salt" 1
+    servings 2
+}
+
+item "Dressed Pier Lettuce" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Dressed Pier Lettuce" {
+    savour "greens"
+    price 18
+}
+
+fare-rule "Dressed Pier Lettuce" {
+    rule "lifts-table" condition="in-good-spirits"
+}
+
+recipe "dressed-pier-lettuce" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Dressed Pier Lettuce" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Pier Lettuce" 2
+    ingredient "Salt" 1
+    servings 2
+}
+
+item "Pellitory Pot" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Pellitory Pot" {
+    savour "greens"
+    price 18
+}
+
+fare-rule "Pellitory Pot" {
+    rule "settles-stomach"
+}
+
+recipe "pellitory-pot" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Pellitory Pot" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Arch Pellitory" 2
+    ingredient "Salt" 1
+    servings 2
+}
+
+item "Reed Shoots in Salt" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Reed Shoots in Salt" {
+    savour "greens"
+    price 18
+}
+
+fare-rule "Reed Shoots in Salt" {
+    rule "no-kitchen"
+}
+
+recipe "reed-shoots-in-salt" {
+    craft "cooking"
+    station "campfire"
+    tier "common"
+    makes "Reed Shoots in Salt" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Basin Reed" 3
+    ingredient "Salt" 1
+    servings 2
+}
+
+item "Vetch Mash" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Vetch Mash" {
+    savour "grain"
+    price 18
+}
+
+recipe "vetch-mash" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Vetch Mash" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Pier Vetch" 3
+    servings 2
+}
+
+item "Mandrake Salad" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Mandrake Salad" {
+    savour "greens"
+    price 18
+}
+
+recipe "mandrake-salad" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Mandrake Salad" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Pier Mandrake" 2
+    ingredient "Salt" 1
+    servings 2
+}
+
+item "Flag Shoot Fry" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Flag Shoot Fry" {
+    savour "greens"
+    price 18
+}
+
+recipe "flag-shoot-fry" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Flag Shoot Fry" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Basin Flag" 2
+    ingredient "Salt" 1
+    servings 2
+}
+
+creature-taste "Spandrel Bat" {
+    loves "Basin Midge Bait" does="stops-to-eat"
+    hates "Vinegar" does="driven-off"
+    note "A bat drops from its hollow to a pinch of midge larvae thrown on the grit at the foot of a pier and eats where it lands, with the crown of the arch over it. Vinegar splashed on the pier's shaded face keeps the colony in its spandrel."
+}
+
+creature-taste "Voussoir Scorpion" {
+    loves "Roost Grub Bait" does="stops-to-eat"
+    hates "Black Pepper" does="driven-off"
+    note "A scorpion comes up out of its hole to a grub laid beside the voussoir and eats it before it goes under the stone again. Pepper on the grit round the hole sends it down and it does not come back up while the smell lasts."
+}
+
+creature-taste "Silt Centipede" {
+    loves "Roost Grub Bait" does="leaves-fight"
+    hates "Vinegar" does="driven-off"
+    note "A centipede breaks off from the heave of the silt to a grub thrown a few paces off and takes it, leaving the line of its back. Vinegar poured on the silt turns it to the far end of its tank."
+}
+
+creature-taste "Sunward Lizard" {
+    loves "Basin Midge Bait" does="stops-to-eat"
+    hates "Vinegar" does="driven-off"
+    note "A lizard comes off the warm face of its pier for midge larvae set out on the stone and eats them in the sun. Vinegar on the stone sends it round to the far face."
+}
+
+creature-taste "Rib Rat" {
+    loves "Brack Shrimp" does="leaves-fight"
+    hates "Black Pepper" does="driven-off"
+    note "The rat leaves its pool to a shrimp dropped on the dry step and eats it with its back to the water. Pepper in the draught from the landing sends it under the ribs of the skiff."
+}
+
+creature-taste "Landing Crab" {
+    loves "Brack Minnow" does="stops-to-eat"
+    hates "Black Pepper" does="driven-off"
+    note "A crab opens its claw for a minnow dropped into the pool and takes it to the bottom to eat. Pepper in the water turns it from the edge."
+}
+
+creature-taste "Pier Beetle" {
+    loves "Pier Thistle" does="leaves-fight"
+    hates "Vinegar" does="driven-off"
+    note "A beetle lets go of its ball of dung to a thistle heart split on the grit and eats at it where it lies. Vinegar on the ball turns the whole crowd from it."
+}
+
+gift-rule "Basin Reed" {
+    welcome "curiosity" 0
+}
+
+gift-rule "Arch Pellitory" {
+    welcome "longing" 0
+}

@@ -465,3 +465,20 @@ pier stands lower now than it did.
 - **Names.** The floor boss's room is the **Dividing Room**, the first level of the tower the **Sluice Gallery**, the
   second the **Silt Chambers** and the third the **Brine Stair**. The Roller's first phase is **The Stone Run**, since
   "The Roll" is a phase of floors 17 and 27.
+- **What the words and larder changed.** The water the book calls the Basin is named **The Receiver's Basin**, since floor 68 owns
+  the name The Basin. A water holds one named fish: the Pipe Eel is taken at the Receiver's Basin, in a wind between hours 18
+  and 23 on Basin Midge Bait, and the Eye Pike at the Eye, between hours 5 and 9 under an overcast sky on Roost Grub Bait;
+  both need the Pinion Siphon Rod. The compiler fishes a water from a place, so the Brack is fished from the Brine Stair,
+  and it cannot say that the Eye is fished only in the first week of the Filling: the Eye is a water like the others.
+  Game must live in a field and a ruin is none, so the Arch Dove is stalked in Plumber's Valley (dawn only, hours 5 to 8,
+  since a game has one span of hours), the Basin Teal in the Pier Fields in autumn and the Valley Hare there all year. The
+  forage sits where the zones are: thistle, reed and flag in the Pier Fields (the south edge toward the Basin), pea and
+  vetch in Plumber's Valley, lettuce and mandrake in the Last Arch's dry channels, pellitory in the Approach. Gardens: pea,
+  lettuce and thistle in the allotments of the Cistern and the Row and in the plots of the Gatekeepers' House and the Fourth
+  Hall House, which gain the garden feature. Cut Wine (Table Wine and Spill Water, one to three) and Spill Water (a reed
+  shoot) have recipes the book does not name, and so do three dishes for the ladder's tiers: Roach and Carp Pot, Brack Pot and
+  The Arcade Table. The seventh key, the Lead Sluice Spindle, comes from a chest in the Sluice Gallery and goes into the
+  Curator's staff beside his rod. The lead keepers have no creature-taste, since they take nothing from a hand. The Pipe
+  Layer's, Leveller's and Line Walker's parts, the Bat's Pinion, the Scorpion's Sting, the Roller's claw and the Curator's
+  rod are the keys; no fish key is made. The Low Vault, the Stamper's Yard and the Full Cistern are hidden rooms (the Yard a
+  rest, the Vault quiet, the Cistern a cache), and a fourth, a voussoir hollow in the Last Arch, is a scorpion's lair.

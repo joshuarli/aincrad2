@@ -1,0 +1,318 @@
+pack "world"
+
+item "Basin Mullet" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 7600
+    sell-price 7600
+}
+
+fish "Basin Mullet" {
+}
+
+item "Spill Carp" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 7700
+    sell-price 7700
+}
+
+fish "Spill Carp" {
+}
+
+item "Spill Eel" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 32800
+    sell-price 32800
+}
+
+fish "Spill Eel" {
+    raw-risk "food-poisoned" chance=400
+}
+
+item "Pipe Elver" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 7400
+    sell-price 7400
+}
+
+fish "Pipe Elver" {
+    raw-risk "food-poisoned" chance=400
+}
+
+item "Pipe Roach" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 7300
+    sell-price 7300
+}
+
+fish "Pipe Roach" {
+}
+
+item "Brack Minnow" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 7500
+    sell-price 7500
+}
+
+fish "Brack Minnow" {
+}
+
+item "Brack Shrimp" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 7600
+    sell-price 7600
+}
+
+fish "Brack Shrimp" {
+}
+
+item "The Pipe Eel" {
+    rarity "epic"
+    kind "ingredient"
+    buy-price 830000
+    sell-price 830000
+}
+
+fish "The Pipe Eel" {
+    named #true
+    strength 950
+    lore "Said at the Row to be as long as a pipe-length and to live in the great siphon of Plumber's Valley, of which the floor has twice drawn a skin from a vent."
+}
+
+item "The Eye Pike" {
+    rarity "epic"
+    kind "ingredient"
+    buy-price 830000
+    sell-price 830000
+}
+
+fish "The Eye Pike" {
+    named #true
+    strength 950
+    lore "Said in the Cistern to lie in the rock under the Eye through the dry months, when the Eye is a pool a stride across, and to come up when the Hall fills; the floor says it came through the pipe as a fry and is as old as the Hall."
+}
+
+item "Basin Midge Bait" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 1960
+    sell-price 490
+}
+
+ingredient "Basin Midge Bait" {
+    group "bait"
+    from how="shop" id="cistern-general"
+}
+
+item "Roost Grub Bait" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 1960
+    sell-price 490
+}
+
+ingredient "Roost Grub Bait" {
+    group "bait"
+    from how="drop" id="Pier Beetle"
+    raw-risk "food-poisoned"
+}
+
+water "The Receiver's Basin" {
+    location "Leveller's Row"
+    describe "A bowl of dressed tufa lined with sinter that lies in the drizzle of the Spill beyond the last house of the Row, fished with a line from its wall, with eel pots set at the Spill and a net drawn through the mullet in the shallows. The reed grows along its sunk edge, and the children of the Row sift the shallows with sieves on poles."
+    stock-per-day 110
+    named-fish "The Pipe Eel"
+    catch "Basin Mullet" weight=420 min-proficiency=0
+    catch "Spill Carp" weight=330 min-proficiency=300
+    catch "Spill Eel" weight=249 min-proficiency=480
+    catch "The Pipe Eel" weight=1 min-proficiency=950 from-hour=18 to-hour=23 weather="wind" bait="Basin Midge Bait"
+}
+
+water "The Eye" {
+    location "Overseer's Cistern"
+    describe "The pool at the foot of the Settling Hall, fed by the overflow of the draw-room and brimming at the Filling, fished from its edge with a basket on a pole. The tanks and the Eye are stocked by the surge itself, with the small fish that pass through the pipes, and the pike is said to lie in the rock under the water."
+    stock-per-day 70
+    named-fish "The Eye Pike"
+    catch "Pipe Elver" weight=560 min-proficiency=0
+    catch "Pipe Roach" weight=439 min-proficiency=450
+    catch "The Eye Pike" weight=1 min-proficiency=950 from-hour=5 to-hour=9 weather="overcast" bait="Roost Grub Bait"
+}
+
+water "The Brack" {
+    location "Brine Stair"
+    describe "The brine pool at the foot of the great cistern in the Castellum, where the salt seep from the upper landings runs down the walls and collects, fished from the stair with a bent pin. Nothing lives in it but the shrimp that eat the green bloom on the water and the minnows that eat the shrimp."
+    stock-per-day 90
+    catch "Brack Shrimp" weight=560 min-proficiency=0
+    catch "Brack Minnow" weight=440 min-proficiency=350
+}
+
+battle {
+
+    cue "pipe-eel-mouths-the-grub-at-the-pipe-mouth"
+    status "work-the-pipe-eel-line-fouled" tags="work-mishap" { duration 180; lasting }
+    ability "work-the-pipe-eel-phase-1" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="pipe-eel-mouths-the-grub-at-the-pipe-mouth" specificity=1
+        telegraph at=12 cue="pipe-eel-mouths-the-grub-at-the-pipe-mouth" specificity=2
+        telegraph at=24 cue="pipe-eel-mouths-the-grub-at-the-pipe-mouth" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-give-line-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-the-pipe-eel-line-fouled"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+    cue "pipe-eel-runs-back-into-the-lead"
+    status "work-the-pipe-eel-line-snagged" tags="work-mishap" { duration 180; lasting }
+    ability "work-the-pipe-eel-phase-2" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="pipe-eel-runs-back-into-the-lead" specificity=1
+        telegraph at=12 cue="pipe-eel-runs-back-into-the-lead" specificity=2
+        telegraph at=24 cue="pipe-eel-runs-back-into-the-lead" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-turn-the-fish-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-the-pipe-eel-line-snagged"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+    cue "pipe-eel-rolls-against-the-grating"
+    status "work-the-pipe-eel-hook-slipped" tags="work-mishap" { duration 180; lasting }
+    ability "work-the-pipe-eel-phase-3" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="pipe-eel-rolls-against-the-grating" specificity=1
+        telegraph at=12 cue="pipe-eel-rolls-against-the-grating" specificity=2
+        telegraph at=24 cue="pipe-eel-rolls-against-the-grating" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-strike-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-the-pipe-eel-hook-slipped"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+    species "work-the-pipe-eel" body="humanoid" doctrine="idle" tags="work-challenge" {
+        attribute "agility" 10
+        attribute "endurance" 10
+        attribute "will" 10
+        attribute "perception" 10
+        gauges "work-quality" "heat" "moisture" "patience" "morale"
+        ability "work-the-pipe-eel-phase-1"
+        ability "work-the-pipe-eel-phase-2"
+        ability "work-the-pipe-eel-phase-3"
+    }
+    work-bout "work-the-pipe-eel" kind="line" title="The Pipe Eel" worker="work-worker" challenge="work-the-pipe-eel" quality="work-quality" finish-ticks=150 read-attribute="perception" read-base=8 read-skill=20 trained-at=500 fish="The Pipe Eel" {
+        grades 30 50 70 90
+        phase "the eel mouthing the grub at the pipe mouth" ability="work-the-pipe-eel-phase-1" response="work-give-line" cue="pipe-eel-mouths-the-grub-at-the-pipe-mouth" mishap="work-the-pipe-eel-line-fouled"
+        phase "the eel running back into the lead" ability="work-the-pipe-eel-phase-2" response="work-turn-the-fish" cue="pipe-eel-runs-back-into-the-lead" mishap="work-the-pipe-eel-line-snagged"
+        phase "the eel rolling against the grating" ability="work-the-pipe-eel-phase-3" response="work-strike" cue="pipe-eel-rolls-against-the-grating" mishap="work-the-pipe-eel-hook-slipped"
+    }
+
+
+    cue "eye-pike-rises-to-the-grub-out-of-the-rock"
+    status "work-the-eye-pike-line-fouled" tags="work-mishap" { duration 180; lasting }
+    ability "work-the-eye-pike-phase-1" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="eye-pike-rises-to-the-grub-out-of-the-rock" specificity=1
+        telegraph at=12 cue="eye-pike-rises-to-the-grub-out-of-the-rock" specificity=2
+        telegraph at=24 cue="eye-pike-rises-to-the-grub-out-of-the-rock" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-give-line-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-the-eye-pike-line-fouled"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+    cue "eye-pike-sounds-into-the-rock-below"
+    status "work-the-eye-pike-line-snagged" tags="work-mishap" { duration 180; lasting }
+    ability "work-the-eye-pike-phase-2" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="eye-pike-sounds-into-the-rock-below" specificity=1
+        telegraph at=12 cue="eye-pike-sounds-into-the-rock-below" specificity=2
+        telegraph at=24 cue="eye-pike-sounds-into-the-rock-below" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-turn-the-fish-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-the-eye-pike-line-snagged"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+    cue "eye-pike-breaks-the-face-of-the-eye"
+    status "work-the-eye-pike-hook-slipped" tags="work-mishap" { duration 180; lasting }
+    ability "work-the-eye-pike-phase-3" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="eye-pike-breaks-the-face-of-the-eye" specificity=1
+        telegraph at=12 cue="eye-pike-breaks-the-face-of-the-eye" specificity=2
+        telegraph at=24 cue="eye-pike-breaks-the-face-of-the-eye" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-strike-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-the-eye-pike-hook-slipped"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+    species "work-the-eye-pike" body="humanoid" doctrine="idle" tags="work-challenge" {
+        attribute "agility" 10
+        attribute "endurance" 10
+        attribute "will" 10
+        attribute "perception" 10
+        gauges "work-quality" "heat" "moisture" "patience" "morale"
+        ability "work-the-eye-pike-phase-1"
+        ability "work-the-eye-pike-phase-2"
+        ability "work-the-eye-pike-phase-3"
+    }
+    work-bout "work-the-eye-pike" kind="line" title="The Eye Pike" worker="work-worker" challenge="work-the-eye-pike" quality="work-quality" finish-ticks=150 read-attribute="perception" read-base=8 read-skill=20 trained-at=500 fish="The Eye Pike" {
+        grades 30 50 70 90
+        phase "the pike rising to the grub out of the rock" ability="work-the-eye-pike-phase-1" response="work-give-line" cue="eye-pike-rises-to-the-grub-out-of-the-rock" mishap="work-the-eye-pike-line-fouled"
+        phase "the pike sounding into the rock below the Eye" ability="work-the-eye-pike-phase-2" response="work-turn-the-fish" cue="eye-pike-sounds-into-the-rock-below" mishap="work-the-eye-pike-line-snagged"
+        phase "the pike breaking the face of the Eye" ability="work-the-eye-pike-phase-3" response="work-strike" cue="eye-pike-breaks-the-face-of-the-eye" mishap="work-the-eye-pike-hook-slipped"
+    }
+
+}
