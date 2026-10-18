@@ -14,6 +14,7 @@ recipe "mint-gut-draught" {
     ingredient-of "spice" 2
     ingredient-of "greens" 1
     fuel "bone" 1
+    in-book "Mint and Milk"
 }
 
 recipe "jujube-throat-syrup" {
@@ -26,6 +27,7 @@ recipe "jujube-throat-syrup" {
     ingredient-of "fruit" 2
     ingredient-of "sweet" 1
     fuel "bone" 1
+    in-book "Mint and Milk"
 }
 
 recipe "salted-hare-skin-dressing" {
@@ -38,6 +40,7 @@ recipe "salted-hare-skin-dressing" {
     ingredient-of "spice" 1
     fuel "hide" 4
     fuel "fibre" 3
+    in-book "Brine and Row-Cloth"
 }
 
 recipe "brine-sting-wash" {
@@ -50,6 +53,7 @@ recipe "brine-sting-wash" {
     ingredient-of "spice" 2
     ingredient-of "greens" 1
     fuel "bone" 1
+    in-book "Mint and Milk"
 }
 
 recipe "tamarisk-smoke-pot" {
@@ -61,6 +65,7 @@ recipe "tamarisk-smoke-pot" {
     minutes 40
     fuel "fibre" 5
     part "pot" 1
+    in-book "Mint and Milk"
 }
 
 recipe "camel-hair-throw-net" {
@@ -71,5 +76,136 @@ recipe "camel-hair-throw-net" {
     difficulty 420
     minutes 60
     fuel "fibre" 10
+    in-book "Brine and Row-Cloth"
+}
+
+recipe "make-caravan-spear" {
+    craft "carpentry"
+    station "bench"
+    tier "common"
+    makes "Caravan Spear" qty=1
+    difficulty 460
+    minutes 110
+    fuel "wood" 649
+    fuel "hide" 107
+    part "haft" 1
+    part "grip" 1
+    in-book "Acacia Work"
+}
+
+recipe "make-drovers-staff" {
+    craft "carpentry"
+    station "bench"
+    tier "common"
+    makes "Drover's Staff" qty=1
+    difficulty 460
+    minutes 110
+    fuel "wood" 649
+    fuel "hide" 107
+    part "haft" 1
+    part "grip" 1
+    in-book "Acacia Work"
+}
+
+recipe "make-horn-bow" {
+    craft "carpentry"
+    station "bench"
+    tier "common"
+    makes "Horn Bow" qty=1
+    difficulty 460
+    minutes 110
+    fuel "bone" 640
+    fuel "fibre" 107
+    part "grip" 1
+    in-book "Acacia Work"
+}
+
+recipe "make-weighers-knife" {
+    craft "carpentry"
+    station "bench"
+    tier "common"
+    makes "Weigher's Knife" qty=1
+    difficulty 460
+    minutes 110
+    fuel "bone" 640
+    fuel "fibre" 107
+    part "grip" 1
+    in-book "Acacia Work"
+}
+
+recipe "make-below-steel-sabre" {
+    craft "carpentry"
+    station "bench"
+    tier "common"
+    makes "Below-Steel Sabre" qty=1
+    difficulty 460
+    minutes 110
+    fuel "bone" 640
+    fuel "fibre" 107
+    part "grip" 1
+    in-book "Acacia Work"
+}
+
+recipe "make-bough-hatchet" {
+    craft "carpentry"
+    station "bench"
+    tier "common"
+    makes "Bough Hatchet" qty=1
+    difficulty 460
+    minutes 110
+    fuel "wood" 649
+    fuel "hide" 107
+    part "haft" 1
+    part "grip" 1
+    in-book "Acacia Work"
+}
+
+recipe "make-brined-camel-hide-sleeves" {
+    craft "tailoring"
+    station "curing-rack"
+    tier "common"
+    makes "Brined Camel-Hide Sleeves" qty=1
+    difficulty 460
+    minutes 110
+    fuel "fibre" 740
+    fuel "hide" 120
+    part "fittings" 1
+    in-book "Brine and Row-Cloth"
+}
+
+recipe "make-cured-gazelle-leggings" {
+    craft "tailoring"
+    station "curing-rack"
+    tier "common"
+    makes "Cured Gazelle Leggings" qty=1
+    difficulty 460
+    minutes 110
+    fuel "fibre" 740
+    fuel "hide" 120
+    part "fittings" 1
+    in-book "Brine and Row-Cloth"
+}
+
+pages "Acacia Work" {
+    teaches "make-caravan-spear"
+    teaches "make-drovers-staff"
+    teaches "make-horn-bow"
+    teaches "make-weighers-knife"
+    teaches "make-below-steel-sabre"
+    teaches "make-bough-hatchet"
+}
+
+pages "Brine and Row-Cloth" {
+    teaches "salted-hare-skin-dressing"
+    teaches "camel-hair-throw-net"
+    teaches "make-brined-camel-hide-sleeves"
+    teaches "make-cured-gazelle-leggings"
+}
+
+pages "Mint and Milk" {
+    teaches "mint-gut-draught"
+    teaches "jujube-throat-syrup"
+    teaches "brine-sting-wash"
+    teaches "tamarisk-smoke-pot"
 }
 

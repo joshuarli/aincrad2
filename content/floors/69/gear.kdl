@@ -105,7 +105,7 @@ world {
         sell-price 245700
     }
 
-    // Sleeves of camel hide hardened in brine until they stand without an arm in them, laced over the quilted shirt of the Row's cloth at the shoulder and at the wrist. The hide is soaked in the Beds' bitter water and dried on the pavement in the sun, and it creaks when the wearer moves his arm and rings when it is struck.
+    // Sleeves cut from brined camel hide until they stand without an arm in them, laced over the quilted shirt of the Row's cloth at the shoulder and at the wrist. The hide is soaked in the Beds' bitter water and dried on the pavement in the sun, and it creaks when the wearer moves his arm and rings when it is struck.
     item "Brined Camel-Hide Sleeves" {
         rarity "common"
         kind "armor"

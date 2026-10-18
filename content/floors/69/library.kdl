@@ -1,0 +1,191 @@
+pack "world"
+
+item "Acacia Work" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 85600
+    sell-price 21400
+}
+
+book "Acacia Work" {
+    craft "carpentry"
+    teaches "shape-acacia-haft"
+    teaches "make-acacia-drovers-pole"
+    teaches "make-bone-wedge-knife"
+    teaches "make-gazelle-horn-bow"
+    teaches "make-acacia-trestle-table"
+    teaches "make-cistern-line-rod"
+    min-proficiency 0
+    from how="shop" id="gate-general"
+    price 85600
+}
+
+item "Wedge and Salvage" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 122200
+    sell-price 30550
+}
+
+book "Wedge and Salvage" {
+    craft "smithing"
+    teaches "fit-road-fittings"
+    teaches "make-cutters-wedge-maul"
+    teaches "make-salvage-head-lance"
+    teaches "make-wind-lamp"
+    min-proficiency 0
+    from how="shop" id="gate-general"
+    price 122200
+}
+
+item "Brine and Row-Cloth" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 85600
+    sell-price 21400
+}
+
+book "Brine and Row-Cloth" {
+    craft "tailoring"
+    teaches "make-quilted-row-cloth-shirt"
+    teaches "make-wound-dust-head-cloth"
+    teaches "make-brine-hardened-mitts"
+    teaches "make-centipede-plate-cap"
+    min-proficiency 0
+    from how="shop" id="gate-general"
+    price 85600
+}
+
+item "The Weighmen's Board" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 73300
+    sell-price 18325
+}
+
+book "The Weighmen's Board" {
+    craft "cooking"
+    teaches "slab-flatbread"
+    teaches "gazelle-on-the-stone"
+    teaches "hare-with-jujube"
+    teaches "chickpea-paste"
+    teaches "barley-porridge-with-mint"
+    teaches "dates-with-sour-milk"
+    teaches "hard-biscuit"
+    teaches "dried-gazelle"
+    teaches "sandgrouse-on-a-spit"
+    teaches "carp-in-a-salt-crust"
+    min-proficiency 0
+    from how="shop" id="gate-general"
+    price 73300
+}
+
+item "Mint and Milk" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 85600
+    sell-price 21400
+}
+
+book "Mint and Milk" {
+    craft "mixing"
+    teaches "soured-camel-milk"
+    teaches "mint-tea"
+    teaches "jujube-wine"
+    teaches "make-weighed-scale-salve"
+    min-proficiency 0
+    from how="shop" id="gate-general"
+    price 85600
+}
+
+item "Back-Stone and Beam" {
+    rarity "rare"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+
+book "Back-Stone and Beam" {
+    craft "smithing"
+    teaches "make-back-stone-maul"
+    teaches "make-level-beam-spear"
+    teaches "make-sting-tipped-knife"
+    teaches "make-fanged-sabre"
+    teaches "make-horn-tail-mace"
+    teaches "make-pivot-door-lamp-stand"
+    min-proficiency 760
+    from how="chest" id="upper-fronts-blind-door-cache"
+    copies 2
+}
+
+item "Crest and Ridge" {
+    rarity "rare"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+
+book "Crest and Ridge" {
+    craft "tailoring"
+    teaches "make-crested-head-cloth"
+    teaches "make-ridge-soled-leg-wraps"
+    teaches "make-wing-case-mitts"
+    teaches "make-collar-ringed-coat"
+    min-proficiency 760
+    from how="chest" id="red-rim-sill-box"
+    copies 1
+}
+
+item "Rod and Rung" {
+    rarity "rare"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+
+book "Rod and Rung" {
+    craft "carpentry"
+    teaches "make-well-line-rod"
+    teaches "make-standard-weight-rack"
+    teaches "make-counter-board"
+    min-proficiency 760
+    from how="quest" id="wing-skins-for-the-wind-lamps"
+}
+
+item "The Count of the Road" {
+    rarity "epic"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+
+book "The Count of the Road" {
+    craft "carpentry"
+    teaches "make-count-staff"
+    min-proficiency 890
+    from how="find" id="Counting Court"
+    copies 1
+}
+
+item "Cistern, Conduit and Well" {
+    rarity "common"
+    kind "book"
+    buy-price 49000
+    sell-price 12250
+}
+
+book "Cistern, Conduit and Well" {
+    fact "The Cisterns is in Weigher's Gate and begins a fresh day with one hundred and ten catches."
+    fact "Cistern barb shoals under the upper ledges, and cistern carp is taken by an angler who knows the water."
+    fact "The Weighed Carp takes cistern midge bait in clear weather between hours 17 and 20."
+    fact "The Conduit is in Red Rim and begins a fresh day with ninety catches."
+    fact "Conduit loach lies in the gravel of the steps, and conduit dace holds in the eddy under each fall."
+    fact "The Wells is in Well-Wardens' Stage and begins a fresh day with seventy catches."
+    fact "Well catfish takes any bait let down the shaft, and The Heavy Catfish takes shaft grub bait under an overcast sky between hours 2 and 6."
+    fact "Neither The Weighed Carp nor The Heavy Catfish can be held on any rod but the Well-Line Rod."
+    fact "Road hare lies out on Receiver's Road all year, and cistern sandgrouse keeps to the falls of Red Rim in winter."
+    fact "Cistern sandgrouse is taken only between hours 4 and 8, and rim gazelle only between hours 4 and 9."
+    min-proficiency 0
+    from how="shop" id="gate-general"
+    price 49000
+}

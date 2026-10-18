@@ -27,7 +27,7 @@ dwelling "Arch Watch Room" {
     drawback "The sweeper begins before it is light, and the broom is a stiff one."
 }
 
-dwelling "Quern Room" {
+dwelling "Flour Room" {
     location "Weigher's Gate"
     rung "let-room"
     rent-weekly 305000

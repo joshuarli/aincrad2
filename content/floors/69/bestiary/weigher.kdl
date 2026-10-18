@@ -1,5 +1,5 @@
 // Imported from content cards.
-// Weigher. A figure of red stone standing in the door of the Reweigher's House with a beam balance in each hand and a pan of red sand hung from each beam, in a front cut where the road is halfway. Whatever is done to it goes into the pans, and a little sand runs from the wound.
+// Weigher. A figure of red stone standing in the door of the Reweigher's House with a beam balance in each hand and a pan of red sand hung from each beam, in a front cut where the road is halfway. A little red sand runs from a wound into the pans.
 
 world {
     monster "Weigher" {
@@ -17,7 +17,7 @@ battle {
     cue "weigher-click-of-stone"
     cue "weigher-beam-lifting-in-one-hand"
 
-    // The beams come level with a click and both pans are brought down together on one fighter, the full weight of everything the figure has been given.
+    // The beams come level with a click and both pans are brought down together on one fighter, the full weight of both pans.
     ability "weigher-pans-level" tags="melee heavy blunt natural" {
         intent "damage" "single"
         phases startup=36 resolve=3 recovery=44

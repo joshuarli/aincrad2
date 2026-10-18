@@ -171,7 +171,7 @@
         "attack": 0,
         "defense": 0
       },
-      "lore": "A figure of red stone standing in the door of the Reweigher's House with a beam balance in each hand and a pan of red sand hung from each beam, in a front cut where the road is halfway. Whatever is done to it goes into the pans, and a little sand runs from the wound.",
+      "lore": "A figure of red stone standing in the door of the Reweigher's House with a beam balance in each hand and a pan of red sand hung from each beam, in a front cut where the road is halfway. A little red sand runs from a wound into the pans.",
       "tell": "The pans coming level with a click of stone is the tell, and the blow takes a long count to land after it; a party that stops striking when it sees the beams is struck all the same, for nothing. The blow goes to the fighter it counts the greatest threat. It never leaves the door, and a beam, if the arm is broken, comes away whole.",
       "verbs": [
         "brought the pans down on",
@@ -349,7 +349,7 @@
         "defense": 0
       },
       "lore": "A centipede banded red and black, as long as a man, that lives in the roofs of the rock-cut rooms and hangs there by its hind legs. It has no hold but the man it drops on, and it is up his body to the throat in a count.",
-      "tell": "A dry rattle of legs on a roof comes before it drops. A fighter in a high collar is the one it cannot get at; the rest bleed from the bite at the throat, and while it is on him the fighter has little breath left to strike with. The forcipule, if the head is broken, comes away whole.",
+      "tell": "A dry rattle of legs on a roof comes before it drops. The bite at the throat bleeds, and while it is on him the fighter has little breath left to strike with. The forcipule, if the head is broken, comes away whole.",
       "verbs": [
         "bit at the throat of",
         "dropped on",
@@ -611,7 +611,7 @@
         "defense": 0
       },
       "lore": "A pale ridged worm as long as a cart-pole, living under the slip face of the Long Dune, and the thing the sand sings for: the note is its going about. When it turns the whole face slides.",
-      "tell": "The note climbs before the face goes, and it is the tell; the children of the Stage run when it rises. Every fighter on the slope is carried to the foot, downed and dazed under the boom, and the worm takes the fallen there. A fighter on the crest or off the face is not moved. The ridge, if the back is broken, comes away whole.",
+      "tell": "The note climbs before the face goes, and it is the tell; the children of the Stage run when it rises. Every fighter on the slope is carried to the foot, downed and dazed under the boom, and the worm takes the fallen there. The ridge, if the back is broken, comes away whole.",
       "verbs": [
         "carried down",
         "took at the foot",
@@ -1107,7 +1107,7 @@
           "defense": 0
         },
         "lore": "A sandstone figure that steps out of the upper front at the head of the Treasury's rock-cut stair, taller than the door he stood in, with the staff of his office in one hand and a bell on a cord at his belt. The Counting Court before him is drift sand, ankle-deep, and in the middle of it lies the one slab of firm stone he stood on to count the caravans in.",
-        "tell": "The bell rings once for each fighter he reaches. When the staff is planted the sand rises round the slab like a tide, and when he leaves the front altogether and walks out across the court the raid is bogged and he is not. The slab is his, and the blow comes down on whoever stands on it. The staff comes away whole if the arm is broken.",
+        "tell": "The bell rings once for each fighter he reaches. When the staff is planted the sand rises round the slab like a tide, and when he leaves the front altogether and walks out across the court the raid is bogged and he is not. The slab is his, and standing on it does not keep the raid from the blow. The staff comes away whole if the arm is broken.",
         "verbs": [
           "swept along the slab edge",
           "planted the staff on",
@@ -1298,7 +1298,7 @@
         "dropped the weighed sum on",
         "struck with the whole beam"
       ],
-      "description": "The beams come level with a click and both pans are brought down together on one fighter, the full weight of everything the figure has been given."
+      "description": "The beams come level with a click and both pans are brought down together on one fighter, the full weight of both pans."
     },
     {
       "card": "move",

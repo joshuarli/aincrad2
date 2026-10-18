@@ -64,7 +64,7 @@ battle {
         }
     }
 
-    // A dry rattle of legs on a roof comes before it drops. A fighter in a high collar is the one it cannot get at; the rest bleed from the bite at the throat, and while it is on him the fighter has little breath left to strike with. The forcipule, if the head is broken, comes away whole.
+    // A dry rattle of legs on a roof comes before it drops. The bite at the throat bleeds, and while it is on him the fighter has little breath left to strike with. The forcipule, if the head is broken, comes away whole.
     species "rock-centipede" body="insect" doctrine="lurk" bulk=230 tags="insect ambusher" mirrors-monster="Rock Centipede" {
         attribute "might" 14
         attribute "agility" 17

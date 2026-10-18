@@ -179,6 +179,795 @@ world {
         sell-price 0
     }
 
+
+    item "Relief Guardian's Back-Stone" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Relief Guardian's Back-Stone" {
+        from how="drop" id="Relief Guardian"
+        harvest part="torso" state="broken"
+        chance 300
+    }
+
+    item "Weigher's Beam" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Weigher's Beam" {
+        from how="drop" id="Weigher"
+        harvest part="right-arm" state="broken"
+        chance 300
+    }
+
+    item "Yellow Scorpion's Sting" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Yellow Scorpion's Sting" {
+        from how="drop" id="Yellow Scorpion"
+        harvest part="tail" state="broken"
+        chance 300
+    }
+
+    item "Rock Centipede's Fang" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Rock Centipede's Fang" {
+        from how="drop" id="Rock Centipede"
+        harvest part="head" state="broken"
+        chance 300
+    }
+
+    item "Front Agama's Crest" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Front Agama's Crest" {
+        from how="drop" id="Front Agama"
+        harvest part="head" state="broken"
+        chance 300
+    }
+
+    item "Plug Lizard's Tail" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Plug Lizard's Tail" {
+        from how="drop" id="Plug Lizard"
+        harvest part="tail" state="broken"
+        chance 300
+    }
+
+    item "Slope Worm's Ridge" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Slope Worm's Ridge" {
+        from how="drop" id="Slope Worm"
+        harvest part="back" state="broken"
+        chance 300
+    }
+
+    item "Tiger Beetle's Wing Case" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Tiger Beetle's Wing Case" {
+        from how="drop" id="Tiger Beetle"
+        harvest part="left-wing" state="broken"
+        chance 300
+    }
+
+    key "The Dune Worm's Collar" {
+        from how="boss-part" id="The Dune Worm"
+        harvest part="back" state="broken"
+        chance 1000
+    }
+
+    key "The Caravan-Warden's Staff" {
+        from how="boss-part" id="The Caravan-Warden"
+        harvest part="right-arm" state="broken"
+        chance 1000
+    }
+
+    item "Weighed Carp Scale" {
+        rarity "epic"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Weighed Carp Scale" {
+        from how="fish" id="The Cisterns"
+        chance 1000
+    }
+
+    item "Heavy Catfish Barbel" {
+        rarity "epic"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Heavy Catfish Barbel" {
+        from how="fish" id="The Wells"
+        chance 1000
+    }
+
+    item "Standard Weight" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Standard Weight" {
+        from how="chest" id="receiving-hall-damp-jamb-box"
+        chance 1000
+    }
+
+    item "Pivot Door Peg" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Pivot Door Peg" {
+        from how="chest" id="strong-rooms-pivot-door-box"
+        chance 1000
+    }
+
+    item "Notched Teak Rung" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Notched Teak Rung" {
+        from how="chest" id="well-gallery-ladder-box"
+        chance 1000
+    }
+
+    item "Scratched Board" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Scratched Board" {
+        from how="quest" id="counters-for-the-childrens-board"
+        chance 1000
+    }
+
+    recipe "shape-acacia-haft" {
+        craft "carpentry"
+        station "bench"
+        tier "uncommon"
+        makes-part "haft" qty=1
+        difficulty 640
+        minutes 50
+        fuel "wood" 189
+        part "fittings" 1
+        in-book "Acacia Work"
+    }
+
+    recipe "fit-road-fittings" {
+        craft "smithing"
+        station "forge"
+        tier "uncommon"
+        makes-part "fittings" qty=1
+        difficulty 640
+        minutes 60
+        fuel "metal" 283
+        in-book "Wedge and Salvage"
+    }
+
+    recipe "make-acacia-drovers-pole" {
+        craft "carpentry"
+        station "bench"
+        tier "common"
+        makes "Acacia Drover's Pole" qty=1
+        difficulty 460
+        minutes 110
+        fuel "wood" 649
+        fuel "hide" 107
+        part "haft" 1
+        part "grip" 1
+        in-book "Acacia Work"
+    }
+
+    recipe "make-bone-wedge-knife" {
+        craft "carpentry"
+        station "bench"
+        tier "common"
+        makes "Bone Wedge Knife" qty=1
+        difficulty 460
+        minutes 110
+        fuel "bone" 640
+        fuel "fibre" 107
+        part "grip" 1
+        in-book "Acacia Work"
+    }
+
+    recipe "make-gazelle-horn-bow" {
+        craft "carpentry"
+        station "bench"
+        tier "uncommon"
+        makes "Gazelle Horn Bow" qty=1
+        difficulty 640
+        minutes 160
+        fuel "wood" 614
+        fuel "bone" 214
+        part "fittings" 1
+        in-book "Acacia Work"
+    }
+
+    recipe "make-cutters-wedge-maul" {
+        craft "smithing"
+        station "forge"
+        tier "uncommon"
+        makes "Cutter's Wedge Maul" qty=1
+        difficulty 640
+        minutes 160
+        fuel "metal" 760
+        fuel "bone" 214
+        part "grip" 1
+        in-book "Wedge and Salvage"
+    }
+
+    recipe "make-salvage-head-lance" {
+        craft "smithing"
+        station "forge"
+        tier "uncommon"
+        makes "Salvage-Head Lance" qty=1
+        difficulty 640
+        minutes 160
+        fuel "metal" 760
+        fuel "bone" 214
+        part "grip" 1
+        in-book "Wedge and Salvage"
+    }
+
+    recipe "make-quilted-row-cloth-shirt" {
+        craft "tailoring"
+        station "curing-rack"
+        tier "common"
+        makes "Quilted Row-Cloth Shirt" qty=1
+        difficulty 460
+        minutes 110
+        fuel "fibre" 740
+        fuel "hide" 120
+        part "fittings" 1
+        in-book "Brine and Row-Cloth"
+    }
+
+    recipe "make-wound-dust-head-cloth" {
+        craft "tailoring"
+        station "loom"
+        tier "common"
+        makes "Wound Dust Head-Cloth" qty=1
+        difficulty 460
+        minutes 110
+        fuel "fibre" 440
+        fuel "hide" 120
+        in-book "Brine and Row-Cloth"
+    }
+
+    recipe "make-brine-hardened-mitts" {
+        craft "tailoring"
+        station "loom"
+        tier "uncommon"
+        makes "Brine-Hardened Mitts" qty=1
+        difficulty 640
+        minutes 160
+        fuel "hide" 700
+        fuel "fibre" 260
+        part "fittings" 1
+        in-book "Brine and Row-Cloth"
+    }
+
+    recipe "make-centipede-plate-cap" {
+        craft "tailoring"
+        station "loom"
+        tier "uncommon"
+        makes "Centipede-Plate Cap" qty=1
+        difficulty 640
+        minutes 160
+        fuel "fibre" 700
+        fuel "bone" 260
+        part "fittings" 1
+        in-book "Brine and Row-Cloth"
+    }
+
+    item "Acacia Trestle Table" {
+        rarity "uncommon"
+        kind "furnishing"
+        buy-price 0
+        sell-price 0
+    }
+
+    furnishing "Acacia Trestle Table" {
+        kind "table"
+        comfort 2
+    }
+
+    recipe "make-acacia-trestle-table" {
+        craft "carpentry"
+        station "bench"
+        tier "uncommon"
+        makes "Acacia Trestle Table" qty=1
+        difficulty 640
+        minutes 160
+        fuel "wood" 823
+        fuel "fibre" 118
+        part "fittings" 1
+        in-book "Acacia Work"
+    }
+
+    item "Wind Lamp" {
+        rarity "uncommon"
+        kind "furnishing"
+        buy-price 0
+        sell-price 0
+    }
+
+    furnishing "Wind Lamp" {
+        kind "lamp"
+        comfort 1
+    }
+
+    recipe "make-wind-lamp" {
+        craft "smithing"
+        station "forge"
+        tier "uncommon"
+        makes "Wind Lamp" qty=1
+        difficulty 640
+        minutes 160
+        fuel "metal" 823
+        fuel "bone" 118
+        part "fittings" 1
+        in-book "Wedge and Salvage"
+    }
+
+    item "Standard Weight Rack" {
+        rarity "rare"
+        kind "furnishing"
+        buy-price 0
+        sell-price 0
+    }
+
+    furnishing "Standard Weight Rack" {
+        kind "shelf"
+        comfort 2
+    }
+
+    recipe "make-standard-weight-rack" {
+        craft "carpentry"
+        station "bench"
+        tier "rare"
+        makes "Standard Weight Rack" qty=1
+        difficulty 840
+        minutes 270
+        fuel "wood" 972
+        fuel "fibre" 162
+        part "fittings" 1
+        key "Standard Weight" 1
+        in-book "Rod and Rung"
+    }
+
+    item "Pivot-Door Lamp-Stand" {
+        rarity "rare"
+        kind "furnishing"
+        buy-price 0
+        sell-price 0
+    }
+
+    furnishing "Pivot-Door Lamp-Stand" {
+        kind "lamp"
+        comfort 2
+    }
+
+    recipe "make-pivot-door-lamp-stand" {
+        craft "smithing"
+        station "forge"
+        tier "rare"
+        makes "Pivot-Door Lamp-Stand" qty=1
+        difficulty 840
+        minutes 270
+        fuel "metal" 972
+        fuel "bone" 162
+        part "fittings" 1
+        key "Pivot Door Peg" 1
+        in-book "Back-Stone and Beam"
+    }
+
+    item "Counter Board" {
+        rarity "rare"
+        kind "furnishing"
+        buy-price 0
+        sell-price 0
+    }
+
+    furnishing "Counter Board" {
+        kind "mantel-piece"
+        comfort 2
+    }
+
+    recipe "make-counter-board" {
+        craft "carpentry"
+        station "bench"
+        tier "rare"
+        makes "Counter Board" qty=1
+        difficulty 840
+        minutes 270
+        fuel "wood" 972
+        fuel "fibre" 162
+        part "fittings" 1
+        key "Scratched Board" 1
+        in-book "Rod and Rung"
+    }
+
+    item "Cistern Line Rod" {
+        rarity "uncommon"
+        kind "tool"
+        buy-price 0
+        sell-price 0
+    }
+
+    tool "Cistern Line Rod" {
+        kind "rod"
+        grade-shift 0
+    }
+
+    recipe "make-cistern-line-rod" {
+        craft "carpentry"
+        station "bench"
+        tier "uncommon"
+        makes "Cistern Line Rod" qty=1
+        difficulty 640
+        minutes 160
+        fuel "wood" 614
+        fuel "fibre" 142
+        part "fittings" 1
+        in-book "Acacia Work"
+    }
+
+    item "Well-Line Rod" {
+        rarity "rare"
+        kind "tool"
+        buy-price 0
+        sell-price 0
+    }
+
+    tool "Well-Line Rod" {
+        kind "rod"
+        grade-shift 2
+        opens "The Weighed Carp"
+        opens "The Heavy Catfish"
+    }
+
+    recipe "make-well-line-rod" {
+        craft "carpentry"
+        station "bench"
+        tier "rare"
+        makes "Well-Line Rod" qty=1
+        difficulty 840
+        minutes 270
+        fuel "wood" 992
+        fuel "fibre" 142
+        part "fittings" 1
+        key "Notched Teak Rung" 1
+        in-book "Rod and Rung"
+    }
+
+    item "Back-Stone Maul" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "hammer"
+        attack 110
+        per-plus 4
+        max-plus 26
+        durability 360
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-back-stone-maul" {
+        craft "smithing"
+        station "forge"
+        tier "rare"
+        makes "Back-Stone Maul" qty=1
+        difficulty 840
+        minutes 270
+        fuel "metal" 919
+        fuel "bone" 215
+        part "grip" 1
+        key "Relief Guardian's Back-Stone" 1
+        in-book "Back-Stone and Beam"
+    }
+
+    item "Level-Beam Spear" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "spear"
+        attack 110
+        per-plus 4
+        max-plus 26
+        durability 360
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-level-beam-spear" {
+        craft "smithing"
+        station "forge"
+        tier "rare"
+        makes "Level-Beam Spear" qty=1
+        difficulty 840
+        minutes 270
+        fuel "metal" 919
+        fuel "bone" 215
+        part "grip" 1
+        key "Weigher's Beam" 1
+        in-book "Back-Stone and Beam"
+    }
+
+    item "Sting-Tipped Knife" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "knife"
+        attack 110
+        per-plus 4
+        max-plus 26
+        durability 360
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-sting-tipped-knife" {
+        craft "smithing"
+        station "forge"
+        tier "rare"
+        makes "Sting-Tipped Knife" qty=1
+        difficulty 840
+        minutes 270
+        fuel "metal" 919
+        fuel "bone" 215
+        part "grip" 1
+        key "Yellow Scorpion's Sting" 1
+        in-book "Back-Stone and Beam"
+    }
+
+    item "Fanged Sabre" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "curved-sword"
+        attack 110
+        per-plus 4
+        max-plus 26
+        durability 360
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-fanged-sabre" {
+        craft "smithing"
+        station "forge"
+        tier "rare"
+        makes "Fanged Sabre" qty=1
+        difficulty 840
+        minutes 270
+        fuel "metal" 919
+        fuel "bone" 215
+        part "grip" 1
+        key "Rock Centipede's Fang" 1
+        in-book "Back-Stone and Beam"
+    }
+
+    item "Horn-Tail Mace" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "mace"
+        attack 110
+        per-plus 4
+        max-plus 26
+        durability 360
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-horn-tail-mace" {
+        craft "smithing"
+        station "forge"
+        tier "rare"
+        makes "Horn-Tail Mace" qty=1
+        difficulty 840
+        minutes 270
+        fuel "metal" 919
+        fuel "bone" 215
+        part "grip" 1
+        key "Plug Lizard's Tail" 1
+        in-book "Back-Stone and Beam"
+    }
+
+    item "Crested Head-Cloth" {
+        rarity "rare"
+        kind "armor"
+        armor-slot "head"
+        defense 30
+        durability 400
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-crested-head-cloth" {
+        craft "tailoring"
+        station "loom"
+        tier "rare"
+        makes "Crested Head-Cloth" qty=1
+        difficulty 840
+        minutes 270
+        fuel "fibre" 1411
+        fuel "hide" 353
+        part "fittings" 1
+        key "Front Agama's Crest" 1
+        in-book "Crest and Ridge"
+    }
+
+    item "Ridge-Soled Leg Wraps" {
+        rarity "rare"
+        kind "armor"
+        armor-slot "legs"
+        defense 30
+        durability 420
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-ridge-soled-leg-wraps" {
+        craft "tailoring"
+        station "curing-rack"
+        tier "rare"
+        makes "Ridge-Soled Leg Wraps" qty=1
+        difficulty 840
+        minutes 270
+        fuel "hide" 1411
+        fuel "fibre" 353
+        part "fittings" 1
+        key "Slope Worm's Ridge" 1
+        in-book "Crest and Ridge"
+    }
+
+    item "Wing-Case Mitts" {
+        rarity "rare"
+        kind "armor"
+        armor-slot "arms"
+        defense 30
+        durability 410
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-wing-case-mitts" {
+        craft "tailoring"
+        station "loom"
+        tier "rare"
+        makes "Wing-Case Mitts" qty=1
+        difficulty 840
+        minutes 270
+        fuel "hide" 1411
+        fuel "fibre" 353
+        part "fittings" 1
+        key "Tiger Beetle's Wing Case" 1
+        in-book "Crest and Ridge"
+    }
+
+    item "Collar-Ringed Coat" {
+        rarity "rare"
+        kind "armor"
+        armor-slot "torso"
+        defense 34
+        durability 440
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-collar-ringed-coat" {
+        craft "tailoring"
+        station "curing-rack"
+        tier "rare"
+        makes "Collar-Ringed Coat" qty=1
+        difficulty 840
+        minutes 270
+        fuel "hide" 1411
+        fuel "fibre" 353
+        part "fittings" 1
+        key "The Dune Worm's Collar" 1
+        in-book "Crest and Ridge"
+    }
+
+    item "Count-Staff" {
+        rarity "epic"
+        kind "weapon"
+        weapon-type "staff"
+        attack 118
+        per-plus 4
+        max-plus 28
+        durability 380
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-count-staff" {
+        craft "carpentry"
+        station "bench"
+        tier "epic"
+        makes "Count-Staff" qty=1
+        difficulty 950
+        minutes 480
+        fuel "wood" 1296
+        fuel "bone" 215
+        part "grip" 1
+        key "The Caravan-Warden's Staff" 1
+        key "Heavy Catfish Barbel" 1
+        in-book "The Count of the Road"
+    }
+
+    item "Weighed-Scale Salve" {
+        rarity "rare"
+        kind "consumable"
+        buy-price 0
+        sell-price 0
+    }
+
+    remedy "Weighed-Scale Salve" {
+        kind "salve"
+        condition "salved"
+        potency 1500
+    }
+
+    recipe "make-weighed-scale-salve" {
+        craft "mixing"
+        station "kitchen"
+        tier "rare"
+        makes "Weighed-Scale Salve" qty=3
+        difficulty 840
+        minutes 90
+        key "Weighed Carp Scale" 1
+        ingredient "Cistern Mint" 2
+        ingredient-of "greens" 3
+        in-book "Mint and Milk"
+    }
+
 }
 
 battle {
@@ -245,6 +1034,76 @@ battle {
         }
     }
 
+    equipment "back-stone-maul" slot="main-hand" integrity=360 encumbrance=6 tags="able-to-parry" mirrors-item="Back-Stone Maul" {
+        weapon family="hammer" power=34 channel="blunt" penetration=180 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=1
+    }
+
+    equipment "level-beam-spear" slot="main-hand" integrity=360 encumbrance=5 tags="able-to-parry" mirrors-item="Level-Beam Spear" {
+        weapon family="spear" power=34 channel="pierce" penetration=200 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=2
+    }
+
+    equipment "sting-tipped-knife" slot="main-hand" integrity=360 encumbrance=2 tags="able-to-parry" mirrors-item="Sting-Tipped Knife" {
+        weapon family="knife" power=34 channel="pierce" penetration=230 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=4
+    }
+
+    equipment "fanged-sabre" slot="main-hand" integrity=360 encumbrance=4 tags="able-to-parry" mirrors-item="Fanged Sabre" {
+        weapon family="curved-sword" power=34 channel="slash" penetration=180 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=2
+    }
+
+    equipment "horn-tail-mace" slot="main-hand" integrity=360 encumbrance=7 tags="able-to-parry" mirrors-item="Horn-Tail Mace" {
+        weapon family="mace" power=34 channel="blunt" penetration=190 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=1
+    }
+
+    equipment "count-staff" slot="main-hand" integrity=380 encumbrance=7 tags="able-to-parry" mirrors-item="Count-Staff" {
+        weapon family="staff" power=37 channel="blunt" penetration=140 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=3
+    }
+
+    equipment "crested-head-cloth" slot="head" integrity=400 encumbrance=4 mirrors-item="Crested Head-Cloth" {
+        armor layer=2 {
+            covers "head" 840
+            protection "slash" 8
+            protection "pierce" 7
+            protection "blunt" 8
+            protection "fire" 1
+        }
+    }
+
+    equipment "ridge-soled-leg-wraps" slot="legs" integrity=420 encumbrance=6 mirrors-item="Ridge-Soled Leg Wraps" {
+        armor layer=2 {
+            covers "leg" 840
+            protection "slash" 8
+            protection "pierce" 8
+            protection "blunt" 9
+            protection "fire" 1
+        }
+    }
+
+    equipment "wing-case-mitts" slot="arms" integrity=410 encumbrance=5 mirrors-item="Wing-Case Mitts" {
+        armor layer=2 {
+            covers "arm" 820
+            protection "slash" 8
+            protection "pierce" 8
+            protection "blunt" 8
+            protection "fire" 1
+        }
+    }
+
+    equipment "collar-ringed-coat" slot="torso" integrity=440 encumbrance=8 mirrors-item="Collar-Ringed Coat" {
+        armor layer=1 {
+            covers "torso" 574
+            covers "arm" 328
+            protection "slash" 9
+            protection "pierce" 8
+            protection "blunt" 10
+            protection "fire" 1
+        }
+    }
 }
 
 text {
@@ -257,4 +1116,14 @@ text {
     term "equipment" "wound-dust-head-cloth" "Wound Dust Head-Cloth"
     term "equipment" "brine-hardened-mitts" "Brine-Hardened Mitts"
     term "equipment" "centipede-plate-cap" "Centipede-Plate Cap"
+    term "equipment" "back-stone-maul" "Back-Stone Maul"
+    term "equipment" "level-beam-spear" "Level-Beam Spear"
+    term "equipment" "sting-tipped-knife" "Sting-Tipped Knife"
+    term "equipment" "fanged-sabre" "Fanged Sabre"
+    term "equipment" "horn-tail-mace" "Horn-Tail Mace"
+    term "equipment" "count-staff" "Count-Staff"
+    term "equipment" "crested-head-cloth" "Crested Head-Cloth"
+    term "equipment" "ridge-soled-leg-wraps" "Ridge-Soled Leg Wraps"
+    term "equipment" "wing-case-mitts" "Wing-Case Mitts"
+    term "equipment" "collar-ringed-coat" "Collar-Ringed Coat"
 }

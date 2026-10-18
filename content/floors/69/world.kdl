@@ -28,7 +28,7 @@ location "Upper Fronts" {
     encounter-table "Upper Fronts"
 }
 
-// A white basin at the foot of the wall below the Cisterns, where their seep comes out of the rock, spreads in a skin and dries to a crust that cuts a bare foot and takes a boot to the ankle where it is thin. The salt is cut with iron saws in slabs the length of a forearm, a row of low rooms stands on soft ground at the edge, the red flakes lie thick under the wall, and the gazelle come to the margin of the crust at dusk.
+// A white basin below the Cisterns, where their seep comes out of the rock, spreads in a skin and dries to a crust that cuts a bare foot and takes a boot to the ankle where it is thin. The salt is cut with iron saws in slabs the length of a forearm, a row of low rooms stands on soft ground at the edge, the red flakes lie thick under the wall, and the gazelle come to the margin of the crust at dusk.
 location "Saltmaster's Beds" {
     kind "field"
     safe #false

@@ -115,7 +115,7 @@
       "hidden": false,
       "level_min": 80,
       "level_max": 81,
-      "description": "A white basin at the foot of the wall below the Cisterns, where their seep comes out of the rock, spreads in a skin and dries to a crust that cuts a bare foot and takes a boot to the ankle where it is thin. The salt is cut with iron saws in slabs the length of a forearm, a row of low rooms stands on soft ground at the edge, the red flakes lie thick under the wall, and the gazelle come to the margin of the crust at dusk.",
+      "description": "A white basin below the Cisterns, where their seep comes out of the rock, spreads in a skin and dries to a crust that cuts a bare foot and takes a boot to the ankle where it is thin. The salt is cut with iron saws in slabs the length of a forearm, a row of low rooms stands on soft ground at the edge, the red flakes lie thick under the wall, and the gazelle come to the margin of the crust at dusk.",
       "connects": [
         {
           "to": "weigher-s-gate",
@@ -448,7 +448,7 @@
           "from": "gate-armorer"
         }
       ],
-      "flavor": "Sleeves of camel hide hardened in brine until they stand without an arm in them, laced over the quilted shirt of the Row's cloth at the shoulder and at the wrist. The hide is soaked in the Beds' bitter water and dried on the pavement in the sun, and it creaks when the wearer moves his arm and rings when it is struck."
+      "flavor": "Sleeves cut from brined camel hide until they stand without an arm in them, laced over the quilted shirt of the Row's cloth at the shoulder and at the wrist. The hide is soaked in the Beds' bitter water and dried on the pavement in the sun, and it creaks when the wearer moves his arm and rings when it is struck."
     },
     {
       "card": "armor",

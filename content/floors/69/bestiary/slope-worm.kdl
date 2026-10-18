@@ -71,7 +71,7 @@ battle {
         }
     }
 
-    // The note climbs before the face goes, and it is the tell; the children of the Stage run when it rises. Every fighter on the slope is carried to the foot, downed and dazed under the boom, and the worm takes the fallen there. A fighter on the crest or off the face is not moved. The ridge, if the back is broken, comes away whole.
+    // The note climbs before the face goes, and it is the tell; the children of the Stage run when it rises. Every fighter on the slope is carried to the foot, downed and dazed under the boom, and the worm takes the fallen there. The ridge, if the back is broken, comes away whole.
     species "slope-worm" body="burrower" doctrine="lurk" bulk=1700 tags="burrower ambusher" mirrors-monster="Slope Worm" {
         attribute "might" 17
         attribute "agility" 6

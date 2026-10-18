@@ -1,0 +1,273 @@
+pack "world"
+
+item "Cistern Barb" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 9470
+    sell-price 9470
+}
+
+fish "Cistern Barb" {
+}
+
+item "Cistern Carp" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 9960
+    sell-price 9960
+}
+
+fish "Cistern Carp" {
+}
+
+item "Conduit Loach" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 10870
+    sell-price 10870
+}
+
+fish "Conduit Loach" {
+}
+
+item "Conduit Dace" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 11480
+    sell-price 11480
+}
+
+fish "Conduit Dace" {
+}
+
+item "Well Catfish" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 41500
+    sell-price 41500
+}
+
+fish "Well Catfish" {
+}
+
+item "The Weighed Carp" {
+    rarity "epic"
+    kind "ingredient"
+    buy-price 1164000
+    sell-price 1164000
+}
+
+fish "The Weighed Carp" {
+    named #true
+    strength 950
+    lore "Said at the Gate to have been put into the lowest tank on the day it was cut, weighed alive on the Great Beam and returned, and to have grown past the beam since; the Trough Hall hears it roll in the evening when the beasts are watered."
+}
+
+item "The Heavy Catfish" {
+    rarity "epic"
+    kind "ingredient"
+    buy-price 1164000
+    sell-price 1164000
+}
+
+fish "The Heavy Catfish" {
+    named #true
+    strength 950
+    lore "Said at the Stage to be a pale catfish of the Third Well that once took a bucket and the man on the rope down together, and to lie in the sink under the great front; nobody has landed it, and the wardens do not fish that well in the dark."
+}
+
+water "The Cisterns" {
+    location "Weigher's Gate"
+    describe "The still black tanks cut one under another in the heart of the wall, fished from the ledges of the upper three with a line let down on a hand-rope, and from the trough of the lowest at the evening watering. The barb shoals under the ledges and the carp roots the silt below, and the water is clear, cold, and faintly sweet and salt together."
+    stock-per-day 110
+    named-fish "The Weighed Carp"
+    catch "Cistern Barb" weight=520 min-proficiency=0
+    catch "Cistern Carp" weight=479 min-proficiency=450
+    catch "The Weighed Carp" weight=1 min-proficiency=950 from-hour=17 to-hour=20 weather="clear" bait="Cistern Midge Bait"
+}
+
+water "The Conduit" {
+    location "Red Rim"
+    describe "The running channel cut down the face of the wall in steps from the roof over its north end, narrow and quick and clear, with a stone trap at its foot to keep the date stones out of the tanks. The loach lives in the gravel of its bed and the dace holds in the eddy under each fall, and both are taken from the lip of a step with a short line."
+    stock-per-day 90
+    catch "Conduit Loach" weight=540 min-proficiency=0
+    catch "Conduit Dace" weight=460 min-proficiency=350
+}
+
+water "The Wells" {
+    location "Well-Wardens' Stage"
+    describe "The three shafts sunk through the slabs of the drain, dark and deep, with a rope-groove worn in the stone lip of each, fished at the Third Well with a bait let down on a long line from the lip. The catfish lies in the black water below the slabs and does not rise by day."
+    stock-per-day 70
+    named-fish "The Heavy Catfish"
+    catch "Well Catfish" weight=999 min-proficiency=480
+    catch "The Heavy Catfish" weight=1 min-proficiency=950 from-hour=2 to-hour=6 weather="overcast" bait="Shaft Grub Bait"
+}
+
+battle {
+    cue "weighed-carp-takes-the-bait-under-the-ledge"
+    status "work-the-weighed-carp-line-fouled" tags="work-mishap" { duration 180; lasting }
+    ability "work-the-weighed-carp-phase-1" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="weighed-carp-takes-the-bait-under-the-ledge" specificity=1
+        telegraph at=12 cue="weighed-carp-takes-the-bait-under-the-ledge" specificity=2
+        telegraph at=24 cue="weighed-carp-takes-the-bait-under-the-ledge" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-give-line-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-the-weighed-carp-line-fouled"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+
+    cue "weighed-carp-rolls-for-the-silt"
+    status "work-the-weighed-carp-line-snagged" tags="work-mishap" { duration 180; lasting }
+    ability "work-the-weighed-carp-phase-2" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="weighed-carp-rolls-for-the-silt" specificity=1
+        telegraph at=12 cue="weighed-carp-rolls-for-the-silt" specificity=2
+        telegraph at=24 cue="weighed-carp-rolls-for-the-silt" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-turn-the-fish-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-the-weighed-carp-line-snagged"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+
+    cue "weighed-carp-breaks-the-black-water"
+    status "work-the-weighed-carp-hook-slipped" tags="work-mishap" { duration 180; lasting }
+    ability "work-the-weighed-carp-phase-3" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="weighed-carp-breaks-the-black-water" specificity=1
+        telegraph at=12 cue="weighed-carp-breaks-the-black-water" specificity=2
+        telegraph at=24 cue="weighed-carp-breaks-the-black-water" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-strike-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-the-weighed-carp-hook-slipped"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+
+    species "work-the-weighed-carp" body="humanoid" doctrine="idle" tags="work-challenge" {
+        attribute "agility" 10
+        attribute "endurance" 10
+        attribute "will" 10
+        attribute "perception" 10
+        gauges "work-quality" "heat" "moisture" "patience" "morale"
+        ability "work-the-weighed-carp-phase-1"
+        ability "work-the-weighed-carp-phase-2"
+        ability "work-the-weighed-carp-phase-3"
+    }
+    work-bout "work-the-weighed-carp" kind="line" title="The Weighed Carp" worker="work-worker" challenge="work-the-weighed-carp" quality="work-quality" finish-ticks=150 read-attribute="perception" read-base=8 read-skill=20 trained-at=500 fish="The Weighed Carp" {
+        grades 30 50 70 90
+        phase "the carp mouthing the bait under the upper ledge" ability="work-the-weighed-carp-phase-1" response="work-give-line" cue="weighed-carp-takes-the-bait-under-the-ledge" mishap="work-the-weighed-carp-line-fouled"
+        phase "the carp rolling for the silt of the lowest tank" ability="work-the-weighed-carp-phase-2" response="work-turn-the-fish" cue="weighed-carp-rolls-for-the-silt" mishap="work-the-weighed-carp-line-snagged"
+        phase "the carp breaking the black water at the trough" ability="work-the-weighed-carp-phase-3" response="work-strike" cue="weighed-carp-breaks-the-black-water" mishap="work-the-weighed-carp-hook-slipped"
+    }
+
+    cue "heavy-catfish-mouths-the-grub-under-the-lip"
+    status "work-the-heavy-catfish-line-fouled" tags="work-mishap" { duration 180; lasting }
+    ability "work-the-heavy-catfish-phase-1" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="heavy-catfish-mouths-the-grub-under-the-lip" specificity=1
+        telegraph at=12 cue="heavy-catfish-mouths-the-grub-under-the-lip" specificity=2
+        telegraph at=24 cue="heavy-catfish-mouths-the-grub-under-the-lip" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-give-line-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-the-heavy-catfish-line-fouled"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+
+    cue "heavy-catfish-sounds-for-the-sink"
+    status "work-the-heavy-catfish-line-snagged" tags="work-mishap" { duration 180; lasting }
+    ability "work-the-heavy-catfish-phase-2" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="heavy-catfish-sounds-for-the-sink" specificity=1
+        telegraph at=12 cue="heavy-catfish-sounds-for-the-sink" specificity=2
+        telegraph at=24 cue="heavy-catfish-sounds-for-the-sink" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-turn-the-fish-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-the-heavy-catfish-line-snagged"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+
+    cue "heavy-catfish-turns-pale-in-the-shaft"
+    status "work-the-heavy-catfish-hook-slipped" tags="work-mishap" { duration 180; lasting }
+    ability "work-the-heavy-catfish-phase-3" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="heavy-catfish-turns-pale-in-the-shaft" specificity=1
+        telegraph at=12 cue="heavy-catfish-turns-pale-in-the-shaft" specificity=2
+        telegraph at=24 cue="heavy-catfish-turns-pale-in-the-shaft" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-strike-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-the-heavy-catfish-hook-slipped"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+
+    species "work-the-heavy-catfish" body="humanoid" doctrine="idle" tags="work-challenge" {
+        attribute "agility" 10
+        attribute "endurance" 10
+        attribute "will" 10
+        attribute "perception" 10
+        gauges "work-quality" "heat" "moisture" "patience" "morale"
+        ability "work-the-heavy-catfish-phase-1"
+        ability "work-the-heavy-catfish-phase-2"
+        ability "work-the-heavy-catfish-phase-3"
+    }
+    work-bout "work-the-heavy-catfish" kind="line" title="The Heavy Catfish" worker="work-worker" challenge="work-the-heavy-catfish" quality="work-quality" finish-ticks=150 read-attribute="perception" read-base=8 read-skill=20 trained-at=500 fish="The Heavy Catfish" {
+        grades 30 50 70 90
+        phase "the catfish mouthing the grub under the lip of the shaft" ability="work-the-heavy-catfish-phase-1" response="work-give-line" cue="heavy-catfish-mouths-the-grub-under-the-lip" mishap="work-the-heavy-catfish-line-fouled"
+        phase "the catfish sounding for the sink" ability="work-the-heavy-catfish-phase-2" response="work-turn-the-fish" cue="heavy-catfish-sounds-for-the-sink" mishap="work-the-heavy-catfish-line-snagged"
+        phase "the pale flank turning in the dark of the shaft" ability="work-the-heavy-catfish-phase-3" response="work-strike" cue="heavy-catfish-turns-pale-in-the-shaft" mishap="work-the-heavy-catfish-hook-slipped"
+    }
+
+}

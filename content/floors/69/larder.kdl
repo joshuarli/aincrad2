@@ -1,0 +1,337 @@
+world {
+
+    item "Camel Milk" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 840
+        sell-price 210
+    }
+
+    ingredient "Camel Milk" {
+        group "dairy"
+        from how="shop" id="gate-grocer"
+    }
+
+    item "Camel Curd" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 2150
+        sell-price 537
+    }
+
+    ingredient "Camel Curd" {
+        group "dairy"
+        from how="shop" id="gate-grocer"
+    }
+
+    item "Stored Date" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 1420
+        sell-price 355
+    }
+
+    ingredient "Stored Date" {
+        group "fruit"
+        from how="shop" id="gate-grocer"
+    }
+
+    item "Cistern Midge Bait" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 2800
+        sell-price 700
+    }
+
+    ingredient "Cistern Midge Bait" {
+        group "bait"
+        from how="shop" id="gate-general"
+    }
+
+    item "Shaft Grub Bait" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 2800
+        sell-price 700
+    }
+
+    ingredient "Shaft Grub Bait" {
+        group "bait"
+        from how="drop" id="Well Wasp"
+        raw-risk "food-poisoned"
+    }
+
+    recipe "slab-flatbread" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Slab Flatbread" qty=1
+        difficulty 466
+        minutes 40
+        ingredient "Flour" 2
+        ingredient "Salt" 1
+        servings 3
+        in-book "The Weighmen's Board"
+    }
+
+    recipe "gazelle-on-the-stone" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Gazelle on the Stone" qty=1
+        difficulty 470
+        minutes 80
+        ingredient "Venison" 2
+        ingredient "Pan Saltbush" 1
+        ingredient "Salt" 1
+        servings 3
+        in-book "The Weighmen's Board"
+    }
+
+    item "Hare with Jujube" {
+        rarity "common"
+        kind "food"
+        buy-price 40400
+        sell-price 10100
+    }
+
+    dish "Hare with Jujube" {
+        savour "red-meat"
+        price 40400
+    }
+
+    recipe "hare-with-jujube" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Hare with Jujube" qty=1
+        difficulty 470
+        minutes 80
+        ingredient "Field Hare" 2
+        ingredient "Cistern Jujube" 1
+        ingredient "Salt" 1
+        servings 3
+        in-book "The Weighmen's Board"
+    }
+
+    item "Chickpea Paste" {
+        rarity "common"
+        kind "food"
+        buy-price 38500
+        sell-price 9625
+    }
+
+    dish "Chickpea Paste" {
+        savour "grain"
+        price 38500
+    }
+
+    recipe "chickpea-paste" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Chickpea Paste" qty=1
+        difficulty 462
+        minutes 40
+        ingredient "Cistern Chickpea" 3
+        ingredient "Salt" 1
+        servings 3
+        in-book "The Weighmen's Board"
+    }
+
+    item "Barley Porridge with Mint" {
+        rarity "common"
+        kind "food"
+        buy-price 38800
+        sell-price 9700
+    }
+
+    dish "Barley Porridge with Mint" {
+        savour "grain"
+        price 38800
+    }
+
+    recipe "barley-porridge-with-mint" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Barley Porridge with Mint" qty=1
+        difficulty 462
+        minutes 60
+        ingredient "Cistern Barley" 3
+        ingredient "Cistern Mint" 1
+        servings 3
+        in-book "The Weighmen's Board"
+    }
+
+    item "Dates with Sour Milk" {
+        rarity "common"
+        kind "food"
+        buy-price 39100
+        sell-price 9775
+    }
+
+    dish "Dates with Sour Milk" {
+        savour "sweet"
+        price 39100
+    }
+
+    recipe "dates-with-sour-milk" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Dates with Sour Milk" qty=1
+        difficulty 462
+        minutes 30
+        ingredient "Stored Date" 3
+        ingredient "Camel Curd" 1
+        servings 3
+        in-book "The Weighmen's Board"
+    }
+
+    item "Hard Biscuit" {
+        rarity "common"
+        kind "food"
+        buy-price 38000
+        sell-price 9500
+    }
+
+    dish "Hard Biscuit" {
+        savour "grain"
+        price 38000
+        keeps #true
+    }
+
+    recipe "hard-biscuit" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Hard Biscuit" qty=1
+        difficulty 466
+        minutes 70
+        ingredient "Flour" 3
+        ingredient "Salt" 1
+        servings 4
+        in-book "The Weighmen's Board"
+    }
+
+    item "Dried Gazelle" {
+        rarity "uncommon"
+        kind "food"
+        buy-price 125000
+        sell-price 31250
+    }
+
+    dish "Dried Gazelle" {
+        savour "red-meat"
+        price 125000
+        keeps #true
+    }
+
+    recipe "dried-gazelle" {
+        craft "cooking"
+        station "kitchen"
+        tier "uncommon"
+        makes "Dried Gazelle" qty=1
+        difficulty 655
+        minutes 100
+        ingredient "Venison" 3
+        ingredient "Salt" 2
+        servings 4
+        in-book "The Weighmen's Board"
+    }
+
+    item "Sandgrouse on a Spit" {
+        rarity "uncommon"
+        kind "food"
+        buy-price 128400
+        sell-price 32100
+    }
+
+    dish "Sandgrouse on a Spit" {
+        savour "red-meat"
+        price 128400
+    }
+
+    recipe "sandgrouse-on-a-spit" {
+        craft "cooking"
+        station "campfire"
+        tier "uncommon"
+        makes "Sandgrouse on a Spit" qty=1
+        difficulty 650
+        minutes 50
+        ingredient "Game Bird" 2
+        ingredient "Pan Saltbush" 1
+        ingredient "Salt" 1
+        servings 3
+        in-book "The Weighmen's Board"
+    }
+
+    item "Carp in a Salt Crust" {
+        rarity "uncommon"
+        kind "food"
+        buy-price 122000
+        sell-price 30500
+    }
+
+    dish "Carp in a Salt Crust" {
+        savour "fish"
+        price 122000
+    }
+
+    recipe "carp-in-a-salt-crust" {
+        craft "cooking"
+        station "kitchen"
+        tier "uncommon"
+        makes "Carp in a Salt Crust" qty=1
+        difficulty 655
+        minutes 90
+        ingredient "Cistern Carp" 1
+        ingredient-of "fish" 1
+        ingredient "Salt" 3
+        servings 3
+        in-book "The Weighmen's Board"
+    }
+
+    recipe "soured-camel-milk" {
+        craft "mixing"
+        station "cellar"
+        tier "uncommon"
+        makes "Soured Camel Milk" qty=1
+        difficulty 640
+        minutes 40
+        ingredient "Camel Milk" 4
+        ingredient "Camel Curd" 1
+        batch-days 5
+        ages #true
+        needs-cask #true
+        in-book "Mint and Milk"
+    }
+
+    recipe "mint-tea" {
+        craft "mixing"
+        station "kitchen"
+        tier "common"
+        makes "Mint Tea" qty=1
+        difficulty 440
+        minutes 20
+        ingredient "Cistern Mint" 2
+        in-book "Mint and Milk"
+    }
+
+    recipe "jujube-wine" {
+        craft "mixing"
+        station "cellar"
+        tier "uncommon"
+        makes "Jujube Wine" qty=1
+        difficulty 650
+        minutes 60
+        ingredient "Cistern Jujube" 5
+        ingredient "Stored Date" 1
+        batch-days 8
+        ages #true
+        needs-cask #true
+        in-book "Mint and Milk"
+    }
+
+}

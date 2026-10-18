@@ -38,7 +38,9 @@
         }
       ],
       "encounters_per_hour": 2,
-      "chests": [],
+      "chests": [
+        "receiving-hall-damp-jamb-box"
+      ],
       "holds": "The way on is the fourth door, whose jamb is cool and a little damp to the hand."
     },
     {
@@ -84,7 +86,9 @@
         }
       ],
       "encounters_per_hour": 2,
-      "chests": [],
+      "chests": [
+        "strong-rooms-pivot-door-box"
+      ],
       "holds": "The way on is the stair whose treads are worn into dishes, where the other two have edges as sharp as the day they were cut."
     },
     {
@@ -125,7 +129,9 @@
         }
       ],
       "encounters_per_hour": 2,
-      "chests": [],
+      "chests": [
+        "well-gallery-ladder-box"
+      ],
       "holds": "The way on is the true stair above the ladder, with a date stone on each of its treads and on no other."
     },
     {
@@ -347,7 +353,7 @@
       "floor": 69,
       "rarity": "common",
       "kind": "bandage",
-      "describe": "A strip of hare skin salted in the Beds' salt and stiffened with a smear of acacia gum, bound over a cut with the hair side out. It closes the cut and stops its bleeding, and does nothing for venom or for a break.",
+      "describe": "A strip of hare skin cured in brine from the Beds and stiffened with a smear of acacia gum, bound over a cut with the hair side out. It closes the cut and stops its bleeding, and does nothing for venom or for a break.",
       "heals": null,
       "over_ticks": null,
       "treats": "bleeding",
@@ -528,8 +534,8 @@
     },
     {
       "card": "dwelling",
-      "id": "gate-quern-room",
-      "name": "Quern Room",
+      "id": "gate-flour-room",
+      "name": "Flour Room",
       "floor": 69,
       "zone": "weigher-s-gate",
       "rung": "let-room",

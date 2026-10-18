@@ -1,0 +1,152 @@
+pack "world"
+
+trap "flake-crust" {
+    location "Saltmaster's Beds"
+    kind "pit"
+    difficulty 450
+    describe "A stretch of the white crust that looks like the rest of the basin and is a skin over soft salt mud, thin in the middle where the seep spreads, that takes a boot to the ankle and then to the knee. The rim, where the crust is hard, is rough and grey."
+}
+
+trap "wind-lee-drift" {
+    location "Receiver's Road"
+    kind "pit"
+    difficulty 500
+    describe "A drift of soft sand in the lee of a well-head, banked up against the pavement's edge where the wind has laid it over a gap in the paving, that gives under a heel and carries a fighter down to the thigh in a breath. The sand on the windward side of the head is ribbed and hard."
+}
+
+trap "dished-step" {
+    location "Upper Fronts"
+    kind "pit"
+    difficulty 500
+    describe "A step of the Fronts worn into a dish and strewn with loose grains like shot, that rolls a foot from under a fighter and sets him down on the step below. The steps beside it are worn in the same way, and only the grains show which is loose."
+}
+
+trap "rim-sill-gap" {
+    location "Red Rim"
+    kind "pit"
+    difficulty 550
+    describe "The sill of the carved door at the Rim, where a rail rusted off and was replaced with a rope, and a gap of broken stone lies behind the rope in the dusk. A fighter who sits back against the jamb with his feet over the edge has nothing under his heels but the cloud."
+}
+
+trap "running-face" {
+    location "Long Dune"
+    kind "pit"
+    difficulty 600
+    describe "A stretch of the Singing Slope that looks like the rest of the face, dry and loose and squeaking, with a lip of crusted sand above it that gives when it is stepped on and starts the whole slope toward the foot."
+}
+
+trap "breathing-jamb" {
+    location "Receiving Hall"
+    kind "gas"
+    difficulty 650
+    describe "The jamb of the fourth door, damp and cool, which breathes the air of the well and with it a haze of fine sand that has settled into the cracks of the stone over the years and rises in a cloud into the throat and eyes when a hand is laid on the door."
+}
+
+trap "sharp-tread" {
+    location "Strong Rooms"
+    kind "pit"
+    difficulty 700
+    describe "A stair at the end of a row of cells whose treads have sharp edges that nothing ever walked, and whose top step is a slab of stone laid loose on the next, so that a boot set on it tips the slab and throws the climber back down the flight."
+}
+
+trap "hand-rope-fray" {
+    location "Well Gallery"
+    kind "snare"
+    difficulty 750
+    describe "A hand-rope at the break of the slant, worn smooth and dry, with a strand cut that has been bound over with a neat wrap of grass, so that it parts under a fighter's weight and leaves him on the notched ladder with nothing to hold."
+}
+
+hidden-room "blind-front-dry-cistern" {
+    location "Upper Fronts"
+    difficulty 1250
+    describe "A tank cut in the rock behind the Blind Front, the carved front beyond the Cut with pilasters, a pediment and a pair of figures and no door; the crack that breathes cold at the foot of it is the way in. No conduit feeds it, and the water in it is cold, hard and stony, from the seep of the whole wall."
+    rest
+}
+
+hidden-room "wall-back-beacon-stair" {
+    location "Red Rim"
+    difficulty 1300
+    describe "A stair cut in a slant up the back of the wall to a stone hearth on its top, where a fire was lit when a caravan came in. The hearth is cold now, and from it the whole floor lies open, the road a pale line with the Long Dune a dark one beside it and the roof coming down to meet the rock beyond the gorge."
+    quiet
+}
+
+chance-at "Receiver's Road" {
+    happens "wounded-stranger" odds=40
+    happens "cache" odds=25
+}
+
+chance-at "Saltmaster's Beds" {
+    happens "spring" odds=40
+    happens "wounded-stranger" odds=25
+}
+
+chance-at "Upper Fronts" {
+    happens "met-in-the-dark" odds=40
+    happens "cache" odds=30
+}
+
+chance-at "Red Rim" {
+    happens "spring" odds=40
+    happens "wounded-stranger" odds=25
+}
+
+chance-at "Long Dune" {
+    happens "collapsed-passage" odds=40
+    happens "wounded-stranger" odds=25
+}
+
+chance-at "Receiving Hall" {
+    happens "met-in-the-dark" odds=50
+    happens "spring" odds=40
+}
+
+chance-at "Strong Rooms" {
+    happens "met-in-the-dark" odds=60
+    happens "collapsed-passage" odds=30
+}
+
+chance-at "Well Gallery" {
+    happens "met-in-the-dark" odds=60
+    happens "collapsed-passage" odds=30
+    happens "wounded-stranger" odds=20
+}
+
+chest "upper-fronts-blind-door-cache" {
+    location "Upper Fronts"
+    describe "A pouch of salted hide hung from a peg in the crack at the foot of the Blind Front, closed with a cord that has a knot of red thread in it, left behind by a cutter of the Cut who could not carry what he found any farther."
+    searching-min 820
+    book "Back-Stone and Beam"
+    col 29200
+}
+
+chest "red-rim-sill-box" {
+    location "Red Rim"
+    describe "A box of acacia lashed to the foot of a pilaster at the sill of the carved door, closed with a rope end of the sill's old rail, under the lee of the jamb where the wind does not reach it."
+    searching-min 700
+    book "Crest and Ridge"
+    col 15300
+}
+
+chest "receiving-hall-damp-jamb-box" {
+    location "Receiving Hall"
+    describe "In the niche beside the cool jamb of the fourth door, behind a drift of fine sand that has been swept there and not out, a small box of dark stone with a lid that slides, left by whoever kept the standards of the room."
+    searching-min 900
+    key "Standard Weight"
+    col 43000
+}
+
+chest "strong-rooms-pivot-door-box" {
+    location "Strong Rooms"
+    describe "At the foot of the stair whose treads are dished, in the pivot-hole of a stone door that has been moved a hand's breadth, a box of black acacia pegged into the socket where the pin should be."
+    searching-min 1000
+    key "Pivot Door Peg"
+    col 55100
+}
+
+chest "well-gallery-ladder-box" {
+    location "Well Gallery"
+    describe "Bound to the notched teak of the ladder at the break of the slant, under a strand of the hand-rope, a box of teak with a lid held by a loop of cord, hung where only a fighter on the rung beneath it could reach."
+    searching-min 1100
+    key "Notched Teak Rung"
+    col 67100
+}

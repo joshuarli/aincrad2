@@ -219,7 +219,7 @@ battle {
         }
     }
 
-    // The bell rings once for each fighter he reaches. When the staff is planted the sand rises round the slab like a tide, and when he leaves the front altogether and walks out across the court the raid is bogged and he is not. The slab is his, and the blow comes down on whoever stands on it. The staff comes away whole if the arm is broken.
+    // The bell rings once for each fighter he reaches. When the staff is planted the sand rises round the slab like a tide, and when he leaves the front altogether and walks out across the court the raid is bogged and he is not. The slab is his, and standing on it does not keep the raid from the blow. The staff comes away whole if the arm is broken.
     species "the-caravan-warden" body="statue" doctrine="bold" bulk=12500 tags="statue boss fieldboss" {
         attribute "might" 20
         attribute "agility" 10
