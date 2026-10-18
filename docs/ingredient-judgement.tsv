@@ -1414,3 +1414,26 @@ Conduit Dace	fish	69	safe-raw				Safe raw; no species-specific raw hazard beyond
 Well Catfish	fish	69	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
 The Weighed Carp	fish	69	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
 The Heavy Catfish	fish	69	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Sour Ant	spice	46	safe-raw				Safe raw; analogue: leafcutter ant
+Ant Queen	red-meat	46	dangerous-unless-prepared	food-poisoned		cook-through	Raw ant queen carries gut germs in the fat and has to be cooked through.
+Rendered Tallow	spice	46	safe-raw				Safe raw; analogue: beef tallow
+Jarred Sour Ant	spice	46	safe-raw				Safe raw; analogue: salted ant paste
+Ditch Palm Fruit	fruit	46	safe-raw				Safe raw; analogue: doum palm fruit
+Bank Date	fruit	46	poisonous-raw	violent-sickness		none	Bank date is a look-alike of the ditch palm fruit whose red date turns the gut violently, and no boiling or baking drives out the harm.
+Heap Gourd	greens	46	safe-raw				Safe raw; analogue: bottle gourd
+Wild Gourd	greens	46	poisonous-raw	violent-sickness		none	Wild gourd is a look-alike of the heap gourd whose bitter flesh sickens violently, and no boiling takes the bitter out.
+Heap Bean	grain	46	dangerous-unless-prepared	poisoning		boil	Raw heap bean holds a poison that only soaking and a hard boil drive out.
+Heap Parasol	mushroom	46	dangerous-unless-prepared	food-poisoned		cook-through	Raw heap parasol sickens the gut and is eaten only when it has been cooked right through.
+Green Gill	mushroom	46	poisonous-raw	violent-sickness		none	Green gill is a look-alike of the heap parasol whose gills hold a poison that no cooking drives out, and it sickens violently whoever eats it, raw or cooked.
+Pollen Tetra	fish	46	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Fall Cichlid	fish	46	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Sour Killifish	fish	46	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Tank Darter	fish	46	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Ditch Knife	fish	46	dangerous-unless-prepared	food-poisoned		cook-through	Raw ditch knife carries worms in the flesh and has to be cooked through.
+Clay Plate	fish	46	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Mud Lungfish	fish	46	dangerous-unless-prepared	food-poisoned		cook-through	Raw mud lungfish carries gut germs from the clay it lies in and has to be cooked through.
+Pool Bream	fish	46	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+The Gold Cichlid	fish	46	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Old Sleeper	fish	46	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Pollen Paste Bait	bait	46	safe-raw				Safe raw; analogue: pollen paste
+Guest Grub Bait	bait	46	dangerous-unless-prepared	food-poisoned		cook-through	Raw beetle grubs carry gut germs and are not eaten uncooked.

@@ -53,3 +53,43 @@ plot "Sourpost allotment 3" {
     area 3
     soil "stony"
 }
+
+item "Heap Gourd Seed" {
+    rarity "common"
+    kind "seed"
+    buy-price 5
+    sell-price 1
+}
+
+item "Heap Bean Sets" {
+    rarity "common"
+    kind "seed"
+    buy-price 6
+    sell-price 1
+}
+
+crop "Heap Gourd" {
+    seed "Heap Gourd Seed"
+    days 60
+    yield 3
+    season "spring" yield=800
+    season "summer" yield=1000
+    season "autumn" yield=900
+    season "winter" yield=200
+    hardy #true
+    thirst 3
+    blight 4
+    stray "Wild Gourd" chance=120
+}
+
+crop "Heap Bean" {
+    seed "Heap Bean Sets"
+    days 70
+    yield 3
+    season "spring" yield=700
+    season "summer" yield=1000
+    season "autumn" yield=900
+    hardy #true
+    thirst 2
+    blight 4
+}

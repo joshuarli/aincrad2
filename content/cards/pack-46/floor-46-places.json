@@ -44,7 +44,9 @@
         }
       ],
       "encounters_per_hour": 2,
-      "chests": [],
+      "chests": [
+        "nursery-black-gallery-box"
+      ],
       "holds": "The way on is the gallery with no brood in it, whose black floor is the Undertakers' way out to the heaps."
     },
     {
@@ -90,7 +92,9 @@
         }
       ],
       "encounters_per_hour": 2,
-      "chests": [],
+      "chests": [
+        "gardens-pipe-mouth-box"
+      ],
       "holds": "The way on is through the hall shut by the plug of fresh clay, the garden that the colony has walled off because it is sick, with the stair beyond."
     },
     {

@@ -1,0 +1,387 @@
+pack "world"
+
+item "Ditch Palm Fruit" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+item "Bank Date" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+item "Heap Gourd" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+item "Wild Gourd" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+item "Heap Bean" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+item "Heap Parasol" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+item "Green Gill" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Ditch Palm Fruit" {
+    group "fruit"
+    from how="forage" id="The Spouts"
+    season "summer"
+    season "autumn"
+}
+
+ingredient "Bank Date" {
+    group "fruit"
+    from how="forage" id="The Spouts"
+    season "summer"
+    season "autumn"
+}
+
+ingredient "Heap Gourd" {
+    group "greens"
+    from how="forage" id="The Black Heaps"
+}
+
+ingredient "Wild Gourd" {
+    group "greens"
+    from how="forage" id="The Black Heaps"
+}
+
+ingredient "Heap Bean" {
+    group "grain"
+    from how="forage" id="The Black Heaps"
+    raw-risk "poisoning"
+    prepare "boil"
+    season "summer"
+    season "autumn"
+}
+
+ingredient "Heap Parasol" {
+    group "mushroom"
+    from how="forage" id="The Black Heaps"
+    raw-risk "food-poisoned"
+    season "spring"
+}
+
+ingredient "Green Gill" {
+    group "mushroom"
+    from how="forage" id="The Black Heaps"
+    season "spring"
+}
+
+find "Ditch Palm Fruit" {
+    location "The Spouts"
+    hours 6 20
+    rule "lifts-table" condition="in-good-spirits"
+    look-alike "Bank Date" cooked-as="Bank Date Paste" difficulty=560 chance=350 harm="violent-sickness" trained="Ditch palm fruit is orange and the size of a plum, and it drops from the palm in the water or on the stones beneath the row with a smooth skin and a single long stone; bank date is a red date on a low shrub of the bank itself, in tight bunches on a thorned stalk with a dusty bloom on the skin and a split in the husk at its end."
+}
+
+find "Heap Gourd" {
+    location "The Black Heaps"
+    hours 6 20
+    rule "fills-more" amount=2
+    look-alike "Wild Gourd" cooked-as="Wild Gourd Boil" difficulty=540 chance=350 harm="violent-sickness" trained="Heap gourd is a round grey-green fruit on a coarse vine that the diggers sowed on the old flank, with a smooth rind and a blunt stalk; wild gourd comes up among the sown gourds as a smaller, paler fruit with a faint stripe on the rind and a ring of bitter smell round the cut stalk."
+}
+
+find "Heap Bean" {
+    location "The Black Heaps"
+    hours 6 20
+    rule "warms" amount=240 condition="warmed-through"
+}
+
+find "Heap Parasol" {
+    location "The Black Heaps"
+    hours 0 23
+    after "rain"
+    rule "steadies-nerve" condition="steadied"
+    look-alike "Green Gill" cooked-as="Green Gill Fry" difficulty=560 chance=350 harm="violent-sickness" trained="Heap parasol is a white cap on a tall ringed stem that opens flat as a plate with soft white gills beneath; green gill wears a cap of the same size over gills that turn green with the spore, and the ring on its stem is a torn thread and not a skirt."
+}
+
+item "Palm Fruit Leather" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Palm Fruit Leather" {
+    savour "sweet"
+    price 18
+}
+
+fare-rule "Palm Fruit Leather" {
+    rule "lifts-table" condition="in-good-spirits"
+}
+
+recipe "palm-fruit-leather" {
+    craft "cooking"
+    station "campfire"
+    tier "common"
+    makes "Palm Fruit Leather" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Ditch Palm Fruit" 3
+    servings 2
+}
+
+item "Boiled Heap Gourd" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Boiled Heap Gourd" {
+    savour "greens"
+    price 18
+}
+
+fare-rule "Boiled Heap Gourd" {
+    rule "fills-more" amount=2
+}
+
+recipe "boiled-heap-gourd" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Boiled Heap Gourd" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Heap Gourd" 2
+    ingredient "Salt" 1
+    servings 2
+}
+
+item "Heap Bean Mash" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Heap Bean Mash" {
+    savour "grain"
+    price 18
+}
+
+fare-rule "Heap Bean Mash" {
+    rule "warms" amount=240 condition="warmed-through"
+}
+
+recipe "heap-bean-mash" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Heap Bean Mash" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Heap Bean" 3
+    ingredient "Salt" 1
+    step "boil"
+    servings 2
+}
+
+item "Parasol in Tallow" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Parasol in Tallow" {
+    savour "greens"
+    price 18
+}
+
+fare-rule "Parasol in Tallow" {
+    rule "steadies-nerve" condition="steadied"
+}
+
+recipe "parasol-in-tallow" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Parasol in Tallow" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Heap Parasol" 1
+    ingredient "Rendered Tallow" 1
+    servings 2
+}
+
+item "Bank Date Paste" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Bank Date Paste" {
+    savour "sweet"
+    price 18
+}
+
+recipe "bank-date-paste" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Bank Date Paste" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Bank Date" 3
+    servings 2
+}
+
+item "Wild Gourd Boil" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Wild Gourd Boil" {
+    savour "greens"
+    price 18
+}
+
+recipe "wild-gourd-boil" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Wild Gourd Boil" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Wild Gourd" 2
+    ingredient "Salt" 1
+    servings 2
+}
+
+item "Green Gill Fry" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Green Gill Fry" {
+    savour "greens"
+    price 18
+}
+
+recipe "green-gill-fry" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Green Gill Fry" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Green Gill" 1
+    ingredient "Rendered Tallow" 1
+    servings 2
+}
+
+creature-taste "Leaf Bearer" {
+    loves "Ditch Palm Fruit" does="stops-to-eat"
+    hates "Vinegar" does="driven-off"
+    note "A file will break its line for a palm fruit split on the clay at the roadside, and the bearers gather on it with their discs still up. Vinegar splashed on the road in front of the file turns the whole column back along it."
+}
+
+creature-taste "Cutter Major" {
+    loves "Salt" does="stops-to-eat"
+    hates "Black Pepper" does="driven-off"
+    note "A Major on the verge will close its jaws on a handful of salt set on the clay and work at it where it stands. Pepper blown along the verge sends it off down the kerb."
+}
+
+creature-taste "Trail Scout" {
+    loves "Rice" does="leaves-fight"
+    hates "Vinegar" does="driven-off"
+    note "A scout will leave the plaza mouth for rice spilled in a line across the clay and follow the line away from the group. Vinegar on a cloth at the road head sends it into the scrub."
+}
+
+creature-taste "Garden Tender" {
+    loves "Heap Parasol" does="stops-to-eat"
+    hates "Vinegar" does="driven-off"
+    note "A tender at a garden mouth will take a parasol cap from the clay in front of it and carry it into the comb. Vinegar sprinkled on the rim of grey fungus sends it down the mouth."
+}
+
+creature-taste "Undertaker" {
+    loves "Spent Comb Crumb" does="leaves-fight"
+    hates "Black Pepper" does="driven-off"
+    note "An undertaker will leave the line for a crumb of spent comb laid on the heap and bear it away to the face. Pepper thrown across the heap sends it round the old flank."
+}
+
+creature-taste "Nuptial Queen" {
+    loves "Rendered Tallow" does="stops-to-eat"
+    hates "Vinegar" does="driven-off"
+    note "A queen in the plaza will stop and lick at tallow smeared on a flat stone, heavy as she is, and let the party come close. Vinegar on the dust turns her toward the rim."
+}
+
+creature-taste "Funnel Digger" {
+    loves "Sour Ant" does="stops-to-eat"
+    hates "Black Pepper" does="driven-off"
+    note "A grub at the bottom of its funnel will take a sour ant dropped down the slope, jaws first, before it takes the hand that dropped it. Pepper blown down the slope sends it under the sand."
+}
+
+creature-taste "Ant-Mimic Spider" {
+    loves "Sour Ant" does="leaves-fight"
+    hates "Vinegar" does="driven-off"
+    note "A spider in the column will step out of the file after a sour ant set at the road's edge and seize it there. Vinegar on the kerb sends it back into the column."
+}
+
+creature-taste "Road Viper" {
+    loves "Field Hare" does="stops-to-eat"
+    hates "Vinegar" does="driven-off"
+    note "A viper on the road will turn from a fighter to a cavy laid on the clay and swallow it where it lies. Vinegar on the stones sends it off the road and into the scrub."
+}
+
+creature-taste "Ant Guest" {
+    loves "Ant Queen" does="leaves-fight"
+    hates "Black Pepper" does="driven-off"
+    note "A grub will leave a fight for a queen's leg set on the ground and crawl to it with its jaws open. Pepper dusted on the clay sends it into the verge."
+}
+
+creature-taste "Crack Lily" {
+    loves "Sour Ant" does="stops-to-eat"
+    hates "Vinegar" does="driven-off"
+    note "A lily in the stair wall will turn its throat toward a sour ant held at the crack on a splinter and shut on it. Vinegar dabbed on the crack closes the bloom."
+}
+
+creature-taste "Beam Bee" {
+    loves "Ditch Palm Fruit" does="stops-to-eat"
+    hates "Vinegar" does="driven-off"
+    note "A bee will leave its hole for a split palm fruit set on the stair and drink at it with its jaws spread. Vinegar sprinkled on the beam keeps it in its hole."
+}
+
+gift-rule "Ditch Palm Fruit" {
+    welcome "longing" 0
+}
+
+gift-rule "Heap Parasol" {
+    slight "sociability" 0
+}
