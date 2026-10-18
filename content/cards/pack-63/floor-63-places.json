@@ -44,7 +44,9 @@
         }
       ],
       "encounters_per_hour": 2,
-      "chests": [],
+      "chests": [
+        "tidewaiters-gallery-lead-seal-box"
+      ],
       "holds": "The way on is the line of bright, scored iron across the gallery floor, where chain has been dragged over the stone for as long as the gang has hauled it up."
     },
     {
@@ -90,7 +92,9 @@
         }
       ],
       "encounters_per_hour": 2,
-      "chests": [],
+      "chests": [
+        "bond-loft-stamp-die-box"
+      ],
       "holds": "The way on is the lane across the middle of the loft where the spilt beads have been walked to a fine blue-white powder that glitters in a lamp, from the stair-foot to the stair-head."
     },
     {
