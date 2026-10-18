@@ -1,7 +1,7 @@
 #![cfg(unix)]
 
-use a2_server::bridge::{BridgeErrorCategory, BridgeIdentity, BridgePayload};
-use a2_server::{ReceiptState, RealmWriter, Store};
+use a2_server::bridge::{BridgeErrorCategory, BridgeIdentity, BridgePayload, JoinReceipt, JoinRefusal};
+use a2_server::{Event, PublicationPayload, ReceiptState, RealmWriter, Store};
 use a2_gateway::GatewayCommand;
 use serde::Deserialize;
 use serde_json::{json, Value};
@@ -617,6 +617,85 @@ fn two_profiles_restart_without_duplicate_effects() {
         .get(0);
     assert_eq!(causal_rows, 1, "replaying the request does not allocate a second causal order");
 
+    let enrollment_path = format!("/v1/realms/{realm}/profiles/charlie/join");
+    let enrollment_request_id = "profile-enrollment-1";
+    let enrollment_body = serde_json::to_vec(&json!({ "protocol": a2_protocol::PROTOCOL_VERSION })).unwrap();
+    let (enrollment_status, enrollment_response) = post_json(
+        second_gateway.address,
+        &enrollment_path,
+        enrollment_request_id,
+        &enrollment_body,
+    );
+    assert_eq!(enrollment_status, 200);
+    let enrollment_receipt = join_receipt(enrollment_response);
+    let enrolled_identity = match &enrollment_receipt {
+        JoinReceipt::Admitted { request_id, identity } => {
+            assert_eq!(request_id, enrollment_request_id);
+            identity.clone()
+        }
+        JoinReceipt::Refused { reason, .. } => panic!("profile admission was refused: {reason:?}"),
+    };
+    assert_ne!(enrolled_identity.actor, alice.actor);
+    assert_ne!(enrolled_identity.actor, bob.actor);
+
+    let (retry_status, retry_response) = post_json(
+        second_gateway.address,
+        &enrollment_path,
+        enrollment_request_id,
+        &enrollment_body,
+    );
+    assert_eq!(retry_status, 200);
+    assert_eq!(join_receipt(retry_response), enrollment_receipt);
+
+    let (conflict_status, conflict_response) = post_json(
+        second_gateway.address,
+        &enrollment_path,
+        "profile-enrollment-different-key",
+        &enrollment_body,
+    );
+    assert_eq!(conflict_status, 200);
+    assert_eq!(
+        join_receipt(conflict_response),
+        JoinReceipt::Refused {
+            request_id: "profile-enrollment-different-key".into(),
+            reason: JoinRefusal::ProfileUsed,
+        }
+    );
+
+    let enrolled_profile_path = format!("/v1/realms/{realm}/profiles/charlie");
+    let (enrolled_profile_status, enrolled_profile_response) =
+        get_json(second_gateway.address, &enrolled_profile_path);
+    assert_eq!(enrolled_profile_status, 200);
+    let profile_identity = profile_identity(enrolled_profile_response);
+    assert_same_control_identity(&profile_identity, &enrolled_identity);
+    let (enrolled_observation_status, enrolled_observation_response) = get_json(
+        second_gateway.address,
+        &format!("{enrolled_profile_path}/observation"),
+    );
+    assert_eq!(enrolled_observation_status, 200);
+    match enrolled_observation_response.result {
+        HttpResult::Ok(BridgePayload::Observation { identity, .. }) => {
+            assert_same_control_identity(&identity, &enrolled_identity);
+        }
+        HttpResult::Ok(payload) => panic!("expected enrolled observation payload, got {payload:?}"),
+        HttpResult::Err(error) => panic!("enrolled observation failed: {:?}: {}", error.category, error.message),
+    }
+    let (enrolled_events_status, enrolled_events_response) = get_json(
+        second_gateway.address,
+        &format!("{enrolled_profile_path}/events"),
+    );
+    assert_eq!(enrolled_events_status, 200);
+    let enrolled_events = events_snapshot(enrolled_events_response);
+    let join_events: Vec<_> = enrolled_events
+        .events
+        .iter()
+        .filter_map(|event| match &event.payload {
+            PublicationPayload::Join(receipt) => Some(receipt),
+            _ => None,
+        })
+        .collect();
+    assert_eq!(join_events, vec![&enrollment_receipt]);
+
     let mut second_gateway = second_gateway.process;
     second_gateway.stop_with_sigterm();
     restarted_writer.stop_now();
@@ -748,13 +827,15 @@ fn writer_health(database_url: &str, server_binary: &Path, realm: &str) -> Resul
 struct EventsSnapshot {
     ids: Vec<String>,
     cursor: Option<String>,
+    events: Vec<Event>,
 }
 
 fn events_snapshot(response: HttpEnvelope) -> EventsSnapshot {
     match response.result {
         HttpResult::Ok(BridgePayload::Events { events, cursor, .. }) => EventsSnapshot {
-            ids: events.into_iter().map(|event| event.id).collect(),
+            ids: events.iter().map(|event| event.id.clone()).collect(),
             cursor: cursor.map(|cursor| cursor.0),
+            events,
         },
         HttpResult::Ok(payload) => panic!("expected events payload, got {payload:?}"),
         HttpResult::Err(error) => panic!("events request failed: {:?}: {}", error.category, error.message),
@@ -816,8 +897,26 @@ fn response_identity_actor(response: HttpEnvelope) -> u32 {
         | HttpResult::Ok(BridgePayload::Opportunities { identity, .. })
         | HttpResult::Ok(BridgePayload::Receipt { identity, .. })
         | HttpResult::Ok(BridgePayload::Events { identity, .. }) => identity.actor.0,
+        HttpResult::Ok(BridgePayload::Join { receipt: JoinReceipt::Admitted { identity, .. } }) => identity.actor.0,
+        HttpResult::Ok(BridgePayload::Join { receipt: JoinReceipt::Refused { .. } }) => {
+            panic!("refused profile admission has no controller identity")
+        }
         HttpResult::Err(error) => panic!("profile request failed: {:?}: {}", error.category, error.message),
     }
+}
+
+fn join_receipt(response: HttpEnvelope) -> JoinReceipt {
+    match response.result {
+        HttpResult::Ok(BridgePayload::Join { receipt }) => receipt,
+        HttpResult::Ok(payload) => panic!("expected profile admission receipt, got {payload:?}"),
+        HttpResult::Err(error) => panic!("profile admission failed: {:?}: {}", error.category, error.message),
+    }
+}
+
+fn assert_same_control_identity(actual: &BridgeIdentity, expected: &BridgeIdentity) {
+    assert_eq!(actual.release, expected.release);
+    assert_eq!(actual.actor, expected.actor);
+    assert_eq!(actual.generation, expected.generation);
 }
 
 fn get_json(address: SocketAddr, path: &str) -> (u16, HttpEnvelope) {
