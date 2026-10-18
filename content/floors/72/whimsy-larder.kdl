@@ -1,0 +1,217 @@
+pack "world"
+
+item "Ash Taro" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+item "Terrace Plantain" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+item "Ash Ginger" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+item "Step Lily" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+item "Offering Fig" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Ash Taro" {
+    group "grain"
+    from how="garden"
+    raw-risk "food-poisoned"
+    prepare "boil"
+}
+
+ingredient "Terrace Plantain" {
+    group "fruit"
+    from how="garden"
+}
+
+ingredient "Ash Ginger" {
+    group "spice"
+    from how="forage" id="The Old Steps"
+}
+
+ingredient "Step Lily" {
+    group "spice"
+    from how="forage" id="The Old Steps"
+    raw-risk "poisoning"
+}
+
+ingredient "Offering Fig" {
+    group "fruit"
+    from how="forage" id="The Hill's Foot"
+}
+
+find "Ash Ginger" {
+    location "The Old Steps"
+    hours 0 23
+    rule "warms" amount=240 condition="warmed-through"
+    look-alike "Step Lily" cooked-as="Lily Root Stew" difficulty=560 chance=350 harm="poisoning" trained="Ash Ginger is a low plant of the damp by the Foot Road whose leaf-tip stands straight and whose root smells of ginger when it is broken; Step Lily grows in the same damp beside it with a leaf-tip that curls into a tendril, and its root is the same knobbed colour and has no smell."
+}
+
+find "Offering Fig" {
+    location "The Hill's Foot"
+    hours 6 18
+    rule "lifts-table" condition="in-good-spirits"
+}
+
+item "Boiled Taro" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Boiled Taro" {
+    savour "grain"
+    price 18
+}
+
+fare-rule "Boiled Taro" {
+    rule "fills-more" amount=3
+}
+
+recipe "boiled-taro" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Boiled Taro" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Ash Taro" 1
+    ingredient "Salt" 1
+    step "boil"
+    servings 2
+}
+
+item "Steeped Ash Ginger" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Steeped Ash Ginger" {
+    savour "greens"
+    price 18
+}
+
+fare-rule "Steeped Ash Ginger" {
+    rule "warms" amount=240 condition="warmed-through"
+}
+
+recipe "steeped-ash-ginger" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Steeped Ash Ginger" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Ash Ginger" 3
+    servings 2
+}
+
+item "Fig and Ginger Paste" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Fig and Ginger Paste" {
+    savour "sweet"
+    price 18
+}
+
+fare-rule "Fig and Ginger Paste" {
+    rule "lifts-table" condition="in-good-spirits"
+}
+
+recipe "fig-and-ginger-paste" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Fig and Ginger Paste" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Offering Fig" 3
+    ingredient "Ash Ginger" 1
+    servings 2
+}
+
+item "Lily Root Stew" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Lily Root Stew" {
+    savour "sweet"
+    price 18
+}
+
+recipe "lily-root-stew" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Lily Root Stew" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Step Lily" 1
+    ingredient "Salt" 1
+    servings 2
+}
+
+creature-taste "Offering Macaque" {
+    loves "Taro Cakes in Leaf" does="leaves-fight"
+    hates "Vinegar" does="driven-off"
+    note "A macaque on its coping lets go of a belt for a cake thrown up to the wall, and sits down to it, and the troop sits down with it. Vinegar splashed along the coping sends the troop along the wall and out of the figs."
+}
+
+creature-taste "Ash Boar" {
+    loves "Ash Taro" does="stops-to-eat"
+    hates "Black Pepper" does="driven-off"
+    note "A boar in a channel stops for a corm thrown ahead of it and roots at it where it lies, with the plate of its back to the party. Pepper in the air of the Wash sends it up the bank and out of the channel."
+}
+
+creature-taste "Terrace Spearman" {
+    loves "Fall Catfish" does="stops-to-eat"
+    hates "Vinegar" does="driven-off"
+    note "A spearman on his coping stops for a catfish dropped on the road below and comes down the wall to it with his spear in his hand. Vinegar poured along the foot of the wall sends him back along the top."
+}
+
+creature-taste "Pit Monitor" {
+    loves "Fall Catfish" does="leaves-fight"
+    hates "Black Pepper" does="driven-off"
+    note "A monitor in the pit lets go of the lip for a catfish tipped into the water and goes under after it. Pepper on the lip of the pit keeps it in the middle of the water."
+}
+
+gift-rule "Ash Ginger" {
+    welcome "longing" 0
+}
+
+gift-rule "Step Lily" {
+    slight "sociability" 0
+}

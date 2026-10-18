@@ -1,0 +1,324 @@
+pack "world"
+
+moment "The notches on the coping" {
+    title "The notches on the coping"
+    describe "The highest shelf ends in a waist-high wall whose coping is cut with a ladder of notches, one for the height the ash stood against it in a year, the top one deep and the lowest worn nearly smooth. At the moment the glow shows, the crater comes up red at the back, the cloud below the rim takes the colour on its upper face, and a child rakes the last of the day's ash over the coping and it goes down into the cloud as a smoke."
+    location "The Warm Steps"
+    occasion "vista"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 17 19
+    days 0 65535
+    notice 450
+    weather "clear"
+}
+
+moment "The cup that hums" {
+    title "The cup that hums"
+    describe "A cup set down on the wall of a house hums, thin and steady, and the water in the settling jar at the door carries a ring that does not spread. Nobody in the lane remarks on it. It is the sound of the Hill, a long low grumble under the rim of hearing, and it is felt before it is heard."
+    location "Dukhmalt"
+    occasion "evening"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 19 22
+    days 7 65535
+    notice 400
+}
+
+moment "The wick on the warm lip" {
+    title "The wick on the warm lip"
+    describe "Along the lip of a crack in the crust a rosette of pale hairy leaves lies flat on the warm ground, and out of it stands one cream flower on a stalk a hand tall, open in the dark. The stalk is hollow and filled with a white pith, and the crack beside it glows dull red."
+    location "The Hill's Foot"
+    occasion "evening"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 20 23
+    days 14 65535
+    notice 500
+    keepsake "Wick stalk"
+}
+
+item "Wick stalk" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+moment "The pit rises" {
+    title "The pit rises"
+    describe "The round pit in the middle of the hall is stepped and lined, and a grey crust of lime stands on its wall at the highest the water has ever been. A thread of water runs down a clay flume in the wall and the pit rises, step by step, in the space of an hour, and in another hour falls back and leaves the lowest steps bare."
+    location "Quench Hall"
+    occasion "walk"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 0 23
+    days 21 65535
+    notice 450
+}
+
+moment "Corner-pegs in the mud" {
+    title "Corner-pegs in the mud"
+    describe "On the warm mud at the foot of the wall a green pod a pencil long stands point down, narrow at the top and rooted at the tip, with two leaves where it has taken. A line of them marks the corners of a strip, each one alive, and nobody on the floor planted them."
+    location "Ozumdi"
+    occasion "walk"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 7 16
+    days 0 65535
+    notice 400
+    keepsake "Corner-peg pod"
+}
+
+item "Corner-peg pod" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+moment "The troop on the coping" {
+    title "The troop on the coping"
+    describe "Along a stretch of wall a score of red-faced macaques sit shoulder to shoulder on the coping with their short tails hanging, and do not move. Their eyes follow whoever passes on the road below. The nearest looks at a belt, and the rest look at the nearest."
+    location "The Old Steps"
+    occasion "walk"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 8 17
+    days 0 65535
+    notice 400
+}
+
+moment "Black on the lodestone" {
+    title "Black on the lodestone"
+    describe "A washer drags a lodestone through a handful of sand from the bars, and it comes out furred with black, bristling like a small animal, and the washer taps the grey ash off it against his knee and drags it through again until it will take no more. The fur is a pinch of iron, and it clings to the fingers."
+    location "Dukhmalt"
+    occasion "forage"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 6 18
+    days 0 65535
+    notice 400
+    keepsake "Black-sand fur"
+}
+
+item "Black-sand fur" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+moment "Shells in the corners" {
+    title "Shells in the corners"
+    describe "On the landings of the ring the mud lies in a grey skin, and in the corners lie the shells of crabs as wide as a hand, empty and dry, a few to a corner and none whole. They are the colour of the mud and ring when one is dropped on stone, and from where the ring begins nothing is heard but the Hill."
+    location "Charging Gallery"
+    occasion "walk"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 0 23
+    days 28 65535
+    notice 400
+}
+
+moment "The shelf by the door" {
+    title "The shelf by the door"
+    describe "On a shelf by the door of the oldest house of the village stands a bowl of black basalt two hands wide and a hand deep, close-grained and smooth with handling. One side has been worn through to the outside in a hole the size of a thumb-nail, stopped with a pad of beeswax, and a casuarina knob hangs on a cord beside it. Nobody who is not of the house touches it."
+    location "Ozumdi"
+    occasion "walk"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 8 18
+    days 0 65535
+    notice 420
+}
+
+moment "Midnight on the Steps" {
+    title "Midnight on the Steps"
+    describe "In the middle of the night a keeper goes along the numbered rows with a lamp that does not smoke, and at each tread he turns the sleeper onto the other side with the end of a long casuarina pole, one way, and goes on to the next. The sleepers settle without waking. The sand holds the day's heat, and the kerbs are marked in white lime."
+    location "Dukhmalt"
+    occasion "evening"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 23 2
+    days 14 65535
+    notice 350
+}
+
+moment "The smoke goes up" {
+    title "The smoke goes up"
+    describe "The smoke of the Hill rises straight to the roof in a column and spreads under it, black with soot and yellow where the sulphur settles, and the roof over the flights is pale and clean beside it. There is no wind. For a long time nothing moves on the terraces but the shadow of a wall."
+    location "The Warm Steps"
+    occasion "walk"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 9 16
+    days 21 65535
+    notice 400
+    weather "clear"
+}
+
+moment "The rake at dusk" {
+    title "The rake at dusk"
+    describe "The sweepers rake the lowest treads of the Sleeping Steps flat before the light goes, tread by tread, until the sand lies as smooth as a table with the kerbs standing out of it. The rake leaves a pattern of fine lines, and nothing has written in it yet."
+    location "Dukhmalt"
+    occasion "evening"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 17 19
+    days 28 65535
+    notice 350
+}
+
+moment "The bloom knocked out" {
+    title "The bloom knocked out"
+    describe "At the third of the High Bloomeries a journeyman in a clay apron breaks open a stack with a long hammer, and the bloom comes out glowing, a spongy mass of iron the size of a loaf, and is carried to the anvil stone beside it. The hammer comes round slowly and lands flat, and each blow throws a spray of sparks across the clay."
+    location "The Wash"
+    occasion "walk"
+    flavour "craft"
+    condition "inspired-craft"
+    hours 8 17
+    days 0 65535
+    notice 450
+}
+
+moment "What the stone takes" {
+    title "What the stone takes"
+    describe "At the Bar Court a washer spreads a basket of sand on a cloth and draws a lodestone through it, and what clings to the stone is the price. He weighs the black on a small balance against grey ash from the same basket, and the porters waiting with their charcoal watch the pans."
+    location "Dukhmalt"
+    occasion "walk"
+    flavour "craft"
+    condition "inspired-craft"
+    hours 8 16
+    days 7 65535
+    notice 400
+}
+
+moment "Glass at a fresh break" {
+    title "Glass at a fresh break"
+    describe "On the north face of the Hill the weathered flow is grey, but where a flake has been struck from the edge the glass is clear as water and so thin it shows the light through. A knapper turns a core in his hand and takes off a blade in one stroke, and the flakes that fall are swept into a basket."
+    location "The Hill's Foot"
+    occasion "walk"
+    flavour "craft"
+    condition "inspired-craft"
+    hours 8 16
+    days 14 65535
+    notice 450
+    keepsake "Glass flake"
+}
+
+item "Glass flake" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+moment "The board in the notch" {
+    title "The board in the notch"
+    describe "In the wall of each shelf of the Taro Steps is a notch with a board set in it, and when the grey sheet thickens along the lip a hand of the household lifts the board and the water goes onto the shelf. At the drip it is set again, and the shelf's far wall lets the water on to the next, down the flight."
+    location "Ozumdi"
+    occasion "walk"
+    flavour "craft"
+    condition "inspired-craft"
+    hours 0 23
+    days 21 65535
+    notice 400
+    weather "rain"
+}
+
+moment "Fowl out of the pit" {
+    title "Fowl out of the pit"
+    describe "Before the washers are at the bars the cook of the lean-to digs a clay pot out of the sand behind the shed, and breaks the seal, and the steam stands up in the cold with the smell of ginger and fowl and taro. It is sold hot from the pit and eaten standing, with the fingers."
+    location "Dukhmalt"
+    occasion "forage"
+    flavour "appetite"
+    condition "inspired-appetite"
+    hours 4 7
+    days 0 65535
+    notice 400
+}
+
+moment "Figs on the wall" {
+    title "Figs on the wall"
+    describe "Offering Figs split the face of the wall above the village with their trunks, and the small red fruit hang in clusters among the leaves, soft and warm from the stone. The ripe ones come away in the hand. The troop sits above them and watches who is picking."
+    location "The Hill's Foot"
+    occasion "forage"
+    flavour "appetite"
+    condition "inspired-appetite"
+    hours 7 16
+    days 28 65535
+    notice 400
+}
+
+moment "Ginger by the road" {
+    title "Ginger by the road"
+    describe "In the damp beside the Foot Road a low plant stands in a clump with its leaf-tips straight, and a root broken from it smells of ginger at once and bites the tongue. A plant with a curled leaf-tip grows in the same damp, close by, with a root of the same knobbed colour."
+    location "The Old Steps"
+    occasion "forage"
+    flavour "appetite"
+    condition "inspired-appetite"
+    hours 6 18
+    days 0 65535
+    notice 500
+}
+
+moment "Cakes off the steamer" {
+    title "Cakes off the steamer"
+    describe "The cakes come off the steamer wrapped in plantain leaf, six to a tray, and the leaf is peeled back in the hand to show a grey-white cake with a little steam on it and a smell of the herb ground in with it. They are eaten standing at the back door, and the leaf is dropped in the lane."
+    location "Ozumdi"
+    occasion "evening"
+    flavour "appetite"
+    condition "inspired-appetite"
+    hours 17 20
+    days 14 65535
+    notice 400
+}
+
+moment "The scrape on the coping" {
+    title "The scrape on the coping"
+    describe "From the top of a terrace wall comes the scrape of a spear butt dragged on the coping, once, a long way off along the road, and then nearer. A lizard-man stands up on the wall in the last of the light with the spear four strides long held level, and does not hurry, and the party on the road below has the count between the scrape and the thrust to move."
+    location "The Old Steps"
+    occasion "walk"
+    flavour "resolve"
+    condition "inspired-resolve"
+    hours 0 23
+    days 7 65535
+    notice 450
+}
+
+moment "Marks that stop" {
+    title "Marks that stop"
+    describe "Across the raked sand of a tread lies a row of hooked marks like sickles laid on their backs, one after another across the step, and then they stop. There is nothing at the end of them but smooth sand, warm to the hand, and a tuft of grass a stride beyond."
+    location "The Warm Steps"
+    occasion "walk"
+    flavour "resolve"
+    condition "inspired-resolve"
+    hours 5 19
+    days 14 65535
+    notice 450
+}
+
+moment "The haft coming round" {
+    title "The haft coming round"
+    describe "Up the hill road a journeyman swings a long hammer at nothing, to feel the weight, and the haft comes round as slow as a gate, and the head lands on the ground and throws a little dust. He sets it down at his foot and rests his hands on the end, and he does not look at the road."
+    location "The Wash"
+    occasion "walk"
+    flavour "resolve"
+    condition "inspired-resolve"
+    hours 9 17
+    days 28 65535
+    notice 450
+}
+
+moment "Posts in the stairwell" {
+    title "Posts in the stairwell"
+    describe "In the stairwell of the top flight stand three posts of a red-brown wood that grows nowhere on the floor, each as thick as a thigh and furred with a grey crust, their feet in a drift of grey mud. Nobody below set them. The mud on the stair is wet, and a thread of water comes down the wall."
+    location "Tapping Gallery"
+    occasion "walk"
+    flavour "resolve"
+    condition "inspired-resolve"
+    hours 0 23
+    days 35 65535
+    notice 450
+}

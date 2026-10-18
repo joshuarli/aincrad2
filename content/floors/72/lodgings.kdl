@@ -1,0 +1,155 @@
+pack "world"
+
+// Imported from content cards.
+// More rooms, houses and shops of floor 72 that can be lived in, for a world twice the
+// size the floor's first dwellings were written for.
+
+dwelling "Wash-Bank Cell" {
+    location "Dukhmalt"
+    rung "let-room"
+    rent-weekly 219200
+    beds 2
+    comfort 2
+    furnish-slots 3
+    describe "A hut of piled black stone on the bank above the lower bars of the Wash, one deep, roofed with a single bundle-thatch and floored with trodden grey ash, that the washers' families rent out in the weeks the bars are quiet."
+    drawback "The bank is warm and the walls sweat at dawn, and the grey ash of the floor lifts with every step."
+}
+
+dwelling "Cooling Shed Back Room" {
+    location "Dukhmalt"
+    rung "let-room"
+    rent-weekly 258700
+    beds 2
+    comfort 3
+    furnish-slots 4
+    describe "A room behind the lean-to where the smelters leave the bloom to cool, its back wall the warm clay of a stack and its door on the pit where the fowl are buried at dusk."
+    drawback "The stack wall gives off its heat until midnight, and the pit is dug up before first light by the cook, who goes through the room."
+}
+
+dwelling "Charcoal Door Garret" {
+    location "Dukhmalt"
+    rung "let-room"
+    rent-weekly 339300
+    beds 3
+    comfort 3
+    feature "view"
+    furnish-slots 5
+    describe "A garret of casuarina poles over the porters' lamp-room beside the Charcoal Door, with a slit that looks down on the lintel black with soot and the head of the stair from Thaluk."
+    drawback "The porters come in at every hour with the baskets, and the garret smells of struck flint from the stair."
+}
+
+dwelling "Lodestone Bench Room" {
+    location "Dukhmalt"
+    rung "let-room"
+    rent-weekly 421300
+    beds 3
+    comfort 4
+    feature "bench"
+    furnish-slots 5
+    describe "A long room off the Bar Court with a bench the length of its wall where the washers spread a handful of sand and drag the lodestone through it, and a shelf of the stones, each furred with black."
+    drawback "The bench is the washers' and is not cleared in the evening, and a guest sleeps among baskets of sand that are tested before dawn."
+}
+
+dwelling "Sand Washers' House" {
+    location "Dukhmalt"
+    rung "lease"
+    rent-weekly 1410500
+    beds 6
+    comfort 3
+    feature "kitchen"
+    feature "cellar"
+    feature "bench"
+    furnish-slots 7
+    describe "The house of a household who work the lower bars, one room deep and six rooms long under bundled thatch, with a kitchen at the warm end, a cellar cut into the cool ash below and a bench by the door where the baskets are stood to drain."
+    drawback "The household rakes the channels clear of ash each dawn, and the baskets are carried through the house at first light."
+}
+
+dwelling "Porters' House" {
+    location "Dukhmalt"
+    rung "lease"
+    rent-weekly 1579600
+    beds 5
+    comfort 3
+    feature "kitchen"
+    feature "larder"
+    feature "curing-rack"
+    feature "shopfront"
+    furnish-slots 7
+    describe "A house in the lowest wall of the town beside the Charcoal Door, with a shopfront on the Bar Court where charcoal is weighed in baskets to the handful, a larder cut into the ash, a rack under the eaves for drying fowl and a kitchen at the back."
+    drawback "The shopfront is opened with the first porter up the stair, and the household is bound to the weight of every basket it sells."
+}
+
+dwelling "Terrace-Foot Room" {
+    location "Ozumdi"
+    rung "let-room"
+    rent-weekly 215400
+    beds 2
+    comfort 2
+    furnish-slots 3
+    describe "A room at the lower end of the village, in a house whose blank wall faces the Hill and whose door faces away from it, with a back way through the rear wall left open to the lane."
+    drawback "The back way is never barred, and the lodger who is used to a latch lies awake to the draught."
+}
+
+dwelling "Taro Strip Room" {
+    location "Ozumdi"
+    rung "let-room"
+    rent-weekly 251600
+    beds 2
+    comfort 3
+    furnish-slots 4
+    describe "A room in a house at the top of the strips, with a slit on the Taro Steps where the corner-pegs stand green at the strip corners and a notch in the wall at the board that the household lifts when the sheet thickens."
+    drawback "The board is lifted and set again at the Fall's beat whatever the hour, and the water is heard running down through the strips."
+}
+
+dwelling "Offering Wall Room" {
+    location "Ozumdi"
+    rung "let-room"
+    rent-weekly 355000
+    beds 3
+    comfort 3
+    feature "view"
+    furnish-slots 5
+    describe "A room in a house on the terrace under the Offering Ground, with a window on the wall's lip where the slab lies and on the Offering Figs that split the stone, and the Hill's smoke leaning above both."
+    drawback "The troop is in the figs from first light, and what falls from the wall lands on the sill."
+}
+
+dwelling "Ginger Bed Room" {
+    location "Ozumdi"
+    rung "let-room"
+    rent-weekly 409300
+    beds 3
+    comfort 4
+    feature "bench"
+    furnish-slots 5
+    describe "A long room off the damp ground beside the Foot Road where the Ash Ginger is grown, with a bench along the wall where the rhizomes are laid out to dry and a smell of ginger in the thatch."
+    drawback "The ginger is dug and laid out on the bench in the room where the guest sleeps, and the bench is not given up."
+}
+
+dwelling "Strip Household House" {
+    location "Ozumdi"
+    rung "lease"
+    rent-weekly 1374800
+    beds 6
+    comfort 3
+    feature "kitchen"
+    feature "cellar"
+    feature "bench"
+    furnish-slots 7
+    describe "The house of a household with a strip running from the top shelf of the Taro Steps to the bottom, with a kitchen that steams the cakes in plantain leaf, a cellar cut into the wet ash for the corms and a bench by the back door."
+    drawback "The household is up at the Fall's beat to lift the board, and the corms are boiled twice before anyone eats."
+}
+
+dwelling "Fig Lane House" {
+    location "Ozumdi"
+    rung "lease"
+    rent-weekly 1478100
+    beds 5
+    comfort 3
+    feature "kitchen"
+    feature "larder"
+    feature "curing-rack"
+    furnish-slots 6
+    describe "A house on the lane below the Offering Figs with a larder cut into the cool ash, a rack under the eaves for drying leaf and fowl, and a kitchen at the back looking away from the Hill."
+    drawback "The lane is the troop's road from the figs to the beds, and the household keeps its larder shut and its leaf indoors."
+}
+
