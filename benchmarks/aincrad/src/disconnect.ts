@@ -133,9 +133,7 @@ async function makeBobProgress(baseUrl: string, realm: string): Promise<void> {
     for (let attempt = 0; attempt < POLL_LIMIT; attempt += 1) {
       const receipt = await bob.getReceipt(BOB_REQUEST_ID);
       if (receipt.receipt.state === "applied") {
-        const normalizedOrder = "normalized_order" in receipt.receipt
-          ? receipt.receipt.normalized_order
-          : undefined;
+        const normalizedOrder = receipt.receipt.normalized_order;
         if (typeof normalizedOrder !== "number") {
           throw new Error("Bob's applied receipt has no normalized causal order");
         }
