@@ -1,0 +1,93 @@
+// Imported from content cards.
+// Rind Mite. A mite as big as a wheel of cheese, the rind its back, lying on a shelf among its neighbours with its eight legs folded under. A sound wheel rings full when it is rapped and a wheel with a fault rings flat; the mite rings hollow, and a second small sound follows the first.
+
+world {
+    monster "Rind Mite" {
+        level 67
+        col-min 178000
+        col-max 183000
+        drop "Rind Mite Rind Flake" chance=600 quantity=1
+    }
+}
+
+battle {
+    cue "rind-mite-hollow-ring"
+    cue "rind-mite-small-sound-turning-over"
+    cue "rind-mite-legs-unfolding-from-under"
+
+    // It throws a sticky white curd at whoever is nearest that holds him to the shelf or the wall, and throws again at the next.
+    ability "rind-mite-curd-throw" tags="melee skill blunt natural" {
+        intent "damage" "control" "single"
+        phases startup=14 resolve=2 recovery=26
+        cost stamina=12
+        selector "enemy"
+        effect "damage" scale=1300 accuracy=2 channel="blunt" {
+            on-hit {
+                effect "apply-status" "netted" ticks=112
+            }
+        }
+        telegraph at=0 cue="rind-mite-hollow-ring" specificity=2
+        telegraph at=8 cue="rind-mite-small-sound-turning-over" specificity=3
+        interrupt by="stagger"
+        cooldown 100
+    }
+
+    // The wheel stands up on its legs and drops its whole weight on the front of the shelf.
+    ability "rind-mite-rind-slump" tags="melee heavy blunt natural" {
+        intent "damage" "single"
+        phases startup=26 resolve=3 recovery=40
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=2600 channel="blunt" {
+            on-hit {
+                effect "apply-status" "off-balance" ticks=50
+            }
+        }
+        telegraph at=0 cue="rind-mite-hollow-ring" specificity=2
+        telegraph at=14 cue="rind-mite-legs-unfolding-from-under" specificity=3
+        interrupt by="stagger"
+        cooldown 300
+    }
+
+    equipment "rind-mite-mandibles" slot="jaws" natural=#true {
+        weapon family="mandible-grind" power=4 channel="slash" penetration=100 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "rind-mite-curd-throw"
+        grants "rind-mite-rind-slump"
+    }
+
+    equipment "rind-mite-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 7
+            protection "pierce" 6
+            protection "blunt" 2
+            protection "fire" 1
+        }
+    }
+
+    // A hollow ring and then a second small sound, like a thing turning over, is the mite, and it does nothing until a hand has been on it. Its rind turns edges and points well and a hammer much better, and the cut face, where a wheel has been tasted, is the soft side. The curd it throws holds a fighter in place. A broken rind plate may come away.
+    species "rind-mite" body="turtle" doctrine="lurk" bulk=1000 tags="insect turtle ambusher" mirrors-monster="Rind Mite" {
+        attribute "might" 10
+        attribute "agility" 8
+        attribute "endurance" 18
+        attribute "perception" 12
+        attribute "experience" 20
+        attribute "will" 8
+        gauges "blood" "stamina" "shock" "poise"
+        natural "rind-mite-mandibles"
+        natural "rind-mite-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "rind-mite-hollow-ring" "a hollow note from the wheel when it is rapped"
+    term "cue" "rind-mite-small-sound-turning-over" "a second small sound after the first, like a thing turning over"
+    term "cue" "rind-mite-legs-unfolding-from-under" "eight legs unfolding from under the rind"
+    term "ability" "rind-mite-curd-throw" "curd throw"
+    term "ability" "rind-mite-rind-slump" "rind slump"
+    term "equipment" "rind-mite-mandibles" "mandibles"
+    term "species" "rind-mite" "rind mite" plural="rind mites"
+}
