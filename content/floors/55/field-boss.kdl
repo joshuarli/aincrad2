@@ -1,0 +1,194 @@
+// Imported from content cards.
+// The Old Vug, the field boss of floor 55, whose fall opens the way into its labyrinth. A geode hermit the size of a cart that sits in the Great Vug at the foot of the Incline, in a shell of amethyst-lined stone as thick as a door. The first miners left it where it sat, since the shell is worth more standing than cut, and it bars the way to the Deep Level.
+
+world {
+    pattern "Shut" {
+    }
+
+    pattern "Open" {
+    }
+
+    pattern "The Cracked Shell" {
+    }
+
+    boss "The Old Vug" {
+        location "Lode Cuttings"
+        sentinel "Geode Hermit"
+        reward "Vug-Lining Cuirass"
+        recommended-power 10400
+        xp 2217250
+        col 414020
+        raid-min-level 64
+        raid-min-size 1
+        phase 1 below-hp=1000 pattern="Shut" hp=1848
+        phase 2 below-hp=450 pattern="Open" hp=1512
+    }
+}
+
+battle {
+    cue "old-vug-claw-held-out-from-the-shell"
+    cue "old-vug-claw-swinging-across-the-mouth-of-the-vug"
+    cue "old-vug-lining-flashing-back-the-lamps"
+    cue "old-vug-shell-lifted-on-its-hinge"
+    cue "old-vug-claw-coming-round-on-the-nearest"
+    cue "old-vug-shell-cracking-at-the-rim"
+
+    // With the shell shut and the claw out, the hermit sweeps the claw across the mouth of the vug and takes whatever has come within its reach.
+    ability "old-vug-claw-sweep" tags="melee heavy edged natural shut" {
+        intent "damage" "single"
+        phases startup=28 resolve=3 recovery=42
+        cost stamina=16
+        selector "enemy"
+        effect "damage" scale=2900 channel="slash" {
+            on-hit {
+                effect "apply-status" "armor-cracked" ticks=80
+            }
+        }
+        telegraph at=0 cue="old-vug-claw-held-out-from-the-shell" specificity=1
+        telegraph at=14 cue="old-vug-claw-swinging-across-the-mouth-of-the-vug" specificity=3
+        interrupt by="stagger"
+        cooldown 320
+    }
+
+    // Between sweeps the claw closes on whatever has reached the shell, a hand or a blade, and lets go.
+    ability "old-vug-reach-snap" tags="melee skill edged natural shut" {
+        intent "damage" "single"
+        phases startup=12 resolve=2 recovery=24
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=1500 channel="slash"
+        telegraph at=0 cue="old-vug-claw-held-out-from-the-shell" specificity=1
+        interrupt by="stagger"
+    }
+
+    // The shell comes up on its hinge and the whole lining throws the light of every lamp in the Great Vug back at once into the eyes of the party.
+    ability "old-vug-lining-flash" tags="melee area edged natural open" {
+        intent "control" "area"
+        phases startup=22 resolve=2 recovery=32
+        cost stamina=12
+        selector "enemy" shape="row(front)"
+        effect "apply-status" "dazed" ticks=108
+        telegraph at=0 cue="old-vug-lining-flashing-back-the-lamps" specificity=2
+        telegraph at=12 cue="old-vug-shell-lifted-on-its-hinge" specificity=3
+        cooldown 300
+    }
+
+    // The flash is the claw opening: with the shell lifted the claw comes round on the fighter nearest the lip of it, and he is carried a band back by the blow.
+    ability "old-vug-claw-round" tags="melee heavy edged natural open" {
+        intent "damage" "single"
+        phases startup=30 resolve=3 recovery=44
+        cost stamina=18
+        selector "enemy"
+        effect "damage" scale=3300 channel="slash" {
+            on-hit {
+                effect "push" bands=1
+                effect "apply-status" "armor-cracked" ticks=96
+            }
+        }
+        telegraph at=0 cue="old-vug-lining-flashing-back-the-lamps" specificity=2
+        telegraph at=16 cue="old-vug-claw-coming-round-on-the-nearest" specificity=3
+        interrupt by="stagger"
+        cooldown 340
+    }
+
+    // The bolt the old story promises, the hermit leaving its cracked shell and running across the ground for another; the Old Vug has never done it.
+    ability "old-vug-shell-bolt" tags="melee heavy blunt natural the-cracked-shell" {
+        intent "damage" "single"
+        phases startup=30 resolve=3 recovery=44
+        cost stamina=16
+        selector "enemy"
+        effect "damage" scale=3000 channel="blunt" {
+            on-hit {
+                effect "push" bands=2
+            }
+        }
+        telegraph at=0 cue="old-vug-lining-flashing-back-the-lamps" specificity=2
+        telegraph at=16 cue="old-vug-shell-cracking-at-the-rim" specificity=3
+        interrupt by="stagger"
+        cooldown 340
+    }
+
+    equipment "old-vug-claw" slot="jaws" natural=#true {
+        weapon family="crab-pincer" power=7 channel="slash" penetration=260 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "old-vug-claw-sweep"
+        grants "old-vug-reach-snap"
+        grants "old-vug-lining-flash"
+        grants "old-vug-claw-round"
+        grants "old-vug-shell-bolt"
+    }
+
+    equipment "old-vug-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 9
+            protection "pierce" 9
+            protection "blunt" 3
+            protection "fire" 1
+        }
+    }
+
+    // The flash is not the sign that the shell will crack and the hermit bolt: it is the claw opening, and the claw takes the one nearest. The lining is soft to a maul and hard to an edge, and breaking the shell is the fight; the lining is the best crystal in Granzam.
+    species "old-vug" body="turtle" doctrine="warden" bulk=4200 tags="turtle boss fieldboss" {
+        attribute "might" 18
+        attribute "agility" 6
+        attribute "endurance" 20
+        attribute "perception" 12
+        attribute "experience" 20
+        attribute "will" 16
+        gauges "blood" "stamina" "shock" "poise"
+        scale "vitality" 1093
+        scale "blood" 819
+        scale "shock" 546
+        scale "poise" 546
+        natural "old-vug-claw"
+        natural "old-vug-hide"
+        ability "advance"
+    }
+
+    // Sits in the shell with the claw held out from it and sweeps across the mouth of the vug at whatever reaches, snapping at a hand or a blade between sweeps.
+    doctrine "old-vug-phase-1" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="old-vug-claw-sweep" target="highest(threat)"
+        rule do="old-vug-reach-snap" target="highest(threat)"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=400 mobility=300 idle=10
+        boldness 1000
+    }
+
+    // Lifts the shell on its hinge, so that the lining throws the light of every lamp back at the party and the claw comes round on the nearest fighter in the flash; two hermits come out of the walls of the vug at the lift.
+    doctrine "old-vug-phase-2" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="old-vug-claw-round" target="highest(threat)"
+        rule do="old-vug-lining-flash"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=200 mobility=300 idle=10
+        boldness 1000
+    }
+
+    boss mirrors-boss="The Old Vug" species="old-vug" sentinel="geode-hermit" {
+        phase below=1000 doctrine="old-vug-phase-1"
+        phase below=450 doctrine="old-vug-phase-2" adds=2
+        pattern "Shut" tag="shut"
+        pattern "Open" tag="open"
+        pattern "The Cracked Shell" tag="the-cracked-shell"
+        drop part="shell" item="Old Vug's Amethyst Lining"
+    }
+}
+
+text {
+    term "cue" "old-vug-claw-held-out-from-the-shell" "the claw held out from the shell"
+    term "cue" "old-vug-claw-swinging-across-the-mouth-of-the-vug" "the claw swinging across the mouth of the vug"
+    term "cue" "old-vug-lining-flashing-back-the-lamps" "the amethyst lining flashing back every lamp in the cavern"
+    term "cue" "old-vug-shell-lifted-on-its-hinge" "the shell lifted on its hinge"
+    term "cue" "old-vug-claw-coming-round-on-the-nearest" "the claw coming round on the nearest fighter"
+    term "cue" "old-vug-shell-cracking-at-the-rim" "the shell cracking at the rim"
+    term "ability" "old-vug-claw-sweep" "claw sweep across the mouth of the vug"
+    term "ability" "old-vug-reach-snap" "snap at the nearest reach"
+    term "ability" "old-vug-lining-flash" "flash off the lining"
+    term "ability" "old-vug-claw-round" "claw coming round"
+    term "ability" "old-vug-shell-bolt" "bolt across the ground"
+    term "equipment" "old-vug-claw" "claw"
+    term "species" "old-vug" "the old vug" plural="old vugs"
+}

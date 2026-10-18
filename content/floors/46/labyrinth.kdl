@@ -1,0 +1,73 @@
+pack "world"
+
+// Imported from content cards.
+// The labyrinth of floor 46 as the chain of levels it is climbed by, and what the
+// ground of each of the floor's places is.
+
+labyrinth "The Nursery" {
+    entrance "floor-46-labyrinth-door"
+    level "The Nursery" stair="floor-46-level-1-stair" difficulty=540 barred-by="The Ant Bridge" {
+        describe "Rows of round chambers in tiers cut into the soft stone, with the brood laid out white in them and the nurses between, climbing on the castle's own cut stair with galleries of the ants opening off every side. One gallery has no brood in it, and its floor is black, soft underfoot and sweet with rot."
+        holds "The way on is the gallery with no brood in it, whose black floor is the Undertakers' way out to the heaps."
+    }
+    level "The Gardens" stair="floor-46-level-2-stair" difficulty=580 {
+        describe "Halls hung with grey-white combs of fungus, with galleries opening off them on every side and the castle's own stair cutting across between them, black beams set in it where the rock failed. One hall is shut by a plug of fresh clay, and no ant goes near it."
+        holds "The way on is through the hall shut by the plug of fresh clay, the garden that the colony has walled off because it is sick, with the stair beyond."
+    }
+    level "The Petal Stair" stair="floor-46-level-3-stair" difficulty=620 {
+        describe "The last flights between the Gardens and the Chamber, black beams set in the stair where the rock failed, the one wood in the Hill, with a draught coming down the shaft yellow with pollen and petals drifted in the angles of the treads. Pale flowers no bigger than a thumb grow out of the cracks of the wall wherever seep from above reaches it."
+        holds "The way on is the flight where the draught comes down yellow and petals lie drifted in the angles of the stair, under a black beam with a row of round holes bored in it."
+    }
+}
+
+ground "The Spouts" {
+    is "open"
+    is "heights"
+    note "The lip is a bare strip with the rim on one side and the plain on the other, and a notch of the rim every second road; a fighter driven back across it goes toward the edge, and nothing on it is cover from the roads that end at it."
+}
+
+ground "The First Road" {
+    is "open"
+    is "loose-footing"
+    note "The road itself is packed and glazed and gives nothing, but the crust beyond the kerb is a lid over runnels and galleries, and a fighter who steps off the road to dodge may put a foot through it."
+}
+
+ground "The Barn Plazas" {
+    is "open"
+    is "loose-footing"
+    note "The plaza is bare red dust a bowshot across with a skin of it over sand, where a footprint fills at once and nothing offers cover; the funnels lie at its edge and the mouths of the barn look down on all of it."
+}
+
+ground "The Black Heaps" {
+    is "loose-footing"
+    is "overlooked"
+    note "The soil is black, light and sweet and gives under a boot to the ankle, and the heaps stand round the way so that anything coming down the flank has the party in view."
+}
+
+ground "Yellowfall" {
+    is "open"
+    is "deep-water"
+    note "The ground is wet clay under a fine rain that never stops, slick under the foot and cut across with square ditches of the colony's water, so that a fighter driven back goes toward the basin."
+}
+
+ground "The Tower Road" {
+    is "narrow"
+    is "heights"
+    note "The road runs between the ditch and the verge to a lip with a sheer drop of three men's height at the end of it, and the bridge across is a body wide at every step."
+}
+
+ground "The Nursery" {
+    is "narrow"
+    is "dark"
+}
+
+ground "The Gardens" {
+    is "dark"
+    is "loose-footing"
+}
+
+ground "The Petal Stair" {
+    is "narrow"
+    is "overlooked"
+}
+

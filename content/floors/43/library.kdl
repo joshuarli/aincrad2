@@ -1,0 +1,177 @@
+pack "world"
+
+item "Thorn and Olive" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 24100
+    sell-price 6025
+}
+book "Thorn and Olive" {
+    craft "carpentry"
+    teaches "shape-foot-olive-haft"
+    teaches "make-whistle-thorn-pole"
+    teaches "make-thorn-point-knife"
+    teaches "make-hurdle-top-table"
+    teaches "make-grove-handline-rod"
+    min-proficiency 0
+    from how="shop" id="yellowbark-general"
+    price 24100
+}
+
+item "Spearhead and Hook" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 34400
+    sell-price 8600
+}
+book "Spearhead and Hook" {
+    craft "smithing"
+    teaches "fit-hurdle-fittings"
+    teaches "make-gate-post-maul"
+    teaches "make-lac-hafted-hook"
+    teaches "make-gum-oil-lamp"
+    min-proficiency 0
+    from how="shop" id="yellowbark-general"
+    price 34400
+}
+
+item "Bark and Rawhide" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 24100
+    sell-price 6025
+}
+book "Bark and Rawhide" {
+    craft "tailoring"
+    teaches "make-bark-tanned-jerkin"
+    teaches "make-rawhide-boma-cap"
+    teaches "make-hookthorn-hide-mitts"
+    teaches "make-lac-lacquered-cap"
+    teaches "make-gourd-vine-sling"
+    min-proficiency 0
+    from how="shop" id="yellowbark-general"
+    price 24100
+}
+
+item "The Smoked Gourd Board" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 20600
+    sell-price 5150
+}
+book "The Smoked Gourd Board" {
+    craft "cooking"
+    teaches "skin-roast-mutton"
+    teaches "clay-jacket-guineafowl"
+    teaches "smoked-dikdik"
+    teaches "date-and-ewe-curd"
+    teaches "tilapia-in-soured-milk"
+    teaches "killifish-cakes"
+    teaches "pike-on-the-coals"
+    teaches "warthog-and-date"
+    teaches "well-barb-in-milk"
+    teaches "honey-pod-cake"
+    teaches "pool-and-well-pot"
+    teaches "the-dusk-and-lamp-table"
+    min-proficiency 0
+    from how="shop" id="yellowbark-general"
+    price 20600
+}
+
+item "Gum and Gourd" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 24100
+    sell-price 6025
+}
+book "Gum and Gourd" {
+    craft "mixing"
+    teaches "gum-milk"
+    teaches "saffron-draw"
+    teaches "make-lamp-eye-salve"
+    min-proficiency 0
+    from how="shop" id="yellowbark-general"
+    price 24100
+}
+
+item "Pool, Well and Spill" {
+    rarity "common"
+    kind "book"
+    buy-price 13800
+    sell-price 3450
+}
+book "Pool, Well and Spill" {
+    fact "Yellowbark Pool is in Yellowbark and begins a fresh day with one hundred and ten catches."
+    fact "Grove tilapia feed at the surface in the first hours, and grove pike lies under the roots below them."
+    fact "The Dusk Tilapia takes wasp grub bait under a clear sky between hours 17 and 20."
+    fact "Saffron Well Water is in Saffron Well and begins a fresh day with ninety catches."
+    fact "Well barb is taken by any angler, and The Lamp Barb takes lamp tallow bait under an overcast sky between hours 20 and 23."
+    fact "Neither The Dusk Tilapia nor The Lamp Barb can be held on any rod but the Lamplit Reed Rod."
+    fact "The Spill is in The Last Boma and begins a fresh day with seventy catches."
+    fact "Rain killifish are taken at the first flow, and rain barb comes down to the last water in the wet months."
+    fact "Scrub guineafowl keeps to The Lawns all year, and thorn dikdik is taken only between hours 4 and 8."
+    fact "Pan warthog comes to the last water of The Last Boma in summer and autumn."
+    min-proficiency 0
+    from how="shop" id="yellowbark-general"
+    price 13800
+}
+
+item "Under the Long Tusk" {
+    rarity "rare"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+book "Under the Long Tusk" {
+    craft "smithing"
+    teaches "make-tusk-knobbed-boma-club"
+    teaches "make-horn-pointed-spear"
+    min-proficiency 760
+    from how="chest" id="the-hush-bone-fork-cache"
+    copies 2
+}
+
+item "Sinew and Quill" {
+    rarity "rare"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+book "Sinew and Quill" {
+    craft "tailoring"
+    teaches "make-hock-sinew-bow"
+    teaches "make-quill-crest-cap"
+    min-proficiency 760
+    from how="chest" id="the-browse-line-gerenuk-bark-box"
+    copies 1
+}
+
+item "The Dusk Rod" {
+    rarity "rare"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+book "The Dusk Rod" {
+    craft "carpentry"
+    teaches "make-lamplit-reed-rod"
+    teaches "make-whistling-gall-lamp"
+    teaches "make-amber-glaze-panel"
+    teaches "make-knot-board-shelf"
+    min-proficiency 760
+    from how="quest" id="reeds-for-the-lamp-line"
+}
+
+item "The Hauling Claws" {
+    rarity "epic"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+book "The Hauling Claws" {
+    craft "smithing"
+    teaches "make-hauling-claw-halberd"
+    min-proficiency 890
+    from how="find" id="Crown Hollow"
+    copies 1
+}

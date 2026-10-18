@@ -1,0 +1,96 @@
+// Imported from content cards.
+// Wedge Eagle. A great brown eagle with a long wedge of a tail, that nests on the spire of the Tallest Mound in a stack of bitterbark sticks, the only wood on any mound. It watches the whole rim from there and takes hares, young wallabies and the adders that lie out.
+
+world {
+    monster "Wedge Eagle" {
+        level 49
+        col-min 89000
+        col-max 95500
+        drop "Wedge Eagle Pinion" chance=600 quantity=1
+        drop "Eagle Hind Talon" chance=240 quantity=1
+    }
+}
+
+battle {
+    cue "wedge-eagle-spire-launch"
+    cue "wedge-eagle-tail-spreading"
+    cue "wedge-eagle-feet-dropping"
+    cue "wedge-eagle-wings-folding"
+
+    // The eagle drops out of the sky with both feet open and takes one fighter by the shoulders, and the hold that follows lifts him off the ground.
+    ability "wedge-eagle-feet-seizure" tags="melee heavy pointed natural" {
+        intent "damage" "control" "single"
+        phases startup=28 resolve=2 recovery=40
+        cost stamina=16
+        selector "enemy"
+        effect "damage" scale=2600 accuracy=4 channel="pierce" {
+            on-hit {
+                effect "apply-status" "pinned" ticks=136
+            }
+        }
+        telegraph at=0 cue="wedge-eagle-spire-launch" specificity=1
+        telegraph at=14 cue="wedge-eagle-tail-spreading" specificity=2
+        telegraph at=22 cue="wedge-eagle-feet-dropping" specificity=3
+        interrupt by="stagger"
+        cooldown 360
+    }
+
+    // The same dive, closed at the last instant into a stoop that rakes the back of a fighter with one foot.
+    ability "wedge-eagle-wedge-stoop" tags="melee skill edged natural" {
+        intent "damage" "single"
+        phases startup=20 resolve=2 recovery=28
+        cost stamina=12
+        selector "enemy"
+        effect "damage" scale=1600 accuracy=4 channel="slash" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=36
+            }
+        }
+        telegraph at=0 cue="wedge-eagle-spire-launch" specificity=1
+        telegraph at=10 cue="wedge-eagle-wings-folding" specificity=3
+        interrupt by="stagger"
+        cooldown 120
+    }
+
+    equipment "wedge-eagle-talons" slot="jaws" natural=#true {
+        weapon family="raptor-talon" power=5 channel="pierce" penetration=150 hands=0
+        modifier stat="accuracy" kind="flat" amount=-46
+        grants "wedge-eagle-feet-seizure"
+        grants "wedge-eagle-wedge-stoop"
+    }
+
+    equipment "wedge-eagle-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 1
+            protection "pierce" 1
+            protection "blunt" 1
+        }
+    }
+
+    // It leaves the spire with the tail folded and spreads it to brake, and the feet drop open over one fighter. The seizure pins him; the dive that begins the same way only cuts, so read the feet and not the wings. A wing struck off yields its flight feather.
+    species "wedge-eagle" body="bird" doctrine="lurk" bulk=220 tags="bird elite" mirrors-monster="Wedge Eagle" {
+        attribute "might" 14
+        attribute "agility" 16
+        attribute "endurance" 13
+        attribute "perception" 18
+        attribute "experience" 20
+        attribute "will" 12
+        gauges "blood" "stamina" "shock" "poise"
+        natural "wedge-eagle-talons"
+        natural "wedge-eagle-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "wedge-eagle-spire-launch" "the eagle leaving its spire with the wedge of its tail folded"
+    term "cue" "wedge-eagle-tail-spreading" "the wedge tail spreading to brake"
+    term "cue" "wedge-eagle-feet-dropping" "both feet dropping open over one fighter"
+    term "cue" "wedge-eagle-wings-folding" "the wings folding flat for a dive"
+    term "ability" "wedge-eagle-feet-seizure" "feet seizure"
+    term "ability" "wedge-eagle-wedge-stoop" "wedge stoop"
+    term "equipment" "wedge-eagle-talons" "talons"
+    term "species" "wedge-eagle" "wedge eagle" plural="wedge eagles"
+}

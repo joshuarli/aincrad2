@@ -1,0 +1,279 @@
+pack "world"
+
+item "Blue Darter" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 2420
+    sell-price 2420
+}
+
+fish "Blue Darter" {
+}
+
+item "Copper Shiner" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 2540
+    sell-price 2540
+}
+
+fish "Copper Shiner" {
+}
+
+item "Buff Sucker" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 2780
+    sell-price 2780
+}
+
+fish "Buff Sucker" {
+}
+
+item "Creek Catfish" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 10590
+    sell-price 10590
+}
+
+fish "Creek Catfish" {
+}
+
+item "Tank Sunfish" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 2460
+    sell-price 2460
+}
+
+fish "Tank Sunfish" {
+}
+
+item "Ash Minnow" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 2380
+    sell-price 2380
+}
+
+fish "Ash Minnow" {
+}
+
+item "The Fall Cat" {
+    rarity "epic"
+    kind "ingredient"
+    buy-price 296900
+    sell-price 296900
+}
+
+fish "The Fall Cat" {
+    named #true
+    strength 950
+    lore "Said at Bluestem to be as long as a wagon-bed, to lie in the last pool above the Fall where the creek is deepest and slowest, and to have gone over once and come back up."
+}
+
+item "The Tank Bass" {
+    rarity "epic"
+    kind "ingredient"
+    buy-price 296900
+    sell-price 296900
+}
+
+fish "The Tank Bass" {
+    named #true
+    strength 950
+    lore "Said at Ashgreen to have been put in the Fire Tank by the first Warden, to be older than the sunfish it eats and to have outlived every line cast at it."
+}
+
+water "The Ledge Spring" {
+    location "Ashgreen"
+    describe "The spring at the foot of the Belt's ledge, fished from the flint steps below the gate with a short line, cold and clear over gravel. The darters hold in the riffle where the water breaks over the stones and the shiners ride the slower reach below, and a line set down at the grasshopper hour comes up bright."
+    stock-per-day 110
+    catch "Blue Darter" weight=540 min-proficiency=0
+    catch "Copper Shiner" weight=460 min-proficiency=350
+}
+
+water "The Joined Creek" {
+    location "Bluestem"
+    describe "The brown slow creek under the cottonwoods below the ford, fished from the bank at Bluestem with a heavy line and a lump of bait on a bottom hook. The suckers lie in the runs, the catfish in every deep bend, and the last pool above the Fall is the deepest water on the floor."
+    stock-per-day 90
+    named-fish "The Fall Cat"
+    catch "Buff Sucker" weight=560 min-proficiency=0
+    catch "Creek Catfish" weight=439 min-proficiency=450
+    catch "The Fall Cat" weight=1 min-proficiency=950 from-hour=18 to-hour=23 weather="overcast" bait="Ash Worm Bait"
+}
+
+water "The Fire Tank" {
+    location "Ashgreen"
+    describe "The flint-lined cistern at the Belt's edge, kept brimming all year against the burn and drawn for nothing else, fished from its rim by the children of the town with a stick and a thread. The sunfish rise to what falls on it and the minnows go black in the spring, and the bass lies on the bottom in the shade of the north wall."
+    stock-per-day 70
+    named-fish "The Tank Bass"
+    catch "Tank Sunfish" weight=520 min-proficiency=0
+    catch "Ash Minnow" weight=479 min-proficiency=480
+    catch "The Tank Bass" weight=1 min-proficiency=950 from-hour=5 to-hour=9 weather="fog" bait="Hopper Bait"
+}
+
+battle {
+
+    cue "fall-cat-mouths-the-worm-in-the-deep-bend"
+    status "work-the-fall-cat-line-fouled" tags="work-mishap" { duration 180; lasting }
+    ability "work-the-fall-cat-phase-1" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="fall-cat-mouths-the-worm-in-the-deep-bend" specificity=1
+        telegraph at=12 cue="fall-cat-mouths-the-worm-in-the-deep-bend" specificity=2
+        telegraph at=24 cue="fall-cat-mouths-the-worm-in-the-deep-bend" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-give-line-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-the-fall-cat-line-fouled"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+    cue "fall-cat-lays-over-on-the-clay-bottom"
+    status "work-the-fall-cat-line-snagged" tags="work-mishap" { duration 180; lasting }
+    ability "work-the-fall-cat-phase-2" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="fall-cat-lays-over-on-the-clay-bottom" specificity=1
+        telegraph at=12 cue="fall-cat-lays-over-on-the-clay-bottom" specificity=2
+        telegraph at=24 cue="fall-cat-lays-over-on-the-clay-bottom" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-turn-the-fish-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-the-fall-cat-line-snagged"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+    cue "fall-cat-rolls-at-the-lip-of-the-fall"
+    status "work-the-fall-cat-hook-slipped" tags="work-mishap" { duration 180; lasting }
+    ability "work-the-fall-cat-phase-3" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="fall-cat-rolls-at-the-lip-of-the-fall" specificity=1
+        telegraph at=12 cue="fall-cat-rolls-at-the-lip-of-the-fall" specificity=2
+        telegraph at=24 cue="fall-cat-rolls-at-the-lip-of-the-fall" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-strike-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-the-fall-cat-hook-slipped"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+    species "work-the-fall-cat" body="humanoid" doctrine="idle" tags="work-challenge" {
+        attribute "agility" 10
+        attribute "endurance" 10
+        attribute "will" 10
+        attribute "perception" 10
+        gauges "work-quality" "heat" "moisture" "patience" "morale"
+        ability "work-the-fall-cat-phase-1"
+        ability "work-the-fall-cat-phase-2"
+        ability "work-the-fall-cat-phase-3"
+    }
+    work-bout "work-the-fall-cat" kind="line" title="The Fall Cat" worker="work-worker" challenge="work-the-fall-cat" quality="work-quality" finish-ticks=150 read-attribute="perception" read-base=8 read-skill=20 trained-at=500 fish="The Fall Cat" {
+        grades 30 50 70 90
+        phase "the cat mouthing the worm in the deep bend" ability="work-the-fall-cat-phase-1" response="work-give-line" cue="fall-cat-mouths-the-worm-in-the-deep-bend" mishap="work-the-fall-cat-line-fouled"
+        phase "the cat laying over on the clay bottom" ability="work-the-fall-cat-phase-2" response="work-turn-the-fish" cue="fall-cat-lays-over-on-the-clay-bottom" mishap="work-the-fall-cat-line-snagged"
+        phase "the cat rolling at the lip of the fall" ability="work-the-fall-cat-phase-3" response="work-strike" cue="fall-cat-rolls-at-the-lip-of-the-fall" mishap="work-the-fall-cat-hook-slipped"
+    }
+
+    cue "tank-bass-noses-the-grasshopper-from-the-shade"
+    status "work-the-tank-bass-line-fouled" tags="work-mishap" { duration 180; lasting }
+    ability "work-the-tank-bass-phase-1" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="tank-bass-noses-the-grasshopper-from-the-shade" specificity=1
+        telegraph at=12 cue="tank-bass-noses-the-grasshopper-from-the-shade" specificity=2
+        telegraph at=24 cue="tank-bass-noses-the-grasshopper-from-the-shade" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-give-line-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-the-tank-bass-line-fouled"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+    cue "tank-bass-runs-the-flint-wall"
+    status "work-the-tank-bass-line-snagged" tags="work-mishap" { duration 180; lasting }
+    ability "work-the-tank-bass-phase-2" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="tank-bass-runs-the-flint-wall" specificity=1
+        telegraph at=12 cue="tank-bass-runs-the-flint-wall" specificity=2
+        telegraph at=24 cue="tank-bass-runs-the-flint-wall" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-turn-the-fish-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-the-tank-bass-line-snagged"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+    cue "tank-bass-breaks-the-still-water"
+    status "work-the-tank-bass-hook-slipped" tags="work-mishap" { duration 180; lasting }
+    ability "work-the-tank-bass-phase-3" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="tank-bass-breaks-the-still-water" specificity=1
+        telegraph at=12 cue="tank-bass-breaks-the-still-water" specificity=2
+        telegraph at=24 cue="tank-bass-breaks-the-still-water" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-strike-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-the-tank-bass-hook-slipped"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+    species "work-the-tank-bass" body="humanoid" doctrine="idle" tags="work-challenge" {
+        attribute "agility" 10
+        attribute "endurance" 10
+        attribute "will" 10
+        attribute "perception" 10
+        gauges "work-quality" "heat" "moisture" "patience" "morale"
+        ability "work-the-tank-bass-phase-1"
+        ability "work-the-tank-bass-phase-2"
+        ability "work-the-tank-bass-phase-3"
+    }
+    work-bout "work-the-tank-bass" kind="line" title="The Tank Bass" worker="work-worker" challenge="work-the-tank-bass" quality="work-quality" finish-ticks=150 read-attribute="perception" read-base=8 read-skill=20 trained-at=500 fish="The Tank Bass" {
+        grades 30 50 70 90
+        phase "the bass nosing the grasshopper out of the shade" ability="work-the-tank-bass-phase-1" response="work-give-line" cue="tank-bass-noses-the-grasshopper-from-the-shade" mishap="work-the-tank-bass-line-fouled"
+        phase "the bass running the flint wall" ability="work-the-tank-bass-phase-2" response="work-turn-the-fish" cue="tank-bass-runs-the-flint-wall" mishap="work-the-tank-bass-line-snagged"
+        phase "the bass breaking the still water" ability="work-the-tank-bass-phase-3" response="work-strike" cue="tank-bass-breaks-the-still-water" mishap="work-the-tank-bass-hook-slipped"
+    }
+
+}

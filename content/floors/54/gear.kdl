@@ -1,0 +1,228 @@
+// Imported from content cards.
+// The weapons and armor of floor 54: the world's items, and for what is carried into a
+// fight, the piece it is there and what it is called.
+
+world {
+    // An axe with a pick on one end and an adze on the other, its point set and tempered at a blowpipe and a lamp in the pipe-shed and the head riveted to a shaft of Fall Timber, that the cutters set in the ice and hang their weight on before the next step.
+    item "Pipesmith's Ice-Axe" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "ice-axe"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 362
+        buy-price 90000
+        sell-price 30000
+    }
+
+    // A spear whose head of ore steel came down the one stair from Granzam wrapped in wool-fat against rust, set on a shaft of Fall Timber so hard that an axe turns on it, that a guide plants in the ice to probe a bridge before a boot goes on it.
+    item "Granzam-Headed Pole-Spear" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "spear"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 356
+        buy-price 91530
+        sell-price 30510
+    }
+
+    // The short adze of the camp, its head ground flat on one side and set on a handle of Fall Timber, with which a cutter dresses a groove in the Blue Wall and a block's face, and which stays on his belt when he walks the Level.
+    item "Level Hand-Adze" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "hand-axe"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 364
+        buy-price 93000
+        sell-price 31000
+    }
+
+    // A maul with a head of iron from the rounds of Hammerpond three floors down, hafted in Fall Timber, that wedges the groove a block is to break along and is swung two-handed in the Saw House when a block will not part.
+    item "Hammerpond Maul" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "maul"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 372
+        buy-price 96300
+        sell-price 32100
+    }
+
+    // The hunting bow of the Buttress ledges, a stave of Fall Timber bent and strung with twisted gut that is waxed with tallow against the wet, drawn from the Terrace Way at the ibex above the Rope House.
+    item "Gut-Strung Fall Bow" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "bow"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 350
+        buy-price 98100
+        sell-price 32700
+    }
+
+    // The cutters' knife, a short narrow blade in a grip of ibex horn that scores a block's line along the clean wall before the saw is put to it, and cuts the cord of a lantern or a line when a lantern or a line has to go.
+    item "Wall-Scoring Knife" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "knife"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 350
+        buy-price 99900
+        sell-price 33300
+    }
+
+    // The long hook the camp takes over the Gleanings every morning with its sieves, an iron hook on a Fall Timber shaft that fishes a barrel stave or a pick out of the stream and draws it in, and a hook for whatever else comes down.
+    item "Gleanings Long Hook" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "billhook"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 366
+        buy-price 102000
+        sell-price 34000
+    }
+
+    // An ice-axe whose pick is a splinter of the Standing Ice itself, blue and cold in the hand, mounted in a head of ore steel on a shaft of Fall Timber and bound in grey wool, that sets itself in a floor of ice as though the ice were meant to hold it.
+    item "Towerfall Ice-Axe" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "ice-axe"
+        attack 110
+        per-plus 4
+        max-plus 5
+        durability 372
+        buy-price 0
+        sell-price 121500
+    }
+
+    // A cloak of ibex hide dressed in wool-fat with the thin blue sheet of the Long Lid's back cut into overlapping scales and sewn on, which does not melt in a hand or a lamp and turns a blade and a falling stone alike; the scales ring against each other like ice on a stair when the wearer walks.
+    item "Long Lid Sheet-Cloak" {
+        rarity "rare"
+        kind "armor"
+        armor-slot "torso"
+        defense 27
+        durability 420
+        buy-price 0
+        sell-price 118200
+    }
+
+    // Sleeves of grey wool quilting from Pani with plates of ibex horn sewn over the forearm in overlapping rows, that a cutter pulls on over wool-fat and wears for the Blue Wall; the horn turns a pick and a splinter and the quilt keeps the cold off the skin.
+    item "Quilted Horn Sleeves" {
+        rarity "common"
+        kind "armor"
+        armor-slot "arms"
+        defense 15
+        durability 400
+        buy-price 321000
+        sell-price 107000
+    }
+
+    // Gaiters of ibex hide dressed with wool-fat and tallow, laced over the boot from ankle to knee and studded with hobnails along the instep, that bite into dark ice and hold a foot on the lines of the Buttress.
+    item "Hobnailed Boot Gaiters" {
+        rarity "common"
+        kind "armor"
+        armor-slot "legs"
+        defense 15
+        durability 396
+        buy-price 342600
+        sell-price 114200
+    }
+
+}
+
+battle {
+    equipment "pipesmiths-ice-axe" slot="main-hand" integrity=362 encumbrance=5 mirrors-item="Pipesmith's Ice-Axe" {
+        weapon family="ice-axe" power=31 channel="pierce" penetration=220 reach=0 hands=1 block=4
+        modifier stat="accuracy" kind="flat" amount=1
+    }
+
+    equipment "granzam-headed-pole-spear" slot="main-hand" integrity=356 encumbrance=5 tags="able-to-parry" mirrors-item="Granzam-Headed Pole-Spear" {
+        weapon family="spear" power=31 channel="pierce" penetration=140 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=1
+    }
+
+    equipment "level-hand-adze" slot="main-hand" integrity=364 encumbrance=4 tags="able-to-parry" mirrors-item="Level Hand-Adze" {
+        weapon family="hand-axe" power=31 channel="slash" penetration=120 reach=0 hands=1 block=4
+        modifier stat="accuracy" kind="flat" amount=1
+    }
+
+    equipment "hammerpond-maul" slot="main-hand" integrity=372 encumbrance=9 mirrors-item="Hammerpond Maul" {
+        weapon family="maul" power=33 channel="blunt" penetration=150 reach=0 hands=2 block=4
+        modifier stat="accuracy" kind="flat" amount=-1
+    }
+
+    equipment "gut-strung-fall-bow" slot="main-hand" integrity=350 encumbrance=6 tags="able-to-parry" mirrors-item="Gut-Strung Fall Bow" {
+        weapon family="bow" power=33 channel="pierce" penetration=190 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=2
+    }
+
+    equipment "wall-scoring-knife" slot="main-hand" integrity=350 encumbrance=2 tags="able-to-parry" mirrors-item="Wall-Scoring Knife" {
+        weapon family="knife" power=31 channel="pierce" penetration=170 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=4
+    }
+
+    equipment "gleanings-long-hook" slot="main-hand" integrity=366 encumbrance=6 tags="able-to-parry" mirrors-item="Gleanings Long Hook" {
+        weapon family="billhook" power=30 channel="slash" penetration=150 reach=0 hands=1 block=4
+    }
+
+    equipment "towerfall-ice-axe" slot="main-hand" integrity=372 encumbrance=5 mirrors-item="Towerfall Ice-Axe" {
+        weapon family="ice-axe" power=33 channel="pierce" penetration=280 reach=0 hands=1 block=4
+        modifier stat="accuracy" kind="flat" amount=2
+    }
+
+    equipment "long-lid-sheet-cloak" slot="torso" integrity=420 encumbrance=6 mirrors-item="Long Lid Sheet-Cloak" {
+        armor layer=2 {
+            covers "torso" 574
+            covers "arm" 328
+            protection "slash" 9
+            protection "pierce" 8
+            protection "blunt" 9
+        }
+    }
+
+    equipment "quilted-horn-sleeves" slot="arms" integrity=400 encumbrance=4 mirrors-item="Quilted Horn Sleeves" {
+        armor layer=1 {
+            covers "arm" 780
+            protection "slash" 5
+            protection "pierce" 4
+            protection "blunt" 5
+            protection "fire" 1
+        }
+    }
+
+    equipment "hobnailed-boot-gaiters" slot="legs" integrity=396 encumbrance=5 mirrors-item="Hobnailed Boot Gaiters" {
+        armor layer=1 {
+            covers "leg" 800
+            protection "slash" 5
+            protection "pierce" 5
+            protection "blunt" 5
+            protection "fire" 1
+        }
+    }
+}
+
+text {
+    term "equipment" "pipesmiths-ice-axe" "Pipesmith's Ice-Axe"
+    term "equipment" "granzam-headed-pole-spear" "Granzam-Headed Pole-Spear"
+    term "equipment" "level-hand-adze" "Level Hand-Adze"
+    term "equipment" "hammerpond-maul" "Hammerpond Maul"
+    term "equipment" "gut-strung-fall-bow" "Gut-Strung Fall Bow"
+    term "equipment" "wall-scoring-knife" "Wall-Scoring Knife"
+    term "equipment" "gleanings-long-hook" "Gleanings Long Hook"
+    term "equipment" "towerfall-ice-axe" "Towerfall Ice-Axe"
+    term "equipment" "long-lid-sheet-cloak" "Long Lid Sheet-Cloak"
+    term "equipment" "quilted-horn-sleeves" "Quilted Horn Sleeves"
+    term "equipment" "hobnailed-boot-gaiters" "Hobnailed Boot Gaiters"
+}

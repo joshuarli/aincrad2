@@ -16,7 +16,7 @@ battle {
     cue "thicket-coil-plug-shifting-across-the-road"
     cue "thicket-coil-neck-drawing-back"
 
-    // The coil that lies across the tunnel from wall to wall closes on the first fighter in the file and wraps him; in a tunnel the file behind cannot pass the coil to reach him.
+    // The coil that lies across the tunnel from wall to wall closes on the first fighter in the file and wraps him.
     ability "thicket-coil-first-fighter-wrap" tags="melee heavy blunt natural" {
         intent "damage" "single"
         phases startup=26 resolve=3 recovery=40
@@ -67,7 +67,7 @@ battle {
         }
     }
 
-    // In the mould, the tracks of a hare running in and none running out. Head on, the first fighter is wrapped and held slow; a keeper cuts a way round through the wall and strikes it from two sides at once.
+    // In the mould, the tracks of a hare running in and none running out. Head on, the first fighter is wrapped and held slow.
     species "thicket-coil" body="serpent" doctrine="warden" bulk=900 tags="serpent guardian" mirrors-monster="Thicket Coil" {
         attribute "might" 16
         attribute "agility" 7

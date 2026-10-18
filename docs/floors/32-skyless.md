@@ -4,7 +4,7 @@ Cloud forest on a slope, moss on everything, one crop grown in the shade, and a 
 that is the only place on the floor with a sky over it. Plain country, wet and shut in, and
 crossed by a line that a person keeps one hand on.
 
-Written ahead of its content: the floor has no directory in the tree yet and is not listed in
+Built in `content/floors/32/` and `content/cards/pack-32/`, and not yet listed in
 `content/pack.kdl`. Its interfaces are in [SPINE.md](SPINE.md) and its roster in
 [31-40-stratum.md](31-40-stratum.md). Words, cards and KDL follow this book, which keeps the
 design they will not state.
@@ -267,7 +267,7 @@ pace, pins one arm to the body with its tongue, and trades plainly after and doe
 tell is the cushion at the path's edge, where boots kill every other moss. The **Cup Frog** is small,
 red and black, and breeds and sings in the rain cups of the limbs; it is the floor's sound. It does
 not fight and is dangerous to touch. A fighter who takes a hold on a limb to steady himself, or
-brushes a cup, is poisoned, and a second touch stacks on the first, which is why the hand-line
+brushes a cup, is poisoned, and each further touch stacks on the last, to three, which is why the hand-line
 hangs below the limbs and a porter never takes a hold above it. The tell is the rim of the cup,
 stained black where the frogs are thick. The **Glass Frog** is clear and lives under leaves. What is
 seen is the leaf's shadow, and the shadow has moved. It strikes from under the leaf, at the hand or
@@ -295,9 +295,9 @@ It is a screen strung before his face so that the spider hides behind it, and wh
 spider has moved; it bites from where the sheet was and is elsewhere the next moment. A porter walks with
 his cane crosswise before his brow, which wipes the webs, and a party that does not is fighting a
 curtain. The tell is a line of beads on nothing at the height of a face. The **Cushion Spider** is a jumper
-that hunts from the moss cushions, grey-green and broad as a palm. It feints with a leap that lands a pace
-short and bites from the side the fighter turned to, and between leaps it is the same colour as the moss
-and as still. The tell is two green points of light where a lamp swings across a cushion, which are its eyes.
+that hunts from the moss cushions, grey-green and broad as a palm. It bites from the flank and is aside again, and between bites it
+leaps short, landing a pace in front of the fighter, and the next bite comes from the side he turned to;
+between leaps it is the same colour as the moss and as still. The tell is two green points of light where a lamp swings across a cushion, which are its eyes.
 
 **Cats: the bough and the ridge.** Floor 26's Scree Cat lies on a ledge and drops on the last of a file,
 and floor 29's Bog Lynx does it again and again from the same limb, so its limb can be watched and a party
@@ -307,8 +307,9 @@ with moss in its fur and lies along a limb over the path, and the limbs touch ov
 It follows the file along them, drops on the last of it, the heavy blow first and the rakes after, and does not leave its limb to hunt a party that walks on. The tell is the song: the Cup Frogs hush in the limbs overhead as a cat passes beneath, and the
 hush keeps pace with the file, a gap in the trill the length of a house. The **Ridge Cat** is a pale cat of
 the rim that never goes below the moss line. It lies in a hollow of old snow, white on white, through a long
-wait, and then one rush closes the whole distance. A veteran of the cats below waits for it to strike and
-climb. It does not climb: once on a fighter it comes until it is dead. The ridge is open, and the cat is in
+wait, and then it comes straight at the nearest fighter and stays on him with plain claws. A veteran of the
+cats below waits for it to strike and climb. It does not climb and does not flee: once on a fighter it comes
+until it is dead, and below four tenths of its life it pins a fighter under it and rakes. The ridge is open, and the cat is in
 plain sight in its hollow to anyone who looks for a cat, and the tell is the cavies: when the Hill Cavies
 on the gravel stop feeding and stand on their hind legs, all facing one way, there is a cat in that hollow.
 
@@ -317,7 +318,7 @@ each passes for is what a person trusts, which in cloud is a porter ahead. The *
 long-armed climber that goes on all fours in the limbs and on two on the path, with a hump of moss on its
 back the shape of a porter's load. At the edge of a lamp it is a figure on the line, walking your way, and a
 figure ahead is a comfort. It walks ahead of a file at the distance of a shout, and at the first turn of the
-path it stops and turns, and the two nearest behind it are in reach of both arms. The hump is armour. It
+path it stops and turns, and the two nearest behind it are in reach of both arms; in the fight it shoves with the hump and sweeps two with its arms in turn. The hump is armour. It
 does not understand what it passes for: it has found that the shape works, and that those who follow it
 close up. The tell is the load. A porter's shifts as he steps, the hump never does, and the walker never
 answers a knock; a porter who gets no answer from the line ahead stops where he is and knocks again.
@@ -333,10 +334,10 @@ bites from the wall's side and gone into the clay. Neither does well here.
 Redpeel Stair and the three limbs of the great tree that overhang the clearing, and the ground between them.
 She does not leap at a party; she drops on the last of it and goes back to a limb. She is fought in two
 phases. In **On the Limb** she is not seen at all: a drop, a swat and the limb again, and the moss on her
-takes a blade like a cushion, so that her hide holds against an edge. In **On the Ground**, once the moss
-is cut from her shoulders, she is thin, quick and bare and fights on the clearing, and the last of the file
+takes a blade like a cushion, so that her hide holds against an edge. In **On the Ground**, once she is hurt
+past half her strength, the moss is off her shoulders and she is thin, quick and bare and fights on the clearing, and the last of the file
 is not the only one she takes. A pinch of moss falling from a limb a moment before she comes is the tell.
-Cutting the moss away brings off the pelt whole.
+Breaking the right shoulder brings off the pelt whole; it costs her no move.
 
 *The false story.* **The Limb Return**: that after her drop she goes back up the limb she dropped from, so
 that cutting that limb leaves her stranded on the ground. Every porter who has watched her has seen her go
@@ -353,7 +354,7 @@ she comes down among the raid for the salt in the wet of its eyes, and a raid ca
 The tell is the beat of the wing, a slow soft knock like a hand on a hollow log. A raid that has learned the
 floor keeps its ranks by the knock: the front rank asks with a stave on the stone, the rear rank answers, and
 a rank that does not answer has been taken. Breaking the forewing, the beating one, brings off the plate of
-scale whole; it takes no move from her, since her wings are not what she fights with.
+scale whole; it takes no move from her.
 
 *The false story.* **The Still Wing**: that when she stops beating she has settled and can be struck from
 the front. She has stopped to shed, and the cloud is at its thickest, and the raid that strikes her from

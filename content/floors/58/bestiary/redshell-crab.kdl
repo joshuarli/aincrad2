@@ -1,0 +1,93 @@
+// Imported from content cards.
+// Redshell Crab. A crab as wide as a shield, red from its first year, whose shell the cold water has thickened until it turns a cut. It lives on the shingle and in the cross-lanes of the vats, and it takes a long time to turn.
+
+world {
+    monster "Redshell Crab" {
+        level 68
+        col-min 182000
+        col-max 184600
+        drop "Redshell Crab Shell" chance=600 quantity=1
+        drop "Redshell Crab Claw" chance=230 quantity=1
+    }
+}
+
+battle {
+    cue "redshell-crab-body-turned-sideways-to-the-fighter"
+    cue "redshell-crab-claw-opening-to-the-side"
+    cue "redshell-crab-both-claws-opening"
+
+    // One claw opened wide to the crab's own side and shut on the fighter standing there, with the weight of the thick shell behind it.
+    ability "redshell-crab-side-snap" tags="melee heavy edged natural" {
+        intent "damage" "single"
+        phases startup=28 resolve=3 recovery=42
+        cost stamina=16
+        selector "enemy"
+        effect "damage" scale=2900 channel="slash" {
+            on-hit {
+                effect "apply-status" "armor-cracked" ticks=96
+            }
+        }
+        telegraph at=0 cue="redshell-crab-body-turned-sideways-to-the-fighter" specificity=1
+        telegraph at=14 cue="redshell-crab-claw-opening-to-the-side" specificity=3
+        interrupt by="stagger"
+        cooldown 320
+    }
+
+    // Both claws open and shut at once to the crab's two sides, and whoever stands within reach of either is caught.
+    ability "redshell-crab-both-claws-sweep" tags="melee area edged natural" {
+        intent "damage" "single"
+        phases startup=22 resolve=3 recovery=34
+        cost stamina=12
+        selector "enemy"
+        effect "damage" scale=1300 channel="slash" {
+            on-hit {
+                effect "apply-status" "off-balance" ticks=40
+            }
+        }
+        telegraph at=0 cue="redshell-crab-body-turned-sideways-to-the-fighter" specificity=1
+        telegraph at=11 cue="redshell-crab-both-claws-opening" specificity=3
+        interrupt by="stagger"
+        cooldown 260
+    }
+
+    equipment "redshell-crab-claws" slot="jaws" natural=#true {
+        weapon family="crab-pincer" power=6 channel="slash" penetration=130 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "redshell-crab-side-snap"
+        grants "redshell-crab-both-claws-sweep"
+    }
+
+    equipment "redshell-crab-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 9
+            protection "pierce" 8
+            protection "blunt" 4
+        }
+    }
+
+    // The body turns sideways to the fighter before either move, and the claws come out to the sides. The snap goes for one fighter and cracks his armour; the sweep catches two. The shell stops the cut and the thrust and cracks to a heavy weight, so the maul and the mace go in first. A broken foreleg may yield the claw.
+    species "redshell-crab" body="turtle" doctrine="warden" bulk=1500 tags="turtle guardian" mirrors-monster="Redshell Crab" {
+        attribute "might" 16
+        attribute "agility" 7
+        attribute "endurance" 19
+        attribute "perception" 10
+        attribute "experience" 20
+        attribute "will" 10
+        gauges "blood" "stamina" "shock" "poise"
+        natural "redshell-crab-claws"
+        natural "redshell-crab-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "redshell-crab-body-turned-sideways-to-the-fighter" "the body turned slowly sideways to the fighter"
+    term "cue" "redshell-crab-claw-opening-to-the-side" "one claw opening wide to the side"
+    term "cue" "redshell-crab-both-claws-opening" "both claws opening to the two sides"
+    term "ability" "redshell-crab-side-snap" "side snap"
+    term "ability" "redshell-crab-both-claws-sweep" "both-claws sweep"
+    term "equipment" "redshell-crab-claws" "claws"
+    term "species" "redshell-crab" "redshell crab" plural="redshell crabs"
+}

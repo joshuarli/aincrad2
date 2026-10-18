@@ -1,0 +1,94 @@
+// Imported from content cards.
+// Heap Termite. A pale wingless worker with a brown head and a body as soft as wet bread, one of a crowd that walls a corner of the Nurseries with red clay carried up from a floor above. It has no interest in anything that leaves the corner.
+
+world {
+    monster "Heap Termite" {
+        level 47
+        col-min 78600
+        col-max 81700
+        drop "Heap Termite Husk" chance=600 quantity=1
+    }
+}
+
+battle {
+    cue "heap-termite-forelegs-gathering-a-clay-pellet"
+    cue "heap-termite-head-swinging-the-pellet-out"
+    cue "heap-termite-workers-turning-from-the-wall"
+    cue "heap-termite-mandibles-spread-in-a-row"
+
+    // A pellet of wet red clay flung at the boots of whoever stands over the corner, which sets on them and is as heavy as a boot full of mortar.
+    ability "heap-termite-clay-daub" tags="melee skill blunt natural" {
+        intent "damage" "single"
+        phases startup=12 resolve=2 recovery=22
+        cost stamina=6
+        selector "enemy"
+        effect "damage" scale=1300 accuracy=2 channel="blunt" {
+            on-hit {
+                effect "apply-status" "slowed" ticks=60
+            }
+        }
+        telegraph at=0 cue="heap-termite-forelegs-gathering-a-clay-pellet" specificity=1
+        telegraph at=6 cue="heap-termite-head-swinging-the-pellet-out" specificity=2
+        interrupt by="stagger"
+        cooldown 100
+    }
+
+    // The whole crowd turn from the wall at once and run at the feet of the party, small, pale and silent, until the corner is clear of boots.
+    ability "heap-termite-corner-wall-rush" tags="melee area blunt natural" {
+        intent "damage" "area"
+        phases startup=14 resolve=2 recovery=26
+        cost stamina=8
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=1000 channel="blunt" {
+            on-hit {
+                effect "apply-status" "off-balance" ticks=50
+            }
+        }
+        telegraph at=0 cue="heap-termite-workers-turning-from-the-wall" specificity=1
+        telegraph at=8 cue="heap-termite-mandibles-spread-in-a-row" specificity=2
+        interrupt by="stagger"
+        cooldown 240
+    }
+
+    equipment "heap-termite-mandibles" slot="jaws" natural=#true {
+        weapon family="mandible-grind" power=2 channel="pierce" penetration=50 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "heap-termite-clay-daub"
+        grants "heap-termite-corner-wall-rush"
+    }
+
+    equipment "heap-termite-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 2
+            protection "pierce" 2
+            protection "blunt" 2
+        }
+    }
+
+    // They fight only to keep the corner they are walling and do not follow a party out of it. Their clay slows a boot, and the rush at the feet is a sweeping blow: answer it with one of your own, because a blow at a single worker takes one of the crowd.
+    species "heap-termite" body="crawler" doctrine="warden" bulk=90 tags="insect crawler fodder" mirrors-monster="Heap Termite" {
+        attribute "might" 7
+        attribute "agility" 10
+        attribute "endurance" 9
+        attribute "perception" 9
+        attribute "experience" 20
+        attribute "will" 7
+        gauges "blood" "stamina" "shock" "poise"
+        natural "heap-termite-mandibles"
+        natural "heap-termite-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "heap-termite-forelegs-gathering-a-clay-pellet" "the forelegs gathering a pellet of red clay"
+    term "cue" "heap-termite-head-swinging-the-pellet-out" "the head swinging the pellet out"
+    term "cue" "heap-termite-workers-turning-from-the-wall" "the workers turning from the wall together"
+    term "cue" "heap-termite-mandibles-spread-in-a-row" "the mandibles spread in a row"
+    term "ability" "heap-termite-clay-daub" "clay daub"
+    term "ability" "heap-termite-corner-wall-rush" "corner-wall rush"
+    term "equipment" "heap-termite-mandibles" "mandibles"
+    term "species" "heap-termite" "heap termite" plural="heap termites"
+}

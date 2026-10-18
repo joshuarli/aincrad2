@@ -1,0 +1,226 @@
+// Imported from content cards.
+// The weapons and armor of floor 57: the world's items, and for what is carried into a
+// fight, the piece it is there and what it is called.
+
+world {
+    // Three iron tines on a shaft of Wall Juniper, the fork the haymakers pitch a cut to the loft with, its middle tine ground to a point and the shaft left long.
+    item "Three-Tine Hay-Fork" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "spear"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 358
+        buy-price 104400
+        sell-price 34800
+    }
+
+    // A pole of Wall Juniper as long as the milker who carries it, tipped with iron from Hammerpond, that walks a herd along a cow-path and is set in the turf for a wet slope.
+    item "Iron-Tipped Goad" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "staff"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 346
+        buy-price 106800
+        sell-price 35600
+    }
+
+    // An iron head on a short juniper haft, flat on one face and rounded on the other, of the kind that forges the iron cowbells of the floor, and it hits what it is swung at a good deal harder than it taps a seam.
+    item "Bell-Hammer" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "hammer"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 360
+        buy-price 109200
+        sell-price 36400
+    }
+
+    // A long narrow blade on a juniper grip, of the kind the kettlers cut the set curd with, thin enough to go through a kettle's worth in a stroke and quick to the point.
+    item "Curd Knife" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "knife"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 350
+        buy-price 111900
+        sell-price 37300
+    }
+
+    // A broad hooked blade on a short juniper haft, that cuts the brash stacked beside every dung wall, the hook of the blade pulling a branch in and the edge taking it off.
+    item "Brash Hook" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "billhook"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 352
+        buy-price 114600
+        sell-price 38200
+    }
+
+    // A light hatchet with a head of iron from Hammerpond and a haft of Wall Juniper, made for a land where a trunk is a stool or a day's fire and a tree is cut with care.
+    item "Juniper Hatchet" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "hand-axe"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 364
+        buy-price 117900
+        sell-price 39300
+    }
+
+    // A two-handed blade on a long juniper grip, the hay-knife that cuts a stack, with an edge drawn flat and wide so that a slab of hay comes away in a piece.
+    item "Stack-Cutting Hay-Knife" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "greatsword"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 366
+        buy-price 121200
+        sell-price 40400
+    }
+
+    // A mace of Wall Juniper with a head cut from a piece of Old Horn's ring, grey and ridged with the seasons of its growth and bound at the haft with cord; struck on stone it rings flat, like an iron cowbell.
+    item "Ring-Horn Mace" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "mace"
+        attack 110
+        per-plus 4
+        max-plus 5
+        durability 372
+        buy-price 0
+        sell-price 142000
+    }
+
+    // A coat of cream-white hide tawed in brine and sour whey, with plates cut from the Queen Cow's horn sewn over the chest and the shoulders in rows that overlap like roof slates, white at the base of each plate and black at the points.
+    item "Queen's Horn-Plate Coat" {
+        rarity "rare"
+        kind "armor"
+        armor-slot "torso"
+        defense 30
+        durability 420
+        buy-price 0
+        sell-price 118200
+    }
+
+    // Sleeves of cream-white hide, tawed in brine and sour whey, with flat plates of cow horn sewn down the forearm in overlapping rows, that turn a horn and a bite.
+    item "Tawed Horn-Plate Sleeves" {
+        rarity "common"
+        kind "armor"
+        armor-slot "arms"
+        defense 15
+        durability 400
+        buy-price 396000
+        sell-price 132000
+    }
+
+    // Gaiters of cream-white leather, tawed in brine and sour whey and laced to the knee with cord, cut to be walked in on wet turf above and wet flags below.
+    item "Whey-Tawed Gaiters" {
+        rarity "common"
+        kind "armor"
+        armor-slot "legs"
+        defense 15
+        durability 396
+        buy-price 423600
+        sell-price 141200
+    }
+
+}
+
+battle {
+    equipment "three-tine-hay-fork" slot="main-hand" integrity=358 encumbrance=5 tags="able-to-parry" mirrors-item="Three-Tine Hay-Fork" {
+        weapon family="spear" power=31 channel="pierce" penetration=130 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=1
+    }
+
+    equipment "iron-tipped-goad" slot="main-hand" integrity=346 encumbrance=6 tags="able-to-parry" mirrors-item="Iron-Tipped Goad" {
+        weapon family="staff" power=31 channel="blunt" penetration=60 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=2
+    }
+
+    equipment "bell-hammer" slot="main-hand" integrity=360 encumbrance=6 tags="able-to-parry" mirrors-item="Bell-Hammer" {
+        weapon family="hammer" power=31 channel="blunt" penetration=110 reach=0 hands=1 block=7
+    }
+
+    equipment "curd-knife" slot="main-hand" integrity=350 encumbrance=2 tags="able-to-parry" mirrors-item="Curd Knife" {
+        weapon family="knife" power=31 channel="pierce" penetration=170 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=4
+    }
+
+    equipment "brash-hook" slot="main-hand" integrity=352 encumbrance=4 tags="able-to-parry" mirrors-item="Brash Hook" {
+        weapon family="billhook" power=30 channel="slash" penetration=120 reach=0 hands=1 block=4
+        modifier stat="accuracy" kind="flat" amount=1
+    }
+
+    equipment "juniper-hatchet" slot="main-hand" integrity=364 encumbrance=4 tags="able-to-parry" mirrors-item="Juniper Hatchet" {
+        weapon family="hand-axe" power=31 channel="slash" penetration=120 reach=0 hands=1 block=4
+        modifier stat="accuracy" kind="flat" amount=1
+    }
+
+    equipment "stack-cutting-hay-knife" slot="main-hand" integrity=366 encumbrance=8 tags="able-to-parry" mirrors-item="Stack-Cutting Hay-Knife" {
+        weapon family="greatsword" power=33 channel="slash" penetration=150 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=-1
+    }
+
+    equipment "ring-horn-mace" slot="main-hand" integrity=372 encumbrance=7 tags="able-to-parry" mirrors-item="Ring-Horn Mace" {
+        weapon family="mace" power=33 channel="blunt" penetration=270 reach=0 hands=1 block=4
+        modifier stat="accuracy" kind="flat" amount=1
+    }
+
+    equipment "queens-horn-plate-coat" slot="torso" integrity=420 encumbrance=6 mirrors-item="Queen's Horn-Plate Coat" {
+        armor layer=1 {
+            covers "torso" 820
+            protection "slash" 9
+            protection "pierce" 9
+            protection "blunt" 10
+        }
+    }
+
+    equipment "tawed-horn-plate-sleeves" slot="arms" integrity=400 encumbrance=4 mirrors-item="Tawed Horn-Plate Sleeves" {
+        armor layer=1 {
+            covers "arm" 780
+            protection "slash" 5
+            protection "pierce" 4
+            protection "blunt" 5
+        }
+    }
+
+    equipment "whey-tawed-gaiters" slot="legs" integrity=396 encumbrance=5 mirrors-item="Whey-Tawed Gaiters" {
+        armor layer=1 {
+            covers "leg" 800
+            protection "slash" 5
+            protection "pierce" 5
+            protection "blunt" 5
+            protection "fire" 1
+        }
+    }
+}
+
+text {
+    term "equipment" "three-tine-hay-fork" "Three-Tine Hay-Fork"
+    term "equipment" "iron-tipped-goad" "Iron-Tipped Goad"
+    term "equipment" "bell-hammer" "Bell-Hammer"
+    term "equipment" "curd-knife" "Curd Knife"
+    term "equipment" "brash-hook" "Brash Hook"
+    term "equipment" "juniper-hatchet" "Juniper Hatchet"
+    term "equipment" "stack-cutting-hay-knife" "Stack-Cutting Hay-Knife"
+    term "equipment" "ring-horn-mace" "Ring-Horn Mace"
+    term "equipment" "queens-horn-plate-coat" "Queen's Horn-Plate Coat"
+    term "equipment" "tawed-horn-plate-sleeves" "Tawed Horn-Plate Sleeves"
+    term "equipment" "whey-tawed-gaiters" "Whey-Tawed Gaiters"
+}

@@ -1,0 +1,310 @@
+// Imported from content cards.
+// Old Horn, lord of floor 57. The oldest goat of the Rennet Stair, a billy as big as a pony with a beard like a hay-rake, and horns that have grown back on themselves, round and round, into a ring the width of a shield, closed at the brow. He stands on the Horn at the top of the Wall with the lesser goats of the Ledges along the lip behind him.
+
+world {
+    pattern "Stamp and Scree" {
+    }
+
+    pattern "Locked Horns" {
+    }
+
+    pattern "Fall of Horn" {
+    }
+
+    pattern "The Stamp" {
+    }
+
+    boss "Old Horn" {
+        location "Horn Ledge"
+        sentinel "High Goat"
+        reward "Ring-Horn Mace"
+        recommended-power 26800
+        xp 2932350
+        col 1141140
+        raid-min-level 67
+        raid-min-size 3
+        phase 1 below-hp=1000 pattern="Stamp and Scree" hp=5065
+        phase 2 below-hp=650 pattern="Locked Horns" hp=5065
+        phase 3 below-hp=300 pattern="Fall of Horn" hp=4341
+    }
+}
+
+battle {
+    cue "old-horn-lesser-goats-along-the-lip"
+    cue "old-horn-loose-stone-starting-to-run"
+    cue "old-horn-first-stamp-on-the-ledge"
+    cue "old-horn-second-stamp-on-the-ledge"
+    cue "old-horn-third-stamp-on-the-ledge"
+    cue "old-horn-ring-coming-down-over-the-lip"
+    cue "old-horn-ring-settled-on-the-rim"
+    cue "old-horn-ring-let-go-of-the-shield"
+    cue "old-horn-weight-gathered-at-the-lip"
+    cue "old-horn-ring-swinging-low-round-him"
+    cue "old-horn-ledge-shaking-under-the-raid"
+
+    // The goats along the lip kick loose scree down onto the raid, and the stone comes down on everyone below.
+    ability "old-horn-scree-kick" tags="melee area blunt natural stamp-and-scree" {
+        intent "damage" "single"
+        phases startup=22 resolve=3 recovery=34
+        cost stamina=12
+        selector "enemy"
+        effect "damage" scale=1300 channel="blunt" {
+            on-hit {
+                effect "apply-status" "dazed" ticks=40
+            }
+        }
+        telegraph at=0 cue="old-horn-lesser-goats-along-the-lip" specificity=1
+        telegraph at=11 cue="old-horn-loose-stone-starting-to-run" specificity=3
+        interrupt by="stagger"
+        cooldown 260
+    }
+
+    // He stamps three times in the same rhythm and then shoves the nearest with his shoulder, hard, at the lip of the ledge.
+    ability "old-horn-stamped-shove" tags="melee heavy blunt natural stamp-and-scree" {
+        intent "damage" "single"
+        phases startup=28 resolve=3 recovery=42
+        cost stamina=18
+        selector "enemy"
+        effect "damage" scale=3000 channel="blunt" {
+            on-hit {
+                effect "push" bands=1
+                effect "apply-status" "off-balance" ticks=70
+            }
+        }
+        telegraph at=0 cue="old-horn-first-stamp-on-the-ledge" specificity=1
+        telegraph at=8 cue="old-horn-second-stamp-on-the-ledge" specificity=2
+        telegraph at=16 cue="old-horn-third-stamp-on-the-ledge" specificity=3
+        interrupt by="stagger"
+        cooldown 340
+    }
+
+    // The ring of horn comes down over the lip on the third stamp and closes on the nearest shield by its rim, and whoever carries it is held where he stands.
+    ability "old-horn-ring-lock" tags="melee heavy blunt natural locked-horns" {
+        intent "damage" "control" "single"
+        phases startup=34 resolve=3 recovery=44
+        cost stamina=18
+        selector "enemy"
+        effect "damage" scale=3100 channel="blunt" {
+            on-hit {
+                effect "apply-status" "pinned" ticks=162
+            }
+        }
+        telegraph at=0 cue="old-horn-first-stamp-on-the-ledge" specificity=1
+        telegraph at=8 cue="old-horn-second-stamp-on-the-ledge" specificity=2
+        telegraph at=16 cue="old-horn-third-stamp-on-the-ledge" specificity=3
+        telegraph at=26 cue="old-horn-ring-coming-down-over-the-lip" specificity=3
+        interrupt by="stagger"
+        cooldown 360
+    }
+
+    // He lifts the shield by the rim, and its bearer with it, and holds him clear of the ledge.
+    ability "old-horn-ring-lift" tags="melee skill blunt natural locked-horns" {
+        intent "damage" "single"
+        phases startup=12 resolve=2 recovery=24
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=1700 accuracy=2 channel="blunt" {
+            on-hit {
+                effect "apply-status" "off-balance" ticks=60
+            }
+        }
+        telegraph at=0 cue="old-horn-ring-settled-on-the-rim" specificity=2
+        interrupt by="stagger"
+        cooldown 120
+    }
+
+    // He shakes the held shield against the rock and the arm behind it takes the shocks.
+    ability "old-horn-held-shield-batter" tags="melee skill blunt natural locked-horns" {
+        intent "damage" "single"
+        phases startup=12 resolve=2 recovery=24
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=1500 accuracy=2 channel="blunt" {
+            on-hit {
+                effect "drain" gauge="stamina" amount=60
+            }
+        }
+        telegraph at=0 cue="old-horn-ring-settled-on-the-rim" specificity=2
+        interrupt by="stagger"
+    }
+
+    // He lets the shield go and drops off the ledge into the line, ring first, from the height of a house.
+    ability "old-horn-ring-first-drop" tags="melee heavy blunt natural fall-of-horn" {
+        intent "damage" "control" "single"
+        phases startup=34 resolve=3 recovery=44
+        cost stamina=18
+        selector "enemy"
+        effect "damage" scale=3500 channel="blunt" {
+            on-hit {
+                effect "push" bands=1
+                effect "apply-status" "stunned" ticks=84
+            }
+        }
+        telegraph at=0 cue="old-horn-ring-let-go-of-the-shield" specificity=2
+        telegraph at=18 cue="old-horn-weight-gathered-at-the-lip" specificity=3
+        interrupt by="stagger"
+        cooldown 380
+    }
+
+    // On the ground among the line he swings the ring round him in a circle.
+    ability "old-horn-landing-sweep" tags="melee area blunt natural fall-of-horn" {
+        intent "damage" "single"
+        phases startup=22 resolve=3 recovery=36
+        cost stamina=12
+        selector "enemy"
+        effect "damage" scale=1400 channel="blunt" {
+            on-hit {
+                effect "apply-status" "slowed" ticks=50
+            }
+        }
+        telegraph at=0 cue="old-horn-ring-let-go-of-the-shield" specificity=2
+        telegraph at=11 cue="old-horn-ring-swinging-low-round-him" specificity=3
+        interrupt by="stagger"
+        cooldown 280
+    }
+
+    // He turns on whoever stands nearest the foot of the ledge and gores him.
+    ability "old-horn-ledge-climb-gore" tags="melee skill pointed natural fall-of-horn" {
+        intent "damage" "single"
+        phases startup=12 resolve=2 recovery=24
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=1700 accuracy=2 channel="pierce" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=80
+            }
+        }
+        telegraph at=0 cue="old-horn-ring-let-go-of-the-shield" specificity=2
+        interrupt by="stagger"
+        cooldown 100
+    }
+
+    // A shake of the ledge that does not come: the stamp is the count and nothing more.
+    ability "old-horn-ledge-shake" tags="melee heavy blunt natural the-stamp" {
+        intent "damage" "single"
+        phases startup=28 resolve=3 recovery=42
+        cost stamina=18
+        selector "enemy"
+        effect "damage" scale=3000 channel="blunt" {
+            on-hit {
+                effect "push" bands=1
+                effect "apply-status" "off-balance" ticks=70
+            }
+        }
+        telegraph at=0 cue="old-horn-first-stamp-on-the-ledge" specificity=1
+        telegraph at=8 cue="old-horn-second-stamp-on-the-ledge" specificity=2
+        telegraph at=18 cue="old-horn-ledge-shaking-under-the-raid" specificity=3
+        cooldown 340
+    }
+
+    equipment "old-horn-horns" slot="horns" natural=#true {
+        weapon family="horn" power=7 channel="blunt" penetration=230 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "old-horn-scree-kick"
+        grants "old-horn-stamped-shove"
+        grants "old-horn-ring-lock"
+        grants "old-horn-ring-lift"
+        grants "old-horn-held-shield-batter"
+        grants "old-horn-ring-first-drop"
+        grants "old-horn-landing-sweep"
+        grants "old-horn-ledge-climb-gore"
+        grants "old-horn-ledge-shake"
+    }
+
+    equipment "old-horn-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 6
+            protection "pierce" 6
+            protection "blunt" 7
+            protection "fire" 1
+        }
+    }
+
+    // He stamps three times in the same rhythm, and the third stamp is the count before whatever comes next: in the middle of the fight the ring comes down over the lip and pins whoever is nearest, and below a third of his strength he lets go and drops into the line ring first. Scree comes down from the goats along the lip all the while. Break the ring at the brow and it comes away whole.
+    species "old-horn" body="ox" doctrine="bold" bulk=9800 tags="beast ox boss fieldboss" {
+        attribute "might" 20
+        attribute "agility" 12
+        attribute "endurance" 19
+        attribute "perception" 14
+        attribute "experience" 20
+        attribute "will" 17
+        gauges "blood" "stamina" "shock" "poise"
+        scale "vitality" 4500
+        scale "blood" 3375
+        scale "shock" 2250
+        scale "poise" 2250
+        natural "old-horn-horns"
+        natural "old-horn-hide"
+        ability "advance"
+    }
+
+    // Stands at the lip of the Horn and stamps three times in the same rhythm before he shoves, while the lesser goats along the lip kick scree down onto the raid.
+    doctrine "old-horn-phase-1" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="old-horn-stamped-shove" target="highest(threat)"
+        rule do="old-horn-scree-kick" target="highest(threat)"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=400 mobility=300 idle=10
+        boldness 1000
+    }
+
+    // After the third stamp the ring comes down over the lip and takes the nearest raised shield by the rim, lifts it with its bearer and holds it.
+    doctrine "old-horn-phase-2" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="old-horn-ring-lock" target="highest(threat)"
+        rule do="old-horn-ring-lift" target="highest(threat)"
+        rule do="old-horn-held-shield-batter" target="highest(threat)"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=200 mobility=300 idle=10
+        boldness 1000
+    }
+
+    // Lets the shield go and drops off the ledge into the line, ring first, then swings the ring round him on the ground among the raid.
+    doctrine "old-horn-phase-3" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="old-horn-ring-first-drop" target="highest(threat)"
+        rule do="old-horn-ledge-climb-gore" target="highest(threat)"
+        rule do="old-horn-landing-sweep" target="highest(threat)"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=200 mobility=300 idle=10
+        boldness 1000
+    }
+
+    boss mirrors-boss="Old Horn" species="old-horn" sentinel="high-goat" {
+        phase below=1000 doctrine="old-horn-phase-1" adds=2
+        phase below=650 doctrine="old-horn-phase-2"
+        phase below=300 doctrine="old-horn-phase-3"
+        pattern "Stamp and Scree" tag="stamp-and-scree"
+        pattern "Locked Horns" tag="locked-horns"
+        pattern "Fall of Horn" tag="fall-of-horn"
+        pattern "The Stamp" tag="the-stamp"
+        drop part="horns" item="Old Horn's Ring"
+    }
+}
+
+text {
+    term "cue" "old-horn-lesser-goats-along-the-lip" "the lesser goats shifting along the lip behind him"
+    term "cue" "old-horn-loose-stone-starting-to-run" "loose stone beginning to run down the slope"
+    term "cue" "old-horn-first-stamp-on-the-ledge" "a hoof brought down on the ledge"
+    term "cue" "old-horn-second-stamp-on-the-ledge" "a second stamp in the same rhythm"
+    term "cue" "old-horn-third-stamp-on-the-ledge" "the third stamp"
+    term "cue" "old-horn-ring-coming-down-over-the-lip" "the ring of horn coming down over the lip"
+    term "cue" "old-horn-ring-settled-on-the-rim" "the ring settled on the rim of a shield"
+    term "cue" "old-horn-ring-let-go-of-the-shield" "the ring let go of the shield"
+    term "cue" "old-horn-weight-gathered-at-the-lip" "the weight gathered at the lip of the ledge"
+    term "cue" "old-horn-ring-swinging-low-round-him" "the ring swinging low round him"
+    term "cue" "old-horn-ledge-shaking-under-the-raid" "the ledge shaking under the raid"
+    term "ability" "old-horn-scree-kick" "scree kick"
+    term "ability" "old-horn-stamped-shove" "stamped shove"
+    term "ability" "old-horn-ring-lock" "ring lock"
+    term "ability" "old-horn-ring-lift" "ring lift"
+    term "ability" "old-horn-held-shield-batter" "held-shield batter"
+    term "ability" "old-horn-ring-first-drop" "ring-first drop"
+    term "ability" "old-horn-landing-sweep" "landing sweep"
+    term "ability" "old-horn-ledge-climb-gore" "ledge-climb gore"
+    term "ability" "old-horn-ledge-shake" "ledge shake"
+    term "equipment" "old-horn-horns" "horns"
+    term "species" "old-horn" "old horn" plural="old horns"
+}

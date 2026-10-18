@@ -1,0 +1,73 @@
+pack "world"
+
+// Imported from content cards.
+// The labyrinth of floor 50 as the chain of levels it is climbed by, and what the
+// ground of each of the floor's places is.
+
+labyrinth "Vault" {
+    entrance "floor-50-labyrinth-door"
+    level "Vault" stair="floor-50-level-1-stair" difficulty=540 barred-by="The Hired Langur" {
+        describe "The cellar and ground floor of the Counting Tower, a ring of strong cells with iron doors, every one banded and numbered in the same hand, and the damp of the drains coming in at the grates in the floor. The doors stand open on empty rooms or are rusted shut, and the lamp of anyone who comes in shows the cell numbers running round the wall."
+        holds "The way on is the one door that does not ring when it is rapped, since it is plank behind its iron."
+    }
+    level "Ledger Floor" stair="floor-50-level-2-stair" difficulty=580 {
+        describe "A hall of shelves of rotted ledgers in bays the height of the room, every bay gnawed to ribbons and the floor deep in the paper of them, and a lamp shows a track worn through the shreds by many small feet. The rats have not left one bay unspoiled but one, and the draught that comes through the shelving smells of old ink."
+        holds "The way on is the one bay that is whole, since the rats do not go near the stair behind it, which breathes the smell of a furnace."
+    }
+    level "Weighing Room" stair="floor-50-level-3-stair" difficulty=620 {
+        describe "The hall at the top of the Tower under the old cote, a long room with a counter across the far end of it and a hundred balances hanging from the beams, every beam tilted by the damp, and the treads of the last flight patched with lumps of green-black slag. A crow sits on a beam, a kobold's basket stands on a landing, and the crane beam goes out through the wall over the lane."
+        holds "The way on is the one balance whose pans hang level though both are empty, since its beam is the counterweight of the door."
+    }
+}
+
+ground "Kite Roof" {
+    is "heights"
+    is "open"
+    note "The roof is flat lime plaster with a parapet of bamboo a hand above the knee and a rope round it, and past the rope there is nothing but cloud; whatever stoops from above has the whole of a party in sight, and a fighter driven back across the plaster goes over the edge."
+}
+
+ground "Pepper Row" {
+    is "narrow"
+    is "overlooked"
+    note "The courtyards between the warehouses are walled on four sides and floored with the husks of the spice cleaners, and the dust that rises off them is red and yellow to the eyes; the lofts on every roof look down into every yard."
+}
+
+ground "Indigo Row" {
+    is "narrow"
+    is "loose-footing"
+    note "The dye yards are slick stone floored with the run-off of the vats, and bamboo racks of cloth across the lanes overhead hang so low that a pole or a spear catches in them."
+}
+
+ground "Lac Row" {
+    is "narrow"
+    is "dark"
+    note "The lanes are roofed with wet reed against the braziers, and the smoke of the lac boilers hangs under the reed in a sweet brown fog so that the end of the lane is not seen from its middle."
+}
+
+ground "The Bund" {
+    is "open"
+    is "loose-footing"
+    note "The embankment is brick-faced earth, wet and soft at its foot where the drains come out, and a fighter forced off the brick sinks to the shin in black mud with the whole face of the Bund above him."
+}
+
+ground "Cold Court" {
+    is "narrow"
+    is "dark"
+    note "The lanes run in a dim tunnel of awning cloth, a body wide between walls, with a drain channel down the middle and a grate every twenty paces; the cloth is the colour of the vat it was rejected from, and a lamp is lit at noon."
+}
+
+ground "Vault" {
+    is "dark"
+    is "narrow"
+}
+
+ground "Ledger Floor" {
+    is "dark"
+    is "loose-footing"
+}
+
+ground "Weighing Room" {
+    is "narrow"
+    is "overlooked"
+}
+

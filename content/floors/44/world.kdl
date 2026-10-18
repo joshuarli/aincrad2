@@ -1,0 +1,315 @@
+pack "world"
+
+// Imported from content cards.
+
+// The mile of face between the Rope Platform and the Tumble, laid in courses of grey stone each standing out over the one below by a stride, with a comb hung under the lip of nearly every course like a curtain from a rod. A ledge a stride wide runs behind each comb, with a rope on it, and the hum of the hives is in the stone under the boots.
+location "The Reach" {
+    kind "field"
+    safe #false
+    level-min 50
+    level-max 51
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "The Reach"
+}
+
+// The dark-leaved shrub that grows along the whole lip of the cliff top, waist high and rooted in the cracks, hung in the first warm weeks with red bells so thick that the thicket looks rusted. Its leaf is bitter and nothing browses it, so the thicket is whole, and the pavement under it is glazed with old wax drip and pale with the heads of bees.
+location "Redbell Thicket" {
+    kind "field"
+    safe #false
+    level-min 50
+    level-max 51
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "Redbell Thicket"
+}
+
+// A bank of turf and old root at the inner edge of the cliff top where the Eave begins, holed like a sponge with mouths the size of a fist rimmed in grey chewed paper, and heaped with the black heads of bees a hand deep. The one road from the town to the Gold Slopes and the pillar passes under it, in a cut the old bed of the Run made.
+location "Greypaper" {
+    kind "field"
+    safe #false
+    level-min 50
+    level-max 51
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "Greypaper"
+}
+
+// The meadow under the Eave, where the light still comes in sideways: aster, thistle and balsam to the thigh, spongy turf with a vole's hole every few paces, and steps of bare yellow sand where an old bed of stone breaks through and the beewolves have dug every one. The roof comes in a hundred metres up, streaked white where the milk of the floor above has sweated through, and the pillar of the Amber Comb stands gold at the far end of the swell.
+location "Gold Slopes" {
+    kind "field"
+    safe #false
+    level-min 50
+    level-max 51
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "Gold Slopes"
+}
+
+// The slope of fallen stone at the east end of the Reach, the rubble of the face itself, where smokewort grows nowhere else and the pika cut and dry their stems into ricks under the stones. The seep where the Weeping Course comes down into the rubble is the only water east of the Gullet, and the bones around it are cracked.
+location "The Tumble" {
+    kind "field"
+    safe #false
+    level-min 50
+    level-max 51
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "The Tumble"
+}
+
+// The last courses of the face past the final comb, where the stone stops overhanging and nothing hangs from it, a staircase of ledges each a stride wide where the goral go to browse the aster and thistle that seed in the cracks. The stacks beyond stand against the cloud, and a ledge path runs out along their feet.
+location "Bare Courses" {
+    kind "field"
+    safe #false
+    level-min 50
+    level-max 51
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "Bare Courses"
+}
+
+// The innermost hall of the Amber Comb, the store of the red honey, which has set to a dark red crust on the walls and stands liquid in a pool at the foot of the stair to the next floor. The floor slopes to the pool, the air is warm and heavy with the smell of sour fruit, and the wet crust of the one wall that the warm air from the stair keeps soft is gouged to the stone at the height of a bear's reach.
+location "Garnet Hall" {
+    kind "boss"
+    safe #false
+    level-min 51
+    level-max 51
+    inn-price 0
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+}
+
+// The lowest chamber of the pillar, dead chambers floored with crumbled wax and dried bear dung, the cells of the walls empty and grey and the old combs eaten through by worms. Four passages lead off the foot of the rope ladder; three of them end in a wall of wax the colour of ash, and the fourth has its wax worn bright and greasy at shoulder height on both sides.
+location "Cold Comb" {
+    kind "labyrinth"
+    safe #false
+    level-min 50
+    level-max 51
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "Cold Comb"
+}
+
+// The living old comb, its walls cells of honey set to glass so that daylight comes through them orange, and every gap plugged with propolis as hard as pitch. The air hums low in the stone and the floor is warm, and on the rungs of the ladder shaft that rises out of the far end hang white cocoons the size of a thumb.
+location "Amber Hall" {
+    kind "labyrinth"
+    safe #false
+    level-min 50
+    level-max 51
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "Amber Hall"
+}
+
+// The upper gallery, where the red honey of the Garnet Hall has crept along the walls and set to a dark red crust that cracks underfoot like frozen mud. Cocoons hang in the angles and the mulberry leaf the stair has carried down lies dry on the floor, and the warm air that smells of sour fruit comes from one end.
+location "Crust Gallery" {
+    kind "labyrinth"
+    safe #false
+    level-min 50
+    level-max 51
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "Crust Gallery"
+}
+
+edge "floor-44-route-0" {
+    from "Redbell Thicket"
+    to "The Reach"
+    minutes 30
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-44-route-1" {
+    from "The Reach"
+    to "The Tumble"
+    minutes 40
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-44-route-2" {
+    from "Brightwax"
+    to "Redbell Thicket"
+    minutes 20
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-44-route-3" {
+    from "Brightwax"
+    to "Greypaper"
+    minutes 25
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-44-route-4" {
+    from "Gold Slopes"
+    to "Greypaper"
+    minutes 45
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-44-route-5" {
+    from "Gold Slopes"
+    to "The Tumble"
+    minutes 55
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-44-labyrinth-door" {
+    from "Cold Comb"
+    to "Gold Slopes"
+    minutes 40
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-44-route-6" {
+    from "Smokewatch"
+    to "The Tumble"
+    minutes 15
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-44-route-7" {
+    from "Bare Courses"
+    to "The Tumble"
+    minutes 50
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-44-level-1-stair" {
+    from "Amber Hall"
+    to "Cold Comb"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+edge "floor-44-level-2-stair" {
+    from "Amber Hall"
+    to "Crust Gallery"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+edge "floor-44-level-3-stair" {
+    from "Crust Gallery"
+    to "Garnet Hall"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+encounter-table "The Reach" {
+    group "Comb Guard" count=1 weight=20
+    group "Comb Guard" count=2 weight=10
+    group "Cliff Bee" count=1 weight=25
+    group "Honey Bear" count=1 weight=25
+    group "Nurse Bee" count=1 weight=13
+    group "Nurse Bee" count=2 weight=6
+}
+
+encounter-table "Redbell Thicket" {
+    group "Collared Bear" count=1 weight=30
+    group "Hive Hornet" count=1 weight=16
+    group "Hive Hornet" count=2 weight=8
+    group "Cliff Bee" count=1 weight=20
+    group "Pollen Bee" count=2 weight=16
+    group "Pollen Bee" count=3 weight=8
+}
+
+encounter-table "Greypaper" {
+    group "Hive Hornet" count=1 weight=23
+    group "Hive Hornet" count=2 weight=11
+    group "Honey Buzzard" count=1 weight=25
+    group "Beewolf" count=1 weight=13
+    group "Beewolf" count=2 weight=6
+    group "Bone Vulture" count=1 weight=20
+}
+
+encounter-table "Gold Slopes" {
+    group "Pollen Bee" count=2 weight=17
+    group "Pollen Bee" count=3 weight=11
+    group "Pollen Bee" count=4 weight=5
+    group "Beewolf" count=1 weight=16
+    group "Beewolf" count=2 weight=8
+    group "Nurse Bee" count=1 weight=13
+    group "Nurse Bee" count=2 weight=6
+    group "Honey Buzzard" count=1 weight=20
+}
+
+encounter-table "The Tumble" {
+    group "Bone Vulture" count=1 weight=20
+    group "Bone Vulture" count=2 weight=10
+    group "Collared Bear" count=1 weight=20
+    group "Hive Hornet" count=1 weight=16
+    group "Hive Hornet" count=2 weight=8
+    group "Pollen Bee" count=2 weight=16
+    group "Pollen Bee" count=3 weight=8
+}
+
+encounter-table "Bare Courses" {
+    group "Honey Bear" count=1 weight=30
+    group "Bone Vulture" count=1 weight=16
+    group "Bone Vulture" count=2 weight=8
+    group "Honey Buzzard" count=1 weight=25
+    group "Cliff Bee" count=1 weight=20
+}
+
+encounter-table "Cold Comb" {
+    group "Honey Bear" count=1 weight=35
+    group "Beewolf" count=1 weight=20
+    group "Beewolf" count=2 weight=10
+    group "Stair Moth" count=2 weight=23
+    group "Stair Moth" count=3 weight=11
+}
+
+encounter-table "Amber Hall" {
+    group "Comb Guard" count=1 weight=23
+    group "Comb Guard" count=2 weight=11
+    group "Nurse Bee" count=1 weight=20
+    group "Nurse Bee" count=2 weight=10
+    group "Cliff Bee" count=1 weight=20
+    group "Landing Worm" count=2 weight=10
+    group "Landing Worm" count=3 weight=5
+}
+
+encounter-table "Crust Gallery" {
+    group "Cliff Bee" count=1 weight=25
+    group "Nurse Bee" count=1 weight=13
+    group "Nurse Bee" count=2 weight=6
+    group "Landing Worm" count=2 weight=15
+    group "Landing Worm" count=3 weight=10
+    group "Landing Worm" count=4 weight=5
+    group "Stair Moth" count=2 weight=12
+    group "Stair Moth" count=3 weight=8
+    group "Stair Moth" count=4 weight=4
+}
+

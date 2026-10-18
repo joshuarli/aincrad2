@@ -1,0 +1,299 @@
+// Imported from content cards.
+// Lead Dog, lord of floor 53. The lead dog of the last sledge team of the ice trade, as big as a pony, with the five dogs of his team still in their traces and the sledge still behind them, in the Team Court of the Ice Store where the team came in and never left.
+
+world {
+    pattern "In Harness" {
+    }
+
+    pattern "Traces Cut" {
+    }
+
+    pattern "Lead Alone" {
+    }
+
+    pattern "The Loaded Sledge" {
+    }
+
+    boss "Lead Dog" {
+        location "Team Court"
+        sentinel "Harness Hound"
+        reward "Runner-Shoe Flail"
+        recommended-power 24800
+        xp 1457900
+        col 938830
+        raid-min-level 62
+        raid-min-size 3
+        phase 1 below-hp=1000 pattern="In Harness" hp=4687
+        phase 2 below-hp=650 pattern="Traces Cut" hp=4687
+        phase 3 below-hp=300 pattern="Lead Alone" hp=4017
+    }
+}
+
+battle {
+    cue "lead-dog-team-running-the-ring"
+    cue "lead-dog-heads-turning-in-to-the-raid"
+    cue "lead-dog-sledge-swinging-wide-behind"
+    cue "lead-dog-runners-sweeping-the-floor"
+    cue "lead-dog-cut-trace-whipping-loose"
+    cue "lead-dog-trace-end-lashing-round"
+    cue "lead-dog-lead-dog-hauling-the-sledge-round"
+    cue "lead-dog-trace-hanging-in-a-curve"
+    cue "lead-dog-trace-going-straight"
+    cue "lead-dog-runners-swinging-out-behind-the-team"
+
+    // The team runs the ring tighter and the dogs bite as they pass, with the sledge for cover behind them.
+    ability "lead-dog-ring-bite-run" tags="melee heavy pointed natural in-harness" {
+        intent "damage" "single"
+        phases startup=30 resolve=3 recovery=44
+        cost stamina=18
+        selector "enemy"
+        effect "damage" scale=3200 channel="pierce" {
+            on-hit {
+                effect "apply-status" "off-balance" ticks=60
+            }
+        }
+        telegraph at=0 cue="lead-dog-team-running-the-ring" specificity=1
+        telegraph at=14 cue="lead-dog-heads-turning-in-to-the-raid" specificity=3
+        interrupt by="stagger"
+        cooldown 320
+    }
+
+    // The sledge swings out behind the team like a tail, and its runners sweep whoever stands in the ring.
+    ability "lead-dog-sledge-swing" tags="melee area blunt natural in-harness" {
+        intent "damage" "area"
+        phases startup=22 resolve=3 recovery=36
+        cost stamina=12
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=1300 channel="blunt" {
+            on-hit {
+                effect "apply-status" "off-balance" ticks=40
+            }
+        }
+        telegraph at=0 cue="lead-dog-sledge-swinging-wide-behind" specificity=2
+        telegraph at=12 cue="lead-dog-runners-sweeping-the-floor" specificity=3
+        interrupt by="stagger"
+        cooldown 260
+    }
+
+    // A single dog of the team turns out of its trace as it passes and snaps at the nearest.
+    ability "lead-dog-team-snap" tags="melee skill pointed natural in-harness" {
+        intent "damage" "single"
+        phases startup=12 resolve=2 recovery=26
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=1500 accuracy=2 channel="pierce"
+        telegraph at=0 cue="lead-dog-team-running-the-ring" specificity=1
+        interrupt by="stagger"
+        cooldown 90
+    }
+
+    // A cut trace whips loose behind its dog and lashes the ground in a ring round the lead dog.
+    ability "lead-dog-cut-trace-whip" tags="melee area edged natural traces-cut" {
+        intent "damage" "area"
+        phases startup=22 resolve=3 recovery=34
+        cost stamina=12
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=1200 channel="slash" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=80
+            }
+        }
+        telegraph at=0 cue="lead-dog-cut-trace-whipping-loose" specificity=2
+        telegraph at=12 cue="lead-dog-trace-end-lashing-round" specificity=3
+        interrupt by="stagger"
+        cooldown 280
+    }
+
+    // The lead dog hauls the loaded sledge round on his own trace and rams it into the ranks with the weight of the load.
+    ability "lead-dog-dragged-sledge-ram" tags="melee heavy blunt natural traces-cut" {
+        intent "damage" "control" "single"
+        phases startup=30 resolve=3 recovery=44
+        cost stamina=18
+        selector "enemy"
+        effect "damage" scale=3300 channel="blunt" {
+            on-hit {
+                effect "push" bands=1
+                effect "apply-status" "stunned" ticks=50
+            }
+        }
+        telegraph at=0 cue="lead-dog-sledge-swinging-wide-behind" specificity=2
+        telegraph at=15 cue="lead-dog-lead-dog-hauling-the-sledge-round" specificity=3
+        interrupt by="stagger"
+        cooldown 340
+    }
+
+    // The lead dog turns on his own trace and snaps at the nearest.
+    ability "lead-dog-pivot-snap" tags="melee skill pointed natural traces-cut" {
+        intent "damage" "single"
+        phases startup=12 resolve=2 recovery=26
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=1700 accuracy=2 channel="pierce" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=70
+            }
+        }
+        telegraph at=0 cue="lead-dog-cut-trace-whipping-loose" specificity=2
+        interrupt by="stagger"
+        cooldown 90
+    }
+
+    // The lead dog cuts across the ring in one run, with nothing behind him, and takes whoever is in his line.
+    ability "lead-dog-slack-cut-across" tags="melee heavy pointed natural lead-alone" {
+        intent "damage" "control" "single"
+        phases startup=30 resolve=3 recovery=44
+        cost stamina=18
+        selector "enemy"
+        effect "damage" scale=3500 channel="pierce" {
+            on-hit {
+                effect "apply-status" "stunned" ticks=60
+            }
+        }
+        telegraph at=0 cue="lead-dog-trace-hanging-in-a-curve" specificity=2
+        telegraph at=15 cue="lead-dog-trace-going-straight" specificity=3
+        interrupt by="stagger"
+        cooldown 340
+    }
+
+    // The loose end of the lead trace lashed round as he turns, between the long runs.
+    ability "lead-dog-trace-end-lash" tags="melee skill edged natural lead-alone" {
+        intent "damage" "single"
+        phases startup=12 resolve=2 recovery=24
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=1700 accuracy=2 channel="slash" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=70
+            }
+        }
+        telegraph at=0 cue="lead-dog-trace-hanging-in-a-curve" specificity=2
+        interrupt by="stagger"
+        cooldown 80
+    }
+
+    // The sweep of the runners that the cutters' story gives the team, which is not what the team does when it runs the ring.
+    ability "lead-dog-sledge-runner-sweep" tags="melee heavy blunt natural the-loaded-sledge" {
+        intent "damage" "single"
+        phases startup=30 resolve=3 recovery=44
+        cost stamina=18
+        selector "enemy"
+        effect "damage" scale=3200 channel="blunt" {
+            on-hit {
+                effect "apply-status" "off-balance" ticks=60
+            }
+        }
+        telegraph at=0 cue="lead-dog-team-running-the-ring" specificity=1
+        telegraph at=14 cue="lead-dog-runners-swinging-out-behind-the-team" specificity=3
+        interrupt by="stagger"
+        cooldown 320
+    }
+
+    equipment "lead-dog-teeth" slot="jaws" natural=#true {
+        weapon family="fold-dog-teeth" power=7 channel="pierce" penetration=240 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "lead-dog-ring-bite-run"
+        grants "lead-dog-sledge-swing"
+        grants "lead-dog-team-snap"
+        grants "lead-dog-cut-trace-whip"
+        grants "lead-dog-dragged-sledge-ram"
+        grants "lead-dog-pivot-snap"
+        grants "lead-dog-slack-cut-across"
+        grants "lead-dog-trace-end-lash"
+        grants "lead-dog-sledge-runner-sweep"
+    }
+
+    equipment "lead-dog-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 5
+            protection "pierce" 5
+            protection "blunt" 4
+        }
+    }
+
+    // The slack of his trace is the tell: it hangs in a curve while the team circles and goes straight a breath before he cuts across the ring. The sledge is only the cover the team runs behind, and the dogs bite as they pass it. Each trace the raid cuts frees a dog that runs alone; break the lead trace and the team splits, and the braided trace comes away whole.
+    species "lead-dog" body="quadruped" doctrine="bold" bulk=9200 tags="beast quadruped boss fieldboss" {
+        attribute "might" 19
+        attribute "agility" 16
+        attribute "endurance" 18
+        attribute "perception" 15
+        attribute "experience" 20
+        attribute "will" 17
+        gauges "blood" "stamina" "shock" "poise"
+        scale "vitality" 4500
+        scale "blood" 3375
+        scale "shock" 2250
+        scale "poise" 2250
+        natural "lead-dog-teeth"
+        natural "lead-dog-hide"
+        ability "advance"
+    }
+
+    // Runs the court in a ring with the team in its traces behind him, the dogs biting as they pass and the sledge swinging out behind them like a tail.
+    doctrine "lead-dog-phase-1" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="lead-dog-ring-bite-run" target="highest(threat)"
+        rule do="lead-dog-team-snap" target="highest(threat)"
+        rule do="lead-dog-sledge-swing"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=400 mobility=300 idle=10
+        boldness 1000
+    }
+
+    // Loses the team trace by trace as the raid cuts them, each freed dog running the court alone, while the lead dog hauls the loose sledge round on his own trace.
+    doctrine "lead-dog-phase-2" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="lead-dog-dragged-sledge-ram" target="highest(threat)"
+        rule do="lead-dog-pivot-snap" target="highest(threat)"
+        rule do="lead-dog-cut-trace-whip"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=200 mobility=300 idle=10
+        boldness 1000
+    }
+
+    // Quick and heavy with nothing behind him, runs the court alone and cuts across the ring in single runs, with the slack of the lead trace the warning of each.
+    doctrine "lead-dog-phase-3" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="lead-dog-slack-cut-across" target="highest(threat)"
+        rule do="lead-dog-trace-end-lash" target="highest(threat)"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=200 mobility=300 idle=10
+        boldness 1000
+    }
+
+    boss mirrors-boss="Lead Dog" species="lead-dog" sentinel="harness-hound" {
+        phase below=1000 doctrine="lead-dog-phase-1"
+        phase below=650 doctrine="lead-dog-phase-2" adds=4
+        phase below=300 doctrine="lead-dog-phase-3" status="hasted"
+        pattern "In Harness" tag="in-harness"
+        pattern "Traces Cut" tag="traces-cut"
+        pattern "Lead Alone" tag="lead-alone"
+        pattern "The Loaded Sledge" tag="the-loaded-sledge"
+        drop part="body" item="Lead Dog's Braided Trace"
+    }
+}
+
+text {
+    term "cue" "lead-dog-team-running-the-ring" "a team of dogs running the court in a ring behind the lead dog"
+    term "cue" "lead-dog-heads-turning-in-to-the-raid" "the heads of the team turning in toward the raid"
+    term "cue" "lead-dog-sledge-swinging-wide-behind" "the sledge swinging wide behind the running team"
+    term "cue" "lead-dog-runners-sweeping-the-floor" "the iron runners sweeping across the floor of the court"
+    term "cue" "lead-dog-cut-trace-whipping-loose" "a cut trace whipping loose behind a dog"
+    term "cue" "lead-dog-trace-end-lashing-round" "the free end of the trace lashing round"
+    term "cue" "lead-dog-lead-dog-hauling-the-sledge-round" "the lead dog hauling the sledge round on its trace"
+    term "cue" "lead-dog-trace-hanging-in-a-curve" "the lead trace hanging in a slack curve"
+    term "cue" "lead-dog-trace-going-straight" "the trace going straight a breath before he moves"
+    term "cue" "lead-dog-runners-swinging-out-behind-the-team" "the runners swinging out behind the team"
+    term "ability" "lead-dog-ring-bite-run" "ring bite run"
+    term "ability" "lead-dog-sledge-swing" "sledge swing"
+    term "ability" "lead-dog-team-snap" "team snap"
+    term "ability" "lead-dog-cut-trace-whip" "cut-trace whip"
+    term "ability" "lead-dog-dragged-sledge-ram" "dragged-sledge ram"
+    term "ability" "lead-dog-pivot-snap" "pivot snap"
+    term "ability" "lead-dog-slack-cut-across" "slack cut across"
+    term "ability" "lead-dog-trace-end-lash" "trace-end lash"
+    term "ability" "lead-dog-sledge-runner-sweep" "sledge runner sweep"
+    term "equipment" "lead-dog-teeth" "teeth"
+    term "species" "lead-dog" "lead dog" plural="lead dogs"
+}

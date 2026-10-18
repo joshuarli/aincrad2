@@ -1,0 +1,730 @@
+{
+  "part": "floor-47-places",
+  "cards": [
+    {
+      "card": "level",
+      "id": "stem-foot",
+      "name": "Stem Foot",
+      "floor": 47,
+      "labyrinth": "stem-foot",
+      "order": 1,
+      "level_min": 54,
+      "level_max": 55,
+      "stair_difficulty": 540,
+      "barred_by": "pool-pitcher",
+      "describe": "A round chamber at the bottom of the stalk ringed with galleries, drifted to the knee in pale sawdust from the bees' boring, with a stone cistern against the wall where a trickle from above ends. The sawdust is trodden into the mouths of all the galleries but one, which has been scoured down to the stone.",
+      "ground": [
+        "dark",
+        "loose-footing"
+      ],
+      "encounters": [
+        {
+          "monster": "stair-crayfish",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 40
+        },
+        {
+          "monster": "violet-bee",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 35
+        },
+        {
+          "monster": "spider-wasp",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 25
+        }
+      ],
+      "encounters_per_hour": 2,
+      "chests": [],
+      "holds": "The way on is the gallery scoured clean by the overflow of the cistern, where the others lie under sawdust."
+    },
+    {
+      "card": "level",
+      "id": "the-pith",
+      "name": "The Pith",
+      "floor": 47,
+      "labyrinth": "stem-foot",
+      "order": 2,
+      "level_min": 54,
+      "level_max": 55,
+      "stair_difficulty": 580,
+      "barred_by": null,
+      "describe": "A honeycomb of tunnels eaten through the stalk's pith by the violet bees, a hand's breadth of dry wall between one and the next, with a trickle running down a groove in the stone of the stair from somewhere above and a smell of sap and wet dust. The castle's own stair runs through it as the one clear way.",
+      "ground": [
+        "narrow",
+        "dark"
+      ],
+      "encounters": [
+        {
+          "monster": "seep-vole",
+          "count_min": 2,
+          "count_max": 4,
+          "weight": 40
+        },
+        {
+          "monster": "stair-crayfish",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 30
+        },
+        {
+          "monster": "violet-bee",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 30
+        }
+      ],
+      "encounters_per_hour": 2,
+      "chests": [],
+      "holds": "The way on is the passage where blue-black scale lies glittering in the angles of the treads, and the rest hold none."
+    },
+    {
+      "card": "level",
+      "id": "stem-crown",
+      "name": "Stem Crown",
+      "floor": 47,
+      "labyrinth": "stem-foot",
+      "order": 3,
+      "level_min": 54,
+      "level_max": 55,
+      "stair_difficulty": 620,
+      "barred_by": null,
+      "describe": "The ring of broken stalk at the head of the Stem, open to the roof, where the galleries end in drifts of black soil and rotted petal and the light from the floor's open side reaches in. A draught sweeps the floor of it, always the same way.",
+      "ground": [
+        "open",
+        "heights"
+      ],
+      "encounters": [
+        {
+          "monster": "pitcher-bloom",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 40
+        },
+        {
+          "monster": "bloom-bat",
+          "count_min": 2,
+          "count_max": 3,
+          "weight": 30
+        },
+        {
+          "monster": "violet-bee",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 30
+        }
+      ],
+      "encounters_per_hour": 2,
+      "chests": [],
+      "holds": "The way on is the way the draught blows, toward the gap in the roof where the stair goes on."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "the-meadow-lip",
+      "ground": [
+        "open",
+        "heights"
+      ],
+      "note": "The last yard of sand is bare, bright and windy, with the drop an arm's length past the seed heads; whatever a fighter is pushed or drawn toward here is the rim, and there is no cover from the scent or from the wind on it."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "bluefall",
+      "ground": [
+        "deep-water",
+        "loose-footing"
+      ],
+      "note": "The black drift of hammer scale slides under a boot like loose slate and is wet where the spray carries, and the pond beside it is deep and cold, so that a fighter driven off the drift goes into the water."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "daisy-meadows",
+      "ground": [
+        "open",
+        "loose-footing"
+      ],
+      "note": "Red sand that takes a boot to the ankle and keeps the print, with glass mats that pop under a heel and leave the boot wet and sour; the whole of it is open to the eye, and the outcrops give the only lee."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "copper-hill",
+      "ground": [
+        "heights",
+        "loose-footing"
+      ],
+      "note": "The spoil of the diggings lies in fans of loose green rock down the slope, and a fighter who loses his footing on it goes down the fan, while the warm bare scree above gives the ring lizards a slope to roll on."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "sample-ground",
+      "ground": [
+        "open",
+        "narrow"
+      ],
+      "note": "The walk between the kerbed beds is a body wide and the beds are soft to tread on, so a party keeps to the walk in file, and the kerbs of grey pebble roll underfoot."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "the-bowers",
+      "ground": [
+        "dark",
+        "wooded"
+      ],
+      "note": "The grey stalks stand close and the roof is low over them, so that the light is red and dim and the air hangs still; a scent stays where it was made, and between one great flower and the next there is almost no ground that is safe."
+    },
+    {
+      "card": "creature-kinds",
+      "floor": 47,
+      "of": [
+        {
+          "creature": "pitcher-bloom",
+          "kinds": [
+            "plant"
+          ]
+        },
+        {
+          "creature": "snap-lily",
+          "kinds": [
+            "plant"
+          ]
+        },
+        {
+          "creature": "corpse-bloom",
+          "kinds": [
+            "plant"
+          ]
+        },
+        {
+          "creature": "midday-flower",
+          "kinds": [
+            "plant"
+          ]
+        },
+        {
+          "creature": "burst-pod",
+          "kinds": [
+            "plant"
+          ]
+        },
+        {
+          "creature": "sword-mantis",
+          "kinds": [
+            "insect"
+          ]
+        },
+        {
+          "creature": "violet-bee",
+          "kinds": [
+            "insect"
+          ]
+        },
+        {
+          "creature": "spider-wasp",
+          "kinds": [
+            "insect"
+          ]
+        },
+        {
+          "creature": "bloom-bat",
+          "kinds": [
+            "bat"
+          ]
+        },
+        {
+          "creature": "ring-lizard",
+          "kinds": [
+            "lizard"
+          ]
+        },
+        {
+          "creature": "seep-vole",
+          "kinds": [
+            "beast"
+          ]
+        },
+        {
+          "creature": "stair-crayfish",
+          "kinds": [
+            "turtle"
+          ]
+        },
+        {
+          "creature": "pool-pitcher",
+          "kinds": [
+            "plant"
+          ]
+        },
+        {
+          "creature": "mother-nepent",
+          "kinds": [
+            "plant"
+          ]
+        }
+      ]
+    },
+    {
+      "card": "remedy",
+      "id": "pressed-petal-dressing",
+      "name": "Pressed Petal Dressing",
+      "floor": 47,
+      "rarity": "common",
+      "kind": "bandage",
+      "describe": "Daisy petals pressed flat between sheets of mulberry-bark paper under a weight and laid over a cut with a smear of tallow, that the pressers' children are sent to the stall for. It closes a cut and stops its bleeding, and does nothing for a poison or a break.",
+      "heals": null,
+      "over_ticks": null,
+      "treats": "bleeding",
+      "gives": null,
+      "lasts_ticks": null,
+      "price": 24400,
+      "sold_by": [
+        "floria-apothecary"
+      ],
+      "making": {
+        "craft": "tailoring",
+        "station": "loom",
+        "difficulty": 420,
+        "minutes": 40,
+        "makes_qty": 2,
+        "ingredients": [
+          {
+            "id": null,
+            "group": "greens",
+            "qty": 1
+          }
+        ],
+        "fuel": [
+          {
+            "stock": "fibre",
+            "amount": 6
+          },
+          {
+            "stock": "hide",
+            "amount": 2
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "remedy",
+      "id": "syrup-and-sand-broth",
+      "name": "Syrup and Sand Broth",
+      "floor": 47,
+      "rarity": "common",
+      "kind": "slow-draught",
+      "describe": "Cup syrup stirred into a broth of roast sandbulb, drunk hot from a clay cup by a picker who has come in at first fog with a wasp's sting in the leg. It mends a body slowly after a mauling, and leaves poison and open cuts to other remedies.",
+      "heals": 3470,
+      "over_ticks": 2400,
+      "treats": null,
+      "gives": null,
+      "lasts_ticks": null,
+      "price": 32300,
+      "sold_by": [
+        "floria-apothecary"
+      ],
+      "making": {
+        "craft": "mixing",
+        "station": "kitchen",
+        "difficulty": 440,
+        "minutes": 80,
+        "makes_qty": 2,
+        "ingredients": [
+          {
+            "id": null,
+            "group": "sweet",
+            "qty": 1
+          },
+          {
+            "id": null,
+            "group": "grain",
+            "qty": 1
+          }
+        ],
+        "fuel": [
+          {
+            "stock": "bone",
+            "amount": 2
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "remedy",
+      "id": "thorn-charcoal-antidote",
+      "name": "Thorn Charcoal Antidote",
+      "floor": 47,
+      "rarity": "common",
+      "kind": "antidote",
+      "describe": "Thorn charcoal ground to a flour and stirred through a cup of strained flower water, swallowed by the picker who has chewed the wrong bulb on the walk home. It takes a poison out of the blood, and does nothing for a wound.",
+      "heals": null,
+      "over_ticks": null,
+      "treats": "poisoned",
+      "gives": null,
+      "lasts_ticks": 600,
+      "price": 38700,
+      "sold_by": [
+        "floria-apothecary"
+      ],
+      "making": {
+        "craft": "mixing",
+        "station": "still",
+        "difficulty": 470,
+        "minutes": 60,
+        "makes_qty": 2,
+        "ingredients": [
+          {
+            "id": null,
+            "group": "spice",
+            "qty": 1
+          },
+          {
+            "id": null,
+            "group": "greens",
+            "qty": 1
+          }
+        ],
+        "fuel": [
+          {
+            "stock": "bone",
+            "amount": 1
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "remedy",
+      "id": "night-stock-water",
+      "name": "Night Stock Water",
+      "floor": 47,
+      "rarity": "common",
+      "kind": "tonic",
+      "describe": "A cup of flower water steeped on night stock and cooled in the open, drunk by the pickers on the way out at midnight. It clears the breath and braces the legs for the length of a long walk.",
+      "heals": null,
+      "over_ticks": null,
+      "treats": "winded",
+      "gives": "braced",
+      "lasts_ticks": 700,
+      "price": 29800,
+      "sold_by": [
+        "floria-apothecary"
+      ],
+      "making": {
+        "craft": "mixing",
+        "station": "still",
+        "difficulty": 500,
+        "minutes": 70,
+        "makes_qty": 2,
+        "ingredients": [
+          {
+            "id": null,
+            "group": "spice",
+            "qty": 1
+          },
+          {
+            "id": null,
+            "group": "sweet",
+            "qty": 1
+          }
+        ],
+        "fuel": [
+          {
+            "stock": "bone",
+            "amount": 1
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "field-tool",
+      "id": "cane-smoke-jar",
+      "name": "Cane Smoke Jar",
+      "floor": 47,
+      "rarity": "common",
+      "kind": "smoke-pot",
+      "describe": "Green cane shavings packed round a live coal in a clay jar and stopped with a plug of petal pulp, such as the pickers carry against the wasps. Thrown, it breaks and smoulders, and the smoke it gives off blinds whatever stands in it.",
+      "puts": "smoke-blind",
+      "lasts_ticks": 450,
+      "price": 25800,
+      "sold_by": [
+        "floria-apothecary"
+      ],
+      "making": {
+        "craft": "mixing",
+        "station": "kitchen",
+        "difficulty": 400,
+        "minutes": 40,
+        "makes_qty": 2,
+        "ingredients": [],
+        "fuel": [
+          {
+            "stock": "fibre",
+            "amount": 5
+          }
+        ],
+        "parts": [
+          {
+            "id": "pot",
+            "qty": 1
+          }
+        ]
+      }
+    },
+    {
+      "card": "field-tool",
+      "id": "reeled-silk-net",
+      "name": "Reeled-Silk Net",
+      "floor": 47,
+      "rarity": "common",
+      "kind": "net",
+      "describe": "A throw net knotted of reeled silk from Palebank and weighted with copper washers, the pickers' answer to a wasp that cannot be struck. It wraps the legs of whatever it is thrown on and holds them for a short while.",
+      "puts": "netted",
+      "lasts_ticks": 220,
+      "price": 27700,
+      "sold_by": [
+        "floria-apothecary"
+      ],
+      "making": {
+        "craft": "tailoring",
+        "station": "loom",
+        "difficulty": 430,
+        "minutes": 60,
+        "makes_qty": 1,
+        "ingredients": [],
+        "fuel": [
+          {
+            "stock": "fibre",
+            "amount": 10
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "dwelling",
+      "id": "floria-rack-shelf-room",
+      "name": "Rack Shelf Room",
+      "floor": 47,
+      "zone": "floria",
+      "rung": "let-room",
+      "rent_weekly": 66200,
+      "price": null,
+      "beds": 2,
+      "comfort": 2,
+      "features": [],
+      "furnish_slots": 3,
+      "describe": "A shelf of a room under the roof racks of a house on Still Street, with a bed of cane and a bag of dried petals for a pillow, and the racks of drying flowers hanging at the height of the sleeper's face on every side.",
+      "drawback": "The racks are tended at dawn from the roof and the lodger hears the tender's feet go over his bed."
+    },
+    {
+      "card": "dwelling",
+      "id": "floria-stair-house-room",
+      "name": "Stair-House Room",
+      "floor": 47,
+      "zone": "floria",
+      "rung": "let-room",
+      "rent_weekly": 79400,
+      "price": null,
+      "beds": 2,
+      "comfort": 3,
+      "features": [
+        "view"
+      ],
+      "furnish_slots": 4,
+      "describe": "A room in the round stair-house at the bottom of the lowest street, built against the dark stone wall of the stair with a window on the slope of coloured shelves.",
+      "drawback": "The stair-house door has a bell on it for each arrival from below, and the room is on the same wall as the bell."
+    },
+    {
+      "card": "dwelling",
+      "id": "floria-still-street-room",
+      "name": "Still Street Room",
+      "floor": 47,
+      "zone": "floria",
+      "rung": "let-room",
+      "rent_weekly": 98700,
+      "price": null,
+      "beds": 3,
+      "comfort": 3,
+      "features": [
+        "bench"
+      ],
+      "furnish_slots": 4,
+      "describe": "A room over a still-yard on Still Street with a bench along the wall for the straining of flower water, warm through the floor from the brick hearth below and smelling of the flower on the fire.",
+      "drawback": "A different door on the street steams a different flower each week, and the lodger's blankets take it up."
+    },
+    {
+      "card": "dwelling",
+      "id": "floria-bark-paper-room",
+      "name": "Bark Paper Room",
+      "floor": 47,
+      "zone": "floria",
+      "rung": "let-room",
+      "rent_weekly": 124600,
+      "price": null,
+      "beds": 3,
+      "comfort": 4,
+      "features": [
+        "bench"
+      ],
+      "furnish_slots": 5,
+      "describe": "A long room over the market street where mulberry-bark paper is stacked in reams against the wall, with a bench in the window for sorting the sheets and a rack along the ridge where the pressed flowers are laid out to dry.",
+      "drawback": "The presser's weights are shifted on the boards below from first light, and each shift is felt through the floor."
+    },
+    {
+      "card": "dwelling",
+      "id": "floria-dyers-house",
+      "name": "Dyers' House",
+      "floor": 47,
+      "zone": "floria",
+      "rung": "lease",
+      "rent_weekly": 421800,
+      "price": null,
+      "beds": 6,
+      "comfort": 3,
+      "features": [
+        "kitchen",
+        "cellar",
+        "bench"
+      ],
+      "furnish_slots": 7,
+      "describe": "A house on Vat Row held by a dyer's household, with a doorstep stained in bands, a kitchen under a copper hood, a cellar cut in the green stone for the cakes and the sour petal wine, and a bench across the yard where hanks are wrung out.",
+      "drawback": "The vats are lit before first light and the steam comes up the stair, and the house wakes the colour of the week."
+    },
+    {
+      "card": "dwelling",
+      "id": "floria-pressers-stall-house",
+      "name": "Presser's Stall House",
+      "floor": 47,
+      "zone": "floria",
+      "rung": "lease",
+      "rent_weekly": 402300,
+      "price": null,
+      "beds": 5,
+      "comfort": 3,
+      "features": [
+        "kitchen",
+        "larder",
+        "curing-rack",
+        "shopfront"
+      ],
+      "furnish_slots": 7,
+      "describe": "The house of a presser with a stall let down from the front wall onto the market street for the sale of framed flowers, a rack under the beams for the sheets, a kitchen at the back and a larder cut into the green stone.",
+      "drawback": "The presser is at the stall before the market opens, and the house is stepped through to reach it."
+    },
+    {
+      "card": "dwelling",
+      "id": "copperbed-cake-stack-room",
+      "name": "Cake Stack Room",
+      "floor": 47,
+      "zone": "copperbed",
+      "rung": "let-room",
+      "rent_weekly": 63900,
+      "price": null,
+      "beds": 2,
+      "comfort": 2,
+      "features": [],
+      "furnish_slots": 3,
+      "describe": "A room cut off the end of a shed beside the stack where the copper cake is piled to wait for the stairs, with a plank bed and a wall green to the height of a man from the damp of the casting.",
+      "drawback": "The cake is carted out at the change of shift and the barrows go past the door."
+    },
+    {
+      "card": "dwelling",
+      "id": "copperbed-pay-table-loft",
+      "name": "Pay Table Loft",
+      "floor": 47,
+      "zone": "copperbed",
+      "rung": "let-room",
+      "rent_weekly": 77200,
+      "price": null,
+      "beds": 2,
+      "comfort": 3,
+      "features": [
+        "view"
+      ],
+      "furnish_slots": 4,
+      "describe": "The loft over the shed with the pay table, with a window on the hill's shoulder and the bell hung outside the sill where it can be reached from the bed.",
+      "drawback": "The bell is rung at the change of every shift and the loft is not quiet again for the length of a breath."
+    },
+    {
+      "card": "dwelling",
+      "id": "copperbed-seam-edge-room",
+      "name": "Seam Edge Room",
+      "floor": 47,
+      "zone": "copperbed",
+      "rung": "let-room",
+      "rent_weekly": 97500,
+      "price": null,
+      "beds": 3,
+      "comfort": 3,
+      "features": [
+        "bench"
+      ],
+      "furnish_slots": 4,
+      "describe": "A room built against the face of the hill where the green seam breaks the surface, with a bench along the wall for the mending of picks and the seam itself showing in the ground a pace from the door.",
+      "drawback": "The diggers file past the door to the working at every change and the picks ring on the bench next door."
+    },
+    {
+      "card": "dwelling",
+      "id": "copperbed-slag-yard-room",
+      "name": "Slag Yard Room",
+      "floor": 47,
+      "zone": "copperbed",
+      "rung": "let-room",
+      "rent_weekly": 121700,
+      "price": null,
+      "beds": 3,
+      "comfort": 4,
+      "features": [
+        "bench"
+      ],
+      "furnish_slots": 5,
+      "describe": "A room beside the smelting yard with a bench worn pale by the clay of the furnace linings and a floor of black glassy paving where the slag ran, warm through the wall from the furnaces.",
+      "drawback": "The yard is cast on at the change of shift and the glassy slag rings in the barrow under the window."
+    },
+    {
+      "card": "dwelling",
+      "id": "copperbed-gang-foremans-house",
+      "name": "Gang Foreman's House",
+      "floor": 47,
+      "zone": "copperbed",
+      "rung": "lease",
+      "rent_weekly": 398300,
+      "price": null,
+      "beds": 6,
+      "comfort": 3,
+      "features": [
+        "kitchen",
+        "cellar",
+        "bench"
+      ],
+      "furnish_slots": 7,
+      "describe": "The house of a foreman of the diggers on the shoulder of the hill, of green-stained stone with a kitchen that cooks on the furnace charcoal, a cellar dug into the hill for the water that comes in below a certain depth, and a bench by the door for the pay.",
+      "drawback": "The gang is paid at the door on the day of the casting, and the house is full of the diggers' arguments about it."
+    },
+    {
+      "card": "dwelling",
+      "id": "copperbed-charcoal-yard-house",
+      "name": "Charcoal Yard House",
+      "floor": 47,
+      "zone": "copperbed",
+      "rung": "lease",
+      "rent_weekly": 384600,
+      "price": null,
+      "beds": 5,
+      "comfort": 3,
+      "features": [
+        "kitchen",
+        "larder",
+        "curing-rack"
+      ],
+      "furnish_slots": 6,
+      "describe": "A low house at the edge of the camp beside the stack of charcoal that comes up the stairs, with a larder cut into the hillside, a rack under the roof for hanging dried buck, and a kitchen that cooks on what the smelters leave.",
+      "drawback": "The charcoal is weighed out in the yard at dawn and the dust of it gets into everything in the house."
+    }
+  ]
+}

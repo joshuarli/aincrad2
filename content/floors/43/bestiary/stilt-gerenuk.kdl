@@ -1,0 +1,94 @@
+// Imported from content cards.
+// Stilt Gerenuk. A long-necked antelope that rears on its hind legs against the trunk to browse at a rider's height, and guards the tree from there. A tree it has cropped is bare in a band, with a pale stripe of polished bark where the forefeet rest.
+
+world {
+    monster "Stilt Gerenuk" {
+        level 49
+        col-min 88900
+        col-max 91200
+        drop "Gerenuk Pelt" chance=600 quantity=1
+    }
+}
+
+battle {
+    cue "stilt-gerenuk-neck-arched-over-the-fighter"
+    cue "stilt-gerenuk-forefeet-held-off-the-ground"
+    cue "stilt-gerenuk-hind-legs-trembling-at-full-height"
+    cue "stilt-gerenuk-forefeet-dropping-from-the-bough"
+
+    // Reared on its hind legs, it brings the small head down on the long neck like a hammer on a haft, onto whoever stands under the tree.
+    ability "stilt-gerenuk-neck-butt" tags="melee skill blunt natural" {
+        intent "damage" "single"
+        phases startup=14 resolve=2 recovery=26
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=1600 accuracy=2 channel="blunt" {
+            on-hit {
+                effect "apply-status" "off-balance" ticks=50
+            }
+        }
+        telegraph at=0 cue="stilt-gerenuk-neck-arched-over-the-fighter" specificity=2
+        telegraph at=7 cue="stilt-gerenuk-forefeet-held-off-the-ground" specificity=3
+        interrupt by="stagger"
+        cooldown 150
+    }
+
+    // It lets go of the bough and comes down on both forefeet at once, onto every fighter standing under the browse.
+    ability "stilt-gerenuk-forefoot-drop" tags="melee area blunt natural" {
+        intent "damage" "single"
+        phases startup=20 resolve=3 recovery=34
+        cost stamina=12
+        selector "enemy"
+        effect "damage" scale=1200 channel="blunt" {
+            on-hit {
+                effect "apply-status" "staggered" ticks=40
+            }
+        }
+        telegraph at=0 cue="stilt-gerenuk-hind-legs-trembling-at-full-height" specificity=2
+        telegraph at=10 cue="stilt-gerenuk-forefeet-dropping-from-the-bough" specificity=3
+        interrupt by="stagger"
+        cooldown 220
+    }
+
+    equipment "stilt-gerenuk-horns" slot="jaws" natural=#true {
+        weapon family="butting-horn" power=4 channel="blunt" penetration=70 hands=0
+        modifier stat="accuracy" kind="flat" amount=-49
+        grants "stilt-gerenuk-neck-butt"
+        grants "stilt-gerenuk-forefoot-drop"
+    }
+
+    equipment "stilt-gerenuk-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 3
+            protection "pierce" 2
+            protection "blunt" 2
+        }
+    }
+
+    // Look at the tree: a band cropped bare at a rider's height with a pale polished stripe where the forefeet rest is its tree. It butts at whoever stands under the browse and brings both forefeet down on a crowd, so a party spreads out from the trunk rather than standing in a clump beneath it.
+    species "stilt-gerenuk" body="quadruped" doctrine="warden" bulk=2000 tags="beast quadruped guardian" mirrors-monster="Stilt Gerenuk" {
+        attribute "might" 12
+        attribute "agility" 14
+        attribute "endurance" 13
+        attribute "perception" 16
+        attribute "experience" 20
+        attribute "will" 12
+        gauges "blood" "stamina" "shock" "poise"
+        natural "stilt-gerenuk-horns"
+        natural "stilt-gerenuk-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "stilt-gerenuk-neck-arched-over-the-fighter" "the long neck arched over the fighter"
+    term "cue" "stilt-gerenuk-forefeet-held-off-the-ground" "the forefeet held off the ground"
+    term "cue" "stilt-gerenuk-hind-legs-trembling-at-full-height" "the hind legs trembling at full height"
+    term "cue" "stilt-gerenuk-forefeet-dropping-from-the-bough" "the forefeet dropping from the bough"
+    term "ability" "stilt-gerenuk-neck-butt" "neck butt"
+    term "ability" "stilt-gerenuk-forefoot-drop" "forefoot drop"
+    term "equipment" "stilt-gerenuk-horns" "short horns"
+    term "species" "stilt-gerenuk" "stilt gerenuk" plural="stilt gerenuks"
+}

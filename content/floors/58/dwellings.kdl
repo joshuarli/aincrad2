@@ -1,0 +1,81 @@
+pack "world"
+
+dwelling "The Rack Row Loft" {
+    location "Stockfish"
+    rung "let-room"
+    rent-weekly 150000
+    beds 2
+    comfort 2
+    feature "bench"
+    furnish-slots 3
+    describe "A loft over a rack-maker's store on the shingle between the town and the Rows, floored with birch poles a hand apart, so that the lodger hears the cod turning in the Draw on the beams outside and the knock of the poles against the posts."
+    drawback "The cod turn all night and all day with a sound like dry leaves, and the lodger learns the wind by the pitch of it."
+}
+
+dwelling "The Salt House Vault" {
+    location "Stockfish"
+    rung "let-room"
+    rent-weekly 205000
+    beds 2
+    comfort 3
+    feature "view"
+    furnish-slots 4
+    describe "A bay of the vaulted Salt House cut into the foot of the cliff, where the salt cod used to be stacked, with a bed on the old stack-floor, the rails of the stair from the floor below beside it crusted white and a hatch that looks down the sound."
+    drawback "The Draw leaks down the hatch from the floor above, cold and wet, and the bed is moved to the dry end of the vault each winter by the lodger."
+}
+
+dwelling "The Kale Pit House" {
+    location "Stockfish"
+    rung "lease"
+    rent-weekly 820000
+    beds 5
+    comfort 3
+    feature "kitchen"
+    feature "curing-rack"
+    feature "bench"
+    feature "garden"
+    furnish-slots 6
+    describe "A dry-laid stone house behind the Rows roofed with the upturned hull of an old boat, with the keel for a ridge and the owner's mark in the transom, a pit of shingle behind it dressed with weed and walled against the Draw for kale, a rack for the pairs under the eaves and a bench along the wall where the cod are split."
+    drawback "The weed for the kale pit is carried up from the Ribbon in baskets and spread in the first week of the dry season, and the house smells of it from the first basket to the last."
+}
+
+dwelling "The Poleholder's Hall" {
+    location "Stockfish"
+    rung "deed"
+    price 71200000
+    beds 5
+    comfort 5
+    feature "kitchen"
+    feature "cellar"
+    feature "bench"
+    feature "view"
+    feature "garden"
+    furnish-slots 8
+    describe "The hall of a family whose wealth is counted in rack poles, on the shingle facing the Quay, with a stack of branded spruce on its landward side behind its own wall, a cellar dug in the shingle for the stockfish of three years, a kitchen under the hull of an old boat and a pit of dressed shingle for the kale, a bench in the window that looks down the length of the sound and the mark of the household burnt into every beam."
+    drawback "The poles are counted at the gate at dawn and again at dusk, and the household is woken by both."
+}
+
+dwelling "The Skin-Drinker's Room" {
+    location "Salters' Strand"
+    rung "let-room"
+    rent-weekly 128000
+    beds 1
+    comfort 2
+    furnish-slots 3
+    describe "A cut in the rock above the pump-house where the Strand's bucket on a pole goes down to the Skin, with a plank bed and a slit that looks across the Mouth to the Gull Ledges."
+    drawback "The bucket is let down on its pole at dawn and drawn up wet, and the drip from it comes through the rock beside the bed."
+}
+
+dwelling "The Boil Keeper's House" {
+    location "Salters' Strand"
+    rung "lease"
+    rent-weekly 790000
+    beds 4
+    comfort 3
+    feature "kitchen"
+    feature "bench"
+    feature "cellar"
+    furnish-slots 6
+    describe "The house of the keeper whose household fires the iron pans, hewn out of the foot of the cliff with a kitchen that cooks over seal oil by day, a cellar cut in the rock for the salt and the cod in its layers, and a bench by the door where the pans are scraped on the first morning of every salting."
+    drawback "The Boil is fired from before dawn on the days the brine is ready, and the house is woken by the pans and does not sleep again."
+}

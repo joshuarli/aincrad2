@@ -1,0 +1,228 @@
+world {
+    item "Pitcher Lid Leaf" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 12536
+    }
+
+    item "Snap Lily Throat Hair" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 12974
+    }
+
+    item "Carrion Petal" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 13412
+    }
+
+    item "Blade Petal" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 13850
+    }
+
+    item "Pod Husk" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 14288
+    }
+
+    item "Mantis Forelimb Chitin" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 14726
+    }
+
+    item "Violet Bee Fuzz" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 15164
+    }
+
+    item "Orange Wasp Wing" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 15602
+    }
+
+    item "Bloom Bat Wing-Skin" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 16040
+    }
+
+    item "Ring Lizard Scute" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 16478
+    }
+
+    item "Seep Vole Pelt" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 16916
+    }
+
+    item "Stair Crayfish Shell" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 17354
+    }
+
+    item "Pitcher Lid Rib" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 19863
+    }
+
+    item "Corpse Bloom Carpel" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 20592
+    }
+
+    item "Mantis Blade Spur" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 21321
+    }
+
+    item "Violet Bee Mandible" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 22050
+    }
+
+    item "Spider Wasp Sting" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 22779
+    }
+
+    item "Ring Lizard Spine" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 23508
+    }
+
+    item "Stair Crayfish Claw" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 24237
+    }
+
+    item "Pool Pitcher's Lid Hinge" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 83977
+    }
+
+    item "Mother Nepent's Vine" {
+        rarity "epic"
+        kind "key"
+        buy-price 0
+        sell-price 156705
+    }
+
+    item "Sword Mantis's Guard Limb" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Violet Bee's Struck Wing" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Ring Lizard's Plate" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Orange Thistle Draught" {
+        rarity "common"
+        kind "consumable"
+        buy-price 31341
+        sell-price 10447
+    }
+    remedy "Orange Thistle Draught" {
+        kind "quick-draught"
+        heals 1735
+    }
+
+    item "Sandbulb and Thistle" {
+        rarity "common"
+        kind "food"
+        buy-price 14211
+        sell-price 3552
+    }
+    dish "Sandbulb and Thistle" {
+        savour "grain"
+        price 14211
+    }
+
+    item "Sun Daisy Fritters" {
+        rarity "common"
+        kind "food"
+        buy-price 13859
+        sell-price 3464
+    }
+    dish "Sun Daisy Fritters" {
+        savour "greens"
+        price 13859
+    }
+
+    item "Night Cordial" {
+        rarity "common"
+        kind "drink"
+        buy-price 3140
+        sell-price 785
+    }
+    drink "Night Cordial" {
+        kind "wine"
+        strength 240
+    }
+
+    item "Petal Wine" {
+        rarity "common"
+        kind "drink"
+        buy-price 2410
+        sell-price 602
+    }
+    drink "Petal Wine" {
+        kind "wine"
+        strength 110
+    }
+}
+
+battle {
+    item "orange-thistle-draught" ability="drink-draught" mirrors-item="Orange Thistle Draught"
+}

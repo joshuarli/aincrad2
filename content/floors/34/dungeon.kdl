@@ -4,7 +4,7 @@ trap "trunk-top-rot-patch" {
     location "The Noon Lane"
     kind "pit"
     difficulty 450
-    describe "A patch of grey wood on the top of a fallen trunk that looks like the rest of it and is only a skin over a hollow, a hand thick and wet to the heart, which takes a boot to the knee and holds it there. The sound wood on either side answers dull and short."
+    describe "A patch of grey wood on the top of a fallen trunk that looks like the rest of it and is only a skin over a hollow, a hand thick and wet to the heart, that swallows a boot to the knee and keeps it. The sound wood on either side answers dull and short."
 }
 
 trap "notched-step-gap" {
@@ -25,7 +25,7 @@ trap "cap-ring-sink" {
     location "The Cap Groves"
     kind "pit"
     difficulty 600
-    describe "A ring of table caps standing round a hollow where a log has rotted to a skin of bark, with the litter heaped over it as level as the rest, that takes a man to the thigh and lets the spore of the caps down on his head."
+    describe "A ring of table caps standing round a hollow where a log has rotted to a skin of bark, with the litter heaped over it as level as the rest, that drops a man to the thigh and lets the spore of the caps down on his head."
 }
 
 trap "rim-plank-crack" {
@@ -148,7 +148,7 @@ chest "fallen-giant-seat-box" {
 
 chest "windfall-split-basket" {
     location "The Windfall"
-    describe "A basket of red cedar string, rotted to the rim and caught between two trunks at the height of a man's chest, closed by a slab of bark, where a picker who never came back for it laid a bundle wrapped in waxed cloth."
+    describe "A basket of red cedar string, rotted to the rim and caught between two trunks a man's chest high off the litter and closed with a slab of bark, where a picker who never came back for it laid a bundle wrapped in waxed cloth."
     searching-min 820
     book "Tooth and Jaw"
     col 20700

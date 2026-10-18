@@ -1,0 +1,3025 @@
+{
+  "part": "floor-56-bestiary",
+  "cards": [
+    {
+      "card": "monster",
+      "id": "glass-slug",
+      "name": "Glass Slug",
+      "plural": "Glass Slugs",
+      "floor": 56,
+      "zones": [
+        "the-core",
+        "the-maw"
+      ],
+      "level": 65,
+      "role": "guardian",
+      "body": "ooze",
+      "bulk": 120,
+      "attributes": {
+        "might": 11,
+        "agility": 6,
+        "endurance": 15,
+        "perception": 9,
+        "will": 8,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "glass-slug-mouth",
+          "name": "rasping mouth",
+          "type": "grit-mouth",
+          "power": 5,
+          "channel": "blunt",
+          "accuracy": 0,
+          "penetration": 70
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 5,
+        "pierce": 1,
+        "blunt": 6,
+        "fire": 0
+      },
+      "moves": [
+        "glass-slug-edge-rasp",
+        "glass-slug-shell-weight"
+      ],
+      "behavior": {
+        "doctrine": "warden",
+        "boldness": 400,
+        "retreat_below": 0,
+        "focus": "nearest",
+        "notes": "Grazes the glaze of the tube and rasps whoever comes near it, then rolls its weight over the nearest foot; it does not flee and does not guard, and the shell is all the defence it has."
+      },
+      "group_min": 1,
+      "group_max": 2,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "body",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "glass-slug-shell",
+          "chance": 600,
+          "quantity": 1
+        },
+        {
+          "item": "glass-slug-rasp",
+          "chance": 240,
+          "quantity": 1
+        }
+      ],
+      "col_min": 164100,
+      "col_max": 168300,
+      "world": {
+        "hp": 3120,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A slug as long as a forearm that grazes the black glaze off the walls of the lava tubes and wears the chips it has eaten as a shell, brittle and black over a soft grey body. It leaves a polished track the width of its body wherever it has been, and it neither flees nor defends.",
+      "tell": "The shell stops the edge and the weight and gives way to a point, so a fighter wants the knife and the spear and not the maul. The rasp opens a cut, and when the slug rolls its shell forward over the foot the footing goes with it.",
+      "verbs": [
+        "rasped",
+        "scored",
+        "rolled over"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "roof-grub",
+      "name": "Roof Grub",
+      "plural": "Roof Grubs",
+      "floor": 56,
+      "zones": [
+        "the-maw"
+      ],
+      "level": 65,
+      "role": "ambusher",
+      "body": "grub",
+      "bulk": 40,
+      "attributes": {
+        "might": 9,
+        "agility": 8,
+        "endurance": 12,
+        "perception": 13,
+        "will": 7,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "roof-grub-jaws",
+          "name": "gnawing jaws",
+          "type": "grit-mouth",
+          "power": 6,
+          "channel": "blunt",
+          "accuracy": 0,
+          "penetration": 120
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 3,
+        "pierce": 2,
+        "blunt": 4,
+        "fire": 0
+      },
+      "moves": [
+        "roof-grub-slab-fall",
+        "roof-grub-jaw-drop"
+      ],
+      "behavior": {
+        "doctrine": "lurk",
+        "boldness": 500,
+        "retreat_below": 0,
+        "focus": "nearest",
+        "notes": "Gnaws one point of the roof above the party for a long count before the slab comes down, and drops its jaws on whoever is nearest between falls."
+      },
+      "group_min": 1,
+      "group_max": 3,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "head",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "roof-grub-husk",
+          "chance": 600,
+          "quantity": 1
+        },
+        {
+          "item": "roof-grub-gnaw-tooth",
+          "chance": 230,
+          "quantity": 1
+        }
+      ],
+      "col_min": 165200,
+      "col_max": 169400,
+      "world": {
+        "hp": 3120,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A pale grub the length of a hand that clings to the underside of a tube roof and gnaws the slab above it. A trickle of black grit falls from the one point it works, with a faint sound like a person sucking a tooth.",
+      "tell": "Move when the trickle starts: the slab comes down on the spot the trickle has been falling on after a long count, and a pace aside is safe. A grub struck while it gnaws loses the fall, and its jaws at close quarters are quick and cut.",
+      "verbs": [
+        "dropped a slab on",
+        "gnawed",
+        "fell onto"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "rain-moss",
+      "name": "Rain Moss",
+      "plural": "Rain Moss",
+      "floor": 56,
+      "zones": [
+        "the-hayfall",
+        "the-wet-roof",
+        "the-hunters-table"
+      ],
+      "level": 66,
+      "role": "ambusher",
+      "body": "fungus",
+      "bulk": 500,
+      "attributes": {
+        "might": 12,
+        "agility": 5,
+        "endurance": 14,
+        "perception": 8,
+        "will": 8,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "rain-moss-fringe",
+          "name": "fringe",
+          "type": "pitcher-leaves",
+          "power": 4,
+          "channel": "blunt",
+          "accuracy": 2,
+          "penetration": 0
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 3,
+        "pierce": 3,
+        "blunt": 2,
+        "fire": 0
+      },
+      "moves": [
+        "rain-moss-fringe-grip",
+        "rain-moss-mat-close"
+      ],
+      "behavior": {
+        "doctrine": "lurk",
+        "boldness": 300,
+        "retreat_below": 0,
+        "focus": "nearest",
+        "notes": "Lies in the thick moss and takes the first foot that comes down on it; it has no notion of what a foot is, only that something comes down on moss."
+      },
+      "group_min": 1,
+      "group_max": 1,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "left-cord",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "rain-moss-fringe",
+          "chance": 600,
+          "quantity": 1
+        }
+      ],
+      "col_min": 166000,
+      "col_max": 171000,
+      "world": {
+        "hp": 3168,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A mat of moss the width of a table that is not moss, eating its way down into the crust, and for most of the year as grey as the moss round it. After rain it takes up more water than the moss does and shows greener, and it closes on whatever comes down on it.",
+      "tell": "It pins a foot and does not bite; the fringe grips the whole way round and the rest of the mat can be stood on. Break the cords of the fringe at the foot, and mind who stands beside it while it is done.",
+      "verbs": [
+        "gripped",
+        "closed on",
+        "held"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "warm-mouth",
+      "name": "Warm Mouth",
+      "plural": "Warm Mouths",
+      "floor": 56,
+      "zones": [
+        "the-core",
+        "the-hunters-table"
+      ],
+      "level": 66,
+      "role": "ambusher",
+      "body": "ooze",
+      "bulk": 800,
+      "attributes": {
+        "might": 14,
+        "agility": 4,
+        "endurance": 16,
+        "perception": 10,
+        "will": 9,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "warm-mouth-lips",
+          "name": "lips",
+          "type": "lure-maw",
+          "power": 6,
+          "channel": "pierce",
+          "accuracy": 0,
+          "penetration": 100
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 5,
+        "pierce": 5,
+        "blunt": 4,
+        "fire": 3
+      },
+      "moves": [
+        "warm-mouth-breath-in",
+        "warm-mouth-close"
+      ],
+      "behavior": {
+        "doctrine": "lurk",
+        "boldness": 200,
+        "retreat_below": 0,
+        "focus": "nearest",
+        "notes": "Waits in the rock as a sheltered hollow and breathes in toward whoever steps back from it, then closes on the one nearest; it does not come out of the lava."
+      },
+      "group_min": 1,
+      "group_max": 1,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "pseudopods",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "warm-mouth-glaze",
+          "chance": 550,
+          "quantity": 1
+        }
+      ],
+      "col_min": 165600,
+      "col_max": 170400,
+      "world": {
+        "hp": 3168,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "An opening in the lava that breathes warm air, where a cold person goes to shelter, and the whole opening closes on the one who has gone in. A true tube mouth breathes with the weather for days together; this one breathes with whoever is nearest.",
+      "tell": "Hold a thread of wool at the mouth: if it leans toward you as you come and away as you step back, the mouth is breathing with you and not with the air. The closing is long in the winding and long in the ending.",
+      "verbs": [
+        "closed on",
+        "breathed on",
+        "swallowed"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "crust-burrower",
+      "name": "Crust Burrower",
+      "plural": "Crust Burrowers",
+      "floor": 56,
+      "zones": [
+        "the-hayfall",
+        "the-wet-roof",
+        "the-hunters-table"
+      ],
+      "level": 65,
+      "role": "bruiser",
+      "body": "burrower",
+      "bulk": 700,
+      "attributes": {
+        "might": 16,
+        "agility": 8,
+        "endurance": 15,
+        "perception": 7,
+        "will": 8,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "crust-burrower-head",
+          "name": "plated head",
+          "type": "worm-maw",
+          "power": 7,
+          "channel": "pierce",
+          "accuracy": 0,
+          "penetration": 100
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 4,
+        "pierce": 3,
+        "blunt": 4,
+        "fire": 0
+      },
+      "moves": [
+        "crust-burrower-heave",
+        "crust-burrower-plated-bite"
+      ],
+      "behavior": {
+        "doctrine": "lurk",
+        "boldness": 650,
+        "retreat_below": 0,
+        "focus": "nearest",
+        "notes": "Rides under the thin crust toward the front rank and comes up beneath it with a heave, then fights from the broken ground with its plated head."
+      },
+      "group_min": 1,
+      "group_max": 2,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "snout",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "crust-burrower-hide",
+          "chance": 600,
+          "quantity": 1
+        },
+        {
+          "item": "crust-burrower-head-plate",
+          "chance": 230,
+          "quantity": 1
+        }
+      ],
+      "col_min": 166800,
+      "col_max": 172500,
+      "world": {
+        "hp": 3120,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A thick pale worm with a plated head that rides just under the moss and pushes a low ridge of it ahead, eating grubs and moss-root off the underside of the crust. It comes up under the front rank with a heave.",
+      "tell": "A low hump of moss travelling with no wind and a hollow note under the heel come before the heave, which takes a fighter off his feet. Stepping aside from the ridge's line is what the tell is for.",
+      "verbs": [
+        "heaved",
+        "came up under",
+        "bit"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "vent-worm",
+      "name": "Vent Worm",
+      "plural": "Vent Worms",
+      "floor": 56,
+      "zones": [
+        "the-skylights",
+        "the-hunters-table"
+      ],
+      "level": 65,
+      "role": "guardian",
+      "body": "serpent",
+      "bulk": 300,
+      "attributes": {
+        "might": 9,
+        "agility": 11,
+        "endurance": 10,
+        "perception": 12,
+        "will": 11,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "vent-worm-maw",
+          "name": "vent mouth",
+          "type": "worm-maw",
+          "power": 5,
+          "channel": "fire",
+          "accuracy": 2,
+          "penetration": 0
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 2,
+        "pierce": 2,
+        "blunt": 2,
+        "fire": 6
+      },
+      "moves": [
+        "vent-worm-scald-jet",
+        "vent-worm-hiss-spit"
+      ],
+      "behavior": {
+        "doctrine": "thrower",
+        "boldness": 400,
+        "retreat_below": 250,
+        "focus": "nearest",
+        "notes": "Stays in its vent and jets at whoever is nearest on a fixed count, withdrawing into the steam between jets; it never comes out."
+      },
+      "group_min": 1,
+      "group_max": 1,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "head",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "vent-worm-skin",
+          "chance": 600,
+          "quantity": 1
+        },
+        {
+          "item": "vent-worm-fang",
+          "chance": 220,
+          "quantity": 1
+        }
+      ],
+      "col_min": 165000,
+      "col_max": 169200,
+      "world": {
+        "hp": 3120,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A worm that lives in a small vent and never leaves it, rearing out of the steam to spit a jet of scalding water and then withdrawing. A vent that pulses has one in it; a steady vent has none, and the Bake Vent has never had one.",
+      "tell": "It jets on a count that does not vary, and between jets the vent is safe. A fighter who has learned the count walks up in the gap and strikes the head as it rises.",
+      "verbs": [
+        "scalded",
+        "spat on",
+        "jetted"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "lash-worm",
+      "name": "Lash Worm",
+      "plural": "Lash Worms",
+      "floor": 56,
+      "zones": [
+        "the-hayfall",
+        "the-wet-roof"
+      ],
+      "level": 66,
+      "role": "bruiser",
+      "body": "serpent",
+      "bulk": 450,
+      "attributes": {
+        "might": 15,
+        "agility": 9,
+        "endurance": 12,
+        "perception": 10,
+        "will": 9,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "lash-worm-maw",
+          "name": "head",
+          "type": "worm-maw",
+          "power": 6,
+          "channel": "pierce",
+          "accuracy": 0,
+          "penetration": 100
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 2,
+        "pierce": 2,
+        "blunt": 3,
+        "fire": 0
+      },
+      "moves": [
+        "lash-worm-row-sweep",
+        "lash-worm-crack-bite"
+      ],
+      "behavior": {
+        "doctrine": "warden",
+        "boldness": 500,
+        "retreat_below": 0,
+        "focus": "nearest",
+        "notes": "Lies in a crack and rears to sweep the front rank, then hangs with its head low for a count before it can sweep again."
+      },
+      "group_min": 1,
+      "group_max": 1,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "body",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "lash-worm-hide",
+          "chance": 600,
+          "quantity": 1
+        }
+      ],
+      "col_min": 167500,
+      "col_max": 173000,
+      "world": {
+        "hp": 3168,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A worm as thin as a wrist and as long as a barn, lying in a crack with the moss fallen in over it. It rears from the crack and sweeps its whole length across a rank in one stroke, then hangs with its head low.",
+      "tell": "The sweep is the whole of it: it takes a rank in one stroke and is slow to recover, hanging a count with its head low, which is the moment to strike. A crack with a clean polished lip and a thread of wet is where one lies.",
+      "verbs": [
+        "swept",
+        "lashed",
+        "struck across"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "root-weaver",
+      "name": "Root Weaver",
+      "plural": "Root Weavers",
+      "floor": 56,
+      "zones": [
+        "the-skylights",
+        "the-maw"
+      ],
+      "level": 65,
+      "role": "ambusher",
+      "body": "spider",
+      "bulk": 60,
+      "attributes": {
+        "might": 9,
+        "agility": 14,
+        "endurance": 8,
+        "perception": 17,
+        "will": 10,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "root-weaver-fangs",
+          "name": "fangs",
+          "type": "spider-fangs",
+          "power": 5,
+          "channel": "pierce",
+          "accuracy": 3,
+          "penetration": 100
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 1,
+        "pierce": 1,
+        "blunt": 0,
+        "fire": 0
+      },
+      "moves": [
+        "root-weaver-strand-strike",
+        "root-weaver-strand-cast"
+      ],
+      "behavior": {
+        "doctrine": "lurk",
+        "boldness": 550,
+        "retreat_below": 0,
+        "focus": "nearest",
+        "notes": "Hangs in its web on the roots and strikes with all its weight at the first thing that moves the strands, then draws back slowly."
+      },
+      "group_min": 1,
+      "group_max": 2,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "spinnerets",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "root-weaver-silk",
+          "chance": 600,
+          "quantity": 1
+        },
+        {
+          "item": "root-weaver-fang",
+          "chance": 230,
+          "quantity": 1
+        }
+      ],
+      "col_min": 164800,
+      "col_max": 168900,
+      "world": {
+        "hp": 3120,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A small brown spider that strings its web between the roots that hang through a tube roof from the grove of a skylight above. The web moves when the root moves, and a tube breathes all day, so the roots never hang still.",
+      "tell": "Its strike is the big one and it is slow to draw back from it; that count is the opening. The poison in the bite is the antidote's work.",
+      "verbs": [
+        "struck from the roots",
+        "bit",
+        "dropped on"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "tube-runner",
+      "name": "Tube Runner",
+      "plural": "Tube Runners",
+      "floor": 56,
+      "zones": [
+        "the-core",
+        "the-maw"
+      ],
+      "level": 66,
+      "role": "skirmisher",
+      "body": "spider",
+      "bulk": 140,
+      "attributes": {
+        "might": 12,
+        "agility": 18,
+        "endurance": 9,
+        "perception": 15,
+        "will": 10,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "tube-runner-fangs",
+          "name": "fangs",
+          "type": "spider-fangs",
+          "power": 6,
+          "channel": "pierce",
+          "accuracy": 4,
+          "penetration": 130
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 2,
+        "pierce": 1,
+        "blunt": 1,
+        "fire": 0
+      },
+      "moves": [
+        "tube-runner-spring",
+        "tube-runner-glaze-skid"
+      ],
+      "behavior": {
+        "doctrine": "harry",
+        "boldness": 800,
+        "retreat_below": 300,
+        "focus": "weakest",
+        "notes": "Waits at the edge of the light and springs on the weakest in front, then breaks off along the glaze; a miss leaves it turning slowly on the floor."
+      },
+      "group_min": 1,
+      "group_max": 2,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "left-legs",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "tube-runner-bristle",
+          "chance": 600,
+          "quantity": 1
+        },
+        {
+          "item": "tube-runner-fang",
+          "chance": 240,
+          "quantity": 1
+        }
+      ],
+      "col_min": 167000,
+      "col_max": 172000,
+      "world": {
+        "hp": 3168,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A pale long-legged spider that spins nothing, because the tube floor is bare glaze and holds no thread. It crouches at the edge of a lamp's circle, where its eyes show as two green points, and springs at the person in front.",
+      "tell": "Two green points at the edge of the light are its eyes, and the spring that follows reaches the length of a rank. It cannot hold on after a miss and lands on the glaze, slow to turn; strike at the landing.",
+      "verbs": [
+        "sprang on",
+        "bit",
+        "landed on"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "lava-bat",
+      "name": "Lava Bat",
+      "plural": "Lava Bats",
+      "floor": 56,
+      "zones": [
+        "the-skylights",
+        "the-core",
+        "the-maw"
+      ],
+      "level": 65,
+      "role": "swarm",
+      "body": "bat",
+      "bulk": 40,
+      "attributes": {
+        "might": 6,
+        "agility": 17,
+        "endurance": 6,
+        "perception": 13,
+        "will": 5,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "lava-bat-fangs",
+          "name": "fangs",
+          "type": "gallery-bat-fangs",
+          "power": 3,
+          "channel": "pierce",
+          "accuracy": 3,
+          "penetration": 40
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 0,
+        "pierce": 0,
+        "blunt": 0,
+        "fire": 0
+      },
+      "moves": [
+        "lava-bat-roost-wave",
+        "lava-bat-lamp-dive"
+      ],
+      "behavior": {
+        "doctrine": "mob",
+        "boldness": 900,
+        "retreat_below": 0,
+        "focus": "nearest",
+        "notes": "Drops from the roof in a body and drives down the tube at the front of the party, diving singly between waves."
+      },
+      "group_min": 3,
+      "group_max": 4,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "left-wing",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "lava-bat-wing-skin",
+          "chance": 600,
+          "quantity": 1
+        },
+        {
+          "item": "lava-bat-fang",
+          "chance": 220,
+          "quantity": 1
+        }
+      ],
+      "col_min": 163900,
+      "col_max": 167300,
+      "world": {
+        "hp": 3120,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A bat that roosts in the roof of a tube in hundreds and has never seen a flame. Light does not draw it; it drives it, and the whole roost goes down the tube at once.",
+      "tell": "Each bat is nothing and the wave is the fight. A roof black and furred from end to end, and a stink of dung, mark a roost, and it comes down all at once; do not be standing in the way of the wave when it lets go.",
+      "verbs": [
+        "swept over",
+        "dived at",
+        "broke over"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "lichen-moth",
+      "name": "Lichen Moth",
+      "plural": "Lichen Moths",
+      "floor": 56,
+      "zones": [
+        "the-hayfall",
+        "the-wet-roof",
+        "the-skylights"
+      ],
+      "level": 66,
+      "role": "fodder",
+      "body": "insect",
+      "bulk": 25,
+      "attributes": {
+        "might": 4,
+        "agility": 14,
+        "endurance": 6,
+        "perception": 11,
+        "will": 6,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "lichen-moth-wings",
+          "name": "wings",
+          "type": "wing-buffet",
+          "power": 2,
+          "channel": "blunt",
+          "accuracy": 2,
+          "penetration": 0
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 0,
+        "pierce": 0,
+        "blunt": 0,
+        "fire": 0
+      },
+      "moves": [
+        "lichen-moth-spore-flutter",
+        "lichen-moth-dust-ring"
+      ],
+      "behavior": {
+        "doctrine": "skilled",
+        "boldness": 600,
+        "retreat_below": 0,
+        "focus": "nearest",
+        "notes": "Flutters about the party and dusts it with spore on every pass."
+      },
+      "group_min": 2,
+      "group_max": 4,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "left-wing",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "lichen-moth-wing",
+          "chance": 650,
+          "quantity": 1
+        }
+      ],
+      "col_min": 163700,
+      "col_max": 166400,
+      "world": {
+        "hp": 3168,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A grey moth the width of a palm that feeds on the lichen at the tube mouths and carries its spores on its wings. Each flutter leaves a little of them on whatever it passes, and the spores are poison.",
+      "tell": "Each flutter leaves a little poison and no wound, so a fight with several moths is paid for in antidote and not in blood. Kill them quickly and do not let them hang about the party.",
+      "verbs": [
+        "dusted",
+        "fluttered over",
+        "brushed"
+      ]
+    },
+    {
+      "card": "boss",
+      "id": "tube-maker",
+      "title": "Tube Maker",
+      "floor": 56,
+      "room": "the-core",
+      "creature": {
+        "id": "tube-maker",
+        "name": "Tube Maker",
+        "plural": "Tube Makers",
+        "floor": 56,
+        "zones": [
+          "the-core"
+        ],
+        "level": 65,
+        "role": "field-boss",
+        "body": "valved",
+        "bulk": 5200,
+        "attributes": {
+          "might": 18,
+          "agility": 5,
+          "endurance": 19,
+          "perception": 7,
+          "will": 12,
+          "experience": 20
+        },
+        "natural_weapons": [
+          {
+            "id": "tube-maker-mouth",
+            "name": "grinding mouth",
+            "type": "rasp",
+            "power": 8,
+            "channel": "blunt",
+            "accuracy": 0,
+            "penetration": 200
+          }
+        ],
+        "wears": [],
+        "hide": {
+          "slash": 6,
+          "pierce": 6,
+          "blunt": 4,
+          "fire": 2
+        },
+        "moves": [
+          "tube-maker-grinding-jar",
+          "tube-maker-wall-bite",
+          "tube-maker-shoulder-push",
+          "tube-maker-plate-drive",
+          "tube-maker-quiet-push"
+        ],
+        "behavior": {
+          "doctrine": "warden",
+          "boldness": 600,
+          "retreat_below": 0,
+          "focus": "threat",
+          "notes": "Lies in the mouth of the Long Tube grinding the glaze and jarring the floor under the party, and when the grinding stops comes down the tube in one push; it does not leave the Maw."
+        },
+        "group_min": 1,
+        "group_max": 1,
+        "resists": [],
+        "weak_to": [],
+        "breakable": [
+          {
+            "part": "front-plate",
+            "drop": "tube-maker-s-tooth",
+            "disables": []
+          }
+        ],
+        "drops": [],
+        "col_min": 0,
+        "col_max": 0,
+        "world": {
+          "hp": 10920,
+          "attack": 0,
+          "defense": 0
+        },
+        "lore": "A pale stone-eater the length of a boat, eyeless, that has widened the tubes of Pani for longer than the field has been moss. It lies in the Maw across the way in and eats the wall and the floor as it lies.",
+        "tell": "The grinding comes up through the boots, and the floor jars under whoever stands on it. When the grinding stops it has taken breath for the push, which fills the tube wall to wall and carries what is in it ahead of it: get out of the tube's line and do not walk into the quiet. Break the front plate and the tooth comes away whole.",
+        "verbs": [
+          "jarred",
+          "shouldered",
+          "ground at"
+        ]
+      },
+      "phases": [
+        {
+          "below": 1000,
+          "pattern": "Gnawing",
+          "moves": [
+            "tube-maker-grinding-jar",
+            "tube-maker-wall-bite"
+          ],
+          "adds": {
+            "monster": "glass-slug",
+            "count": 2,
+            "per_raiders": 0
+          },
+          "status": null,
+          "behavior": "Lies in the Maw and grinds the glaze of the wall, a sound that comes up through the boots, so that the floor jars under whoever stands on it, while two slugs of the glaze graze beside it."
+        },
+        {
+          "below": 450,
+          "pattern": "Shouldering",
+          "moves": [
+            "tube-maker-shoulder-push",
+            "tube-maker-plate-drive"
+          ],
+          "adds": null,
+          "status": null,
+          "behavior": "Comes down the tube in one push that fills it wall to wall, with what is in the tube going ahead of it, and drives its plate along the floor between pushes."
+        }
+      ],
+      "rumor": {
+        "phase": 2,
+        "believed": "The Quiet Gnaw",
+        "moves": [
+          "tube-maker-quiet-push"
+        ]
+      },
+      "reward": "tube-glaze-hood",
+      "recommended_party": 8,
+      "recommended_level": 66
+    },
+    {
+      "card": "boss",
+      "id": "blind-weaver",
+      "title": "Blind Weaver",
+      "floor": 56,
+      "room": "spring-chamber",
+      "creature": {
+        "id": "blind-weaver",
+        "name": "Blind Weaver",
+        "plural": "Blind Weavers",
+        "floor": 56,
+        "zones": [
+          "spring-chamber"
+        ],
+        "level": 66,
+        "role": "field-boss",
+        "body": "spider",
+        "bulk": 10500,
+        "attributes": {
+          "might": 18,
+          "agility": 12,
+          "endurance": 17,
+          "perception": 20,
+          "will": 15,
+          "experience": 20
+        },
+        "natural_weapons": [
+          {
+            "id": "blind-weaver-fangs",
+            "name": "fangs",
+            "type": "spider-fangs",
+            "power": 9,
+            "channel": "pierce",
+            "accuracy": 0,
+            "penetration": 240
+          }
+        ],
+        "wears": [],
+        "hide": {
+          "slash": 5,
+          "pierce": 5,
+          "blunt": 4,
+          "fire": 0
+        },
+        "moves": [
+          "blind-weaver-footfall-strike",
+          "blind-weaver-strand-pluck",
+          "blind-weaver-web-sweep",
+          "blind-weaver-pool-strike",
+          "blind-weaver-forelegs-in-the-water",
+          "blind-weaver-steady-weight-strike",
+          "blind-weaver-web-fall",
+          "blind-weaver-held-end-haul",
+          "blind-weaver-loose-bite"
+        ],
+        "behavior": {
+          "doctrine": "lurk",
+          "boldness": 700,
+          "retreat_below": 0,
+          "focus": "threat",
+          "notes": "Keeps still in the middle of its web and strikes at whoever's footfall comes through the strands; it does not leave the chamber and it is not drawn off."
+        },
+        "group_min": 1,
+        "group_max": 1,
+        "resists": [],
+        "weak_to": [],
+        "breakable": [
+          {
+            "part": "spinnerets",
+            "drop": "coil-of-tube-silk",
+            "disables": []
+          }
+        ],
+        "drops": [],
+        "col_min": 0,
+        "col_max": 0,
+        "world": {
+          "hp": 28512,
+          "attack": 0,
+          "defense": 0
+        },
+        "lore": "A spider as big as a cart, eyeless, spun into the last chamber of the Long Tube beside the warm spring, with its web across the floor and the roots of the grove above hanging into it. It reads the floor through the strands.",
+        "tell": "It finds a footfall through the web, and a body standing still on the strands is a steady weight, the easiest thing for it to read; a body that moves is a plucking that tells it a direction and not a place. Break the spinneret and a coil of tube silk comes away.",
+        "verbs": [
+          "struck through the strands at",
+          "found",
+          "bit"
+        ]
+      },
+      "phases": [
+        {
+          "below": 1000,
+          "pattern": "Web Floor",
+          "moves": [
+            "blind-weaver-footfall-strike",
+            "blind-weaver-strand-pluck",
+            "blind-weaver-web-sweep"
+          ],
+          "adds": null,
+          "status": null,
+          "behavior": "Sits motionless at the heart of the web and drives down the strand at the one whose step has reached it."
+        },
+        {
+          "below": 650,
+          "pattern": "Still Water",
+          "moves": [
+            "blind-weaver-pool-strike",
+            "blind-weaver-forelegs-in-the-water"
+          ],
+          "adds": null,
+          "status": null,
+          "behavior": "Goes silent, and so does the web, the strands slack, while the spider sits with its forelegs in the warm spring reading the pool; whoever steps into the water is found."
+        },
+        {
+          "below": 300,
+          "pattern": "Loose Web",
+          "moves": [
+            "blind-weaver-web-fall",
+            "blind-weaver-held-end-haul",
+            "blind-weaver-loose-bite"
+          ],
+          "adds": {
+            "monster": "root-weaver",
+            "count": 2,
+            "per_raiders": 0
+          },
+          "status": null,
+          "behavior": "Lets the whole web fall across the chamber like a net and holds the end of it, while two weavers of the roots above come down the strands."
+        }
+      ],
+      "rumor": {
+        "phase": 2,
+        "believed": "The Held Breath",
+        "moves": [
+          "blind-weaver-steady-weight-strike"
+        ]
+      },
+      "reward": "strand-wound-prod",
+      "recommended_party": 20,
+      "recommended_level": 66
+    },
+    {
+      "card": "move",
+      "id": "glass-slug-edge-rasp",
+      "name": "edge rasp",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "slash",
+      "damage": 1400,
+      "accuracy": 0,
+      "startup": 12,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 10,
+      "cooldown": 100,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 160,
+          "on_self": false,
+          "chance": 400
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "glass-slug-shell-tilting-at-its-lip",
+          "looks_like": "the shell tilting up at its lip",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "rasped",
+        "scored",
+        "filed along"
+      ],
+      "description": "The slug tilts the lip of its shell and drags it along whoever stands nearest, the glass cutting as a file cuts."
+    },
+    {
+      "card": "move",
+      "id": "glass-slug-shell-weight",
+      "name": "shell weight",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 2600,
+      "accuracy": 0,
+      "startup": 28,
+      "active": 3,
+      "recovery": 42,
+      "stamina": 16,
+      "cooldown": 300,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 600
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "glass-slug-polished-trail-brightening",
+          "looks_like": "the polished trail brightening under it",
+          "specificity": 1
+        },
+        {
+          "at": 14,
+          "cue": "glass-slug-shell-settling-forward",
+          "looks_like": "the shell settling forward over the foot",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "rolled over",
+        "ground under",
+        "settled onto"
+      ],
+      "description": "The whole shell rolled forward over the nearest foot, the weight of the chips and the slug behind them coming down together."
+    },
+    {
+      "card": "move",
+      "id": "roof-grub-slab-fall",
+      "name": "slab fall",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 3100,
+      "accuracy": 0,
+      "startup": 34,
+      "active": 3,
+      "recovery": 44,
+      "stamina": 18,
+      "cooldown": 340,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "stunned",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "roof-grub-trickle-of-black-grit",
+          "looks_like": "a trickle of black grit falling from one point of the roof",
+          "specificity": 1
+        },
+        {
+          "at": 16,
+          "cue": "roof-grub-sound-of-a-sucked-tooth",
+          "looks_like": "a faint sound like a person sucking a tooth",
+          "specificity": 2
+        },
+        {
+          "at": 28,
+          "cue": "roof-grub-slab-darkening-overhead",
+          "looks_like": "the slab above going dark over one spot",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "dropped a slab on",
+        "brought down the roof on",
+        "fell onto"
+      ],
+      "description": "The slab the grub has gnawed free comes down on the spot the grit has been falling on, with the grub riding it."
+    },
+    {
+      "card": "move",
+      "id": "roof-grub-jaw-drop",
+      "name": "jaw drop",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1400,
+      "accuracy": 0,
+      "startup": 10,
+      "active": 2,
+      "recovery": 22,
+      "stamina": 8,
+      "cooldown": 100,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 160,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "roof-grub-trickle-of-black-grit",
+          "looks_like": "a trickle of black grit falling from one point of the roof",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "bit",
+        "dropped on",
+        "gnawed at"
+      ],
+      "description": "A short drop from the roof onto the nearest fighter and a bite with the jaws before the grub climbs back to its work."
+    },
+    {
+      "card": "move",
+      "id": "rain-moss-fringe-grip",
+      "name": "fringe grip",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1300,
+      "accuracy": 0,
+      "startup": 14,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 10,
+      "cooldown": 120,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "pinned",
+          "ticks": 240,
+          "on_self": false,
+          "chance": 900
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "rain-moss-patch-greener-than-the-moss-round-it",
+          "looks_like": "a patch of moss greener than the moss round it",
+          "specificity": 1
+        },
+        {
+          "at": 8,
+          "cue": "rain-moss-fringe-lifting-along-its-edge",
+          "looks_like": "the fringe lifting along the edge of the mat",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "gripped",
+        "closed on",
+        "held"
+      ],
+      "description": "The fringe along one edge of the mat curls up and shut over the foot that has come down on it, and holds."
+    },
+    {
+      "card": "move",
+      "id": "rain-moss-mat-close",
+      "name": "mat close",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 2400,
+      "accuracy": 0,
+      "startup": 26,
+      "active": 3,
+      "recovery": 40,
+      "stamina": 14,
+      "cooldown": 300,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "pinned",
+          "ticks": 200,
+          "on_self": false,
+          "chance": 800
+        },
+        {
+          "effect": "apply-status",
+          "status": "slowed",
+          "ticks": 160,
+          "on_self": false,
+          "chance": 600
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "rain-moss-patch-greener-than-the-moss-round-it",
+          "looks_like": "a patch of moss greener than the moss round it",
+          "specificity": 1
+        },
+        {
+          "at": 13,
+          "cue": "rain-moss-water-welling-up-under-a-foot",
+          "looks_like": "water welling up under a foot on the mat",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "drew up round",
+        "held fast",
+        "closed over"
+      ],
+      "description": "The whole mat draws up under a party that has stopped on it, and every foot on it is held at once."
+    },
+    {
+      "card": "move",
+      "id": "warm-mouth-breath-in",
+      "name": "breath in",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1300,
+      "accuracy": 0,
+      "startup": 14,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 10,
+      "cooldown": 100,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "slowed",
+          "ticks": 160,
+          "on_self": false,
+          "chance": 700
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "warm-mouth-thread-leaning-with-the-person",
+          "looks_like": "a thread of wool at the mouth leaning with the person and not with the air",
+          "specificity": 2
+        },
+        {
+          "at": 8,
+          "cue": "warm-mouth-breath-turning-inward",
+          "looks_like": "the breath turning inward as the person steps back",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "drew in",
+        "pressed against the rim",
+        "held back"
+      ],
+      "description": "The breath turns inward as the person steps back, and the lips draw a pace toward the one who is going and press against the rim."
+    },
+    {
+      "card": "move",
+      "id": "warm-mouth-close",
+      "name": "close",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 3000,
+      "accuracy": 0,
+      "startup": 30,
+      "active": 3,
+      "recovery": 44,
+      "stamina": 18,
+      "cooldown": 340,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "constricted",
+          "ticks": 240,
+          "on_self": false,
+          "chance": 800
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "warm-mouth-thread-leaning-with-the-person",
+          "looks_like": "a thread of wool at the mouth leaning with the person and not with the air",
+          "specificity": 2
+        },
+        {
+          "at": 15,
+          "cue": "warm-mouth-lips-drawing-together",
+          "looks_like": "the lips drawing together over the opening",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "closed on",
+        "shut over",
+        "crushed"
+      ],
+      "description": "The whole opening shuts on the one who has gone in to shelter, and it does not open again until the fight is over."
+    },
+    {
+      "card": "move",
+      "id": "crust-burrower-heave",
+      "name": "heave",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 3000,
+      "accuracy": 0,
+      "startup": 28,
+      "active": 3,
+      "recovery": 42,
+      "stamina": 16,
+      "cooldown": 320,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 1
+        },
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 120,
+          "on_self": false,
+          "chance": 800
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "crust-burrower-hump-of-moss-travelling-with-no-wind",
+          "looks_like": "a low hump of moss travelling with no wind",
+          "specificity": 1
+        },
+        {
+          "at": 14,
+          "cue": "crust-burrower-hollow-note-under-the-heel",
+          "looks_like": "a hollow note under the heel",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "heaved",
+        "came up under",
+        "threw"
+      ],
+      "description": "The worm comes up under the front rank and lifts the crust on its plated head, throwing whoever stands on it."
+    },
+    {
+      "card": "move",
+      "id": "crust-burrower-plated-bite",
+      "name": "plated bite",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1400,
+      "accuracy": 0,
+      "startup": 12,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 10,
+      "cooldown": 100,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 160,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "crust-burrower-hump-of-moss-travelling-with-no-wind",
+          "looks_like": "a low hump of moss travelling with no wind",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "bit",
+        "snapped at",
+        "tore at"
+      ],
+      "description": "A bite with the plated head turned down, taken at the legs of the fighter the heave has thrown."
+    },
+    {
+      "card": "move",
+      "id": "vent-worm-scald-jet",
+      "name": "scald jet",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "fire",
+      "damage": 2800,
+      "accuracy": 2,
+      "startup": 26,
+      "active": 3,
+      "recovery": 40,
+      "stamina": 16,
+      "cooldown": 360,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "burning",
+          "ticks": 200,
+          "on_self": false,
+          "chance": 800
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "vent-worm-vent-pulsing",
+          "looks_like": "the vent pulsing",
+          "specificity": 1
+        },
+        {
+          "at": 14,
+          "cue": "vent-worm-head-rearing-out-of-the-steam",
+          "looks_like": "the head rearing out of the steam",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "scalded",
+        "jetted water on",
+        "spat steam at"
+      ],
+      "description": "The worm rears out of the steam and puts a jet of scalding water across the nearest fighter, then draws back into the vent."
+    },
+    {
+      "card": "move",
+      "id": "vent-worm-hiss-spit",
+      "name": "hiss spit",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "fire",
+      "damage": 1300,
+      "accuracy": 2,
+      "startup": 10,
+      "active": 2,
+      "recovery": 20,
+      "stamina": 8,
+      "cooldown": 120,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "burning",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 400
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "vent-worm-vent-pulsing",
+          "looks_like": "the vent pulsing",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "spat at",
+        "hissed on",
+        "flecked"
+      ],
+      "description": "A thin hot spit between the jets, as the head rises and lowers in the steam."
+    },
+    {
+      "card": "move",
+      "id": "lash-worm-row-sweep",
+      "name": "row sweep",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "blunt",
+      "damage": 1400,
+      "accuracy": 0,
+      "startup": 24,
+      "active": 3,
+      "recovery": 44,
+      "stamina": 12,
+      "cooldown": 260,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 600
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "lash-worm-clean-lip-with-a-thread-of-wet",
+          "looks_like": "a crack with a clean polished lip and a thread of wet",
+          "specificity": 1
+        },
+        {
+          "at": 12,
+          "cue": "lash-worm-head-rearing-out-of-the-crack",
+          "looks_like": "the head rearing out of the crack",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "swept",
+        "lashed across",
+        "struck across"
+      ],
+      "description": "The worm rears from its crack and lays its whole length across the rank in one stroke, then hangs with its head low."
+    },
+    {
+      "card": "move",
+      "id": "lash-worm-crack-bite",
+      "name": "crack bite",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1500,
+      "accuracy": 0,
+      "startup": 12,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 10,
+      "cooldown": 100,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 160,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "lash-worm-clean-lip-with-a-thread-of-wet",
+          "looks_like": "a crack with a clean polished lip and a thread of wet",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "bit",
+        "snapped from the crack at",
+        "caught"
+      ],
+      "description": "A quick bite from the mouth of the crack at the nearest ankle."
+    },
+    {
+      "card": "move",
+      "id": "root-weaver-strand-strike",
+      "name": "strand strike",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 2700,
+      "accuracy": 3,
+      "startup": 24,
+      "active": 2,
+      "recovery": 44,
+      "stamina": 14,
+      "cooldown": 300,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "poisoned",
+          "ticks": 200,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "root-weaver-web-trembling-with-nobody-near",
+          "looks_like": "a web trembling with nobody near it",
+          "specificity": 1
+        },
+        {
+          "at": 12,
+          "cue": "root-weaver-forelegs-drawing-back-on-the-root",
+          "looks_like": "the forelegs drawing back on the root",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "struck from the roots",
+        "bit",
+        "dropped on"
+      ],
+      "description": "The spider launches down the strands at the movement it has felt, and draws back along them afterward with its legs slow on the roots."
+    },
+    {
+      "card": "move",
+      "id": "root-weaver-strand-cast",
+      "name": "strand cast",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1300,
+      "accuracy": 3,
+      "startup": 12,
+      "active": 2,
+      "recovery": 22,
+      "stamina": 10,
+      "cooldown": 120,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "netted",
+          "ticks": 160,
+          "on_self": false,
+          "chance": 600
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "root-weaver-web-trembling-with-nobody-near",
+          "looks_like": "a web trembling with nobody near it",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "cast a strand over",
+        "tangled",
+        "snared"
+      ],
+      "description": "A throw of sticky strand at the legs of the nearest fighter, from the middle of the web."
+    },
+    {
+      "card": "move",
+      "id": "tube-runner-spring",
+      "name": "spring",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 2800,
+      "accuracy": 4,
+      "startup": 22,
+      "active": 2,
+      "recovery": 44,
+      "stamina": 16,
+      "cooldown": 280,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 160,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "tube-runner-two-green-points-at-the-lamps-edge",
+          "looks_like": "two green points at the edge of the lamp's circle",
+          "specificity": 1
+        },
+        {
+          "at": 11,
+          "cue": "tube-runner-long-legs-gathering-under-it",
+          "looks_like": "the long legs gathering under it",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "sprang on",
+        "bit",
+        "landed on"
+      ],
+      "description": "The spider leaves the edge of the lamp's circle in one long leap at the front of the party, and lands, if it misses, on bare glaze with its legs spread."
+    },
+    {
+      "card": "move",
+      "id": "tube-runner-glaze-skid",
+      "name": "glaze skid",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "slash",
+      "damage": 1400,
+      "accuracy": 4,
+      "startup": 10,
+      "active": 2,
+      "recovery": 22,
+      "stamina": 8,
+      "cooldown": 100,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "slowed",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 400
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "tube-runner-two-green-points-at-the-lamps-edge",
+          "looks_like": "two green points at the edge of the lamp's circle",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "raked",
+        "skidded past",
+        "clawed"
+      ],
+      "description": "A skidding pass along the glaze that rakes the legs of whoever stands at the front before the spider is gone."
+    },
+    {
+      "card": "move",
+      "id": "lava-bat-roost-wave",
+      "name": "roost wave",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 2500,
+      "accuracy": 3,
+      "startup": 22,
+      "active": 3,
+      "recovery": 36,
+      "stamina": 14,
+      "cooldown": 380,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 1
+        },
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 800
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "lava-bat-roof-black-and-furred-from-end-to-end",
+          "looks_like": "a roof black and furred from end to end",
+          "specificity": 1
+        },
+        {
+          "at": 10,
+          "cue": "lava-bat-roost-letting-go-all-at-once",
+          "looks_like": "the whole roost letting go of the roof at once",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "swept over",
+        "broke over",
+        "drove down on"
+      ],
+      "description": "The roost lets go from the roof in one body and comes down the tube, each bat a blow too small to count and the wave of them knocking down the front of the party."
+    },
+    {
+      "card": "move",
+      "id": "lava-bat-lamp-dive",
+      "name": "lamp dive",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 2400,
+      "accuracy": 3,
+      "startup": 20,
+      "active": 2,
+      "recovery": 32,
+      "stamina": 12,
+      "cooldown": 220,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "dazed",
+          "ticks": 80,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "lava-bat-roof-black-and-furred-from-end-to-end",
+          "looks_like": "a roof black and furred from end to end",
+          "specificity": 1
+        },
+        {
+          "at": 9,
+          "cue": "lava-bat-knot-breaking-off-the-wave",
+          "looks_like": "a knot of bats breaking off the wave",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "dived at",
+        "flew into the face of",
+        "struck at"
+      ],
+      "description": "A knot of the roost breaks off the wave and dives on the light itself, at the face of whoever carries it."
+    },
+    {
+      "card": "move",
+      "id": "lichen-moth-spore-flutter",
+      "name": "spore flutter",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1300,
+      "accuracy": 2,
+      "startup": 10,
+      "active": 2,
+      "recovery": 20,
+      "stamina": 8,
+      "cooldown": 80,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "poisoned",
+          "ticks": 240,
+          "on_self": false,
+          "chance": 700
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "lichen-moth-grey-wings-beating-slow",
+          "looks_like": "grey wings beating slow over the nearest fighter",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "dusted",
+        "fluttered over",
+        "brushed"
+      ],
+      "description": "The moth passes over the nearest fighter's face on grey wings, and a pinch of spore is left on him."
+    },
+    {
+      "card": "move",
+      "id": "lichen-moth-dust-ring",
+      "name": "dust ring",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1300,
+      "accuracy": 2,
+      "startup": 12,
+      "active": 2,
+      "recovery": 22,
+      "stamina": 8,
+      "cooldown": 160,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "poisoned",
+          "ticks": 160,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "lichen-moth-grey-wings-beating-slow",
+          "looks_like": "grey wings beating slow over the nearest fighter",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "circled",
+        "shed dust on",
+        "dusted"
+      ],
+      "description": "The moth circles the party at the height of a head, shedding a ring of dust that drifts down on whoever is under it."
+    },
+    {
+      "card": "move",
+      "id": "tube-maker-grinding-jar",
+      "name": "grinding jar",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "blunt",
+      "damage": 1400,
+      "accuracy": 0,
+      "startup": 22,
+      "active": 3,
+      "recovery": 36,
+      "stamina": 12,
+      "cooldown": 260,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 600
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "tube-maker-grinding-coming-up-through-the-boots",
+          "looks_like": "the grinding coming up through the boots",
+          "specificity": 2
+        },
+        {
+          "at": 11,
+          "cue": "tube-maker-floor-jarring-underfoot",
+          "looks_like": "the floor jarring underfoot",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "jarred",
+        "shook the floor under",
+        "ground beneath"
+      ],
+      "description": "The Maker grinds the glaze of the floor where it lies, and the jar of it comes up through the stone under every fighter standing on it."
+    },
+    {
+      "card": "move",
+      "id": "tube-maker-wall-bite",
+      "name": "wall bite",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1500,
+      "accuracy": 0,
+      "startup": 12,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 10,
+      "cooldown": 100,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "armor-cracked",
+          "ticks": 200,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "tube-maker-grinding-coming-up-through-the-boots",
+          "looks_like": "the grinding coming up through the boots",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "rasped",
+        "bit into",
+        "ground at"
+      ],
+      "description": "The rasping mouth that eats the wall is turned on the fighter nearest it and takes plate off him as it takes glaze off the stone."
+    },
+    {
+      "card": "move",
+      "id": "tube-maker-shoulder-push",
+      "name": "shoulder push",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 3500,
+      "accuracy": 0,
+      "startup": 30,
+      "active": 3,
+      "recovery": 44,
+      "stamina": 18,
+      "cooldown": 340,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 2
+        },
+        {
+          "effect": "apply-status",
+          "status": "stunned",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 600
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "tube-maker-grinding-stopping-all-at-once",
+          "looks_like": "the grinding stopping all at once",
+          "specificity": 2
+        },
+        {
+          "at": 15,
+          "cue": "tube-maker-front-plate-lowering-to-the-floor",
+          "looks_like": "the front plate lowering to the floor of the tube",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "drove down the tube over",
+        "shouldered",
+        "pushed ahead of it"
+      ],
+      "description": "Having stopped its grinding to take breath, the Maker comes down the tube in one push that fills it wall to wall, and what is in the tube goes ahead of it."
+    },
+    {
+      "card": "move",
+      "id": "tube-maker-plate-drive",
+      "name": "plate drive",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1600,
+      "accuracy": 0,
+      "startup": 12,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 10,
+      "cooldown": 100,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "slowed",
+          "ticks": 120,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "tube-maker-grinding-stopping-all-at-once",
+          "looks_like": "the grinding stopping all at once",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "drove the plate into",
+        "ploughed into",
+        "rammed"
+      ],
+      "description": "The front plate driven a pace along the floor of the tube at the fighter nearest it, between pushes."
+    },
+    {
+      "card": "move",
+      "id": "tube-maker-quiet-push",
+      "name": "quiet push",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 3500,
+      "accuracy": 0,
+      "startup": 30,
+      "active": 3,
+      "recovery": 44,
+      "stamina": 18,
+      "cooldown": 340,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": false,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 2
+        },
+        {
+          "effect": "apply-status",
+          "status": "stunned",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 600
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "tube-maker-grinding-stopping-all-at-once",
+          "looks_like": "the grinding stopping all at once",
+          "specificity": 2
+        },
+        {
+          "at": 15,
+          "cue": "tube-maker-front-plate-lowering-to-the-floor",
+          "looks_like": "the front plate lowering to the floor of the tube",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": "tube-maker-shoulder-push",
+      "verbs": [
+        "drove down the tube over",
+        "shouldered",
+        "pushed ahead of it"
+      ],
+      "description": "The push that comes out of the quiet, to whoever has walked in because the grinding had stopped."
+    },
+    {
+      "card": "move",
+      "id": "blind-weaver-footfall-strike",
+      "name": "footfall strike",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 3300,
+      "accuracy": 0,
+      "startup": 30,
+      "active": 3,
+      "recovery": 44,
+      "stamina": 18,
+      "cooldown": 320,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "poisoned",
+          "ticks": 200,
+          "on_self": false,
+          "chance": 600
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "blind-weaver-strands-humming-under-a-step",
+          "looks_like": "the strands humming under a step",
+          "specificity": 2
+        },
+        {
+          "at": 15,
+          "cue": "blind-weaver-forelegs-lifting-in-the-middle",
+          "looks_like": "the forelegs lifting in the middle of the web",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "drove down on",
+        "struck through the strands at",
+        "speared"
+      ],
+      "description": "The spider drives down the strand that carried a footfall to it and strikes the place where the strand ended."
+    },
+    {
+      "card": "move",
+      "id": "blind-weaver-strand-pluck",
+      "name": "strand pluck",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1500,
+      "accuracy": 0,
+      "startup": 12,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 10,
+      "cooldown": 100,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "slowed",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "blind-weaver-strands-humming-under-a-step",
+          "looks_like": "the strands humming under a step",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "stabbed",
+        "ran down the strand at",
+        "pricked"
+      ],
+      "description": "A pluck of a single strand with a foreleg and a short run down it at the fighter who stepped on it."
+    },
+    {
+      "card": "move",
+      "id": "blind-weaver-web-sweep",
+      "name": "web sweep",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "blunt",
+      "damage": 1400,
+      "accuracy": 0,
+      "startup": 22,
+      "active": 3,
+      "recovery": 36,
+      "stamina": 12,
+      "cooldown": 280,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 600
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "blind-weaver-whole-web-shivering",
+          "looks_like": "the whole web shivering at once",
+          "specificity": 2
+        },
+        {
+          "at": 11,
+          "cue": "blind-weaver-legs-swinging-wide",
+          "looks_like": "the legs swinging wide across the web",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "swept",
+        "whipped the strands round",
+        "knocked down"
+      ],
+      "description": "The spider swings its body across the web, and the strands whip the footing of everyone standing on them."
+    },
+    {
+      "card": "move",
+      "id": "blind-weaver-pool-strike",
+      "name": "pool strike",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 3500,
+      "accuracy": 0,
+      "startup": 30,
+      "active": 3,
+      "recovery": 44,
+      "stamina": 18,
+      "cooldown": 340,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "poisoned",
+          "ticks": 240,
+          "on_self": false,
+          "chance": 700
+        },
+        {
+          "effect": "apply-status",
+          "status": "stunned",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 400
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "blind-weaver-forelegs-still-in-the-spring",
+          "looks_like": "the forelegs still in the spring",
+          "specificity": 2
+        },
+        {
+          "at": 15,
+          "cue": "blind-weaver-ripples-stopping-at-a-foot",
+          "looks_like": "the ripples of the spring stopping at a foot",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "struck out of the water at",
+        "found",
+        "stabbed down on"
+      ],
+      "description": "The spider reads the pool through its forelegs and strikes where a foot has gone into the water."
+    },
+    {
+      "card": "move",
+      "id": "blind-weaver-forelegs-in-the-water",
+      "name": "forelegs in the water",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1600,
+      "accuracy": 0,
+      "startup": 12,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 10,
+      "cooldown": 100,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "slowed",
+          "ticks": 120,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "blind-weaver-forelegs-still-in-the-spring",
+          "looks_like": "the forelegs still in the spring",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "stabbed",
+        "jabbed from the spring at",
+        "pricked"
+      ],
+      "description": "A short stab from the edge of the spring at the first foot that comes into the water."
+    },
+    {
+      "card": "move",
+      "id": "blind-weaver-steady-weight-strike",
+      "name": "steady weight strike",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 3500,
+      "accuracy": 0,
+      "startup": 30,
+      "active": 3,
+      "recovery": 44,
+      "stamina": 18,
+      "cooldown": 340,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": false,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "poisoned",
+          "ticks": 240,
+          "on_self": false,
+          "chance": 700
+        },
+        {
+          "effect": "apply-status",
+          "status": "stunned",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 400
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "blind-weaver-forelegs-still-in-the-spring",
+          "looks_like": "the forelegs still in the spring",
+          "specificity": 2
+        },
+        {
+          "at": 15,
+          "cue": "blind-weaver-ripples-stopping-at-a-foot",
+          "looks_like": "the ripples of the spring stopping at a foot",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": "blind-weaver-pool-strike",
+      "verbs": [
+        "found",
+        "struck down on",
+        "speared"
+      ],
+      "description": "The strike that goes to a raid that has stood still: a body at rest on the strands is a steady weight, the easiest thing the spider can read."
+    },
+    {
+      "card": "move",
+      "id": "blind-weaver-web-fall",
+      "name": "web fall",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "blunt",
+      "damage": 1500,
+      "accuracy": 0,
+      "startup": 22,
+      "active": 3,
+      "recovery": 36,
+      "stamina": 12,
+      "cooldown": 300,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "netted",
+          "ticks": 200,
+          "on_self": false,
+          "chance": 700
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "blind-weaver-roots-letting-go-of-the-web",
+          "looks_like": "the roots overhead letting go of the web",
+          "specificity": 2
+        },
+        {
+          "at": 11,
+          "cue": "blind-weaver-web-sagging-from-the-roof",
+          "looks_like": "the web sagging from the roof of the chamber",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "dropped the web on",
+        "netted",
+        "buried under silk"
+      ],
+      "description": "The whole web is let go from the roof of the chamber and comes down across the raid like a net."
+    },
+    {
+      "card": "move",
+      "id": "blind-weaver-held-end-haul",
+      "name": "held end haul",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 3300,
+      "accuracy": 0,
+      "startup": 30,
+      "active": 3,
+      "recovery": 44,
+      "stamina": 18,
+      "cooldown": 340,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "slowed",
+          "ticks": 160,
+          "on_self": false,
+          "chance": 800
+        },
+        {
+          "effect": "apply-status",
+          "status": "stunned",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 400
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "blind-weaver-held-end-tightening",
+          "looks_like": "the held end of the web tightening",
+          "specificity": 2
+        },
+        {
+          "at": 15,
+          "cue": "blind-weaver-legs-bracing-on-the-floor",
+          "looks_like": "the legs bracing on the floor of the chamber",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "hauled on",
+        "dragged across the floor",
+        "tore at"
+      ],
+      "description": "The spider hauls on the end of the fallen web it holds and drags the netted raid across the chamber toward itself."
+    },
+    {
+      "card": "move",
+      "id": "blind-weaver-loose-bite",
+      "name": "loose bite",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1700,
+      "accuracy": 0,
+      "startup": 12,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 10,
+      "cooldown": 100,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "poisoned",
+          "ticks": 240,
+          "on_self": false,
+          "chance": 600
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "blind-weaver-held-end-tightening",
+          "looks_like": "the held end of the web tightening",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "bit",
+        "stabbed through the silk at",
+        "pierced"
+      ],
+      "description": "A bite into the netted, from the middle of the fallen web."
+    },
+    {
+      "card": "armor",
+      "id": "tube-glaze-hood",
+      "name": "Tube-Glaze Hood",
+      "floor": 56,
+      "rarity": "rare",
+      "slot": "head",
+      "class": "scale",
+      "protection": {
+        "slash": 9,
+        "pierce": 8,
+        "blunt": 10,
+        "fire": 1
+      },
+      "coverage": 820,
+      "encumbrance": 5,
+      "durability": 420,
+      "buy_price": null,
+      "sell_price": 130000,
+      "sources": [
+        {
+          "how": "boss-reward",
+          "from": "tube-maker"
+        }
+      ],
+      "flavor": "A hood of felted grey wool under a cap of black glaze chips set in rows and held down with the Maker's own grit, that rings when it is struck and turns a blow that would have gone through felt."
+    }
+  ]
+}

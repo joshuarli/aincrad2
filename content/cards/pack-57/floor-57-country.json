@@ -1,0 +1,527 @@
+{
+  "part": "floor-57-country",
+  "cards": [
+    {
+      "card": "zone",
+      "id": "the-mowings",
+      "name": "The Mowings",
+      "floor": 57,
+      "kind": "field",
+      "safe": false,
+      "hidden": false,
+      "level_min": 66,
+      "level_max": 66,
+      "description": "The cut meadows round the pass, fenced against the herds from spring to the second cut: close sweet turf thick with the small flowers that scent the hay, on loam so black and fine that a boot print in it looks cut. The barns of the town's households stand in them like boxes on a floor, and the beck of the Long Meadow runs through the middle on its way to the channels of the houses.",
+      "connects": [
+        {
+          "to": "marten",
+          "minutes": 20
+        },
+        {
+          "to": "juniper-slopes",
+          "minutes": 35
+        },
+        {
+          "to": "the-alp",
+          "minutes": 80
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "barn-marten",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 35
+        },
+        {
+          "monster": "cellar-rat",
+          "count_min": 2,
+          "count_max": 4,
+          "weight": 35
+        },
+        {
+          "monster": "outcast-cow",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 30
+        }
+      ],
+      "encounters_per_hour": 3,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "juniper-slopes",
+      "name": "Juniper Slopes",
+      "floor": 57,
+      "kind": "mountain",
+      "safe": false,
+      "hidden": false,
+      "level_min": 66,
+      "level_max": 67,
+      "description": "The two flanks of the Long Meadow, steep and dark with Wall Juniper, a bush on the slope and a tree only on the ledges of the Wall. The marmots' burrows are under the roots, each with dry grass heaped at its mouth, and a hush lies over a den; bilberry grows under the bushes, and the hares sit out at the edge of the turf.",
+      "connects": [
+        {
+          "to": "the-mowings",
+          "minutes": 35
+        },
+        {
+          "to": "the-alp",
+          "minutes": 60
+        },
+        {
+          "to": "the-ledges",
+          "minutes": 40
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "den-marmot",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 35
+        },
+        {
+          "monster": "alp-wolf",
+          "count_min": 2,
+          "count_max": 2,
+          "weight": 30
+        },
+        {
+          "monster": "outcast-cow",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 20
+        },
+        {
+          "monster": "barn-marten",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 15
+        }
+      ],
+      "encounters_per_hour": 3,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "the-alp",
+      "name": "The Alp",
+      "floor": 57,
+      "kind": "field",
+      "safe": false,
+      "hidden": false,
+      "level_min": 66,
+      "level_max": 67,
+      "description": "The herds' country above the fence line, a drystone wall across the Long Meadow: short-turfed high pasture tilted to the light, with the Runs braided over black grit and five summer huts along them, each with its fold. The Top Dairy stands on the lip, and the Pail comes over the rim a half mile along as a white fall into the Churn; a cow is calling somewhere on the Alp at every hour, one long low note and an answer a little lower.",
+      "connects": [
+        {
+          "to": "the-mowings",
+          "minutes": 80
+        },
+        {
+          "to": "juniper-slopes",
+          "minutes": 60
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "outcast-cow",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 30
+        },
+        {
+          "monster": "dairy-bull",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 30
+        },
+        {
+          "monster": "alp-wolf",
+          "count_min": 2,
+          "count_max": 2,
+          "weight": 25
+        },
+        {
+          "monster": "den-marmot",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 15
+        }
+      ],
+      "encounters_per_hour": 3,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "the-ledges",
+      "name": "The Ledges",
+      "floor": 57,
+      "kind": "mountain",
+      "safe": false,
+      "hidden": false,
+      "level_min": 66,
+      "level_max": 67,
+      "description": "The faces of the two Spurs, pale sandstone that sweats, where the goats have worn a path a goat wide across every face and the cheese caves open onto the Rap Walk below. Wall Juniper grows as a tree on the ledges, the only wood on the floor, and the droppings on the paths lead out to air as often as to anywhere.",
+      "connects": [
+        {
+          "to": "juniper-slopes",
+          "minutes": 40
+        },
+        {
+          "to": "marten",
+          "minutes": 30
+        },
+        {
+          "to": "the-sorting-yard",
+          "minutes": 35
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "high-goat",
+          "count_min": 2,
+          "count_max": 3,
+          "weight": 40
+        },
+        {
+          "monster": "cave-marten",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 25
+        },
+        {
+          "monster": "barn-marten",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 20
+        },
+        {
+          "monster": "alp-wolf",
+          "count_min": 2,
+          "count_max": 2,
+          "weight": 15
+        }
+      ],
+      "encounters_per_hour": 3,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "the-sorting-yard",
+      "name": "The Sorting Yard",
+      "floor": 57,
+      "kind": "field",
+      "safe": false,
+      "hidden": false,
+      "level_min": 66,
+      "level_max": 67,
+      "description": "The yard at the end of the Rap Walk, a ring of drystone wall round trodden cobbles where the cattle were once parted by household, given up to the feral herd in a hard winter. Two gateways open in the wall, the green of the Low Meadow runs out behind it to the foot of the Wall, and the door of the Old Cellar is cut in the foot of the Wall beyond.",
+      "connects": [
+        {
+          "to": "cellarside",
+          "minutes": 25
+        },
+        {
+          "to": "the-ledges",
+          "minutes": 35
+        },
+        {
+          "to": "old-cellar",
+          "minutes": 20
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "dairy-bull",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 30
+        },
+        {
+          "monster": "outcast-cow",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 30
+        },
+        {
+          "monster": "cave-marten",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 20
+        },
+        {
+          "monster": "high-goat",
+          "count_min": 2,
+          "count_max": 2,
+          "weight": 20
+        }
+      ],
+      "encounters_per_hour": 3,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "horn-ledge",
+      "name": "Horn Ledge",
+      "floor": 57,
+      "kind": "boss-room",
+      "safe": false,
+      "hidden": false,
+      "level_min": 67,
+      "level_max": 67,
+      "description": "The Horn: a ledge as long as a barn at the top of the Wall, with the ceiling a stone's throw over it and its outer side open to the air, strewn along the lip with droppings and loose stone. The stair to the floor above rises out of its back wall.",
+      "connects": [],
+      "encounters": [],
+      "encounters_per_hour": 0,
+      "inn_price": null
+    },
+    {
+      "card": "weapon",
+      "id": "three-tine-hay-fork",
+      "name": "Three-Tine Hay-Fork",
+      "type": "spear",
+      "floor": 57,
+      "rarity": "common",
+      "power": 11,
+      "channel": "pierce",
+      "accuracy": 1,
+      "penetration": 130,
+      "durability": 358,
+      "encumbrance": 5,
+      "upgrade_cap": 5,
+      "buy_price": 104400,
+      "sell_price": 34800,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "marten-smith"
+        }
+      ],
+      "flavor": "Three iron tines on a shaft of Wall Juniper, the fork the haymakers pitch a cut to the loft with, its middle tine ground to a point and the shaft left long."
+    },
+    {
+      "card": "weapon",
+      "id": "iron-tipped-goad",
+      "name": "Iron-Tipped Goad",
+      "type": "staff",
+      "floor": 57,
+      "rarity": "common",
+      "power": 11,
+      "channel": "blunt",
+      "accuracy": 2,
+      "penetration": 60,
+      "durability": 346,
+      "encumbrance": 6,
+      "upgrade_cap": 5,
+      "buy_price": 106800,
+      "sell_price": 35600,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "marten-smith"
+        }
+      ],
+      "flavor": "A pole of Wall Juniper as long as the milker who carries it, tipped with iron from Hammerpond, that walks a herd along a cow-path and is set in the turf for a wet slope."
+    },
+    {
+      "card": "weapon",
+      "id": "bell-hammer",
+      "name": "Bell-Hammer",
+      "type": "hammer",
+      "floor": 57,
+      "rarity": "common",
+      "power": 11,
+      "channel": "blunt",
+      "accuracy": 0,
+      "penetration": 110,
+      "durability": 360,
+      "encumbrance": 6,
+      "upgrade_cap": 5,
+      "buy_price": 109200,
+      "sell_price": 36400,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "marten-smith"
+        }
+      ],
+      "flavor": "An iron head on a short juniper haft, flat on one face and rounded on the other, of the kind that forges the iron cowbells of the floor, and it hits what it is swung at a good deal harder than it taps a seam."
+    },
+    {
+      "card": "weapon",
+      "id": "curd-knife",
+      "name": "Curd Knife",
+      "type": "knife",
+      "floor": 57,
+      "rarity": "common",
+      "power": 11,
+      "channel": "pierce",
+      "accuracy": 4,
+      "penetration": 170,
+      "durability": 350,
+      "encumbrance": 2,
+      "upgrade_cap": 5,
+      "buy_price": 111900,
+      "sell_price": 37300,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "marten-smith"
+        }
+      ],
+      "flavor": "A long narrow blade on a juniper grip, of the kind the kettlers cut the set curd with, thin enough to go through a kettle's worth in a stroke and quick to the point."
+    },
+    {
+      "card": "weapon",
+      "id": "brash-hook",
+      "name": "Brash Hook",
+      "type": "billhook",
+      "floor": 57,
+      "rarity": "common",
+      "power": 11,
+      "channel": "slash",
+      "accuracy": 1,
+      "penetration": 120,
+      "durability": 352,
+      "encumbrance": 4,
+      "upgrade_cap": 5,
+      "buy_price": 114600,
+      "sell_price": 38200,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "marten-smith"
+        }
+      ],
+      "flavor": "A broad hooked blade on a short juniper haft, that cuts the brash stacked beside every dung wall, the hook of the blade pulling a branch in and the edge taking it off."
+    },
+    {
+      "card": "weapon",
+      "id": "juniper-hatchet",
+      "name": "Juniper Hatchet",
+      "type": "hand-axe",
+      "floor": 57,
+      "rarity": "common",
+      "power": 11,
+      "channel": "slash",
+      "accuracy": 1,
+      "penetration": 120,
+      "durability": 364,
+      "encumbrance": 4,
+      "upgrade_cap": 5,
+      "buy_price": 117900,
+      "sell_price": 39300,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "marten-smith"
+        }
+      ],
+      "flavor": "A light hatchet with a head of iron from Hammerpond and a haft of Wall Juniper, made for a land where a trunk is a stool or a day's fire and a tree is cut with care."
+    },
+    {
+      "card": "weapon",
+      "id": "stack-cutting-hay-knife",
+      "name": "Stack-Cutting Hay-Knife",
+      "type": "greatsword",
+      "floor": 57,
+      "rarity": "common",
+      "power": 11,
+      "channel": "slash",
+      "accuracy": -1,
+      "penetration": 150,
+      "durability": 366,
+      "encumbrance": 8,
+      "upgrade_cap": 5,
+      "buy_price": 121200,
+      "sell_price": 40400,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "marten-smith"
+        }
+      ],
+      "flavor": "A two-handed blade on a long juniper grip, the hay-knife that cuts a stack, with an edge drawn flat and wide so that a slab of hay comes away in a piece."
+    },
+    {
+      "card": "weapon",
+      "id": "ring-horn-mace",
+      "name": "Ring-Horn Mace",
+      "type": "mace",
+      "floor": 57,
+      "rarity": "rare",
+      "power": 12,
+      "channel": "blunt",
+      "accuracy": 1,
+      "penetration": 270,
+      "durability": 372,
+      "encumbrance": 7,
+      "upgrade_cap": 5,
+      "buy_price": null,
+      "sell_price": 142000,
+      "sources": [
+        {
+          "how": "boss-reward",
+          "from": "old-horn"
+        }
+      ],
+      "flavor": "A mace of Wall Juniper with a head cut from a piece of Old Horn's ring, grey and ridged with the seasons of its growth and bound at the haft with cord; struck on stone it rings flat, like an iron cowbell."
+    },
+    {
+      "card": "armor",
+      "id": "tawed-horn-plate-sleeves",
+      "name": "Tawed Horn-Plate Sleeves",
+      "floor": 57,
+      "rarity": "common",
+      "slot": "arms",
+      "class": "hide",
+      "protection": {
+        "slash": 5,
+        "pierce": 4,
+        "blunt": 5,
+        "fire": 0
+      },
+      "coverage": 780,
+      "encumbrance": 4,
+      "durability": 400,
+      "buy_price": 396000,
+      "sell_price": 132000,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "marten-armorer"
+        }
+      ],
+      "flavor": "Sleeves of cream-white hide, tawed in brine and sour whey, with flat plates of cow horn sewn down the forearm in overlapping rows, that turn a horn and a bite."
+    },
+    {
+      "card": "armor",
+      "id": "whey-tawed-gaiters",
+      "name": "Whey-Tawed Gaiters",
+      "floor": 57,
+      "rarity": "common",
+      "slot": "legs",
+      "class": "leather",
+      "protection": {
+        "slash": 5,
+        "pierce": 5,
+        "blunt": 5,
+        "fire": 1
+      },
+      "coverage": 800,
+      "encumbrance": 5,
+      "durability": 396,
+      "buy_price": 423600,
+      "sell_price": 141200,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "marten-armorer"
+        }
+      ],
+      "flavor": "Gaiters of cream-white leather, tawed in brine and sour whey and laced to the knee with cord, cut to be walked in on wet turf above and wet flags below."
+    }
+  ]
+}

@@ -1,0 +1,83 @@
+// Imported from content cards.
+// Undertaker. A dark ant with a white bloom on its head from its trade, that works the refuse heaps and does not fight so much as clear. It raises a fallen ant and drags a downed ally out of the line.
+
+world {
+    monster "Undertaker" {
+        level 53
+        col-min 100500
+        col-max 102000
+        drop "Undertaker Head Bloom" chance=620 quantity=1
+    }
+}
+
+battle {
+    cue "undertaker-white-head-lowered"
+    cue "undertaker-turning-with-a-body-in-its-jaws"
+
+    // A rub of the white bloom of its head on a fighter's face, that takes the breath for a moment.
+    ability "undertaker-bloom-smear" tags="melee skill blunt natural" {
+        intent "damage" "single"
+        phases startup=12 resolve=2 recovery=22
+        cost stamina=8
+        selector "enemy"
+        effect "damage" scale=1300 accuracy=2 channel="blunt" {
+            on-hit {
+                effect "apply-status" "dust-choked" ticks=40
+            }
+        }
+        telegraph at=0 cue="undertaker-white-head-lowered" specificity=2
+        interrupt by="stagger"
+        cooldown 100
+    }
+
+    // The ant takes a fallen body in its jaws and drags it backward out of the line, going low as it goes.
+    ability "undertaker-carry-out" tags="melee utility edged natural" {
+        intent "defense"
+        phases startup=10 resolve=1 recovery=18
+        cost stamina=4
+        effect "apply-status" "dodging" ticks=80 who="actor"
+        telegraph at=0 cue="undertaker-turning-with-a-body-in-its-jaws" specificity=1
+        interrupt by="stagger"
+        cooldown 160
+    }
+
+    equipment "undertaker-mandibles" slot="jaws" natural=#true {
+        weapon family="mandible-grind" power=3 channel="slash" penetration=50 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "undertaker-bloom-smear"
+        grants "undertaker-carry-out"
+    }
+
+    equipment "undertaker-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 3
+            protection "pierce" 3
+            protection "blunt" 2
+        }
+    }
+
+    // Leave it standing and every ant you kill gets up again, so kill the Undertaker first; it fights little on its own and wants only to tend. Its hide is thin enough for any blow.
+    species "undertaker" body="crawler" doctrine="support" bulk=28 tags="insect crawler fodder" mirrors-monster="Undertaker" {
+        attribute "might" 9
+        attribute "agility" 10
+        attribute "endurance" 12
+        attribute "perception" 11
+        attribute "experience" 20
+        attribute "will" 11
+        gauges "blood" "stamina" "shock" "poise"
+        natural "undertaker-mandibles"
+        natural "undertaker-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "undertaker-white-head-lowered" "the white-bloomed head lowered toward a fighter"
+    term "cue" "undertaker-turning-with-a-body-in-its-jaws" "the Undertaker turning away with a body in its jaws"
+    term "ability" "undertaker-bloom-smear" "bloom smear"
+    term "ability" "undertaker-carry-out" "carry out"
+    term "equipment" "undertaker-mandibles" "mandibles"
+    term "species" "undertaker" "undertaker" plural="undertakers"
+}

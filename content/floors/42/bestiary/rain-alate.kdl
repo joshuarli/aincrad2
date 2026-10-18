@@ -1,0 +1,80 @@
+// Imported from content cards.
+// Rain Alate. A winged reproductive of the grass nation, brown and heavy-bodied with four long wings, that lifts out of the vents of the towers in the days after the first rain. It has no jaws to bite with, and a cloud of them in the face is all the harm they do.
+
+world {
+    monster "Rain Alate" {
+        level 49
+        col-min 83800
+        col-max 84900
+        drop "Alate Wing" chance=600 quantity=1
+    }
+}
+
+battle {
+    cue "rain-alate-vents-opening"
+    cue "rain-alate-cloud-rising"
+    cue "rain-alate-wings-loosening"
+
+    // The whole cloud rises at once and beats through the party, wings in every face and the light gone brown for a breath.
+    ability "rain-alate-wing-cloud" tags="melee area blunt natural" {
+        intent "damage" "area"
+        phases startup=12 resolve=3 recovery=24
+        cost stamina=8
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=900 channel="blunt" {
+            on-hit {
+                effect "apply-status" "smoke-blind" ticks=70
+            }
+        }
+        telegraph at=0 cue="rain-alate-vents-opening" specificity=1
+        telegraph at=6 cue="rain-alate-cloud-rising" specificity=3
+        interrupt by="stagger"
+        cooldown 220
+    }
+
+    // A fall of shed wings across the face of the front fighter, light as ash and everywhere at once.
+    ability "rain-alate-wing-drop" tags="melee skill blunt natural" {
+        intent "damage" "single"
+        phases startup=10 resolve=1 recovery=18
+        cost stamina=8
+        selector "enemy"
+        effect "damage" scale=1300 channel="blunt" {
+            on-hit {
+                effect "apply-status" "dazed" ticks=18
+            }
+        }
+        telegraph at=0 cue="rain-alate-wings-loosening" specificity=2
+        interrupt by="stagger"
+        cooldown 100
+    }
+
+    equipment "rain-alate-wings" slot="natural" natural=#true {
+        weapon family="wing-buffet" power=2 channel="blunt" hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "rain-alate-wing-cloud"
+        grants "rain-alate-wing-drop"
+    }
+
+    // It does not bite. Its cloud blinds every fighter in reach for a breath, and the shed wings that follow daze the one in front; hold the line through both and strike what stands in front of you.
+    species "rain-alate" body="swarm" doctrine="warden" bulk=60 tags="insect swarm swarm" mirrors-monster="Rain Alate" {
+        attribute "might" 5
+        attribute "agility" 15
+        attribute "endurance" 6
+        attribute "perception" 12
+        attribute "experience" 20
+        attribute "will" 6
+        gauges "blood" "stamina" "shock" "poise"
+        natural "rain-alate-wings"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "rain-alate-vents-opening" "the vents of the tower opening at the crown"
+    term "cue" "rain-alate-cloud-rising" "a brown cloud lifting off the clay"
+    term "cue" "rain-alate-wings-loosening" "wings coming loose and drifting down"
+    term "ability" "rain-alate-wing-cloud" "wing cloud"
+    term "ability" "rain-alate-wing-drop" "wing drop"
+    term "equipment" "rain-alate-wings" "wings"
+    term "species" "rain-alate" "rain alate" plural="rain alates"
+}

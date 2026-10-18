@@ -1,0 +1,235 @@
+world {
+    item "Longneck Hide" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 10314
+    }
+
+    item "Spiral Kudu Mane" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 10674
+    }
+
+    item "Hooklip Hide" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 11034
+    }
+
+    item "Gerenuk Pelt" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 11394
+    }
+
+    item "Bush Serval Pelt" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 11754
+    }
+
+    item "Tree Leopard Pelt" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 12114
+    }
+
+    item "Whistle Wasp Paper" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 12474
+    }
+
+    item "Stride Hawk Quill" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 12834
+    }
+
+    item "Spit Cobra Skin" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 13194
+    }
+
+    item "Path Adder Skin" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 13554
+    }
+
+    item "Window Bee Wax" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 13914
+    }
+
+    item "Comb Thief Feather" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 14274
+    }
+
+    item "Spiral Kudu Horn" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 16342
+    }
+
+    item "Hooklip Horn" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 16942
+    }
+
+    item "Bush Serval Claw" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 17542
+    }
+
+    item "Tree Leopard Claw" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 18142
+    }
+
+    item "Stride Hawk Talon" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 18742
+    }
+
+    item "Spit Cobra Fang" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 19342
+    }
+
+    item "Path Adder Fang" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 19942
+    }
+
+    item "Thorn Tusker's Long Tusk" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 69092
+    }
+
+    item "Fever Leopard's Hauling Claws" {
+        rarity "epic"
+        kind "key"
+        buy-price 0
+        sell-price 128925
+    }
+
+    item "Longneck's Hock Sinew" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Hooklip's Front Horn" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Whistle Wasp's Sealed Gall" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Stride Hawk's Flight Quill" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Gum Honey Draught" {
+        rarity "common"
+        kind "consumable"
+        buy-price 25785
+        sell-price 8595
+    }
+    remedy "Gum Honey Draught" {
+        kind "quick-draught"
+        heals 1595
+    }
+
+    item "Skin-Roast Mutton" {
+        rarity "common"
+        kind "food"
+        buy-price 11690
+        sell-price 2922
+    }
+    dish "Skin-Roast Mutton" {
+        savour "red-meat"
+        price 11690
+    }
+
+    item "Clay-Jacket Guineafowl" {
+        rarity "common"
+        kind "food"
+        buy-price 11400
+        sell-price 2850
+    }
+    dish "Clay-Jacket Guineafowl" {
+        savour "red-meat"
+        price 11400
+    }
+
+    item "Gum Milk" {
+        rarity "common"
+        kind "drink"
+        buy-price 1720
+        sell-price 430
+    }
+    drink "Gum Milk" {
+        kind "ale"
+        strength 60
+    }
+
+    item "Saffron Draw" {
+        rarity "common"
+        kind "drink"
+        buy-price 280
+        sell-price 70
+    }
+    drink "Saffron Draw" {
+        kind "soft"
+        strength 0
+    }
+}
+
+battle {
+    item "gum-honey-draught" ability="drink-draught" mirrors-item="Gum Honey Draught"
+}

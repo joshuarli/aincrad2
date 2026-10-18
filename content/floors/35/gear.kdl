@@ -171,7 +171,7 @@ battle {
         weapon family="bow" power=33 channel="pierce" penetration=190 reach=1 hands=2 block=5
     }
 
-    equipment "hall-spring-gaff" slot="main-hand" integrity=358 encumbrance=6 mirrors-item="Hall Spring Gaff" {
+    equipment "hall-spring-gaff" slot="main-hand" integrity=358 encumbrance=6 tags="able-to-parry" mirrors-item="Hall Spring Gaff" {
         weapon family="harpoon" power=32 channel="pierce" penetration=150 reach=1 hands=2 block=5
         modifier stat="accuracy" kind="flat" amount=2
     }

@@ -1,0 +1,85 @@
+// Imported from content cards.
+// Spine Roller. A digger of mounds the size of a hound, brown and bristling, that opens the skirts for the nations inside and rolls into a ball of spines when it is struck. The spines stand long as knitting needles over every inch of its back.
+
+world {
+    monster "Spine Roller" {
+        level 49
+        col-min 86800
+        col-max 88000
+        drop "Roller Underhide" chance=600 quantity=1
+        drop "Roller Quill" chance=240 quantity=1
+    }
+}
+
+battle {
+    cue "spine-roller-back-arching"
+    cue "spine-roller-ball-tightening"
+
+    // The roller tucks and rolls into the fighter in a ball of spines, which opens a dozen small wounds along the front of him.
+    ability "spine-roller-spined-roll" tags="melee heavy pointed natural" {
+        intent "damage" "single"
+        phases startup=26 resolve=2 recovery=38
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=2600 accuracy=2 channel="pierce" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=84
+            }
+        }
+        telegraph at=0 cue="spine-roller-back-arching" specificity=1
+        telegraph at=14 cue="spine-roller-ball-tightening" specificity=3
+        interrupt by="stagger"
+        cooldown 300
+    }
+
+    // The roller tucks its snout under its belly and draws the spines down over its back, a ball that turns a blow aside.
+    ability "spine-roller-ball-curl" tags="melee skill edged natural" {
+        intent "defense"
+        phases startup=8 resolve=1 recovery=20
+        cost stamina=6
+        effect "apply-status" "parrying" ticks=120 who="actor"
+        telegraph at=0 cue="spine-roller-back-arching" specificity=1
+        interrupt by="stagger"
+        cooldown 200
+    }
+
+    equipment "spine-roller-claws" slot="jaws" natural=#true {
+        weapon family="mole-claws" power=4 channel="slash" penetration=80 hands=0
+        modifier stat="accuracy" kind="flat" amount=-47
+        grants "spine-roller-spined-roll"
+        grants "spine-roller-ball-curl"
+    }
+
+    equipment "spine-roller-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 7
+            protection "pierce" 7
+            protection "blunt" 2
+        }
+    }
+
+    // A blade is wasted on it, and its hide holds against a point; a blunt weapon gets through. The curl is a parry it takes whenever it is ready, so wait the curl out and hit it as it unrolls.
+    species "spine-roller" body="burrower" doctrine="warden" bulk=600 tags="burrower guardian" mirrors-monster="Spine Roller" {
+        attribute "might" 12
+        attribute "agility" 9
+        attribute "endurance" 16
+        attribute "perception" 11
+        attribute "experience" 20
+        attribute "will" 10
+        gauges "blood" "stamina" "shock" "poise"
+        natural "spine-roller-claws"
+        natural "spine-roller-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "spine-roller-back-arching" "the back arching and the spines lifting"
+    term "cue" "spine-roller-ball-tightening" "the body tightening to a ball"
+    term "ability" "spine-roller-spined-roll" "spined roll"
+    term "ability" "spine-roller-ball-curl" "ball curl"
+    term "equipment" "spine-roller-claws" "claws"
+    term "species" "spine-roller" "spine roller" plural="spine rollers"
+}

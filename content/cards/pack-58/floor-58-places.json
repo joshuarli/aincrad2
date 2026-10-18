@@ -1,0 +1,723 @@
+{
+  "part": "floor-58-places",
+  "cards": [
+    {
+      "card": "level",
+      "id": "vat-cellars",
+      "name": "Vat Cellars",
+      "floor": 58,
+      "labyrinth": "vat-cellars",
+      "order": 1,
+      "level_min": 67,
+      "level_max": 68,
+      "stair_difficulty": 540,
+      "barred_by": "the-rack-bull",
+      "describe": "Rows of stone salting vats cut in the floor by the first salters, every rim thick with white salt and the aisles between them as narrow as a plank. The salt on the rims is unbroken in every aisle but one, where it has been trodden to bright stone by the feet of those who come, and the crabs rattle in the vats on both sides.",
+      "ground": [
+        "narrow",
+        "dark"
+      ],
+      "encounters": [
+        {
+          "monster": "rack-crab",
+          "count_min": 3,
+          "count_max": 4,
+          "weight": 40
+        },
+        {
+          "monster": "redshell-crab",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 30
+        },
+        {
+          "monster": "gut-knife",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 30
+        }
+      ],
+      "encounters_per_hour": 2,
+      "chests": [],
+      "holds": "The way on is the worn aisle, trodden bare of salt, since every other rim is white and unbroken."
+    },
+    {
+      "card": "level",
+      "id": "float-loft",
+      "name": "Float Loft",
+      "floor": 58,
+      "labyrinth": "vat-cellars",
+      "order": 2,
+      "level_min": 67,
+      "level_max": 68,
+      "stair_difficulty": 580,
+      "barred_by": null,
+      "describe": "A long hall hung with hundreds of dry sealskin floats on cords, split and rattling, left from nets that have rotted off them, with the lanterns of the fish-men stood along the floor. The floats swing and knock at every step, and the hall is a maze of aisles of which most end against a wall.",
+      "ground": [
+        "dark",
+        "overlooked"
+      ],
+      "encounters": [
+        {
+          "monster": "lamp-fishman",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 40
+        },
+        {
+          "monster": "rack-climber",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 35
+        },
+        {
+          "monster": "rack-crab",
+          "count_min": 3,
+          "count_max": 4,
+          "weight": 25
+        }
+      ],
+      "encounters_per_hour": 2,
+      "chests": [],
+      "holds": "The way on is found by sound: a clap comes back late and singly from the aisle that goes on, and at once and doubled from every dead end."
+    },
+    {
+      "card": "level",
+      "id": "spray-gallery",
+      "name": "Spray Gallery",
+      "floor": 58,
+      "labyrinth": "vat-cellars",
+      "order": 3,
+      "level_min": 67,
+      "level_max": 68,
+      "stair_difficulty": 620,
+      "barred_by": null,
+      "describe": "A row of arches cut in the wall of the Arm, looking out on the thread of water that falls through the crack in its roof, with grass growing in the cracks of the sills and the only grey light in the stair. The spray wets the nearest arch to bare rock and the others stay dry and dusty.",
+      "ground": [
+        "narrow",
+        "heights"
+      ],
+      "encounters": [
+        {
+          "monster": "black-back-gull",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 30
+        },
+        {
+          "monster": "sound-gull",
+          "count_min": 2,
+          "count_max": 3,
+          "weight": 30
+        },
+        {
+          "monster": "spider-crab",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 20
+        },
+        {
+          "monster": "gut-knife",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 20
+        }
+      ],
+      "encounters_per_hour": 2,
+      "chests": [],
+      "holds": "The way on is the arch whose floor is wet through to bare rock by the feet that pass through the spray; the dry arches lead to nothing."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "rack-shore",
+      "ground": [
+        "narrow",
+        "deep-water"
+      ],
+      "note": "The Shelf is two men abreast, slick with drip and furred with salt where the Draw has dried it, with the racks on the landward side and the cold water a fathom below on the other; a fighter driven off its edge goes into the Skin."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "the-skerries",
+      "ground": [
+        "deep-water",
+        "loose-footing"
+      ],
+      "note": "The skerries are black humps of rock weeded below the Ribbon, with shallows between them that are all slick stones and logs; a fighter pushed back from a hump goes into the water."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "cliff-heath",
+      "ground": [
+        "open",
+        "loose-footing"
+      ],
+      "note": "The heath is open turf and heather with no cover on it but a hollow, and wet ground in the hollows where the wick cotton grows; whatever stoops from over the cliff's edge has the whole of the party in sight."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "gull-ledges",
+      "ground": [
+        "narrow",
+        "heights"
+      ],
+      "note": "The ledges are shelves of the south cliff packed with nests and slick with guano; a fighter pushed off one falls to the next shelf or to the skerries below."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "the-dark-arm",
+      "ground": [
+        "dark",
+        "loose-footing"
+      ],
+      "note": "The shelf of the Arm is a few paces of rock beside black water, in a dark that the grey thread at the inner end does not reach, and at the inner end the shingle is fist-sized stones that rattle and roll underfoot and slope to the water; everything in the Arm hears a footfall twice."
+    },
+    {
+      "card": "creature-kinds",
+      "floor": 58,
+      "of": [
+        {
+          "creature": "rack-climber",
+          "kinds": [
+            "humanoid"
+          ]
+        },
+        {
+          "creature": "lamp-fishman",
+          "kinds": [
+            "humanoid"
+          ]
+        },
+        {
+          "creature": "gut-knife",
+          "kinds": [
+            "humanoid"
+          ]
+        },
+        {
+          "creature": "haul-out-bull",
+          "kinds": [
+            "beast",
+            "seal"
+          ]
+        },
+        {
+          "creature": "skerry-seal",
+          "kinds": [
+            "beast",
+            "seal"
+          ]
+        },
+        {
+          "creature": "redshell-crab",
+          "kinds": [
+            "turtle"
+          ]
+        },
+        {
+          "creature": "rack-crab",
+          "kinds": [
+            "swarm",
+            "turtle"
+          ]
+        },
+        {
+          "creature": "spider-crab",
+          "kinds": [
+            "spider"
+          ]
+        },
+        {
+          "creature": "sound-gull",
+          "kinds": [
+            "bird"
+          ]
+        },
+        {
+          "creature": "black-back-gull",
+          "kinds": [
+            "bird"
+          ]
+        },
+        {
+          "creature": "drift-log",
+          "kinds": [
+            "plant"
+          ]
+        },
+        {
+          "creature": "the-rack-bull",
+          "kinds": [
+            "beast",
+            "seal"
+          ]
+        },
+        {
+          "creature": "the-skipper",
+          "kinds": [
+            "humanoid"
+          ]
+        }
+      ]
+    },
+    {
+      "card": "remedy",
+      "id": "dulse-poultice",
+      "name": "Dulse Poultice",
+      "floor": 58,
+      "rarity": "common",
+      "kind": "bandage",
+      "describe": "Red dulse from the Ribbon laid wet on a burn or a cut and bound on with a strip of oiled wool, that the rackers carry in their pouches on the Shelf. It closes a cut and stops its bleeding, and does nothing for poison or for a break.",
+      "heals": null,
+      "over_ticks": null,
+      "treats": "bleeding",
+      "gives": null,
+      "lasts_ticks": null,
+      "price": 52000,
+      "sold_by": [
+        "stockfish-apothecary"
+      ],
+      "making": {
+        "craft": "tailoring",
+        "station": "loom",
+        "difficulty": 450,
+        "minutes": 45,
+        "makes_qty": 2,
+        "ingredients": [
+          {
+            "id": null,
+            "group": "greens",
+            "qty": 1
+          }
+        ],
+        "fuel": [
+          {
+            "stock": "fibre",
+            "amount": 6
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "remedy",
+      "id": "cod-liver-broth",
+      "name": "Cod Liver Broth",
+      "floor": 58,
+      "rarity": "common",
+      "kind": "slow-draught",
+      "describe": "The liver of the run's first cod simmered down with a handful of kale and a little salt fish and drunk warm from a bowl on a chest that will not clear. It mends a body slowly after a mauling or a fall into the Skin, and leaves poison and open cuts to other remedies.",
+      "heals": 4240,
+      "over_ticks": 2400,
+      "treats": null,
+      "gives": null,
+      "lasts_ticks": null,
+      "price": 61000,
+      "sold_by": [
+        "stockfish-apothecary"
+      ],
+      "making": {
+        "craft": "mixing",
+        "station": "kitchen",
+        "difficulty": 480,
+        "minutes": 80,
+        "makes_qty": 2,
+        "ingredients": [
+          {
+            "id": null,
+            "group": "fish",
+            "qty": 1
+          },
+          {
+            "id": null,
+            "group": "greens",
+            "qty": 1
+          }
+        ],
+        "fuel": [
+          {
+            "stock": "bone",
+            "amount": 2
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "remedy",
+      "id": "scurvygrass-steep",
+      "name": "Scurvygrass Steep",
+      "floor": 58,
+      "rarity": "common",
+      "kind": "antidote",
+      "describe": "Strand scurvygrass steeped in hot Skin water with a spoon of sweethead and drunk cold through the dark months against the sickness of the gums, and given to a guest who has eaten a leaf that was not orache. It draws a poison out of the blood, and does nothing for a wound.",
+      "heals": null,
+      "over_ticks": null,
+      "treats": "poisoned",
+      "gives": null,
+      "lasts_ticks": 600,
+      "price": 68000,
+      "sold_by": [
+        "stockfish-apothecary"
+      ],
+      "making": {
+        "craft": "mixing",
+        "station": "still",
+        "difficulty": 500,
+        "minutes": 60,
+        "makes_qty": 2,
+        "ingredients": [
+          {
+            "id": null,
+            "group": "greens",
+            "qty": 1
+          },
+          {
+            "id": null,
+            "group": "sweet",
+            "qty": 1
+          }
+        ],
+        "fuel": [
+          {
+            "stock": "bone",
+            "amount": 1
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "remedy",
+      "id": "sweethead-tonic",
+      "name": "Sweethead Tonic",
+      "floor": 58,
+      "rarity": "common",
+      "kind": "tonic",
+      "describe": "Dried clover heads steeped in Skin water sweeter than anything the Head can buy, thickened with a spoon of seal oil and drunk hot at the Quay before a boat goes out. It steadies the feet and quiets the wind for the length of a long pull on the oars.",
+      "heals": null,
+      "over_ticks": null,
+      "treats": "winded",
+      "gives": "braced",
+      "lasts_ticks": 700,
+      "price": 74000,
+      "sold_by": [
+        "stockfish-apothecary"
+      ],
+      "making": {
+        "craft": "mixing",
+        "station": "kitchen",
+        "difficulty": 500,
+        "minutes": 70,
+        "makes_qty": 2,
+        "ingredients": [
+          {
+            "id": null,
+            "group": "sweet",
+            "qty": 1
+          },
+          {
+            "id": null,
+            "group": "spice",
+            "qty": 1
+          }
+        ],
+        "fuel": [
+          {
+            "stock": "bone",
+            "amount": 1
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "field-tool",
+      "id": "seal-oil-fire-flask",
+      "name": "Seal-Oil Fire Flask",
+      "floor": 58,
+      "rarity": "common",
+      "kind": "fire-flask",
+      "describe": "A stoppered clay flask of seal oil with a plug of wick cotton in the neck, of the kind the Boil keeps by the fires for a pan that has gone over. Lit and thrown, it breaks and burns on whatever it strikes with a fat yellow flame that the Draw does not put out.",
+      "puts": "burning",
+      "lasts_ticks": 150,
+      "price": 49000,
+      "sold_by": [
+        "stockfish-apothecary"
+      ],
+      "making": {
+        "craft": "mixing",
+        "station": "kitchen",
+        "difficulty": 480,
+        "minutes": 40,
+        "makes_qty": 2,
+        "ingredients": [
+          {
+            "id": null,
+            "group": "spice",
+            "qty": 1
+          }
+        ],
+        "fuel": [
+          {
+            "stock": "fibre",
+            "amount": 4
+          }
+        ],
+        "parts": [
+          {
+            "id": "pot",
+            "qty": 1
+          }
+        ]
+      }
+    },
+    {
+      "card": "field-tool",
+      "id": "cod-line-throw-net",
+      "name": "Cod-Line Throw Net",
+      "floor": 58,
+      "rarity": "common",
+      "kind": "net",
+      "describe": "A small herring net of rope that tightens when wet, hemmed with shingle stones and cut down to a throw from the net the boats lower over the Line. Thrown, it settles over whatever it strikes and ties its legs together for some time.",
+      "puts": "netted",
+      "lasts_ticks": 220,
+      "price": 56000,
+      "sold_by": [
+        "stockfish-apothecary"
+      ],
+      "making": {
+        "craft": "tailoring",
+        "station": "loom",
+        "difficulty": 500,
+        "minutes": 60,
+        "makes_qty": 1,
+        "ingredients": [],
+        "fuel": [
+          {
+            "stock": "fibre",
+            "amount": 10
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "dwelling",
+      "id": "stockfish-boat-loft-bay",
+      "name": "Boat Loft Bay",
+      "floor": 58,
+      "zone": "stockfish",
+      "rung": "let-room",
+      "rent_weekly": 112000,
+      "price": null,
+      "beds": 2,
+      "comfort": 2,
+      "features": [],
+      "furnish_slots": 3,
+      "describe": "One bay of the three upturned hulls lashed side by side that make the inn, with a sleeping platform along the strake, the ribs bare overhead and a seal-oil lamp of its own, taken by the week by a boatman whose hull is out for the season.",
+      "drawback": "The lamp is a share, and a bay is never dark enough to sleep in until the lamp is put out by whoever is nearest, who is not always the lodger."
+    },
+    {
+      "card": "dwelling",
+      "id": "stockfish-quay-roller-room",
+      "name": "Quay Roller Room",
+      "floor": 58,
+      "zone": "stockfish",
+      "rung": "let-room",
+      "rent_weekly": 138000,
+      "price": null,
+      "beds": 2,
+      "comfort": 2,
+      "features": [],
+      "furnish_slots": 3,
+      "describe": "A stone room at the back of the Quay where the rollers for drawing up the boats are stored, with a bed against the wall and a hatch on the water, and the smell of tarred rope and red ochre from the hulls hauled up outside.",
+      "drawback": "The boats are drawn up at all hours by the tide of the catch, and the lodger wakes to the rumble of the rollers on the stones whatever the hour."
+    },
+    {
+      "card": "dwelling",
+      "id": "stockfish-cull-house-loft",
+      "name": "Cull House Loft",
+      "floor": 58,
+      "zone": "stockfish",
+      "rung": "let-room",
+      "rent_weekly": 176000,
+      "price": null,
+      "beds": 3,
+      "comfort": 3,
+      "features": [
+        "bench"
+      ],
+      "furnish_slots": 5,
+      "describe": "A loft above the Cull House under its hide roof, with a bench along the wall where the dry fish are laid out for grading, three beds on a floor of birch poles and the knock of knuckles on stockfish coming up through the boards all day.",
+      "drawback": "The cullers grade by ear, and the lodger sleeps over the knuckles; what rings is cut with three notches, and the ring of it comes up through the floor."
+    },
+    {
+      "card": "dwelling",
+      "id": "stockfish-pole-yard-gate-room",
+      "name": "Pole Yard Gate Room",
+      "floor": 58,
+      "zone": "stockfish",
+      "rung": "let-room",
+      "rent_weekly": 232000,
+      "price": null,
+      "beds": 3,
+      "comfort": 4,
+      "features": [
+        "view"
+      ],
+      "furnish_slots": 5,
+      "describe": "The room over the gate of the Pole Yard where the spruce poles are counted in and out, with a window on the stacks and the Rack Rows beyond them and a tally board on the wall scored with the marks of every household's poles.",
+      "drawback": "The gate is counted at dawn and again at dusk, and the lodger is woken by both and asked to witness the second."
+    },
+    {
+      "card": "dwelling",
+      "id": "stockfish-rackers-house",
+      "name": "Rackers' House",
+      "floor": 58,
+      "zone": "stockfish",
+      "rung": "lease",
+      "rent_weekly": 690000,
+      "price": null,
+      "beds": 6,
+      "comfort": 3,
+      "features": [
+        "kitchen",
+        "cellar",
+        "bench"
+      ],
+      "furnish_slots": 7,
+      "describe": "A dry-laid stone house on the shingle behind the Rows, roofed with the upturned hull of a boat that the household's grandfather lost in the Set, with the keel for a ridge and the owner's mark in the transom, a kitchen under the hull and a cellar dug in the shingle for the stockfish of the year before.",
+      "drawback": "The Draw comes through the door in the afternoon and the household keeps the cod it is drying in the kitchen, so that the house smells of fish in all weathers and of nothing else."
+    },
+    {
+      "card": "dwelling",
+      "id": "stockfish-hull-roof-house",
+      "name": "Hull-Roof House",
+      "floor": 58,
+      "zone": "stockfish",
+      "rung": "lease",
+      "rent_weekly": 760000,
+      "price": null,
+      "beds": 5,
+      "comfort": 3,
+      "features": [
+        "kitchen",
+        "larder",
+        "curing-rack",
+        "shopfront"
+      ],
+      "furnish_slots": 7,
+      "describe": "A house roofed with a hull from the Quay end of the Head, with a hatch at the front for the sale of dried cod and cod tongues, a rack for the pairs under the keel, and a larder cut deep in the shingle behind.",
+      "drawback": "Every dusk the gulls settle on the keel to wait for the cod heads, and the household keeps the hatch shut against them."
+    },
+    {
+      "card": "dwelling",
+      "id": "salters-strand-salting-floor-room",
+      "name": "Salting Floor Room",
+      "floor": 58,
+      "zone": "salters-strand",
+      "rung": "let-room",
+      "rent_weekly": 109000,
+      "price": null,
+      "beds": 2,
+      "comfort": 2,
+      "features": [],
+      "furnish_slots": 3,
+      "describe": "A room off the paved yard where the cod that will not dry are split and stacked, with a bed built into the wall and the salt of the layers coming through the plaster in the damp weeks.",
+      "drawback": "The yard is worked in the weeks the Draw is damp, and the room is shared with the stacks, so that the lodger sleeps against a wall of salt cod."
+    },
+    {
+      "card": "dwelling",
+      "id": "salters-strand-boil-house-room",
+      "name": "Boil House Room",
+      "floor": 58,
+      "zone": "salters-strand",
+      "rung": "let-room",
+      "rent_weekly": 134000,
+      "price": null,
+      "beds": 2,
+      "comfort": 3,
+      "features": [],
+      "furnish_slots": 4,
+      "describe": "A room against the wall of the Boil, warm all night from the iron pans over the seal-oil fires, with a bed of planks and a hook for the oilskins that never quite dry.",
+      "drawback": "The Boil is fired with cracklings from the Try-Works and the smell of rendering comes through the wall with the heat, and does not leave the bedding."
+    },
+    {
+      "card": "dwelling",
+      "id": "salters-strand-sealskin-roof-room",
+      "name": "Sealskin Roof Room",
+      "floor": 58,
+      "zone": "salters-strand",
+      "rung": "let-room",
+      "rent_weekly": 172000,
+      "price": null,
+      "beds": 3,
+      "comfort": 3,
+      "features": [
+        "bench"
+      ],
+      "furnish_slots": 5,
+      "describe": "A room under the oiled sealskin roof of one of the stone houses round the Salting Floor, dark and shiny overhead and weighted with stones, with a bench for mending nets and a view of the Mouth through a slit.",
+      "drawback": "The roof is oiled each year at the Strand, and the lodger sleeps in the rank smell for a week of it."
+    },
+    {
+      "card": "dwelling",
+      "id": "salters-strand-try-works-loft",
+      "name": "Try-Works Loft",
+      "floor": 58,
+      "zone": "salters-strand",
+      "rung": "let-room",
+      "rent_weekly": 226000,
+      "price": null,
+      "beds": 3,
+      "comfort": 4,
+      "features": [
+        "view"
+      ],
+      "furnish_slots": 5,
+      "describe": "A loft over the hearth of the Try-Works with three iron pots below it, warm from the rendering, with a window on the skerries and a rail where the sealers hang their coats.",
+      "drawback": "The pots are lit before dawn in the sealing weeks, and the loft is woken by the rendering and the smoke of cracklings."
+    },
+    {
+      "card": "dwelling",
+      "id": "salters-strand-salters-house",
+      "name": "Salters' House",
+      "floor": 58,
+      "zone": "salters-strand",
+      "rung": "lease",
+      "rent_weekly": 680000,
+      "price": null,
+      "beds": 6,
+      "comfort": 3,
+      "features": [
+        "kitchen",
+        "cellar",
+        "bench"
+      ],
+      "furnish_slots": 7,
+      "describe": "The house of a salting household on the spit of shingle in the lee of the cliff, of dry-laid stone with a sealskin roof, a kitchen that cooks over seal oil, a cellar for the salt cod in its layers and a bench in the yard where the hand-pumps for the Deep are mended.",
+      "drawback": "The Strand smells of rendering whichever way the Draw sets, and the house has never been rid of it; the household has stopped noticing it, and the lodger does not."
+    },
+    {
+      "card": "dwelling",
+      "id": "salters-strand-sealers-house",
+      "name": "Sealers' House",
+      "floor": 58,
+      "zone": "salters-strand",
+      "rung": "lease",
+      "rent_weekly": 745000,
+      "price": null,
+      "beds": 5,
+      "comfort": 3,
+      "features": [
+        "kitchen",
+        "larder",
+        "curing-rack"
+      ],
+      "furnish_slots": 6,
+      "describe": "A low stone house of a sealing household with a larder cut deep in the shingle for the skins and the seal meat of the year, and a rack under the roof where the skins are hung to cure.",
+      "drawback": "The sealers keep the rule of no pups, and the house is kept to it: a household that clubs one is put off the Strand, and the lease goes with it."
+    }
+  ]
+}

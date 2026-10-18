@@ -1,0 +1,88 @@
+// Imported from content cards.
+// Ant-Mimic Spider. A spider that walks in the file of the Bearers, one in six, with its front legs held up like feelers. It is not an ant, and a party cannot tell it from one until it bites.
+
+world {
+    monster "Ant-Mimic Spider" {
+        level 54
+        col-min 101000
+        col-max 104000
+        drop "Mimic Spider Silk" chance=620 quantity=1
+        drop "Mimic Spider Fang" chance=210 quantity=1
+    }
+}
+
+battle {
+    cue "ant-mimic-spider-front-legs-lifting-higher"
+    cue "ant-mimic-spider-file-turning-aside"
+    cue "ant-mimic-spider-raised-legs-tapping"
+
+    // The one ant in the file that is not an ant turns out of line and drives its fangs into the nearest fighter.
+    ability "ant-mimic-spider-column-bite" tags="melee heavy pointed natural" {
+        intent "damage" "single"
+        phases startup=20 resolve=2 recovery=36
+        cost stamina=12
+        selector "enemy"
+        effect "damage" scale=2700 accuracy=3 channel="pierce" {
+            on-hit {
+                effect "apply-status" "poisoned" ticks=192
+            }
+        }
+        telegraph at=0 cue="ant-mimic-spider-front-legs-lifting-higher" specificity=2
+        telegraph at=10 cue="ant-mimic-spider-file-turning-aside" specificity=3
+        interrupt by="stagger"
+        cooldown 300
+    }
+
+    // A quick tap of the raised legs, hard enough to bruise, that comes with the fangs close behind.
+    ability "ant-mimic-spider-feeler-rap" tags="melee skill pointed natural" {
+        intent "damage" "single"
+        phases startup=10 resolve=1 recovery=20
+        cost stamina=6
+        selector "enemy"
+        effect "damage" scale=1300 accuracy=2 channel="pierce"
+        telegraph at=0 cue="ant-mimic-spider-raised-legs-tapping" specificity=1
+        interrupt by="stagger"
+        cooldown 100
+    }
+
+    equipment "ant-mimic-spider-fangs" slot="jaws" natural=#true {
+        weapon family="bite" power=5 channel="pierce" penetration=150 hands=0
+        modifier stat="accuracy" kind="flat" amount=-47
+        grants "ant-mimic-spider-column-bite"
+        grants "ant-mimic-spider-feeler-rap"
+    }
+
+    equipment "ant-mimic-spider-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 2
+            protection "pierce" 2
+            protection "blunt" 1
+        }
+    }
+
+    // The bite comes from the middle of the column and poisons. The raised front legs are the tell, held higher than an ant carries its feelers, and they are the part to break; the venom rides in the bite and not in the raps.
+    species "ant-mimic-spider" body="spider" doctrine="lurk" bulk=60 tags="spider ambusher" mirrors-monster="Ant-Mimic Spider" {
+        attribute "might" 11
+        attribute "agility" 16
+        attribute "endurance" 10
+        attribute "perception" 17
+        attribute "experience" 20
+        attribute "will" 10
+        gauges "blood" "stamina" "shock" "poise"
+        natural "ant-mimic-spider-fangs"
+        natural "ant-mimic-spider-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "ant-mimic-spider-front-legs-lifting-higher" "the front legs lifting higher than an ant lifts its feelers"
+    term "cue" "ant-mimic-spider-file-turning-aside" "one body in the file turning out of line"
+    term "cue" "ant-mimic-spider-raised-legs-tapping" "the raised front legs tapping the air"
+    term "ability" "ant-mimic-spider-column-bite" "column bite"
+    term "ability" "ant-mimic-spider-feeler-rap" "feeler rap"
+    term "equipment" "ant-mimic-spider-fangs" "fangs"
+    term "species" "ant-mimic-spider" "ant-mimic spider" plural="ant-mimic spiders"
+}

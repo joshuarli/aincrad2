@@ -1,0 +1,28 @@
+pack "world"
+
+// Imported from content cards.
+// What the shops of floor 63 sell of the weapons, armor, remedies and field tools the cards bring.
+
+shelf "tidewaiter-s-apothecary" {
+    stock "Eel Oil Dressing" price=49500
+    stock "Eel Bone Broth" price=61500
+    stock "Wort Ash Water" price=74200
+    stock "Pan Lettuce Tonic" price=68300
+    stock "Reed Smoke Jar" price=51900
+    stock "Bead-Weighted Cast Net" price=56500
+}
+
+shelf "tidewaiter-s-armorer" {
+    stock "Eel-Skin Gauntlets" price=504000
+    stock "Eel-Skin Boots" price=540000
+}
+
+shelf "tidewaiter-s-smith" {
+    stock "Reach Boathook" price=138000
+    stock "Drain Leister" price=142500
+    stock "Caulking Mallet" price=147000
+    stock "Gutting Knife" price=151500
+    stock "Reed-Cutter's Flail" price=156000
+    stock "Rope-Maker's Fid" price=163500
+}
+

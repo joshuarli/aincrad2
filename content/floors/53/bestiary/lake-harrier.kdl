@@ -1,0 +1,89 @@
+// Imported from content cards.
+// Lake Harrier. A harrier that quarters the shallows of the lakes and the fords at the height of a shin in a long straight line, taking smelt and perch, goslings and the mice of the lake edge, and the legs of anyone who wades.
+
+world {
+    monster "Lake Harrier" {
+        level 61
+        col-min 141800
+        col-max 152500
+        drop "Lake Harrier Feather" chance=600 quantity=1
+        drop "Lake Harrier Talon" chance=240 quantity=1
+    }
+}
+
+battle {
+    cue "lake-harrier-low-straight-run"
+    cue "lake-harrier-dropping-to-the-shin"
+    cue "lake-harrier-tilting-onto-one-wing"
+
+    // The harrier holds its line at the height of a shin and takes the legs of whoever stands in the water.
+    ability "lake-harrier-shin-take" tags="melee heavy pointed natural" {
+        intent "damage" "single"
+        phases startup=22 resolve=3 recovery=36
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=2500 channel="pierce" {
+            on-hit {
+                effect "apply-status" "hamstrung" ticks=98
+            }
+        }
+        telegraph at=0 cue="lake-harrier-low-straight-run" specificity=1
+        telegraph at=11 cue="lake-harrier-dropping-to-the-shin" specificity=3
+        interrupt by="stagger"
+        cooldown 260
+    }
+
+    // A rake thrown at the end of a run as the bird tilts onto one wing, with a long recovery after it.
+    ability "lake-harrier-bank-rake" tags="melee skill edged natural" {
+        intent "damage" "single"
+        phases startup=12 resolve=2 recovery=36
+        cost stamina=8
+        selector "enemy"
+        effect "damage" scale=1400 accuracy=2 channel="slash"
+        telegraph at=0 cue="lake-harrier-low-straight-run" specificity=1
+        telegraph at=8 cue="lake-harrier-tilting-onto-one-wing" specificity=3
+        interrupt by="stagger"
+        cooldown 90
+    }
+
+    equipment "lake-harrier-talons" slot="jaws" natural=#true {
+        weapon family="osprey-talons" power=4 channel="pierce" penetration=140 hands=0
+        modifier stat="accuracy" kind="flat" amount=-49
+        grants "lake-harrier-shin-take"
+        grants "lake-harrier-bank-rake"
+    }
+
+    equipment "lake-harrier-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 2
+            protection "pierce" 2
+            protection "blunt" 3
+        }
+    }
+
+    // It is a line, straight and low, until the end of each run, when it tilts onto one wing and shows the pale of its underside: that bank is the opening, for after it the bird is gone. Its hide is thin and a broken wing may yield a quill.
+    species "lake-harrier" body="bird" doctrine="harry" bulk=400 tags="bird skirmisher" mirrors-monster="Lake Harrier" {
+        attribute "might" 9
+        attribute "agility" 17
+        attribute "endurance" 8
+        attribute "perception" 17
+        attribute "experience" 20
+        attribute "will" 8
+        gauges "blood" "stamina" "shock" "poise"
+        natural "lake-harrier-talons"
+        natural "lake-harrier-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "lake-harrier-low-straight-run" "a bird running low and straight over the water"
+    term "cue" "lake-harrier-dropping-to-the-shin" "the bird dropping to the height of a shin"
+    term "cue" "lake-harrier-tilting-onto-one-wing" "the bird tilting onto one wing with the pale of its underside showing"
+    term "ability" "lake-harrier-shin-take" "shin take"
+    term "ability" "lake-harrier-bank-rake" "bank rake"
+    term "equipment" "lake-harrier-talons" "talons"
+    term "species" "lake-harrier" "lake harrier" plural="lake harriers"
+}

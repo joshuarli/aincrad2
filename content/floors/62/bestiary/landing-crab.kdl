@@ -1,0 +1,86 @@
+// Imported from content cards.
+// Landing Crab. A green crab as wide as a hand, left in the standing water of a landing by the floor above, where it grips a boot and does not let go. Its back is bare shell.
+
+world {
+    monster "Landing Crab" {
+        level 73
+        col-min 227400
+        col-max 231000
+        drop "Landing Crab Shell" chance=600 quantity=1
+        drop "Landing Crab Claw" chance=250 quantity=1
+    }
+}
+
+battle {
+    cue "landing-crab-claw-open-in-the-pool"
+    cue "landing-crab-claw-swinging-to-the-boot"
+
+    // The claw closes on a boot standing in the pool and does not open again.
+    ability "landing-crab-boot-grip" tags="melee heavy edged natural" {
+        intent "damage" "control" "single"
+        phases startup=22 resolve=3 recovery=38
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=2500 channel="slash" {
+            on-hit {
+                effect "apply-status" "pinned" ticks=144
+            }
+        }
+        telegraph at=0 cue="landing-crab-claw-open-in-the-pool" specificity=2
+        telegraph at=11 cue="landing-crab-claw-swinging-to-the-boot" specificity=3
+        interrupt by="stagger"
+        cooldown 260
+    }
+
+    // A quick snap of the free claw at whoever stands at the edge of the pool.
+    ability "landing-crab-pincer-snap" tags="melee skill edged natural" {
+        intent "damage" "single"
+        phases startup=12 resolve=2 recovery=24
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=1400 channel="slash"
+        interrupt by="stagger"
+        cooldown 80
+    }
+
+    equipment "landing-crab-pincer" slot="jaws" natural=#true {
+        weapon family="crab-pincer" power=5 channel="slash" penetration=130 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "landing-crab-boot-grip"
+        grants "landing-crab-pincer-snap"
+    }
+
+    equipment "landing-crab-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 8
+            protection "pierce" 8
+            protection "blunt" 6
+            protection "fire" 1
+        }
+    }
+
+    // It grips a boot in the standing water and pins the foot there, so a party goes round the pool and not through it. A veteran of the Reach's crabs looks for splinters set in its shell and finds none, since this one wears nothing on its back; the shell is plain and hard and turns the cut and the thrust.
+    species "landing-crab" body="turtle" doctrine="lurk" bulk=60 tags="turtle ambusher" mirrors-monster="Landing Crab" {
+        attribute "might" 13
+        attribute "agility" 8
+        attribute "endurance" 15
+        attribute "perception" 10
+        attribute "experience" 20
+        attribute "will" 9
+        gauges "blood" "stamina" "shock" "poise"
+        natural "landing-crab-pincer"
+        natural "landing-crab-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "landing-crab-claw-open-in-the-pool" "one claw held open under the skin of the pool"
+    term "cue" "landing-crab-claw-swinging-to-the-boot" "the claw swinging in to the heel of a boot"
+    term "ability" "landing-crab-boot-grip" "boot grip"
+    term "ability" "landing-crab-pincer-snap" "pincer snap"
+    term "equipment" "landing-crab-pincer" "pincer"
+    term "species" "landing-crab" "landing crab" plural="landing crabs"
+}

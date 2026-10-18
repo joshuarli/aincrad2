@@ -1,0 +1,75 @@
+pack "world"
+
+// Imported from content cards.
+// How the remedies, field tools and plain gear that floor 50 gained are made, and the
+// pages that put each recipe in the floor's book of its craft.
+
+recipe "neem-wax-plaster" {
+    craft "tailoring"
+    station "loom"
+    tier "common"
+    makes "Neem-Wax Plaster" qty=2
+    difficulty 400
+    minutes 45
+    ingredient-of "greens" 1
+    fuel "fibre" 6
+    fuel "hide" 2
+}
+
+recipe "lotus-seed-gruel" {
+    craft "mixing"
+    station "kitchen"
+    tier "common"
+    makes "Lotus-Seed Gruel" qty=2
+    difficulty 440
+    minutes 80
+    ingredient-of "grain" 1
+    ingredient-of "fruit" 1
+    fuel "bone" 2
+}
+
+recipe "salt-lime-antidote" {
+    craft "mixing"
+    station "still"
+    tier "common"
+    makes "Salt-Lime Antidote" qty=2
+    difficulty 460
+    minutes 60
+    ingredient-of "fruit" 1
+    ingredient-of "spice" 1
+    fuel "bone" 1
+}
+
+recipe "ginger-breath-tonic" {
+    craft "mixing"
+    station "kitchen"
+    tier "common"
+    makes "Ginger Breath Tonic" qty=2
+    difficulty 500
+    minutes 70
+    ingredient-of "spice" 1
+    ingredient-of "fruit" 1
+    fuel "bone" 1
+}
+
+recipe "lac-oil-flask" {
+    craft "mixing"
+    station "still"
+    tier "common"
+    makes "Lac-Oil Flask" qty=2
+    difficulty 400
+    minutes 40
+    fuel "bone" 2
+    part "pot" 1
+}
+
+recipe "loft-throw-net" {
+    craft "tailoring"
+    station "loom"
+    tier "common"
+    makes "Loft Throw Net" qty=1
+    difficulty 420
+    minutes 60
+    fuel "fibre" 10
+}
+

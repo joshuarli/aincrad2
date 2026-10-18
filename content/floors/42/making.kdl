@@ -1,0 +1,75 @@
+pack "world"
+
+// Imported from content cards.
+// How the remedies, field tools and plain gear that floor 42 gained are made, and the
+// pages that put each recipe in the floor's book of its craft.
+
+recipe "paperbark-bandage" {
+    craft "tailoring"
+    station "loom"
+    tier "common"
+    makes "Paperbark Bandage" qty=2
+    difficulty 400
+    minutes 50
+    ingredient-of "greens" 1
+    fuel "fibre" 6
+    fuel "hide" 2
+}
+
+recipe "purslane-broth" {
+    craft "mixing"
+    station "kitchen"
+    tier "common"
+    makes "Purslane Broth" qty=2
+    difficulty 430
+    minutes 90
+    ingredient-of "greens" 2
+    ingredient-of "red-meat" 1
+    fuel "bone" 2
+}
+
+recipe "ochre-plum-antidote" {
+    craft "mixing"
+    station "still"
+    tier "common"
+    makes "Ochre Plum Antidote" qty=2
+    difficulty 450
+    minutes 65
+    ingredient-of "fruit" 1
+    ingredient-of "spice" 1
+    fuel "bone" 1
+}
+
+recipe "mound-millet-tonic" {
+    craft "mixing"
+    station "kitchen"
+    tier "common"
+    makes "Mound Millet Tonic" qty=2
+    difficulty 470
+    minutes 70
+    ingredient-of "grain" 1
+    ingredient-of "sweet" 1
+    fuel "bone" 1
+}
+
+recipe "reed-smoke-pot" {
+    craft "mixing"
+    station "kitchen"
+    tier "common"
+    makes "Reed Smoke Pot" qty=2
+    difficulty 380
+    minutes 40
+    fuel "fibre" 5
+    part "pot" 1
+}
+
+recipe "swale-reed-net" {
+    craft "tailoring"
+    station "loom"
+    tier "common"
+    makes "Swale Reed Net" qty=1
+    difficulty 400
+    minutes 60
+    fuel "fibre" 10
+}
+

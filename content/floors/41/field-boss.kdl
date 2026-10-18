@@ -1,0 +1,214 @@
+// Imported from content cards.
+// Ash Bull, the field boss of floor 41, whose fall opens the way into its labyrinth. The oldest bull on the floor, the size of a hay wagon and black from rolling in the ash of every burn, who stands apart on the Black below Ashgreen where no cow grazes and goes round only the five stones of Firstburn. He holds the way across to the Great Town, and has held it longer than the board has been kept.
+
+world {
+    pattern "Ash Wallow" {
+    }
+
+    pattern "Herd Run" {
+    }
+
+    pattern "The Bare Flank" {
+    }
+
+    boss "Ash Bull" {
+        location "The Black"
+        sentinel "Bluestem Bull"
+        reward "Ashen Bison Robe"
+        recommended-power 7680
+        xp 206050
+        col 209100
+        raid-min-level 47
+        raid-min-size 1
+        phase 1 below-hp=1000 pattern="Ash Wallow" hp=1357
+        phase 2 below-hp=450 pattern="Herd Run" hp=1110
+    }
+}
+
+battle {
+    cue "ash-bull-cloud-rising-where-he-rolled"
+    cue "ash-bull-cloud-leaning-for-a-count"
+    cue "ash-bull-black-shape-coming-out-of-the-cloud"
+    cue "ash-bull-hooves-biting-the-ash-to-turn"
+    cue "ash-bull-cloud-rising-with-the-herd-dust"
+    cue "ash-bull-three-shapes-leaning-in-the-cloud"
+    cue "ash-bull-three-lines-breaking-from-the-cloud"
+    cue "ash-bull-two-bulls-swinging-wide-either-side"
+    cue "ash-bull-near-flank-swinging-wide-of-the-line"
+
+    // He comes out of the ash he rolled in on one straight line, trailing it, and whoever stands in the line is choked with dust and driven back along it.
+    ability "ash-bull-cloud-roll-run" tags="melee heavy blunt natural ash-wallow" {
+        intent "damage" "single"
+        phases startup=36 resolve=3 recovery=44
+        cost stamina=18
+        selector "enemy"
+        effect "damage" scale=3000 channel="blunt" {
+            on-hit {
+                effect "apply-status" "dust-choked" ticks=126
+                effect "push" bands=1
+            }
+        }
+        telegraph at=0 cue="ash-bull-cloud-rising-where-he-rolled" specificity=1
+        telegraph at=18 cue="ash-bull-cloud-leaning-for-a-count" specificity=2
+        telegraph at=30 cue="ash-bull-black-shape-coming-out-of-the-cloud" specificity=3
+        interrupt by="stagger"
+        cooldown 340
+    }
+
+    // He wheels where he stopped and sets the next line across the place the party fled to, the ash going up off his shoulders as he comes round.
+    ability "ash-bull-line-turn" tags="melee skill blunt natural ash-wallow" {
+        intent "damage" "single"
+        phases startup=16 resolve=2 recovery=26
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=1700 channel="blunt" {
+            on-hit {
+                effect "apply-status" "dust-choked" ticks=50
+            }
+        }
+        telegraph at=0 cue="ash-bull-hooves-biting-the-ash-to-turn" specificity=2
+        interrupt by="stagger"
+    }
+
+    // With the two young bulls running at his shoulders he comes out of the cloud in three lines at once, so that stepping out of one is stepping into the next.
+    ability "ash-bull-herd-line-run" tags="melee heavy blunt natural herd-run" {
+        intent "damage" "single"
+        phases startup=34 resolve=3 recovery=44
+        cost stamina=18
+        selector "enemy"
+        effect "damage" scale=3400 channel="blunt" {
+            on-hit {
+                effect "apply-status" "dust-choked" ticks=126
+                effect "push" bands=1
+            }
+        }
+        telegraph at=0 cue="ash-bull-cloud-rising-with-the-herd-dust" specificity=1
+        telegraph at=16 cue="ash-bull-three-shapes-leaning-in-the-cloud" specificity=2
+        telegraph at=28 cue="ash-bull-three-lines-breaking-from-the-cloud" specificity=3
+        interrupt by="stagger"
+        cooldown 360
+    }
+
+    // The three bulls turn together at the end of the run and the whole width of them goes through the party in the swing, ash flying.
+    ability "ash-bull-three-abreast-sweep" tags="melee area blunt natural herd-run" {
+        intent "damage" "area"
+        phases startup=20 resolve=2 recovery=30
+        cost stamina=12
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=1500 channel="blunt" {
+            on-hit {
+                effect "apply-status" "dust-choked" ticks=70
+            }
+        }
+        telegraph at=0 cue="ash-bull-hooves-biting-the-ash-to-turn" specificity=2
+        telegraph at=10 cue="ash-bull-two-bulls-swinging-wide-either-side" specificity=3
+        interrupt by="stagger"
+        cooldown 300
+    }
+
+    // The roll in the ash looks like the cloud before any run, and the bull who comes out of it swings wide to the side where a raid is waiting for a bare flank.
+    ability "ash-bull-bare-flank-swing" tags="melee heavy blunt natural the-bare-flank" {
+        intent "damage" "single"
+        phases startup=36 resolve=3 recovery=44
+        cost stamina=18
+        selector "enemy"
+        effect "damage" scale=3300 accuracy=2 channel="blunt" {
+            on-hit {
+                effect "apply-status" "dust-choked" ticks=112
+                effect "push" bands=1
+            }
+        }
+        telegraph at=0 cue="ash-bull-cloud-rising-where-he-rolled" specificity=1
+        telegraph at=18 cue="ash-bull-cloud-leaning-for-a-count" specificity=2
+        telegraph at=30 cue="ash-bull-near-flank-swinging-wide-of-the-line" specificity=3
+        interrupt by="stagger"
+        cooldown 340
+    }
+
+    equipment "ash-bull-horns" slot="horns" natural=#true {
+        weapon family="horn" power=7 channel="blunt" penetration=200 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "ash-bull-cloud-roll-run"
+        grants "ash-bull-line-turn"
+        grants "ash-bull-herd-line-run"
+        grants "ash-bull-three-abreast-sweep"
+        grants "ash-bull-bare-flank-swing"
+    }
+
+    equipment "ash-bull-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 5
+            protection "pierce" 5
+            protection "blunt" 6
+            protection "fire" 2
+        }
+    }
+
+    // The cloud is the tell: the ash goes up where he rolled and leans for a count before he comes out of it on a line, and the line is the danger, for whoever stands in it is dust-choked and driven down it. He turns the line each time it misses. Where Bluestem teaches its children to watch a tail, he has a burnt stub, so watch the cloud. Break a horn in his turn and it comes away whole.
+    species "ash-bull" body="ox" doctrine="bold" bulk=5000 tags="beast ox boss fieldboss" {
+        attribute "might" 19
+        attribute "agility" 11
+        attribute "endurance" 19
+        attribute "perception" 11
+        attribute "experience" 20
+        attribute "will" 15
+        gauges "blood" "stamina" "shock" "poise"
+        scale "vitality" 1093
+        scale "blood" 819
+        scale "shock" 546
+        scale "poise" 546
+        natural "ash-bull-horns"
+        natural "ash-bull-hide"
+        ability "advance"
+    }
+
+    // Rolls in the warm ash until the cloud rises and leans, comes out of it on a straight line trailing the dust, and wheels to set the next line across the place the raid ran to.
+    doctrine "ash-bull-phase-1" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="ash-bull-cloud-roll-run" target="highest(threat)"
+        rule do="ash-bull-line-turn" target="highest(threat)"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=400 mobility=300 idle=10
+        boldness 1000
+    }
+
+    // Two Bluestem Bulls come up at his shoulders and the three run together, three lines to a run, turning abreast at the end of each so that the whole width of them goes through the raid.
+    doctrine "ash-bull-phase-2" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="ash-bull-herd-line-run" target="highest(threat)"
+        rule do="ash-bull-three-abreast-sweep"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=200 mobility=300 idle=10
+        boldness 1000
+    }
+
+    boss mirrors-boss="Ash Bull" species="ash-bull" sentinel="bluestem-bull" {
+        phase below=1000 doctrine="ash-bull-phase-1"
+        phase below=450 doctrine="ash-bull-phase-2" adds=2
+        pattern "Ash Wallow" tag="ash-wallow"
+        pattern "Herd Run" tag="herd-run"
+        pattern "The Bare Flank" tag="the-bare-flank"
+        drop part="horns" item="Ash Bull's Horn"
+    }
+}
+
+text {
+    term "cue" "ash-bull-cloud-rising-where-he-rolled" "the cloud rising where he rolled in the ash"
+    term "cue" "ash-bull-cloud-leaning-for-a-count" "the cloud leaning for a count"
+    term "cue" "ash-bull-black-shape-coming-out-of-the-cloud" "a black shape coming out of the cloud on a line"
+    term "cue" "ash-bull-hooves-biting-the-ash-to-turn" "the hooves biting into the ash to turn"
+    term "cue" "ash-bull-cloud-rising-with-the-herd-dust" "the cloud rising with the herd's dust beside it"
+    term "cue" "ash-bull-three-shapes-leaning-in-the-cloud" "three shapes leaning together in the cloud"
+    term "cue" "ash-bull-three-lines-breaking-from-the-cloud" "three lines breaking out of the cloud side by side"
+    term "cue" "ash-bull-two-bulls-swinging-wide-either-side" "two bulls swinging wide on either side of him"
+    term "cue" "ash-bull-near-flank-swinging-wide-of-the-line" "the near flank swinging wide of the line"
+    term "ability" "ash-bull-cloud-roll-run" "cloud roll run"
+    term "ability" "ash-bull-line-turn" "line turn"
+    term "ability" "ash-bull-herd-line-run" "herd line run"
+    term "ability" "ash-bull-three-abreast-sweep" "three-abreast sweep"
+    term "ability" "ash-bull-bare-flank-swing" "bare-flank swing"
+    term "equipment" "ash-bull-horns" "horns"
+    term "species" "ash-bull" "ash bull" plural="ash bulls"
+}
