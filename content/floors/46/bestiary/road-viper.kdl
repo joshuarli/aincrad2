@@ -1,0 +1,92 @@
+// Imported from content cards.
+// Road Viper. A flat ochre viper the red of the road that lies out on the bare clay in the heat of the day. It takes the verge cavies that cross the road and the chicks of the ditch hen.
+
+world {
+    monster "Road Viper" {
+        level 54
+        col-min 101300
+        col-max 104600
+        drop "Road Viper Skin" chance=600 quantity=1
+        drop "Road Viper Fang" chance=220 quantity=1
+    }
+}
+
+battle {
+    cue "road-viper-flat-head-lifting-off-the-clay"
+    cue "road-viper-neck-drawn-back-in-a-line"
+    cue "road-viper-body-sliding-flat-forward"
+
+    // A strike out of the stillness of the clay, the whole front of the body thrown at the nearest leg, with the poison behind the fangs.
+    ability "road-viper-heat-strike" tags="melee heavy pointed natural" {
+        intent "damage" "single"
+        phases startup=20 resolve=2 recovery=34
+        cost stamina=12
+        selector "enemy"
+        effect "damage" scale=2600 accuracy=3 channel="pierce" {
+            on-hit {
+                effect "apply-status" "poisoned" ticks=168
+            }
+        }
+        telegraph at=0 cue="road-viper-flat-head-lifting-off-the-clay" specificity=2
+        telegraph at=10 cue="road-viper-neck-drawn-back-in-a-line" specificity=3
+        interrupt by="stagger"
+        cooldown 260
+    }
+
+    // A low lunge along the road at a heel, shallow and quick, that opens the skin.
+    ability "road-viper-flat-lunge" tags="melee skill pointed natural" {
+        intent "damage" "single"
+        phases startup=10 resolve=1 recovery=20
+        cost stamina=8
+        selector "enemy"
+        effect "damage" scale=1400 accuracy=3 channel="pierce" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=64
+            }
+        }
+        telegraph at=0 cue="road-viper-body-sliding-flat-forward" specificity=1
+        interrupt by="stagger"
+        cooldown 100
+    }
+
+    equipment "road-viper-fangs" slot="jaws" natural=#true {
+        weapon family="bite" power=5 channel="pierce" penetration=160 hands=0
+        modifier stat="accuracy" kind="flat" amount=-47
+        grants "road-viper-heat-strike"
+        grants "road-viper-flat-lunge"
+    }
+
+    equipment "road-viper-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 2
+            protection "pierce" 2
+            protection "blunt" 2
+        }
+    }
+
+    // It is hard to see against the clay and strikes from rest; the strike is a long lunge, with poison behind it, and the lunge is quick. The hide is thin, and the fangs are on the head.
+    species "road-viper" body="serpent" doctrine="warden" bulk=300 tags="serpent skirmisher" mirrors-monster="Road Viper" {
+        attribute "might" 11
+        attribute "agility" 16
+        attribute "endurance" 11
+        attribute "perception" 15
+        attribute "experience" 20
+        attribute "will" 9
+        gauges "blood" "stamina" "shock" "poise"
+        natural "road-viper-fangs"
+        natural "road-viper-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "road-viper-flat-head-lifting-off-the-clay" "the flat head lifting off the red clay"
+    term "cue" "road-viper-neck-drawn-back-in-a-line" "the neck drawn back in a straight line"
+    term "cue" "road-viper-body-sliding-flat-forward" "the body sliding flat forward over the clay"
+    term "ability" "road-viper-heat-strike" "heat strike"
+    term "ability" "road-viper-flat-lunge" "flat lunge"
+    term "equipment" "road-viper-fangs" "fangs"
+    term "species" "road-viper" "road viper" plural="road vipers"
+}
