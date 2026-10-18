@@ -1,0 +1,33 @@
+pack "battle"
+
+// Imported from content cards.
+
+// A heavy torso on four flippers with a head and a jaw: the flippers are the legs, so one broken flipper slows it on shingle without stopping it, and the head is the vital part that carries the bite.
+body-plan "seal" engage=3 {
+    part "body" weight=42 integrity=130 tags="vital torso" vital-share=1000 {
+        capacity "breath" 1000
+        slot "natural"
+        slot "hide"
+    }
+    part "head" source=0 parent="body" weight=10 integrity=55 tags="vital head sense" severable=#true vital-share=1500 {
+        capacity "vision" 1000
+        slot "jaws"
+    }
+    part "left-foreflipper" parent="body" weight=9 integrity=55 tags="limb leg" severable=#true vital-share=400 side="left" {
+        capacity "mobility" 250
+        capacity "balance" 250
+        slot "claws"
+    }
+    part "right-foreflipper" parent="body" weight=9 integrity=55 tags="limb leg" severable=#true vital-share=400 side="right" {
+        capacity "mobility" 250
+        capacity "balance" 250
+    }
+    part "left-hindflipper" parent="body" weight=9 integrity=50 tags="limb leg" severable=#true vital-share=400 side="left" {
+        capacity "mobility" 250
+        capacity "balance" 250
+    }
+    part "right-hindflipper" parent="body" weight=9 integrity=50 tags="limb leg" severable=#true vital-share=400 side="right" {
+        capacity "mobility" 250
+        capacity "balance" 250
+    }
+}

@@ -1,0 +1,17 @@
+// Imported from content cards.
+// A state a pack of cards brought: full of crystal splinters.
+
+battle {
+    status "splintered" tags="splinter" {
+        duration 300
+        modifier stat="fleet" kind="permille" amount=-60 category="splinter"
+        modifier stat="footing" kind="permille" amount=-50 category="splinter"
+        every 20 {
+            effect "damage" power=3 channel="blunt" unavoidable=#true
+        }
+    }
+}
+
+text {
+    term "status" "splintered" "full of crystal splinters"
+}

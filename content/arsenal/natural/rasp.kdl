@@ -1,0 +1,87 @@
+// Imported from content cards.
+// The rasp, a weapon creatures are born with: its techniques, how they look coming, and the words for them.
+
+battle {
+    cue "rasp-mouth-opening"
+    cue "rasp-teeth-set-on-the-plate"
+    cue "rasp-body-turning-on-its-foot"
+
+    // A mouth that grinds rather than bites: it is slow and it makes no wound to speak of, and what it works on is the plate and the sleeve, which it wears through.
+    family "rasp" {
+        ability "rasp-grind"
+        ability "rasp-wear-down"
+        ability "rasp-sweep"
+    }
+
+    // The mouth set against a surface and worked across it once, slowly: a stone-eater grazes this way, and a man's sleeve is a surface.
+    ability "rasp-grind" tags="melee basic blunt natural" {
+        intent "damage" "single"
+        phases startup=14 resolve=2 recovery=24
+        cost stamina=7
+        overdraw
+        selector "enemy"
+        effect "damage" scale=900 channel="blunt"
+    }
+
+    // The mouth held against one plate and ground until it gives: slow, loud, and what it leaves is a plate that turns nothing.
+    ability "rasp-wear-down" tags="melee heavy pointed natural" {
+        intent "damage" "single"
+        phases startup=22 resolve=2 recovery=36
+        cost stamina=15
+        selector "enemy"
+        effect "damage" scale=2200 accuracy=-4 channel="pierce" {
+            on-hit {
+                effect "apply-status" "armor-cracked" ticks=140
+            }
+        }
+        telegraph at=0 cue="rasp-mouth-opening" specificity=1
+        telegraph at=12 cue="rasp-teeth-set-on-the-plate" specificity=3
+        interrupt by="stagger"
+        cooldown 360
+    }
+
+    // The body turned on its foot with the mouth held to the ground, so that everything within a body's length is scoured in one slow arc.
+    ability "rasp-sweep" tags="melee area blunt natural" {
+        intent "damage" "area"
+        phases startup=24 resolve=4 recovery=40
+        cost stamina=16
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=1300 accuracy=-2 channel="blunt" {
+            on-hit {
+                effect "apply-status" "armor-cracked" ticks=60
+                effect "drain" gauge="poise" amount=100
+            }
+        }
+        telegraph at=0 cue="rasp-mouth-opening" specificity=1
+        telegraph at=14 cue="rasp-body-turning-on-its-foot" specificity=2
+        interrupt by="stagger"
+        cooldown 300
+    }
+}
+
+text {
+    term "family" "rasp" "rasp"
+    term "ability" "rasp-grind" "grind of the rasping mouth"
+    term "ability" "rasp-wear-down" "plate worn through by the mouth"
+    term "ability" "rasp-sweep" "rasp drawn across the whole width"
+    term "cue" "rasp-mouth-opening" "the rasping mouth opening"
+    term "cue" "rasp-teeth-set-on-the-plate" "the teeth set flat on a plate"
+    term "cue" "rasp-body-turning-on-its-foot" "the body turning slowly on its foot"
+    verbs "rasp" family="rasp" {
+        tier 0 "clipped" "glanced off"
+        tier 1 "ground at" "rasped" "worked a mouth over"
+        tier 2 "ground at" "rasped" "worked a mouth over"
+        tier 3 "wore through" "rasped the armour of" "ground into"
+        finisher "struck down" "felled"
+    }
+    verbs "rasp-wear-down" ability="rasp-wear-down" {
+        tier 1 "wore through" "rasped the armour of" "ground into"
+        tier 2 "wore through" "rasped the armour of" "ground into"
+        tier 3 "wore through" "rasped the armour of" "ground into"
+    }
+    verbs "rasp-sweep" ability="rasp-sweep" {
+        tier 1 "scoured" "swept the ground under" "rasped across"
+        tier 2 "scoured" "swept the ground under" "rasped across"
+        tier 3 "scoured" "swept the ground under" "rasped across"
+    }
+}

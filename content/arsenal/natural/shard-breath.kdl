@@ -1,0 +1,87 @@
+// Imported from content cards.
+// The shard breath, a weapon creatures are born with: its techniques, how they look coming, and the words for them.
+
+battle {
+    cue "throat-glittering"
+    cue "neck-drawn-back-and-throat-lit"
+    cue "wings-folded-and-neck-lowered"
+
+    // The breath of a creature that eats crystal: not fire but grit and splinters, spat or breathed, that cut where they land and stay in the cut.
+    family "shard-breath" {
+        ability "grit-cough"
+        ability "shard-blast"
+        ability "shard-cone"
+    }
+
+    // A small cough of grit from the throat: it stings the face and does no more than that.
+    ability "grit-cough" tags="melee basic pointed natural" {
+        intent "damage" "single"
+        phases startup=12 resolve=2 recovery=20
+        cost stamina=7
+        overdraw
+        selector "enemy"
+        effect "damage" scale=900 accuracy=2 channel="pierce"
+    }
+
+    // One mouthful of splinters spat at a single mark: every one goes in, and none of them will come out under a bandage.
+    ability "shard-blast" tags="melee heavy pointed natural" {
+        intent "damage" "single"
+        phases startup=24 resolve=2 recovery=38
+        cost stamina=16
+        selector "enemy"
+        effect "damage" scale=2400 accuracy=-2 channel="pierce" {
+            on-hit {
+                effect "apply-status" "splintered" ticks=160
+            }
+        }
+        telegraph at=0 cue="throat-glittering" specificity=1
+        telegraph at=12 cue="neck-drawn-back-and-throat-lit" specificity=3
+        interrupt by="stagger"
+        cooldown 400
+    }
+
+    // A cone of crystal grit breathed low along the ground with the wings folded: it fans over a whole rank, and what it leaves in the skin has to be drawn out.
+    ability "shard-cone" tags="melee area pointed natural" {
+        intent "damage" "area"
+        phases startup=26 resolve=3 recovery=42
+        cost stamina=18
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=1500 channel="pierce" {
+            on-hit {
+                effect "apply-status" "splintered" ticks=120
+                effect "drain" gauge="poise" amount=80
+            }
+        }
+        telegraph at=0 cue="throat-glittering" specificity=1
+        telegraph at=14 cue="wings-folded-and-neck-lowered" specificity=2
+        interrupt by="stagger"
+        cooldown 360
+    }
+}
+
+text {
+    term "family" "shard-breath" "shard breath"
+    term "ability" "grit-cough" "cough of crystal grit"
+    term "ability" "shard-blast" "mouthful of crystal shards"
+    term "ability" "shard-cone" "cone of crystal grit"
+    term "cue" "throat-glittering" "the throat glittering"
+    term "cue" "neck-drawn-back-and-throat-lit" "the neck drawn back and the whole throat lit"
+    term "cue" "wings-folded-and-neck-lowered" "the wings folded and the neck lowered along the ground"
+    verbs "shard-breath" family="shard-breath" {
+        tier 0 "pricked" "grazed"
+        tier 1 "coughed grit at" "peppered" "spat crystal at"
+        tier 2 "coughed grit at" "peppered" "spat crystal at"
+        tier 3 "blasted with shards" "drove a mouthful of crystal into" "shot through with crystal"
+        finisher "ran through" "felled"
+    }
+    verbs "shard-blast" ability="shard-blast" {
+        tier 1 "blasted with shards" "drove a mouthful of crystal into" "shot through with crystal"
+        tier 2 "blasted with shards" "drove a mouthful of crystal into" "shot through with crystal"
+        tier 3 "blasted with shards" "drove a mouthful of crystal into" "shot through with crystal"
+    }
+    verbs "shard-cone" ability="shard-cone" {
+        tier 1 "breathed crystal over" "scoured with shards" "filled the air with splinters"
+        tier 2 "breathed crystal over" "scoured with shards" "filled the air with splinters"
+        tier 3 "breathed crystal over" "scoured with shards" "filled the air with splinters"
+    }
+}

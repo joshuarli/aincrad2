@@ -1,0 +1,275 @@
+// Imported from content cards.
+// The maul: the techniques it grants and how they look coming, the plain weapon of the kind, and the words for it.
+
+world {
+    weapon-type "maul" {
+        title "Maul"
+    }
+}
+
+battle {
+    cue "maul-hauled-back"
+    cue "maul-head-coming-round"
+    cue "maul-held-level-on-one-place"
+    cue "maul-eyes-on-the-seam"
+    cue "maul-hauled-high"
+    cue "maul-shoulders-square"
+    cue "maul-swung-wide-and-low"
+    cue "maul-head-settling-on-a-plate"
+    cue "maul-head-dropping-to-the-knee"
+    cue "maul-gathered-at-the-hip"
+    cue "maul-hips-turning-with-the-head"
+    cue "maul-riding-flat-and-level"
+    cue "maul-held-at-the-top"
+    cue "maul-heels-leaving-the-ground"
+
+    // A long-hafted head of iron swung on both hands: slow to come round, and it takes a plate off a body that a blade would only scratch, but it has no point to find a gap with and no quick way back.
+    family "maul" {
+        ability "maul-swing"
+        ability "maul-placed-blow"
+        ability "maul-haft-check"
+        ability "drop-stroke"
+        ability "plate-split"
+        ability "knee-breaker"
+        ability "wall-sweep"
+        ability "anvil-fall"
+        ability "forge-stroke"
+    }
+
+    // The head hauled back and brought round on the whole body's turn: slow to come, and what it meets loses its footing as much as its flesh.
+    ability "maul-swing" tags="melee basic blunt" {
+        intent "damage" "single"
+        phases startup=14 resolve=2 recovery=24
+        cost stamina=9
+        overdraw
+        selector "enemy"
+        effect "damage" scale=1250 accuracy=-4 {
+            on-hit {
+                effect "drain" gauge="poise" amount=60
+            }
+        }
+        telegraph at=0 cue="maul-hauled-back" specificity=1
+        telegraph at=8 cue="maul-head-coming-round" specificity=2
+    }
+
+    // The head laid on one chosen plate or shell and let fall: slower than the swing, and the stroke that takes a plate off a body.
+    ability "maul-placed-blow" tags="melee aimed blunt" {
+        intent "damage" "single"
+        phases startup=19 resolve=2 recovery=28
+        cost stamina=11 focus=15
+        selector "enemy"
+        effect "damage" scale=1150 accuracy=8 {
+            on-hit {
+                effect "apply-status" "armor-cracked" ticks=60
+            }
+        }
+        telegraph at=0 cue="maul-held-level-on-one-place" specificity=1
+        telegraph at=12 cue="maul-eyes-on-the-seam" specificity=2
+        aimable
+    }
+
+    // As someone closes inside the swing the haft is turned and driven out butt first: little force behind it, but it keeps the head clear.
+    ability "maul-haft-check" tags="melee counter blunt" {
+        intent "damage" "single"
+        cost stamina=4
+        selector "enemy"
+        effect "damage" scale=700 {
+            on-hit {
+                effect "drain" gauge="poise" amount=80
+            }
+        }
+        reaction on="leaves-reach" delay=6
+    }
+
+    // The maul hauled over the shoulder and dropped straight down: the first stroke a new hand learns, and it takes the footing from whatever it meets.
+    ability "drop-stroke" tags="melee skill blunt" {
+        intent "damage" "single"
+        phases startup=16 resolve=2 recovery=26
+        cost stamina=13
+        selector "enemy"
+        effect "damage" scale=1500 accuracy=-4 {
+            on-hit {
+                effect "drain" gauge="poise" amount=130
+            }
+        }
+        telegraph at=0 cue="maul-hauled-high" specificity=1
+        telegraph at=7 cue="maul-shoulders-square" specificity=2
+        interrupt by="stagger"
+        proficiency 220
+    }
+
+    // The head swung wide and laid along the seam where two plates meet: it lifts the plate rather than breaking the man, and whatever is under it is open to the next blow.
+    ability "plate-split" tags="melee skill blunt" {
+        intent "damage" "single"
+        phases startup=18 resolve=2 recovery=28
+        cost stamina=15
+        selector "enemy"
+        effect "damage" scale=1400 accuracy=4 {
+            on-hit {
+                effect "apply-status" "armor-cracked" ticks=120
+            }
+        }
+        telegraph at=0 cue="maul-swung-wide-and-low" specificity=1
+        telegraph at=7 cue="maul-eyes-on-the-seam" specificity=2
+        telegraph at=12 cue="maul-head-settling-on-a-plate" specificity=3
+        interrupt by="stagger"
+        proficiency 400
+        aimable
+    }
+
+    // The same wide, low swing as the plate split, carried a hand lower: it ends at the knee, and the leg that takes it does not carry weight again this fight.
+    ability "knee-breaker" tags="melee skill blunt" {
+        intent "damage" "single"
+        phases startup=21 resolve=2 recovery=31
+        cost stamina=17
+        selector "enemy"
+        effect "damage" scale=1450 {
+            on-hit {
+                effect "apply-status" "hamstrung" ticks=80
+            }
+        }
+        telegraph at=0 cue="maul-swung-wide-and-low" specificity=1
+        telegraph at=7 cue="maul-eyes-on-the-seam" specificity=2
+        telegraph at=14 cue="maul-head-dropping-to-the-knee" specificity=3
+        interrupt by="stagger"
+        proficiency 560
+    }
+
+    // The maul brought round flat and level at the height of the belt, through everyone in reach: nobody is badly hurt and nobody keeps their feet.
+    ability "wall-sweep" tags="melee skill blunt area" {
+        intent "damage" "area"
+        phases startup=17 resolve=3 recovery=30
+        cost stamina=15
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=1200 accuracy=-2 {
+            on-hit {
+                effect "apply-status" "off-balance" ticks=50
+                effect "drain" gauge="poise" amount=100
+            }
+        }
+        telegraph at=0 cue="maul-gathered-at-the-hip" specificity=1
+        telegraph at=8 cue="maul-hips-turning-with-the-head" specificity=2
+        telegraph at=12 cue="maul-riding-flat-and-level" specificity=3
+        interrupt by="stagger"
+        proficiency 700
+    }
+
+    // The drop stroke held at the top a breath longer than a fighter who read it will wait: the heaviest blow the maul has outside the ultimate, and it rings in the head.
+    ability "anvil-fall" tags="melee skill blunt" {
+        intent "damage" "single"
+        phases startup=28 resolve=2 recovery=38
+        cost stamina=21
+        selector "enemy"
+        effect "damage" scale=2000 accuracy=-2 {
+            on-hit {
+                effect "drain" gauge="poise" amount=200
+                effect "apply-status" "dazed" ticks=24
+            }
+        }
+        telegraph at=0 cue="maul-hauled-high" specificity=1
+        telegraph at=7 cue="maul-shoulders-square" specificity=2
+        telegraph at=21 cue="maul-held-at-the-top" specificity=3
+        interrupt by="stagger"
+        proficiency 860
+    }
+
+    // The anvil fall begun the same way and carried further, the heels off the ground and every muscle in the stroke: one blow, and the user stands open for a long moment after it lands.
+    ability "forge-stroke" tags="melee skill blunt ultimate" {
+        intent "damage" "single"
+        phases startup=36 resolve=2 recovery=52
+        cost stamina=30 momentum=12
+        selector "enemy"
+        effect "damage" scale=2800 accuracy=20 {
+            on-hit {
+                effect "drain" gauge="poise" amount=240
+                effect "apply-status" "staggered" ticks=14
+            }
+        }
+        telegraph at=0 cue="maul-hauled-high" specificity=1
+        telegraph at=14 cue="maul-held-at-the-top" specificity=2
+        telegraph at=30 cue="maul-heels-leaving-the-ground" specificity=3
+        interrupt by="stagger"
+        proficiency 900
+        charges 1
+    }
+
+    // The plain maul: numbers derived from the timing of its basic attack.
+    equipment "maul" slot="main-hand" integrity=140 encumbrance=15 {
+        weapon family="maul" power=16 channel="blunt" penetration=100 reach=0 hands=2 block=4
+    }
+}
+
+text {
+    term "family" "maul" "maul" claims="two-handed"
+    term "equipment" "maul" "maul" claims="two-handed"
+    term "ability" "maul-swing" "swing of the maul"
+    term "ability" "maul-placed-blow" "blow laid on one plate"
+    term "ability" "maul-haft-check" "haft driven out butt first"
+    term "ability" "drop-stroke" "maul dropped from the shoulder" known="Drop Stroke"
+    term "ability" "plate-split" "head laid along the seam of a plate" known="Plate Split"
+    term "ability" "knee-breaker" "head swung into the knee" known="Knee Breaker"
+    term "ability" "wall-sweep" "maul swept level across the rank" known="Wall Sweep"
+    term "ability" "anvil-fall" "maul held at the top and let fall" known="Anvil Fall"
+    term "ability" "forge-stroke" "maul brought down with the whole body behind it" known="Forge Stroke"
+    term "cue" "maul-hauled-back" "the maul hauled back past the hip"
+    term "cue" "maul-head-coming-round" "the head coming round level"
+    term "cue" "maul-held-level-on-one-place" "the maul held level over one place"
+    term "cue" "maul-eyes-on-the-seam" "the eyes on the seam of a plate"
+    term "cue" "maul-hauled-high" "the maul hauled up over the shoulder"
+    term "cue" "maul-shoulders-square" "the shoulders squaring to the mark"
+    term "cue" "maul-swung-wide-and-low" "the maul swung wide and low"
+    term "cue" "maul-head-settling-on-a-plate" "the head settling on the edge of a plate"
+    term "cue" "maul-head-dropping-to-the-knee" "the head dropping to the height of the knee"
+    term "cue" "maul-gathered-at-the-hip" "the maul gathered low at the hip"
+    term "cue" "maul-hips-turning-with-the-head" "the hips turning with the head of the maul"
+    term "cue" "maul-riding-flat-and-level" "the maul riding flat and level"
+    term "cue" "maul-held-at-the-top" "the maul held at the top a breath"
+    term "cue" "maul-heels-leaving-the-ground" "the heels coming off the ground at the top of the stroke"
+    verbs "maul" family="maul" {
+        tier 0 "clipped" "glanced off"
+        tier 1 "struck" "clouted" "swung into"
+        tier 2 "struck" "clouted" "swung into"
+        tier 3 "brought the maul down on" "drove into the ground" "flattened"
+        finisher "struck down" "felled"
+    }
+    verbs "maul-placed-blow" ability="maul-placed-blow" {
+        tier 1 "knocked a plate loose on" "drove the head onto" "struck at the seam of"
+        tier 2 "knocked a plate loose on" "drove the head onto" "struck at the seam of"
+        tier 3 "knocked a plate loose on" "drove the head onto" "struck at the seam of"
+    }
+    verbs "maul-haft-check" ability="maul-haft-check" {
+        tier 1 "checked with the haft" "shoved off with the butt" "jabbed with the haft"
+        tier 2 "checked with the haft" "shoved off with the butt" "jabbed with the haft"
+        tier 3 "checked with the haft" "shoved off with the butt" "jabbed with the haft"
+    }
+    verbs "drop-stroke" ability="drop-stroke" {
+        tier 1 "dropped the maul on" "smashed down on" "felled"
+        tier 2 "dropped the maul on" "smashed down on" "felled"
+        tier 3 "dropped the maul on" "smashed down on" "felled"
+    }
+    verbs "plate-split" ability="plate-split" {
+        tier 1 "split the plate of" "cracked the armour of" "broke the seam of"
+        tier 2 "split the plate of" "cracked the armour of" "broke the seam of"
+        tier 3 "split the plate of" "cracked the armour of" "broke the seam of"
+    }
+    verbs "knee-breaker" ability="knee-breaker" {
+        tier 1 "broke the knee of" "smashed the leg of" "crippled"
+        tier 2 "broke the knee of" "smashed the leg of" "crippled"
+        tier 3 "broke the knee of" "smashed the leg of" "crippled"
+    }
+    verbs "wall-sweep" ability="wall-sweep" {
+        tier 1 "swept aside" "knocked down in a row" "mowed through"
+        tier 2 "swept aside" "knocked down in a row" "mowed through"
+        tier 3 "swept aside" "knocked down in a row" "mowed through"
+    }
+    verbs "anvil-fall" ability="anvil-fall" {
+        tier 1 "brought the maul down on" "drove into the ground" "flattened"
+        tier 2 "brought the maul down on" "drove into the ground" "flattened"
+        tier 3 "brought the maul down on" "drove into the ground" "flattened"
+    }
+    verbs "forge-stroke" ability="forge-stroke" {
+        tier 1 "forged flat" "struck as on an anvil" "brought the whole maul down on"
+        tier 2 "forged flat" "struck as on an anvil" "brought the whole maul down on"
+        tier 3 "forged flat" "struck as on an anvil" "brought the whole maul down on"
+    }
+}
