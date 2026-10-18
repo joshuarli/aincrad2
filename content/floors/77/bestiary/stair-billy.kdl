@@ -68,7 +68,7 @@ battle {
         }
     }
 
-    // A head going down and one forefoot paring the tread are the billy's. He charges a fighter who is already hurt and leaves the whole alone. A broken horn gives up the left horn whole.
+    // A head going down and one forefoot paring the tread are the billy's. He waits apart until blood has been drawn, then charges the most hurt fighter alone. A broken horn gives up the left horn whole.
     species "stair-billy" body="ox" doctrine="carrion" bulk=1500 tags="beast ox bruiser" mirrors-monster="Stair Billy" {
         attribute "might" 17
         attribute "agility" 11
