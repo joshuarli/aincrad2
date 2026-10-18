@@ -1,0 +1,146 @@
+pack "world"
+
+plot "The Ham Keeper's House" {
+    dwelling "The Ham Keeper's House"
+    area 3
+    soil "clay"
+}
+
+plot "The Stair Foot House" {
+    dwelling "The Stair Foot House"
+    area 4
+    soil "clay"
+}
+
+plot "Kamdet allotment 1" {
+    location "Kamdet"
+    rent 6
+    area 2
+    soil "clay"
+}
+
+plot "Kamdet allotment 2" {
+    location "Kamdet"
+    rent 9
+    area 2
+    soil "clay"
+}
+
+plot "Kamdet allotment 3" {
+    location "Kamdet"
+    rent 9
+    area 3
+    soil "clay"
+}
+
+plot "Detmalt allotment 1" {
+    location "Detmalt"
+    rent 6
+    area 2
+    soil "clay"
+}
+
+plot "Detmalt allotment 2" {
+    location "Detmalt"
+    rent 9
+    area 2
+    soil "clay"
+}
+
+plot "Detmalt allotment 3" {
+    location "Detmalt"
+    rent 9
+    area 3
+    soil "clay"
+}
+
+item "Grove Garlic Bulbs" {
+    rarity "common"
+    kind "seed"
+    buy-price 7
+    sell-price 1
+}
+
+item "Clearing Raspberry Canes" {
+    rarity "common"
+    kind "seed"
+    buy-price 19
+    sell-price 4
+}
+
+item "Clearing Turnip Seed" {
+    rarity "common"
+    kind "seed"
+    buy-price 5
+    sell-price 1
+}
+
+item "Grove Garlic" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 5
+    sell-price 1
+}
+
+ingredient "Grove Garlic" {
+    group "greens"
+    from how="garden"
+}
+
+item "Clearing Raspberry" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 9
+    sell-price 2
+}
+
+ingredient "Clearing Raspberry" {
+    group "fruit"
+    from how="garden"
+}
+
+item "Clearing Turnip" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 5
+    sell-price 1
+}
+
+ingredient "Clearing Turnip" {
+    group "greens"
+    from how="garden"
+}
+
+crop "Grove Garlic" {
+    seed "Grove Garlic Bulbs"
+    days 55
+    yield 4
+    season "spring" yield=1000
+    season "summer" yield=700
+    season "autumn" yield=800
+    hardy #true
+    thirst 4
+    blight 4
+}
+
+crop "Clearing Raspberry" {
+    seed "Clearing Raspberry Canes"
+    days 120
+    yield 3
+    season "summer" yield=800
+    season "autumn" yield=1000
+    thirst 5
+    blight 6
+}
+
+crop "Clearing Turnip" {
+    seed "Clearing Turnip Seed"
+    days 60
+    yield 4
+    season "spring" yield=800
+    season "autumn" yield=1000
+    season "winter" yield=600
+    hardy #true
+    thirst 3
+    blight 4
+}

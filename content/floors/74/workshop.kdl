@@ -1,0 +1,250 @@
+world {
+    material "Wet Apron Hide" {
+        stock "hide"
+        worth 96
+    }
+
+    material "Seat Warden Scale" {
+        stock "hide"
+        worth 98
+    }
+
+    material "Beech Spear-Shaft" {
+        stock "wood"
+        worth 100
+    }
+
+    material "Seat Hound Ruff" {
+        stock "fibre"
+        worth 102
+    }
+
+    material "Resin-Matted Bear Fur" {
+        stock "fibre"
+        worth 104
+    }
+
+    material "Pitch-Daubed Bristle" {
+        stock "fibre"
+        worth 106
+    }
+
+    material "Seat Eagle Pinion" {
+        stock "fibre"
+        worth 108
+    }
+
+    material "Sand-Pitted Stone Flake" {
+        stock "bone"
+        worth 110
+    }
+
+    material "Cracked Sling Plate" {
+        stock "metal"
+        worth 170
+    }
+
+    material "Halberd Rivet" {
+        stock "metal"
+        worth 186
+    }
+
+    material "Spear-Head Flake" {
+        stock "bone"
+        worth 202
+    }
+
+    material "Hound Collar Stud" {
+        stock "metal"
+        worth 218
+    }
+
+    material "Bear Claw Tip" {
+        stock "bone"
+        worth 234
+    }
+
+    material "Boar Tusk Chip" {
+        stock "bone"
+        worth 250
+    }
+
+    material "Eagle Talon Sheath" {
+        stock "bone"
+        worth 266
+    }
+
+    material "Stone Sword Shard" {
+        stock "bone"
+        worth 282
+    }
+
+    item "Fir-Bark Knife" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "knife"
+        attack 102
+        per-plus 4
+        max-plus 6
+        durability 352
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Charcoal-Burner's Staff" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "staff"
+        attack 102
+        per-plus 4
+        max-plus 6
+        durability 358
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Pitch-Boiler's Hammer" {
+        rarity "uncommon"
+        kind "weapon"
+        weapon-type "hammer"
+        attack 106
+        per-plus 4
+        max-plus 9
+        durability 372
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Hide-Scraper's Billhook" {
+        rarity "uncommon"
+        kind "weapon"
+        weapon-type "billhook"
+        attack 106
+        per-plus 4
+        max-plus 9
+        durability 372
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Slab-Banded Mace" {
+        rarity "uncommon"
+        kind "weapon"
+        weapon-type "mace"
+        attack 106
+        per-plus 4
+        max-plus 9
+        durability 372
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Pitch-Daubed Boar-Hide Coat" {
+        rarity "common"
+        kind "armor"
+        armor-slot "torso"
+        defense 22
+        durability 420
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Quilted Fir-Bark Cap" {
+        rarity "common"
+        kind "armor"
+        armor-slot "head"
+        defense 12
+        durability 380
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Slab-Faced Quilted Sleeves" {
+        rarity "uncommon"
+        kind "armor"
+        armor-slot "arms"
+        defense 20
+        durability 410
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Fir-Plank Targe" {
+        rarity "uncommon"
+        kind "armor"
+        armor-slot "shield"
+        defense 24
+        durability 400
+        buy-price 0
+        sell-price 0
+    }
+
+}
+battle {
+    equipment "fir-bark-knife" slot="main-hand" integrity=352 encumbrance=2 tags="able-to-parry" mirrors-item="Fir-Bark Knife" {
+        weapon family="knife" power=31 channel="pierce" penetration=170 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=4
+    }
+    equipment "charcoal-burner-s-staff" slot="main-hand" integrity=358 encumbrance=6 tags="able-to-parry" mirrors-item="Charcoal-Burner's Staff" {
+        weapon family="staff" power=31 channel="blunt" penetration=60 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=2
+    }
+    equipment "pitch-boiler-s-hammer" slot="main-hand" integrity=372 encumbrance=6 tags="able-to-parry" mirrors-item="Pitch-Boiler's Hammer" {
+        weapon family="hammer" power=32 channel="blunt" penetration=120 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=0
+    }
+    equipment "hide-scraper-s-billhook" slot="main-hand" integrity=372 encumbrance=5 tags="able-to-parry" mirrors-item="Hide-Scraper's Billhook" {
+        weapon family="billhook" power=33 channel="slash" penetration=150 reach=0 hands=1 block=4
+        modifier stat="accuracy" kind="flat" amount=1
+    }
+    equipment "slab-banded-mace" slot="main-hand" integrity=372 encumbrance=7 tags="able-to-parry" mirrors-item="Slab-Banded Mace" {
+        weapon family="mace" power=32 channel="blunt" penetration=140 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=1
+    }
+    equipment "pitch-daubed-boar-hide-coat" slot="torso" integrity=420 encumbrance=6 mirrors-item="Pitch-Daubed Boar-Hide Coat" {
+        armor layer=1 {
+            covers "torso" 640
+            covers "arm" 300
+            protection "slash" 6
+            protection "pierce" 5
+            protection "blunt" 5
+        }
+    }
+    equipment "quilted-fir-bark-cap" slot="head" integrity=380 encumbrance=3 mirrors-item="Quilted Fir-Bark Cap" {
+        armor layer=1 {
+            covers "head" 800
+            protection "slash" 4
+            protection "pierce" 3
+            protection "blunt" 5
+        }
+    }
+    equipment "slab-faced-quilted-sleeves" slot="arms" integrity=410 encumbrance=4 mirrors-item="Slab-Faced Quilted Sleeves" {
+        armor layer=1 {
+            covers "arm" 780
+            protection "slash" 6
+            protection "pierce" 5
+            protection "blunt" 6
+        }
+    }
+    equipment "fir-plank-targe" slot="off-hand" integrity=400 encumbrance=5 mirrors-item="Fir-Plank Targe" {
+        armor layer=2 {
+            covers "arm" 400
+            covers "torso" 300
+            protection "slash" 6
+            protection "pierce" 5
+            protection "blunt" 6
+        }
+    }
+}
+
+text {
+    term "equipment" "fir-bark-knife" "Fir-Bark Knife"
+    term "equipment" "charcoal-burner-s-staff" "Charcoal-Burner's Staff"
+    term "equipment" "pitch-boiler-s-hammer" "Pitch-Boiler's Hammer"
+    term "equipment" "hide-scraper-s-billhook" "Hide-Scraper's Billhook"
+    term "equipment" "slab-banded-mace" "Slab-Banded Mace"
+    term "equipment" "pitch-daubed-boar-hide-coat" "Pitch-Daubed Boar-Hide Coat"
+    term "equipment" "quilted-fir-bark-cap" "Quilted Fir-Bark Cap"
+    term "equipment" "slab-faced-quilted-sleeves" "Slab-Faced Quilted Sleeves"
+    term "equipment" "fir-plank-targe" "Fir-Plank Targe"
+}

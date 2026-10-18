@@ -1,0 +1,146 @@
+pack "world"
+
+floor-life "74" {
+    weather "clear" 360
+    weather "overcast" 250
+    weather "wind" 170
+    weather "fog" 120
+    weather "rain" 100
+    weather-note "The cold of every night pools in the bowls and the frost lies in them until the middle of the morning, so that the Sun Clearings are white while the wood above them is already lit. The wind is the rim's: it combs the fir stands flat and leans them in, and it is gone before it reaches the Grove. The Cold Mouths breathe a steady dry draught that smells of wet stone, and the one sound of the floor is drums answering, a log drum at every village, seat and pit shed struck once when a stone leaves its pit and once in reply when it is set, thinner by night and never still."
+}
+
+location "Kamdet" {
+    kind "town"
+    safe #true
+    level-min 86
+    level-max 86
+    inn-price 39006
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+    tavern-session 660 780
+    tavern-session 1080 1200
+    tavern-session 1200 1320
+}
+
+location "Detmalt" {
+    kind "village"
+    safe #true
+    level-min 86
+    level-max 86
+    inn-price 39006
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+    tavern-session 720 780
+    tavern-session 1110 1260
+}
+
+edge "floor-74-stair" {
+    from "Chair Hall"
+    to "Kamdet"
+    minutes 10
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-74-seat-steps" {
+    from "Kamdet"
+    to "Detmalt"
+    minutes 60
+    hidden #false
+    encounter-rate 0
+}
+
+town "Kamdet" {
+    tavern "The Slab Room"
+    describe "A long low hall at the cool end of the Warm Table where dishes are seared at the table on a flat stone brought out of the pit, set on a trivet before the diner and cooking while he talks. The benches are slab and the lizard-men lie along the Table outside, so a stranger eats at the counter end and watches the stone."
+    house-dish "Ham with Beech Nuts"
+    house-drink "Fir-Tip Ale"
+    kitchen-fee 8
+    market-day 3
+    grocer-lacks "Cream"
+    grocer-lacks "Butter"
+    grocer-lacks "Milk"
+}
+
+town "Detmalt" {
+    tavern "The Seventh Pit"
+    describe "The pit-tender's shed at the head of the flight of steps, with a bed of coals raked out of the topmost pit and a flat stone on it that the bearers sear their meat on between runs. It is the nearest roof to the sling-stone shed, and the drum on its post is struck each time a stone leaves the pit."
+    house-dish "Roe in Its Own Fat"
+    house-drink "Beech-Leaf Cordial"
+    kitchen-fee 8
+    market-day 6
+    grocer-lacks "Cream"
+    grocer-lacks "Butter"
+    grocer-lacks "Milk"
+}
+
+vendor "kamdet-tavern" {
+    location "Kamdet"
+    smith #false
+    stock "Fir-Tip Ale" price=6930
+    stock "Beech-Leaf Cordial" price=1220
+}
+
+vendor "kamdet-grocer" {
+    location "Kamdet"
+    smith #false
+    stock "Flour" price=104
+    stock "Salt" price=208
+    stock "Grove Garlic Bulbs" price=7
+    stock "Clearing Raspberry Canes" price=19
+    stock "Clearing Turnip Seed" price=5
+    stock "Hoops and Hinges" price=180
+    stock "Straight Seams" price=180
+    stock "The Joiner's Rule" price=220
+    stock "The Common Pot" price=150
+    stock "Small Beer and Better" price=200
+    stock "On Keeping House" price=60
+}
+
+vendor "kamdet-smith" {
+    location "Kamdet"
+    smith #true
+}
+
+vendor "kamdet-armorer" {
+    location "Kamdet"
+    smith #false
+}
+
+vendor "kamdet-general" {
+    location "Kamdet"
+    smith #false
+    stock "Cold Mouth Draught" price=117020
+    stock "Wire Snare" price=30
+    stock "Hunting Bow" price=140
+    stock "Boar Spear" price=160
+}
+
+vendor "kamdet-apothecary" {
+    location "Kamdet"
+    smith #false
+}
+
+vendor "detmalt-tavern" {
+    location "Detmalt"
+    smith #false
+    stock "Beech-Leaf Cordial" price=1280
+    stock "Fir-Tip Ale" price=7280
+}
+
+vendor "detmalt-grocer" {
+    location "Detmalt"
+    smith #false
+    stock "Flour" price=108
+    stock "Salt" price=216
+    stock "Grove Garlic Bulbs" price=7
+    stock "Clearing Turnip Seed" price=5
+    stock "Hoops and Hinges" price=180
+    stock "Straight Seams" price=180
+    stock "The Joiner's Rule" price=220
+    stock "The Common Pot" price=150
+    stock "Small Beer and Better" price=200
+    stock "On Keeping House" price=60
+}
