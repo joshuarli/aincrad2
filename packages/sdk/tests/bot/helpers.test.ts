@@ -275,7 +275,7 @@ describe("bot_helpers", () => {
   });
 
   test("survival_uses_current_health_and_refuses_when_no_recovery_is_needed", () => {
-    expect(chooseSurvivalAction(observation({ self: { hp: 8, hp_max: 10, fatigue: 2 } }))).toMatchObject({ status: "ready", value: { action: { "rest-to-heal": { hours: 1 } } }, evidence: { observation: { health: { current: 8, maximum: 10 } } } });
+    expect(chooseSurvivalAction(observation({ self: { hp: 8, hp_max: 10, fatigue: 2 } }))).toMatchObject({ status: "ready", value: { action: { "rest-to-heal": { hours: 4 } } }, evidence: { observation: { health: { current: 8, maximum: 10 } } } });
     expect(chooseSurvivalAction(observation({ self: { hp: 10, hp_max: 10, fatigue: 0 } }))).toMatchObject({ status: "refused", failure: { kind: "no-survival-action-needed" } });
     expect(chooseSurvivalAction(observation({ self: { alive: false } }))).toMatchObject({ status: "refused", failure: { kind: "actor-dead" } });
   });

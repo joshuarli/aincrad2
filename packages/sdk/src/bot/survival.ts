@@ -17,7 +17,7 @@ export function chooseSurvivalAction(observation: Observation): SurvivalDecision
     observedAt: observation.time,
     observation: { observedAt: observation.time, health: { current: self.hp, maximum: self.hp_max }, fatigue: self.fatigue },
   };
-  if (self.hp < self.hp_max) return ready({ acts: [], action: { "rest-to-heal": { hours: 1 } } }, evidence);
+  if (self.hp < self.hp_max) return ready({ acts: [], action: { "rest-to-heal": { hours: 4 } } }, evidence);
   if (self.fatigue > 0) return ready({ acts: [], action: { rest: { hours: 1 } } }, evidence);
   return { status: "refused", failure: { kind: "no-survival-action-needed" } };
 }
