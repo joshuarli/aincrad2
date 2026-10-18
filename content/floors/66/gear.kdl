@@ -1,0 +1,207 @@
+// Imported from content cards.
+// The weapons and armor of floor 66: the world's items, and for what is carried into a
+// fight, the piece it is there and what it is called.
+
+world {
+    // A pick of salvaged harness iron with a chisel edge at the back of its head, of the kind the pickers carry into the Armoury to take a plate apart at the rivets, with a haft of Merlon Fig bound in banner thread.
+    item "Picker's Chisel-Hammer" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "war-pick"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 350
+        buy-price 159000
+        sell-price 53000
+    }
+
+    // A short-handled mallet of iron-bound stone that the pointers use to drive the lime back into the joints of the wall, heavy in the head and worn smooth where the palm closes.
+    item "Pointer's Mallet" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "hammer"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 358
+        buy-price 163500
+        sell-price 54500
+    }
+
+    // A long staff of Merlon Fig shod at both ends with iron salvaged from a spur, carried by the ostlers to turn a pony in a stall and cut down to the length a fighter wants.
+    item "Ostler's Long Staff" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "staff"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 346
+        buy-price 168000
+        sell-price 56000
+    }
+
+    // A pike of the wall's pattern with a socketed head of harness iron on a long shaft, drawn from the racks of the Muster Floor and shortened by the smith to be carried up a stair.
+    item "Wall Pike" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "spear"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 362
+        buy-price 174000
+        sell-price 58000
+    }
+
+    // A halberd of the kind that hangs at the head of the tower stair, with an axe-blade, a spike and a hook mounted on one haft, relaid with new rivets by a smith who had only the old ones to work from.
+    item "Wall Halberd" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "halberd"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 366
+        buy-price 180000
+        sell-price 60000
+    }
+
+    // A plain single-handed sword that came up the stair from the lower floors in a carrier's pack, scarce on a floor of pikes and halberds, re-hilted in banner leather and sold for what it cost to climb.
+    item "Carrier's Sword" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "sword"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 354
+        buy-price 186000
+        sell-price 62000
+    }
+
+    // The long staff of the castle's castellan, iron-shod and bound with the keys of every size off his belt, so that it jangles as it comes round and the keys ring on the stone when it is grounded.
+    item "Castellan's Staff of Keys" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "staff"
+        attack 110
+        per-plus 4
+        max-plus 5
+        durability 372
+        buy-price 0
+        sell-price 355000
+    }
+
+    // Greaves of the dead rider's harness, plate over banner-cloth quilting to the knee, with a spur of brass at each heel worn bright on one side by the iron flank of a mare, that ring on the flag of the Walk with the sound of a horse at a canter.
+    item "Rider's Spurred Greaves" {
+        rarity "rare"
+        kind "armor"
+        armor-slot "legs"
+        defense 27
+        durability 420
+        buy-price 0
+        sell-price 212200
+    }
+
+    // Sleeves of rewoven banner cloth quilted in rows over a lining of wool thread, the quilting that harness plate is riveted over, close and heavy and proof against the wind of the Walk.
+    item "Banner-Cloth Quilted Sleeves" {
+        rarity "common"
+        kind "armor"
+        armor-slot "arms"
+        defense 15
+        durability 400
+        buy-price 561000
+        sell-price 187000
+    }
+
+    // Leggings of the same close-woven banner cloth, quilted from hip to ankle and tied at the knee with banner thread, made for the pickers who kneel all day among the stands of the Armoury.
+    item "Banner-Cloth Quilted Leggings" {
+        rarity "common"
+        kind "armor"
+        armor-slot "legs"
+        defense 15
+        durability 396
+        buy-price 603000
+        sell-price 201000
+    }
+
+}
+
+battle {
+    equipment "pickers-chisel-hammer" slot="main-hand" integrity=350 encumbrance=5 tags="able-to-parry" mirrors-item="Picker's Chisel-Hammer" {
+        weapon family="war-pick" power=31 channel="pierce" penetration=200 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=2
+    }
+
+    equipment "pointers-mallet" slot="main-hand" integrity=358 encumbrance=6 tags="able-to-parry" mirrors-item="Pointer's Mallet" {
+        weapon family="hammer" power=31 channel="blunt" penetration=110 reach=0 hands=1 block=7
+    }
+
+    equipment "ostlers-long-staff" slot="main-hand" integrity=346 encumbrance=6 tags="able-to-parry" mirrors-item="Ostler's Long Staff" {
+        weapon family="staff" power=31 channel="blunt" penetration=60 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=2
+    }
+
+    equipment "wall-pike" slot="main-hand" integrity=362 encumbrance=6 tags="able-to-parry" mirrors-item="Wall Pike" {
+        weapon family="spear" power=31 channel="pierce" penetration=140 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=1
+    }
+
+    equipment "wall-halberd" slot="main-hand" integrity=366 encumbrance=8 tags="able-to-parry" mirrors-item="Wall Halberd" {
+        weapon family="halberd" power=32 channel="slash" penetration=150 reach=1 hands=2 block=5
+    }
+
+    equipment "carriers-sword" slot="main-hand" integrity=354 encumbrance=4 tags="able-to-parry" mirrors-item="Carrier's Sword" {
+        weapon family="sword" power=31 channel="slash" penetration=120 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=3
+    }
+
+    equipment "castellans-staff-of-keys" slot="main-hand" integrity=372 encumbrance=6 tags="able-to-parry" mirrors-item="Castellan's Staff of Keys" {
+        weapon family="staff" power=33 channel="blunt" penetration=280 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=2
+    }
+
+    equipment "riders-spurred-greaves" slot="legs" integrity=420 encumbrance=7 mirrors-item="Rider's Spurred Greaves" {
+        armor layer=3 {
+            covers "leg" 840
+            protection "slash" 9
+            protection "pierce" 9
+            protection "blunt" 8
+            protection "fire" 1
+        }
+    }
+
+    equipment "banner-cloth-quilted-sleeves" slot="arms" integrity=400 encumbrance=4 mirrors-item="Banner-Cloth Quilted Sleeves" {
+        armor layer=1 {
+            covers "arm" 780
+            protection "slash" 5
+            protection "pierce" 4
+            protection "blunt" 5
+        }
+    }
+
+    equipment "banner-cloth-quilted-leggings" slot="legs" integrity=396 encumbrance=5 mirrors-item="Banner-Cloth Quilted Leggings" {
+        armor layer=1 {
+            covers "leg" 800
+            protection "slash" 5
+            protection "pierce" 5
+            protection "blunt" 5
+            protection "fire" 1
+        }
+    }
+}
+
+text {
+    term "equipment" "pickers-chisel-hammer" "Picker's Chisel-Hammer"
+    term "equipment" "pointers-mallet" "Pointer's Mallet"
+    term "equipment" "ostlers-long-staff" "Ostler's Long Staff"
+    term "equipment" "wall-pike" "Wall Pike"
+    term "equipment" "wall-halberd" "Wall Halberd"
+    term "equipment" "carriers-sword" "Carrier's Sword"
+    term "equipment" "castellans-staff-of-keys" "Castellan's Staff of Keys"
+    term "equipment" "riders-spurred-greaves" "Rider's Spurred Greaves"
+    term "equipment" "banner-cloth-quilted-sleeves" "Banner-Cloth Quilted Sleeves"
+    term "equipment" "banner-cloth-quilted-leggings" "Banner-Cloth Quilted Leggings"
+}

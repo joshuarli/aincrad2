@@ -1,0 +1,190 @@
+world {
+    item "Pikeman Rivet" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 31681
+    }
+
+    item "Brocade Rag" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 32787
+    }
+
+    item "Gate Plate Scrap" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 33893
+    }
+
+    item "Livery Net" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 34999
+    }
+
+    item "Apron Linen" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 36104
+    }
+
+    item "Drum Skin" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 37210
+    }
+
+    item "Wall Raven Feather" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 38316
+    }
+
+    item "Banner Bat Wing-Skin" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 39422
+    }
+
+    item "Stair Macaque Pelt" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 40528
+    }
+
+    item "Root Snake Skin" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 41634
+    }
+
+    item "Pike Socket" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 50196
+    }
+
+    item "Harness Brass" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 52038
+    }
+
+    item "Whetted Steel Sliver" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 53879
+    }
+
+    item "Pipe Bone Joint" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 55721
+    }
+
+    item "Wall Raven Bill" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 57563
+    }
+
+    item "Banner Bat Fang" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 59405
+    }
+
+    item "Stair Macaque Tooth" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 61247
+    }
+
+    item "Root Snake Fang" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 63089
+    }
+
+    item "Wall Rider's Girth" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 212200
+    }
+
+    item "Castellan's Pin" {
+        rarity "epic"
+        kind "key"
+        buy-price 0
+        sell-price 396000
+    }
+
+    item "Trough Cress Draught" {
+        rarity "common"
+        kind "consumable"
+        buy-price 79200
+        sell-price 26400
+    }
+    remedy "Trough Cress Draught" {
+        kind "quick-draught"
+        heals 2440
+    }
+
+    item "Hare with Leek and Lentil" {
+        rarity "common"
+        kind "food"
+        buy-price 35900
+        sell-price 8975
+    }
+    dish "Hare with Leek and Lentil" {
+        savour "red-meat"
+        price 35900
+    }
+
+    item "Fig Jam on Flat Bread" {
+        rarity "common"
+        kind "food"
+        buy-price 34800
+        sell-price 8700
+    }
+    dish "Fig Jam on Flat Bread" {
+        savour "sweet"
+        price 34800
+        keeps #true
+    }
+
+    item "Walk-Fig Water" {
+        rarity "common"
+        kind "drink"
+        buy-price 4800
+        sell-price 1200
+    }
+    drink "Walk-Fig Water" {
+        kind "ale"
+        strength 60
+    }
+}
+
+battle {
+    item "trough-cress-draught" ability="drink-draught" mirrors-item="Trough Cress Draught"
+}

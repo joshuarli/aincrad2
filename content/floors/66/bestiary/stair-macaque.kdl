@@ -1,0 +1,93 @@
+// Imported from content cards.
+// Stair Macaque. A small brown ape of the fig trees that has come down the stair from the floor above and lives badly on the red fruit that falls into it. It throws trodden fig where its cousins above throw jars and cut stone.
+
+world {
+    monster "Stair Macaque" {
+        level 77
+        col-min 268800
+        col-max 273200
+        drop "Stair Macaque Pelt" chance=560 quantity=1
+        drop "Stair Macaque Tooth" chance=200 quantity=1
+    }
+}
+
+battle {
+    cue "stair-macaque-heaped-handful-of-trodden-fig"
+    cue "stair-macaque-arm-drawn-back-over-the-shoulder"
+    cue "stair-macaque-hand-closing-on-a-red-handful"
+
+    // A heaped handful of trodden fruit is flung at once into a fighter's face, red pulp and seed.
+    ability "stair-macaque-fig-volley" tags="melee heavy blunt natural" {
+        intent "damage" "single"
+        phases startup=26 resolve=3 recovery=40
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=2500 channel="blunt" {
+            on-hit {
+                effect "apply-status" "smoke-blind" ticks=98
+            }
+        }
+        telegraph at=0 cue="stair-macaque-heaped-handful-of-trodden-fig" specificity=2
+        telegraph at=13 cue="stair-macaque-arm-drawn-back-over-the-shoulder" specificity=3
+        interrupt by="stagger"
+        cooldown 300
+    }
+
+    // A single handful is thrown from the wall, and the ape is already climbing.
+    ability "stair-macaque-fig-throw" tags="melee skill blunt natural" {
+        intent "damage" "single"
+        phases startup=14 resolve=2 recovery=24
+        cost stamina=8
+        selector "enemy"
+        effect "damage" scale=1500 accuracy=2 channel="blunt" {
+            on-hit {
+                effect "apply-status" "smoke-blind" ticks=60
+            }
+        }
+        telegraph at=0 cue="stair-macaque-hand-closing-on-a-red-handful" specificity=1
+        interrupt by="stagger"
+    }
+
+    equipment "stair-macaque-fist" slot="jaws" natural=#true {
+        weapon family="ape-fists" power=4 channel="blunt" penetration=20 hands=0
+        modifier stat="accuracy" kind="flat" amount=-49
+        grants "stair-macaque-fig-volley"
+        grants "stair-macaque-fig-throw"
+    }
+
+    equipment "stair-macaque-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 1
+            protection "pierce" 1
+            protection "blunt" 1
+        }
+    }
+
+    // A hand closing on a red handful is the sign of the single throw, and a heaped handful of fig with the arm drawn back is the sign of the volley; each puts pulp in the eyes. It goes up the wall after throwing and does not come down. It is light and soft and takes any blade.
+    species "stair-macaque" body="giant" doctrine="thrower" bulk=350 tags="beast giant skirmisher" mirrors-monster="Stair Macaque" {
+        attribute "might" 11
+        attribute "agility" 16
+        attribute "endurance" 10
+        attribute "perception" 14
+        attribute "experience" 20
+        attribute "will" 9
+        gauges "blood" "stamina" "shock" "poise"
+        natural "stair-macaque-fist"
+        natural "stair-macaque-hide"
+        natural "fists"
+        ability "advance"
+        ability "guard"
+    }
+}
+
+text {
+    term "cue" "stair-macaque-heaped-handful-of-trodden-fig" "a heaped handful of trodden fig held high"
+    term "cue" "stair-macaque-arm-drawn-back-over-the-shoulder" "the arm drawn back over the shoulder"
+    term "cue" "stair-macaque-hand-closing-on-a-red-handful" "a hand closing on a red handful"
+    term "ability" "stair-macaque-fig-volley" "fig volley"
+    term "ability" "stair-macaque-fig-throw" "fig throw"
+    term "equipment" "stair-macaque-fist" "fist"
+    term "species" "stair-macaque" "stair macaque" plural="stair macaques"
+}

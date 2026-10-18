@@ -1,0 +1,272 @@
+pack "world"
+
+// Imported from content cards.
+
+// The wall walk of the upper wards, a pace and a half of whole limestone flag between a parapet of merlons and the air, with a tower at each of ten bends half a mile apart. The cloud lies on one hand and the field of the floor below on the other, and the three reaches nearest the Ostler's Yard are the Hall's own and empty. Beyond them a pike points from every fifth embrasure and a harness stands at every tower, each with a rag on its pole for the wind to crack.
+location "The Walk" {
+    kind "field"
+    safe #false
+    level-min 77
+    level-max 78
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "The Walk"
+}
+
+// The reach between the Far Tower and the Cross Tower, the bend nearest the Standard Tower, kept by a horseman. Two rows of hollows a handspan deep are worn into the flag a canter apart and brimmed with trodden fig, and the merlons on the field side are red with it to the cap. The door of the Cross Wall stands in the Cross Tower at the east end, and the Mural Stair begins behind it.
+location "Rider's Reach" {
+    kind "field"
+    safe #false
+    level-min 77
+    level-max 78
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "Rider's Reach"
+}
+
+// The court between the wall and the Keep where the household's iron was kept: the vaulted bays of the Armoury with plate on stands, mail on poles and helms in rows, the long low Mews behind with sixty perches and a loft of wild pigeons over, and the walled lawn of the Tilt-yard with its barrier down the middle. The cobbles are stained red-brown under every place iron has stood and rusted, so that each post has a man's shadow on the ground in rust. Hares crop the lawn, and ravens come down to the perch-rails.
+location "Armoury Court" {
+    kind "field"
+    safe #false
+    level-min 77
+    level-max 78
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "Armoury Court"
+}
+
+// The flagged square between the Keep and the Marshal's Hall, with the stone trough along the Keep's north face where the drip stands, the Chase Head open in the pavement at the Keep's foot, and the Upper Gate on the east side under a row of floor-holes in its vault. Every roof of the court is sheeted in lead with a gutter under the eave, and a fine rain slants across it all day. A lane runs behind the Marshal's Hall to the kitchens.
+location "Hall Court" {
+    kind "field"
+    safe #false
+    level-min 77
+    level-max 78
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "Hall Court"
+}
+
+// The household's great hall, sixty paces long, with its roof fallen over the lower two-thirds and standing over the dais, where the High Table stands with a cup at every seat. A hundred and forty trenchers of bread gone to stone lie on the lower tables, each before a stool; the Carving Table runs along the south wall, and the Minstrels' Gallery looks down the length of the room from over the screens at the lower end. The household's banners hang furled in the beams over the dais.
+location "Marshal's Hall" {
+    kind "field"
+    safe #false
+    level-min 77
+    level-max 78
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "Marshal's Hall"
+}
+
+// The round room under the roof at the head of the Standard Tower's last stair, its beams of cedar black and split along their length and the household's standards hanging from them in rags. Its one window opens on the staff outside where two cloths hang; the stair up behind the stair-head comes out on the floor above.
+location "The Banner Room" {
+    kind "boss"
+    safe #false
+    level-min 78
+    level-max 78
+    inn-price 0
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+}
+
+// A passage dim and long and climbing inside the Cross Wall, the arched wall as thick as a room that runs in across the courts from the Cross Tower to the foot of the Standard Tower. Slits in the walls look out on both courts, and doors open off it into cells and into branches that end blind.
+location "Mural Stair" {
+    kind "labyrinth"
+    safe #false
+    level-min 77
+    level-max 78
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "Mural Stair"
+}
+
+// The round hall at the foot of the Standard Tower where the household's harness was drawn up, with pike racks on every wall and eight doors to eight stairs.
+location "Muster Floor" {
+    kind "labyrinth"
+    safe #false
+    level-min 77
+    level-max 78
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "Muster Floor"
+}
+
+// A stair winding up in the thickness of the tower wall from the Muster Floor to the Banner Room, in flights that turn on landings lit from slits, with moss on the north faces and ferns standing in the lead gutters of the walls.
+location "Colour Stair" {
+    kind "labyrinth"
+    safe #false
+    level-min 77
+    level-max 78
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "Colour Stair"
+}
+
+edge "floor-66-route-0" {
+    from "Armoury Court"
+    to "The Walk"
+    minutes 30
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-66-route-1" {
+    from "Rider's Reach"
+    to "The Walk"
+    minutes 35
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-66-route-2" {
+    from "Ostler's Yard"
+    to "The Walk"
+    minutes 20
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-66-labyrinth-door" {
+    from "Mural Stair"
+    to "Rider's Reach"
+    minutes 20
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-66-route-3" {
+    from "Armoury Court"
+    to "Hall Court"
+    minutes 20
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-66-route-4" {
+    from "Armoury Court"
+    to "Ostler's Yard"
+    minutes 20
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-66-route-5" {
+    from "Chamberlain's Hall"
+    to "Hall Court"
+    minutes 15
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-66-route-6" {
+    from "Hall Court"
+    to "Marshal's Hall"
+    minutes 10
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-66-level-1-stair" {
+    from "Mural Stair"
+    to "Muster Floor"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+edge "floor-66-level-2-stair" {
+    from "Colour Stair"
+    to "Muster Floor"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+edge "floor-66-level-3-stair" {
+    from "Colour Stair"
+    to "The Banner Room"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+encounter-table "The Walk" {
+    group "Embrasure Pikeman" count=1 weight=23
+    group "Embrasure Pikeman" count=2 weight=11
+    group "Banner Harness" count=1 weight=23
+    group "Banner Harness" count=2 weight=11
+    group "Wall Raven" count=1 weight=20
+    group "Wall Raven" count=2 weight=10
+}
+
+encounter-table "Rider's Reach" {
+    group "Embrasure Pikeman" count=1 weight=26
+    group "Embrasure Pikeman" count=2 weight=13
+    group "Wall Raven" count=1 weight=23
+    group "Wall Raven" count=2 weight=11
+    group "Banner Harness" count=1 weight=25
+}
+
+encounter-table "Armoury Court" {
+    group "Banner Harness" count=1 weight=36
+    group "Banner Harness" count=2 weight=18
+    group "Wall Raven" count=1 weight=30
+    group "Wall Raven" count=2 weight=15
+}
+
+encounter-table "Hall Court" {
+    group "Drop-Hole Harness" count=1 weight=40
+    group "Banner Harness" count=1 weight=23
+    group "Banner Harness" count=2 weight=11
+    group "Wall Raven" count=1 weight=25
+}
+
+encounter-table "Marshal's Hall" {
+    group "Cupbearer" count=1 weight=25
+    group "Carver" count=1 weight=25
+    group "Gallery Minstrel" count=1 weight=20
+    group "Banner Bat" count=2 weight=15
+    group "Banner Bat" count=3 weight=10
+    group "Banner Bat" count=4 weight=5
+}
+
+encounter-table "Mural Stair" {
+    group "Stair Macaque" count=1 weight=36
+    group "Stair Macaque" count=2 weight=18
+    group "Wall Raven" count=1 weight=30
+    group "Wall Raven" count=2 weight=15
+}
+
+encounter-table "Muster Floor" {
+    group "Stair Macaque" count=1 weight=25
+    group "Stair Macaque" count=2 weight=16
+    group "Stair Macaque" count=3 weight=8
+    group "Banner Harness" count=1 weight=33
+    group "Banner Harness" count=2 weight=16
+}
+
+encounter-table "Colour Stair" {
+    group "Root Snake" count=1 weight=40
+    group "Stair Macaque" count=1 weight=17
+    group "Stair Macaque" count=2 weight=11
+    group "Stair Macaque" count=3 weight=5
+    group "Wall Raven" count=1 weight=16
+    group "Wall Raven" count=2 weight=8
+}
+

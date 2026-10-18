@@ -1,0 +1,28 @@
+pack "world"
+
+// Imported from content cards.
+// What the shops of floor 66 sell of the weapons, armor, remedies and field tools the cards bring.
+
+shelf "chamberlains-hall-apothecary" {
+    stock "Houseleek Dressing" price=57000
+    stock "Fig Syrup Draught" price=63700
+    stock "Leek and Cress Antidote" price=93900
+    stock "Rocket Tonic" price=79300
+    stock "Fig-Ash Smoke Jar" price=60100
+    stock "Banner-Thread Throw Net" price=65500
+}
+
+shelf "chamberlains-hall-armorer" {
+    stock "Banner-Cloth Quilted Sleeves" price=561000
+    stock "Banner-Cloth Quilted Leggings" price=603000
+}
+
+shelf "chamberlains-hall-smith" {
+    stock "Picker's Chisel-Hammer" price=159000
+    stock "Pointer's Mallet" price=163500
+    stock "Ostler's Long Staff" price=168000
+    stock "Wall Pike" price=174000
+    stock "Wall Halberd" price=180000
+    stock "Carrier's Sword" price=186000
+}
+
