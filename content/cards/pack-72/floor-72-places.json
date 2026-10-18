@@ -1,0 +1,666 @@
+{
+  "part": "floor-72-places",
+  "cards": [
+    {
+      "card": "level",
+      "id": "quench-hall",
+      "name": "Quench Hall",
+      "floor": 72,
+      "labyrinth": "quench-hall",
+      "order": 1,
+      "level_min": 84,
+      "level_max": 85,
+      "stair_difficulty": 540,
+      "barred_by": "cinder-tusker",
+      "describe": "The foot of the Bloom Stack, a round brick hall fifteen paces across with a stepped, lined pit in the middle where the glowing bloom was quenched. A grey crust of lime stands on the pit wall at the highest the water has been, eight low doors open into the old hearth bays, and the flume of clay that runs down the wall carries a thread of water that swells and thins twice in a day.",
+      "ground": [
+        "dark",
+        "loose-footing"
+      ],
+      "encounters": [
+        {
+          "monster": "pit-crab",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 40
+        },
+        {
+          "monster": "pit-monitor",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 30
+        },
+        {
+          "monster": "bloom-hammerer",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 30
+        }
+      ],
+      "encounters_per_hour": 2,
+      "chests": [],
+      "holds": "The way on is the eighth door, the only one above the crust: seven are wet at the sill and their bays are slumped and silted and end at a wall, and the dry bay holds the ramp."
+    },
+    {
+      "card": "level",
+      "id": "charging-gallery",
+      "name": "Charging Gallery",
+      "floor": 72,
+      "labyrinth": "quench-hall",
+      "order": 2,
+      "level_min": 84,
+      "level_max": 85,
+      "stair_difficulty": 580,
+      "barred_by": null,
+      "describe": "A ring round the Stack's bore from which three ramps climb, where the baskets of sand and charcoal were carried to the top. Grey mud lies in a skin on the landings and the shells of crabs wide as a hand lie in the corners, and the ramps' feet are lost in the dark of the ring.",
+      "ground": [
+        "narrow",
+        "dark"
+      ],
+      "encounters": [
+        {
+          "monster": "bloom-hammerer",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 40
+        },
+        {
+          "monster": "pit-monitor",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 30
+        },
+        {
+          "monster": "pit-crab",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 30
+        }
+      ],
+      "encounters_per_hour": 2,
+      "chests": [],
+      "holds": "The way on is the ramp that has been climbed: two end at blind landings under an inch of ash, and the third is scored down its length in pairs by claws."
+    },
+    {
+      "card": "level",
+      "id": "tapping-gallery",
+      "name": "Tapping Gallery",
+      "floor": 72,
+      "labyrinth": "quench-hall",
+      "order": 3,
+      "level_min": 84,
+      "level_max": 85,
+      "stair_difficulty": 620,
+      "barred_by": null,
+      "describe": "The top of the Stack, a round chamber with the hearth at its middle, a pair of hide bellows to either side, the anvil by the wall and the tapping hole opposite the door. Slag channels run across its floor to the hole, and three posts of a red-brown wood furred with a grey crust stand in the stairwell of the flight below.",
+      "ground": [
+        "narrow",
+        "heights"
+      ],
+      "encounters": [
+        {
+          "monster": "bloom-hammerer",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 40
+        },
+        {
+          "monster": "pit-monitor",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 30
+        },
+        {
+          "monster": "pit-crab",
+          "count_min": 2,
+          "count_max": 2,
+          "weight": 30
+        }
+      ],
+      "encounters_per_hour": 2,
+      "chests": [],
+      "holds": "The way on is the glazed channel: five of the six are stopped with old slag, black and rough, and the sixth is glazed green where the last slag ran and leads to the stair door behind the tapping hole."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "the-warm-steps",
+      "ground": [
+        "open",
+        "loose-footing"
+      ],
+      "note": "Sand that squeaks and holds a print lies over grey ash on shelves ten paces deep, with nothing to stand behind but the wall at the end of a flight; a fighter who crosses a step is seen the whole way across, and the sand gives under the heel."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "the-old-steps",
+      "ground": [
+        "heights",
+        "overlooked"
+      ],
+      "note": "The Foot Road runs along the bottom of a wall as high as a man with the coping above it, and anything on the road is within the reach of whoever stands on the wall top."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "the-hill-s-foot",
+      "ground": [
+        "loose-footing",
+        "overlooked"
+      ],
+      "note": "A cinder crust that rings hollow and is warm through a sole lies over cracks that run a long way, with the troop's wall above the Offering Ground looking down on every step of it."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "the-wash",
+      "ground": [
+        "narrow",
+        "loose-footing"
+      ],
+      "note": "The channels are a few strides wide between walls too high to climb, barred across, and floored with a warm grey slip that a heel slides in; there is one way to go and it is down the length of the channel."
+    },
+    {
+      "card": "creature-kinds",
+      "floor": 72,
+      "of": [
+        {
+          "creature": "offering-macaque",
+          "kinds": [
+            "beast"
+          ]
+        },
+        {
+          "creature": "sand-viper",
+          "kinds": [
+            "serpent"
+          ]
+        },
+        {
+          "creature": "ash-boar",
+          "kinds": [
+            "beast"
+          ]
+        },
+        {
+          "creature": "terrace-spearman",
+          "kinds": [
+            "humanoid"
+          ]
+        },
+        {
+          "creature": "vent-skink",
+          "kinds": [
+            "lizard"
+          ]
+        },
+        {
+          "creature": "bloom-hammerer",
+          "kinds": [
+            "humanoid"
+          ]
+        },
+        {
+          "creature": "pit-crab",
+          "kinds": [
+            "turtle"
+          ]
+        },
+        {
+          "creature": "pit-monitor",
+          "kinds": [
+            "lizard"
+          ]
+        },
+        {
+          "creature": "cinder-tusker",
+          "kinds": [
+            "beast"
+          ]
+        },
+        {
+          "creature": "bloom-master",
+          "kinds": [
+            "humanoid"
+          ]
+        }
+      ]
+    },
+    {
+      "card": "remedy",
+      "id": "fall-mud-binding",
+      "name": "Fall Mud Binding",
+      "floor": 72,
+      "rarity": "common",
+      "kind": "bandage",
+      "describe": "A strip of plain cloth spread with the warm grey mud scraped from the Fall Steps and bound over a cut until it stops. It closes a wound and stops its bleeding, and does nothing for venom or for a break.",
+      "heals": null,
+      "over_ticks": null,
+      "treats": "bleeding",
+      "gives": null,
+      "lasts_ticks": null,
+      "price": 84700,
+      "sold_by": [
+        "dukhmalt-apothecary"
+      ],
+      "making": {
+        "craft": "tailoring",
+        "station": "loom",
+        "difficulty": 420,
+        "minutes": 45,
+        "makes_qty": 2,
+        "ingredients": [],
+        "fuel": [
+          {
+            "stock": "fibre",
+            "amount": 6
+          },
+          {
+            "stock": "bone",
+            "amount": 2
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "remedy",
+      "id": "ash-ginger-decoction",
+      "name": "Ash Ginger Decoction",
+      "floor": 72,
+      "rarity": "common",
+      "kind": "antidote",
+      "describe": "Ash Ginger boiled down in Head-Race water that has stood its night in the jar, to a dark syrup the colour of strong tea, and drunk hot by a person struck in the night. It draws a poison out of the blood, and does nothing for a wound.",
+      "heals": null,
+      "over_ticks": null,
+      "treats": "poisoned",
+      "gives": null,
+      "lasts_ticks": 600,
+      "price": 110800,
+      "sold_by": [
+        "dukhmalt-apothecary"
+      ],
+      "making": {
+        "craft": "mixing",
+        "station": "still",
+        "difficulty": 460,
+        "minutes": 60,
+        "makes_qty": 2,
+        "ingredients": [],
+        "fuel": [
+          {
+            "stock": "bone",
+            "amount": 3
+          }
+        ],
+        "parts": [
+          {
+            "id": "pot",
+            "qty": 1
+          }
+        ]
+      }
+    },
+    {
+      "card": "remedy",
+      "id": "sick-bed-rice-gruel",
+      "name": "Sick-Bed Rice Gruel",
+      "floor": 72,
+      "rarity": "common",
+      "kind": "slow-draught",
+      "describe": "The rice the floor cooks for the sick, boiled long in a clay pot to a thin gruel and taken warm in sips over an afternoon. It mends a body slowly after a mauling or a fall, and leaves poison and open cuts to other remedies.",
+      "heals": 5220,
+      "over_ticks": 2400,
+      "treats": null,
+      "gives": null,
+      "lasts_ticks": null,
+      "price": 120500,
+      "sold_by": [
+        "dukhmalt-apothecary"
+      ],
+      "making": {
+        "craft": "mixing",
+        "station": "kitchen",
+        "difficulty": 440,
+        "minutes": 80,
+        "makes_qty": 2,
+        "ingredients": [
+          {
+            "id": null,
+            "group": "grain",
+            "qty": 2
+          }
+        ],
+        "fuel": [
+          {
+            "stock": "bone",
+            "amount": 2
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "remedy",
+      "id": "chill-ginger-tonic",
+      "name": "Chill Ginger Tonic",
+      "floor": 72,
+      "rarity": "common",
+      "kind": "tonic",
+      "describe": "A cup of Ash Ginger steeped in hot water with a pinch of salt, handed to a person who has come in from cold stone at night. It quiets the breath and steadies the feet for a long walk.",
+      "heals": null,
+      "over_ticks": null,
+      "treats": "winded",
+      "gives": "braced",
+      "lasts_ticks": 700,
+      "price": 99400,
+      "sold_by": [
+        "dukhmalt-apothecary"
+      ],
+      "making": {
+        "craft": "mixing",
+        "station": "kitchen",
+        "difficulty": 500,
+        "minutes": 70,
+        "makes_qty": 2,
+        "ingredients": [
+          {
+            "id": null,
+            "group": "spice",
+            "qty": 1
+          }
+        ],
+        "fuel": [
+          {
+            "stock": "bone",
+            "amount": 1
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "field-tool",
+      "id": "casuarina-chip-pot",
+      "name": "Casuarina Chip Pot",
+      "floor": 72,
+      "rarity": "common",
+      "kind": "smoke-pot",
+      "describe": "Casuarina chips and a handful of grey ash packed round a live coal in a clay pot and stoppered, the way the hunters smoke a haunch of mouse-deer. Thrown, the pot cracks and smoulders, and whatever stands in the smoke cannot see.",
+      "puts": "smoke-blind",
+      "lasts_ticks": 450,
+      "price": 79800,
+      "sold_by": [
+        "dukhmalt-apothecary"
+      ],
+      "making": {
+        "craft": "mixing",
+        "station": "kitchen",
+        "difficulty": 400,
+        "minutes": 40,
+        "makes_qty": 2,
+        "ingredients": [],
+        "fuel": [
+          {
+            "stock": "wood",
+            "amount": 3
+          },
+          {
+            "stock": "fibre",
+            "amount": 3
+          }
+        ],
+        "parts": [
+          {
+            "id": "pot",
+            "qty": 1
+          }
+        ]
+      }
+    },
+    {
+      "card": "field-tool",
+      "id": "wash-hand-net",
+      "name": "Wash Hand-Net",
+      "floor": 72,
+      "rarity": "common",
+      "kind": "net",
+      "describe": "The washers' hand-net, a hoop of casuarina strung with knotted cord, that is taken down to the bars at the end of the day for loach and eel. Flung over a beast's legs it draws shut and keeps them.",
+      "puts": "netted",
+      "lasts_ticks": 220,
+      "price": 92800,
+      "sold_by": [
+        "dukhmalt-apothecary"
+      ],
+      "making": {
+        "craft": "tailoring",
+        "station": "loom",
+        "difficulty": 420,
+        "minutes": 60,
+        "makes_qty": 1,
+        "ingredients": [],
+        "fuel": [
+          {
+            "stock": "fibre",
+            "amount": 10
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "dwelling",
+      "id": "dukhmalt-wash-bank-cell",
+      "name": "Wash-Bank Cell",
+      "floor": 72,
+      "zone": "dukhmalt",
+      "rung": "let-room",
+      "rent_weekly": 219200,
+      "price": null,
+      "beds": 2,
+      "comfort": 2,
+      "features": [],
+      "furnish_slots": 3,
+      "describe": "A hut of piled black stone on the bank above the lower bars of the Wash, one deep, roofed with a single bundle-thatch and floored with trodden grey ash, that the washers' families rent out in the weeks the bars are quiet.",
+      "drawback": "The bank is warm and the walls sweat at dawn, and the grey ash of the floor lifts with every step."
+    },
+    {
+      "card": "dwelling",
+      "id": "dukhmalt-cooling-shed-back-room",
+      "name": "Cooling Shed Back Room",
+      "floor": 72,
+      "zone": "dukhmalt",
+      "rung": "let-room",
+      "rent_weekly": 258700,
+      "price": null,
+      "beds": 2,
+      "comfort": 3,
+      "features": [],
+      "furnish_slots": 4,
+      "describe": "A room behind the lean-to where the smelters leave the bloom to cool, its back wall the warm clay of a stack and its door on the pit where the fowl are buried at dusk.",
+      "drawback": "The stack wall gives off its heat until midnight, and the pit is dug up before first light by the cook, who goes through the room."
+    },
+    {
+      "card": "dwelling",
+      "id": "dukhmalt-charcoal-door-garret",
+      "name": "Charcoal Door Garret",
+      "floor": 72,
+      "zone": "dukhmalt",
+      "rung": "let-room",
+      "rent_weekly": 339300,
+      "price": null,
+      "beds": 3,
+      "comfort": 3,
+      "features": [
+        "view"
+      ],
+      "furnish_slots": 5,
+      "describe": "A garret of casuarina poles over the porters' lamp-room beside the Charcoal Door, with a slit that looks down on the lintel black with soot and the head of the stair from Thaluk.",
+      "drawback": "The porters come in at every hour with the baskets, and the garret smells of struck flint from the stair."
+    },
+    {
+      "card": "dwelling",
+      "id": "dukhmalt-lodestone-bench-room",
+      "name": "Lodestone Bench Room",
+      "floor": 72,
+      "zone": "dukhmalt",
+      "rung": "let-room",
+      "rent_weekly": 421300,
+      "price": null,
+      "beds": 3,
+      "comfort": 4,
+      "features": [
+        "bench"
+      ],
+      "furnish_slots": 5,
+      "describe": "A long room off the Bar Court with a bench the length of its wall where the washers spread a handful of sand and drag the lodestone through it, and a shelf of the stones, each furred with black.",
+      "drawback": "The bench is the washers' and is not cleared in the evening, and a guest sleeps among baskets of sand that are tested before dawn."
+    },
+    {
+      "card": "dwelling",
+      "id": "dukhmalt-sand-washers-house",
+      "name": "Sand Washers' House",
+      "floor": 72,
+      "zone": "dukhmalt",
+      "rung": "lease",
+      "rent_weekly": 1410500,
+      "price": null,
+      "beds": 6,
+      "comfort": 3,
+      "features": [
+        "kitchen",
+        "cellar",
+        "bench"
+      ],
+      "furnish_slots": 7,
+      "describe": "The house of a household who work the lower bars, one room deep and six rooms long under bundled thatch, with a kitchen at the warm end, a cellar cut into the cool ash below and a bench by the door where the baskets are stood to drain.",
+      "drawback": "The household rakes the channels clear of ash each dawn, and the baskets are carried through the house at first light."
+    },
+    {
+      "card": "dwelling",
+      "id": "dukhmalt-porters-house",
+      "name": "Porters' House",
+      "floor": 72,
+      "zone": "dukhmalt",
+      "rung": "lease",
+      "rent_weekly": 1579600,
+      "price": null,
+      "beds": 5,
+      "comfort": 3,
+      "features": [
+        "kitchen",
+        "larder",
+        "curing-rack",
+        "shopfront"
+      ],
+      "furnish_slots": 7,
+      "describe": "A house in the lowest wall of the town beside the Charcoal Door, with a shopfront on the Bar Court where charcoal is weighed in baskets to the handful, a larder cut into the ash, a rack under the eaves for drying fowl and a kitchen at the back.",
+      "drawback": "The shopfront is opened with the first porter up the stair, and the household is bound to the weight of every basket it sells."
+    },
+    {
+      "card": "dwelling",
+      "id": "ozumdi-terrace-foot-room",
+      "name": "Terrace-Foot Room",
+      "floor": 72,
+      "zone": "ozumdi",
+      "rung": "let-room",
+      "rent_weekly": 215400,
+      "price": null,
+      "beds": 2,
+      "comfort": 2,
+      "features": [],
+      "furnish_slots": 3,
+      "describe": "A room at the lower end of the village, in a house whose blank wall faces the Hill and whose door faces away from it, with a back way through the rear wall left open to the lane.",
+      "drawback": "The back way is never barred, and the lodger who is used to a latch lies awake to the draught."
+    },
+    {
+      "card": "dwelling",
+      "id": "ozumdi-taro-strip-room",
+      "name": "Taro Strip Room",
+      "floor": 72,
+      "zone": "ozumdi",
+      "rung": "let-room",
+      "rent_weekly": 251600,
+      "price": null,
+      "beds": 2,
+      "comfort": 3,
+      "features": [],
+      "furnish_slots": 4,
+      "describe": "A room in a house at the top of the strips, with a slit on the Taro Steps where the corner-pegs stand green at the strip corners and a notch in the wall at the board that the household lifts when the sheet thickens.",
+      "drawback": "The board is lifted and set again at the Fall's beat whatever the hour, and the water is heard running down through the strips."
+    },
+    {
+      "card": "dwelling",
+      "id": "ozumdi-offering-wall-room",
+      "name": "Offering Wall Room",
+      "floor": 72,
+      "zone": "ozumdi",
+      "rung": "let-room",
+      "rent_weekly": 355000,
+      "price": null,
+      "beds": 3,
+      "comfort": 3,
+      "features": [
+        "view"
+      ],
+      "furnish_slots": 5,
+      "describe": "A room in a house on the terrace under the Offering Ground, with a window on the wall's lip where the slab lies and on the Offering Figs that split the stone, and the Hill's smoke leaning above both.",
+      "drawback": "The troop is in the figs from first light, and what falls from the wall lands on the sill."
+    },
+    {
+      "card": "dwelling",
+      "id": "ozumdi-ginger-bed-room",
+      "name": "Ginger Bed Room",
+      "floor": 72,
+      "zone": "ozumdi",
+      "rung": "let-room",
+      "rent_weekly": 409300,
+      "price": null,
+      "beds": 3,
+      "comfort": 4,
+      "features": [
+        "bench"
+      ],
+      "furnish_slots": 5,
+      "describe": "A long room off the damp ground beside the Foot Road where the Ash Ginger is grown, with a bench along the wall where the rhizomes are laid out to dry and a smell of ginger in the thatch.",
+      "drawback": "The ginger is dug and laid out on the bench in the room where the guest sleeps, and the bench is not given up."
+    },
+    {
+      "card": "dwelling",
+      "id": "ozumdi-strip-household-house",
+      "name": "Strip Household House",
+      "floor": 72,
+      "zone": "ozumdi",
+      "rung": "lease",
+      "rent_weekly": 1374800,
+      "price": null,
+      "beds": 6,
+      "comfort": 3,
+      "features": [
+        "kitchen",
+        "cellar",
+        "bench"
+      ],
+      "furnish_slots": 7,
+      "describe": "The house of a household with a strip running from the top shelf of the Taro Steps to the bottom, with a kitchen that steams the cakes in plantain leaf, a cellar cut into the wet ash for the corms and a bench by the back door.",
+      "drawback": "The household is up at the Fall's beat to lift the board, and the corms are boiled twice before anyone eats."
+    },
+    {
+      "card": "dwelling",
+      "id": "ozumdi-fig-lane-house",
+      "name": "Fig Lane House",
+      "floor": 72,
+      "zone": "ozumdi",
+      "rung": "lease",
+      "rent_weekly": 1478100,
+      "price": null,
+      "beds": 5,
+      "comfort": 3,
+      "features": [
+        "kitchen",
+        "larder",
+        "curing-rack"
+      ],
+      "furnish_slots": 6,
+      "describe": "A house on the lane below the Offering Figs with a larder cut into the cool ash, a rack under the eaves for drying leaf and fowl, and a kitchen at the back looking away from the Hill.",
+      "drawback": "The lane is the troop's road from the figs to the beds, and the household keeps its larder shut and its leaf indoors."
+    }
+  ]
+}
