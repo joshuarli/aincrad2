@@ -1,0 +1,179 @@
+world {
+    item "Green Glaze Flake" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 38508
+    }
+
+    item "Silt Clay Chip" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 39852
+    }
+
+    item "Baked Louvre Shard" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 41196
+    }
+
+    item "Cover Snake Slough" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 42540
+    }
+
+    item "Skimmer Wing-Skin" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 43884
+    }
+
+    item "Wall Hornet Husk" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 45228
+    }
+
+    item "Palm Squirrel Pelt" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 46572
+    }
+
+    item "Teak Cub Fur" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 47916
+    }
+
+    item "Lintel Leech Hide" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 49260
+    }
+
+    item "Shaft Gerbil Pelt" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 50604
+    }
+
+    item "Bowl-Rim Copper" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 61012
+    }
+
+    item "Cover Snake Fang" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 63250
+    }
+
+    item "Skimmer Finger-Bone" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 65489
+    }
+
+    item "Wall Hornet Sting" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 67728
+    }
+
+    item "Squirrel Incisor" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 69967
+    }
+
+    item "Cub Milk Tooth" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 72205
+    }
+
+    item "Gerbil Hind Bone" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 74444
+    }
+
+    item "Channel Mint Draught" {
+        rarity "common"
+        kind "consumable"
+        buy-price 96270
+        sell-price 32090
+    }
+    remedy "Channel Mint Draught" {
+        kind "quick-draught"
+        heals 2540
+    }
+
+    item "Date Cakes" {
+        rarity "common"
+        kind "food"
+        buy-price 43651
+        sell-price 10912
+    }
+    dish "Date Cakes" {
+        savour "sweet"
+        price 43651
+    }
+
+    item "Bream in Clay" {
+        rarity "common"
+        kind "food"
+        buy-price 42570
+        sell-price 10642
+    }
+    dish "Bream in Clay" {
+        savour "fish"
+        price 42570
+    }
+
+    item "Mint Date-Water" {
+        rarity "common"
+        kind "drink"
+        buy-price 1599
+        sell-price 399
+    }
+    drink "Mint Date-Water" {
+        kind "soft"
+        strength 0
+    }
+
+    item "Pomegranate Juice" {
+        rarity "common"
+        kind "drink"
+        buy-price 1659
+        sell-price 414
+    }
+    drink "Pomegranate Juice" {
+        kind "soft"
+        strength 0
+    }
+}
+
+battle {
+    item "channel-mint-draught" ability="drink-draught" mirrors-item="Channel Mint Draught"
+}
