@@ -1,0 +1,182 @@
+pack "world"
+
+item "Lentisk Joinery" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 61100
+    sell-price 15275
+}
+
+book "Lentisk Joinery" {
+    craft "carpentry"
+    teaches "shape-lentisk-haft"
+    teaches "make-lentisk-vent-rod"
+    teaches "make-sinter-chip-knife"
+    teaches "make-lentisk-trestle-table"
+    min-proficiency 0
+    from how="shop" id="cistern-general"
+    price 61100
+}
+
+item "Sheet and Solder" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 87300
+    sell-price 21825
+}
+
+book "Sheet and Solder" {
+    craft "smithing"
+    teaches "fit-lead-fittings"
+    teaches "make-brick-setters-hammer"
+    teaches "make-lentisk-stint-hook"
+    teaches "make-lead-hood-lamp"
+    min-proficiency 0
+    from how="shop" id="cistern-general"
+    price 87300
+}
+
+item "Quilt and Lead" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 61100
+    sell-price 15275
+}
+
+book "Quilt and Lead" {
+    craft "tailoring"
+    teaches "make-plumb-weighted-sling"
+    teaches "make-quilted-arch-menders-coat"
+    teaches "make-menders-quilted-cap"
+    teaches "make-lead-sheet-cuffs"
+    teaches "make-sheet-lined-cap"
+    min-proficiency 0
+    from how="shop" id="cistern-general"
+    price 61100
+}
+
+item "The Tap House Board" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 52300
+    sell-price 13075
+}
+
+book "The Tap House Board" {
+    craft "cooking"
+    teaches "eel-in-the-dregs"
+    teaches "silt-baked-mullet"
+    teaches "fried-elvers"
+    teaches "roach-and-carp-pot"
+    teaches "pea-mash"
+    teaches "cistern-flat-bread"
+    teaches "hare-with-lettuce"
+    teaches "dove-over-lentisk"
+    teaches "brack-pot"
+    teaches "the-arcade-table"
+    min-proficiency 0
+    from how="shop" id="cistern-general"
+    price 52300
+}
+
+item "Lime-Water and Tea" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 61100
+    sell-price 15275
+}
+
+book "Lime-Water and Tea" {
+    craft "mixing"
+    teaches "cut-wine"
+    teaches "spill-water"
+    min-proficiency 0
+    from how="shop" id="cistern-general"
+    price 61100
+}
+
+item "Basin, Eye and Brack" {
+    rarity "common"
+    kind "book"
+    buy-price 35000
+    sell-price 8750
+}
+
+book "Basin, Eye and Brack" {
+    fact "The Receiver's Basin is in Leveller's Row and begins a fresh day with one hundred and ten catches."
+    fact "Basin mullet comes to the net in the shallows, and spill eel is taken only by an angler who knows the water."
+    fact "The Pipe Eel takes basin midge bait in a wind between hours 18 and 23."
+    fact "The Eye is in Overseer's Cistern and begins a fresh day with seventy catches."
+    fact "Pipe elver rises to the basket, and pipe roach is taken only by an angler who knows the water."
+    fact "The Eye Pike takes roost grub bait under an overcast sky between hours 5 and 9."
+    fact "The Brack is in Brine Stair and begins a fresh day with ninety catches."
+    fact "Brack shrimp comes to the pin at once, and brack minnow is taken only by an angler who knows the water."
+    fact "Neither The Pipe Eel nor The Eye Pike can be held on any rod but the Pinion Siphon Rod."
+    fact "Valley hare lies out on Pier Fields all year, and basin teal keeps to the same ground in autumn."
+    fact "Arch dove is taken only between hours 5 and 8 on Plumber's Valley."
+    min-proficiency 0
+    from how="shop" id="cistern-general"
+    price 35000
+}
+
+item "Ringing and Stinging" {
+    rarity "rare"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+
+book "Ringing and Stinging" {
+    craft "smithing"
+    teaches "make-ringing-maul"
+    teaches "make-sting-barb-dirk"
+    teaches "make-hind-claw-pick"
+    min-proficiency 760
+    from how="chest" id="pier-fields-plumb-case"
+    copies 2
+}
+
+item "Sheet Over Wool" {
+    rarity "rare"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+
+book "Sheet Over Wool" {
+    craft "tailoring"
+    teaches "make-stamped-sheet-cuirass"
+    min-proficiency 760
+    from how="chest" id="plumbers-valley-vent-box"
+    copies 1
+}
+
+item "The Siphon Rod" {
+    rarity "rare"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+
+book "The Siphon Rod" {
+    craft "carpentry"
+    teaches "make-pinion-siphon-rod"
+    teaches "make-hanging-plumb-line"
+    min-proficiency 760
+    from how="quest" id="sheet-for-the-stamper"
+}
+
+item "The Nine Joints" {
+    rarity "epic"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+
+book "The Nine Joints" {
+    craft "smithing"
+    teaches "make-jointed-measuring-staff"
+    min-proficiency 890
+    from how="find" id="Dividing Room"
+    copies 1
+}
