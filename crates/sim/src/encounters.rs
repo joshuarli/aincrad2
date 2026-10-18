@@ -18,7 +18,7 @@ impl Eq for EncounterReads {}
 impl std::fmt::Debug for EncounterReads {fn fmt(&self,f:&mut std::fmt::Formatter<'_>)->std::fmt::Result {f.write_str("EncounterReads")}}
 impl EncounterReads {
     fn lock(&self)->std::sync::MutexGuard<'_,Vec<EncounterRead>> {self.0.lock().expect("encounter projection cache lock poisoned")}
-    fn retain(&self,encounters:&[ActiveEncounter]) {self.lock().retain(|entry|encounters.iter().any(|encounter|!encounter.settled&&encounter.id==entry.id));}
+    fn retain(&self,encounters:&[ActiveEncounter]) {self.lock().retain(|entry|encounters.iter().any(|encounter|encounter.id==entry.id));}
     pub(crate) fn backing(&self)->u64 {
         let entries=self.lock();
         crate::memory::vec_backing(&entries)+entries.iter().map(|entry|crate::memory::vec_backing(&entry.bytes)+entry.read.resident_state_bytes()+u64::try_from(2*std::mem::size_of::<usize>()).expect("Arc header fits")).sum::<u64>()
@@ -117,8 +117,11 @@ mod tests {
             if !cached.active_encounters.is_empty()&&cached.active_encounters.iter().all(|encounter|encounter.settled) {break;}
         }
         assert!(checked_accounting);
-        cached.next_encounter_instant();assert!(cached.encounter_reads.lock().is_empty());
-        cached.active_encounters[0].settled=false;
+        cached.next_encounter_instant();
+        cached.encounter_read(&cached.active_encounters[0]).unwrap();
+        assert!(!cached.encounter_reads.lock().is_empty());
+        let retained=cached.active_encounters.remove(0);cached.next_encounter_instant();assert!(cached.encounter_reads.lock().is_empty());
+        cached.active_encounters.push(retained);
         cached.encounter_read(&cached.active_encounters[0]).unwrap();
         let original=cached.active_encounters[0].engine_snapshot.clone();cached.active_encounters[0].engine_snapshot[8]^=1;
         assert!(cached.encounter_read(&cached.active_encounters[0]).is_err());cached.active_encounters[0].engine_snapshot=original;
@@ -364,8 +367,8 @@ impl World {
         if let Some(entry)=entries.iter().find(|entry|entry.id==encounter.id&&entry.bytes==encounter.engine_snapshot&&entry.snapshots.uses(&self.battle)) {return Ok(entry.read.clone());}
         let snapshots=self.battle_snapshots();
         let read=std::sync::Arc::new(snapshots.read(&encounter.engine_snapshot)?);
-        entries.retain(|entry|entry.id!=encounter.id&&self.active_encounters.iter().any(|held|!held.settled&&held.id==entry.id));
-        if !encounter.settled {entries.push(EncounterRead {id:encounter.id,bytes:encounter.engine_snapshot.clone(),snapshots,read:read.clone()});}
+        entries.retain(|entry|entry.id!=encounter.id&&self.active_encounters.iter().any(|held|held.id==entry.id));
+        entries.push(EncounterRead {id:encounter.id,bytes:encounter.engine_snapshot.clone(),snapshots,read:read.clone()});
         Ok(read)
     }
     fn encounter_due(&self,encounter:&ActiveEncounter)->SimInstant {
