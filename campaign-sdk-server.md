@@ -1,7 +1,7 @@
 # Campaign: local TypeScript SDK, realm gateway, and AincradBench
 
-Status: ready for an explicit execution grant. Preflight baseline: `2d6b25b2`, 2026-10-18.
-Execution has not started. Launching this document requires an explicit implementation request.
+Status: executing. Preflight baseline: `2d6b25b2`, 2026-10-18.
+Owner authorized execution and local commits on 2026-10-18. No pushes or paid model calls.
 
 Build a trusted local interface to the existing persistent realm, a Bun TypeScript SDK,
 and Harbor gameplay tasks. Preserve subjective character knowledge, ordinary game rules,
@@ -475,7 +475,9 @@ No implementation decisions have been made beyond the plan's prescriptions.
 ## Campaign log
 
 Append one line per phase with passed commands, failed/parked gates, and remaining deliverables.
-No implementation phase has started.
+2026-10-18: execution launched on `campaign/sdk-server` from `d692a51b`; baseline and protocol lanes
+use `.work/wt/sdk-server-baseline` and `.work/wt/sdk-server-protocol`, respectively. Integration tree
+is `/home/josh/d/aincrad2`. Each lane has its corresponding `campaign/sdk-server-<lane>` branch.
 
 ## For the owner afterwards
 
