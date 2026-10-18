@@ -1,6 +1,8 @@
 export type WireField = {
   readonly name: string;
   readonly required: boolean;
+  readonly missingValue?: unknown;
+  readonly skipNull?: boolean;
   readonly schema: WireSchema;
 };
 
@@ -83,6 +85,91 @@ export function validateWire(
         ],
       }, value, path);
   }
+}
+
+export function normalizeWireForRust(
+  registry: WireSchemaRegistry,
+  schema: WireSchema,
+  value: unknown,
+): unknown {
+  switch (schema.kind) {
+    case "reference": {
+      const referenced = registry[schema.name];
+      if (referenced === undefined) throw new TypeError("missing wire schema " + schema.name);
+      return normalizeWireForRust(registry, referenced, value);
+    }
+    case "nullable":
+      return value === null ? null : normalizeWireForRust(registry, schema.value, value);
+    case "array":
+      return (value as ReadonlyArray<unknown>).map((item) => normalizeWireForRust(registry, schema.items, item));
+    case "tuple":
+      return schema.items.map((item, index) => normalizeWireForRust(registry, item, (value as ReadonlyArray<unknown>)[index]));
+    case "object":
+      return normalizeObjectForRust(registry, schema.fields, value as Record<string, unknown>);
+    case "enum": {
+      if (typeof value === "string") return value;
+      const tagged = value as Record<string, unknown>;
+      const name = Object.keys(tagged)[0]!;
+      const variant = schema.variants.find((candidate) => candidate.name === name);
+      if (variant === undefined) throw new TypeError("missing wire variant " + name);
+      switch (variant.shape.kind) {
+        case "unit": return value;
+        case "newtype": return { [name]: normalizeWireForRust(registry, variant.shape.value, tagged[name]) };
+        case "tuple":
+          return { [name]: variant.shape.items.map((item, index) => normalizeWireForRust(registry, item, (tagged[name] as ReadonlyArray<unknown>)[index])) };
+        case "object":
+          return { [name]: normalizeObjectForRust(registry, variant.shape.fields, tagged[name] as Record<string, unknown>) };
+      }
+    }
+    case "simInstant":
+      return normalizeObjectForRust(registry, schema.fields, value as Record<string, unknown>);
+    case "outcomeResult": {
+      const tagged = value as Record<string, unknown>;
+      const lowercase = schema.lowercase;
+      const okName = lowercase ? "ok" : "Ok";
+      const errName = lowercase ? "err" : "Err";
+      const name = Object.hasOwn(tagged, okName) ? okName : errName;
+      const inner = name === okName ? schema.success : schema.error;
+      return { [name]: normalizeWireForRust(registry, inner, tagged[name]) };
+    }
+    case "null":
+    case "boolean":
+    case "string":
+    case "integer":
+    case "digest":
+      return value;
+  }
+}
+
+export function rejectUnserializedWireFields(source: unknown, serialized: unknown, path: string): void {
+  if (Array.isArray(source) && Array.isArray(serialized)) {
+    for (let index = 0; index < source.length; index += 1) {
+      rejectUnserializedWireFields(source[index], serialized[index], path + "[" + index + "]");
+    }
+    return;
+  }
+  if (!isWireObject(source) || !isWireObject(serialized)) return;
+  for (const name of Object.keys(source)) {
+    if (!Object.hasOwn(serialized, name)) invalid(path + "[" + JSON.stringify(name) + "]", "field is discarded by Rust serialization");
+    rejectUnserializedWireFields(source[name], serialized[name], path + "[" + JSON.stringify(name) + "]");
+  }
+}
+
+function normalizeObjectForRust(
+  registry: WireSchemaRegistry,
+  fields: readonly WireField[],
+  value: Record<string, unknown>,
+): Record<string, unknown> {
+  const normalized: Record<string, unknown> = {};
+  for (const field of fields) {
+    if (Object.hasOwn(value, field.name)) {
+      if (field.skipNull === true && value[field.name] === null) continue;
+      normalized[field.name] = normalizeWireForRust(registry, field.schema, value[field.name]);
+    } else if (Object.hasOwn(field, "missingValue")) {
+      normalized[field.name] = normalizeWireForRust(registry, field.schema, field.missingValue);
+    }
+  }
+  return normalized;
 }
 
 function validateArray(

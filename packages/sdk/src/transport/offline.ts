@@ -5,9 +5,12 @@ import {
   type BridgePayload,
   type Command,
   type Digest,
+  type Event,
+  type EventCursor,
   type InputOutcome,
   type NormalizedInput,
   type PlayerId,
+  type PublicationPayload,
   type Receipt,
   type SessionInput,
   type SimInstant,
@@ -16,16 +19,20 @@ import {
   validateAuthorityGenerationWire,
   validateBridgeOperationWire,
   validateBridgePayloadWire,
+  validateCommandWire,
   validateDigestWire,
+  validateEventWire,
   validateEventCursorWire,
   validateNormalizedInputWire,
   validateObservationWire,
   validatePlayerIdWire,
+  validatePublicationPayloadWire,
   validateReceiptWire,
   validateSessionInputWire,
   validateSessionOpportunityWire,
   validateSimInstantWire,
   validateTurnReportWire,
+  normalizeCommandForRust,
   wireLimits,
 } from "../raw/generated";
 import { SdkError } from "../raw/errors";
@@ -82,6 +89,11 @@ type AcceptedCommand = {
   result: TurnReport | null;
 };
 
+type EventPosition = {
+  readonly position: number;
+  readonly ordinal: number;
+};
+
 export class OfflineTransport implements SdkTransport {
   readonly profile: string;
   readonly actor: PlayerId;
@@ -89,6 +101,7 @@ export class OfflineTransport implements SdkTransport {
   readonly #ready: Promise<void>;
   readonly #receipts = new Map<string, AcceptedCommand>();
   readonly #commandsByOrder = new Map<number, AcceptedCommand>();
+  readonly #events: Event[] = [];
   #child: Bun.Subprocess<"pipe", "pipe", "pipe"> | undefined;
   #stdin: Bun.FileSink | undefined;
   #frames: FrameReader | undefined;
@@ -97,6 +110,8 @@ export class OfflineTransport implements SdkTransport {
   #tail: Promise<void> = Promise.resolve();
   #identity: BridgeIdentity | undefined;
   #now: SimInstant | undefined;
+  #projectionWire: string | undefined;
+  #nextEventPosition = 1;
   #closed = false;
   #closing = false;
 
@@ -126,6 +141,16 @@ export class OfflineTransport implements SdkTransport {
     return this.#enqueue(async () => {
       await this.#ready;
       return await this.#advance(options);
+    }, options.signal);
+  }
+
+  currentInstant(options: RequestOptions = {}): Promise<SimInstant> {
+    if (this.#closed || this.#closing) return Promise.reject(new SdkError("transport", "offline transport is closed"));
+    return this.#enqueue(async () => {
+      await this.#ready;
+      const now = this.#now;
+      if (now === undefined) throw malformedHarnessResponse("offline session has no current simulation instant");
+      return now;
     }, options.signal);
   }
 
@@ -204,6 +229,7 @@ export class OfflineTransport implements SdkTransport {
       }
       this.#identity = identity(controlled, controlledIdentity);
       this.#now = controlled.now;
+      this.#recordProjection(expectObservation(controlled.result));
     } catch (cause) {
       child.kill();
       await child.exited;
@@ -247,9 +273,14 @@ export class OfflineTransport implements SdkTransport {
       if (!Number.isInteger(operation.events.limit) || operation.events.limit < 1 || operation.events.limit > wireLimits.MAX_EVENT_PAGE) {
         throw new SdkError("invalid-input", `event limit must be an integer from 1 through ${wireLimits.MAX_EVENT_PAGE}`);
       }
+      const requestedCursor = operation.events.cursor == null ? null : validateEventCursorWire(operation.events.cursor);
+      const after = parseEventCursor(requestedCursor);
       const response = await this.#observe();
-      const cursor = operation.events.cursor == null ? null : validateEventCursorWire(operation.events.cursor);
-      return validateBridgePayloadWire({ events: { identity: this.#requireIdentity(response), events: [], cursor } });
+      const events = this.#events
+        .filter((event) => compareEventPosition(parseEventId(event.id), after) > 0)
+        .slice(0, operation.events.limit);
+      const cursor = events.length === 0 ? requestedCursor : validateEventCursorWire(eventCursor(events.at(-1)!));
+      return validateBridgePayloadWire({ events: { identity: this.#requireIdentity(response), events, cursor } });
     }
     return assertNever(operation);
   }
@@ -261,7 +292,22 @@ export class OfflineTransport implements SdkTransport {
     this.#identity = identity(response, wireIdentity);
     this.#now = response.now;
     if (observation === undefined) throw malformedHarnessResponse("observation payload is missing");
+    this.#recordProjection(observation);
     return response;
+  }
+
+  #recordProjection(observation: ReturnType<typeof validateObservationWire>): void {
+    const identity = this.#identity;
+    if (identity === undefined) throw malformedHarnessResponse("projection has no actor identity");
+    const projection = canonicalJson({ actor: identity.actor, generation: identity.generation, observation, release: identity.release });
+    if (projection === this.#projectionWire) return;
+    this.#appendEvent({ "projection-ref": {
+      actor: identity.actor,
+      generation: identity.generation,
+      position: identity.position,
+      release: identity.release,
+    } });
+    this.#projectionWire = projection;
   }
 
   #assertProfile(operation: BridgeOperation): void {
@@ -276,7 +322,21 @@ export class OfflineTransport implements SdkTransport {
   }
 
   async #submitCommand(requestId: string, command: Command, isTurn: boolean): Promise<Receipt> {
-    const commandWire = JSON.stringify(command);
+    let snapshot: Command;
+    let commandWire: string;
+    let serializedBytes: number;
+    try {
+      const serialized = JSON.stringify(validateCommandWire(command));
+      if (serialized === undefined) throw new Error("command did not serialize to JSON");
+      serializedBytes = new TextEncoder().encode(serialized).byteLength;
+      snapshot = normalizeCommandForRust(JSON.parse(serialized));
+      commandWire = canonicalJson(snapshot);
+    } catch (cause) {
+      throw new SdkError("invalid-input", "command cannot be serialized as the Rust wire contract", { cause });
+    }
+    if (serializedBytes > wireLimits.MAX_COMMAND_BYTES) {
+      throw new SdkError("invalid-input", "command request exceeds " + wireLimits.MAX_COMMAND_BYTES + " bytes");
+    }
     const previous = this.#receipts.get(requestId);
     if (previous !== undefined) {
       if (previous.wire !== commandWire) throw new SdkError("conflict", "request-id conflict: original payload differs");
@@ -284,17 +344,18 @@ export class OfflineTransport implements SdkTransport {
     }
     validateIdentity(requestId);
     const identity = this.#identity ?? this.#requireIdentity(await this.#observe());
-    if (command.actor !== identity.actor || command.generation !== identity.generation) {
+    if (snapshot.actor !== identity.actor || snapshot.generation !== identity.generation) {
       throw new SdkError("stale-control", "command actor or generation differs from the offline profile");
     }
-    const isAct = "act" in command.intent;
+    const isAct = "act" in snapshot.intent;
     if (isAct !== isTurn) throw new SdkError("invalid-input", "command variant does not match the offline operation");
     if (new TextEncoder().encode(commandWire).byteLength > wireLimits.MAX_COMMAND_BYTES) {
-      throw new SdkError("invalid-input", `command request exceeds ${wireLimits.MAX_COMMAND_BYTES} bytes`);
+      throw new SdkError("invalid-input", "canonical command request exceeds " + wireLimits.MAX_COMMAND_BYTES + " bytes");
     }
+    this.#ensureEventCapacity(1);
     const item: AcceptedCommand = {
       requestId,
-      command,
+      command: snapshot,
       wire: commandWire,
       state: "received",
       reason: null,
@@ -313,12 +374,16 @@ export class OfflineTransport implements SdkTransport {
     if (this.#now !== undefined && compareInstant(through, this.#now) < 0) {
       throw new SdkError("invalid-input", "simulation horizon cannot rewind");
     }
+    this.#ensureEventCapacity(1);
     for (const item of this.#receipts.values()) {
       if (item.state !== "received") continue;
-      const at = compareInstant(item.command.not_before, through) > 0 ? item.command.not_before : through;
+      const now = this.#now;
+      if (now === undefined) throw malformedHarnessResponse("offline session has no current simulation instant");
+      const at = compareInstant(item.command.not_before, now) > 0 ? item.command.not_before : now;
       if (item.command.expires != null && compareInstant(item.command.expires, at) <= 0) {
         item.state = "expired";
         item.reason = "command deadline elapsed";
+        this.#appendReceiptEvent(item);
         continue;
       }
       const input = commandInput(item.command);
@@ -331,6 +396,7 @@ export class OfflineTransport implements SdkTransport {
     const advance = expectAdvance(response.result);
     this.#now = advance.now;
     this.#applyOutcomes(advance.outcomes);
+    await this.#observe();
     return advance;
   }
 
@@ -353,18 +419,45 @@ export class OfflineTransport implements SdkTransport {
         item.state = "superseded";
         item.reason = resultError(outcome) ?? "command was superseded";
         this.#commandsByOrder.delete(outcome.order);
+        this.#appendReceiptEvent(item);
         continue;
       }
       if (outcome.stage === "rejected" || "err" in outcome.result) {
         item.state = "rejected";
         item.reason = resultError(outcome) ?? "runtime rejected the command";
         this.#commandsByOrder.delete(outcome.order);
+        this.#appendReceiptEvent(item);
         continue;
       }
       item.state = "applied";
       item.reason = null;
       item.result = outcome.result.ok === null ? null : validateTurnReportWire(outcome.result.ok);
       this.#commandsByOrder.delete(outcome.order);
+      this.#appendReceiptEvent(item);
+    }
+  }
+
+  #appendReceiptEvent(item: AcceptedCommand): void {
+    this.#appendEvent({ receipt: receipt(item) });
+  }
+
+  #appendEvent(payload: PublicationPayload): void {
+    this.#ensureEventCapacity(1);
+    const identity = this.#identity;
+    if (identity === undefined) throw malformedHarnessResponse("offline event has no actor identity");
+    if (!Number.isSafeInteger(this.#nextEventPosition)) throw new SdkError("internal", "offline event cursor exhausted the safe integer range");
+    const position = this.#nextEventPosition++;
+    const event = validateEventWire({
+      id: `${this.profile}:${position}:0`,
+      payload: validatePublicationPayloadWire(payload),
+    });
+    this.#events.push(event);
+  }
+
+  #ensureEventCapacity(additional: number): void {
+    const pendingReceipts = [...this.#receipts.values()].filter((item) => item.state === "received" || item.state === "accepted").length;
+    if (this.#events.length + pendingReceipts + additional > wireLimits.MAX_OUTBOX_PENDING) {
+      throw new SdkError("busy", `offline event history is full at ${wireLimits.MAX_OUTBOX_PENDING} entries`);
     }
   }
 
@@ -669,6 +762,51 @@ function isOkResult(value: InputOutcome["result"]): value is { readonly ok: Turn
 
 function resultError(outcome: InputOutcome): string | undefined {
   return "err" in outcome.result ? outcome.result.err : undefined;
+}
+
+function canonicalJson(value: unknown): string {
+  if (value === null || typeof value === "boolean" || typeof value === "string") return JSON.stringify(value);
+  if (typeof value === "number") {
+    if (!Number.isSafeInteger(value)) throw new Error("Rust wire numbers must be safe integers");
+    return String(value);
+  }
+  if (Array.isArray(value)) return `[${value.map(canonicalJson).join(",")}]`;
+  if (isRecord(value)) {
+    const entries = Object.keys(value).sort().map((key) => `${JSON.stringify(key)}:${canonicalJson(value[key])}`);
+    return `{${entries.join(",")}}`;
+  }
+  throw new Error("value cannot be encoded as canonical Rust wire JSON");
+}
+
+function parseEventCursor(cursor: EventCursor | null): EventPosition {
+  if (cursor === null) return { position: 0, ordinal: -1 };
+  const parts = cursor.split(":");
+  if (parts.length !== 2) throw new SdkError("invalid-input", "event cursor has an invalid shape");
+  const position = Number(parts[0]);
+  const ordinal = Number(parts[1]);
+  if (!Number.isSafeInteger(position) || position < 0) throw new SdkError("invalid-input", "event cursor position is invalid");
+  if (!Number.isSafeInteger(ordinal) || ordinal < 0) throw new SdkError("invalid-input", "event cursor ordinal is invalid");
+  return { position, ordinal };
+}
+
+function parseEventId(id: string): EventPosition {
+  const parts = id.split(":");
+  if (parts.length < 3) throw malformedHarnessResponse("offline event id has an invalid shape");
+  const position = Number(parts.at(-2));
+  const ordinal = Number(parts.at(-1));
+  if (!Number.isSafeInteger(position) || position < 0 || !Number.isSafeInteger(ordinal) || ordinal < 0) {
+    throw malformedHarnessResponse("offline event id has invalid cursor values");
+  }
+  return { position, ordinal };
+}
+
+function compareEventPosition(left: EventPosition, right: EventPosition): number {
+  return left.position === right.position ? Math.sign(left.ordinal - right.ordinal) : Math.sign(left.position - right.position);
+}
+
+function eventCursor(event: Event): EventCursor {
+  const position = parseEventId(event.id);
+  return validateEventCursorWire(`${position.position}:${position.ordinal}`);
 }
 
 function assertNever(value: never): never {

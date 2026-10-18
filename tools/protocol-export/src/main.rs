@@ -16,6 +16,7 @@ struct SerdeAttrs {
     transparent: bool,
     deny_unknown_fields: bool,
     default: bool,
+    default_with: Option<String>,
     with: Option<String>,
     skip_serializing_if: bool,
 }
@@ -42,6 +43,7 @@ struct WireVariant {
     fields: Vec<WireField>,
     style: Style,
     attrs: SerdeAttrs,
+    is_default: bool,
 }
 
 #[derive(Clone, Copy)]
@@ -77,12 +79,12 @@ enum Schema {
     Nullable(Box<Schema>),
     Array { item: Box<Schema>, max: Option<usize>, exact: Option<usize> },
     Tuple(Vec<Schema>),
-    Object { fields: Vec<(String, bool, Schema)>, deny_unknown_fields: bool },
+    Object { fields: Vec<SchemaField>, deny_unknown_fields: bool },
     Enum { variants: Vec<(String, SchemaVariant)>, deny_unknown_fields: bool },
     Digest,
     Permille,
     BoundedSigned,
-    SimInstant { fields: Vec<(String, bool, Schema)> },
+    SimInstant { fields: Vec<SchemaField> },
     OutcomeResult { success: Box<Schema>, error: Box<Schema>, lowercase: bool },
 }
 
@@ -91,7 +93,16 @@ enum SchemaVariant {
     Unit,
     Newtype(Box<Schema>),
     Tuple(Vec<Schema>),
-    Object { fields: Vec<(String, bool, Schema)>, deny_unknown_fields: bool },
+    Object { fields: Vec<SchemaField>, deny_unknown_fields: bool },
+}
+
+#[derive(Clone)]
+struct SchemaField {
+    name: String,
+    required: bool,
+    omitted_value: Option<String>,
+    skip_null: bool,
+    schema: Schema,
 }
 
 struct IdInput {
@@ -190,6 +201,7 @@ fn run() -> Result<()> {
 fn generate(root: &Path) -> Result<String> {
     let mut definitions = BTreeMap::new();
     let mut constants = BTreeMap::new();
+    let mut default_values = BTreeMap::new();
     let runtime_aliases = public_use_aliases(&root.join("crates/runtime/src/lib.rs"))?;
     let mut sources = Vec::new();
     collect_rust_files(&root.join("crates/protocol/src"), &mut sources)?;
@@ -212,14 +224,15 @@ fn generate(root: &Path) -> Result<String> {
     sources.sort();
     sources.dedup();
     for path in &sources {
-        parse_source(root, path, &mut definitions, &mut constants, &runtime_aliases)?;
+        parse_source(root, path, &mut definitions, &mut constants, &mut default_values, &runtime_aliases)?;
     }
     if !definitions.contains_key("Observation") || !definitions.contains_key("Turn") {
         return Err("the protocol roots Observation and Turn were not found".into());
     }
     let selected = select_definitions(&definitions, &constants)?;
+    let command_definitions = definition_closure(&selected, &["Command"], &constants)?;
     let mut rendered = String::new();
-    rendered.push_str("import { validateWire, type WireSchema } from \"./decoder-runtime\";\n\n");
+    rendered.push_str("import { normalizeWireForRust, rejectUnserializedWireFields, validateWire, type WireSchema } from \"./decoder-runtime\";\n\n");
     rendered.push_str("declare const wireBrand: unique symbol;\n\n");
     for definition in selected.values() {
         render_type(&mut rendered, definition, &selected, &constants)?;
@@ -234,15 +247,20 @@ fn generate(root: &Path) -> Result<String> {
     rendered.push_str("} as const;\n\n");
     rendered.push_str("export const wireSchemas = {\n");
     for definition in selected.values() {
-        let schema = schema_for_definition(definition, &selected, &constants)?;
+        let schema = schema_for_definition_with_defaults(definition, &selected, &constants, command_definitions.contains(&definition.name), &default_values)?;
         rendered.push_str(&format!("  {}: {},\n", definition.name, schema_to_ts(&schema)));
     }
     rendered.push_str("} satisfies Readonly<Record<string, WireSchema>>;\n\n");
     for definition in selected.values() {
-        rendered.push_str(&format!(
-            "export function validate{}Wire(value: unknown): {} {{\n  return validateWire(wireSchemas, wireSchemas.{}, value, \"{}\") as {};\n}}\n\n",
-            definition.name, definition.name, definition.name, definition.name, definition.name
-        ));
+        if definition.name == "Command" {
+            rendered.push_str("export function validateCommandWire(value: unknown): Command {\n  const validated = validateWire(wireSchemas, wireSchemas.Command, value, \"Command\");\n  const serialized = normalizeWireForRust(wireSchemas, wireSchemas.Command, validated);\n  rejectUnserializedWireFields(validated, serialized, \"Command\");\n  return validated as Command;\n}\n\n");
+            rendered.push_str("export function normalizeCommandForRust(value: unknown): Command {\n  const validated = validateCommandWire(value);\n  return normalizeWireForRust(wireSchemas, wireSchemas.Command, validated) as Command;\n}\n\n");
+        } else {
+            rendered.push_str(&format!(
+                "export function validate{}Wire(value: unknown): {} {{\n  return validateWire(wireSchemas, wireSchemas.{}, value, \"{}\") as {};\n}}\n\n",
+                definition.name, definition.name, definition.name, definition.name, definition.name
+            ));
+        }
     }
     Ok(rendered)
 }
@@ -354,6 +372,8 @@ fn resolve_type_aliases(ty: &mut Type, aliases: &BTreeMap<String, String>) {
 
 fn select_definitions(all: &BTreeMap<String, Definition>, constants: &BTreeMap<String, Expr>) -> Result<BTreeMap<String, Definition>> {
     let mut selected = BTreeSet::new();
+    let protocol_roots = ["Observation", "Turn", "NormalizedInput", "SessionInput"];
+    let runtime_roots = ["AdvanceResult"];
     let server_roots = [
         "Command", "Intent", "ReceiptState", "Receipt", "Event", "PublicationPayload",
         "BridgeRequest", "BridgeOperation", "EventCursor", "BridgeResponse", "BridgePayload",
@@ -361,9 +381,9 @@ fn select_definitions(all: &BTreeMap<String, Definition>, constants: &BTreeMap<S
     ];
     let gateway_roots = ["GatewayCommand", "GatewayEnvelope", "GatewayResult", "GatewayFailure"];
     for definition in all.values() {
-        let protocol = definition.source.starts_with("crates/protocol/src/");
+        let protocol = definition.source.starts_with("crates/protocol/src/") && protocol_roots.contains(&definition.name.as_str());
         let server = definition.source.starts_with("crates/server/src/") && !definition.source.contains("/pg/") && !definition.source.ends_with("/pg.rs") && server_roots.contains(&definition.name.as_str());
-        let runtime = definition.source == "crates/runtime/src/lib.rs" && definition.name == "AdvanceResult";
+        let runtime = definition.source == "crates/runtime/src/lib.rs" && runtime_roots.contains(&definition.name.as_str());
         let gateway = definition.source.starts_with("crates/gateway/src/") && gateway_roots.contains(&definition.name.as_str());
         if protocol || server || runtime || gateway || definition.name == "Signed" {
             selected.insert(definition.name.clone());
@@ -384,6 +404,28 @@ fn select_definitions(all: &BTreeMap<String, Definition>, constants: &BTreeMap<S
         }
     }
     Ok(selected.into_iter().map(|name| (name.clone(), all[&name].clone())).collect())
+}
+
+fn definition_closure(
+    definitions: &BTreeMap<String, Definition>,
+    roots: &[&str],
+    constants: &BTreeMap<String, Expr>,
+) -> Result<BTreeSet<String>> {
+    let mut selected = BTreeSet::new();
+    let mut pending = roots.iter().map(|root| (*root).to_owned()).collect::<Vec<_>>();
+    while let Some(name) = pending.pop() {
+        if !selected.insert(name.clone()) {
+            continue;
+        }
+        let definition = definitions.get(&name).ok_or_else(|| format!("missing wire definition for {name}"))?;
+        let schema = schema_for_definition(definition, definitions, constants)?;
+        let mut references = BTreeSet::new();
+        schema_references(&schema, &mut references);
+        type_references(definition, &mut references);
+        references.retain(|reference| definitions.contains_key(reference));
+        pending.extend(references);
+    }
+    Ok(selected)
 }
 
 fn type_references(definition: &Definition, output: &mut BTreeSet<String>) {
@@ -421,10 +463,19 @@ fn parse_source(
     path: &Path,
     definitions: &mut BTreeMap<String, Definition>,
     constants: &mut BTreeMap<String, Expr>,
+    default_values: &mut BTreeMap<(String, String), String>,
     runtime_aliases: &BTreeMap<String, String>,
 ) -> Result<()> {
     let source = fs::read_to_string(path).map_err(|error| format!("{}: {error}", path.display()))?;
     let file = syn::parse_file(&source).map_err(|error| format!("{}: {error}", path.display()))?;
+    let relative = path.strip_prefix(root).map_err(|error| error.to_string())?.display().to_string();
+    for item in &file.items {
+        if let Item::Fn(function) = item {
+            if let Some(value) = constant_function_value(&function.block) {
+                default_values.insert((relative.clone(), function.sig.ident.to_string()), value);
+            }
+        }
+    }
     let type_aliases = runtime_import_aliases(&file.items, runtime_aliases)?;
     let mut macro_policies = BTreeMap::new();
     for item in &file.items {
@@ -438,7 +489,6 @@ fn parse_source(
             }
         }
     }
-    let relative = path.strip_prefix(root).map_err(|error| error.to_string())?.display().to_string();
     for item in file.items {
         if !source_item_is_selected(&relative, &item) {
             continue;
@@ -446,6 +496,19 @@ fn parse_source(
         parse_item(&relative, item, &macro_policies, &type_aliases, definitions, constants)?;
     }
     Ok(())
+}
+
+fn constant_function_value(block: &syn::Block) -> Option<String> {
+    let syn::Stmt::Expr(expression, None) = block.stmts.last()? else { return None; };
+    match expression {
+        Expr::Lit(literal) => match &literal.lit {
+            syn::Lit::Bool(value) => Some(value.value.to_string()),
+            syn::Lit::Int(value) => value.base10_parse::<i128>().ok().map(|number| number.to_string()),
+            syn::Lit::Str(value) => Some(ts_string(&value.value())),
+            _ => None,
+        },
+        _ => None,
+    }
 }
 
 fn source_item_is_selected(source: &str, item: &Item) -> bool {
@@ -623,7 +686,7 @@ fn insert_unit_enum(
     rename_all: Option<String>,
 ) -> Result<()> {
     let variants = variants.into_iter().map(|variant| WireVariant {
-        name: variant.to_string(), fields: Vec::new(), style: Style::Unit, attrs: SerdeAttrs::default(),
+        name: variant.to_string(), fields: Vec::new(), style: Style::Unit, attrs: SerdeAttrs::default(), is_default: false,
     }).collect();
     insert_definition(definitions, Definition {
         name: name.to_string(), attrs: SerdeAttrs { rename_all, ..SerdeAttrs::default() },
@@ -648,7 +711,8 @@ fn parse_variant(variant: &syn::Variant, type_aliases: &BTreeMap<String, String>
     if attrs.rename_all.is_some() && !matches!(style, Style::Named) {
         return Err(format!("rename_all requires named variant fields on {}", variant.ident));
     }
-    Ok(WireVariant { name: variant.ident.to_string(), fields, style, attrs })
+    let is_default = variant.attrs.iter().any(|attribute| attribute.path().is_ident("default"));
+    Ok(WireVariant { name: variant.ident.to_string(), fields, style, attrs, is_default })
 }
 
 fn parse_fields(fields: &Fields, type_aliases: &BTreeMap<String, String>) -> Result<(Vec<WireField>, Style)> {
@@ -703,7 +767,7 @@ fn parse_serde_attrs(attrs: &[Attribute]) -> Result<SerdeAttrs> {
             } else if meta.path.is_ident("default") {
                 result.default = true;
                 if meta.input.peek(Token![=]) {
-                    let _: LitStr = meta.value()?.parse()?;
+                    result.default_with = Some(meta.value()?.parse::<LitStr>()?.value());
                 }
                 Ok(())
             } else if meta.path.is_ident("with") {
@@ -730,6 +794,16 @@ fn parse_serde_attrs(attrs: &[Attribute]) -> Result<SerdeAttrs> {
 }
 
 fn schema_for_definition(definition: &Definition, definitions: &BTreeMap<String, Definition>, constants: &BTreeMap<String, Expr>) -> Result<Schema> {
+    schema_for_definition_with_defaults(definition, definitions, constants, false, &BTreeMap::new())
+}
+
+fn schema_for_definition_with_defaults(
+    definition: &Definition,
+    definitions: &BTreeMap<String, Definition>,
+    constants: &BTreeMap<String, Expr>,
+    normalize_defaults: bool,
+    default_values: &BTreeMap<(String, String), String>,
+) -> Result<Schema> {
     match definition.name.as_str() {
         "Permille" => return Ok(Schema::Permille),
         "Signed" => return Ok(Schema::BoundedSigned),
@@ -744,7 +818,13 @@ fn schema_for_definition(definition: &Definition, definitions: &BTreeMap<String,
             }
             return Ok(Schema::SimInstant { fields: fields.iter().map(|field| {
                 let name = field.name.clone().ok_or("SimInstant has an unnamed field")?;
-                Ok((name, true, schema_for_type(&field.ty, &field.attrs, definitions, constants)?))
+                Ok(SchemaField {
+                    name,
+                    required: true,
+                    omitted_value: None,
+                    skip_null: false,
+                    schema: schema_for_type(&field.ty, &field.attrs, definitions, constants)?,
+                })
             }).collect::<Result<Vec<_>>>()? });
         }
         "Digest" => return Ok(Schema::Digest),
@@ -768,7 +848,17 @@ fn schema_for_definition(definition: &Definition, definitions: &BTreeMap<String,
             let mut output = Vec::new();
             for field in fields {
                 let wire_name = wire_field_name(field, definition.attrs.rename_all.as_deref())?;
-                output.push((wire_name, field_required(field, &definition.attrs), schema_for_field(field, definitions, constants)?));
+                output.push(SchemaField {
+                    name: wire_name,
+                    required: field_required(field, &definition.attrs),
+                    omitted_value: if normalize_defaults {
+                        field_omitted_value(field, &definition.attrs, &definition.source, definitions, default_values)?
+                    } else {
+                        None
+                    },
+                    skip_null: normalize_defaults && field.attrs.skip_serializing_if && is_option(&field.ty),
+                    schema: schema_for_field(field, definitions, constants)?,
+                });
             }
             Ok(Schema::Object { fields: output, deny_unknown_fields: definition.attrs.deny_unknown_fields })
         }
@@ -786,7 +876,17 @@ fn schema_for_definition(definition: &Definition, definitions: &BTreeMap<String,
                     Style::Named => {
                         let fields = variant.fields.iter().map(|field| {
                             let wire_name = wire_field_name(field, variant.attrs.rename_all.as_deref())?;
-                            Ok((wire_name, field_required(field, &SerdeAttrs::default()), schema_for_field(field, definitions, constants)?))
+                            Ok(SchemaField {
+                                name: wire_name,
+                                required: field_required(field, &SerdeAttrs::default()),
+                                omitted_value: if normalize_defaults {
+                                    field_omitted_value(field, &SerdeAttrs::default(), &definition.source, definitions, default_values)?
+                                } else {
+                                    None
+                                },
+                                skip_null: normalize_defaults && field.attrs.skip_serializing_if && is_option(&field.ty),
+                                schema: schema_for_field(field, definitions, constants)?,
+                            })
                         }).collect::<Result<Vec<_>>>()?;
                         SchemaVariant::Object { fields, deny_unknown_fields: definition.attrs.deny_unknown_fields || variant.attrs.deny_unknown_fields }
                     }
@@ -929,6 +1029,68 @@ fn is_option(ty: &Type) -> bool {
 
 fn field_required(field: &WireField, attrs: &SerdeAttrs) -> bool {
     !attrs.default && !field.attrs.default && !field.attrs.skip_serializing_if && !is_option(&field.ty)
+}
+
+fn field_omitted_value(
+    field: &WireField,
+    container_attrs: &SerdeAttrs,
+    source: &str,
+    definitions: &BTreeMap<String, Definition>,
+    default_values: &BTreeMap<(String, String), String>,
+) -> Result<Option<String>> {
+    if container_attrs.default_with.is_some() {
+        return Err(format!("container default function on a command wire type is unsupported in {source}"));
+    }
+    let explicit_default = field.attrs.default || container_attrs.default;
+    let value = if let Some(function) = &field.attrs.default_with {
+        let function = function.rsplit("::").next().unwrap_or(function);
+        Some(default_values.get(&(source.to_owned(), function.to_owned()))
+            .cloned()
+            .ok_or_else(|| format!("default function {function} in {source} must return a supported literal"))?)
+    } else if explicit_default {
+        Some(default_for_type(&field.ty, definitions)?)
+    } else if is_option(&field.ty) {
+        Some("null".into())
+    } else {
+        None
+    };
+    if field.attrs.skip_serializing_if && value.as_deref() == Some("null") {
+        Ok(None)
+    } else {
+        Ok(value)
+    }
+}
+
+fn default_for_type(ty: &Type, definitions: &BTreeMap<String, Definition>) -> Result<String> {
+    match ty {
+        Type::Path(path) => {
+            let segment = path.path.segments.last().ok_or("empty default type path")?;
+            match segment.ident.to_string().as_str() {
+                "bool" => Ok("false".into()),
+                "u8" | "u16" | "u32" | "i8" | "i16" | "i32" => Ok("0".into()),
+                "String" => Ok("\"\"".into()),
+                "Option" => Ok("null".into()),
+                "Vec" => Ok("[]".into()),
+                name => {
+                    let definition = definitions.get(name).ok_or_else(|| format!("unresolved default wire type {name}"))?;
+                    match &definition.kind {
+                        DefinitionKind::Enum { variants } => {
+                            let defaults = variants.iter().filter(|variant| variant.is_default).collect::<Vec<_>>();
+                            if defaults.len() != 1 || !matches!(defaults[0].style, Style::Unit) {
+                                return Err(format!("default enum {name} must have exactly one unit #[default] variant"));
+                            }
+                            let variant = defaults[0];
+                            let wire_name = variant.attrs.rename.clone()
+                                .unwrap_or_else(|| rename(&variant.name, definition.attrs.rename_all.as_deref()).unwrap_or_else(|| variant.name.clone()));
+                            Ok(ts_string(&wire_name))
+                        }
+                        _ => Err(format!("default for {name} cannot be derived from the Rust wire AST")),
+                    }
+                }
+            }
+        }
+        _ => Err(format!("default for {} cannot be derived from the Rust wire AST", quote_type(ty))),
+    }
 }
 
 fn wire_field_name(field: &WireField, rename_all: Option<&str>) -> Result<String> {
@@ -1138,7 +1300,7 @@ fn schema_to_ts(schema: &Schema) -> String {
         }
         Schema::Tuple(items) => format!("{{ kind: \"tuple\", items: [{}] }}", items.iter().map(schema_to_ts).collect::<Vec<_>>().join(", ")),
         Schema::Object { fields, deny_unknown_fields } => {
-            let fields = fields.iter().map(|(name, required, schema)| format!("{{ name: {}, required: {required}, schema: {} }}", ts_string(name), schema_to_ts(schema))).collect::<Vec<_>>();
+            let fields = fields.iter().map(schema_field_to_ts).collect::<Vec<_>>();
             format!("{{ kind: \"object\", fields: [{}], denyUnknownFields: {deny_unknown_fields} }}", fields.join(", "))
         }
         Schema::Enum { variants, deny_unknown_fields } => {
@@ -1149,7 +1311,7 @@ fn schema_to_ts(schema: &Schema) -> String {
         Schema::Permille => "{ kind: \"integer\", minimum: 0, maximum: 1000 }".into(),
         Schema::BoundedSigned => "{ kind: \"integer\", minimum: -1000, maximum: 1000 }".into(),
         Schema::SimInstant { fields } => {
-            let fields = fields.iter().map(|(name, required, schema)| format!("{{ name: {}, required: {required}, schema: {} }}", ts_string(name), schema_to_ts(schema))).collect::<Vec<_>>();
+            let fields = fields.iter().map(schema_field_to_ts).collect::<Vec<_>>();
             format!("{{ kind: \"simInstant\", fields: [{}] }}", fields.join(", "))
         }
         Schema::OutcomeResult { success, error, lowercase } => {
@@ -1159,24 +1321,39 @@ fn schema_to_ts(schema: &Schema) -> String {
     }
 }
 
+fn schema_field_to_ts(field: &SchemaField) -> String {
+    let mut properties = vec![
+        format!("name: {}", ts_string(&field.name)),
+        format!("required: {}", field.required),
+    ];
+    if let Some(value) = &field.omitted_value {
+        properties.push(format!("missingValue: {value}"));
+    }
+    if field.skip_null {
+        properties.push("skipNull: true".into());
+    }
+    properties.push(format!("schema: {}", schema_to_ts(&field.schema)));
+    format!("{{ {} }}", properties.join(", "))
+}
+
 fn schema_references(schema: &Schema, output: &mut BTreeSet<String>) {
     match schema {
         Schema::Reference(name) => { output.insert(name.clone()); }
         Schema::Nullable(inner) => schema_references(inner, output),
         Schema::Array { item, .. } => schema_references(item, output),
         Schema::Tuple(items) => items.iter().for_each(|item| schema_references(item, output)),
-        Schema::Object { fields, .. } => fields.iter().for_each(|(_, _, schema)| schema_references(schema, output)),
+        Schema::Object { fields, .. } => fields.iter().for_each(|field| schema_references(&field.schema, output)),
         Schema::Enum { variants, .. } => variants.iter().for_each(|(_, variant)| match variant {
             SchemaVariant::Unit => {}
             SchemaVariant::Newtype(inner) => schema_references(inner, output),
             SchemaVariant::Tuple(items) => items.iter().for_each(|item| schema_references(item, output)),
-            SchemaVariant::Object { fields, .. } => fields.iter().for_each(|(_, _, schema)| schema_references(schema, output)),
+            SchemaVariant::Object { fields, .. } => fields.iter().for_each(|field| schema_references(&field.schema, output)),
         }),
         Schema::OutcomeResult { success, error, .. } => {
             schema_references(success, output);
             schema_references(error, output);
         }
-        Schema::SimInstant { fields } => fields.iter().for_each(|(_, _, schema)| schema_references(schema, output)),
+        Schema::SimInstant { fields } => fields.iter().for_each(|field| schema_references(&field.schema, output)),
         Schema::Null | Schema::Boolean | Schema::String | Schema::Integer { .. } | Schema::SignedInteger { .. } |
         Schema::Digest | Schema::Permille | Schema::BoundedSigned => {}
     }
@@ -1188,7 +1365,7 @@ fn schema_variant_to_ts(schema: &SchemaVariant) -> String {
         SchemaVariant::Newtype(inner) => format!("{{ kind: \"newtype\", value: {} }}", schema_to_ts(inner)),
         SchemaVariant::Tuple(items) => format!("{{ kind: \"tuple\", items: [{}] }}", items.iter().map(schema_to_ts).collect::<Vec<_>>().join(", ")),
         SchemaVariant::Object { fields, deny_unknown_fields } => {
-            let fields = fields.iter().map(|(name, required, schema)| format!("{{ name: {}, required: {required}, schema: {} }}", ts_string(name), schema_to_ts(schema))).collect::<Vec<_>>();
+            let fields = fields.iter().map(schema_field_to_ts).collect::<Vec<_>>();
             format!("{{ kind: \"object\", fields: [{}], denyUnknownFields: {deny_unknown_fields} }}", fields.join(", "))
         }
     }

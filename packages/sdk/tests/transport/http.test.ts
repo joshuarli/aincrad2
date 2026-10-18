@@ -125,6 +125,50 @@ describe("http_transport", () => {
     expect(clock.sleeps).toEqual([50, 100]);
   });
 
+  test("direct HTTP submissions reject nested fields Rust discards", async () => {
+    let attempts = 0;
+    const http = transport(async () => {
+      attempts += 1;
+      return gatewayResponse({ ok: receiptPayload() });
+    });
+    const command = {
+      actor,
+      generation,
+      not_before: { minute: 0, subminute_millis: 0 },
+      expires: null,
+      intent: {
+        "set-plan": {
+          plan: {
+            mode: "authorized-autonomy",
+            allowed_activities: [],
+            destinations: [],
+            allowed_acts: [],
+            spending_limit: 0,
+            resources: [],
+            expires: { minute: 10, subminute_millis: 0 },
+            commitments: [],
+            combat: {
+              potion_below: 300,
+              retreat_below: 200,
+              tavern_talk: 1,
+              share: "open",
+              fights: "habit",
+              encounters: "avoid-stronger",
+              lodging: "bunk",
+              future_field: true,
+            },
+            fallback: "explore",
+          },
+        },
+      },
+    } as unknown as Command;
+
+    await expect(http.request({
+      "set-standing-plan": { profile, request_id: "unknown-field", command },
+    })).rejects.toMatchObject({ category: "invalid-input" });
+    expect(attempts).toBe(0);
+  });
+
   test("stale opportunities do not retry an idempotent command", async () => {
     let attempts = 0;
     const http = transport(async () => {

@@ -109,7 +109,7 @@ export class RawSdk {
   }
 
   async submitTurn(input: SubmitTurnInput): Promise<ReceiptView> {
-    validateCommandWire(input.command);
+    validateSubmissionCommand(input.command);
     if (!("act" in input.command.intent)) {
       throw new SdkError("invalid-input", "submitTurn requires an act command");
     }
@@ -123,7 +123,7 @@ export class RawSdk {
   }
 
   async setStandingPlan(input: SetStandingPlanInput): Promise<ReceiptView> {
-    validateCommandWire(input.command);
+    validateSubmissionCommand(input.command);
     if (!("set-plan" in input.command.intent)) {
       throw new SdkError("invalid-input", "setStandingPlan requires a set-plan command");
     }
@@ -200,6 +200,14 @@ export class RawSdk {
     }
     this.#identity = identity;
     if (acceptGenerationChange) this.#needsObservation = false;
+  }
+}
+
+function validateSubmissionCommand(command: Command): Command {
+  try {
+    return validateCommandWire(command);
+  } catch (cause) {
+    throw new SdkError("invalid-input", "command does not match the Rust wire contract", { cause });
   }
 }
 

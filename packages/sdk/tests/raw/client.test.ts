@@ -83,4 +83,49 @@ describe("raw_sdk", () => {
     await expect(sdk.getProfile()).rejects.toBeInstanceOf(SdkError);
     expect(transport.closed).toBe(true);
   });
+
+  test("standing plan submissions reject fields discarded by Rust serde reserialization", async () => {
+    const transport = new ScriptedTransport([]);
+    const sdk = new RawSdk({ transport, profile: "alice" });
+    const plan = {
+      mode: "authorized-autonomy",
+      allowed_activities: [],
+      destinations: [],
+      allowed_acts: [],
+      spending_limit: 0,
+      resources: [],
+      expires: { minute: 10, subminute_millis: 0 },
+      commitments: [],
+      combat: {
+        potion_below: 300,
+        retreat_below: 200,
+        tavern_talk: 1,
+        share: "open",
+        fights: "habit",
+        encounters: "avoid-stronger",
+        lodging: "bunk",
+      },
+      fallback: "explore",
+    };
+    const makeCommand = (value: unknown) => ({
+      actor: 4,
+      generation: 3,
+      not_before: { minute: 0, subminute_millis: 0 },
+      expires: null,
+      intent: { "set-plan": { plan: value } },
+    }) as unknown as Command;
+
+    await expect(sdk.setStandingPlan({
+      requestId: "bad-plan",
+      command: makeCommand({ ...plan, unknown_plan_field: true }),
+    })).rejects.toMatchObject({ category: "invalid-input" });
+    await expect(sdk.setStandingPlan({
+      requestId: "bad-combat",
+      command: makeCommand({
+        ...plan,
+        combat: { ...plan.combat, unknown_combat_field: true },
+      }),
+    })).rejects.toMatchObject({ category: "invalid-input" });
+    expect(transport.requests).toEqual([]);
+  });
 });

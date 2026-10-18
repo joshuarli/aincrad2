@@ -1,5 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import {
+  normalizeCommandForRust,
   validateActionWire,
   validateActWire,
   validateAnswersWire,
@@ -24,6 +25,8 @@ import {
   validateSimInstantWire,
   validateSignedWire,
   validateTurnWire,
+  validateCommandWire,
+  type Command,
 } from "../../src/raw/generated";
 
 const fixturePath = (name: string) => new URL(`../../../../tests/conformance/${name}`, import.meta.url);
@@ -102,18 +105,22 @@ describe("protocol_parity", () => {
     expectWire(validateAnswersWire(minds["answers"]), minds["answers"]);
   });
 
-  test("serde defaults allow omission without changing the wire value", async () => {
+  test("wire validation preserves omission and Rust command normalization applies serde defaults", async () => {
     const source = object(structuredClone(await fixture("turn.json")) as unknown);
     const acts = source["acts"] as unknown[];
     const tell = object(acts[1]);
     const facts = object(tell["tell"])["facts"] as unknown[];
     const fact = object(facts[0]);
     delete fact["cite_source"];
+    delete fact["value"];
     const validated = object(validateTurnWire(source));
     const validatedActs = validated["acts"] as unknown[];
     const validatedTell = object(object(validatedActs[1])["tell"]);
     const validatedFact = object((validatedTell["facts"] as unknown[])[0]);
     expect(Object.hasOwn(validatedFact, "cite_source")).toBe(false);
+
+    const commandDefaults = object(await fixture("command-defaults.json"));
+    expect(normalizeCommandForRust(commandDefaults["input"])).toEqual(commandDefaults["normalized"] as Command);
 
     const olderQuote = {
       keeper: 3,
@@ -141,6 +148,36 @@ describe("protocol_parity", () => {
 
     const outcome = await fixture("input-outcome.json");
     expectWire(validateInputOutcomeWire(outcome), outcome);
+  });
+
+  test("command ingress rejects fields Rust would discard during reserialization", async () => {
+    const fixtureTurn = object(await fixture("turn.json"));
+    const policy = object(object(object((fixtureTurn["acts"] as unknown[])[2])["set-policy"])["policy"]);
+    const plan = {
+      mode: "authorized-autonomy",
+      allowed_activities: [],
+      destinations: [],
+      allowed_acts: [],
+      spending_limit: 0,
+      resources: [],
+      expires: { minute: 10, subminute_millis: 0 },
+      commitments: [],
+      combat: policy,
+      fallback: "explore",
+    };
+    const submission = (value: unknown) => ({
+      actor: 3,
+      generation: 1,
+      not_before: { minute: 10, subminute_millis: 0 },
+      expires: null,
+      intent: { "set-plan": { plan: value } },
+    });
+
+    expect(() => validateCommandWire(submission({ ...plan, unknown_plan_field: true }))).toThrow();
+    expect(() => validateCommandWire(submission({
+      ...plan,
+      combat: { ...(policy as Record<string, unknown>), unknown_combat_field: true },
+    }))).toThrow();
   });
 
   test("wire validation rejects values Rust serde rejects", async () => {
