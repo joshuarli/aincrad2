@@ -1,0 +1,743 @@
+pack "world"
+
+item "Stool Chestnut" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+item "Coppice Hazelnut" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+item "Gill Garlic" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+item "Gill Bluebell" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+item "Pitstead Sorrel" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+item "Cutting Chickweed" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+item "Cutting Pimpernel" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+item "Gill Sloe" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+item "Shaw Crab" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+item "Cutting Blackberry" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+item "Stool Honeycap" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+item "Stool Sulphur Tuft" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+item "Shaw Cep" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+item "Gall Cep" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+item "Standard Beefsteak" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Stool Chestnut" {
+    group "grain"
+    from how="forage" id="The Mine Round"
+    season "autumn"
+}
+
+ingredient "Coppice Hazelnut" {
+    group "grain"
+    from how="forage" id="The Mine Round"
+    season "autumn"
+}
+
+ingredient "Gill Garlic" {
+    group "greens"
+    from how="forage" id="The Long Gill"
+    season "spring"
+}
+
+ingredient "Gill Bluebell" {
+    group "greens"
+    from how="forage" id="The Long Gill"
+    season "spring"
+}
+
+ingredient "Pitstead Sorrel" {
+    group "greens"
+    from how="forage" id="The Gill Round"
+    season "spring"
+    season "summer"
+}
+
+ingredient "Cutting Chickweed" {
+    group "greens"
+    from how="forage" id="The Mine Round"
+    season "spring"
+    season "autumn"
+}
+
+ingredient "Cutting Pimpernel" {
+    group "greens"
+    from how="forage" id="The Mine Round"
+    season "spring"
+    season "autumn"
+}
+
+ingredient "Gill Sloe" {
+    group "fruit"
+    from how="forage" id="The Long Gill"
+    season "autumn"
+    season "winter"
+}
+
+ingredient "Shaw Crab" {
+    group "fruit"
+    from how="forage" id="The Long Gill"
+    season "autumn"
+}
+
+ingredient "Cutting Blackberry" {
+    group "fruit"
+    from how="forage" id="The Gill Round"
+    season "summer"
+    season "autumn"
+}
+
+ingredient "Stool Honeycap" {
+    group "mushroom"
+    from how="forage" id="The Gill Round"
+    raw-risk "food-poisoned"
+    prepare "boil"
+    season "autumn"
+}
+
+ingredient "Stool Sulphur Tuft" {
+    group "mushroom"
+    from how="forage" id="The Gill Round"
+    season "autumn"
+}
+
+ingredient "Shaw Cep" {
+    group "mushroom"
+    from how="forage" id="The Mine Round"
+    raw-risk "food-poisoned"
+    season "autumn"
+}
+
+ingredient "Gall Cep" {
+    group "mushroom"
+    from how="forage" id="The Mine Round"
+    season "autumn"
+}
+
+ingredient "Standard Beefsteak" {
+    group "mushroom"
+    from how="forage" id="The Gill Round"
+    season "summer"
+    season "autumn"
+}
+
+find "Stool Chestnut" {
+    location "The Mine Round"
+    hours 6 19
+    rule "fills-more" amount=3
+}
+
+find "Coppice Hazelnut" {
+    location "The Mine Round"
+    hours 7 18
+    rule "no-kitchen"
+}
+
+find "Gill Garlic" {
+    location "The Long Gill"
+    hours 0 23
+    rule "settles-stomach"
+    look-alike "Gill Bluebell" cooked-as="Bluebell Bulb Boil" difficulty=560 chance=350 harm="poisoning" trained="Gill Garlic has a flat leaf that smells of onion when it is crushed and flowers in a white star; Gill Bluebell has a leaf as near alike as can be that smells of nothing when crushed, and carries a drooping blue bell on a bending stem."
+}
+
+find "Pitstead Sorrel" {
+    location "The Gill Round"
+    hours 6 20
+    rule "wakes" amount=180 condition="alert"
+}
+
+find "Cutting Chickweed" {
+    location "The Mine Round"
+    hours 6 20
+    rule "eases-homesick"
+    look-alike "Cutting Pimpernel" cooked-as="Pimpernel Salad" difficulty=540 chance=350 harm="food-poisoned" trained="Cutting Chickweed has a single line of hairs down its stem and a white star of five deep-cleft petals; Cutting Pimpernel has a square smooth stem with no hairs and a small red flower that shuts in dull weather."
+}
+
+find "Gill Sloe" {
+    location "The Long Gill"
+    hours 0 23
+    rule "sharpens-notice" amount=200 condition="keen-notice"
+}
+
+find "Shaw Crab" {
+    location "The Long Gill"
+    hours 6 20
+    rule "lifts-table" condition="in-good-spirits"
+}
+
+find "Cutting Blackberry" {
+    location "The Gill Round"
+    hours 6 20
+    rule "keeps-walking" amount=240 condition="long-stride"
+}
+
+find "Stool Honeycap" {
+    location "The Gill Round"
+    hours 0 23
+    after "rain"
+    rule "warms" amount=240 condition="warmed-through"
+    look-alike "Stool Sulphur Tuft" cooked-as="Sulphur Tuft Fry" difficulty=580 chance=350 harm="violent-sickness" trained="Stool Honeycap grows in a tuft on a dying stool with a ring on the stem and white under the cap; Stool Sulphur Tuft grows in the same tuft with no ring, a cap yellower at its middle and gills that go purple-brown."
+}
+
+find "Shaw Cep" {
+    location "The Mine Round"
+    hours 0 23
+    after "rain"
+    rule "sound-sleep" condition="sound-sleep"
+    look-alike "Gall Cep" cooked-as="Gall Cep Fry" difficulty=560 chance=350 harm="food-poisoned" trained="Shaw Cep has a fine pale net over the upper stem and a flesh that stays white when it is cut; Gall Cep has a dark raised net on the stem and a flesh that turns pink when it is cut, and it tastes bitter."
+}
+
+find "Standard Beefsteak" {
+    location "The Gill Round"
+    hours 6 20
+    rule "steadies-nerve" condition="steadied"
+}
+
+item "Embered Stool Chestnuts" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Embered Stool Chestnuts" {
+    savour "grain"
+    price 18
+}
+
+fare-rule "Embered Stool Chestnuts" {
+    rule "fills-more" amount=3
+}
+
+recipe "embered-stool-chestnuts" {
+    craft "cooking"
+    station "campfire"
+    tier "common"
+    makes "Embered Stool Chestnuts" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Stool Chestnut" 3
+    servings 2
+}
+
+item "Cracked Hazelnuts" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Cracked Hazelnuts" {
+    savour "grain"
+    price 18
+}
+
+fare-rule "Cracked Hazelnuts" {
+    rule "no-kitchen"
+}
+
+recipe "cracked-hazelnuts" {
+    craft "cooking"
+    station "campfire"
+    tier "common"
+    makes "Cracked Hazelnuts" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Coppice Hazelnut" 3
+    servings 2
+}
+
+item "Wilted Gill Garlic" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Wilted Gill Garlic" {
+    savour "greens"
+    price 18
+}
+
+fare-rule "Wilted Gill Garlic" {
+    rule "settles-stomach"
+}
+
+recipe "wilted-gill-garlic" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Wilted Gill Garlic" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Gill Garlic" 2
+    ingredient "Salt" 1
+    servings 2
+}
+
+item "Sorrel Pottage" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Sorrel Pottage" {
+    savour "greens"
+    price 18
+}
+
+fare-rule "Sorrel Pottage" {
+    rule "wakes" amount=180 condition="alert"
+}
+
+recipe "sorrel-pottage" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Sorrel Pottage" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Pitstead Sorrel" 2
+    ingredient "Salt" 1
+    servings 2
+}
+
+item "Chickweed Salad" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Chickweed Salad" {
+    savour "greens"
+    price 18
+}
+
+fare-rule "Chickweed Salad" {
+    rule "eases-homesick"
+}
+
+recipe "chickweed-salad" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Chickweed Salad" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Cutting Chickweed" 3
+    servings 2
+}
+
+item "Gill Sloe Cheese" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Gill Sloe Cheese" {
+    savour "sweet"
+    price 18
+}
+
+fare-rule "Gill Sloe Cheese" {
+    rule "sharpens-notice" amount=200 condition="keen-notice"
+}
+
+recipe "gill-sloe-cheese" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Gill Sloe Cheese" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Gill Sloe" 3
+    servings 2
+}
+
+item "Baked Shaw Crabs" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Baked Shaw Crabs" {
+    savour "sweet"
+    price 18
+}
+
+fare-rule "Baked Shaw Crabs" {
+    rule "lifts-table" condition="in-good-spirits"
+}
+
+recipe "baked-shaw-crabs" {
+    craft "cooking"
+    station "campfire"
+    tier "common"
+    makes "Baked Shaw Crabs" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Shaw Crab" 3
+    servings 2
+}
+
+item "Blackberry Crush" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Blackberry Crush" {
+    savour "sweet"
+    price 18
+}
+
+fare-rule "Blackberry Crush" {
+    rule "keeps-walking" amount=240 condition="long-stride"
+}
+
+recipe "blackberry-crush" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Blackberry Crush" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Cutting Blackberry" 3
+    servings 2
+}
+
+item "Boiled Honeycaps" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Boiled Honeycaps" {
+    savour "greens"
+    price 18
+}
+
+fare-rule "Boiled Honeycaps" {
+    rule "warms" amount=240 condition="warmed-through"
+}
+
+recipe "boiled-honeycaps" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Boiled Honeycaps" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Stool Honeycap" 2
+    ingredient "Salt" 1
+    step "boil"
+    servings 2
+}
+
+item "Fried Shaw Cep" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Fried Shaw Cep" {
+    savour "greens"
+    price 18
+}
+
+fare-rule "Fried Shaw Cep" {
+    rule "sound-sleep" condition="sound-sleep"
+}
+
+recipe "fried-shaw-cep" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Fried Shaw Cep" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Shaw Cep" 1
+    ingredient "Cooking Oil" 1
+    servings 2
+}
+
+item "Beefsteak Slices" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Beefsteak Slices" {
+    savour "greens"
+    price 18
+}
+
+fare-rule "Beefsteak Slices" {
+    rule "steadies-nerve" condition="steadied"
+}
+
+recipe "beefsteak-slices" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Beefsteak Slices" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Standard Beefsteak" 2
+    ingredient "Salt" 1
+    servings 2
+}
+
+item "Bluebell Bulb Boil" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Bluebell Bulb Boil" {
+    savour "greens"
+    price 18
+}
+
+recipe "bluebell-bulb-boil" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Bluebell Bulb Boil" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Gill Bluebell" 2
+    ingredient "Salt" 1
+    servings 2
+}
+
+item "Pimpernel Salad" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Pimpernel Salad" {
+    savour "greens"
+    price 18
+}
+
+recipe "pimpernel-salad" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Pimpernel Salad" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Cutting Pimpernel" 3
+    servings 2
+}
+
+item "Sulphur Tuft Fry" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Sulphur Tuft Fry" {
+    savour "greens"
+    price 18
+}
+
+recipe "sulphur-tuft-fry" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Sulphur Tuft Fry" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Stool Sulphur Tuft" 2
+    ingredient "Cooking Oil" 1
+    servings 2
+}
+
+item "Gall Cep Fry" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Gall Cep Fry" {
+    savour "greens"
+    price 18
+}
+
+recipe "gall-cep-fry" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Gall Cep Fry" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Gall Cep" 1
+    ingredient "Cooking Oil" 1
+    servings 2
+}
+
+creature-taste "Slag Limpet" {
+    loves "Salt" does="stops-to-eat"
+    hates "Vinegar" does="driven-off"
+    note "A limpet on a heap will lift its edge for a pinch of salt left on the glass and graze it into the shine of its own track. Vinegar poured on the clinker sends it clamping down and leaves the heap to the next animal."
+}
+
+creature-taste "Clinker Roller" {
+    loves "Pitstead Sorrel" does="leaves-fight"
+    hates "Black Pepper" does="driven-off"
+    note "A roller curled on the crest uncurls for a handful of sorrel leaves thrown down the face and eats them with the fight forgotten. Pepper blown across the heap sets it rolling away downhill."
+}
+
+creature-taste "Prill Picker" {
+    loves "Burner's Loaf" does="leaves-fight"
+    hates "Gill Garlic" does="driven-off"
+    note "A picker will drop the rake for a crust of the burners' hard loaf and eat it crouched on its own heap. Crushed garlic rubbed on a post turns it back from the sieve."
+}
+
+creature-taste "Clinker Kobold" {
+    loves "Field Hare" does="leaves-fight"
+    hates "Black Pepper" does="driven-off"
+    note "A thrower comes out from behind its heap for a hare laid on the glass and takes it back by the ears. Pepper in the creel smoke sends it to the next heap."
+}
+
+creature-taste "Bellows Kobold" {
+    loves "Stool Honeycap" does="stops-to-eat"
+    hates "Vinegar" does="driven-off"
+    note "A bellows kobold stops pumping for a honeycap held out on a stick and eats it over the embers. Vinegar thrown into the pan puts the bed out and the kobold with it."
+}
+
+creature-taste "Clamp Boar" {
+    loves "Stool Chestnut" does="stops-to-eat"
+    hates "Vinegar" does="driven-off"
+    note "A clamp boar checks its charge for chestnuts rolled down the hollow way and roots them out of the clay. Vinegar sprinkled on the cooling clamp turns it from the charcoal."
+}
+
+creature-taste "Coppice Boar" {
+    loves "Coppice Hazelnut" does="leaves-fight"
+    hates "Gill Garlic" does="driven-off"
+    note "The three leave the stools for hazelnuts scattered on the bare ground and root in a ring over them. A bruised head of garlic in the bracken sends the litter off the round."
+}
+
+creature-taste "Warm-Heap Hound" {
+    loves "Field Hare" does="stops-to-eat"
+    hates "Black Pepper" does="driven-off"
+    note "A hound wakes for a hare dropped at the foot of its heap and eats it with its feet still on the warm glass. Pepper in the steam turns it off the heap."
+}
+
+creature-taste "Tether Hound" {
+    loves "Venison" does="stops-to-eat"
+    hates "Vinegar" does="driven-off"
+    note "A tether hound takes a joint of venison thrown over the gate and lies down at the end of its chain to gnaw it. Vinegar sprinkled on the cobbles sends it to the far side of the yard."
+}
+
+creature-taste "Standard Spider" {
+    loves "Game Bird" does="stops-to-eat"
+    hates "Black Pepper" does="driven-off"
+    note "A spider lets down its line for a pigeon tied on a string and draws it up to the bough. Pepper blown into the oak sends it up out of reach."
+}
+
+gift-rule "Gill Sloe" {
+    slight "sociability" 0
+}
+
+gift-rule "Coppice Hazelnut" {
+    welcome "longing" 0
+}

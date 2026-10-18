@@ -1490,3 +1490,32 @@ Old Gold	fish	45	safe-raw				Safe raw; no species-specific raw hazard beyond the
 The Pale Rope	fish	45	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
 Mud Eel	fish	45	dangerous-unless-prepared	food-poisoned	500	cook-through	Raw mud eel carries a toxin in its blood that only cooking right through destroys.
 Pit Snail Bait	bait	45	dangerous-unless-prepared	food-poisoned		cook-through	A raw pond snail from the outfalls carries the fluke and is not eaten uncooked.
+Stool Chestnut	grain	51	safe-raw				Safe raw; analogue: sweet chestnut (tannic, eaten raw in reality)
+Coppice Hazelnut	grain	51	safe-raw				Safe raw; analogue: hazelnut
+Gill Garlic	greens	51	safe-raw				Safe raw; analogue: ramsons (wild garlic)
+Gill Bluebell	greens	51	poisonous-raw	poisoning		none	Gill bluebell is a look-alike of the gill garlic whose bulb and leaf carry a poison no cooking drives out, and it poisons whoever eats it, raw or cooked.
+Pitstead Sorrel	greens	51	safe-raw				Safe raw; analogue: sorrel
+Cutting Chickweed	greens	51	safe-raw				Safe raw; analogue: chickweed
+Cutting Pimpernel	greens	51	poisonous-raw	food-poisoned		none	Cutting pimpernel grows among the chickweed and is mistaken for it, a scarlet pimpernel that turns the gut, raw or cooked.
+Gill Sloe	fruit	51	safe-raw				Safe raw; analogue: sloe (astringent until the frost has been on it)
+Shaw Crab	fruit	51	safe-raw				Safe raw; analogue: crab apple
+Cutting Blackberry	fruit	51	safe-raw				Safe raw; analogue: blackberry
+Stool Honeycap	mushroom	51	dangerous-unless-prepared	food-poisoned		boil	Raw honeycap sickens the gut until it has been boiled through.
+Stool Sulphur Tuft	mushroom	51	poisonous-raw	violent-sickness		none	Stool sulphur tuft tufts beside the honeycap on the same dying stool, and its bitter flesh sickens violently, raw or fried.
+Shaw Cep	mushroom	51	dangerous-unless-prepared	food-poisoned		cook-through	Raw cep carries a gut irritant that only a long cook takes out.
+Gall Cep	mushroom	51	poisonous-raw	food-poisoned		none	Gall cep is the bitter bolete that gets picked for a cep, and its flesh turns the gut whatever the pan does to it.
+Standard Beefsteak	mushroom	51	safe-raw				Safe raw; analogue: beefsteak fungus (sour, eaten sliced)
+Roach Livebait	bait	51	safe-raw				Safe raw; analogue: live minnow bait
+Malt Mash Bait	bait	51	safe-raw				Safe raw; analogue: spent malt
+Hornbeam-Smoked Eel	fish	51	safe-raw				Safe raw; analogue: smoked eel
+Feeder Eel	fish	51	dangerous-unless-prepared	violent-sickness	400	cook-through	Raw eel blood holds a toxin that sickens, which cooking breaks down, so an eel is never eaten raw.
+Feeder Loach	fish	51	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Pen Carp	fish	51	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Pen Tench	fish	51	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Wheel Roach	fish	51	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Dam Pike	fish	51	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+The Sow	fish	51	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+The Founder's Carp	fish	51	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Gill Trout	fish	51	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Gill Bullhead	fish	51	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Gill Minnow	fish	51	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)

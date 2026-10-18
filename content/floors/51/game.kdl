@@ -1,0 +1,31 @@
+pack "world"
+
+game "Ride Hare" {
+    location "The Gill Round"
+    meat "Field Hare"
+    stock 12
+    regrow 3
+    wariness 150
+    hide 1
+}
+
+game "Gill Woodcock" {
+    location "The Long Gill"
+    meat "Game Bird"
+    stock 9
+    regrow 2
+    wariness 220
+    season "winter"
+}
+
+game "Paling Fallow" {
+    location "The Mine Round"
+    meat "Venison"
+    stock 6
+    regrow 1
+    wariness 420
+    from-hour 5
+    to-hour 9
+    hide 3
+    bone 2
+}
