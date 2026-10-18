@@ -1,0 +1,154 @@
+pack "world"
+
+// Imported from content cards.
+// More rooms, houses and shops of floor 79 that can be lived in, for a world twice the
+// size the floor's first dwellings were written for.
+
+dwelling "Lane End Room" {
+    location "Ruhtara"
+    rung "let-room"
+    rent-weekly 300000
+    beds 2
+    comfort 1
+    furnish-slots 3
+    describe "A room at the lane's lower end with a flax blanket and a fat lamp, floored in beaten earth, with the thin plank of the boom board set in the split-trunk wall at the head of the bed. The wall at the back has no door and no window in it."
+    drawback "The pole goes across the inland end of the lane at dusk and a lamp is lit in every door, and the lodger lies and hears the hamlet shut itself in."
+}
+
+dwelling "Notch Board Loft" {
+    location "Ruhtara"
+    rung "let-room"
+    rent-weekly 309000
+    beds 2
+    comfort 2
+    furnish-slots 3
+    describe "A loft under the eaves of the Cloak Loft's neighbour, with a ladder to the lane and the Notch Board's nails in the wall below the window, each with a household's feather hung from it. A boom board is set in the back wall at the bed's head."
+    drawback "The Notch Board is the lane's ledger, and the lodger hears the household's notches cut under the window."
+}
+
+dwelling "Plucking Shed Loft" {
+    location "Ruhtara"
+    rung "let-room"
+    rent-weekly 380000
+    beds 2
+    comfort 2
+    feature "bench"
+    furnish-slots 3
+    describe "A loft over the near end of the Plucking Shed, with a bench along the wall where the day's feathers are sorted, warm from the trough's stones below. The boards of the floor are the Shed's, and a boom board is set in the back wall."
+    drawback "The Shed is full from dusk, and the loft hears the hamlet eat all through the first of the booming."
+}
+
+dwelling "Render House Attic" {
+    location "Ruhtara"
+    rung "let-room"
+    rent-weekly 392000
+    beds 2
+    comfort 2
+    feature "bench"
+    furnish-slots 3
+    describe "An attic under the roof of the Render House with a bench against the warm chimney wall and a row of clay jars with their red tear seals waiting to be filled. The smell of rendered fat has soaked the rafters."
+    drawback "The three pots are lit in the cool of the morning, and the lodger wakes to the smell of rendering fat."
+}
+
+dwelling "Cloak Pole Room" {
+    location "Ruhtara"
+    rung "let-room"
+    rent-weekly 480000
+    beds 3
+    comfort 3
+    feature "view"
+    furnish-slots 4
+    describe "A room over the Cloak Loft with a window on the lane and the pole where the cloaks hang to air, feathers out, a row of them in the wet light. The back wall is split tree-fern trunk banked with earth to the eaves."
+    drawback "The pole is cleared and hung again at every buyer's visit, and the cloaks swing against the window."
+}
+
+dwelling "Run Bank Room" {
+    location "Ruhtara"
+    rung "let-room"
+    rent-weekly 497000
+    beds 3
+    comfort 3
+    feature "bench"
+    furnish-slots 4
+    describe "A room at the water end of a hut, with a bench along the wall and a window on the Run, broad and slow over its black glass grit, cooling as it goes. A thin plank is set into the back wall at the head of the bed."
+    drawback "The retting pools lie upstream of the room, and the wind brings the smell of rotting leaf in at the window."
+}
+
+dwelling "Stair Well Room" {
+    location "Ruhtara"
+    rung "let-room"
+    rent-weekly 610000
+    beds 3
+    comfort 4
+    feature "view"
+    furnish-slots 5
+    describe "A room beside the Landing Stone with a window on the round well-head of laid stone where the stair comes up, and a view along the first track of the Flats beyond it. A boom board is set at the bed's head, and the wall behind it is split trunk to the eaves."
+    drawback "Every party that comes up the stair is met at the Landing Stone, and the room has the first sound of them."
+}
+
+dwelling "Feather Nail Room" {
+    location "Ruhtara"
+    rung "let-room"
+    rent-weekly 625000
+    beds 3
+    comfort 4
+    feature "bench"
+    furnish-slots 5
+    describe "A room at the head of the lane with a bench along the wall and a row of nails on the beam, each with a household's feather hung from it, as the feathers hang under the Notch Board. A fat lamp hangs from a hook and the boom board is the thinnest plank of the wall."
+    drawback "The household whose feathers hang there comes and goes through the room, and the lodger sleeps to their coming and going."
+}
+
+dwelling "Trough Side House" {
+    location "Ruhtara"
+    rung "lease"
+    rent-weekly 1900000
+    beds 6
+    comfort 3
+    feature "kitchen"
+    feature "cellar"
+    feature "bench"
+    furnish-slots 7
+    describe "A hut of six rooms on the bank near the Plucking Shed, with a kitchen over a hearth of flat stones, a cellar dug into the bank and a long bench in the front room. Every room has its boom board, and the back wall is split tree-fern trunk banked to the eaves."
+    drawback "The hut stands next to the Shed, and the lodgers are awake with the hamlet at dusk."
+}
+
+dwelling "Fat Jar House" {
+    location "Ruhtara"
+    rung "lease"
+    rent-weekly 1960000
+    beds 5
+    comfort 3
+    feature "kitchen"
+    feature "larder"
+    furnish-slots 7
+    describe "A hut next to the Render House with a kitchen and a larder cut into the cool side of the bank, where the sealed jars of potted hen keep a season. A red tear from Rahtala seals the lid of each."
+    drawback "The house is downwind of the pots, and the larder smells of fat in every season."
+}
+
+dwelling "Hatchet Rack House" {
+    location "Ruhtara"
+    rung "lease"
+    rent-weekly 2030000
+    beds 5
+    comfort 3
+    feature "kitchen"
+    feature "bench"
+    furnish-slots 7
+    describe "A hut of five rooms with a rack by the door for hatchets and stop-spears, a kitchen with a hearth of flat stones and a bench worn smooth by whetting. The thatch is split frond laid in overlapping rows."
+    drawback "The rack by the door is the lease's, and the whetting is done in the front room."
+}
+
+dwelling "Lane Head House" {
+    location "Ruhtara"
+    rung "lease"
+    rent-weekly 2110000
+    beds 6
+    comfort 3
+    feature "kitchen"
+    feature "cellar"
+    feature "view"
+    furnish-slots 8
+    describe "The hut at the lane's head with a window up the lane to the Landing Stone, a kitchen and a cellar sunk in the bank behind it. The first flock crossing at the Landing Stone is watched from this window over the morning tea."
+    drawback "The hut is the first to be reached by anything that comes up the stair, and its door is the one the lane knocks at."
+}
+

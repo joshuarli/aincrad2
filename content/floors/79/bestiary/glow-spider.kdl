@@ -1,0 +1,93 @@
+// Imported from content cards.
+// Glow Spider. A dark spider the span of a man's two hands, in the mouth of a root cave with a hundred threads hung from the roof of the opening and a bead of pale light at the end of each. The midges that breed in the warm dark come to the lights, and she eats them.
+
+world {
+    monster "Glow Spider" {
+        level 90
+        col-min 511000
+        col-max 519000
+        drop "Spider Thread-Hank" chance=580 quantity=1
+        drop "Spider Leg-Joint" chance=230 quantity=1
+    }
+}
+
+battle {
+    cue "glow-spider-row-of-beads-in-the-dark"
+    cue "glow-spider-bead-dropping-on-its-thread"
+    cue "glow-spider-beads-brightening-together"
+
+    // A thread lets down from the roof of the mouth onto the nearest fighter and winds about his legs as he turns, and the spider comes down it.
+    ability "glow-spider-thread-fall" tags="melee heavy pointed natural" {
+        intent "damage" "control" "single"
+        phases startup=20 resolve=2 recovery=34
+        cost stamina=12
+        selector "enemy"
+        effect "damage" scale=2400 accuracy=2 channel="pierce" {
+            on-hit {
+                effect "apply-status" "netted" ticks=72
+            }
+        }
+        telegraph at=0 cue="glow-spider-row-of-beads-in-the-dark" specificity=1
+        telegraph at=10 cue="glow-spider-bead-dropping-on-its-thread" specificity=3
+        interrupt by="stagger"
+        cooldown 320
+    }
+
+    // Every bead brightens together in a slow beat, and a fighter who watches it loses his place in the dark.
+    ability "glow-spider-beat-of-lights" tags="melee area pointed natural" {
+        intent "damage" "area"
+        phases startup=24 resolve=3 recovery=36
+        cost stamina=12
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=1500 channel="pierce" {
+            on-hit {
+                effect "apply-status" "dazed" ticks=80
+            }
+        }
+        telegraph at=0 cue="glow-spider-row-of-beads-in-the-dark" specificity=1
+        telegraph at=12 cue="glow-spider-beads-brightening-together" specificity=2
+        interrupt by="stagger"
+        cooldown 260
+    }
+
+    equipment "glow-spider-fangs" slot="jaws" natural=#true {
+        weapon family="spider-fangs" power=5 channel="pierce" penetration=140 hands=0
+        modifier stat="accuracy" kind="flat" amount=-49
+        grants "glow-spider-thread-fall"
+        grants "glow-spider-beat-of-lights"
+    }
+
+    equipment "glow-spider-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 1
+            protection "pierce" 1
+            protection "blunt" 1
+        }
+    }
+
+    // A row of pale beads in the dark at the foot of the Rise, in a slow beat. The beat dazes the fighters it reaches and the threads let down onto the nearest net him; she keeps to her mouth, and a party that does not go in is not troubled. A broken abdomen gives up a bead whole.
+    species "glow-spider" body="spider" doctrine="lurk" bulk=15 tags="spider ambusher" mirrors-monster="Glow Spider" {
+        attribute "might" 12
+        attribute "agility" 13
+        attribute "endurance" 12
+        attribute "perception" 17
+        attribute "experience" 20
+        attribute "will" 12
+        gauges "blood" "stamina" "shock" "poise"
+        natural "glow-spider-fangs"
+        natural "glow-spider-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "glow-spider-row-of-beads-in-the-dark" "the row of pale beads in the dark"
+    term "cue" "glow-spider-bead-dropping-on-its-thread" "one bead dropping on its thread"
+    term "cue" "glow-spider-beads-brightening-together" "the beads brightening together"
+    term "ability" "glow-spider-thread-fall" "thread fall"
+    term "ability" "glow-spider-beat-of-lights" "beat of the lights"
+    term "equipment" "glow-spider-fangs" "fangs"
+    term "species" "glow-spider" "glow spider" plural="glow spiders"
+}
