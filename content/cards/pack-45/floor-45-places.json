@@ -1,0 +1,720 @@
+{
+  "part": "floor-45-places",
+  "cards": [
+    {
+      "card": "level",
+      "id": "stifling-floor",
+      "name": "Stifling Floor",
+      "floor": 45,
+      "labyrinth": "stifling-floor",
+      "order": 1,
+      "level_min": 52,
+      "level_max": 53,
+      "stair_difficulty": 540,
+      "barred_by": "grove-eater",
+      "describe": "A wide cold hall of racks and straw mounts, white with moth dust, where the cocoons were stifled before they went to the kettle. The boiling room's wall is the one wall in it that is warm to the hand, and the stair runs along it.",
+      "ground": [
+        "dark",
+        "narrow"
+      ],
+      "encounters": [
+        {
+          "monster": "stair-bearer",
+          "count_min": 3,
+          "count_max": 4,
+          "weight": 40
+        },
+        {
+          "monster": "week-moth",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 30
+        },
+        {
+          "monster": "silkworm",
+          "count_min": 3,
+          "count_max": 4,
+          "weight": 30
+        }
+      ],
+      "encounters_per_hour": 2,
+      "chests": [],
+      "holds": "The way on is the warm wall of the boiling room, along which the stair climbs."
+    },
+    {
+      "card": "level",
+      "id": "reeling-floor",
+      "name": "Reeling Floor",
+      "floor": 45,
+      "labyrinth": "stifling-floor",
+      "order": 2,
+      "level_min": 52,
+      "level_max": 53,
+      "stair_difficulty": 580,
+      "barred_by": null,
+      "describe": "Long rows of reels with a basin at each, all dry and rimed with scale but for the one nearest the stair hatch, which holds a hand of water from a drip. The hall is the shape of the shaft that the stair goes round, and the silence in it is so complete that it is loud.",
+      "ground": [
+        "narrow",
+        "overlooked"
+      ],
+      "encounters": [
+        {
+          "monster": "stair-bearer",
+          "count_min": 3,
+          "count_max": 4,
+          "weight": 35
+        },
+        {
+          "monster": "column-spider",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 30
+        },
+        {
+          "monster": "chain-worm",
+          "count_min": 2,
+          "count_max": 3,
+          "weight": 35
+        }
+      ],
+      "encounters_per_hour": 2,
+      "chests": [],
+      "holds": "The way on is the hatch beside the one basin that holds water."
+    },
+    {
+      "card": "level",
+      "id": "cocoon-loft",
+      "name": "Cocoon Loft",
+      "floor": 45,
+      "labyrinth": "stifling-floor",
+      "order": 3,
+      "level_min": 52,
+      "level_max": 53,
+      "stair_difficulty": 620,
+      "barred_by": null,
+      "describe": "A loft under the roof knee-deep in empty cocoons, with a ladder going up through the beams and, against the foot of the ladder, a drift of round green discs cut clean with a scalloped bite. A column of ants goes over the discs in file along a path of bare red earth worn through the white dust.",
+      "ground": [
+        "loose-footing",
+        "dark"
+      ],
+      "encounters": [
+        {
+          "monster": "stair-bearer",
+          "count_min": 3,
+          "count_max": 4,
+          "weight": 35
+        },
+        {
+          "monster": "column-spider",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 35
+        },
+        {
+          "monster": "egg-moth",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 30
+        }
+      ],
+      "encounters_per_hour": 2,
+      "chests": [],
+      "holds": "The way on is the ladder at whose foot the round green discs lie."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "the-dyke-end",
+      "ground": [
+        "open",
+        "deep-water"
+      ],
+      "note": "The last dyke runs out to the lip with water on both sides and the wind blowing from the open side, and a fighter driven off the dyke goes into the last pond or over the lip into the cloud; nothing stands on it higher than a reed."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "the-milk-ponds",
+      "ground": [
+        "deep-water",
+        "loose-footing"
+      ],
+      "note": "The banks between the Milk Ponds are slick with gum from the outfalls and the water is waist-deep over mud, warm, white-green and opaque, so that a fighter who goes in cannot see the bottom he is standing on."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "the-rustwater",
+      "ground": [
+        "wooded",
+        "deep-water"
+      ],
+      "note": "The groves round the head ponds close in over the dyke tops and the ground between the rows is soft; the water is cold and runs, and a fighter in it is carried toward the next sill."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "the-south-rows",
+      "ground": [
+        "loose-footing",
+        "wooded"
+      ],
+      "note": "Between the south ponds the clay is greased and takes a boot to the knee, the reed stands to the shoulder in the dry corners, and a broken sill leaves a bed of cracked plates that rock underfoot."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "the-long-dyke",
+      "ground": [
+        "narrow",
+        "dark"
+      ],
+      "note": "The dyke is one body wide with black water on both sides and no rail, the light under the tall trees is green and weak, and the webs are strung across it at the height of the face from dusk."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "hoarbank",
+      "ground": [
+        "wooded",
+        "dark",
+        "overlooked"
+      ],
+      "note": "The trunks are bigger round than a barrel and the boughs are out of reach, with a double row of them overhead; whatever hangs in the crowns above the bank has the whole bank in sight."
+    },
+    {
+      "card": "creature-kinds",
+      "floor": 45,
+      "of": [
+        {
+          "creature": "silkworm",
+          "kinds": [
+            "grub"
+          ]
+        },
+        {
+          "creature": "horn-worm",
+          "kinds": [
+            "grub"
+          ]
+        },
+        {
+          "creature": "week-moth",
+          "kinds": [
+            "insect"
+          ]
+        },
+        {
+          "creature": "egg-moth",
+          "kinds": [
+            "insect"
+          ]
+        },
+        {
+          "creature": "chain-worm",
+          "kinds": [
+            "grub",
+            "swarm"
+          ]
+        },
+        {
+          "creature": "bolas-spider",
+          "kinds": [
+            "spider"
+          ]
+        },
+        {
+          "creature": "dyke-orb",
+          "kinds": [
+            "spider"
+          ]
+        },
+        {
+          "creature": "silver-spider",
+          "kinds": [
+            "spider"
+          ]
+        },
+        {
+          "creature": "chorus-frog",
+          "kinds": [
+            "amphibian",
+            "swarm"
+          ]
+        },
+        {
+          "creature": "dyke-toad",
+          "kinds": [
+            "amphibian"
+          ]
+        },
+        {
+          "creature": "stair-bearer",
+          "kinds": [
+            "crawler",
+            "insect"
+          ]
+        },
+        {
+          "creature": "column-spider",
+          "kinds": [
+            "spider"
+          ]
+        },
+        {
+          "creature": "grove-eater",
+          "kinds": [
+            "grub"
+          ]
+        },
+        {
+          "creature": "moon-moth",
+          "kinds": [
+            "insect"
+          ]
+        }
+      ]
+    },
+    {
+      "card": "remedy",
+      "id": "gauze-pupa-oil-dressing",
+      "name": "Gauze Pupa-Oil Dressing",
+      "floor": 45,
+      "rarity": "common",
+      "kind": "bandage",
+      "describe": "A strip of reeler's gauze soaked in pupa oil and laid over a cut, the dressing the town uses on a scalded hand. It closes a cut and stops its bleeding, and does nothing for venom or for a break.",
+      "heals": null,
+      "over_ticks": null,
+      "treats": "bleeding",
+      "gives": null,
+      "lasts_ticks": null,
+      "price": 19900,
+      "sold_by": [
+        "palebank-apothecary"
+      ],
+      "making": {
+        "craft": "tailoring",
+        "station": "loom",
+        "difficulty": 400,
+        "minutes": 45,
+        "makes_qty": 2,
+        "ingredients": [],
+        "fuel": [
+          {
+            "stock": "fibre",
+            "amount": 8
+          },
+          {
+            "stock": "hide",
+            "amount": 2
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "remedy",
+      "id": "mulberry-leaf-broth",
+      "name": "Mulberry Leaf Broth",
+      "floor": 45,
+      "rarity": "common",
+      "kind": "slow-draught",
+      "describe": "Young leaf simmered a long time in a pot with a green of the pond and drunk warm from a bowl by someone brought in off the dykes. It mends a body slowly after a mauling, and leaves poison and open cuts to other remedies.",
+      "heals": 3330,
+      "over_ticks": 2400,
+      "treats": null,
+      "gives": null,
+      "lasts_ticks": null,
+      "price": 22900,
+      "sold_by": [
+        "palebank-apothecary"
+      ],
+      "making": {
+        "craft": "mixing",
+        "station": "kitchen",
+        "difficulty": 440,
+        "minutes": 80,
+        "makes_qty": 2,
+        "ingredients": [
+          {
+            "id": null,
+            "group": "greens",
+            "qty": 2
+          }
+        ],
+        "fuel": [
+          {
+            "stock": "bone",
+            "amount": 2
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "remedy",
+      "id": "leaf-tea-antidote",
+      "name": "Leaf Tea Antidote",
+      "floor": 45,
+      "rarity": "common",
+      "kind": "antidote",
+      "describe": "Mulberry-leaf tea brewed black and stirred with a mashed fruit, taken by whoever has eaten a berry or a pod that was not what it looked like. It draws a poison out of the blood, and does nothing for a wound.",
+      "heals": null,
+      "over_ticks": null,
+      "treats": "poisoned",
+      "gives": null,
+      "lasts_ticks": 600,
+      "price": 33700,
+      "sold_by": [
+        "palebank-apothecary"
+      ],
+      "making": {
+        "craft": "mixing",
+        "station": "still",
+        "difficulty": 470,
+        "minutes": 60,
+        "makes_qty": 2,
+        "ingredients": [
+          {
+            "id": null,
+            "group": "greens",
+            "qty": 1
+          },
+          {
+            "id": null,
+            "group": "fruit",
+            "qty": 1
+          }
+        ],
+        "fuel": [
+          {
+            "stock": "bone",
+            "amount": 1
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "remedy",
+      "id": "dyke-walkers-tonic",
+      "name": "Dyke-Walker's Tonic",
+      "floor": 45,
+      "rarity": "common",
+      "kind": "tonic",
+      "describe": "Mustard greens bruised in bean water and strained, drunk before a long walk along a dyke with water on both sides. It steadies the feet and the wind for the length of the walk.",
+      "heals": null,
+      "over_ticks": null,
+      "treats": "winded",
+      "gives": "braced",
+      "lasts_ticks": 700,
+      "price": 28500,
+      "sold_by": [
+        "palebank-apothecary"
+      ],
+      "making": {
+        "craft": "mixing",
+        "station": "kitchen",
+        "difficulty": 500,
+        "minutes": 70,
+        "makes_qty": 2,
+        "ingredients": [
+          {
+            "id": null,
+            "group": "greens",
+            "qty": 1
+          },
+          {
+            "id": null,
+            "group": "grain",
+            "qty": 1
+          }
+        ],
+        "fuel": [
+          {
+            "stock": "bone",
+            "amount": 1
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "field-tool",
+      "id": "reed-smoke-pot",
+      "name": "Reed-Smoke Pot",
+      "floor": 45,
+      "rarity": "common",
+      "kind": "smoke-pot",
+      "describe": "A clay pot packed with dried reed round a live coal and stopped with a plug of clay. Thrown, it breaks and smoulders, and its grey smoke blinds whatever stands in it.",
+      "puts": "smoke-blind",
+      "lasts_ticks": 450,
+      "price": 21600,
+      "sold_by": [
+        "palebank-apothecary"
+      ],
+      "making": {
+        "craft": "mixing",
+        "station": "kitchen",
+        "difficulty": 400,
+        "minutes": 40,
+        "makes_qty": 2,
+        "ingredients": [],
+        "fuel": [
+          {
+            "stock": "fibre",
+            "amount": 5
+          }
+        ],
+        "parts": [
+          {
+            "id": "pot",
+            "qty": 1
+          }
+        ]
+      }
+    },
+    {
+      "card": "field-tool",
+      "id": "silk-throw-net",
+      "name": "Silk Throw Net",
+      "floor": 45,
+      "rarity": "common",
+      "kind": "net",
+      "describe": "Waste-silk thread knotted into a close square and weighted along its rim with pebbles from a pond bed, small enough to be thrown from a dyke top. Cast over a creature it fouls the legs and keeps them fouled for a good while.",
+      "puts": "netted",
+      "lasts_ticks": 220,
+      "price": 23500,
+      "sold_by": [
+        "palebank-apothecary"
+      ],
+      "making": {
+        "craft": "tailoring",
+        "station": "loom",
+        "difficulty": 420,
+        "minutes": 60,
+        "makes_qty": 1,
+        "ingredients": [],
+        "fuel": [
+          {
+            "stock": "fibre",
+            "amount": 10
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "dwelling",
+      "id": "palebank-cocoon-row-room",
+      "name": "Cocoon Row Room",
+      "floor": 45,
+      "zone": "palebank",
+      "rung": "let-room",
+      "rent_weekly": 58700,
+      "price": null,
+      "beds": 2,
+      "comfort": 2,
+      "features": [],
+      "furnish_slots": 3,
+      "describe": "A narrow room behind the weighing stalls of Cocoon Row, with a plank bed and a shelf for the tally bowl, rented by the week to someone who will be out of it before the early scales are set.",
+      "drawback": "The scales are set and the cocoons weighed in before dawn, and the lodger wakes to a hundred dropped discs in the bowls beside the bed."
+    },
+    {
+      "card": "dwelling",
+      "id": "palebank-mat-frame-room",
+      "name": "Mat Frame Room",
+      "floor": 45,
+      "zone": "palebank",
+      "rung": "let-room",
+      "rent_weekly": 69300,
+      "price": null,
+      "beds": 2,
+      "comfort": 3,
+      "features": [],
+      "furnish_slots": 4,
+      "describe": "A bay of slatted frames in the long house of the inn, with mats laid on the slats like a tray and a shutter of its own, taken by the week by a stranger who has stopped being a guest.",
+      "drawback": "The house keeps the rearing rooms' hours, and the shutters are knocked along the tiers at every dusk by whoever is shutting the lamps."
+    },
+    {
+      "card": "dwelling",
+      "id": "palebank-whitebark-loft",
+      "name": "Whitebark Loft",
+      "floor": 45,
+      "zone": "palebank",
+      "rung": "let-room",
+      "rent_weekly": 90900,
+      "price": null,
+      "beds": 3,
+      "comfort": 3,
+      "features": [
+        "view"
+      ],
+      "furnish_slots": 5,
+      "describe": "A loft over the lime pits at the outer end of the Broad Dyke where the bark is steeped for paper, with a window on the stair shed's roof and the pond rows going away behind it in a grid of bright water.",
+      "drawback": "The lime in the pits sours the air in the wet weeks, and the lodger learns to sleep with the shutter shut and the smell outside."
+    },
+    {
+      "card": "dwelling",
+      "id": "palebank-sluice-bank-room",
+      "name": "Sluice Bank Room",
+      "floor": 45,
+      "zone": "palebank",
+      "rung": "let-room",
+      "rent_weekly": 112800,
+      "price": null,
+      "beds": 3,
+      "comfort": 4,
+      "features": [
+        "bench"
+      ],
+      "furnish_slots": 5,
+      "describe": "A room against the stone of a sluice in the Broad Dyke's side, with a bench along the wall for the mending of nets and the sound of water going over a sill under the floor from the first light.",
+      "drawback": "The boards of the sluice are lifted and set from the other side of the wall, and the lodger learns the working of the water by the clatter."
+    },
+    {
+      "card": "dwelling",
+      "id": "palebank-whitebark-drying-house",
+      "name": "Whitebark Drying House",
+      "floor": 45,
+      "zone": "palebank",
+      "rung": "lease",
+      "rent_weekly": 377800,
+      "price": null,
+      "beds": 6,
+      "comfort": 3,
+      "features": [
+        "kitchen",
+        "cellar",
+        "bench",
+        "loom"
+      ],
+      "furnish_slots": 7,
+      "describe": "A long house of marl and mulberry pole at the outer end of the dyke, with a drying shed where the bark hangs after the lime, a kitchen at the pond side, a cellar of pond brick and a loom on the loft floor for the waste silk.",
+      "drawback": "The bark hangs in the shed for weeks, and the house smells of lime and wet fibre whatever the wind is doing."
+    },
+    {
+      "card": "dwelling",
+      "id": "palebank-greyhouse-lane-house",
+      "name": "Greyhouse Lane House",
+      "floor": 45,
+      "zone": "palebank",
+      "rung": "lease",
+      "rent_weekly": 423100,
+      "price": null,
+      "beds": 5,
+      "comfort": 3,
+      "features": [
+        "kitchen",
+        "larder",
+        "curing-rack",
+        "shopfront"
+      ],
+      "furnish_slots": 7,
+      "describe": "A house on the lane that runs down from the Greyhouse, with a hatch at the front for the sale of reeled hanks and dried pupae, a rack under the beams for the curing and a larder dug into the dyke behind.",
+      "drawback": "The hatch is knocked at all hours by pickers wanting to weigh, and nobody who rents it has ever had a night with the shutter closed."
+    },
+    {
+      "card": "dwelling",
+      "id": "sweetmud-basket-peg-room",
+      "name": "Basket Peg Room",
+      "floor": 45,
+      "zone": "sweetmud",
+      "rung": "let-room",
+      "rent_weekly": 57600,
+      "price": null,
+      "beds": 2,
+      "comfort": 2,
+      "features": [],
+      "furnish_slots": 3,
+      "describe": "A room at the head of a dyke where the mud baskets are hung on pegs when the day's digging is done, with a bed against the wall and a trough for washing the clay from the hands.",
+      "drawback": "The baskets go out at first light, and the lodger is woken by the diggers lifting them from their pegs one by one."
+    },
+    {
+      "card": "dwelling",
+      "id": "sweetmud-lime-store-room",
+      "name": "Lime Store Room",
+      "floor": 45,
+      "zone": "sweetmud",
+      "rung": "let-room",
+      "rent_weekly": 68200,
+      "price": null,
+      "beds": 2,
+      "comfort": 3,
+      "features": [],
+      "furnish_slots": 4,
+      "describe": "A dry room built against the lime store of the pond keepers, white to the beams, where the lime that sweetens the pond bottoms after the mud is dug is weighed out in the cool months.",
+      "drawback": "The lime dust gets into the bedding and the lodger's eyes, and everything that is touched leaves a white mark for a month."
+    },
+    {
+      "card": "dwelling",
+      "id": "sweetmud-sill-stone-loft",
+      "name": "Sill Stone Loft",
+      "floor": 45,
+      "zone": "sweetmud",
+      "rung": "let-room",
+      "rent_weekly": 88700,
+      "price": null,
+      "beds": 3,
+      "comfort": 3,
+      "features": [
+        "view"
+      ],
+      "furnish_slots": 5,
+      "describe": "A loft over the yard where the broken sills are dressed, with a window on the Pit Pond and the south rows beyond it and the sound of a mallet on stone through the floor in the morning.",
+      "drawback": "The diggers keep the sills as well as the mud, and a sill broken in the night is dressed at dawn under the lodger's bed."
+    },
+    {
+      "card": "dwelling",
+      "id": "sweetmud-pit-bank-room",
+      "name": "Pit Bank Room",
+      "floor": 45,
+      "zone": "sweetmud",
+      "rung": "let-room",
+      "rent_weekly": 109500,
+      "price": null,
+      "beds": 3,
+      "comfort": 4,
+      "features": [
+        "bench"
+      ],
+      "furnish_slots": 5,
+      "describe": "A room on the bank of the Pit Pond with a bench by the door for the washing of baskets, warm in the cool months from the pot-fire of the next house and sweet in the morning with the smell of the mud.",
+      "drawback": "In the cool months the pond is drawn down and the mud carried up the bank past the door all day, and the lodger sleeps on the smell."
+    },
+    {
+      "card": "dwelling",
+      "id": "sweetmud-mud-diggers-long-house",
+      "name": "Mud Diggers' Long House",
+      "floor": 45,
+      "zone": "sweetmud",
+      "rung": "lease",
+      "rent_weekly": 368200,
+      "price": null,
+      "beds": 6,
+      "comfort": 3,
+      "features": [
+        "kitchen",
+        "cellar",
+        "bench"
+      ],
+      "furnish_slots": 7,
+      "describe": "The long house of a gang of diggers on the Pit Pond bank, with one big kitchen that cooks over reed, a cellar dug into the clay for the winter's beans and a bench the length of the front wall where the baskets are filled.",
+      "drawback": "The gang is up before the light on the days the pond is drawn, and the house is awake with it, whoever has the bed."
+    },
+    {
+      "card": "dwelling",
+      "id": "sweetmud-reed-cutters-house",
+      "name": "Reed Cutters' House",
+      "floor": 45,
+      "zone": "sweetmud",
+      "rung": "lease",
+      "rent_weekly": 395900,
+      "price": null,
+      "beds": 5,
+      "comfort": 3,
+      "features": [
+        "kitchen",
+        "larder",
+        "curing-rack"
+      ],
+      "furnish_slots": 6,
+      "describe": "A house of reed thatch and marl on the edge of the south rows, with a kitchen for the household that cuts the reed beds, a larder cut into the dry dyke and a rack under the roof where the hares and deer are hung.",
+      "drawback": "The reed is cut when the south rows are dry, and the house is full of its dust and of the smell of what hangs from the rack."
+    }
+  ]
+}
