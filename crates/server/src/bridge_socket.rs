@@ -14,6 +14,20 @@ use a2_server::bridge::{BridgeError, BridgeErrorCategory, BridgeRequest, BridgeR
 const READERS: usize = 4;
 const WRITERS: usize = 4;
 const REPLY_QUEUE: usize = MAX_BRIDGE_REQUESTS;
+const ACTIVE_CONNECTION_CAPACITY: usize = MAX_BRIDGE_REQUESTS + REPLY_QUEUE + WRITERS + 1;
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct BridgeQueueMetrics {
+    pub pending: usize,
+    pub pending_peak: usize,
+    pub active: usize,
+    pub active_peak: usize,
+    pub reply_queued: usize,
+    pub reply_queue_peak: usize,
+    pub request_capacity: usize,
+    pub reply_capacity: usize,
+    pub active_capacity: usize,
+}
 
 struct QueuedStream {
     id: u64,
@@ -32,6 +46,10 @@ pub struct BridgeSocket {
     inode: u64,
     stopping: Arc<AtomicBool>,
     pending: Arc<AtomicUsize>,
+    peak_pending: Arc<AtomicUsize>,
+    peak_active: Arc<AtomicUsize>,
+    reply_queued: Arc<AtomicUsize>,
+    peak_reply_queued: Arc<AtomicUsize>,
     active: Arc<Mutex<BTreeMap<u64, UnixStream>>>,
     listener: Option<JoinHandle<()>>,
     readers: Vec<JoinHandle<()>>,
@@ -97,18 +115,24 @@ impl BridgeSocket {
         let (listener_error_sender, listener_errors) = mpsc::channel();
         let stopping = Arc::new(AtomicBool::new(false));
         let pending = Arc::new(AtomicUsize::new(0));
+        let peak_pending = Arc::new(AtomicUsize::new(0));
+        let peak_active = Arc::new(AtomicUsize::new(0));
+        let reply_queued = Arc::new(AtomicUsize::new(0));
+        let peak_reply_queued = Arc::new(AtomicUsize::new(0));
         let active = Arc::new(Mutex::new(BTreeMap::new()));
         let mut writers = Vec::with_capacity(WRITERS);
         for _ in 0..WRITERS {
             let reply_receiver = Arc::clone(&reply_receiver);
             let active = Arc::clone(&active);
             let pending = Arc::clone(&pending);
+            let reply_queued = Arc::clone(&reply_queued);
             let stopping = Arc::clone(&stopping);
             writers.push(thread::spawn(move || loop {
                 let work = match reply_receiver.lock().expect("bridge reply queue is not poisoned").recv() {
                     Ok(work) => work,
                     Err(_) => return,
                 };
+                reply_queued.fetch_sub(1, Ordering::AcqRel);
                 let ReplyWork { id, mut stream, response, pending_counted } = work;
                 if !stopping.load(Ordering::Acquire) {
                     if let Err(error) = a2_server::bridge::write_frame(&mut stream, &response) {
@@ -165,6 +189,10 @@ impl BridgeSocket {
         drop(responses);
         let listener_stopping = Arc::clone(&stopping);
         let listener_pending = Arc::clone(&pending);
+        let listener_peak_pending = Arc::clone(&peak_pending);
+        let listener_peak_active = Arc::clone(&peak_active);
+        let listener_reply_queued = Arc::clone(&reply_queued);
+        let listener_peak_reply_queued = Arc::clone(&peak_reply_queued);
         let listener_active = Arc::clone(&active);
         let listener_reply_sender = reply_sender.clone();
         let next_id = Arc::new(AtomicU64::new(0));
@@ -201,10 +229,17 @@ impl BridgeSocket {
                             return;
                         }
                         active.insert(id, tracked);
+                        listener_peak_active.fetch_max(active.len(), Ordering::AcqRel);
                         drop(active);
-                        let available = listener_pending.try_update(Ordering::AcqRel, Ordering::Acquire, |current| (current < MAX_BRIDGE_REQUESTS).then_some(current + 1)).is_ok();
+                        let available = match listener_pending.try_update(Ordering::AcqRel, Ordering::Acquire, |current| (current < MAX_BRIDGE_REQUESTS).then_some(current + 1)) {
+                            Ok(pending) => {
+                                listener_peak_pending.fetch_max(pending, Ordering::AcqRel);
+                                true
+                            }
+                            Err(_) => false,
+                        };
                         if !available {
-                            reply_busy(&listener_reply_sender, &listener_active, &listener_pending, id, stream, &listener_realm, false);
+                            reply_busy(&listener_reply_sender, &listener_reply_queued, &listener_peak_reply_queued, &listener_active, &listener_pending, id, stream, &listener_realm, false);
                             continue;
                         }
                         match streams.try_send(QueuedStream { id, stream }) {
@@ -214,7 +249,7 @@ impl BridgeSocket {
                                 }
                             }
                             Err(mpsc::TrySendError::Full(queued)) => {
-                                reply_busy(&listener_reply_sender, &listener_active, &listener_pending, id, queued.stream, &listener_realm, true);
+                                reply_busy(&listener_reply_sender, &listener_reply_queued, &listener_peak_reply_queued, &listener_active, &listener_pending, id, queued.stream, &listener_realm, true);
                             }
                             Err(mpsc::TrySendError::Disconnected(queued)) => {
                                 listener_active.lock().expect("bridge active stream map is not poisoned").remove(&id);
@@ -240,6 +275,10 @@ impl BridgeSocket {
             inode: metadata.ino(),
             stopping,
             pending,
+            peak_pending,
+            peak_active,
+            reply_queued,
+            peak_reply_queued,
             active,
             listener: Some(listener),
             readers,
@@ -267,17 +306,36 @@ impl BridgeSocket {
         }
     }
 
+    pub fn queue_metrics(&self) -> BridgeQueueMetrics {
+        BridgeQueueMetrics {
+            pending: self.pending.load(Ordering::Acquire),
+            pending_peak: self.peak_pending.load(Ordering::Acquire),
+            active: self.active.lock().expect("bridge active stream map is not poisoned").len(),
+            active_peak: self.peak_active.load(Ordering::Acquire),
+            reply_queued: self.reply_queued.load(Ordering::Acquire),
+            reply_queue_peak: self.peak_reply_queued.load(Ordering::Acquire),
+            request_capacity: MAX_BRIDGE_REQUESTS,
+            reply_capacity: REPLY_QUEUE,
+            active_capacity: ACTIVE_CONNECTION_CAPACITY,
+        }
+    }
+
     pub fn respond(&self, id: u64, stream: UnixStream, response: BridgeResponse) -> Result<(), String> {
+        let sender = self.reply_sender.as_ref().ok_or("bridge reply queue is closed")?;
         let work = ReplyWork { id, stream, response, pending_counted: true };
-        match self.reply_sender.as_ref().ok_or("bridge reply queue is closed")?.try_send(work) {
+        let reply_queued = self.reply_queued.fetch_add(1, Ordering::AcqRel) + 1;
+        self.peak_reply_queued.fetch_max(reply_queued, Ordering::AcqRel);
+        match sender.try_send(work) {
             Ok(()) => Ok(()),
             Err(mpsc::TrySendError::Full(work)) => {
+                self.reply_queued.fetch_sub(1, Ordering::AcqRel);
                 eprintln!("a2-server bridge: reply queue is full; closing client connection");
                 finish_reply(&self.active, &self.pending, work.id, work.pending_counted)?;
                 drop(work);
                 Ok(())
             }
             Err(mpsc::TrySendError::Disconnected(work)) => {
+                self.reply_queued.fetch_sub(1, Ordering::AcqRel);
                 finish_reply(&self.active, &self.pending, work.id, work.pending_counted)?;
                 drop(work);
                 Err("bridge reply workers stopped unexpectedly".into())
@@ -342,6 +400,8 @@ impl BridgeSocket {
 
 fn reply_busy(
     sender: &mpsc::SyncSender<ReplyWork>,
+    reply_queued: &AtomicUsize,
+    peak_reply_queued: &AtomicUsize,
     active: &Arc<Mutex<BTreeMap<u64, UnixStream>>>,
     pending: &Arc<AtomicUsize>,
     id: u64,
@@ -355,9 +415,12 @@ fn reply_busy(
         result: Err(BridgeError::new(BridgeErrorCategory::Busy, "bridge request queue is full; retry")),
     };
     let work = ReplyWork { id, stream, response, pending_counted };
+    let queued = reply_queued.fetch_add(1, Ordering::AcqRel) + 1;
+    peak_reply_queued.fetch_max(queued, Ordering::AcqRel);
     match sender.try_send(work) {
         Ok(()) => {}
         Err(mpsc::TrySendError::Full(work) | mpsc::TrySendError::Disconnected(work)) => {
+            reply_queued.fetch_sub(1, Ordering::AcqRel);
             if let Err(error) = finish_reply(active, pending, work.id, pending_counted) {
                 eprintln!("a2-server bridge: cannot close saturated client: {error}");
             }

@@ -1,4 +1,4 @@
-use a2_server::bridge::BridgeOperation;
+use a2_server::bridge::{BridgeOperation, MAX_BRIDGE_REQUESTS};
 use a2_server::{PublicationPayload, RealmWriter, ReceiptState, Store, MAX_EVENT_PAGE};
 use serde::Serialize;
 use serde_json::json;
@@ -14,10 +14,12 @@ mod bridge_socket;
 const O1_READS: usize = 208;
 const O1_ACTORS: usize = 16;
 const O1_ADVANCES: usize = 10;
+const O1_EVENT_READS: usize = O1_ACTORS * 2;
 
 #[derive(Clone, Debug, Serialize)]
 struct O1Receipt {
     request_id: String,
+    actor: u32,
     state: ReceiptState,
     normalized_order: Option<u32>,
     position: Option<String>,
@@ -29,11 +31,19 @@ struct O1WriterReport {
     digest: String,
     final_minute: u32,
     reads: usize,
+    event_pages: usize,
+    connections_opened: usize,
     applied_commands: usize,
     completed_actions: usize,
     receipts: Vec<O1Receipt>,
     writer_cpu_ticks: u64,
     writer_max_rss_kib: u64,
+    bridge_peak_pending: usize,
+    bridge_peak_active: usize,
+    bridge_peak_reply_queue: usize,
+    bridge_request_capacity: usize,
+    bridge_active_capacity: usize,
+    bridge_reply_capacity: usize,
 }
 
 #[cfg(target_os = "linux")]
@@ -54,46 +64,81 @@ fn run() -> Result<(), String> {
     let database_url = std::env::var("A2_O1_DATABASE").map_err(|error| error.to_string())?;
     let server_binary = PathBuf::from(std::env::var_os("A2_SERVER_TEST_SERVER_BINARY").ok_or("set A2_SERVER_TEST_SERVER_BINARY")?);
     let realm = std::env::var("A2_O1_REALM").map_err(|error| error.to_string())?;
+    let cutoff = std::env::var("A2_O1_CUTOFF_MINUTE")
+        .map_err(|error| error.to_string())?
+        .parse::<u32>()
+        .map_err(|error| error.to_string())?;
+    let start = cutoff.checked_sub(5).ok_or("O1 cutoff must allow a five-minute lead-in")?;
     let socket_path = PathBuf::from(std::env::var_os("A2_O1_SOCKET").ok_or("set A2_O1_SOCKET")?);
     let mut writer = RealmWriter::take_over(
         Store::connect_nominated_build(&database_url, &server_binary)?,
         &realm,
     )?;
-    assert_eq!(writer.now()?, o1_instant(25));
+    assert_eq!(writer.now()?, o1_instant(start));
     let mut bridge = bridge_socket::BridgeSocket::bind(&socket_path, &realm)?;
-    let writer_cpu_start = current_process_cpu_ticks();
     println!("O1_READY");
+    std::io::stdout().flush().map_err(|error| error.to_string())?;
+    let stdin = std::io::stdin();
+    let mut input = stdin.lock();
+    let mut begin = String::new();
+    if input.read_line(&mut begin).map_err(|error| error.to_string())? == 0 || begin.trim() != "begin" {
+        return Err("measurement controller did not start the polling interval".into());
+    }
+    let writer_cpu_start = current_process_cpu_ticks();
+    println!("O1_MEASURING");
     std::io::stdout().flush().map_err(|error| error.to_string())?;
     let thresholds = (1..=O1_ADVANCES)
         .map(|step| (O1_READS * step).div_ceil(O1_ADVANCES))
         .collect::<Vec<_>>();
     let mut next_threshold = 0;
-    let mut reads = 0;
-    while reads < O1_READS {
+    let mut observation_reads = 0;
+    let mut event_reads = 0;
+    while observation_reads < O1_READS || event_reads < O1_EVENT_READS {
         let mut dispatched = false;
         for _ in 0..8 {
             let Some(incoming) = bridge.try_receive()? else { break };
             let request = incoming.request.map_err(|error| error.message)?;
-            assert!(matches!(&request.operation, BridgeOperation::Observe { .. }));
+            let observation_read = matches!(&request.operation, BridgeOperation::Observe { .. });
+            let event_read = matches!(&request.operation, BridgeOperation::Events { .. });
+            if !observation_read && !event_read {
+                return Err("measurement received an unexpected bridge operation".into());
+            }
             let response = writer.execute_bridge(request);
             bridge.respond(incoming.id, incoming.stream, response)?;
-            reads += 1;
-            dispatched = true;
-            while next_threshold < thresholds.len() && reads >= thresholds[next_threshold] {
-                writer.advance(o1_instant(26 + next_threshold as u32))?;
-                acknowledge_o1_publications(&mut writer)?;
-                next_threshold += 1;
+            if observation_read {
+                observation_reads += 1;
+                while next_threshold < thresholds.len() && observation_reads >= thresholds[next_threshold] {
+                    writer.advance(o1_instant(start + next_threshold as u32 + 1))?;
+                    acknowledge_o1_publications(&mut writer)?;
+                    next_threshold += 1;
+                }
+            } else {
+                event_reads += 1;
             }
+            dispatched = true;
         }
         if !dispatched {
             thread::sleep(Duration::from_millis(1));
         }
     }
+    assert_eq!(observation_reads, O1_READS);
+    assert_eq!(event_reads, O1_EVENT_READS);
     assert_eq!(next_threshold, O1_ADVANCES);
-    assert_eq!(writer.now()?, o1_instant(35));
+    assert_eq!(writer.now()?, o1_instant(start + O1_ADVANCES as u32));
     let mut finish = String::new();
-    assert_ne!(std::io::stdin().lock().read_line(&mut finish).map_err(|error| error.to_string())?, 0);
+    assert_ne!(input.read_line(&mut finish).map_err(|error| error.to_string())?, 0);
     assert_eq!(finish.trim(), "finish");
+    while {
+        let metrics = bridge.queue_metrics();
+        metrics.pending != 0 || metrics.active != 0 || metrics.reply_queued != 0
+    } {
+        thread::sleep(Duration::from_millis(1));
+    }
+    let queue_metrics = bridge.queue_metrics();
+    let writer_cpu_ticks = current_process_cpu_ticks().saturating_sub(writer_cpu_start);
+    let writer_max_rss_kib = process_max_rss_kib(std::process::id())?;
+    println!("O1_POLLING_DONE");
+    std::io::stdout().flush().map_err(|error| error.to_string())?;
     let mut store = Store::connect_nominated_build(&database_url, &server_binary)?;
     let receipts = (0..O1_ACTORS)
         .map(|actor_index| -> Result<_, String> {
@@ -116,6 +161,8 @@ fn run() -> Result<(), String> {
                 });
             Ok(O1Receipt {
                 request_id: receipt.request_id,
+                actor: store.profile(&realm, &o1_profile(actor_index))?
+                    .ok_or("measurement profile disappeared")?.actor.0,
                 state: receipt.state,
                 normalized_order: receipt.normalized_order,
                 position: receipt.position,
@@ -126,16 +173,25 @@ fn run() -> Result<(), String> {
     let applied_commands = receipts.iter().filter(|receipt| receipt.state == ReceiptState::Applied).count();
     let completed_actions = receipts.iter().filter(|receipt| receipt.lifecycle_completed).count();
     let digest = a2_release::Digest::from(writer.digest()?).hex();
+    let final_minute = writer.now()?.minute.0;
     bridge.close()?;
     let report = O1WriterReport {
         digest,
-        final_minute: writer.now()?.minute.0,
-        reads,
+        final_minute,
+        reads: observation_reads,
+        event_pages: event_reads,
+        connections_opened: observation_reads + event_reads,
         applied_commands,
         completed_actions,
         receipts,
-        writer_cpu_ticks: current_process_cpu_ticks().saturating_sub(writer_cpu_start),
-        writer_max_rss_kib: process_max_rss_kib(std::process::id())?,
+        writer_cpu_ticks,
+        writer_max_rss_kib,
+        bridge_peak_pending: queue_metrics.pending_peak,
+        bridge_peak_active: queue_metrics.active_peak,
+        bridge_peak_reply_queue: queue_metrics.reply_queue_peak,
+        bridge_request_capacity: MAX_BRIDGE_REQUESTS,
+        bridge_active_capacity: queue_metrics.active_capacity,
+        bridge_reply_capacity: queue_metrics.reply_capacity,
     };
     println!("O1_RESULT {}", serde_json::to_string(&report).map_err(|error| error.to_string())?);
     Ok(())

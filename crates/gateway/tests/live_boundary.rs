@@ -1379,13 +1379,17 @@ fn request_json(address: SocketAddr, request: &[u8]) -> (u16, HttpEnvelope) {
 #[cfg(target_os = "linux")]
 mod o1_measurement {
 use super::*;
-use a2_server::bridge::{BridgeOperation, BridgeRequest, BRIDGE_PROTOCOL};
+use a2_server::bridge::{BridgeOperation, BridgeRequest, EventCursor, BRIDGE_PROTOCOL, MAX_BRIDGE_REQUESTS};
 use a2_server::{Command as WriterCommand, Intent};
 use serde::Serialize;
 use std::collections::BTreeSet;
+use std::sync::atomic::{AtomicUsize, Ordering};
+use std::sync::Barrier;
 
 const O1_READS: usize = 208;
 const O1_ACTORS: usize = 16;
+const O1_EVENT_READS: usize = O1_ACTORS * 2;
+const O1_POPULATION: usize = 200;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum PollingPath {
@@ -1402,6 +1406,7 @@ struct PollingCase {
 #[derive(Clone, Debug, Deserialize, PartialEq, Eq)]
 struct O1Receipt {
     request_id: String,
+    actor: u32,
     state: ReceiptState,
     normalized_order: Option<u32>,
     position: Option<String>,
@@ -1413,11 +1418,19 @@ struct O1WriterReport {
     digest: String,
     final_minute: u32,
     reads: usize,
+    event_pages: usize,
+    connections_opened: usize,
     applied_commands: usize,
     completed_actions: usize,
     receipts: Vec<O1Receipt>,
     writer_cpu_ticks: u64,
     writer_max_rss_kib: u64,
+    bridge_peak_pending: usize,
+    bridge_peak_active: usize,
+    bridge_peak_reply_queue: usize,
+    bridge_request_capacity: usize,
+    bridge_active_capacity: usize,
+    bridge_reply_capacity: usize,
 }
 
 #[derive(Serialize)]
@@ -1426,6 +1439,8 @@ struct O1Sample {
     path: &'static str,
     pollers: usize,
     reads: usize,
+    event_pages: usize,
+    connections_opened: usize,
     wall_millis: u128,
     latency_p50_micros: u64,
     latency_p95_micros: u64,
@@ -1434,6 +1449,14 @@ struct O1Sample {
     completed_actions: usize,
     writer_cpu_ticks: u64,
     writer_max_rss_kib: u64,
+    bridge_peak_pending: usize,
+    bridge_peak_active: usize,
+    bridge_peak_reply_queue: usize,
+    bridge_request_capacity: usize,
+    bridge_active_capacity: usize,
+    bridge_reply_capacity: usize,
+    client_in_flight_peak: usize,
+    client_headroom: usize,
     gateway_cpu_ticks: Option<u64>,
     gateway_max_rss_kib: Option<u64>,
     clock_ticks_per_second: u64,
@@ -1484,6 +1507,7 @@ fn polling_paths_preserve_digest_at_one_and_sixteen_controllers() {
     ];
     let mut expected_digest = None;
     let mut expected_receipts = None;
+    let (actors, cutoff) = select_o1_actors(&release_path);
     let nonce = SystemTime::now().duration_since(UNIX_EPOCH).unwrap().as_nanos();
     for (repetition, cases) in repetition_orders.into_iter().enumerate() {
         for (case_index, case) in cases.into_iter().enumerate() {
@@ -1491,38 +1515,69 @@ fn polling_paths_preserve_digest_at_one_and_sixteen_controllers() {
             let scratch = TemporaryDirectory::new();
             let socket_path = scratch.path().join("writer.sock");
             assert!(socket_path.as_os_str().as_bytes().len() < 100);
-            prepare_o1_sample(&database_url, &release_path, &server_binary, &realm);
+            prepare_o1_sample(&database_url, &release_path, &server_binary, &realm, &actors, cutoff);
             let mut writer_process = start_o1_writer(
                 &writer_binary,
                 &database_url,
                 &server_binary,
                 &realm,
+                cutoff,
                 &socket_path,
             );
             let mut gateway = (case.path == PollingPath::GatewayHttp)
                 .then(|| start_gateway(&gateway_binary, &socket_path));
             let gateway_cpu_start = gateway.as_ref().map(|process| process_cpu_ticks(process.process.child.id()));
+            writer_process.begin_measurement();
             let started = Instant::now();
-            let mut latencies = poll_observations(case, gateway.as_ref().map(|process| process.address), &socket_path, &realm);
+            let client_load = ClientLoad::default();
+            let mut latencies = poll_observations(
+                case,
+                gateway.as_ref().map(|process| process.address),
+                &socket_path,
+                &realm,
+                &actors,
+                &client_load,
+            );
+            read_event_backlogs(
+                case,
+                gateway.as_ref().map(|process| process.address),
+                &socket_path,
+                &realm,
+                &actors,
+                &client_load,
+            );
             let wall_millis = started.elapsed().as_millis();
-            writer_process.finish();
-            let report = writer_process.wait_for_report(Duration::from_secs(30));
             let gateway_cpu_ticks = gateway.as_ref().map(|process| {
                 process_cpu_ticks(process.process.child.id()).saturating_sub(gateway_cpu_start.expect("gateway CPU baseline exists"))
             });
             let gateway_max_rss_kib = gateway.as_ref().map(|process| process_max_rss_kib(process.process.child.id()));
+            writer_process.finish();
+            let report = writer_process.wait_for_report(Duration::from_secs(30));
             if let Some(process) = &mut gateway {
                 process.process.stop_with_sigterm();
             }
-            assert_eq!(report.final_minute, 35);
+            let start = cutoff.checked_sub(5).expect("selected cutoff has a five-minute lead-in");
+            assert_eq!(report.final_minute, start + 10);
             assert_eq!(report.reads, O1_READS);
+            assert_eq!(report.event_pages, O1_EVENT_READS);
+            assert_eq!(report.connections_opened, O1_READS + O1_EVENT_READS);
+            assert_eq!(report.bridge_request_capacity, MAX_BRIDGE_REQUESTS);
+            assert_eq!(report.bridge_reply_capacity, MAX_BRIDGE_REQUESTS);
+            assert_eq!(report.bridge_active_capacity, MAX_BRIDGE_REQUESTS * 2 + 5);
             assert_eq!(report.applied_commands, O1_ACTORS);
             assert_eq!(report.completed_actions, O1_ACTORS);
             assert_eq!(report.receipts.len(), O1_ACTORS);
+            assert_eq!(report.receipts.iter().map(|receipt| receipt.actor).collect::<Vec<_>>(), actors);
             assert!(report.receipts.iter().all(|receipt| receipt.state == ReceiptState::Applied));
             assert!(report.receipts.iter().all(|receipt| receipt.normalized_order.is_some()));
             assert!(report.receipts.iter().all(|receipt| receipt.lifecycle_completed));
             assert_eq!(report.receipts.iter().filter_map(|receipt| receipt.normalized_order).collect::<BTreeSet<_>>().len(), O1_ACTORS);
+            assert_eq!(client_load.active.load(Ordering::Acquire), 0);
+            let client_in_flight_peak = client_load.peak.load(Ordering::Acquire);
+            assert!(client_in_flight_peak > 0 && client_in_flight_peak <= MAX_BRIDGE_REQUESTS);
+            assert!(report.bridge_peak_pending <= report.bridge_request_capacity);
+            assert!(report.bridge_peak_active <= report.bridge_active_capacity);
+            assert!(report.bridge_peak_reply_queue <= report.bridge_reply_capacity);
             if let Some(digest) = &expected_digest {
                 assert_eq!(&report.digest, digest, "all polling paths and widths preserve the same final session digest");
             } else {
@@ -1544,6 +1599,8 @@ fn polling_paths_preserve_digest_at_one_and_sixteen_controllers() {
                 },
                 pollers: case.width,
                 reads: report.reads,
+                event_pages: report.event_pages,
+                connections_opened: report.connections_opened,
                 wall_millis,
                 latency_p50_micros,
                 latency_p95_micros,
@@ -1552,6 +1609,14 @@ fn polling_paths_preserve_digest_at_one_and_sixteen_controllers() {
                 completed_actions: report.completed_actions,
                 writer_cpu_ticks: report.writer_cpu_ticks,
                 writer_max_rss_kib: report.writer_max_rss_kib,
+                bridge_peak_pending: report.bridge_peak_pending,
+                bridge_peak_active: report.bridge_peak_active,
+                bridge_peak_reply_queue: report.bridge_peak_reply_queue,
+                bridge_request_capacity: report.bridge_request_capacity,
+                bridge_active_capacity: report.bridge_active_capacity,
+                bridge_reply_capacity: report.bridge_reply_capacity,
+                client_in_flight_peak,
+                client_headroom: MAX_BRIDGE_REQUESTS - client_in_flight_peak,
                 gateway_cpu_ticks,
                 gateway_max_rss_kib,
                 clock_ticks_per_second,
@@ -1561,7 +1626,73 @@ fn polling_paths_preserve_digest_at_one_and_sixteen_controllers() {
     }
 }
 
-fn prepare_o1_sample(database_url: &str, release_path: &Path, server_binary: &Path, realm: &str) {
+fn select_o1_actors(release_path: &Path) -> (Vec<u32>, u32) {
+    let release = a2_release::load(release_path, &a2_release::EngineDescriptor::current()).unwrap();
+    let world = a2_sim::World::new_shared(
+        release.packs().content().clone(),
+        release.packs().battle().clone(),
+        17,
+    ).told_in(release.packs().telling().clone());
+    let mut session = a2_runtime::GameSession::new(world);
+    assert_eq!(session.world.players.len(), O1_POPULATION, "the measurement uses the full seeded release population");
+    advance_o1_session(&mut session, a2_runtime::SimInstant::ZERO);
+    let content = release.packs().content();
+    let mut cohorts = std::collections::BTreeMap::<a2_runtime::SimInstant, Vec<u32>>::new();
+    for actor_index in 0..session.world.players.len() {
+        let actor = serde_json::from_value(json!(actor_index as u32)).unwrap();
+        let player = &session.world.players[actor_index];
+        let resting = player.activity.as_ref().is_some_and(|activity| matches!(
+            &activity.action,
+            a2_protocol::Action::Rest { .. } | a2_protocol::Action::RestToHeal { .. }
+        ));
+        let safe = content.locations.get(player.body.location.index()).is_some_and(|location| location.safe);
+        if !resting || !safe {
+            continue;
+        }
+        let now = session.now();
+        let order = session.last_order().checked_add(1).expect("scout input order fits");
+        session.submit_normalized(a2_runtime::NormalizedInput {
+            at: now,
+            after: session.position(),
+            order,
+            input: a2_runtime::SessionInput::TakeControl {
+                actor,
+                generation: a2_runtime::AuthorityGeneration(1),
+            },
+        }).unwrap();
+        advance_o1_session(&mut session, now);
+        let opportunity = session.opportunities().into_iter().find(|opportunity| opportunity.actor == actor)
+            .expect("taking control of a safe resting actor opens its ordinary decision slot");
+        assert!(opportunity.encounter.is_none());
+        assert!(opportunity.cutoff > now);
+        cohorts.entry(opportunity.cutoff).or_default().push(actor.0);
+    }
+    let (cutoff, actors) = cohorts.into_iter()
+        .filter(|(cutoff, actors)| cutoff.minute.0 >= 15 && actors.len() >= O1_ACTORS)
+        .min_by_key(|(cutoff, _)| *cutoff)
+        .expect("seeded release has sixteen safe resting actors sharing a future cutoff");
+    let actors = actors.into_iter().take(O1_ACTORS).collect::<Vec<_>>();
+    (actors, cutoff.minute.0)
+}
+
+fn advance_o1_session(session: &mut a2_runtime::GameSession, horizon: a2_runtime::SimInstant) {
+    loop {
+        let progress = session.advance_through(horizon, 4096).unwrap();
+        if !progress.more_due {
+            return;
+        }
+        assert!(progress.work > 0, "due O1 scout work makes progress");
+    }
+}
+
+fn prepare_o1_sample(
+    database_url: &str,
+    release_path: &Path,
+    server_binary: &Path,
+    realm: &str,
+    actors: &[u32],
+    cutoff: u32,
+) {
     let mut store = Store::connect_nominated_build(database_url, server_binary).unwrap();
     store.migrate().unwrap();
     store.initialize(realm, release_path, 17).unwrap();
@@ -1570,23 +1701,36 @@ fn prepare_o1_sample(database_url: &str, release_path: &Path, server_binary: &Pa
         realm,
     )
     .unwrap();
+    writer.advance(a2_runtime::SimInstant::ZERO).unwrap();
+    acknowledge_o1_publications(&mut writer).unwrap();
     let mut generations = Vec::with_capacity(O1_ACTORS);
-    for actor_index in 0..O1_ACTORS {
-        let profile = o1_profile(actor_index);
-        let actor = serde_json::from_value(json!(actor_index as u32)).unwrap();
+    for (profile_index, actor_index) in actors.iter().copied().enumerate() {
+        let profile = o1_profile(profile_index);
+        let actor = serde_json::from_value(json!(actor_index)).unwrap();
         generations.push(writer.claim_profile(&profile, actor).unwrap());
-        acknowledge_o1_publications(&mut writer);
+        acknowledge_o1_publications(&mut writer).unwrap();
     }
-    writer.advance(o1_instant(25)).unwrap();
-    acknowledge_o1_publications(&mut writer);
-    for actor_index in 0..O1_ACTORS {
-        let profile = o1_profile(actor_index);
-        let actor = serde_json::from_value(json!(actor_index as u32)).unwrap();
-        let generation = generations[actor_index];
+    let start = cutoff.checked_sub(5).expect("selected cutoff has a five-minute lead-in");
+    for (profile_index, actor_index) in actors.iter().copied().enumerate() {
+        let profile = o1_profile(profile_index);
+        let actor = serde_json::from_value(json!(actor_index)).unwrap();
+        let opportunity = writer.opportunities(&profile, actor, generations[profile_index]).unwrap()
+            .into_iter().find(|opportunity| opportunity.actor == actor)
+            .expect("selected profile has an open ordinary opportunity before its common cutoff");
+        assert_eq!(opportunity.cutoff, o1_instant(cutoff));
+        assert!(opportunity.encounter.is_none());
+    }
+    writer.advance(o1_instant(start)).unwrap();
+    acknowledge_o1_publications(&mut writer).unwrap();
+    assert_eq!(writer.now().unwrap(), o1_instant(start));
+    for (profile_index, actor_index) in actors.iter().copied().enumerate() {
+        let profile = o1_profile(profile_index);
+        let actor = serde_json::from_value(json!(actor_index)).unwrap();
+        let generation = generations[profile_index];
         let opportunities = writer.opportunities(&profile, actor, generation).unwrap();
         let opportunity = opportunities.into_iter().find(|opportunity| opportunity.actor == actor)
             .expect("each admitted actor has a decision opportunity at the preparation horizon");
-        assert_eq!(opportunity.cutoff, o1_instant(30), "the shared Wait1 transcript settles at minute 30");
+        assert_eq!(opportunity.cutoff, o1_instant(cutoff));
         assert_eq!(opportunity.generation, generation);
         let command = WriterCommand {
             actor,
@@ -1606,7 +1750,7 @@ fn prepare_o1_sample(database_url: &str, release_path: &Path, server_binary: &Pa
             realm: realm.into(),
             operation: BridgeOperation::SubmitTurn {
                 profile,
-                request_id: o1_request_id(actor_index),
+                request_id: o1_request_id(profile_index),
                 command,
             },
         });
@@ -1615,7 +1759,7 @@ fn prepare_o1_sample(database_url: &str, release_path: &Path, server_binary: &Pa
             payload => panic!("pre-admitted action returned {payload:?}"),
         }
     }
-    acknowledge_o1_publications(&mut writer);
+    acknowledge_o1_publications(&mut writer).unwrap();
     writer.checkpoint().unwrap();
 }
 
@@ -1637,6 +1781,18 @@ impl O1WriterProcess {
                 panic!("writer test child did not become ready: {error}; stderr: {}", self.stderr_snapshot())
             });
             if line.contains("O1_READY") {
+                return;
+            }
+        }
+    }
+
+    fn begin_measurement(&mut self) {
+        self.stdin.as_mut().expect("writer child stdin is piped").write_all(b"begin\n").unwrap();
+        let deadline = Instant::now() + CHILD_STARTUP_DEADLINE;
+        loop {
+            let line = self.output.recv_timeout(deadline.saturating_duration_since(Instant::now()))
+                .unwrap_or_else(|error| panic!("writer did not acknowledge measurement start: {error}; stderr: {}", self.stderr_snapshot()));
+            if line.contains("O1_MEASURING") {
                 return;
             }
         }
@@ -1699,11 +1855,13 @@ fn start_o1_writer(
     database_url: &str,
     server_binary: &Path,
     realm: &str,
+    cutoff: u32,
     socket_path: &Path,
 ) -> O1WriterProcess {
     let mut child = Process::new(executable)
         .env("A2_O1_DATABASE", database_url)
         .env("A2_O1_REALM", realm)
+        .env("A2_O1_CUTOFF_MINUTE", cutoff.to_string())
         .env("A2_O1_SOCKET", socket_path)
         .env("A2_SERVER_TEST_SERVER_BINARY", server_binary)
         .stdin(Stdio::piped())
@@ -1759,22 +1917,29 @@ fn poll_observations(
     gateway_address: Option<SocketAddr>,
     socket_path: &Path,
     realm: &str,
+    actors: &[u32],
+    client_load: &Arc<ClientLoad>,
 ) -> Vec<u64> {
     let mut pollers = Vec::with_capacity(case.width);
+    let start = Arc::new(Barrier::new(case.width + 1));
     for poller_index in 0..case.width {
         let profile_index = if case.width == 1 { 0 } else { poller_index };
         let profile = o1_profile(profile_index);
+        let actor = actors[profile_index];
         let realm = realm.to_owned();
         let socket_path = socket_path.to_owned();
         let gateway_address = gateway_address;
+        let start = Arc::clone(&start);
+        let client_load = Arc::clone(client_load);
         let handle = thread::Builder::new()
             .name(format!("o1-poller-{poller_index}"))
             .spawn(move || {
+                start.wait();
                 let reads_per_poller = O1_READS / case.width;
                 let mut latencies = Vec::with_capacity(reads_per_poller);
                 for _ in 0..reads_per_poller {
                     let started = Instant::now();
-                    match case.path {
+                    client_load.request(|| match case.path {
                         PollingPath::DirectBridge => {
                             let response = a2_server::bridge::call(
                                 &socket_path,
@@ -1789,7 +1954,7 @@ fn poll_observations(
                             assert_eq!(response.realm, realm);
                             match response.result.unwrap() {
                                 BridgePayload::Observation { identity, opportunities, .. } => {
-                                    assert_eq!(identity.actor.0, profile_index as u32);
+                                    assert_eq!(identity.actor.0, actor);
                                     assert!(opportunities.iter().all(|opportunity| opportunity.actor == identity.actor));
                                 }
                                 payload => panic!("direct observation returned {payload:?}"),
@@ -1804,14 +1969,14 @@ fn poll_observations(
                             assert_eq!(response.realm.as_deref(), Some(realm.as_str()));
                             match response.result {
                                 HttpResult::Ok(BridgePayload::Observation { identity, opportunities, .. }) => {
-                                    assert_eq!(identity.actor.0, profile_index as u32);
+                                    assert_eq!(identity.actor.0, actor);
                                     assert!(opportunities.iter().all(|opportunity| opportunity.actor == identity.actor));
                                 }
                                 HttpResult::Ok(payload) => panic!("gateway observation returned {payload:?}"),
                                 HttpResult::Err(error) => panic!("gateway observation failed: {:?}: {}", error.category, error.message),
                             }
                         }
-                    }
+                    });
                     latencies.push(u64::try_from(started.elapsed().as_micros()).expect("request latency fits microseconds"));
                 }
                 latencies
@@ -1819,7 +1984,144 @@ fn poll_observations(
             .unwrap();
         pollers.push(handle);
     }
+    start.wait();
     pollers.into_iter().flat_map(|poller| poller.join().unwrap()).collect()
+}
+
+#[derive(Default)]
+struct ClientLoad {
+    active: AtomicUsize,
+    peak: AtomicUsize,
+}
+
+impl ClientLoad {
+    fn request<T>(&self, request: impl FnOnce() -> T) -> T {
+        let active = self.active.fetch_add(1, Ordering::AcqRel) + 1;
+        self.peak.fetch_max(active, Ordering::AcqRel);
+        let _tracked = ClientRequest(self);
+        request()
+    }
+}
+
+struct ClientRequest<'a>(&'a ClientLoad);
+
+impl Drop for ClientRequest<'_> {
+    fn drop(&mut self) {
+        self.0.active.fetch_sub(1, Ordering::AcqRel);
+    }
+}
+
+struct EventPage {
+    actor: u32,
+    events: Vec<Event>,
+    cursor: Option<EventCursor>,
+}
+
+fn read_event_backlogs(
+    case: PollingCase,
+    gateway_address: Option<SocketAddr>,
+    socket_path: &Path,
+    realm: &str,
+    actors: &[u32],
+    client_load: &ClientLoad,
+) {
+    let mut requests = 0;
+    for (profile_index, actor) in actors.iter().enumerate() {
+        let profile = o1_profile(profile_index);
+        let first = client_load.request(|| read_event_page(case, gateway_address, socket_path, realm, &profile, None, 1));
+        requests += 1;
+        assert_eq!(first.actor, *actor);
+        assert_eq!(first.events.len(), 1, "each profile has its claim projection before the measured receipt");
+        let cursor = first.cursor.expect("first event page returns a resumable cursor");
+        let second = client_load.request(|| read_event_page(
+            case,
+            gateway_address,
+            socket_path,
+            realm,
+            &profile,
+            Some(&cursor),
+            a2_server::MAX_EVENT_PAGE,
+        ));
+        requests += 1;
+        assert_eq!(second.actor, *actor);
+        assert!(!second.events.is_empty(), "cursor resume returns the backlog after the first event");
+        let first_ids = first.events.iter().map(|event| event.id.as_str()).collect::<BTreeSet<_>>();
+        assert!(second.events.iter().all(|event| !first_ids.contains(event.id.as_str())), "cursor pages do not repeat events");
+        let last_event = second.events.last().expect("nonempty resumed page has a last event");
+        let expected_cursor = last_event.id.strip_prefix(&format!("{realm}:"))
+            .expect("event belongs to the requested realm");
+        assert_eq!(second.cursor.as_ref().map(|cursor| cursor.0.as_str()), Some(expected_cursor));
+        let expected_request_id = o1_request_id(profile_index);
+        let events = first.events.iter().chain(&second.events).collect::<Vec<_>>();
+        let receipt = events.iter().find_map(|event| match &event.payload {
+            PublicationPayload::Receipt(receipt) if receipt.request_id == expected_request_id => Some(receipt),
+            _ => None,
+        }).expect("resumed event backlog includes the measured command receipt");
+        assert_eq!(receipt.state, ReceiptState::Applied);
+        let normalized_order = receipt.normalized_order.expect("applied event receipt has a normalized order");
+        assert!(events.iter().any(|event| matches!(
+            &event.payload,
+            PublicationPayload::Lifecycle(lifecycle)
+                if lifecycle.actor.0 == *actor
+                    && lifecycle.normalized_order == normalized_order
+                    && matches!(
+                        &lifecycle.outcome,
+                        a2_protocol::LifecycleOutcome::Completed { evidence, .. }
+                            if evidence.minutes == 1
+                                && matches!(&evidence.action, a2_protocol::Action::Wait { minutes: 1 })
+                    )
+        )), "resumed event backlog includes matching completion evidence");
+    }
+    assert_eq!(requests, O1_EVENT_READS);
+}
+
+fn read_event_page(
+    case: PollingCase,
+    gateway_address: Option<SocketAddr>,
+    socket_path: &Path,
+    realm: &str,
+    profile: &str,
+    cursor: Option<&EventCursor>,
+    limit: u32,
+) -> EventPage {
+    match case.path {
+        PollingPath::DirectBridge => {
+            let response = a2_server::bridge::call(socket_path, &BridgeRequest {
+                protocol: BRIDGE_PROTOCOL,
+                realm: realm.to_owned(),
+                operation: BridgeOperation::Events {
+                    profile: profile.to_owned(),
+                    cursor: cursor.cloned(),
+                    limit,
+                },
+            }).unwrap();
+            assert_eq!(response.protocol, BRIDGE_PROTOCOL);
+            assert_eq!(response.realm, realm);
+            match response.result.unwrap() {
+                BridgePayload::Events { identity, events, cursor } => EventPage { actor: identity.actor.0, events, cursor },
+                payload => panic!("direct events request returned {payload:?}"),
+            }
+        }
+        PollingPath::GatewayHttp => {
+            let address = gateway_address.expect("gateway case has a loopback address");
+            let mut path = format!("/v1/realms/{realm}/profiles/{profile}/events?");
+            if let Some(cursor) = cursor {
+                path.push_str("cursor=");
+                path.push_str(&cursor.0.replace(':', "%3A"));
+                path.push('&');
+            }
+            path.push_str(&format!("limit={limit}"));
+            let (status, response) = get_json(address, &path);
+            assert_eq!(status, 200);
+            assert_eq!(response.protocol, a2_protocol::PROTOCOL_VERSION);
+            assert_eq!(response.realm.as_deref(), Some(realm));
+            match response.result {
+                HttpResult::Ok(BridgePayload::Events { identity, events, cursor }) => EventPage { actor: identity.actor.0, events, cursor },
+                HttpResult::Ok(payload) => panic!("gateway events request returned {payload:?}"),
+                HttpResult::Err(error) => panic!("gateway events request failed: {:?}: {}", error.category, error.message),
+            }
+        }
+    }
 }
 
 fn percentile_micros(values: &[u64], percentile: usize) -> u64 {
