@@ -1,4 +1,5 @@
 import {
+  chooseBattleMove,
   HttpTransport,
   RawSdk,
   runCharacter,
@@ -10,9 +11,10 @@ import {
 const LIVE_STEP_DEADLINE_MILLIS = 15_000;
 
 async function main(): Promise<void> {
-  const [baseUrl, realm, profile, requestId, ...extra] = process.argv.slice(2);
-  if (baseUrl === undefined || realm === undefined || profile === undefined || requestId === undefined || extra.length > 0) {
-    throw new Error("usage: live-gateway.driver.ts <baseUrl> <realm> <profile> <requestId>");
+  const [baseUrl, realm, profile, requestId, mode = "world", ...extra] = process.argv.slice(2);
+  if (baseUrl === undefined || realm === undefined || profile === undefined || requestId === undefined || extra.length > 0
+    || (mode !== "world" && mode !== "battle")) {
+    throw new Error("usage: live-gateway.driver.ts <baseUrl> <realm> <profile> <requestId> [world|battle]");
   }
 
   let submittedGatewayCommandWire: string | undefined;
@@ -45,11 +47,11 @@ async function main(): Promise<void> {
     signal,
     createRequestId: () => requestId,
     decide: ({ observation, opportunity }) => {
+      if (opportunity.actor !== observation.self.id) throw new Error("opportunity actor differs from the observed profile");
+      if (mode === "battle") return chooseOfferedBattleTurn(observation);
       const route = observation.here.routes.find((candidate) => candidate.minutes === 0 && candidate.fee <= observation.self.col);
       if (route === undefined) throw new Error("profile has no affordable visible zero-minute travel route");
-      const turn: Turn = { acts: [], action: { travel: { to: route.to } } };
-      if (opportunity.actor !== observation.self.id) throw new Error("opportunity actor differs from the observed profile");
-      return turn;
+      return { acts: [], action: { travel: { to: route.to } } } satisfies Turn;
     },
   });
 
@@ -60,8 +62,9 @@ async function main(): Promise<void> {
   if (step.receipt.state !== "applied" || step.receipt.normalized_order == null) {
     throw new Error(`live SDK command was not applied: ${JSON.stringify(step.receipt)}`);
   }
-  if (step.completion.status !== "completed") {
-    throw new Error(`zero-duration travel did not produce completed lifecycle evidence: ${JSON.stringify(step.completion)}`);
+  const expectedCompletion = mode === "battle" ? "immediate" : "completed";
+  if (step.completion.status !== expectedCompletion) {
+    throw new Error(`${mode} action did not produce ${expectedCompletion} lifecycle evidence: ${JSON.stringify(step.completion)}`);
   }
   if (step.completion.event.normalized_order !== step.receipt.normalized_order) {
     throw new Error("lifecycle completion does not correlate to the applied receipt");
@@ -86,6 +89,30 @@ async function main(): Promise<void> {
     },
     lifecycle_event: step.completion.event,
   })}\n`);
+}
+
+function chooseOfferedBattleTurn(observation: Parameters<typeof chooseBattleMove>[0]): Turn {
+  const battle = observation.battle;
+  if (battle === undefined || battle === null) throw new Error("battle mode requires an observed pending battle request");
+  for (const [optionIndex, option] of battle.options.entries()) {
+    const targets = battle.target_groups[option.target_group];
+    if (targets === undefined) continue;
+    for (const source of option.sources) {
+      for (const target of targets) {
+        const aims: ReadonlyArray<string | undefined> = target.aims.length === 0 ? [undefined] : target.aims;
+        for (const aim of aims) {
+          const decision = chooseBattleMove(observation, {
+            option: optionIndex,
+            source: { instance: source.instance, generation: source.generation },
+            targetGroup: option.target_group,
+            target: { actor: target.actor ?? null, ...(aim === undefined ? {} : { aim }) },
+          });
+          if (decision.status === "ready") return decision.value;
+        }
+      }
+    }
+  }
+  throw new Error("battle observation has no legal offered move");
 }
 
 await main().catch((error: unknown) => {
