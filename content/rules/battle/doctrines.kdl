@@ -392,3 +392,21 @@ doctrine "thrower" {
     retreat-below 250
     boldness 400
 }
+
+doctrine "pile-on" {
+    rule do="flee" target="self" when="cmp(count(allies), lt, const(2))"
+    rule do="advance" target="lowest(gauge-share(vitality))" when="not(in-range(engaged))"
+    rule do="tag:basic" target="lowest(gauge-share(vitality))"
+    utility damage=1000 escape=400 mobility=500 idle=10
+    boldness 900
+}
+
+doctrine "sentinel" {
+    rule do="flee" target="self" when="or(cmp(gauge-share(vitality), lt, retreat-threshold), in-range(close))"
+    rule do="tag:utility" when="in-range(far)"
+    rule do="tag:basic" target="nearest" when="has-tag(cornered)"
+    rule do="wait"
+    utility damage=300 escape=700 speech=800 idle=100
+    retreat-below 950
+    boldness 100
+}

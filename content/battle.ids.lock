@@ -2933,6 +2933,8 @@ doctrine "carrion" 72
 doctrine "warden" 73
 doctrine "harry" 74
 doctrine "thrower" 75
+doctrine "pile-on" 76
+doctrine "sentinel" 77
 status "guild-shield-wall" 3
 status "guild-switch-drill" 4
 status "guild-no-one-left-behind" 5
@@ -2950,7 +2952,7 @@ spec "knack-guard" 5
 spec "knack-dodge" 6
 spec "knack-first-strike" 7
 spec "first-aid" 8
-doctrine "adventurer" 76
+doctrine "adventurer" 78
 species "human" 148
 status "inspired-resolve" 11
 attribute "might" 0
