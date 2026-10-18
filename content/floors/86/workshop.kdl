@@ -1,0 +1,221 @@
+world {
+    material "Grike-Cable Strand" {
+        stock "fibre"
+        worth 142
+    }
+
+    material "Raven Pinion-Down" {
+        stock "fibre"
+        worth 145
+    }
+
+    material "Swiftlet Dark Down" {
+        stock "fibre"
+        worth 148
+    }
+
+    material "Midge Wing-Gauze" {
+        stock "fibre"
+        worth 151
+    }
+
+    material "Pale Shrimp Shell" {
+        stock "bone"
+        worth 154
+    }
+
+    material "Polished Root-Wood" {
+        stock "wood"
+        worth 250
+    }
+
+    material "Raven Bill-Horn" {
+        stock "bone"
+        worth 274
+    }
+
+    material "Swiftlet Click-Bone" {
+        stock "bone"
+        worth 298
+    }
+
+    material "Midge Brood-Pearl" {
+        stock "bone"
+        worth 322
+    }
+
+    material "Cleft Tail-Spine" {
+        stock "bone"
+        worth 346
+    }
+
+    item "Dead-Wood Felling Pole" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "staff"
+        attack 102
+        per-plus 4
+        max-plus 6
+        durability 358
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Bark-Sheath Knife" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "knife"
+        attack 102
+        per-plus 4
+        max-plus 6
+        durability 352
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Wedge-Driving Mace" {
+        rarity "uncommon"
+        kind "weapon"
+        weapon-type "mace"
+        attack 106
+        per-plus 4
+        max-plus 9
+        durability 372
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Hooked Cache-Pole" {
+        rarity "uncommon"
+        kind "weapon"
+        weapon-type "halberd"
+        attack 106
+        per-plus 4
+        max-plus 9
+        durability 372
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Dead-Strip Billhook" {
+        rarity "uncommon"
+        kind "weapon"
+        weapon-type "billhook"
+        attack 106
+        per-plus 4
+        max-plus 9
+        durability 372
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Bark-Plated Felt Coat" {
+        rarity "common"
+        kind "armor"
+        armor-slot "torso"
+        defense 22
+        durability 420
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Bark Slit-Guard" {
+        rarity "common"
+        kind "armor"
+        armor-slot "head"
+        defense 12
+        durability 380
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Hide-Gloved Felt Sleeve" {
+        rarity "uncommon"
+        kind "armor"
+        armor-slot "arms"
+        defense 20
+        durability 410
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Old-Wood Hoop Round" {
+        rarity "uncommon"
+        kind "armor"
+        armor-slot "shield"
+        defense 24
+        durability 400
+        buy-price 0
+        sell-price 0
+    }
+}
+
+
+battle {
+    equipment "dead-wood-felling-pole" slot="main-hand" integrity=358 encumbrance=6 tags="able-to-parry" mirrors-item="Dead-Wood Felling Pole" {
+        weapon family="staff" power=31 channel="blunt" penetration=60 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=2
+    }
+    equipment "bark-sheath-knife" slot="main-hand" integrity=352 encumbrance=2 tags="able-to-parry" mirrors-item="Bark-Sheath Knife" {
+        weapon family="knife" power=31 channel="pierce" penetration=170 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=4
+    }
+    equipment "wedge-driving-mace" slot="main-hand" integrity=372 encumbrance=6 tags="able-to-parry" mirrors-item="Wedge-Driving Mace" {
+        weapon family="mace" power=32 channel="blunt" penetration=120 reach=0 hands=1 block=4
+        modifier stat="accuracy" kind="flat" amount=0
+    }
+    equipment "hooked-cache-pole" slot="main-hand" integrity=372 encumbrance=6 tags="able-to-parry" mirrors-item="Hooked Cache-Pole" {
+        weapon family="halberd" power=33 channel="slash" penetration=120 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=1
+    }
+    equipment "dead-strip-billhook" slot="main-hand" integrity=372 encumbrance=5 tags="able-to-parry" mirrors-item="Dead-Strip Billhook" {
+        weapon family="billhook" power=32 channel="slash" penetration=140 reach=0 hands=1 block=4
+        modifier stat="accuracy" kind="flat" amount=1
+    }
+    equipment "bark-plated-felt-coat" slot="torso" integrity=420 encumbrance=6 mirrors-item="Bark-Plated Felt Coat" {
+        armor layer=1 {
+            covers "torso" 640
+            covers "arm" 300
+            protection "slash" 6
+            protection "pierce" 5
+            protection "blunt" 5
+        }
+    }
+    equipment "bark-slit-guard" slot="head" integrity=380 encumbrance=3 mirrors-item="Bark Slit-Guard" {
+        armor layer=1 {
+            covers "head" 800
+            protection "slash" 4
+            protection "pierce" 3
+            protection "blunt" 5
+        }
+    }
+    equipment "hide-gloved-felt-sleeve" slot="arms" integrity=410 encumbrance=4 mirrors-item="Hide-Gloved Felt Sleeve" {
+        armor layer=1 {
+            covers "arm" 780
+            protection "slash" 6
+            protection "pierce" 5
+            protection "blunt" 6
+        }
+    }
+    equipment "old-wood-hoop-round" slot="off-hand" integrity=400 encumbrance=5 mirrors-item="Old-Wood Hoop Round" {
+        armor layer=2 {
+            covers "arm" 400
+            covers "torso" 300
+            protection "slash" 6
+            protection "pierce" 5
+            protection "blunt" 6
+        }
+    }
+}
+
+text {
+    term "equipment" "dead-wood-felling-pole" "Dead-Wood Felling Pole"
+    term "equipment" "bark-sheath-knife" "Bark-Sheath Knife"
+    term "equipment" "wedge-driving-mace" "Wedge-Driving Mace"
+    term "equipment" "hooked-cache-pole" "Hooked Cache-Pole"
+    term "equipment" "dead-strip-billhook" "Dead-Strip Billhook"
+    term "equipment" "bark-plated-felt-coat" "Bark-Plated Felt Coat"
+    term "equipment" "bark-slit-guard" "Bark Slit-Guard"
+    term "equipment" "hide-gloved-felt-sleeve" "Hide-Gloved Felt Sleeve"
+    term "equipment" "old-wood-hoop-round" "Old-Wood Hoop Round"
+}

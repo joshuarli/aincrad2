@@ -1,0 +1,91 @@
+pack "world"
+
+plot "The Trough-Row House" {
+    dwelling "The Trough-Row House"
+    area 4
+    soil "loam"
+}
+
+plot "Drywood trough 1" {
+    location "Drywood"
+    rent 6
+    area 2
+    soil "loam"
+}
+
+plot "Drywood trough 2" {
+    location "Drywood"
+    rent 9
+    area 2
+    soil "loam"
+}
+
+plot "Drywood trough 3" {
+    location "Drywood"
+    rent 9
+    area 3
+    soil "stony"
+}
+
+item "Clint Houseleek Offsets" {
+    rarity "common"
+    kind "seed"
+    buy-price 19
+    sell-price 4
+}
+
+item "Grike Tongue Crowns" {
+    rarity "common"
+    kind "seed"
+    buy-price 5
+    sell-price 1
+}
+
+item "Clint Houseleek" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 11
+    sell-price 2
+}
+
+ingredient "Clint Houseleek" {
+    group "greens"
+    from how="garden"
+}
+
+item "Grike Tongue" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 7
+    sell-price 1
+}
+
+ingredient "Grike Tongue" {
+    group "greens"
+    from how="garden"
+    raw-risk "food-poisoned"
+    prepare "boil"
+}
+
+crop "Clint Houseleek" {
+    seed "Clint Houseleek Offsets"
+    days 120
+    yield 3
+    season "spring" yield=900
+    season "summer" yield=1000
+    season "autumn" yield=900
+    hardy #true
+    thirst 2
+    blight 4
+}
+
+crop "Grike Tongue" {
+    seed "Grike Tongue Crowns"
+    days 85
+    yield 4
+    season "spring" yield=1000
+    season "autumn" yield=900
+    season "winter" yield=600
+    thirst 3
+    blight 5
+}

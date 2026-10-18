@@ -1,0 +1,90 @@
+pack "world"
+
+floor-life "86" {
+    weather "clear" 480
+    weather "wind" 320
+    weather "overcast" 130
+    weather "rain" 70
+    weather-note "The wind that comes in over the rim is the floor's weather and it does not stop: it keeps the air dry, the white stone bright and every dead trunk sounding, so that most days are clear and loud. Rain is no weather here but the fall of the cave river, which breaks in the air, drifts down the rim on the wind and wets the Wet Rim and a little of the ground inland of it; the Silver Ground and the Slab get none."
+}
+
+location "Drywood" {
+    kind "town"
+    safe #true
+    level-min 93
+    level-max 93
+    inn-price 70050
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+    tavern-session 660 780
+    tavern-session 1080 1200
+    tavern-session 1200 1380
+}
+
+edge "floor-86-stair" {
+    from "The Wellhead"
+    to "Drywood"
+    minutes 10
+    hidden #false
+    encounter-rate 0
+}
+
+town "Drywood" {
+    tavern "The Slow Fire"
+    describe "A long house with a bed of charcoal banked under its floor all the year, so that the room is warm to the ankles and a stranger's boots are dry before the tea is cold. It serves needle tea from nests that fell in the Rain, a thin barley beer from the grain that comes up the stair, broth of hare, and a flat bread baked on the hot floor itself."
+    house-dish "Floor-Baked Flatbread"
+    house-drink "Needle Tea"
+    kitchen-fee 8
+    market-day 5
+    grocer-lacks "Cream"
+    grocer-lacks "Eggs"
+    grocer-lacks "Milk"
+    grocer-lacks "Butter"
+}
+
+vendor "drywood-tavern" {
+    location "Drywood"
+    smith #false
+    stock "Small Beer" price=50
+    stock "Table Wine" price=470
+    stock "Needle Tea" price=3100
+}
+
+vendor "drywood-grocer" {
+    location "Drywood"
+    smith #false
+    stock "Flour" price=170
+    stock "Salt" price=330
+    stock "Clint Houseleek Offsets" price=19
+    stock "Grike Tongue Crowns" price=5
+    stock "Hoops and Hinges" price=180
+    stock "Straight Seams" price=180
+    stock "The Joiner's Rule" price=220
+    stock "The Common Pot" price=150
+    stock "Small Beer and Better" price=200
+    stock "On Keeping House" price=60
+}
+
+vendor "drywood-smith" {
+    location "Drywood"
+    smith #true
+}
+
+vendor "drywood-armorer" {
+    location "Drywood"
+    smith #false
+}
+
+vendor "drywood-general" {
+    location "Drywood"
+    smith #false
+    stock "Houseleek Juice Draught" price=208600
+    stock "Wire Snare" price=30
+    stock "Hunting Bow" price=140
+}
+
+vendor "drywood-apothecary" {
+    location "Drywood"
+    smith #false
+}

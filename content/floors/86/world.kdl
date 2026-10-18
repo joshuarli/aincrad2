@@ -1,0 +1,172 @@
+pack "world"
+
+// Imported from content cards.
+
+// The belt of pavement along the rim, a long bowshot deep and the only green ground on the floor: moss ankle-deep in the lee of every clint, young trees with dark needles and almost whole bark, and the Rain drifting over one stretch of it as a cold curtain of heavy drops that never reaches the stone as a fall. The limestone is honeycombed with grikes that drink what the Rain lays, the moss on their lips is slick, and the air smells of wet stone and, under that, of a loft where birds roost.
+location "The Wet Rim" {
+    kind "field"
+    safe #false
+    level-min 93
+    level-max 94
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "The Wet Rim"
+}
+
+// The middle of the floor, white stone and grey trees without a clearing: trunks as thick as a cart, silver and split, a few boughs of green among them, and the pavement between so bright the eye shuts. The wind goes through every hollow trunk at once and keens like a crowd of voices a long way off, a flake of frost-split limestone rocks under a boot and the grike beside it takes the ankle, and along its inner edge the Beck comes down from the Swell in a groove of its own cutting, with midges standing over its pools.
+location "The Silver Ground" {
+    kind "field"
+    safe #false
+    level-min 93
+    level-max 94
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "The Silver Ground"
+}
+
+// The round chamber at the head of the Cleft where the stair ends, so thick with root that the stair is a path between two walls of it. The roots come in from every side, wet and grey, with a bead of resin at the end of each, and in the roof above the last step hangs a swelling of resin and root as big as a cask, with a faint green light showing from above behind it.
+location "The Hold" {
+    kind "boss"
+    safe #false
+    level-min 94
+    level-max 94
+    inn-price 0
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+}
+
+// The floor of the gorge behind the Cleft Pool, a bay of fallen white stone with five cracks leading off it, all furred with moss at the mouth but one. The walls go up hung with roots from lip to floor like a curtain, and the roots are wet.
+location "The Gorge Foot" {
+    kind "labyrinth"
+    safe #false
+    level-min 93
+    level-max 94
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "The Gorge Foot"
+}
+
+// A well in the rock where the stair turns on itself under a roof of roots, the cliff hung with the swiftlets' niches and the air full of their clicking and of a drip that falls from the roof. Three flights leave the well, and two of them end in blind niches.
+location "The Turning Well" {
+    kind "labyrinth"
+    safe #false
+    level-min 93
+    level-max 94
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "The Turning Well"
+}
+
+// The last flight of the Cleft, a path between two walls of root so thick that the stair has no room but its own width, wet and grey, with a bead of resin at the end of each root. At the head of the path, behind the roots, a faint green glow shows from above.
+location "The Root Walls" {
+    kind "labyrinth"
+    safe #false
+    level-min 93
+    level-max 94
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "The Root Walls"
+}
+
+edge "floor-86-route-0" {
+    from "The Silver Ground"
+    to "The Wet Rim"
+    minutes 100
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-86-route-1" {
+    from "Drywood"
+    to "The Wet Rim"
+    minutes 150
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-86-route-2" {
+    from "Drywood"
+    to "The Silver Ground"
+    minutes 30
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-86-labyrinth-door" {
+    from "The Gorge Foot"
+    to "The Silver Ground"
+    minutes 35
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-86-level-1-stair" {
+    from "The Gorge Foot"
+    to "The Turning Well"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+edge "floor-86-level-2-stair" {
+    from "The Root Walls"
+    to "The Turning Well"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+edge "floor-86-level-3-stair" {
+    from "The Root Walls"
+    to "The Hold"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+encounter-table "The Wet Rim" {
+    group "Grike Root" count=1 weight=55
+    group "Cache Raven" count=1 weight=45
+}
+
+encounter-table "The Silver Ground" {
+    group "Grike Root" count=1 weight=30
+    group "Cache Raven" count=1 weight=35
+    group "Beck Midge" count=1 weight=23
+    group "Beck Midge" count=2 weight=11
+}
+
+encounter-table "The Gorge Foot" {
+    group "Cleft Shrimp" count=3 weight=33
+    group "Cleft Shrimp" count=4 weight=16
+    group "Beck Midge" count=1 weight=33
+    group "Beck Midge" count=2 weight=16
+}
+
+encounter-table "The Turning Well" {
+    group "Stair Swiftlet" count=2 weight=22
+    group "Stair Swiftlet" count=3 weight=15
+    group "Stair Swiftlet" count=4 weight=7
+    group "Cleft Shrimp" count=3 weight=16
+    group "Cleft Shrimp" count=4 weight=8
+    group "Grike Root" count=1 weight=30
+}
+
+encounter-table "The Root Walls" {
+    group "Stair Swiftlet" count=2 weight=27
+    group "Stair Swiftlet" count=3 weight=18
+    group "Stair Swiftlet" count=4 weight=9
+    group "Grike Root" count=1 weight=45
+}
+
