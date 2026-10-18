@@ -1,0 +1,708 @@
+import {
+  type AdvanceResult,
+  type BridgeIdentity,
+  type BridgeOperation,
+  type BridgePayload,
+  type Command,
+  type Digest,
+  type InputOutcome,
+  type NormalizedInput,
+  type PlayerId,
+  type Receipt,
+  type SessionInput,
+  type SimInstant,
+  type TurnReport,
+  validateAdvanceResultWire,
+  validateAuthorityGenerationWire,
+  validateBridgeOperationWire,
+  validateBridgePayloadWire,
+  validateDigestWire,
+  validateEventCursorWire,
+  validateNormalizedInputWire,
+  validateObservationWire,
+  validatePlayerIdWire,
+  validateReceiptWire,
+  validateSessionInputWire,
+  validateSessionOpportunityWire,
+  validateSimInstantWire,
+  validateTurnReportWire,
+  wireLimits,
+} from "../raw/generated";
+import { SdkError } from "../raw/errors";
+import type { RequestOptions, SdkTransport } from "../raw/client";
+
+const MAX_STDERR_BYTES = 64 * 1024;
+const CLOSE_TIMEOUT_MILLIS = 5_000;
+
+type StartupOptions =
+  | { readonly seed: string | bigint; readonly checkpoint?: never }
+  | { readonly checkpoint: string; readonly seed?: never };
+
+export type OfflineTransportOptions = StartupOptions & {
+  readonly worldlab: string;
+  readonly release: string;
+  readonly archive?: string;
+  readonly actor: PlayerId | number;
+  readonly profile: string;
+};
+
+export interface OfflineAdvanceOptions {
+  readonly through: SimInstant;
+  readonly budget?: number;
+  readonly signal?: AbortSignal;
+}
+
+type HarnessIdentity = {
+  readonly actor: PlayerId;
+  readonly generation: number;
+  readonly position: string;
+};
+
+type HarnessError = {
+  readonly category: "invalid-input" | "incompatible-version" | "internal";
+  readonly message: string;
+};
+
+type HarnessResponse = {
+  readonly protocol: number;
+  readonly release: Digest;
+  readonly now: SimInstant;
+  readonly identity: HarnessIdentity | null;
+  readonly result: unknown;
+  readonly digest: Digest;
+};
+
+type AcceptedCommand = {
+  readonly requestId: string;
+  readonly command: Command;
+  readonly wire: string;
+  state: Receipt["state"];
+  order?: number;
+  reason: string | null;
+  result: TurnReport | null;
+};
+
+export class OfflineTransport implements SdkTransport {
+  readonly profile: string;
+  readonly actor: PlayerId;
+  readonly #options: OfflineTransportOptions;
+  readonly #ready: Promise<void>;
+  readonly #receipts = new Map<string, AcceptedCommand>();
+  readonly #commandsByOrder = new Map<number, AcceptedCommand>();
+  #child: Bun.Subprocess<"pipe", "pipe", "pipe"> | undefined;
+  #stdin: Bun.FileSink | undefined;
+  #frames: FrameReader | undefined;
+  #stderr: BoundedCapture | undefined;
+  #stderrDone: Promise<void> | undefined;
+  #tail: Promise<void> = Promise.resolve();
+  #identity: BridgeIdentity | undefined;
+  #now: SimInstant | undefined;
+  #closed = false;
+  #closing = false;
+
+  constructor(options: OfflineTransportOptions) {
+    this.#options = options;
+    this.profile = options.profile;
+    this.actor = validatePlayerIdWire(options.actor);
+    this.#ready = this.#start();
+  }
+
+  request(operation: BridgeOperation, options: RequestOptions = {}): Promise<BridgePayload> {
+    if (this.#closed || this.#closing) return Promise.reject(new SdkError("transport", "offline transport is closed"));
+    let validated: BridgeOperation;
+    try {
+      validated = validateBridgeOperationWire(operation);
+    } catch (cause) {
+      return Promise.reject(new SdkError("invalid-input", "operation does not match the Rust wire contract", { cause }));
+    }
+    return this.#enqueue(async () => {
+      await this.#ready;
+      return await this.#request(validated);
+    }, options.signal);
+  }
+
+  advance(options: OfflineAdvanceOptions): Promise<AdvanceResult> {
+    if (this.#closed || this.#closing) return Promise.reject(new SdkError("transport", "offline transport is closed"));
+    return this.#enqueue(async () => {
+      await this.#ready;
+      return await this.#advance(options);
+    }, options.signal);
+  }
+
+  checkpoint(options: RequestOptions = {}): Promise<string> {
+    if (this.#closed || this.#closing) return Promise.reject(new SdkError("transport", "offline transport is closed"));
+    return this.#enqueue(async () => {
+      await this.#ready;
+      const response = await this.#exchange({ checkpoint: {} });
+      return expectStringTag(response.result, "checkpoint", "checkpoint hex");
+    }, options.signal);
+  }
+
+  async close(): Promise<void> {
+    if (this.#closed) return;
+    if (this.#closing) {
+      await this.#tail;
+      return;
+    }
+    this.#closing = true;
+    const work = this.#tail.then(async () => {
+      await this.#ready;
+      const response = await this.#exchange({ close: {} });
+      if (!isRecord(response.result) || response.result.closed !== true) {
+        throw malformedHarnessResponse("close response did not confirm shutdown");
+      }
+      await this.#finishChild();
+    });
+    this.#tail = work.then(() => undefined, () => undefined);
+    try {
+      await withTimeout(work, CLOSE_TIMEOUT_MILLIS, "offline session did not close before its deadline");
+    } catch (error) {
+      this.#child?.kill();
+      await this.#child?.exited;
+      this.#frames?.release();
+      throw normalizeOfflineFailure(error);
+    } finally {
+      this.#closed = true;
+      this.#closing = false;
+    }
+  }
+
+  async #start(): Promise<void> {
+    const args = [this.#options.worldlab, "sdk-session", "--release", this.#options.release];
+    if ("seed" in this.#options) args.push("--seed", String(this.#options.seed));
+    else args.push("--checkpoint", this.#options.checkpoint);
+    if (this.#options.archive !== undefined) args.push("--archive", this.#options.archive);
+    let child: Bun.Subprocess<"pipe", "pipe", "pipe">;
+    try {
+      child = Bun.spawn({ cmd: args, stdin: "pipe", stdout: "pipe", stderr: "pipe" });
+    } catch (cause) {
+      throw new SdkError("transport", "could not start the worldlab offline session", { cause });
+    }
+    this.#child = child;
+    this.#stdin = child.stdin;
+    this.#frames = new FrameReader(child.stdout);
+    this.#stderr = new BoundedCapture(MAX_STDERR_BYTES);
+    this.#stderrDone = drain(child.stderr, this.#stderr);
+    try {
+      const response = await this.#exchange({ observe: { actor: this.actor } });
+      const initialIdentity = expectIdentity(response);
+      if (initialIdentity.actor !== this.actor) throw malformedHarnessResponse("observation names a different actor");
+      this.#identity = identity(response, initialIdentity);
+      const generation = validateAuthorityGenerationWire(Number(initialIdentity.generation) + 1);
+      const takeControl: SessionInput = validateSessionInputWire({ "take-control": { actor: this.actor, generation } });
+      const admitted = await this.#submitInput(response.now, takeControl);
+      const advanceResponse = await this.#exchange({ advance: { through: response.now, budget: wireLimits.MAX_WORK } });
+      const bootstrap = expectAdvance(advanceResponse.result);
+      const controlOutcome = bootstrap.outcomes.find((outcome) => outcome.order === admitted.order);
+      if (controlOutcome?.stage !== "applied" || !isOkResult(controlOutcome.result) || controlOutcome.result.ok !== null) {
+        throw new SdkError("malformed-response", "offline session did not apply its operator control input");
+      }
+      const controlled = await this.#exchange({ observe: { actor: this.actor } });
+      const controlledIdentity = expectIdentity(controlled);
+      if (controlledIdentity.generation !== generation) {
+        throw new SdkError("malformed-response", "offline session did not apply the assigned control generation");
+      }
+      this.#identity = identity(controlled, controlledIdentity);
+      this.#now = controlled.now;
+    } catch (cause) {
+      child.kill();
+      await child.exited;
+      await this.#stderrDone;
+      this.#frames?.release();
+      if (cause instanceof SdkError) throw cause;
+      throw this.#processFailure("offline session initialization failed", cause);
+    }
+  }
+
+  async #request(operation: BridgeOperation): Promise<BridgePayload> {
+    this.#assertProfile(operation);
+    if ("profile" in operation) {
+      const response = await this.#observe();
+      return validateBridgePayloadWire({ profile: { identity: this.#requireIdentity(response), active: true } });
+    }
+    if ("observe" in operation) {
+      const response = await this.#observe();
+      return validateBridgePayloadWire({ observation: { identity: this.#requireIdentity(response), observation: expectObservation(response.result) } });
+    }
+    if ("opportunities" in operation) {
+      const response = await this.#exchange({ opportunities: { actor: this.actor } });
+      const opportunities = expectArrayTag(response.result, "opportunities", validateSessionOpportunityWire);
+      this.#identity = identity(response, expectIdentity(response));
+      this.#now = response.now;
+      return validateBridgePayloadWire({ opportunities: { identity: this.#identity, opportunities } });
+    }
+    if ("submit-turn" in operation || "set-standing-plan" in operation) {
+      const submission = "submit-turn" in operation ? operation["submit-turn"] : operation["set-standing-plan"];
+      const receipt = await this.#submitCommand(submission.request_id, submission.command, "submit-turn" in operation);
+      const response = await this.#observe();
+      return validateBridgePayloadWire({ receipt: { identity: this.#requireIdentity(response), receipt } });
+    }
+    if ("get-receipt" in operation) {
+      const item = this.#receipts.get(operation["get-receipt"].request_id);
+      if (item === undefined) throw new SdkError("missing-resource", "offline command receipt was not found");
+      const response = await this.#observe();
+      return validateBridgePayloadWire({ receipt: { identity: this.#requireIdentity(response), receipt: receipt(item) } });
+    }
+    if ("events" in operation) {
+      if (!Number.isInteger(operation.events.limit) || operation.events.limit < 1 || operation.events.limit > wireLimits.MAX_EVENT_PAGE) {
+        throw new SdkError("invalid-input", `event limit must be an integer from 1 through ${wireLimits.MAX_EVENT_PAGE}`);
+      }
+      const response = await this.#observe();
+      const cursor = operation.events.cursor == null ? null : validateEventCursorWire(operation.events.cursor);
+      return validateBridgePayloadWire({ events: { identity: this.#requireIdentity(response), events: [], cursor } });
+    }
+    return assertNever(operation);
+  }
+
+  async #observe(): Promise<HarnessResponse> {
+    const response = await this.#exchange({ observe: { actor: this.actor } });
+    const observation = expectObservation(response.result);
+    const wireIdentity = expectIdentity(response);
+    this.#identity = identity(response, wireIdentity);
+    this.#now = response.now;
+    if (observation === undefined) throw malformedHarnessResponse("observation payload is missing");
+    return response;
+  }
+
+  #assertProfile(operation: BridgeOperation): void {
+    const data = "profile" in operation ? operation.profile
+      : "observe" in operation ? operation.observe
+      : "opportunities" in operation ? operation.opportunities
+      : "submit-turn" in operation ? operation["submit-turn"]
+      : "set-standing-plan" in operation ? operation["set-standing-plan"]
+      : "get-receipt" in operation ? operation["get-receipt"]
+      : operation.events;
+    if (data.profile !== this.profile) throw new SdkError("invalid-input", "operation profile differs from the offline profile");
+  }
+
+  async #submitCommand(requestId: string, command: Command, isTurn: boolean): Promise<Receipt> {
+    const commandWire = JSON.stringify(command);
+    const previous = this.#receipts.get(requestId);
+    if (previous !== undefined) {
+      if (previous.wire !== commandWire) throw new SdkError("conflict", "request-id conflict: original payload differs");
+      return receipt(previous);
+    }
+    validateIdentity(requestId);
+    const identity = this.#identity ?? this.#requireIdentity(await this.#observe());
+    if (command.actor !== identity.actor || command.generation !== identity.generation) {
+      throw new SdkError("stale-control", "command actor or generation differs from the offline profile");
+    }
+    const isAct = "act" in command.intent;
+    if (isAct !== isTurn) throw new SdkError("invalid-input", "command variant does not match the offline operation");
+    if (new TextEncoder().encode(commandWire).byteLength > wireLimits.MAX_COMMAND_BYTES) {
+      throw new SdkError("invalid-input", `command request exceeds ${wireLimits.MAX_COMMAND_BYTES} bytes`);
+    }
+    const item: AcceptedCommand = {
+      requestId,
+      command,
+      wire: commandWire,
+      state: "received",
+      reason: null,
+      result: null,
+    };
+    this.#receipts.set(requestId, item);
+    return receipt(item);
+  }
+
+  async #advance(options: OfflineAdvanceOptions): Promise<AdvanceResult> {
+    const through = validateSimInstantWire(options.through);
+    const budget = options.budget ?? wireLimits.MAX_WORK;
+    if (!Number.isInteger(budget) || budget < 1 || budget > wireLimits.MAX_WORK) {
+      throw new SdkError("invalid-input", `advance budget must be an integer from 1 through ${wireLimits.MAX_WORK}`);
+    }
+    if (this.#now !== undefined && compareInstant(through, this.#now) < 0) {
+      throw new SdkError("invalid-input", "simulation horizon cannot rewind");
+    }
+    for (const item of this.#receipts.values()) {
+      if (item.state !== "received") continue;
+      const at = compareInstant(item.command.not_before, through) > 0 ? item.command.not_before : through;
+      if (item.command.expires != null && compareInstant(item.command.expires, at) <= 0) {
+        item.state = "expired";
+        item.reason = "command deadline elapsed";
+        continue;
+      }
+      const input = commandInput(item.command);
+      const normalized = await this.#submitInput(at, input);
+      item.order = normalized.order;
+      item.state = "accepted";
+      this.#commandsByOrder.set(normalized.order, item);
+    }
+    const response = await this.#exchange({ advance: { through, budget } });
+    const advance = expectAdvance(response.result);
+    this.#now = advance.now;
+    this.#applyOutcomes(advance.outcomes);
+    return advance;
+  }
+
+  async #submitInput(at: SimInstant, input: SessionInput): Promise<NormalizedInput> {
+    const response = await this.#exchange({ "submit-input": { at, input } });
+    const normalized = expectNormalizedInput(response.result);
+    this.#now = response.now;
+    return normalized;
+  }
+
+  #applyOutcomes(outcomes: ReadonlyArray<InputOutcome>): void {
+    for (const outcome of outcomes) {
+      const item = this.#commandsByOrder.get(outcome.order);
+      if (item === undefined) continue;
+      if (outcome.stage === "scheduled") {
+        item.state = "accepted";
+        continue;
+      }
+      if (outcome.stage === "superseded") {
+        item.state = "superseded";
+        item.reason = resultError(outcome) ?? "command was superseded";
+        this.#commandsByOrder.delete(outcome.order);
+        continue;
+      }
+      if (outcome.stage === "rejected" || "err" in outcome.result) {
+        item.state = "rejected";
+        item.reason = resultError(outcome) ?? "runtime rejected the command";
+        this.#commandsByOrder.delete(outcome.order);
+        continue;
+      }
+      item.state = "applied";
+      item.reason = null;
+      item.result = outcome.result.ok === null ? null : validateTurnReportWire(outcome.result.ok);
+      this.#commandsByOrder.delete(outcome.order);
+    }
+  }
+
+  async #exchange(operation: unknown): Promise<HarnessResponse> {
+    const request = { protocol: wireLimits.PROTOCOL_VERSION, operation };
+    const encoded = `${JSON.stringify(request)}\n`;
+    const bytes = new TextEncoder().encode(encoded);
+    if (bytes.byteLength > wireLimits.MAX_BRIDGE_FRAME_BYTES) {
+      throw new SdkError("invalid-input", `offline request exceeds ${wireLimits.MAX_BRIDGE_FRAME_BYTES} bytes`);
+    }
+    const stdin = this.#stdin;
+    const frames = this.#frames;
+    if (stdin === undefined || frames === undefined) throw new SdkError("transport", "offline session process is unavailable");
+    try {
+      stdin.write(bytes);
+      await stdin.flush();
+      const frame = await frames.readFrame();
+      let value: unknown;
+      try {
+        value = JSON.parse(frame);
+      } catch (cause) {
+        throw new SdkError("malformed-response", "offline session returned invalid JSON", { cause });
+      }
+      const response = await this.#decodeResponse(value);
+      if (this.#identity !== undefined && response.release !== this.#identity.release) {
+        throw new SdkError("release-mismatch", "offline response changed release identity");
+      }
+      return response;
+    } catch (error) {
+      if (error instanceof SdkError) throw error;
+      throw await this.#processFailure("offline session communication failed", error);
+    }
+  }
+
+  async #decodeResponse(value: unknown): Promise<HarnessResponse> {
+    if (!isRecord(value) || !hasOnlyKeys(value, ["protocol", "release", "now", "identity", "result", "digest"])) {
+      throw malformedHarnessResponse("response envelope fields differ from the Rust harness");
+    }
+    const protocol = requireInteger(value.protocol, "protocol");
+    if (protocol !== wireLimits.PROTOCOL_VERSION) {
+      throw new SdkError("incompatible-version", `offline protocol ${protocol} differs from SDK protocol ${wireLimits.PROTOCOL_VERSION}`);
+    }
+    const release = validateDigestWire(value.release);
+    const now = validateSimInstantWire(value.now);
+    const digest = validateDigestWire(value.digest);
+    const identity = value.identity === null ? null : decodeIdentity(value.identity);
+    if (!isRecord(value.result) || Object.keys(value.result).length !== 1) {
+      throw malformedHarnessResponse("response result must contain one tagged variant");
+    }
+    if ("error" in value.result) {
+      const error = decodeHarnessError(value.result.error);
+      throw new SdkError(error.category, error.message);
+    }
+    return { protocol, release, now, identity, result: value.result, digest };
+  }
+
+  #requireIdentity(response: HarnessResponse): BridgeIdentity {
+    const wireIdentity = expectIdentity(response);
+    this.#identity = identity(response, wireIdentity);
+    return this.#identity;
+  }
+
+  async #finishChild(): Promise<void> {
+    const stdin = this.#stdin;
+    if (stdin !== undefined) await stdin.end();
+    const child = this.#child;
+    if (child === undefined) return;
+    const code = await child.exited;
+    await this.#stderrDone;
+    this.#frames?.release();
+    if (code !== 0) throw this.#processFailure(`worldlab offline session exited with status ${code}`);
+  }
+
+  async #processFailure(message: string, cause?: unknown): Promise<SdkError> {
+    if (this.#child !== undefined && this.#child.exitCode === null) {
+      return new SdkError("transport", message, { cause });
+    }
+    await this.#stderrDone;
+    const detail = this.#stderr?.text().trim();
+    return new SdkError("transport", detail === undefined || detail.length === 0 ? message : `${message}: ${detail}`, { cause });
+  }
+
+  #enqueue<T>(operation: () => Promise<T>, signal?: AbortSignal): Promise<T> {
+    const work = this.#tail.then(async () => {
+      if (signal?.aborted) throw new SdkError("aborted", "offline operation was aborted", { cause: signal.reason });
+      return await operation();
+    });
+    this.#tail = work.then(() => undefined, () => undefined);
+    return signal === undefined ? work : raceAbort(work, signal);
+  }
+}
+
+class FrameReader {
+  readonly #reader: ReadableStreamDefaultReader<Uint8Array>;
+  #remaining: Uint8Array<ArrayBufferLike> = new Uint8Array();
+
+  constructor(stream: ReadableStream<Uint8Array>) {
+    this.#reader = stream.getReader();
+  }
+
+  release(): void {
+    this.#reader.releaseLock();
+  }
+
+  async readFrame(): Promise<string> {
+    const chunks: Uint8Array[] = [];
+    let size = 0;
+    for (;;) {
+      const next = this.#remaining.length > 0 ? { done: false as const, value: this.#takeRemaining() } : await this.#reader.read();
+      if (next.done) throw new Error("offline session closed stdout before a response frame");
+      const newline = next.value.indexOf(10);
+      const framePart = newline < 0 ? next.value : next.value.subarray(0, newline);
+      size += framePart.byteLength;
+      if (size > wireLimits.MAX_BRIDGE_FRAME_BYTES) throw malformedHarnessResponse("offline response exceeds the frame limit");
+      chunks.push(framePart);
+      if (newline >= 0) {
+        this.#remaining = next.value.subarray(newline + 1);
+        const bytes = joinChunks(chunks, size);
+        const frame = bytes.at(-1) === 13 ? bytes.subarray(0, bytes.length - 1) : bytes;
+        try {
+          return new TextDecoder("utf-8", { fatal: true }).decode(frame);
+        } catch (cause) {
+          throw new SdkError("malformed-response", "offline response is not valid UTF-8", { cause });
+        }
+      }
+    }
+  }
+
+  #takeRemaining(): Uint8Array {
+    const remaining = this.#remaining;
+    this.#remaining = new Uint8Array();
+    return remaining;
+  }
+}
+
+class BoundedCapture {
+  readonly #limit: number;
+  readonly #chunks: Uint8Array[] = [];
+  #size = 0;
+
+  constructor(limit: number) {
+    this.#limit = limit;
+  }
+
+  append(value: Uint8Array): void {
+    if (this.#size >= this.#limit) return;
+    const chunk = value.subarray(0, this.#limit - this.#size);
+    this.#chunks.push(chunk);
+    this.#size += chunk.byteLength;
+  }
+
+  text(): string {
+    return new TextDecoder().decode(joinChunks(this.#chunks, this.#size));
+  }
+}
+
+async function drain(stream: ReadableStream<Uint8Array>, capture: BoundedCapture): Promise<void> {
+  const reader = stream.getReader();
+  try {
+    for (;;) {
+      const next = await reader.read();
+      if (next.done) return;
+      capture.append(next.value);
+    }
+  } finally {
+    reader.releaseLock();
+  }
+}
+
+function commandInput(command: Command): SessionInput {
+  const intent = command.intent;
+  if ("act" in intent) {
+    return validateSessionInputWire({ act: {
+      actor: command.actor,
+      generation: command.generation,
+      opportunity: intent.act.opportunity,
+      turn: intent.act.turn,
+    } });
+  }
+  return validateSessionInputWire({ "set-plan": {
+    actor: command.actor,
+    generation: command.generation,
+    plan: intent["set-plan"].plan,
+  } });
+}
+
+function receipt(item: AcceptedCommand): Receipt {
+  return validateReceiptWire({
+    request_id: item.requestId,
+    state: item.state,
+    position: null,
+    reason: item.reason,
+    result: item.result,
+  });
+}
+
+function identity(response: HarnessResponse, value: HarnessIdentity): BridgeIdentity {
+  validatePlayerIdWire(value.actor);
+  const generation = validateAuthorityGenerationWire(value.generation);
+  return { release: response.release, actor: value.actor, generation, position: value.position };
+}
+
+function expectIdentity(response: HarnessResponse): HarnessIdentity {
+  if (response.identity === null) throw malformedHarnessResponse("response has no actor identity");
+  return response.identity;
+}
+
+function decodeIdentity(value: unknown): HarnessIdentity {
+  if (!isRecord(value) || !hasOnlyKeys(value, ["actor", "generation", "position"])) {
+    throw malformedHarnessResponse("response identity fields differ from the Rust harness");
+  }
+  if (typeof value.position !== "string") throw malformedHarnessResponse("response position is not a string");
+  return {
+    actor: validatePlayerIdWire(value.actor),
+    generation: validateAuthorityGenerationWire(value.generation),
+    position: value.position,
+  };
+}
+
+function expectObservation(value: unknown): ReturnType<typeof validateObservationWire> {
+  return validateTagged(value, "observation", validateObservationWire);
+}
+
+function expectNormalizedInput(value: unknown): NormalizedInput {
+  return validateTagged(value, "input", validateNormalizedInputWire);
+}
+
+function expectAdvance(value: unknown): AdvanceResult {
+  return validateTagged(value, "advance", validateAdvanceResultWire);
+}
+
+function expectStringTag(value: unknown, tag: string, label: string): string {
+  const result = validateTagged(value, tag, (item) => {
+    if (typeof item !== "string") throw malformedHarnessResponse(`${label} is not a string`);
+    return item;
+  });
+  return result;
+}
+
+function expectArrayTag<T>(value: unknown, tag: string, validate: (item: unknown) => T): ReadonlyArray<T> {
+  return validateTagged(value, tag, (items) => {
+    if (!Array.isArray(items)) throw malformedHarnessResponse(`${tag} payload is not an array`);
+    return items.map(validate);
+  });
+}
+
+function validateTagged<T>(value: unknown, tag: string, validate: (item: unknown) => T): T {
+  if (!isRecord(value) || !hasOnlyKeys(value, [tag]) || !(tag in value)) {
+    throw malformedHarnessResponse(`response result does not contain the ${tag} variant`);
+  }
+  return validate(value[tag]);
+}
+
+function decodeHarnessError(value: unknown): HarnessError {
+  if (!isRecord(value) || !hasOnlyKeys(value, ["category", "message"]) || typeof value.message !== "string") {
+    throw malformedHarnessResponse("harness error does not match the Rust wire contract");
+  }
+  if (value.category !== "invalid-input" && value.category !== "incompatible-version" && value.category !== "internal") {
+    throw malformedHarnessResponse("harness error category is unknown");
+  }
+  return { category: value.category, message: value.message };
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+function hasOnlyKeys(value: Record<string, unknown>, allowed: ReadonlyArray<string>): boolean {
+  return Object.keys(value).every((key) => allowed.includes(key));
+}
+
+function requireInteger(value: unknown, label: string): number {
+  if (typeof value !== "number" || !Number.isInteger(value)) throw malformedHarnessResponse(`${label} is not an integer`);
+  return value;
+}
+
+function joinChunks(chunks: ReadonlyArray<Uint8Array>, total: number): Uint8Array {
+  const output = new Uint8Array(total);
+  let offset = 0;
+  for (const chunk of chunks) {
+    output.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
+  return output;
+}
+
+function compareInstant(left: SimInstant, right: SimInstant): number {
+  if (left.minute < right.minute) return -1;
+  if (left.minute > right.minute) return 1;
+  return Math.sign(left.subminute_millis - right.subminute_millis);
+}
+
+function validateIdentity(value: string): void {
+  if (value.length === 0 || value.length > 128 || !/^[A-Za-z0-9._-]+$/.test(value)) {
+    throw new SdkError("invalid-input", "identity must be 1..=128 ASCII letters, digits, dot, dash, or underscore");
+  }
+}
+
+function isOkResult(value: InputOutcome["result"]): value is { readonly ok: TurnReport | null } {
+  return "ok" in value;
+}
+
+function resultError(outcome: InputOutcome): string | undefined {
+  return "err" in outcome.result ? outcome.result.err : undefined;
+}
+
+function assertNever(value: never): never {
+  throw new SdkError("malformed-response", `unsupported offline operation ${JSON.stringify(value)}`);
+}
+
+function malformedHarnessResponse(message: string): SdkError {
+  return new SdkError("malformed-response", message);
+}
+
+function normalizeOfflineFailure(error: unknown): SdkError {
+  if (error instanceof SdkError) return error;
+  return new SdkError("transport", "offline session transport failed", { cause: error });
+}
+
+function raceAbort<T>(work: Promise<T>, signal: AbortSignal): Promise<T> {
+  if (signal.aborted) return Promise.reject(new SdkError("aborted", "offline operation was aborted", { cause: signal.reason }));
+  return new Promise<T>((resolve, reject) => {
+    const onAbort = () => reject(new SdkError("aborted", "offline operation was aborted", { cause: signal.reason }));
+    signal.addEventListener("abort", onAbort, { once: true });
+    work.then(resolve, reject).finally(() => signal.removeEventListener("abort", onAbort));
+  });
+}
+
+async function withTimeout<T>(promise: Promise<T>, milliseconds: number, message: string): Promise<T> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  try {
+    return await Promise.race([
+      promise,
+      new Promise<never>((_, reject) => {
+        timer = setTimeout(() => reject(new SdkError("transport", message, { retryable: true })), milliseconds);
+      }),
+    ]);
+  } finally {
+    if (timer !== undefined) clearTimeout(timer);
+  }
+}
