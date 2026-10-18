@@ -1,0 +1,69 @@
+pack "world"
+
+// Imported from content cards.
+// How the remedies, field tools and plain gear that floor 84 gained are made, and the
+// pages that put each recipe in the floor's book of its craft.
+
+recipe "palm-cord-binding" {
+    craft "mixing"
+    station "kitchen"
+    tier "common"
+    makes "Palm-Cord Binding" qty=2
+    difficulty 400
+    minutes 45
+    fuel "fibre" 8
+}
+
+recipe "salt-sore-seal-oil" {
+    craft "mixing"
+    station "kitchen"
+    tier "common"
+    makes "Salt-Sore Seal Oil" qty=2
+    difficulty 440
+    minutes 80
+    ingredient-of "red-meat" 1
+    fuel "bone" 2
+}
+
+recipe "net-water-sting-cloth" {
+    craft "mixing"
+    station "still"
+    tier "common"
+    makes "Net-Water Sting Cloth" qty=2
+    difficulty 460
+    minutes 60
+    fuel "fibre" 4
+}
+
+recipe "throat-steep" {
+    craft "mixing"
+    station "kitchen"
+    tier "common"
+    makes "Throat Steep" qty=2
+    difficulty 500
+    minutes 70
+    ingredient-of "spice" 1
+    fuel "bone" 1
+}
+
+recipe "fog-beard-smoke-pot" {
+    craft "mixing"
+    station "kitchen"
+    tier "common"
+    makes "Fog Beard Smoke Pot" qty=2
+    difficulty 400
+    minutes 40
+    fuel "fibre" 5
+    part "pot" 1
+}
+
+recipe "cord-mesh-throw-net" {
+    craft "tailoring"
+    station "loom"
+    tier "common"
+    makes "Cord-Mesh Throw Net" qty=1
+    difficulty 420
+    minutes 60
+    fuel "fibre" 10
+}
+

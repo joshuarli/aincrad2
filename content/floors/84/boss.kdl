@@ -1,0 +1,303 @@
+// Imported from content cards.
+// The Standing Beetle, lord of floor 84. A beetle the size of a cart, standing head down on the sand heaped against the east wall of the Loft at the foot of the stair that goes up to the Reef, with its back to the arches and its belly to the stair. Its back is dimpled like the Fog Beetle's, each dimple the size of a cupped hand, and the beads on it are a film of water as thick as a thumb that runs down the plates to a groove along the front of its head and pours from its mouth in a thin stream.
+
+world {
+    pattern "Head Down" {
+    }
+
+    pattern "Dropped" {
+    }
+
+    pattern "Walking Back" {
+    }
+
+    pattern "The Water Groove" {
+    }
+
+    boss "The Standing Beetle" {
+        location "The Loft"
+        sentinel "Net Gecko"
+        reward "Dimple-Plate Maul"
+        recommended-power 37200
+        xp 111009000
+        col 4260450
+        raid-min-level 93
+        raid-min-size 3
+        phase 1 below-hp=1000 pattern="Head Down" hp=7231
+        phase 2 below-hp=640 pattern="Dropped" hp=6829
+        phase 3 below-hp=300 pattern="Walking Back" hp=6026
+    }
+}
+
+battle {
+    cue "standing-beetle-beads-gathering-in-the-dimples"
+    cue "standing-beetle-film-running-to-the-groove"
+    cue "standing-beetle-stream-thinning-at-the-groove"
+    cue "standing-beetle-raised-back-tipping-forward"
+    cue "standing-beetle-head-lowering-to-the-sand"
+    cue "standing-beetle-beads-falling-from-the-plates"
+    cue "standing-beetle-plates-curling-over-the-legs"
+    cue "standing-beetle-curled-body-rocking-on-the-sand"
+    cue "standing-beetle-foreleg-lifting"
+    cue "standing-beetle-body-rearing-over-the-line"
+    cue "standing-beetle-back-dropping-backward"
+    cue "standing-beetle-forefoot-lifting-clear"
+    cue "standing-beetle-head-jerking-up-from-the-groove"
+
+    // While there is fog in the Loft the beetle stands head down and the film on its back runs to the groove, so that blades slide off it and a blunt blow is turned.
+    ability "standing-beetle-beads-run-down" tags="melee utility pointed natural head-down" {
+        intent "defense"
+        phases startup=16 resolve=3 recovery=24
+        cost stamina=8
+        effect "apply-status" "guarding" ticks=200 who="actor"
+        telegraph at=0 cue="standing-beetle-beads-gathering-in-the-dimples" specificity=2
+        telegraph at=10 cue="standing-beetle-film-running-to-the-groove" specificity=3
+        interrupt by="stagger"
+        cooldown 300
+    }
+
+    // When the stream at its groove thins the beetle tips its raised back forward and lets it fall like a lid on whoever stands behind it.
+    ability "standing-beetle-back-tips-forward" tags="melee heavy blunt natural head-down" {
+        intent "damage" "single"
+        phases startup=34 resolve=3 recovery=44
+        cost stamina=28
+        selector "enemy"
+        effect "damage" scale=3500 channel="blunt" {
+            on-hit {
+                effect "apply-status" "downed" ticks=64
+            }
+        }
+        telegraph at=0 cue="standing-beetle-stream-thinning-at-the-groove" specificity=2
+        telegraph at=18 cue="standing-beetle-raised-back-tipping-forward" specificity=3
+        interrupt by="stagger"
+        cooldown 380
+    }
+
+    // Head down on the sand, the beetle sweeps its mandibles across the front of the raid.
+    ability "standing-beetle-mandible-sweep" tags="melee skill pointed natural head-down" {
+        intent "damage" "single"
+        phases startup=14 resolve=2 recovery=26
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=1500 accuracy=2 channel="pierce" {
+            on-hit {
+                effect "apply-status" "armor-cracked" ticks=40
+            }
+        }
+        telegraph at=0 cue="standing-beetle-head-lowering-to-the-sand" specificity=2
+        interrupt by="stagger"
+        cooldown 150
+    }
+
+    // The beetle lets its back drop onto its legs, draws in about itself and rolls the length of the sand, arches to stair, over the line.
+    ability "standing-beetle-curls-and-rolls" tags="melee heavy blunt natural dropped" {
+        intent "damage" "single"
+        phases startup=36 resolve=3 recovery=44
+        cost stamina=30
+        selector "enemy"
+        effect "damage" scale=3600 channel="blunt" {
+            on-hit {
+                effect "apply-status" "downed" ticks=81
+            }
+        }
+        telegraph at=0 cue="standing-beetle-beads-falling-from-the-plates" specificity=2
+        telegraph at=20 cue="standing-beetle-plates-curling-over-the-legs" specificity=3
+        interrupt by="stagger"
+        cooldown 400
+    }
+
+    // The curled beetle rolls across the width of the sand and takes down everyone standing in the line.
+    ability "standing-beetle-roll-takes-the-line" tags="melee area blunt natural dropped" {
+        intent "damage" "single"
+        phases startup=28 resolve=3 recovery=40
+        cost stamina=22
+        selector "enemy"
+        effect "damage" scale=1500 accuracy=-2 channel="blunt" {
+            on-hit {
+                effect "apply-status" "off-balance" ticks=63
+            }
+        }
+        telegraph at=0 cue="standing-beetle-curled-body-rocking-on-the-sand" specificity=2
+        interrupt by="stagger"
+        cooldown 280
+    }
+
+    // Uncurled, the beetle walks at the raid a step at a time and sets a foot down on whoever is in reach.
+    ability "standing-beetle-heavy-step" tags="melee skill blunt natural dropped" {
+        intent "damage" "single"
+        phases startup=14 resolve=2 recovery=26
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=1700 accuracy=2 channel="blunt" {
+            on-hit {
+                effect "apply-status" "slowed" ticks=40
+            }
+        }
+        telegraph at=0 cue="standing-beetle-foreleg-lifting" specificity=1
+        interrupt by="stagger"
+    }
+
+    // Walking back up the sand, the beetle rears and lets its back fall behind it onto whoever followed.
+    ability "standing-beetle-plate-falls-back" tags="melee heavy blunt natural walking-back" {
+        intent "damage" "control" "single"
+        phases startup=34 resolve=3 recovery=44
+        cost stamina=28
+        selector "enemy"
+        effect "damage" scale=3300 channel="blunt" {
+            on-hit {
+                effect "apply-status" "pinned" ticks=42
+            }
+        }
+        telegraph at=0 cue="standing-beetle-body-rearing-over-the-line" specificity=2
+        telegraph at=18 cue="standing-beetle-back-dropping-backward" specificity=3
+        interrupt by="stagger"
+        cooldown 360
+    }
+
+    // Spent at the stair's foot, the beetle brings a forefoot down hard enough to take the breath of whoever it lands on.
+    ability "standing-beetle-forefoot-stamp" tags="melee skill blunt natural walking-back" {
+        intent "damage" "single"
+        phases startup=12 resolve=2 recovery=28
+        cost stamina=8
+        selector "enemy"
+        effect "damage" scale=1400 channel="blunt" {
+            on-hit {
+                effect "apply-status" "winded" ticks=48
+            }
+        }
+        telegraph at=0 cue="standing-beetle-forefoot-lifting-clear" specificity=1
+        interrupt by="stagger"
+    }
+
+    // A cut at the groove meets the strongest ridge on the beetle, and it throws its head up against the blade.
+    ability "standing-beetle-groove-cut-bluff" tags="melee heavy pointed natural the-water-groove" {
+        intent "damage" "single"
+        phases startup=28 resolve=3 recovery=40
+        cost stamina=12
+        selector "enemy"
+        effect "damage" scale=2600 channel="pierce"
+        telegraph at=0 cue="standing-beetle-stream-thinning-at-the-groove" specificity=2
+        telegraph at=14 cue="standing-beetle-head-jerking-up-from-the-groove" specificity=3
+        interrupt by="stagger"
+        cooldown 340
+    }
+
+    equipment "the-standing-beetle-mandibles" slot="jaws" natural=#true {
+        weapon family="mandible" power=6 channel="pierce" penetration=160 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "standing-beetle-beads-run-down"
+        grants "standing-beetle-back-tips-forward"
+        grants "standing-beetle-mandible-sweep"
+        grants "standing-beetle-curls-and-rolls"
+        grants "standing-beetle-roll-takes-the-line"
+        grants "standing-beetle-heavy-step"
+        grants "standing-beetle-plate-falls-back"
+        grants "standing-beetle-forefoot-stamp"
+        grants "standing-beetle-groove-cut-bluff"
+    }
+
+    equipment "the-standing-beetle-back" slot="torso" natural=#true {
+        weapon family="slam" power=7 channel="blunt" penetration=150 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+    }
+
+    equipment "the-standing-beetle-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 7
+            protection "pierce" 6
+            protection "blunt" 6
+        }
+    }
+
+    // It has stood there as long as there has been a net and moves only while there is fog in the Loft. While it stands in the fog the water on its back turns blades and blunt blows, and when the stream at the groove thins it tips its back forward and lets it fall like a lid on whoever stands behind. When the fog is gone the beads fall off and it curls and rolls down the sand to the stair. The groove is the strongest ridge on it, and the soft place is the belly plate, which shows when it stands and is taken from a broken abdomen.
+    species "the-standing-beetle" body="insect" doctrine="guard-when-low" bulk=9000 tags="insect boss fieldboss" {
+        attribute "might" 19
+        attribute "agility" 7
+        attribute "endurance" 20
+        attribute "perception" 11
+        attribute "experience" 20
+        attribute "will" 17
+        gauges "blood" "stamina" "shock" "poise"
+        scale "vitality" 4500
+        scale "blood" 3375
+        scale "shock" 2250
+        scale "poise" 2250
+        natural "the-standing-beetle-mandibles"
+        natural "the-standing-beetle-back"
+        natural "the-standing-beetle-hide"
+        ability "advance"
+    }
+
+    // Stands head down in the fog of the Loft with the water running down its back, turning blades and blows, and tips its raised back forward onto whoever stands behind it when the stream at its groove thins.
+    doctrine "the-standing-beetle-phase-1" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="standing-beetle-back-tips-forward" target="highest(threat)"
+        rule do="standing-beetle-mandible-sweep" target="highest(threat)"
+        rule do="standing-beetle-beads-run-down" target="highest(threat)"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=400 mobility=300 idle=10
+        boldness 1000
+    }
+
+    // With the fog gone from the Loft the beads fall off, and it drops its back onto its legs, curls and rolls down the sand from the arches to the stair, taking whoever is in the line.
+    doctrine "the-standing-beetle-phase-2" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="standing-beetle-curls-and-rolls" target="highest(threat)"
+        rule do="standing-beetle-heavy-step" target="highest(threat)"
+        rule do="standing-beetle-roll-takes-the-line" target="highest(threat)"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=200 mobility=300 idle=10
+        boldness 1000
+    }
+
+    // Uncurled at the foot of the stair, it walks back up the sand toward the arches and lets its back fall on the line behind it, while the geckos of the dead nets in the beams come down on the raid.
+    doctrine "the-standing-beetle-phase-3" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="standing-beetle-plate-falls-back" target="highest(threat)"
+        rule do="standing-beetle-forefoot-stamp" target="highest(threat)"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=200 mobility=300 idle=10
+        boldness 1000
+    }
+
+    boss mirrors-boss="The Standing Beetle" species="the-standing-beetle" sentinel="net-gecko" {
+        phase below=1000 doctrine="the-standing-beetle-phase-1"
+        phase below=640 doctrine="the-standing-beetle-phase-2"
+        phase below=300 doctrine="the-standing-beetle-phase-3" adds=3
+        pattern "Head Down" tag="head-down"
+        pattern "Dropped" tag="dropped"
+        pattern "Walking Back" tag="walking-back"
+        pattern "The Water Groove" tag="the-water-groove"
+        drop part="abdomen" item="Standing Beetle's Belly Plate"
+    }
+}
+
+text {
+    term "cue" "standing-beetle-beads-gathering-in-the-dimples" "the beads gathering in the dimples of the back"
+    term "cue" "standing-beetle-film-running-to-the-groove" "the film running down the plates to the groove"
+    term "cue" "standing-beetle-stream-thinning-at-the-groove" "the stream at the groove thinning to a thread"
+    term "cue" "standing-beetle-raised-back-tipping-forward" "the raised back tipping forward in a slow lean"
+    term "cue" "standing-beetle-head-lowering-to-the-sand" "the head lowering toward the sand"
+    term "cue" "standing-beetle-beads-falling-from-the-plates" "the beads falling off the plates"
+    term "cue" "standing-beetle-plates-curling-over-the-legs" "the plates curling in over the legs"
+    term "cue" "standing-beetle-curled-body-rocking-on-the-sand" "the curled body rocking on the sand"
+    term "cue" "standing-beetle-foreleg-lifting" "a foreleg lifting off the sand"
+    term "cue" "standing-beetle-body-rearing-over-the-line" "the body rearing over the line behind it"
+    term "cue" "standing-beetle-back-dropping-backward" "the back dropping backward"
+    term "cue" "standing-beetle-forefoot-lifting-clear" "a forefoot lifting clear of the sand"
+    term "cue" "standing-beetle-head-jerking-up-from-the-groove" "the head jerking up from the groove"
+    term "ability" "standing-beetle-beads-run-down" "beads run down the plates"
+    term "ability" "standing-beetle-back-tips-forward" "back tips forward"
+    term "ability" "standing-beetle-mandible-sweep" "mandibles sweep the front"
+    term "ability" "standing-beetle-curls-and-rolls" "curls and rolls down the sand"
+    term "ability" "standing-beetle-roll-takes-the-line" "roll takes the line"
+    term "ability" "standing-beetle-heavy-step" "heavy step"
+    term "ability" "standing-beetle-plate-falls-back" "back falls on the line behind"
+    term "ability" "standing-beetle-forefoot-stamp" "forefoot stamp"
+    term "ability" "standing-beetle-groove-cut-bluff" "groove stands up to the cut"
+    term "equipment" "the-standing-beetle-mandibles" "mandibles"
+    term "equipment" "the-standing-beetle-back" "back and forelegs"
+    term "species" "the-standing-beetle" "the standing beetle" plural="standing beetles"
+}

@@ -1,0 +1,83 @@
+// Imported from content cards.
+// The shelf of floor 84: its remedies and its field tools, each one thing in the
+// world and one thing in a fight.
+
+world {
+    item "Palm-Cord Binding" {
+        rarity "common"
+        kind "consumable"
+        buy-price 135700
+        sell-price 33925
+    }
+
+    remedy "Palm-Cord Binding" {
+        kind "bandage"
+        condition "dressed"
+    }
+
+    item "Salt-Sore Seal Oil" {
+        rarity "common"
+        kind "consumable"
+        buy-price 158700
+        sell-price 39675
+    }
+
+    remedy "Salt-Sore Seal Oil" {
+        kind "slow-draught"
+        heals 6060
+    }
+
+    item "Net-Water Sting Cloth" {
+        rarity "common"
+        kind "consumable"
+        buy-price 209500
+        sell-price 52375
+    }
+
+    remedy "Net-Water Sting Cloth" {
+        kind "antidote"
+    }
+
+    item "Throat Steep" {
+        rarity "common"
+        kind "consumable"
+        buy-price 178500
+        sell-price 44625
+    }
+
+    remedy "Throat Steep" {
+        kind "tonic"
+    }
+
+    item "Fog Beard Smoke Pot" {
+        rarity "common"
+        kind "consumable"
+        buy-price 144600
+        sell-price 36150
+    }
+
+    remedy "Fog Beard Smoke Pot" {
+        kind "smoke-pot"
+    }
+
+    item "Cord-Mesh Throw Net" {
+        rarity "common"
+        kind "consumable"
+        buy-price 157500
+        sell-price 39375
+    }
+
+    remedy "Cord-Mesh Throw Net" {
+        kind "net"
+    }
+
+}
+
+battle {
+    item "palm-cord-binding" ability="bind-wound" mirrors-item="Palm-Cord Binding"
+    item "salt-sore-seal-oil" ability="drink-slow-draught" mirrors-item="Salt-Sore Seal Oil"
+    item "net-water-sting-cloth" ability="drink-antidote" mirrors-item="Net-Water Sting Cloth"
+    item "throat-steep" ability="drink-tonic" mirrors-item="Throat Steep"
+    item "fog-beard-smoke-pot" ability="throw-smoke" mirrors-item="Fog Beard Smoke Pot"
+    item "cord-mesh-throw-net" ability="throw-net" mirrors-item="Cord-Mesh Throw Net"
+}
