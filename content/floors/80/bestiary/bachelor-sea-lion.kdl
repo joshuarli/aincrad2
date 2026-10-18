@@ -70,7 +70,7 @@ battle {
         }
     }
 
-    // They are met three at a time and begin nothing, but a fighter among them is charged by each in turn, one blow apiece, and a fighter who goes into the Lagoon to get out of it is bitten there. A broken head gives up a tooth.
+    // They are met three at a time on the sand and begin nothing. Each charges the front fighter with the whole chest and hits once, and the bite from the water is quicker than the charge. A broken head gives up a tooth.
     species "bachelor-sea-lion" body="seal" doctrine="unafraid" bulk=2200 tags="seal bruiser" mirrors-monster="Bachelor Sea Lion" {
         attribute "might" 16
         attribute "agility" 9

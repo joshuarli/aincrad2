@@ -38,7 +38,9 @@
         }
       ],
       "encounters_per_hour": 2,
-      "chests": [],
+      "chests": [
+        "cinder-foot-bore-box"
+      ],
       "holds": "Four of the bores hold cinder that nothing has walked. In the fifth a thread of water runs from a seam in the wall along the floor, white at its edges where it dries, and the stair goes up beside that bore."
     },
     {
@@ -78,7 +80,9 @@
         }
       ],
       "encounters_per_hour": 2,
-      "chests": [],
+      "chests": [
+        "whitewash-ledge-box"
+      ],
       "holds": "Every bore is black but one, which is whitewashed to the floor with droppings and streaked yellow with oil, and the stair goes up behind the white."
     },
     {
@@ -124,7 +128,9 @@
         }
       ],
       "encounters_per_hour": 2,
-      "chests": [],
+      "chests": [
+        "crater-stair-feather-box"
+      ],
       "holds": "Over the last step of the bore that leads on, one feather stands in the air at the height of a head, turning, and does not fall."
     },
     {

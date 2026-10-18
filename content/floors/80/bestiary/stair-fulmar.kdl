@@ -70,7 +70,7 @@ battle {
         }
     }
 
-    // The smell of fish oil in the gallery below the Whitewash is the warning. It spits first at the front fighter, and the oil costs him his footing; it fights with a hooked bill and does not follow. A broken head gives up the oil gland.
+    // The smell of fish oil in the gallery below the Whitewash is the warning. It holds its ledge and does not follow; it spits oil at the front fighter first, and the oil costs him his footing, and close in it fights with a hooked bill. A broken head gives up the oil gland.
     species "stair-fulmar" body="bird" doctrine="warden" bulk=350 tags="bird guardian" mirrors-monster="Stair Fulmar" {
         attribute "might" 12
         attribute "agility" 10

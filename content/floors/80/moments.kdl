@@ -1,0 +1,241 @@
+pack "world"
+
+moment "The Brink at midday" {
+    title "The Brink at midday"
+    describe "At noon the tortoises stand along the newest edge a dozen at a time with their necks out into the wind, as unmoved by a person as by the weather, and a person can stand among them. Below the black lips of the last flow the cloud lies hard-lit and level, and the castle's flank goes down into it."
+    location "Lichen Reach"
+    occasion "vista"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 11 14
+    days 0 65535
+    notice 450
+    weather "clear"
+}
+
+moment "Gold hair on the wind" {
+    title "Gold hair on the wind"
+    describe "When a flow reaches the Brink and goes over on a day the east wind blows across it, the falling lava is drawn into threads of gold glass as fine as hair, and they ride the wind along the edge and catch the light in a drift a man's length across. The watchers brush them off the Path with a feather and burn what they sweep, because a hair of it in a cut festers."
+    location "Lichen Reach"
+    occasion "walk"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 8 16
+    days 28 65535
+    notice 500
+    weather "clear"
+}
+
+moment "The moult comes over" {
+    title "The moult comes over"
+    describe "On a blowing day the feathers come over the rim in drifts like thistledown, grey and white, with a wing quill the length of a hand among the down, and by evening the Brink Path is white at its edges and the feathers lie in every crack of the Lichen Reach. White birds dive into the Lagoon all day from over the rim, and nobody on the floor has seen where they come from."
+    location "Lichen Reach"
+    occasion "walk"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 12 18
+    days 14 65535
+    notice 400
+    keepsake "Moult quill"
+}
+
+item "Moult quill" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+moment "Red crabs on the black glass" {
+    title "Red crabs on the black glass"
+    describe "At dusk the Black Rock comes alive with crabs, red as coals and a hand-span across, in thousands, grazing the film and the dead on the glass with their legs on tiptoe. The ground moves under them, and the camp does not cross it in the dark."
+    location "Black Rock"
+    occasion "evening"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 18 20
+    days 42 65535
+    notice 450
+}
+
+moment "Shell on stone before dawn" {
+    title "Shell on stone before dawn"
+    describe "In the cold before the light the rasp of shell on stone thickens on the Grey Flats, one slow stroke and a pause the length of a step, from somewhere out in the dark and never from the same place twice. The lichen is green and the tortoises are walking to it, and the watchers tell the hour by how many strokes there are."
+    location "Grey Flats"
+    occasion "walk"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 3 6
+    days 0 65535
+    notice 350
+    weather "fog"
+}
+
+moment "The Even Tube at midnight" {
+    title "The Even Tube at midnight"
+    describe "In the longest of the old tubes, a hundred paces of black vault, the air is no different at midnight from noon, and the keeper hangs a rib across the mouth when the bed shelf is full. Outside the camp is dark and cold; in here a person who comes in from the Cone's lee feels nothing change but the breathing."
+    location "Kamapar"
+    occasion "evening"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 22 23
+    days 14 65535
+    notice 350
+}
+
+moment "Bachelors on the sand" {
+    title "Bachelors on the sand"
+    describe "The young bulls lie on the Bachelor Sand in threes, heaped against the warm lava, asleep or sparring slowly with open mouths and no weight behind it. Over their heads the white birds fold their wings and drop into the Lagoon, and neither side takes any notice of the other."
+    location "Lagoon"
+    occasion "walk"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 10 15
+    days 28 65535
+    notice 350
+}
+
+moment "The print at the Warm Sand" {
+    title "The print at the Warm Sand"
+    describe "A boot-print stands in the rock at the edge of the Warm Sand, a left boot with the toe deep and the heel scarcely marked, its sole gone grey as the glass. Someone sweeps it clean each dawn on the way to the Tube Well, a child of seven stands in it to compare the foot, and the path bends round it."
+    location "Kamapar"
+    occasion "walk"
+    flavour "resolve"
+    condition "inspired-resolve"
+    hours 5 9
+    days 0 65535
+    notice 400
+}
+
+moment "A watcher goes up to the Look" {
+    title "A watcher goes up to the Look"
+    describe "At dusk a person of a household that has not sat this week climbs to the flat block on the Cone's shoulder above the Split and sits facing it until full dark, a rib across the knees. The camp below does not look up, and has heard the rib struck on the block only three times in anyone's life."
+    location "Kamapar"
+    occasion "evening"
+    flavour "resolve"
+    condition "inspired-resolve"
+    hours 17 19
+    days 14 65535
+    notice 400
+}
+
+moment "A rib cut by stint" {
+    title "A rib cut by stint"
+    describe "In the Pad Wood a household takes the rib of a pad that has stood dead until it fell, a pale lattice as light as a basket and as strong as a bar, and leaves every living pad uncut. The ribs are tallied at the camp's store in bundles, and the stint is a household's share and no more."
+    location "Kamapar"
+    occasion "walk"
+    flavour "resolve"
+    condition "inspired-resolve"
+    hours 8 15
+    days 28 65535
+    notice 400
+}
+
+moment "The flower in a doorway" {
+    title "The flower in a doorway"
+    describe "A child of the camp holds a pale yellow daisy on a soft stem a hand ahead of a tortoise's nose, and walks backwards, and the tortoise comes out of the doorway it has filled for a morning with its head stretched after the flower. The child is not afraid and the tortoise is not hurried."
+    location "Kamapar"
+    occasion "walk"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 9 12
+    days 42 65535
+    notice 400
+}
+
+moment "Salt on the ledge" {
+    title "Salt on the ledge"
+    describe "An iguana lies belly-down on the Weed Ledges in the full sun with its eyes shut, and now and then its head snaps up and it sneezes a spray of grey salt into the air. The crust at its nostril is white and dry, and the spray goes over the weed in a fine bright cloud."
+    location "Lagoon"
+    occasion "walk"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 10 14
+    days 0 65535
+    notice 400
+    weather "clear"
+}
+
+moment "A hawk sits down" {
+    title "A hawk sits down"
+    describe "A brown hawk with yellow legs walks up the Brink Path to a party, stops within a pace, and sits down to look. It does not move for the walkers, and the sweepers step over it without a glance."
+    location "Lichen Reach"
+    occasion "walk"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 7 17
+    days 14 65535
+    notice 400
+}
+
+moment "Soles at the Sole Bench" {
+    title "Soles at the Sole Bench"
+    describe "Under the overhang of the Cone's foot a household cuts soles from tanned reptile hide, nailed to the boot with steel. A boot lasts a week on the clinker, and the first thing a stranger is told to buy is a second pair."
+    location "Kamapar"
+    occasion "walk"
+    flavour "craft"
+    condition "inspired-craft"
+    hours 8 14
+    days 0 65535
+    notice 400
+}
+
+moment "Down combed from the wall" {
+    title "Down combed from the wall"
+    describe "At the Moult Bench the sweepers comb the grey down out of the cracks of the windbreak into a sack with a comb of rib, and sort the wing quills from it into bundles tied with fibre. The sacks go down one flight with the guano, to line the cloaks of Ruhtara."
+    location "Paruka"
+    occasion "walk"
+    flavour "craft"
+    condition "inspired-craft"
+    hours 8 14
+    days 28 65535
+    notice 400
+}
+
+moment "Mullet oil at the Dusk Fire" {
+    title "Mullet oil at the Dusk Fire"
+    describe "A household renders a pot of mullet at the Dusk Fire, skimming the oil into a gourd and straining it through pad fibre, and fills the lamp for the night from it. The lamps of the camp burn mullet oil on wicks of pad fibre, and the oil smells of the Lagoon."
+    location "Kamapar"
+    occasion "evening"
+    flavour "craft"
+    condition "inspired-craft"
+    hours 17 20
+    days 42 65535
+    notice 400
+}
+
+moment "Mullet on a rib" {
+    title "Mullet on a rib"
+    describe "Gaffed mullet are split and laid on a rib over the coals of the Dusk Fire, and the fat runs down into the ash. Every household brings its cooking and a rib to the fire, and a stranger pays a rib to sit."
+    location "Kamapar"
+    occasion "evening"
+    flavour "appetite"
+    condition "inspired-appetite"
+    hours 17 21
+    days 0 65535
+    notice 400
+}
+
+moment "Killifish drying on cord" {
+    title "Killifish drying on cord"
+    describe "On the glass of the Black Rock the killifish hang by the gill from lines of cord, silver in the glare, and curl as they dry. By evening they are stiff, and the households take them down to eat with flour."
+    location "Black Rock"
+    occasion "walk"
+    flavour "appetite"
+    condition "inspired-appetite"
+    hours 9 15
+    days 14 65535
+    notice 400
+}
+
+moment "Crab in Lagoon water" {
+    title "Crab in Lagoon water"
+    describe "The crab is boiled in water carried up from the Lagoon, which wants no salt, in a pot of Redwash clay set on three black stones. It is eaten from the shell with flatbread cooked on a hot stone at the same fire."
+    location "Kamapar"
+    occasion "evening"
+    flavour "appetite"
+    condition "inspired-appetite"
+    hours 17 21
+    days 28 65535
+    notice 400
+}

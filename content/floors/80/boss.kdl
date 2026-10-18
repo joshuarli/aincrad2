@@ -30,9 +30,9 @@ world {
 }
 
 battle {
+    cue "elder-tortoise-foreleg-planting"
     cue "elder-tortoise-hiss-of-the-head-going-in"
     cue "elder-tortoise-dome-tilting"
-    cue "elder-tortoise-foreleg-planting"
     cue "elder-tortoise-forelegs-shifting"
     cue "elder-tortoise-dome-rocking-forward"
     cue "elder-tortoise-head-coming-out"
@@ -63,9 +63,9 @@ battle {
                 effect "apply-status" "pinned" ticks=128
             }
         }
-        telegraph at=0 cue="elder-tortoise-hiss-of-the-head-going-in" specificity=1
-        telegraph at=14 cue="elder-tortoise-dome-tilting" specificity=2
-        telegraph at=26 cue="elder-tortoise-foreleg-planting" specificity=3
+        telegraph at=0 cue="elder-tortoise-foreleg-planting" specificity=1
+        telegraph at=14 cue="elder-tortoise-hiss-of-the-head-going-in" specificity=2
+        telegraph at=26 cue="elder-tortoise-dome-tilting" specificity=3
         interrupt by="stagger"
         cooldown 340
     }
@@ -199,8 +199,8 @@ battle {
         cost stamina=16
         selector "enemy"
         effect "damage" scale=2800 channel="blunt"
-        telegraph at=0 cue="elder-tortoise-hiss-of-the-head-going-in" specificity=1
-        telegraph at=14 cue="elder-tortoise-dome-tilting" specificity=2
+        telegraph at=0 cue="elder-tortoise-foreleg-planting" specificity=1
+        telegraph at=14 cue="elder-tortoise-hiss-of-the-head-going-in" specificity=2
         telegraph at=26 cue="elder-tortoise-flank-settling" specificity=3
         interrupt by="stagger"
         cooldown 340
@@ -231,7 +231,7 @@ battle {
         }
     }
 
-    // The hiss of the head going in is the signal, and the foreleg is out before it: the legs plant to press and to rear, and she does not need her head to do either. Drawn in she leans on the nearest fighter, walking she crushes, and at the nests she rears. A broken foreleg can neither lean on a raid nor come down on it, and gives up its plate.
+    // A foreleg planting in the sand is the first sign of a lean or a rear, and the hiss of the head going in follows it. Drawn in she leans on the nearest fighter, walking she crushes, and at the nests she rears while two flocks of finches settle on the cuts. A broken foreleg gives up its plate.
     species "the-elder-tortoise" body="turtle" doctrine="unafraid" bulk=14000 tags="turtle boss fieldboss" {
         attribute "might" 20
         attribute "agility" 4
@@ -294,9 +294,9 @@ battle {
 }
 
 text {
+    term "cue" "elder-tortoise-foreleg-planting" "a foreleg planting in the sand"
     term "cue" "elder-tortoise-hiss-of-the-head-going-in" "a hiss as the head goes in"
     term "cue" "elder-tortoise-dome-tilting" "the smooth dome tilting toward the nearest fighter"
-    term "cue" "elder-tortoise-foreleg-planting" "a foreleg planting in the sand"
     term "cue" "elder-tortoise-forelegs-shifting" "the forelegs shifting in the sand"
     term "cue" "elder-tortoise-dome-rocking-forward" "the dome rocking forward"
     term "cue" "elder-tortoise-head-coming-out" "the head coming out of the shell"

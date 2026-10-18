@@ -1,0 +1,206 @@
+pack "world"
+
+item "Pad Fruit" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+item "Cone Tomato" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+item "Lagoon Saltbush" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+item "Beach Apple" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Cone Tomato" {
+    group "fruit"
+    from how="forage" id="Grey Flats"
+}
+
+ingredient "Pad Fruit" {
+    group "fruit"
+    from how="forage" id="Grey Flats"
+}
+
+find "Pad Fruit" {
+    location "Grey Flats"
+    hours 0 23
+    rule "keeps-walking" amount=240 condition="long-stride"
+}
+
+ingredient "Lagoon Saltbush" {
+    group "greens"
+    from how="forage" id="Lagoon"
+}
+
+find "Lagoon Saltbush" {
+    location "Lagoon"
+    hours 0 23
+    rule "settles-stomach"
+}
+
+ingredient "Beach Apple" {
+    group "fruit"
+    from how="forage" id="Grey Flats"
+}
+
+find "Cone Tomato" {
+    location "Grey Flats"
+    hours 6 18
+    rule "fills-more" amount=2
+    look-alike "Beach Apple" cooked-as="Beach Apple Slices" difficulty=560 chance=350 harm="violent-sickness" trained="Cone Tomato is small and striped gold and green, lying in the sprawl of its vine on the dung or beside the Shell Road with a stalk that comes away dry; Beach Apple is a pale green fruit on a low tree on the Spur, sweet-smelling, and a cut stalk runs with a milky sap."
+}
+
+item "Sanded Pad Fruit" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Sanded Pad Fruit" {
+    savour "sweet"
+    price 18
+}
+
+fare-rule "Sanded Pad Fruit" {
+    rule "keeps-walking" amount=240 condition="long-stride"
+}
+
+recipe "sanded-pad-fruit" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Sanded Pad Fruit" qty=1
+    difficulty 200
+    minutes 40
+    ingredient "Pad Fruit" 3
+    servings 2
+}
+
+item "Saltbush in Its Water" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Saltbush in Its Water" {
+    savour "greens"
+    price 18
+}
+
+fare-rule "Saltbush in Its Water" {
+    rule "settles-stomach"
+}
+
+recipe "saltbush-in-its-water" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Saltbush in Its Water" qty=1
+    difficulty 200
+    minutes 30
+    ingredient "Lagoon Saltbush" 3
+    servings 2
+}
+
+item "Tomato in Lagoon Salt" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Tomato in Lagoon Salt" {
+    savour "sweet"
+    price 18
+}
+
+fare-rule "Tomato in Lagoon Salt" {
+    rule "fills-more" amount=2
+}
+
+recipe "tomato-in-lagoon-salt" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Tomato in Lagoon Salt" qty=1
+    difficulty 200
+    minutes 40
+    ingredient "Cone Tomato" 2
+    ingredient "Salt" 1
+    servings 2
+}
+
+item "Beach Apple Slices" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Beach Apple Slices" {
+    savour "sweet"
+    price 18
+}
+
+recipe "beach-apple-slices" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Beach Apple Slices" qty=1
+    difficulty 200
+    minutes 40
+    ingredient "Beach Apple" 1
+    ingredient "Salt" 1
+    servings 2
+}
+
+creature-taste "Dome Tortoise" {
+    loves "Cone Tomato" does="stops-to-eat"
+    hates "Vinegar" does="driven-off"
+    note "A tortoise on the Shell Road will stop for a tomato dropped in front of its nose and eat it where it stands, with the long neck out, for as long as the fruit lasts. Vinegar splashed on the rock ahead of it turns it off the Road."
+}
+
+creature-taste "Bachelor Sea Lion" {
+    loves "Lagoon Mullet" does="leaves-fight"
+    hates "Black Pepper" does="driven-off"
+    note "A bull on the Bachelor Sand will let go of the fighter in front of him for a mullet thrown into the shallows and go into the water after it. Pepper in the air of the sand sends the three of them down into the Lagoon."
+}
+
+creature-taste "Lava Crab" {
+    loves "Lagoon Killifish" does="stops-to-eat"
+    hates "Vinegar" does="driven-off"
+    note "A crab on the glass will stop on the tips of its legs for a dried killifish laid on the rock and carry it off under the edge of a ridge. Vinegar splashed on the glass sends it down into the cracks."
+}
+
+creature-taste "Brink Hawk" {
+    loves "Game Bird" does="stops-to-eat"
+    hates "Black Pepper" does="driven-off"
+    note "A hawk crouched on the path will turn its head to a dove's meat laid before it and eat it where it sits, with one foot on it. Pepper in the air of the Path walks it off along the Brink."
+}
+
+gift-rule "Pad Fruit" {
+    welcome "longing" 0
+}
+
+gift-rule "Beach Apple" {
+    slight "sociability" 0
+}

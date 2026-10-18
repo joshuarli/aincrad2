@@ -1,0 +1,209 @@
+world {
+
+    item "Lava Crab Meat" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 3400
+        sell-price 850
+    }
+
+    ingredient "Lava Crab Meat" {
+        group "fish"
+        from how="drop" id="Lava Crab"
+        raw-risk "food-poisoned"
+    }
+
+    item "Brine Shrimp Bait" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 3800
+        sell-price 950
+    }
+
+    ingredient "Brine Shrimp Bait" {
+        group "bait"
+        from how="shop" id="kamapar-general"
+    }
+
+    item "Tube Shrimp Bait" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 3500
+        sell-price 875
+    }
+
+    ingredient "Tube Shrimp Bait" {
+        group "bait"
+        from how="shop" id="paruka-grocer"
+    }
+
+    recipe "pad-and-tomato-stew" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Pad and Tomato Stew" qty=1
+        difficulty 466
+        minutes 60
+        ingredient "Young Pad" 2
+        ingredient "Cone Tomato" 1
+        ingredient "Salt" 1
+        step "dress"
+        servings 3
+        in-book "The Dusk Fire Board"
+    }
+
+    recipe "dried-killifish-on-flatbread" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Dried Killifish on Flatbread" qty=1
+        difficulty 470
+        minutes 60
+        ingredient "Lagoon Killifish" 3
+        ingredient "Flour" 1
+        ingredient "Salt" 1
+        servings 3
+        in-book "The Dusk Fire Board"
+    }
+
+    item "Dusk Stone Flatbread" {
+        rarity "common"
+        kind "food"
+        buy-price 63500
+        sell-price 15875
+    }
+
+    dish "Dusk Stone Flatbread" {
+        savour "grain"
+        price 63500
+    }
+
+    recipe "dusk-stone-flatbread" {
+        craft "cooking"
+        station "campfire"
+        tier "common"
+        makes "Dusk Stone Flatbread" qty=1
+        difficulty 462
+        minutes 40
+        ingredient "Flour" 2
+        ingredient "Salt" 1
+        servings 3
+        in-book "The Dusk Fire Board"
+    }
+
+    item "Mullet Grilled on a Rib" {
+        rarity "common"
+        kind "food"
+        buy-price 68200
+        sell-price 17050
+    }
+
+    dish "Mullet Grilled on a Rib" {
+        savour "fish"
+        price 68200
+    }
+
+    recipe "mullet-grilled-on-a-rib" {
+        craft "cooking"
+        station "campfire"
+        tier "common"
+        makes "Mullet Grilled on a Rib" qty=1
+        difficulty 470
+        minutes 50
+        ingredient "Lagoon Mullet" 2
+        ingredient "Salt" 1
+        servings 3
+        in-book "The Dusk Fire Board"
+    }
+
+    item "Crab Boiled in Lagoon Water" {
+        rarity "uncommon"
+        kind "food"
+        buy-price 212000
+        sell-price 53000
+    }
+
+    dish "Crab Boiled in Lagoon Water" {
+        savour "fish"
+        price 212000
+    }
+
+    recipe "crab-boiled-in-lagoon-water" {
+        craft "cooking"
+        station "kitchen"
+        tier "uncommon"
+        makes "Crab Boiled in Lagoon Water" qty=1
+        difficulty 650
+        minutes 90
+        ingredient "Lava Crab Meat" 2
+        servings 3
+        in-book "The Dusk Fire Board"
+    }
+
+    item "Dove with Saltbush" {
+        rarity "uncommon"
+        kind "food"
+        buy-price 224000
+        sell-price 56000
+    }
+
+    dish "Dove with Saltbush" {
+        savour "red-meat"
+        price 224000
+    }
+
+    recipe "dove-with-saltbush" {
+        craft "cooking"
+        station "kitchen"
+        tier "uncommon"
+        makes "Dove with Saltbush" qty=1
+        difficulty 650
+        minutes 90
+        ingredient "Game Bird" 2
+        ingredient "Lagoon Saltbush" 1
+        ingredient "Salt" 1
+        servings 3
+        in-book "The Dusk Fire Board"
+    }
+
+    item "Pintail on a Rib Spit" {
+        rarity "uncommon"
+        kind "food"
+        buy-price 219000
+        sell-price 54750
+    }
+
+    dish "Pintail on a Rib Spit" {
+        savour "red-meat"
+        price 219000
+    }
+
+    recipe "pintail-on-a-rib-spit" {
+        craft "cooking"
+        station "campfire"
+        tier "uncommon"
+        makes "Pintail on a Rib Spit" qty=1
+        difficulty 655
+        minutes 100
+        ingredient "Game Bird" 2
+        ingredient "Cone Tomato" 1
+        ingredient "Salt" 1
+        servings 3
+        in-book "The Dusk Fire Board"
+    }
+
+    recipe "red-pad-wine" {
+        craft "mixing"
+        station "cellar"
+        tier "uncommon"
+        makes "Red Pad Wine" qty=1
+        difficulty 640
+        minutes 40
+        ingredient "Pad Fruit" 4
+        batch-days 3
+        ages #true
+        needs-cask #true
+        in-book "Gel and Salt"
+    }
+
+}

@@ -2008,3 +2008,19 @@ Apron Mahseer	fish	73	safe-raw				Safe raw; no species-specific raw hazard beyon
 Apron Loach	fish	73	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
 The Mouth Perch	fish	73	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
 The Throat Mahseer	fish	73	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Cone Tomato	fruit	80	safe-raw				Safe raw; analogue: tomato
+Pad Fruit	fruit	80	safe-raw				Safe raw; analogue: prickly pear
+Young Pad	greens	80	dangerous-unless-prepared	food-poisoned		dress	The fine spines and sap of the green pad are scraped off first.
+Lagoon Saltbush	greens	80	safe-raw				Safe raw; analogue: saltbush
+Beach Apple	fruit	80	poisonous-raw	violent-sickness		none	Beach Apple is a look-alike of the Cone Tomato whose milk blisters the mouth and throat and sickens violently, raw or cooked, and no cooking takes it out.
+Lava Crab Meat	fish	80	dangerous-unless-prepared	food-poisoned		cook-through	The crab lives on the dead, and its gut holds what they carried, so the meat is cooked through.
+Brine Shrimp Bait	bait	80	safe-raw				Safe raw; analogue: brine shrimp
+Tube Shrimp Bait	bait	80	safe-raw				Safe raw; analogue: freshwater shrimp
+Lagoon Mullet	fish	80	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Lagoon Killifish	fish	80	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Gully Goby	fish	80	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Gully Darter	fish	80	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Tube Shiner	fish	80	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Tube Dace	fish	80	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+The Glass Mullet	fish	80	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+The Tube Eel	fish	80	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)

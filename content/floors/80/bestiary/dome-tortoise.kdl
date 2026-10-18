@@ -73,7 +73,7 @@ battle {
         }
     }
 
-    // It does nothing to a party that walks round it, and does not follow one that walks off. Edges and points turn on the dome and a blunt blow is the one that gets through; the hiss of the neck going in comes after the blow, and the walk that follows shoulders down whoever stands in front of it. A broken shell gives up a plate of the crown.
+    // It does nothing to a party that walks round it, and does not follow one that walks off. Edges and points turn on the dome and a blunt blow is the one that gets through; the hiss of the neck going in is the only warning of the walk that shoulders down whoever stands in front of it. A broken shell gives up a plate of the crown.
     species "dome-tortoise" body="turtle" doctrine="unafraid" bulk=2800 tags="turtle guardian" mirrors-monster="Dome Tortoise" {
         attribute "might" 14
         attribute "agility" 3

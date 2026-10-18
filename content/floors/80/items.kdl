@@ -181,17 +181,6 @@ world {
         strength 0
     }
 
-    item "Hot Mullet Broth" {
-        rarity "common"
-        kind "drink"
-        buy-price 1650
-        sell-price 412
-    }
-    drink "Hot Mullet Broth" {
-        kind "soft"
-        strength 0
-    }
-
 }
 
 battle {

@@ -61,18 +61,6 @@ item "Pad Cutting" {
     sell-price 1
 }
 
-item "Cone Tomato" {
-    rarity "common"
-    kind "ingredient"
-    buy-price 7
-    sell-price 1
-}
-
-ingredient "Cone Tomato" {
-    group "fruit"
-    from how="garden"
-}
-
 item "Young Pad" {
     rarity "common"
     kind "ingredient"
@@ -83,6 +71,8 @@ item "Young Pad" {
 ingredient "Young Pad" {
     group "greens"
     from how="garden"
+    raw-risk "food-poisoned"
+    prepare "dress"
 }
 
 crop "Cone Tomato" {
@@ -95,6 +85,7 @@ crop "Cone Tomato" {
     season "winter" yield=600
     thirst 6
     blight 5
+    stray "Beach Apple" chance=120
 }
 
 crop "Young Pad" {

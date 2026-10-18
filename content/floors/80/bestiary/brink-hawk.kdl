@@ -70,7 +70,7 @@ battle {
         }
     }
 
-    // A hawk crouched on the path has not decided, and one that has stood up has; it fights to the death and does not follow a party past the end of the Path. A broken wing gives up a flight feather.
+    // A hawk that rises from its crouch on the path strikes the nearest leg with both feet and then hooks its grip into a wrist or thigh. It fights to the death and does not follow a party past the end of the Path. A broken wing gives up a flight feather.
     species "brink-hawk" body="bird" doctrine="unafraid" bulk=400 tags="bird ambusher" mirrors-monster="Brink Hawk" {
         attribute "might" 13
         attribute "agility" 16

@@ -13,44 +13,44 @@ world {
 
 battle {
     cue "lava-iguana-nose-crust-wet"
+    cue "lava-iguana-chest-swelling"
     cue "lava-iguana-head-snapping-up"
     cue "lava-iguana-belly-lifting"
-    cue "lava-iguana-spines-flaring"
     cue "lava-iguana-head-lowered-at-the-shin"
 
     // A spray of the Lagoon's salt, taken in with the weed and given out from the glands over the nose, into the face of whoever stands near.
-    ability "lava-iguana-salt-sneeze" tags="melee skill blunt natural" {
+    ability "lava-iguana-salt-sneeze" tags="melee heavy blunt natural" {
         intent "damage" "single"
-        phases startup=12 resolve=3 recovery=26
-        cost stamina=12
+        phases startup=24 resolve=3 recovery=38
+        cost stamina=15
         selector "enemy"
-        effect "damage" scale=1400 accuracy=1 channel="blunt" {
+        effect "damage" scale=2400 accuracy=1 channel="blunt" {
             on-hit {
                 effect "apply-status" "dazed" ticks=72
             }
         }
         telegraph at=0 cue="lava-iguana-nose-crust-wet" specificity=1
-        telegraph at=6 cue="lava-iguana-head-snapping-up" specificity=3
+        telegraph at=12 cue="lava-iguana-chest-swelling" specificity=2
+        telegraph at=20 cue="lava-iguana-head-snapping-up" specificity=3
         interrupt by="stagger"
-        cooldown 180
+        cooldown 280
     }
 
     // Warm, it comes off the ledge head first and rams the front fighter low.
-    ability "lava-iguana-head-ram" tags="melee heavy blunt natural" {
+    ability "lava-iguana-head-ram" tags="melee skill blunt natural" {
         intent "damage" "single"
-        phases startup=26 resolve=3 recovery=38
-        cost stamina=15
+        phases startup=12 resolve=3 recovery=26
+        cost stamina=12
         selector "enemy"
-        effect "damage" scale=2500 channel="blunt" {
+        effect "damage" scale=1500 channel="blunt" {
             on-hit {
                 effect "apply-status" "off-balance" ticks=30
             }
         }
         telegraph at=0 cue="lava-iguana-belly-lifting" specificity=1
-        telegraph at=12 cue="lava-iguana-spines-flaring" specificity=2
-        telegraph at=20 cue="lava-iguana-head-lowered-at-the-shin" specificity=3
+        telegraph at=8 cue="lava-iguana-head-lowered-at-the-shin" specificity=3
         interrupt by="stagger"
-        cooldown 280
+        cooldown 140
     }
 
     equipment "lava-iguana-jaws" slot="jaws" natural=#true {
@@ -70,7 +70,7 @@ battle {
         }
     }
 
-    // It will not leave the ledge, and a party that goes round the ledge is not troubled; what stands near it is sprayed in the face with the Lagoon's salt, and then rammed. The crust at the nostril is white and dry when it has fed and rested and wet when it has just come out. A broken head gives up a nape spine.
+    // It will not leave the ledge, and a party that goes round the ledge is not troubled; what stands near it is sprayed in the face with the Lagoon's salt first, and then rammed low. The crust at the nostril is white and dry when it has fed and rested and wet when it has just come out. A broken head gives up a nape spine.
     species "lava-iguana" body="lizard" doctrine="unafraid" bulk=500 tags="lizard skirmisher" mirrors-monster="Lava Iguana" {
         attribute "might" 12
         attribute "agility" 10
@@ -87,9 +87,9 @@ battle {
 
 text {
     term "cue" "lava-iguana-nose-crust-wet" "the crust at the nostril wet and bright"
+    term "cue" "lava-iguana-chest-swelling" "the chest swelling with a breath"
     term "cue" "lava-iguana-head-snapping-up" "the head snapping up with the nostrils flared"
     term "cue" "lava-iguana-belly-lifting" "the belly lifting off the ledge"
-    term "cue" "lava-iguana-spines-flaring" "the spines flaring along the back"
     term "cue" "lava-iguana-head-lowered-at-the-shin" "the head lowered at the shin"
     term "ability" "lava-iguana-salt-sneeze" "salt sneeze"
     term "ability" "lava-iguana-head-ram" "head ram"

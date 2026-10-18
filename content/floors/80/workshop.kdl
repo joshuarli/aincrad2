@@ -179,6 +179,785 @@ world {
         sell-price 0
     }
 
+    item "Dome Tortoise's Crown Plate" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Dome Tortoise's Crown Plate" {
+        from how="drop" id="Dome Tortoise"
+        harvest part="shell" state="broken"
+        chance 300
+    }
+
+    item "Bachelor Sea Lion's Tooth" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Bachelor Sea Lion's Tooth" {
+        from how="drop" id="Bachelor Sea Lion"
+        harvest part="head" state="broken"
+        chance 300
+    }
+
+    item "Lava Iguana's Nape Spine" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Lava Iguana's Nape Spine" {
+        from how="drop" id="Lava Iguana"
+        harvest part="head" state="broken"
+        chance 300
+    }
+
+    item "Lava Crab's Claw" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Lava Crab's Claw" {
+        from how="drop" id="Lava Crab"
+        harvest part="forelegs" state="broken"
+        chance 300
+    }
+
+    item "Brink Hawk's Pinion" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Brink Hawk's Pinion" {
+        from how="drop" id="Brink Hawk"
+        harvest part="right-wing" state="broken"
+        chance 300
+    }
+
+    item "Blood Finch's Beak" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Blood Finch's Beak" {
+        from how="drop" id="Blood Finch"
+        harvest part="front" state="broken"
+        chance 300
+    }
+
+    item "Stair Fulmar's Oil Gland" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Stair Fulmar's Oil Gland" {
+        from how="drop" id="Stair Fulmar"
+        harvest part="head" state="broken"
+        chance 300
+    }
+
+    item "Roost Gannet's Bill" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Roost Gannet's Bill" {
+        from how="drop" id="Roost Gannet"
+        harvest part="head" state="broken"
+        chance 300
+    }
+
+    key "The Lagoon Bull's Neck Hide" {
+        from how="boss-part" id="The Lagoon Bull"
+        harvest part="head" state="broken"
+        chance 1000
+    }
+
+    key "The Elder Tortoise's Foreleg Plate" {
+        from how="boss-part" id="The Elder Tortoise"
+        harvest part="forelegs" state="broken"
+        chance 1000
+    }
+
+    item "Glass Mullet Scale" {
+        rarity "epic"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Glass Mullet Scale" {
+        from how="fish" id="The Lagoon"
+        chance 1000
+    }
+
+    item "Tube Eel Skin" {
+        rarity "epic"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Tube Eel Skin" {
+        from how="fish" id="The Tube Well"
+        chance 1000
+    }
+
+    item "Glazed Cinder Block" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Glazed Cinder Block" {
+        from how="chest" id="cinder-foot-bore-box"
+        chance 1000
+    }
+
+    item "Whitewash Peg" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Whitewash Peg" {
+        from how="chest" id="whitewash-ledge-box"
+        chance 1000
+    }
+
+    item "Standing Quill" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Standing Quill" {
+        from how="chest" id="crater-stair-feather-box"
+        chance 1000
+    }
+
+    item "Stinted Rib" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Stinted Rib" {
+        from how="quest" id="ribs-for-the-sole-bench"
+        chance 1000
+    }
+
+    recipe "shape-rib-haft" {
+        craft "carpentry"
+        station "bench"
+        tier "uncommon"
+        makes-part "haft" qty=1
+        difficulty 640
+        minutes 50
+        fuel "wood" 189
+        part "fittings" 1
+        in-book "Rib and Hoop"
+    }
+
+    recipe "fit-gaff-hook-fittings" {
+        craft "smithing"
+        station "forge"
+        tier "uncommon"
+        makes-part "fittings" qty=1
+        difficulty 640
+        minutes 60
+        fuel "metal" 283
+        in-book "Scraper and Gaff"
+    }
+
+    recipe "make-black-glass-skinning-knife" {
+        craft "carpentry"
+        station "bench"
+        tier "common"
+        makes "Black-Glass Skinning Knife" qty=1
+        difficulty 460
+        minutes 110
+        fuel "bone" 640
+        fuel "fibre" 107
+        part "grip" 1
+        in-book "Rib and Hoop"
+    }
+
+    recipe "make-pad-fibre-sling" {
+        craft "tailoring"
+        station "loom"
+        tier "common"
+        makes "Pad-Fibre Sling" qty=1
+        difficulty 460
+        minutes 110
+        fuel "fibre" 649
+        fuel "hide" 107
+        in-book "Quilt and Sole"
+    }
+
+    recipe "make-rib-pole-gaff" {
+        craft "smithing"
+        station "forge"
+        tier "uncommon"
+        makes "Rib-Pole Gaff" qty=1
+        difficulty 640
+        minutes 160
+        fuel "metal" 760
+        fuel "bone" 214
+        part "grip" 1
+        in-book "Scraper and Gaff"
+    }
+
+    recipe "make-rib-shafted-fishing-spear" {
+        craft "smithing"
+        station "forge"
+        tier "uncommon"
+        makes "Rib-Shafted Fishing Spear" qty=1
+        difficulty 640
+        minutes 160
+        fuel "metal" 760
+        fuel "bone" 214
+        part "grip" 1
+        in-book "Scraper and Gaff"
+    }
+
+    recipe "make-clinker-beating-mallet" {
+        craft "smithing"
+        station "forge"
+        tier "uncommon"
+        makes "Clinker Beating Mallet" qty=1
+        difficulty 640
+        minutes 160
+        fuel "metal" 760
+        fuel "bone" 214
+        part "grip" 1
+        in-book "Scraper and Gaff"
+    }
+
+    recipe "make-quilted-reptile-hide-coat" {
+        craft "tailoring"
+        station "curing-rack"
+        tier "common"
+        makes "Quilted Reptile-Hide Coat" qty=1
+        difficulty 460
+        minutes 110
+        fuel "fibre" 740
+        fuel "hide" 120
+        part "fittings" 1
+        in-book "Quilt and Sole"
+    }
+
+    recipe "make-pad-fibre-hat" {
+        craft "tailoring"
+        station "loom"
+        tier "common"
+        makes "Pad-Fibre Hat" qty=1
+        difficulty 460
+        minutes 110
+        fuel "fibre" 440
+        fuel "hide" 120
+        in-book "Quilt and Sole"
+    }
+
+    recipe "make-ring-plate-bracers" {
+        craft "tailoring"
+        station "loom"
+        tier "uncommon"
+        makes "Ring-Plate Bracers" qty=1
+        difficulty 640
+        minutes 160
+        fuel "hide" 700
+        fuel "fibre" 260
+        part "fittings" 1
+        in-book "Quilt and Sole"
+    }
+
+    recipe "make-dome-plate-cap" {
+        craft "tailoring"
+        station "loom"
+        tier "uncommon"
+        makes "Dome-Plate Cap" qty=1
+        difficulty 640
+        minutes 160
+        fuel "fibre" 700
+        fuel "bone" 260
+        part "fittings" 1
+        in-book "Quilt and Sole"
+    }
+
+    item "Rib Trestle Table" {
+        rarity "uncommon"
+        kind "furnishing"
+        buy-price 0
+        sell-price 0
+    }
+    furnishing "Rib Trestle Table" {
+        kind "table"
+        comfort 2
+    }
+
+    recipe "make-rib-trestle-table" {
+        craft "carpentry"
+        station "bench"
+        tier "uncommon"
+        makes "Rib Trestle Table" qty=1
+        difficulty 640
+        minutes 160
+        fuel "wood" 823
+        fuel "fibre" 118
+        part "fittings" 1
+        in-book "Rib and Hoop"
+    }
+
+    item "Mullet-Oil Lamp" {
+        rarity "uncommon"
+        kind "furnishing"
+        buy-price 0
+        sell-price 0
+    }
+    furnishing "Mullet-Oil Lamp" {
+        kind "lamp"
+        comfort 1
+    }
+
+    recipe "make-mullet-oil-lamp" {
+        craft "smithing"
+        station "forge"
+        tier "uncommon"
+        makes "Mullet-Oil Lamp" qty=1
+        difficulty 640
+        minutes 160
+        fuel "metal" 823
+        fuel "bone" 118
+        part "fittings" 1
+        in-book "Scraper and Gaff"
+    }
+
+    item "Ledge Shelf" {
+        rarity "rare"
+        kind "furnishing"
+        buy-price 0
+        sell-price 0
+    }
+    furnishing "Ledge Shelf" {
+        kind "shelf"
+        comfort 2
+    }
+
+    recipe "make-ledge-shelf" {
+        craft "carpentry"
+        station "bench"
+        tier "rare"
+        makes "Ledge Shelf" qty=1
+        difficulty 840
+        minutes 270
+        fuel "wood" 972
+        fuel "fibre" 162
+        part "fittings" 1
+        key "Whitewash Peg" 1
+        in-book "Rib and Reed"
+    }
+
+    item "Glazed Cinder Hearth" {
+        rarity "rare"
+        kind "furnishing"
+        buy-price 0
+        sell-price 0
+    }
+    furnishing "Glazed Cinder Hearth" {
+        kind "mantel-piece"
+        comfort 2
+    }
+
+    recipe "make-glazed-cinder-hearth" {
+        craft "smithing"
+        station "forge"
+        tier "rare"
+        makes "Glazed Cinder Hearth" qty=1
+        difficulty 840
+        minutes 270
+        fuel "metal" 972
+        fuel "bone" 162
+        part "fittings" 1
+        key "Glazed Cinder Block" 1
+        in-book "Tooth and Pinion"
+    }
+
+    item "Fulmar-Oil Lamp" {
+        rarity "rare"
+        kind "furnishing"
+        buy-price 0
+        sell-price 0
+    }
+    furnishing "Fulmar-Oil Lamp" {
+        kind "lamp"
+        comfort 2
+    }
+
+    recipe "make-fulmar-oil-lamp" {
+        craft "smithing"
+        station "forge"
+        tier "rare"
+        makes "Fulmar-Oil Lamp" qty=1
+        difficulty 840
+        minutes 270
+        fuel "metal" 972
+        fuel "bone" 162
+        part "fittings" 1
+        key "Stair Fulmar's Oil Gland" 1
+        in-book "Tooth and Pinion"
+    }
+
+    item "Rib Counter" {
+        rarity "rare"
+        kind "furnishing"
+        buy-price 0
+        sell-price 0
+    }
+    furnishing "Rib Counter" {
+        kind "mantel-piece"
+        comfort 2
+    }
+
+    recipe "make-rib-counter" {
+        craft "carpentry"
+        station "bench"
+        tier "rare"
+        makes "Rib Counter" qty=1
+        difficulty 840
+        minutes 270
+        fuel "wood" 972
+        fuel "fibre" 162
+        part "fittings" 1
+        key "Stinted Rib" 1
+        in-book "Rib and Reed"
+    }
+
+    item "Tube Dipper Rod" {
+        rarity "uncommon"
+        kind "tool"
+        buy-price 0
+        sell-price 0
+    }
+    tool "Tube Dipper Rod" {
+        kind "rod"
+        grade-shift 0
+    }
+
+    recipe "make-tube-dipper-rod" {
+        craft "carpentry"
+        station "bench"
+        tier "uncommon"
+        makes "Tube Dipper Rod" qty=1
+        difficulty 640
+        minutes 160
+        fuel "wood" 614
+        fuel "fibre" 142
+        part "fittings" 1
+        in-book "Rib and Hoop"
+    }
+
+    item "Feather Dipper Rod" {
+        rarity "rare"
+        kind "tool"
+        buy-price 0
+        sell-price 0
+    }
+    tool "Feather Dipper Rod" {
+        kind "rod"
+        grade-shift 2
+        opens "The Glass Mullet"
+        opens "The Tube Eel"
+    }
+
+    recipe "make-feather-dipper-rod" {
+        craft "carpentry"
+        station "bench"
+        tier "rare"
+        makes "Feather Dipper Rod" qty=1
+        difficulty 840
+        minutes 270
+        fuel "wood" 992
+        fuel "fibre" 142
+        part "fittings" 1
+        key "Standing Quill" 1
+        in-book "Rib and Reed"
+    }
+
+    item "Tooth-Barbed Harpoon" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "harpoon"
+        attack 110
+        per-plus 4
+        max-plus 26
+        durability 360
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-tooth-barbed-harpoon" {
+        craft "smithing"
+        station "forge"
+        tier "rare"
+        makes "Tooth-Barbed Harpoon" qty=1
+        difficulty 840
+        minutes 270
+        fuel "metal" 919
+        fuel "bone" 215
+        part "grip" 1
+        key "Bachelor Sea Lion's Tooth" 1
+        in-book "Tooth and Pinion"
+    }
+
+    item "Nape-Spine Dirk" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "knife"
+        attack 110
+        per-plus 4
+        max-plus 26
+        durability 360
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-nape-spine-dirk" {
+        craft "smithing"
+        station "forge"
+        tier "rare"
+        makes "Nape-Spine Dirk" qty=1
+        difficulty 840
+        minutes 270
+        fuel "metal" 919
+        fuel "bone" 215
+        part "grip" 1
+        key "Lava Iguana's Nape Spine" 1
+        in-book "Tooth and Pinion"
+    }
+
+    item "Pinion-Hilted Rapier" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "rapier"
+        attack 110
+        per-plus 4
+        max-plus 26
+        durability 360
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-pinion-hilted-rapier" {
+        craft "smithing"
+        station "forge"
+        tier "rare"
+        makes "Pinion-Hilted Rapier" qty=1
+        difficulty 840
+        minutes 270
+        fuel "metal" 919
+        fuel "bone" 215
+        part "grip" 1
+        key "Brink Hawk's Pinion" 1
+        in-book "Tooth and Pinion"
+    }
+
+    item "Awl-Beak Pick" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "war-pick"
+        attack 110
+        per-plus 4
+        max-plus 26
+        durability 360
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-awl-beak-pick" {
+        craft "smithing"
+        station "forge"
+        tier "rare"
+        makes "Awl-Beak Pick" qty=1
+        difficulty 840
+        minutes 270
+        fuel "metal" 919
+        fuel "bone" 215
+        part "grip" 1
+        key "Blood Finch's Beak" 1
+        in-book "Tooth and Pinion"
+    }
+
+    item "Bill-Edged Hatchet" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "hand-axe"
+        attack 110
+        per-plus 4
+        max-plus 26
+        durability 360
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-bill-edged-hatchet" {
+        craft "smithing"
+        station "forge"
+        tier "rare"
+        makes "Bill-Edged Hatchet" qty=1
+        difficulty 840
+        minutes 270
+        fuel "metal" 919
+        fuel "bone" 215
+        part "grip" 1
+        key "Roost Gannet's Bill" 1
+        in-book "Tooth and Pinion"
+    }
+
+    item "Bowl-Plate Maul" {
+        rarity "epic"
+        kind "weapon"
+        weapon-type "maul"
+        attack 118
+        per-plus 4
+        max-plus 28
+        durability 380
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-bowl-plate-maul" {
+        craft "carpentry"
+        station "bench"
+        tier "epic"
+        makes "Bowl-Plate Maul" qty=1
+        difficulty 950
+        minutes 480
+        fuel "wood" 1296
+        fuel "bone" 215
+        part "grip" 1
+        key "The Elder Tortoise's Foreleg Plate" 1
+        key "Glass Mullet Scale" 1
+        in-book "The Elder's Plate"
+    }
+
+    item "Crown-Plate Shield" {
+        rarity "rare"
+        kind "armor"
+        armor-slot "shield"
+        defense 32
+        durability 420
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-crown-plate-shield" {
+        craft "tailoring"
+        station "loom"
+        tier "rare"
+        makes "Crown-Plate Shield" qty=1
+        difficulty 840
+        minutes 270
+        fuel "hide" 1411
+        fuel "fibre" 353
+        part "fittings" 1
+        key "Dome Tortoise's Crown Plate" 1
+        in-book "Hide and Crown"
+    }
+
+    item "Coal-Claw Vambraces" {
+        rarity "rare"
+        kind "armor"
+        armor-slot "arms"
+        defense 30
+        durability 410
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-coal-claw-vambraces" {
+        craft "tailoring"
+        station "loom"
+        tier "rare"
+        makes "Coal-Claw Vambraces" qty=1
+        difficulty 840
+        minutes 270
+        fuel "hide" 1411
+        fuel "fibre" 353
+        part "fittings" 1
+        key "Lava Crab's Claw" 1
+        in-book "Hide and Crown"
+    }
+
+    item "Neck-Hide Cuirass" {
+        rarity "rare"
+        kind "armor"
+        armor-slot "torso"
+        defense 34
+        durability 440
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-neck-hide-cuirass" {
+        craft "tailoring"
+        station "curing-rack"
+        tier "rare"
+        makes "Neck-Hide Cuirass" qty=1
+        difficulty 840
+        minutes 270
+        fuel "hide" 1411
+        fuel "fibre" 353
+        part "fittings" 1
+        key "The Lagoon Bull's Neck Hide" 1
+        in-book "Hide and Crown"
+    }
+
+    item "Eel-Skin Salve" {
+        rarity "rare"
+        kind "consumable"
+        buy-price 0
+        sell-price 0
+    }
+    remedy "Eel-Skin Salve" {
+        kind "salve"
+        condition "salved"
+        potency 1500
+    }
+
+    recipe "make-eel-skin-salve" {
+        craft "mixing"
+        station "kitchen"
+        tier "rare"
+        makes "Eel-Skin Salve" qty=3
+        difficulty 840
+        minutes 90
+        ingredient "Lagoon Saltbush" 2
+        ingredient-of "greens" 3
+        key "Tube Eel Skin" 1
+        in-book "Gel and Salt"
+    }
+
 }
 
 battle {
@@ -245,6 +1024,68 @@ battle {
         }
     }
 
+    equipment "tooth-barbed-harpoon" slot="main-hand" integrity=360 encumbrance=9 tags="able-to-parry" mirrors-item="Tooth-Barbed Harpoon" {
+        weapon family="harpoon" power=34 channel="pierce" penetration=220 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=0
+    }
+
+    equipment "nape-spine-dirk" slot="main-hand" integrity=360 encumbrance=2 tags="able-to-parry" mirrors-item="Nape-Spine Dirk" {
+        weapon family="knife" power=34 channel="pierce" penetration=230 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=4
+    }
+
+    equipment "pinion-hilted-rapier" slot="main-hand" integrity=360 encumbrance=3 tags="able-to-parry" mirrors-item="Pinion-Hilted Rapier" {
+        weapon family="rapier" power=34 channel="pierce" penetration=340 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=3
+    }
+
+    equipment "awl-beak-pick" slot="main-hand" integrity=360 encumbrance=8 tags="able-to-parry" mirrors-item="Awl-Beak Pick" {
+        weapon family="war-pick" power=34 channel="pierce" penetration=340 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=2
+    }
+
+    equipment "bill-edged-hatchet" slot="main-hand" integrity=360 encumbrance=4 tags="able-to-parry" mirrors-item="Bill-Edged Hatchet" {
+        weapon family="hand-axe" power=34 channel="slash" penetration=200 reach=0 hands=1 block=4
+        modifier stat="accuracy" kind="flat" amount=1
+    }
+
+    equipment "bowl-plate-maul" slot="main-hand" integrity=380 encumbrance=9 tags="able-to-parry" mirrors-item="Bowl-Plate Maul" {
+        weapon family="maul" power=37 channel="blunt" penetration=190 reach=0 hands=2 block=4
+        modifier stat="accuracy" kind="flat" amount=0
+    }
+
+    equipment "crown-plate-shield" slot="off-hand" integrity=420 encumbrance=6 mirrors-item="Crown-Plate Shield" {
+        armor layer=2 {
+            covers "arm" 420
+            covers "torso" 320
+            protection "slash" 8
+            protection "pierce" 8
+            protection "blunt" 9
+            protection "fire" 1
+        }
+    }
+
+    equipment "coal-claw-vambraces" slot="arms" integrity=410 encumbrance=5 mirrors-item="Coal-Claw Vambraces" {
+        armor layer=2 {
+            covers "arm" 820
+            protection "slash" 8
+            protection "pierce" 8
+            protection "blunt" 8
+            protection "fire" 1
+        }
+    }
+
+    equipment "neck-hide-cuirass" slot="torso" integrity=440 encumbrance=8 mirrors-item="Neck-Hide Cuirass" {
+        armor layer=1 {
+            covers "torso" 574
+            covers "arm" 328
+            protection "slash" 9
+            protection "pierce" 8
+            protection "blunt" 10
+            protection "fire" 1
+        }
+    }
+
 }
 
 text {
@@ -257,4 +1098,13 @@ text {
     term "equipment" "pad-fibre-hat" "Pad-Fibre Hat"
     term "equipment" "ring-plate-bracers" "Ring-Plate Bracers"
     term "equipment" "dome-plate-cap" "Dome-Plate Cap"
+    term "equipment" "tooth-barbed-harpoon" "Tooth-Barbed Harpoon"
+    term "equipment" "nape-spine-dirk" "Nape-Spine Dirk"
+    term "equipment" "pinion-hilted-rapier" "Pinion-Hilted Rapier"
+    term "equipment" "awl-beak-pick" "Awl-Beak Pick"
+    term "equipment" "bill-edged-hatchet" "Bill-Edged Hatchet"
+    term "equipment" "bowl-plate-maul" "Bowl-Plate Maul"
+    term "equipment" "crown-plate-shield" "Crown-Plate Shield"
+    term "equipment" "coal-claw-vambraces" "Coal-Claw Vambraces"
+    term "equipment" "neck-hide-cuirass" "Neck-Hide Cuirass"
 }

@@ -1,0 +1,8 @@
+pack "world"
+
+quest "The Mantle of the Long Sand" {
+    location "Kamapar"
+    needs "The Lagoon Bull's Neck Hide"
+    quantity 1
+    reward "Neck-Hide Cuirass"
+}

@@ -71,7 +71,7 @@ battle {
         }
     }
 
-    // A crab rising on the tips of its legs is about to spring onto the nearest foot and pinch, and it does not follow a party off its ground. The shell turns edges and points. A broken foreleg gives up a claw whole.
+    // A crab rising on the tips of its legs is about to spring onto the nearest foot and pinch, and it does not follow a party off its ground. The shell turns edges and points, and a blunt blow gets through. A broken foreleg gives up a claw whole.
     species "lava-crab" body="turtle" doctrine="unafraid" bulk=250 tags="turtle skirmisher" mirrors-monster="Lava Crab" {
         attribute "might" 10
         attribute "agility" 15

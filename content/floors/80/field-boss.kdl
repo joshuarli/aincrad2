@@ -38,7 +38,7 @@ battle {
     cue "lagoon-bull-teeth-at-the-surface"
     cue "lagoon-bull-falling-short-of-the-dry-sand"
 
-    // He charges along the line of the wet sand at the fighter standing on it, and is slow to turn at the end.
+    // The whole chest of the bull comes up the beach at the front fighter, and a long breath of recovery follows before he can turn.
     ability "the-lagoon-bull-sand-line-charge" tags="melee heavy blunt natural on-the-sand" {
         intent "damage" "single"
         phases startup=30 resolve=3 recovery=44
@@ -142,7 +142,7 @@ battle {
         }
     }
 
-    // He rises on his foreflippers to look before he goes. On the sand he charges along the line of the wet sand at a fighter standing on it and is slow to turn at the end, so a fighter who steps off the line as he comes is passed; drawn into the Lagoon he is quicker. A broken head cannot be lifted for the charge, and gives up the neck hide.
+    // He rises on his foreflippers to look before he goes. On the sand he charges with a long wind-up and a long recovery, and between charges slews round on the nearest fighter; drawn into the Lagoon he is quicker, and two bachelors come into the water beside him. A broken head gives up the neck hide.
     species "the-lagoon-bull" body="seal" doctrine="unafraid" bulk=5500 tags="seal boss fieldboss" {
         attribute "might" 20
         attribute "agility" 9
@@ -160,7 +160,7 @@ battle {
         ability "advance"
     }
 
-    // Lies on the Long Sand and charges the length of the wet line at any fighter standing on it, slow to turn at the end, so a fighter who steps off the line as he comes is passed.
+    // Lies on the Long Sand and charges the length of the beach at the front fighter, with a long wind-up and a long recovery before he can turn again.
     doctrine "the-lagoon-bull-phase-1" {
         rule do="advance" target="nearest" when="not(in-range(engaged))"
         rule do="the-lagoon-bull-sand-line-charge" target="highest(threat)"

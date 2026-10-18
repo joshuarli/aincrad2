@@ -70,7 +70,7 @@ battle {
         }
     }
 
-    // A row of finches silent on a rock, all with their heads turned the same way, has seen blood. Each peck is small and leaves the wound a little wider, so the damage is the count; a bandaged cut gives them nothing to widen. A broken front gives up a beak.
+    // A row of finches silent on a rock, all with their heads turned the same way, has seen blood. Every peck, alone or in the flock's settling, puts bleeding on the fighter it lands on, and none is large. A broken front gives up a beak.
     species "blood-finch" body="swarm" doctrine="unafraid" bulk=300 tags="bird swarm swarm" mirrors-monster="Blood Finch" {
         attribute "might" 8
         attribute "agility" 16

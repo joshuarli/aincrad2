@@ -84,7 +84,7 @@
         "defense": 0
       },
       "lore": "A tortoise as long as a table, with a dome of shell higher than a man's waist furred with a century of lichen. It walks the Shell Road, grazes the lichen in the dawn fog and has never been taken by anything.",
-      "tell": "It does nothing to a party that walks round it, and does not follow one that walks off. Edges and points turn on the dome and a blunt blow is the one that gets through; the hiss of the neck going in comes after the blow, and the walk that follows shoulders down whoever stands in front of it. A broken shell gives up a plate of the crown.",
+      "tell": "It does nothing to a party that walks round it, and does not follow one that walks off. Edges and points turn on the dome and a blunt blow is the one that gets through; the hiss of the neck going in is the only warning of the walk that shoulders down whoever stands in front of it. A broken shell gives up a plate of the crown.",
       "verbs": [
         "shouldered",
         "bowled down",
@@ -172,7 +172,7 @@
         "defense": 0
       },
       "lore": "A young bull with no cows and no beach, put off the Long Sand by the Lagoon Bull and lying with two others on the Bachelor Sand. Nothing here has ever hunted him, and he has no fear of anything.",
-      "tell": "They are met three at a time and begin nothing, but a fighter among them is charged by each in turn, one blow apiece, and a fighter who goes into the Lagoon to get out of it is bitten there. A broken head gives up a tooth.",
+      "tell": "They are met three at a time on the sand and begin nothing. Each charges the front fighter with the whole chest and hits once, and the bite from the water is quicker than the charge. A broken head gives up a tooth.",
       "verbs": [
         "charged",
         "barged",
@@ -261,7 +261,7 @@
         "defense": 0
       },
       "lore": "A black, spined lizard as long as a man's leg that wades into the Lagoon to graze weed off the ledges and lies belly-down on the warm rock afterwards. It does not move for a person and does not leave its ledge.",
-      "tell": "It will not leave the ledge, and a party that goes round the ledge is not troubled; what stands near it is sprayed in the face with the Lagoon's salt, and then rammed. The crust at the nostril is white and dry when it has fed and rested and wet when it has just come out. A broken head gives up a nape spine.",
+      "tell": "It will not leave the ledge, and a party that goes round the ledge is not troubled; what stands near it is sprayed in the face with the Lagoon's salt first, and then rammed low. The crust at the nostril is white and dry when it has fed and rested and wet when it has just come out. A broken head gives up a nape spine.",
       "verbs": [
         "rammed",
         "sneezed at",
@@ -351,7 +351,7 @@
         "defense": 0
       },
       "lore": "A flat red crab a hand-span across and light on its toes, the only bright thing on the Black Rock. It comes out of the glass in thousands at dusk to graze the film and the dead.",
-      "tell": "A crab rising on the tips of its legs is about to spring onto the nearest foot and pinch, and it does not follow a party off its ground. The shell turns edges and points. A broken foreleg gives up a claw whole.",
+      "tell": "A crab rising on the tips of its legs is about to spring onto the nearest foot and pinch, and it does not follow a party off its ground. The shell turns edges and points, and a blunt blow gets through. A broken foreleg gives up a claw whole.",
       "verbs": [
         "pinched",
         "caught",
@@ -442,7 +442,7 @@
         "defense": 0
       },
       "lore": "A brown hawk with yellow legs, the one hunter of the floor, that hunts on foot for hatchlings, doves and crabs. It walks up to a party and sits down within a pace and looks.",
-      "tell": "A hawk crouched on the path has not decided, and one that has stood up has; it fights to the death and does not follow a party past the end of the Path. A broken wing gives up a flight feather.",
+      "tell": "A hawk that rises from its crouch on the path strikes the nearest leg with both feet and then hooks its grip into a wrist or thigh. It fights to the death and does not follow a party past the end of the Path. A broken wing gives up a flight feather.",
       "verbs": [
         "clamped onto",
         "struck",
@@ -534,7 +534,7 @@
         "defense": 0
       },
       "lore": "A small grey-brown finch with a beak like an awl, that lives on the Roost Rocks and drinks the blood of the gannets that tear themselves on the cinder. It has found that anything that bleeds will do.",
-      "tell": "A row of finches silent on a rock, all with their heads turned the same way, has seen blood. Each peck is small and leaves the wound a little wider, so the damage is the count; a bandaged cut gives them nothing to widen. A broken front gives up a beak.",
+      "tell": "A row of finches silent on a rock, all with their heads turned the same way, has seen blood. Every peck, alone or in the flock's settling, puts bleeding on the fighter it lands on, and none is large. A broken front gives up a beak.",
       "verbs": [
         "pecked",
         "drank from",
@@ -622,7 +622,7 @@
         "defense": 0
       },
       "lore": "A grey-white tube-nosed bird the size of a gull and twice as heavy, strayed down the stair from the cliffs above and unable to find the way back. It sits over a whitewashed bore with its feathers fouled yellow.",
-      "tell": "The smell of fish oil in the gallery below the Whitewash is the warning. It spits first at the front fighter, and the oil costs him his footing; it fights with a hooked bill and does not follow. A broken head gives up the oil gland.",
+      "tell": "The smell of fish oil in the gallery below the Whitewash is the warning. It holds its ledge and does not follow; it spits oil at the front fighter first, and the oil costs him his footing, and close in it fights with a hooked bill. A broken head gives up the oil gland.",
       "verbs": [
         "spat at",
         "hooked",
@@ -735,7 +735,7 @@
           ],
           "adds": null,
           "status": null,
-          "behavior": "Lies on the Long Sand and charges the length of the wet line at any fighter standing on it, slow to turn at the end, so a fighter who steps off the line as he comes is passed."
+          "behavior": "Lies on the Long Sand and charges the length of the beach at the front fighter, with a long wind-up and a long recovery before he can turn again."
         },
         {
           "below": 450,
@@ -812,7 +812,7 @@
           "boldness": 600,
           "retreat_below": 0,
           "focus": "threat",
-          "notes": "Lies across the way to the Cone's north door on the Long Sand, where the cows lie. On the sand he charges along the wet line at any fighter standing on it and is slow to turn at the end; drawn into the Lagoon he is quicker and the bachelors come into the water with him."
+          "notes": "Lies across the way to the Cone's north door on the Long Sand, where the cows lie. On the sand he charges with a long wind-up and a long recovery; drawn into the Lagoon he is quicker and the bachelors come into the water with him."
         },
         "group_min": 1,
         "group_max": 1,
@@ -834,7 +834,7 @@
           "defense": 0
         },
         "lore": "The harem master of the Long Sand, big as a cart, with a neck like a barrel and a domed skull, who lies across the way to the Cone's north door and has never met anything that hunts him. The camp tells that he holds only the wet sand.",
-        "tell": "He rises on his foreflippers to look before he goes. On the sand he charges along the line of the wet sand at a fighter standing on it and is slow to turn at the end, so a fighter who steps off the line as he comes is passed; drawn into the Lagoon he is quicker. A broken head cannot be lifted for the charge, and gives up the neck hide.",
+        "tell": "He rises on his foreflippers to look before he goes. On the sand he charges with a long wind-up and a long recovery, and between charges slews round on the nearest fighter; drawn into the Lagoon he is quicker, and two bachelors come into the water beside him. A broken head gives up the neck hide.",
         "verbs": [
           "charged",
           "bowled over",
@@ -975,7 +975,7 @@
           "defense": 0
         },
         "lore": "A tortoise as long as a boat in the Nesting Bowl at the head of the Cone, the oldest thing on the floor, her dome gone smooth as a stone in a stream and the sand of the bowl warm under her where the lava cooled round her. Nothing on the floor is fast, and she is slowest.",
-        "tell": "The hiss of the head going in is the signal, and the foreleg is out before it: the legs plant to press and to rear, and she does not need her head to do either. Drawn in she leans on the nearest fighter, walking she crushes, and at the nests she rears. A broken foreleg can neither lean on a raid nor come down on it, and gives up its plate.",
+        "tell": "A foreleg planting in the sand is the first sign of a lean or a rear, and the hiss of the head going in follows it. Drawn in she leans on the nearest fighter, walking she crushes, and at the nests she rears while two flocks of finches settle on the cuts. A broken foreleg gives up its plate.",
         "verbs": [
           "crushed",
           "leaned on",
@@ -1207,15 +1207,15 @@
       "name": "salt sneeze",
       "known_as": null,
       "user": "natural",
-      "kind": "skill",
+      "kind": "heavy",
       "channel": "blunt",
-      "damage": 1400,
+      "damage": 2400,
       "accuracy": 1,
-      "startup": 12,
+      "startup": 24,
       "active": 3,
-      "recovery": 26,
-      "stamina": 12,
-      "cooldown": 180,
+      "recovery": 38,
+      "stamina": 15,
+      "cooldown": 280,
       "aimable": false,
       "area": false,
       "min_proficiency": 0,
@@ -1237,7 +1237,13 @@
           "specificity": 1
         },
         {
-          "at": 6,
+          "at": 12,
+          "cue": "lava-iguana-chest-swelling",
+          "looks_like": "the chest swelling with a breath",
+          "specificity": 2
+        },
+        {
+          "at": 20,
           "cue": "lava-iguana-head-snapping-up",
           "looks_like": "the head snapping up with the nostrils flared",
           "specificity": 3
@@ -1257,15 +1263,15 @@
       "name": "head ram",
       "known_as": null,
       "user": "natural",
-      "kind": "heavy",
+      "kind": "skill",
       "channel": "blunt",
-      "damage": 2500,
+      "damage": 1500,
       "accuracy": 0,
-      "startup": 26,
+      "startup": 12,
       "active": 3,
-      "recovery": 38,
-      "stamina": 15,
-      "cooldown": 280,
+      "recovery": 26,
+      "stamina": 12,
+      "cooldown": 140,
       "aimable": false,
       "area": false,
       "min_proficiency": 0,
@@ -1287,13 +1293,7 @@
           "specificity": 1
         },
         {
-          "at": 12,
-          "cue": "lava-iguana-spines-flaring",
-          "looks_like": "the spines flaring along the back",
-          "specificity": 2
-        },
-        {
-          "at": 20,
+          "at": 8,
           "cue": "lava-iguana-head-lowered-at-the-shin",
           "looks_like": "the head lowered at the shin",
           "specificity": 3
@@ -1891,7 +1891,7 @@
         "ran down",
         "bowled over"
       ],
-      "description": "He charges along the line of the wet sand at the fighter standing on it, and is slow to turn at the end."
+      "description": "The whole chest of the bull comes up the beach at the front fighter, and a long breath of recovery follows before he can turn."
     },
     {
       "card": "move",
@@ -2128,20 +2128,20 @@
       "tells": [
         {
           "at": 0,
-          "cue": "elder-tortoise-hiss-of-the-head-going-in",
-          "looks_like": "a hiss as the head goes in",
+          "cue": "elder-tortoise-foreleg-planting",
+          "looks_like": "a foreleg planting in the sand",
           "specificity": 1
         },
         {
           "at": 14,
-          "cue": "elder-tortoise-dome-tilting",
-          "looks_like": "the smooth dome tilting toward the nearest fighter",
+          "cue": "elder-tortoise-hiss-of-the-head-going-in",
+          "looks_like": "a hiss as the head goes in",
           "specificity": 2
         },
         {
           "at": 26,
-          "cue": "elder-tortoise-foreleg-planting",
-          "looks_like": "a foreleg planting in the sand",
+          "cue": "elder-tortoise-dome-tilting",
+          "looks_like": "the smooth dome tilting toward the nearest fighter",
           "specificity": 3
         }
       ],
@@ -2544,14 +2544,14 @@
       "tells": [
         {
           "at": 0,
-          "cue": "elder-tortoise-hiss-of-the-head-going-in",
-          "looks_like": "a hiss as the head goes in",
+          "cue": "elder-tortoise-foreleg-planting",
+          "looks_like": "a foreleg planting in the sand",
           "specificity": 1
         },
         {
           "at": 14,
-          "cue": "elder-tortoise-dome-tilting",
-          "looks_like": "the smooth dome tilting toward the nearest fighter",
+          "cue": "elder-tortoise-hiss-of-the-head-going-in",
+          "looks_like": "a hiss as the head goes in",
           "specificity": 2
         },
         {
