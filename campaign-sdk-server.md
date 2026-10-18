@@ -541,6 +541,16 @@ Bridge dispatch fairness and response writes blocking the writer remain open R1 
 save 77 fixtures at `f583899a` before lifecycle format changes. The parent owns its integration
 and removal alongside the other campaign worktrees.
 
+2026-10-18: integrated bounded bridge dispatch and reply workers, pre-format Rust
+observation/session/paired-world fixtures, the offline SDK adapter, and the checked-in
+Harbor setup target. The lane's expanded real PG/TCP test applies a command, restarts
+both gateway and writer, resumes its event cursor, and verifies one normalized input
+order. Independent actor action progress remains under strengthening. Parent SDK
+verification passed 37 tests with 196 assertions and TypeScript checking at `31b21e2a`.
+Lifecycle formats, fresh admission, exhaustive wire variants, full setup regeneration,
+real Harbor oracle/negative trials and final resource gates remain open. No provider
+calls have been made.
+
 ## For the owner afterwards
 
 - Read the SDK quickstart, local operator instructions, actual contract/version changes, and final evidence.
