@@ -2,7 +2,8 @@
 set -euo pipefail
 
 script_dir="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
-repo_root="$(git -C "$script_dir" rev-parse --show-toplevel)"
+git_common_dir="$(git -C "$script_dir" rev-parse --path-format=absolute --git-common-dir)"
+repo_root="$(dirname "$git_common_dir")"
 state_dir="$repo_root/.work/tmp/sdk-server/baseline"
 container_name=sdk-server-baseline
 ownership_label=org.aincrad.sdk-server.baseline
