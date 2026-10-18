@@ -8,6 +8,9 @@ floor-life "41" {
     weather "fog" 70
     weather-note "The grass makes the weather you see: in the dry weeks the wind lays every stem over one way in long bright waves and the sky stands empty to the rim, after a burn the black ground takes the sun and the first thin mist of the green-up lies on it at dawn, and in the wet weeks a shower walks across the pastures a mile off in plain sight while the party stands dry under another."
     scarce "wood"
+    tempering-key "Ash Bull's Horn"
+    tempering-key "Barking Elder's Windpipe Ring"
+    tempering-key "Kettle Vulture's Flight Feather"
 }
 
 location "Ashgreen" {
@@ -68,7 +71,7 @@ town "Ashgreen" {
 town "Bluestem" {
     tavern "The Wallow House"
     describe "The one house on the dry rise above the wallow, with a plank floor raised on stones and a window cut to the water so that the room can watch the herd come down; the tallow-boilers eat here after the rendering fires are drowned, with their sleeves still greased to the elbow, and their talk stops whenever the sentries on the mounds call a bull."
-    house-dish "Turnip Pot"
+    house-dish "Tongue Pot"
     house-drink "Wild Plum Wine"
     kitchen-fee 8
     market-day 5
@@ -90,6 +93,11 @@ vendor "ashgreen-grocer" {
     smith #false
     stock "Flour" price=54
     stock "Salt" price=104
+    stock "Bison Strip" price=2080
+    stock "Bison Tallow" price=240
+    stock "Sun Root Sets" price=5
+    stock "Prairie Turnip Seed" price=4
+    stock "Sowing Sunflower Seed" price=4
     stock "Hoops and Hinges" price=180
     stock "Straight Seams" price=180
     stock "The Joiner's Rule" price=220
@@ -114,6 +122,13 @@ vendor "ashgreen-general" {
     stock "Burn-Week Draught" price=23388
     stock "Wire Snare" price=30
     stock "Hunting Bow" price=140
+    stock "Hopper Bait" price=700
+    stock "Bur Oak and Hackberry" price=21840
+    stock "Brass and Flint" price=31190
+    stock "Hide and Wire" price=21840
+    stock "The Beater Rack Board" price=18690
+    stock "Sumac and Plum" price=21840
+    stock "Spring, Creek and Tank" price=12500
 }
 
 vendor "ashgreen-apothecary" {
@@ -134,10 +149,57 @@ vendor "bluestem-grocer" {
     smith #false
     stock "Flour" price=57
     stock "Salt" price=110
+    stock "Bison Hump" price=1640
+    stock "Bison Tongue" price=1120
+    stock "Bison Tallow" price=244
+    stock "Husk Cherry Seed" price=4
+    stock "Prairie Turnip Seed" price=4
     stock "Hoops and Hinges" price=180
     stock "Straight Seams" price=180
     stock "The Joiner's Rule" price=220
     stock "The Common Pot" price=150
     stock "Small Beer and Better" price=200
     stock "On Keeping House" price=60
+}
+
+vista "The Last Mound at Evening" {
+    location "The Grass Rim"
+    describe "From the heap of grey clay on the lip, with the cloud at the heels and the sun going down beyond it, the whole floor lies in front lit gold to the core. Every swell is edge-lit, every dog on its mound a pale pin, the Great Town a dark knot at the middle with one tree on it, and the yips go out across the grass one after another and come back."
+    best-at "sunset"
+}
+
+vista "Firstburn Before Dark" {
+    location "The Black"
+    describe "The five stones in their ring on the black ground hold the last of the day's heat, and the ash round them lies grey to the edge of the bare ring and no farther. Beyond it the swells of the burnt pasture go away in long dark folds to the hill of the Great Town, and a single animal stands on one of them, quite still."
+    best-at "dusk"
+}
+
+errand "pelts-for-the-rack-wirer" {
+    title "Pelts for the Rack Wirer"
+    giver "Ashgreen"
+    summary "The man who draws the brass wire for the beaters lines every paddle with a pelt before the wire goes on, so that the flap lies down on the stubble, and a household's beater is new each spring. He buys coyote pelts by the five and sentry pelts by the three, and pays in coin and in the book of the longest rod on the floor."
+    needs "Flint Coyote Pelt" 5
+    needs "Sod Sentry Pelt" 3
+    reward-book "The Long Rod"
+    reward-col 14400
+}
+
+errand "hide-for-the-wallow-soak" {
+    title "Hide for the Wallow Soak"
+    giver "Bluestem"
+    summary "The brain-tanners soak the robes in the forty-pace wallow, and the hides they soak are the bulls' that fell in the autumn, laid out with their hair for the lining. The works pays for bull hide by the six and for the young bulls' hair by the four, and gives the board peg of the Warden's old order to whoever brings them."
+    needs "Bluestem Bull Hide" 6
+    needs "Bachelor Bull Hair" 4
+    reward-key "Warden's Board Peg"
+    reward-col 13800
+}
+
+errand "plum-wood-for-the-spits" {
+    title "Plum Wood for the Spits"
+    giver "Ashgreen"
+    summary "A hump is roasted on a spit of plum wood and a spit lasts a season, and the plum wood is cut where the draws run to the termites' side of the hill. The roaster of the Belt pays in a cured hump, the best meat in the town, for the husks of the termites that eat the spits and for the scales of the pangolin that eats the termites."
+    needs "Heap Termite Husk" 6
+    needs "Stair Pangolin Scale" 4
+    reward-ingredient "Cured Bison Hump"
+    reward-col 13300
 }

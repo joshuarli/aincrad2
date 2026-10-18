@@ -33,6 +33,7 @@ dwelling "The Sod Roof House" {
     feature "kitchen"
     feature "curing-rack"
     feature "bench"
+    feature "garden"
     furnish-slots 6
     describe "A low flint house on the south length of the Belt with a sod roof that a goat could graze, a stone hearth with a clay hood for the chip fire, and a rack of bur oak poles under the eaves where strips of bison are hung to the wind."
     drawback "The roof is cut for its turf every second spring and the house is open to the sky for the week it takes to relay it."
@@ -48,6 +49,7 @@ dwelling "The Ring Crew Hall" {
     feature "cellar"
     feature "bench"
     feature "view"
+    feature "garden"
     furnish-slots 8
     describe "The hall of a crew that answers for one pasture's ring, built into the foot of the Belt's ledge with a cellar cut in the limestone behind the hearth, a bench the length of the south wall, and a window of horn that looks out at the head of the road to the Black."
     drawback "The crew's brand lies in a box by the door the night before its pasture is fired, and the house is up and busy for a week of every year before it is lit."

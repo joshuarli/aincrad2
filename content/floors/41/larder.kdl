@@ -1,0 +1,471 @@
+world {
+
+    item "Bison Hump" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 1640
+        sell-price 410
+    }
+
+    ingredient "Bison Hump" {
+        group "red-meat"
+        from how="shop" id="bluestem-grocer"
+        raw-risk "food-poisoned" chance=400
+    }
+
+    item "Bison Tongue" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 1120
+        sell-price 280
+    }
+
+    ingredient "Bison Tongue" {
+        group "red-meat"
+        from how="shop" id="bluestem-grocer"
+        raw-risk "food-poisoned" chance=400
+    }
+
+    item "Bison Strip" {
+        rarity "uncommon"
+        kind "ingredient"
+        buy-price 2080
+        sell-price 520
+    }
+
+    ingredient "Bison Strip" {
+        group "red-meat"
+        from how="shop" id="ashgreen-grocer"
+    }
+
+    item "Bison Tallow" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 240
+        sell-price 60
+    }
+
+    ingredient "Bison Tallow" {
+        group "spice"
+        from how="shop" id="ashgreen-grocer"
+    }
+
+    item "Hopper Bait" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 700
+        sell-price 175
+    }
+
+    ingredient "Hopper Bait" {
+        group "bait"
+        from how="shop" id="ashgreen-general"
+    }
+
+    item "Ash Worm Bait" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 700
+        sell-price 175
+    }
+
+    ingredient "Ash Worm Bait" {
+        group "bait"
+        from how="drop" id="Cast Worm"
+        raw-risk "food-poisoned"
+    }
+
+    item "Cured Bison Hump" {
+        rarity "uncommon"
+        kind "ingredient"
+        buy-price 3120
+        sell-price 780
+    }
+
+    ingredient "Cured Bison Hump" {
+        group "red-meat"
+        from how="quest" id="plum-wood-for-the-spits"
+    }
+
+    item "Darter and Shiner Fry" {
+        rarity "common"
+        kind "food"
+        buy-price 9500
+        sell-price 2375
+    }
+
+    dish "Darter and Shiner Fry" {
+        savour "fish"
+        price 9500
+    }
+
+    recipe "darter-and-shiner-fry" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Darter and Shiner Fry" qty=1
+        difficulty 462
+        minutes 40
+        ingredient "Blue Darter" 1
+        ingredient "Copper Shiner" 1
+        ingredient "Bison Tallow" 1
+        ingredient "Salt" 1
+        servings 3
+        in-book "The Beater Rack Board"
+    }
+
+    item "Catfish and Turnip" {
+        rarity "common"
+        kind "food"
+        buy-price 9900
+        sell-price 2475
+    }
+
+    dish "Catfish and Turnip" {
+        savour "fish"
+        price 9900
+    }
+
+    recipe "catfish-and-turnip" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Catfish and Turnip" qty=1
+        difficulty 466
+        minutes 70
+        ingredient "Creek Catfish" 2
+        ingredient "Prairie Turnip" 1
+        ingredient "Salt" 1
+        servings 3
+        in-book "The Beater Rack Board"
+    }
+
+    item "Sucker in Sumac" {
+        rarity "common"
+        kind "food"
+        buy-price 9650
+        sell-price 2412
+    }
+
+    dish "Sucker in Sumac" {
+        savour "fish"
+        price 9650
+    }
+
+    recipe "sucker-in-sumac" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Sucker in Sumac" qty=1
+        difficulty 464
+        minutes 60
+        ingredient "Buff Sucker" 2
+        ingredient "Red Sumac" 1
+        ingredient "Bison Tallow" 1
+        ingredient "Salt" 1
+        servings 3
+        in-book "The Beater Rack Board"
+    }
+
+    item "Tank Fry" {
+        rarity "common"
+        kind "food"
+        buy-price 9420
+        sell-price 2355
+    }
+
+    dish "Tank Fry" {
+        savour "fish"
+        price 9420
+    }
+
+    recipe "tank-fry" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Tank Fry" qty=1
+        difficulty 462
+        minutes 40
+        ingredient "Tank Sunfish" 1
+        ingredient "Ash Minnow" 2
+        ingredient "Bison Tallow" 1
+        ingredient "Salt" 1
+        servings 3
+        in-book "The Beater Rack Board"
+    }
+
+    item "Hare with Sun Root" {
+        rarity "common"
+        kind "food"
+        buy-price 9830
+        sell-price 2457
+    }
+
+    dish "Hare with Sun Root" {
+        savour "red-meat"
+        price 9830
+    }
+
+    recipe "hare-with-sun-root" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Hare with Sun Root" qty=1
+        difficulty 470
+        minutes 80
+        ingredient "Field Hare" 2
+        ingredient "Sun Root" 1
+        ingredient "Bison Tallow" 1
+        ingredient "Salt" 1
+        servings 3
+        in-book "The Beater Rack Board"
+    }
+
+    item "Hen in Sumac" {
+        rarity "uncommon"
+        kind "food"
+        buy-price 31200
+        sell-price 7800
+    }
+
+    dish "Hen in Sumac" {
+        savour "red-meat"
+        price 31200
+    }
+
+    recipe "hen-in-sumac" {
+        craft "cooking"
+        station "campfire"
+        tier "uncommon"
+        makes "Hen in Sumac" qty=1
+        difficulty 650
+        minutes 50
+        ingredient "Game Bird" 2
+        ingredient "Red Sumac" 1
+        ingredient "Bison Tallow" 1
+        ingredient "Salt" 1
+        servings 3
+        in-book "The Beater Rack Board"
+    }
+
+    item "Pronghorn with Plum" {
+        rarity "uncommon"
+        kind "food"
+        buy-price 29300
+        sell-price 7325
+    }
+
+    dish "Pronghorn with Plum" {
+        savour "red-meat"
+        price 29300
+    }
+
+    recipe "pronghorn-with-plum" {
+        craft "cooking"
+        station "kitchen"
+        tier "uncommon"
+        makes "Pronghorn with Plum" qty=1
+        difficulty 655
+        minutes 100
+        ingredient "Venison" 2
+        ingredient "Draw Plum" 2
+        ingredient "Bison Tallow" 1
+        ingredient "Salt" 1
+        servings 4
+        in-book "The Beater Rack Board"
+    }
+
+    item "Burn Cake" {
+        rarity "uncommon"
+        kind "food"
+        buy-price 28200
+        sell-price 7050
+    }
+
+    dish "Burn Cake" {
+        savour "red-meat"
+        price 28200
+        keeps #true
+    }
+
+    recipe "burn-cake" {
+        craft "cooking"
+        station "kitchen"
+        tier "uncommon"
+        makes "Burn Cake" qty=1
+        difficulty 650
+        minutes 90
+        ingredient "Bison Strip" 2
+        ingredient "Bison Tallow" 1
+        ingredient "Draw Plum" 2
+        servings 4
+        in-book "The Beater Rack Board"
+    }
+
+    item "Sumac-Rubbed Strips" {
+        rarity "uncommon"
+        kind "food"
+        buy-price 29800
+        sell-price 7450
+    }
+
+    dish "Sumac-Rubbed Strips" {
+        savour "red-meat"
+        price 29800
+        keeps #true
+    }
+
+    recipe "sumac-rubbed-strips" {
+        craft "cooking"
+        station "kitchen"
+        tier "uncommon"
+        makes "Sumac-Rubbed Strips" qty=1
+        difficulty 652
+        minutes 80
+        ingredient "Bison Strip" 3
+        ingredient "Red Sumac" 1
+        ingredient "Bison Tallow" 1
+        ingredient "Salt" 1
+        servings 4
+        in-book "The Beater Rack Board"
+    }
+
+    item "Seed and Plum Cake" {
+        rarity "uncommon"
+        kind "food"
+        buy-price 27400
+        sell-price 6850
+    }
+
+    dish "Seed and Plum Cake" {
+        savour "sweet"
+        price 27400
+        keeps #true
+    }
+
+    recipe "seed-and-plum-cake" {
+        craft "cooking"
+        station "kitchen"
+        tier "uncommon"
+        makes "Seed and Plum Cake" qty=1
+        difficulty 648
+        minutes 90
+        ingredient "Sunflower Seed" 2
+        ingredient "Draw Plum" 2
+        ingredient "Flour" 1
+        ingredient "Bison Tallow" 1
+        servings 4
+        in-book "The Beater Rack Board"
+    }
+
+    item "Creek Pot" {
+        rarity "rare"
+        kind "food"
+        buy-price 49600
+        sell-price 12400
+    }
+
+    dish "Creek Pot" {
+        savour "fish"
+        price 49600
+    }
+
+    recipe "creek-pot" {
+        craft "cooking"
+        station "kitchen"
+        tier "rare"
+        makes "Creek Pot" qty=1
+        difficulty 838
+        minutes 90
+        ingredient "Creek Catfish" 2
+        ingredient "Buff Sucker" 1
+        ingredient "Prairie Turnip" 1
+        ingredient "Sun Root" 1
+        servings 4
+        in-book "The Beater Rack Board"
+    }
+
+    item "The Tallgrass Table" {
+        rarity "epic"
+        kind "food"
+        buy-price 49600
+        sell-price 12400
+    }
+
+    dish "The Tallgrass Table" {
+        savour "red-meat"
+        price 49600
+    }
+
+    recipe "the-tallgrass-table" {
+        craft "cooking"
+        station "kitchen"
+        tier "epic"
+        makes "The Tallgrass Table" qty=1
+        difficulty 950
+        minutes 100
+        ingredient "The Fall Cat" 1
+        ingredient "The Tank Bass" 1
+        ingredient "Bison Hump" 3
+        ingredient "Prairie Turnip" 2
+        ingredient "Sun Root" 2
+        ingredient "Draw Plum" 2
+        servings 12
+        in-book "The Beater Rack Board"
+    }
+
+    recipe "hump-on-a-spit" {
+        craft "cooking"
+        station "campfire"
+        tier "common"
+        makes "Hump on a Spit" qty=1
+        difficulty 468
+        minutes 70
+        ingredient "Bison Hump" 2
+        ingredient "Bison Tallow" 1
+        ingredient "Salt" 1
+        servings 3
+        in-book "The Beater Rack Board"
+    }
+
+    recipe "tongue-pot" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Tongue Pot" qty=1
+        difficulty 466
+        minutes 80
+        ingredient "Bison Tongue" 1
+        ingredient "Prairie Turnip" 2
+        ingredient "Salt" 1
+        servings 3
+        in-book "The Beater Rack Board"
+    }
+
+    recipe "sumac-water" {
+        craft "mixing"
+        station "kitchen"
+        tier "common"
+        makes "Sumac Water" qty=1
+        difficulty 440
+        minutes 20
+        ingredient "Red Sumac" 1
+        in-book "Sumac and Plum"
+    }
+
+    recipe "wild-plum-wine" {
+        craft "mixing"
+        station "cellar"
+        tier "uncommon"
+        makes "Wild Plum Wine" qty=1
+        difficulty 640
+        minutes 40
+        ingredient "Draw Plum" 4
+        ingredient "Draw Grape" 1
+        batch-days 6
+        ages #true
+        needs-cask #true
+        in-book "Sumac and Plum"
+    }
+
+}

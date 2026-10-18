@@ -1,0 +1,709 @@
+pack "world"
+
+item "Draw Plum" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+item "Draw Grape" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+item "Draw Moonseed" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+item "Husk Cherry" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+item "Nettle Berry" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+item "Red Sumac" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+item "Compass Gum" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+item "Prairie Turnip" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+item "Sun Root" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+item "Coneflower Root" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+item "Sunflower Seed" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+item "Milkweed Bud" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+item "Dogbane Bud" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+item "Ash Morel" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+item "Ash Brain" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Draw Plum" {
+    group "fruit"
+    from how="forage" id="Copper Pasture"
+    season "autumn"
+}
+
+ingredient "Draw Grape" {
+    group "fruit"
+    from how="forage" id="The Great Wallow"
+    season "autumn"
+}
+
+ingredient "Draw Moonseed" {
+    group "fruit"
+    from how="forage" id="The Great Wallow"
+    season "autumn"
+}
+
+ingredient "Husk Cherry" {
+    group "fruit"
+    from how="forage" id="The Black"
+    season "summer"
+    season "autumn"
+}
+
+ingredient "Nettle Berry" {
+    group "fruit"
+    from how="forage" id="The Black"
+    season "summer"
+    season "autumn"
+}
+
+ingredient "Red Sumac" {
+    group "spice"
+    from how="forage" id="Copper Pasture"
+    season "autumn"
+    season "winter"
+}
+
+ingredient "Compass Gum" {
+    group "sweet"
+    from how="forage" id="The Grass Rim"
+}
+
+ingredient "Prairie Turnip" {
+    group "greens"
+    from how="forage" id="Gold Pasture"
+}
+
+ingredient "Sun Root" {
+    group "greens"
+    from how="forage" id="Gold Pasture"
+}
+
+ingredient "Coneflower Root" {
+    group "greens"
+    from how="forage" id="Copper Pasture"
+}
+
+ingredient "Sunflower Seed" {
+    group "grain"
+    from how="forage" id="Gold Pasture"
+    season "autumn"
+}
+
+ingredient "Milkweed Bud" {
+    group "greens"
+    from how="forage" id="Copper Pasture"
+    raw-risk "food-poisoned"
+    prepare "boil"
+    season "summer"
+}
+
+ingredient "Dogbane Bud" {
+    group "greens"
+    from how="forage" id="Copper Pasture"
+    season "summer"
+}
+
+ingredient "Ash Morel" {
+    group "mushroom"
+    from how="forage" id="The Black"
+    raw-risk "food-poisoned"
+    season "spring"
+}
+
+ingredient "Ash Brain" {
+    group "mushroom"
+    from how="forage" id="The Black"
+    season "spring"
+}
+
+find "Draw Plum" {
+    location "Copper Pasture"
+    hours 6 20
+    rule "eases-homesick"
+}
+
+find "Draw Grape" {
+    location "The Great Wallow"
+    hours 7 19
+    rule "lifts-table" condition="in-good-spirits"
+    look-alike "Draw Moonseed" cooked-as="Moonseed Jelly" difficulty=560 chance=350 harm="poisoning" trained="Draw Grape hangs in loose bunches of dull purple berries with two or three round seeds in each and a tendril at every joint; Draw Moonseed hangs in the same dark blue-black clusters with a bloom on them, and every berry holds one flat seed bent into a crescent."
+}
+
+find "Husk Cherry" {
+    location "The Black"
+    hours 6 20
+    rule "keeps-walking" amount=240 condition="long-stride"
+    look-alike "Nettle Berry" cooked-as="Nettle Berry Jam" difficulty=580 chance=350 harm="violent-sickness" trained="Husk Cherry ripens inside a papery lantern that drops from the plant when it is ready and holds a golden berry with a sweet smell; Nettle Berry is a yellow berry of the same size that sits bare on a prickly stalk after its own lantern has rotted off, and smells of nothing."
+}
+
+find "Red Sumac" {
+    location "Copper Pasture"
+    hours 0 23
+    rule "wakes" amount=180 condition="alert"
+}
+
+find "Compass Gum" {
+    location "The Grass Rim"
+    hours 0 23
+    rule "sharpens-notice" amount=200 condition="keen-notice"
+}
+
+find "Prairie Turnip" {
+    location "Gold Pasture"
+    hours 0 23
+    rule "fills-more" amount=2
+}
+
+find "Sun Root" {
+    location "Gold Pasture"
+    hours 0 23
+    after "rain"
+    rule "warms" amount=240 condition="warmed-through"
+}
+
+find "Coneflower Root" {
+    location "Copper Pasture"
+    hours 0 23
+    rule "settles-stomach"
+}
+
+find "Sunflower Seed" {
+    location "Gold Pasture"
+    hours 8 18
+    rule "no-kitchen"
+}
+
+find "Milkweed Bud" {
+    location "Copper Pasture"
+    hours 6 20
+    rule "settles-stomach"
+    look-alike "Dogbane Bud" cooked-as="Dogbane Bud Boil" difficulty=540 chance=350 harm="poisoning" trained="Milkweed Bud is a fat grey-green cluster on a thick stem that bleeds white milk and has a downy leaf; Dogbane Bud is a slim pink-green cluster on a thin red-brown stem with a smooth leaf, and the stem breaks with a snap and bleeds a thin juice."
+}
+
+find "Ash Morel" {
+    location "The Black"
+    hours 0 23
+    after "rain"
+    rule "steadies-nerve" condition="steadied"
+    look-alike "Ash Brain" cooked-as="Ash Brain Fry" difficulty=560 chance=350 harm="violent-sickness" trained="Ash Morel is a pitted honeycomb cap hollow from tip to stem when it is cut open; Ash Brain is a folded, lobed cap the colour of dried blood that is stuffed with cottony threads inside, and no part of it is hollow."
+}
+
+item "Plum Leather" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Plum Leather" {
+    savour "sweet"
+    price 18
+}
+
+fare-rule "Plum Leather" {
+    rule "eases-homesick"
+}
+
+recipe "plum-leather" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Plum Leather" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Draw Plum" 3
+    servings 2
+}
+
+item "Cherries in the Husk" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Cherries in the Husk" {
+    savour "sweet"
+    price 18
+}
+
+fare-rule "Cherries in the Husk" {
+    rule "keeps-walking" amount=240 condition="long-stride"
+}
+
+recipe "cherries-in-the-husk" {
+    craft "cooking"
+    station "campfire"
+    tier "common"
+    makes "Cherries in the Husk" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Husk Cherry" 3
+    servings 2
+}
+
+item "Boiled Sun Root" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Boiled Sun Root" {
+    savour "greens"
+    price 18
+}
+
+fare-rule "Boiled Sun Root" {
+    rule "warms" amount=240 condition="warmed-through"
+}
+
+recipe "boiled-sun-root" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Boiled Sun Root" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Sun Root" 2
+    ingredient "Salt" 1
+    servings 2
+}
+
+item "Roast Prairie Turnip" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Roast Prairie Turnip" {
+    savour "greens"
+    price 18
+}
+
+fare-rule "Roast Prairie Turnip" {
+    rule "fills-more" amount=2
+}
+
+recipe "roast-prairie-turnip" {
+    craft "cooking"
+    station "campfire"
+    tier "common"
+    makes "Roast Prairie Turnip" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Prairie Turnip" 2
+    ingredient "Salt" 1
+    servings 2
+}
+
+item "Sunflower Meal" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Sunflower Meal" {
+    savour "grain"
+    price 18
+}
+
+fare-rule "Sunflower Meal" {
+    rule "no-kitchen"
+}
+
+recipe "sunflower-meal" {
+    craft "cooking"
+    station "campfire"
+    tier "common"
+    makes "Sunflower Meal" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Sunflower Seed" 3
+    servings 2
+}
+
+item "Gum Chew" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Gum Chew" {
+    savour "sweet"
+    price 18
+}
+
+fare-rule "Gum Chew" {
+    rule "sharpens-notice" amount=200 condition="keen-notice"
+}
+
+recipe "gum-chew" {
+    craft "cooking"
+    station "campfire"
+    tier "common"
+    makes "Gum Chew" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Compass Gum" 2
+    servings 2
+}
+
+item "Coneflower Root Chew" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Coneflower Root Chew" {
+    savour "greens"
+    price 18
+}
+
+fare-rule "Coneflower Root Chew" {
+    rule "settles-stomach"
+}
+
+recipe "coneflower-root-chew" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Coneflower Root Chew" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Coneflower Root" 2
+    ingredient "Salt" 1
+    servings 2
+}
+
+item "Milkweed Bud Boil" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Milkweed Bud Boil" {
+    savour "greens"
+    price 18
+}
+
+fare-rule "Milkweed Bud Boil" {
+    rule "settles-stomach"
+}
+
+recipe "milkweed-bud-boil" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Milkweed Bud Boil" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Milkweed Bud" 2
+    ingredient "Salt" 1
+    step "boil"
+    servings 2
+}
+
+item "Morel in Tallow" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Morel in Tallow" {
+    savour "greens"
+    price 18
+}
+
+fare-rule "Morel in Tallow" {
+    rule "steadies-nerve" condition="steadied"
+}
+
+recipe "morel-in-tallow" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Morel in Tallow" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Ash Morel" 1
+    ingredient "Bison Tallow" 1
+    servings 2
+}
+
+item "Grape and Plum Mash" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Grape and Plum Mash" {
+    savour "sweet"
+    price 18
+}
+
+fare-rule "Grape and Plum Mash" {
+    rule "lifts-table" condition="in-good-spirits"
+}
+
+recipe "grape-and-plum-mash" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Grape and Plum Mash" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Draw Grape" 2
+    ingredient "Draw Plum" 1
+    servings 2
+}
+
+item "Moonseed Jelly" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Moonseed Jelly" {
+    savour "sweet"
+    price 18
+}
+
+recipe "moonseed-jelly" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Moonseed Jelly" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Draw Moonseed" 3
+    servings 2
+}
+
+item "Nettle Berry Jam" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Nettle Berry Jam" {
+    savour "sweet"
+    price 18
+}
+
+recipe "nettle-berry-jam" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Nettle Berry Jam" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Nettle Berry" 3
+    servings 2
+}
+
+item "Dogbane Bud Boil" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Dogbane Bud Boil" {
+    savour "greens"
+    price 18
+}
+
+recipe "dogbane-bud-boil" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Dogbane Bud Boil" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Dogbane Bud" 2
+    ingredient "Salt" 1
+    servings 2
+}
+
+item "Ash Brain Fry" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Ash Brain Fry" {
+    savour "greens"
+    price 18
+}
+
+recipe "ash-brain-fry" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Ash Brain Fry" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Ash Brain" 1
+    ingredient "Bison Tallow" 1
+    servings 2
+}
+
+creature-taste "Sod Sentry" {
+    loves "Sunflower Seed" does="stops-to-eat"
+    hates "Black Pepper" does="driven-off"
+    note "A sentry on its mound will drop to all fours for a sunflower seed rolled to it across the clay, though it has the clipped grass of its town in reach. Pepper blown across the mound sends it down the nearest hole."
+}
+
+creature-taste "Burrow Biter" {
+    loves "Prairie Turnip" does="leaves-fight"
+    hates "Vinegar" does="driven-off"
+    note "A biter will leave the pile for a turnip root split open on the ground and eat in the open with its mates round it. Vinegar on a cloth held at a mouth of the town turns the biters back down."
+}
+
+creature-taste "Bluestem Bull" {
+    loves "Salt" does="stops-to-eat"
+    hates "Black Pepper" does="enraged"
+    note "A bull will stop in his line for salt laid on a flat stone and lick it down to the clay. Pepper in the air makes him toss his head and charge the nearest thing."
+}
+
+creature-taste "Bachelor Bull" {
+    loves "Salt" does="leaves-fight"
+    hates "Vinegar" does="driven-off"
+    note "A young bull will break off a sparring match for salt set out on a stone. Vinegar splashed on the ground between him and a fighter turns him back to the herd."
+}
+
+creature-taste "Flint Coyote" {
+    loves "Field Hare" does="leaves-fight"
+    hates "Black Pepper" does="driven-off"
+    note "A coyote pair leaves a fight for a hare thrown down on the path and eats it between them. Pepper blown into the wind sends the pair off the pasture with the chorus broken."
+}
+
+creature-taste "Prairie Falcon" {
+    loves "Game Bird" does="stops-to-eat"
+    hates "Vinegar" does="driven-off"
+    note "A falcon drops from the top of the sky for a bird laid on a bare mound and eats it standing. Vinegar sprinkled on the grass sends it up again."
+}
+
+creature-taste "Kettle Vulture" {
+    loves "Bison Hump" does="stops-to-eat"
+    hates "Black Pepper" does="driven-off"
+    note "A kettle breaks its circle for a raw hump laid on the ash and comes down on it together. Pepper thrown into the thermals turns the whole kettle away."
+}
+
+creature-taste "Bullsnake" {
+    loves "Hopper Bait" does="stops-to-eat"
+    hates "Vinegar" does="driven-off"
+    note "A bullsnake will turn from a fighter to a grasshopper dropped in the grass and swallow it where it lies. Vinegar on the stems sends it deeper into the dry grass."
+}
+
+creature-taste "Heap Termite" {
+    loves "Sun Root" does="leaves-fight"
+    hates "Black Pepper" does="driven-off"
+    note "A worker leaves the corner it is walling for a sun root crumbled on the floor and carries it to the wall. Pepper in the corner drives the whole crowd out of it."
+}
+
+creature-taste "Stair Pangolin" {
+    loves "Heap Termite Husk" does="stops-to-eat"
+    hates "Vinegar" does="driven-off"
+    note "A pangolin uncurls for the husks of the termites it eats, set down a few paces from its ball. Vinegar on the stair turns it back in on itself."
+}
+
+gift-rule "Compass Gum" {
+    welcome "longing" 0
+}
+
+gift-rule "Ash Morel" {
+    slight "sociability" 0
+}

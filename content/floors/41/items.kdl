@@ -182,13 +182,13 @@ world {
         price 10600
     }
 
-    item "Turnip Pot" {
+    item "Tongue Pot" {
         rarity "common"
         kind "food"
         buy-price 10350
         sell-price 2587
     }
-    dish "Turnip Pot" {
+    dish "Tongue Pot" {
         savour "red-meat"
         price 10350
     }

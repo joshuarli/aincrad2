@@ -1,0 +1,188 @@
+pack "world"
+
+item "Bur Oak and Hackberry" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 21840
+    sell-price 5460
+}
+
+book "Bur Oak and Hackberry" {
+    craft "carpentry"
+    teaches "shape-bur-oak-haft"
+    teaches "make-smoke-hardened-beater"
+    teaches "make-flint-barbed-spear"
+    teaches "make-rack-pole-table"
+    teaches "make-cottonwood-pole-rod"
+    min-proficiency 0
+    from how="shop" id="ashgreen-general"
+    price 21840
+}
+
+item "Brass and Flint" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 31190
+    sell-price 7797
+}
+
+book "Brass and Flint" {
+    craft "smithing"
+    teaches "fit-brass-fittings"
+    teaches "make-wallow-horn-mace"
+    teaches "make-brass-wire-billhook"
+    teaches "make-tallow-pole-lamp"
+    min-proficiency 0
+    from how="shop" id="ashgreen-general"
+    price 31190
+}
+
+item "Hide and Wire" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 21840
+    sell-price 5460
+}
+
+book "Hide and Wire" {
+    craft "tailoring"
+    teaches "make-chip-smoked-jerkin"
+    teaches "make-robe-hide-cap"
+    teaches "make-wire-stitched-mitts"
+    teaches "make-horn-ringed-cap"
+    teaches "make-sinew-wound-sling"
+    min-proficiency 0
+    from how="shop" id="ashgreen-general"
+    price 21840
+}
+
+item "The Beater Rack Board" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 18690
+    sell-price 4672
+}
+
+book "The Beater Rack Board" {
+    craft "cooking"
+    teaches "hump-on-a-spit"
+    teaches "tongue-pot"
+    teaches "darter-and-shiner-fry"
+    teaches "catfish-and-turnip"
+    teaches "sucker-in-sumac"
+    teaches "tank-fry"
+    teaches "hare-with-sun-root"
+    teaches "hen-in-sumac"
+    teaches "pronghorn-with-plum"
+    teaches "burn-cake"
+    teaches "sumac-rubbed-strips"
+    teaches "seed-and-plum-cake"
+    teaches "creek-pot"
+    teaches "the-tallgrass-table"
+    min-proficiency 0
+    from how="shop" id="ashgreen-general"
+    price 18690
+}
+
+item "Sumac and Plum" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 21840
+    sell-price 5460
+}
+
+book "Sumac and Plum" {
+    craft "mixing"
+    teaches "sumac-water"
+    teaches "wild-plum-wine"
+    teaches "make-barbel-salve"
+    min-proficiency 0
+    from how="shop" id="ashgreen-general"
+    price 21840
+}
+
+item "Spring, Creek and Tank" {
+    rarity "common"
+    kind "book"
+    buy-price 12500
+    sell-price 3125
+}
+
+book "Spring, Creek and Tank" {
+    fact "The Ledge Spring is in Ashgreen and begins a fresh day with one hundred and ten catches."
+    fact "Blue darter hold in the riffle, and copper shiner is taken only by an angler who knows the water."
+    fact "The Joined Creek is in Bluestem and begins a fresh day with ninety catches."
+    fact "Buff sucker lies in the runs, and creek catfish is taken only by an angler who knows the water."
+    fact "The Fall Cat takes ash worm bait under an overcast sky between hours 18 and 23."
+    fact "The Fire Tank is in Ashgreen and begins a fresh day with seventy catches."
+    fact "Tank sunfish rise to anything that falls, and ash minnow is taken only by an angler who knows the water."
+    fact "The Tank Bass takes hopper bait in a fog between hours 5 and 9."
+    fact "Neither The Fall Cat nor The Tank Bass can be held on any rod but the Long Creek Rod."
+    fact "Jackrabbit lies out on Copper Pasture all year, and prairie hen keeps to the booming ground on Gold Pasture in spring."
+    fact "Prairie hen is taken only between hours 5 and 9."
+    min-proficiency 0
+    from how="shop" id="ashgreen-general"
+    price 12500
+}
+
+item "Under the Horn" {
+    rarity "rare"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+
+book "Under the Horn" {
+    craft "smithing"
+    teaches "make-ash-horn-maul"
+    teaches "make-barking-tooth-knife"
+    min-proficiency 760
+    from how="chest" id="the-grass-rim-last-mound-cache"
+    copies 2
+}
+
+item "Feather and Robe" {
+    rarity "rare"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+
+book "Feather and Robe" {
+    craft "tailoring"
+    teaches "make-flight-feather-mantle"
+    min-proficiency 760
+    from how="chest" id="copper-pasture-sumac-box"
+    copies 1
+}
+
+item "The Long Rod" {
+    rarity "rare"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+
+book "The Long Rod" {
+    craft "carpentry"
+    teaches "make-long-creek-rod"
+    teaches "make-household-brand-board"
+    teaches "make-board-peg-frame"
+    min-proficiency 760
+    from how="quest" id="pelts-for-the-rack-wirer"
+}
+
+item "The Sixth Bark" {
+    rarity "epic"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+
+book "The Sixth Bark" {
+    craft "smithing"
+    teaches "make-sixth-bark-lance"
+    min-proficiency 890
+    from how="find" id="Hall of Roots"
+    copies 1
+}
