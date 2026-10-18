@@ -52,7 +52,7 @@
         "boldness": 700,
         "retreat_below": 0,
         "focus": "nearest",
-        "notes": "Comes in with the rest and settles on the shield arm of whoever holds a guard up; it does no harm worth the name of itself and is dangerous only beside something else."
+        "notes": "Comes in with the rest and settles on the shield arm of the nearest fighter; it does no harm worth the name of itself and is dangerous only beside something else."
       },
       "group_min": 2,
       "group_max": 4,
@@ -79,8 +79,8 @@
         "attack": 0,
         "defense": 0
       },
-      "lore": "A brown and cream moth the size of a palm that lives on the sweet sap of the keepers' fresh cuts and on the flowers of the thicket, so that the tunnel is its table and a party meets it at every turn. It wants the salt of a sweating arm, and settles on the raised guard, the shield rim or the wrist, and beats there.",
-      "tell": "Moths sit in dozens on a face cut this morning with their wings shut and their tongues out, and on none cut last week; the cut face is where to expect them. The arm under a moth tires and a guard held under moths gives out sooner, so watch what stands beside them and do not hold a guard up longer than the fight needs.",
+      "lore": "A brown and cream moth the size of a palm that lives on the sweet sap of the keepers' fresh cuts and on the flowers of the thicket, so that the tunnel is its table and a party meets it at every turn. It wants the salt of a sweating arm, and settles on the shield rim or the wrist and beats there.",
+      "tell": "Moths sit in dozens on a face cut this morning with their wings shut and their tongues out, and on none cut last week; the cut face is where to expect them. The arm under a moth tires and the guard on it gives out sooner, so watch what stands beside them.",
       "verbs": [
         "settled on",
         "beat at",
@@ -251,7 +251,7 @@
         "defense": 0
       },
       "lore": "A bat of the arches that hunts the Thicket Moth along the tunnels once the moths come out of the wall at dusk, flying the length of the tunnel above the file. It bites each fighter in the file once, from front to back, and comes round at the next turn to do it again.",
-      "tell": "The thread at a hook swings against the draught a breath before the bat arrives, because it pushes the air ahead of it. Useless in the open ravine; fight it at a turn, where it can be taken from one side.",
+      "tell": "The thread at a hook swings against the draught a breath before the bat arrives, because it pushes the air ahead of it.",
       "verbs": [
         "raked along",
         "bit",
@@ -424,8 +424,8 @@
         "attack": 0,
         "defense": 0
       },
-      "lore": "A spider that strings a dry sheet from wall to wall and roof to floor of a tunnel at a cut face, where the moths are, and sits off to one side in the leaf. The sheet is not sticky and holds nothing: it stops whoever walks into it.",
-      "tell": "A line of dead moths hung at head height in nothing is a sheet. Whoever walks into it is netted and bitten, so send the one who can stand it first, or cut a way round through the leaf wall and take the spider from its side.",
+      "lore": "A spider that strings a dry sheet from wall to wall and roof to floor of a tunnel at a cut face, where the moths are, and sits off to one side in the leaf. The sheet is not sticky and holds nothing of its own: whoever walks into it is netted.",
+      "tell": "A line of dead moths hung at head height in nothing is a sheet. Whoever walks into it is netted and bitten, so send the one who can stand it first.",
       "verbs": [
         "bit",
         "dropped on",
@@ -484,7 +484,7 @@
         "boldness": 600,
         "retreat_below": 0,
         "focus": "nearest",
-        "notes": "Holds one length of the floor and runs out only at what passes along it, bites and goes back to its place; it does not follow a party that has crossed."
+        "notes": "Holds one length of the floor and strikes only at what passes along it; it does not follow a party that has crossed."
       },
       "group_min": 1,
       "group_max": 1,
@@ -666,7 +666,7 @@
         "boldness": 450,
         "retreat_below": 0,
         "focus": "nearest",
-        "notes": "Strikes from the leaf wall at a fighter's head or hand and falls back into the leaf; it does not step out onto the road."
+        "notes": "Strikes from the leaf wall at a fighter's head or hand; it does not step out onto the road."
       },
       "group_min": 1,
       "group_max": 1,
@@ -698,7 +698,7 @@
         "attack": 0,
         "defense": 0
       },
-      "lore": "A green viper that lies in the leaf wall of a tunnel at head height and strikes at a fighter's head or hand, then is drawn back into the leaf. It is seen only after the bite, and the keepers beat the wall with the sounding pole before a hand goes near it.",
+      "lore": "A green viper that lies in the leaf wall of a tunnel at head height and strikes at a fighter's head or hand from a place in the wall it does not leave. The keepers beat the wall with the sounding pole before a hand goes near it.",
       "tell": "A Tunnel Wren scolds at the wall where the viper lies and will not leave it; a keeper who hears one steps to the far side of the road. Sound the wall with a pole before putting a hand to it.",
       "verbs": [
         "struck from the leaf at",
@@ -755,7 +755,7 @@
         "boldness": 600,
         "retreat_below": 0,
         "focus": "threat",
-        "notes": "Hunts the dark by the warmth of its prey and picks the fighter who has just fought; smoke, dark and a hidden fighter do not turn it."
+        "notes": "Hunts the dark by the warmth of its prey and picks the fighter who has just fought."
       },
       "group_min": 1,
       "group_max": 1,
@@ -787,8 +787,8 @@
         "attack": 0,
         "defense": 0
       },
-      "lore": "A short thick pit viper of the dark ravine heads that sees the warmth of a body, and hunts the dark from dusk until the first grey, on voles, on hares in the tunnels and on the bats of the roosts. Smoke does not help, dark does not help and a hidden fighter is no better hidden.",
-      "tell": "A flat stone above the path with a coil's worth of bare mould round it, and bat dung under it with no bat in the roof, is a Heat Viper's. It picks the warmest, the fighter who has just fought, so let the one it picks be the one who can stand it.",
+      "lore": "A short thick pit viper of the dark ravine heads that sees the warmth of a body, and hunts the dark from dusk until the first grey, on voles, on hares in the tunnels and on the bats of the roosts. It picks the fighter who has just fought, the warmest in the file.",
+      "tell": "A flat stone above the path with a coil's worth of bare mould round it, and bat dung under it with no bat in the roof, is a Heat Viper's. Let the fighter it picks be the one who can stand it.",
       "verbs": [
         "struck",
         "bit",
@@ -844,7 +844,7 @@
         "boldness": 500,
         "retreat_below": 0,
         "focus": "nearest",
-        "notes": "Lies across the tunnel as a plug and wraps the first fighter to reach it, which blocks the file behind him; it does not leave the tunnel."
+        "notes": "Lies across the tunnel as a plug and wraps the first fighter to reach it; it does not leave the tunnel."
       },
       "group_min": 1,
       "group_max": 1,
@@ -877,7 +877,7 @@
         "defense": 0
       },
       "lore": "A brown coiler thick as a leg that lies across a tunnel as a plug in the lower tunnels, where the air is warmest, and eats what walks along it, the Run Hare and the Mould Pheasant most. Its anchor is the tunnel itself, the wall on both sides, and it does not leave it.",
-      "tell": "In the mould, the tracks of a hare running in and none running out. Head on, the first fighter is wrapped and held slow; a keeper cuts a way round through the wall and strikes it from two sides at once.",
+      "tell": "In the mould, the tracks of a hare running in and none running out. Head on, the first fighter is wrapped and held slow.",
       "verbs": [
         "wrapped",
         "crushed",
@@ -965,7 +965,7 @@
         "defense": 0
       },
       "lore": "A pavement snail of the floor above, the size of a barrel, on a landing of the Well Landings where the wet is, grazing the lichen. Its shell turns most blows, and it answers what comes within its reach, slowly.",
-      "tell": "Its trail, a bright line across the landing, shows where it sits. It is slow in all it does and its shell turns most blows, so strike at the head and not at the shell.",
+      "tell": "Its trail, a bright line across the landing, shows where it sits. It is slow in all it does, and its shell turns most blows.",
       "verbs": [
         "shoved",
         "leaned on",
@@ -1012,7 +1012,7 @@
         "fire": 0
       },
       "moves": [
-        "draught-bat-leader-stoop",
+        "draught-bat-well-stoop",
         "draught-bat-well-air-bite"
       ],
       "behavior": {
@@ -1020,7 +1020,7 @@
         "boldness": 600,
         "retreat_below": 300,
         "focus": "threat",
-        "notes": "Comes up out of a well two or three at a time, strikes the leader and breaks off; it fares badly in the thicket tower and leaves when hurt."
+        "notes": "Comes up out of a well two or three at a time, strikes the weakest and breaks off; it fares badly in the thicket tower and leaves when hurt."
       },
       "group_min": 2,
       "group_max": 3,
@@ -1047,8 +1047,8 @@
         "attack": 0,
         "defense": 0
       },
-      "lore": "A pit bat of the floor above that comes up out of a well of the Well Landings on the cold draught, two or three at a time, and strikes the leader and goes. It hunts the moths that stray into the wells, and does badly in a tower of leaf.",
-      "tell": "When every thread on a landing stands out straight and the leaves roll tight, bats are coming up the draught. They go for the leader first, so put the best guard in front.",
+      "lore": "A pit bat of the floor above that comes up out of a well of the Well Landings on the cold draught, two or three at a time, stoops at the weakest of the party and breaks off. It hunts the moths that stray into the wells, and has no roost in a tower of leaf.",
+      "tell": "When every thread on a landing stands out straight and the leaves roll tight, bats are coming up the draught. They go for the weakest first.",
       "verbs": [
         "stooped on",
         "bit",
@@ -1368,7 +1368,7 @@
         "beat at",
         "pressed"
       ],
-      "description": "The moth drops onto the rim of a raised shield, or the wrist behind it, and beats there with its tongue working at the sweat, until the arm under it tires."
+      "description": "The moth drops onto the rim of a shield, or the wrist behind it, and beats there with its tongue working at the sweat, until the arm under it tires."
     },
     {
       "card": "move",
@@ -1412,7 +1412,7 @@
         "fluttered on",
         "pressed"
       ],
-      "description": "A second moth settles on the wrist of the arm that is already tiring and beats there, so that the guard held over it begins to give."
+      "description": "A second moth settles on the wrist of the arm that is already tiring and beats there, so that the guard on it begins to give."
     },
     {
       "card": "move",
@@ -1600,7 +1600,7 @@
         "snapped at",
         "came round on"
       ],
-      "description": "At the next turn the bat is back, and takes whoever the first pass left at the rear of the file."
+      "description": "At the next turn the bat is back, and bites at whichever fighter the first pass hurt worst."
     },
     {
       "card": "move",
@@ -1757,7 +1757,7 @@
         "dropped on",
         "caught"
       ],
-      "description": "The first fighter has walked into the dry sheet or cut it, and the spider comes out of the leaf beside him and bites; the rest of the file is behind him in a tunnel and cannot pass."
+      "description": "The first fighter has walked into the dry sheet or cut it, and the spider comes out of the leaf beside him and bites while the net of the sheet is on him."
     },
     {
       "card": "move",
@@ -1851,7 +1851,7 @@
         "bit",
         "darted at"
       ],
-      "description": "From the leaf at the foot of the wall it runs out across the floor at speed at whoever passes along its length, bites, and goes back."
+      "description": "From the leaf at the foot of the wall it is across the floor at whoever passes along its length, and bites."
     },
     {
       "card": "move",
@@ -1895,7 +1895,7 @@
         "nipped",
         "ran past"
       ],
-      "description": "On its way back to its place it snaps once at the heel of the last fighter it passed."
+      "description": "It snaps once more, at the heel of the fighter it has just bitten."
     },
     {
       "card": "move",
@@ -2052,7 +2052,7 @@
         "bit",
         "snatched at"
       ],
-      "description": "Out of the leaf wall at head height it strikes at a fighter's head and is drawn back into the leaf, seen only after the bite."
+      "description": "Out of the leaf wall at head height it strikes at a fighter's head, from a green shape no thicker than a stem."
     },
     {
       "card": "move",
@@ -2096,7 +2096,7 @@
         "struck at",
         "stabbed at"
       ],
-      "description": "A hand laid on the wall, or held out to cut a stem, is struck at from the leaf beside it, and the viper is gone again before the hand is drawn back."
+      "description": "A hand laid on the wall, or held out to cut a stem, is struck at from the leaf beside it."
     },
     {
       "card": "move",
@@ -2146,7 +2146,7 @@
         "bit",
         "found"
       ],
-      "description": "Out of the dark it strikes at the fighter who has just fought, the warmest in the file, and smoke or dark or a hidden step makes no difference to where it strikes."
+      "description": "Out of the dark it strikes at the fighter who has just fought, the warmest in the file."
     },
     {
       "card": "move",
@@ -2246,7 +2246,7 @@
         "crushed",
         "bound"
       ],
-      "description": "The coil that lies across the tunnel from wall to wall closes on the first fighter in the file and wraps him; in a tunnel the file behind cannot pass the coil to reach him."
+      "description": "The coil that lies across the tunnel from wall to wall closes on the first fighter in the file and wraps him."
     },
     {
       "card": "move",
@@ -2386,8 +2386,8 @@
     },
     {
       "card": "move",
-      "id": "draught-bat-leader-stoop",
-      "name": "leader stoop",
+      "id": "draught-bat-well-stoop",
+      "name": "well stoop",
       "known_as": null,
       "user": "natural",
       "kind": "heavy",
@@ -2432,7 +2432,7 @@
         "bit",
         "struck"
       ],
-      "description": "Out of a well on the rising draught the bat stoops at the leader of the party, strikes once and goes."
+      "description": "Out of a well on the rising draught the bat stoops at the weakest of the party, bites once and breaks off."
     },
     {
       "card": "move",
@@ -2476,7 +2476,7 @@
         "snapped at",
         "darted at"
       ],
-      "description": "A second bat comes up on the same draught and bites at whoever the first has turned."
+      "description": "A second bat comes up on the same draught and bites at whoever the first has hurt."
     },
     {
       "card": "move",
@@ -2842,7 +2842,7 @@
       "active": 3,
       "recovery": 40,
       "stamina": 18,
-      "cooldown": 320,
+      "cooldown": 290,
       "aimable": false,
       "area": false,
       "min_proficiency": 0,
@@ -2997,7 +2997,7 @@
       "active": 3,
       "recovery": 44,
       "stamina": 18,
-      "cooldown": 340,
+      "cooldown": 260,
       "aimable": false,
       "area": false,
       "min_proficiency": 0,
@@ -3101,7 +3101,7 @@
       "active": 3,
       "recovery": 36,
       "stamina": 12,
-      "cooldown": 280,
+      "cooldown": 260,
       "aimable": false,
       "area": true,
       "min_proficiency": 0,

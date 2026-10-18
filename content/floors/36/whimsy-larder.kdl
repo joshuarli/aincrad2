@@ -326,27 +326,27 @@ recipe "mould-fan-fry" {
 }
 
 creature-taste "Thicket Moth" {
-    loves "Clip Bilberry" does="stops-to-eat"
+    loves "Hollow Birch Sap" does="stops-to-eat"
     hates "Vinegar" does="driven-off"
-    note "A moth at a cut face will leave the sap for a berry held out on the palm and settle on the hand that holds it. Vinegar on the air sends it off the wall in a flutter."
+    note "A moth at a cut face will leave the stem for a drop of birch sap on the palm and settle on the hand that holds it. A sleeve wet with vinegar keeps it off the arm."
 }
 
 creature-taste "Heat Viper" {
     loves "Field Hare" does="leaves-fight"
     hates "Black Pepper" does="driven-off"
-    note "A pit viper in the dark will leave the warmest fighter for a hare thrown down in the mould, and swallow it where it lies. Pepper in the draught makes it back into its stone."
+    note "A pit viper in the dark will leave the warmest fighter for a hare thrown down in the mould, and swallow it where it lies. Pepper in the draught turns it from the scent."
 }
 
 creature-taste "Thicket Coil" {
     loves "Game Bird" does="leaves-fight"
     hates "Vinegar" does="driven-off"
-    note "A coil across a tunnel will uncoil from a fighter for a pheasant thrown against the far wall and go for it. Vinegar poured along the mould sends it back into the leaf."
+    note "A coil across a tunnel will uncoil from a fighter for a pheasant thrown against the far wall and go for it. Vinegar poured along the mould turns it from the track."
 }
 
 creature-taste "Shriek Moth" {
-    loves "Clip Bilberry" does="stops-to-eat"
+    loves "Elderflower" does="stops-to-eat"
     hates "Black Pepper" does="driven-off"
-    note "A shrieker on its wall comes off the cut face for the juice of a berry pressed on a stone, and drinks there without a sound. Pepper in the draught sends it up the wall to the roof of the leaf."
+    note "A shrieker on its wall comes off the cut face for an elderflower laid on a stone, and drinks there without a sound. Pepper on the air makes it climb the wall."
 }
 
 gift-rule "Clip Bilberry" {
