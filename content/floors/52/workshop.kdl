@@ -193,6 +193,399 @@ world {
         buy-price 0
         sell-price 0
     }
+
+    item "Old Slab's Barbel" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Flood Char's Kype" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Ochre Chief's Spearhead" {
+        from how="boss-part" id="Ochre Chief"
+        harvest part="right-arm" state="broken"
+        chance 1000
+    }
+
+    key "Old Hundred's Pincers" {
+        from how="boss-part" id="Old Hundred"
+        harvest part="head" state="broken"
+        chance 1000
+    }
+
+    key "Banded Chiton's Seam Plate" {
+        from how="drop" id="Banded Chiton"
+        harvest part="middle-plate" state="broken"
+        chance 300
+    }
+
+    key "Pit Eagle's Flight Feather" {
+        from how="drop" id="Pit Eagle"
+        harvest part="left-wing" state="broken"
+        chance 300
+    }
+
+    key "Old Slab's Barbel" {
+        from how="fish" id="The Red"
+        chance 1000
+    }
+
+    key "Flood Char's Kype" {
+        from how="fish" id="The Gorge Pools"
+        chance 1000
+    }
+
+    recipe "shape-gum-haft" {
+        craft "carpentry"
+        station "bench"
+        tier "uncommon"
+        makes-part "haft" qty=1
+        difficulty 640
+        minutes 50
+        fuel "wood" 189
+        part "fittings" 1
+        in-book "Gum and Prop"
+    }
+
+    recipe "fit-hammerpond-iron-fittings" {
+        craft "smithing"
+        station "forge"
+        tier "uncommon"
+        makes-part "fittings" qty=1
+        difficulty 640
+        minutes 60
+        fuel "metal" 283
+        in-book "Pit Iron"
+    }
+
+    recipe "make-iron-digging-bar" {
+        craft "smithing"
+        station "forge"
+        tier "common"
+        makes "Iron Digging Bar" qty=1
+        difficulty 460
+        minutes 110
+        fuel "metal" 560
+        fuel "bone" 160
+        part "grip" 1
+        in-book "Pit Iron"
+    }
+
+    recipe "make-washers-awl" {
+        craft "smithing"
+        station "forge"
+        tier "common"
+        makes "Washer's Awl" qty=1
+        difficulty 460
+        minutes 110
+        fuel "metal" 560
+        fuel "bone" 160
+        part "grip" 1
+        in-book "Pit Iron"
+    }
+
+    recipe "make-needle-gum-spear" {
+        craft "carpentry"
+        station "bench"
+        tier "uncommon"
+        makes "Needle-Gum Spear" qty=1
+        difficulty 640
+        minutes 160
+        fuel "wood" 760
+        fuel "bone" 214
+        part "grip" 1
+        in-book "Gum and Prop"
+    }
+
+    recipe "make-gum-hafted-pit-pick" {
+        craft "smithing"
+        station "forge"
+        tier "uncommon"
+        makes "Gum-Hafted Pit Pick" qty=1
+        difficulty 640
+        minutes 160
+        fuel "metal" 760
+        fuel "bone" 214
+        part "grip" 1
+        in-book "Pit Iron"
+    }
+
+    recipe "make-stamp-shoe-maul" {
+        craft "smithing"
+        station "forge"
+        tier "uncommon"
+        makes "Stamp-Shoe Maul" qty=1
+        difficulty 640
+        minutes 160
+        fuel "metal" 760
+        fuel "bone" 214
+        part "grip" 1
+        in-book "Pit Iron"
+    }
+
+    recipe "make-red-hopper-jerkin" {
+        craft "tailoring"
+        station "curing-rack"
+        tier "common"
+        makes "Red Hopper Jerkin" qty=1
+        difficulty 460
+        minutes 110
+        fuel "hide" 740
+        fuel "fibre" 120
+        part "fittings" 1
+        in-book "Hide and Ochre"
+    }
+
+    recipe "make-hopper-hide-cap" {
+        craft "tailoring"
+        station "loom"
+        tier "common"
+        makes "Hopper-Hide Cap" qty=1
+        difficulty 460
+        minutes 110
+        fuel "fibre" 440
+        fuel "hide" 120
+        in-book "Hide and Ochre"
+    }
+
+    recipe "make-hummock-sleeves" {
+        craft "tailoring"
+        station "loom"
+        tier "uncommon"
+        makes "Hummock Sleeves" qty=1
+        difficulty 640
+        minutes 160
+        fuel "fibre" 700
+        fuel "hide" 260
+        part "fittings" 1
+        in-book "Hide and Ochre"
+    }
+
+    recipe "make-banded-plate-cap" {
+        craft "tailoring"
+        station "loom"
+        tier "uncommon"
+        makes "Banded Plate Cap" qty=1
+        difficulty 640
+        minutes 160
+        fuel "fibre" 700
+        fuel "bone" 260
+        part "fittings" 1
+        in-book "Hide and Ochre"
+    }
+
+    item "Tally Board Table" {
+        rarity "uncommon"
+        kind "furnishing"
+        buy-price 0
+        sell-price 0
+    }
+
+    furnishing "Tally Board Table" {
+        kind "table"
+        comfort 2
+    }
+
+    recipe "make-tally-board-table" {
+        craft "carpentry"
+        station "bench"
+        tier "uncommon"
+        makes "Tally Board Table" qty=1
+        difficulty 640
+        minutes 160
+        fuel "wood" 823
+        fuel "fibre" 118
+        part "fittings" 1
+        in-book "Gum and Prop"
+    }
+
+    item "Pit-Head Lamp" {
+        rarity "uncommon"
+        kind "furnishing"
+        buy-price 0
+        sell-price 0
+    }
+
+    furnishing "Pit-Head Lamp" {
+        kind "lamp"
+        comfort 1
+    }
+
+    recipe "make-pit-head-lamp" {
+        craft "smithing"
+        station "forge"
+        tier "uncommon"
+        makes "Pit-Head Lamp" qty=1
+        difficulty 640
+        minutes 160
+        fuel "metal" 823
+        fuel "bone" 118
+        part "fittings" 1
+        in-book "Pit Iron"
+    }
+
+    item "Gum Pole Rod" {
+        rarity "uncommon"
+        kind "tool"
+        buy-price 0
+        sell-price 0
+    }
+
+    tool "Gum Pole Rod" {
+        kind "rod"
+        grade-shift 0
+    }
+
+    recipe "make-gum-pole-rod" {
+        craft "carpentry"
+        station "bench"
+        tier "uncommon"
+        makes "Gum Pole Rod" qty=1
+        difficulty 640
+        minutes 160
+        fuel "wood" 614
+        fuel "fibre" 142
+        part "fittings" 1
+        in-book "Gum and Prop"
+    }
+
+    item "Chief's Ford Spear" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "spear"
+        attack 110
+        per-plus 4
+        max-plus 26
+        durability 360
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-chiefs-ford-spear" {
+        craft "smithing"
+        station "forge"
+        tier "rare"
+        makes "Chief's Ford Spear" qty=1
+        difficulty 840
+        minutes 270
+        fuel "metal" 919
+        fuel "bone" 215
+        part "grip" 1
+        key "Ochre Chief's Spearhead" 1
+        in-book "Under the Noon Rock"
+    }
+
+    item "Seam-Plate Jerkin" {
+        rarity "rare"
+        kind "armor"
+        armor-slot "torso"
+        defense 34
+        durability 440
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-seam-plate-jerkin" {
+        craft "tailoring"
+        station "curing-rack"
+        tier "rare"
+        makes "Seam-Plate Jerkin" qty=1
+        difficulty 840
+        minutes 270
+        fuel "hide" 1411
+        fuel "fibre" 353
+        part "fittings" 1
+        key "Banded Chiton's Seam Plate" 1
+        in-book "Seam and Plate"
+    }
+
+    item "Quill Float Rod" {
+        rarity "rare"
+        kind "tool"
+        buy-price 0
+        sell-price 0
+    }
+
+    tool "Quill Float Rod" {
+        kind "rod"
+        grade-shift 2
+        opens "Old Slab"
+        opens "The Flood Char"
+    }
+
+    recipe "make-quill-float-rod" {
+        craft "carpentry"
+        station "bench"
+        tier "rare"
+        makes "Quill Float Rod" qty=1
+        difficulty 840
+        minutes 270
+        fuel "wood" 992
+        fuel "fibre" 142
+        part "fittings" 1
+        key "Pit Eagle's Flight Feather" 1
+        in-book "The Quill Float"
+    }
+
+    item "Slab Barbel Salve" {
+        rarity "rare"
+        kind "consumable"
+        buy-price 0
+        sell-price 0
+    }
+
+    remedy "Slab Barbel Salve" {
+        kind "salve"
+        condition "salved"
+        potency 1500
+    }
+
+    recipe "make-slab-barbel-salve" {
+        craft "mixing"
+        station "kitchen"
+        tier "rare"
+        makes "Slab Barbel Salve" qty=3
+        difficulty 840
+        minutes 90
+        key "Old Slab's Barbel" 1
+        ingredient "Gorge Onion" 2
+        ingredient-of "greens" 3
+        in-book "Jar and Slab"
+    }
+
+    item "Hundred-Stamp Pincer Pick" {
+        rarity "epic"
+        kind "weapon"
+        weapon-type "war-pick"
+        attack 118
+        per-plus 4
+        max-plus 28
+        durability 380
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-hundred-stamp-pincer-pick" {
+        craft "smithing"
+        station "forge"
+        tier "epic"
+        makes "Hundred-Stamp Pincer Pick" qty=1
+        difficulty 950
+        minutes 480
+        fuel "metal" 1296
+        fuel "bone" 215
+        part "grip" 1
+        key "Old Hundred's Pincers" 1
+        key "Flood Char's Kype" 1
+        in-book "The Last Stamping"
+    }
 }
 
 battle {
@@ -250,6 +643,24 @@ battle {
             protection "fire" 1
         }
     }
+    equipment "chiefs-ford-spear" slot="main-hand" integrity=360 encumbrance=5 tags="able-to-parry" mirrors-item="Chief's Ford Spear" {
+        weapon family="spear" power=34 channel="pierce" penetration=190 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=2
+    }
+    equipment "seam-plate-jerkin" slot="torso" integrity=440 encumbrance=8 mirrors-item="Seam-Plate Jerkin" {
+        armor layer=1 {
+            covers "torso" 574
+            covers "arm" 328
+            protection "slash" 10
+            protection "pierce" 9
+            protection "blunt" 9
+            protection "fire" 1
+        }
+    }
+    equipment "hundred-stamp-pincer-pick" slot="main-hand" integrity=380 encumbrance=8 tags="able-to-parry" mirrors-item="Hundred-Stamp Pincer Pick" {
+        weapon family="war-pick" power=37 channel="pierce" penetration=300 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=2
+    }
 }
 
 text {
@@ -262,4 +673,7 @@ text {
     term "equipment" "hopper-hide-cap" "Hopper-Hide Cap"
     term "equipment" "hummock-sleeves" "Hummock Sleeves"
     term "equipment" "banded-plate-cap" "Banded Plate Cap"
+    term "equipment" "chiefs-ford-spear" "Chief's Ford Spear"
+    term "equipment" "seam-plate-jerkin" "Seam-Plate Jerkin"
+    term "equipment" "hundred-stamp-pincer-pick" "Hundred-Stamp Pincer Pick"
 }
