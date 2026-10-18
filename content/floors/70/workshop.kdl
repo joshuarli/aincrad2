@@ -183,6 +183,736 @@ world {
         buy-price 0
         sell-price 0
     }
+    key "Bowl Keeper's Bowl" {
+        from how="drop" id="Bowl Keeper"
+        harvest part="left-arm" state="broken"
+        chance 300
+    }
+
+    key "Channel Keeper's Pole-Shoe" {
+        from how="drop" id="Channel Keeper"
+        harvest part="right-arm" state="broken"
+        chance 300
+    }
+
+    key "Louver Keeper's Palm Cords" {
+        from how="drop" id="Louver Keeper"
+        harvest part="right-arm" state="broken"
+        chance 300
+    }
+
+    key "Sand-Grey Coil Skin" {
+        from how="drop" id="Cover Snake"
+        harvest part="tail" state="broken"
+        chance 300
+    }
+
+    key "Skimmer's Long Wing" {
+        from how="drop" id="Channel Skimmer"
+        harvest part="left-wing" state="broken"
+        chance 300
+    }
+
+    key "Hornet's Comb-Paper" {
+        from how="drop" id="Wall Hornet"
+        harvest part="head" state="broken"
+        chance 300
+    }
+
+    key "Squirrel's Banded Tail" {
+        from how="drop" id="Palm Squirrel"
+        harvest part="tail" state="broken"
+        chance 300
+    }
+
+    key "Teak Cub's Hooked Claw" {
+        from how="drop" id="Teak Cub"
+        harvest part="left-foreleg" state="broken"
+        chance 300
+    }
+
+    key "Old Porcupine's Rattle" {
+        from how="boss-part" id="The Old Porcupine"
+        harvest part="tail" state="broken"
+        chance 1000
+    }
+
+    key "Water-Reeve's Rod" {
+        from how="boss-part" id="The Water-Reeve"
+        harvest part="right-arm" state="broken"
+        chance 1000
+    }
+
+    item "Sill Carp's Gate-Scale" {
+        rarity "epic"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Sill Carp's Gate-Scale" {
+        from how="fish" id="The Channel"
+        chance 1000
+    }
+
+    item "Mother Blindfish's White Lens" {
+        rarity "epic"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Mother Blindfish's White Lens" {
+        from how="fish" id="The Gallery Shafts"
+        chance 1000
+    }
+
+    item "Ringed Pan Lip" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Ringed Pan Lip" {
+        from how="chest" id="cooling-hall-ringed-pan-box"
+        chance 1000
+    }
+
+    item "Dry Slot Peg" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Dry Slot Peg" {
+        from how="chest" id="falls-stair-dry-slot-box"
+        chance 1000
+    }
+
+    item "Grooved Sill Chip" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Grooved Sill Chip" {
+        from how="chest" id="louver-gallery-scoured-strip-box"
+        chance 1000
+    }
+
+    item "Notched Tally Board" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Notched Tally Board" {
+        from how="quest" id="pelts-for-the-pickers-gloves"
+        chance 1000
+    }
+
+    recipe "shape-windbreak-haft" {
+        craft "carpentry"
+        station "bench"
+        tier "uncommon"
+        makes-part "haft" qty=1
+        difficulty 640
+        minutes 50
+        fuel "wood" 189
+        part "fittings" 1
+        in-book "Tamarisk and Palm"
+    }
+
+    recipe "fit-gate-fittings" {
+        craft "smithing"
+        station "forge"
+        tier "uncommon"
+        makes-part "fittings" qty=1
+        difficulty 640
+        minutes 60
+        fuel "metal" 283
+        in-book "Silt and Shoe"
+    }
+
+    recipe "make-tamarisk-pole" {
+        craft "carpentry"
+        station "bench"
+        tier "common"
+        makes "Tamarisk Pole" qty=1
+        difficulty 460
+        minutes 110
+        fuel "wood" 649
+        fuel "hide" 107
+        part "haft" 1
+        part "grip" 1
+        in-book "Tamarisk and Palm"
+    }
+
+    recipe "make-date-thorn-spike" {
+        craft "carpentry"
+        station "bench"
+        tier "common"
+        makes "Date-Thorn Spike" qty=1
+        difficulty 460
+        minutes 110
+        fuel "bone" 640
+        fuel "fibre" 107
+        part "grip" 1
+        in-book "Tamarisk and Palm"
+    }
+
+    recipe "make-plaited-palm-sling" {
+        craft "carpentry"
+        station "bench"
+        tier "uncommon"
+        makes "Plaited Palm Sling" qty=1
+        difficulty 640
+        minutes 160
+        fuel "fibre" 614
+        fuel "bone" 214
+        part "fittings" 1
+        in-book "Tamarisk and Palm"
+    }
+
+    recipe "make-adobe-mallet" {
+        craft "smithing"
+        station "forge"
+        tier "uncommon"
+        makes "Adobe Mallet" qty=1
+        difficulty 640
+        minutes 160
+        fuel "metal" 760
+        fuel "bone" 214
+        part "grip" 1
+        in-book "Silt and Shoe"
+    }
+
+    recipe "make-frond-billhook" {
+        craft "smithing"
+        station "forge"
+        tier "uncommon"
+        makes "Frond Billhook" qty=1
+        difficulty 640
+        minutes 160
+        fuel "metal" 760
+        fuel "bone" 214
+        part "grip" 1
+        in-book "Silt and Shoe"
+    }
+
+    recipe "make-quilted-bast-coat" {
+        craft "tailoring"
+        station "curing-rack"
+        tier "common"
+        makes "Quilted Bast Coat" qty=1
+        difficulty 460
+        minutes 110
+        fuel "fibre" 740
+        fuel "hide" 120
+        part "fittings" 1
+        in-book "Bast and Rind"
+    }
+
+    recipe "make-palm-bast-hat" {
+        craft "tailoring"
+        station "loom"
+        tier "common"
+        makes "Palm-Bast Hat" qty=1
+        difficulty 460
+        minutes 110
+        fuel "fibre" 440
+        fuel "hide" 120
+        in-book "Bast and Rind"
+    }
+
+    recipe "make-cane-ribbed-cuffs" {
+        craft "tailoring"
+        station "loom"
+        tier "uncommon"
+        makes "Cane-Ribbed Cuffs" qty=1
+        difficulty 640
+        minutes 160
+        fuel "hide" 700
+        fuel "fibre" 260
+        part "fittings" 1
+        in-book "Bast and Rind"
+    }
+
+    recipe "make-frond-targe" {
+        craft "tailoring"
+        station "loom"
+        tier "uncommon"
+        makes "Frond Targe" qty=1
+        difficulty 640
+        minutes 160
+        fuel "fibre" 700
+        fuel "bone" 260
+        part "fittings" 1
+        in-book "Bast and Rind"
+    }
+
+    item "Windbreak Trestle Table" {
+        rarity "uncommon"
+        kind "furnishing"
+        buy-price 0
+        sell-price 0
+    }
+
+    furnishing "Windbreak Trestle Table" {
+        kind "table"
+        comfort 2
+    }
+
+    recipe "make-windbreak-trestle-table" {
+        craft "carpentry"
+        station "bench"
+        tier "uncommon"
+        makes "Windbreak Trestle Table" qty=1
+        difficulty 640
+        minutes 160
+        fuel "wood" 823
+        fuel "fibre" 118
+        part "fittings" 1
+        in-book "Tamarisk and Palm"
+    }
+
+    item "Sesame Oil Lamp" {
+        rarity "uncommon"
+        kind "furnishing"
+        buy-price 0
+        sell-price 0
+    }
+
+    furnishing "Sesame Oil Lamp" {
+        kind "lamp"
+        comfort 1
+    }
+
+    recipe "make-sesame-oil-lamp" {
+        craft "smithing"
+        station "forge"
+        tier "uncommon"
+        makes "Sesame Oil Lamp" qty=1
+        difficulty 640
+        minutes 160
+        fuel "metal" 823
+        fuel "bone" 118
+        part "fittings" 1
+        in-book "Silt and Shoe"
+    }
+
+    item "Clay Pan Shelf" {
+        rarity "rare"
+        kind "furnishing"
+        buy-price 0
+        sell-price 0
+    }
+
+    furnishing "Clay Pan Shelf" {
+        kind "shelf"
+        comfort 2
+    }
+
+    recipe "make-clay-pan-shelf" {
+        craft "carpentry"
+        station "bench"
+        tier "rare"
+        makes "Clay Pan Shelf" qty=1
+        difficulty 840
+        minutes 270
+        fuel "wood" 972
+        fuel "fibre" 162
+        part "fittings" 1
+        key "Ringed Pan Lip" 1
+        in-book "Rod and Sill"
+    }
+
+    item "Falls-Slot Lamp-Stand" {
+        rarity "rare"
+        kind "furnishing"
+        buy-price 0
+        sell-price 0
+    }
+
+    furnishing "Falls-Slot Lamp-Stand" {
+        kind "lamp"
+        comfort 2
+    }
+
+    recipe "make-falls-slot-lamp-stand" {
+        craft "smithing"
+        station "forge"
+        tier "rare"
+        makes "Falls-Slot Lamp-Stand" qty=1
+        difficulty 840
+        minutes 270
+        fuel "metal" 972
+        fuel "bone" 162
+        part "fittings" 1
+        key "Dry Slot Peg" 1
+        in-book "Pole-Shoe and Pick"
+    }
+
+    item "Notched Board Rack" {
+        rarity "rare"
+        kind "furnishing"
+        buy-price 0
+        sell-price 0
+    }
+
+    furnishing "Notched Board Rack" {
+        kind "mantel-piece"
+        comfort 2
+    }
+
+    recipe "make-notched-board-rack" {
+        craft "carpentry"
+        station "bench"
+        tier "rare"
+        makes "Notched Board Rack" qty=1
+        difficulty 840
+        minutes 270
+        fuel "wood" 972
+        fuel "fibre" 162
+        part "fittings" 1
+        key "Notched Tally Board" 1
+        in-book "Rod and Sill"
+    }
+
+    item "Channel Line Rod" {
+        rarity "uncommon"
+        kind "tool"
+        buy-price 0
+        sell-price 0
+    }
+
+    tool "Channel Line Rod" {
+        kind "rod"
+        grade-shift 0
+    }
+
+    recipe "make-channel-line-rod" {
+        craft "carpentry"
+        station "bench"
+        tier "uncommon"
+        makes "Channel Line Rod" qty=1
+        difficulty 640
+        minutes 160
+        fuel "wood" 614
+        fuel "fibre" 142
+        part "fittings" 1
+        in-book "Tamarisk and Palm"
+    }
+
+    item "Gate-Sill Rod" {
+        rarity "rare"
+        kind "tool"
+        buy-price 0
+        sell-price 0
+    }
+
+    tool "Gate-Sill Rod" {
+        kind "rod"
+        grade-shift 2
+        opens "The Sill Carp"
+        opens "The Mother Blindfish"
+    }
+
+    recipe "make-gate-sill-rod" {
+        craft "carpentry"
+        station "bench"
+        tier "rare"
+        makes "Gate-Sill Rod" qty=1
+        difficulty 840
+        minutes 270
+        fuel "wood" 992
+        fuel "fibre" 142
+        part "fittings" 1
+        key "Grooved Sill Chip" 1
+        in-book "Rod and Sill"
+    }
+
+    item "Pole-Shoe Mace" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "mace"
+        attack 110
+        per-plus 4
+        max-plus 26
+        durability 360
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-pole-shoe-mace" {
+        craft "smithing"
+        station "forge"
+        tier "rare"
+        makes "Pole-Shoe Mace" qty=1
+        difficulty 840
+        minutes 270
+        fuel "metal" 919
+        fuel "bone" 215
+        part "grip" 1
+        key "Channel Keeper's Pole-Shoe" 1
+        in-book "Pole-Shoe and Pick"
+    }
+
+    item "Hooked-Claw Pick" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "war-pick"
+        attack 110
+        per-plus 4
+        max-plus 26
+        durability 360
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-hooked-claw-pick" {
+        craft "smithing"
+        station "forge"
+        tier "rare"
+        makes "Hooked-Claw Pick" qty=1
+        difficulty 840
+        minutes 270
+        fuel "metal" 919
+        fuel "bone" 215
+        part "grip" 1
+        key "Teak Cub's Hooked Claw" 1
+        in-book "Pole-Shoe and Pick"
+    }
+
+    item "Quill-Rattle Flail" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "flail"
+        attack 110
+        per-plus 4
+        max-plus 26
+        durability 360
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-quill-rattle-flail" {
+        craft "smithing"
+        station "forge"
+        tier "rare"
+        makes "Quill-Rattle Flail" qty=1
+        difficulty 840
+        minutes 270
+        fuel "metal" 919
+        fuel "bone" 215
+        part "grip" 1
+        key "Old Porcupine's Rattle" 1
+        in-book "Pole-Shoe and Pick"
+    }
+
+    item "Louver-Cord Sling" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "sling"
+        attack 110
+        per-plus 4
+        max-plus 26
+        durability 360
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-louver-cord-sling" {
+        craft "carpentry"
+        station "bench"
+        tier "rare"
+        makes "Louver-Cord Sling" qty=1
+        difficulty 840
+        minutes 270
+        fuel "fibre" 919
+        fuel "bone" 215
+        part "fittings" 1
+        key "Louver Keeper's Palm Cords" 1
+        in-book "Rod and Sill"
+    }
+
+    item "Long-Wing Bow" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "bow"
+        attack 110
+        per-plus 4
+        max-plus 26
+        durability 360
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-long-wing-bow" {
+        craft "carpentry"
+        station "bench"
+        tier "rare"
+        makes "Long-Wing Bow" qty=1
+        difficulty 840
+        minutes 270
+        fuel "wood" 919
+        fuel "bone" 215
+        part "fittings" 1
+        key "Skimmer's Long Wing" 1
+        in-book "Rod and Sill"
+    }
+
+    item "Bowl-Rim Targe" {
+        rarity "rare"
+        kind "armor"
+        armor-slot "shield"
+        defense 30
+        durability 400
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-bowl-rim-targe" {
+        craft "tailoring"
+        station "loom"
+        tier "rare"
+        makes "Bowl-Rim Targe" qty=1
+        difficulty 840
+        minutes 270
+        fuel "hide" 1411
+        fuel "fibre" 353
+        part "fittings" 1
+        key "Bowl Keeper's Bowl" 1
+        in-book "Cord and Cowl"
+    }
+
+    item "Comb-Paper Cowl" {
+        rarity "rare"
+        kind "armor"
+        armor-slot "head"
+        defense 30
+        durability 400
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-comb-paper-cowl" {
+        craft "tailoring"
+        station "loom"
+        tier "rare"
+        makes "Comb-Paper Cowl" qty=1
+        difficulty 840
+        minutes 270
+        fuel "fibre" 1411
+        fuel "hide" 353
+        part "fittings" 1
+        key "Hornet's Comb-Paper" 1
+        in-book "Cord and Cowl"
+    }
+
+    item "Coil-Skin Leg Wraps" {
+        rarity "rare"
+        kind "armor"
+        armor-slot "legs"
+        defense 30
+        durability 420
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-coil-skin-leg-wraps" {
+        craft "tailoring"
+        station "curing-rack"
+        tier "rare"
+        makes "Coil-Skin Leg Wraps" qty=1
+        difficulty 840
+        minutes 270
+        fuel "hide" 1411
+        fuel "fibre" 353
+        part "fittings" 1
+        key "Sand-Grey Coil Skin" 1
+        in-book "Cord and Cowl"
+    }
+
+    item "Tail-Fringed Cuffs" {
+        rarity "rare"
+        kind "armor"
+        armor-slot "arms"
+        defense 30
+        durability 410
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-tail-fringed-cuffs" {
+        craft "tailoring"
+        station "loom"
+        tier "rare"
+        makes "Tail-Fringed Cuffs" qty=1
+        difficulty 840
+        minutes 270
+        fuel "hide" 1411
+        fuel "fibre" 353
+        part "fittings" 1
+        key "Squirrel's Banded Tail" 1
+        in-book "Cord and Cowl"
+    }
+
+    item "Sill-Scale Jerkin" {
+        rarity "rare"
+        kind "armor"
+        armor-slot "torso"
+        defense 34
+        durability 440
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-sill-scale-jerkin" {
+        craft "tailoring"
+        station "curing-rack"
+        tier "rare"
+        makes "Sill-Scale Jerkin" qty=1
+        difficulty 840
+        minutes 270
+        fuel "hide" 1411
+        fuel "fibre" 353
+        part "fittings" 1
+        key "Sill Carp's Gate-Scale" 1
+        in-book "Cord and Cowl"
+    }
+
+    item "Reeve's Turn-Staff" {
+        rarity "epic"
+        kind "weapon"
+        weapon-type "staff"
+        attack 118
+        per-plus 4
+        max-plus 28
+        durability 380
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-reeves-turn-staff" {
+        craft "carpentry"
+        station "bench"
+        tier "epic"
+        makes "Reeve's Turn-Staff" qty=1
+        difficulty 950
+        minutes 480
+        fuel "wood" 1296
+        fuel "bone" 215
+        part "grip" 1
+        key "Water-Reeve's Rod" 1
+        key "Mother Blindfish's White Lens" 1
+        in-book "The Reeve's Turns"
+    }
+
 }
 
 battle {
@@ -240,6 +970,89 @@ battle {
             protection "blunt" 6
         }
     }
+
+    equipment "pole-shoe-mace" slot="main-hand" integrity=360 encumbrance=7 tags="able-to-parry" mirrors-item="Pole-Shoe Mace" {
+        weapon family="mace" power=34 channel="blunt" penetration=190 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=1
+    }
+
+    equipment "hooked-claw-pick" slot="main-hand" integrity=360 encumbrance=8 tags="able-to-parry" mirrors-item="Hooked-Claw Pick" {
+        weapon family="war-pick" power=34 channel="pierce" penetration=340 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=2
+    }
+
+    equipment "quill-rattle-flail" slot="main-hand" integrity=360 encumbrance=8 tags="able-to-parry" mirrors-item="Quill-Rattle Flail" {
+        weapon family="flail" power=34 channel="blunt" penetration=200 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=-1
+    }
+
+    equipment "louver-cord-sling" slot="main-hand" integrity=360 encumbrance=2 tags="able-to-parry" mirrors-item="Louver-Cord Sling" {
+        weapon family="sling" power=34 channel="blunt" penetration=150 reach=1 hands=1 block=5
+        modifier stat="accuracy" kind="flat" amount=4
+    }
+
+    equipment "long-wing-bow" slot="main-hand" integrity=360 encumbrance=6 tags="able-to-parry" mirrors-item="Long-Wing Bow" {
+        weapon family="bow" power=34 channel="pierce" penetration=260 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=2
+    }
+
+    equipment "reeve-s-turn-staff" slot="main-hand" integrity=380 encumbrance=7 tags="able-to-parry" mirrors-item="Reeve's Turn-Staff" {
+        weapon family="staff" power=37 channel="blunt" penetration=140 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=3
+    }
+
+    equipment "bowl-rim-targe" slot="off-hand" integrity=400 encumbrance=5 mirrors-item="Bowl-Rim Targe" {
+        armor layer=2 {
+            covers "arm" 400
+            covers "torso" 300
+            protection "slash" 8
+            protection "pierce" 7
+            protection "blunt" 8
+            protection "fire" 1
+        }
+    }
+
+    equipment "comb-paper-cowl" slot="head" integrity=400 encumbrance=4 mirrors-item="Comb-Paper Cowl" {
+        armor layer=2 {
+            covers "head" 840
+            protection "slash" 8
+            protection "pierce" 7
+            protection "blunt" 8
+            protection "fire" 1
+        }
+    }
+
+    equipment "coil-skin-leg-wraps" slot="legs" integrity=420 encumbrance=6 mirrors-item="Coil-Skin Leg Wraps" {
+        armor layer=2 {
+            covers "leg" 840
+            protection "slash" 8
+            protection "pierce" 8
+            protection "blunt" 9
+            protection "fire" 1
+        }
+    }
+
+    equipment "tail-fringed-cuffs" slot="arms" integrity=410 encumbrance=5 mirrors-item="Tail-Fringed Cuffs" {
+        armor layer=2 {
+            covers "arm" 820
+            protection "slash" 8
+            protection "pierce" 8
+            protection "blunt" 8
+            protection "fire" 1
+        }
+    }
+
+    equipment "sill-scale-jerkin" slot="torso" integrity=440 encumbrance=8 mirrors-item="Sill-Scale Jerkin" {
+        armor layer=1 {
+            covers "torso" 574
+            covers "arm" 328
+            protection "slash" 9
+            protection "pierce" 8
+            protection "blunt" 10
+            protection "fire" 1
+        }
+    }
+
 }
 
 text {
@@ -252,4 +1065,15 @@ text {
     term "equipment" "palm-bast-hat" "Palm-Bast Hat"
     term "equipment" "cane-ribbed-cuffs" "Cane-Ribbed Cuffs"
     term "equipment" "frond-targe" "Frond Targe"
+    term "equipment" "pole-shoe-mace" "Pole-Shoe Mace"
+    term "equipment" "hooked-claw-pick" "Hooked-Claw Pick"
+    term "equipment" "quill-rattle-flail" "Quill-Rattle Flail"
+    term "equipment" "louver-cord-sling" "Louver-Cord Sling"
+    term "equipment" "long-wing-bow" "Long-Wing Bow"
+    term "equipment" "reeve-s-turn-staff" "Reeve's Turn-Staff"
+    term "equipment" "bowl-rim-targe" "Bowl-Rim Targe"
+    term "equipment" "comb-paper-cowl" "Comb-Paper Cowl"
+    term "equipment" "coil-skin-leg-wraps" "Coil-Skin Leg Wraps"
+    term "equipment" "tail-fringed-cuffs" "Tail-Fringed Cuffs"
+    term "equipment" "sill-scale-jerkin" "Sill-Scale Jerkin"
 }

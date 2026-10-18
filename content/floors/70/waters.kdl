@@ -1,0 +1,283 @@
+pack "world"
+
+item "Channel Toothcarp" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 9950
+    sell-price 9950
+}
+
+fish "Channel Toothcarp" {
+}
+
+item "Channel Dace" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 12050
+    sell-price 12050
+}
+
+fish "Channel Dace" {
+}
+
+item "Channel Loach" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 11410
+    sell-price 11410
+}
+
+fish "Channel Loach" {
+}
+
+item "Tank Bream" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 10460
+    sell-price 10460
+}
+
+fish "Tank Bream" {
+}
+
+item "Tank Barb" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 11130
+    sell-price 11130
+}
+
+fish "Tank Barb" {
+}
+
+item "Gallery Blindfish" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 43600
+    sell-price 43600
+}
+
+fish "Gallery Blindfish" {
+}
+
+item "The Sill Carp" {
+    rarity "epic"
+    kind "ingredient"
+    buy-price 1222000
+    sell-price 1222000
+}
+
+fish "The Sill Carp" {
+    named #true
+    strength 950
+    lore "Said under the oldest gate-sill of the first garden to be as long as a gate-pole, and to have stopped the water once by lying across the gate; the Boardkeeper's household hears the sill knock when the board is down, and nobody has landed it."
+}
+
+item "The Mother Blindfish" {
+    rarity "epic"
+    kind "ingredient"
+    buy-price 1222000
+    sell-price 1222000
+}
+
+fish "The Mother Blindfish" {
+    named #true
+    strength 950
+    lore "Said at the Mother Well to be a white fish bigger than a forearm that lies in the vessel beneath the lip, where the five streams come together; the Bowl Keeper's court is quiet when it rises, and nobody has landed it."
+}
+
+water "The Gallery Shafts" {
+    location "The Sinker's Line"
+    describe "The arched brick tunnel under the inner plain, lined with fired rings and reached by a shaft every bowshot, fished with a line let down a shaft in the dark. The water is cold, clear and quick over the rings, and the blindfish lies white along them and takes a bit of date on a hook."
+    stock-per-day 70
+    named-fish "The Mother Blindfish"
+    catch "Gallery Blindfish" weight=999 min-proficiency=480
+    catch "The Mother Blindfish" weight=1 min-proficiency=950 from-hour=1 to-hour=5 weather="overcast" bait="Drowned Beetle Bait"
+}
+
+water "The Channel" {
+    location "The Channel"
+    describe "The open lined bed that runs down the line of gardens, warm by day and green with slime, with a gate-board across it at every garden. The toothcarp shoals at the gates, the dace holds in the eddy under each gate-sill and the loach turns the silt, and between a garden's turns the bed is dry and the fish go up to the last pool of it."
+    stock-per-day 110
+    named-fish "The Sill Carp"
+    catch "Channel Toothcarp" weight=400 min-proficiency=0
+    catch "Channel Loach" weight=299 min-proficiency=400
+    catch "Channel Dace" weight=300 min-proficiency=350
+    catch "The Sill Carp" weight=1 min-proficiency=950 from-hour=4 to-hour=7 weather="clear" bait="Channel Midge Bait"
+}
+
+water "The Tanks" {
+    location "Boardkeeper's Garden"
+    describe "The lined pits of the gardens, each a household's own, green and still under a covering of teak leaves, with the oldest at the Boardkeeper's Garden. The bream feeds on the weed and the barb lies in the shallows, and a barb grown too big for a small garden's tank is sold to the next."
+    stock-per-day 90
+    catch "Tank Bream" weight=520 min-proficiency=0
+    catch "Tank Barb" weight=480 min-proficiency=450
+}
+
+battle {
+    cue "sill-carp-lips-the-midge-at-the-sill"
+    status "work-the-sill-carp-line-fouled" tags="work-mishap" { duration 180; lasting }
+    ability "work-the-sill-carp-phase-1" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="sill-carp-lips-the-midge-at-the-sill" specificity=1
+        telegraph at=12 cue="sill-carp-lips-the-midge-at-the-sill" specificity=2
+        telegraph at=24 cue="sill-carp-lips-the-midge-at-the-sill" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-give-line-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-the-sill-carp-line-fouled"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+
+    cue "sill-carp-rolls-the-silt-of-the-eddy"
+    status "work-the-sill-carp-line-snagged" tags="work-mishap" { duration 180; lasting }
+    ability "work-the-sill-carp-phase-2" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="sill-carp-rolls-the-silt-of-the-eddy" specificity=1
+        telegraph at=12 cue="sill-carp-rolls-the-silt-of-the-eddy" specificity=2
+        telegraph at=24 cue="sill-carp-rolls-the-silt-of-the-eddy" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-turn-the-fish-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-the-sill-carp-line-snagged"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+
+    cue "sill-carp-breaks-the-slime-at-the-gate"
+    status "work-the-sill-carp-hook-slipped" tags="work-mishap" { duration 180; lasting }
+    ability "work-the-sill-carp-phase-3" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="sill-carp-breaks-the-slime-at-the-gate" specificity=1
+        telegraph at=12 cue="sill-carp-breaks-the-slime-at-the-gate" specificity=2
+        telegraph at=24 cue="sill-carp-breaks-the-slime-at-the-gate" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-strike-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-the-sill-carp-hook-slipped"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+
+    species "work-the-sill-carp" body="humanoid" doctrine="idle" tags="work-challenge" {
+        attribute "agility" 10
+        attribute "endurance" 10
+        attribute "will" 10
+        attribute "perception" 10
+        gauges "work-quality" "heat" "moisture" "patience" "morale"
+        ability "work-the-sill-carp-phase-1"
+        ability "work-the-sill-carp-phase-2"
+        ability "work-the-sill-carp-phase-3"
+    }
+    work-bout "work-the-sill-carp" kind="line" title="The Sill Carp" worker="work-worker" challenge="work-the-sill-carp" quality="work-quality" finish-ticks=150 read-attribute="perception" read-base=8 read-skill=20 trained-at=500 fish="The Sill Carp" {
+        grades 30 50 70 90
+        phase "the carp lipping the bait under the oldest sill" ability="work-the-sill-carp-phase-1" response="work-give-line" cue="sill-carp-lips-the-midge-at-the-sill" mishap="work-the-sill-carp-line-fouled"
+        phase "the carp rolling the silt of the eddy" ability="work-the-sill-carp-phase-2" response="work-turn-the-fish" cue="sill-carp-rolls-the-silt-of-the-eddy" mishap="work-the-sill-carp-line-snagged"
+        phase "the carp breaking the green slime at the gate" ability="work-the-sill-carp-phase-3" response="work-strike" cue="sill-carp-breaks-the-slime-at-the-gate" mishap="work-the-sill-carp-hook-slipped"
+    }
+
+    cue "blindfish-noses-the-beetle-under-the-lip"
+    status "work-the-mother-blindfish-line-fouled" tags="work-mishap" { duration 180; lasting }
+    ability "work-the-mother-blindfish-phase-1" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="blindfish-noses-the-beetle-under-the-lip" specificity=1
+        telegraph at=12 cue="blindfish-noses-the-beetle-under-the-lip" specificity=2
+        telegraph at=24 cue="blindfish-noses-the-beetle-under-the-lip" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-give-line-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-the-mother-blindfish-line-fouled"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+
+    cue "blindfish-runs-the-fired-rings-white"
+    status "work-the-mother-blindfish-line-snagged" tags="work-mishap" { duration 180; lasting }
+    ability "work-the-mother-blindfish-phase-2" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="blindfish-runs-the-fired-rings-white" specificity=1
+        telegraph at=12 cue="blindfish-runs-the-fired-rings-white" specificity=2
+        telegraph at=24 cue="blindfish-runs-the-fired-rings-white" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-turn-the-fish-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-the-mother-blindfish-line-snagged"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+
+    cue "blindfish-rises-pale-in-the-shaft"
+    status "work-the-mother-blindfish-hook-slipped" tags="work-mishap" { duration 180; lasting }
+    ability "work-the-mother-blindfish-phase-3" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="blindfish-rises-pale-in-the-shaft" specificity=1
+        telegraph at=12 cue="blindfish-rises-pale-in-the-shaft" specificity=2
+        telegraph at=24 cue="blindfish-rises-pale-in-the-shaft" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-strike-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-the-mother-blindfish-hook-slipped"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+
+    species "work-the-mother-blindfish" body="humanoid" doctrine="idle" tags="work-challenge" {
+        attribute "agility" 10
+        attribute "endurance" 10
+        attribute "will" 10
+        attribute "perception" 10
+        gauges "work-quality" "heat" "moisture" "patience" "morale"
+        ability "work-the-mother-blindfish-phase-1"
+        ability "work-the-mother-blindfish-phase-2"
+        ability "work-the-mother-blindfish-phase-3"
+    }
+    work-bout "work-the-mother-blindfish" kind="line" title="The Mother Blindfish" worker="work-worker" challenge="work-the-mother-blindfish" quality="work-quality" finish-ticks=150 read-attribute="perception" read-base=8 read-skill=20 trained-at=500 fish="The Mother Blindfish" {
+        grades 30 50 70 90
+        phase "the blindfish nosing the beetle under the lip of the vessel" ability="work-the-mother-blindfish-phase-1" response="work-give-line" cue="blindfish-noses-the-beetle-under-the-lip" mishap="work-the-mother-blindfish-line-fouled"
+        phase "the blindfish running white along the fired rings" ability="work-the-mother-blindfish-phase-2" response="work-turn-the-fish" cue="blindfish-runs-the-fired-rings-white" mishap="work-the-mother-blindfish-line-snagged"
+        phase "the pale flank rising in the dark of the shaft" ability="work-the-mother-blindfish-phase-3" response="work-strike" cue="blindfish-rises-pale-in-the-shaft" mishap="work-the-mother-blindfish-hook-slipped"
+    }
+}

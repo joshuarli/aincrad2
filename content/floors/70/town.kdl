@@ -8,6 +8,9 @@ floor-life "70" {
     weather "rain" 30
     weather-note "The light is white and hard from the first hour and the roof gives none of it back, so the weather is what the oasis does to it: heat stands on the gravel from the middle of the morning, a wind comes steady off the open side and knocks the fronds together all down the line and roars at the Orchard Wall, and the only rain is the sweat of the roof over the Wind Tower, which drips on the Mother Well and nowhere else."
     scarce "wood"
+    tempering-key "Old Porcupine's Rattle"
+    tempering-key "Water-Reeve's Rod"
+    tempering-key "Channel Keeper's Pole-Shoe"
 }
 
 location "Boardkeeper's Garden" {
@@ -90,6 +93,14 @@ vendor "boardkeeper-grocer" {
     smith #false
     stock "Flour" price=90
     stock "Salt" price=180
+    stock "Date Syrup" price=2260
+    stock "Bed Onion Sets" price=5
+    stock "Bed Bean Seed" price=5
+    stock "Bed Melon Seed" price=6
+    stock "Bed Sesame Seed" price=5
+    stock "Channel Mint Sets" price=7
+    stock "Pomegranate Cuttings" price=19
+    stock "Date Offsets" price=31
     stock "Hoops and Hinges" price=180
     stock "Straight Seams" price=180
     stock "The Joiner's Rule" price=220
@@ -114,6 +125,14 @@ vendor "boardkeeper-general" {
     stock "Channel Mint Draught" price=96270
     stock "Wire Snare" price=30
     stock "Hunting Bow" price=140
+    stock "Channel Midge Bait" price=2940
+    stock "Drowned Beetle Bait" price=2940
+    stock "Tamarisk and Palm" price=89900
+    stock "Silt and Shoe" price=128300
+    stock "Bast and Rind" price=89900
+    stock "The Syrup House Board" price=77000
+    stock "Syrup and Mint" price=89900
+    stock "Gallery, Channel and Tank" price=51500
 }
 
 vendor "boardkeeper-apothecary" {
@@ -134,10 +153,57 @@ vendor "gatewright-grocer" {
     smith #false
     stock "Flour" price=94
     stock "Salt" price=186
+    stock "Date Syrup" price=2310
+    stock "Bed Onion Sets" price=5
+    stock "Bed Bean Seed" price=5
+    stock "Bed Sesame Seed" price=5
+    stock "Channel Mint Sets" price=7
     stock "Hoops and Hinges" price=180
     stock "Straight Seams" price=180
     stock "The Joiner's Rule" price=220
     stock "The Common Pot" price=150
     stock "Small Beer and Better" price=200
     stock "On Keeping House" price=60
+}
+
+vista "The Orchard Wall at Morning" {
+    location "The Orchard Wall"
+    describe "The sun comes up along the rim and lays the shadows of the last garden's palms back across it in long bars, and the cloud below is lit from underneath so that the fronds stand black against it. At the left of the wall the Tail Pool lies still under its scum of dust, and a very long way down a line of red shows where the rock of the floor below takes the first light."
+    best-at "dawn"
+}
+
+vista "The Wet Roof over the Tower" {
+    location "The Mother Well"
+    describe "Over the sunk court the roof sweats in a ring round the tower and shines like a glazed dish, and the five bores breathe a warm draught down on the hand held up in the cold. The five streams run out under the arch into the vessel, and the court is the only damp ground on the floor."
+    best-at "noon"
+}
+
+errand "grog-for-the-gate-slabs" {
+    title "Grog for the Gate-Slabs"
+    giver "Gatewright's Row"
+    summary "A new gate-slab cracks in the kiln unless the clay has been opened with something already fired, and the Row has burnt its own spoiled slabs to grit until none is left. The master of the kilns wants chips of the clay keepers and shards of the louvres, which are the same fired clay of the old firing, and pays in syrup."
+    needs "Silt Clay Chip" 10
+    needs "Baked Louvre Shard" 4
+    reward-ingredient "Date Syrup"
+    reward-col 63400
+}
+
+errand "pelts-for-the-pickers-gloves" {
+    title "Pelts for the Pickers' Gloves"
+    giver "Boardkeeper's Garden"
+    summary "The pickers who climb the crowns line their gloves with squirrel pelt against the spines of the frond-butts, and bind the cuffs with the long front teeth, which are hard and take a point. The household of the gate-house pays for the pelts and the teeth with a board cut for the wall, notched past counting."
+    needs "Palm Squirrel Pelt" 6
+    needs "Squirrel Incisor" 3
+    reward-key "Notched Tally Board"
+    reward-col 60200
+}
+
+errand "skin-for-the-gate-poles" {
+    title "Skin for the Gate-Poles"
+    giver "Gatewright's Row"
+    summary "A gate-pole is lifted by the hole in the slab's top and the hand slips on a wet haft, so the Row binds each grip with the cast skin of a Cover Snake and lashes each iron shoe with strips of the Channel Skimmer's wing-skin. The master gatewright has used up both and gives the book of the longest line in return."
+    needs "Cover Snake Slough" 4
+    needs "Skimmer Wing-Skin" 5
+    reward-book "Rod and Sill"
+    reward-col 66800
 }
