@@ -5,7 +5,7 @@ world {
     pattern "The Walk" {
     }
 
-    pattern "The Sweep" {
+    pattern "The Lawn Sweep" {
     }
 
     pattern "The Counted Charge" {
@@ -21,7 +21,7 @@ world {
         raid-min-level 44
         raid-min-size 1
         phase 1 below-hp=1000 pattern="The Walk" hp=1270
-        phase 2 below-hp=450 pattern="The Sweep" hp=1039
+        phase 2 below-hp=450 pattern="The Lawn Sweep" hp=1039
     }
 }
 
@@ -72,7 +72,7 @@ battle {
     }
 
     // Out on the lawn he swings the rack low and wide, and the fighter who stepped aside from the charge is in reach of the tines.
-    ability "old-hart-low-sweep" tags="melee area pointed natural the-sweep" {
+    ability "old-hart-low-sweep" tags="melee area pointed natural the-lawn-sweep" {
         intent "damage" "area"
         phases startup=24 resolve=3 recovery=36
         cost stamina=12
@@ -90,7 +90,7 @@ battle {
     }
 
     // Without the trees to funnel it, the charge goes across the whole open lawn with the rack lowered, and takes whoever it finds along the way.
-    ability "old-hart-lawn-run" tags="melee heavy pointed natural the-sweep" {
+    ability "old-hart-lawn-run" tags="melee heavy pointed natural the-lawn-sweep" {
         intent "damage" "control" "single"
         phases startup=30 resolve=3 recovery=44
         cost stamina=18
@@ -187,7 +187,7 @@ battle {
         phase below=1000 doctrine="old-hart-phase-1" adds=2
         phase below=450 doctrine="old-hart-phase-2"
         pattern "The Walk" tag="the-walk"
-        pattern "The Sweep" tag="the-sweep"
+        pattern "The Lawn Sweep" tag="the-lawn-sweep"
         pattern "The Counted Charge" tag="the-counted-charge"
         drop part="horns" item="Old Hart's Brow Tine"
     }

@@ -193,24 +193,24 @@ world {
         in-book "The Bell Table Board"
     }
 
-    item "Acorn Cakes" {
+    item "Mast Cakes" {
         rarity "common"
         kind "food"
         buy-price 9060
         sell-price 2265
     }
 
-    dish "Acorn Cakes" {
+    dish "Mast Cakes" {
         savour "grain"
         price 9060
         keeps #true
     }
 
-    recipe "park-acorn-cakes" {
+    recipe "mast-cakes" {
         craft "cooking"
         station "kitchen"
         tier "common"
-        makes "Acorn Cakes" qty=1
+        makes "Mast Cakes" qty=1
         difficulty 462
         minutes 70
         ingredient "Park Acorn" 3

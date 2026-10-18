@@ -470,3 +470,5 @@ Nobody in Nolfret tells of a sixth.
   the cypress is only the doors of the town, in words. The grocer's salt is priced like every other floor's, not
   dearer. The roast of Skyless is not made, since floor 32 is not in this tree; the Horn pours a sloe cordial
   instead, and the seventh plain weapon, beyond the book's six, is the hurdle maul of the Leap.
+- **Names.** A phase pattern is named once in the whole tree, and floor 31 has The Sweep, so Old Hart's second phase is
+  The Lawn Sweep.

@@ -3001,7 +3001,7 @@
         },
         {
           "below": 450,
-          "pattern": "The Sweep",
+          "pattern": "The Lawn Sweep",
           "moves": [
             "old-hart-lawn-run",
             "old-hart-low-sweep"
