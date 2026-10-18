@@ -53,7 +53,7 @@ a knock there, which the foresters call the trees answering. A forester who want
 hand to a pollard and knocks once, and listens for the twice.
 
 **Underfoot** is turf that gives a finger's depth and springs back, acorn litter under the crowns that cracks like
-beetles, and in the rides a trodden grey earth rutted by pole-sleds. Where the river crosses the great lawn the
+beetles, and in the rides a trodden grey earth rutted by pole-sleds, which the foresters' ponies draw. Where the river crosses the great lawn the
 ground goes black and sucks at the boot, and there are fords of laid stone and nowhere else to cross. A person who
 steps off a ride at night is on a lawn with no mark on it among trees that are all the same tree.
 
@@ -215,15 +215,16 @@ cut, and the **Pollard Shelf** in yellow tiers on the cut stubs. Blackthorn grow
 the **Pale Sloe**. The swells under the pollards are bracken, the rim is thorn, the north swell is holly, which the
 foresters cut for the herds in a hard winter, and the yews stand at Deerless. The woodpecker eats the **Pollard
 Borer**, a long-horned grub as thick as a finger that lives three years in a cut stub. The Park Rook eats the chafer
-grubs under the turf and what the herds leave. The **Ride Mouse** eats nut and acorn and the **Lawn Vole** the grass
-roots, and the Tawny Owl eats both, and small birds and the young of hares, from the hollow it sleeps in.
+grubs under the turf, what the herds leave and the offal on the bank of the stew ponds. The **Ride Mouse** eats nut and acorn and the **Lawn Vole** the grass
+roots, and the Tawny Owl eats both, and small birds, the woodcock among them, and the young of hares, from the hollow it sleeps in.
 
 The deer are the park. The Hind grazes the lawn to a lawn in a herd of ten, and the Park Stag runs with her until the
-rut and holds a stand after it. The **Park Fallow**, a small pale deer dappled in summer, grazes the same lawn beside them
+rut and holds a stand after it. The stag eats the mast in the weeks before the frost and the hind the hazel nuts the jay has
+buried along the rides. The **Park Fallow**, a small pale deer dappled in summer, grazes the same lawn beside them
 and is what the parker with the bow takes by the week and not by the bell. The **Lawn Hare** sits out on the swells all day
 and eats sorrel and grass. The **Ride Woodcock** comes in from the cloud in the first frosts and probes the wet rides and the
-banks of the stew ponds for worms. All of them eat the cut crowns at the lopping, and the herds eat holly in winter. The
-Herd Wolf eats the old, the slow and the calves, and the Kennel Hound eats what it can run down and what the wolf
+banks of the stew ponds for worms. All of them eat the cut crowns at the lopping, and the herds eat holly in winter; the foresters' ponies are fed the same lopped twigs. The
+Herd Wolf eats the old, the slow and the calves and the hare, and the Kennel Hound eats what it can run down and what the wolf
 leaves, and nobody has fed it since the kennels were left. The **Pannage Pig**, the town's own, eats acorn, grub and root under
 the oaks in autumn, and the Bracken Boar lives in the bracken the whole year and fattens on the mast; it drives off the
 pigs it meets and takes the sows. The Hollow Pollard eats what its hollow takes: owlet, nestling, a Ride Mouse, a fighter. The
@@ -252,7 +253,7 @@ guards a calf. The **Park Stag** is a red stag of the lawns with a rack like an 
 the park is his. In the rut he neither guards nor stops: a bellow sets a fighter back, and the straight charge with the
 rack lowered comes before he has found his feet again. Out of it he is shy and runs from a party at three bowshots. The
 tell is the stand: a bare ring of torn turf with a stinking wallow at its edge and the bark thrashed off the saplings
-round it at the height of a rack. A stag standing in his stand at dusk is in rut. The **Hind** is never first, and guards
+round it at the height of a rack. A stag standing in his stand at dusk is in rut. The **Hind** guards
 nothing. She grazes in a herd of ten and is unafraid of the town or the bow, and a herd that is met runs, all together and
 through the party, hoof on shoulder; a hind that is cornered kicks forward with both. The tell is the flag: the lead hind
 lifts her head and her white rump goes up, and the herd goes where she looks. A party that keeps out of that line stays whole.
@@ -261,10 +262,9 @@ lifts her head and her white rump goes up, and the herd goes where she looks. A 
 one, and the Glade Wolf of 35 circles. The **Kennel Hound** is a heavy hound of the park's old kennels, kept once to run
 the deer and loose since, with an iron collar rusted into the neck on some. It does not run first: it bays. The bay goes from
 the kennel yard to the ride and from the ride to the lawn, and every bay is answered from further off, so that a party that
-has been bayed at has been counted. The pack is five and comes down a ride in file, and when the first is hurt the second
-steps over it and takes the fighter it was on, so that a fighter who has wounded the first has the second at once. The tell
-is the answering: one bay from far off, and the next, nearer, on the left. A hound alone has lost its pack and does not
-bay. The **Herd Wolf** is the Cull Wolf of floor 28 in a park: it follows the herds along their edge and does not try a sound
+has been bayed at has been counted, and the long bay leaves a fighter shaken. The pack is five and meets a party three or four
+at a time, coming down a ride in file, and each hound goes for the fighter lowest on his feet. The tell
+is the answering: one bay from far off, and the next, nearer, on the left. The **Herd Wolf** is the Cull Wolf of floor 28 in a park: it follows the herds along their edge and does not try a sound
 beast. It takes the old, the slow and the young, and in a party it takes the fighter who is hurt, so that the fight tells the
 party who is hurt before the party knows. The tell is the herd: it grazes in a tight bunch with a gap of ten paces round
 it, and every hind's head is turned the same way.
@@ -296,8 +296,8 @@ nothing grazes under a Knuckle Oak, and its green ring is rank and knee deep.
 
 **Birds of prey and carrion: the rookery and the hollow.** The Fan Eagle of floor 31 stoops once at the rear, and the Wrack
 Raven keeps clear until someone bleeds. The **Park Rook** nests in the pollard heads in colonies of a hundred and mobs. The
-first fighter in a party to strike one is the only one the rookery will fight: every rook in hearing wheels onto him and every
-blow of the crowd is his, and none is heavy, so a party that strikes first with its best fighter and not its worst has
+fighter who does the rookery the most harm, which is the first to strike one until another outdoes him, is the one it fights:
+every rook in hearing wheels onto him and every blow of the crowd is his, and none is heavy, so a party that strikes first with its best fighter and not its worst has
 chosen who is mobbed. The tell is the wheel: when anything is struck within a bowshot of a rookery the whole rookery goes up
 and wheels once, silent, before it comes down. The Barn Owl of floor 16 has one silent blow and then is plain, and the Stump
 Owl of 21 strikes the rear rank once from its hollow. The **Tawny Owl** does neither: it roosts in a hollow pollard by day and
@@ -456,9 +456,12 @@ Nobody in Nolfret tells of a sixth.
 - **Game.** A game has one range of hours, so the Park Fallow is a deer of the first hours (4 to 9) and not of dawn and
   dusk, and the Lawn Hare and the Ride Woodcock are stalked on the Verge, the woodcock from 17 to 21 in autumn and
   winter.
-- **The doctrines.** The Kennel Hound and the Herd Wolf fight under `wolf-pack`, which fires only the plain bite
-  of the family, so their bay, their stepped-over bite, their hurt-one cut and their edge-run snap are written as
-  skills and are never thrown; what a party meets is a file of three or four going for the lowest fighter. The Park Rook
+- **The doctrines.** The Kennel Hound and the Herd Wolf fight under `harry`, as the Channel Wolf of 31 and the Windfall
+  Wolf of 34 do, because `wolf-pack` fires only the family's plain bite and would leave their four written moves unthrown.
+  Each closes on the lowest fighter and throws its bay, its bite over a hound's shoulder, its hurt-one cut or its edge-run
+  snap when the move is ready, and a plain bite follows only after a quiet spell; one that is badly hurt turns back. The
+  file, the answer from further off, and a second hound taking up the fighter the first was on are not encoded, and a hound
+  that has lost its pack bays all the same. The Park Rook
   fights under `mob`, which turns on the fighter who has done the crowd the most harm, not on the first to strike. The
   Basket Crow's snatch wears the stamina out of a fighter's grip and carries nothing off, since a status can only move
   stats. The Park Stag and the Hind fight under `herd`, so the bellow and the charge, the run-through and the kick are
