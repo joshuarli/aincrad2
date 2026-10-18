@@ -95,7 +95,7 @@ battle {
         cooldown 300
     }
 
-    // She comes down into the rising water and rolls, and whoever is in her jaws goes over with her, under the surface and out of the fight.
+    // She comes down into the rising water and rolls, and whoever is in her jaws goes over with her, under the surface, bleeding and soaked and off his feet.
     ability "orrigan-ramp-roll" tags="melee heavy pointed natural the-rising" {
         intent "damage" "single"
         phases startup=34 resolve=3 recovery=44

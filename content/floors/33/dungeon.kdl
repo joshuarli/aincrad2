@@ -11,7 +11,7 @@ trap "litter-floor" {
     location "The Groves"
     kind "pit"
     difficulty 500
-    describe "A flat of fern litter between two trunks that is not ground at all but a mat laid over a hollow the pigs have rooted under, which takes a boot to the knee and then lets the rest of the leg down after it."
+    describe "A flat of fern litter between two trunks that is not ground at all but a mat laid over a hollow the pigs have rooted under, which holds for one step and then lets a whole leg down through it."
 }
 
 trap "soap-bolt" {
@@ -156,7 +156,7 @@ chest "long-gully-ladder-cache" {
 
 chest "old-cuttings-wedge-cache" {
     location "Old Cuttings"
-    describe "In the butt of a stump at the cutting front, in a crack where a wedge once stood, an iron wedge-head rusted to a lump is bedded in the red stain it has made of the wood, with a leather pouch tucked behind it."
+    describe "In the butt of a stump at the cutting front, in a crack where a wedge once stood, a wedge gone to rust has stained the wood red round it, and a leather pouch is tucked in behind."
     searching-min 1000
     key "Lost Wedge"
     col 26400

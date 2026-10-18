@@ -9,7 +9,7 @@ dwelling "The Hook Loft" {
     feature "curing-rack"
     furnish-slots 3
     describe "A loft over a pier house at the south end of the clearing, floored in planks of black oak laid over the town's warm bed of chipped lime, with a hook in the post by the bed that bears a household's sign and a jar hung from it; the caps are strung across the rafters to dry, and the loft smells of them."
-    drawback "The bed under the floor is turned at each fruiting, and for three nights the planks are pulled up and the whole house sleeps in the street."
+    drawback "The loft sits under the cedar shakes, where the drip finds every nail, and a pot stands under the worst of it from the first wet week."
 }
 
 dwelling "The Board End Room" {
@@ -36,7 +36,7 @@ dwelling "The Oven Ring House" {
     feature "garden"
     furnish-slots 6
     describe "A pier house of black oak and white lime daubed with clay, one of the ring that stands round the Oven House and the ditch of seep, with a kitchen that cooks on the pot its household carries home from the Oven at dusk, a bench under the eaves, a rack for the strung caps and a bed of lime logs seeded with oyster behind the house under a roof of bark."
-    drawback "Every pot in the house is carried to the Oven at dusk and back, in the dark, over the ditch, and the pot that is dropped is not cooked in again."
+    drawback "The ditch of seep round the ring runs under the house path, and in the wet weeks the plank laid over it is slick as a fish."
 }
 
 dwelling "The Four-Pier House" {
@@ -63,8 +63,8 @@ dwelling "The Ladder Loft" {
     comfort 2
     feature "curing-rack"
     furnish-slots 3
-    describe "A loft over one of the platform houses on the flank of the stump, reached by a ladder from the platform below, with the strings of table cap slices hung across it so thick that the bed is made up in a gap between them and the draught of the groves comes through all night."
-    drawback "The loft hangs off the drying rack, and in the weeks of the drying the strings are shifted at first light with the bed still in the room."
+    describe "A loft over one of the platform houses on the flank of the stump, reached by the platform ladder, with a rack of split lime along the rafters where a lodger hangs his own cap slices to cure and a window that looks down on the Tea Pools."
+    drawback "The ladder serves the whole platform, and every basket carried up knocks the rack as it goes by."
 }
 
 dwelling "The Platform House" {

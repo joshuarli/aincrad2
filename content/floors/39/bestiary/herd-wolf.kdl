@@ -67,7 +67,7 @@ battle {
     }
 
     // The herd gives it away before the wolf does: a tight bunch with a gap of ten paces round it, and every hind's head turned the same way. In a party the wolf takes whichever fighter is lowest, so the order it bites in tells the party who is hurt; keep the hurt fighter in the middle of the party, not on the edge.
-    species "herd-wolf" body="quadruped" doctrine="wolf-pack" bulk=650 tags="beast quadruped skirmisher" mirrors-monster="Herd Wolf" {
+    species "herd-wolf" body="quadruped" doctrine="harry" bulk=650 tags="beast quadruped skirmisher" mirrors-monster="Herd Wolf" {
         attribute "might" 14
         attribute "agility" 16
         attribute "endurance" 13

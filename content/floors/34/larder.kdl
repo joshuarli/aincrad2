@@ -82,8 +82,7 @@ recipe "pickled-honey-stalk" {
     difficulty 466
     minutes 70
     ingredient "Honey Stalk" 2
-    ingredient "Vinegar" 1
-    ingredient "Salt" 1
+    ingredient "Salt" 2
     step "boil"
     servings 3
     in-book "The Tinder Hand Board"
