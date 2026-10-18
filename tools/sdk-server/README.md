@@ -50,9 +50,8 @@ Harbor commands:
 
 ```sh
 set -euo pipefail
-setup_exports="$PWD/.work/tmp/sdk-server/aincradbench/setup.env"
-mkdir -p "$(dirname "$setup_exports")"
-eval "$(make aincradbench-setup | tee "$setup_exports")"
+setup_exports="$(make aincradbench-setup)"
+eval "$setup_exports"
 ```
 
 Run deterministic trials with Harbor's standard runner. Each strategy is staged as an

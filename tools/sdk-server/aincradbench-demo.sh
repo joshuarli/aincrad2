@@ -18,7 +18,7 @@ fail() {
 minutes_after_cutoff="${1:-1}"
 [[ "$minutes_after_cutoff" =~ ^[1-4]$ ]] || fail "minutes-after-cutoff must be between 1 and 4"
 
-[[ -f "$setup_exports" ]] || fail "run eval \"\$(make aincradbench-setup | tee \"$setup_exports\")\" first"
+[[ -f "$setup_exports" ]] || fail "run make aincradbench-setup first"
 setup_environment="$(<"$setup_exports")"
 eval "$setup_environment"
 unset setup_environment
@@ -41,7 +41,7 @@ PY
 )
 
 realm="aincradbench-demo-$(date +%s%N)"
-socket="$output_root/$realm.sock"
+socket="$realm.sock"
 log_root="$output_root/$realm"
 sdk_root="$output_root/sdk"
 target="$AINCRADBENCH_TARGET/iteration"
@@ -80,11 +80,29 @@ bob_pid=
 cleanup_done=0
 
 cleanup_demo() {
+  local active_children
+  local attempt
   [[ "$cleanup_done" == 0 ]] || return 0
   cleanup_done=1
   for pid in "$alice_pid" "$bob_pid" "$gateway_pid" "$server_pid"; do
-    if [[ -n "$pid" ]] && kill -0 "$pid" 2>/dev/null; then
+    if child_running "$pid"; then
       kill -TERM "$pid" 2>/dev/null || true
+    fi
+  done
+  for ((attempt = 0; attempt < 50; attempt += 1)); do
+    active_children=0
+    for pid in "$alice_pid" "$bob_pid" "$gateway_pid" "$server_pid"; do
+      if child_running "$pid"; then
+        active_children=1
+        break
+      fi
+    done
+    ((active_children == 0)) && break
+    sleep 0.1
+  done
+  for pid in "$alice_pid" "$bob_pid" "$gateway_pid" "$server_pid"; do
+    if child_running "$pid"; then
+      kill -KILL "$pid" 2>/dev/null || true
     fi
   done
   for pid in "$alice_pid" "$bob_pid" "$gateway_pid" "$server_pid"; do
@@ -92,6 +110,16 @@ cleanup_demo() {
       wait "$pid" 2>/dev/null || true
     fi
   done
+}
+
+child_running() {
+  local wanted_pid=$1
+  local running_pid
+  [[ -n "$wanted_pid" ]] || return 1
+  while IFS= read -r running_pid; do
+    [[ "$running_pid" == "$wanted_pid" ]] && return 0
+  done < <(jobs -pr)
+  return 1
 }
 
 stop_on_signal() {
@@ -104,11 +132,12 @@ trap cleanup_demo EXIT
 trap 'stop_on_signal 130' INT
 trap 'stop_on_signal 143' TERM
 
+cd "$output_root"
 "$server" serve "$AINCRADBENCH_DEMO_DATABASE" "$realm" 5000 "$socket" >"$log_root/server.log" 2>&1 &
 server_pid=$!
 for ((attempt = 0; attempt < 100; attempt += 1)); do
   [[ -S "$socket" ]] && break
-  kill -0 "$server_pid" 2>/dev/null || { cat "$log_root/server.log" >&2; fail "a2-server stopped before creating its socket"; }
+  child_running "$server_pid" || { cat "$log_root/server.log" >&2; fail "a2-server stopped before creating its socket"; }
   sleep 0.1
 done
 [[ -S "$socket" ]] || { cat "$log_root/server.log" >&2; fail "a2-server did not create its socket"; }
@@ -119,7 +148,7 @@ for ((attempt = 0; attempt < 100; attempt += 1)); do
   if python3 -c 'import socket; socket.create_connection(("127.0.0.1", 8080), timeout=1).close()' 2>/dev/null; then
     break
   fi
-  kill -0 "$gateway_pid" 2>/dev/null || { cat "$log_root/gateway.log" >&2; fail "a2-gateway stopped before accepting connections"; }
+  child_running "$gateway_pid" || { cat "$log_root/gateway.log" >&2; fail "a2-gateway stopped before accepting connections"; }
   sleep 0.1
 done
 if ! python3 -c 'import socket; socket.create_connection(("127.0.0.1", 8080), timeout=1).close()' 2>/dev/null; then
