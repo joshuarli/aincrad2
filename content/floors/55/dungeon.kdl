@@ -1,0 +1,153 @@
+pack "world"
+
+trap "foot-crust-over-moved-gravel" {
+    location "The Foot"
+    kind "pit"
+    difficulty 450
+    describe "A stretch of wind-packed snow lying over gravel that has crept away from under it, white and level like the rest of the Tail Road, that carries a walker for three steps and gives on the fourth to the thigh."
+}
+
+trap "tip-slope-slide" {
+    location "Tip Ground"
+    kind "pit"
+    difficulty 500
+    describe "The face of a spoil tip where the crushed granite has been loosened by the last cart, that goes from under a boot in a sheet and carries the walker down the slope with the stones he kicked."
+}
+
+trap "ledge-undercut-lip" {
+    location "Whelp Ledges"
+    kind "pit"
+    difficulty 550
+    describe "The outer lip of a shelf, streaked white like the rest and gravelled with quartz, with the rock under it worn hollow by the frost, that parts from the face under a heavy step and drops the one on it to the shelf below."
+}
+
+trap "crosscut-damp-pocket" {
+    location "Black Measures"
+    kind "gas"
+    difficulty 600
+    describe "A pocket of damp lying in the roof of a crosscut with its door shut, heavy and sweet-smelling, that rolls down over a walker's head when the door is opened and takes the breath for a count."
+}
+
+trap "vug-quartz-lid" {
+    location "Lode Cuttings"
+    kind "pit"
+    difficulty 650
+    describe "A thin lid of white quartz over an emptied vug in the floor of a pit, rimed like the rock round it, that bears a hand and gives to a boot and lets the leg down among the splinters."
+}
+
+trap "pump-grating-gap" {
+    location "Pump Level"
+    kind "pit"
+    difficulty 680
+    describe "An iron grating of the old pumpmen laid over knee-deep warm water and eaten through by the lice at one bar, so that the gap is hidden in the milk of the steam and takes a foot to the hip."
+}
+
+trap "stope-rotten-landing" {
+    location "Old Stopes"
+    kind "pit"
+    difficulty 720
+    describe "A landing between two ladders whose planks have gone soft in the damp, that carries the first climber and drops the second to the chamber below with the whole shelf of boards."
+}
+
+trap "vein-swept-gallery" {
+    location "Upper Vein"
+    kind "pit"
+    difficulty 760
+    describe "A gallery swept clean by the damp, bright and level and without a grain of grit on it, that ends without a wall at a shaft whose mouth is dark only when the lamp is held near."
+}
+
+hidden-room "the-dead-wheelpit" {
+    location "Tip Ground"
+    difficulty 1250
+    describe "A stone pit on the slope above the Adit Pond, a house tall and a cart wide, where the first Race turned its first wheel before the Melt Cut was dug and the water was moved lower. A rowan grows in it out of the crack where the axle lay, the first miners' picks lie on the sill, and six can lie in it out of the wind."
+    rest
+}
+
+hidden-room "the-cullet-pit" {
+    location "The Foot"
+    difficulty 1300
+    describe "A quarry of the Foot a day's walk from the Stair House, where the glasshouses have thrown spoilt glass for as long as there has been glass: a hollow filled with green and blue and amber shards that ring when the wind moves them. It is found by following the glint across the gravel from half a mile off."
+    quiet
+}
+
+chance-at "The Foot" {
+    happens "wounded-stranger" odds=40
+    happens "cache" odds=25
+}
+
+chance-at "Tip Ground" {
+    happens "cache" odds=40
+    happens "met-in-the-dark" odds=25
+}
+
+chance-at "Whelp Ledges" {
+    happens "wounded-stranger" odds=40
+    happens "collapsed-passage" odds=25
+}
+
+chance-at "Black Measures" {
+    happens "met-in-the-dark" odds=40
+    happens "collapsed-passage" odds=30
+}
+
+chance-at "Lode Cuttings" {
+    happens "spring" odds=40
+    happens "cache" odds=30
+}
+
+chance-at "Pump Level" {
+    happens "met-in-the-dark" odds=60
+    happens "spring" odds=30
+}
+
+chance-at "Old Stopes" {
+    happens "met-in-the-dark" odds=60
+    happens "wounded-stranger" odds=30
+    happens "collapsed-passage" odds=40
+}
+
+chance-at "Upper Vein" {
+    happens "met-in-the-dark" odds=60
+    happens "cache" odds=30
+    happens "collapsed-passage" odds=30
+}
+
+chest "tip-ground-wedge-box" {
+    location "Tip Ground"
+    describe "A box of rowan plank wedged into a crack at the back of a spoil tip, the hard wood grey with frost and the lid tied down with a strip of cart rope, left by a carter who wanted it where the Bear Watch would not look."
+    searching-min 700
+    gear "Forge Mitts"
+    col 32000
+}
+
+chest "the-foot-horn-post-cache" {
+    location "The Foot"
+    describe "A pouch of oiled hide behind a loose stone in the wall of a Horn Post, hung from a nail under the hook where the horn is kept, with the pole-setters' mark chalked on the stone and rubbed half away."
+    searching-min 820
+    gear "Carter Hide Cap"
+    col 61400
+}
+
+chest "the-pump-level-float-box" {
+    location "Pump Level"
+    describe "On a dry ledge above the water, behind the last grating, a tin box with a brass float weight lying on the lid, its cord rotted through, left by a pumpman who set it down to take a reading and did not come up."
+    searching-min 900
+    key "Pumpman's Float Weight"
+    col 90200
+}
+
+chest "the-old-stopes-assay-box" {
+    location "Old Stopes"
+    describe "In a niche beside the crossed hammer and pick of the square-cut mark, a flat box of iron with its hasp wired shut, and on the lid a row of small scratches counted in fives, the assayers' tally of a day's samples."
+    searching-min 1000
+    book "The Assayer's Margins"
+    col 115600
+}
+
+chest "the-upper-vein-grit-cache" {
+    location "Upper Vein"
+    describe "Under a drift of white grit in a side chamber that the Spar Wyverns have not yet taken for a roost, a leather satchel with a crystal in its mouth, set where the dragon's passing would not shift it."
+    searching-min 1100
+    gear "Scale-Plated Cap"
+    col 141000
+}

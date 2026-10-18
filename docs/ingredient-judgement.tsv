@@ -1442,6 +1442,29 @@ Conduit Dace	fish	69	safe-raw				Safe raw; no species-specific raw hazard beyond
 Well Catfish	fish	69	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
 The Weighed Carp	fish	69	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
 The Heavy Catfish	fish	69	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Foot Bistort Bulbil	grain	55	safe-raw				Safe raw; analogue: bistort bulbil
+Tip Cranberry	fruit	55	safe-raw				Safe raw; analogue: cranberry
+Tip Baneberry	fruit	55	poisonous-raw	poisoning		none	Tip baneberry is a look-alike of the cranberry whose glossy red berries poison whoever eats them, raw or cooked.
+Adit Sorrel	greens	55	safe-raw				Safe raw; analogue: sorrel
+Seep Marigold	greens	55	poisonous-raw	violent-sickness		none	Seep marigold is a look-alike of the sorrel whose blistering sap sickens violently whoever eats the leaf, raw or cooked.
+Shaft Cress	greens	55	safe-raw				Safe raw; analogue: watercress
+Frame Turnip	greens	55	safe-raw				Safe raw; analogue: turnip
+Shelf Rowan Berry	fruit	55	dangerous-unless-prepared	food-poisoned		boil	A raw Shelf rowan berry holds an acid that upsets the stomach until the berry is boiled.
+Carted Lamb	red-meat	55	dangerous-unless-prepared	food-poisoned	400	cook-through	Raw lamb carried up the stair holds gut germs from the fold and must be cooked through.
+Cold Drift Cheese	dairy	55	safe-raw				Safe raw; analogue: hard cheese
+Drift Stockfish	fish	55	dangerous-unless-prepared	food-poisoned		soak	Dry stockfish carries a salt crust and mould that sicken until it is soaked soft.
+Carted Onion	greens	55	safe-raw				Safe raw; analogue: onion
+Pond Midge Bait	bait	55	safe-raw				Safe raw; analogue: midge larvae
+Water Louse Bait	bait	55	safe-raw				Safe raw; analogue: water louse
+Coal-Cured Reindeer	red-meat	55	safe-raw				Safe raw; analogue: cured venison
+Adit Gudgeon	fish	55	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Race Bream	fish	55	dangerous-unless-prepared	food-poisoned		cook-through	Bream from the warm pond carries the fluke of the pond's snails and must be cooked through.
+Cut Bullhead	fish	55	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Cut Grayling	fish	55	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Intake Char	fish	55	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Intake Burbot	fish	55	dangerous-unless-prepared	food-poisoned		dress	Burbot roe and liver sicken raw and are cut out and thrown away before the fish is cooked.
+The Pale Bream	fish	55	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+The Silver Char	fish	55	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
 Soda Wort	greens	63	safe-raw				Safe raw; analogue: marsh samphire
 Pan Horsetail	greens	63	poisonous-raw	food-poisoned		none	Pan horsetail is a look-alike of the soda wort, grey-green and jointed but stiffer and ribbed, and it sickens whoever eats it, raw or cooked.
 Roof Beet	greens	63	safe-raw				Safe raw; analogue: chard
