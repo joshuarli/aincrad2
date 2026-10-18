@@ -1,0 +1,143 @@
+pack "world"
+
+floor-life "40" {
+    weather "wind" 360
+    weather "fog" 300
+    weather "clear" 170
+    weather "overcast" 100
+    weather "rain" 70
+    weather-note "The Fall draws a wind up the ravine at every hour and fills it with cloud from the mouth: thin and gone by mid-morning in the dry weeks, level with the brim for days together in the wet, so that a keep may stand in sun at noon or in a white room until dusk, and the ropes between the pillars sing the weather an hour before it comes."
+    scarce "wood"
+}
+
+location "Jaileum" {
+    kind "town"
+    safe #true
+    level-min 46
+    level-max 46
+    inn-price 7425
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+    tavern-session 690 780
+    tavern-session 1140 1260
+    tavern-session 1260 1380
+}
+
+location "Stairless" {
+    kind "village"
+    safe #true
+    level-min 46
+    level-max 46
+    inn-price 7425
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+    tavern-session 720 780
+    tavern-session 1080 1260
+}
+
+edge "floor-40-stair" {
+    from "Crown Hall"
+    to "Jaileum"
+    minutes 10
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-40-one-rope" {
+    from "Jaileum"
+    to "Stairless"
+    minutes 50
+    hidden #false
+    encounter-rate 0
+}
+
+town "Jaileum" {
+    tavern "The Note House"
+    describe "A round room cut into the rock of the Gate Pillar round the axle of the oldest wheel, with a board table laid over the drum, so that the table hums whenever a basket is loaded on the Long Hoist; the regulars call the note before the board does, and whoever calls it wrong pays the round of soured whey."
+    house-dish "Cheese on the Hot Stone"
+    house-drink "Skin Whey"
+    kitchen-fee 8
+    market-day 4
+    grocer-lacks "Cream"
+    grocer-lacks "Butter"
+    grocer-lacks "Eggs"
+}
+
+town "Stairless" {
+    tavern "The Axe Peg"
+    describe "The one room of the tar-keep with a bench along each wall and the cut-axe hanging on its peg over the door to the gantry, in sight of every seat; the kettles are cold when the room is full, and what is ladled out is dried grayling and cloud water, which is the whole of the board."
+    house-dish "Wind-Dried Grayling"
+    house-drink "Cloud Water"
+    kitchen-fee 8
+    market-day 1
+    grocer-lacks "Cream"
+    grocer-lacks "Butter"
+    grocer-lacks "Eggs"
+}
+
+vendor "jaileum-tavern" {
+    location "Jaileum"
+    smith #false
+    stock "Small Beer" price=11
+    stock "Table Wine" price=130
+    stock "Skin Whey" price=1480
+}
+
+vendor "jaileum-grocer" {
+    location "Jaileum"
+    smith #false
+    stock "Flour" price=46
+    stock "Salt" price=96
+    stock "Hoops and Hinges" price=180
+    stock "Straight Seams" price=180
+    stock "The Joiner's Rule" price=220
+    stock "The Common Pot" price=150
+    stock "Small Beer and Better" price=200
+    stock "On Keeping House" price=60
+}
+
+vendor "jaileum-smith" {
+    location "Jaileum"
+    smith #true
+}
+
+vendor "jaileum-armorer" {
+    location "Jaileum"
+    smith #false
+}
+
+vendor "jaileum-general" {
+    location "Jaileum"
+    smith #false
+    stock "Cliff Savory Draught" price=22275
+    stock "Wire Snare" price=30
+    stock "Hunting Bow" price=140
+}
+
+vendor "jaileum-apothecary" {
+    location "Jaileum"
+    smith #false
+}
+
+vendor "stairless-tavern" {
+    location "Stairless"
+    smith #false
+    stock "Small Beer" price=12
+    stock "Table Wine" price=136
+    stock "Cloud Water" price=240
+}
+
+vendor "stairless-grocer" {
+    location "Stairless"
+    smith #false
+    stock "Flour" price=48
+    stock "Salt" price=100
+    stock "Hoops and Hinges" price=180
+    stock "Straight Seams" price=180
+    stock "The Joiner's Rule" price=220
+    stock "The Common Pot" price=150
+    stock "Small Beer and Better" price=200
+    stock "On Keeping House" price=60
+}
