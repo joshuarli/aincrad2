@@ -2062,3 +2062,24 @@ Shaft Goby	fish	77	safe-raw				Safe raw; no species-specific raw hazard beyond t
 Bark Gudgeon	fish	77	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
 The Drawn Goby	fish	77	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
 The Tank Elder	fish	77	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Bird Fat	spice	79	safe-raw				Safe raw; analogue: rendered poultry fat
+Runner Meat	red-meat	79	dangerous-unless-prepared	food-poisoned		cook-through	Raw runner flesh carries germs that cooking through kills.
+Cliff Berry	fruit	79	safe-raw				Safe raw; the sweet flesh after a week on the ground; fresh it is bitter, and the stone is spat
+Stalk Fruit	fruit	79	safe-raw				Safe raw; the red stalk of the pine's seed, sweet
+Stalk Tip	spice	79	safe-raw				Safe raw; the green tip of the pine, steeped for tea
+Bank Currant	fruit	79	safe-raw				Safe raw; the black berry of the Run's bank
+Bank Tutu	fruit	79	poisonous-raw	poisoning		none	Bank Tutu is the currant's double: the same black berry in sprays, and a convulsion in the seed.
+Bank Pepper	spice	79	safe-raw				Safe raw; the peppery heart-shaped leaf of the bank
+Fern Heart	greens	79	safe-raw				Safe raw; the bland, slimy pith of the tree fern
+Crook Fern	greens	79	dangerous-unless-prepared	food-poisoned		boil	The young crook is bitter and gripes unless boiled.
+Fern Root	grain	79	dangerous-unless-prepared	food-poisoned		boil	The starchy root of the crook fern, which gripes raw.
+Cooked Root Bait	bait	79	safe-raw				Safe raw; analogue: boiled-root bait
+Midge Grub Bait	bait	79	safe-raw				Safe raw; analogue: midge-grub bait
+Mouth Eel	fish	79	dangerous-unless-prepared	violent-sickness		cook-through	Raw eel blood holds a toxin that cooking breaks down.
+Run Smelt	fish	79	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Run Bully	fish	79	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Mouth Minnow	fish	79	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Cave Whitefin	fish	79	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Cave Dace	fish	79	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+The Gold Smelt	fish	79	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+The Lamp Whitefin	fish	79	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
