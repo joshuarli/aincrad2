@@ -1,0 +1,97 @@
+// Imported from content cards.
+// Hull Gator. Longer than the Moss Gator and paler in the belly, it has learned that a hull holds people, and works the lanes and the moorings under the boats by night. It lifts a hull from beneath and throws out what rides in it.
+
+world {
+    monster "Hull Gator" {
+        level 44
+        col-min 71600
+        col-max 72900
+        drop "Hull Gator Belly Skin" chance=560 quantity=1
+        drop "Hull Gator Claw" chance=220 quantity=1
+    }
+}
+
+battle {
+    cue "hull-gator-knock-under-the-keel"
+    cue "hull-gator-planks-bowing-up"
+    cue "hull-gator-hull-heaving-at-one-end"
+    cue "hull-gator-jaws-on-the-gunwale"
+
+    // From beneath the keel it drives its head up into the planks and heaves the hull over, and whoever rides in it goes into the black water off balance and soaked.
+    ability "hull-gator-keel-ram" tags="melee heavy blunt natural" {
+        intent "damage" "single"
+        phases startup=26 resolve=3 recovery=42
+        cost stamina=17
+        selector "enemy"
+        effect "damage" scale=3100 channel="blunt" {
+            on-hit {
+                effect "apply-status" "off-balance" ticks=72
+                effect "apply-status" "soaked" ticks=108
+            }
+        }
+        telegraph at=0 cue="hull-gator-knock-under-the-keel" specificity=1
+        telegraph at=14 cue="hull-gator-planks-bowing-up" specificity=2
+        telegraph at=22 cue="hull-gator-hull-heaving-at-one-end" specificity=3
+        interrupt by="stagger"
+        cooldown 280
+    }
+
+    // It lays its jaws over the gunwale and drags at whoever is nearest the side, to pull the hull down to the water and the party off the plank.
+    ability "hull-gator-gunwale-gnaw" tags="melee skill pointed natural" {
+        intent "damage" "single"
+        phases startup=14 resolve=2 recovery=28
+        cost stamina=11
+        selector "enemy"
+        effect "damage" scale=1500 channel="pierce" {
+            on-hit {
+                effect "drain" gauge="poise" amount=110
+                effect "apply-status" "bleeding" ticks=50
+            }
+        }
+        telegraph at=0 cue="hull-gator-jaws-on-the-gunwale" specificity=2
+        interrupt by="stagger"
+        cooldown 100
+    }
+
+    equipment "hull-gator-jaws" slot="jaws" natural=#true {
+        weapon family="bite" power=6 channel="pierce" penetration=200 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "hull-gator-keel-ram"
+        grants "hull-gator-gunwale-gnaw"
+    }
+
+    equipment "hull-gator-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 5
+            protection "pierce" 4
+            protection "blunt" 4
+        }
+    }
+
+    // One knock under the keel, a head lifting against the planks, is the whole warning, and the second knock is the ram. A pole-man who has heard the first puts the party's weight to the middle of the hull and keeps it there.
+    species "hull-gator" body="lizard" doctrine="warden" bulk=7500 tags="lizard bruiser" mirrors-monster="Hull Gator" {
+        attribute "might" 20
+        attribute "agility" 8
+        attribute "endurance" 18
+        attribute "perception" 13
+        attribute "experience" 20
+        attribute "will" 10
+        gauges "blood" "stamina" "shock" "poise"
+        natural "hull-gator-jaws"
+        natural "hull-gator-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "hull-gator-knock-under-the-keel" "a single knock under the keel, a head lifting against the planks"
+    term "cue" "hull-gator-planks-bowing-up" "the planks bowing upward under the feet"
+    term "cue" "hull-gator-hull-heaving-at-one-end" "one end of the hull heaving clear of the water"
+    term "cue" "hull-gator-jaws-on-the-gunwale" "the jaws laid on the gunwale"
+    term "ability" "hull-gator-keel-ram" "keel ram"
+    term "ability" "hull-gator-gunwale-gnaw" "gunwale gnaw"
+    term "equipment" "hull-gator-jaws" "jaws"
+    term "species" "hull-gator" "hull gator" plural="hull gators"
+}

@@ -1,0 +1,203 @@
+pack "world"
+
+floor-life "38" {
+    weather "overcast" 300
+    weather "rain" 210
+    weather "fog" 190
+    weather "clear" 180
+    weather "wind" 120
+    weather-note "The rain is the Pour: when the wind is north a grey slant drizzle comes out of a clear sky onto the Edge Landing and the first hundred paces of the lanes, cold and tasting of oak, and when it is not the Landing is dry under the same sky; out on the black water the air does not stir under the moss, so that fog stands in the lanes at dawn and a boat goes through cloud, and every pole-man reads the lean of the nearest stake to know whether the throats are running."
+    scarce "wood"
+    tempering-key "Old Stump's Scute"
+    tempering-key "Orrigan's Tail Plate"
+    tempering-key "Stump Turtle's Beak"
+}
+
+location "Bottomless" {
+    kind "town"
+    safe #true
+    level-min 43
+    level-max 43
+    inn-price 6734
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+    tavern-session 690 780
+    tavern-session 1140 1260
+    tavern-session 1260 1380
+}
+
+location "Landless" {
+    kind "village"
+    safe #true
+    level-min 43
+    level-max 43
+    inn-price 6734
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+    tavern-session 720 780
+    tavern-session 1140 1320
+}
+
+edge "floor-38-stair" {
+    from "Roost Hall"
+    to "Bottomless"
+    minutes 10
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-38-long-pole" {
+    from "Bottomless"
+    to "Landless"
+    minutes 240
+    hidden #false
+    encounter-rate 0
+}
+
+town "Bottomless" {
+    tavern "The Turned Hull"
+    describe "The tavern is a hull set keel-up on piles with its pale stripe along the ridge, a boat that came back from a lane upside down with nobody under it and was never claimed; the benches run under the ribs, the cups are knee-bowls of cypress, and the black tea in them is boiled with a leaf of peat bay on a clay hearth-box set on sand, the only fire a house on piles may keep."
+    house-dish "Plank Turtle Soup"
+    house-drink "Lane Tea"
+    kitchen-fee 8
+    market-day 4
+    grocer-lacks "Cream"
+    grocer-lacks "Milk"
+    grocer-lacks "Butter"
+}
+
+town "Landless" {
+    tavern "The Raft Kitchen"
+    describe "The Raft Kitchen is a log raft lashed in two tiers with a clay hearth-box on a bed of sand at its middle, where the tea is never let go cold and anyone coming in off the troughs may pour from the pot; the benches are sinkers sawn flat and black as ink, and the whole kitchen shifts a little under a heavy step."
+    house-dish "Pike in a Lily-Seed Crust"
+    house-drink "Landing Wine"
+    kitchen-fee 8
+    market-day 6
+    grocer-lacks "Cream"
+    grocer-lacks "Milk"
+    grocer-lacks "Butter"
+    grocer-lacks "Eggs"
+}
+
+vendor "bottomless-tavern" {
+    location "Bottomless"
+    smith #false
+    stock "Small Beer" price=13
+    stock "Table Wine" price=124
+    stock "Lane Tea" price=930
+}
+
+vendor "bottomless-grocer" {
+    location "Bottomless"
+    smith #false
+    stock "Flour" price=46
+    stock "Salt" price=72
+    stock "Plank Turtle" price=980
+    stock "Farbank Fry-Oil" price=1560
+    stock "Mat Cattail Sets" price=5
+    stock "Lane Heart Sets" price=4
+    stock "Hoops and Hinges" price=180
+    stock "Straight Seams" price=180
+    stock "The Joiner's Rule" price=220
+    stock "The Common Pot" price=150
+    stock "Small Beer and Better" price=200
+    stock "On Keeping House" price=60
+}
+
+vendor "bottomless-smith" {
+    location "Bottomless"
+    smith #true
+}
+
+vendor "bottomless-armorer" {
+    location "Bottomless"
+    smith #false
+}
+
+vendor "bottomless-general" {
+    location "Bottomless"
+    smith #false
+    stock "Lime-Water Draught" price=20202
+    stock "Wire Snare" price=30
+    stock "Hunting Bow" price=140
+    stock "Cypress and Knee Work" price=18850
+    stock "Clench Nails and Adzes" price=26940
+    stock "Bark Cloth and Shell" price=18850
+    stock "The Turned Hull Board" price=16160
+    stock "Tea and Wine" price=18840
+    stock "The Lanes and the Throats" price=10775
+}
+
+vendor "bottomless-apothecary" {
+    location "Bottomless"
+    smith #false
+}
+
+vendor "landless-tavern" {
+    location "Landless"
+    smith #false
+    stock "Small Beer" price=15
+    stock "Table Wine" price=132
+    stock "Landing Wine" price=1750
+}
+
+vendor "landless-grocer" {
+    location "Landless"
+    smith #false
+    stock "Flour" price=49
+    stock "Salt" price=77
+    stock "Plank Turtle" price=1010
+    stock "Farbank Fry-Oil" price=1620
+    stock "Mat Cattail Sets" price=5
+    stock "Lane Heart Sets" price=4
+    stock "Hoops and Hinges" price=180
+    stock "Straight Seams" price=180
+    stock "The Joiner's Rule" price=220
+    stock "The Common Pot" price=150
+    stock "Small Beer and Better" price=200
+    stock "On Keeping House" price=60
+}
+
+vista "The First Stake at Dawn" {
+    location "The Slipwater"
+    describe "At the first grey the sun comes up out of the swamp and over the lip of the floor together, and a person at the first stake at the end of the shelf has a sky on either hand and a dark between. The cap of cast antler on its head takes the light before the water does, and the lane runs away from it across the black as a line of white points, each in sight of the next, dwindling until the moss has them."
+    best-at "dawn"
+}
+
+vista "Lead on the Water" {
+    location "The Five-Tine"
+    describe "At evening the open water goes the colour of lead and holds the last light longest, after the stand above it has gone dark, so that a boat on the lane is a black shape on a sheet of light and the caps of the stakes burn white in a line to the horizon. The bullfrogs thicken their croak, and it goes round the floor as a slow wave."
+    best-at "dusk"
+}
+
+errand "tines-for-the-stakes" {
+    title "Tines for the Stakes"
+    giver "Bottomless"
+    summary "A lane that is losing its caps is a lane whose stakes are not being walked, and the Knocker has more stakes to cap after high water than cast racks to cap them with. He pays for the spikes of roe antler, which cut down to a pin for a cap, and for hollow reed stems, which he cuts to length and stands in the roll as tally."
+    needs "Roe Antler Spike" 6
+    needs "Hollow Reed Stem" 4
+    reward-key "Yard Knock Mark"
+    reward-col 10800
+}
+
+errand "lime-for-the-waterlines" {
+    title "Lime for the Waterlines"
+    giver "Bottomless"
+    summary "Every yard washes every waterline with lime at dusk, and the leeches that gather under an unlimed hull have to be scraped off first and shown to the master before they are burned. The master of One-Long wants the skins of the ones that came off and the claws of the gators that rammed his moorings, so that he can tell the Knocker what keeps coming back."
+    needs "Hull Leech Sucker-Skin" 6
+    needs "Hull Gator Claw" 3
+    reward-book "The Throat Rod"
+    reward-col 12850
+}
+
+errand "meal-for-the-raft-kitchen" {
+    title "Meal for the Raft Kitchen"
+    giver "Landless"
+    summary "The Raft Kitchen on the middle tier of Landless is out of the lily meal that thickens its pot, and the women who grind it have no felt to wrap the quern in or withy to bind the sieve. They pay for the root-felt that comes off a Quake Mat and for the long withies of the sapling pollards of the stair, and give a sack of the meal ground fine."
+    needs "Quake Mat Root-Felt" 6
+    needs "Pollard Withy" 4
+    reward-ingredient "Lane Lily Meal"
+    reward-col 11700
+}

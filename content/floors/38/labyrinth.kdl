@@ -1,0 +1,73 @@
+pack "world"
+
+// Imported from content cards.
+// The labyrinth of floor 38 as the chain of levels it is climbed by, and what the
+// ground of each of the floor's places is.
+
+labyrinth "Pile Rooms" {
+    entrance "floor-38-labyrinth-door"
+    level "Pile Rooms" stair="floor-38-level-1-stair" difficulty=520 barred-by="Old Stump" {
+        describe "Eleven rooms with plank floors laid over the black water at the feet of the drum, every door like the next, each hung with grey moss and cold from a draught that comes through the heart of the stair; the sills are wet and the water slaps under the boards with the throats' run."
+        holds "The way on is the door with a frog on its sill, since the Black Bullfrogs sit where the cool draught from the drum's heart comes through."
+    }
+    level "Draught Galleries" stair="floor-38-level-2-stair" difficulty=560 {
+        describe "Galleries that circle the drum lined with cypress boards the yards put up against the wet, a pace wide and still, the draught from the heart of the stair coming and going along them, and a knuckle on the boards ringing in one place and going dull in the next."
+        holds "The way on is the gallery whose wall answers a knock, for boards over solid stone say nothing and boards over the hollow of the stair ring back."
+    }
+    level "Antler Landings" stair="floor-38-level-3-stair" difficulty=600 {
+        describe "Stacked landings at the top of the drum with mud in their wet corners and the floor strewn with cast tines and the grey twigs of a lopped tree, the mud between them printed with the slots of deer; from the last of them the Long Ramp goes down inside the drum, plank-floored, wet and cold, to the Low Hall."
+        holds "The way on is the slot trail, since the deer come down to the hall to drink and their slots go one way."
+    }
+}
+
+ground "The Slipwater" {
+    is "deep-water"
+    is "narrow"
+    note "The yards' planks run out over the water and the hulls lie moored in rows nose to tail, so a fighter on a hull has a gunwale's width to stand on and the black water an arm's length on either hand, under every keel."
+}
+
+ground "The Two-Tine" {
+    is "deep-water"
+    is "overlooked"
+    note "The lane is a line of stakes through lily and reed with cypress boughs hung over it at the height of a seated man's face, so that whatever lies in a fork has the whole of a boat beneath it, and a fighter who steps off the boat is in the water to the chest."
+}
+
+ground "Moss Islands" {
+    is "loose-footing"
+    is "open"
+    note "The mats are peat laid on black water, and a bare mat bears a pole and gives under a foot; a fighter driven off a plank or a hull goes to the knee in ground that is not ground, with nothing standing higher than a reed."
+}
+
+ground "Drownwood" {
+    is "deep-water"
+    is "dark"
+    note "Over the sunk wood the water is deep and still and the hung moss of the stand shuts out the sky, so that the logs a hand under the surface are seen only by the white of a keel stripe, and a fighter who goes in goes down among them."
+}
+
+ground "The Five-Tine" {
+    is "open"
+    is "deep-water"
+    note "The lane runs across open water with nothing taller than a stake, and the black surface gives back the whole sky, so that a boat is a dark mark against cloud for everything that lies below it, and a fighter thrown from it has no hold within reach."
+}
+
+ground "The Domes" {
+    is "wooded"
+    is "narrow"
+    note "The knees of the old cypress stand in rows so close that a boat is moved between them by hand and a fighter can set his back to a trunk, and the hung moss closes the roof, so that the lanes between the knees are a pace wide and a coil in the water is on the leg before it is seen."
+}
+
+ground "Pile Rooms" {
+    is "narrow"
+    is "deep-water"
+}
+
+ground "Draught Galleries" {
+    is "narrow"
+    is "dark"
+}
+
+ground "Antler Landings" {
+    is "loose-footing"
+    is "dark"
+}
+

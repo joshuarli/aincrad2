@@ -1,0 +1,82 @@
+pack "world"
+
+dwelling "The Float Loft" {
+    location "Bottomless"
+    rung "let-room"
+    rent-weekly 46200
+    beds 2
+    comfort 2
+    feature "dock"
+    furnish-slots 3
+    describe "A loft over a hatch in the floor of a pile house, with a ladder down through the boards to a float where a lane boat lies tied nose to tail with the lodger's own, and a bed of cured black moss on the planks that breeds no fleas."
+    drawback "The water slaps the float all night and the hatch is barred at dusk by someone else's hand, so that the lodger cannot go down to the boat after dark."
+}
+
+dwelling "The Knocker's Back Room" {
+    location "Bottomless"
+    rung "let-room"
+    rent-weekly 61800
+    beds 3
+    comfort 3
+    feature "view"
+    furnish-slots 4
+    describe "A plank room at the back of the Knock House, with a window cut toward the first stake and the mallet that goes down the Slipwater each year hung on a peg over the door, and the stake roll kept in a chest under the bed."
+    drawback "Every yard in Bottomless knocks its dusk knock on a hull under the window, and the lodger is asked by someone on the float below, each evening, to say whose it was."
+}
+
+dwelling "The Slip House" {
+    location "Bottomless"
+    rung "lease"
+    rent-weekly 312400
+    beds 5
+    comfort 3
+    feature "kitchen"
+    feature "bench"
+    feature "dock"
+    furnish-slots 6
+    describe "A cypress plank house on piles at the inland end of a slip, with a clay hearth-box on a bed of sand for the kitchen, a bench along the water wall where the clench nails are set, and a float with a lane boat's hull bedded on it half planked."
+    drawback "The hull on the float is somebody's year's work and nobody will move it, so the lodger steps round the ribs of it to reach the stair."
+}
+
+dwelling "The Fire Row House" {
+    location "Bottomless"
+    rung "deed"
+    price 31771000
+    beds 5
+    comfort 5
+    feature "kitchen"
+    feature "cellar"
+    feature "bench"
+    feature "view"
+    feature "garden"
+    furnish-slots 8
+    describe "A house of black cypress built on the bare stone beside the Fire Row, not on piles, where a real fire may be lit, with a hearth of laid stone, a cellar cut into the rock below it that stays dry, a bench in the window that looks down the shelf to the stakes, a lean-to at the gable where the forge charcoal is stacked, and a bed of cut peat carried up from the mats by the basketful and walled in with laid stone beyond it."
+    drawback "The smokehouses and the pitch pot are lit at first light a wall away, and the house smells of birch tar from the first boil to the last."
+}
+
+dwelling "The Raft Bunk" {
+    location "Landless"
+    rung "let-room"
+    rent-weekly 44900
+    beds 2
+    comfort 2
+    feature "bench"
+    furnish-slots 3
+    describe "A bunk room on the upper tier of a raft, with a floor of lashed logs and a bed of cured moss, a bench for the lodger's boots, and a bast cable through the wall to a living cypress that creaks when the raft drifts."
+    drawback "The raft moves in the night and the lodger's boat is found in the morning a boat's length from where it was tied."
+}
+
+dwelling "The Sinker House" {
+    location "Landless"
+    rung "lease"
+    rent-weekly 287100
+    beds 5
+    comfort 3
+    feature "kitchen"
+    feature "bench"
+    feature "cellar"
+    feature "garden"
+    furnish-slots 6
+    describe "The house of a family of sinker-raisers on the largest raft of Landless, framed in black sunk cypress that rings under a knuckle, with a kitchen on a clay hearth-box, a cellar sunk into the log tiers where the cured moss keeps dry, a bench along the wall where the windlass rope is spliced, and a raft garden of cured moss and black silt boxed in sunk cypress at the stern."
+    drawback "The windlass on the moored stage outside the door is wound at first light and the rope groans through the wall of the house until the log is up."
+}

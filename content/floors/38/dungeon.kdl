@@ -1,0 +1,179 @@
+pack "world"
+
+trap "slack-painter-loop" {
+    location "The Slipwater"
+    kind "snare"
+    difficulty 450
+    describe "A painter left to trail from a float, looped over a cleat and lying slack along the planks where the hulls swing, which takes an ankle when a hull comes round and drags the foot off the boards with it. A taut rope lies still; this one is wet and moves."
+}
+
+trap "hollow-stem-string" {
+    location "The Two-Tine"
+    kind "alarm"
+    difficulty 500
+    describe "A string of hollow reed stems hung between two stakes of the lane that knock together at a touch and keep their beat after it, so that every boat within a long hearing poles toward the sound. A real knock misses a beat; this one does not."
+}
+
+trap "mat-gas-pocket" {
+    location "Moss Islands"
+    kind "gas"
+    difficulty 500
+    describe "A bare mat with a swell in the middle where the rot of the drowned has gathered under the peat, and a pole thrust through the swell lets out a breath of marsh gas that is blue at the edge and takes the wind from the chest."
+}
+
+trap "stage-window" {
+    location "Drownwood"
+    kind "pit"
+    difficulty 550
+    describe "A square left open in the planking of a moored stage where a sinker was raised and the hatch not put back, over black water with a drowned log across its mouth that looks like a board and is not."
+}
+
+trap "rotted-cap-stake" {
+    location "The Five-Tine"
+    kind "snare"
+    difficulty 550
+    describe "A stake of the lane whose foot has rotted through in the mat, so that it stands upright by the weight of its cap alone and goes over at a hand's grip, taking a boat's painter and the boat's bow with it into the weed."
+}
+
+trap "collar-lip-slick" {
+    location "The Domes"
+    kind "pit"
+    difficulty 600
+    describe "The lip of a throat's stone collar a hand under the water, slick with green, where the draw of the pipe is felt as a pull on the ankle before the footing goes and the water carries a man over the edge into the bend."
+}
+
+trap "sill-plank-gap" {
+    location "Pile Rooms"
+    kind "pit"
+    difficulty 650
+    describe "A sill board of the eleventh room laid over the water with no beam under its middle, which carries a boot to the doorpost and no further, and lets the second foot through to the thigh into the slap of the throat's run."
+}
+
+trap "answering-board-nail" {
+    location "Draught Galleries"
+    kind "dart"
+    difficulty 700
+    describe "A board in the lining set loose over the hollow of the stair with a clench nail left standing behind it, which a knuckle on the board rings and a hand on the board drives into the wrist."
+}
+
+trap "rotten-tread-drop" {
+    location "Antler Landings"
+    kind "pit"
+    difficulty 750
+    describe "A tread of the top landing rotted to a skin of mud and green, with a pollard sapling sprouting from the crack that holds it up in the middle, so that it bears a hand and a hoof and gives to a boot over the drop to the landing below."
+}
+
+hidden-room "stakeless-stakes" {
+    location "Moss Islands"
+    difficulty 1250
+    describe "A line of seventeen stakes standing in open water west of Landless, each capped with a rack so old that it has gone the colour of the stake, running out across the black water and stopping in nothing; the island they led to has walked away, and the croak of the bullfrogs does not carry as far as the last cap."
+    quiet
+}
+
+hidden-room "waterless-collar" {
+    location "The Domes"
+    difficulty 1300
+    describe "A throat that has been dry as far back as the swamp is remembered, a collar of grey stone a boat's length across standing out of the peat like the rim of a well, with a draught of cold air coming up from a drop and a stone dropped heard to strike water after a count of five; the peat has drawn back from it and the gators will not lie on it. Six can lie on its dry stone."
+    rest
+}
+
+hidden-room "sunk-boat-locker" {
+    location "Drownwood"
+    difficulty 1350
+    describe "A lane boat that went down keel-up with its stripe a hand under the surface, found by looking down for the white line, with its under-thwart locker still shut and a bargeman's purse in it that nobody raised the hull to fetch."
+    cache col=4800
+}
+
+hidden-room "musk-fork" {
+    location "The Two-Tine"
+    difficulty 1400
+    describe "A fork of three boughs over a bend of the lane where the cypress grew together, hung with a sweet rank smell like a cut gourd, from which the pole-men lift nothing and pole fast; two Whitemouths have used it for years."
+    lair "Whitemouth" count=2
+}
+
+chance-at "The Slipwater" {
+    happens "wounded-stranger" odds=40
+    happens "cache" odds=25
+}
+
+chance-at "The Two-Tine" {
+    happens "met-in-the-dark" odds=40
+    happens "spring" odds=25
+}
+
+chance-at "Moss Islands" {
+    happens "collapsed-passage" odds=40
+    happens "cache" odds=30
+}
+
+chance-at "Drownwood" {
+    happens "cache" odds=40
+    happens "wounded-stranger" odds=30
+}
+
+chance-at "The Five-Tine" {
+    happens "met-in-the-dark" odds=40
+    happens "spring" odds=30
+}
+
+chance-at "The Domes" {
+    happens "spring" odds=50
+    happens "met-in-the-dark" odds=40
+}
+
+chance-at "Pile Rooms" {
+    happens "met-in-the-dark" odds=60
+    happens "collapsed-passage" odds=30
+}
+
+chance-at "Draught Galleries" {
+    happens "met-in-the-dark" odds=60
+    happens "wounded-stranger" odds=30
+    happens "collapsed-passage" odds=40
+}
+
+chance-at "Antler Landings" {
+    happens "met-in-the-dark" odds=60
+    happens "cache" odds=30
+    happens "spring" odds=30
+}
+
+chest "slipwater-boom-jar-locker" {
+    location "The Slipwater"
+    describe "A pitch-sealed locker lashed under the post that carries the green jar at the boom, its lid held by a clench nail bent over in a pattern no yard knocks, and a cap of cast antler nailed on it for a seal."
+    searching-min 700
+    book "Under the White Gape"
+    col 13900
+}
+
+chest "five-tine-cap-cache" {
+    location "The Five-Tine"
+    describe "A hollow in the mat at the foot of the last stake that anyone has numbered, covered by a cap of cast antler turned the wrong way up, with a roll of bark cloth in it knotted at both ends and a lime-white mark on the knot."
+    searching-min 820
+    book "Scute and Scale"
+    col 26400
+}
+
+chest "pile-rooms-frog-sill-box" {
+    location "Pile Rooms"
+    describe "A box of cypress plank shut under the sill of the room with the frog, in the cool of the draught, with a Black Bullfrog sitting on the lid that does not move for a hand and has to be lifted off."
+    searching-min 900
+    key "Throat Cypress Stave"
+    col 38200
+}
+
+chest "galleries-hollow-board-box" {
+    location "Draught Galleries"
+    describe "Behind a board of the lining that rings hollow where its neighbours are dumb, a box wedged into the space over the stair's hollow, sealed with pitch and bound with a stake roll's cord, left by a Knocker who did not come back for it."
+    searching-min 1000
+    key "Knocker's Tally Stick"
+    col 49900
+}
+
+chest "domes-collar-ledge-cache" {
+    location "The Domes"
+    describe "A ledge in the cleft of a bare collar on the far side of the Domes, above the water-line of any rest, where a pole-man laid his gear on the dry stone beside a blue flower and a coil of line and did not come back to take it up."
+    searching-min 1100
+    gear "Slat-Faced Gloves"
+    col 60900
+}

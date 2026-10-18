@@ -1,0 +1,3350 @@
+{
+  "part": "floor-38-bestiary",
+  "cards": [
+    {
+      "card": "monster",
+      "id": "moss-gator",
+      "name": "Moss Gator",
+      "plural": "Moss Gators",
+      "floor": 38,
+      "zones": [
+        "moss-islands",
+        "drownwood"
+      ],
+      "level": 43,
+      "role": "ambusher",
+      "body": "lizard",
+      "bulk": 6000,
+      "attributes": {
+        "might": 19,
+        "agility": 8,
+        "endurance": 18,
+        "perception": 13,
+        "will": 10,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "moss-gator-jaws",
+          "name": "jaws",
+          "type": "bite",
+          "power": 8,
+          "channel": "pierce",
+          "accuracy": 0,
+          "penetration": 200
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 5,
+        "pierce": 5,
+        "blunt": 4,
+        "fire": 0
+      },
+      "moves": [
+        "moss-gator-edge-lunge",
+        "moss-gator-tearing-roll"
+      ],
+      "behavior": {
+        "doctrine": "lurk",
+        "boldness": 700,
+        "retreat_below": 0,
+        "focus": "nearest",
+        "notes": "Keeps still under the floating moss until a fighter stands on the edge of a bank or a hull, comes out at the nearest in one lunge, and then holds and rolls rather than let go."
+      },
+      "group_min": 1,
+      "group_max": 1,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [],
+      "drops": [
+        {
+          "item": "moss-gator-hide",
+          "chance": 600,
+          "quantity": 1
+        },
+        {
+          "item": "moss-gator-tooth",
+          "chance": 240,
+          "quantity": 1
+        }
+      ],
+      "col_min": 70300,
+      "col_max": 71500,
+      "world": {
+        "hp": 2064,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "As long as a lane boat and black with silt, it lies under a mat of floating moss with only its eyes and the ridge of its nose out, level with the water, and takes what stands at the edge of a bank or a hull. Out of the water it is very heavy and clumsy.",
+      "tell": "Every mat on the lanes has Pole Frogs on it; a mat with none, and two small bumps in the moss, is a gator. It lunges at the nearest fighter on the edge and holds, and the roll after the hold is what tears, so stand a pace in from the edge on a plank or a stone and meet it there; in a boat it has the edge.",
+      "verbs": [
+        "lunged at",
+        "tore at",
+        "rolled on",
+        "seized"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "hull-gator",
+      "name": "Hull Gator",
+      "plural": "Hull Gators",
+      "floor": 38,
+      "zones": [
+        "the-slipwater",
+        "drownwood",
+        "the-five-tine"
+      ],
+      "level": 44,
+      "role": "bruiser",
+      "body": "lizard",
+      "bulk": 7500,
+      "attributes": {
+        "might": 20,
+        "agility": 8,
+        "endurance": 18,
+        "perception": 13,
+        "will": 10,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "hull-gator-jaws",
+          "name": "jaws",
+          "type": "bite",
+          "power": 8,
+          "channel": "pierce",
+          "accuracy": 0,
+          "penetration": 200
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 5,
+        "pierce": 4,
+        "blunt": 4,
+        "fire": 0
+      },
+      "moves": [
+        "hull-gator-keel-ram",
+        "hull-gator-gunwale-gnaw"
+      ],
+      "behavior": {
+        "doctrine": "warden",
+        "boldness": 700,
+        "retreat_below": 0,
+        "focus": "threat",
+        "notes": "Works the moorings and the lanes under the hulls, comes up beneath a keel to ram it and throws what rides in it into the water, and then goes at whoever is in the water."
+      },
+      "group_min": 1,
+      "group_max": 2,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "tail",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "hull-gator-belly-skin",
+          "chance": 560,
+          "quantity": 1
+        },
+        {
+          "item": "hull-gator-claw",
+          "chance": 220,
+          "quantity": 1
+        }
+      ],
+      "col_min": 71600,
+      "col_max": 72900,
+      "world": {
+        "hp": 2112,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "Longer than the Moss Gator and paler in the belly, it has learned that a hull holds people, and works the lanes and the moorings under the boats by night. It lifts a hull from beneath and throws out what rides in it.",
+      "tell": "One knock under the keel, a head lifting against the planks, is the whole warning, and the second knock is the ram. A pole-man who has heard the first puts the party's weight to the middle of the hull and keeps it there.",
+      "verbs": [
+        "rammed",
+        "heaved over",
+        "gnawed at",
+        "dragged at"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "whitemouth",
+      "name": "Whitemouth",
+      "plural": "Whitemouths",
+      "floor": 38,
+      "zones": [
+        "the-two-tine",
+        "the-domes",
+        "pile-rooms"
+      ],
+      "level": 43,
+      "role": "ambusher",
+      "body": "serpent",
+      "bulk": 700,
+      "attributes": {
+        "might": 11,
+        "agility": 15,
+        "endurance": 11,
+        "perception": 16,
+        "will": 10,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "whitemouth-fangs",
+          "name": "fangs",
+          "type": "bite",
+          "power": 6,
+          "channel": "pierce",
+          "accuracy": 2,
+          "penetration": 160
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 2,
+        "pierce": 2,
+        "blunt": 2,
+        "fire": 0
+      },
+      "moves": [
+        "whitemouth-gape-strike",
+        "whitemouth-bough-snap"
+      ],
+      "behavior": {
+        "doctrine": "lurk",
+        "boldness": 600,
+        "retreat_below": 0,
+        "focus": "nearest",
+        "notes": "Lies still in the fork of a low bough over a lane at the height of a seated man's face, gapes at the nearest face and then strikes with venom; the gape is the only warning it gives, and it gives it to anyone."
+      },
+      "group_min": 1,
+      "group_max": 1,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "head",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "whitemouth-skin",
+          "chance": 560,
+          "quantity": 1
+        }
+      ],
+      "col_min": 68900,
+      "col_max": 70100,
+      "world": {
+        "hp": 2064,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A thick dark water viper that lies in the fork of a low bough over a lane at the height of a seated man's face. Before it strikes it gapes, a long wide gape with the lining white as split cypress, held open for a breath in the shade like a flower that was not there.",
+      "tell": "A sweet rank musk under a bough, like a cut gourd, means one is above, and the pole-men lift boughs with a forked stick. The gape is the fight: a party that has seen the white is out of the line before the strike, and one that has not has met it, and the venom after it is bad.",
+      "verbs": [
+        "struck",
+        "bit",
+        "snapped at",
+        "stabbed"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "drowner-python",
+      "name": "Drowner Python",
+      "plural": "Drowner Pythons",
+      "floor": 38,
+      "zones": [
+        "moss-islands",
+        "the-domes"
+      ],
+      "level": 44,
+      "role": "ambusher",
+      "body": "serpent",
+      "bulk": 1900,
+      "attributes": {
+        "might": 18,
+        "agility": 10,
+        "endurance": 16,
+        "perception": 12,
+        "will": 10,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "drowner-python-coils",
+          "name": "coils",
+          "type": "snake-coil",
+          "power": 7,
+          "channel": "blunt",
+          "accuracy": 0,
+          "penetration": 60
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 3,
+        "pierce": 2,
+        "blunt": 3,
+        "fire": 0
+      },
+      "moves": [
+        "drowner-python-coil-and-take",
+        "drowner-python-knee-wrap"
+      ],
+      "behavior": {
+        "doctrine": "lurk",
+        "boldness": 800,
+        "retreat_below": 0,
+        "focus": "nearest",
+        "notes": "Lies in the black water among the knees like a log and coils the legs of a fighter who wades or has stepped from a hull; it cannot coil a plank or a hull, and has no hold on a fighter who keeps to one."
+      },
+      "group_min": 1,
+      "group_max": 1,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "tail",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "drowner-python-skin",
+          "chance": 520,
+          "quantity": 1
+        },
+        {
+          "item": "python-rib",
+          "chance": 220,
+          "quantity": 1
+        }
+      ],
+      "col_min": 72000,
+      "col_max": 73200,
+      "world": {
+        "hp": 2112,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A thick coiler that lies in the black water among the cypress knees like a log, rubbed bare of the green skin that everything else in the water wears. It needs no anchor but the water, and it takes under whoever wades or steps from a hull.",
+      "tell": "A log with no moss on it, lying across a lane that was clear yesterday, is the python: everything still in the water wears a skin of green, and the python is rubbed bare by moving. A fighter on a plank or a hull is no ground for it, and one it takes under cannot act while the hold lasts and is drained by it.",
+      "verbs": [
+        "coiled",
+        "wrapped",
+        "took under",
+        "squeezed"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "stump-turtle",
+      "name": "Stump Turtle",
+      "plural": "Stump Turtles",
+      "floor": 38,
+      "zones": [
+        "the-slipwater",
+        "drownwood",
+        "the-domes",
+        "pile-rooms"
+      ],
+      "level": 43,
+      "role": "guardian",
+      "body": "turtle",
+      "bulk": 2400,
+      "attributes": {
+        "might": 17,
+        "agility": 6,
+        "endurance": 20,
+        "perception": 11,
+        "will": 12,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "stump-turtle-beak",
+          "name": "beak",
+          "type": "terrapin-head",
+          "power": 8,
+          "channel": "pierce",
+          "accuracy": 0,
+          "penetration": 200
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 8,
+        "pierce": 7,
+        "blunt": 6,
+        "fire": 1
+      },
+      "moves": [
+        "stump-turtle-long-draw-snap",
+        "stump-turtle-shell-shove"
+      ],
+      "behavior": {
+        "doctrine": "warden",
+        "boldness": 600,
+        "retreat_below": 0,
+        "focus": "threat",
+        "notes": "Sits at a landing with moss on its shell as a stump sits, and nothing moves it; it draws its head in before the long snap and answers whoever stands in front of it."
+      },
+      "group_min": 1,
+      "group_max": 1,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "head",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "stump-turtle-shell-flake",
+          "chance": 540,
+          "quantity": 1
+        },
+        {
+          "item": "stump-turtle-claw",
+          "chance": 200,
+          "quantity": 1
+        }
+      ],
+      "col_min": 69400,
+      "col_max": 70700,
+      "world": {
+        "hp": 2064,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "The size of a barrel, with moss on its back, it sits at a landing as a stump sits, and nobody has ever moved one. It draws its head in before it strikes, and the snap after a long draw is very heavy.",
+      "tell": "The Plank Turtles that bask on every log and board of the floor will not bask on a Stump Turtle, so a stump at a landing with none on it is one. The shell turns most blows: a fighter who steps back through the draw and strikes the head as it comes out has the fight, and one who stands is struck.",
+      "verbs": [
+        "snapped at",
+        "bit",
+        "struck",
+        "shoved"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "hull-leech",
+      "name": "Hull Leech",
+      "plural": "Hull Leeches",
+      "floor": 38,
+      "zones": [
+        "the-slipwater",
+        "drownwood",
+        "pile-rooms"
+      ],
+      "level": 43,
+      "role": "ambusher",
+      "body": "serpent",
+      "bulk": 70,
+      "attributes": {
+        "might": 6,
+        "agility": 8,
+        "endurance": 14,
+        "perception": 8,
+        "will": 8,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "hull-leech-sucker",
+          "name": "sucker",
+          "type": "leech-sucker",
+          "power": 3,
+          "channel": "pierce",
+          "accuracy": 0,
+          "penetration": 100
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 1,
+        "pierce": 1,
+        "blunt": 2,
+        "fire": 0
+      },
+      "moves": [
+        "hull-leech-gorge",
+        "hull-leech-waterline-latch"
+      ],
+      "behavior": {
+        "doctrine": "lurk",
+        "boldness": 500,
+        "retreat_below": 0,
+        "focus": "nearest",
+        "notes": "Hangs under the hull and lets the party come to it, fastening on a leg as it goes into the water; being slow, it is met one at a time."
+      },
+      "group_min": 1,
+      "group_max": 2,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [],
+      "drops": [
+        {
+          "item": "hull-leech-sucker-skin",
+          "chance": 600,
+          "quantity": 1
+        }
+      ],
+      "col_min": 68300,
+      "col_max": 69500,
+      "world": {
+        "hp": 2064,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "Flat and slate-grey, it gathers under a hull at the waterline waiting for a leg in the water, and latches on whoever steps off the hull. It is slow, so a party in the water gets them one at a time.",
+      "tell": "The waterline tells: grey with a fringe of dark threads where it is unlimed, white where it is clean, and the yards wash every waterline with lime at dusk. Lime drives it off a bite as it drives it off a hull, and the bleeding is what is left to dress.",
+      "verbs": [
+        "latched on",
+        "fastened on",
+        "gorged on",
+        "clung to"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "marsh-fly",
+      "name": "Marsh Fly",
+      "plural": "Marsh Flies",
+      "floor": 38,
+      "zones": [
+        "the-two-tine",
+        "moss-islands",
+        "the-five-tine"
+      ],
+      "level": 44,
+      "role": "swarm",
+      "body": "swarm",
+      "bulk": 90,
+      "attributes": {
+        "might": 4,
+        "agility": 16,
+        "endurance": 7,
+        "perception": 12,
+        "will": 10,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "marsh-fly-bites",
+          "name": "bites",
+          "type": "fly-bites",
+          "power": 3,
+          "channel": "pierce",
+          "accuracy": 0,
+          "penetration": 80
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 1,
+        "pierce": 1,
+        "blunt": 0,
+        "fire": 0
+      },
+      "moves": [
+        "marsh-fly-dusk-column",
+        "marsh-fly-fever-bite"
+      ],
+      "behavior": {
+        "doctrine": "mob",
+        "boldness": 900,
+        "retreat_below": 0,
+        "focus": "threat",
+        "notes": "Rises off the open water at dusk in a column that leans with the wind, comes in on the whole party at once and does not stop for blows; a fight against it is a poor one."
+      },
+      "group_min": 1,
+      "group_max": 2,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [],
+      "drops": [
+        {
+          "item": "marsh-fly-wing",
+          "chance": 600,
+          "quantity": 1
+        }
+      ],
+      "col_min": 69700,
+      "col_max": 70900,
+      "world": {
+        "hp": 2112,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "Small and grey as wet slate, it rises off the open water at dusk in a column that leans with the wind like smoke. It drinks blood and carries the swamp's fever, which the pole-men count as a shaking tiredness that comes on the second day, and the frogs are loud at dusk because it is their chief food.",
+      "tell": "The water dimples like rain under a clear sky a quarter of an hour before the cloud, and a blow takes little of a cloud: a boat goes through it at speed, with cedar oil on every face and a veil. Its bites swell the eyes shut and wind the breath, and it drains the stamina of whoever it settles on.",
+      "verbs": [
+        "swarmed",
+        "bit",
+        "settled on",
+        "fevered"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "black-bullfrog",
+      "name": "Black Bullfrog",
+      "plural": "Black Bullfrogs",
+      "floor": 38,
+      "zones": [
+        "the-slipwater",
+        "the-two-tine",
+        "the-five-tine",
+        "pile-rooms"
+      ],
+      "level": 43,
+      "role": "guardian",
+      "body": "amphibian",
+      "bulk": 150,
+      "attributes": {
+        "might": 10,
+        "agility": 9,
+        "endurance": 12,
+        "perception": 11,
+        "will": 12,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "black-bullfrog-mouth",
+          "name": "mouth",
+          "type": "frog-strike",
+          "power": 5,
+          "channel": "blunt",
+          "accuracy": 0,
+          "penetration": 60
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 2,
+        "pierce": 1,
+        "blunt": 3,
+        "fire": 0
+      },
+      "moves": [
+        "black-bullfrog-bellow",
+        "black-bullfrog-throat-bite"
+      ],
+      "behavior": {
+        "doctrine": "warden",
+        "boldness": 500,
+        "retreat_below": 0,
+        "focus": "threat",
+        "notes": "Sits at the reed margin and answers the next frog across the water; against a party it bellows once to stagger all of them and is afterwards only a frog."
+      },
+      "group_min": 1,
+      "group_max": 2,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [],
+      "drops": [
+        {
+          "item": "bullfrog-throat-skin",
+          "chance": 580,
+          "quantity": 1
+        },
+        {
+          "item": "bullfrog-thigh-bone",
+          "chance": 220,
+          "quantity": 1
+        }
+      ],
+      "col_min": 68800,
+      "col_max": 70000,
+      "world": {
+        "hp": 2064,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "The size of a boat cushion, black-green with a pale throat, it croaks a note lower than a man's voice, slow, one to every few breaths, and each is answered by the next across the water. In a fight its bellow staggers everyone in hearing at once, and after it the frog is only a frog.",
+      "tell": "The throat fills before the bellow, a bag as big as a fist swelling to a slow count, and a fighter who has watched it fill is braced. After the bellow it has a bite with no venom and a leap that clears nothing.",
+      "verbs": [
+        "bellowed at",
+        "bit",
+        "leapt at",
+        "staggered"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "quake-mat",
+      "name": "Quake Mat",
+      "plural": "Quake Mats",
+      "floor": 38,
+      "zones": [
+        "moss-islands",
+        "the-domes"
+      ],
+      "level": 44,
+      "role": "ambusher",
+      "body": "plant",
+      "bulk": 3500,
+      "attributes": {
+        "might": 15,
+        "agility": 3,
+        "endurance": 17,
+        "perception": 8,
+        "will": 8,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "quake-mat-roots",
+          "name": "roots",
+          "type": "plant-lash",
+          "power": 6,
+          "channel": "blunt",
+          "accuracy": 0,
+          "penetration": 40
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 3,
+        "pierce": 2,
+        "blunt": 2,
+        "fire": 0
+      },
+      "moves": [
+        "quake-mat-knee-close",
+        "quake-mat-drag-down"
+      ],
+      "behavior": {
+        "doctrine": "lurk",
+        "boldness": 600,
+        "retreat_below": 0,
+        "focus": "nearest",
+        "notes": "Floats the colour of dry ground with a few reeds on it, the only dry ground for a boat's length, and closes round the leg of whoever steps on it; it holds a few and no more."
+      },
+      "group_min": 1,
+      "group_max": 2,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [],
+      "drops": [
+        {
+          "item": "quake-mat-root-felt",
+          "chance": 600,
+          "quantity": 1
+        }
+      ],
+      "col_min": 71100,
+      "col_max": 72300,
+      "world": {
+        "hp": 2112,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A floating mat of root and moss the colour of dry ground, with a few reeds on it, the only dry ground for a boat's length. A fighter who steps on it sinks to the knee and the mat closes round the leg.",
+      "tell": "Real peat gives unevenly under a pole where the roots are; the Quake Mat gives evenly like a drumskin and answers with one low note. Sound it with the pole before a foot goes on it, and do not trust it because it is dry.",
+      "verbs": [
+        "closed on",
+        "gripped",
+        "dragged down",
+        "sucked at"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "mallet-reed",
+      "name": "Mallet Reed",
+      "plural": "Mallet Reeds",
+      "floor": 38,
+      "zones": [
+        "the-two-tine",
+        "the-five-tine"
+      ],
+      "level": 43,
+      "role": "ambusher",
+      "body": "plant",
+      "bulk": 1200,
+      "attributes": {
+        "might": 12,
+        "agility": 4,
+        "endurance": 14,
+        "perception": 9,
+        "will": 8,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "mallet-reed-stems",
+          "name": "stems",
+          "type": "plant-lash",
+          "power": 5,
+          "channel": "blunt",
+          "accuracy": 0,
+          "penetration": 30
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 2,
+        "pierce": 2,
+        "blunt": 1,
+        "fire": 0
+      },
+      "moves": [
+        "mallet-reed-stand-closes",
+        "mallet-reed-stem-rap"
+      ],
+      "behavior": {
+        "doctrine": "lurk",
+        "boldness": 600,
+        "retreat_below": 0,
+        "focus": "nearest",
+        "notes": "Stands in the reeds knocking in the wind, draws a boat into its stand with the sound of a builder's mallet at work, and nets whatever comes in."
+      },
+      "group_min": 1,
+      "group_max": 2,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [],
+      "drops": [
+        {
+          "item": "hollow-reed-stem",
+          "chance": 580,
+          "quantity": 1
+        }
+      ],
+      "col_min": 69500,
+      "col_max": 70700,
+      "world": {
+        "hp": 2064,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A reed whose hollow stems knock in the wind with the sound of a caulker's mallet, so that boat-builders pole toward the yard they think they hear. It draws a boat into its stand and nets it, and the stand closes behind.",
+      "tell": "A mallet is a person's, and misses a beat; the reed never does. A knock that keeps its beat and answers nothing is a reed, so answer a knock with a knock on the gunwale before poling toward it.",
+      "verbs": [
+        "netted",
+        "rapped",
+        "closed on",
+        "beat on"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "mud-roe",
+      "name": "Mud Roe",
+      "plural": "Mud Roes",
+      "floor": 38,
+      "zones": [
+        "pile-rooms"
+      ],
+      "level": 43,
+      "role": "skirmisher",
+      "body": "quadruped",
+      "bulk": 350,
+      "attributes": {
+        "might": 8,
+        "agility": 15,
+        "endurance": 9,
+        "perception": 14,
+        "will": 7,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "mud-roe-hooves",
+          "name": "hooves",
+          "type": "deer-hooves",
+          "power": 3,
+          "channel": "blunt",
+          "accuracy": 0,
+          "penetration": 40
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 1,
+        "pierce": 1,
+        "blunt": 1,
+        "fire": 0
+      },
+      "moves": [
+        "mud-roe-cornered-kick",
+        "mud-roe-bark"
+      ],
+      "behavior": {
+        "doctrine": "herd",
+        "boldness": 400,
+        "retreat_below": 400,
+        "focus": "nearest",
+        "notes": "Bolts at the first blow and keeps to the mud of the Antler Landings; cornered, it kicks and barks, and the bark brings the stair's other creature."
+      },
+      "group_min": 1,
+      "group_max": 2,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [],
+      "drops": [
+        {
+          "item": "mud-roe-hide",
+          "chance": 600,
+          "quantity": 1
+        },
+        {
+          "item": "roe-antler-spike",
+          "chance": 220,
+          "quantity": 1
+        }
+      ],
+      "col_min": 68000,
+      "col_max": 69200,
+      "world": {
+        "hp": 2064,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A roe deer of the park above, small and grey-brown, living badly in the mud of the Antler Landings, a stray that has come down a stair it does not know. It bolts at the first blow; cornered, it kicks, and its bark brings the stair's other creature.",
+      "tell": "Its slots go one way in the mud, and the trail leads to the stair. Do not corner it with the wall at its back; a roe with nowhere to run barks as well as kicks, and the bark is not for you.",
+      "verbs": [
+        "kicked",
+        "drove back",
+        "barked at",
+        "lashed out at"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "sapling-pollard",
+      "name": "Sapling Pollard",
+      "plural": "Sapling Pollards",
+      "floor": 38,
+      "zones": [
+        "pile-rooms"
+      ],
+      "level": 44,
+      "role": "guardian",
+      "body": "plant",
+      "bulk": 700,
+      "attributes": {
+        "might": 11,
+        "agility": 4,
+        "endurance": 15,
+        "perception": 8,
+        "will": 9,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "sapling-pollard-limbs",
+          "name": "limbs",
+          "type": "treant-limbs",
+          "power": 5,
+          "channel": "blunt",
+          "accuracy": 0,
+          "penetration": 50
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 4,
+        "pierce": 3,
+        "blunt": 3,
+        "fire": 0
+      },
+      "moves": [
+        "sapling-pollard-lopped-swing",
+        "sapling-pollard-regrowth"
+      ],
+      "behavior": {
+        "doctrine": "warden",
+        "boldness": 400,
+        "retreat_below": 0,
+        "focus": "threat",
+        "notes": "Stands in the rotten tread of the stair and does not leave it; it is slow, grows its arms back as they are cut, and is more a sign than a danger."
+      },
+      "group_min": 1,
+      "group_max": 1,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [],
+      "drops": [
+        {
+          "item": "pollard-withy",
+          "chance": 600,
+          "quantity": 1
+        },
+        {
+          "item": "pollard-heartwood",
+          "chance": 200,
+          "quantity": 1
+        }
+      ],
+      "col_min": 71900,
+      "col_max": 73100,
+      "world": {
+        "hp": 2112,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A young oak sprouting from a rotten tread of the Throat Stair, which grows its arms back as they are cut. It is slow, and a sign more than a danger: the grey twigs strewn on the landings are its own.",
+      "tell": "Each regrowth knits a tenth of its life back, so a fighter should not stand before it with weak blows. The grey twigs on the landings tell a scout that the floor above has trees lopped for their poles, and the sapling is the same tree before the lopping.",
+      "verbs": [
+        "swung at",
+        "clubbed",
+        "lashed",
+        "battered"
+      ]
+    },
+    {
+      "card": "boss",
+      "id": "old-stump",
+      "title": "Old Stump",
+      "floor": 38,
+      "room": "the-domes",
+      "creature": {
+        "id": "old-stump",
+        "name": "Old Stump",
+        "plural": "Old Stumps",
+        "floor": 38,
+        "zones": [
+          "the-domes"
+        ],
+        "level": 43,
+        "role": "field-boss",
+        "body": "turtle",
+        "bulk": 5500,
+        "attributes": {
+          "might": 19,
+          "agility": 5,
+          "endurance": 20,
+          "perception": 12,
+          "will": 15,
+          "experience": 20
+        },
+        "natural_weapons": [
+          {
+            "id": "old-stump-head",
+            "name": "head",
+            "type": "terrapin-head",
+            "power": 8,
+            "channel": "pierce",
+            "accuracy": 0,
+            "penetration": 220
+          }
+        ],
+        "wears": [],
+        "hide": {
+          "slash": 7,
+          "pierce": 7,
+          "blunt": 6,
+          "fire": 1
+        },
+        "moves": [
+          "old-stump-sidelong-snap",
+          "old-stump-drawn-in-jab",
+          "old-stump-dive-and-hold",
+          "old-stump-boat-throw",
+          "old-stump-tied-dive"
+        ],
+        "behavior": {
+          "doctrine": "bold",
+          "boldness": 800,
+          "retreat_below": 0,
+          "focus": "threat",
+          "notes": "Lies along the water at the foot of the first plank of the Throat Stair as a stump lies, with its head drawn in, and snaps sidelong at whoever stands nearest the water; once the tie is cut it dives with the hulls and whoever is on its back."
+        },
+        "group_min": 1,
+        "group_max": 1,
+        "resists": [],
+        "weak_to": [],
+        "breakable": [
+          {
+            "part": "shell",
+            "drop": "old-stump-s-scute",
+            "disables": []
+          }
+        ],
+        "drops": [],
+        "col_min": 0,
+        "col_max": 0,
+        "world": {
+          "hp": 7224,
+          "attack": 0,
+          "defense": 0
+        },
+        "lore": "A snapping turtle as wide as two lane boats, with moss and a cypress seedling on its shell, that lies along the water at the foot of the first plank of the Throat Stair. The yards tie their hulls to it overnight and call it the Stump, and take it for one.",
+        "tell": "The seedling's leaves tremble a breath before it dives, and the dive takes every tied hull with it. The seedling is its armour and its weakness: the roots run through the shell plates and turn a blade like a trunk, and a shell broken open at the root collar of the seedling gives up a scute whole.",
+        "verbs": [
+          "snapped at",
+          "dived on",
+          "threw",
+          "bit"
+        ]
+      },
+      "phases": [
+        {
+          "below": 1000,
+          "pattern": "At the Tie",
+          "moves": [
+            "old-stump-sidelong-snap",
+            "old-stump-drawn-in-jab"
+          ],
+          "adds": {
+            "monster": "hull-leech",
+            "count": 2,
+            "per_raiders": 0
+          },
+          "status": null,
+          "behavior": "Lies along the water as a stump with its head drawn in and the hulls of the yards tied to its shell, and snaps sidelong from beside the plank at whoever stands nearest the water, while the leeches of the tied hulls gather round the waterlines."
+        },
+        {
+          "below": 450,
+          "pattern": "Under the Boats",
+          "moves": [
+            "old-stump-dive-and-hold",
+            "old-stump-boat-throw"
+          ],
+          "adds": null,
+          "status": null,
+          "behavior": "Dives with the tied hulls and whoever is on its back and holds them under, then comes up beneath a moored boat of the raid to throw it; the leaves of the seedling tremble a breath before each dive."
+        }
+      ],
+      "rumor": {
+        "phase": 2,
+        "believed": "The Tied Boat",
+        "moves": [
+          "old-stump-tied-dive"
+        ]
+      },
+      "reward": "rooted-scute-buckler",
+      "recommended_party": 8,
+      "recommended_level": 44
+    },
+    {
+      "card": "boss",
+      "id": "orrigan-the-blackwater-gator",
+      "title": "Orrigan The Blackwater Gator",
+      "floor": 38,
+      "room": "low-hall",
+      "creature": {
+        "id": "orrigan-the-blackwater-gator",
+        "name": "Orrigan The Blackwater Gator",
+        "plural": "Blackwater Gators",
+        "floor": 38,
+        "zones": [
+          "low-hall"
+        ],
+        "level": 44,
+        "role": "field-boss",
+        "body": "lizard",
+        "bulk": 13500,
+        "attributes": {
+          "might": 20,
+          "agility": 9,
+          "endurance": 20,
+          "perception": 14,
+          "will": 18,
+          "experience": 20
+        },
+        "natural_weapons": [
+          {
+            "id": "orrigan-the-blackwater-gator-tail",
+            "name": "tail",
+            "type": "tail",
+            "power": 8,
+            "channel": "blunt",
+            "accuracy": 0,
+            "penetration": 160
+          },
+          {
+            "id": "orrigan-the-blackwater-gator-jaws",
+            "name": "jaws",
+            "type": "bite",
+            "power": 8,
+            "channel": "pierce",
+            "accuracy": 0,
+            "penetration": 220
+          }
+        ],
+        "wears": [],
+        "hide": {
+          "slash": 7,
+          "pierce": 7,
+          "blunt": 6,
+          "fire": 1
+        },
+        "moves": [
+          "orrigan-keel-charge",
+          "orrigan-hall-snap",
+          "orrigan-stranded-slide",
+          "orrigan-ramp-roll",
+          "orrigan-rising-sweep",
+          "orrigan-wade-snap",
+          "orrigan-full-hold",
+          "orrigan-water-sweep",
+          "orrigan-low-bite"
+        ],
+        "behavior": {
+          "doctrine": "bold",
+          "boldness": 900,
+          "retreat_below": 0,
+          "focus": "threat",
+          "notes": "Lies at the high end of the Low Hall by the stair and fights from the water, which stands higher in each phase as the throats beneath the hall stop running; she is not driven out of it."
+        },
+        "group_min": 1,
+        "group_max": 1,
+        "resists": [],
+        "weak_to": [],
+        "breakable": [
+          {
+            "part": "tail",
+            "drop": "orrigan-s-tail-plate",
+            "disables": []
+          }
+        ],
+        "drops": [],
+        "col_min": 0,
+        "col_max": 0,
+        "world": {
+          "hp": 19008,
+          "attack": 0,
+          "defense": 0
+        },
+        "lore": "A gator the length of the Low Hall, black with green silt on her back, lying at the high end of it by the stair to the floor above. She fights from the water, and each phase the water rises as the throats beneath the hall stop running.",
+        "tell": "The grates in the floor gulp once, the throats' last run, a breath before the water rises. At low water she is not stranded: she lies on the keel of the hall, which is a ramp, and charges down it. Break the plate at the root of her tail and it comes off whole, and with it every named move she has, since her tail carries them all and her jaws only bite.",
+        "verbs": [
+          "charged",
+          "rolled on",
+          "took under",
+          "swept"
+        ]
+      },
+      "phases": [
+        {
+          "below": 1000,
+          "pattern": "The Ebb",
+          "moves": [
+            "orrigan-keel-charge",
+            "orrigan-hall-snap"
+          ],
+          "adds": null,
+          "status": null,
+          "behavior": "The hall is nearly dry and its floor is a ramp; she lies on the keel of it by the stair and comes down at the raid in a charge as long as the hall, then snaps at whoever stands at the foot of the ramp."
+        },
+        {
+          "below": 650,
+          "pattern": "The Rising",
+          "moves": [
+            "orrigan-ramp-roll",
+            "orrigan-rising-sweep",
+            "orrigan-wade-snap"
+          ],
+          "adds": null,
+          "status": null,
+          "behavior": "The water climbs the ramp from the low end to the knee and she comes down into it; she rolls in the shallows, and whoever she takes goes under, while her tail sweeps the water from under the front rank."
+        },
+        {
+          "below": 300,
+          "pattern": "The Full",
+          "moves": [
+            "orrigan-full-hold",
+            "orrigan-water-sweep",
+            "orrigan-low-bite"
+          ],
+          "adds": {
+            "monster": "hull-gator",
+            "count": 1,
+            "per_raiders": 0
+          },
+          "status": null,
+          "behavior": "The hall is water to the waist from wall to wall and she lies in it, holding fighters under until the water has done its work, while a Hull Gator comes up through the grates with the flood."
+        }
+      ],
+      "rumor": {
+        "phase": 1,
+        "believed": "The Low Water",
+        "moves": [
+          "orrigan-stranded-slide"
+        ]
+      },
+      "reward": "scute-headed-cypress-mace",
+      "recommended_party": 20,
+      "recommended_level": 44
+    },
+    {
+      "card": "move",
+      "id": "moss-gator-edge-lunge",
+      "name": "edge lunge",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 3000,
+      "accuracy": 2,
+      "startup": 24,
+      "active": 3,
+      "recovery": 40,
+      "stamina": 16,
+      "cooldown": 260,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 90,
+          "on_self": false,
+          "chance": 600
+        },
+        {
+          "effect": "apply-status",
+          "status": "bogged",
+          "ticks": 120,
+          "on_self": false,
+          "chance": 450
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "moss-gator-moss-parting",
+          "looks_like": "the floating moss parting over the ridge of the nose",
+          "specificity": 1
+        },
+        {
+          "at": 12,
+          "cue": "moss-gator-eyes-rising",
+          "looks_like": "the two eyes lifting a hand clear of the water",
+          "specificity": 2
+        },
+        {
+          "at": 20,
+          "cue": "moss-gator-jaws-opening-under-moss",
+          "looks_like": "the jaws opening under the moss with the water running off the teeth",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "lunged at",
+        "snapped at",
+        "seized"
+      ],
+      "description": "From under its mat it comes out at the nearest fighter on the edge of a bank or a hull in one lunge the length of its body, jaws first, and takes whatever it reaches."
+    },
+    {
+      "card": "move",
+      "id": "moss-gator-tearing-roll",
+      "name": "tearing roll",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1700,
+      "accuracy": 0,
+      "startup": 14,
+      "active": 3,
+      "recovery": 30,
+      "stamina": 12,
+      "cooldown": 60,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 120,
+          "on_self": false,
+          "chance": 700
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "moss-gator-jaws-closing-and-holding",
+          "looks_like": "the jaws closing and holding",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "rolled on",
+        "tore at",
+        "wrenched"
+      ],
+      "description": "Holding what it has taken it rolls its whole length over, and the roll opens the wound the bite began."
+    },
+    {
+      "card": "move",
+      "id": "hull-gator-keel-ram",
+      "name": "keel ram",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 3100,
+      "accuracy": 0,
+      "startup": 26,
+      "active": 3,
+      "recovery": 42,
+      "stamina": 17,
+      "cooldown": 280,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 90,
+          "on_self": false,
+          "chance": 800
+        },
+        {
+          "effect": "apply-status",
+          "status": "soaked",
+          "ticks": 120,
+          "on_self": false,
+          "chance": 900
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "hull-gator-knock-under-the-keel",
+          "looks_like": "a single knock under the keel, a head lifting against the planks",
+          "specificity": 1
+        },
+        {
+          "at": 14,
+          "cue": "hull-gator-planks-bowing-up",
+          "looks_like": "the planks bowing upward under the feet",
+          "specificity": 2
+        },
+        {
+          "at": 22,
+          "cue": "hull-gator-hull-heaving-at-one-end",
+          "looks_like": "one end of the hull heaving clear of the water",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "rammed",
+        "heaved up",
+        "threw"
+      ],
+      "description": "From beneath the keel it drives its head up into the planks and heaves the hull over, and whoever rides in it goes into the black water off balance and soaked."
+    },
+    {
+      "card": "move",
+      "id": "hull-gator-gunwale-gnaw",
+      "name": "gunwale gnaw",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1500,
+      "accuracy": 0,
+      "startup": 14,
+      "active": 2,
+      "recovery": 28,
+      "stamina": 11,
+      "cooldown": 100,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "drain",
+          "gauge": "poise",
+          "amount": 110
+        },
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "hull-gator-jaws-on-the-gunwale",
+          "looks_like": "the jaws laid on the gunwale",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "gnawed at",
+        "dragged at",
+        "tore at"
+      ],
+      "description": "It lays its jaws over the gunwale and drags at whoever is nearest the side, to pull the hull down to the water and the party off the plank."
+    },
+    {
+      "card": "move",
+      "id": "whitemouth-gape-strike",
+      "name": "gape strike",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 2700,
+      "accuracy": 3,
+      "startup": 30,
+      "active": 2,
+      "recovery": 38,
+      "stamina": 14,
+      "cooldown": 240,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "poisoned",
+          "ticks": 160,
+          "on_self": false,
+          "chance": 900
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "whitemouth-sweet-rank-musk",
+          "looks_like": "a sweet rank musk under a bough, like a cut gourd",
+          "specificity": 1
+        },
+        {
+          "at": 14,
+          "cue": "whitemouth-jaw-dropping-open",
+          "looks_like": "the jaw dropping open in the shade",
+          "specificity": 2
+        },
+        {
+          "at": 24,
+          "cue": "whitemouth-lining-showing-white",
+          "looks_like": "the lining of the mouth showing white as split cypress",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "struck",
+        "bit",
+        "stabbed"
+      ],
+      "description": "It holds the gape open for a breath, white against the shade, and then drives its head down the length of its neck at the face below it with the venom behind the fangs."
+    },
+    {
+      "card": "move",
+      "id": "whitemouth-bough-snap",
+      "name": "bough snap",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1400,
+      "accuracy": 2,
+      "startup": 10,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 9,
+      "cooldown": 90,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "poisoned",
+          "ticks": 120,
+          "on_self": false,
+          "chance": 450
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "whitemouth-neck-drawing-back",
+          "looks_like": "the neck drawing back into the fork of the bough",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "snapped at",
+        "nipped",
+        "bit"
+      ],
+      "description": "A short quick snap from the fork at whatever is nearest, with less venom behind it than the first stroke."
+    },
+    {
+      "card": "move",
+      "id": "drowner-python-coil-and-take",
+      "name": "coil and take",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 2600,
+      "accuracy": 3,
+      "startup": 26,
+      "active": 3,
+      "recovery": 40,
+      "stamina": 15,
+      "cooldown": 300,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "held-under",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 850
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "drowner-python-bare-log-turning",
+          "looks_like": "the bare log turning over in the water",
+          "specificity": 1
+        },
+        {
+          "at": 12,
+          "cue": "drowner-python-coils-gathering-at-the-legs",
+          "looks_like": "wet coils gathering round the legs",
+          "specificity": 2
+        },
+        {
+          "at": 20,
+          "cue": "drowner-python-water-closing-over-the-knees",
+          "looks_like": "the water closing over the knees",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "coiled",
+        "took under",
+        "dragged down"
+      ],
+      "description": "Out of the black water among the knees it throws two coils round the legs of the fighter who wades or has stepped from a hull and takes him under."
+    },
+    {
+      "card": "move",
+      "id": "drowner-python-knee-wrap",
+      "name": "knee wrap",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1500,
+      "accuracy": 3,
+      "startup": 12,
+      "active": 2,
+      "recovery": 28,
+      "stamina": 11,
+      "cooldown": 100,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "constricted",
+          "ticks": 140,
+          "on_self": false,
+          "chance": 700
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "drowner-python-bare-log-turning",
+          "looks_like": "the bare log turning over in the water",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "wrapped",
+        "tightened on",
+        "squeezed"
+      ],
+      "description": "A single loose turn of the body about the knees, which does little harm in itself and tightens when the fighter pulls against it."
+    },
+    {
+      "card": "move",
+      "id": "stump-turtle-long-draw-snap",
+      "name": "long-draw snap",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 3300,
+      "accuracy": 2,
+      "startup": 34,
+      "active": 3,
+      "recovery": 40,
+      "stamina": 18,
+      "cooldown": 300,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "drain",
+          "gauge": "poise",
+          "amount": 160
+        },
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "stump-turtle-head-drawing-in",
+          "looks_like": "the head drawing in under the shell",
+          "specificity": 1
+        },
+        {
+          "at": 18,
+          "cue": "stump-turtle-neck-folded-under",
+          "looks_like": "the neck folded out of sight under the moss",
+          "specificity": 2
+        },
+        {
+          "at": 30,
+          "cue": "stump-turtle-shell-rocking-forward",
+          "looks_like": "the shell rocking forward on its front edge",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "snapped at",
+        "bit",
+        "struck"
+      ],
+      "description": "The head goes in under the shell and stays in, and after the long draw it comes out like a spring at whoever stands in front of the shell, with the whole weight of the neck behind the beak."
+    },
+    {
+      "card": "move",
+      "id": "stump-turtle-shell-shove",
+      "name": "shell shove",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1400,
+      "accuracy": 0,
+      "startup": 12,
+      "active": 2,
+      "recovery": 30,
+      "stamina": 10,
+      "cooldown": 80,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 1
+        },
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 80,
+          "on_self": false,
+          "chance": 600
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "stump-turtle-shell-rocking-forward",
+          "looks_like": "the shell rocking forward on its front edge",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "shoved",
+        "rammed",
+        "bore down on"
+      ],
+      "description": "A short heave of the whole shell forward, to put the nearest fighter off the landing and into the water."
+    },
+    {
+      "card": "move",
+      "id": "hull-leech-gorge",
+      "name": "gorge",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 2500,
+      "accuracy": 0,
+      "startup": 28,
+      "active": 3,
+      "recovery": 42,
+      "stamina": 14,
+      "cooldown": 260,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 200,
+          "on_self": false,
+          "chance": 900
+        },
+        {
+          "effect": "apply-status",
+          "status": "slowed",
+          "ticks": 120,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "hull-leech-dark-threads-stirring",
+          "looks_like": "the fringe of dark threads along the waterline stirring",
+          "specificity": 1
+        },
+        {
+          "at": 16,
+          "cue": "hull-leech-body-swelling-dark",
+          "looks_like": "the slate body swelling dark with a mouthful",
+          "specificity": 2
+        },
+        {
+          "at": 24,
+          "cue": "hull-leech-sucker-flattening-on-the-leg",
+          "looks_like": "the sucker flattening on the calf",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "gorged on",
+        "fastened on",
+        "drank from"
+      ],
+      "description": "Fixed on a leg it draws and swells and does not let go, and what it drinks leaves the leg open and the fighter slower for the weight."
+    },
+    {
+      "card": "move",
+      "id": "hull-leech-waterline-latch",
+      "name": "waterline latch",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1500,
+      "accuracy": 2,
+      "startup": 14,
+      "active": 2,
+      "recovery": 30,
+      "stamina": 10,
+      "cooldown": 60,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 160,
+          "on_self": false,
+          "chance": 800
+        },
+        {
+          "effect": "drain",
+          "gauge": "stamina",
+          "amount": 120
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "hull-leech-dark-threads-stirring",
+          "looks_like": "the fringe of dark threads along the waterline stirring",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "latched on",
+        "fastened on",
+        "clung to"
+      ],
+      "description": "From the waterline of the hull it reaches for the leg of whoever has stepped into the water, and its three-jawed mouth takes hold."
+    },
+    {
+      "card": "move",
+      "id": "marsh-fly-dusk-column",
+      "name": "dusk column",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 2400,
+      "accuracy": 0,
+      "startup": 24,
+      "active": 3,
+      "recovery": 38,
+      "stamina": 14,
+      "cooldown": 220,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "drain",
+          "gauge": "stamina",
+          "amount": 220
+        },
+        {
+          "effect": "apply-status",
+          "status": "fly-bitten",
+          "ticks": 160,
+          "on_self": false,
+          "chance": 900
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "marsh-fly-water-dimpling-like-rain",
+          "looks_like": "the open water dimpling like rain under a clear sky",
+          "specificity": 1
+        },
+        {
+          "at": 12,
+          "cue": "marsh-fly-column-leaning-like-smoke",
+          "looks_like": "a grey column leaning with the wind like smoke",
+          "specificity": 2
+        },
+        {
+          "at": 20,
+          "cue": "marsh-fly-column-turning-on-the-party",
+          "looks_like": "the column turning on the boat",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "swarmed",
+        "settled on",
+        "bit"
+      ],
+      "description": "The column leans over the party and comes down on it whole, and every face and wrist it settles on is bitten and every breath is a mouthful of fly."
+    },
+    {
+      "card": "move",
+      "id": "marsh-fly-fever-bite",
+      "name": "fever bite",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 2500,
+      "accuracy": 0,
+      "startup": 30,
+      "active": 3,
+      "recovery": 40,
+      "stamina": 14,
+      "cooldown": 340,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "fly-bitten",
+          "ticks": 200,
+          "on_self": false,
+          "chance": 1000
+        },
+        {
+          "effect": "apply-status",
+          "status": "winded",
+          "ticks": 160,
+          "on_self": false,
+          "chance": 700
+        },
+        {
+          "effect": "drain",
+          "gauge": "stamina",
+          "amount": 160
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "marsh-fly-water-dimpling-like-rain",
+          "looks_like": "the open water dimpling like rain under a clear sky",
+          "specificity": 1
+        },
+        {
+          "at": 18,
+          "cue": "marsh-fly-cloud-thickening-on-the-face",
+          "looks_like": "the cloud thickening on one face",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "bit",
+        "fevered",
+        "settled on"
+      ],
+      "description": "The cloud draws in on one fighter until nothing is seen of him but the grey, and when it lifts he is swollen and shaking and short of breath."
+    },
+    {
+      "card": "move",
+      "id": "black-bullfrog-bellow",
+      "name": "bellow",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "blunt",
+      "damage": 1300,
+      "accuracy": 0,
+      "startup": 26,
+      "active": 3,
+      "recovery": 40,
+      "stamina": 12,
+      "cooldown": 280,
+      "aimable": false,
+      "area": true,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "staggered",
+          "ticks": 40,
+          "on_self": false,
+          "chance": 700
+        },
+        {
+          "effect": "drain",
+          "gauge": "poise",
+          "amount": 150
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "black-bullfrog-pale-throat-lifting",
+          "looks_like": "the pale throat lifting",
+          "specificity": 1
+        },
+        {
+          "at": 10,
+          "cue": "black-bullfrog-throat-bag-swelling",
+          "looks_like": "a bag as big as a fist swelling under the chin to a slow count",
+          "specificity": 2
+        },
+        {
+          "at": 22,
+          "cue": "black-bullfrog-throat-full-and-still",
+          "looks_like": "the bag full and still",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "bellowed at",
+        "staggered",
+        "shook"
+      ],
+      "description": "The throat fills and empties in one note lower than a man's voice, and everyone within hearing is shaken to the knees at once."
+    },
+    {
+      "card": "move",
+      "id": "black-bullfrog-throat-bite",
+      "name": "throat bite",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1300,
+      "accuracy": 0,
+      "startup": 12,
+      "active": 2,
+      "recovery": 28,
+      "stamina": 9,
+      "cooldown": 60,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "black-bullfrog-pale-throat-lifting",
+          "looks_like": "the pale throat lifting",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "bit",
+        "butted",
+        "leapt at"
+      ],
+      "description": "With the bellow spent it is only a frog: a bite with no venom, and a leap at the nearest fighter that clears nothing."
+    },
+    {
+      "card": "move",
+      "id": "quake-mat-knee-close",
+      "name": "knee close",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 2600,
+      "accuracy": 0,
+      "startup": 26,
+      "active": 3,
+      "recovery": 40,
+      "stamina": 14,
+      "cooldown": 280,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "pinned",
+          "ticks": 120,
+          "on_self": false,
+          "chance": 800
+        },
+        {
+          "effect": "apply-status",
+          "status": "bogged",
+          "ticks": 140,
+          "on_self": false,
+          "chance": 700
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "quake-mat-even-give-under-a-pole",
+          "looks_like": "the mat giving evenly under a pole like a drumskin",
+          "specificity": 1
+        },
+        {
+          "at": 14,
+          "cue": "quake-mat-one-low-note",
+          "looks_like": "one low note answering from under the moss",
+          "specificity": 2
+        },
+        {
+          "at": 22,
+          "cue": "quake-mat-roots-rising-round-the-knee",
+          "looks_like": "pale roots rising round a knee",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "closed on",
+        "gripped",
+        "sucked down"
+      ],
+      "description": "The mat sinks under the fighter who has stepped on it and closes its roots round his knee, and he stands in it, pinned, to the thigh."
+    },
+    {
+      "card": "move",
+      "id": "quake-mat-drag-down",
+      "name": "drag down",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1500,
+      "accuracy": 0,
+      "startup": 12,
+      "active": 2,
+      "recovery": 28,
+      "stamina": 10,
+      "cooldown": 100,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bogged",
+          "ticks": 160,
+          "on_self": false,
+          "chance": 800
+        },
+        {
+          "effect": "drain",
+          "gauge": "stamina",
+          "amount": 100
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "quake-mat-even-give-under-a-pole",
+          "looks_like": "the mat giving evenly under a pole like a drumskin",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "dragged down",
+        "pulled under",
+        "sucked at"
+      ],
+      "description": "Each step the fighter takes to get free the mat gives a little further, and the roots take what footing he had."
+    },
+    {
+      "card": "move",
+      "id": "mallet-reed-stand-closes",
+      "name": "stand closes",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 2500,
+      "accuracy": 0,
+      "startup": 28,
+      "active": 3,
+      "recovery": 40,
+      "stamina": 14,
+      "cooldown": 260,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "netted",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 850
+        },
+        {
+          "effect": "apply-status",
+          "status": "slowed",
+          "ticks": 120,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "mallet-reed-beat-never-missing",
+          "looks_like": "the knocking of the stems keeping its beat without a miss",
+          "specificity": 1
+        },
+        {
+          "at": 16,
+          "cue": "mallet-reed-stems-bending-inward",
+          "looks_like": "the stems bending inward over the water",
+          "specificity": 2
+        },
+        {
+          "at": 24,
+          "cue": "mallet-reed-stand-closing-behind",
+          "looks_like": "the stand closing behind the boat",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "netted",
+        "closed on",
+        "enclosed"
+      ],
+      "description": "The stems bend in over the whole party and knit, and the stand closes behind it with every one of them in a net of reed."
+    },
+    {
+      "card": "move",
+      "id": "mallet-reed-stem-rap",
+      "name": "stem rap",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1400,
+      "accuracy": 0,
+      "startup": 10,
+      "active": 2,
+      "recovery": 26,
+      "stamina": 9,
+      "cooldown": 70,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "dazed",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 600
+        },
+        {
+          "effect": "drain",
+          "gauge": "focus",
+          "amount": 120
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "mallet-reed-beat-never-missing",
+          "looks_like": "the knocking of the stems keeping its beat without a miss",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "rapped",
+        "struck",
+        "beat on"
+      ],
+      "description": "A hollow stem snaps across the head of the nearest fighter with a crack like a caulker's mallet, and the ear rings after it."
+    },
+    {
+      "card": "move",
+      "id": "mud-roe-cornered-kick",
+      "name": "cornered kick",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 2400,
+      "accuracy": 2,
+      "startup": 20,
+      "active": 2,
+      "recovery": 34,
+      "stamina": 12,
+      "cooldown": 240,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 1
+        },
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 80,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "mud-roe-haunches-gathering",
+          "looks_like": "the haunches gathering under the grey-brown coat",
+          "specificity": 1
+        },
+        {
+          "at": 10,
+          "cue": "mud-roe-hind-hooves-lifting",
+          "looks_like": "both hind hooves lifting from the mud",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "kicked",
+        "drove back",
+        "lashed out at"
+      ],
+      "description": "Backed against the wall of the landing with nowhere to bolt, it throws both hind hooves out at once at whatever has cornered it."
+    },
+    {
+      "card": "move",
+      "id": "mud-roe-bark",
+      "name": "bark",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": null,
+      "damage": 0,
+      "accuracy": 0,
+      "startup": 10,
+      "active": 1,
+      "recovery": 24,
+      "stamina": 6,
+      "cooldown": 400,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "summon",
+          "monster": "sapling-pollard",
+          "count": 1
+        },
+        {
+          "effect": "drain",
+          "gauge": "morale",
+          "amount": 100
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "mud-roe-haunches-gathering",
+          "looks_like": "the haunches gathering under the grey-brown coat",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "barked at",
+        "called",
+        "shook"
+      ],
+      "description": "A rough short bark, like a dog's cough, that carries down the stair and brings the next creature of the landing."
+    },
+    {
+      "card": "move",
+      "id": "sapling-pollard-lopped-swing",
+      "name": "lopped swing",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 2600,
+      "accuracy": 0,
+      "startup": 32,
+      "active": 3,
+      "recovery": 44,
+      "stamina": 14,
+      "cooldown": 300,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "drain",
+          "gauge": "poise",
+          "amount": 160
+        },
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 80,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "sapling-pollard-cut-stub-lifting",
+          "looks_like": "a lopped stub of an arm lifting",
+          "specificity": 1
+        },
+        {
+          "at": 20,
+          "cue": "sapling-pollard-arm-drawing-back",
+          "looks_like": "the whole arm drawn back over the crown",
+          "specificity": 2
+        },
+        {
+          "at": 28,
+          "cue": "sapling-pollard-bark-creaking-tight",
+          "looks_like": "the bark creaking tight along the swing",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "swung at",
+        "clubbed",
+        "battered"
+      ],
+      "description": "It draws one lopped arm back over its crown and brings it round in a single slow swing, with the whole young trunk behind the stump."
+    },
+    {
+      "card": "move",
+      "id": "sapling-pollard-regrowth",
+      "name": "regrowth",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1300,
+      "accuracy": 0,
+      "startup": 14,
+      "active": 2,
+      "recovery": 30,
+      "stamina": 10,
+      "cooldown": 200,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "heal",
+          "amount": 100
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "sapling-pollard-green-shoots-opening",
+          "looks_like": "green shoots opening from the cut wood",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "lashed",
+        "whipped",
+        "struck"
+      ],
+      "description": "New shoots open from the cut wood and lash out at the nearest fighter, and each knits a little of the tree back."
+    },
+    {
+      "card": "move",
+      "id": "old-stump-sidelong-snap",
+      "name": "sidelong snap",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 3400,
+      "accuracy": 3,
+      "startup": 30,
+      "active": 3,
+      "recovery": 42,
+      "stamina": 18,
+      "cooldown": 240,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 1
+        },
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 120,
+          "on_self": false,
+          "chance": 600
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "old-stump-head-drawn-in",
+          "looks_like": "the head drawn in under the moss-grown shell",
+          "specificity": 1
+        },
+        {
+          "at": 16,
+          "cue": "old-stump-neck-swinging-sidelong",
+          "looks_like": "the neck swinging out sidelong along the plank",
+          "specificity": 2
+        },
+        {
+          "at": 26,
+          "cue": "old-stump-beak-opening-beside-the-plank",
+          "looks_like": "the beak opening beside the plank at the water's edge",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "snapped at",
+        "bit",
+        "struck"
+      ],
+      "description": "From beside the plank it swings its head out along the water in one sidelong snap at whoever stands nearest the edge, with the weight of the whole shell hung behind the neck."
+    },
+    {
+      "card": "move",
+      "id": "old-stump-drawn-in-jab",
+      "name": "drawn-in jab",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1700,
+      "accuracy": 0,
+      "startup": 12,
+      "active": 2,
+      "recovery": 28,
+      "stamina": 10,
+      "cooldown": 0,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "old-stump-head-drawn-in",
+          "looks_like": "the head drawn in under the moss-grown shell",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "jabbed at",
+        "pecked",
+        "struck"
+      ],
+      "description": "A short jab of the beak from under the rim of the shell at the nearest ankle, before the head goes in again."
+    },
+    {
+      "card": "move",
+      "id": "old-stump-dive-and-hold",
+      "name": "dive and hold",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 2900,
+      "accuracy": 3,
+      "startup": 34,
+      "active": 3,
+      "recovery": 42,
+      "stamina": 18,
+      "cooldown": 340,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "held-under",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 950
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "old-stump-seedling-leaves-trembling",
+          "looks_like": "the leaves of the cypress seedling trembling on the shell",
+          "specificity": 1
+        },
+        {
+          "at": 18,
+          "cue": "old-stump-tied-hulls-drawn-taut",
+          "looks_like": "the lines of the tied hulls drawn taut",
+          "specificity": 2
+        },
+        {
+          "at": 28,
+          "cue": "old-stump-water-closing-over-the-moss",
+          "looks_like": "the water closing over the moss of the shell",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "dived on",
+        "took under",
+        "dragged down"
+      ],
+      "description": "The seedling's leaves tremble and the whole shell goes down with the tied hulls and whoever is on it, and holds them under."
+    },
+    {
+      "card": "move",
+      "id": "old-stump-boat-throw",
+      "name": "boat throw",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "blunt",
+      "damage": 1400,
+      "accuracy": 0,
+      "startup": 26,
+      "active": 3,
+      "recovery": 40,
+      "stamina": 14,
+      "cooldown": 260,
+      "aimable": false,
+      "area": true,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 2
+        },
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 90,
+          "on_self": false,
+          "chance": 800
+        },
+        {
+          "effect": "apply-status",
+          "status": "soaked",
+          "ticks": 120,
+          "on_self": false,
+          "chance": 700
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "old-stump-wake-under-a-moored-boat",
+          "looks_like": "a wake running under a moored boat",
+          "specificity": 1
+        },
+        {
+          "at": 16,
+          "cue": "old-stump-boat-bowing-up",
+          "looks_like": "the boat bowing up at the middle",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "threw",
+        "heaved up",
+        "overturned"
+      ],
+      "description": "It comes up under a moored boat of the raid and throws it, and everyone on the boat or beside it goes into the water."
+    },
+    {
+      "card": "move",
+      "id": "old-stump-tied-dive",
+      "name": "tied dive",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 2600,
+      "accuracy": 0,
+      "startup": 34,
+      "active": 3,
+      "recovery": 42,
+      "stamina": 18,
+      "cooldown": 300,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": false,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 1
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "old-stump-seedling-leaves-trembling",
+          "looks_like": "the leaves of the cypress seedling trembling on the shell",
+          "specificity": 1
+        },
+        {
+          "at": 18,
+          "cue": "old-stump-tie-holding-at-the-plank",
+          "looks_like": "the tie holding fast to the plank",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": "old-stump-dive-and-hold",
+      "verbs": [
+        "slid on",
+        "settled by",
+        "dipped at"
+      ],
+      "description": "The dive the old story tells of, in which a boat tied to its shell holds it to the plank, so that it slides in no further than the length of the tie and the hulls are left riding above it."
+    },
+    {
+      "card": "move",
+      "id": "orrigan-keel-charge",
+      "name": "keel charge",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 3600,
+      "accuracy": 3,
+      "startup": 32,
+      "active": 3,
+      "recovery": 44,
+      "stamina": 18,
+      "cooldown": 300,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 2
+        },
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 90,
+          "on_self": false,
+          "chance": 900
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "orrigan-claws-gripping-the-keel",
+          "looks_like": "the claws gripping the keel of the ramp",
+          "specificity": 1
+        },
+        {
+          "at": 18,
+          "cue": "orrigan-body-settling-low",
+          "looks_like": "the whole black body settling low on the stone",
+          "specificity": 2
+        },
+        {
+          "at": 28,
+          "cue": "orrigan-tail-whipping-the-stone",
+          "looks_like": "the tail whipping once on the stone behind",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "charged",
+        "bore down on",
+        "crushed"
+      ],
+      "description": "She comes down the ramp from the high end of the hall on the keel of it in one charge as long as the hall, and the weight of the whole body arrives at the foot."
+    },
+    {
+      "card": "move",
+      "id": "orrigan-hall-snap",
+      "name": "hall snap",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1700,
+      "accuracy": 0,
+      "startup": 14,
+      "active": 2,
+      "recovery": 28,
+      "stamina": 12,
+      "cooldown": 0,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 120,
+          "on_self": false,
+          "chance": 600
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "orrigan-jaws-opening-at-the-ramp-foot",
+          "looks_like": "the jaws opening at the foot of the ramp",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "snapped at",
+        "bit",
+        "tore at"
+      ],
+      "description": "At the foot of the ramp she turns her head from the charge and takes whoever is nearest in her jaws."
+    },
+    {
+      "card": "move",
+      "id": "orrigan-stranded-slide",
+      "name": "stranded slide",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 2800,
+      "accuracy": 0,
+      "startup": 32,
+      "active": 3,
+      "recovery": 44,
+      "stamina": 18,
+      "cooldown": 300,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": false,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 1
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "orrigan-claws-gripping-the-keel",
+          "looks_like": "the claws gripping the keel of the ramp",
+          "specificity": 1
+        },
+        {
+          "at": 18,
+          "cue": "orrigan-belly-dragging-on-dry-stone",
+          "looks_like": "the belly dragging on the dry stone",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": "orrigan-keel-charge",
+      "verbs": [
+        "slid at",
+        "dragged at",
+        "settled by"
+      ],
+      "description": "The slide the old story tells of, in which a gator left on the ramp at low water drags herself down it on her belly and stops short of the raid, slow and stranded."
+    },
+    {
+      "card": "move",
+      "id": "orrigan-ramp-roll",
+      "name": "ramp roll",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 3500,
+      "accuracy": 3,
+      "startup": 34,
+      "active": 3,
+      "recovery": 44,
+      "stamina": 18,
+      "cooldown": 320,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 160,
+          "on_self": false,
+          "chance": 900
+        },
+        {
+          "effect": "apply-status",
+          "status": "soaked",
+          "ticks": 140,
+          "on_self": false,
+          "chance": 1000
+        },
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 90,
+          "on_self": false,
+          "chance": 700
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "orrigan-hall-grates-gulping",
+          "looks_like": "the grates in the floor of the hall gulping once",
+          "specificity": 1
+        },
+        {
+          "at": 18,
+          "cue": "orrigan-water-climbing-the-ramp",
+          "looks_like": "the water climbing the ramp from the low end",
+          "specificity": 2
+        },
+        {
+          "at": 30,
+          "cue": "orrigan-body-turning-in-the-shallows",
+          "looks_like": "the black body turning over in the shallows",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "rolled on",
+        "tore at",
+        "took under"
+      ],
+      "description": "She comes down into the rising water and rolls, and whoever is in her jaws goes over with her, under the surface and out of the fight."
+    },
+    {
+      "card": "move",
+      "id": "orrigan-rising-sweep",
+      "name": "rising sweep",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "blunt",
+      "damage": 1400,
+      "accuracy": 0,
+      "startup": 24,
+      "active": 3,
+      "recovery": 38,
+      "stamina": 14,
+      "cooldown": 260,
+      "aimable": false,
+      "area": true,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "drain",
+          "gauge": "poise",
+          "amount": 160
+        },
+        {
+          "effect": "apply-status",
+          "status": "soaked",
+          "ticks": 120,
+          "on_self": false,
+          "chance": 800
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "orrigan-water-climbing-the-ramp",
+          "looks_like": "the water climbing the ramp from the low end",
+          "specificity": 1
+        },
+        {
+          "at": 14,
+          "cue": "orrigan-tail-sweeping-the-shallows",
+          "looks_like": "the tail sweeping the shallows in a long arc",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "swept",
+        "knocked down",
+        "washed over"
+      ],
+      "description": "Her tail goes round through the knee-deep water and takes the front of the raid off its feet in a wash of black."
+    },
+    {
+      "card": "move",
+      "id": "orrigan-wade-snap",
+      "name": "wade snap",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1300,
+      "accuracy": 0,
+      "startup": 12,
+      "active": 2,
+      "recovery": 26,
+      "stamina": 10,
+      "cooldown": 0,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "orrigan-jaws-rising-from-the-shallows",
+          "looks_like": "the jaws rising from the shallows",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "snapped at",
+        "bit",
+        "nipped"
+      ],
+      "description": "Between the rolls she takes at the nearest ankle from the water with a short quick snap."
+    },
+    {
+      "card": "move",
+      "id": "orrigan-full-hold",
+      "name": "full hold",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 3300,
+      "accuracy": 3,
+      "startup": 34,
+      "active": 3,
+      "recovery": 44,
+      "stamina": 18,
+      "cooldown": 340,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "held-under",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 950
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "orrigan-eyes-level-with-the-water",
+          "looks_like": "the two eyes level with the water",
+          "specificity": 1
+        },
+        {
+          "at": 18,
+          "cue": "orrigan-water-heaving-in-a-ring",
+          "looks_like": "the water heaving in a ring round her",
+          "specificity": 2
+        },
+        {
+          "at": 28,
+          "cue": "orrigan-jaws-closing-under-the-surface",
+          "looks_like": "the jaws closing under the surface",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "took under",
+        "held down",
+        "dragged down"
+      ],
+      "description": "In water to the waist she takes a fighter by the leg and holds him under with the whole length of her body on top of him."
+    },
+    {
+      "card": "move",
+      "id": "orrigan-water-sweep",
+      "name": "water sweep",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "blunt",
+      "damage": 1500,
+      "accuracy": 0,
+      "startup": 24,
+      "active": 3,
+      "recovery": 40,
+      "stamina": 14,
+      "cooldown": 280,
+      "aimable": false,
+      "area": true,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "soaked",
+          "ticks": 140,
+          "on_self": false,
+          "chance": 900
+        },
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 90,
+          "on_self": false,
+          "chance": 700
+        },
+        {
+          "effect": "drain",
+          "gauge": "poise",
+          "amount": 150
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "orrigan-eyes-level-with-the-water",
+          "looks_like": "the two eyes level with the water",
+          "specificity": 1
+        },
+        {
+          "at": 14,
+          "cue": "orrigan-wave-running-wall-to-wall",
+          "looks_like": "a wave running from wall to wall of the hall",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "washed over",
+        "swept",
+        "knocked down"
+      ],
+      "description": "She lashes the full hall from wall to wall, and the wave of her tail goes through the raid at the height of the waist."
+    },
+    {
+      "card": "move",
+      "id": "orrigan-low-bite",
+      "name": "low bite",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1300,
+      "accuracy": 0,
+      "startup": 10,
+      "active": 2,
+      "recovery": 26,
+      "stamina": 10,
+      "cooldown": 0,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 120,
+          "on_self": false,
+          "chance": 600
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "orrigan-eyes-level-with-the-water",
+          "looks_like": "the two eyes level with the water",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "bit",
+        "snapped at",
+        "tore at"
+      ],
+      "description": "From the surface she snaps at whoever stands in the open water between her and the grates."
+    },
+    {
+      "card": "armor",
+      "id": "rooted-scute-buckler",
+      "name": "Rooted Scute Buckler",
+      "floor": 38,
+      "rarity": "rare",
+      "slot": "shield",
+      "class": "plate",
+      "protection": {
+        "slash": 9,
+        "pierce": 8,
+        "blunt": 10,
+        "fire": 1
+      },
+      "coverage": 840,
+      "encumbrance": 7,
+      "durability": 440,
+      "buy_price": null,
+      "sell_price": 46300,
+      "sources": [
+        {
+          "how": "boss-reward",
+          "from": "old-stump"
+        }
+      ],
+      "flavor": "A round buckler cut from the plate of the shell that the seedling had rooted through, with the fibres of the roots still running across it in the grain of the scute and turning a blade as they turned the sun; it is the weight of a tray and the shape of a lane."
+    }
+  ]
+}

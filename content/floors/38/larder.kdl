@@ -1,0 +1,365 @@
+world {
+
+    item "Plank Turtle" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 980
+        sell-price 245
+    }
+
+    ingredient "Plank Turtle" {
+        group "red-meat"
+        from how="shop" id="bottomless-grocer"
+        raw-risk "food-poisoned"
+    }
+
+    item "Bullfrog Legs" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 930
+        sell-price 232
+    }
+
+    ingredient "Bullfrog Legs" {
+        group "red-meat"
+        from how="drop" id="Black Bullfrog"
+        raw-risk "food-poisoned"
+    }
+
+    item "Farbank Fry-Oil" {
+        rarity "uncommon"
+        kind "ingredient"
+        buy-price 1560
+        sell-price 390
+    }
+
+    ingredient "Farbank Fry-Oil" {
+        group "spice"
+        from how="shop" id="bottomless-grocer"
+    }
+
+    item "Lane Lily Meal" {
+        rarity "uncommon"
+        kind "ingredient"
+        buy-price 640
+        sell-price 160
+    }
+
+    ingredient "Lane Lily Meal" {
+        group "grain"
+        from how="quest" id="meal-for-the-raft-kitchen"
+    }
+
+    item "Peat Midge Bait" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 620
+        sell-price 155
+    }
+
+    ingredient "Peat Midge Bait" {
+        group "bait"
+        from how="forage" id="The Slipwater"
+        raw-risk "food-poisoned"
+    }
+
+    item "Tea Shrimp Bait" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 620
+        sell-price 155
+    }
+
+    ingredient "Tea Shrimp Bait" {
+        group "bait"
+        from how="forage" id="Drownwood"
+        raw-risk "food-poisoned"
+    }
+
+    item "Mat Crayfish Bait" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 620
+        sell-price 155
+    }
+
+    ingredient "Mat Crayfish Bait" {
+        group "bait"
+        from how="forage" id="Drownwood"
+        raw-risk "food-poisoned"
+    }
+
+    recipe "plank-turtle-soup" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Plank Turtle Soup" qty=1
+        difficulty 470
+        minutes 80
+        ingredient "Plank Turtle" 2
+        ingredient "Peat Bay" 1
+        ingredient "Lane Lily" 1
+        ingredient "Salt" 1
+        servings 4
+        in-book "The Turned Hull Board"
+    }
+
+    recipe "pike-in-a-lily-seed-crust" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Pike in a Lily-Seed Crust" qty=1
+        difficulty 468
+        minutes 70
+        ingredient "Lane Pike" 2
+        ingredient "Lane Lily" 2
+        ingredient "Farbank Fry-Oil" 1
+        ingredient "Salt" 1
+        servings 3
+        in-book "The Turned Hull Board"
+    }
+
+    item "Frog's Legs in Fry-Oil" {
+        rarity "common"
+        kind "food"
+        buy-price 9040
+        sell-price 2260
+    }
+
+    dish "Frog's Legs in Fry-Oil" {
+        savour "red-meat"
+        price 9040
+    }
+
+    recipe "frogs-legs-in-fry-oil" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Frog's Legs in Fry-Oil" qty=1
+        difficulty 462
+        minutes 40
+        ingredient "Bullfrog Legs" 2
+        ingredient "Farbank Fry-Oil" 1
+        ingredient "Salt" 1
+        servings 3
+        in-book "The Turned Hull Board"
+    }
+
+    item "Smoked Peat Bream" {
+        rarity "common"
+        kind "food"
+        buy-price 8920
+        sell-price 2230
+    }
+
+    dish "Smoked Peat Bream" {
+        savour "fish"
+        price 8920
+        keeps #true
+    }
+
+    recipe "smoked-peat-bream" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Smoked Peat Bream" qty=1
+        difficulty 466
+        minutes 60
+        ingredient "Peat Bream" 2
+        ingredient "Salt" 1
+        step "soak"
+        servings 3
+        in-book "The Turned Hull Board"
+    }
+
+    item "Soup Dumplings" {
+        rarity "common"
+        kind "food"
+        buy-price 8860
+        sell-price 2215
+    }
+
+    dish "Soup Dumplings" {
+        savour "grain"
+        price 8860
+        keeps #true
+    }
+
+    recipe "soup-dumplings" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Soup Dumplings" qty=1
+        difficulty 462
+        minutes 70
+        ingredient "Flour" 2
+        ingredient "Plank Turtle" 1
+        ingredient "Salt" 1
+        servings 4
+        in-book "The Turned Hull Board"
+    }
+
+    item "Stewed Cattail Pith" {
+        rarity "common"
+        kind "food"
+        buy-price 8780
+        sell-price 2195
+    }
+
+    dish "Stewed Cattail Pith" {
+        savour "greens"
+        price 8780
+    }
+
+    recipe "stewed-cattail-pith" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Stewed Cattail Pith" qty=1
+        difficulty 462
+        minutes 60
+        ingredient "Mat Cattail" 3
+        ingredient "Farbank Fry-Oil" 1
+        ingredient "Salt" 1
+        servings 3
+        in-book "The Turned Hull Board"
+    }
+
+    item "Teal on a Spit" {
+        rarity "uncommon"
+        kind "food"
+        buy-price 28200
+        sell-price 7050
+    }
+
+    dish "Teal on a Spit" {
+        savour "red-meat"
+        price 28200
+    }
+
+    recipe "teal-on-a-spit" {
+        craft "cooking"
+        station "campfire"
+        tier "uncommon"
+        makes "Teal on a Spit" qty=1
+        difficulty 650
+        minutes 50
+        ingredient "Game Bird" 2
+        ingredient "Peat Bay" 1
+        ingredient "Salt" 1
+        servings 3
+        in-book "The Turned Hull Board"
+    }
+
+    item "Hog and Lily Pot" {
+        rarity "uncommon"
+        kind "food"
+        buy-price 26500
+        sell-price 6625
+    }
+
+    dish "Hog and Lily Pot" {
+        savour "red-meat"
+        price 26500
+    }
+
+    recipe "hog-and-lily-pot" {
+        craft "cooking"
+        station "kitchen"
+        tier "uncommon"
+        makes "Hog and Lily Pot" qty=1
+        difficulty 655
+        minutes 100
+        ingredient "Wild Pork" 2
+        ingredient "Lane Lily" 1
+        ingredient "Dome Gum" 1
+        ingredient "Salt" 1
+        servings 4
+        in-book "The Turned Hull Board"
+    }
+
+    item "Throat Eel Stew" {
+        rarity "rare"
+        kind "food"
+        buy-price 44900
+        sell-price 11225
+    }
+
+    dish "Throat Eel Stew" {
+        savour "fish"
+        price 44900
+    }
+
+    recipe "throat-eel-stew" {
+        craft "cooking"
+        station "kitchen"
+        tier "rare"
+        makes "Throat Eel Stew" qty=1
+        difficulty 838
+        minutes 90
+        ingredient "Throat Eel" 2
+        ingredient "Sink Catfish" 1
+        ingredient "Peat Bay" 1
+        ingredient "Salt" 1
+        step "dress"
+        servings 4
+        in-book "The Turned Hull Board"
+    }
+
+    item "The Launching Table" {
+        rarity "epic"
+        kind "food"
+        buy-price 44900
+        sell-price 11225
+    }
+
+    dish "The Launching Table" {
+        savour "fish"
+        price 44900
+    }
+
+    recipe "the-launching-table" {
+        craft "cooking"
+        station "kitchen"
+        tier "epic"
+        makes "The Launching Table" qty=1
+        difficulty 950
+        minutes 100
+        ingredient "The Keel Gar" 1
+        ingredient "The Draw Eel" 1
+        ingredient "Plank Turtle" 3
+        ingredient "Lane Lily" 2
+        ingredient "Mat Cattail" 2
+        ingredient "Dome Gum" 2
+        servings 12
+        in-book "The Turned Hull Board"
+    }
+
+    recipe "lane-tea" {
+        craft "mixing"
+        station "kitchen"
+        tier "common"
+        makes "Lane Tea" qty=1
+        difficulty 452
+        minutes 25
+        ingredient "Peat Bay" 2
+        ingredient "Mat Cattail" 1
+        in-book "Tea and Wine"
+    }
+
+    recipe "landing-wine" {
+        craft "mixing"
+        station "cellar"
+        tier "uncommon"
+        makes "Landing Wine" qty=1
+        difficulty 640
+        minutes 60
+        ingredient "Landing Grape" 6
+        ingredient "Dome Gum" 1
+        batch-days 10
+        ages #true
+        needs-cask #true
+        in-book "Tea and Wine"
+    }
+
+}

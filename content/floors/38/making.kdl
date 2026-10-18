@@ -1,0 +1,218 @@
+pack "world"
+
+// Imported from content cards.
+// How the remedies, field tools and plain gear that floor 38 gained are made, and the
+// pages that put each recipe in the floor's book of its craft.
+
+recipe "lime-dressed-bandage" {
+    craft "tailoring"
+    station "loom"
+    tier "common"
+    makes "Lime-Dressed Bandage" qty=2
+    difficulty 380
+    minutes 50
+    fuel "fibre" 6
+    in-book "Bark Cloth and Shell"
+}
+
+recipe "willow-bark-draught" {
+    craft "mixing"
+    station "kitchen"
+    tier "common"
+    makes "Willow-Bark Draught" qty=2
+    difficulty 420
+    minutes 90
+    ingredient-of "greens" 1
+    fuel "wood" 2
+    in-book "Tea and Wine"
+}
+
+recipe "bay-leaf-antidote" {
+    craft "mixing"
+    station "still"
+    tier "common"
+    makes "Bay-Leaf Antidote" qty=2
+    difficulty 440
+    minutes 65
+    ingredient-of "spice" 1
+    ingredient-of "greens" 1
+    fuel "wood" 1
+    in-book "Tea and Wine"
+}
+
+recipe "cedar-oil-rub" {
+    craft "mixing"
+    station "kitchen"
+    tier "common"
+    makes "Cedar-Oil Rub" qty=2
+    difficulty 480
+    minutes 70
+    ingredient-of "spice" 1
+    fuel "fibre" 3
+    in-book "Tea and Wine"
+}
+
+recipe "peat-moss-smudge" {
+    craft "mixing"
+    station "kitchen"
+    tier "common"
+    makes "Peat-Moss Smudge" qty=2
+    difficulty 380
+    minutes 40
+    fuel "fibre" 5
+    part "pot" 1
+    in-book "Tea and Wine"
+}
+
+recipe "weighted-bast-net" {
+    craft "tailoring"
+    station "loom"
+    tier "common"
+    makes "Weighted Bast Net" qty=1
+    difficulty 400
+    minutes 60
+    fuel "fibre" 10
+    in-book "Bark Cloth and Shell"
+}
+
+recipe "make-steel-headed-gig" {
+    craft "carpentry"
+    station "bench"
+    tier "common"
+    makes "Steel-Headed Gig" qty=1
+    difficulty 460
+    minutes 110
+    fuel "wood" 640
+    fuel "metal" 107
+    part "grip" 1
+    in-book "Cypress and Knee Work"
+}
+
+recipe "make-throat-cypress-pole" {
+    craft "carpentry"
+    station "bench"
+    tier "common"
+    makes "Throat Cypress Pole" qty=1
+    difficulty 460
+    minutes 110
+    fuel "wood" 649
+    fuel "bone" 107
+    part "haft" 1
+    in-book "Cypress and Knee Work"
+}
+
+recipe "make-shell-cracking-mallet" {
+    craft "carpentry"
+    station "bench"
+    tier "common"
+    makes "Shell-Cracking Mallet" qty=1
+    difficulty 460
+    minutes 110
+    fuel "wood" 649
+    fuel "bone" 107
+    part "haft" 1
+    in-book "Cypress and Knee Work"
+}
+
+recipe "make-slip-hand-axe" {
+    craft "carpentry"
+    station "bench"
+    tier "common"
+    makes "Slip Hand-Axe" qty=1
+    difficulty 460
+    minutes 110
+    fuel "wood" 649
+    fuel "bone" 107
+    part "haft" 1
+    in-book "Cypress and Knee Work"
+}
+
+recipe "make-yard-adze" {
+    craft "carpentry"
+    station "bench"
+    tier "common"
+    makes "Yard Adze" qty=1
+    difficulty 460
+    minutes 110
+    fuel "wood" 640
+    fuel "metal" 107
+    part "grip" 1
+    in-book "Cypress and Knee Work"
+}
+
+recipe "make-cap-stake-spear" {
+    craft "carpentry"
+    station "bench"
+    tier "common"
+    makes "Cap-Stake Spear" qty=1
+    difficulty 460
+    minutes 110
+    fuel "wood" 649
+    fuel "bone" 107
+    part "haft" 1
+    in-book "Cypress and Knee Work"
+}
+
+recipe "make-mooring-loop-pole" {
+    craft "carpentry"
+    station "bench"
+    tier "common"
+    makes "Mooring Loop-Pole" qty=1
+    difficulty 460
+    minutes 110
+    fuel "wood" 640
+    fuel "metal" 107
+    part "grip" 1
+    in-book "Cypress and Knee Work"
+}
+
+recipe "make-cypress-knee-shin-guards" {
+    craft "tailoring"
+    station "curing-rack"
+    tier "common"
+    makes "Cypress-Knee Shin-Guards" qty=1
+    difficulty 460
+    minutes 110
+    fuel "fibre" 740
+    fuel "hide" 120
+    part "fittings" 1
+    in-book "Bark Cloth and Shell"
+}
+
+recipe "make-moss-quilted-bark-cloth-sleeves" {
+    craft "tailoring"
+    station "curing-rack"
+    tier "common"
+    makes "Moss-Quilted Bark-Cloth Sleeves" qty=1
+    difficulty 460
+    minutes 110
+    fuel "fibre" 740
+    fuel "hide" 120
+    part "fittings" 1
+    in-book "Bark Cloth and Shell"
+}
+
+pages "Bark Cloth and Shell" {
+    teaches "lime-dressed-bandage"
+    teaches "weighted-bast-net"
+    teaches "make-cypress-knee-shin-guards"
+    teaches "make-moss-quilted-bark-cloth-sleeves"
+}
+
+pages "Cypress and Knee Work" {
+    teaches "make-steel-headed-gig"
+    teaches "make-throat-cypress-pole"
+    teaches "make-shell-cracking-mallet"
+    teaches "make-slip-hand-axe"
+    teaches "make-yard-adze"
+    teaches "make-cap-stake-spear"
+    teaches "make-mooring-loop-pole"
+}
+
+pages "Tea and Wine" {
+    teaches "willow-bark-draught"
+    teaches "bay-leaf-antidote"
+    teaches "cedar-oil-rub"
+    teaches "peat-moss-smudge"
+}
+

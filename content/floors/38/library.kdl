@@ -1,0 +1,175 @@
+pack "world"
+
+item "Cypress and Knee Work" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 18850
+    sell-price 4712
+}
+book "Cypress and Knee Work" {
+    craft "carpentry"
+    teaches "shape-cypress-haft"
+    teaches "make-antler-barbed-gig"
+    teaches "make-iron-shod-cypress-pole"
+    teaches "make-caulkers-mallet"
+    teaches "make-knee-slat-table"
+    teaches "make-lane-hook-rod"
+    min-proficiency 0
+    from how="shop" id="bottomless-general"
+    price 18850
+}
+
+item "Clench Nails and Adzes" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 26940
+    sell-price 6735
+}
+book "Clench Nails and Adzes" {
+    craft "smithing"
+    teaches "fit-clench-fittings"
+    teaches "make-boatwrights-hand-axe"
+    teaches "make-slip-adze"
+    teaches "make-green-jar-hanger"
+    min-proficiency 0
+    from how="shop" id="bottomless-general"
+    price 26940
+}
+
+item "Bark Cloth and Shell" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 18850
+    sell-price 4712
+}
+book "Bark Cloth and Shell" {
+    craft "tailoring"
+    teaches "make-moss-quilted-jerkin"
+    teaches "make-hood-and-veil"
+    teaches "make-slat-faced-gloves"
+    teaches "make-turtle-shell-cap"
+    min-proficiency 0
+    from how="shop" id="bottomless-general"
+    price 18850
+}
+
+item "The Turned Hull Board" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 16160
+    sell-price 4040
+}
+book "The Turned Hull Board" {
+    craft "cooking"
+    teaches "plank-turtle-soup"
+    teaches "pike-in-a-lily-seed-crust"
+    teaches "frogs-legs-in-fry-oil"
+    teaches "smoked-peat-bream"
+    teaches "soup-dumplings"
+    teaches "stewed-cattail-pith"
+    teaches "teal-on-a-spit"
+    teaches "hog-and-lily-pot"
+    teaches "throat-eel-stew"
+    teaches "the-launching-table"
+    min-proficiency 0
+    from how="shop" id="bottomless-general"
+    price 16160
+}
+
+item "Tea and Wine" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 18840
+    sell-price 4710
+}
+book "Tea and Wine" {
+    craft "mixing"
+    teaches "lane-tea"
+    teaches "landing-wine"
+    teaches "make-gill-ring-salve"
+    min-proficiency 0
+    from how="shop" id="bottomless-general"
+    price 18840
+}
+
+item "The Lanes and the Throats" {
+    rarity "common"
+    kind "book"
+    buy-price 10775
+    sell-price 2693
+}
+book "The Lanes and the Throats" {
+    fact "The Pour Basin is in Bottomless and begins a fresh day with one hundred catches."
+    fact "Pour chub takes any bait at any hour, and Pour trout is taken only by an angler who knows the basin."
+    fact "The Lanes is in Landless and begins a fresh day with ninety catches."
+    fact "Lane pike takes any bait at any hour, peat bream is taken only by an angler who knows the lanes, and sink catfish takes mat crayfish bait between hours 19 and 4."
+    fact "The Keel Gar takes tea shrimp bait under a fog between hours 18 and 22."
+    fact "The Throat Pools is in The Domes and begins a fresh day with seventy catches."
+    fact "Throat eel takes mat crayfish bait in a rest between hours 5 and 11, and The Draw Eel takes the same bait under an overcast sky between hours 6 and 10."
+    fact "Neither The Keel Gar nor The Draw Eel can be held on any rod but the Throat Fisher's Rod."
+    fact "Landing hare lies out on the stone of The Slipwater all year and all day, and island hog roots the mats of Moss Islands all year."
+    fact "Lane teal keeps to The Two-Tine in winter, and only a hunting bow takes it."
+    min-proficiency 0
+    from how="shop" id="bottomless-general"
+    price 10775
+}
+
+item "Under the White Gape" {
+    rarity "rare"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+book "Under the White Gape" {
+    craft "carpentry"
+    teaches "make-fang-barbed-gig"
+    teaches "make-beak-banded-mallet"
+    min-proficiency 760
+    from how="chest" id="slipwater-boom-jar-locker"
+    copies 2
+}
+
+item "Scute and Scale" {
+    rarity "rare"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+book "Scute and Scale" {
+    craft "tailoring"
+    teaches "make-gator-seam-cuirass"
+    teaches "make-python-scale-hood"
+    teaches "make-stump-scute-bracers"
+    min-proficiency 760
+    from how="chest" id="five-tine-cap-cache"
+    copies 1
+}
+
+item "The Throat Rod" {
+    rarity "rare"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+book "The Throat Rod" {
+    craft "carpentry"
+    teaches "make-throat-fishers-rod"
+    teaches "make-stake-roll-board"
+    teaches "make-knock-mallet-rack"
+    min-proficiency 760
+    from how="quest" id="lime-for-the-waterlines"
+}
+
+item "The Keel and the Hall" {
+    rarity "epic"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+book "The Keel and the Hall" {
+    craft "smithing"
+    teaches "make-keel-plate-maul"
+    min-proficiency 890
+    from how="find" id="Low Hall"
+    copies 1
+}

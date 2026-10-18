@@ -1,0 +1,208 @@
+// Imported from content cards.
+// Old Stump, the field boss of floor 38, whose fall opens the way into its labyrinth. A snapping turtle as wide as two lane boats, with moss and a cypress seedling on its shell, that lies along the water at the foot of the first plank of the Throat Stair. The yards tie their hulls to it overnight and call it the Stump, and take it for one.
+
+world {
+    pattern "At the Tie" {
+    }
+
+    pattern "Under the Boats" {
+    }
+
+    pattern "The Tied Boat" {
+    }
+
+    boss "Old Stump" {
+        location "The Domes"
+        sentinel "Hull Leech"
+        reward "Rooted Scute Buckler"
+        recommended-power 7040
+        xp 117800
+        col 180620
+        raid-min-level 43
+        raid-min-size 1
+        phase 1 below-hp=1000 pattern="At the Tie" hp=1241
+        phase 2 below-hp=450 pattern="Under the Boats" hp=1015
+    }
+}
+
+battle {
+    cue "old-stump-head-drawn-in"
+    cue "old-stump-neck-swinging-sidelong"
+    cue "old-stump-beak-opening-beside-the-plank"
+    cue "old-stump-seedling-leaves-trembling"
+    cue "old-stump-tied-hulls-drawn-taut"
+    cue "old-stump-water-closing-over-the-moss"
+    cue "old-stump-wake-under-a-moored-boat"
+    cue "old-stump-boat-bowing-up"
+    cue "old-stump-tie-holding-at-the-plank"
+
+    // From beside the plank it swings its head out along the water in one sidelong snap at whoever stands nearest the edge, with the weight of the whole shell hung behind the neck.
+    ability "old-stump-sidelong-snap" tags="melee heavy pointed natural at-the-tie" {
+        intent "damage" "single"
+        phases startup=30 resolve=3 recovery=42
+        cost stamina=18
+        selector "enemy"
+        effect "damage" scale=3400 accuracy=3 channel="pierce" {
+            on-hit {
+                effect "push" bands=1
+                effect "apply-status" "bleeding" ticks=72
+            }
+        }
+        telegraph at=0 cue="old-stump-head-drawn-in" specificity=1
+        telegraph at=16 cue="old-stump-neck-swinging-sidelong" specificity=2
+        telegraph at=26 cue="old-stump-beak-opening-beside-the-plank" specificity=3
+        interrupt by="stagger"
+        cooldown 240
+    }
+
+    // A short jab of the beak from under the rim of the shell at the nearest ankle, before the head goes in again.
+    ability "old-stump-drawn-in-jab" tags="melee skill pointed natural at-the-tie" {
+        intent "damage" "single"
+        phases startup=12 resolve=2 recovery=28
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=1700 channel="pierce"
+        telegraph at=0 cue="old-stump-head-drawn-in" specificity=2
+        interrupt by="stagger"
+    }
+
+    // The seedling's leaves tremble and the whole shell goes down with the tied hulls and whoever is on it, and holds them under.
+    ability "old-stump-dive-and-hold" tags="melee heavy blunt natural under-the-boats" {
+        intent "damage" "control" "single"
+        phases startup=34 resolve=3 recovery=42
+        cost stamina=18
+        selector "enemy"
+        effect "damage" scale=2900 accuracy=3 channel="blunt" {
+            on-hit {
+                effect "apply-status" "held-under" ticks=95
+            }
+        }
+        telegraph at=0 cue="old-stump-seedling-leaves-trembling" specificity=1
+        telegraph at=18 cue="old-stump-tied-hulls-drawn-taut" specificity=2
+        telegraph at=28 cue="old-stump-water-closing-over-the-moss" specificity=3
+        interrupt by="stagger"
+        cooldown 340
+    }
+
+    // It comes up under a moored boat of the raid and throws it, and everyone on the boat or beside it goes into the water.
+    ability "old-stump-boat-throw" tags="melee area blunt natural under-the-boats" {
+        intent "damage" "area"
+        phases startup=26 resolve=3 recovery=40
+        cost stamina=14
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=1400 channel="blunt" {
+            on-hit {
+                effect "push" bands=2
+                effect "apply-status" "off-balance" ticks=72
+                effect "apply-status" "soaked" ticks=84
+            }
+        }
+        telegraph at=0 cue="old-stump-wake-under-a-moored-boat" specificity=1
+        telegraph at=16 cue="old-stump-boat-bowing-up" specificity=2
+        interrupt by="stagger"
+        cooldown 260
+    }
+
+    // The dive the old story tells of, in which a boat tied to its shell holds it to the plank, so that it slides in no further than the length of the tie and the hulls are left riding above it.
+    ability "old-stump-tied-dive" tags="melee heavy blunt natural the-tied-boat" {
+        intent "damage" "single"
+        phases startup=34 resolve=3 recovery=42
+        cost stamina=18
+        selector "enemy"
+        effect "damage" scale=2600 channel="blunt" {
+            on-hit {
+                effect "push" bands=1
+            }
+        }
+        telegraph at=0 cue="old-stump-seedling-leaves-trembling" specificity=1
+        telegraph at=18 cue="old-stump-tie-holding-at-the-plank" specificity=2
+        cooldown 300
+    }
+
+    equipment "old-stump-head" slot="jaws" natural=#true {
+        weapon family="terrapin-head" power=6 channel="pierce" penetration=220 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "old-stump-sidelong-snap"
+        grants "old-stump-drawn-in-jab"
+        grants "old-stump-dive-and-hold"
+        grants "old-stump-boat-throw"
+        grants "old-stump-tied-dive"
+    }
+
+    equipment "old-stump-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 7
+            protection "pierce" 7
+            protection "blunt" 6
+            protection "fire" 1
+        }
+    }
+
+    // The seedling's leaves tremble a breath before it dives, and the dive takes every tied hull with it. The seedling is its armour and its weakness: the roots run through the shell plates and turn a blade like a trunk, and a shell broken open at the root collar of the seedling gives up a scute whole.
+    species "old-stump" body="turtle" doctrine="bold" bulk=5500 tags="turtle boss fieldboss" {
+        attribute "might" 19
+        attribute "agility" 5
+        attribute "endurance" 20
+        attribute "perception" 12
+        attribute "experience" 20
+        attribute "will" 15
+        gauges "blood" "stamina" "shock" "poise"
+        scale "vitality" 1093
+        scale "blood" 819
+        scale "shock" 546
+        scale "poise" 546
+        natural "old-stump-head"
+        natural "old-stump-hide"
+        ability "advance"
+    }
+
+    // Lies along the water as a stump with its head drawn in and the hulls of the yards tied to its shell, and snaps sidelong from beside the plank at whoever stands nearest the water, while the leeches of the tied hulls gather round the waterlines.
+    doctrine "old-stump-phase-1" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="old-stump-sidelong-snap" target="highest(threat)"
+        rule do="old-stump-drawn-in-jab" target="highest(threat)"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=400 mobility=300 idle=10
+        boldness 1000
+    }
+
+    // Dives with the tied hulls and whoever is on its back and holds them under, then comes up beneath a moored boat of the raid to throw it; the leaves of the seedling tremble a breath before each dive.
+    doctrine "old-stump-phase-2" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="old-stump-dive-and-hold" target="highest(threat)"
+        rule do="old-stump-boat-throw"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=200 mobility=300 idle=10
+        boldness 1000
+    }
+
+    boss mirrors-boss="Old Stump" species="old-stump" sentinel="hull-leech" {
+        phase below=1000 doctrine="old-stump-phase-1" adds=2
+        phase below=450 doctrine="old-stump-phase-2"
+        pattern "At the Tie" tag="at-the-tie"
+        pattern "Under the Boats" tag="under-the-boats"
+        pattern "The Tied Boat" tag="the-tied-boat"
+        drop part="shell" item="Old Stump's Scute"
+    }
+}
+
+text {
+    term "cue" "old-stump-head-drawn-in" "the head drawn in under the moss-grown shell"
+    term "cue" "old-stump-neck-swinging-sidelong" "the neck swinging out sidelong along the plank"
+    term "cue" "old-stump-beak-opening-beside-the-plank" "the beak opening beside the plank at the water's edge"
+    term "cue" "old-stump-seedling-leaves-trembling" "the leaves of the cypress seedling trembling on the shell"
+    term "cue" "old-stump-tied-hulls-drawn-taut" "the lines of the tied hulls drawn taut"
+    term "cue" "old-stump-water-closing-over-the-moss" "the water closing over the moss of the shell"
+    term "cue" "old-stump-wake-under-a-moored-boat" "a wake running under a moored boat"
+    term "cue" "old-stump-boat-bowing-up" "the boat bowing up at the middle"
+    term "cue" "old-stump-tie-holding-at-the-plank" "the tie holding fast to the plank"
+    term "ability" "old-stump-sidelong-snap" "sidelong snap"
+    term "ability" "old-stump-drawn-in-jab" "drawn-in jab"
+    term "ability" "old-stump-dive-and-hold" "dive and hold"
+    term "ability" "old-stump-boat-throw" "boat throw"
+    term "ability" "old-stump-tied-dive" "tied dive"
+    term "equipment" "old-stump-head" "head"
+    term "species" "old-stump" "old stump" plural="old stumps"
+}

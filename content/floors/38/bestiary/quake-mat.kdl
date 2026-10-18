@@ -1,0 +1,94 @@
+// Imported from content cards.
+// Quake Mat. A floating mat of root and moss the colour of dry ground, with a few reeds on it, the only dry ground for a boat's length. A fighter who steps on it sinks to the knee and the mat closes round the leg.
+
+world {
+    monster "Quake Mat" {
+        level 44
+        col-min 71100
+        col-max 72300
+        drop "Quake Mat Root-Felt" chance=600 quantity=1
+    }
+}
+
+battle {
+    cue "quake-mat-even-give-under-a-pole"
+    cue "quake-mat-one-low-note"
+    cue "quake-mat-roots-rising-round-the-knee"
+
+    // The mat sinks under the fighter who has stepped on it and closes its roots round his knee, and he stands in it, pinned, to the thigh.
+    ability "quake-mat-knee-close" tags="melee heavy blunt natural" {
+        intent "damage" "control" "single"
+        phases startup=26 resolve=3 recovery=40
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=2600 channel="blunt" {
+            on-hit {
+                effect "apply-status" "pinned" ticks=96
+                effect "apply-status" "bogged" ticks=98
+            }
+        }
+        telegraph at=0 cue="quake-mat-even-give-under-a-pole" specificity=1
+        telegraph at=14 cue="quake-mat-one-low-note" specificity=2
+        telegraph at=22 cue="quake-mat-roots-rising-round-the-knee" specificity=3
+        interrupt by="stagger"
+        cooldown 280
+    }
+
+    // Each step the fighter takes to get free the mat gives a little further, and the roots take what footing he had.
+    ability "quake-mat-drag-down" tags="melee skill blunt natural" {
+        intent "damage" "single"
+        phases startup=12 resolve=2 recovery=28
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=1500 channel="blunt" {
+            on-hit {
+                effect "apply-status" "bogged" ticks=128
+                effect "drain" gauge="stamina" amount=100
+            }
+        }
+        telegraph at=0 cue="quake-mat-even-give-under-a-pole" specificity=2
+        interrupt by="stagger"
+        cooldown 100
+    }
+
+    equipment "quake-mat-roots" slot="jaws" natural=#true {
+        weapon family="plant-lash" power=5 channel="blunt" penetration=40 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "quake-mat-knee-close"
+        grants "quake-mat-drag-down"
+    }
+
+    equipment "quake-mat-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 3
+            protection "pierce" 2
+            protection "blunt" 2
+        }
+    }
+
+    // Real peat gives unevenly under a pole where the roots are; the Quake Mat gives evenly like a drumskin and answers with one low note. Sound it with the pole before a foot goes on it, and do not trust it because it is dry.
+    species "quake-mat" body="plant" doctrine="lurk" bulk=3500 tags="plant ambusher" mirrors-monster="Quake Mat" {
+        attribute "might" 15
+        attribute "agility" 3
+        attribute "endurance" 17
+        attribute "perception" 8
+        attribute "experience" 20
+        attribute "will" 8
+        gauges "blood" "stamina" "shock" "poise"
+        natural "quake-mat-roots"
+        natural "quake-mat-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "quake-mat-even-give-under-a-pole" "the mat giving evenly under a pole like a drumskin"
+    term "cue" "quake-mat-one-low-note" "one low note answering from under the moss"
+    term "cue" "quake-mat-roots-rising-round-the-knee" "pale roots rising round a knee"
+    term "ability" "quake-mat-knee-close" "knee close"
+    term "ability" "quake-mat-drag-down" "drag down"
+    term "equipment" "quake-mat-roots" "roots"
+    term "species" "quake-mat" "quake mat" plural="quake mats"
+}
