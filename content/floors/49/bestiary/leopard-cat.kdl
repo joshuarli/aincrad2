@@ -1,0 +1,91 @@
+// Imported from content cards.
+// Leopard Cat. The size of a hare and spotted like a leopard in little, it lives along the copings of the terrace walls, where the slate is warm at the weeps and the mice and the step frogs come out to the drip. It hunts a party the way it hunts a mouse, from above and from behind, and is gone before the answer.
+
+world {
+    monster "Leopard Cat" {
+        level 56
+        col-min 117400
+        col-max 119800
+        drop "Leopard Cat Whisker" chance=600 quantity=1
+        drop "Leopard Cat Claw" chance=220 quantity=1
+    }
+}
+
+battle {
+    cue "leopard-cat-ears-laid-flat-on-the-coping"
+    cue "leopard-cat-haunches-gathered-above-the-file"
+
+    // A bite at the back of the leg, small and quick, with the cat already turning on the coping toward the next stone.
+    ability "leopard-cat-rearmost-bite" tags="melee skill pointed natural" {
+        intent "damage" "single"
+        phases startup=9 resolve=1 recovery=18
+        cost stamina=8
+        selector "enemy"
+        effect "damage" scale=1400 accuracy=6 channel="pierce" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=84
+            }
+        }
+        effect "apply-status" "dodging" ticks=60 who="actor"
+        telegraph at=0 cue="leopard-cat-ears-laid-flat-on-the-coping" specificity=2
+        interrupt by="stagger"
+        cooldown 100
+    }
+
+    // The cat lets go of the wall over the file and lands with all four claws on the one at the back, and the claws open the skin as they close.
+    ability "leopard-cat-coping-drop" tags="melee heavy edged natural" {
+        intent "damage" "single"
+        phases startup=22 resolve=2 recovery=36
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=2600 accuracy=6 channel="slash" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=128
+            }
+        }
+        telegraph at=0 cue="leopard-cat-ears-laid-flat-on-the-coping" specificity=1
+        telegraph at=12 cue="leopard-cat-haunches-gathered-above-the-file" specificity=3
+        interrupt by="stagger"
+        cooldown 300
+    }
+
+    equipment "leopard-cat-claws" slot="jaws" natural=#true {
+        weapon family="hut-cat-claws" power=4 channel="slash" penetration=100 hands=0
+        modifier stat="accuracy" kind="flat" amount=-44
+        grants "leopard-cat-rearmost-bite"
+        grants "leopard-cat-coping-drop"
+    }
+
+    equipment "leopard-cat-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 1
+            protection "pierce" 1
+            protection "blunt" 1
+        }
+    }
+
+    // It takes the weakest fighter, and its small bites bleed, so a bandage is worth carrying. After each bite it holds a dodging stance along the wall, which is why a slow single blow finds it so seldom.
+    species "leopard-cat" body="tailed-quadruped" doctrine="harry" bulk=90 tags="beast tailed-quadruped skirmisher" mirrors-monster="Leopard Cat" {
+        attribute "might" 8
+        attribute "agility" 20
+        attribute "endurance" 9
+        attribute "perception" 15
+        attribute "experience" 20
+        attribute "will" 10
+        gauges "blood" "stamina" "shock" "poise"
+        natural "leopard-cat-claws"
+        natural "leopard-cat-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "leopard-cat-ears-laid-flat-on-the-coping" "the ears laid flat along the coping of the wall"
+    term "cue" "leopard-cat-haunches-gathered-above-the-file" "the haunches gathered on the wall over the file"
+    term "ability" "leopard-cat-rearmost-bite" "rearmost bite"
+    term "ability" "leopard-cat-coping-drop" "coping drop"
+    term "equipment" "leopard-cat-claws" "claws"
+    term "species" "leopard-cat" "leopard cat" plural="leopard cats"
+}

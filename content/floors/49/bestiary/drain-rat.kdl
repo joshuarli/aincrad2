@@ -1,0 +1,74 @@
+// Imported from content cards.
+// Drain Rat. A rat of the market city's drains as long as a forearm, that came down the stair and lives on its scraps and on the soaked, ruled paper that chokes the drains of the Rolling Hall. Here it is a stray in a drain; above, the same rat is a population with streets.
+
+world {
+    monster "Drain Rat" {
+        level 57
+        col-min 116500
+        col-max 118000
+        drop "Drain Rat Pelt" chance=600 quantity=1
+    }
+}
+
+battle {
+    cue "drain-rat-whiskers-lifting-in-the-drain-mouth"
+
+    // The rat fastens on the calf and works its teeth against the bone, and lets go only when it is kicked away.
+    ability "drain-rat-leg-gnaw" tags="melee skill pointed natural" {
+        intent "damage" "single"
+        phases startup=8 resolve=1 recovery=18
+        cost stamina=6
+        selector "enemy"
+        effect "damage" scale=1400 accuracy=2 channel="pierce" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=84
+            }
+        }
+        interrupt by="stagger"
+        cooldown 100
+    }
+
+    // The rats pour out of the mouth of the drain together and run in under the knees of the file, so that the boots are swarming before anyone has moved.
+    ability "drain-rat-sluice-rush" tags="melee skill pointed natural" {
+        intent "damage" "single"
+        phases startup=10 resolve=1 recovery=20
+        cost stamina=8
+        selector "enemy"
+        effect "damage" scale=1500 accuracy=2 channel="pierce" {
+            on-hit {
+                effect "apply-status" "slowed" ticks=24
+            }
+        }
+        telegraph at=0 cue="drain-rat-whiskers-lifting-in-the-drain-mouth" specificity=1
+        interrupt by="stagger"
+        cooldown 140
+    }
+
+    equipment "drain-rat-teeth" slot="jaws" natural=#true {
+        weapon family="bite" power=2 channel="pierce" hands=0
+        modifier stat="accuracy" kind="flat" amount=-48
+        grants "drain-rat-leg-gnaw"
+        grants "drain-rat-sluice-rush"
+    }
+
+    // It bites at the leg and the bite bleeds, and it bolts when it is losing. The choked drains full of soaked paper are the first sign of it, and the paper is ruled in columns of marks nobody on the floor can read.
+    species "drain-rat" body="tailed-quadruped" doctrine="wolf-pack" bulk=20 tags="beast tailed-quadruped fodder" mirrors-monster="Drain Rat" {
+        attribute "might" 5
+        attribute "agility" 13
+        attribute "endurance" 6
+        attribute "perception" 11
+        attribute "experience" 20
+        attribute "will" 5
+        gauges "blood" "stamina" "shock" "poise"
+        natural "drain-rat-teeth"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "drain-rat-whiskers-lifting-in-the-drain-mouth" "the whiskers lifting in the mouth of a drain"
+    term "ability" "drain-rat-leg-gnaw" "leg gnaw"
+    term "ability" "drain-rat-sluice-rush" "sluice rush"
+    term "equipment" "drain-rat-teeth" "teeth"
+    term "species" "drain-rat" "drain rat" plural="drain rats"
+}

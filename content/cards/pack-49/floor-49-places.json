@@ -1,0 +1,745 @@
+{
+  "part": "floor-49-places",
+  "cards": [
+    {
+      "card": "level",
+      "id": "withering-loft",
+      "name": "Withering Loft",
+      "floor": 49,
+      "labyrinth": "withering-loft",
+      "order": 1,
+      "level_min": 56,
+      "level_max": 57,
+      "stair_difficulty": 520,
+      "barred_by": "the-terrace-mother",
+      "describe": "A long slatted room at the bottom of the old factory, hung to the rafters with trays on cords and black with old leaf, slick underfoot with a century of it. Every row of trays hangs still in the damp but one, which swings gently with nothing to move it.",
+      "ground": [
+        "dark",
+        "loose-footing"
+      ],
+      "encounters": [
+        {
+          "monster": "tea-looper",
+          "count_min": 2,
+          "count_max": 3,
+          "weight": 30
+        },
+        {
+          "monster": "net-caster",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 25
+        },
+        {
+          "monster": "red-mite",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 25
+        },
+        {
+          "monster": "hill-pit-viper",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 20
+        }
+      ],
+      "encounters_per_hour": 2,
+      "chests": [],
+      "holds": "The way on is behind the one row of trays that swings with nothing to move it, in the draught of the hoist shaft."
+    },
+    {
+      "card": "level",
+      "id": "rolling-hall",
+      "name": "Rolling Hall",
+      "floor": 49,
+      "labyrinth": "withering-loft",
+      "order": 2,
+      "level_min": 56,
+      "level_max": 57,
+      "stair_difficulty": 560,
+      "barred_by": null,
+      "describe": "Sixty tables of slate with a rolling mat to each, every mat furred green but one, and dust on the floor between them with a trail through it: droppings, and scraps of paper gnawed small. The trail runs to the wall where the stair is, and the drains of the stair beside it are choked with soaked paper.",
+      "ground": [
+        "dark",
+        "narrow"
+      ],
+      "encounters": [
+        {
+          "monster": "drain-rat",
+          "count_min": 3,
+          "count_max": 4,
+          "weight": 35
+        },
+        {
+          "monster": "tea-tortrix",
+          "count_min": 2,
+          "count_max": 3,
+          "weight": 25
+        },
+        {
+          "monster": "red-mite",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 20
+        },
+        {
+          "monster": "net-caster",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 20
+        }
+      ],
+      "encounters_per_hour": 2,
+      "chests": [],
+      "holds": "The way on is the wall the trail of droppings and gnawed paper runs to across the dust."
+    },
+    {
+      "card": "level",
+      "id": "firing-room",
+      "name": "Firing Room",
+      "floor": 49,
+      "labyrinth": "withering-loft",
+      "order": 3,
+      "level_min": 56,
+      "level_max": 57,
+      "stair_difficulty": 600,
+      "barred_by": null,
+      "describe": "The top of the factory, a long brick hall under the hood of twelve ovens with a pan on each, green with damp. Eleven ovens are cold and unmarked in the soot of the track along their fronts, and a pariah dog stands on the landing at the near end and barks.",
+      "ground": [
+        "overlooked",
+        "narrow"
+      ],
+      "encounters": [
+        {
+          "monster": "landing-dog",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 30
+        },
+        {
+          "monster": "hood-cobra",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 30
+        },
+        {
+          "monster": "hill-pit-viper",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 20
+        },
+        {
+          "monster": "drain-rat",
+          "count_min": 2,
+          "count_max": 3,
+          "weight": 20
+        }
+      ],
+      "encounters_per_hour": 2,
+      "chests": [],
+      "holds": "The way on is the rubbed track in the soot: eleven ovens unmarked, and on the twelfth a smooth dark road as wide as a body running to the stair door, over an oven that is warm."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "top-terrace",
+      "ground": [
+        "open",
+        "heights"
+      ],
+      "note": "The strip of bushes on the lip is a few paces wide with a low slate parapet on its outer side and the whole of the mist below, so that nothing comes at a party from the front but everything that is on the lip has the party in sight; a fighter driven back across the parapet goes over the rim."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "fall-slope",
+      "ground": [
+        "open",
+        "loose-footing"
+      ],
+      "note": "Bare slate and tussock with no cover but the ribs of rock, wet with spray and breaking to crumbs underfoot, so that a charge across it slides and a stand on it is seen from every rise."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "picking-terraces",
+      "ground": [
+        "narrow",
+        "loose-footing"
+      ],
+      "note": "The lane between two rows of bushes is a foot wide and either slick or sucking, so a file goes one behind another with the bushes brushing both knees, and what drops from a wall or a bough lands on the file's whole length."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "bamboo-gullies",
+      "ground": [
+        "wooded",
+        "loose-footing"
+      ],
+      "note": "Moss on a root mat that goes to the thigh in the wet months, under bamboo that shuts out the sky; the mist is in it all day and the ground gives under whoever puts weight on it."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "the-terrace-runs",
+      "ground": [
+        "narrow",
+        "overlooked"
+      ],
+      "note": "A stone gutter an arm wide with a worn step at its side, under the wall of the terrace above; whatever stands on the wall's coping or the bushes of that terrace looks straight down on the run and the file in it."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "the-foot",
+      "ground": [
+        "wooded",
+        "loose-footing",
+        "dark"
+      ],
+      "note": "The hollow is under cane and shade with the mist in it all the day, the ground soft with leaf-fall and the bank of the Mother Wall honeycombed with burrows that cave under a boot."
+    },
+    {
+      "card": "creature-kinds",
+      "floor": 49,
+      "of": [
+        {
+          "creature": "leopard-cat",
+          "kinds": [
+            "beast"
+          ]
+        },
+        {
+          "creature": "cloud-leopard",
+          "kinds": [
+            "beast"
+          ]
+        },
+        {
+          "creature": "mist-langur",
+          "kinds": [
+            "beast"
+          ]
+        },
+        {
+          "creature": "hoolock",
+          "kinds": [
+            "beast"
+          ]
+        },
+        {
+          "creature": "hill-pit-viper",
+          "kinds": [
+            "serpent"
+          ]
+        },
+        {
+          "creature": "hood-cobra",
+          "kinds": [
+            "serpent"
+          ]
+        },
+        {
+          "creature": "red-mite",
+          "kinds": [
+            "spider",
+            "swarm"
+          ]
+        },
+        {
+          "creature": "net-caster",
+          "kinds": [
+            "spider"
+          ]
+        },
+        {
+          "creature": "tea-looper",
+          "kinds": [
+            "insect"
+          ]
+        },
+        {
+          "creature": "tea-tortrix",
+          "kinds": [
+            "insect"
+          ]
+        },
+        {
+          "creature": "drain-rat",
+          "kinds": [
+            "beast"
+          ]
+        },
+        {
+          "creature": "landing-dog",
+          "kinds": [
+            "beast"
+          ]
+        },
+        {
+          "creature": "the-terrace-mother",
+          "kinds": [
+            "spider"
+          ]
+        },
+        {
+          "creature": "the-cinder-cobra",
+          "kinds": [
+            "serpent"
+          ]
+        }
+      ]
+    },
+    {
+      "card": "remedy",
+      "id": "wax-cape-dressing",
+      "name": "Wax Cape Dressing",
+      "floor": 49,
+      "rarity": "common",
+      "kind": "bandage",
+      "describe": "A strip of waxed hemp cut from the hem of a worn cape and spread with a little of the beeswax from Brightwax, bound over a cut by a picker whose hands have been opened by a bush or a bite. It closes a wound and stops the bleeding, and does nothing for venom or for a break.",
+      "heals": null,
+      "over_ticks": null,
+      "treats": "bleeding",
+      "gives": null,
+      "lasts_ticks": null,
+      "price": 27800,
+      "sold_by": [
+        "myujen-apothecary"
+      ],
+      "making": {
+        "craft": "tailoring",
+        "station": "loom",
+        "difficulty": 420,
+        "minutes": 45,
+        "makes_qty": 2,
+        "ingredients": [],
+        "fuel": [
+          {
+            "stock": "fibre",
+            "amount": 8
+          },
+          {
+            "stock": "hide",
+            "amount": 2
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "remedy",
+      "id": "sick-bed-rice-water",
+      "name": "Sick-Bed Rice Water",
+      "floor": 49,
+      "rarity": "common",
+      "kind": "slow-draught",
+      "describe": "Rice from Sazanka boiled in a great deal of water until it is a thin white soup, with a green leaf wilted in it and a pinch of salt, brought to the bed of a picker who has been carried in from the lane. It mends a body slowly after a fall or a mauling, and leaves poison and open cuts to other remedies.",
+      "heals": 3610,
+      "over_ticks": 2400,
+      "treats": null,
+      "gives": null,
+      "lasts_ticks": null,
+      "price": 36400,
+      "sold_by": [
+        "myujen-apothecary"
+      ],
+      "making": {
+        "craft": "mixing",
+        "station": "kitchen",
+        "difficulty": 440,
+        "minutes": 80,
+        "makes_qty": 2,
+        "ingredients": [
+          {
+            "id": "rice",
+            "group": null,
+            "qty": 1
+          },
+          {
+            "id": null,
+            "group": "greens",
+            "qty": 1
+          }
+        ],
+        "fuel": [
+          {
+            "stock": "bone",
+            "amount": 2
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "remedy",
+      "id": "orange-peel-antidote",
+      "name": "Orange Peel Antidote",
+      "floor": 49,
+      "rarity": "common",
+      "kind": "antidote",
+      "describe": "Peel of the small sour hill orange steeped in a cup with a pinch of cardamom and given cold to a picker who has been bitten on the step or has eaten the wrong tuber. It draws a poison out of the blood, and does nothing for a wound.",
+      "heals": null,
+      "over_ticks": null,
+      "treats": "poisoned",
+      "gives": null,
+      "lasts_ticks": 600,
+      "price": 45800,
+      "sold_by": [
+        "myujen-apothecary"
+      ],
+      "making": {
+        "craft": "mixing",
+        "station": "still",
+        "difficulty": 460,
+        "minutes": 60,
+        "makes_qty": 2,
+        "ingredients": [
+          {
+            "id": null,
+            "group": "fruit",
+            "qty": 1
+          },
+          {
+            "id": null,
+            "group": "spice",
+            "qty": 1
+          }
+        ],
+        "fuel": [
+          {
+            "stock": "bone",
+            "amount": 1
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "remedy",
+      "id": "steeped-flush-tonic",
+      "name": "Steeped Flush Tonic",
+      "floor": 49,
+      "rarity": "common",
+      "kind": "tonic",
+      "describe": "A strong steep of the first leaf of the flush, drunk hot from a handful of tea and a slice of orange peel before a day in the rows. It quiets the breath and steadies the feet for the length of a long climb.",
+      "heals": null,
+      "over_ticks": null,
+      "treats": "winded",
+      "gives": "braced",
+      "lasts_ticks": 700,
+      "price": 32600,
+      "sold_by": [
+        "myujen-apothecary"
+      ],
+      "making": {
+        "craft": "mixing",
+        "station": "kitchen",
+        "difficulty": 500,
+        "minutes": 70,
+        "makes_qty": 2,
+        "ingredients": [
+          {
+            "id": null,
+            "group": "spice",
+            "qty": 1
+          },
+          {
+            "id": null,
+            "group": "fruit",
+            "qty": 1
+          }
+        ],
+        "fuel": [
+          {
+            "stock": "bone",
+            "amount": 1
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "field-tool",
+      "id": "charcoal-smudge-jar",
+      "name": "Charcoal Smudge Jar",
+      "floor": 49,
+      "rarity": "common",
+      "kind": "smoke-pot",
+      "describe": "A clay jar of tea sweepings and green shade-tree twigs packed round a live coal of thorn charcoal and stopped with a plug of wet leaf, of the kind a picker sets at the end of a row to smudge a bush. Thrown, it breaks and smoulders, and its grey smoke blinds whatever stands in it.",
+      "puts": "smoke-blind",
+      "lasts_ticks": 450,
+      "price": 28400,
+      "sold_by": [
+        "myujen-apothecary"
+      ],
+      "making": {
+        "craft": "mixing",
+        "station": "kitchen",
+        "difficulty": 400,
+        "minutes": 40,
+        "makes_qty": 2,
+        "ingredients": [],
+        "fuel": [
+          {
+            "stock": "fibre",
+            "amount": 5
+          }
+        ],
+        "parts": [
+          {
+            "id": "pot",
+            "qty": 1
+          }
+        ]
+      }
+    },
+    {
+      "card": "field-tool",
+      "id": "pole-charcoal-pot",
+      "name": "Pole Charcoal Pot",
+      "floor": 49,
+      "rarity": "common",
+      "kind": "fire-flask",
+      "describe": "A little copper pot of live thorn charcoal hung on a bamboo pole two paces long, of the kind the pickers carry held out and up after the last bell. Thrown, it breaks open and scatters its coals, and whatever they land on burns.",
+      "puts": "burning",
+      "lasts_ticks": 120,
+      "price": 31700,
+      "sold_by": [
+        "myujen-apothecary"
+      ],
+      "making": {
+        "craft": "smithing",
+        "station": "forge",
+        "difficulty": 480,
+        "minutes": 60,
+        "makes_qty": 2,
+        "ingredients": [],
+        "fuel": [
+          {
+            "stock": "metal",
+            "amount": 6
+          }
+        ],
+        "parts": [
+          {
+            "id": "pot",
+            "qty": 1
+          }
+        ]
+      }
+    },
+    {
+      "card": "dwelling",
+      "id": "myujen-cape-hook-room",
+      "name": "Cape Hook Room",
+      "floor": 49,
+      "zone": "myujen",
+      "rung": "let-room",
+      "rent_weekly": 74800,
+      "price": null,
+      "beds": 2,
+      "comfort": 2,
+      "features": [],
+      "furnish_slots": 3,
+      "describe": "A narrow room off the dry room of a house in the street, with a row of wooden hooks for the wax capes, a plank bed and a charcoal brazier shared with the next room through a hatch.",
+      "drawback": "The capes of the house are hung and taken down at every change of the pickers, and the lodger is asked to move his boots out of the drip."
+    },
+    {
+      "card": "dwelling",
+      "id": "myujen-chest-board-room",
+      "name": "Chest Board Room",
+      "floor": 49,
+      "zone": "myujen",
+      "rung": "let-room",
+      "rent_weekly": 91500,
+      "price": null,
+      "beds": 2,
+      "comfort": 3,
+      "features": [],
+      "furnish_slots": 4,
+      "describe": "A room at the back of the chest-makers' shed with its walls lined in seasoned shade-tree boards that smell of green wood, and a bed of stacked boards under a hemp quilt.",
+      "drawback": "The mallets start at first light in the shed below, and the lodger learns the day's orders by the number of boards that are sawn."
+    },
+    {
+      "card": "dwelling",
+      "id": "myujen-flue-bed-room",
+      "name": "Flue Bed Room",
+      "floor": 49,
+      "zone": "myujen",
+      "rung": "let-room",
+      "rent_weekly": 118300,
+      "price": null,
+      "beds": 3,
+      "comfort": 3,
+      "features": [
+        "view"
+      ],
+      "furnish_slots": 5,
+      "describe": "A long attic room over a tea shop where the bamboo-slat beds lie across the flue of the stove below and the warmth comes up through them, with a window at the gable that looks down the street to the bushes of the terrace under it.",
+      "drawback": "The stove is raked out at four in the morning, and the shovel on the grate is the room's bell."
+    },
+    {
+      "card": "dwelling",
+      "id": "myujen-stove-corner-room",
+      "name": "Stove Corner Room",
+      "floor": 49,
+      "zone": "myujen",
+      "rung": "let-room",
+      "rent_weekly": 144900,
+      "price": null,
+      "beds": 3,
+      "comfort": 4,
+      "features": [
+        "bench"
+      ],
+      "furnish_slots": 5,
+      "describe": "A dry room with a charcoal stove in the corner and a bench along the wall under the pegs of the capes, the floor of beaten loam swept every morning and the roof of slate on pole-bamboo rafters ticking as it warms.",
+      "drawback": "The stove is kept in all night and the room is never cold, and a lodger who wants the window open has to say so to the stove."
+    },
+    {
+      "card": "dwelling",
+      "id": "myujen-chest-makers-house",
+      "name": "Chest-Makers' House",
+      "floor": 49,
+      "zone": "myujen",
+      "rung": "lease",
+      "rent_weekly": 640000,
+      "price": null,
+      "beds": 6,
+      "comfort": 3,
+      "features": [
+        "kitchen",
+        "cellar",
+        "bench"
+      ],
+      "furnish_slots": 7,
+      "describe": "The house of a family of chest-makers at the top of the street, with a kitchen on a charcoal stove, a cellar cut in the retaining wall for the boards to season in the cool, and a long bench under the eaves where the lids are fitted.",
+      "drawback": "The saw is going from the second bell and the family expects the lease-holder to take a share of the orders."
+    },
+    {
+      "card": "dwelling",
+      "id": "myujen-orange-hedge-house",
+      "name": "Orange Hedge House",
+      "floor": 49,
+      "zone": "myujen",
+      "rung": "lease",
+      "rent_weekly": 712000,
+      "price": null,
+      "beds": 5,
+      "comfort": 3,
+      "features": [
+        "kitchen",
+        "larder",
+        "curing-rack",
+        "shopfront"
+      ],
+      "furnish_slots": 7,
+      "describe": "A house at the lowest end of the street whose yard backs on the hedge of hill orange at the edge of the terrace below, with a hatch on the street for the sale of pickled leaf, a larder cut in the wall behind and a rack under the roof where the orange peel is hung to dry.",
+      "drawback": "The spined hedge is clipped in the winter cut and the clippings are the house's to burn, and the smoke does not clear the street before dusk."
+    },
+    {
+      "card": "dwelling",
+      "id": "fireleaf-pan-rack-room",
+      "name": "Pan Rack Room",
+      "floor": 49,
+      "zone": "fireleaf",
+      "rung": "let-room",
+      "rent_weekly": 78400,
+      "price": null,
+      "beds": 2,
+      "comfort": 2,
+      "features": [],
+      "furnish_slots": 3,
+      "describe": "A room at the end of a firing shed with a rack of pans in the corner awaiting the pan-menders and a bed of slats over the warm brick of an oven wall.",
+      "drawback": "The pans are turned all day on the other side of the wall, and the whole room rasps with them from the first stroke to the last."
+    },
+    {
+      "card": "dwelling",
+      "id": "fireleaf-chest-stack-room",
+      "name": "Chest Stack Room",
+      "floor": 49,
+      "zone": "fireleaf",
+      "rung": "let-room",
+      "rent_weekly": 96800,
+      "price": null,
+      "beds": 2,
+      "comfort": 3,
+      "features": [],
+      "furnish_slots": 4,
+      "describe": "A room in the packing shed between two stacks of tea chests, floored in bamboo slats, with a window looking onto the head of the chest line and the paper of the lining sheets pinned along the wall.",
+      "drawback": "The chests are corded and sent down at the second bell, and the room fills with the smell of fired leaf and the shouts of the child who pays out the rope."
+    },
+    {
+      "card": "dwelling",
+      "id": "fireleaf-leaf-stair-room",
+      "name": "Leaf Stair Room",
+      "floor": 49,
+      "zone": "fireleaf",
+      "rung": "let-room",
+      "rent_weekly": 123500,
+      "price": null,
+      "beds": 3,
+      "comfort": 3,
+      "features": [
+        "view"
+      ],
+      "furnish_slots": 5,
+      "describe": "A room at the head of the leaf stairs with a window looking down the flight of slate steps the pickers climb with the basket on a strap on the head, and the mist below filling every terrace to the brim.",
+      "drawback": "The pickers climb in the dark of the morning and the room is full of their feet and their breath before the broker has rung."
+    },
+    {
+      "card": "dwelling",
+      "id": "fireleaf-ridge-vent-room",
+      "name": "Ridge Vent Room",
+      "floor": 49,
+      "zone": "fireleaf",
+      "rung": "let-room",
+      "rent_weekly": 151000,
+      "price": null,
+      "beds": 3,
+      "comfort": 4,
+      "features": [
+        "bench"
+      ],
+      "furnish_slots": 5,
+      "describe": "A room under the ridge vent of a shed, dry as a drum and warm all the night, with a bench by the vent where the smoke is let out and the fired leaf is fanned.",
+      "drawback": "The vent shuts at sunset and the room smells of charcoal until the next firing."
+    },
+    {
+      "card": "dwelling",
+      "id": "fireleaf-firers-house",
+      "name": "Firers' House",
+      "floor": 49,
+      "zone": "fireleaf",
+      "rung": "lease",
+      "rent_weekly": 668000,
+      "price": null,
+      "beds": 6,
+      "comfort": 3,
+      "features": [
+        "kitchen",
+        "cellar",
+        "bench"
+      ],
+      "furnish_slots": 7,
+      "describe": "The house of a family of firers at the foot of the row of sheds, with a kitchen on a charcoal stove, a cellar in the slope for the stored tea against the mist and a bench in the yard where the leaf is sorted.",
+      "drawback": "The household fires a shed of its own in the first flush week and expects the lease-holder to carry baskets."
+    },
+    {
+      "card": "dwelling",
+      "id": "fireleaf-packers-house",
+      "name": "Packers' House",
+      "floor": 49,
+      "zone": "fireleaf",
+      "rung": "lease",
+      "rent_weekly": 735000,
+      "price": null,
+      "beds": 5,
+      "comfort": 3,
+      "features": [
+        "kitchen",
+        "larder",
+        "curing-rack"
+      ],
+      "furnish_slots": 7,
+      "describe": "A low house against the packing shed with a larder dug deep for the chests of the autumn flush, a rack over the roof beams where the lining paper is dried and a kitchen on a charcoal stove.",
+      "drawback": "The paper is dried in the roof and the house smells of mulberry bark and resin from the first to the last of the year."
+    }
+  ]
+}

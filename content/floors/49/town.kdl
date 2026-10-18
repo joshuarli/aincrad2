@@ -1,0 +1,131 @@
+pack "world"
+
+floor-life "49" {
+    weather "fog" 330
+    weather "overcast" 210
+    weather "clear" 170
+    weather "rain" 170
+    weather "wind" 120
+    weather-note "The weather is the Sheet's: a hundred metres of water falls on the north rim and breaks to spray, and the rim wind carries the spray over the hills as a mist that beads on every leaf and drips. At first light it glows from the rim end inward, by noon it thins to a veil on the terraces and a bank in the Foot, at dusk it climbs again; it is pale, gold, grey or rose by the quarter of the market city that rinsed last, and the Top Terrace, above it, stands in clear air whatever the hills are doing. Rain is the long wet that loosens the walls."
+    scarce "wood"
+}
+
+location "Myujen" {
+    kind "town"
+    safe #true
+    level-min 56
+    level-max 56
+    inn-price 11518
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+    tavern-session 660 780
+    tavern-session 1080 1260
+    tavern-session 1260 1380
+}
+
+location "Fireleaf" {
+    kind "village"
+    safe #true
+    level-min 56
+    level-max 56
+    inn-price 11518
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+    tavern-session 720 780
+    tavern-session 1020 1200
+}
+
+edge "floor-49-stair" {
+    from "Crank Loft"
+    to "Myujen"
+    minutes 10
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-49-leaf-stairs" {
+    from "Myujen"
+    to "Fireleaf"
+    minutes 55
+    hidden #false
+    encounter-rate 0
+}
+
+town "Myujen" {
+    tavern "The Greenloft"
+    describe "The loft over the chest-makers' shed at the top of the street, where the shade-tree boards stand to season, so that the long room smells of green wood and cardamom; the grey tea is boiled on the stove in the corner with orange peel and handed round in bowls, and a jar of pickled leaf goes down the tables with it, a pinch to a bowl."
+    house-dish "Pickled Leaf"
+    house-drink "Cardamom Grey"
+    kitchen-fee 11
+    market-day 2
+    grocer-lacks "Cream"
+    grocer-lacks "Butter"
+    grocer-lacks "Milk"
+}
+
+town "Fireleaf" {
+    tavern "The Shed Table"
+    describe "No house keeps a tavern at Fireleaf; the firers eat on the plank table in the end shed of the row, with the pans going at their backs, and a stranger who sits down at it is passed a bowl and a cup without being asked what he is. The cup is the gold tea of the shed's own firing."
+    house-dish "Tea-Oil Taro"
+    house-drink "Fireleaf Gold"
+    kitchen-fee 11
+    market-day 5
+    grocer-lacks "Cream"
+    grocer-lacks "Butter"
+    grocer-lacks "Milk"
+}
+
+vendor "myujen-tavern" {
+    location "Myujen"
+    smith #false
+    stock "Small Beer" price=14
+    stock "Table Wine" price=190
+    stock "Cardamom Grey" price=190
+}
+
+vendor "myujen-grocer" {
+    location "Myujen"
+    smith #false
+    stock "Flour" price=70
+    stock "Salt" price=210
+    stock "Rice" price=1420
+}
+
+vendor "myujen-smith" {
+    location "Myujen"
+    smith #true
+}
+
+vendor "myujen-armorer" {
+    location "Myujen"
+    smith #false
+}
+
+vendor "myujen-general" {
+    location "Myujen"
+    smith #false
+    stock "Wire Snare" price=44
+    stock "Hunting Bow" price=200
+}
+
+vendor "myujen-apothecary" {
+    location "Myujen"
+    smith #false
+}
+
+vendor "fireleaf-tavern" {
+    location "Fireleaf"
+    smith #false
+    stock "Small Beer" price=15
+    stock "Table Wine" price=196
+    stock "Fireleaf Gold" price=300
+}
+
+vendor "fireleaf-grocer" {
+    location "Fireleaf"
+    smith #false
+    stock "Flour" price=72
+    stock "Salt" price=216
+}

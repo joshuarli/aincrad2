@@ -1,0 +1,89 @@
+// Imported from content cards.
+// Landing Dog. A lone pariah dog on the landing of the Firing Room, thin and sand-coloured, that barks at the party and follows it. It lives on the factory's leaf-rot and on whatever comes down the stair from above, and nobody has asked it where it came from.
+
+world {
+    monster "Landing Dog" {
+        level 57
+        col-min 120900
+        col-max 123400
+        drop "Landing Dog Pelt" chance=600 quantity=1
+        drop "Landing Dog Tooth" chance=220 quantity=1
+    }
+}
+
+battle {
+    cue "landing-dog-hackles-rising-on-the-landing"
+    cue "landing-dog-weight-shifting-to-the-heel"
+
+    // The dog darts in low behind a fighter and takes the heel in its teeth, and is out again with the circle of the landing at its back.
+    ability "landing-dog-heel-bite" tags="melee heavy pointed natural" {
+        intent "damage" "single"
+        phases startup=22 resolve=2 recovery=36
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=2600 accuracy=6 channel="pierce" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=112
+            }
+        }
+        telegraph at=0 cue="landing-dog-hackles-rising-on-the-landing" specificity=1
+        telegraph at=12 cue="landing-dog-weight-shifting-to-the-heel" specificity=3
+        interrupt by="stagger"
+        cooldown 300
+    }
+
+    // A volley of barks flung at a fighter at the range of a snap, that rattles nerve more than it bites.
+    ability "landing-dog-landing-bark" tags="melee skill pointed natural" {
+        intent "damage" "single"
+        phases startup=8 resolve=1 recovery=20
+        cost stamina=6
+        selector "enemy"
+        effect "damage" scale=1300 accuracy=4 channel="pierce" {
+            on-hit {
+                effect "apply-status" "shaken" ticks=72
+            }
+        }
+        interrupt by="stagger"
+        cooldown 120
+    }
+
+    equipment "landing-dog-teeth" slot="jaws" natural=#true {
+        weapon family="fold-dog-teeth" power=4 channel="pierce" penetration=80 hands=0
+        modifier stat="accuracy" kind="flat" amount=-46
+        grants "landing-dog-heel-bite"
+        grants "landing-dog-landing-bark"
+    }
+
+    equipment "landing-dog-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 1
+            protection "pierce" 1
+            protection "blunt" 1
+        }
+    }
+
+    // The bark comes first and rattles whoever hears it; the bite comes after, at the weakest, and the dog circles away before the answer. It keeps its distance until the party has turned its back.
+    species "landing-dog" body="quadruped" doctrine="harry" bulk=600 tags="beast quadruped skirmisher" mirrors-monster="Landing Dog" {
+        attribute "might" 11
+        attribute "agility" 17
+        attribute "endurance" 11
+        attribute "perception" 16
+        attribute "experience" 20
+        attribute "will" 9
+        gauges "blood" "stamina" "shock" "poise"
+        natural "landing-dog-teeth"
+        natural "landing-dog-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "landing-dog-hackles-rising-on-the-landing" "the hackles rising along the back"
+    term "cue" "landing-dog-weight-shifting-to-the-heel" "the weight shifting onto the front legs toward a heel"
+    term "ability" "landing-dog-heel-bite" "heel bite"
+    term "ability" "landing-dog-landing-bark" "landing bark"
+    term "equipment" "landing-dog-teeth" "teeth"
+    term "species" "landing-dog" "landing dog" plural="landing dogs"
+}

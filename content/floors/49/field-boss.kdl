@@ -1,0 +1,198 @@
+// Imported from content cards.
+// The Terrace Mother, the field boss of floor 49, whose fall opens the way into its labyrinth. A wolf spider as big as a pony, in the burrows of the Mother Wall at the Foot on the way to the Firing House, with her brood riding on her back like a second pelt. She has no web: she hunts by running down whatever walks the bank, and nobody picks within a hundred paces of her wall.
+
+world {
+    pattern "Carrying" {
+    }
+
+    pattern "Scatter" {
+    }
+
+    pattern "The Shaken Brood" {
+    }
+
+    boss "The Terrace Mother" {
+        location "The Foot"
+        sentinel "Red Mite"
+        reward "Mother-Silk Cape"
+        recommended-power 9120
+        xp 724850
+        col 308930
+        raid-min-level 56
+        raid-min-size 1
+        phase 1 below-hp=1000 pattern="Carrying" hp=1617
+        phase 2 below-hp=450 pattern="Scatter" hp=1323
+    }
+}
+
+battle {
+    cue "terrace-mother-forelegs-flattening-along-the-wall"
+    cue "terrace-mother-brood-leaning-forward-on-her-back"
+    cue "terrace-mother-back-lifting-and-shivering"
+    cue "terrace-mother-brood-pouring-off-her-flanks"
+    cue "terrace-mother-brood-gone-from-her-back-in-one-heave"
+
+    // She runs along the wall at a fighter and does not turn aside, and the weight of the pony-sized body and the brood on it goes through whoever she meets.
+    ability "terrace-mother-run-down" tags="melee heavy blunt natural carrying" {
+        intent "damage" "single"
+        phases startup=28 resolve=3 recovery=42
+        cost stamina=18
+        selector "enemy"
+        effect "damage" scale=3100 accuracy=2 channel="blunt" {
+            on-hit {
+                effect "push" bands=1
+                effect "apply-status" "off-balance" ticks=70
+            }
+        }
+        telegraph at=0 cue="terrace-mother-forelegs-flattening-along-the-wall" specificity=2
+        telegraph at=14 cue="terrace-mother-brood-leaning-forward-on-her-back" specificity=3
+        interrupt by="stagger"
+        cooldown 340
+    }
+
+    // A bite taken with the fangs lowered under the brood, quick, from a spider that has stopped running.
+    ability "terrace-mother-carried-bite" tags="melee skill pointed natural carrying" {
+        intent "damage" "single"
+        phases startup=12 resolve=2 recovery=26
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=1600 accuracy=2 channel="pierce" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=60
+            }
+        }
+        telegraph at=0 cue="terrace-mother-forelegs-flattening-along-the-wall" specificity=2
+        interrupt by="stagger"
+    }
+
+    // She heaves her back like a wet dog and a wave of the young goes off her onto everyone in reach, and each of them finds a boot or a sleeve and holds on.
+    ability "terrace-mother-brood-shake" tags="melee area blunt natural scatter" {
+        intent "damage" "area"
+        phases startup=22 resolve=3 recovery=36
+        cost stamina=12
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=1400 channel="blunt" {
+            on-hit {
+                effect "apply-status" "beset" ticks=126
+            }
+        }
+        telegraph at=0 cue="terrace-mother-back-lifting-and-shivering" specificity=2
+        telegraph at=11 cue="terrace-mother-brood-pouring-off-her-flanks" specificity=3
+        interrupt by="stagger"
+        cooldown 300
+    }
+
+    // A bite taken between waves, while the young are still pouring off her, with the venom set in at the first closing.
+    ability "terrace-mother-scatter-bite" tags="melee skill pointed natural scatter" {
+        intent "damage" "single"
+        phases startup=12 resolve=2 recovery=26
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=1700 accuracy=2 channel="pierce" {
+            on-hit {
+                effect "apply-status" "poisoned" ticks=60
+            }
+        }
+        telegraph at=0 cue="terrace-mother-back-lifting-and-shivering" specificity=1
+        interrupt by="stagger"
+        cooldown 120
+    }
+
+    // The shake the old story gives her: the whole brood thrown off at the first blow that lands on her back, and nothing left on her afterwards.
+    ability "terrace-mother-back-blow-shake" tags="melee area blunt natural the-shaken-brood" {
+        intent "damage" "area"
+        phases startup=22 resolve=3 recovery=36
+        cost stamina=12
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=1400 channel="blunt" {
+            on-hit {
+                effect "apply-status" "beset" ticks=126
+            }
+        }
+        telegraph at=0 cue="terrace-mother-back-lifting-and-shivering" specificity=2
+        telegraph at=11 cue="terrace-mother-brood-gone-from-her-back-in-one-heave" specificity=3
+        cooldown 300
+    }
+
+    equipment "the-terrace-mother-mandibles" slot="jaws" natural=#true {
+        weapon family="mandible" power=6 channel="pierce" penetration=180 hands=0
+        modifier stat="accuracy" kind="flat" amount=-48
+        grants "terrace-mother-run-down"
+        grants "terrace-mother-carried-bite"
+        grants "terrace-mother-brood-shake"
+        grants "terrace-mother-scatter-bite"
+        grants "terrace-mother-back-blow-shake"
+    }
+
+    equipment "the-terrace-mother-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 5
+            protection "pierce" 5
+            protection "blunt" 4
+        }
+    }
+
+    // She runs a fighter down along the wall, and the first move she shows is the run: the forelegs flatten against the slate before it, and the brood leans forward on her back all together. When she is hurt the brood comes off in waves that cling to the whole party. Break the abdomen and the silk glands come away whole.
+    species "the-terrace-mother" body="spider" doctrine="bold" bulk=4800 tags="spider boss fieldboss" {
+        attribute "might" 17
+        attribute "agility" 18
+        attribute "endurance" 16
+        attribute "perception" 15
+        attribute "experience" 20
+        attribute "will" 11
+        gauges "blood" "stamina" "shock" "poise"
+        scale "vitality" 1093
+        scale "blood" 819
+        scale "shock" 546
+        scale "poise" 546
+        natural "the-terrace-mother-mandibles"
+        natural "the-terrace-mother-hide"
+        ability "advance"
+    }
+
+    // Runs down one fighter at a time along the Mother Wall with the brood riding her back as a second pelt, and bites between runs without turning from the wall.
+    doctrine "the-terrace-mother-phase-1" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="terrace-mother-run-down" target="highest(threat)"
+        rule do="terrace-mother-carried-bite" target="highest(threat)"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=400 mobility=300 idle=10
+        boldness 1000
+    }
+
+    // Shakes the brood off her back in waves that cling to the party, while two films of mites, the small young of the wall, settle on the boots and breathe the band down.
+    doctrine "the-terrace-mother-phase-2" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="terrace-mother-scatter-bite" target="highest(threat)"
+        rule do="terrace-mother-brood-shake"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=200 mobility=300 idle=10
+        boldness 1000
+    }
+
+    boss mirrors-boss="The Terrace Mother" species="the-terrace-mother" sentinel="red-mite" {
+        phase below=1000 doctrine="the-terrace-mother-phase-1"
+        phase below=450 doctrine="the-terrace-mother-phase-2" adds=2
+        pattern "Carrying" tag="carrying"
+        pattern "Scatter" tag="scatter"
+        pattern "The Shaken Brood" tag="the-shaken-brood"
+        drop part="abdomen" item="Terrace Mother's Silk Glands"
+    }
+}
+
+text {
+    term "cue" "terrace-mother-forelegs-flattening-along-the-wall" "the forelegs flattening along the wall"
+    term "cue" "terrace-mother-brood-leaning-forward-on-her-back" "the brood on her back leaning forward all together"
+    term "cue" "terrace-mother-back-lifting-and-shivering" "the back lifting and shivering"
+    term "cue" "terrace-mother-brood-pouring-off-her-flanks" "the brood pouring off her flanks in a wave"
+    term "cue" "terrace-mother-brood-gone-from-her-back-in-one-heave" "the brood gone from her back in one heave"
+    term "ability" "terrace-mother-run-down" "run-down"
+    term "ability" "terrace-mother-carried-bite" "carried bite"
+    term "ability" "terrace-mother-brood-shake" "brood shake"
+    term "ability" "terrace-mother-scatter-bite" "scatter bite"
+    term "ability" "terrace-mother-back-blow-shake" "back-blow shake"
+    term "equipment" "the-terrace-mother-mandibles" "mandibles"
+    term "species" "the-terrace-mother" "the terrace mother" plural="terrace mothers"
+}

@@ -1,0 +1,32 @@
+pack "world"
+
+game "Riser Hare" {
+    location "Picking Terraces"
+    meat "Field Hare"
+    stock 12
+    regrow 3
+    wariness 150
+    hide 1
+}
+
+game "Mist Pheasant" {
+    location "Top Terrace"
+    meat "Game Bird"
+    stock 9
+    regrow 2
+    wariness 230
+    season "spring"
+    season "autumn"
+}
+
+game "Bamboo Deer" {
+    location "Bamboo Gullies"
+    meat "Venison"
+    stock 7
+    regrow 2
+    wariness 300
+    hide 1
+    bone 1
+    from-hour 5
+    to-hour 8
+}

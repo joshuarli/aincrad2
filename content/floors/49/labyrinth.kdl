@@ -1,0 +1,74 @@
+pack "world"
+
+// Imported from content cards.
+// The labyrinth of floor 49 as the chain of levels it is climbed by, and what the
+// ground of each of the floor's places is.
+
+labyrinth "Withering Loft" {
+    entrance "floor-49-labyrinth-door"
+    level "Withering Loft" stair="floor-49-level-1-stair" difficulty=520 barred-by="The Terrace Mother" {
+        describe "A long slatted room at the bottom of the old factory, hung to the rafters with trays on cords and black with old leaf, slick underfoot with a century of it. Every row of trays hangs still in the damp but one, which swings gently with nothing to move it."
+        holds "The way on is behind the one row of trays that swings with nothing to move it, in the draught of the hoist shaft."
+    }
+    level "Rolling Hall" stair="floor-49-level-2-stair" difficulty=560 {
+        describe "Sixty tables of slate with a rolling mat to each, every mat furred green but one, and dust on the floor between them with a trail through it: droppings, and scraps of paper gnawed small. The trail runs to the wall where the stair is, and the drains of the stair beside it are choked with soaked paper."
+        holds "The way on is the wall the trail of droppings and gnawed paper runs to across the dust."
+    }
+    level "Firing Room" stair="floor-49-level-3-stair" difficulty=600 {
+        describe "The top of the factory, a long brick hall under the hood of twelve ovens with a pan on each, green with damp. Eleven ovens are cold and unmarked in the soot of the track along their fronts, and a pariah dog stands on the landing at the near end and barks."
+        holds "The way on is the rubbed track in the soot: eleven ovens unmarked, and on the twelfth a smooth dark road as wide as a body running to the stair door, over an oven that is warm."
+    }
+}
+
+ground "Top Terrace" {
+    is "open"
+    is "heights"
+    note "The strip of bushes on the lip is a few paces wide with a low slate parapet on its outer side and the whole of the mist below, so that nothing comes at a party from the front but everything that is on the lip has the party in sight; a fighter driven back across the parapet goes over the rim."
+}
+
+ground "Fall Slope" {
+    is "open"
+    is "loose-footing"
+    note "Bare slate and tussock with no cover but the ribs of rock, wet with spray and breaking to crumbs underfoot, so that a charge across it slides and a stand on it is seen from every rise."
+}
+
+ground "Picking Terraces" {
+    is "narrow"
+    is "loose-footing"
+    note "The lane between two rows of bushes is a foot wide and either slick or sucking, so a file goes one behind another with the bushes brushing both knees, and what drops from a wall or a bough lands on the file's whole length."
+}
+
+ground "Bamboo Gullies" {
+    is "wooded"
+    is "loose-footing"
+    note "Moss on a root mat that goes to the thigh in the wet months, under bamboo that shuts out the sky; the mist is in it all day and the ground gives under whoever puts weight on it."
+}
+
+ground "The Terrace Runs" {
+    is "narrow"
+    is "overlooked"
+    note "A stone gutter an arm wide with a worn step at its side, under the wall of the terrace above; whatever stands on the wall's coping or the bushes of that terrace looks straight down on the run and the file in it."
+}
+
+ground "The Foot" {
+    is "wooded"
+    is "loose-footing"
+    is "dark"
+    note "The hollow is under cane and shade with the mist in it all the day, the ground soft with leaf-fall and the bank of the Mother Wall honeycombed with burrows that cave under a boot."
+}
+
+ground "Withering Loft" {
+    is "dark"
+    is "loose-footing"
+}
+
+ground "Rolling Hall" {
+    is "dark"
+    is "narrow"
+}
+
+ground "Firing Room" {
+    is "overlooked"
+    is "narrow"
+}
+

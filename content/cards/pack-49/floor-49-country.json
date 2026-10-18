@@ -1,0 +1,565 @@
+{
+  "part": "floor-49-country",
+  "cards": [
+    {
+      "card": "zone",
+      "id": "top-terrace",
+      "name": "Top Terrace",
+      "floor": 49,
+      "kind": "field",
+      "safe": false,
+      "hidden": false,
+      "level_min": 56,
+      "level_max": 57,
+      "description": "The highest terrace on the floor, a strip of tea bushes on the lip with a low slate parapet on the outer side, standing above the mist in clear air. From the parapet the mist lies below like milk in a bowl with the hills standing out of it as dark islands combed in rows, and beyond it the cloud under the castle runs flat and lit from the far side; four hand-bells hang under the capstones, and Fireleaf is a short climb along the lip.",
+      "connects": [
+        {
+          "to": "fireleaf",
+          "minutes": 20
+        },
+        {
+          "to": "fall-slope",
+          "minutes": 35
+        },
+        {
+          "to": "picking-terraces",
+          "minutes": 50
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "mist-langur",
+          "count_min": 3,
+          "count_max": 4,
+          "weight": 30
+        },
+        {
+          "monster": "hood-cobra",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 25
+        },
+        {
+          "monster": "red-mite",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 25
+        },
+        {
+          "monster": "tea-tortrix",
+          "count_min": 2,
+          "count_max": 3,
+          "weight": 20
+        }
+      ],
+      "encounters_per_hour": 3,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "fall-slope",
+      "name": "Fall Slope",
+      "floor": 49,
+      "kind": "mountain",
+      "safe": false,
+      "hidden": false,
+      "level_min": 56,
+      "level_max": 57,
+      "description": "The bare slate and tussock along the north rim where the Sheet lands in a grey curtain a mile long, gold at its edges where the light reaches it. Little of the water arrives as water; the slope is wet with spray and white in places with torn kites that came over the rim, and the ground between the rock ribs is gullied slate that goes to crumbs in the wet.",
+      "connects": [
+        {
+          "to": "top-terrace",
+          "minutes": 35
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "leopard-cat",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 30
+        },
+        {
+          "monster": "hill-pit-viper",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 35
+        },
+        {
+          "monster": "hood-cobra",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 35
+        }
+      ],
+      "encounters_per_hour": 3,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "picking-terraces",
+      "name": "Picking Terraces",
+      "floor": 49,
+      "kind": "field",
+      "safe": false,
+      "hidden": false,
+      "level_min": 56,
+      "level_max": 57,
+      "description": "The hills proper, flights of green tables a few paces deep held up by walls of grey slate laid dry, with the bushes pruned flat at the height of a picker's waist and a lane a foot wide between the rows. The mist beads on every leaf and drips from the shade trees along the edges, a weighing pole crosses the lane at the end of each terrace, and a terrace wall ticks before it goes.",
+      "connects": [
+        {
+          "to": "myujen",
+          "minutes": 25
+        },
+        {
+          "to": "top-terrace",
+          "minutes": 50
+        },
+        {
+          "to": "the-terrace-runs",
+          "minutes": 30
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "leopard-cat",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 25
+        },
+        {
+          "monster": "hoolock",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 25
+        },
+        {
+          "monster": "tea-looper",
+          "count_min": 2,
+          "count_max": 3,
+          "weight": 25
+        },
+        {
+          "monster": "net-caster",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 25
+        }
+      ],
+      "encounters_per_hour": 3,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "bamboo-gullies",
+      "name": "Bamboo Gullies",
+      "floor": 49,
+      "kind": "forest",
+      "safe": false,
+      "hidden": false,
+      "level_min": 56,
+      "level_max": 57,
+      "description": "The wet clefts between the hills, floored in moss on a root mat that takes a step to the thigh in the wet months, and thick with thin pliable basket bamboo and the heavier pole bamboo whose shoots the deer eat. The terraces stop at the gully edge as a table stops at a wall, the mist hangs in it all the day, and the runs of the hills come down through it in stone gutters.",
+      "connects": [
+        {
+          "to": "the-terrace-runs",
+          "minutes": 40
+        },
+        {
+          "to": "the-foot",
+          "minutes": 45
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "cloud-leopard",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 25
+        },
+        {
+          "monster": "hoolock",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 30
+        },
+        {
+          "monster": "hill-pit-viper",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 25
+        },
+        {
+          "monster": "tea-tortrix",
+          "count_min": 2,
+          "count_max": 3,
+          "weight": 20
+        }
+      ],
+      "encounters_per_hour": 3,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "the-terrace-runs",
+      "name": "The Terrace Runs",
+      "floor": 49,
+      "kind": "water",
+      "safe": false,
+      "hidden": false,
+      "level_min": 56,
+      "level_max": 57,
+      "description": "The stone gutters at the foot of every terrace, a hand deep and an arm wide, shallow and quick and the colour of the day's mist, each ending in a chute into the run of the terrace below so that a hill is a stair of small falls. The weeps at the foot of the walls drip into them, the steps beside them are worn to hollows and furred green, and the sunny steps are where the cobras lie.",
+      "connects": [
+        {
+          "to": "picking-terraces",
+          "minutes": 30
+        },
+        {
+          "to": "bamboo-gullies",
+          "minutes": 40
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "leopard-cat",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 30
+        },
+        {
+          "monster": "hood-cobra",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 25
+        },
+        {
+          "monster": "tea-looper",
+          "count_min": 2,
+          "count_max": 3,
+          "weight": 25
+        },
+        {
+          "monster": "mist-langur",
+          "count_min": 3,
+          "count_max": 4,
+          "weight": 20
+        }
+      ],
+      "encounters_per_hour": 3,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "the-foot",
+      "name": "The Foot",
+      "floor": 49,
+      "kind": "swamp",
+      "safe": false,
+      "hidden": false,
+      "level_min": 56,
+      "level_max": 57,
+      "description": "The hollow where the hills end, green-dark and still, where the mist never leaves and the water of every run stands as the Foot Pool under overhanging cane. The Mother Wall, a long bank of dry stone honeycombed with burrows, runs from the pool to the door of the old Firing House at the foot of the lowest terrace, and the only way to the door runs along it.",
+      "connects": [
+        {
+          "to": "bamboo-gullies",
+          "minutes": 45
+        },
+        {
+          "to": "withering-loft",
+          "minutes": 15
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "cloud-leopard",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 25
+        },
+        {
+          "monster": "net-caster",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 25
+        },
+        {
+          "monster": "hill-pit-viper",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 25
+        },
+        {
+          "monster": "red-mite",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 25
+        }
+      ],
+      "encounters_per_hour": 3,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "the-twelfth-oven",
+      "name": "The Twelfth Oven",
+      "floor": 49,
+      "kind": "boss-room",
+      "safe": false,
+      "hidden": false,
+      "level_min": 57,
+      "level_max": 57,
+      "description": "The top of the old factory, a long brick hall under the hood of twelve ovens with a copper pan on each, green with damp, where the last firing is left banked on the twelfth: a pit of thorn charcoal burned down through its own ash. The pans over it stay as warm as a hearth at night, the soot on the others is unmarked, and the stair door stands at the end of a smooth dark road across the twelfth.",
+      "connects": [],
+      "encounters": [],
+      "encounters_per_hour": 0,
+      "inn_price": null
+    },
+    {
+      "card": "weapon",
+      "id": "lindarth-bamboo-stave",
+      "name": "Lindarth Bamboo Stave",
+      "type": "staff",
+      "floor": 49,
+      "rarity": "common",
+      "power": 11,
+      "channel": "blunt",
+      "accuracy": 2,
+      "penetration": 60,
+      "durability": 354,
+      "encumbrance": 6,
+      "upgrade_cap": 5,
+      "buy_price": 70500,
+      "sell_price": 23500,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "myujen-smith"
+        }
+      ],
+      "flavor": "A stave of pole bamboo as tall as the picker who carries it, bound at the foot with a ring of rolled copper from the mills of Lindarth, that a picker plants on a wet step to take the weight and swings at what drops into the lane."
+    },
+    {
+      "card": "weapon",
+      "id": "lindarth-picking-knife",
+      "name": "Lindarth Picking Knife",
+      "type": "knife",
+      "floor": 49,
+      "rarity": "common",
+      "power": 11,
+      "channel": "pierce",
+      "accuracy": 4,
+      "penetration": 170,
+      "durability": 350,
+      "encumbrance": 2,
+      "upgrade_cap": 5,
+      "buy_price": 72300,
+      "sell_price": 24100,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "myujen-smith"
+        }
+      ],
+      "flavor": "A short knife with a curved edge ground thin on the Lindarth wheels, kept on a thong at the belt for the nail-flick and the cut, that takes a bud and two leaves from a stem and has been taken to worse than leaves."
+    },
+    {
+      "card": "weapon",
+      "id": "lindarth-pruning-hook",
+      "name": "Lindarth Pruning Hook",
+      "type": "billhook",
+      "floor": 49,
+      "rarity": "common",
+      "power": 11,
+      "channel": "slash",
+      "accuracy": 1,
+      "penetration": 150,
+      "durability": 362,
+      "encumbrance": 5,
+      "upgrade_cap": 5,
+      "buy_price": 75000,
+      "sell_price": 25000,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "myujen-smith"
+        }
+      ],
+      "flavor": "A hooked blade on a pole-bamboo haft, the winter cut-back tool of the shade trees, whose throat is sharpened on the inside curve so that it pulls a branch down as it cuts and has been known to pull other things."
+    },
+    {
+      "card": "weapon",
+      "id": "brass-head-pole-spear",
+      "name": "Brass-Head Pole Spear",
+      "type": "spear",
+      "floor": 49,
+      "rarity": "common",
+      "power": 11,
+      "channel": "pierce",
+      "accuracy": 1,
+      "penetration": 130,
+      "durability": 358,
+      "encumbrance": 5,
+      "upgrade_cap": 5,
+      "buy_price": 77700,
+      "sell_price": 25900,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "myujen-smith"
+        }
+      ],
+      "flavor": "A spear on a shaft of pole bamboo as thick as a wrist, tipped with a leaf of cast brass that the smiths of the street fit and fill in with lead, light enough to be swung one-handed along a lane a foot wide."
+    },
+    {
+      "card": "weapon",
+      "id": "re-tinning-hammer",
+      "name": "Re-Tinning Hammer",
+      "type": "hammer",
+      "floor": 49,
+      "rarity": "common",
+      "power": 11,
+      "channel": "blunt",
+      "accuracy": 0,
+      "penetration": 110,
+      "durability": 360,
+      "encumbrance": 6,
+      "upgrade_cap": 5,
+      "buy_price": 81000,
+      "sell_price": 27000,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "myujen-smith"
+        }
+      ],
+      "flavor": "The broad-faced hammer of the pan-menders of Fireleaf, with which a pan is flattened and re-tinned until it will not take another stroke, on a haft of bamboo packed with copper filings to take the shock."
+    },
+    {
+      "card": "weapon",
+      "id": "winter-cut-hand-axe",
+      "name": "Winter-Cut Hand Axe",
+      "type": "hand-axe",
+      "floor": 49,
+      "rarity": "common",
+      "power": 11,
+      "channel": "slash",
+      "accuracy": 1,
+      "penetration": 120,
+      "durability": 364,
+      "encumbrance": 4,
+      "upgrade_cap": 5,
+      "buy_price": 79800,
+      "sell_price": 26600,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "myujen-smith"
+        }
+      ],
+      "flavor": "The short axe that cuts the shade trees back to their knuckled stumps each winter for the boards of the tea chests, its head ground thin and its haft pole bamboo bound in waxed hemp; it is the only edge on the floor that goes to wood, and the stumps are counted when it is put away."
+    },
+    {
+      "card": "weapon",
+      "id": "ashgreen-beater",
+      "name": "Ashgreen Beater",
+      "type": "beater",
+      "floor": 49,
+      "rarity": "common",
+      "power": 11,
+      "channel": "blunt",
+      "accuracy": 0,
+      "penetration": 40,
+      "durability": 352,
+      "encumbrance": 4,
+      "upgrade_cap": 5,
+      "buy_price": 84600,
+      "sell_price": 28200,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "myujen-smith"
+        }
+      ],
+      "flavor": "A paddle of leather and wire on a short pole, made at Ashgreen eight stairs below for clearing a fire line and bought here for the swarm on the leaf, that takes a crowd of small bodies with a sweep and a single one hardly at all."
+    },
+    {
+      "card": "weapon",
+      "id": "cobra-hood-pruning-hook",
+      "name": "Cobra-Hood Pruning Hook",
+      "type": "billhook",
+      "floor": 49,
+      "rarity": "rare",
+      "power": 12,
+      "channel": "slash",
+      "accuracy": 2,
+      "penetration": 260,
+      "durability": 372,
+      "encumbrance": 5,
+      "upgrade_cap": 5,
+      "buy_price": null,
+      "sell_price": 140000,
+      "sources": [
+        {
+          "how": "boss-reward",
+          "from": "the-cinder-cobra"
+        }
+      ],
+      "flavor": "A pruning hook whose blade is set in the cast hood-rib of the Cinder Cobra, a curved bar of pale bone as long as a forearm, hafted on pole bamboo and bound in waxed hemp, that stays warm to the hand in the cold and takes a branch down in a single pull."
+    },
+    {
+      "card": "armor",
+      "id": "waxed-hemp-bracers",
+      "name": "Waxed Hemp Bracers",
+      "floor": 49,
+      "rarity": "common",
+      "slot": "arms",
+      "class": "cloth",
+      "protection": {
+        "slash": 5,
+        "pierce": 4,
+        "blunt": 5,
+        "fire": 0
+      },
+      "coverage": 780,
+      "encumbrance": 4,
+      "durability": 400,
+      "buy_price": 234000,
+      "sell_price": 78000,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "myujen-armorer"
+        }
+      ],
+      "flavor": "Bracers of hemp cloth from Kemble thirty-three stairs down, waxed with the wax of Brightwax and laced over slats of split basket bamboo along the forearm, that shed the drip of the bushes and take a bite on the slat."
+    },
+    {
+      "card": "armor",
+      "id": "hemp-gaiters-on-wooden-soles",
+      "name": "Hemp Gaiters on Wooden Soles",
+      "floor": 49,
+      "rarity": "common",
+      "slot": "legs",
+      "class": "cloth",
+      "protection": {
+        "slash": 5,
+        "pierce": 5,
+        "blunt": 5,
+        "fire": 1
+      },
+      "coverage": 800,
+      "encumbrance": 5,
+      "durability": 396,
+      "buy_price": 247500,
+      "sell_price": 82500,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "myujen-armorer"
+        }
+      ],
+      "flavor": "Gaiters of waxed hemp laid over bamboo slats from knee to ankle and sewn to a sole of shade-tree wood, since nothing on the floor is skinned, that keep a picker's feet out of the sucking loam of the lanes and turn the first bite of a viper."
+    }
+  ]
+}

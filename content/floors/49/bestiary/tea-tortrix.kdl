@@ -1,0 +1,83 @@
+// Imported from content cards.
+// Tea Tortrix. A caterpillar that hangs on a thread at head height and swings to bite as the party passes. A row of them hangs across a terrace like a bead curtain, and the grey moths that lift off the bushes at first light are what they become.
+
+world {
+    monster "Tea Tortrix" {
+        level 56
+        col-min 117300
+        col-max 119100
+        drop "Tea Tortrix Thread" chance=600 quantity=1
+    }
+}
+
+battle {
+    cue "tea-tortrix-thread-swaying-at-head-height"
+    cue "tea-tortrix-body-swinging-out-on-its-thread"
+
+    // The caterpillar lets go of its anchor and swings out on the thread in a short arc, and the jaws close on the neck of whoever is in the arc.
+    ability "tea-tortrix-thread-swing" tags="melee heavy pointed natural" {
+        intent "damage" "single"
+        phases startup=18 resolve=2 recovery=34
+        cost stamina=12
+        selector "enemy"
+        effect "damage" scale=2500 accuracy=8 channel="pierce" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=60
+            }
+        }
+        telegraph at=0 cue="tea-tortrix-thread-swaying-at-head-height" specificity=1
+        telegraph at=10 cue="tea-tortrix-body-swinging-out-on-its-thread" specificity=3
+        interrupt by="stagger"
+        cooldown 280
+    }
+
+    // A nip taken in the middle of a slower swing, at an ear or a collar, with the thread already taut again.
+    ability "tea-tortrix-swung-nip" tags="melee skill pointed natural" {
+        intent "damage" "single"
+        phases startup=8 resolve=1 recovery=18
+        cost stamina=6
+        selector "enemy"
+        effect "damage" scale=1300 accuracy=6 channel="pierce"
+        interrupt by="stagger"
+        cooldown 100
+    }
+
+    equipment "tea-tortrix-body" slot="jaws" natural=#true {
+        weapon family="grub-bodies" power=2 channel="blunt" hands=0
+        modifier stat="accuracy" kind="flat" amount=-44
+        grants "tea-tortrix-thread-swing"
+        grants "tea-tortrix-swung-nip"
+    }
+
+    equipment "tea-tortrix-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 1
+            protection "pierce" 1
+        }
+    }
+
+    // The thread swings a moment before the bite lands, at the height of the head, and each caterpillar breaks off after its pass and comes round again. Cut the thread and the caterpillar falls.
+    species "tea-tortrix" body="grub" doctrine="harry" bulk=14 tags="insect grub skirmisher" mirrors-monster="Tea Tortrix" {
+        attribute "might" 4
+        attribute "agility" 14
+        attribute "endurance" 6
+        attribute "perception" 13
+        attribute "experience" 20
+        attribute "will" 6
+        gauges "blood" "stamina" "shock" "poise"
+        natural "tea-tortrix-body"
+        natural "tea-tortrix-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "tea-tortrix-thread-swaying-at-head-height" "a thread swaying at head height"
+    term "cue" "tea-tortrix-body-swinging-out-on-its-thread" "a green body swinging out on its thread"
+    term "ability" "tea-tortrix-thread-swing" "thread swing"
+    term "ability" "tea-tortrix-swung-nip" "swung nip"
+    term "equipment" "tea-tortrix-body" "body"
+    term "species" "tea-tortrix" "tea tortrix" plural="tea tortrices"
+}

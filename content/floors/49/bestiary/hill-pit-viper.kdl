@@ -1,0 +1,89 @@
+// Imported from content cards.
+// Hill Pit Viper. Short, green and thick, it lies coiled in the bush row, where the rows keep the day's warmth after dusk. It finds the warmest thing near it by the pit between its eye and its nostril and not by sight, so mist and dark do nothing to it.
+
+world {
+    monster "Hill Pit Viper" {
+        level 56
+        col-min 118000
+        col-max 120400
+        drop "Pit Viper Shed" chance=600 quantity=1
+        drop "Pit Viper Fang" chance=240 quantity=1
+    }
+}
+
+battle {
+    cue "hill-pit-viper-coil-tightening-in-the-row"
+    cue "hill-pit-viper-head-turning-to-the-warm-one"
+
+    // The viper's head swings to the warmest thing within reach and the bite goes in with the whole short body behind it.
+    ability "hill-pit-viper-warm-mark-strike" tags="melee heavy pointed natural" {
+        intent "damage" "single"
+        phases startup=20 resolve=2 recovery=36
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=2800 accuracy=8 channel="pierce" {
+            on-hit {
+                effect "apply-status" "poisoned" ticks=192
+            }
+        }
+        telegraph at=0 cue="hill-pit-viper-coil-tightening-in-the-row" specificity=1
+        telegraph at=10 cue="hill-pit-viper-head-turning-to-the-warm-one" specificity=3
+        interrupt by="stagger"
+        cooldown 320
+    }
+
+    // A short snap from the coil, quicker than the strike and without its weight, that opens the skin and leaves the viper coiled again.
+    ability "hill-pit-viper-row-snap" tags="melee skill pointed natural" {
+        intent "damage" "single"
+        phases startup=8 resolve=2 recovery=20
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=1500 accuracy=6 channel="pierce" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=50
+            }
+        }
+        telegraph at=0 cue="hill-pit-viper-coil-tightening-in-the-row" specificity=1
+        interrupt by="stagger"
+        cooldown 100
+    }
+
+    equipment "hill-pit-viper-fangs" slot="jaws" natural=#true {
+        weapon family="bite" power=5 channel="pierce" penetration=150 hands=0
+        modifier stat="accuracy" kind="flat" amount=-44
+        grants "hill-pit-viper-warm-mark-strike"
+        grants "hill-pit-viper-row-snap"
+    }
+
+    equipment "hill-pit-viper-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 1
+            protection "pierce" 1
+        }
+    }
+
+    // It lies still in the row until the party is on it, and the strike is one heavy bite at the nearest fighter whose poison is the danger: an antidote belongs in the belt before the bushes are entered at dusk. The snaps that follow bleed.
+    species "hill-pit-viper" body="serpent" doctrine="lurk" bulk=60 tags="serpent ambusher" mirrors-monster="Hill Pit Viper" {
+        attribute "might" 8
+        attribute "agility" 16
+        attribute "endurance" 9
+        attribute "perception" 18
+        attribute "experience" 20
+        attribute "will" 9
+        gauges "blood" "stamina" "shock" "poise"
+        natural "hill-pit-viper-fangs"
+        natural "hill-pit-viper-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "hill-pit-viper-coil-tightening-in-the-row" "the coil tightening between two bushes of the row"
+    term "cue" "hill-pit-viper-head-turning-to-the-warm-one" "the head turning, pit toward the warmest thing near"
+    term "ability" "hill-pit-viper-warm-mark-strike" "warm-mark strike"
+    term "ability" "hill-pit-viper-row-snap" "row snap"
+    term "equipment" "hill-pit-viper-fangs" "fangs"
+    term "species" "hill-pit-viper" "hill pit viper" plural="hill pit vipers"
+}
