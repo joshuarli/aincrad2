@@ -1,0 +1,191 @@
+pack "world"
+
+item "Wall Juniper and Hay" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 48000
+    sell-price 12000
+}
+
+book "Wall Juniper and Hay" {
+    craft "carpentry"
+    teaches "shape-wall-juniper-haft"
+    teaches "make-juniper-cow-goad"
+    teaches "make-long-tine-hay-spear"
+    teaches "make-curd-board-table"
+    teaches "make-juniper-beck-rod"
+    min-proficiency 0
+    from how="shop" id="marten-general"
+    price 48000
+}
+
+item "Bell Iron and Brash" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 68600
+    sell-price 17150
+}
+
+book "Bell Iron and Brash" {
+    craft "smithing"
+    teaches "fit-bell-iron-brackets"
+    teaches "make-horn-handled-curd-spike"
+    teaches "make-cowbell-maul"
+    teaches "make-hayloft-hook"
+    teaches "make-byre-tallow-lamp"
+    min-proficiency 0
+    from how="shop" id="marten-general"
+    price 68600
+}
+
+item "Tawed and Horned" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 48000
+    sell-price 12000
+}
+
+book "Tawed and Horned" {
+    craft "tailoring"
+    teaches "make-tawed-hide-coat"
+    teaches "make-tawed-hide-cap"
+    teaches "make-horn-plated-cuffs"
+    teaches "make-horn-rowed-cap"
+    min-proficiency 0
+    from how="shop" id="marten-general"
+    price 48000
+}
+
+item "The Kettle Wall" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 41100
+    sell-price 10275
+}
+
+book "The Kettle Wall" {
+    craft "cooking"
+    teaches "the-scrape"
+    teaches "rind-soup"
+    teaches "hare-in-butter"
+    teaches "trout-in-butter"
+    teaches "char-in-whey"
+    teaches "loach-fry"
+    teaches "curd-and-bilberries"
+    teaches "wheel-and-bread"
+    teaches "brown-on-bread"
+    teaches "smoked-grouse"
+    teaches "juniper-smoked-roe"
+    teaches "beet-and-wheel"
+    teaches "parasol-in-butter"
+    teaches "hay-flower-cake"
+    teaches "sink-pot"
+    teaches "the-cellarers-table"
+    min-proficiency 0
+    from how="shop" id="marten-general"
+    price 41100
+}
+
+item "Whey and Hay" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 48000
+    sell-price 12000
+}
+
+book "Whey and Hay" {
+    craft "mixing"
+    teaches "hay-flower-tea"
+    teaches "make-kype-salve"
+    min-proficiency 0
+    from how="shop" id="marten-general"
+    price 48000
+}
+
+item "Churn, Runs and Sink" {
+    rarity "common"
+    kind "book"
+    buy-price 27500
+    sell-price 6875
+}
+
+book "Churn, Runs and Sink" {
+    fact "The Churn is in The Alp and begins a fresh day with one hundred and ten catches."
+    fact "Churn char hold in the slack water behind the stones, and pail whitefish is taken only by an angler who knows the water."
+    fact "Old Cream takes pail midge bait under an overcast sky between hours 17 and 21."
+    fact "The Braided Runs are in The Alp and begin a fresh day with ninety catches."
+    fact "Run trout lie in the pools below the huts, and run grayling is taken only by an angler who knows the water."
+    fact "The Sink Pool is in The Sorting Yard and begins a fresh day with seventy catches."
+    fact "Whey loach feed at the curd on the bottom, and sink rudd is taken only by an angler who knows the water."
+    fact "The Steam Grayling takes whey curd bait in a fog between hours 6 and 10."
+    fact "Neither Old Cream nor The Steam Grayling can be held on any rod but the Pail Rod."
+    fact "Alp hare lies out on The Mowings all year, and juniper grouse keeps to Juniper Slopes in autumn and winter."
+    fact "Juniper grouse is taken only between hours 5 and 9."
+    min-proficiency 0
+    from how="shop" id="marten-general"
+    price 27500
+}
+
+item "The Rank and the Ring" {
+    rarity "rare"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+
+book "The Rank and the Ring" {
+    craft "smithing"
+    teaches "make-rank-horn-fork"
+    teaches "make-ring-tipped-drovers-goad"
+    min-proficiency 760
+    from how="chest" id="five-hut-fold-box"
+    copies 2
+}
+
+item "The Black Pelt and the Plate" {
+    rarity "rare"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+
+book "The Black Pelt and the Plate" {
+    craft "tailoring"
+    teaches "make-marten-black-mantle"
+    teaches "make-brow-boss-cap"
+    teaches "make-rind-plate-vambraces"
+    min-proficiency 760
+    from how="chest" id="ledge-cave-mouth-cache"
+    copies 1
+}
+
+item "The Rapper and the Beam" {
+    rarity "rare"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+
+book "The Rapper and the Beam" {
+    craft "carpentry"
+    teaches "make-pail-rod"
+    teaches "make-rapper-board"
+    teaches "make-beam-hook-rack"
+    min-proficiency 760
+    from how="quest" id="pelts-for-the-deep-cave-watch"
+}
+
+item "The Last Wheel" {
+    rarity "epic"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+
+book "The Last Wheel" {
+    craft "smithing"
+    teaches "make-ring-edge-stack-knife"
+    min-proficiency 890
+    from how="find" id="Horn Ledge"
+    copies 1
+}
