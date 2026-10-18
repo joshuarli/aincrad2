@@ -1,0 +1,244 @@
+pack "world"
+
+item "Channel Midge Bait" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 2940
+    sell-price 735
+}
+
+ingredient "Channel Midge Bait" {
+    group "bait"
+    from how="shop" id="boardkeeper-general"
+}
+
+item "Drowned Beetle Bait" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 2940
+    sell-price 735
+}
+
+ingredient "Drowned Beetle Bait" {
+    group "bait"
+    from how="shop" id="boardkeeper-general"
+}
+
+item "Date Syrup" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 2260
+    sell-price 565
+}
+
+ingredient "Date Syrup" {
+    group "sweet"
+    from how="shop" id="boardkeeper-grocer"
+}
+
+item "Sesame Flatbread" {
+    rarity "common"
+    kind "food"
+    buy-price 38800
+    sell-price 9700
+}
+
+dish "Sesame Flatbread" {
+    savour "grain"
+    price 38800
+}
+
+recipe "sesame-flatbread" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Sesame Flatbread" qty=1
+    difficulty 466
+    minutes 40
+    ingredient "Flour" 2
+    ingredient "Bed Sesame" 1
+    ingredient "Salt" 1
+    servings 3
+    in-book "The Syrup House Board"
+}
+
+item "Hare with Pomegranate" {
+    rarity "common"
+    kind "food"
+    buy-price 42400
+    sell-price 10600
+}
+
+dish "Hare with Pomegranate" {
+    savour "red-meat"
+    price 42400
+}
+
+recipe "hare-with-pomegranate" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Hare with Pomegranate" qty=1
+    difficulty 470
+    minutes 80
+    ingredient "Field Hare" 2
+    ingredient "Garden Pomegranate" 1
+    ingredient "Bed Onion" 1
+    ingredient "Salt" 1
+    servings 3
+    in-book "The Syrup House Board"
+}
+
+item "Mint Beans" {
+    rarity "common"
+    kind "food"
+    buy-price 40500
+    sell-price 10125
+}
+
+dish "Mint Beans" {
+    savour "greens"
+    price 40500
+}
+
+recipe "mint-beans" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Mint Beans" qty=1
+    difficulty 462
+    minutes 60
+    ingredient "Bed Bean" 3
+    ingredient "Channel Mint" 1
+    ingredient "Salt" 1
+    step "boil"
+    servings 3
+    in-book "The Syrup House Board"
+}
+
+recipe "date-cakes" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Date Cakes" qty=1
+    difficulty 462
+    minutes 60
+    ingredient "Garden Date" 3
+    ingredient "Flour" 1
+    ingredient "Bed Sesame" 1
+    servings 4
+    in-book "The Syrup House Board"
+}
+
+item "Dried Melon Strips" {
+    rarity "common"
+    kind "food"
+    buy-price 39900
+    sell-price 9975
+}
+
+dish "Dried Melon Strips" {
+    savour "sweet"
+    price 39900
+    keeps #true
+}
+
+recipe "dried-melon-strips" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Dried Melon Strips" qty=1
+    difficulty 466
+    minutes 70
+    ingredient "Bed Melon" 3
+    servings 3
+    in-book "The Syrup House Board"
+}
+
+recipe "bream-in-clay" {
+    craft "cooking"
+    station "campfire"
+    tier "common"
+    makes "Bream in Clay" qty=1
+    difficulty 470
+    minutes 90
+    ingredient "Tank Bream" 2
+    ingredient "Salt" 1
+    servings 3
+    in-book "The Syrup House Board"
+}
+
+item "Partridge in a Syrup Crust" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 134800
+    sell-price 33700
+}
+
+dish "Partridge in a Syrup Crust" {
+    savour "red-meat"
+    price 134800
+}
+
+recipe "partridge-in-a-syrup-crust" {
+    craft "cooking"
+    station "kitchen"
+    tier "uncommon"
+    makes "Partridge in a Syrup Crust" qty=1
+    difficulty 655
+    minutes 100
+    ingredient "Game Bird" 2
+    ingredient "Date Syrup" 1
+    ingredient "Flour" 1
+    servings 3
+    in-book "The Syrup House Board"
+}
+
+item "Pressed Date Paste" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 131200
+    sell-price 32800
+}
+
+dish "Pressed Date Paste" {
+    savour "sweet"
+    price 131200
+    keeps #true
+}
+
+recipe "pressed-date-paste" {
+    craft "cooking"
+    station "kitchen"
+    tier "uncommon"
+    makes "Pressed Date Paste" qty=1
+    difficulty 650
+    minutes 60
+    ingredient "Garden Date" 4
+    ingredient "Date Syrup" 1
+    servings 4
+    in-book "The Syrup House Board"
+}
+
+recipe "mint-date-water" {
+    craft "mixing"
+    station "kitchen"
+    tier "common"
+    makes "Mint Date-Water" qty=1
+    difficulty 440
+    minutes 20
+    ingredient "Channel Mint" 2
+    ingredient "Garden Date" 1
+    in-book "Syrup and Mint"
+}
+
+recipe "pomegranate-juice" {
+    craft "mixing"
+    station "kitchen"
+    tier "common"
+    makes "Pomegranate Juice" qty=1
+    difficulty 440
+    minutes 20
+    ingredient "Garden Pomegranate" 3
+    in-book "Syrup and Mint"
+}

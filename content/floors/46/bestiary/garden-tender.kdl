@@ -66,7 +66,7 @@ battle {
         }
     }
 
-    // The spray rots leather, quilting and plate alike and leaves the armour cracked, and it is thrown across a distance and not in a jaw's reach. Keep out of the spray and the Tender does little; the jaws and the spore sac are on the head.
+    // The spray rots leather, quilting and plate alike and leaves the armour cracked, which opens a fighter to every blow that follows it. It is the heavy blow of the Tender and comes only once in a long while; between sprays it flicks crumbs of comb and does little. The jaws and the spore sac are on the head.
     species "garden-tender" body="crawler" doctrine="thrower" bulk=30 tags="insect crawler guardian" mirrors-monster="Garden Tender" {
         attribute "might" 6
         attribute "agility" 9

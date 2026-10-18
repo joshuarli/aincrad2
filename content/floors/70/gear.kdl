@@ -135,7 +135,7 @@ battle {
         modifier stat="accuracy" kind="flat" amount=2
     }
 
-    equipment "silt-hoe" slot="main-hand" integrity=366 encumbrance=9 mirrors-item="Silt Hoe" {
+    equipment "silt-hoe" slot="main-hand" integrity=366 encumbrance=9 tags="able-to-parry" mirrors-item="Silt Hoe" {
         weapon family="maul" power=33 channel="blunt" penetration=150 reach=0 hands=2 block=4
     }
 

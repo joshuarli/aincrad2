@@ -53,3 +53,98 @@ plot "Ostler's Yard allotment 3" {
     area 3
     soil "stony"
 }
+
+item "Solar Leek Sets" {
+    rarity "common"
+    kind "seed"
+    buy-price 5
+    sell-price 1
+}
+
+item "Solar Lentil Seed" {
+    rarity "common"
+    kind "seed"
+    buy-price 5
+    sell-price 1
+}
+
+item "Gutter Cress Seed" {
+    rarity "common"
+    kind "seed"
+    buy-price 7
+    sell-price 1
+}
+
+item "Solar Leek" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 5
+    sell-price 1
+}
+
+ingredient "Solar Leek" {
+    group "greens"
+    from how="garden"
+}
+
+item "Solar Lentil" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 5
+    sell-price 1
+}
+
+ingredient "Solar Lentil" {
+    group "grain"
+    from how="garden"
+    raw-risk "food-poisoned"
+    prepare "boil"
+}
+
+item "Gutter Cress" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 7
+    sell-price 1
+}
+
+ingredient "Gutter Cress" {
+    group "greens"
+    from how="garden"
+}
+
+crop "Solar Leek" {
+    seed "Solar Leek Sets"
+    days 70
+    yield 3
+    season "spring" yield=900
+    season "autumn" yield=1000
+    season "winter" yield=700
+    hardy #true
+    thirst 4
+    blight 5
+}
+
+crop "Solar Lentil" {
+    seed "Solar Lentil Seed"
+    days 80
+    yield 4
+    season "spring" yield=1000
+    season "summer" yield=800
+    season "autumn" yield=700
+    hardy #true
+    thirst 3
+    blight 6
+}
+
+crop "Gutter Cress" {
+    seed "Gutter Cress Seed"
+    days 40
+    yield 3
+    season "spring" yield=1000
+    season "summer" yield=800
+    season "autumn" yield=1000
+    season "winter" yield=600
+    thirst 2
+    blight 4
+}

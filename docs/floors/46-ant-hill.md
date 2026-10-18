@@ -3,10 +3,9 @@
 Red clay, bare roads and stripped scrub, laid out by ants. Feared country, and the fear is of
 the ground.
 
-Written ahead of its content: the floor has no directory in the tree yet and is not listed in
-`content/pack.kdl`. Its interfaces are in [SPINE.md](SPINE.md) and its roster in
-[41-50-stratum.md](41-50-stratum.md). Words, cards and KDL follow this book, which keeps the
-design they will not state.
+Built in `content/floors/46/` and `content/cards/pack-46/`, and not yet listed in `content/pack.kdl`. Its
+interfaces are in [SPINE.md](SPINE.md) and its roster in [41-50-stratum.md](41-50-stratum.md). Words, cards and KDL
+follow this book, which keeps the design they will not state.
 
 ## The country
 
@@ -499,3 +498,34 @@ be the First Road.
   the Scout is a skirmisher, the Tender a guardian and the Undertaker fodder. The minute after the
   Mother falls is not scriptable, so her last phase puts `berserk` on her and the Brood is the one
   phase that brings workers.
+- **Built.** The floor is two settlements (Redwalk and Sourpost), six open zones (The Spouts, The First Road, The
+  Barn Plazas, The Black Heaps, Yellowfall, The Tower Road), the boss room The Chamber and three tower levels (The
+  Nursery, The Gardens, The Petal Stair). The Dead Barn is a hidden room of The First Road (a rest) and the Sunk
+  Garden one of The Barn Plazas (quiet); the build adds a cache in the old face of the Black Heaps and a lair of
+  two Road Vipers in a causeway pipe of The Tower Road.
+- **Waters.** The Yellow Basin is fished at Yellowfall, the Sour Tank at Sourpost and the Long Ditch at The Spouts,
+  where it comes out to the ledge. The Sill Pool is not a fourth water: Old Sleeper is the Long Ditch's named fish,
+  taken at hours 5 to 9 under an overcast sky, and the Gold Cichlid the Basin's, taken at hours 11 to 15 in clear
+  weather. The Sour Tank has no legend. Two fish of the Long Ditch (the Ditch Knife and the Mud Lungfish) have to be
+  cooked through.
+- **Game.** All three animals are stalked at The Spouts, the one unsafe field beside the Long Ditch, because the
+  verge, the palm rows and the pools of the book are all along its banks. The Scrub Deer's cold months are autumn
+  and winter, a game having a season list and one pair of hours.
+- **Heap bean.** A hazard names one preparation, so the bean is boiled and the reason says it is soaked first.
+- **Judgement.** Ant Queen, Heap Parasol, Ditch Knife, Mud Lungfish and Guest Grub Bait are cooked through; Heap Bean
+  is boiled; Bank Date, Wild Gourd and Green Gill are doubles that harm cooked as well as raw. Sour Ant, Rendered
+  Tallow and Jarred Sour Ant are safe raw, and Rendered Tallow is Bluestem's fat sold at the grocers.
+- **Keys.** The Anchor Soldier's Jaws make the Anchor-Jaw Billhook (the quest gives it for the jaws too), the Cutter
+  Major's Head Plate the Major-Plate Cuirass, the Nuptial Queen's Wing the Wing-Vein Bow, the Gold Cichlid's scale a
+  salve and the Hill Mother's plate with the Old Sleeper's cocoon the Brood-Plate Maul. The black peg of the
+  Nursery's chest, the clay ring of the Gardens' chest and the tally the Pole Clerks pay make a peg board, the
+  rod that holds both legends and a ledger rack. The tempering keys are the Jaws, the Mother's plate and the Major's
+  plate.
+- **Tells made true.** The cards had the Trail Scout's mark turn the whole group on one fighter, the Garden Tender's
+  spray thrown past a jaw's reach, the Crack Lily shut only on a second touch, the Ant Guest dropped from a carrier
+  and the Leaf Bearer's file halt on a blow. A doctrine cannot read a status, no creature has reach, and no card
+  counts touches or carriers, so the Scout's mark is a beset stack that lowers evasion and guard, the Tender's
+  spray is its heavy blow, the Lily's shut is a heavy pierce that constricts, the Guest is a grub that fights
+  where it waits, and the Bearer answers a blow with the disc tilt.
+- **Moments.** The Lord's Bed is a moment of five stones and a bent road and says nothing of a hearth; the petals
+  on the ledge are the one trace of what falls over the rim. Neither names the day of the year.

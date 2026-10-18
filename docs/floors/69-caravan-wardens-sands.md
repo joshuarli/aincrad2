@@ -466,9 +466,9 @@ dropped. Then they went on down the road, and the Gate kept the stones and added
   Beds, Red Rim (the Conduit's falls and the carved front of the outer face) and Long Dune (the Singing Slope and the Head). The
   Cisterns are reached from Weigher's Gate and are the water fished there. The two hidden rooms are the Dry Cistern, behind the
   Blind Front in Upper Fronts, and the Beacon Stair, in Red Rim.
-- **The stair comes from The Platform.** That is the boss room of floor 68's book; no floor 68 was in the tree, so the checks
-  ran against a one-room stub that is not committed. If floor 68 spells its boss room otherwise, `floor-69-stair` in `town.kdl`
-  follows it.
+- **The stair comes from the Tripod Platform,** the boss room floor 68 builds, and `floor-69-stair` in `town.kdl` spells it so.
+  Floors 52 to 68 are not all in a building tree yet, so the checks ran against a stub that put the stair at floor 51's boss
+  room; that stub is not committed.
 - **The Stage has no tavern, but the importer wants one.** A `town` block must name a tavern, a house dish and a house drink, so
   the Stage's long hall is named the Shelter Hall, with Slab Flatbread and Mint Tea, and it has no tavern sessions.
 - **No `taunted` on a move.** A move cannot put it on a target, so the Front Agama's display puts `off-balance` on the fighter

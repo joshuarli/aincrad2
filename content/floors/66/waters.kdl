@@ -1,0 +1,284 @@
+pack "world"
+
+item "Stank Rudd" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 9800
+    sell-price 9800
+}
+
+fish "Stank Rudd" {
+}
+
+item "Stank Carp" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 10300
+    sell-price 10300
+}
+
+fish "Stank Carp" {
+}
+
+item "Yard Minnow" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 10900
+    sell-price 10900
+}
+
+fish "Yard Minnow" {
+}
+
+item "Yard Loach" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 11500
+    sell-price 11500
+}
+
+fish "Yard Loach" {
+}
+
+item "Well Shrimp" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 12100
+    sell-price 12100
+}
+
+fish "Well Shrimp" {
+}
+
+item "Well Eel" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 42500
+    sell-price 42500
+}
+
+fish "Well Eel" {
+    raw-risk "violent-sickness" chance=400
+}
+
+item "The Horn Carp" {
+    rarity "epic"
+    kind "ingredient"
+    buy-price 1180000
+    sell-price 1180000
+}
+
+fish "The Horn Carp" {
+    named #true
+    strength 950
+    lore "Said on the Walk to lie in the deepest reach of the Stank and to rise to the noon horn, though the Stank is half a mile from the Horn Post and no hornsman has seen it come up; the ostlers say it is older than the Book and eats nothing."
+}
+
+item "The Well Pike" {
+    rarity "epic"
+    kind "ingredient"
+    buy-price 1180000
+    sell-price 1180000
+}
+
+fish "The Well Pike" {
+    named #true
+    strength 950
+    lore "Said in the Solar to lie at the bottom of the well and to take a shrimp off the bucket-rope in the dark; the Hall has twice drawn a scale in the bucket, and nobody has landed the fish that wore it."
+}
+
+water "The Stank" {
+    location "Chamberlain's Hall"
+    describe "The household's stone-lined carp pond in the deepest reach of the Fosse, long and green, filled from the overflow of the Ewery, fished from the bank with a line and a hand net. The rudd works the top of the water and the carp the weed below it, and the water is soft, still and faintly sweet."
+    stock-per-day 110
+    named-fish "The Horn Carp"
+    catch "Stank Rudd" weight=520 min-proficiency=0
+    catch "Stank Carp" weight=479 min-proficiency=450
+    catch "The Horn Carp" weight=1 min-proficiency=950 from-hour=11 to-hour=13 weather="clear" bait="Stank Midge Bait"
+}
+
+water "The Horse Pond" {
+    location "Ostler's Yard"
+    describe "The stone pool in the Yard that the slab roofs of the stalls fill through stone spouts, fished from its kerb with a rod while the ponies are watered at the other end. The minnow rises at the kerb and the loach lies on the stone of the bottom, and the water is cold, clear and tastes of slate."
+    stock-per-day 90
+    catch "Yard Minnow" weight=540 min-proficiency=0
+    catch "Yard Loach" weight=460 min-proficiency=350
+}
+
+water "The Solar Well" {
+    location "Chamberlain's Hall"
+    describe "The household's well in the corner of the Solar Garden, walled to a man's height and fished with a bucket on a rope let down the shaft, the bait in the bucket. The shrimp is taken at the first yards of the rope and the eel lower, and the water below is dark, still and cold."
+    stock-per-day 70
+    named-fish "The Well Pike"
+    catch "Well Shrimp" weight=520 min-proficiency=0
+    catch "Well Eel" weight=479 min-proficiency=480
+    catch "The Well Pike" weight=1 min-proficiency=950 from-hour=3 to-hour=6 weather="overcast" bait="Well Shrimp Bait"
+}
+
+battle {
+    cue "horn-carp-lips-the-midge-under-the-bank"
+    status "work-the-horn-carp-line-fouled" tags="work-mishap" { duration 180; lasting }
+    ability "work-the-horn-carp-phase-1" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="horn-carp-lips-the-midge-under-the-bank" specificity=1
+        telegraph at=12 cue="horn-carp-lips-the-midge-under-the-bank" specificity=2
+        telegraph at=24 cue="horn-carp-lips-the-midge-under-the-bank" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-give-line-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-the-horn-carp-line-fouled"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+
+    cue "horn-carp-rolls-for-the-deep-weed"
+    status "work-the-horn-carp-line-snagged" tags="work-mishap" { duration 180; lasting }
+    ability "work-the-horn-carp-phase-2" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="horn-carp-rolls-for-the-deep-weed" specificity=1
+        telegraph at=12 cue="horn-carp-rolls-for-the-deep-weed" specificity=2
+        telegraph at=24 cue="horn-carp-rolls-for-the-deep-weed" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-turn-the-fish-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-the-horn-carp-line-snagged"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+
+    cue "horn-carp-breaks-the-green-water"
+    status "work-the-horn-carp-hook-slipped" tags="work-mishap" { duration 180; lasting }
+    ability "work-the-horn-carp-phase-3" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="horn-carp-breaks-the-green-water" specificity=1
+        telegraph at=12 cue="horn-carp-breaks-the-green-water" specificity=2
+        telegraph at=24 cue="horn-carp-breaks-the-green-water" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-strike-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-the-horn-carp-hook-slipped"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+
+    species "work-the-horn-carp" body="humanoid" doctrine="idle" tags="work-challenge" {
+        attribute "agility" 10
+        attribute "endurance" 10
+        attribute "will" 10
+        attribute "perception" 10
+        gauges "work-quality" "heat" "moisture" "patience" "morale"
+        ability "work-the-horn-carp-phase-1"
+        ability "work-the-horn-carp-phase-2"
+        ability "work-the-horn-carp-phase-3"
+    }
+    work-bout "work-the-horn-carp" kind="line" title="The Horn Carp" worker="work-worker" challenge="work-the-horn-carp" quality="work-quality" finish-ticks=150 read-attribute="perception" read-base=8 read-skill=20 trained-at=500 fish="The Horn Carp" {
+        grades 30 50 70 90
+        phase "the carp lipping the midge under the bank of the Stank" ability="work-the-horn-carp-phase-1" response="work-give-line" cue="horn-carp-lips-the-midge-under-the-bank" mishap="work-the-horn-carp-line-fouled"
+        phase "the carp rolling for the weed of the deep reach" ability="work-the-horn-carp-phase-2" response="work-turn-the-fish" cue="horn-carp-rolls-for-the-deep-weed" mishap="work-the-horn-carp-line-snagged"
+        phase "the carp breaking the green water of the reach" ability="work-the-horn-carp-phase-3" response="work-strike" cue="horn-carp-breaks-the-green-water" mishap="work-the-horn-carp-hook-slipped"
+    }
+
+    cue "well-pike-mouths-the-shrimp-in-the-dark"
+    status "work-the-well-pike-line-fouled" tags="work-mishap" { duration 180; lasting }
+    ability "work-the-well-pike-phase-1" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="well-pike-mouths-the-shrimp-in-the-dark" specificity=1
+        telegraph at=12 cue="well-pike-mouths-the-shrimp-in-the-dark" specificity=2
+        telegraph at=24 cue="well-pike-mouths-the-shrimp-in-the-dark" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-give-line-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-the-well-pike-line-fouled"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+
+    cue "well-pike-sounds-for-the-bottom"
+    status "work-the-well-pike-line-snagged" tags="work-mishap" { duration 180; lasting }
+    ability "work-the-well-pike-phase-2" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="well-pike-sounds-for-the-bottom" specificity=1
+        telegraph at=12 cue="well-pike-sounds-for-the-bottom" specificity=2
+        telegraph at=24 cue="well-pike-sounds-for-the-bottom" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-turn-the-fish-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-the-well-pike-line-snagged"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+
+    cue "well-pike-turns-pale-below-the-bucket"
+    status "work-the-well-pike-hook-slipped" tags="work-mishap" { duration 180; lasting }
+    ability "work-the-well-pike-phase-3" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="well-pike-turns-pale-below-the-bucket" specificity=1
+        telegraph at=12 cue="well-pike-turns-pale-below-the-bucket" specificity=2
+        telegraph at=24 cue="well-pike-turns-pale-below-the-bucket" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-strike-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-the-well-pike-hook-slipped"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+
+    species "work-the-well-pike" body="humanoid" doctrine="idle" tags="work-challenge" {
+        attribute "agility" 10
+        attribute "endurance" 10
+        attribute "will" 10
+        attribute "perception" 10
+        gauges "work-quality" "heat" "moisture" "patience" "morale"
+        ability "work-the-well-pike-phase-1"
+        ability "work-the-well-pike-phase-2"
+        ability "work-the-well-pike-phase-3"
+    }
+    work-bout "work-the-well-pike" kind="line" title="The Well Pike" worker="work-worker" challenge="work-the-well-pike" quality="work-quality" finish-ticks=150 read-attribute="perception" read-base=8 read-skill=20 trained-at=500 fish="The Well Pike" {
+        grades 30 50 70 90
+        phase "the pike mouthing the shrimp in the dark of the shaft" ability="work-the-well-pike-phase-1" response="work-give-line" cue="well-pike-mouths-the-shrimp-in-the-dark" mishap="work-the-well-pike-line-fouled"
+        phase "the pike sounding for the bottom of the well" ability="work-the-well-pike-phase-2" response="work-turn-the-fish" cue="well-pike-sounds-for-the-bottom" mishap="work-the-well-pike-line-snagged"
+        phase "the pale flank turning under the bucket in the dark" ability="work-the-well-pike-phase-3" response="work-strike" cue="well-pike-turns-pale-below-the-bucket" mishap="work-the-well-pike-hook-slipped"
+    }
+}

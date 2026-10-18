@@ -33,6 +33,7 @@ dwelling "The Chandler's Row House" {
     feature "kitchen"
     feature "curing-rack"
     feature "bench"
+    feature "garden"
     furnish-slots 6
     describe "A house of grey Tumble stone in the chandlers' row, roofed in slabs jointed with wax, with a hearth under a slab hood for the melting pot, a rack under the beams where the dipped tapers are hung to set, and a bench along the street wall where the wicks are cut."
     drawback "The melting pot stands on the hearth from the first light, and the whole house smells of hot wax, in the bedding as in the bread."
@@ -48,6 +49,7 @@ dwelling "The Platform Warden's Hall" {
     feature "cellar"
     feature "bench"
     feature "view"
+    feature "garden"
     furnish-slots 8
     describe "The warden's hall at the head of the street, with its seaward gallery out over the lip beside the Rope Platform, a cellar cut in the cliff-top rock for the casks of mead, a kitchen under a slab hood, a bench in the window where the tally of the pots is kept, and a notch in the sill for every Descent the warden has counted."
     drawback "The Platform hums under the feet in the afternoon, and the house is woken on the morning of the Descent by the call of the first name down the face."

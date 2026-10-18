@@ -38,7 +38,9 @@
         }
       ],
       "encounters_per_hour": 2,
-      "chests": [],
+      "chests": [
+        "old-cellar-first-shelf-box"
+      ],
       "holds": "The way on is the aisle where the rinds are bare, black and dry, since it is the one the stair draws its air up through."
     },
     {
@@ -84,7 +86,9 @@
         }
       ],
       "encounters_per_hour": 2,
-      "chests": [],
+      "chests": [
+        "hay-gallery-hookless-beam-box"
+      ],
       "holds": "The way on is behind the door whose beam carries no hook, since nothing was ever hoisted through the stair's own door."
     },
     {
@@ -130,7 +134,9 @@
         }
       ],
       "encounters_per_hour": 2,
-      "chests": [],
+      "chests": [
+        "wall-walk-pool-ledge-cache"
+      ],
       "holds": "The way on is where the droppings stop and the steps begin, since a goat takes a slope and will not climb a cut stair; a ledge with droppings leads out to air."
     },
     {

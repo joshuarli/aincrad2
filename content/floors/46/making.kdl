@@ -14,6 +14,7 @@ recipe "palm-frond-dressing" {
     ingredient-of "greens" 1
     fuel "fibre" 6
     fuel "hide" 2
+    in-book "Quilt and Chitin"
 }
 
 recipe "heap-gourd-broth" {
@@ -26,6 +27,7 @@ recipe "heap-gourd-broth" {
     ingredient-of "greens" 1
     ingredient-of "grain" 1
     fuel "bone" 2
+    in-book "Sour Water and Palm"
 }
 
 recipe "palm-fruit-antidote" {
@@ -38,6 +40,7 @@ recipe "palm-fruit-antidote" {
     ingredient-of "fruit" 1
     ingredient-of "spice" 1
     fuel "bone" 1
+    in-book "Sour Water and Palm"
 }
 
 recipe "gritty-road-tonic" {
@@ -50,6 +53,7 @@ recipe "gritty-road-tonic" {
     ingredient-of "spice" 1
     ingredient-of "grain" 1
     fuel "bone" 1
+    in-book "Sour Water and Palm"
 }
 
 recipe "elbowwood-smoke-jar" {
@@ -61,6 +65,7 @@ recipe "elbowwood-smoke-jar" {
     minutes 40
     fuel "fibre" 5
     part "pot" 1
+    in-book "Sour Water and Palm"
 }
 
 recipe "frond-throw-net" {
@@ -71,5 +76,153 @@ recipe "frond-throw-net" {
     difficulty 420
     minutes 60
     fuel "fibre" 10
+    in-book "Quilt and Chitin"
+}
+
+recipe "make-iron-shod-guides-pole" {
+    craft "carpentry"
+    station "bench"
+    tier "common"
+    makes "Iron-Shod Guide's Pole" qty=1
+    difficulty 460
+    minutes 110
+    fuel "wood" 649
+    fuel "hide" 107
+    part "haft" 1
+    part "grip" 1
+    in-book "Pole and Stave"
+}
+
+recipe "make-road-gate-stave" {
+    craft "carpentry"
+    station "bench"
+    tier "common"
+    makes "Road Gate Stave" qty=1
+    difficulty 460
+    minutes 110
+    fuel "wood" 649
+    fuel "hide" 107
+    part "haft" 1
+    part "grip" 1
+    in-book "Pole and Stave"
+}
+
+recipe "make-short-road-spear" {
+    craft "carpentry"
+    station "bench"
+    tier "common"
+    makes "Short Road Spear" qty=1
+    difficulty 460
+    minutes 110
+    fuel "wood" 649
+    fuel "hide" 107
+    part "haft" 1
+    part "grip" 1
+    in-book "Pole and Stave"
+}
+
+recipe "make-peg-driving-hammer" {
+    craft "carpentry"
+    station "bench"
+    tier "common"
+    makes "Peg-Driving Hammer" qty=1
+    difficulty 460
+    minutes 110
+    fuel "wood" 649
+    fuel "hide" 107
+    part "haft" 1
+    part "grip" 1
+    in-book "Pole and Stave"
+}
+
+recipe "make-peg-knife" {
+    craft "carpentry"
+    station "bench"
+    tier "common"
+    makes "Peg Knife" qty=1
+    difficulty 460
+    minutes 110
+    fuel "bone" 640
+    fuel "fibre" 107
+    part "grip" 1
+    in-book "Pole and Stave"
+}
+
+recipe "make-heap-diggers-pick" {
+    craft "carpentry"
+    station "bench"
+    tier "common"
+    makes "Heap Digger's Pick" qty=1
+    difficulty 460
+    minutes 110
+    fuel "wood" 649
+    fuel "hide" 107
+    part "haft" 1
+    part "grip" 1
+    in-book "Pole and Stave"
+}
+
+recipe "make-elbowwood-hand-axe" {
+    craft "carpentry"
+    station "bench"
+    tier "common"
+    makes "Elbowwood Hand-Axe" qty=1
+    difficulty 460
+    minutes 110
+    fuel "wood" 649
+    fuel "hide" 107
+    part "haft" 1
+    part "grip" 1
+    in-book "Pole and Stave"
+}
+
+recipe "make-dun-milkbark-bracers" {
+    craft "tailoring"
+    station "curing-rack"
+    tier "common"
+    makes "Dun Milkbark Bracers" qty=1
+    difficulty 460
+    minutes 110
+    fuel "hide" 740
+    fuel "fibre" 120
+    part "fittings" 1
+    in-book "Quilt and Chitin"
+}
+
+recipe "make-chitin-plate-gaiters" {
+    craft "tailoring"
+    station "curing-rack"
+    tier "common"
+    makes "Chitin Plate Gaiters" qty=1
+    difficulty 460
+    minutes 110
+    fuel "hide" 740
+    fuel "fibre" 120
+    part "fittings" 1
+    in-book "Quilt and Chitin"
+}
+
+pages "Pole and Stave" {
+    teaches "make-iron-shod-guides-pole"
+    teaches "make-road-gate-stave"
+    teaches "make-short-road-spear"
+    teaches "make-peg-driving-hammer"
+    teaches "make-peg-knife"
+    teaches "make-heap-diggers-pick"
+    teaches "make-elbowwood-hand-axe"
+}
+
+pages "Quilt and Chitin" {
+    teaches "palm-frond-dressing"
+    teaches "frond-throw-net"
+    teaches "make-dun-milkbark-bracers"
+    teaches "make-chitin-plate-gaiters"
+}
+
+pages "Sour Water and Palm" {
+    teaches "heap-gourd-broth"
+    teaches "palm-fruit-antidote"
+    teaches "gritty-road-tonic"
+    teaches "elbowwood-smoke-jar"
 }
 

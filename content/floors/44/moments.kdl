@@ -1,0 +1,318 @@
+pack "world"
+
+moment "The pillar gone to one gold mass" {
+    title "The pillar gone to one gold mass"
+    describe "Out on the swell the Amber Comb stands up from the meadow as a single gold mass, so thick with comb from foot to roof that the stone cannot be seen, the colour of a lamp left lit in daylight. Nothing else on the floor throws that light back at the sun."
+    location "Gold Slopes"
+    occasion "vista"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 9 16
+    days 0 65535
+    notice 450
+    weather "clear"
+}
+
+moment "Two shadows on an aster" {
+    title "Two shadows on an aster"
+    describe "Under the roof the light comes in low from the open side the colour of weak tea, and the white runs on the roof throw it back, so that every gold aster on the slope stands on two shadows, one long and brown and one short and pale."
+    location "Gold Slopes"
+    occasion "walk"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 7 10
+    days 14 65535
+    notice 400
+}
+
+moment "White thimbles in the Redbell" {
+    title "White thimbles in the Redbell"
+    describe "Empty white silk cocoons the size of a thumb have come over the rim on the wind and caught in the shrubs along the lip, so that the red bells are strewn with white as with blossom. Each one is a little torn at one end, where something came out."
+    location "Redbell Thicket"
+    occasion "forage"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 6 12
+    days 14 65535
+    notice 500
+    weather "wind"
+    keepsake "Torn cocoon"
+}
+
+item "Torn cocoon" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+moment "The stage that hums" {
+    title "The stage that hums"
+    describe "Out on the Rope Platform in the afternoon the planks hum under the soles, one low note, the pitch of a cart on a bridge, that the feet take up before the ears do. The rail is warm, and seventy combs of bees have nothing to do with one another."
+    location "Brightwax"
+    occasion "walk"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 13 18
+    days 0 65535
+    notice 350
+}
+
+moment "The combs going dark" {
+    title "The combs going dark"
+    describe "The foragers come in over the cliff top in a brown stream and settle, and comb after comb goes dark under a skin of bees packed tight and fanning. The hum drops to a whisper, and the courses hang in the last light with nothing moving on them."
+    location "The Reach"
+    occasion "evening"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 18 20
+    days 0 65535
+    notice 350
+}
+
+moment "Milk on the roof stone" {
+    title "Milk on the roof stone"
+    describe "A hundred metres up, the eave of the roof comes in over the meadow streaked white in long runs where the milk of the floor above has sweated through the stone and dried. No wind comes in under it, and the asters stand quite upright."
+    location "Gold Slopes"
+    occasion "walk"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 9 16
+    days 0 65535
+    notice 350
+}
+
+moment "The pillar ticking" {
+    title "The pillar ticking"
+    describe "After dark the bears are on the ledges and the hum has gone, and from the foot of the pillar comes a small dry tick, then another, as the old wax cools in the stone. It goes on for an hour, slowing, and then stops."
+    location "Gold Slopes"
+    occasion "evening"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 21 23
+    days 14 65535
+    notice 300
+}
+
+moment "The week the hum stopped" {
+    title "The week the hum stopped"
+    describe "Somewhere past the first week a stranger standing in the street stops to listen for the hum and cannot find it. It has not stopped: the wax-polished sill under his hand is shaking with it, and a child at the next door goes on skipping to it."
+    location "Brightwax"
+    occasion "walk"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 10 16
+    days 7 65535
+    notice 350
+}
+
+moment "A child on her cord" {
+    title "A child on her cord"
+    describe "A girl of Brightwax is out in the street at the full length of her cord, tied to the ring beside the door, and has found that she can reach the rail of the thorn hurdle at its extreme and walk round a hurdle post and back without once going slack."
+    location "Brightwax"
+    occasion "walk"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 8 14
+    days 0 65535
+    notice 400
+}
+
+moment "The street shining" {
+    title "The street shining"
+    describe "In the late sun every sill, shutter and tread in the street shines, wax-polished to the grain, so that the whole street runs bright from the low hall to the Platform and the grey stone behind it looks like something else."
+    location "Brightwax"
+    occasion "evening"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 16 19
+    days 0 65535
+    notice 400
+    weather "clear"
+}
+
+moment "A bee-eater at the sand steps" {
+    title "A bee-eater at the sand steps"
+    describe "A bee-eater sits on a stalk above the Warm Sands, drops, snaps a bee out of the air with a click, and goes back to the same stalk to beat it on the wood before swallowing. The sand steps below her are pitted with the mouths of the burrows."
+    location "Gold Slopes"
+    occasion "walk"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 9 15
+    days 0 65535
+    notice 400
+    weather "clear"
+}
+
+moment "The pika's ricks" {
+    title "The pika's ricks"
+    describe "Under the fallen stones of the Tumble, small ricks of dried stem stand packed as tight as a thatcher's work, aster and thistle laid all one way. A pika sits on top of one with a stem across its mouth, regards the passer-by, and carries on."
+    location "The Tumble"
+    occasion "walk"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 8 17
+    days 0 65535
+    notice 400
+    keepsake "Pika stem"
+}
+
+item "Pika stem" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+moment "One spoon and never a second" {
+    title "One spoon and never a second"
+    describe "At the Red Spoon the keeper takes the long cane spoon down from over the counter, dips it in the thimble, and puts one spoon of red honey in the customer's mouth. The customer asks for another. The spoon goes back on its hook."
+    location "Brightwax"
+    occasion "evening"
+    flavour "appetite"
+    condition "inspired-appetite"
+    hours 18 22
+    days 0 65535
+    notice 400
+}
+
+moment "Goral on the cane spit" {
+    title "Goral on the cane spit"
+    describe "In the Open Hearth the meat turns on a cane spit over the fire in the middle of the floor, and the smoke stands at the height of a man so that everyone sits to eat it. The goral comes off the spit black outside and pink inside, with the fat still running."
+    location "Smokewatch"
+    occasion "evening"
+    flavour "appetite"
+    condition "inspired-appetite"
+    hours 18 22
+    days 0 65535
+    notice 400
+}
+
+moment "Currants at the margin" {
+    title "Currants at the margin"
+    describe "At the margin of the Redbell thicket the rim currants hang in loose strings, red and small and sharp, and a handful picked off the string and eaten there is the first sweet thing since the morning's flatbread. The bears have not been at this bush yet."
+    location "Redbell Thicket"
+    occasion "forage"
+    flavour "appetite"
+    condition "inspired-appetite"
+    hours 8 17
+    days 56 65535
+    notice 450
+    weather "clear"
+}
+
+moment "Brood in the pan" {
+    title "Brood in the pan"
+    describe "At a hearth in the chandlers' row a pan of tea-seed oil spits over the fire and a cook tips the drone brood in from a dish, and the whole row smells at once of nuts and fried bread. The brood is eaten with the fingers, hot, from a leaf."
+    location "Brightwax"
+    occasion "evening"
+    flavour "appetite"
+    condition "inspired-appetite"
+    hours 17 20
+    days 0 65535
+    notice 400
+}
+
+moment "Thimbles dipped" {
+    title "Thimbles dipped"
+    describe "At Thimble Hall a seller fills a thimble level with red honey, caps it with a disc of wax and stamps his mark in the cap, and the clerk takes it to the dipping vat and turns it in the wax until it will stand without a fold. The Hall buys none that has not been through the vat."
+    location "Brightwax"
+    occasion "walk"
+    flavour "craft"
+    condition "inspired-craft"
+    hours 8 14
+    days 0 65535
+    notice 400
+}
+
+moment "Rungs from the brake" {
+    title "Rungs from the brake"
+    describe "A ladder-maker cuts rungs from the cane of the brake with a hatchet, two strokes to the rung, and lashes each one to the side-rope in the same turns, so that forty rungs in a ladder are the same rung forty times. The offcuts go to the huts for frames."
+    location "Brightwax"
+    occasion "walk"
+    flavour "craft"
+    condition "inspired-craft"
+    hours 7 14
+    days 0 65535
+    notice 400
+}
+
+moment "Smokewort pressed" {
+    title "Smokewort pressed"
+    describe "At a hut on the Tumble a woman presses a grey armful of smokewort into a bundle under a flat stone, binds it with cane, turns it, and sets it on the heap for the hunter's pot. Smokewort grows only in rubble, and this is the rubble of the face."
+    location "Smokewatch"
+    occasion "walk"
+    flavour "craft"
+    condition "inspired-craft"
+    hours 8 15
+    days 0 65535
+    notice 400
+}
+
+moment "Tar boiled out of the rope" {
+    title "Tar boiled out of the rope"
+    describe "At the back of the forge a length of rope laid with goat hair is boiled in a cauldron and drawn out grey and hot, and the tar floats off it in a black skin. Bees sting at tar, and the rope has been dearer than a house."
+    location "Brightwax"
+    occasion "walk"
+    flavour "craft"
+    condition "inspired-craft"
+    hours 9 15
+    days 0 65535
+    notice 400
+}
+
+moment "Five rings under the rail" {
+    title "Five rings under the rail"
+    describe "Set in the lip rock under the seaward rail of the Rope Platform, a stride apart, are five iron rings, each as wide as a hand is long, their staples leaded into the stone and worn bright on the seaward side where rope has run. No two are alike, and the seaward beam is notched round every one."
+    location "Brightwax"
+    occasion "walk"
+    flavour "resolve"
+    condition "inspired-resolve"
+    hours 6 20
+    days 0 65535
+    notice 450
+    keepsake "Staple lead"
+}
+
+item "Staple lead" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+moment "The ledge and the rope" {
+    title "The ledge and the rope"
+    describe "Behind a comb the ledge is a stride wide, with a rope along it at the height of the hand and the drop on the other side. A hunter goes along it in rope-soled boots with the rope kept in a fist and the comb at his shoulder, not once looking down."
+    location "The Reach"
+    occasion "walk"
+    flavour "resolve"
+    condition "inspired-resolve"
+    hours 6 18
+    days 0 65535
+    notice 400
+}
+
+moment "Empty ladders at dusk" {
+    title "Empty ladders at dusk"
+    describe "At dusk the ladders hang empty from the Platform beam and nobody goes onto one after dark. Whoever is still out on the lip carries a lamp of tea-seed oil and never a wax flame, since a burning candle smells of comb and brings the bears."
+    location "Brightwax"
+    occasion "evening"
+    flavour "resolve"
+    condition "inspired-resolve"
+    hours 17 20
+    days 0 65535
+    notice 400
+}
+
+moment "The heap at the bank" {
+    title "The heap at the bank"
+    describe "At the mouths in the bank black bees' heads lie heaped a hand deep and shining, and a hunter stops and reads the heap against the day before. It has not grown. He goes on up the cut under the bank at a steady pace, close to the far wall."
+    location "Greypaper"
+    occasion "walk"
+    flavour "resolve"
+    condition "inspired-resolve"
+    hours 6 18
+    days 0 65535
+    notice 450
+}

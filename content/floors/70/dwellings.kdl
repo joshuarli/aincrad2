@@ -33,8 +33,9 @@ dwelling "The Under-Palm House" {
     feature "kitchen"
     feature "larder"
     feature "bench"
+    feature "garden"
     furnish-slots 6
-    describe "A mud-brick house at the low end of the first garden, beside the Stair Well, with a kitchen under a clay hood, a larder cut down below the floor where the heat does not reach, and a bench along the south wall in the shade of the two old palms."
+    describe "A mud-brick house at the low end of the first garden, beside the Stair Well, with a kitchen under a clay hood, a larder cut down below the floor where the heat does not reach, a bed of its own beside the tank, and a bench along the south wall in the shade of the two old palms."
     drawback "The stair from the floor below comes up the Stair Well beside the door, and the house is walked past by every trader that arrives, at every hour they arrive."
 }
 
@@ -73,7 +74,8 @@ dwelling "The Kiln Yard House" {
     feature "kitchen"
     feature "bench"
     feature "cellar"
+    feature "garden"
     furnish-slots 6
-    describe "A house on the street of the kilns with a drying yard behind it, a kitchen that cooks on the embers raked from the kiln mouth, a cellar cut below the yard where the clay is kept damp, and a bench by the door where the gate-slabs are trued before they are fired."
+    describe "A house on the street of the kilns with a drying yard behind it, a kitchen that cooks on the embers raked from the kiln mouth, a cellar cut below the yard where the clay is kept damp, a bench by the door where the gate-slabs are trued before they are fired, and a bed behind the drying yard fed from the Row's tank."
     drawback "Date stones and frond-butts burn smoky, and the house wears the smell of the firing in everything it keeps."
 }

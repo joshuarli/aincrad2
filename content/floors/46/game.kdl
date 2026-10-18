@@ -1,0 +1,30 @@
+pack "world"
+
+game "Verge Cavy" {
+    location "The Spouts"
+    meat "Field Hare"
+    stock 12
+    regrow 3
+    wariness 150
+    hide 1
+}
+
+game "Ditch Hen" {
+    location "The Spouts"
+    meat "Game Bird"
+    stock 9
+    regrow 2
+    wariness 230
+}
+
+game "Scrub Deer" {
+    location "The Spouts"
+    meat "Venison"
+    stock 6
+    regrow 1
+    wariness 420
+    season "autumn"
+    season "winter"
+    hide 3
+    bone 2
+}

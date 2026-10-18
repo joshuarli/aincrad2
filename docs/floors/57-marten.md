@@ -469,3 +469,21 @@ Her hut is the milking room, and the dairy was built on to it.
   and Herd Rush, and the floor boss's are Stamp and Scree, Locked Horns and Fall of Horn, because
   Ledge is a phase of floor 26. The stair from Pani starts at "The Spring Chamber", the boss room floor 56's cards name; its book does not. Marten's tavern is the Kettle Room and Cellarside's is the Chestnut Ramp, which the book
   leaves unnamed.
+- **In the words and rules.** The Runs are the Braided Runs, since floor 41 holds a water called
+  the Runs, and Midge Bait is Pail Midge Bait, since floor 30 holds Midge Bait. The Churn and the
+  Braided Runs are fished on the Alp and the Sink Pool in the Sorting Yard, because no town stands
+  near any of the three. The Churn's legend, Old Cream, rises in the overcast between hours 17 and
+  21, and the Steam Grayling in a fog between hours 6 and 10; the compiler cannot say dusk or a
+  winter. Juniper Grouse is taken between hours 5 and 9 in autumn and winter, and Hay Roe all day,
+  since a game's two hours of day are one span and the book names dawn and dusk. Cave Marten's
+  Black Pelt comes from the tail of a Cave Marten when it is broken; the lamp's circle is not
+  something a key can say. Byre Spinach, Shade Mercury, Meadow Parasol, Ring Parasol, Fourleaf Berry
+  and Rind Rot are foraged where the book grows them, and Cellar Beet is foraged on the Mowings as
+  well as sown. The Mowings Barn House and the Beam Hall gain the `garden` feature and a plot each,
+  for the Byre Spinach and Cellar Beet beds. The temperers ask for Queen Cow's Horn, Old Horn's
+  Ring and Dairy Bull's Nose Ring. The other keys, the books, the gear they make and the dishes
+  are ours: Old Cream's Kype and the Steam Grayling's Sail from the two fish; the First Cellarer's
+  Rapper from a box in the Old Cellar, the Hoist-Rope Spool from a box in the Hay Gallery and the
+  Weigh-Beam Hook from the weigh-master's errand; and the Rank-Horn Fork, Ring-Tipped Drover's
+  Goad, Brow-Boss Cap, Marten-Black Mantle, Rind-Plate Vambraces and Ring-Edge Stack-Knife, with a
+  rod for the legends, a salve, a board, a rack, a table and a lamp.
