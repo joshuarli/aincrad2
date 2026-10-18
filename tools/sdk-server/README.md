@@ -39,7 +39,7 @@ local profile demonstration cannot alter benchmark state.
 Run setup in the current shell so the printed paths are available to later commands:
 
 ```sh
-eval "$(tools/sdk-server/aincradbench-setup.sh)"
+eval "$(make aincradbench-setup)"
 ```
 
 Run deterministic trials with Harbor's standard runner. Each strategy is staged as an
