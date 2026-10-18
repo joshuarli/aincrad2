@@ -1,0 +1,188 @@
+world {
+    item "Tortoise Dome Plate" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 63300
+    }
+
+    item "Sea Lion Pelt" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 65500
+    }
+
+    item "Iguana Back Hide" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 67700
+    }
+
+    item "Lava Crab Shell" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 69900
+    }
+
+    item "Hawk Flight Feather" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 72100
+    }
+
+    item "Finch Breast Down" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 74300
+    }
+
+    item "Oiled Fulmar Down" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 76500
+    }
+
+    item "Gannet Quill" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 78700
+    }
+
+    item "Lichen-Furred Ring" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 100300
+    }
+
+    item "Sea Lion Whisker Bundle" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 103900
+    }
+
+    item "Iguana Spine Comb" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 107500
+    }
+
+    item "Coal-Red Claw Tip" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 111100
+    }
+
+    item "Yellow-Legged Talon" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 114700
+    }
+
+    item "Awl Beak Tip" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 118300
+    }
+
+    item "Tube-Nose Horn" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 121900
+    }
+
+    item "Dagger Bill Sheath" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 125500
+    }
+
+    item "The Lagoon Bull's Neck Hide" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 420000
+    }
+
+    item "The Elder Tortoise's Foreleg Plate" {
+        rarity "epic"
+        kind "key"
+        buy-price 0
+        sell-price 780000
+    }
+
+
+    item "Pad Gel Draught" {
+        rarity "common"
+        kind "consumable"
+        buy-price 156820
+        sell-price 52273
+    }
+    remedy "Pad Gel Draught" {
+        kind "quick-draught"
+        heals 2780
+    }
+
+    item "Pad and Tomato Stew" {
+        rarity "common"
+        kind "food"
+        buy-price 71000
+        sell-price 17750
+    }
+    dish "Pad and Tomato Stew" {
+        savour "greens"
+        price 71000
+    }
+
+    item "Dried Killifish on Flatbread" {
+        rarity "common"
+        kind "food"
+        buy-price 66000
+        sell-price 16500
+    }
+    dish "Dried Killifish on Flatbread" {
+        savour "fish"
+        price 66000
+    }
+
+    item "Red Pad Wine" {
+        rarity "common"
+        kind "drink"
+        buy-price 8800
+        sell-price 2200
+    }
+    drink "Red Pad Wine" {
+        kind "wine"
+        strength 160
+    }
+
+    item "Sweet Iron Water" {
+        rarity "common"
+        kind "drink"
+        buy-price 1250
+        sell-price 312
+    }
+    drink "Sweet Iron Water" {
+        kind "soft"
+        strength 0
+    }
+
+}
+
+battle {
+    item "pad-gel-draught" ability="drink-draught" mirrors-item="Pad Gel Draught"
+}

@@ -1,0 +1,284 @@
+pack "world"
+
+item "Lagoon Mullet" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 16100
+    sell-price 16100
+}
+
+fish "Lagoon Mullet" {
+}
+
+item "Lagoon Killifish" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 16900
+    sell-price 16900
+}
+
+fish "Lagoon Killifish" {
+}
+
+item "Gully Goby" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 15800
+    sell-price 15800
+}
+
+fish "Gully Goby" {
+}
+
+item "Gully Darter" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 71000
+    sell-price 71000
+}
+
+fish "Gully Darter" {
+}
+
+item "Tube Shiner" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 17600
+    sell-price 17600
+}
+
+fish "Tube Shiner" {
+}
+
+item "Tube Dace" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 73500
+    sell-price 73500
+}
+
+fish "Tube Dace" {
+}
+
+item "The Glass Mullet" {
+    rarity "epic"
+    kind "ingredient"
+    buy-price 1980000
+    sell-price 1980000
+}
+
+fish "The Glass Mullet" {
+    named #true
+    strength 950
+    lore "Said in the Lagoon's noon glare to be a mullet clear to the bone, seen over the Weed Ledges as a ripple with a shadow and no body; nobody has landed it."
+}
+
+item "The Tube Eel" {
+    rarity "epic"
+    kind "ingredient"
+    buy-price 1980000
+    sell-price 1980000
+}
+
+fish "The Tube Eel" {
+    named #true
+    strength 950
+    lore "Said at the Tube Well to be an eel the length of an arm, pale as the tube wall, lying where the stream goes under the Cone and rising to a dipper with a feather tied on it; nobody has landed it."
+}
+
+water "The Lagoon" {
+    location "Lagoon"
+    describe "The pan round the Cone's north foot, fished with a gaff and a dip net from the edge of the Long Sand in the cool mornings, in grey-green water that shows the ledges a hand down. The mullet grazes the film on the sand, and the killifish shoals over the Weed Ledges where the iguanas graze."
+    stock-per-day 110
+    named-fish "The Glass Mullet"
+    catch "Lagoon Mullet" weight=520 min-proficiency=0
+    catch "Lagoon Killifish" weight=479 min-proficiency=250
+    catch "The Glass Mullet" weight=1 min-proficiency=950 from-hour=11 to-hour=13 weather="clear" bait="Brine Shrimp Bait"
+}
+
+water "The White Gullies" {
+    location "Black Rock"
+    describe "The pools under the Drizzle in the runs down the Cone's west slope, milk-white with droppings and fished with a thorn hook from a spine of the Tree Pad. The goby sits in the pools where the water falls, and the darter holds in the run below."
+    stock-per-day 90
+    catch "Gully Goby" weight=520 min-proficiency=0
+    catch "Gully Darter" weight=480 min-proficiency=250
+}
+
+water "The Tube Well" {
+    location "Kamapar"
+    describe "The stream at the foot of the steps of the collapsed tube beside the Glass Hole, sweet, cold and a little warm at the bottom, fished from the steps with a dipper. The shiner lives in the tube and eats the shrimp, and the dace eats the shiner."
+    stock-per-day 70
+    named-fish "The Tube Eel"
+    catch "Tube Shiner" weight=520 min-proficiency=0
+    catch "Tube Dace" weight=479 min-proficiency=480
+    catch "The Tube Eel" weight=1 min-proficiency=950 from-hour=4 to-hour=6 weather="fog" bait="Tube Shrimp Bait"
+}
+
+battle {
+    cue "mullet-takes-the-feather-fly-in-the-glare"
+    status "work-glass-mullet-line-fouled" tags="work-mishap" { duration 180; lasting }
+    ability "work-glass-mullet-phase-1" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="mullet-takes-the-feather-fly-in-the-glare" specificity=1
+        telegraph at=12 cue="mullet-takes-the-feather-fly-in-the-glare" specificity=2
+        telegraph at=24 cue="mullet-takes-the-feather-fly-in-the-glare" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-give-line-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-glass-mullet-line-fouled"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+
+    cue "mullet-slides-along-the-ledge-edge"
+    status "work-glass-mullet-line-snagged" tags="work-mishap" { duration 180; lasting }
+    ability "work-glass-mullet-phase-2" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="mullet-slides-along-the-ledge-edge" specificity=1
+        telegraph at=12 cue="mullet-slides-along-the-ledge-edge" specificity=2
+        telegraph at=24 cue="mullet-slides-along-the-ledge-edge" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-turn-the-fish-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-glass-mullet-line-snagged"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+
+    cue "mullet-shadow-turns-under-the-line"
+    status "work-glass-mullet-hook-slipped" tags="work-mishap" { duration 180; lasting }
+    ability "work-glass-mullet-phase-3" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="mullet-shadow-turns-under-the-line" specificity=1
+        telegraph at=12 cue="mullet-shadow-turns-under-the-line" specificity=2
+        telegraph at=24 cue="mullet-shadow-turns-under-the-line" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-strike-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-glass-mullet-hook-slipped"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+
+    species "work-glass-mullet" body="humanoid" doctrine="idle" tags="work-challenge" {
+        attribute "agility" 10
+        attribute "endurance" 10
+        attribute "will" 10
+        attribute "perception" 10
+        gauges "work-quality" "heat" "moisture" "patience" "morale"
+        ability "work-glass-mullet-phase-1"
+        ability "work-glass-mullet-phase-2"
+        ability "work-glass-mullet-phase-3"
+    }
+    work-bout "work-glass-mullet" kind="line" title="The Glass Mullet" worker="work-worker" challenge="work-glass-mullet" quality="work-quality" finish-ticks=150 read-attribute="perception" read-base=8 read-skill=20 trained-at=500 fish="The Glass Mullet" {
+        grades 30 50 70 90
+        phase "the mullet mouthing the bait as a ripple with no body" ability="work-glass-mullet-phase-1" response="work-give-line" cue="mullet-takes-the-feather-fly-in-the-glare" mishap="work-glass-mullet-line-fouled"
+        phase "the ripple sliding along the edge of the ledge" ability="work-glass-mullet-phase-2" response="work-turn-the-fish" cue="mullet-slides-along-the-ledge-edge" mishap="work-glass-mullet-line-snagged"
+        phase "the shadow turning under the line" ability="work-glass-mullet-phase-3" response="work-strike" cue="mullet-shadow-turns-under-the-line" mishap="work-glass-mullet-hook-slipped"
+    }
+
+    cue "tube-eel-mouths-the-feather-on-the-dipper"
+    status "work-tube-eel-line-fouled" tags="work-mishap" { duration 180; lasting }
+    ability "work-tube-eel-phase-1" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="tube-eel-mouths-the-feather-on-the-dipper" specificity=1
+        telegraph at=12 cue="tube-eel-mouths-the-feather-on-the-dipper" specificity=2
+        telegraph at=24 cue="tube-eel-mouths-the-feather-on-the-dipper" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-give-line-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-tube-eel-line-fouled"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+
+    cue "tube-eel-runs-along-the-tube-wall"
+    status "work-tube-eel-line-snagged" tags="work-mishap" { duration 180; lasting }
+    ability "work-tube-eel-phase-2" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="tube-eel-runs-along-the-tube-wall" specificity=1
+        telegraph at=12 cue="tube-eel-runs-along-the-tube-wall" specificity=2
+        telegraph at=24 cue="tube-eel-runs-along-the-tube-wall" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-turn-the-fish-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-tube-eel-line-snagged"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+
+    cue "tube-eel-lifts-its-head-at-the-steps"
+    status "work-tube-eel-hook-slipped" tags="work-mishap" { duration 180; lasting }
+    ability "work-tube-eel-phase-3" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="tube-eel-lifts-its-head-at-the-steps" specificity=1
+        telegraph at=12 cue="tube-eel-lifts-its-head-at-the-steps" specificity=2
+        telegraph at=24 cue="tube-eel-lifts-its-head-at-the-steps" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-strike-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-tube-eel-hook-slipped"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+
+    species "work-tube-eel" body="humanoid" doctrine="idle" tags="work-challenge" {
+        attribute "agility" 10
+        attribute "endurance" 10
+        attribute "will" 10
+        attribute "perception" 10
+        gauges "work-quality" "heat" "moisture" "patience" "morale"
+        ability "work-tube-eel-phase-1"
+        ability "work-tube-eel-phase-2"
+        ability "work-tube-eel-phase-3"
+    }
+    work-bout "work-tube-eel" kind="line" title="The Tube Eel" worker="work-worker" challenge="work-tube-eel" quality="work-quality" finish-ticks=150 read-attribute="perception" read-base=8 read-skill=20 trained-at=500 fish="The Tube Eel" {
+        grades 30 50 70 90
+        phase "the eel mouthing the feather tied on the dipper" ability="work-tube-eel-phase-1" response="work-give-line" cue="tube-eel-mouths-the-feather-on-the-dipper" mishap="work-tube-eel-line-fouled"
+        phase "the pale length running along the tube wall" ability="work-tube-eel-phase-2" response="work-turn-the-fish" cue="tube-eel-runs-along-the-tube-wall" mishap="work-tube-eel-line-snagged"
+        phase "the head rising at the foot of the steps" ability="work-tube-eel-phase-3" response="work-strike" cue="tube-eel-lifts-its-head-at-the-steps" mishap="work-tube-eel-hook-slipped"
+    }
+
+}

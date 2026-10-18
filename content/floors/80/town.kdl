@@ -1,0 +1,188 @@
+pack "world"
+
+floor-life "80" {
+    weather "clear" 340
+    weather "overcast" 180
+    weather "fog" 230
+    weather "heat" 150
+    weather "rain" 100
+    weather-note "The light comes in low from the open side and off the black glass, and at noon it is a white glare in which every shadow is a puddle at the foot of what throws it. The cloud climbs the castle's flank at night and its fog lies in the lichen until the sun takes it; the Drizzle falls on the Cone's west flank at every hour, a little heavier in the cold before dawn, and smells of a cliff. The roof is pale over the Stain and black elsewhere, so the Cone has a bright west face at noon and a dark east one, and its shadow reaches the camp by mid-afternoon."
+    scarce "wood"
+    tempering-key "The Lagoon Bull's Neck Hide"
+    tempering-key "The Elder Tortoise's Foreleg Plate"
+    tempering-key "Dome Tortoise's Crown Plate"
+}
+
+location "Kamapar" {
+    kind "town"
+    safe #true
+    level-min 90
+    level-max 90
+    inn-price 52274
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+    tavern-session 1080 1200
+    tavern-session 1200 1320
+    tavern-session 1320 1380
+}
+
+location "Paruka" {
+    kind "village"
+    safe #true
+    level-min 90
+    level-max 90
+    inn-price 52274
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+    tavern-session 720 780
+    tavern-session 1110 1260
+}
+
+edge "floor-80-stair" {
+    from "The Lamp Dome"
+    to "Kamapar"
+    minutes 10
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-80-shell-road" {
+    from "Kamapar"
+    to "Paruka"
+    minutes 180
+    hidden #false
+    encounter-rate 0
+}
+
+town "Kamapar" {
+    tavern "The Dusk Fire"
+    describe "A ring of black stones in the Cone's lee where the camp's one fire is lit at dusk, because the only fuel on the floor is the rib of a dead Tree Pad. Every household brings its cooking and a rib; a stranger pays a rib. The stones are warm before the fire is lit."
+    house-dish "Pad and Tomato Stew"
+    house-drink "Red Pad Wine"
+    kitchen-fee 8
+    market-day 3
+    grocer-lacks "Cream"
+    grocer-lacks "Butter"
+    grocer-lacks "Milk"
+}
+
+town "Paruka" {
+    tavern "The Moult Bench"
+    describe "A long bench under a windbreak of piled clinker on the Lichen Reach, where the watchers who sweep the Brink Path sit down with their brooms when the wind has dropped. Down is combed out of the wall's cracks into a sack by the door, and a lamp of mullet oil on a wick of pad fibre burns on the sill all night."
+    house-dish "Dried Killifish on Flatbread"
+    house-drink "Sweet Iron Water"
+    kitchen-fee 8
+    market-day 6
+    grocer-lacks "Cream"
+    grocer-lacks "Butter"
+    grocer-lacks "Milk"
+}
+
+vendor "kamapar-tavern" {
+    location "Kamapar"
+    smith #false
+    stock "Red Pad Wine" price=8800
+    stock "Sweet Iron Water" price=1250
+}
+
+vendor "kamapar-grocer" {
+    location "Kamapar"
+    smith #false
+    stock "Flour" price=230
+    stock "Salt" price=480
+    stock "Cone Tomato Seed" price=7
+    stock "Pad Cutting" price=9
+    stock "Hoops and Hinges" price=180
+    stock "Straight Seams" price=180
+    stock "The Joiner's Rule" price=220
+    stock "The Common Pot" price=150
+    stock "Small Beer and Better" price=200
+    stock "On Keeping House" price=60
+}
+
+vendor "kamapar-smith" {
+    location "Kamapar"
+    smith #true
+}
+
+vendor "kamapar-armorer" {
+    location "Kamapar"
+    smith #false
+}
+
+vendor "kamapar-general" {
+    location "Kamapar"
+    smith #false
+    stock "Pad Gel Draught" price=156820
+    stock "Wire Snare" price=30
+    stock "Hunting Bow" price=140
+    stock "Brine Shrimp Bait" price=3800
+    stock "Rib and Hoop" price=146367
+    stock "Scraper and Gaff" price=209100
+    stock "Quilt and Sole" price=146367
+    stock "The Dusk Fire Board" price=125458
+    stock "Gel and Salt" price=146367
+    stock "Lagoon, Gullies and Well" price=83640
+}
+
+vendor "kamapar-apothecary" {
+    location "Kamapar"
+    smith #false
+}
+
+vendor "paruka-tavern" {
+    location "Paruka"
+    smith #false
+    stock "Sweet Iron Water" price=1300
+    stock "Red Pad Wine" price=9000
+}
+
+vendor "paruka-grocer" {
+    location "Paruka"
+    smith #false
+    stock "Tube Shrimp Bait" price=3500
+    stock "Flour" price=240
+    stock "Salt" price=500
+    stock "Cone Tomato Seed" price=7
+    stock "Pad Cutting" price=9
+    stock "Hoops and Hinges" price=180
+    stock "Straight Seams" price=180
+    stock "The Joiner's Rule" price=220
+    stock "The Common Pot" price=150
+    stock "Small Beer and Better" price=200
+    stock "On Keeping House" price=60
+}
+
+vista "The Lava Brink at Noon" {
+    location "Lichen Reach"
+    describe "At noon the newest edge of the floor is a stack of black lips like rugs thrown one on another, the last still warm in its cracks, and the tortoises stand along it with their necks out into the wind. Beyond the lips the cloud lies hard-lit and level, with the castle's flank going down into it, and threads of gold glass ride the air along the Brink and catch the sun."
+    best-at "noon"
+}
+
+vista "The Lagoon from the Long Sand" {
+    location "Lagoon"
+    describe "From the edge of the Long Sand in the cool of the morning the Lagoon lies grey-green over its ledges and milk-white where the White Gullies come in, with the three stacks of lava standing white with droppings. White birds fold their wings above the stacks and drop into the water one after another, and the cows on the sand answer the bull's bark."
+    best-at "dawn"
+}
+
+errand "ribs-for-the-sole-bench" {
+    title "Ribs for the Sole Bench"
+    giver "Kamapar"
+    summary "Every stranger who comes up the stair is told to buy a second pair of soles, and the Sole Bench is out of tanned hide to cut them from. The household at the bench wants iguana hide off the Lagoon's ledges and crab shell off the Black Rock, and pays with a rib from its own stint."
+    needs "Iguana Back Hide" 10
+    needs "Lava Crab Shell" 4
+    reward-key "Stinted Rib"
+    reward-col 99400
+}
+
+errand "quills-for-the-sweepers" {
+    title "Quills for the Sweepers"
+    giver "Paruka"
+    summary "The sweepers of the Brink sort the moult into down and quills, and keep the quills for fletching. They want the flight feathers of the Brink Hawks and the quills of the gannets, and give in return a carpenter's book kept at the Moult Bench."
+    needs "Hawk Flight Feather" 6
+    needs "Gannet Quill" 4
+    reward-book "Rib and Reed"
+    reward-col 104200
+}
