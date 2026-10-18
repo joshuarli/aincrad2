@@ -436,9 +436,12 @@ no heft will have one moved.
   creatures, and a creature's name and id are one in the tree, so the snake of the duct under the Board and the newt of
   the scour trough are written under the shed's names. They are the sketch's strays in every other way, and they stand on
   the second and third levels of the tower only.
-- **Ten creatures, not eleven.** The checker's volume for floors 51 to 60 is eleven ordinary creatures and 36 moves; this
-  floor holds the eight of the sketch and the two strays, and `check-cards` reports `has 10 monster cards; the request
-  asks for 11` and `has 34 move cards; the request asks for 36`. Nothing was written to fill the count.
+- **Eleven creatures, with a Form Hare.** The checker's volume for floors 51 to 60 is eleven ordinary creatures and 36
+  moves, so the floor holds the eight of the sketch, the two strays and the Form Hare, a hare of the sward that lies in a
+  scrape in the turf and grazes at dusk. She eats the clover and is eaten by the hawk, as the web says. She is on the
+  `harry` doctrine with `jerboa-feet` and two moves, a kick from the form and a scrabble that can leave a fighter
+  off-balance, and she wanders the Netters' Warren beside the buck and the swarm. The game hare of the Beef Flat is the
+  same animal taken for the pot, and her drop is the warren's fur.
 - **Five open zones, not six.** The checker asks five for eleven creatures. The Drove is the road and not a zone: the
   Saddle road is the hand edge from Danac to Shearers' Rest, and the drove roads to the four old hefts are the ways from
   the village to the Soft Rim, the Cast Hollows and the Beef Flat. The five are the Soft Rim, the Netters' Warren, the
