@@ -146,7 +146,12 @@ wells every dry month, the hearths are stone with slab hoods and nobody carries 
 smoke of the leaf leaves a sick head by morning, so the cooks burn charcoal, which comes up the stair. The Tally
 House stands at the stair's head, a bare stone house whose door-post is worn at the height of a knuckle: the
 Counter pays the keepers here, takes the toll of every stranger for the tunnels he will use, sells him his
-shell, and walks the boards at dusk. The inn is the Stair Head, a long house with the beds in a row under a slab
+shell, and walks the boards at dusk. The Hood House at the edge of the Scour waxes the bark cloth that comes up from Skyless and sells the hoods,
+coats and wraps; it warms fir resin into the wax and patches a season-worn hood with the silk of a Leaf Roller's
+roll and the skin of a Tunnel Bat's wing, and pays coin and resin for both. The smith strikes each household's
+sign in the iron of its hooks. Afterturn pays coin and a book of the heavy water for the fangs of the vipers in
+the Door Reach wall, and the Counter pays for the silk of a sheet taken down and the legs of the Path Spiders
+that held the floor, since a stride that cannot be passed is not cut. The inn is the Stair Head, a long house with the beds in a row under a slab
 roof and leaf-stuffed ticks, which have no fleas. The tavern is the Turned Shell, built across the head of the
 First Tunnel with the First Board on its front wall: the shells hang there by day, and at dusk each keeper who
 comes out turns his shell to face the wall and goes in for his cup, and the pot is on when the last is turned.
@@ -306,9 +311,9 @@ cannot help. It does not leave the tunnel. A keeper cuts a way round it through 
 sides at once. The tell is in the mould: the tracks of a hare running in, and none running out.
 
 **The strays of the tower.** The **Landing Snail** is a pavement snail of floor 37 on a landing of the Well
-Landings, slow and the size of a barrel, with a shell that turns most blows. It fights only when it is struck, and
+Landings, slow and the size of a barrel, with a shell that turns most blows. It answers what comes within its reach, and
 slowly. The tell is its trail, a bright line across the landing. The **Draught Bat** is a pit bat of floor 37 that
-comes up out of a well on the draught, two or three at a time, strikes the leader and goes. Neither does well
+comes up out of a well on the draught, two or three at a time, strikes the weakest of the party and goes. Neither does well
 here. The tell is the threads: when every thread on a landing stands out straight and the leaves roll tight, bats
 are coming.
 
@@ -374,8 +379,8 @@ Design reasons the content does not state:
   rubbed on a sleeve against the moths. Salt and iron are the dear things, and a lost hook is looked for in the
   leaf by the whole household.
 - Wood is plentiful and crooked, so the scarce one is the one that is straight: head fir, which grows only round
-  the basins of the Heads and is cut a tree at a time under a stint Afterturn keeps. Every haft, pole and bow
-  sold on the floor is cut from it. The shop's weapons are the country: the billhook, the keeper's hook and the
+  the basins of the Heads and is cut a tree at a time under a stint Afterturn keeps. Every haft and pole
+  sold on the floor is cut from it, and a bow is made of it by whoever has the page. The shop's weapons are the country: the billhook, the keeper's hook and the
   one blade that fits a tunnel; the sounding pole, a fir pole shod in hard steel; the short spear, which thrusts
   where a sword cannot swing; the burl knife; and the hand-axe. Leather is hare and pheasant skin tanned in fir
   bark. Armour is bark cloth in layers over moss felt with a waxed hood, and bracers of red wood slats on both
@@ -383,8 +388,13 @@ Design reasons the content does not state:
 - The cooks have the flat loaf baked on a hot stone, which every keeper carries; Mould Trumpet fried in whitefish
   oil with the leek; cress soup; hare stewed with pith; pheasant in the pot with bilberry; rhubarb stewed sour; and
   dried fish scraped over cress. The drink at the Turned Shell is the roast and, for a keeper off a long reach, a
-  cup of water from the Plunge Pool carried down in a skin, which is not for sale. The medicine is a cord bound
-  above a bite and fir resin warmed on the wound, and the pinch of the flower. The keys that finish good gear come
+  cup of water from the Plunge Pool carried down in a skin, which is not for sale; at the rail at Afterturn a
+  cup is ladled for a few coins. The cordial is Clip bilberry pressed with pith starch and left ten days in a
+  cellar cask, the only drink the floor makes of its own. The medicine is a cord bound above a bite, fir resin
+  warmed on the wound or thinned in hot well-water and drunk, a broth of cress and bilberry for a body mauled,
+  the bulb of the leek grated into cold pool water for a sick head, a cord net thrown over what blocks a reach,
+  and the pinch of the flower; the scale of the Roof Fish ground with leek would be a salve for a wound that
+  will not close, and nobody has made it. The keys that finish good gear come
   from fights read rightly: the Great Wall Viper's mantle strip, Iskel's silk skein, a Sheet Spider's spinneret, a
   Tunnel Bat's wing-hook, a Heat Viper's pit scale, a Thicket Coil's tail ring, and the two fish of legend.
 
@@ -458,12 +468,18 @@ of a sheet apart.
   and no bow (the general dealer's hunting bow serves), and the keeper's hook is the Keeper's Hook-Pole, a
   loop-pole. Thicket Black is a field tool, a phial of the paste for a blade, and not an item of trade. The
   Turned-Shell Roast is made from Stair Roast Grounds, a grocer's ingredient standing for the roast of
-  Skyless, and the Plunge Pool Water at Afterturn's rail has a price although the cup the keepers carry down
-  is not for sale. No card can give a creature a reach or a withdrawal and a status only moves stats, so the
-  Wall Viper's return to the leaf, the Coil's block on the file and the sheet that stops a file are the
-  ground of a tunnel and the status a move puts on the first fighter (netted, constricted), and the Landing
-  Snail, which fights only when struck, is a warden that holds its landing and answers what comes within
-  reach. Each boss has the one reinforcement phase the check asks for, which the book does not: two Thicket
+  Skyless, and the Plunge Pool Water at Afterturn's rail is the ladled cup, while the cup the keepers carry
+  down is not for sale and is not an item. No card can give a creature a reach or a withdrawal, and the
+  doctrines only hold a creature to its place and have it strike what comes within reach. So the cards say
+  that the Wall Viper keeps its wall, the Path Spider its length, the Coil its tunnel and the Sheet Spider its
+  sheet, and put the netted and constricted statuses on the first fighter; the Wall Viper's return to the
+  leaf, the Coil's block on the file, the sheet that stops a file, the Leaf Roller's bristles on a hand weapon,
+  the Tunnel Bat's weakness at a turn and the Heat Viper's refusal of smoke are the book's and not the
+  engine's. The Landing Snail is a warden that answers what comes within its reach, and the Draught Bat's
+  doctrine takes the weakest of the party and not the leader. Iskel's heavy moves come about every 335, 300 and 270 ticks across her three stretches (a sheet let go every
+  eighth move, a wall-drop bite every fifth or sixth, a floor rush every fourth or fifth), so each stretch is
+  shorter than the last, and the Great Wall Viper's come every 317 on the wall and 297 on the slab, where he is
+  quicker. Each boss has the one reinforcement phase the check asks for, which the book does not: two Thicket
   Moths from the cut faces in the Great Wall Viper's Wall, two Sheet Spiders of her tunnels in Iskel's Middle
   Stretch. The serpent body has no back, so the Great Wall Viper's mantle strip comes off the tail, and the
   spider body has spinnerets, so the skein comes off them. The stair into the floor starts from the Hanging

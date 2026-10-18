@@ -15,7 +15,7 @@ battle {
     cue "path-spider-floor-swept-bare-and-shining"
     cue "path-spider-legs-gathering-in-the-wall"
 
-    // From the leaf at the foot of the wall it runs out across the floor at speed at whoever passes along its length, bites, and goes back.
+    // From the leaf at the foot of the wall it is across the floor at whoever passes along its length, and bites.
     ability "path-spider-length-run" tags="melee heavy pointed natural" {
         intent "damage" "single"
         phases startup=14 resolve=3 recovery=36
@@ -32,7 +32,7 @@ battle {
         cooldown 240
     }
 
-    // On its way back to its place it snaps once at the heel of the last fighter it passed.
+    // It snaps once more, at the heel of the fighter it has just bitten.
     ability "path-spider-run-back-snap" tags="melee skill pointed natural" {
         intent "damage" "single"
         phases startup=8 resolve=1 recovery=18

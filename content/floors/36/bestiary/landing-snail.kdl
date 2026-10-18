@@ -66,7 +66,7 @@ battle {
         }
     }
 
-    // Its trail, a bright line across the landing, shows where it sits. It is slow in all it does and its shell turns most blows, so strike at the head and not at the shell.
+    // Its trail, a bright line across the landing, shows where it sits. It is slow in all it does, and its shell turns most blows.
     species "landing-snail" body="turtle" doctrine="warden" bulk=700 tags="turtle guardian" mirrors-monster="Landing Snail" {
         attribute "might" 12
         attribute "agility" 3
