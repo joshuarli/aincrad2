@@ -1,0 +1,198 @@
+// Imported from content cards.
+// Red Billy, the field boss of floor 78, whose fall opens the way into its labyrinth. The oldest billy of the flock, red to the shoulder from a life of rubbing on bleeding trunks, with horns as long as a man's arm, who browses every seedling that comes up in the spill round the Basin Tower's door and so holds it. The Door Grove's trunks are scarred to the height of his shoulder and gummed to it.
+
+world {
+    pattern "Gummed" {
+    }
+
+    pattern "Scraped" {
+    }
+
+    pattern "The Cut Grove" {
+    }
+
+    boss "Red Billy" {
+        location "The Door Grove"
+        sentinel "Litter Skink"
+        reward "Gum-Crusted Brow Cap"
+        recommended-power 14400
+        xp 72990250
+        col 1271680
+        raid-min-level 89
+        raid-min-size 1
+        phase 1 below-hp=1000 pattern="Gummed" hp=2569
+        phase 2 below-hp=450 pattern="Scraped" hp=2102
+    }
+}
+
+battle {
+    cue "red-billy-head-turning-slowly-to-the-wall"
+    cue "red-billy-gummed-horns-lowered-to-the-guard"
+    cue "red-billy-flank-red-bare-against-the-tower-wall"
+    cue "red-billy-horns-points-bare-and-low"
+
+    // The long gummed horns lock in the front fighter's guard, and the billy walks him back a pace with his whole weight behind them.
+    ability "red-billy-gummed-lock" tags="melee heavy blunt natural gummed" {
+        intent "damage" "control" "single"
+        phases startup=30 resolve=3 recovery=44
+        cost stamina=18
+        selector "enemy"
+        effect "damage" scale=3300 channel="blunt" {
+            on-hit {
+                effect "apply-status" "pinned" ticks=96
+                effect "push" bands=1
+            }
+        }
+        telegraph at=0 cue="red-billy-head-turning-slowly-to-the-wall" specificity=2
+        telegraph at=15 cue="red-billy-gummed-horns-lowered-to-the-guard" specificity=3
+        interrupt by="stagger"
+        cooldown 400
+    }
+
+    // A rubbing shove with the red flank, from the same slow turn of the head.
+    ability "red-billy-gum-rub" tags="melee skill blunt natural gummed" {
+        intent "damage" "single"
+        phases startup=12 resolve=2 recovery=24
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=1500 channel="blunt" {
+            on-hit {
+                effect "apply-status" "off-balance" ticks=35
+            }
+        }
+        telegraph at=0 cue="red-billy-head-turning-slowly-to-the-wall" specificity=1
+        interrupt by="stagger"
+        cooldown 100
+    }
+
+    // With the gum rubbed off, the points of the long horns are bare, and the billy comes in quick and low to rake.
+    ability "red-billy-bare-charge" tags="melee heavy pointed natural scraped" {
+        intent "damage" "single"
+        phases startup=18 resolve=3 recovery=36
+        cost stamina=16
+        selector "enemy"
+        effect "damage" scale=3200 accuracy=3 channel="pierce" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=72
+            }
+        }
+        telegraph at=0 cue="red-billy-flank-red-bare-against-the-tower-wall" specificity=2
+        telegraph at=9 cue="red-billy-horns-points-bare-and-low" specificity=3
+        interrupt by="stagger"
+        cooldown 340
+    }
+
+    // A flick of the bare horn in passing, from the same bare red flank.
+    ability "red-billy-horn-flick" tags="melee skill pointed natural scraped" {
+        intent "damage" "single"
+        phases startup=10 resolve=2 recovery=20
+        cost stamina=9
+        selector "enemy"
+        effect "damage" scale=1500 accuracy=3 channel="pierce" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=32
+            }
+        }
+        telegraph at=0 cue="red-billy-flank-red-bare-against-the-tower-wall" specificity=1
+        interrupt by="stagger"
+        cooldown 100
+    }
+
+    // The billy dips his head to the bleeding bark of a cut tree as if to browse, and the gummed horns come round on the same lowered brow.
+    ability "red-billy-grove-browse" tags="melee heavy blunt natural the-cut-grove" {
+        intent "damage" "control" "single"
+        phases startup=30 resolve=3 recovery=44
+        cost stamina=18
+        selector "enemy"
+        effect "damage" scale=3300 channel="blunt" {
+            on-hit {
+                effect "apply-status" "pinned" ticks=96
+                effect "push" bands=1
+            }
+        }
+        telegraph at=0 cue="red-billy-head-turning-slowly-to-the-wall" specificity=2
+        telegraph at=15 cue="red-billy-gummed-horns-lowered-to-the-guard" specificity=3
+        cooldown 400
+    }
+
+    equipment "red-billy-horns" slot="jaws" natural=#true {
+        weapon family="butting-horn" power=7 channel="blunt" penetration=220 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "red-billy-gummed-lock"
+        grants "red-billy-gum-rub"
+        grants "red-billy-bare-charge"
+        grants "red-billy-horn-flick"
+        grants "red-billy-grove-browse"
+    }
+
+    equipment "red-billy-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 6
+            protection "pierce" 5
+            protection "blunt" 3
+        }
+    }
+
+    // The slow turn of his head to the tower wall comes before every lock: the gummed horns come down on the front fighter's guard, hold it and walk him back, and the blades that bite the coat are held in it. When the coat has been rubbed bare he is quick and rakes, and the litter of the grove rolls up round him. A raid that has heard the tappers say a cut tree is a bleeding tree has half the story: the cut tree changes nothing for him. The horns carry every blow he has; break them and he fights as a plain billy.
+    species "red-billy" body="ox" doctrine="warden" bulk=2400 tags="beast ox boss fieldboss" {
+        attribute "might" 19
+        attribute "agility" 11
+        attribute "endurance" 18
+        attribute "perception" 13
+        attribute "experience" 20
+        attribute "will" 15
+        gauges "blood" "stamina" "shock" "poise"
+        scale "vitality" 1093
+        scale "blood" 819
+        scale "shock" 546
+        scale "poise" 546
+        natural "red-billy-horns"
+        natural "red-billy-hide"
+        ability "advance"
+    }
+
+    // Stands in the Door Grove with his coat whole and locks the front fighter's guard with the gummed horns when the lock is ready, rubbing his flank against the party between locks.
+    doctrine "red-billy-phase-1" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="red-billy-gummed-lock" target="highest(threat)"
+        rule do="red-billy-gum-rub" target="highest(threat)"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=400 mobility=300 idle=10
+        boldness 1000
+    }
+
+    // Has rubbed the gum off against the stained wall of the tower and comes in quick and bare, raking low with the points, while the litter of the grove rolls up round his feet.
+    doctrine "red-billy-phase-2" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="red-billy-bare-charge" target="highest(threat)"
+        rule do="red-billy-horn-flick" target="highest(threat)"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=200 mobility=300 idle=10
+        boldness 1000
+    }
+
+    boss mirrors-boss="Red Billy" species="red-billy" sentinel="litter-skink" {
+        phase below=1000 doctrine="red-billy-phase-1"
+        phase below=450 doctrine="red-billy-phase-2" adds=3
+        pattern "Gummed" tag="gummed"
+        pattern "Scraped" tag="scraped"
+        pattern "The Cut Grove" tag="the-cut-grove"
+        drop part="horns" item="Red Billy's Horn"
+    }
+}
+
+text {
+    term "cue" "red-billy-head-turning-slowly-to-the-wall" "the head turning slowly to the wall"
+    term "cue" "red-billy-gummed-horns-lowered-to-the-guard" "the gummed horns lowered to the guard"
+    term "cue" "red-billy-flank-red-bare-against-the-tower-wall" "the flank rubbed bare against the stained wall of the tower"
+    term "cue" "red-billy-horns-points-bare-and-low" "the horn points bare and low"
+    term "ability" "red-billy-gummed-lock" "gummed lock"
+    term "ability" "red-billy-gum-rub" "gum rub"
+    term "ability" "red-billy-bare-charge" "bare charge"
+    term "ability" "red-billy-horn-flick" "horn flick"
+    term "ability" "red-billy-grove-browse" "grove browse"
+    term "equipment" "red-billy-horns" "long horns"
+    term "species" "red-billy" "red billy" plural="red billies"
+}

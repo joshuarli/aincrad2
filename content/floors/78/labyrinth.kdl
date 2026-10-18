@@ -1,0 +1,61 @@
+pack "world"
+
+// Imported from content cards.
+// The labyrinth of floor 78 as the chain of levels it is climbed by, and what the
+// ground of each of the floor's places is.
+
+labyrinth "The Foot Basin" {
+    entrance "floor-78-labyrinth-door"
+    level "The Foot Basin" stair="floor-78-level-1-stair" difficulty=540 barred-by="Red Billy" {
+        describe "The lowest basin of the Basin Tower, a ring of black water under a green wall with a walk round its lip, entered from the courtyard of the Door Grove. Every bay of the wall streaks green below its slats, one drip to a slat, except one bay that sweats in separate beads like a cold jug."
+        holds "The way on is the stair behind the one bay that sweats in separate beads, where the cold of its well sweats the stone."
+    }
+    level "The Middle Basin" stair="floor-78-level-2-stair" difficulty=580 {
+        describe "The second basin, a ring of still water with a walk round its lip, reached by the stair from the Foot Basin, where mist beads on the slats of the shutters and runs down into the water of its level. A feather as long as a forearm lies at the foot of the flight that goes on."
+        holds "The way on is the flight at whose foot the long feather lies, which the bird on the landing above has shed."
+    }
+    level "The Feather Landing" stair="floor-78-level-3-stair" difficulty=620 {
+        describe "The landing above the Middle Basin where the flight turns, in the middle of the tower's hollow, which returns every sound: a shout comes back as three and a boom comes back as a wall. Dust lies on the stone and a bird the size of a goose stands in the dark with a feather as long as a forearm at its feet."
+        holds "The way on is the flight to the Crown Basin that is wet down its middle, where the mist from the shutters above beads and runs down the treads."
+    }
+}
+
+ground "The Rim Groves" {
+    is "wooded"
+    is "overlooked"
+    note "The crowns close overhead into one dark ribbed roof and the trunks stand bare for the height of two men, so that a fighter in the file is seen from the whole grove and from the crown over him; the mist lies on the ground and thins in gaps."
+}
+
+ground "The Old Groves" {
+    is "wooded"
+    is "loose-footing"
+    note "The ground is a litter of dead leaf and dropped resin that sticks to a boot and rolls underfoot, with a basin cut in the rock round every root and a spiral-scarred trunk at the end of every line of sight."
+}
+
+ground "The Goat Slopes" {
+    is "open"
+    is "loose-footing"
+    note "The slopes are stony fans of grey limestone with Cushion Thorn grazed to a knot and nothing to stand behind, dry underfoot, with the Scarp rising pale at the back and the gaps of the mist overhead."
+}
+
+ground "The Door Grove" {
+    is "wooded"
+    is "dark"
+    note "Seven trunks gummed to the height of a goat's shoulder stand round a courtyard of bare rock, in still dim air, and the stone is wet where the tower's spill runs out of its door."
+}
+
+ground "The Foot Basin" {
+    is "dark"
+    is "narrow"
+}
+
+ground "The Middle Basin" {
+    is "narrow"
+    is "dark"
+}
+
+ground "The Feather Landing" {
+    is "narrow"
+    is "overlooked"
+}
+

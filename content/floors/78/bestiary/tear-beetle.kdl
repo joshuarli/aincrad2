@@ -1,0 +1,88 @@
+// Imported from content cards.
+// Tear Beetle. A beetle the size of a fist that bores into a tear hanging from a twig, lives in it and eats its way round the inside, so that the resin hardens round it into a shell that walks. A beetle in a set tear is worth more than the tear.
+
+world {
+    monster "Tear Beetle" {
+        level 89
+        col-min 486000
+        col-max 494000
+        drop "Tear Beetle Wing-Case" chance=600 quantity=1
+        drop "Beetle Resin-Seed" chance=250 quantity=1
+    }
+}
+
+battle {
+    cue "tear-beetle-dark-seed-in-the-hanging-tear"
+    cue "tear-beetle-pinhole-at-the-top-of-the-tear"
+
+    // The tear drops from the twig with the beetle in it and comes on in its shell, a rolling bead of red glass the size of a fist.
+    ability "tear-beetle-drop-in-the-shell" tags="melee heavy blunt natural" {
+        intent "damage" "single"
+        phases startup=26 resolve=3 recovery=42
+        cost stamina=15
+        selector "enemy"
+        effect "damage" scale=2500 channel="blunt" {
+            on-hit {
+                effect "apply-status" "off-balance" ticks=40
+            }
+        }
+        effect "apply-status" "braced" ticks=200 who="actor"
+        telegraph at=0 cue="tear-beetle-dark-seed-in-the-hanging-tear" specificity=2
+        telegraph at=13 cue="tear-beetle-pinhole-at-the-top-of-the-tear" specificity=3
+        interrupt by="stagger"
+        cooldown 400
+    }
+
+    // The beetle hunches in the tear and the resin round it tightens another shade, with a small tick, as it sets.
+    ability "tear-beetle-set-the-resin" tags="melee skill blunt natural" {
+        intent "damage" "single"
+        phases startup=12 resolve=2 recovery=22
+        cost stamina=6
+        selector "enemy"
+        effect "damage" scale=1300 channel="blunt"
+        effect "apply-status" "braced" ticks=240 who="actor"
+        telegraph at=0 cue="tear-beetle-dark-seed-in-the-hanging-tear" specificity=1
+        interrupt by="stagger"
+        cooldown 150
+    }
+
+    equipment "tear-beetle-shell" slot="jaws" natural=#true {
+        weapon family="beetle-shell" power=5 channel="blunt" penetration=120 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "tear-beetle-drop-in-the-shell"
+        grants "tear-beetle-set-the-resin"
+    }
+
+    equipment "tear-beetle-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 5
+            protection "pierce" 5
+            protection "blunt" 3
+        }
+    }
+
+    // A tear that hangs with a dark seed in the middle against the light and a pinhole at the top, and that ticks, has a beetle in it. Each drop and each set leaves it braced, so the shell turns more blows the longer the fight runs: break it early or leave it. The red shell comes from the broken abdomen.
+    species "tear-beetle" body="insect" doctrine="warden" bulk=25 tags="insect guardian" mirrors-monster="Tear Beetle" {
+        attribute "might" 9
+        attribute "agility" 8
+        attribute "endurance" 16
+        attribute "perception" 12
+        attribute "experience" 20
+        attribute "will" 9
+        gauges "blood" "stamina" "shock" "poise"
+        natural "tear-beetle-shell"
+        natural "tear-beetle-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "tear-beetle-dark-seed-in-the-hanging-tear" "a dark seed in the middle of a hanging tear, against the light"
+    term "cue" "tear-beetle-pinhole-at-the-top-of-the-tear" "a pinhole at the top of the tear, and a tick"
+    term "ability" "tear-beetle-drop-in-the-shell" "drop in the shell"
+    term "ability" "tear-beetle-set-the-resin" "set the resin"
+    term "equipment" "tear-beetle-shell" "shell"
+    term "species" "tear-beetle" "tear beetle" plural="tear beetles"
+}
