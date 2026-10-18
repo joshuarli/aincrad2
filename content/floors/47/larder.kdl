@@ -1,0 +1,440 @@
+world {
+
+    item "Lindarth Cress" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 180
+        sell-price 45
+    }
+
+    ingredient "Lindarth Cress" {
+        group "greens"
+        from how="shop" id="floria-grocer"
+        raw-risk "food-poisoned"
+        prepare "boil"
+    }
+
+    item "Drowned Mayfly Bait" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 940
+        sell-price 235
+    }
+
+    ingredient "Drowned Mayfly Bait" {
+        group "bait"
+        from how="shop" id="floria-general"
+    }
+
+    item "Grub Bait" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 940
+        sell-price 235
+    }
+
+    ingredient "Grub Bait" {
+        group "bait"
+        from how="drop" id="Corpse Bloom"
+        raw-risk "food-poisoned"
+    }
+
+    item "Brightwax Honey" {
+        rarity "uncommon"
+        kind "ingredient"
+        buy-price 4180
+        sell-price 1045
+    }
+
+    ingredient "Brightwax Honey" {
+        group "sweet"
+        from how="quest" id="wings-for-the-pressers"
+    }
+
+    recipe "sandbulb-and-thistle" {
+        craft "cooking"
+        station "campfire"
+        tier "common"
+        makes "Sandbulb and Thistle" qty=1
+        difficulty 468
+        minutes 70
+        ingredient "Sandbulb" 2
+        ingredient "Orange Thistle Petal" 1
+        ingredient "Bison Tallow" 1
+        ingredient "Salt" 1
+        servings 3
+        in-book "The Vat House Board"
+    }
+
+    recipe "sun-daisy-fritters" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Sun Daisy Fritters" qty=1
+        difficulty 466
+        minutes 60
+        ingredient "Sun Daisy Petal" 3
+        ingredient "Flour" 1
+        ingredient "Bison Tallow" 1
+        ingredient "Salt" 1
+        servings 3
+        in-book "The Vat House Board"
+    }
+
+    item "Trout and Minnow Fry" {
+        rarity "common"
+        kind "food"
+        buy-price 12700
+        sell-price 3175
+    }
+
+    dish "Trout and Minnow Fry" {
+        savour "fish"
+        price 12700
+    }
+
+    recipe "trout-and-minnow-fry" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Trout and Minnow Fry" qty=1
+        difficulty 462
+        minutes 40
+        ingredient "Landing Trout" 1
+        ingredient "Fall Minnow" 2
+        ingredient "Bison Tallow" 1
+        ingredient "Salt" 1
+        servings 3
+        in-book "The Vat House Board"
+    }
+
+    item "Chub and Loach Pan" {
+        rarity "common"
+        kind "food"
+        buy-price 12600
+        sell-price 3150
+    }
+
+    dish "Chub and Loach Pan" {
+        savour "fish"
+        price 12600
+    }
+
+    recipe "chub-and-loach-pan" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Chub and Loach Pan" qty=1
+        difficulty 464
+        minutes 50
+        ingredient "Gutter Chub" 2
+        ingredient "Gutter Loach" 1
+        ingredient "Bison Tallow" 1
+        ingredient "Salt" 1
+        servings 3
+        in-book "The Vat House Board"
+    }
+
+    item "Barbel and Cane Shoots" {
+        rarity "common"
+        kind "food"
+        buy-price 13100
+        sell-price 3275
+    }
+
+    dish "Barbel and Cane Shoots" {
+        savour "fish"
+        price 13100
+    }
+
+    recipe "barbel-and-cane-shoots" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Barbel and Cane Shoots" qty=1
+        difficulty 466
+        minutes 70
+        ingredient "Bower Barbel" 2
+        ingredient "Pool Cane Shoot" 1
+        ingredient "Salt" 1
+        step "boil"
+        servings 3
+        in-book "The Vat House Board"
+    }
+
+    item "Tench and Ground Fig" {
+        rarity "common"
+        kind "food"
+        buy-price 13000
+        sell-price 3250
+    }
+
+    dish "Tench and Ground Fig" {
+        savour "fish"
+        price 13000
+    }
+
+    recipe "tench-and-ground-fig" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Tench and Ground Fig" qty=1
+        difficulty 466
+        minutes 60
+        ingredient "Bower Tench" 2
+        ingredient "Ground Fig" 1
+        ingredient "Bison Tallow" 1
+        ingredient "Salt" 1
+        servings 3
+        in-book "The Vat House Board"
+    }
+
+    item "Eel in Thistle" {
+        rarity "common"
+        kind "food"
+        buy-price 13400
+        sell-price 3350
+    }
+
+    dish "Eel in Thistle" {
+        savour "fish"
+        price 13400
+    }
+
+    recipe "eel-in-thistle" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Eel in Thistle" qty=1
+        difficulty 470
+        minutes 70
+        ingredient "Bower Eel" 1
+        ingredient "Orange Thistle Petal" 1
+        ingredient "Salt" 1
+        servings 3
+        in-book "The Vat House Board"
+    }
+
+    item "Hare in Cup Syrup" {
+        rarity "common"
+        kind "food"
+        buy-price 13200
+        sell-price 3300
+    }
+
+    dish "Hare in Cup Syrup" {
+        savour "red-meat"
+        price 13200
+    }
+
+    recipe "hare-in-cup-syrup" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Hare in Cup Syrup" qty=1
+        difficulty 470
+        minutes 80
+        ingredient "Field Hare" 2
+        ingredient "Cup Syrup" 1
+        ingredient "Salt" 1
+        step "boil"
+        servings 3
+        in-book "The Vat House Board"
+    }
+
+    item "Boiled Cress in Tallow" {
+        rarity "common"
+        kind "food"
+        buy-price 12400
+        sell-price 3100
+    }
+
+    dish "Boiled Cress in Tallow" {
+        savour "greens"
+        price 12400
+    }
+
+    recipe "boiled-cress-in-tallow" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Boiled Cress in Tallow" qty=1
+        difficulty 464
+        minutes 50
+        ingredient "Lindarth Cress" 2
+        ingredient "Bison Tallow" 1
+        ingredient "Salt" 1
+        step "boil"
+        servings 3
+        in-book "The Vat House Board"
+    }
+
+    item "Grouse with Ground Fig" {
+        rarity "uncommon"
+        kind "food"
+        buy-price 41800
+        sell-price 10450
+    }
+
+    dish "Grouse with Ground Fig" {
+        savour "red-meat"
+        price 41800
+    }
+
+    recipe "grouse-with-ground-fig" {
+        craft "cooking"
+        station "campfire"
+        tier "uncommon"
+        makes "Grouse with Ground Fig" qty=1
+        difficulty 650
+        minutes 50
+        ingredient "Game Bird" 2
+        ingredient "Ground Fig" 2
+        ingredient "Bison Tallow" 1
+        ingredient "Salt" 1
+        servings 3
+        in-book "The Vat House Board"
+    }
+
+    item "Thistle-Rubbed Buck" {
+        rarity "uncommon"
+        kind "food"
+        buy-price 39300
+        sell-price 9825
+    }
+
+    dish "Thistle-Rubbed Buck" {
+        savour "red-meat"
+        price 39300
+        keeps #true
+    }
+
+    recipe "thistle-rubbed-buck" {
+        craft "cooking"
+        station "kitchen"
+        tier "uncommon"
+        makes "Thistle-Rubbed Buck" qty=1
+        difficulty 652
+        minutes 80
+        ingredient "Venison" 3
+        ingredient "Orange Thistle Petal" 1
+        ingredient "Stock Seed" 1
+        servings 4
+        in-book "The Vat House Board"
+    }
+
+    item "Stock Seed Cake" {
+        rarity "uncommon"
+        kind "food"
+        buy-price 36700
+        sell-price 9175
+    }
+
+    dish "Stock Seed Cake" {
+        savour "sweet"
+        price 36700
+        keeps #true
+    }
+
+    recipe "stock-seed-cake" {
+        craft "cooking"
+        station "kitchen"
+        tier "uncommon"
+        makes "Stock Seed Cake" qty=1
+        difficulty 648
+        minutes 90
+        ingredient "Stock Seed" 2
+        ingredient "Ground Fig" 2
+        ingredient "Flour" 1
+        ingredient "Bison Tallow" 1
+        servings 4
+        in-book "The Vat House Board"
+    }
+
+    item "Bower Pool Pot" {
+        rarity "rare"
+        kind "food"
+        buy-price 66500
+        sell-price 16625
+    }
+
+    dish "Bower Pool Pot" {
+        savour "fish"
+        price 66500
+    }
+
+    recipe "bower-pool-pot" {
+        craft "cooking"
+        station "kitchen"
+        tier "rare"
+        makes "Bower Pool Pot" qty=1
+        difficulty 838
+        minutes 90
+        ingredient "Bower Barbel" 2
+        ingredient "Bower Tench" 1
+        ingredient "Bower Eel" 1
+        ingredient "Sandbulb" 1
+        ingredient "Pool Cane Shoot" 1
+        step "boil"
+        servings 4
+        in-book "The Vat House Board"
+    }
+
+    item "The Petal Table" {
+        rarity "epic"
+        kind "food"
+        buy-price 66500
+        sell-price 16625
+    }
+
+    dish "The Petal Table" {
+        savour "red-meat"
+        price 66500
+    }
+
+    recipe "the-petal-table" {
+        craft "cooking"
+        station "kitchen"
+        tier "epic"
+        makes "The Petal Table" qty=1
+        difficulty 950
+        minutes 100
+        ingredient "Bluescale" 1
+        ingredient "The Bower Cat" 1
+        ingredient "Venison" 3
+        ingredient "Sandbulb" 2
+        ingredient "Orange Thistle Petal" 2
+        ingredient "Ground Fig" 2
+        servings 12
+        in-book "The Vat House Board"
+    }
+
+    recipe "night-cordial" {
+        craft "mixing"
+        station "still"
+        tier "uncommon"
+        makes "Night Cordial" qty=1
+        difficulty 640
+        minutes 60
+        ingredient "Stock Seed" 2
+        ingredient "Cup Syrup" 1
+        step "boil"
+        in-book "Still and Cellar"
+    }
+
+    recipe "petal-wine" {
+        craft "mixing"
+        station "cellar"
+        tier "uncommon"
+        makes "Petal Wine" qty=1
+        difficulty 640
+        minutes 40
+        ingredient "Sun Daisy Petal" 4
+        ingredient "Ground Fig" 1
+        batch-days 6
+        ages #true
+        needs-cask #true
+        in-book "Still and Cellar"
+    }
+
+}

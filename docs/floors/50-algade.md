@@ -486,16 +486,36 @@ one the hands have worn.
   a warden that holds its ring, and a broken head leaves it with no jaws; nothing makes it loose and quick. The
   Hired Langur's collar is his neck and the whistle's hold on him is not modelled. A heavy or area move of a
   boss cools down for 200 ticks at least, so the Langur's drop and the Long Coat's bite come every 200 ticks.
-- **Fixed for the words and the rest (FLB).** `items.kdl` already holds the six keys (Hired Langur's Collar, Long
+- **Fixed for the words and the rest (FLB).** `items.kdl` holds the six keys (Hired Langur's Collar, Long
   Coat's Coat, Lead Bitch's Fang, Chain Dog's Chain, Black Kite's Flight Feather, Fallen Kite's String), the house
-  dish and drink of both taverns and the Lime and Ginger Draught. Still to write: the `key` blocks (the creature
-  keys from `Pariah Dog` head, `Chain Dog` head, `Black Kite` left-wing, `Fallen Kite` tail-horn; the boss keys from
-  the neck and the straw), the two legends' keys, the chest keys of the Vault and the Ledger Floor (the level
-  cards list no chest yet, since a chest needs the level the import makes), the rare gear and its books, the
-  waters (the Head Basin fished from Algade, the Reaches from Greenwall, the Sluice Pool from The Bund), the three
-  game (all stalked in The Bund), the forage with its four look-alike pairs, the gardens' crops and seeds, the
-  larder, the codex and the moments, the tempering keys, vistas and errands of `town.kdl`, and the floor's rows of
-  the judgement table and the stalking lines. The status `drawn` of the stratum page is not used: the coin of the
-  Counter taunts, because the import writes `drawn` in the file of the floor whose move applies it first and
-  floor 42 keeps it.
-
+  dish and drink of both taverns and the Lime and Ginger Draught. The `key` blocks take the creature keys from
+  `Pariah Dog` head, `Chain Dog` head, `Black Kite` left-wing and `Fallen Kite` tail-horn and the boss keys from the
+  `Hired Langur`'s neck and the `Long Coat`'s straw; the legends give Basin Mother's Red Scale and Longdrain's Black
+  Skin, the two chests of the Tower (the Vault's banded cell box and the Ledger Floor's whole bay box, named on the
+  level cards) give the Balance Ring and the Ledger Bay Clasp, and the errand of the Ink Lane gives the Lent Bird's
+  Leg Ring. Eleven keys make ten rare things: a knife, a flail, a bow, bracers, a helm, a salve, a rod, a shelf, a
+  perch and, from the coat and the eel's skin together, an epic coat. The tempering keys are the collar, the coat
+  and the lead bitch's fang.
+- **Waters.** The Head Basin is fished from Algade, the Reaches from Greenwall and the Sluice Pool from The Bund. The
+  Basin Mother rises to lotus paste bait under an overcast sky at hours 5 to 9; Longdrain to rat offal bait in the
+  rain at hours 18 to 22. Both need the Sluice-Cane Rod.
+- **Game and forage.** All three game are stalked in The Bund (the Garden Hare all day and all year, the Wall
+  Partridge in autumn and winter, the Sluice Pig all year). The compiler cannot say the hare's or the pig's
+  hours of day, so they take its default. Wall Pepper, Wall Bryony, Mud Ginger, Mud Lily Tuber and the lotus and lime
+  are found in The Bund; Roof Chilli, Coral Berry, Lane Gourd and Rubble Gourd on Pepper Row's roofs and walls; Wall
+  Fig and Neem Leaf in Cold Court. The gardens grow Lane Gourd (a Rubble Gourd comes up among it) and Roof Chilli
+  (a Coral Berry comes up beside it).
+- **Hidden rooms.** The Old Cote (Pepper Row), the Underbrick (Cold Court, where the Drain Tide nests), the pool
+  behind the Red Steps (Kite Roof) and a recess under the Sluice Yard's gates (The Bund); none is a seventh zone.
+  The pool is unnamed and unfished. Roof sleepers, the Lamp Round and the sweepers appear in moments, and the day of
+  the year in none.
+- **Moments.** The trace of the First Company is the four heads of Lenders' Gate, shown as stone and wear and
+  never as what the market says of them. What falls over the rim is the burnt leaf on the roofs. The floor's one
+  flower is the thread of blue under the Sluice Yard's gates; the book says nothing of its name and the moment gives
+  none.
+- **What the shop sells from below.** Rose Tea of floor 49 is on the counter of Algade's grocer, since Pepper Tea
+  is black tea and the book has the city buying Myujen's tea; Squab is the grocer's own.
+- **The status `drawn` of the stratum page is not used:** the coin of the Counter taunts, because the import writes
+  `drawn` in the file of the floor whose move applies it first and floor 42 keeps it. `a2-cards check-cards` still
+  reports `the-long-coat-coin-held-out: taunted is not a status a move can put on its target`; the card is FLA's and
+  was left as it was.

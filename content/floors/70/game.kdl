@@ -1,0 +1,33 @@
+pack "world"
+
+game "Lucerne Hare" {
+    location "The Garden Walls"
+    meat "Field Hare"
+    stock 12
+    regrow 3
+    wariness 150
+    hide 1
+}
+
+game "Sand Partridge" {
+    location "The Garden Walls"
+    meat "Game Bird"
+    stock 9
+    regrow 2
+    wariness 220
+    season "winter"
+}
+
+game "Sand Gazelle" {
+    location "The Orchard Wall"
+    meat "Venison"
+    stock 10
+    regrow 2
+    wariness 380
+    hide 3
+    bone 2
+    season "autumn"
+    season "winter"
+    from-hour 4
+    to-hour 9
+}

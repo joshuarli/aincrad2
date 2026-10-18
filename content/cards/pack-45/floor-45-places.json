@@ -38,7 +38,9 @@
         }
       ],
       "encounters_per_hour": 2,
-      "chests": [],
+      "chests": [
+        "stifling-floor-straw-mount-box"
+      ],
       "holds": "The way on is the warm wall of the boiling room, along which the stair climbs."
     },
     {
@@ -78,7 +80,9 @@
         }
       ],
       "encounters_per_hour": 2,
-      "chests": [],
+      "chests": [
+        "reeling-floor-basin-box"
+      ],
       "holds": "The way on is the hatch beside the one basin that holds water."
     },
     {
@@ -440,7 +444,7 @@
       "floor": 45,
       "rarity": "common",
       "kind": "smoke-pot",
-      "describe": "A clay pot packed with dried reed round a live coal and stopped with a plug of clay. Thrown, it breaks and smoulders, and its grey smoke blinds whatever stands in it.",
+      "describe": "A jar of fired marl packed with dried reed and empty cocoon husks round a live coal, sealed with a plug of clay. Thrown, it breaks on the ground and the grey smoke rolls out low and blinds whatever stands in it.",
       "puts": "smoke-blind",
       "lasts_ticks": 450,
       "price": 21600,

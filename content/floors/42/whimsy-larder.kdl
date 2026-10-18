@@ -1,0 +1,656 @@
+pack "world"
+
+item "Ashbark Blossom" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+item "Mistle Blossom" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+item "Ochre Plum" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+item "Swale Plum" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+item "Mound Millet" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+item "Tare Millet" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+item "Swale Yam" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+item "Air Yam" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+item "Ridge Nut" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+item "Pool Lily Seed" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+item "Mound Purslane" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+item "Dun Saltbush" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+item "Lemon Reed" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+item "Winged Termite" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Ashbark Blossom" {
+    group "sweet"
+    from how="forage" id="Combed Rings"
+    season "winter"
+    season "spring"
+}
+
+ingredient "Mistle Blossom" {
+    group "sweet"
+    from how="forage" id="Combed Rings"
+    season "winter"
+    season "spring"
+}
+
+ingredient "Ochre Plum" {
+    group "fruit"
+    from how="forage" id="The Ridge"
+    season "summer"
+}
+
+ingredient "Swale Plum" {
+    group "fruit"
+    from how="forage" id="The Ridge"
+    season "summer"
+}
+
+ingredient "Mound Millet" {
+    group "grain"
+    from how="forage" id="Wedge Rows"
+    season "summer"
+    season "autumn"
+}
+
+ingredient "Tare Millet" {
+    group "grain"
+    from how="forage" id="Wedge Rows"
+    season "summer"
+    season "autumn"
+}
+
+ingredient "Swale Yam" {
+    group "grain"
+    from how="forage" id="Long Pools"
+    raw-risk "food-poisoned"
+    prepare "boil"
+}
+
+ingredient "Air Yam" {
+    group "grain"
+    from how="forage" id="Long Pools"
+}
+
+ingredient "Ridge Nut" {
+    group "grain"
+    from how="forage" id="The Ridge"
+    raw-risk "poisoning"
+    prepare "soak"
+    season "autumn"
+    season "winter"
+}
+
+ingredient "Pool Lily Seed" {
+    group "grain"
+    from how="forage" id="Long Pools"
+    season "summer"
+    season "autumn"
+}
+
+ingredient "Mound Purslane" {
+    group "greens"
+    from how="forage" id="The Ridge"
+}
+
+ingredient "Dun Saltbush" {
+    group "greens"
+    from how="forage" id="Long Pools"
+}
+
+ingredient "Lemon Reed" {
+    group "spice"
+    from how="forage" id="Long Pools"
+}
+
+ingredient "Winged Termite" {
+    group "red-meat"
+    from how="forage" id="The Tallest Mound"
+    raw-risk "food-poisoned"
+    season "summer"
+}
+
+find "Ashbark Blossom" {
+    location "Combed Rings"
+    hours 6 18
+    rule "lifts-table" condition="in-good-spirits"
+    look-alike "Mistle Blossom" cooked-as="Mistle Blossom Steep" difficulty=560 chance=350 harm="violent-sickness" trained="Ashbark Blossom hangs in loose catkins of small cream flowers from the ragged white bough of the ashbark itself; Mistle Blossom is a tight cluster of green-white flowers on a forked stem with thick leathery leaves, growing out of the ashbark's crown and not from its wood."
+}
+
+find "Ochre Plum" {
+    location "The Ridge"
+    hours 6 20
+    rule "eases-homesick"
+    look-alike "Swale Plum" cooked-as="Swale Plum Halves" difficulty=580 chance=350 harm="food-poisoned" trained="Ochre Plum is a tart yellow fruit with a red cheek on the sun side whose stone parts clean from the flesh; Swale Plum is the same yellow with no red on it, hangs on a low bush at the foot of the slope, and its stone clings to the flesh."
+}
+
+find "Mound Millet" {
+    location "Wedge Rows"
+    hours 0 23
+    rule "fills-more" amount=2
+    look-alike "Tare Millet" cooked-as="Tare Millet in the Coals" difficulty=560 chance=350 harm="food-poisoned" trained="Mound Millet has a red-brown head that rubs out into plump pale grain under the palm; Tare Millet comes up among it with a head as red, but rubbed it gives thin kernels in husks full of black dust."
+}
+
+find "Swale Yam" {
+    location "Long Pools"
+    hours 0 23
+    rule "warms" amount=240 condition="warmed-through"
+    look-alike "Air Yam" cooked-as="Air Yam in Paperbark" difficulty=600 chance=350 harm="violent-sickness" trained="Swale Yam is a long smooth tuber dug out of the black clay under the foot of a thin vine; Air Yam is a knobbled round tuber that hangs from the joints of its own vine above the ground, and in the dry months, when both vines are dead, the knobs on the dead stalks are the air yam."
+}
+
+find "Ridge Nut" {
+    location "The Ridge"
+    hours 6 18
+    rule "keeps-walking" amount=240 condition="long-stride"
+}
+
+find "Pool Lily Seed" {
+    location "Long Pools"
+    hours 0 23
+    rule "no-kitchen"
+}
+
+find "Mound Purslane" {
+    location "The Ridge"
+    hours 0 23
+    rule "settles-stomach"
+}
+
+find "Dun Saltbush" {
+    location "Long Pools"
+    hours 0 23
+    rule "wakes" amount=180 condition="alert"
+}
+
+find "Lemon Reed" {
+    location "Long Pools"
+    hours 0 23
+    rule "sharpens-notice" amount=200 condition="keen-notice"
+}
+
+find "Winged Termite" {
+    location "The Tallest Mound"
+    hours 17 23
+    after "rain"
+    rule "steadies-nerve" condition="steadied"
+}
+
+item "Ashbark Blossom Steep" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+dish "Ashbark Blossom Steep" {
+    savour "sweet"
+    price 18
+}
+fare-rule "Ashbark Blossom Steep" {
+    rule "lifts-table" condition="in-good-spirits"
+}
+recipe "ashbark-blossom-steep" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Ashbark Blossom Steep" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Ashbark Blossom" 3
+    servings 2
+}
+
+item "Ochre Plum Halves" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+dish "Ochre Plum Halves" {
+    savour "sweet"
+    price 18
+}
+fare-rule "Ochre Plum Halves" {
+    rule "eases-homesick"
+}
+recipe "ochre-plum-halves" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Ochre Plum Halves" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Ochre Plum" 3
+    servings 2
+}
+
+item "Millet in the Coals" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+dish "Millet in the Coals" {
+    savour "grain"
+    price 18
+}
+fare-rule "Millet in the Coals" {
+    rule "fills-more" amount=2
+}
+recipe "millet-in-the-coals" {
+    craft "cooking"
+    station "campfire"
+    tier "common"
+    makes "Millet in the Coals" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Mound Millet" 2
+    ingredient "Salt" 1
+    servings 2
+}
+
+item "Yam in Paperbark" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+dish "Yam in Paperbark" {
+    savour "greens"
+    price 18
+}
+fare-rule "Yam in Paperbark" {
+    rule "warms" amount=240 condition="warmed-through"
+}
+recipe "yam-in-paperbark" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Yam in Paperbark" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Swale Yam" 2
+    ingredient "Salt" 1
+    step "boil"
+    servings 2
+}
+
+item "Soaked Ridge Nut" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+dish "Soaked Ridge Nut" {
+    savour "grain"
+    price 18
+}
+fare-rule "Soaked Ridge Nut" {
+    rule "keeps-walking" amount=240 condition="long-stride"
+}
+recipe "soaked-ridge-nut" {
+    craft "cooking"
+    station "campfire"
+    tier "common"
+    makes "Soaked Ridge Nut" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Ridge Nut" 2
+    ingredient "Salt" 1
+    step "soak"
+    servings 2
+}
+
+item "Lily Seed Meal" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+dish "Lily Seed Meal" {
+    savour "grain"
+    price 18
+}
+fare-rule "Lily Seed Meal" {
+    rule "no-kitchen"
+}
+recipe "lily-seed-meal" {
+    craft "cooking"
+    station "campfire"
+    tier "common"
+    makes "Lily Seed Meal" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Pool Lily Seed" 3
+    servings 2
+}
+
+item "Purslane Greens" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+dish "Purslane Greens" {
+    savour "greens"
+    price 18
+}
+fare-rule "Purslane Greens" {
+    rule "settles-stomach"
+}
+recipe "purslane-greens" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Purslane Greens" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Mound Purslane" 2
+    ingredient "Salt" 1
+    servings 2
+}
+
+item "Saltbush Leaf" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+dish "Saltbush Leaf" {
+    savour "greens"
+    price 18
+}
+fare-rule "Saltbush Leaf" {
+    rule "wakes" amount=180 condition="alert"
+}
+recipe "saltbush-leaf" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Saltbush Leaf" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Dun Saltbush" 2
+    servings 2
+}
+
+item "Reed in the Pot" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+dish "Reed in the Pot" {
+    savour "greens"
+    price 18
+}
+fare-rule "Reed in the Pot" {
+    rule "sharpens-notice" amount=200 condition="keen-notice"
+}
+recipe "reed-in-the-pot" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Reed in the Pot" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Lemon Reed" 2
+    ingredient "Salt" 1
+    servings 2
+}
+
+item "Winged Ones in the Pan" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+dish "Winged Ones in the Pan" {
+    savour "red-meat"
+    price 18
+}
+fare-rule "Winged Ones in the Pan" {
+    rule "steadies-nerve" condition="steadied"
+}
+recipe "winged-ones-in-the-pan" {
+    craft "cooking"
+    station "campfire"
+    tier "common"
+    makes "Winged Ones in the Pan" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Winged Termite" 2
+    ingredient "Salt" 1
+    servings 2
+}
+
+item "Mistle Blossom Steep" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+dish "Mistle Blossom Steep" {
+    savour "sweet"
+    price 18
+}
+recipe "mistle-blossom-steep" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Mistle Blossom Steep" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Mistle Blossom" 3
+    servings 2
+}
+
+item "Swale Plum Halves" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+dish "Swale Plum Halves" {
+    savour "sweet"
+    price 18
+}
+recipe "swale-plum-halves" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Swale Plum Halves" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Swale Plum" 3
+    servings 2
+}
+
+item "Tare Millet in the Coals" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+dish "Tare Millet in the Coals" {
+    savour "grain"
+    price 18
+}
+recipe "tare-millet-in-the-coals" {
+    craft "cooking"
+    station "campfire"
+    tier "common"
+    makes "Tare Millet in the Coals" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Tare Millet" 2
+    ingredient "Salt" 1
+    servings 2
+}
+
+item "Air Yam in Paperbark" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+dish "Air Yam in Paperbark" {
+    savour "greens"
+    price 18
+}
+recipe "air-yam-in-paperbark" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Air Yam in Paperbark" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Air Yam" 2
+    ingredient "Salt" 1
+    servings 2
+}
+
+creature-taste "Glue Soldier" {
+    loves "Mound Millet" does="stops-to-eat"
+    hates "Vinegar" does="driven-off"
+    note "A soldier on a wall will stop firing for a head of millet set down on the clay below it and take it into the run. Vinegar poured across the foot of the wall sends it back into the mound."
+}
+
+creature-taste "Clay Builder" {
+    loves "Pool Lily Seed" does="leaves-fight"
+    hates "Black Pepper" does="driven-off"
+    note "A builder rolling its pellet will leave the pellet for lily seed scattered on the crumb and carry the seed to its wall. Pepper blown at the wall makes it back off into the run."
+}
+
+creature-taste "Meat Ant" {
+    loves "Ochre Plum" does="leaves-fight"
+    hates "Vinegar" does="driven-off"
+    note "A stream leaves a wounded man for a plum split open on the gravel and runs to it as one body. Vinegar splashed on the nest's heap turns the stream back into it."
+}
+
+creature-taste "Frill Lizard" {
+    loves "Winged Termite" does="stops-to-eat"
+    hates "Black Pepper" does="driven-off"
+    note "A lizard drops its frill and lowers itself to the ground for a termite laid on a warm patch, and eats it there with its head up. Pepper in the air sends it off across the rings."
+}
+
+creature-taste "Pot Thrower" {
+    loves "Jarred Winged Ones" does="leaves-fight"
+    hates "Vinegar" does="driven-off"
+    note "A reader lowers the sling for a jar of the winged ones held out in the open hand, and walks off with it. Vinegar on a cloth held in the gallery drives him back into it."
+}
+
+creature-taste "Spine Roller" {
+    loves "Mound Purslane" does="stops-to-eat"
+    hates "Black Pepper" does="driven-off"
+    note "A roller stops digging and unrolls for a fistful of purslane laid at the skirt, the stems tasting of the cracks it works in. Pepper blown across the skirt rolls it into its ball and away."
+}
+
+creature-taste "Wedge Eagle" {
+    loves "Field Hare" does="stops-to-eat"
+    hates "Vinegar" does="driven-off"
+    note "An eagle comes down off the spire for a hare left on the open crumb and eats it standing, with its tail spread on the ground. Vinegar sprinkled on the stack of sticks sends it up and out over the lip."
+}
+
+creature-taste "Death Adder" {
+    loves "Mound Fowl Egg" does="stops-to-eat"
+    hates "Black Pepper" does="driven-off"
+    note "An adder will draw out of the litter for a fowl's egg rolled to it and swallow it where it lies. Pepper scattered on the litter sends it deeper under the bark."
+}
+
+creature-taste "Stair Dikdik" {
+    loves "Dun Saltbush" does="leaves-fight"
+    hates "Vinegar" does="driven-off"
+    note "A dikdik takes a leaf of saltbush from the hand and leaves the fight with its mate to chew it on the next landing. Vinegar on the stair turns the pair back up it."
+}
+
+creature-taste "Gall Cluster" {
+    loves "Ashbark Blossom" does="leaves-fight"
+    hates "Black Pepper" does="driven-off"
+    note "The six come off the gall for a blossom laid on the landing and settle on it to drink the nectar. Pepper blown at the gall sends them back into it."
+}
+
+gift-rule "Lemon Reed" {
+    welcome "curiosity" 0
+}
+
+gift-rule "Swale Yam" {
+    slight "longing" 0
+}

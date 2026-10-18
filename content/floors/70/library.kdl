@@ -1,0 +1,187 @@
+pack "world"
+
+item "Tamarisk and Palm" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 89900
+    sell-price 22475
+}
+
+book "Tamarisk and Palm" {
+    craft "carpentry"
+    teaches "shape-windbreak-haft"
+    teaches "make-tamarisk-pole"
+    teaches "make-date-thorn-spike"
+    teaches "make-plaited-palm-sling"
+    teaches "make-windbreak-trestle-table"
+    teaches "make-channel-line-rod"
+    min-proficiency 0
+    from how="shop" id="boardkeeper-general"
+    price 89900
+}
+
+item "Silt and Shoe" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 128300
+    sell-price 32075
+}
+
+book "Silt and Shoe" {
+    craft "smithing"
+    teaches "fit-gate-fittings"
+    teaches "make-adobe-mallet"
+    teaches "make-frond-billhook"
+    teaches "make-sesame-oil-lamp"
+    min-proficiency 0
+    from how="shop" id="boardkeeper-general"
+    price 128300
+}
+
+item "Bast and Rind" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 89900
+    sell-price 22475
+}
+
+book "Bast and Rind" {
+    craft "tailoring"
+    teaches "make-quilted-bast-coat"
+    teaches "make-palm-bast-hat"
+    teaches "make-cane-ribbed-cuffs"
+    teaches "make-frond-targe"
+    min-proficiency 0
+    from how="shop" id="boardkeeper-general"
+    price 89900
+}
+
+item "The Syrup House Board" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 77000
+    sell-price 19250
+}
+
+book "The Syrup House Board" {
+    craft "cooking"
+    teaches "sesame-flatbread"
+    teaches "hare-with-pomegranate"
+    teaches "mint-beans"
+    teaches "date-cakes"
+    teaches "dried-melon-strips"
+    teaches "bream-in-clay"
+    teaches "partridge-in-a-syrup-crust"
+    teaches "pressed-date-paste"
+    min-proficiency 0
+    from how="shop" id="boardkeeper-general"
+    price 77000
+}
+
+item "Syrup and Mint" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 89900
+    sell-price 22475
+}
+
+book "Syrup and Mint" {
+    craft "mixing"
+    teaches "mint-date-water"
+    teaches "pomegranate-juice"
+    min-proficiency 0
+    from how="shop" id="boardkeeper-general"
+    price 89900
+}
+
+item "Pole-Shoe and Pick" {
+    rarity "rare"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+
+book "Pole-Shoe and Pick" {
+    craft "smithing"
+    teaches "make-pole-shoe-mace"
+    teaches "make-hooked-claw-pick"
+    teaches "make-quill-rattle-flail"
+    teaches "make-falls-slot-lamp-stand"
+    min-proficiency 760
+    from how="chest" id="sinkers-line-spoil-cache"
+    copies 2
+}
+
+item "Cord and Cowl" {
+    rarity "rare"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+
+book "Cord and Cowl" {
+    craft "tailoring"
+    teaches "make-bowl-rim-targe"
+    teaches "make-comb-paper-cowl"
+    teaches "make-coil-skin-leg-wraps"
+    teaches "make-tail-fringed-cuffs"
+    teaches "make-sill-scale-jerkin"
+    min-proficiency 760
+    from how="chest" id="orchard-wall-coping-box"
+    copies 1
+}
+
+item "Rod and Sill" {
+    rarity "rare"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+
+book "Rod and Sill" {
+    craft "carpentry"
+    teaches "make-louver-cord-sling"
+    teaches "make-long-wing-bow"
+    teaches "make-gate-sill-rod"
+    teaches "make-clay-pan-shelf"
+    teaches "make-notched-board-rack"
+    min-proficiency 760
+    from how="quest" id="skin-for-the-gate-poles"
+}
+
+item "The Reeve's Turns" {
+    rarity "epic"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+
+book "The Reeve's Turns" {
+    craft "carpentry"
+    teaches "make-reeves-turn-staff"
+    min-proficiency 890
+    from how="find" id="Turn Room"
+    copies 1
+}
+
+item "Gallery, Channel and Tank" {
+    rarity "common"
+    kind "book"
+    buy-price 51500
+    sell-price 12875
+}
+
+book "Gallery, Channel and Tank" {
+    fact "The Gallery Shafts is in The Sinker's Line and begins a fresh day with seventy catches."
+    fact "Gallery blindfish lies white along the fired rings, and The Mother Blindfish takes drowned beetle bait under an overcast sky between hours 1 and 5."
+    fact "The Channel is in The Channel and begins a fresh day with one hundred and ten catches."
+    fact "Channel toothcarp shoals at the gates, channel dace holds in the eddy under each gate-sill and channel loach turns the silt, and The Sill Carp takes channel midge bait in clear weather between hours 4 and 7."
+    fact "The Tanks is in Boardkeeper's Garden and begins a fresh day with ninety catches."
+    fact "Tank bream feeds on the weed of the pits, and tank barb lies in the shallows."
+    fact "Neither The Sill Carp nor The Mother Blindfish can be held on any rod but the Gate-Sill Rod."
+    fact "Lucerne hare lies out in the bed margins of The Garden Walls all year, and sand partridge keeps to the thorn of the plain there in winter."
+    fact "Sand gazelle comes to the plain by The Orchard Wall in autumn and winter, and is taken only between hours 4 and 9."
+    min-proficiency 0
+    from how="shop" id="boardkeeper-general"
+    price 51500
+}
