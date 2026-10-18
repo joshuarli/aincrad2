@@ -1,0 +1,96 @@
+pack "world"
+
+plot "The Pipe Bed House" {
+    dwelling "The Pipe Bed House"
+    area 3
+    soil "loam"
+}
+
+plot "The Springhead Hall" {
+    dwelling "The Springhead Hall"
+    area 3
+    soil "loam"
+}
+
+plot "Danac allotment 1" {
+    location "Danac"
+    rent 6
+    area 2
+    soil "loam"
+}
+
+plot "Danac allotment 2" {
+    location "Danac"
+    rent 9
+    area 2
+    soil "loam"
+}
+
+plot "Danac allotment 3" {
+    location "Danac"
+    rent 9
+    area 3
+    soil "loam"
+}
+
+plot "Shearers' Rest allotment 1" {
+    location "Shearers' Rest"
+    rent 6
+    area 2
+    soil "loam"
+}
+
+plot "Shearers' Rest allotment 2" {
+    location "Shearers' Rest"
+    rent 9
+    area 2
+    soil "loam"
+}
+
+plot "Shearers' Rest allotment 3" {
+    location "Shearers' Rest"
+    rent 9
+    area 3
+    soil "loam"
+}
+
+item "Pipe Leek Sets" {
+    rarity "common"
+    kind "seed"
+    buy-price 5
+    sell-price 1
+}
+
+item "Hill Kale Seed" {
+    rarity "common"
+    kind "seed"
+    buy-price 4
+    sell-price 1
+}
+
+crop "Pipe Leek" {
+    seed "Pipe Leek Sets"
+    days 45
+    yield 3
+    season "spring" yield=1000
+    season "summer" yield=1000
+    season "autumn" yield=1000
+    season "winter" yield=900
+    hardy #true
+    thirst 3
+    blight 4
+    stray "Lawn Crocus" chance=120
+}
+
+crop "Hill Kale" {
+    seed "Hill Kale Seed"
+    days 60
+    yield 3
+    season "spring" yield=1000
+    season "summer" yield=900
+    season "autumn" yield=1000
+    season "winter" yield=1000
+    hardy #true
+    thirst 2
+    blight 5
+}

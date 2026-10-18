@@ -1,0 +1,89 @@
+// Imported from content cards.
+// Lead Wether. The wether that walks a step ahead of a loose flock of a dozen ewes, with his head up where theirs are down tearing grass. He has no bell and calls nothing; the flock keeps to him alone.
+
+world {
+    monster "Lead Wether" {
+        level 69
+        col-min 228000
+        col-max 306000
+        drop "Lead Wether Hide" chance=560 quantity=1
+        drop "Lead Wether Horn" chance=220 quantity=1
+    }
+}
+
+battle {
+    cue "lead-wether-head-up-ahead-of-the-flock"
+    cue "lead-wether-head-comes-down"
+    cue "lead-wether-wheels-on-the-striker"
+
+    // The wether, who walks a step ahead of the others, brings his head down from where he carried it and butts whoever is nearest him.
+    ability "lead-wether-step-ahead-butt" tags="melee skill blunt natural" {
+        intent "damage" "single"
+        phases startup=12 resolve=2 recovery=26
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=1500 accuracy=1 channel="blunt"
+        telegraph at=0 cue="lead-wether-head-up-ahead-of-the-flock" specificity=2
+        telegraph at=6 cue="lead-wether-head-comes-down" specificity=3
+        interrupt by="stagger"
+        cooldown 140
+    }
+
+    // Struck, he swings round on the one who struck him and comes down on him with his whole weight behind the horns.
+    ability "lead-wether-turn-on-the-striker" tags="melee heavy blunt natural" {
+        intent "damage" "single"
+        phases startup=28 resolve=2 recovery=40
+        cost stamina=16
+        selector "enemy"
+        effect "damage" scale=2800 channel="blunt" {
+            on-hit {
+                effect "apply-status" "staggered" ticks=24
+            }
+        }
+        telegraph at=0 cue="lead-wether-head-up-ahead-of-the-flock" specificity=2
+        telegraph at=14 cue="lead-wether-wheels-on-the-striker" specificity=3
+        interrupt by="stagger"
+        cooldown 300
+    }
+
+    equipment "lead-wether-horns" slot="jaws" natural=#true {
+        weapon family="butting-horn" power=5 channel="blunt" penetration=70 hands=0
+        modifier stat="accuracy" kind="flat" amount=-49
+        grants "lead-wether-step-ahead-butt"
+        grants "lead-wether-turn-on-the-striker"
+    }
+
+    equipment "lead-wether-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 4
+            protection "pierce" 4
+            protection "blunt" 3
+        }
+    }
+
+    // He is the one walking with his head up, and a blow on him is answered by the whole animal turning on the striker. The plain butt comes while the fight lasts, and the heavy one when he is alone in it. A party that cannot bring him down in one opening does better not to touch him.
+    species "lead-wether" body="ox" doctrine="herd" bulk=1200 tags="beast ox elite" mirrors-monster="Lead Wether" {
+        attribute "might" 15
+        attribute "agility" 12
+        attribute "endurance" 15
+        attribute "perception" 14
+        attribute "experience" 20
+        attribute "will" 15
+        gauges "blood" "stamina" "shock" "poise"
+        natural "lead-wether-horns"
+        natural "lead-wether-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "lead-wether-head-up-ahead-of-the-flock" "the one head held up among heads tearing grass"
+    term "cue" "lead-wether-head-comes-down" "the held-up head coming down level"
+    term "cue" "lead-wether-wheels-on-the-striker" "the whole animal wheeling round toward the one who struck"
+    term "ability" "lead-wether-step-ahead-butt" "step-ahead butt"
+    term "ability" "lead-wether-turn-on-the-striker" "turn on the striker"
+    term "equipment" "lead-wether-horns" "horns"
+    term "species" "lead-wether" "lead wether" plural="lead wethers"
+}
