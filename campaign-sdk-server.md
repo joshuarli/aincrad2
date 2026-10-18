@@ -514,6 +514,14 @@ observation parity, offline transport, lifecycle outcomes, and admission remain 
 2026-10-18: Harbor 0.24.0 and its development environment are pinned in the benchmark's normal
 Python manifests. The former gateway lane now owns subjective helpers while the benchmark lane
 authors real session fixtures. No evaluation-provider calls have been made.
+2026-10-18: parent verification passed the integrated real gateway restart test (2.85 seconds),
+`bridge_submission_is_idempotent_across_control_generation` (0.39 seconds), and
+`committed_reads_survive_takeover` (0.43 seconds). Initial compilation took 110 and 56 seconds
+for the two integration-test targets. These are build-loop observations, not final performance gates.
+2026-10-18: subjective helpers and scout, trader, raid, and combat examples are integrated.
+Nine focused helper tests passed with 46 assertions; SDK typechecking passed. True paired-world
+projections and correlated completion evidence remain pending engine support. The helper lane
+returns to successful-effect, writer restart, and cursor recovery coverage for S1/R1.
 
 ## For the owner afterwards
 
