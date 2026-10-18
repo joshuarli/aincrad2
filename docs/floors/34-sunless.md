@@ -481,3 +481,21 @@ has been laid in the last.
   33's book already has the amber seep from its roof, the brown smoke at its rim, and tinder and
   pith crossing the stair; this book agrees.
 - **Against the spine.** None.
+
+## As built
+
+What the content does that the book above leaves open or cannot say.
+
+- The six open zones are the Noon Lane, the Trunk Road, the Windfall, the Cap Groves, the Fallen Giant and the Door Log,
+  which is the field boss's zone and the way into the Bole's first level. Rainless is a hidden room of the Fallen Giant
+  and Logless one of the Cap Groves. The Tea Pools are fished from Crownless, the Spring Run and the Cistern from
+  Sunless. The floor boss's room is the Mat, and the stair into Sunless starts from the Bore.
+- Crownless keeps one dish of charcoal, the Pan, lit from a coal carried up the road from the Oven House, a second
+  charcoal fire beside the book's one; the smith of Sunless works on the Oven's ring and strikes no flame.
+- The compiler cannot say two hours of day, so the Gap Roe is stalked from dusk to dawn; it cannot say a frost or the
+  first autumn rain, so the foraged fungi come up after rain in autumn and the moments name no day of the year.
+- Glowrot's glow lowers a fighter's guard for a spell (the nearest status that moves a stat); the Carrion Horn's smell
+  brings one Windfall Wolf to the fight; a cap or head broken in a fight is what yields a key.
+- The Tinder Hoof is a keepsake found in the Soak Yard, not an ingredient. The oil is the shared cooking oil, said in
+  the codex to come up from Farbank, and the roast is the Pickers' Roast Bean bought in Sunless.
+

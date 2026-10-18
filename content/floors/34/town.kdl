@@ -1,0 +1,203 @@
+pack "world"
+
+floor-life "34" {
+    weather "overcast" 300
+    weather "rain" 260
+    weather "fog" 190
+    weather "clear" 140
+    weather "wind" 110
+    weather-note "No rain falls on this floor; the weather is what the roof lets through. In the dry weeks the seep off the cedar floor above comes in a slow amber drip from every crack, and in the wet weeks it comes in strings, so that the logs shine and the litter gives under a boot like a wrung sponge; the fog is the logs breathing out at dawn, and the wind is only felt on the rim and down the Noon Lane."
+    scarce "wood"
+    tempering-key "Great Borer's Jaw"
+    tempering-key "Armund's Cord"
+    tempering-key "Shelf Conk's Bracket"
+}
+
+location "Sunless" {
+    kind "town"
+    safe #true
+    level-min 38
+    level-max 38
+    inn-price 5540
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+    tavern-session 720 780
+    tavern-session 1140 1260
+    tavern-session 1260 1380
+}
+
+location "Crownless" {
+    kind "village"
+    safe #true
+    level-min 38
+    level-max 38
+    inn-price 5540
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+    tavern-session 690 750
+    tavern-session 1140 1320
+}
+
+edge "floor-34-stair" {
+    from "The Bore"
+    to "Sunless"
+    minutes 10
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-34-trunk-way" {
+    from "Sunless"
+    to "Crownless"
+    minutes 150
+    hidden #false
+    encounter-rate 0
+}
+
+town "Sunless" {
+    tavern "The Tinder Hand"
+    describe "A hall built at the lip of the Cistern beside the Strike-Stone, with a bar of pool oak and a pan of the Cistern's water on it, where the day's tinder is graded of an evening: the keeper strikes one spark onto a sample and the grade is the breaths it holds before it is drowned in the pan. The cordial is ladled cold, there is no hearth, and the benches face the pan."
+    house-dish "Fried Caps with Moss Garlic"
+    house-drink "Gap Cordial"
+    kitchen-fee 8
+    market-day 3
+    grocer-lacks "Cream"
+    grocer-lacks "Butter"
+    grocer-lacks "Eggs"
+}
+
+town "Crownless" {
+    tavern "The Strung Caps"
+    describe "The ground room of the stump, hung from the first strut to the last with strings of table cap slices drying pale and curled in the draught of the groves, so that a drinker sits under a ceiling of them and brushes them with his head. The roast is poured from a clay pot kept warm in a bed of rotting punk, and the soup of the drying is boiled in a pot over the Pan, the stump's one dish of charcoal, which is lit from a coal carried up the road from the Oven House."
+    house-dish "Table Cap Soup"
+    house-drink "Pickers' Roast"
+    kitchen-fee 8
+    market-day 6
+    grocer-lacks "Cream"
+    grocer-lacks "Butter"
+    grocer-lacks "Eggs"
+}
+
+vendor "sunless-tavern" {
+    location "Sunless"
+    smith #false
+    stock "Small Beer" price=11
+    stock "Table Wine" price=106
+    stock "Gap Cordial" price=1390
+}
+
+vendor "sunless-grocer" {
+    location "Sunless"
+    smith #false
+    stock "Flour" price=46
+    stock "Salt" price=54
+    stock "Pickers' Roast Bean" price=390
+    stock "Moss Garlic Sets" price=5
+    stock "Oyster Spawn Plugs" price=4
+    stock "Raspberry Canes" price=6
+    stock "Hoops and Hinges" price=180
+    stock "Straight Seams" price=180
+    stock "The Joiner's Rule" price=220
+    stock "The Common Pot" price=150
+    stock "Small Beer and Better" price=200
+    stock "On Keeping House" price=60
+}
+
+vendor "sunless-smith" {
+    location "Sunless"
+    smith #true
+}
+
+vendor "sunless-armorer" {
+    location "Sunless"
+    smith #false
+}
+
+vendor "sunless-general" {
+    location "Sunless"
+    smith #false
+    stock "Amber Draught" price=16619
+    stock "Wire Snare" price=30
+    stock "Hunting Bow" price=140
+    stock "Cap Grub Bait" price=510
+    stock "Pool-Oak Work" price=15520
+    stock "Hard Steel and Hooks" price=22160
+    stock "Hide and Bark Cloth" price=15520
+    stock "The Tinder Hand Board" price=13300
+    stock "The Cup and the Roast" price=15510
+    stock "The Cistern and the Pools" price=8870
+}
+
+vendor "sunless-apothecary" {
+    location "Sunless"
+    smith #false
+}
+
+vendor "crownless-tavern" {
+    location "Crownless"
+    smith #false
+    stock "Small Beer" price=12
+    stock "Table Wine" price=110
+    stock "Pickers' Roast" price=780
+}
+
+vendor "crownless-grocer" {
+    location "Crownless"
+    smith #false
+    stock "Flour" price=48
+    stock "Salt" price=56
+    stock "Dried Table Cap" price=1470
+    stock "Moss Garlic Sets" price=5
+    stock "Oyster Spawn Plugs" price=4
+    stock "Raspberry Canes" price=6
+    stock "Hoops and Hinges" price=180
+    stock "Straight Seams" price=180
+    stock "The Joiner's Rule" price=220
+    stock "The Common Pot" price=150
+    stock "Small Beer and Better" price=200
+    stock "On Keeping House" price=60
+}
+
+vista "Last Jar at the Rim" {
+    location "The Fallen Giant"
+    describe "At dusk the sun comes in low along the rim and the shadow of the trunk lies out over the cloud like a plank laid on a floor, with the stumps of its limbs standing along it like ribs. The jar on its iron hook at the last bend is the only light on the trunk, and below it the flank of the castle goes down into its own shadow."
+    best-at "dusk"
+}
+
+vista "The Bar of Noon" {
+    location "The Noon Lane"
+    describe "For an hour at noon the sun clears the overhang of the floor above and comes in level down the lane, and the tops of the fallen trunks are lit one after another from the rim to the clearing. A bar of yellow lies across the town at the end of it, and every colour in the lane is read in it."
+    best-at "noon"
+}
+
+errand "punk-for-the-jars" {
+    title "Punk for the Jars"
+    giver "Sunless"
+    summary "A jar on the Trunk Road is packed with glowing punk cut from a Glowrot log, wetted each week and carried back to its log when it dims, and the households that keep the road never have punk enough for the shares that go out after the sounding. The keeper of the Strike-Stone pays for punk by the pack and for the shavings of the brackets that are beaten into the second grade of tinder, in coin and in a hook-sign cut for the next share."
+    needs "Glowrot Punk" 8
+    needs "Conk Shaving" 3
+    reward-key "Board Mark"
+    reward-col 8600
+}
+
+errand "cords-for-the-baskets" {
+    title "Cords for the Baskets"
+    giver "Crownless"
+    summary "The picking baskets of the stump are plaited of the long red cedar string that comes over the rim in the autumn weeks and is never enough, and a basket that is not plaited tight rots in a season. The weaver of Crownless pays for black cord from under the litter to lash the rims with and for boar bristle to set in the baskets' brushes, in coin and in a copied page of the stump's own pattern book."
+    needs "Bootlace Cord" 4
+    needs "Boar Bristle" 3
+    reward-book "The Jar and the Hook"
+    reward-col 10300
+}
+
+errand "skins-for-the-soak-yard" {
+    title "Skins for the Soak Yard"
+    giver "Sunless"
+    summary "The Soak Yard downwind of the clearing makes its tinder in troughs of stale, and the sliced hoof will not take the spark until it has been wrapped in something that keeps the damp off while it dries. The yard pays for the skins of puffballs to wrap it in and for the hides of the grubs that hollow the trunks, which are stretched and rubbed soft for the covers of the troughs, in coin and in lumps of spruce resin."
+    needs "Puffball Skin" 4
+    needs "Borer Grub Hide" 3
+    reward-ingredient "Spruce Resin Lump"
+    reward-col 9300
+}

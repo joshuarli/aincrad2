@@ -1,0 +1,8 @@
+pack "world"
+
+quest "The Smith's Borer-Jaw Billhook" {
+    location "Sunless"
+    needs "Great Borer's Jaw"
+    quantity 1
+    reward "Borer-Jaw Billhook"
+}

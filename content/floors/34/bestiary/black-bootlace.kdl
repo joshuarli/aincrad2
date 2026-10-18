@@ -1,0 +1,90 @@
+// Imported from content cards.
+// Black Bootlace. Black cords as thick as a finger that run under the litter between the trunks, whose fruit is the honey-coloured stalks that stand in clumps at the foot of the logs. It kills the standing lime from the roots and eats what dies on its cords.
+
+world {
+    monster "Black Bootlace" {
+        level 39
+        col-min 57000
+        col-max 58600
+        drop "Bootlace Cord" chance=600 quantity=1
+        drop "Bootlace Core" chance=220 quantity=1
+    }
+}
+
+battle {
+    cue "black-bootlace-bare-patch"
+    cue "black-bootlace-litter-lifting"
+
+    // Every cord under the patch closes at once on the ankles standing on it, so that the whole party is held where it stands.
+    ability "black-bootlace-patch-close" tags="melee area blunt natural" {
+        intent "damage" "control" "area"
+        phases startup=14 resolve=3 recovery=28
+        cost stamina=12
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=1100 channel="blunt" {
+            on-hit {
+                effect "apply-status" "netted" ticks=70
+            }
+        }
+        telegraph at=0 cue="black-bootlace-bare-patch" specificity=1
+        telegraph at=8 cue="black-bootlace-litter-lifting" specificity=3
+        interrupt by="stagger"
+        cooldown 360
+    }
+
+    // A cord that has closed draws in as its prisoner shifts, tightening on the ankle with every step until the leg gives.
+    ability "black-bootlace-tightening-cord" tags="melee skill blunt natural" {
+        intent "damage" "single"
+        phases startup=14 resolve=2 recovery=26
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=1500 accuracy=2 channel="blunt" {
+            on-hit {
+                effect "apply-status" "hamstrung" ticks=84
+            }
+        }
+        telegraph at=0 cue="black-bootlace-bare-patch" specificity=1
+        interrupt by="stagger"
+        cooldown 100
+    }
+
+    equipment "black-bootlace-fruit" slot="jaws" natural=#true {
+        weapon family="fungus-puff" power=3 channel="blunt" hands=0
+        modifier stat="accuracy" kind="flat" amount=-48
+        grants "black-bootlace-patch-close"
+        grants "black-bootlace-tightening-cord"
+    }
+
+    equipment "black-bootlace-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 2
+            protection "pierce" 2
+            protection "blunt" 3
+        }
+    }
+
+    // A clump of honey-coloured stalks at the foot of a log, and a patch of litter with no seedling in it, mean cords underneath; a white fan that smells of mushroom lies under a peeled corner of bark. Hold still and the cords only hold; strain against them and they tighten.
+    species "black-bootlace" body="fungus" doctrine="lurk" bulk=900 tags="fungus ambusher" mirrors-monster="Black Bootlace" {
+        attribute "might" 11
+        attribute "agility" 4
+        attribute "endurance" 13
+        attribute "perception" 8
+        attribute "experience" 20
+        attribute "will" 9
+        gauges "blood" "stamina" "shock" "poise"
+        natural "black-bootlace-fruit"
+        natural "black-bootlace-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "black-bootlace-bare-patch" "a patch of litter with no seedling in it"
+    term "cue" "black-bootlace-litter-lifting" "the litter lifting over the cords like a held breath"
+    term "ability" "black-bootlace-patch-close" "patch close"
+    term "ability" "black-bootlace-tightening-cord" "tightening cord"
+    term "equipment" "black-bootlace-fruit" "fruit"
+    term "species" "black-bootlace" "black bootlace" plural="black bootlaces"
+}

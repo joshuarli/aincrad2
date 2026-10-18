@@ -1,0 +1,113 @@
+pack "world"
+
+plot "The Oven Ring House" {
+    dwelling "The Oven Ring House"
+    area 4
+    soil "loam"
+}
+
+plot "The Four-Pier House" {
+    dwelling "The Four-Pier House"
+    area 3
+    soil "loam"
+}
+
+plot "Sunless allotment 1" {
+    location "Sunless"
+    rent 6
+    area 2
+    soil "loam"
+}
+
+plot "Sunless allotment 2" {
+    location "Sunless"
+    rent 9
+    area 2
+    soil "loam"
+}
+
+plot "Sunless allotment 3" {
+    location "Sunless"
+    rent 9
+    area 3
+    soil "loam"
+}
+
+plot "Crownless allotment 1" {
+    location "Crownless"
+    rent 6
+    area 2
+    soil "loam"
+}
+
+plot "Crownless allotment 2" {
+    location "Crownless"
+    rent 9
+    area 2
+    soil "loam"
+}
+
+plot "Crownless allotment 3" {
+    location "Crownless"
+    rent 9
+    area 3
+    soil "loam"
+}
+
+item "Moss Garlic Sets" {
+    rarity "common"
+    kind "seed"
+    buy-price 5
+    sell-price 1
+}
+
+item "Oyster Spawn Plugs" {
+    rarity "common"
+    kind "seed"
+    buy-price 4
+    sell-price 1
+}
+
+item "Raspberry Canes" {
+    rarity "common"
+    kind "seed"
+    buy-price 6
+    sell-price 1
+}
+
+crop "Moss Garlic" {
+    seed "Moss Garlic Sets"
+    days 45
+    yield 3
+    season "spring" yield=900
+    season "summer" yield=800
+    season "autumn" yield=1000
+    season "winter" yield=500
+    hardy #true
+    thirst 5
+    blight 6
+    stray "Moss Lily" chance=120
+}
+
+crop "Log Oyster" {
+    seed "Oyster Spawn Plugs"
+    days 60
+    yield 3
+    season "spring" yield=1000
+    season "summer" yield=700
+    season "autumn" yield=900
+    thirst 6
+    blight 8
+}
+
+crop "Gap Raspberry" {
+    seed "Raspberry Canes"
+    days 80
+    yield 2
+    season "spring" yield=700
+    season "summer" yield=1000
+    season "autumn" yield=800
+    hardy #true
+    thirst 4
+    blight 6
+}

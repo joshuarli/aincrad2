@@ -1,0 +1,82 @@
+pack "world"
+
+dwelling "The Hook Loft" {
+    location "Sunless"
+    rung "let-room"
+    rent-weekly 43150
+    beds 2
+    comfort 2
+    feature "curing-rack"
+    furnish-slots 3
+    describe "A loft over a pier house at the south end of the clearing, floored in planks of black oak laid over the town's warm bed of chipped lime, with a hook in the post by the bed that bears a household's sign and a jar hung from it; the caps are strung across the rafters to dry, and the loft smells of them."
+    drawback "The bed under the floor is turned at each fruiting, and for three nights the planks are pulled up and the whole house sleeps in the street."
+}
+
+dwelling "The Board End Room" {
+    location "Sunless"
+    rung "let-room"
+    rent-weekly 58200
+    beds 2
+    comfort 3
+    feature "view"
+    furnish-slots 4
+    describe "A room at the west end of the long house that keeps the Sorting Board, with a window cut square on the Noon Lane, so that at noon a bar of yellow lies across the bed and the lodger wakes to it by habit at the same hour on every day of the year."
+    drawback "The Board is turned out in the autumn week of the fruiting, and for that week the room is a corridor to it at all hours."
+}
+
+dwelling "The Oven Ring House" {
+    location "Sunless"
+    rung "lease"
+    rent-weekly 293000
+    beds 5
+    comfort 3
+    feature "kitchen"
+    feature "curing-rack"
+    feature "bench"
+    feature "garden"
+    furnish-slots 6
+    describe "A pier house of black oak and white lime daubed with clay, one of the ring that stands round the Oven House and the ditch of seep, with a kitchen that cooks on the pot its household carries home from the Oven at dusk, a bench under the eaves, a rack for the strung caps and a bed of lime logs seeded with oyster behind the house under a roof of bark."
+    drawback "Every pot in the house is carried to the Oven at dusk and back, in the dark, over the ditch, and the pot that is dropped is not cooked in again."
+}
+
+dwelling "The Four-Pier House" {
+    location "Sunless"
+    rung "deed"
+    price 26143000
+    beds 5
+    comfort 5
+    feature "kitchen"
+    feature "bench"
+    feature "curing-rack"
+    feature "view"
+    feature "garden"
+    furnish-slots 8
+    describe "The oldest house in the clearing, built on four piers of stacked stone a hand above the loam with its floor laid over a bed of lime punk of its own, roofed in cedar shakes that came up the stair, with a kitchen, a long bench under the shakes, a window on the Hollow Bole and its spout and the Rain Curtain, and a bed of oyster logs and moss garlic behind it, walled against the cords."
+    drawback "The bed under the floor warms the house in the wet weeks and sours it in the dry, and a fruiting year's turning of it is a week of work that cannot be hired out."
+}
+
+dwelling "The Ladder Loft" {
+    location "Crownless"
+    rung "let-room"
+    rent-weekly 37100
+    beds 1
+    comfort 2
+    feature "curing-rack"
+    furnish-slots 3
+    describe "A loft over one of the platform houses on the flank of the stump, reached by a ladder from the platform below, with the strings of table cap slices hung across it so thick that the bed is made up in a gap between them and the draught of the groves comes through all night."
+    drawback "The loft hangs off the drying rack, and in the weeks of the drying the strings are shifted at first light with the bed still in the room."
+}
+
+dwelling "The Platform House" {
+    location "Crownless"
+    rung "lease"
+    rent-weekly 249500
+    beds 4
+    comfort 3
+    feature "kitchen"
+    feature "bench"
+    feature "curing-rack"
+    furnish-slots 6
+    describe "A house of black oak on a platform bolted to the flank of the stump, a ladder to the door and a bench along the rail looking down the road, with a kitchen that is a stone slab and a shelf of pots, where the household cooks over a dish of charcoal carried up from the Pan at the foot of the stump."
+    drawback "Everything that goes into the house goes up the ladder, the flour and the water too, and the stairs of the stump are a day's work on a day of selling."
+}
