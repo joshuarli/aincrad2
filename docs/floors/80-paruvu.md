@@ -458,9 +458,9 @@ had never heard of this, for the ground, and called the first house the first.
   the Roost Rocks, the Long Sand and the Bachelor Sand are places within the zones the book puts them in, the White Gullies a water
   fished from the Black Rock and the Tube Well one fished from Kamapar. The Look, the Warm Sand, the Dung Beds, the Pad Wood and the
   Tube Well's steps are places of the camp and have no card of their own. The Glass Cave is a hidden room of the Grey Flats and the
-  Cleft Tree one of the Black Rock. The stair of floor 80 comes up from floor 79's boss room, the **Lamp Dome**, which is the book of
-  floor 79's name for the dome at the head of the Root Cave; floor 79 was not in the tree when this was built, so the checks ran
-  against an uncommitted stub of that room and of the chain edge to it.
+  Cleft Tree one of the Black Rock. The stair of floor 80 comes up from floor 79's boss room, **The Lamp Dome**, which is the dome at
+  the head of the Root Cave; floor 79 was not in the tree when this was built, so the checks ran against an uncommitted stub of that
+  room and of the chain edge to it.
 - **Additions the book does not name.** **Paruka**, the second settlement the card check asks for and the book does not give: a
   few households of the camp who sweep the Brink Path at the Lichen Reach, joined to Kamapar by the Shell Road, with the Moult Bench
   for a tavern. The Roost Gannet, the eighth ordinary creature, which the book's food web already holds (the gannets of the floor

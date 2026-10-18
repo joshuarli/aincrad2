@@ -168,7 +168,7 @@
         "deep-water",
         "loose-footing"
       ],
-      "note": "The Long Sand is firm along the wet line and soft above it, and a fighter turning in the soft sand is a breath slower than one on the firm; the Lagoon is thigh-deep with a crust of salt at its edges that holds a boot until it does not."
+      "note": "The sand above the wet line is soft, and a fighter turning in it is a breath slower than one on firm ground; the Lagoon is thigh-deep with a crust of salt at its edges that holds a boot until it does not."
     },
     {
       "card": "creature-kinds",
@@ -418,7 +418,7 @@
       "floor": 80,
       "rarity": "common",
       "kind": "smoke-pot",
-      "describe": "Ash and half-burnt rib pressed round a live coal in a small clay pot of Redwash make, the stopper a plug of wet cinder. Flung at a fighter it bursts and smoulders, and the grey smoke of the pad rib leaves him unable to see.",
+      "describe": "A small Redwash pot filled with crumbled rib and ash round one live coal, its mouth plugged with wet cinder. It bursts when it is thrown and fills the air round the fighter it hits with grey smoke, and he cannot see through it.",
       "puts": "smoke-blind",
       "lasts_ticks": 450,
       "price": 156000,

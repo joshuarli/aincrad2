@@ -41,7 +41,7 @@ location "Paruka" {
 }
 
 edge "floor-80-stair" {
-    from "Lamp Dome"
+    from "The Lamp Dome"
     to "Kamapar"
     minutes 10
     hidden #false

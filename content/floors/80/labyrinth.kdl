@@ -42,7 +42,7 @@ ground "Lagoon" {
     is "open"
     is "deep-water"
     is "loose-footing"
-    note "The Long Sand is firm along the wet line and soft above it, and a fighter turning in the soft sand is a breath slower than one on the firm; the Lagoon is thigh-deep with a crust of salt at its edges that holds a boot until it does not."
+    note "The sand above the wet line is soft, and a fighter turning in it is a breath slower than one on firm ground; the Lagoon is thigh-deep with a crust of salt at its edges that holds a boot until it does not."
 }
 
 ground "Cinder Foot" {
