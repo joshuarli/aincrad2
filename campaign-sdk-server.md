@@ -658,6 +658,26 @@ the SDK lane is reproducing/fixing it. The full 200-character three-day PG scena
 reached its horizon but failed checkpoint restoration on an overdue Travel continuation;
 the engine lane is isolating that defect without changing the scenario or assertions.
 
+2026-10-18: offline startup now stops at its applied control input and preserves the
+first decision window. Parent verification passed startup/world archive replay and
+the migrated defensive-choice grader's two positive/negative tests. The protocol-46
+paced two-profile scenario passed in the service lane, including real completion and
+writer/gateway restart. Historical group completion now filters participants by the
+actual episode ID; parent verified the replacement-work regression and existing
+party/raid wake regression. The full 200-character run then reached three days but
+failed recovery because original actors lack a fame calendar day. Investigation
+isolated encounter clock movement bypassing the normal calendar seal; its fix and
+full recovery rerun remain open.
+2026-10-18: the fresh adversarial review found accepted command polling could exceed
+the runner's own expiry. The integrated fix retains the pending request ID and stops
+at expiry. Parent typechecking and 58 focused SDK tests passed with 2,910 assertions.
+Real Rust-backed seven-domain actions and paired hidden-state reconnects passed in
+the SDK lane; stronger observable effect assertions and final matching-tuple reruns
+remain open. O1 now has an isolated ordinary writer, identical admitted commands,
+cursor backlog reads, bounded queue metrics and interleaved cases; only compilation
+has passed. No final performance measurement, repeated Harbor matrix, clean-clone
+setup verification, or model evaluation has been claimed.
+
 ## For the owner afterwards
 
 - Read the SDK quickstart, local operator instructions, actual contract/version changes, and final evidence.
