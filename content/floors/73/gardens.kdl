@@ -85,6 +85,8 @@ item "Raft Spinach" {
 ingredient "Raft Spinach" {
     group "greens"
     from how="garden"
+    raw-risk "food-poisoned"
+    prepare "boil"
 }
 
 item "Raft Bean" {
@@ -97,6 +99,8 @@ item "Raft Bean" {
 ingredient "Raft Bean" {
     group "greens"
     from how="garden"
+    raw-risk "food-poisoned"
+    prepare "boil"
 }
 
 item "Creek Arrowhead" {
@@ -109,6 +113,7 @@ item "Creek Arrowhead" {
 ingredient "Creek Arrowhead" {
     group "grain"
     from how="garden"
+    raw-risk "food-poisoned"
 }
 
 crop "Raft Spinach" {

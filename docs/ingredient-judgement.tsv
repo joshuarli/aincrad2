@@ -1821,3 +1821,29 @@ Milkmouth	fish	53	safe-raw				Safe raw; no species-specific raw hazard beyond th
 Hole Perch	fish	53	dangerous-unless-prepared	food-poisoned	500	cook-through	Hole perch feed in the weed beds under the cut holes and carry gut germs that only cooking right through drives out.
 Channel Trout	fish	53	dangerous-unless-prepared	food-poisoned	500	cook-through	Channel trout feed on the perch of the weed bed and carry gut germs that only cooking right through drives out.
 Gale Perch	fish	53	dangerous-unless-prepared	food-poisoned	500	cook-through	Gale perch feed on the windward shelf where the bottom is stirred and carry gut germs that only cooking right through drives out.
+Creek Honey	sweet	73	safe-raw				Safe raw; analogue: honey
+Thatch Sap	sweet	73	safe-raw				Safe raw; analogue: palm sap
+Tide Apple	fruit	73	safe-raw				Safe raw; analogue: sour apple
+Bank Mango	fruit	73	poisonous-raw	poisoning		none	Bank Mango is a look-alike of the Tide Apple whose kernel holds a heart poison, and no cooking takes it out.
+Thatch Kernel	grain	73	safe-raw				Safe raw; analogue: palm kernel
+Creek Pod	grain	73	dangerous-unless-prepared	food-poisoned		soak	Raw, the pod is hard with tannin that grips the gut, and only soaking it in the creek leaches the tannin out.
+Creek Arrowhead	grain	73	dangerous-unless-prepared	food-poisoned		cook-through	The acrid tuber of still water carries fluke raw, and cooking it through ends the fluke.
+Raft Spinach	greens	73	dangerous-unless-prepared	food-poisoned		boil	Raw, the hollow-stemmed vine of the rafts gripes the gut; boiled, it is sound.
+Raft Bean	greens	73	dangerous-unless-prepared	food-poisoned		boil	Raw, the pod of the rafts grips the stomach, and a boil takes the grip out.
+Bank Fern	greens	73	dangerous-unless-prepared	food-poisoned		boil	The young curled fronds are eaten boiled, because raw they gripe the belly.
+Terrapin Cut	red-meat	73	dangerous-unless-prepared	food-poisoned		cook-through	Raw terrapin carries germs that cooking through kills.
+Mangrove Crab Meat	fish	73	dangerous-unless-prepared	food-poisoned		cook-through	Crab trimmings eaten raw carry germs; the heat of a pot takes them.
+Creek Prawn	fish	73	dangerous-unless-prepared	food-poisoned		cook-through	A raw prawn of the channels hosts parasites, and the pot is what clears them.
+Paste Shrimp	fish	73	dangerous-unless-prepared	food-poisoned		cook-through	The paste shrimp of the racks, raw, carry fluke that a hot cooking drives out.
+Creek Mussel	fish	73	dangerous-unless-prepared	food-poisoned		boil	Raw, the mussel carries the silt it strained, and a boil makes it good to eat.
+Mud Worm Bait	bait	73	safe-raw				Safe raw; analogue: bloodworm
+Beech Husk Bait	bait	73	safe-raw				Safe raw; analogue: crushed grain bait
+Creek Perch	fish	73	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Creek Mullet	fish	73	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Creek Shad	fish	73	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Mud Goby	fish	73	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Peg Eel	fish	73	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Apron Mahseer	fish	73	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Apron Loach	fish	73	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+The Mouth Perch	fish	73	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+The Throat Mahseer	fish	73	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)

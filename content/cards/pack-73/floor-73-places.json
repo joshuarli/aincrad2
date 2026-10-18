@@ -38,7 +38,9 @@
         }
       ],
       "encounters_per_hour": 2,
-      "chests": [],
+      "chests": [
+        "ebb-hall-cell-box"
+      ],
       "holds": "The way on is the doorway to the stone core, whose sill is a step higher than the rest, and the silt stops a hand short of it, clean as a line ruled."
     },
     {
@@ -78,7 +80,9 @@
         }
       ],
       "encounters_per_hour": 2,
-      "chests": [],
+      "chests": [
+        "rise-hall-tight-skin-box"
+      ],
       "holds": "The way on is the door beside the one drum whose skin is kept tight, set in the wall by the stone stair, which answers a knuckle with a clear note where the others only thud."
     },
     {
@@ -118,7 +122,9 @@
         }
       ],
       "encounters_per_hour": 2,
-      "chests": [],
+      "chests": [
+        "boot-stair-latch-box"
+      ],
       "holds": "The way on is the landing whose door has been used: its latch is bright where hands have worn it, and the dust of the others lies unbroken on theirs."
     },
     {

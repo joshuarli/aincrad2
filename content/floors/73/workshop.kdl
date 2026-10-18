@@ -179,6 +179,787 @@ world {
         sell-price 0
     }
 
+
+    item "Creek Crocodile's Scute" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Creek Crocodile's Scute" {
+        from how="drop" id="Creek Crocodile"
+        harvest part="tail" state="broken"
+        chance 300
+    }
+
+    item "Creek Tiger's Claw" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Creek Tiger's Claw" {
+        from how="drop" id="Creek Tiger"
+        harvest part="left-foreleg" state="broken"
+        chance 300
+    }
+
+    item "Net Fisher's Weight-Bead" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Net Fisher's Weight-Bead" {
+        from how="drop" id="Net Fisher"
+        harvest part="left-hand" state="broken"
+        chance 300
+    }
+
+    item "Creek Spearman's Barb" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Creek Spearman's Barb" {
+        from how="drop" id="Creek Spearman"
+        harvest part="right-hand" state="broken"
+        chance 300
+    }
+
+    item "Tide Snake's Skin" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Tide Snake's Skin" {
+        from how="drop" id="Tide Snake"
+        harvest part="tail" state="broken"
+        chance 300
+    }
+
+    item "Mangrove Crab's Claw" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Mangrove Crab's Claw" {
+        from how="drop" id="Mangrove Crab"
+        harvest part="forelegs" state="broken"
+        chance 300
+    }
+
+    item "Lord's Drummer's Mallet" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Lord's Drummer's Mallet" {
+        from how="drop" id="Lord's Drummer"
+        harvest part="right-hand" state="broken"
+        chance 300
+    }
+
+    item "Upland Hound's Tooth" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Upland Hound's Tooth" {
+        from how="drop" id="Upland Hound"
+        harvest part="head" state="broken"
+        chance 300
+    }
+
+    key "Old Saltback's Tail Scute" {
+        from how="boss-part" id="Old Saltback"
+        harvest part="tail" state="broken"
+        chance 1000
+    }
+
+    key "The Drum Tiger's Drum-Skin" {
+        from how="boss-part" id="The Drum Tiger"
+        harvest part="left-foreleg" state="broken"
+        chance 1000
+    }
+
+    item "Mouth Perch Spine" {
+        rarity "epic"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Mouth Perch Spine" {
+        from how="fish" id="The Creeks"
+        chance 1000
+    }
+
+    item "Throat Mahseer Scale" {
+        rarity "epic"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Throat Mahseer Scale" {
+        from how="fish" id="The Apron Pool"
+        chance 1000
+    }
+
+    item "Cell Mallet Head" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Cell Mallet Head" {
+        from how="chest" id="ebb-hall-cell-box"
+        chance 1000
+    }
+
+    item "Tight Drum Peg" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Tight Drum Peg" {
+        from how="chest" id="rise-hall-tight-skin-box"
+        chance 1000
+    }
+
+    item "Bright Latch" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Bright Latch" {
+        from how="chest" id="boot-stair-latch-box"
+        chance 1000
+    }
+
+    item "Notched Walk-Plank" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Notched Walk-Plank" {
+        from how="quest" id="planks-and-barbs-for-the-walk"
+        chance 1000
+    }
+
+    recipe "shape-stilt-haft" {
+        craft "carpentry"
+        station "bench"
+        tier "uncommon"
+        makes-part "haft" qty=1
+        difficulty 640
+        minutes 50
+        fuel "wood" 189
+        part "fittings" 1
+        in-book "Stilt and Rail"
+    }
+
+    recipe "fit-stilt-collar-fittings" {
+        craft "smithing"
+        station "forge"
+        tier "uncommon"
+        makes-part "fittings" qty=1
+        difficulty 640
+        minutes 60
+        fuel "metal" 283
+        in-book "Hooks and Collars"
+    }
+
+    recipe "make-stilt-pole-staff" {
+        craft "carpentry"
+        station "bench"
+        tier "common"
+        makes "Stilt-Pole Staff" qty=1
+        difficulty 460
+        minutes 110
+        fuel "wood" 649
+        fuel "hide" 107
+        part "haft" 1
+        part "grip" 1
+        in-book "Stilt and Rail"
+    }
+
+    recipe "make-fish-splitting-knife" {
+        craft "carpentry"
+        station "bench"
+        tier "common"
+        makes "Fish-Splitting Knife" qty=1
+        difficulty 460
+        minutes 110
+        fuel "bone" 640
+        fuel "fibre" 107
+        part "grip" 1
+        in-book "Stilt and Rail"
+    }
+
+    recipe "make-frond-stalk-gaff" {
+        craft "smithing"
+        station "forge"
+        tier "uncommon"
+        makes "Frond-Stalk Gaff" qty=1
+        difficulty 640
+        minutes 160
+        fuel "metal" 760
+        fuel "bone" 214
+        part "grip" 1
+        in-book "Hooks and Collars"
+    }
+
+    recipe "make-mangrove-beating-mallet" {
+        craft "smithing"
+        station "forge"
+        tier "uncommon"
+        makes "Mangrove Beating Mallet" qty=1
+        difficulty 640
+        minutes 160
+        fuel "metal" 760
+        fuel "bone" 214
+        part "grip" 1
+        in-book "Hooks and Collars"
+    }
+
+    recipe "make-notch-cutters-hatchet" {
+        craft "smithing"
+        station "forge"
+        tier "uncommon"
+        makes "Notch-Cutter's Hatchet" qty=1
+        difficulty 640
+        minutes 160
+        fuel "metal" 760
+        fuel "bone" 214
+        part "grip" 1
+        in-book "Hooks and Collars"
+    }
+
+    recipe "make-hide-backed-scute-coat" {
+        craft "tailoring"
+        station "curing-rack"
+        tier "common"
+        makes "Hide-Backed Scute Coat" qty=1
+        difficulty 460
+        minutes 110
+        fuel "fibre" 740
+        fuel "hide" 120
+        part "fittings" 1
+        in-book "Bark and Scute"
+    }
+
+    recipe "make-painted-face-hood" {
+        craft "tailoring"
+        station "loom"
+        tier "common"
+        makes "Painted-Face Hood" qty=1
+        difficulty 460
+        minutes 110
+        fuel "fibre" 440
+        fuel "hide" 120
+        in-book "Bark and Scute"
+    }
+
+    recipe "make-scute-banded-bracers" {
+        craft "tailoring"
+        station "loom"
+        tier "uncommon"
+        makes "Scute-Banded Bracers" qty=1
+        difficulty 640
+        minutes 160
+        fuel "hide" 700
+        fuel "fibre" 260
+        part "fittings" 1
+        in-book "Bark and Scute"
+    }
+
+    recipe "make-crab-plate-hood" {
+        craft "tailoring"
+        station "loom"
+        tier "uncommon"
+        makes "Crab-Plate Hood" qty=1
+        difficulty 640
+        minutes 160
+        fuel "fibre" 700
+        fuel "bone" 260
+        part "fittings" 1
+        in-book "Bark and Scute"
+    }
+
+    item "Mangrove Trestle Table" {
+        rarity "uncommon"
+        kind "furnishing"
+        buy-price 0
+        sell-price 0
+    }
+    furnishing "Mangrove Trestle Table" {
+        kind "table"
+        comfort 2
+    }
+
+    recipe "make-mangrove-trestle-table" {
+        craft "carpentry"
+        station "bench"
+        tier "uncommon"
+        makes "Mangrove Trestle Table" qty=1
+        difficulty 640
+        minutes 160
+        fuel "wood" 823
+        fuel "fibre" 118
+        part "fittings" 1
+        in-book "Stilt and Rail"
+    }
+
+    item "Cone-Fire Lamp" {
+        rarity "uncommon"
+        kind "furnishing"
+        buy-price 0
+        sell-price 0
+    }
+    furnishing "Cone-Fire Lamp" {
+        kind "lamp"
+        comfort 1
+    }
+
+    recipe "make-cone-fire-lamp" {
+        craft "smithing"
+        station "forge"
+        tier "uncommon"
+        makes "Cone-Fire Lamp" qty=1
+        difficulty 640
+        minutes 160
+        fuel "metal" 823
+        fuel "bone" 118
+        part "fittings" 1
+        in-book "Hooks and Collars"
+    }
+
+    item "Skin-and-Mallet Rack" {
+        rarity "rare"
+        kind "furnishing"
+        buy-price 0
+        sell-price 0
+    }
+    furnishing "Skin-and-Mallet Rack" {
+        kind "shelf"
+        comfort 2
+    }
+
+    recipe "make-skin-and-mallet-rack" {
+        craft "carpentry"
+        station "bench"
+        tier "rare"
+        makes "Skin-and-Mallet Rack" qty=1
+        difficulty 840
+        minutes 270
+        fuel "wood" 972
+        fuel "fibre" 162
+        part "fittings" 1
+        key "Cell Mallet Head" 1
+        in-book "Rod and Peg"
+    }
+
+    item "Niche Drum Lamp-Stand" {
+        rarity "rare"
+        kind "furnishing"
+        buy-price 0
+        sell-price 0
+    }
+    furnishing "Niche Drum Lamp-Stand" {
+        kind "lamp"
+        comfort 2
+    }
+
+    recipe "make-niche-drum-lamp-stand" {
+        craft "smithing"
+        station "forge"
+        tier "rare"
+        makes "Niche Drum Lamp-Stand" qty=1
+        difficulty 840
+        minutes 270
+        fuel "metal" 972
+        fuel "bone" 162
+        part "fittings" 1
+        key "Tight Drum Peg" 1
+        in-book "Scute and Claw"
+    }
+
+    item "Plank Counter" {
+        rarity "rare"
+        kind "furnishing"
+        buy-price 0
+        sell-price 0
+    }
+    furnishing "Plank Counter" {
+        kind "mantel-piece"
+        comfort 2
+    }
+
+    recipe "make-plank-counter" {
+        craft "carpentry"
+        station "bench"
+        tier "rare"
+        makes "Plank Counter" qty=1
+        difficulty 840
+        minutes 270
+        fuel "wood" 972
+        fuel "fibre" 162
+        part "fittings" 1
+        key "Notched Walk-Plank" 1
+        in-book "Rod and Peg"
+    }
+
+    item "Creek Line Rod" {
+        rarity "uncommon"
+        kind "tool"
+        buy-price 0
+        sell-price 0
+    }
+    tool "Creek Line Rod" {
+        kind "rod"
+        grade-shift 0
+    }
+
+    recipe "make-creek-line-rod" {
+        craft "carpentry"
+        station "bench"
+        tier "uncommon"
+        makes "Creek Line Rod" qty=1
+        difficulty 640
+        minutes 160
+        fuel "wood" 614
+        fuel "fibre" 142
+        part "fittings" 1
+        in-book "Stilt and Rail"
+    }
+
+    item "Throat-Line Rod" {
+        rarity "rare"
+        kind "tool"
+        buy-price 0
+        sell-price 0
+    }
+    tool "Throat-Line Rod" {
+        kind "rod"
+        grade-shift 2
+        opens "The Mouth Perch"
+        opens "The Throat Mahseer"
+    }
+
+    recipe "make-throat-line-rod" {
+        craft "carpentry"
+        station "bench"
+        tier "rare"
+        makes "Throat-Line Rod" qty=1
+        difficulty 840
+        minutes 270
+        fuel "wood" 992
+        fuel "fibre" 142
+        part "fittings" 1
+        key "Bright Latch" 1
+        in-book "Rod and Peg"
+    }
+
+    item "Claw-Hilted Sabre" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "curved-sword"
+        attack 110
+        per-plus 4
+        max-plus 26
+        durability 360
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-claw-hilted-sabre" {
+        craft "smithing"
+        station "forge"
+        tier "rare"
+        makes "Claw-Hilted Sabre" qty=1
+        difficulty 840
+        minutes 270
+        fuel "metal" 919
+        fuel "bone" 215
+        part "grip" 1
+        key "Creek Tiger's Claw" 1
+        in-book "Scute and Claw"
+    }
+
+    item "Bead-Weighted Flail" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "flail"
+        attack 110
+        per-plus 4
+        max-plus 26
+        durability 360
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-bead-weighted-flail" {
+        craft "smithing"
+        station "forge"
+        tier "rare"
+        makes "Bead-Weighted Flail" qty=1
+        difficulty 840
+        minutes 270
+        fuel "metal" 919
+        fuel "bone" 215
+        part "grip" 1
+        key "Net Fisher's Weight-Bead" 1
+        in-book "Scute and Claw"
+    }
+
+    item "Barbed Walk-Spear" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "spear"
+        attack 110
+        per-plus 4
+        max-plus 26
+        durability 360
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-barbed-walk-spear" {
+        craft "smithing"
+        station "forge"
+        tier "rare"
+        makes "Barbed Walk-Spear" qty=1
+        difficulty 840
+        minutes 270
+        fuel "metal" 919
+        fuel "bone" 215
+        part "grip" 1
+        key "Creek Spearman's Barb" 1
+        in-book "Scute and Claw"
+    }
+
+    item "Beat-Keeping Mallet" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "hammer"
+        attack 110
+        per-plus 4
+        max-plus 26
+        durability 360
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-beat-keeping-mallet" {
+        craft "smithing"
+        station "forge"
+        tier "rare"
+        makes "Beat-Keeping Mallet" qty=1
+        difficulty 840
+        minutes 270
+        fuel "metal" 919
+        fuel "bone" 215
+        part "grip" 1
+        key "Lord's Drummer's Mallet" 1
+        in-book "Scute and Claw"
+    }
+
+    item "Hound-Tooth Knife" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "knife"
+        attack 110
+        per-plus 4
+        max-plus 26
+        durability 360
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-hound-tooth-knife" {
+        craft "smithing"
+        station "forge"
+        tier "rare"
+        makes "Hound-Tooth Knife" qty=1
+        difficulty 840
+        minutes 270
+        fuel "metal" 919
+        fuel "bone" 215
+        part "grip" 1
+        key "Upland Hound's Tooth" 1
+        in-book "Scute and Claw"
+    }
+
+    item "Tiger-Drum Staff" {
+        rarity "epic"
+        kind "weapon"
+        weapon-type "staff"
+        attack 118
+        per-plus 4
+        max-plus 28
+        durability 380
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-tiger-drum-staff" {
+        craft "carpentry"
+        station "bench"
+        tier "epic"
+        makes "Tiger-Drum Staff" qty=1
+        difficulty 950
+        minutes 480
+        fuel "wood" 1296
+        fuel "bone" 215
+        part "grip" 1
+        key "The Drum Tiger's Drum-Skin" 1
+        key "Throat Mahseer Scale" 1
+        in-book "The Tide Drum"
+    }
+
+    item "Scute-Faced Shield" {
+        rarity "rare"
+        kind "armor"
+        armor-slot "shield"
+        defense 32
+        durability 420
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-scute-faced-shield" {
+        craft "tailoring"
+        station "loom"
+        tier "rare"
+        makes "Scute-Faced Shield" qty=1
+        difficulty 840
+        minutes 270
+        fuel "hide" 1411
+        fuel "fibre" 353
+        part "fittings" 1
+        key "Creek Crocodile's Scute" 1
+        in-book "Hide and Hood"
+    }
+
+    item "Snakeskin Leg Wraps" {
+        rarity "rare"
+        kind "armor"
+        armor-slot "legs"
+        defense 30
+        durability 420
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-snakeskin-leg-wraps" {
+        craft "tailoring"
+        station "curing-rack"
+        tier "rare"
+        makes "Snakeskin Leg Wraps" qty=1
+        difficulty 840
+        minutes 270
+        fuel "hide" 1411
+        fuel "fibre" 353
+        part "fittings" 1
+        key "Tide Snake's Skin" 1
+        in-book "Hide and Hood"
+    }
+
+    item "Crab-Claw Bracers" {
+        rarity "rare"
+        kind "armor"
+        armor-slot "arms"
+        defense 30
+        durability 410
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-crab-claw-bracers" {
+        craft "tailoring"
+        station "loom"
+        tier "rare"
+        makes "Crab-Claw Bracers" qty=1
+        difficulty 840
+        minutes 270
+        fuel "hide" 1411
+        fuel "fibre" 353
+        part "fittings" 1
+        key "Mangrove Crab's Claw" 1
+        in-book "Hide and Hood"
+    }
+
+    item "Tail-Scute Cuirass" {
+        rarity "rare"
+        kind "armor"
+        armor-slot "torso"
+        defense 34
+        durability 440
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-tail-scute-cuirass" {
+        craft "tailoring"
+        station "curing-rack"
+        tier "rare"
+        makes "Tail-Scute Cuirass" qty=1
+        difficulty 840
+        minutes 270
+        fuel "hide" 1411
+        fuel "fibre" 353
+        part "fittings" 1
+        key "Old Saltback's Tail Scute" 1
+        in-book "Hide and Hood"
+    }
+
+    item "Perch-Spine Salve" {
+        rarity "rare"
+        kind "consumable"
+        buy-price 0
+        sell-price 0
+    }
+    remedy "Perch-Spine Salve" {
+        kind "salve"
+        condition "salved"
+        potency 1500
+    }
+
+    recipe "make-perch-spine-salve" {
+        craft "mixing"
+        station "kitchen"
+        tier "rare"
+        makes "Perch-Spine Salve" qty=3
+        difficulty 840
+        minutes 90
+        ingredient "Creek Honey" 2
+        ingredient-of "greens" 3
+        key "Mouth Perch Spine" 1
+        in-book "Toddy and Beer"
+    }
+
 }
 
 battle {
@@ -245,6 +1026,78 @@ battle {
         }
     }
 
+    equipment "claw-hilted-sabre" slot="main-hand" integrity=360 encumbrance=4 tags="able-to-parry" mirrors-item="Claw-Hilted Sabre" {
+        weapon family="curved-sword" power=34 channel="slash" penetration=180 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=2
+    }
+
+    equipment "bead-weighted-flail" slot="main-hand" integrity=360 encumbrance=8 tags="able-to-parry" mirrors-item="Bead-Weighted Flail" {
+        weapon family="flail" power=34 channel="blunt" penetration=200 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=-1
+    }
+
+    equipment "barbed-walk-spear" slot="main-hand" integrity=360 encumbrance=5 tags="able-to-parry" mirrors-item="Barbed Walk-Spear" {
+        weapon family="spear" power=34 channel="pierce" penetration=200 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=2
+    }
+
+    equipment "beat-keeping-mallet" slot="main-hand" integrity=360 encumbrance=6 tags="able-to-parry" mirrors-item="Beat-Keeping Mallet" {
+        weapon family="hammer" power=34 channel="blunt" penetration=180 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=1
+    }
+
+    equipment "hound-tooth-knife" slot="main-hand" integrity=360 encumbrance=2 tags="able-to-parry" mirrors-item="Hound-Tooth Knife" {
+        weapon family="knife" power=34 channel="pierce" penetration=230 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=4
+    }
+
+    equipment "tiger-drum-staff" slot="main-hand" integrity=380 encumbrance=7 tags="able-to-parry" mirrors-item="Tiger-Drum Staff" {
+        weapon family="staff" power=37 channel="blunt" penetration=140 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=3
+    }
+
+    equipment "scute-faced-shield" slot="off-hand" integrity=420 encumbrance=6 mirrors-item="Scute-Faced Shield" {
+        armor layer=2 {
+            covers "arm" 420
+            covers "torso" 320
+            protection "slash" 8
+            protection "pierce" 8
+            protection "blunt" 9
+            protection "fire" 1
+        }
+    }
+
+    equipment "snakeskin-leg-wraps" slot="legs" integrity=420 encumbrance=6 mirrors-item="Snakeskin Leg Wraps" {
+        armor layer=2 {
+            covers "leg" 840
+            protection "slash" 8
+            protection "pierce" 8
+            protection "blunt" 9
+            protection "fire" 1
+        }
+    }
+
+    equipment "crab-claw-bracers" slot="arms" integrity=410 encumbrance=5 mirrors-item="Crab-Claw Bracers" {
+        armor layer=2 {
+            covers "arm" 820
+            protection "slash" 8
+            protection "pierce" 8
+            protection "blunt" 8
+            protection "fire" 1
+        }
+    }
+
+    equipment "tail-scute-cuirass" slot="torso" integrity=440 encumbrance=8 mirrors-item="Tail-Scute Cuirass" {
+        armor layer=1 {
+            covers "torso" 574
+            covers "arm" 328
+            protection "slash" 9
+            protection "pierce" 8
+            protection "blunt" 10
+            protection "fire" 1
+        }
+    }
+
 }
 
 text {
@@ -257,4 +1110,14 @@ text {
     term "equipment" "painted-face-hood" "Painted-Face Hood"
     term "equipment" "scute-banded-bracers" "Scute-Banded Bracers"
     term "equipment" "crab-plate-hood" "Crab-Plate Hood"
+    term "equipment" "claw-hilted-sabre" "Claw-Hilted Sabre"
+    term "equipment" "bead-weighted-flail" "Bead-Weighted Flail"
+    term "equipment" "barbed-walk-spear" "Barbed Walk-Spear"
+    term "equipment" "beat-keeping-mallet" "Beat-Keeping Mallet"
+    term "equipment" "hound-tooth-knife" "Hound-Tooth Knife"
+    term "equipment" "tiger-drum-staff" "Tiger-Drum Staff"
+    term "equipment" "scute-faced-shield" "Scute-Faced Shield"
+    term "equipment" "snakeskin-leg-wraps" "Snakeskin Leg Wraps"
+    term "equipment" "crab-claw-bracers" "Crab-Claw Bracers"
+    term "equipment" "tail-scute-cuirass" "Tail-Scute Cuirass"
 }
