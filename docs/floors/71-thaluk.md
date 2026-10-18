@@ -466,4 +466,32 @@ where they do.
 - **Against the spine.** None. The Grey is the ash-grey river over the rim, the ash is what falls, the water goes by the
   Catch and the bores to the oasis, the tower shows the sand, the smell and the warm wall, and two go on from here, as
   the spine has it.
+- **Built from this book, the departures.** The ladder asks eight creatures for floor 71 and the book gives eight, so no
+  creature is added. The stratum page's Cinder Boar is the **Sulphur Boar** here, for floor 50 already has a Cinder Boar
+  with its bristle and tusk; its wallow, its charge and its place on the lowest landing are the book's. The card check refuses
+  `disarmed` as a status a move puts on its target, so the Flue Gecko's hold on a hand is `pinned`, and its strike goes for the
+  nearest fighter, since a doctrine cannot pick the lamp-bearer. The false story of the Troop Father is **The Stripped Crown**,
+  for floor 43's Fever Leopard already has a phase called The Bare Crown; the thing believed is the book's.
+- **Zones.** The ladder asks four open zones, a labyrinth of three levels and a boss-room zone, not six: the Teak Rim, the
+  Ringed Stands, the Flood Flats and the Causeway are the open zones, and the Living Forest is the leaf and the bats of the first
+  two rather than a zone of its own. The Flats are **The Flood Flats**, for floor 31 has a zone named The Flats. The Catch's
+  three levels are the Gate Ring, the Warm Stair and the Top Ring, entered from the Causeway (the Troop Father bars the Gate
+  Ring), and the platform is **Knot's Landing**, the boss room that floor 72's stair starts from. The first level takes the
+  labyrinth's id, `gate-ring`. The Old Quarry's pit and the Old Hull are a hidden room of the Flood Flats, and the ninth notch
+  is a hidden room of the Gate Ring.
+- **What the engine cannot say.** A doctrine reads no weather and no hour, so the Rain Hornet's two waves are two moves with
+  the second on a long cooldown, and the Tent Bat's leaf, the Rain Leech's clamps and the Snake Raft's runs are heavy moves of
+  their own that land every time they are thrown, at the importer's reduced durations. The Troop Father's hands are the part the
+  callus comes from; breaking them takes no tree-shaking move away, for the import grants every move through the first natural
+  weapon. The Knot's heart is the rear clump of its swarm body, the one severable part that is not a flank. The Gate Eel is
+  fished only with frog bait and the Sink has no days of the lowest notch; the Flat Deer is taken between hours 17 and 8, which
+  holds dawn and dusk and the night between, in summer and autumn for the wet half. The Rise Hare, the Grove Fowl and the Flat
+  Deer are stalked on the Flood Flats and the Ringed Stands, the nearest unsafe fields to Kamthal and Khorsen.
+- **The table.** The cooks' duck with pepper is the Pepper Fowl, of the Grove Fowl, since the tree has no duck meat; the yam is
+  soaked, and the compiler has no second boiling to ask of it, so the recipes carry the soak; the taro is not an ingredient of
+  the floor. The Cinnamon Date-Water takes any sweet, so that the oasis's syrup is not a need of the Rise. The Black Pepper is a
+  crop and a staple. The flower on the dead teak is the keepsake **Dead-teak bell** of the moment that finds it; the book's
+  fish of legend, **The Post Mahseer** of the Grey and **The Old Murrel** of the Flood Flats, need the Skin-Line Rod, whose key is
+  the Top Ring's chest. The two posts are a moment at Khorsen that shows the wear and the clean faces and says nothing of a
+  gate; the ash on the leaves is a moment at the Teak Rim. No moment names the opening of the rains.
 

@@ -1,0 +1,193 @@
+pack "world"
+
+// Imported from content cards.
+// How the remedies, field tools and plain gear that floor 72 gained are made, and the
+// pages that put each recipe in the floor's book of its craft.
+
+recipe "fall-mud-binding" {
+    craft "tailoring"
+    station "loom"
+    tier "common"
+    makes "Fall Mud Binding" qty=2
+    difficulty 420
+    minutes 45
+    fuel "fibre" 6
+    fuel "bone" 2
+    in-book "Quilt and Hide"
+}
+
+recipe "ash-ginger-decoction" {
+    craft "mixing"
+    station "still"
+    tier "common"
+    makes "Ash Ginger Decoction" qty=2
+    difficulty 460
+    minutes 60
+    fuel "bone" 3
+    part "pot" 1
+    in-book "Ginger and Mud"
+}
+
+recipe "sick-bed-rice-gruel" {
+    craft "mixing"
+    station "kitchen"
+    tier "common"
+    makes "Sick-Bed Rice Gruel" qty=2
+    difficulty 440
+    minutes 80
+    ingredient-of "grain" 2
+    fuel "bone" 2
+    in-book "Ginger and Mud"
+}
+
+recipe "chill-ginger-tonic" {
+    craft "mixing"
+    station "kitchen"
+    tier "common"
+    makes "Chill Ginger Tonic" qty=2
+    difficulty 500
+    minutes 70
+    ingredient-of "spice" 1
+    fuel "bone" 1
+    in-book "Ginger and Mud"
+}
+
+recipe "casuarina-chip-pot" {
+    craft "mixing"
+    station "kitchen"
+    tier "common"
+    makes "Casuarina Chip Pot" qty=2
+    difficulty 400
+    minutes 40
+    fuel "wood" 3
+    fuel "fibre" 3
+    part "pot" 1
+    in-book "Ginger and Mud"
+}
+
+recipe "wash-hand-net" {
+    craft "tailoring"
+    station "loom"
+    tier "common"
+    makes "Wash Hand-Net" qty=1
+    difficulty 420
+    minutes 60
+    fuel "fibre" 10
+    in-book "Quilt and Hide"
+}
+
+recipe "make-terrace-spear" {
+    craft "carpentry"
+    station "bench"
+    tier "common"
+    makes "Terrace Spear" qty=1
+    difficulty 460
+    minutes 110
+    fuel "wood" 649
+    fuel "fibre" 107
+    part "haft" 1
+    part "grip" 1
+    in-book "Casuarina and Cord"
+}
+
+recipe "make-bloom-hammer" {
+    craft "carpentry"
+    station "bench"
+    tier "common"
+    makes "Bloom Hammer" qty=1
+    difficulty 460
+    minutes 110
+    fuel "wood" 649
+    fuel "fibre" 107
+    part "haft" 1
+    part "grip" 1
+    in-book "Casuarina and Cord"
+}
+
+recipe "make-glass-toothed-sword" {
+    craft "carpentry"
+    station "bench"
+    tier "common"
+    makes "Glass-Toothed Sword" qty=1
+    difficulty 460
+    minutes 110
+    fuel "wood" 560
+    fuel "bone" 160
+    part "grip" 1
+    in-book "Casuarina and Cord"
+}
+
+recipe "make-taro-spade" {
+    craft "carpentry"
+    station "bench"
+    tier "common"
+    makes "Taro Spade" qty=1
+    difficulty 460
+    minutes 110
+    fuel "wood" 560
+    fuel "bone" 160
+    part "grip" 1
+    in-book "Casuarina and Cord"
+}
+
+recipe "make-glass-flake-dirk" {
+    craft "carpentry"
+    station "bench"
+    tier "common"
+    makes "Glass-Flake Dirk" qty=1
+    difficulty 460
+    minutes 110
+    fuel "wood" 560
+    fuel "bone" 160
+    part "grip" 1
+    in-book "Casuarina and Cord"
+}
+
+recipe "make-tanned-hide-quilt-sleeves" {
+    craft "tailoring"
+    station "curing-rack"
+    tier "common"
+    makes "Tanned-Hide Quilt Sleeves" qty=1
+    difficulty 460
+    minutes 110
+    fuel "hide" 740
+    fuel "fibre" 120
+    part "fittings" 1
+    in-book "Quilt and Hide"
+}
+
+recipe "make-wash-walkers-leggings" {
+    craft "tailoring"
+    station "curing-rack"
+    tier "common"
+    makes "Wash-Walkers' Leggings" qty=1
+    difficulty 460
+    minutes 110
+    fuel "hide" 740
+    fuel "fibre" 120
+    part "fittings" 1
+    in-book "Quilt and Hide"
+}
+
+pages "Casuarina and Cord" {
+    teaches "make-terrace-spear"
+    teaches "make-bloom-hammer"
+    teaches "make-glass-toothed-sword"
+    teaches "make-taro-spade"
+    teaches "make-glass-flake-dirk"
+}
+
+pages "Ginger and Mud" {
+    teaches "ash-ginger-decoction"
+    teaches "sick-bed-rice-gruel"
+    teaches "chill-ginger-tonic"
+    teaches "casuarina-chip-pot"
+}
+
+pages "Quilt and Hide" {
+    teaches "fall-mud-binding"
+    teaches "wash-hand-net"
+    teaches "make-tanned-hide-quilt-sleeves"
+    teaches "make-wash-walkers-leggings"
+}
+

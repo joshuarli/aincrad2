@@ -1,0 +1,183 @@
+pack "world"
+
+item "Tide Apple" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+item "Bank Mango" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+item "Thatch Kernel" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Tide Apple" {
+    group "fruit"
+    from how="forage" id="Bank Walk"
+}
+
+ingredient "Bank Mango" {
+    group "fruit"
+    from how="forage" id="Bank Walk"
+}
+
+ingredient "Thatch Kernel" {
+    group "grain"
+    from how="forage" id="Back Creeks"
+}
+
+find "Tide Apple" {
+    location "Bank Walk"
+    hours 5 19
+    rule "settles-stomach"
+    look-alike "Bank Mango" cooked-as="Bank Mango Roasted Whole" difficulty=600 chance=350 harm="poisoning" trained="Tide Apple hangs on a flat stalk and has a flat, sour green fruit; Bank Mango hangs on a round stalk, and its fruit is ovoid and glossy like a small mango."
+}
+
+find "Thatch Kernel" {
+    location "Back Creeks"
+    hours 0 23
+    rule "lifts-table" condition="in-good-spirits"
+}
+
+item "Pickled Tide Apple" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Pickled Tide Apple" {
+    savour "sweet"
+    price 18
+    keeps #true
+}
+
+fare-rule "Pickled Tide Apple" {
+    rule "settles-stomach"
+}
+
+recipe "pickled-tide-apple" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Pickled Tide Apple" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Tide Apple" 3
+    ingredient "Salt" 1
+    servings 2
+}
+
+item "Bank Mango Roasted Whole" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Bank Mango Roasted Whole" {
+    savour "sweet"
+    price 18
+}
+
+recipe "bank-mango-roasted-whole" {
+    craft "cooking"
+    station "campfire"
+    tier "common"
+    makes "Bank Mango Roasted Whole" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Bank Mango" 1
+    servings 2
+}
+
+item "Kernel Jelly" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Kernel Jelly" {
+    savour "sweet"
+    price 18
+}
+
+fare-rule "Kernel Jelly" {
+    rule "lifts-table" condition="in-good-spirits"
+}
+
+recipe "kernel-jelly" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Kernel Jelly" qty=1
+    difficulty 200
+    minutes 30
+    ingredient "Thatch Kernel" 3
+    servings 2
+}
+
+item "Fern Fronds in Their Water" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Fern Fronds in Their Water" {
+    savour "greens"
+    price 18
+}
+
+fare-rule "Fern Fronds in Their Water" {
+    rule "keeps-walking" amount=240 condition="long-stride"
+}
+
+recipe "fern-fronds-in-their-water" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Fern Fronds in Their Water" qty=1
+    difficulty 200
+    minutes 40
+    ingredient "Bank Fern" 3
+    step "boil"
+    servings 2
+}
+
+creature-taste "Mangrove Crab" {
+    loves "Terrapin Cut" does="stops-to-eat"
+    hates "Black Pepper" does="driven-off"
+    note "A crab in the arch of a root will let go of its watch for a cut of terrapin held out on a stick, and take it into the dark of the root with the claws still spread. Pepper in the air of the arch turns it out of its door."
+}
+
+creature-taste "Upland Hound" {
+    loves "Mangrove Crab Meat" does="leaves-fight"
+    hates "Black Pepper" does="driven-off"
+    note "A hound of the Drum House will leave the party it is following for crab meat laid on the boards, and take it off to the far side of the hall to eat. Pepper in the air of the hall sends it off along the stilts."
+}
+
+creature-taste "Creek Crocodile" {
+    loves "Creek Perch" does="leaves-fight"
+    hates "Vinegar" does="driven-off"
+    note "A crocodile at the bank will let go of its ground for a perch thrown into the water beyond it and turn after the fish. Vinegar poured on the bank turns it back into the creek."
+}
+
+gift-rule "Tide Apple" {
+    welcome "longing" 0
+}
+
+gift-rule "Thatch Kernel" {
+    slight "sociability" 0
+}

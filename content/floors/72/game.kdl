@@ -1,0 +1,30 @@
+pack "world"
+
+game "Thatch Junglefowl" {
+    location "The Warm Steps"
+    meat "Game Bird"
+    stock 9
+    regrow 2
+    wariness 220
+}
+
+game "Hill Mouse-Deer" {
+    location "The Old Steps"
+    meat "Venison"
+    stock 10
+    regrow 2
+    wariness 380
+    hide 3
+    bone 2
+    from-hour 5
+    to-hour 8
+}
+
+game "Fig Dove" {
+    location "The Hill's Foot"
+    meat "Game Bird"
+    stock 8
+    regrow 2
+    wariness 240
+    season "autumn"
+}

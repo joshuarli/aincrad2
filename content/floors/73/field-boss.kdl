@@ -1,0 +1,208 @@
+// Imported from content cards.
+// Old Saltback, the field boss of floor 73, whose fall opens the way into its labyrinth. The oldest crocodile of the creeks, as long as the longest skiff on the floor, her back crusted pale as rock salt where the silt dries on her at ebb. She holds the pool below Khorthal, and eats what comes to drink.
+
+world {
+    pattern "High Water" {
+    }
+
+    pattern "Low Water" {
+    }
+
+    pattern "The Ebb (Old Saltback)" {
+    }
+
+    boss "Old Saltback" {
+        location "Returning Pool"
+        sentinel "Creek Crocodile"
+        reward "Saltback Scute Coat"
+        recommended-power 13760
+        xp 41732400
+        col 996400
+        raid-min-level 85
+        raid-min-size 1
+        phase 1 below-hp=1000 pattern="High Water" hp=2371
+        phase 2 below-hp=450 pattern="Low Water" hp=1940
+    }
+}
+
+battle {
+    cue "saltback-apron-wind-in-the-pool"
+    cue "saltback-pale-back-lifting-at-the-bank"
+    cue "saltback-jaws-opening-at-the-bank-edge"
+    cue "saltback-tail-bracing-on-the-mud"
+    cue "saltback-mud-lifting-at-the-eyes"
+    cue "saltback-mud-running-out-to-the-party"
+    cue "saltback-eyes-turning-to-the-nearest"
+    cue "saltback-mud-opening-at-the-jaw"
+    cue "saltback-mud-closing-over-the-jaw"
+
+    // She comes along the bank in the surge and takes the nearest fighter in one bite, and the roll that follows carries him off the bank and under.
+    ability "old-saltback-bank-bite" tags="melee heavy pointed natural high-water" {
+        intent "damage" "control" "single"
+        phases startup=30 resolve=3 recovery=42
+        cost stamina=18
+        selector "enemy"
+        effect "damage" scale=3400 channel="pierce" {
+            on-hit {
+                effect "apply-status" "held-under" ticks=112
+            }
+        }
+        telegraph at=0 cue="saltback-apron-wind-in-the-pool" specificity=1
+        telegraph at=18 cue="saltback-pale-back-lifting-at-the-bank" specificity=2
+        telegraph at=26 cue="saltback-jaws-opening-at-the-bank-edge" specificity=3
+        interrupt by="stagger"
+        cooldown 300
+    }
+
+    // She braces on her tail and rolls with the fighter she holds, and the roll opens what the bite began.
+    ability "old-saltback-tail-roll" tags="melee skill pointed natural high-water" {
+        intent "damage" "single"
+        phases startup=14 resolve=3 recovery=30
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=1800 channel="pierce" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=128
+                effect "apply-status" "off-balance" ticks=40
+            }
+        }
+        telegraph at=0 cue="saltback-tail-bracing-on-the-mud" specificity=2
+        interrupt by="stagger"
+        cooldown 120
+    }
+
+    // She heaves the mud of the emptied pool out around her with the whole length of her tail, and it settles about the party's knees.
+    ability "old-saltback-mire-spread" tags="melee area blunt natural low-water" {
+        intent "damage" "single"
+        phases startup=20 resolve=3 recovery=36
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=1200 channel="blunt" {
+            on-hit {
+                effect "apply-status" "bogged" ticks=144
+            }
+        }
+        telegraph at=0 cue="saltback-mud-lifting-at-the-eyes" specificity=1
+        telegraph at=14 cue="saltback-mud-running-out-to-the-party" specificity=2
+        interrupt by="stagger"
+        cooldown 300
+    }
+
+    // From the mud with only her eyes out she comes up under the nearest fighter, in the mire she has made, and takes him where he stands.
+    ability "old-saltback-eyes-only-snap" tags="melee heavy pointed natural low-water" {
+        intent "damage" "single"
+        phases startup=30 resolve=3 recovery=42
+        cost stamina=18
+        selector "enemy"
+        effect "damage" scale=3200 channel="pierce" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=112
+            }
+        }
+        telegraph at=0 cue="saltback-mud-lifting-at-the-eyes" specificity=1
+        telegraph at=16 cue="saltback-eyes-turning-to-the-nearest" specificity=2
+        telegraph at=26 cue="saltback-mud-opening-at-the-jaw" specificity=3
+        interrupt by="stagger"
+        cooldown 400
+    }
+
+    // A heavy that is not what the raid thinks it is: she lets herself down on the nearest fighter like a log in the mud.
+    ability "old-saltback-log-snap" tags="melee heavy pointed natural the-ebb-old-saltback" {
+        intent "damage" "single"
+        phases startup=30 resolve=3 recovery=42
+        cost stamina=16
+        selector "enemy"
+        effect "damage" scale=2400 channel="pierce"
+        telegraph at=0 cue="saltback-mud-lifting-at-the-eyes" specificity=1
+        telegraph at=16 cue="saltback-eyes-turning-to-the-nearest" specificity=2
+        telegraph at=26 cue="saltback-mud-closing-over-the-jaw" specificity=3
+        interrupt by="stagger"
+        cooldown 400
+    }
+
+    equipment "old-saltback-jaws" slot="jaws" natural=#true {
+        weapon family="bite" power=8 channel="pierce" penetration=250 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "old-saltback-bank-bite"
+        grants "old-saltback-tail-roll"
+        grants "old-saltback-mire-spread"
+        grants "old-saltback-eyes-only-snap"
+        grants "old-saltback-log-snap"
+    }
+
+    equipment "old-saltback-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 6
+            protection "pierce" 6
+            protection "blunt" 5
+        }
+    }
+
+    // The breath out of the Apron's holes comes a minute before the surge, and she moves to the bank at the sound. In the surge she bites and rolls along the bank; in the emptied pool she lies in the mud to the eyes and spreads it under the raid. Every roll is anchored on the tail, and a broken tail comes away with its scute whole.
+    species "old-saltback" body="lizard" doctrine="lurk" bulk=5000 tags="lizard boss fieldboss" {
+        attribute "might" 20
+        attribute "agility" 7
+        attribute "endurance" 19
+        attribute "perception" 13
+        attribute "experience" 20
+        attribute "will" 14
+        gauges "blood" "stamina" "shock" "poise"
+        scale "vitality" 1056
+        scale "blood" 792
+        scale "shock" 528
+        scale "poise" 528
+        natural "old-saltback-jaws"
+        natural "old-saltback-hide"
+        ability "advance"
+    }
+
+    // Hunts the banks of the pool in the surge, bite and roll and drag, and a fighter well back from the water is out of her reach.
+    doctrine "old-saltback-phase-1" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="old-saltback-bank-bite" target="highest(threat)"
+        rule do="old-saltback-tail-roll" target="highest(threat)"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=400 mobility=300 idle=10
+        boldness 1000
+    }
+
+    // Lies buried in the mud of the emptied pool with only her eyes out and spreads the mire under the raid, while two crocodiles of the creeks come up out of the mud beside her.
+    doctrine "old-saltback-phase-2" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="old-saltback-eyes-only-snap" target="highest(threat)"
+        rule do="old-saltback-mire-spread" target="highest(threat)"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=200 mobility=300 idle=10
+        boldness 1000
+    }
+
+    boss mirrors-boss="Old Saltback" species="old-saltback" sentinel="creek-crocodile" {
+        phase below=1000 doctrine="old-saltback-phase-1"
+        phase below=450 doctrine="old-saltback-phase-2" adds=2
+        pattern "High Water" tag="high-water"
+        pattern "Low Water" tag="low-water"
+        pattern "The Ebb (Old Saltback)" tag="the-ebb-old-saltback"
+        drop part="tail" item="Old Saltback's Tail Scute"
+    }
+}
+
+text {
+    term "cue" "saltback-apron-wind-in-the-pool" "a breath of cold air blowing across the pool from the Apron"
+    term "cue" "saltback-pale-back-lifting-at-the-bank" "a back crusted pale as salt lifting along the bank"
+    term "cue" "saltback-jaws-opening-at-the-bank-edge" "the jaws opening at the very edge of the bank"
+    term "cue" "saltback-tail-bracing-on-the-mud" "the tail bracing against the mud of the bank"
+    term "cue" "saltback-mud-lifting-at-the-eyes" "the mud of the pool lifting in a ring about two eyes"
+    term "cue" "saltback-mud-running-out-to-the-party" "the mud running out across the pool toward the party's feet"
+    term "cue" "saltback-eyes-turning-to-the-nearest" "the two eyes turning to the nearest fighter in the mud"
+    term "cue" "saltback-mud-opening-at-the-jaw" "the mud splitting open at the jaw"
+    term "cue" "saltback-mud-closing-over-the-jaw" "the mud closing over the jaw and the eyes sinking"
+    term "ability" "old-saltback-bank-bite" "bank bite"
+    term "ability" "old-saltback-tail-roll" "tail roll"
+    term "ability" "old-saltback-mire-spread" "mire spread"
+    term "ability" "old-saltback-eyes-only-snap" "eyes-only snap"
+    term "ability" "old-saltback-log-snap" "log snap"
+    term "equipment" "old-saltback-jaws" "jaws"
+    term "species" "old-saltback" "old saltback" plural="old saltbacks"
+}

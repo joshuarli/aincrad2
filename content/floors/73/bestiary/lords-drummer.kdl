@@ -1,0 +1,86 @@
+// Imported from content cards.
+// Lord's Drummer. A small lizard-man of the lords' levy, strayed down the stair with his drum and set at the wall drum of the Drum House's middle hall. The beat he keeps is not the creek people's.
+
+world {
+    monster "Lord's Drummer" {
+        level 86
+        col-min 392000
+        col-max 400000
+        drop "Drum-Skin Scrap" chance=600 quantity=1
+        drop "Bone Drum-Peg" chance=180 quantity=1
+    }
+}
+
+battle {
+    cue "lords-drummer-wall-drum-slack-then-clear"
+    cue "lords-drummer-mallet-lifting-from-the-drum"
+
+    // The mallet comes down on the drum set in the wall, in a pattern that is not the creek people's, and the small lizard-man quickens with it.
+    ability "lords-drummer-wall-beat" tags="melee utility blunt natural" {
+        intent "defense"
+        phases startup=10 resolve=1 recovery=20
+        cost stamina=6
+        effect "apply-status" "hasted" ticks=200 who="actor"
+        telegraph at=0 cue="lords-drummer-wall-drum-slack-then-clear" specificity=2
+        interrupt by="stagger"
+        cooldown 300
+    }
+
+    // The mallet is lifted from the skin and brought down on a head instead.
+    ability "lords-drummer-mallet-rap" tags="melee skill blunt natural" {
+        intent "damage" "single"
+        phases startup=12 resolve=2 recovery=24
+        cost stamina=8
+        selector "enemy"
+        effect "damage" scale=1300 channel="blunt" {
+            on-hit {
+                effect "apply-status" "dazed" ticks=24
+            }
+        }
+        telegraph at=0 cue="lords-drummer-mallet-lifting-from-the-drum" specificity=2
+        interrupt by="stagger"
+        cooldown 90
+    }
+
+    equipment "lords-drummer-drumstick" slot="jaws" natural=#true {
+        weapon family="drumstick" power=3 channel="blunt" penetration=40 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "lords-drummer-wall-beat"
+        grants "lords-drummer-mallet-rap"
+    }
+
+    equipment "lords-drummer-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 2
+            protection "pierce" 1
+            protection "blunt" 1
+        }
+    }
+
+    // A beat in the wall that is not the creeks' beat is the drummer. He raps with the drumstick at the weakest head and is a poor fighter; he does not leave the drum until he is hurt. The hand that holds the mallet gives it up whole when it is broken.
+    species "lords-drummer" body="humanoid" doctrine="support" bulk=600 tags="humanoid skirmisher" mirrors-monster="Lord's Drummer" {
+        attribute "might" 11
+        attribute "agility" 12
+        attribute "endurance" 11
+        attribute "perception" 13
+        attribute "experience" 20
+        attribute "will" 12
+        gauges "blood" "stamina" "shock" "poise"
+        natural "lords-drummer-drumstick"
+        natural "lords-drummer-hide"
+        natural "fists"
+        ability "advance"
+        ability "guard"
+    }
+}
+
+text {
+    term "cue" "lords-drummer-wall-drum-slack-then-clear" "the wall drum's skin going from a thud to a clear beat that is not the creeks' beat"
+    term "cue" "lords-drummer-mallet-lifting-from-the-drum" "the mallet lifting from the skin of the wall drum"
+    term "ability" "lords-drummer-wall-beat" "wall beat"
+    term "ability" "lords-drummer-mallet-rap" "mallet rap"
+    term "equipment" "lords-drummer-drumstick" "drumstick"
+    term "species" "lords-drummer" "lord's drummer" plural="lord's drummers"
+}

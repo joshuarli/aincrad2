@@ -1,0 +1,232 @@
+world {
+
+item "Dried Plantain Fingers" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 2930
+    sell-price 732
+}
+
+ingredient "Dried Plantain Fingers" {
+    group "fruit"
+    from how="quest" id="pelts-for-the-strip-boards"
+}
+
+recipe "pit-buried-fowl" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Pit-Buried Fowl" qty=1
+    difficulty 466
+    minutes 70
+    ingredient "Game Bird" 2
+    ingredient "Ash Taro" 1
+    ingredient "Ash Ginger" 1
+    ingredient "Salt" 1
+    step "boil"
+    servings 3
+    in-book "The Cooling Shed Board"
+}
+
+recipe "taro-cakes-in-leaf" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Taro Cakes in Leaf" qty=1
+    difficulty 462
+    minutes 60
+    ingredient "Ash Taro" 3
+    ingredient "Terrace Plantain" 1
+    ingredient "Ash Ginger" 1
+    step "boil"
+    servings 3
+    in-book "The Cooling Shed Board"
+}
+
+item "Taro Leaf Stew" {
+    rarity "common"
+    kind "food"
+    buy-price 48700
+    sell-price 12175
+}
+
+dish "Taro Leaf Stew" {
+    savour "greens"
+    price 48700
+}
+
+item "Leaf-Jacket Eel" {
+    rarity "common"
+    kind "food"
+    buy-price 49100
+    sell-price 12275
+}
+
+dish "Leaf-Jacket Eel" {
+    savour "fish"
+    price 49100
+}
+
+item "Fowl-Fat Plantain" {
+    rarity "common"
+    kind "food"
+    buy-price 46800
+    sell-price 11700
+}
+
+dish "Fowl-Fat Plantain" {
+    savour "sweet"
+    price 46800
+}
+
+item "Mouse-Deer over Casuarina" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 154700
+    sell-price 38675
+}
+
+dish "Mouse-Deer over Casuarina" {
+    savour "red-meat"
+    price 154700
+}
+
+item "Warm Pool Pot" {
+    rarity "rare"
+    kind "food"
+    buy-price 247600
+    sell-price 61900
+}
+
+dish "Warm Pool Pot" {
+    savour "fish"
+    price 247600
+}
+
+item "The Terrace Table" {
+    rarity "epic"
+    kind "food"
+    buy-price 247600
+    sell-price 61900
+}
+
+dish "The Terrace Table" {
+    savour "fish"
+    price 247600
+}
+
+recipe "taro-leaf-stew" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Taro Leaf Stew" qty=1
+    difficulty 468
+    minutes 80
+    ingredient "Ash Taro" 2
+    ingredient "Game Bird" 1
+    ingredient "Ash Ginger" 1
+    ingredient "Salt" 1
+    step "boil"
+    servings 3
+    in-book "The Cooling Shed Board"
+}
+
+recipe "leaf-jacket-eel" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Leaf-Jacket Eel" qty=1
+    difficulty 470
+    minutes 70
+    ingredient "Wash Eel" 2
+    ingredient "Terrace Plantain" 1
+    ingredient "Salt" 1
+    servings 3
+    in-book "The Cooling Shed Board"
+}
+
+recipe "fowl-fat-plantain" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Fowl-Fat Plantain" qty=1
+    difficulty 462
+    minutes 50
+    ingredient "Terrace Plantain" 3
+    ingredient "Game Bird" 1
+    ingredient "Salt" 1
+    servings 3
+    in-book "The Cooling Shed Board"
+}
+
+recipe "mouse-deer-over-casuarina" {
+    craft "cooking"
+    station "campfire"
+    tier "uncommon"
+    makes "Mouse-Deer over Casuarina" qty=1
+    difficulty 650
+    minutes 60
+    ingredient "Venison" 2
+    ingredient "Ash Ginger" 1
+    ingredient "Salt" 1
+    servings 3
+    in-book "The Cooling Shed Board"
+}
+
+recipe "warm-pool-pot" {
+    craft "cooking"
+    station "kitchen"
+    tier "rare"
+    makes "Warm Pool Pot" qty=1
+    difficulty 838
+    minutes 90
+    ingredient "Pool Tilapia" 2
+    ingredient "Wash Loach" 1
+    ingredient "Ash Ginger" 1
+    ingredient "Salt" 1
+    servings 4
+    in-book "The Cooling Shed Board"
+}
+
+recipe "the-terrace-table" {
+    craft "cooking"
+    station "kitchen"
+    tier "epic"
+    makes "The Terrace Table" qty=1
+    difficulty 950
+    minutes 100
+    ingredient "The Pool Mahseer" 1
+    ingredient "The Spout Catfish" 1
+    ingredient "Wash Loach" 3
+    ingredient "Ash Taro" 2
+    ingredient "Terrace Plantain" 2
+    ingredient "Ash Ginger" 2
+    step "boil"
+    servings 12
+    in-book "The Cooling Shed Board"
+}
+
+recipe "sour-taro-beer" {
+    craft "mixing"
+    station "kitchen"
+    tier "common"
+    makes "Sour Taro Beer" qty=1
+    difficulty 440
+    minutes 60
+    ingredient "Ash Taro" 2
+    ingredient "Terrace Plantain" 1
+    step "boil"
+    in-book "Ginger and Mud"
+}
+
+recipe "hot-ginger-water" {
+    craft "mixing"
+    station "kitchen"
+    tier "common"
+    makes "Hot Ginger Water" qty=1
+    difficulty 440
+    minutes 20
+    ingredient "Ash Ginger" 2
+    in-book "Ginger and Mud"
+}
+}

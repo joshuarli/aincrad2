@@ -1,0 +1,169 @@
+pack "world"
+
+trap "sand-over-the-washed-hollow" {
+    location "The Warm Steps"
+    kind "pit"
+    difficulty 450
+    describe "A tread whose black sand lies smooth and warm over a hollow the Head-Race water has undercut in the grey ash below, that holds a print like the rest of the step and gives under a boot to the knee, the sand running down the hole after the leg."
+}
+
+trap "pumice-on-the-coping" {
+    location "The Old Steps"
+    kind "alarm"
+    difficulty 500
+    describe "A drift of pumice heaped on the coping of a wall top, light as bread, that rolls under a hand or a boot and goes down the face of the wall with a clatter the whole flight hears and the troop above answers."
+}
+
+trap "sulphur-in-the-hollow" {
+    location "The Hill's Foot"
+    kind "gas"
+    difficulty 550
+    describe "A hollow in the cinder crust where the sulphur has settled on a calm night, a pale haze at the height of a knee that is not seen until the head is down in it, and is breathed in as a taste at the back of the nose that does not go."
+}
+
+trap "bar-edge-under-the-slip" {
+    location "The Wash"
+    kind "snare"
+    difficulty 600
+    describe "The edge of a channel bar buried under a hand of warm grey slip, a ridge of stone at the height of a shin that takes a foot in the dim and throws whoever carries it onto the next bar."
+}
+
+trap "pit-lip-under-the-silt" {
+    location "Quench Hall"
+    kind "pit"
+    difficulty 650
+    describe "The top step of the stepped pit under a skin of grey mud from the flume, below the crust of lime, that gives way under a heel and drops a fighter to the wet step below, where the pit's water comes up and goes down."
+}
+
+trap "ash-over-the-blind-landing" {
+    location "Charging Gallery"
+    kind "pit"
+    difficulty 700
+    describe "An inch of ash lying level over a ramp's blind landing where the planking has gone, that looks like the end of the ramp and takes a boot through to the shin, the ash running into the hole round the leg."
+}
+
+trap "slag-channel-lip" {
+    location "Tapping Gallery"
+    kind "snare"
+    difficulty 750
+    describe "The lip of a slag channel stopped with old slag, black and rough, that stands a hand above the floor of the gallery in the dim and catches the toe of whoever crosses toward the hole."
+}
+
+hidden-room "the-lava-tube-room" {
+    location "The Hill's Foot"
+    difficulty 1250
+    describe "A long dark room in a fallen lava tube below the Vent Field, reached by a crack-stair from the Foot Road, with a roof of black glass overhead and a few reeds at the edge of a pool whose water is clear and warm as blood. The Hill's grumble rings in the water and does not spread."
+    quiet
+}
+
+hidden-room "the-lying-ledge" {
+    location "The Hill's Foot"
+    difficulty 1300
+    describe "A shelf of warm stone above the Offering Ground, reached up a cleft in the wall, where rows of the dead of the warm-step people are laid out on the bare rock with their heads to the Hill. It is quiet, and the stone is warm through a sole."
+    quiet
+}
+
+hidden-room "the-third-stack-bench" {
+    location "The Wash"
+    difficulty 1200
+    describe "A stone bench in the lee of the third of the High Bloomeries, where the hill road bends, with the anvil stone beside it worn hollow and the clay of the stack warm at the back, out of the wind that comes down the Wash."
+    rest
+}
+
+hidden-room "the-wall-niche-cache" {
+    location "The Old Steps"
+    difficulty 1300
+    describe "A niche behind a loose stone in the face of a wall, at the height of a spear's reach from the road, where a pouch has been pushed back out of sight of the step above."
+    cache col=25400
+}
+
+hidden-room "the-wallow-under-the-bank" {
+    location "The Wash"
+    difficulty 1400
+    describe "A hollow under the bank below the last bar, where warm ash-mud has been wallowed deep and the roots of the bank stand bare and polished at the height of a boar's shoulder. The boar that uses it does not give the place up."
+    lair "Ash Boar" count=1
+}
+
+chance-at "The Warm Steps" {
+    happens "wounded-stranger" odds=40
+    happens "cache" odds=25
+}
+
+chance-at "The Old Steps" {
+    happens "met-in-the-dark" odds=40
+    happens "wounded-stranger" odds=25
+}
+
+chance-at "The Hill's Foot" {
+    happens "spring" odds=40
+    happens "collapsed-passage" odds=25
+}
+
+chance-at "The Wash" {
+    happens "cache" odds=40
+    happens "wounded-stranger" odds=25
+}
+
+chance-at "Quench Hall" {
+    happens "met-in-the-dark" odds=60
+    happens "spring" odds=30
+}
+
+chance-at "Charging Gallery" {
+    happens "met-in-the-dark" odds=60
+    happens "collapsed-passage" odds=30
+}
+
+chance-at "Tapping Gallery" {
+    happens "met-in-the-dark" odds=60
+    happens "cache" odds=30
+    happens "collapsed-passage" odds=40
+}
+
+chest "the-old-steps-wall-case" {
+    location "The Old Steps"
+    describe "A case of casuarina plank bound with taro cord and wedged into a gap in the foot of a wall, under a drift of pumice, left by a porter who went up the Foot Road with it and did not come down."
+    searching-min 700
+    book "Tong and Tusk"
+    col 73000
+}
+
+chest "the-hill-s-foot-crack-box" {
+    location "The Hill's Foot"
+    describe "A box of casuarina let into the lip of a crack in the crust beside the Vent Field, where the heat has dried the wood grey and hard, with a cord through its lid that runs down into the crack."
+    searching-min 820
+    book "Hide and Plate"
+    col 139000
+}
+
+chest "the-wash-bar-cache" {
+    location "The Wash"
+    describe "A cache under the last bar of a channel, in a hollow lined with slag, with a rag of apron cloth through the hasp, left by a journeyman who came down from the High Bloomeries and went the other way."
+    searching-min 1100
+    gear "Steel-Rimmed Cuffs"
+    col 319000
+}
+
+chest "the-quench-hall-eighth-bay-box" {
+    location "Quench Hall"
+    describe "In the dry eighth bay, above the crust of lime, a box of fired clay with a lintel chip of the bay's own stone set in its lid, worn where a hand has lifted it."
+    searching-min 900
+    key "Eighth Bay Lintel Chip"
+    col 204800
+}
+
+chest "the-charging-gallery-ramp-box" {
+    location "Charging Gallery"
+    describe "At the foot of the third ramp, the one scored down its length in pairs by claws, a box of casuarina with one board of the ramp's own planking let into its side, scratched in the same pairs."
+    searching-min 950
+    key "Claw-Scored Ramp Board"
+    col 230000
+}
+
+chest "the-tapping-gallery-glazed-box" {
+    location "Tapping Gallery"
+    describe "Against the wall of the gallery beside the anvil stone, a box of iron with a cake of green-glazed slag set in its lid, the glaze run smooth where the last slag ran."
+    searching-min 1000
+    key "Glazed Slag Cake"
+    col 262000
+}

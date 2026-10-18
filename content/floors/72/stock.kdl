@@ -1,0 +1,27 @@
+pack "world"
+
+// Imported from content cards.
+// What the shops of floor 72 sell of the weapons, armor, remedies and field tools the cards bring.
+
+shelf "dukhmalt-apothecary" {
+    stock "Fall Mud Binding" price=84700
+    stock "Ash Ginger Decoction" price=110800
+    stock "Sick-Bed Rice Gruel" price=120500
+    stock "Chill Ginger Tonic" price=99400
+    stock "Casuarina Chip Pot" price=79800
+    stock "Wash Hand-Net" price=92800
+}
+
+shelf "dukhmalt-armorer" {
+    stock "Tanned-Hide Quilt Sleeves" price=880000
+    stock "Wash-Walkers' Leggings" price=760000
+}
+
+shelf "dukhmalt-smith" {
+    stock "Terrace Spear" price=252000
+    stock "Bloom Hammer" price=238000
+    stock "Glass-Toothed Sword" price=262000
+    stock "Taro Spade" price=219000
+    stock "Glass-Flake Dirk" price=226000
+}
+

@@ -1,0 +1,204 @@
+// Imported from content cards.
+// The Troop Father, the field boss of floor 71, whose fall opens the way into its labyrinth. The old male of the troop that holds the one dry mile of the Causeway, grey to the shoulder and heavy as a man in a breastplate, who lives in the white dead trees along both sides of it. The troop is the stand and he is its voice.
+
+world {
+    pattern "Dead Limb" {
+    }
+
+    pattern "Whole Tree" {
+    }
+
+    pattern "The Stripped Crown" {
+    }
+
+    boss "The Troop Father" {
+        location "The Causeway"
+        sentinel "Girdle Langur"
+        reward "Hide-Faced Teak Roof"
+        recommended-power 13440
+        xp 31555700
+        col 903760
+        raid-min-level 83
+        raid-min-size 1
+        phase 1 below-hp=1000 pattern="Dead Limb" hp=2406
+        phase 2 below-hp=450 pattern="Whole Tree" hp=1968
+    }
+}
+
+battle {
+    cue "troop-father-crowns-gone-quiet"
+    cue "troop-father-limb-swung-from-a-fork"
+    cue "troop-father-dry-cracks-running-down-the-stand"
+    cue "troop-father-small-limbs-in-the-air"
+    cue "troop-father-ringed-trunk-leaning-across-the-way"
+    cue "troop-father-grey-shoulders-rising-over-the-trunk"
+    cue "troop-father-arm-swept-along-the-trunk"
+    cue "troop-father-grey-hands-opening-on-a-bough"
+
+    // He tears a limb from the crown he sits in and drops it across the road onto the front of the raid.
+    ability "troop-father-dead-limb-drop" tags="melee heavy blunt natural dead-limb" {
+        intent "damage" "single"
+        phases startup=28 resolve=3 recovery=44
+        cost stamina=20
+        selector "enemy"
+        effect "damage" scale=3200 channel="blunt" {
+            on-hit {
+                effect "apply-status" "off-balance" ticks=80
+            }
+        }
+        telegraph at=0 cue="troop-father-crowns-gone-quiet" specificity=1
+        telegraph at=16 cue="troop-father-limb-swung-from-a-fork" specificity=3
+        interrupt by="stagger"
+        cooldown 340
+    }
+
+    // The troop in the trees breaks a hail of small limbs onto everyone on the road.
+    ability "troop-father-limb-hail" tags="melee area blunt natural dead-limb" {
+        intent "damage" "area"
+        phases startup=16 resolve=3 recovery=30
+        cost stamina=12
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=1200 channel="blunt" {
+            on-hit {
+                effect "apply-status" "off-balance" ticks=36
+            }
+        }
+        telegraph at=0 cue="troop-father-dry-cracks-running-down-the-stand" specificity=2
+        telegraph at=8 cue="troop-father-small-limbs-in-the-air" specificity=3
+        interrupt by="stagger"
+        cooldown 280
+    }
+
+    // He shakes a ringed trunk until it comes down across the road, and the weight of it lands on the raid.
+    ability "troop-father-whole-tree-shake" tags="melee heavy blunt natural whole-tree" {
+        intent "damage" "single"
+        phases startup=34 resolve=3 recovery=44
+        cost stamina=24
+        selector "enemy"
+        effect "damage" scale=3500 channel="blunt" {
+            on-hit {
+                effect "apply-status" "downed" ticks=80
+            }
+        }
+        telegraph at=0 cue="troop-father-crowns-gone-quiet" specificity=1
+        telegraph at=18 cue="troop-father-ringed-trunk-leaning-across-the-way" specificity=3
+        interrupt by="stagger"
+        cooldown 400
+    }
+
+    // From the fallen trunk he sweeps an arm along its length and knocks down everyone along the road behind it.
+    ability "troop-father-fallen-trunk-sweep" tags="melee area blunt natural whole-tree" {
+        intent "damage" "area"
+        phases startup=20 resolve=3 recovery=36
+        cost stamina=14
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=1400 channel="blunt" {
+            on-hit {
+                effect "apply-status" "off-balance" ticks=70
+            }
+        }
+        telegraph at=0 cue="troop-father-grey-shoulders-rising-over-the-trunk" specificity=2
+        telegraph at=10 cue="troop-father-arm-swept-along-the-trunk" specificity=3
+        interrupt by="stagger"
+        cooldown 300
+    }
+
+    // The quiet of the crowns and the grey hands opening on a bough with no tree coming down after it, the picture a raid holds of a crown stripped bare.
+    ability "troop-father-stripped-crown-hush" tags="melee utility blunt natural the-stripped-crown" {
+        intent "defense"
+        phases startup=24 resolve=1 recovery=20
+        cost stamina=0
+        telegraph at=0 cue="troop-father-crowns-gone-quiet" specificity=1
+        telegraph at=14 cue="troop-father-grey-hands-opening-on-a-bough" specificity=2
+        interrupt by="stagger"
+        cooldown 300
+    }
+
+    equipment "the-troop-father-hands" slot="jaws" natural=#true {
+        weapon family="thrown-limb" power=6 channel="blunt" penetration=120 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "troop-father-dead-limb-drop"
+        grants "troop-father-limb-hail"
+        grants "troop-father-whole-tree-shake"
+        grants "troop-father-fallen-trunk-sweep"
+        grants "troop-father-stripped-crown-hush"
+    }
+
+    equipment "the-troop-father-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 6
+            protection "pierce" 5
+            protection "blunt" 6
+            protection "fire" 1
+        }
+    }
+
+    // Before he drops a tree the crowns go quiet, as a room goes quiet, and that quiet is also what the waiting looks like, so a quiet crown is no sign that the limbs have run out. His limbs knock the front off balance and his trunk lays a fighter down; the fallen trunk is his post, and he fights heartened once the trees begin to come down. The callus comes off a broken right hand.
+    species "the-troop-father" body="humanoid" doctrine="thrower" bulk=3200 tags="beast humanoid boss fieldboss" {
+        attribute "might" 19
+        attribute "agility" 11
+        attribute "endurance" 18
+        attribute "perception" 14
+        attribute "experience" 20
+        attribute "will" 15
+        gauges "blood" "stamina" "shock" "poise"
+        scale "vitality" 1098
+        scale "blood" 823
+        scale "shock" 549
+        scale "poise" 549
+        natural "the-troop-father-hands"
+        natural "the-troop-father-hide"
+        natural "fists"
+        ability "advance"
+        ability "guard"
+    }
+
+    // Breaks limbs from the crowns on both sides of the road and drops them onto the front of the raid, a great limb when it is ready and a hail of small ones between.
+    doctrine "the-troop-father-phase-1" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="troop-father-dead-limb-drop" target="highest(threat)"
+        rule do="troop-father-limb-hail"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=400 mobility=300 idle=10
+        boldness 1000
+    }
+
+    // Shakes a ringed trunk down across the road and fights from the fallen wood, sweeping along it between falls, while two of the troop come down out of the stand to him and each tree he drops hearten him.
+    doctrine "the-troop-father-phase-2" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="troop-father-whole-tree-shake" target="highest(threat)"
+        rule do="troop-father-fallen-trunk-sweep"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=200 mobility=300 idle=10
+        boldness 1000
+    }
+
+    boss mirrors-boss="The Troop Father" species="the-troop-father" sentinel="girdle-langur" {
+        phase below=1000 doctrine="the-troop-father-phase-1"
+        phase below=450 doctrine="the-troop-father-phase-2" adds=2 status="heartened"
+        pattern "Dead Limb" tag="dead-limb"
+        pattern "Whole Tree" tag="whole-tree"
+        pattern "The Stripped Crown" tag="the-stripped-crown"
+        drop part="right-hand" item="Troop Father's Hand-Callus"
+    }
+}
+
+text {
+    term "cue" "troop-father-crowns-gone-quiet" "the crowns gone quiet all down the road"
+    term "cue" "troop-father-limb-swung-from-a-fork" "a great limb swung from a fork"
+    term "cue" "troop-father-dry-cracks-running-down-the-stand" "dry cracks running down the stand"
+    term "cue" "troop-father-small-limbs-in-the-air" "small limbs in the air over the road"
+    term "cue" "troop-father-ringed-trunk-leaning-across-the-way" "a ringed trunk leaning across the way"
+    term "cue" "troop-father-grey-shoulders-rising-over-the-trunk" "grey shoulders rising over the fallen trunk"
+    term "cue" "troop-father-arm-swept-along-the-trunk" "an arm swept along the length of the trunk"
+    term "cue" "troop-father-grey-hands-opening-on-a-bough" "the grey hands opening on a bough"
+    term "ability" "troop-father-dead-limb-drop" "dead limb drop"
+    term "ability" "troop-father-limb-hail" "limb hail"
+    term "ability" "troop-father-whole-tree-shake" "whole tree shake"
+    term "ability" "troop-father-fallen-trunk-sweep" "fallen trunk sweep"
+    term "ability" "troop-father-stripped-crown-hush" "stripped crown hush"
+    term "equipment" "the-troop-father-hands" "great hands"
+    term "species" "the-troop-father" "the troop father" plural="troop fathers"
+}
