@@ -1,0 +1,99 @@
+// Imported from content cards.
+// Lava Crab. A flat red crab a hand-span across and light on its toes, the only bright thing on the Black Rock. It comes out of the glass in thousands at dusk to graze the film and the dead.
+
+world {
+    monster "Lava Crab" {
+        level 90
+        col-min 536000
+        col-max 544000
+        drop "Lava Crab Shell" chance=580 quantity=1
+        drop "Coal-Red Claw Tip" chance=190 quantity=1
+    }
+}
+
+battle {
+    cue "lava-crab-rising-on-its-leg-tips"
+    cue "lava-crab-claws-opening"
+    cue "lava-crab-red-shape-leaving-the-rock"
+    cue "lava-crab-claws-flicking"
+    cue "lava-crab-claw-at-the-bootlace"
+
+    // It springs the length of its own body onto the nearest fighter's foot and closes a claw on the boot.
+    ability "lava-crab-spring-pinch" tags="melee heavy edged natural" {
+        intent "damage" "control" "single"
+        phases startup=20 resolve=3 recovery=32
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=2400 accuracy=3 channel="slash" {
+            on-hit {
+                effect "apply-status" "pinned" ticks=126
+            }
+        }
+        telegraph at=0 cue="lava-crab-rising-on-its-leg-tips" specificity=2
+        telegraph at=10 cue="lava-crab-claws-opening" specificity=2
+        telegraph at=16 cue="lava-crab-red-shape-leaving-the-rock" specificity=3
+        interrupt by="stagger"
+        cooldown 240
+    }
+
+    // A quick snip at a bootlace or the edge of a cut.
+    ability "lava-crab-glass-snip" tags="melee skill edged natural" {
+        intent "damage" "single"
+        phases startup=10 resolve=3 recovery=22
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=1400 accuracy=4 channel="slash" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=50
+            }
+        }
+        telegraph at=0 cue="lava-crab-claws-flicking" specificity=2
+        telegraph at=6 cue="lava-crab-claw-at-the-bootlace" specificity=3
+        interrupt by="stagger"
+        cooldown 100
+    }
+
+    equipment "lava-crab-claws" slot="jaws" natural=#true {
+        weapon family="crab-pincer" power=4 channel="slash" penetration=130 hands=0
+        modifier stat="accuracy" kind="flat" amount=-47
+        grants "lava-crab-spring-pinch"
+        grants "lava-crab-glass-snip"
+    }
+
+    equipment "lava-crab-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 6
+            protection "pierce" 6
+            protection "blunt" 3
+            protection "fire" 1
+        }
+    }
+
+    // A crab rising on the tips of its legs is about to spring onto the nearest foot and pinch, and it does not follow a party off its ground. The shell turns edges and points. A broken foreleg gives up a claw whole.
+    species "lava-crab" body="turtle" doctrine="unafraid" bulk=250 tags="turtle skirmisher" mirrors-monster="Lava Crab" {
+        attribute "might" 10
+        attribute "agility" 15
+        attribute "endurance" 10
+        attribute "perception" 10
+        attribute "experience" 20
+        attribute "will" 8
+        gauges "blood" "stamina" "shock" "poise"
+        natural "lava-crab-claws"
+        natural "lava-crab-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "lava-crab-rising-on-its-leg-tips" "the crab rising on the tips of its legs"
+    term "cue" "lava-crab-claws-opening" "both claws opening wide"
+    term "cue" "lava-crab-red-shape-leaving-the-rock" "a red shape leaving the rock"
+    term "cue" "lava-crab-claws-flicking" "the claws flicking open and shut"
+    term "cue" "lava-crab-claw-at-the-bootlace" "a claw at the bootlace"
+    term "ability" "lava-crab-spring-pinch" "spring pinch"
+    term "ability" "lava-crab-glass-snip" "glass snip"
+    term "equipment" "lava-crab-claws" "claws"
+    term "species" "lava-crab" "lava crab" plural="lava crabs"
+}

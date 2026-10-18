@@ -1,0 +1,81 @@
+pack "world"
+
+dwelling "The Sole Bench Loft" {
+    location "Kamapar"
+    rung "let-room"
+    rent-weekly 405000
+    beds 2
+    comfort 2
+    feature "bench"
+    furnish-slots 3
+    describe "A loft built into the overhang of the Cone's foot above the Sole Bench, reached by a ladder of Tree Pad rib, with a bench worn bright where the soles are cut and nailed. The rock above the bed is black glass, and the floor is lined with offcuts of tanned reptile hide."
+    drawback "The nailing starts when the light does, and the whole loft rings with it."
+}
+
+dwelling "The Glass Hole Tube" {
+    location "Kamapar"
+    rung "let-room"
+    rent-weekly 546000
+    beds 2
+    comfort 3
+    feature "view"
+    furnish-slots 4
+    describe "The Tube nearest the ring of piled clinker round the Glass Hole, walled across with dry clinker and closed by a door of Tree Pad rib, with a slit left in the wall to look out along the row of black openings. The air in it is the same at noon and at midnight, and a green wet-leaf smell comes in from the Hole."
+    drawback "Whoever comes up the stair passes the door, and the household of the next Tube leaves a rib across the mouth when it wants the road clear."
+}
+
+dwelling "The Dung Bed House" {
+    location "Kamapar"
+    rung "lease"
+    rent-weekly 2751000
+    beds 4
+    comfort 3
+    feature "kitchen"
+    feature "bench"
+    feature "cellar"
+    feature "garden"
+    furnish-slots 6
+    describe "Three Tubes of the old flow knocked through into one, with a hearth of black stones at the mouth for the rib fire, a cellar where the tube runs deeper, and the Dung Beds laid out in front behind their clinker walls. The tomatoes come up through the dung in rows a hand apart."
+    drawback "The beds are the household's to turn and wall, and a tortoise stands in the way between the door and the nearest of them for days at a time."
+}
+
+dwelling "The Warm Sand Tube" {
+    location "Kamapar"
+    rung "deed"
+    price 245400000
+    beds 5
+    comfort 5
+    feature "kitchen"
+    feature "cellar"
+    feature "bench"
+    feature "view"
+    feature "garden"
+    furnish-slots 8
+    describe "The longest Tube on the camp's side of the Warm Sand, three rooms deep in the oldest cold lava, with a kitchen and a cellar cut off the main length and a slit window over the sand. A wall of clinker beside the door encloses a bed of cinder, and the path to the door bends round the place where a tortoise once stood."
+    drawback "The sand outside the window is where the tortoises of the Grey Flats come to lay, and they cross it in the dark with a rasp of shell against the rock."
+}
+
+dwelling "The Sweeper's Cell" {
+    location "Paruka"
+    rung "let-room"
+    rent-weekly 348000
+    beds 1
+    comfort 2
+    furnish-slots 3
+    describe "A small room walled in clinker against the Brink Path, with a pallet of pad fibre and a hook for the broom and the sack. A heap of grey down is combed out of the wall's cracks each morning and stands by the door."
+    drawback "The wind that takes the feathers off the rim comes through the gap under the door."
+}
+
+dwelling "The Moult House" {
+    location "Paruka"
+    rung "lease"
+    rent-weekly 2342000
+    beds 4
+    comfort 3
+    feature "kitchen"
+    feature "bench"
+    feature "cellar"
+    furnish-slots 6
+    describe "The house of the households that sweep the Brink, laid up in clinker round a hearth of black stones with a cellar sunk into the lichen's old ground. Sacks of down stand along the back wall, and the quills sorted from them lie in bundles on the bench."
+    drawback "On a blowing day the down comes in at the door faster than it can be swept out."
+}

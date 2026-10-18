@@ -1,0 +1,98 @@
+// Imported from content cards.
+// Blood Finch. A small grey-brown finch with a beak like an awl, that lives on the Roost Rocks and drinks the blood of the gannets that tear themselves on the cinder. It has found that anything that bleeds will do.
+
+world {
+    monster "Blood Finch" {
+        level 91
+        col-min 568000
+        col-max 576000
+        drop "Finch Breast Down" chance=570 quantity=1
+        drop "Awl Beak Tip" chance=200 quantity=1
+    }
+}
+
+battle {
+    cue "blood-finch-heads-turning-together"
+    cue "blood-finch-beaks-lowering"
+    cue "blood-finch-flock-lifting"
+    cue "blood-finch-flock-dropping"
+    cue "blood-finch-grey-wings-closing"
+
+    // A beak like an awl goes in at the edge of a wound and drinks, and the wound is a little wider for it.
+    ability "blood-finch-awl-drink" tags="melee skill pointed natural" {
+        intent "damage" "single"
+        phases startup=8 resolve=3 recovery=20
+        cost stamina=8
+        selector "enemy"
+        effect "damage" scale=1300 accuracy=4 channel="pierce" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=180
+            }
+        }
+        telegraph at=0 cue="blood-finch-heads-turning-together" specificity=1
+        telegraph at=4 cue="blood-finch-beaks-lowering" specificity=3
+        interrupt by="stagger"
+        cooldown 60
+    }
+
+    // The flock comes down on the fighters in the line, each bird at the edge of a different cut.
+    ability "blood-finch-flock-settling" tags="melee area pointed natural" {
+        intent "damage" "area"
+        phases startup=14 resolve=3 recovery=24
+        cost stamina=10
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=1000 accuracy=3 channel="pierce" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=112
+            }
+        }
+        telegraph at=0 cue="blood-finch-flock-lifting" specificity=1
+        telegraph at=8 cue="blood-finch-flock-dropping" specificity=2
+        telegraph at=12 cue="blood-finch-grey-wings-closing" specificity=3
+        interrupt by="stagger"
+        cooldown 200
+    }
+
+    equipment "blood-finch-beaks" slot="natural" natural=#true {
+        weapon family="pecking-beak" power=2 channel="pierce" penetration=180 hands=0
+        modifier stat="accuracy" kind="flat" amount=-46
+        grants "blood-finch-awl-drink"
+        grants "blood-finch-flock-settling"
+    }
+
+    equipment "blood-finch-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 1
+            protection "pierce" 1
+            protection "blunt" 1
+        }
+    }
+
+    // A row of finches silent on a rock, all with their heads turned the same way, has seen blood. Each peck is small and leaves the wound a little wider, so the damage is the count; a bandaged cut gives them nothing to widen. A broken front gives up a beak.
+    species "blood-finch" body="swarm" doctrine="unafraid" bulk=300 tags="bird swarm swarm" mirrors-monster="Blood Finch" {
+        attribute "might" 8
+        attribute "agility" 16
+        attribute "endurance" 7
+        attribute "perception" 14
+        attribute "experience" 20
+        attribute "will" 9
+        gauges "blood" "stamina" "shock" "poise"
+        natural "blood-finch-beaks"
+        natural "blood-finch-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "blood-finch-heads-turning-together" "every head on the rock turning the same way"
+    term "cue" "blood-finch-beaks-lowering" "the beaks lowering to the wound"
+    term "cue" "blood-finch-flock-lifting" "the flock lifting off the rock"
+    term "cue" "blood-finch-flock-dropping" "the flock dropping on the line"
+    term "cue" "blood-finch-grey-wings-closing" "the small grey wings closing all at once"
+    term "ability" "blood-finch-awl-drink" "awl drink"
+    term "ability" "blood-finch-flock-settling" "flock settling"
+    term "equipment" "blood-finch-beaks" "beaks"
+    term "species" "blood-finch" "blood finch" plural="blood finches"
+}

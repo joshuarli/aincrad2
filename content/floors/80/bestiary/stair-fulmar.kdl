@@ -1,0 +1,98 @@
+// Imported from content cards.
+// Stair Fulmar. A grey-white tube-nosed bird the size of a gull and twice as heavy, strayed down the stair from the cliffs above and unable to find the way back. It sits over a whitewashed bore with its feathers fouled yellow.
+
+world {
+    monster "Stair Fulmar" {
+        level 91
+        col-min 556000
+        col-max 564000
+        drop "Oiled Fulmar Down" chance=570 quantity=1
+        drop "Tube-Nose Horn" chance=190 quantity=1
+    }
+}
+
+battle {
+    cue "stair-fulmar-tube-nose-lifting"
+    cue "stair-fulmar-throat-swelling"
+    cue "stair-fulmar-fish-oil-reek"
+    cue "stair-fulmar-neck-drawing-back"
+    cue "stair-fulmar-hooked-bill-opening"
+
+    // It spits its stomach oil at the front fighter, yellow and foul, and the footing under him goes slick.
+    ability "stair-fulmar-oil-spit" tags="melee heavy blunt natural" {
+        intent "damage" "single"
+        phases startup=22 resolve=3 recovery=36
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=2400 accuracy=1 channel="blunt" {
+            on-hit {
+                effect "apply-status" "off-balance" ticks=90
+            }
+        }
+        telegraph at=0 cue="stair-fulmar-tube-nose-lifting" specificity=1
+        telegraph at=10 cue="stair-fulmar-throat-swelling" specificity=2
+        telegraph at=16 cue="stair-fulmar-fish-oil-reek" specificity=3
+        interrupt by="stagger"
+        cooldown 280
+    }
+
+    // Close in, it fights with the hook of its bill.
+    ability "stair-fulmar-hooked-bill" tags="melee skill pointed natural" {
+        intent "damage" "single"
+        phases startup=12 resolve=3 recovery=26
+        cost stamina=12
+        selector "enemy"
+        effect "damage" scale=1500 accuracy=2 channel="pierce" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=72
+            }
+        }
+        telegraph at=0 cue="stair-fulmar-neck-drawing-back" specificity=1
+        telegraph at=8 cue="stair-fulmar-hooked-bill-opening" specificity=3
+        interrupt by="stagger"
+        cooldown 120
+    }
+
+    equipment "stair-fulmar-spit" slot="jaws" natural=#true {
+        weapon family="spit" power=4 channel="blunt" penetration=100 hands=0
+        modifier stat="accuracy" kind="flat" amount=-49
+        grants "stair-fulmar-oil-spit"
+        grants "stair-fulmar-hooked-bill"
+    }
+
+    equipment "stair-fulmar-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 2
+            protection "pierce" 2
+            protection "blunt" 3
+        }
+    }
+
+    // The smell of fish oil in the gallery below the Whitewash is the warning. It spits first at the front fighter, and the oil costs him his footing; it fights with a hooked bill and does not follow. A broken head gives up the oil gland.
+    species "stair-fulmar" body="bird" doctrine="warden" bulk=350 tags="bird guardian" mirrors-monster="Stair Fulmar" {
+        attribute "might" 12
+        attribute "agility" 10
+        attribute "endurance" 13
+        attribute "perception" 12
+        attribute "experience" 20
+        attribute "will" 10
+        gauges "blood" "stamina" "shock" "poise"
+        natural "stair-fulmar-spit"
+        natural "stair-fulmar-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "stair-fulmar-tube-nose-lifting" "the tube nose lifting at the front fighter"
+    term "cue" "stair-fulmar-throat-swelling" "the throat swelling"
+    term "cue" "stair-fulmar-fish-oil-reek" "a reek of fish oil filling the gallery"
+    term "cue" "stair-fulmar-neck-drawing-back" "the neck drawing back"
+    term "cue" "stair-fulmar-hooked-bill-opening" "the hooked bill opening"
+    term "ability" "stair-fulmar-oil-spit" "oil spit"
+    term "ability" "stair-fulmar-hooked-bill" "hooked bill"
+    term "equipment" "stair-fulmar-spit" "spit"
+    term "species" "stair-fulmar" "stair fulmar" plural="stair fulmars"
+}

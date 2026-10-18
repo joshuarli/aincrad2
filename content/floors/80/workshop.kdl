@@ -1,0 +1,260 @@
+world {
+    material "Tortoise Dome Plate" {
+        stock "bone"
+        worth 130
+    }
+
+    material "Sea Lion Pelt" {
+        stock "hide"
+        worth 132
+    }
+
+    material "Iguana Back Hide" {
+        stock "hide"
+        worth 134
+    }
+
+    material "Lava Crab Shell" {
+        stock "bone"
+        worth 136
+    }
+
+    material "Hawk Flight Feather" {
+        stock "fibre"
+        worth 138
+    }
+
+    material "Finch Breast Down" {
+        stock "fibre"
+        worth 140
+    }
+
+    material "Oiled Fulmar Down" {
+        stock "fibre"
+        worth 142
+    }
+
+    material "Gannet Quill" {
+        stock "fibre"
+        worth 144
+    }
+
+    material "Lichen-Furred Ring" {
+        stock "bone"
+        worth 230
+    }
+
+    material "Sea Lion Whisker Bundle" {
+        stock "fibre"
+        worth 246
+    }
+
+    material "Iguana Spine Comb" {
+        stock "bone"
+        worth 262
+    }
+
+    material "Coal-Red Claw Tip" {
+        stock "bone"
+        worth 278
+    }
+
+    material "Yellow-Legged Talon" {
+        stock "bone"
+        worth 294
+    }
+
+    material "Awl Beak Tip" {
+        stock "bone"
+        worth 310
+    }
+
+    material "Tube-Nose Horn" {
+        stock "bone"
+        worth 326
+    }
+
+    material "Dagger Bill Sheath" {
+        stock "bone"
+        worth 342
+    }
+
+    item "Black-Glass Skinning Knife" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "knife"
+        attack 102
+        per-plus 4
+        max-plus 6
+        durability 352
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Pad-Fibre Sling" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "sling"
+        attack 102
+        per-plus 4
+        max-plus 6
+        durability 346
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Rib-Pole Gaff" {
+        rarity "uncommon"
+        kind "weapon"
+        weapon-type "harpoon"
+        attack 106
+        per-plus 4
+        max-plus 9
+        durability 372
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Rib-Shafted Fishing Spear" {
+        rarity "uncommon"
+        kind "weapon"
+        weapon-type "spear"
+        attack 106
+        per-plus 4
+        max-plus 9
+        durability 372
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Clinker Beating Mallet" {
+        rarity "uncommon"
+        kind "weapon"
+        weapon-type "hammer"
+        attack 106
+        per-plus 4
+        max-plus 9
+        durability 372
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Quilted Reptile-Hide Coat" {
+        rarity "common"
+        kind "armor"
+        armor-slot "torso"
+        defense 22
+        durability 420
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Pad-Fibre Hat" {
+        rarity "common"
+        kind "armor"
+        armor-slot "head"
+        defense 12
+        durability 380
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Ring-Plate Bracers" {
+        rarity "uncommon"
+        kind "armor"
+        armor-slot "arms"
+        defense 20
+        durability 410
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Dome-Plate Cap" {
+        rarity "uncommon"
+        kind "armor"
+        armor-slot "head"
+        defense 20
+        durability 400
+        buy-price 0
+        sell-price 0
+    }
+
+}
+
+battle {
+    equipment "black-glass-skinning-knife" slot="main-hand" integrity=352 encumbrance=2 tags="able-to-parry" mirrors-item="Black-Glass Skinning Knife" {
+        weapon family="knife" power=31 channel="pierce" penetration=170 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=4
+    }
+
+    equipment "pad-fibre-sling" slot="main-hand" integrity=346 encumbrance=2 tags="able-to-parry" mirrors-item="Pad-Fibre Sling" {
+        weapon family="sling" power=31 channel="blunt" penetration=110 reach=1 hands=1 block=5
+        modifier stat="accuracy" kind="flat" amount=3
+    }
+
+    equipment "rib-pole-gaff" slot="main-hand" integrity=372 encumbrance=9 mirrors-item="Rib-Pole Gaff" {
+        weapon family="harpoon" power=32 channel="pierce" penetration=150 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=1
+    }
+
+    equipment "rib-shafted-fishing-spear" slot="main-hand" integrity=372 encumbrance=5 tags="able-to-parry" mirrors-item="Rib-Shafted Fishing Spear" {
+        weapon family="spear" power=32 channel="pierce" penetration=150 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=1
+    }
+
+    equipment "clinker-beating-mallet" slot="main-hand" integrity=372 encumbrance=6 tags="able-to-parry" mirrors-item="Clinker Beating Mallet" {
+        weapon family="hammer" power=32 channel="blunt" penetration=120 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=0
+    }
+
+    equipment "quilted-reptile-hide-coat" slot="torso" integrity=420 encumbrance=6 mirrors-item="Quilted Reptile-Hide Coat" {
+        armor layer=1 {
+            covers "torso" 640
+            covers "arm" 300
+            protection "slash" 6
+            protection "pierce" 5
+            protection "blunt" 5
+        }
+    }
+
+    equipment "pad-fibre-hat" slot="head" integrity=380 encumbrance=3 mirrors-item="Pad-Fibre Hat" {
+        armor layer=1 {
+            covers "head" 800
+            protection "slash" 4
+            protection "pierce" 3
+            protection "blunt" 5
+        }
+    }
+
+    equipment "ring-plate-bracers" slot="arms" integrity=410 encumbrance=4 mirrors-item="Ring-Plate Bracers" {
+        armor layer=1 {
+            covers "arm" 780
+            protection "slash" 6
+            protection "pierce" 5
+            protection "blunt" 6
+        }
+    }
+
+    equipment "dome-plate-cap" slot="head" integrity=400 encumbrance=4 mirrors-item="Dome-Plate Cap" {
+        armor layer=2 {
+            covers "head" 820
+            protection "slash" 8
+            protection "pierce" 6
+            protection "blunt" 6
+            protection "fire" 1
+        }
+    }
+
+}
+
+text {
+    term "equipment" "black-glass-skinning-knife" "Black-Glass Skinning Knife"
+    term "equipment" "pad-fibre-sling" "Pad-Fibre Sling"
+    term "equipment" "rib-pole-gaff" "Rib-Pole Gaff"
+    term "equipment" "rib-shafted-fishing-spear" "Rib-Shafted Fishing Spear"
+    term "equipment" "clinker-beating-mallet" "Clinker Beating Mallet"
+    term "equipment" "quilted-reptile-hide-coat" "Quilted Reptile-Hide Coat"
+    term "equipment" "pad-fibre-hat" "Pad-Fibre Hat"
+    term "equipment" "ring-plate-bracers" "Ring-Plate Bracers"
+    term "equipment" "dome-plate-cap" "Dome-Plate Cap"
+}

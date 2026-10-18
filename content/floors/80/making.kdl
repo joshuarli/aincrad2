@@ -1,0 +1,75 @@
+pack "world"
+
+// Imported from content cards.
+// How the remedies, field tools and plain gear that floor 80 gained are made, and the
+// pages that put each recipe in the floor's book of its craft.
+
+recipe "mullet-oil-stock" {
+    craft "mixing"
+    station "kitchen"
+    tier "common"
+    makes "Mullet Oil Stock" qty=2
+    difficulty 440
+    minutes 70
+    ingredient-of "fish" 2
+    ingredient-of "greens" 1
+    fuel "bone" 1
+}
+
+recipe "lagoon-salt-eyewash" {
+    craft "mixing"
+    station "kitchen"
+    tier "common"
+    makes "Lagoon Salt Eyewash" qty=2
+    difficulty 480
+    minutes 60
+    ingredient-of "spice" 1
+    ingredient-of "fruit" 1
+    fuel "bone" 1
+}
+
+recipe "pad-gel-dressing" {
+    craft "tailoring"
+    station "loom"
+    tier "common"
+    makes "Pad Gel Dressing" qty=2
+    difficulty 420
+    minutes 45
+    ingredient-of "greens" 1
+    fuel "hide" 4
+    fuel "fibre" 3
+}
+
+recipe "saltbush-purge" {
+    craft "mixing"
+    station "still"
+    tier "common"
+    makes "Saltbush Purge" qty=2
+    difficulty 500
+    minutes 60
+    ingredient-of "greens" 2
+    ingredient-of "fruit" 1
+    fuel "bone" 1
+}
+
+recipe "rib-ash-smoke-pot" {
+    craft "mixing"
+    station "kitchen"
+    tier "common"
+    makes "Rib-Ash Smoke Pot" qty=2
+    difficulty 400
+    minutes 40
+    fuel "fibre" 5
+    part "pot" 1
+}
+
+recipe "killifish-dip-net" {
+    craft "tailoring"
+    station "loom"
+    tier "common"
+    makes "Killifish Dip Net" qty=1
+    difficulty 420
+    minutes 60
+    fuel "fibre" 10
+}
+

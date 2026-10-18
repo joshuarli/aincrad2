@@ -1,0 +1,696 @@
+{
+  "part": "floor-80-places",
+  "cards": [
+    {
+      "card": "level",
+      "id": "cinder-foot",
+      "name": "Cinder Foot",
+      "floor": 80,
+      "labyrinth": "cinder-foot",
+      "order": 1,
+      "level_min": 90,
+      "level_max": 91,
+      "stair_difficulty": 540,
+      "barred_by": "the-lagoon-bull",
+      "describe": "A round hall at the foot of the Cone's stair, glazed grey and dry, with five bores leading off it and the floor of each drifted with fine grey cinder. The crater draws the air up the inside of the Cone like a flue, and the hall is never still.",
+      "ground": [
+        "dark",
+        "narrow"
+      ],
+      "encounters": [
+        {
+          "monster": "lava-crab",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 40
+        },
+        {
+          "monster": "lava-iguana",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 30
+        },
+        {
+          "monster": "blood-finch",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 30
+        }
+      ],
+      "encounters_per_hour": 2,
+      "chests": [],
+      "holds": "Four of the bores hold cinder that nothing has walked. In the fifth a thread of water runs from a seam in the wall along the floor, white at its edges where it dries, and the stair goes up beside that bore."
+    },
+    {
+      "card": "level",
+      "id": "whitewash",
+      "name": "Whitewash",
+      "floor": 80,
+      "labyrinth": "cinder-foot",
+      "order": 2,
+      "level_min": 90,
+      "level_max": 91,
+      "stair_difficulty": 580,
+      "barred_by": null,
+      "describe": "A gallery curving round the inside of the Cone, with ledges in its wall at the height of a hand and a bore opening off it every few paces. The cinder of the wall is red under a grey glaze, and the smell of old fish oil lies on the whole length of it.",
+      "ground": [
+        "dark",
+        "overlooked"
+      ],
+      "encounters": [
+        {
+          "monster": "stair-fulmar",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 40
+        },
+        {
+          "monster": "roost-gannet",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 35
+        },
+        {
+          "monster": "lava-crab",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 25
+        }
+      ],
+      "encounters_per_hour": 2,
+      "chests": [],
+      "holds": "Every bore is black but one, which is whitewashed to the floor with droppings and streaked yellow with oil, and the stair goes up behind the white."
+    },
+    {
+      "card": "level",
+      "id": "crater-stair",
+      "name": "Crater Stair",
+      "floor": 80,
+      "labyrinth": "cinder-foot",
+      "order": 3,
+      "level_min": 90,
+      "level_max": 91,
+      "stair_difficulty": 620,
+      "barred_by": null,
+      "describe": "A straight flight of broad steps in the red cinder with the warm air coming down it from the bowl. The south wall is streaked white and the steps carry a pale crust where oil has dried, and loose feathers lie on every one of them.",
+      "ground": [
+        "narrow",
+        "heights"
+      ],
+      "encounters": [
+        {
+          "monster": "stair-fulmar",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 35
+        },
+        {
+          "monster": "brink-hawk",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 30
+        },
+        {
+          "monster": "roost-gannet",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 20
+        },
+        {
+          "monster": "dome-tortoise",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 15
+        }
+      ],
+      "encounters_per_hour": 2,
+      "chests": [],
+      "holds": "Over the last step of the bore that leads on, one feather stands in the air at the height of a head, turning, and does not fall."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "grey-flats",
+      "ground": [
+        "open",
+        "loose-footing"
+      ],
+      "note": "The plates are cracked and tilted and the lichen is a greasy skin in the fog, so a boot slips and a heavy fighter turning on them is a breath slower; there is nothing taller than a knee to stand behind, and a tortoise's shell is the only lee."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "lichen-reach",
+      "ground": [
+        "open",
+        "heights"
+      ],
+      "note": "The Reach is bare and bright with the rim a stone's throw behind it, and the wind that comes over the Lava Brink pushes at a fighter's side; the ground is damp and the lichen crunches at noon."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "black-rock",
+      "ground": [
+        "loose-footing",
+        "narrow"
+      ],
+      "note": "Clinker lies in ridges of black cinder-glass that rolls under a boot and cuts through hide, and the ropy flow between the ridges is slick at dawn and hot through a sole at noon; a fighter who falls bleeds."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "lagoon",
+      "ground": [
+        "open",
+        "deep-water",
+        "loose-footing"
+      ],
+      "note": "The Long Sand is firm along the wet line and soft above it, and a fighter turning in the soft sand is a breath slower than one on the firm; the Lagoon is thigh-deep with a crust of salt at its edges that holds a boot until it does not."
+    },
+    {
+      "card": "creature-kinds",
+      "floor": 80,
+      "of": [
+        {
+          "creature": "dome-tortoise",
+          "kinds": [
+            "turtle"
+          ]
+        },
+        {
+          "creature": "bachelor-sea-lion",
+          "kinds": [
+            "seal"
+          ]
+        },
+        {
+          "creature": "lava-iguana",
+          "kinds": [
+            "lizard"
+          ]
+        },
+        {
+          "creature": "lava-crab",
+          "kinds": [
+            "turtle"
+          ]
+        },
+        {
+          "creature": "brink-hawk",
+          "kinds": [
+            "bird"
+          ]
+        },
+        {
+          "creature": "blood-finch",
+          "kinds": [
+            "bird"
+          ]
+        },
+        {
+          "creature": "stair-fulmar",
+          "kinds": [
+            "bird"
+          ]
+        },
+        {
+          "creature": "roost-gannet",
+          "kinds": [
+            "bird"
+          ]
+        },
+        {
+          "creature": "the-lagoon-bull",
+          "kinds": [
+            "seal"
+          ]
+        },
+        {
+          "creature": "the-elder-tortoise",
+          "kinds": [
+            "turtle"
+          ]
+        }
+      ]
+    },
+    {
+      "card": "remedy",
+      "id": "mullet-oil-stock",
+      "name": "Mullet Oil Stock",
+      "floor": 80,
+      "rarity": "common",
+      "kind": "slow-draught",
+      "describe": "Mullet boiled down with the oil left in the pot and a handful of saltbush, then strained into a gourd and sipped through the day by someone who has been rammed or bitten and has to go on. It mends the body slowly, over a long time, and leaves poison and open cuts to other remedies.",
+      "heals": 5780,
+      "over_ticks": 2400,
+      "treats": null,
+      "gives": null,
+      "lasts_ticks": null,
+      "price": 168000,
+      "sold_by": [
+        "kamapar-apothecary"
+      ],
+      "making": {
+        "craft": "mixing",
+        "station": "kitchen",
+        "difficulty": 440,
+        "minutes": 70,
+        "makes_qty": 2,
+        "ingredients": [
+          {
+            "id": null,
+            "group": "fish",
+            "qty": 2
+          },
+          {
+            "id": null,
+            "group": "greens",
+            "qty": 1
+          }
+        ],
+        "fuel": [
+          {
+            "stock": "bone",
+            "amount": 1
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "remedy",
+      "id": "lagoon-salt-eyewash",
+      "name": "Lagoon Salt Eyewash",
+      "floor": 80,
+      "rarity": "common",
+      "kind": "tonic",
+      "describe": "A pinch of the Lagoon's grey salt melted in a thimble of sweet water from the Tube Well and dripped into the eye of someone whose face has been sprayed. It clears the daze of a salt sneeze and sets the feet for a while.",
+      "heals": null,
+      "over_ticks": null,
+      "treats": "dazed",
+      "gives": "braced",
+      "lasts_ticks": 640,
+      "price": 196000,
+      "sold_by": [
+        "kamapar-apothecary"
+      ],
+      "making": {
+        "craft": "mixing",
+        "station": "kitchen",
+        "difficulty": 480,
+        "minutes": 60,
+        "makes_qty": 2,
+        "ingredients": [
+          {
+            "id": null,
+            "group": "spice",
+            "qty": 1
+          },
+          {
+            "id": null,
+            "group": "fruit",
+            "qty": 1
+          }
+        ],
+        "fuel": [
+          {
+            "stock": "bone",
+            "amount": 1
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "remedy",
+      "id": "pad-gel-dressing",
+      "name": "Pad Gel Dressing",
+      "floor": 80,
+      "rarity": "common",
+      "kind": "bandage",
+      "describe": "Gel scraped clear from a young pad and spread on a mat of plaited pad fibre, bound over a clinker cut with a strip of hide. The bleeding stops under it and the cut closes; it does nothing for poison or a break.",
+      "heals": null,
+      "over_ticks": null,
+      "treats": "bleeding",
+      "gives": null,
+      "lasts_ticks": null,
+      "price": 142000,
+      "sold_by": [
+        "kamapar-apothecary"
+      ],
+      "making": {
+        "craft": "tailoring",
+        "station": "loom",
+        "difficulty": 420,
+        "minutes": 45,
+        "makes_qty": 2,
+        "ingredients": [
+          {
+            "id": null,
+            "group": "greens",
+            "qty": 1
+          }
+        ],
+        "fuel": [
+          {
+            "stock": "hide",
+            "amount": 4
+          },
+          {
+            "stock": "fibre",
+            "amount": 3
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "remedy",
+      "id": "saltbush-purge",
+      "name": "Saltbush Purge",
+      "floor": 80,
+      "rarity": "common",
+      "kind": "antidote",
+      "describe": "Saltbush leaf and a cone tomato boiled in sweet water from the Tube Well until the cup is bitter, drunk cooled by someone whose belly is turning. It draws poison out of the blood and leaves wounds as they were.",
+      "heals": null,
+      "over_ticks": null,
+      "treats": "poisoned",
+      "gives": null,
+      "lasts_ticks": 600,
+      "price": 224000,
+      "sold_by": [
+        "kamapar-apothecary"
+      ],
+      "making": {
+        "craft": "mixing",
+        "station": "still",
+        "difficulty": 500,
+        "minutes": 60,
+        "makes_qty": 2,
+        "ingredients": [
+          {
+            "id": null,
+            "group": "greens",
+            "qty": 2
+          },
+          {
+            "id": null,
+            "group": "fruit",
+            "qty": 1
+          }
+        ],
+        "fuel": [
+          {
+            "stock": "bone",
+            "amount": 1
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "field-tool",
+      "id": "rib-ash-smoke-pot",
+      "name": "Rib-Ash Smoke Pot",
+      "floor": 80,
+      "rarity": "common",
+      "kind": "smoke-pot",
+      "describe": "Ash and half-burnt rib pressed round a live coal in a small clay pot of Redwash make, the stopper a plug of wet cinder. Flung at a fighter it bursts and smoulders, and the grey smoke of the pad rib leaves him unable to see.",
+      "puts": "smoke-blind",
+      "lasts_ticks": 450,
+      "price": 156000,
+      "sold_by": [
+        "kamapar-apothecary"
+      ],
+      "making": {
+        "craft": "mixing",
+        "station": "kitchen",
+        "difficulty": 400,
+        "minutes": 40,
+        "makes_qty": 2,
+        "ingredients": [],
+        "fuel": [
+          {
+            "stock": "fibre",
+            "amount": 5
+          }
+        ],
+        "parts": [
+          {
+            "id": "pot",
+            "qty": 1
+          }
+        ]
+      }
+    },
+    {
+      "card": "field-tool",
+      "id": "killifish-dip-net",
+      "name": "Killifish Dip Net",
+      "floor": 80,
+      "rarity": "common",
+      "kind": "net",
+      "describe": "A round dip net of pad-fibre twine with a bead of cinder at each knot of the rim, the kind a household sweeps through the Weed Ledges for killifish. Thrown over a fighter it drops round his legs and holds them for a while.",
+      "puts": "netted",
+      "lasts_ticks": 220,
+      "price": 174000,
+      "sold_by": [
+        "kamapar-apothecary"
+      ],
+      "making": {
+        "craft": "tailoring",
+        "station": "loom",
+        "difficulty": 420,
+        "minutes": 60,
+        "makes_qty": 1,
+        "ingredients": [],
+        "fuel": [
+          {
+            "stock": "fibre",
+            "amount": 10
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "dwelling",
+      "id": "kamapar-tube-well-step-room",
+      "name": "Tube Well Step Room",
+      "floor": 80,
+      "zone": "kamapar",
+      "rung": "let-room",
+      "rent_weekly": 340000,
+      "price": null,
+      "beds": 2,
+      "comfort": 2,
+      "features": [],
+      "furnish_slots": 3,
+      "describe": "A walled-off corner of a Tube beside the steps down to the Tube Well, with a pallet of pad fibre and a ledge cut in the rock for a bucket. The air from the stream comes up the steps cool and a little warm at the bottom.",
+      "drawback": "The bucket goes down on a rope of baobab cord at every hour of the day, and the rope runs over the sill of the room."
+    },
+    {
+      "card": "dwelling",
+      "id": "kamapar-row-end-tube",
+      "name": "Row End Tube",
+      "floor": 80,
+      "zone": "kamapar",
+      "rung": "let-room",
+      "rent_weekly": 425000,
+      "price": null,
+      "beds": 2,
+      "comfort": 3,
+      "features": [
+        "view"
+      ],
+      "furnish_slots": 4,
+      "describe": "The last Tube along the cold flow, with a slit left in its clinker wall to look back down the row of black openings to the Glass Hole. A rib hangs across the mouth when the room is taken.",
+      "drawback": "The bend in the path to this door is the longest on the row, and the walk to it is longer than the way looks."
+    },
+    {
+      "card": "dwelling",
+      "id": "kamapar-dusk-fire-lean-to",
+      "name": "Dusk Fire Lean-To",
+      "floor": 80,
+      "zone": "kamapar",
+      "rung": "let-room",
+      "rent_weekly": 520000,
+      "price": null,
+      "beds": 3,
+      "comfort": 3,
+      "features": [
+        "bench"
+      ],
+      "furnish_slots": 5,
+      "describe": "A lean-to of dry clinker laid up against the Cone's lee beside the ring of black stones, with a bench along the back wall worn smooth by the households who wait for the fire. It is warm after the fire has been lit.",
+      "drawback": "It is a roof and not a Tube, and the air in it is not the same at noon as at midnight."
+    },
+    {
+      "card": "dwelling",
+      "id": "kamapar-pad-rib-loft",
+      "name": "Pad Rib Loft",
+      "floor": 80,
+      "zone": "kamapar",
+      "rung": "let-room",
+      "rent_weekly": 640000,
+      "price": null,
+      "beds": 3,
+      "comfort": 4,
+      "features": [
+        "bench",
+        "view"
+      ],
+      "furnish_slots": 5,
+      "describe": "A loft framed in the pale, light lattice of Tree Pad rib above a Tube, with a bench by the window and a view across the Pad Wood. The ribs of the frame are stacked in the store below by stint.",
+      "drawback": "The loft is warm in the afternoon, before the Cone's shadow reaches it, and cold when the shadow has passed."
+    },
+    {
+      "card": "dwelling",
+      "id": "kamapar-long-tube-house",
+      "name": "Long Tube House",
+      "floor": 80,
+      "zone": "kamapar",
+      "rung": "lease",
+      "rent_weekly": 2050000,
+      "price": null,
+      "beds": 6,
+      "comfort": 3,
+      "features": [
+        "kitchen",
+        "cellar",
+        "bench"
+      ],
+      "furnish_slots": 7,
+      "describe": "A long roofed length of old tube walled across with clinker at both ends, with a kitchen hearth of black stones at the mouth and a cellar where the tube runs deeper. A door of Tree Pad rib hangs on the mouth, and beyond it the rows of the Dung Beds.",
+      "drawback": "The path to the door bends round the place where a tortoise once stood, and the bend is named for the household that first walked it."
+    },
+    {
+      "card": "dwelling",
+      "id": "kamapar-rib-cutters-house",
+      "name": "Rib Cutter's House",
+      "floor": 80,
+      "zone": "kamapar",
+      "rung": "lease",
+      "rent_weekly": 2250000,
+      "price": null,
+      "beds": 5,
+      "comfort": 3,
+      "features": [
+        "kitchen",
+        "larder",
+        "curing-rack"
+      ],
+      "furnish_slots": 7,
+      "describe": "The house of a household that cuts dead ribs from the Pad Wood by stint, with a store of ribs stacked to the roof of the Tube, a larder at the back and a rack hung from the vault for drying mullet and killifish.",
+      "drawback": "The ribs are the camp's small money and fuel, and a store of them draws callers at every hour."
+    },
+    {
+      "card": "dwelling",
+      "id": "paruka-down-sack-room",
+      "name": "Down Sack Room",
+      "floor": 80,
+      "zone": "paruka",
+      "rung": "let-room",
+      "rent_weekly": 330000,
+      "price": null,
+      "beds": 2,
+      "comfort": 2,
+      "features": [],
+      "furnish_slots": 3,
+      "describe": "A room walled in clinker against the Brink Path with a row of sacks along the wall, and a pallet in the space beside them. A little grey down floats in the air of it all day.",
+      "drawback": "The sacks are filled from the Path each morning, and the lodger is woken by the sweeping."
+    },
+    {
+      "card": "dwelling",
+      "id": "paruka-quill-bench-room",
+      "name": "Quill Bench Room",
+      "floor": 80,
+      "zone": "paruka",
+      "rung": "let-room",
+      "rent_weekly": 410000,
+      "price": null,
+      "beds": 2,
+      "comfort": 3,
+      "features": [
+        "view"
+      ],
+      "furnish_slots": 4,
+      "describe": "A room with a bench under the window where the wing quills are sorted from the down and tied in bundles, and a view along the Brink Path to the rocks where the hawks sit. The bundles hang from a cord across the ceiling.",
+      "drawback": "The wind that takes the feathers off the rim comes through the window with the light."
+    },
+    {
+      "card": "dwelling",
+      "id": "paruka-brink-wind-room",
+      "name": "Brink Wind Room",
+      "floor": 80,
+      "zone": "paruka",
+      "rung": "let-room",
+      "rent_weekly": 505000,
+      "price": null,
+      "beds": 3,
+      "comfort": 3,
+      "features": [
+        "bench"
+      ],
+      "furnish_slots": 5,
+      "describe": "A long room laid up in clinker against the wind, with a bench along the lee wall and a hook for a broom at every bed. The door faces away from the rim.",
+      "drawback": "The wind is on the other side of the wall all night, and it comes through the gap under the door on a blowing day."
+    },
+    {
+      "card": "dwelling",
+      "id": "paruka-lichen-loft",
+      "name": "Lichen Loft",
+      "floor": 80,
+      "zone": "paruka",
+      "rung": "let-room",
+      "rent_weekly": 620000,
+      "price": null,
+      "beds": 3,
+      "comfort": 4,
+      "features": [
+        "bench",
+        "view"
+      ],
+      "furnish_slots": 5,
+      "describe": "A loft under a roof of hide on rib, over the oldest ground of the Reach, with a bench by a window on the grey-green lichen and the tortoises that cross it. The beds are of pad fibre.",
+      "drawback": "The lichen is wet in the fog and the loft is damp until the sun takes it."
+    },
+    {
+      "card": "dwelling",
+      "id": "paruka-windbreak-house",
+      "name": "Windbreak House",
+      "floor": 80,
+      "zone": "paruka",
+      "rung": "lease",
+      "rent_weekly": 2000000,
+      "price": null,
+      "beds": 6,
+      "comfort": 3,
+      "features": [
+        "kitchen",
+        "cellar",
+        "bench"
+      ],
+      "furnish_slots": 7,
+      "describe": "A house laid up in clinker behind the long windbreak, with a kitchen hearth of black stones, a cellar sunk into the lichen's old ground and a bench along the south wall. Sacks of down stand in the store at the back.",
+      "drawback": "On a blowing day the down comes in at the door faster than it can be swept out."
+    },
+    {
+      "card": "dwelling",
+      "id": "paruka-sweepers-long-house",
+      "name": "Sweepers' Long House",
+      "floor": 80,
+      "zone": "paruka",
+      "rung": "lease",
+      "rent_weekly": 2200000,
+      "price": null,
+      "beds": 5,
+      "comfort": 3,
+      "features": [
+        "kitchen",
+        "larder",
+        "curing-rack"
+      ],
+      "furnish_slots": 7,
+      "describe": "The long house of the households who keep the Brink Path swept, with a larder at the back, a rack under the roof where doves and mullet hang, and a kitchen hearth in the middle of the floor. Brooms stand by the door in a row.",
+      "drawback": "The brooms are the household's, and the household sweeps in turn at first light."
+    }
+  ]
+}
