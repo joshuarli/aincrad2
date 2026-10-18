@@ -1,0 +1,81 @@
+pack "world"
+
+dwelling "The Gate Loft" {
+    location "Porter's Lodge"
+    rung "let-room"
+    rent-weekly 195734
+    beds 2
+    comfort 2
+    feature "bench"
+    furnish-slots 3
+    describe "A loft over the passage of the Postern, floored in oak board laid on the cross-beams, with a window the width of a hand that looks along the gate-passage to the Ledge and a ladder down into the Lodge's two rooms."
+    drawback "The Lodge Gate shuts at the ring with a noise that goes through the beams, and the lodger is woken by the leaf and not by the light."
+}
+
+dwelling "The Goose Run Room" {
+    location "Porter's Lodge"
+    rung "let-room"
+    rent-weekly 264139
+    beds 2
+    comfort 3
+    feature "view"
+    furnish-slots 4
+    describe "A room built against the wall of the Lodge court, whose window gives on the run where the Lodge geese are kept for their eggs, and past the geese on the fold and the roofs of the Court beyond the inner wall."
+    drawback "The geese cry at anything that crosses the court after the ring, and the lodger learns who is out by the order they cry in."
+}
+
+dwelling "The Sheepfold House" {
+    location "Porter's Lodge"
+    rung "lease"
+    rent-weekly 1330177
+    beds 5
+    comfort 3
+    feature "kitchen"
+    feature "curing-rack"
+    feature "bench"
+    feature "garden"
+    furnish-slots 6
+    describe "A house of white block under slab and lead beside the fold where the Row's sheep are brought in at dusk, with a kitchen hearth for rendering tallow, a rack for hanging mutton and tawed sheepskin under the eaves, a bench along the wall, and a strip of garden walled against the turf-eaters."
+    drawback "The sheep are folded at the ring and let out at the grey, and the whole house is woken by the bleat of the first of them."
+}
+
+dwelling "The Ledge Hall" {
+    location "Porter's Lodge"
+    rung "deed"
+    price 118659362
+    beds 5
+    comfort 5
+    feature "kitchen"
+    feature "cellar"
+    feature "bench"
+    feature "view"
+    feature "garden"
+    furnish-slots 8
+    describe "A hall in the thickness of the wall beside the Postern, of white block under slab and lead, with a cellar cut below the floor, a kitchen on the court side, a bench in the window that looks out along the Ledge to the stone jar on its post and the cloud beyond, and a bed of garden walled in on the turf."
+    drawback "The copper bowl rings once on the floor of its jar when the night's watch is out, and the hall hears it in every room."
+}
+
+dwelling "The Chandlers' Loft" {
+    location "Verger's Row"
+    rung "let-room"
+    rent-weekly 168304
+    beds 1
+    comfort 2
+    furnish-slots 3
+    describe "A loft over the pouring shed at the Row's end, reached by a stair on the outside of the wall, with a plank bed under the slates and the candle-moulds hung from the beams beside it, and an iron bracket at the door with its hooks for the lamps."
+    drawback "The tallow is rendered in the shed below every cool morning, and the loft smells of it from the first pour to the last."
+}
+
+dwelling "The Yew-Wright's House" {
+    location "Verger's Row"
+    rung "lease"
+    rent-weekly 1132411
+    beds 4
+    comfort 3
+    feature "kitchen"
+    feature "bench"
+    feature "cellar"
+    furnish-slots 6
+    describe "One of the Row's eleven cottages, of white block under slab, with no window on the yard side, a kitchen that cooks over a fire of yew offcuts, a cellar under the floor for the staves to season in the cold, and a bench along the front wall where the shafts are scraped."
+    drawback "The dust of the wet yew is worked in the open with a cloth over the mouth, and the house keeps its door shut against it and its windows shuttered at dusk."
+}

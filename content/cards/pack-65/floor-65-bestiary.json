@@ -1,0 +1,2788 @@
+{
+  "part": "floor-65-bestiary",
+  "cards": [
+    {
+      "card": "monster",
+      "id": "postern-porter",
+      "name": "Postern Porter",
+      "plural": "Postern Porters",
+      "floor": 65,
+      "zones": [
+        "the-outer-ward"
+      ],
+      "level": 77,
+      "role": "guardian",
+      "body": "skeletal-humanoid",
+      "bulk": 900,
+      "attributes": {
+        "might": 16,
+        "agility": 8,
+        "endurance": 17,
+        "perception": 9,
+        "will": 14,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "postern-porter-door-bar",
+          "name": "door-bar",
+          "type": "door-bar",
+          "power": 8,
+          "channel": "blunt",
+          "accuracy": 0,
+          "penetration": 90
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 3,
+        "pierce": 3,
+        "blunt": 3,
+        "fire": 0
+      },
+      "moves": [
+        "postern-porter-leaf-slam",
+        "postern-porter-bar-thrust"
+      ],
+      "behavior": {
+        "doctrine": "warden",
+        "boldness": 700,
+        "retreat_below": 0,
+        "focus": "nearest",
+        "notes": "Sits on his block in the arch of the Lower Gate until a blade is drawn, then swings the one hanging leaf round onto the front rank and fights from behind the bar; he does not leave the arch."
+      },
+      "group_min": 1,
+      "group_max": 1,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "right-hand",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "porter-wool-net",
+          "chance": 600,
+          "quantity": 1
+        },
+        {
+          "item": "hinge-pin-iron",
+          "chance": 220,
+          "quantity": 1
+        }
+      ],
+      "col_min": 255400,
+      "col_max": 268900,
+      "world": {
+        "hp": 3696,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A dead porter, brown and dry and as light as a hornets' nest, who keeps the arch of the Lower Gate in the household's grey wool worn to a net, with a staff at his back, the keys of the gate at his belt and the bar of the door across his chest. One leaf of yew and iron still hangs from its pins in the arch, a hand thick, and his hour is the gate shut.",
+      "tell": "The hinge shrieks a breath before the slam, and then the leaf comes round onto the front rank and pins it against the jamb. A wedge in the gap of the leaf leaves him the bar alone, and the Lodge sells wedges by the pair. He never leaves the arch, and the iron shoe of the bar, if the hand that holds it is broken, comes away whole.",
+      "verbs": [
+        "slammed the leaf on",
+        "pinned against the jamb",
+        "thrust the bar at"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "turnkey",
+      "name": "Turnkey",
+      "plural": "Turnkeys",
+      "floor": 65,
+      "zones": [
+        "the-lower-court"
+      ],
+      "level": 76,
+      "role": "guardian",
+      "body": "skeletal-humanoid",
+      "bulk": 800,
+      "attributes": {
+        "might": 14,
+        "agility": 9,
+        "endurance": 15,
+        "perception": 12,
+        "will": 13,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "turnkey-ring",
+          "name": "ring",
+          "type": "keeper-chain",
+          "power": 7,
+          "channel": "blunt",
+          "accuracy": 2,
+          "penetration": 80
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 2,
+        "pierce": 3,
+        "blunt": 2,
+        "fire": 0
+      },
+      "moves": [
+        "turnkey-ring-fling",
+        "turnkey-grate-shut"
+      ],
+      "behavior": {
+        "doctrine": "warden",
+        "boldness": 700,
+        "retreat_below": 0,
+        "focus": "nearest",
+        "notes": "Stays at the stool at the end of the cell passage and, when a fighter comes within the length of his chain, raises the lantern and flings the ring at him, then hauls him in and shuts the grate."
+      },
+      "group_min": 1,
+      "group_max": 1,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "left-hand",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "turnkey-chain-link",
+          "chance": 600,
+          "quantity": 1
+        },
+        {
+          "item": "grate-bar-iron",
+          "chance": 230,
+          "quantity": 1
+        }
+      ],
+      "col_min": 254900,
+      "col_max": 266400,
+      "world": {
+        "hp": 3648,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A dead gaoler on a stool at the end of the cell passage under the Guardroom, with a ring of keys on a chain as long as the passage and a lantern of horn at his belt with no flame in it. Six grated cells open on one side of the passage, and at his hour he counts them by touching each grate with the ring. One key on the ring is bright, the one that fits the grate he last shut.",
+      "tell": "The lantern comes up and the ring flies: the chain wraps a fighter and drags him down the passage into the nearest cell, where the grate shuts on him. The chain is short at the passage mouth, so he is fought from there, and the bright key, if the hand that holds the ring is broken, comes away whole.",
+      "verbs": [
+        "flung the ring at",
+        "dragged into the cell",
+        "shut the grate on"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "bier-bearers",
+      "name": "Bier Bearers",
+      "plural": "Bier Bearers",
+      "floor": 65,
+      "zones": [
+        "the-chapel-yard",
+        "the-long-charnel",
+        "the-ossuary"
+      ],
+      "level": 77,
+      "role": "bruiser",
+      "body": "skeletal-humanoid",
+      "bulk": 1800,
+      "attributes": {
+        "might": 17,
+        "agility": 10,
+        "endurance": 16,
+        "perception": 9,
+        "will": 12,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "bier-bearers-bier",
+          "name": "bier",
+          "type": "bearer-cross",
+          "power": 8,
+          "channel": "blunt",
+          "accuracy": 0,
+          "penetration": 70
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 3,
+        "pierce": 3,
+        "blunt": 4,
+        "fire": 0
+      },
+      "moves": [
+        "bier-bearers-bier-ram",
+        "bier-bearers-bier-turn"
+      ],
+      "behavior": {
+        "doctrine": "mob",
+        "boldness": 850,
+        "retreat_below": 0,
+        "focus": "nearest",
+        "notes": "Run the length of a corridor or the yard path at the front rank with the bier between them, at the double, and swing wide and slowly to turn where it ends."
+      },
+      "group_min": 1,
+      "group_max": 1,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "left-hand",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "bier-pole-yew",
+          "chance": 600,
+          "quantity": 1
+        }
+      ],
+      "col_min": 258700,
+      "col_max": 275300,
+      "world": {
+        "hp": 3696,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "Two dead men in the household's grey wool carrying a litter of yew poles under a grey pall, with a long shape on it that nobody has lifted the pall to look at. Their hour is the laying of the day's dead, and they go at the double because the gate is about to shut, as they went with the last one they carried.",
+      "tell": "The feet of the bier knock on the flags in step and dust drops from the niches along the corridor, and then the bier is the ram: a fighter it hits goes down. A fighter who steps aside into a bay lets it by, and in the open yard they swing wide and are slow to turn. Strike one down and the other cannot lift the bier. The pole-cap, if the hand is broken, comes away whole.",
+      "verbs": [
+        "ran down",
+        "knocked flat",
+        "swung the bier at"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "thurifer",
+      "name": "Thurifer",
+      "plural": "Thurifers",
+      "floor": 65,
+      "zones": [
+        "the-chapel-yard"
+      ],
+      "level": 76,
+      "role": "guardian",
+      "body": "skeletal-humanoid",
+      "bulk": 700,
+      "attributes": {
+        "might": 11,
+        "agility": 10,
+        "endurance": 12,
+        "perception": 14,
+        "will": 17,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "thurifer-censer",
+          "name": "censer",
+          "type": "thresher-flail",
+          "power": 6,
+          "channel": "blunt",
+          "accuracy": 2,
+          "penetration": 60
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 2,
+        "pierce": 2,
+        "blunt": 2,
+        "fire": 0
+      },
+      "moves": [
+        "thurifer-smoke-roll",
+        "thurifer-censer-swing"
+      ],
+      "behavior": {
+        "doctrine": "warden",
+        "boldness": 650,
+        "retreat_below": 0,
+        "focus": "nearest",
+        "notes": "Stands by the chapel door and swings the censer in a slow circle, letting the smoke roll over the front rank, and brings the censer round at whoever closes on him."
+      },
+      "group_min": 1,
+      "group_max": 1,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "right-hand",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "thurifer-surplice-lace",
+          "chance": 600,
+          "quantity": 1
+        },
+        {
+          "item": "censer-resin-crumb",
+          "chance": 230,
+          "quantity": 1
+        }
+      ],
+      "col_min": 254100,
+      "col_max": 263800,
+      "world": {
+        "hp": 3648,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A dead youth in a surplice gone to lace over the household's grey, who keeps the chapel with a censer on a chain an arm and a half long. The coals in it are cold and the smoke is not: it is a sweet smoke, resinous and older than any resin, that he swings in a slow circle so that it rolls over the front rank.",
+      "tell": "The chain ticks at each circle and the smell comes before the smoke. Whoever breathes it fights slowed. A fighter who closes inside the length of the chain is clear of the swing and in the thickest of the smoke, so the choice is the swing or the cloud. The censer lid, if the hand is broken, comes away whole.",
+      "verbs": [
+        "rolled smoke over",
+        "swung the censer at",
+        "wreathed"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "tomb-knight",
+      "name": "Tomb Knight",
+      "plural": "Tomb Knights",
+      "floor": 65,
+      "zones": [
+        "the-chapel-yard"
+      ],
+      "level": 77,
+      "role": "guardian",
+      "body": "statue",
+      "bulk": 1400,
+      "attributes": {
+        "might": 17,
+        "agility": 7,
+        "endurance": 19,
+        "perception": 8,
+        "will": 15,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "tomb-knight-sword",
+          "name": "sword",
+          "type": "hedger-billhook",
+          "power": 9,
+          "channel": "slash",
+          "accuracy": 0,
+          "penetration": 160
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 8,
+        "pierce": 8,
+        "blunt": 2,
+        "fire": 3
+      },
+      "moves": [
+        "tomb-knight-sword-from-the-slab",
+        "tomb-knight-stone-dog"
+      ],
+      "behavior": {
+        "doctrine": "warden",
+        "boldness": 750,
+        "retreat_below": 0,
+        "focus": "nearest",
+        "notes": "Lies still on his chest-tomb until a hand is laid on the lid, then sits up and fights from the slab with the sword while the stone dog bites at the foot; he never leaves the tomb."
+      },
+      "group_min": 1,
+      "group_max": 1,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "pin",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "effigy-chip",
+          "chance": 600,
+          "quantity": 1
+        },
+        {
+          "item": "stone-dog-s-tooth",
+          "chance": 220,
+          "quantity": 1
+        }
+      ],
+      "col_min": 260900,
+      "col_max": 277700,
+      "world": {
+        "hp": 3696,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A knight in mail cut in a grey stone gone green in its creases, lying on a chest-tomb in the chapel with his hands folded, his helm for a pillow and a stone dog at his feet. Of the chapel's eleven tombs the four with knights sit up, and only when a hand is laid on the lid. A pin at the nape holds the figure together.",
+      "tell": "He sits up when a hand is laid on the tomb and fights from the slab without leaving it. The dog bites at anyone at the tomb's foot, and a fighter at the tomb's head, out of its reach, meets only the sword and is at the pin. Stone turns the cut and the thrust and gives under a weight. The pin, if it is broken, comes away whole.",
+      "verbs": [
+        "cut down from the slab",
+        "set the dog on",
+        "swung the sword at"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "vent-bat",
+      "name": "Vent Bat",
+      "plural": "Vent Bats",
+      "floor": 65,
+      "zones": [
+        "the-yew-walk",
+        "the-chapel-yard",
+        "the-long-charnel",
+        "the-ossuary"
+      ],
+      "level": 76,
+      "role": "ambusher",
+      "body": "bat",
+      "bulk": 50,
+      "attributes": {
+        "might": 8,
+        "agility": 19,
+        "endurance": 8,
+        "perception": 16,
+        "will": 8,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "vent-bat-fangs",
+          "name": "fangs",
+          "type": "gallery-bat-fangs",
+          "power": 4,
+          "channel": "pierce",
+          "accuracy": 4,
+          "penetration": 60
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 0,
+        "pierce": 0,
+        "blunt": 0,
+        "fire": 0
+      },
+      "moves": [
+        "vent-bat-colony-drop",
+        "vent-bat-mouth-bite"
+      ],
+      "behavior": {
+        "doctrine": "lurk",
+        "boldness": 700,
+        "retreat_below": 0,
+        "focus": "nearest",
+        "notes": "Roosts in the shaft of a Sigh and is quiet between sighs; when the vent breathes out, the colony drops on whoever stands at its mouth and goes back into the shaft."
+      },
+      "group_min": 2,
+      "group_max": 4,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "left-wing",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "vent-bat-wing-skin",
+          "chance": 600,
+          "quantity": 1
+        },
+        {
+          "item": "vent-bat-fang",
+          "chance": 210,
+          "quantity": 1
+        }
+      ],
+      "col_min": 253500,
+      "col_max": 261700,
+      "world": {
+        "hp": 3648,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A pale-bellied bat the size of a fist that roosts in the shafts of the Sighs, a hundred to a shaft, and is pushed out of them by the breath of the crypts. It feeds on the moths over the Walk at dusk and is quiet in its shaft between sighs.",
+      "tell": "The wall thuds a breath before the sigh, and the colony drops with the sigh on whoever stands at the mouth of the vent and leaves him dazed. A pace to the side of the white fan of droppings on the flags, counting from the thud, is never struck.",
+      "verbs": [
+        "dropped on",
+        "poured out over",
+        "bit"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "niche-spider",
+      "name": "Niche Spider",
+      "plural": "Niche Spiders",
+      "floor": 65,
+      "zones": [
+        "the-long-charnel",
+        "the-ossuary"
+      ],
+      "level": 76,
+      "role": "ambusher",
+      "body": "spider",
+      "bulk": 110,
+      "attributes": {
+        "might": 11,
+        "agility": 15,
+        "endurance": 9,
+        "perception": 16,
+        "will": 10,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "niche-spider-fangs",
+          "name": "fangs",
+          "type": "raft-spider-fangs",
+          "power": 5,
+          "channel": "pierce",
+          "accuracy": 4,
+          "penetration": 110
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 1,
+        "pierce": 1,
+        "blunt": 0,
+        "fire": 0
+      },
+      "moves": [
+        "niche-spider-socket-strike",
+        "niche-spider-cloak-hook"
+      ],
+      "behavior": {
+        "doctrine": "lurk",
+        "boldness": 600,
+        "retreat_below": 0,
+        "focus": "nearest",
+        "notes": "Sits in a skull in its niche with one leg out at the eye socket and strikes once at a fighter who passes at the height of the niches; the ones not yet passed do not move."
+      },
+      "group_min": 2,
+      "group_max": 4,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "left-legs",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "niche-spider-silk",
+          "chance": 600,
+          "quantity": 1
+        },
+        {
+          "item": "niche-spider-fang",
+          "chance": 210,
+          "quantity": 1
+        }
+      ],
+      "col_min": 254300,
+      "col_max": 264900,
+      "world": {
+        "hp": 3648,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A white spider as big as a hand that sits in the skull in every niche of a charnel row, with one leg showing at an eye socket. It lives on the moths and the crypt crickets that crawl into a skull.",
+      "tell": "A leg at an eye socket, and the others on the row not yet passed do not move. Each strikes once at a fighter who passes at the height of the niches, and the bite poisons, so a party that walks a row is struck in file by every spider in it. Crouch under the row, or go with a shield at the cheek.",
+      "verbs": [
+        "struck from the socket",
+        "bit at the face of",
+        "hooked"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "yard-hound",
+      "name": "Yard Hound",
+      "plural": "Yard Hounds",
+      "floor": 65,
+      "zones": [
+        "the-outer-ward",
+        "the-yew-walk",
+        "the-lower-court"
+      ],
+      "level": 77,
+      "role": "skirmisher",
+      "body": "quadruped",
+      "bulk": 800,
+      "attributes": {
+        "might": 15,
+        "agility": 18,
+        "endurance": 13,
+        "perception": 17,
+        "will": 12,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "yard-hound-teeth",
+          "name": "teeth",
+          "type": "scree-wolf-teeth",
+          "power": 7,
+          "channel": "pierce",
+          "accuracy": 3,
+          "penetration": 100
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 2,
+        "pierce": 2,
+        "blunt": 1,
+        "fire": 0
+      },
+      "moves": [
+        "yard-hound-drag-from-the-light",
+        "yard-hound-lamp-edge-snap"
+      ],
+      "behavior": {
+        "doctrine": "harry",
+        "boldness": 750,
+        "retreat_below": 300,
+        "focus": "weakest",
+        "notes": "Waits in the dark beyond the edge of the lamp's light, strikes at the weakest fighter and drags him out of the light to fight him there, then breaks off; it is poor inside the light."
+      },
+      "group_min": 1,
+      "group_max": 2,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "head",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "yard-hound-hide",
+          "chance": 600,
+          "quantity": 1
+        },
+        {
+          "item": "collar-staple-iron",
+          "chance": 220,
+          "quantity": 1
+        }
+      ],
+      "col_min": 257900,
+      "col_max": 272400,
+      "world": {
+        "hp": 3696,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A rangy black hound of the household's kennels, in the iron collar it was never let out of, with the broken staple still in the ring. It lies in the straw of the Court by day, goes out by the Kennel Breach at dusk, and eats the rats of the Court and what the Breach lets it reach in the wood. Its whelps are born in the roots of the yews at the Breach.",
+      "tell": "It strikes from the dark beyond the edge of the lamp's light and drags a fighter out of the light to fight him there, held fast. It is strong at the edge and poor inside the light, so a party with more lamps than it has fighters is the one it cannot take, and the Row lights its doors for that reason.",
+      "verbs": [
+        "dragged out of the light",
+        "bit at",
+        "pinned down"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "slit-jackdaw",
+      "name": "Slit Jackdaw",
+      "plural": "Slit Jackdaws",
+      "floor": 65,
+      "zones": [
+        "the-ossuary"
+      ],
+      "level": 76,
+      "role": "ambusher",
+      "body": "bird",
+      "bulk": 55,
+      "attributes": {
+        "might": 8,
+        "agility": 18,
+        "endurance": 8,
+        "perception": 16,
+        "will": 11,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "slit-jackdaw-bill",
+          "name": "bill",
+          "type": "chough-bills",
+          "power": 4,
+          "channel": "pierce",
+          "accuracy": 4,
+          "penetration": 100
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 1,
+        "pierce": 1,
+        "blunt": 0,
+        "fire": 0
+      },
+      "moves": [
+        "slit-jackdaw-slit-peck",
+        "slit-jackdaw-sill-jab"
+      ],
+      "behavior": {
+        "doctrine": "lurk",
+        "boldness": 650,
+        "retreat_below": 0,
+        "focus": "nearest",
+        "notes": "Nests in an arrow slit of the Wall Stair and strikes only a fighter who stands in the slit or at it; anywhere else it keeps to its nest."
+      },
+      "group_min": 1,
+      "group_max": 2,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "left-wing",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "slit-jackdaw-feather",
+          "chance": 600,
+          "quantity": 1
+        }
+      ],
+      "col_min": 253900,
+      "col_max": 262300,
+      "world": {
+        "hp": 3648,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A jackdaw of the battlements of the floor above that nests in an arrow slit of the Wall Stair, one of the deep splayed slits built for an archer who stood in them. Anywhere else it is a crow; its cousin on the wall goes for the bareheaded.",
+      "tell": "It strikes the fighter who stands in a slit or at it, and no one else; stepping back from the slit makes it a crow in a hole. The peck out of the slit is heavy and opens a wound.",
+      "verbs": [
+        "pecked out of the slit",
+        "stabbed at",
+        "jabbed"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "rag-bat",
+      "name": "Rag Bat",
+      "plural": "Rag Bats",
+      "floor": 65,
+      "zones": [
+        "the-ossuary"
+      ],
+      "level": 76,
+      "role": "skirmisher",
+      "body": "bat",
+      "bulk": 45,
+      "attributes": {
+        "might": 8,
+        "agility": 19,
+        "endurance": 7,
+        "perception": 15,
+        "will": 8,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "rag-bat-fangs",
+          "name": "fangs",
+          "type": "gallery-bat-fangs",
+          "power": 4,
+          "channel": "pierce",
+          "accuracy": 4,
+          "penetration": 60
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 0,
+        "pierce": 0,
+        "blunt": 0,
+        "fire": 0
+      },
+      "moves": [
+        "rag-bat-banner-dash",
+        "rag-bat-back-to-the-rag"
+      ],
+      "behavior": {
+        "doctrine": "lurk",
+        "boldness": 650,
+        "retreat_below": 0,
+        "focus": "nearest",
+        "notes": "Hangs in a rotted banner on the Wall Stair and comes out in a single dash at the face of whoever brushes the cloth, then goes back to its rag."
+      },
+      "group_min": 1,
+      "group_max": 1,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "right-wing",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "rotted-banner-rag",
+          "chance": 600,
+          "quantity": 1
+        }
+      ],
+      "col_min": 253600,
+      "col_max": 260400,
+      "world": {
+        "hp": 3648,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "One bat in a funeral banner hung on the Wall Stair, rotted to a rag of black. It comes out when the cloth is brushed in a single dash at the face and goes back to its rag; its cousin in the hall of the floor above comes out as a cloak of wings, and this one is only one bat.",
+      "tell": "Brush the banner and it comes out once at the face and dazes, then goes back; go round the rags and it stays where it hangs.",
+      "verbs": [
+        "dashed at the face of",
+        "flew out of the rag at",
+        "struck"
+      ]
+    },
+    {
+      "card": "boss",
+      "id": "the-lychgate-grim",
+      "title": "The Lychgate Grim",
+      "floor": 65,
+      "room": "the-chapel-yard",
+      "creature": {
+        "id": "the-lychgate-grim",
+        "name": "The Lychgate Grim",
+        "plural": "Lychgate Grims",
+        "floor": 65,
+        "zones": [
+          "the-chapel-yard"
+        ],
+        "level": 76,
+        "role": "field-boss",
+        "body": "quadruped",
+        "bulk": 2600,
+        "attributes": {
+          "might": 18,
+          "agility": 20,
+          "endurance": 15,
+          "perception": 14,
+          "will": 16,
+          "experience": 20
+        },
+        "natural_weapons": [
+          {
+            "id": "the-lychgate-grim-teeth",
+            "name": "teeth",
+            "type": "bite",
+            "power": 9,
+            "channel": "pierce",
+            "accuracy": 2,
+            "penetration": 220
+          }
+        ],
+        "wears": [],
+        "hide": {
+          "slash": 4,
+          "pierce": 3,
+          "blunt": 3,
+          "fire": 0
+        },
+        "moves": [
+          "the-lychgate-grim-sill-drag",
+          "the-lychgate-grim-sill-snap",
+          "the-lychgate-grim-heel-cut",
+          "the-lychgate-grim-yard-circuit",
+          "the-lychgate-grim-gate-side-rise"
+        ],
+        "behavior": {
+          "doctrine": "harry",
+          "boldness": 800,
+          "retreat_below": 0,
+          "focus": "threat",
+          "notes": "Lies under the coffin-rest of the Lychgate and takes the rearmost of a party by the leg on the sill; once the staple has drawn it runs the yard path between the graves, round the party and past it, and does not stay."
+        },
+        "group_min": 1,
+        "group_max": 1,
+        "resists": [],
+        "weak_to": [],
+        "breakable": [
+          {
+            "part": "head",
+            "drop": "lychgate-grim-s-collar",
+            "disables": []
+          }
+        ],
+        "drops": [],
+        "col_min": 0,
+        "col_max": 0,
+        "world": {
+          "hp": 12768,
+          "attack": 0,
+          "defense": 0
+        },
+        "lore": "A black hound buried alive under the lychgate when the yard was made, as the builders of such places did, to keep the graves: the only living thing the yard was given. It lies in the dark under the coffin-rest, long in the leg and so thin that the hide hangs as if the bones had moved under it, with its eyes open and nothing behind them. An iron collar is rusted into its neck, with a chain from the staple driven into the sill.",
+        "tell": "It lets anything through the gate and rises when something crosses the path inside. On the sill it takes the rearmost by the leg and drags him back toward the gate roof, and there it is slow, a dog on a chain. Once the staple has drawn it runs the yard faster than anything in the castle, round the party and past it with a cut at a heel at every pass, and a raid that has walked through the gate and relaxed has its back to it. Break the head the collar is rusted into and it has nothing left to bite with; the collar comes away whole.",
+        "verbs": [
+          "tore at",
+          "ran down",
+          "cut at the heel of"
+        ]
+      },
+      "phases": [
+        {
+          "below": 1000,
+          "pattern": "The Sill",
+          "moves": [
+            "the-lychgate-grim-sill-drag",
+            "the-lychgate-grim-sill-snap"
+          ],
+          "adds": null,
+          "status": null,
+          "behavior": "Lies under the coffin-rest on the chain of the sill, slow, and takes the rearmost of the party by the leg to drag him back toward the gate roof."
+        },
+        {
+          "below": 450,
+          "pattern": "The Path",
+          "moves": [
+            "the-lychgate-grim-heel-cut",
+            "the-lychgate-grim-yard-circuit"
+          ],
+          "adds": {
+            "monster": "vent-bat",
+            "count": 2,
+            "per_raiders": 0
+          },
+          "status": null,
+          "behavior": "Draws the staple and runs the yard path between the graves faster than anything in the castle, cutting at a heel at every pass; as it runs past the Sighs the vents breathe and two colonies of the Vent Bats drop on the party."
+        }
+      ],
+      "rumor": {
+        "phase": 2,
+        "believed": "The Outer Road",
+        "moves": [
+          "the-lychgate-grim-gate-side-rise"
+        ]
+      },
+      "reward": "grims-loose-hide-cloak",
+      "recommended_party": 8,
+      "recommended_level": 77
+    },
+    {
+      "card": "boss",
+      "id": "the-seneschal",
+      "title": "The Seneschal",
+      "floor": 65,
+      "room": "seneschals-landing",
+      "creature": {
+        "id": "the-seneschal",
+        "name": "The Seneschal",
+        "plural": "Seneschals",
+        "floor": 65,
+        "zones": [
+          "seneschals-landing"
+        ],
+        "level": 77,
+        "role": "field-boss",
+        "body": "skeletal-humanoid",
+        "bulk": 9500,
+        "attributes": {
+          "might": 18,
+          "agility": 12,
+          "endurance": 19,
+          "perception": 16,
+          "will": 19,
+          "experience": 20
+        },
+        "natural_weapons": [
+          {
+            "id": "the-seneschal-ring-of-keys",
+            "name": "ring of keys",
+            "type": "slam",
+            "power": 9,
+            "channel": "blunt",
+            "accuracy": 0,
+            "penetration": 200
+          }
+        ],
+        "wears": [],
+        "hide": {
+          "slash": 5,
+          "pierce": 5,
+          "blunt": 5,
+          "fire": 2
+        },
+        "moves": [
+          "the-seneschal-chain-circle",
+          "the-seneschal-waist-return",
+          "the-seneschal-rod-brought-down",
+          "the-seneschal-round-called",
+          "the-seneschal-rod-tap",
+          "the-seneschal-door-swung-to",
+          "the-seneschal-keys-full-circle",
+          "the-seneschal-door-bar-drop",
+          "the-seneschal-halt-blow"
+        ],
+        "behavior": {
+          "doctrine": "warden",
+          "boldness": 800,
+          "retreat_below": 0,
+          "focus": "threat",
+          "notes": "Holds the landing in front of the iron door and swings the ring of keys on its chain at the whole front, then raises the white rod and calls the rounds of the household, and last swings the near door to behind the raid."
+        },
+        "group_min": 1,
+        "group_max": 1,
+        "resists": [],
+        "weak_to": [],
+        "breakable": [
+          {
+            "part": "left-hand",
+            "drop": "seneschal-s-ring",
+            "disables": []
+          }
+        ],
+        "drops": [],
+        "col_min": 0,
+        "col_max": 0,
+        "world": {
+          "hp": 33264,
+          "attack": 0,
+          "defense": 0
+        },
+        "lore": "The steward of the household, a dead man in a long coat with a chain of office on his chest, a white rod in one hand and a ring of keys in the other, standing on the landing at the head of the Charnel Stair in front of an iron door. His hour is the rounds: the dead of the lower wards answer his rod.",
+        "tell": "Three hours of one night. The ring is swung on its chain in a wide flat circle at the shin and the waist of the whole front. Then he raises the rod and calls the rounds, and a bier comes down the long side of the landing at the double and the smoke of a censer comes from the head of the flight, and each stops where it comes to. Last the near iron door swings to behind the raid and is barred, and what is on the landing stays on it. The ring has one bright key, and the hand that holds it, broken, lets it come away whole. Do not stop when the rod is raised: the halt is for the dead.",
+        "verbs": [
+          "swung the ring at",
+          "called the rounds on",
+          "struck with the rod"
+        ]
+      },
+      "phases": [
+        {
+          "below": 1000,
+          "pattern": "Keys",
+          "moves": [
+            "the-seneschal-chain-circle",
+            "the-seneschal-waist-return"
+          ],
+          "adds": null,
+          "status": null,
+          "behavior": "Swings the ring of keys on its chain in a wide flat circle at the shin and the waist of the whole front, and draws it back to his hand at the waist."
+        },
+        {
+          "below": 650,
+          "pattern": "Rod",
+          "moves": [
+            "the-seneschal-rod-brought-down",
+            "the-seneschal-round-called",
+            "the-seneschal-rod-tap"
+          ],
+          "adds": {
+            "monster": "bier-bearers",
+            "count": 1,
+            "per_raiders": 0
+          },
+          "status": null,
+          "behavior": "Raises the white rod and calls the rounds, and the dead of the lower wards answer: a bier comes down the long side of the landing at the double and the smoke of a censer from the head of the flight, and each stops where it comes to."
+        },
+        {
+          "below": 300,
+          "pattern": "Door",
+          "moves": [
+            "the-seneschal-door-swung-to",
+            "the-seneschal-keys-full-circle",
+            "the-seneschal-door-bar-drop"
+          ],
+          "adds": null,
+          "status": null,
+          "behavior": "Swings the near iron door to behind the raid and bars it, so that what is on the landing stays on it, and swings the ring round the whole landing."
+        }
+      ],
+      "rumor": {
+        "phase": 2,
+        "believed": "The Halt",
+        "moves": [
+          "the-seneschal-halt-blow"
+        ]
+      },
+      "reward": "the-seneschals-white-rod",
+      "recommended_party": 20,
+      "recommended_level": 77
+    },
+    {
+      "card": "armor",
+      "id": "grims-loose-hide-cloak",
+      "name": "Grim's Loose-Hide Cloak",
+      "floor": 65,
+      "rarity": "rare",
+      "slot": "cloak",
+      "class": "hide",
+      "protection": {
+        "slash": 9,
+        "pierce": 8,
+        "blunt": 9,
+        "fire": 0
+      },
+      "coverage": 780,
+      "encumbrance": 5,
+      "durability": 410,
+      "buy_price": null,
+      "sell_price": 189600,
+      "sources": [
+        {
+          "how": "boss-reward",
+          "from": "the-lychgate-grim"
+        }
+      ],
+      "flavor": "A cloak cut from the hide of the Lychgate Grim, which hung on its bones like a coat on a peg and is cut as loose as it hung, lined with the household's grey wool and hemmed with the links of the iron collar's chain. It turns a bite and a cut, and it swings with the walker as the hide swung with the hound."
+    },
+    {
+      "card": "move",
+      "id": "postern-porter-leaf-slam",
+      "name": "leaf slam",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "blunt",
+      "damage": 1300,
+      "accuracy": 0,
+      "startup": 26,
+      "active": 3,
+      "recovery": 40,
+      "stamina": 16,
+      "cooldown": 300,
+      "aimable": false,
+      "area": true,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "pinned",
+          "ticks": 120,
+          "on_self": false,
+          "chance": 700
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "postern-porter-hinge-shrieking",
+          "looks_like": "the hinge of the leaf shrieking on its pin",
+          "specificity": 2
+        },
+        {
+          "at": 14,
+          "cue": "postern-porter-leaf-swinging-from-the-jamb",
+          "looks_like": "the leaf swinging round from the jamb",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "slammed the leaf on",
+        "shut the gate on",
+        "pinned between leaf and jamb"
+      ],
+      "description": "The one leaf still on its pins comes round across the arch onto the front rank and shuts a fighter between its edge and the jamb."
+    },
+    {
+      "card": "move",
+      "id": "postern-porter-bar-thrust",
+      "name": "bar thrust",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1500,
+      "accuracy": 2,
+      "startup": 12,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 10,
+      "cooldown": 120,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 80,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "postern-porter-bar-lowered-from-the-chest",
+          "looks_like": "the bar lowered from his chest to the level",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "thrust the bar at",
+        "jabbed",
+        "drove the bar into"
+      ],
+      "description": "From behind the leaf he drives the end of the door-bar out along the line of the arch in a short hard jab."
+    },
+    {
+      "card": "move",
+      "id": "turnkey-ring-fling",
+      "name": "ring fling",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 2600,
+      "accuracy": 2,
+      "startup": 28,
+      "active": 3,
+      "recovery": 44,
+      "stamina": 18,
+      "cooldown": 340,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "pinned",
+          "ticks": 240,
+          "on_self": false,
+          "chance": 900
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "turnkey-lantern-raised-without-a-flame",
+          "looks_like": "the horn lantern raised with no flame in it",
+          "specificity": 2
+        },
+        {
+          "at": 16,
+          "cue": "turnkey-ring-leaving-the-hand",
+          "looks_like": "the ring leaving his hand on its chain",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "flung the ring at",
+        "dragged into the cell",
+        "chained"
+      ],
+      "description": "The ring is thrown the length of the passage, the chain wraps a fighter's legs and he is dragged into the nearest cell."
+    },
+    {
+      "card": "move",
+      "id": "turnkey-grate-shut",
+      "name": "grate shut",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1400,
+      "accuracy": 2,
+      "startup": 10,
+      "active": 1,
+      "recovery": 20,
+      "stamina": 8,
+      "cooldown": 120,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 80,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "turnkey-chain-gathering-in",
+          "looks_like": "the chain being gathered in by hand",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "slammed the grate on",
+        "hauled in",
+        "shut the grate on"
+      ],
+      "description": "He hauls the chain in and slams the grate on the fighter he has dragged, and the iron rings down the passage."
+    },
+    {
+      "card": "move",
+      "id": "bier-bearers-bier-ram",
+      "name": "bier ram",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 3200,
+      "accuracy": 0,
+      "startup": 30,
+      "active": 3,
+      "recovery": 44,
+      "stamina": 18,
+      "cooldown": 360,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "downed",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 800
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "bier-bearers-bier-feet-knocking-in-step",
+          "looks_like": "the feet of the bier knocking on the flags in step",
+          "specificity": 2
+        },
+        {
+          "at": 15,
+          "cue": "bier-bearers-dust-falling-from-the-niches",
+          "looks_like": "dust dropping from the niches along the corridor",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "rammed",
+        "ran down",
+        "laid out"
+      ],
+      "description": "They run the bier down the corridor at the front rank and the foot of the litter takes a fighter off his feet."
+    },
+    {
+      "card": "move",
+      "id": "bier-bearers-bier-turn",
+      "name": "bier turn",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 2500,
+      "accuracy": 0,
+      "startup": 24,
+      "active": 3,
+      "recovery": 38,
+      "stamina": 14,
+      "cooldown": 260,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 600
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "bier-bearers-bier-feet-knocking-in-step",
+          "looks_like": "the feet of the bier knocking on the flags in step",
+          "specificity": 2
+        },
+        {
+          "at": 12,
+          "cue": "bier-bearers-poles-swinging-wide",
+          "looks_like": "the poles of the litter swinging wide for the turn",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "swung the poles at",
+        "swept the corner",
+        "knocked aside"
+      ],
+      "description": "At the end of the run they swing the litter wide to turn, and the poles come round across whoever stands at the corner."
+    },
+    {
+      "card": "move",
+      "id": "thurifer-smoke-roll",
+      "name": "smoke roll",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "blunt",
+      "damage": 1000,
+      "accuracy": 0,
+      "startup": 24,
+      "active": 3,
+      "recovery": 36,
+      "stamina": 12,
+      "cooldown": 300,
+      "aimable": false,
+      "area": true,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "slowed",
+          "ticks": 160,
+          "on_self": false,
+          "chance": 900
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "thurifer-sweet-smell-before-the-smoke",
+          "looks_like": "a sweet resinous smell coming ahead of the smoke",
+          "specificity": 1
+        },
+        {
+          "at": 11,
+          "cue": "thurifer-chain-ticking-on-the-circle",
+          "looks_like": "the chain ticking on the censer's circle",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "rolled smoke over",
+        "wreathed",
+        "swung smoke across"
+      ],
+      "description": "The censer goes round in its slow circle and the sweet smoke rolls out over the front rank and settles in the lungs."
+    },
+    {
+      "card": "move",
+      "id": "thurifer-censer-swing",
+      "name": "censer swing",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 2800,
+      "accuracy": 0,
+      "startup": 26,
+      "active": 3,
+      "recovery": 42,
+      "stamina": 16,
+      "cooldown": 300,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "thurifer-chain-paid-out-to-its-length",
+          "looks_like": "the chain paid out to its whole length",
+          "specificity": 2
+        },
+        {
+          "at": 14,
+          "cue": "thurifer-chain-ticking-on-the-circle",
+          "looks_like": "the chain ticking on the censer's circle",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "swung the censer at",
+        "struck with the censer",
+        "cracked the censer on"
+      ],
+      "description": "With the chain paid out to its length, the censer comes round at the height of a head and strikes the nearest fighter."
+    },
+    {
+      "card": "move",
+      "id": "tomb-knight-sword-from-the-slab",
+      "name": "sword from the slab",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "slash",
+      "damage": 3100,
+      "accuracy": 0,
+      "startup": 30,
+      "active": 3,
+      "recovery": 44,
+      "stamina": 18,
+      "cooldown": 340,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 160,
+          "on_self": false,
+          "chance": 600
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "tomb-knight-hand-laid-on-the-lid",
+          "looks_like": "a hand laid on the lid of the tomb",
+          "specificity": 1
+        },
+        {
+          "at": 15,
+          "cue": "tomb-knight-folded-hands-coming-apart",
+          "looks_like": "the folded hands coming apart on the sword",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "cut down from the slab",
+        "swung the sword at",
+        "hewed"
+      ],
+      "description": "The knight sits up on the slab and brings the sword round in one heavy cut at whoever stands at his side."
+    },
+    {
+      "card": "move",
+      "id": "tomb-knight-stone-dog",
+      "name": "stone dog",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1400,
+      "accuracy": 2,
+      "startup": 10,
+      "active": 1,
+      "recovery": 20,
+      "stamina": 8,
+      "cooldown": 100,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 160,
+          "on_self": false,
+          "chance": 700
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "tomb-knight-dog-head-turning-at-the-foot",
+          "looks_like": "the stone dog's head turning at the tomb's foot",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "bit at the ankle of",
+        "snapped from the tomb's foot",
+        "savaged"
+      ],
+      "description": "The carved dog at his feet turns its head and bites at the ankle of anyone standing at the foot of the tomb."
+    },
+    {
+      "card": "move",
+      "id": "vent-bat-colony-drop",
+      "name": "colony drop",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "pierce",
+      "damage": 1100,
+      "accuracy": 2,
+      "startup": 24,
+      "active": 3,
+      "recovery": 36,
+      "stamina": 12,
+      "cooldown": 300,
+      "aimable": false,
+      "area": true,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "dazed",
+          "ticks": 80,
+          "on_self": false,
+          "chance": 700
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "vent-bat-wall-thudding-before-the-sigh",
+          "looks_like": "the wall thudding a breath before the sigh",
+          "specificity": 1
+        },
+        {
+          "at": 12,
+          "cue": "vent-bat-sigh-breathing-out-of-the-cowl",
+          "looks_like": "the sigh breathing out of the stone cowl",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "dropped on",
+        "poured out over",
+        "fell on"
+      ],
+      "description": "On the breath of the vent the colony comes out of the shaft all together and drops on the fighters at its mouth."
+    },
+    {
+      "card": "move",
+      "id": "vent-bat-mouth-bite",
+      "name": "mouth bite",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1400,
+      "accuracy": 4,
+      "startup": 10,
+      "active": 1,
+      "recovery": 18,
+      "stamina": 8,
+      "cooldown": 100,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 120,
+          "on_self": false,
+          "chance": 400
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "vent-bat-sigh-breathing-out-of-the-cowl",
+          "looks_like": "the sigh breathing out of the stone cowl",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "bit",
+        "nipped at",
+        "snapped at the face of"
+      ],
+      "description": "A single bat breaks from the colony as it drops and bites at the face of the fighter beneath it."
+    },
+    {
+      "card": "move",
+      "id": "niche-spider-socket-strike",
+      "name": "socket strike",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 2700,
+      "accuracy": 4,
+      "startup": 22,
+      "active": 2,
+      "recovery": 36,
+      "stamina": 14,
+      "cooldown": 320,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "poisoned",
+          "ticks": 200,
+          "on_self": false,
+          "chance": 800
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "niche-spider-leg-showing-at-the-socket",
+          "looks_like": "one leg showing at the eye socket of the skull",
+          "specificity": 1
+        },
+        {
+          "at": 11,
+          "cue": "niche-spider-skull-shifting-on-its-shelf",
+          "looks_like": "the skull shifting a hair on its shelf",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "struck from the socket",
+        "bit at the face of",
+        "stabbed out of the skull"
+      ],
+      "description": "The spider comes out of the skull as the fighter passes at the height of the niche and drives its fangs at the face."
+    },
+    {
+      "card": "move",
+      "id": "niche-spider-cloak-hook",
+      "name": "cloak hook",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "slash",
+      "damage": 1400,
+      "accuracy": 2,
+      "startup": 10,
+      "active": 1,
+      "recovery": 20,
+      "stamina": 8,
+      "cooldown": 120,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 80,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "niche-spider-leg-showing-at-the-socket",
+          "looks_like": "one leg showing at the eye socket of the skull",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "hooked",
+        "snagged the cloak of",
+        "caught"
+      ],
+      "description": "The leg that shows at the socket hooks the cloak or the strap of a fighter going by and drags him a pace off his line."
+    },
+    {
+      "card": "move",
+      "id": "yard-hound-drag-from-the-light",
+      "name": "drag from the light",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 2700,
+      "accuracy": 2,
+      "startup": 24,
+      "active": 2,
+      "recovery": 40,
+      "stamina": 16,
+      "cooldown": 320,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "pinned",
+          "ticks": 160,
+          "on_self": false,
+          "chance": 800
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "yard-hound-eyes-green-at-the-lamp-edge",
+          "looks_like": "two green eyes at the edge of the lamp's light",
+          "specificity": 1
+        },
+        {
+          "at": 12,
+          "cue": "yard-hound-shoulders-dropping-in-the-dark",
+          "looks_like": "the shoulders dropping in the dark beyond the light",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "dragged out of the light",
+        "pulled down",
+        "bore to the ground"
+      ],
+      "description": "The hound takes the weakest fighter by the leg or the coat and drags him out of the light into the dark, where it stands over him."
+    },
+    {
+      "card": "move",
+      "id": "yard-hound-lamp-edge-snap",
+      "name": "lamp-edge snap",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1400,
+      "accuracy": 3,
+      "startup": 10,
+      "active": 1,
+      "recovery": 18,
+      "stamina": 8,
+      "cooldown": 100,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 140,
+          "on_self": false,
+          "chance": 600
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "yard-hound-eyes-green-at-the-lamp-edge",
+          "looks_like": "two green eyes at the edge of the lamp's light",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "snapped at",
+        "bit at the heel of",
+        "tore at"
+      ],
+      "description": "A quick snap from the edge of the light at a heel or a hand, and the hound is back in the dark."
+    },
+    {
+      "card": "move",
+      "id": "slit-jackdaw-slit-peck",
+      "name": "slit peck",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 2500,
+      "accuracy": 4,
+      "startup": 20,
+      "active": 2,
+      "recovery": 34,
+      "stamina": 12,
+      "cooldown": 300,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 160,
+          "on_self": false,
+          "chance": 700
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "slit-jackdaw-head-cocked-in-the-slit",
+          "looks_like": "a head cocked in the splay of the slit",
+          "specificity": 1
+        },
+        {
+          "at": 10,
+          "cue": "slit-jackdaw-wings-half-open-in-the-slit",
+          "looks_like": "the wings half open in the mouth of the slit",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "pecked out of the slit",
+        "stabbed at",
+        "drove its bill into"
+      ],
+      "description": "The jackdaw drives its bill at the face of the fighter who stands in the mouth of its slit."
+    },
+    {
+      "card": "move",
+      "id": "slit-jackdaw-sill-jab",
+      "name": "sill jab",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1300,
+      "accuracy": 2,
+      "startup": 10,
+      "active": 1,
+      "recovery": 18,
+      "stamina": 8,
+      "cooldown": 100,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "dazed",
+          "ticks": 60,
+          "on_self": false,
+          "chance": 300
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "slit-jackdaw-head-cocked-in-the-slit",
+          "looks_like": "a head cocked in the splay of the slit",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "jabbed",
+        "pecked at",
+        "stabbed at the eye of"
+      ],
+      "description": "A short jab from the sill at a fighter who leans to the slit to look out over the yard."
+    },
+    {
+      "card": "move",
+      "id": "rag-bat-banner-dash",
+      "name": "banner dash",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 2400,
+      "accuracy": 4,
+      "startup": 18,
+      "active": 2,
+      "recovery": 30,
+      "stamina": 12,
+      "cooldown": 280,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "dazed",
+          "ticks": 80,
+          "on_self": false,
+          "chance": 800
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "rag-bat-banner-cloth-brushed",
+          "looks_like": "the black cloth of the banner stirring where it was brushed",
+          "specificity": 1
+        },
+        {
+          "at": 9,
+          "cue": "rag-bat-rag-swelling-at-the-fold",
+          "looks_like": "the rag swelling at its fold",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "dashed at the face of",
+        "flew out of the rag at",
+        "struck the face of"
+      ],
+      "description": "The bat comes out of the fold of the banner straight at a fighter's face, and the wings beat across his eyes."
+    },
+    {
+      "card": "move",
+      "id": "rag-bat-back-to-the-rag",
+      "name": "back to the rag",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "slash",
+      "damage": 1300,
+      "accuracy": 2,
+      "startup": 10,
+      "active": 1,
+      "recovery": 16,
+      "stamina": 8,
+      "cooldown": 100,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 300
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "rag-bat-banner-cloth-brushed",
+          "looks_like": "the black cloth of the banner stirring where it was brushed",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "raked",
+        "clawed at",
+        "snatched at"
+      ],
+      "description": "On its way back into the cloth the bat rakes at whatever is nearest with its claws."
+    },
+    {
+      "card": "move",
+      "id": "the-lychgate-grim-sill-drag",
+      "name": "sill drag",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 3000,
+      "accuracy": 2,
+      "startup": 28,
+      "active": 3,
+      "recovery": 44,
+      "stamina": 18,
+      "cooldown": 320,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 1
+        },
+        {
+          "effect": "apply-status",
+          "status": "pinned",
+          "ticks": 120,
+          "on_self": false,
+          "chance": 700
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "the-lychgate-grim-eyes-opening-under-the-coffin-rest",
+          "looks_like": "the eyes opening in the dark under the coffin-rest",
+          "specificity": 1
+        },
+        {
+          "at": 14,
+          "cue": "the-lychgate-grim-chain-drawing-taut-on-the-sill",
+          "looks_like": "the chain drawing taut across the sill",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "dragged back",
+        "took by the leg",
+        "pulled toward the gate roof"
+      ],
+      "description": "Out of the dark under the coffin-rest the hound closes its teeth on the leg of the last fighter in the file and hauls him backward along the sill."
+    },
+    {
+      "card": "move",
+      "id": "the-lychgate-grim-sill-snap",
+      "name": "sill snap",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1400,
+      "accuracy": 2,
+      "startup": 12,
+      "active": 2,
+      "recovery": 22,
+      "stamina": 10,
+      "cooldown": 100,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "hamstrung",
+          "ticks": 140,
+          "on_self": false,
+          "chance": 600
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "the-lychgate-grim-eyes-opening-under-the-coffin-rest",
+          "looks_like": "the eyes opening in the dark under the coffin-rest",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "snapped at the leg of",
+        "bit at the heel of",
+        "hobbled"
+      ],
+      "description": "A short lunge from the sill at the leg of whoever stands within the length of the chain."
+    },
+    {
+      "card": "move",
+      "id": "the-lychgate-grim-heel-cut",
+      "name": "heel cut",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "slash",
+      "damage": 1700,
+      "accuracy": 2,
+      "startup": 10,
+      "active": 2,
+      "recovery": 20,
+      "stamina": 10,
+      "cooldown": 100,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 160,
+          "on_self": false,
+          "chance": 600
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "the-lychgate-grim-hide-sliding-over-the-ribs",
+          "looks_like": "the loose hide sliding over the ribs as it gathers",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "cut at the heel of",
+        "raked in passing",
+        "slashed the heel of"
+      ],
+      "description": "At every pass on the yard path the hound cuts at a heel with the teeth and is gone before the fighter has turned."
+    },
+    {
+      "card": "move",
+      "id": "the-lychgate-grim-yard-circuit",
+      "name": "yard circuit",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "slash",
+      "damage": 1400,
+      "accuracy": 0,
+      "startup": 22,
+      "active": 3,
+      "recovery": 34,
+      "stamina": 12,
+      "cooldown": 260,
+      "aimable": false,
+      "area": true,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 80,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "the-lychgate-grim-hide-sliding-over-the-ribs",
+          "looks_like": "the loose hide sliding over the ribs as it gathers",
+          "specificity": 2
+        },
+        {
+          "at": 11,
+          "cue": "the-lychgate-grim-chain-running-out-behind",
+          "looks_like": "the chain running out behind it across the flags",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "ran round",
+        "circled and cut",
+        "swept past"
+      ],
+      "description": "It runs the yard path between the graves in a ring round the party, cutting at each fighter it passes."
+    },
+    {
+      "card": "move",
+      "id": "the-lychgate-grim-gate-side-rise",
+      "name": "gate-side rise",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 3300,
+      "accuracy": 0,
+      "startup": 28,
+      "active": 3,
+      "recovery": 44,
+      "stamina": 18,
+      "cooldown": 340,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": false,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "stunned",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "the-lychgate-grim-hide-sliding-over-the-ribs",
+          "looks_like": "the loose hide sliding over the ribs as it gathers",
+          "specificity": 2
+        },
+        {
+          "at": 14,
+          "cue": "the-lychgate-grim-rising-behind-the-party",
+          "looks_like": "the hound rising out of the dark behind the party",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": "the-lychgate-grim-yard-circuit",
+      "verbs": [
+        "rose behind",
+        "sprang at the back of",
+        "took from behind"
+      ],
+      "description": "The hound rises behind a party that has walked through the gate and turned its back, and takes the rearmost down at a spring."
+    },
+    {
+      "card": "move",
+      "id": "the-seneschal-chain-circle",
+      "name": "chain circle",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "blunt",
+      "damage": 1400,
+      "accuracy": 0,
+      "startup": 24,
+      "active": 3,
+      "recovery": 36,
+      "stamina": 12,
+      "cooldown": 280,
+      "aimable": false,
+      "area": true,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "hamstrung",
+          "ticks": 140,
+          "on_self": false,
+          "chance": 600
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "the-seneschal-ring-swinging-on-its-chain",
+          "looks_like": "the ring swinging on its chain at the end of his arm",
+          "specificity": 2
+        },
+        {
+          "at": 12,
+          "cue": "the-seneschal-chain-paying-out-flat",
+          "looks_like": "the chain paying out flat to the length of his arm",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "swung the ring at",
+        "swept the shins of",
+        "circled the chain round"
+      ],
+      "description": "The ring goes round on its chain in a wide flat circle at the height of the shin, through the whole front of the raid."
+    },
+    {
+      "card": "move",
+      "id": "the-seneschal-waist-return",
+      "name": "waist return",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1600,
+      "accuracy": 2,
+      "startup": 12,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 10,
+      "cooldown": 100,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 80,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "the-seneschal-ring-swinging-on-its-chain",
+          "looks_like": "the ring swinging on its chain at the end of his arm",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "swung the ring back at",
+        "struck at the waist of",
+        "cracked the ring on"
+      ],
+      "description": "The chain comes back at the height of the waist as the ring returns to his hand."
+    },
+    {
+      "card": "move",
+      "id": "the-seneschal-rod-brought-down",
+      "name": "rod brought down",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 3300,
+      "accuracy": 0,
+      "startup": 30,
+      "active": 3,
+      "recovery": 44,
+      "stamina": 18,
+      "cooldown": 340,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "stunned",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "the-seneschal-rod-lifting-level",
+          "looks_like": "the white rod lifting to the level of his shoulder",
+          "specificity": 2
+        },
+        {
+          "at": 15,
+          "cue": "the-seneschal-breath-drawn-for-the-call",
+          "looks_like": "the breath drawn in for the call",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "brought the rod down on",
+        "struck with the rod",
+        "called the round on"
+      ],
+      "description": "He lifts the white rod and brings it down on the nearest fighter, and the call goes out to the dead of the lower wards."
+    },
+    {
+      "card": "move",
+      "id": "the-seneschal-round-called",
+      "name": "round called",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "blunt",
+      "damage": 1300,
+      "accuracy": 0,
+      "startup": 22,
+      "active": 3,
+      "recovery": 36,
+      "stamina": 12,
+      "cooldown": 260,
+      "aimable": false,
+      "area": true,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "shaken",
+          "ticks": 120,
+          "on_self": false,
+          "chance": 600
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "the-seneschal-rod-lifting-level",
+          "looks_like": "the white rod lifting to the level of his shoulder",
+          "specificity": 2
+        },
+        {
+          "at": 11,
+          "cue": "the-seneschal-breath-drawn-for-the-call",
+          "looks_like": "the breath drawn in for the call",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "called the round on",
+        "shook with the call",
+        "cried the hour at"
+      ],
+      "description": "The rounds are called down the landing in the voice of the household, and the whole front feels the household answer."
+    },
+    {
+      "card": "move",
+      "id": "the-seneschal-rod-tap",
+      "name": "rod tap",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1500,
+      "accuracy": 2,
+      "startup": 10,
+      "active": 2,
+      "recovery": 22,
+      "stamina": 10,
+      "cooldown": 100,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "the-seneschal-rod-lifting-level",
+          "looks_like": "the white rod lifting to the level of his shoulder",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "tapped",
+        "rapped",
+        "struck with the end of the rod"
+      ],
+      "description": "A short rap with the end of the rod at the nearest fighter, between one call and the next."
+    },
+    {
+      "card": "move",
+      "id": "the-seneschal-door-swung-to",
+      "name": "door swung to",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 3500,
+      "accuracy": 0,
+      "startup": 30,
+      "active": 3,
+      "recovery": 44,
+      "stamina": 18,
+      "cooldown": 360,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "pinned",
+          "ticks": 160,
+          "on_self": false,
+          "chance": 800
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "the-seneschal-iron-door-grinding-on-its-pins",
+          "looks_like": "the near iron door grinding on its pins",
+          "specificity": 2
+        },
+        {
+          "at": 15,
+          "cue": "the-seneschal-bar-falling-across-the-door",
+          "looks_like": "the bar falling across the door behind the raid",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "swung the door to on",
+        "shut in",
+        "barred behind"
+      ],
+      "description": "The near iron door swings to behind the raid and the bar falls across it, and what is on the landing stays on it."
+    },
+    {
+      "card": "move",
+      "id": "the-seneschal-keys-full-circle",
+      "name": "keys full circle",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "blunt",
+      "damage": 1500,
+      "accuracy": 0,
+      "startup": 22,
+      "active": 3,
+      "recovery": 36,
+      "stamina": 12,
+      "cooldown": 280,
+      "aimable": false,
+      "area": true,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "hamstrung",
+          "ticks": 140,
+          "on_self": false,
+          "chance": 600
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "the-seneschal-ring-swinging-on-its-chain",
+          "looks_like": "the ring swinging on its chain at the end of his arm",
+          "specificity": 2
+        },
+        {
+          "at": 11,
+          "cue": "the-seneschal-chain-paying-out-flat",
+          "looks_like": "the chain paying out flat to the length of his arm",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "swung the full circle at",
+        "swept the landing with",
+        "struck the shins of"
+      ],
+      "description": "With the door barred the ring goes round the whole landing on its chain, shin and waist, and there is no side of it to stand on."
+    },
+    {
+      "card": "move",
+      "id": "the-seneschal-door-bar-drop",
+      "name": "door-bar drop",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1700,
+      "accuracy": 2,
+      "startup": 12,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 10,
+      "cooldown": 120,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "slowed",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "the-seneschal-bar-falling-across-the-door",
+          "looks_like": "the bar falling across the door behind the raid",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "dropped the bar on",
+        "brought the bar down on",
+        "hammered"
+      ],
+      "description": "The bar of the door is lifted and dropped again on the fighter nearest it."
+    },
+    {
+      "card": "move",
+      "id": "the-seneschal-halt-blow",
+      "name": "halt blow",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 3500,
+      "accuracy": 0,
+      "startup": 30,
+      "active": 3,
+      "recovery": 44,
+      "stamina": 18,
+      "cooldown": 340,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": false,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "stunned",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "the-seneschal-rod-lifting-level",
+          "looks_like": "the white rod lifting to the level of his shoulder",
+          "specificity": 2
+        },
+        {
+          "at": 15,
+          "cue": "the-seneschal-breath-drawn-for-the-call",
+          "looks_like": "the breath drawn in for the call",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": "the-seneschal-rod-brought-down",
+      "verbs": [
+        "struck the still",
+        "brought the rod down on the halted",
+        "fell on"
+      ],
+      "description": "The rod comes down on the fighter who has stopped to wait out the call."
+    }
+  ]
+}

@@ -1,0 +1,52 @@
+pack "world"
+
+item "Yew Work" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 70400
+    sell-price 17600
+}
+book "Yew Work" {
+    craft "carpentry"
+    teaches "make-yew-pole"
+    teaches "make-chandlers-wick-knife"
+    teaches "make-yew-board-table"
+    teaches "make-stew-reed-rod"
+    min-proficiency 0
+    from how="shop" id="porters-lodge-general"
+    price 70400
+}
+
+item "Iron and Lead" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 100576
+    sell-price 25144
+}
+book "Iron and Lead" {
+    craft "smithing"
+    teaches "make-row-lead-mace"
+    teaches "make-yew-wrights-billhook"
+    teaches "make-rushlight-stand"
+    min-proficiency 0
+    from how="shop" id="porters-lodge-general"
+    price 100576
+}
+
+item "Wool and Sheepskin" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 70400
+    sell-price 17600
+}
+book "Wool and Sheepskin" {
+    craft "tailoring"
+    teaches "make-shepherds-sling"
+    teaches "make-three-fold-quilted-jerkin"
+    teaches "make-tawed-sheepskin-hood"
+    teaches "make-tawed-sheepskin-mitts"
+    teaches "make-nail-studded-gorget"
+    min-proficiency 0
+    from how="shop" id="porters-lodge-general"
+    price 70400
+}
