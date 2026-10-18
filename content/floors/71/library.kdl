@@ -1,0 +1,187 @@
+pack "world"
+
+item "Pole and Plank" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 94400
+    sell-price 23600
+}
+
+book "Pole and Plank" {
+    craft "carpentry"
+    teaches "shape-teak-haft"
+    teaches "make-teak-pole"
+    teaches "make-rattan-spike"
+    teaches "make-rattan-cord-sling"
+    teaches "make-teak-trestle-table"
+    teaches "make-rattan-line-rod"
+    min-proficiency 0
+    from how="shop" id="kamthal-general"
+    price 94400
+}
+
+item "Edge and Ring" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 134700
+    sell-price 33675
+}
+
+book "Edge and Ring" {
+    craft "smithing"
+    teaches "fit-pole-fittings"
+    teaches "make-pit-mallet"
+    teaches "make-rise-billhook"
+    teaches "make-bow-lantern"
+    min-proficiency 0
+    from how="shop" id="kamthal-general"
+    price 134700
+}
+
+item "Rattan and Pitch" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 94400
+    sell-price 23600
+}
+
+book "Rattan and Pitch" {
+    craft "tailoring"
+    teaches "make-pitched-rattan-coat"
+    teaches "make-teak-leaf-rain-hat"
+    teaches "make-hide-faced-cane-cuffs"
+    teaches "make-lashed-teak-board"
+    min-proficiency 0
+    from how="shop" id="kamthal-general"
+    price 94400
+}
+
+item "The Panel Shed Board" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 80800
+    sell-price 20200
+}
+
+book "The Panel Shed Board" {
+    craft "cooking"
+    teaches "leaf-rice"
+    teaches "scalded-fish-stew"
+    teaches "leaf-steamed-fish"
+    teaches "twice-boiled-yam"
+    teaches "hare-in-its-skin"
+    teaches "flood-greens-and-salt-fish"
+    teaches "pepper-fowl"
+    teaches "roasted-jackfruit-seeds"
+    min-proficiency 0
+    from how="shop" id="kamthal-general"
+    price 80800
+}
+
+item "Bark and Date" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 94400
+    sell-price 23600
+}
+
+book "Bark and Date" {
+    craft "mixing"
+    teaches "cinnamon-date-water"
+    teaches "cold-cinnamon-water"
+    min-proficiency 0
+    from how="shop" id="kamthal-general"
+    price 94400
+}
+
+item "Claw and Tusk" {
+    rarity "rare"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+
+book "Claw and Tusk" {
+    craft "smithing"
+    teaches "make-dew-claw-dirk"
+    teaches "make-tusk-hook-pick"
+    teaches "make-murrel-spine-boat-pole"
+    teaches "make-warm-stair-lamp-stand"
+    teaches "make-edge-sliver-rack"
+    min-proficiency 760
+    from how="chest" id="flood-flats-rattan-cache"
+    copies 2
+}
+
+item "Skin and Paper" {
+    rarity "rare"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+
+book "Skin and Paper" {
+    craft "tailoring"
+    teaches "make-grip-pad-gauntlets"
+    teaches "make-cast-skin-leg-wraps"
+    teaches "make-wing-skin-hood"
+    teaches "make-comb-paper-rain-cape"
+    teaches "make-mahseer-scale-targe"
+    min-proficiency 760
+    from how="chest" id="causeway-white-stand-box"
+    copies 1
+}
+
+item "Pole and Cord" {
+    rarity "rare"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+
+book "Pole and Cord" {
+    craft "carpentry"
+    teaches "make-sucker-ring-sling"
+    teaches "make-toe-pad-staff"
+    teaches "make-notch-stopper-table"
+    teaches "make-skin-line-rod"
+    min-proficiency 760
+    from how="quest" id="poles-for-the-boom"
+}
+
+item "The Ringing Count" {
+    rarity "epic"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+
+book "The Ringing Count" {
+    craft "smithing"
+    teaches "make-callus-grip-greataxe"
+    min-proficiency 890
+    from how="find" id="Knot's Landing"
+    copies 1
+}
+
+item "Flood, Grey and Sink" {
+    rarity "common"
+    kind "book"
+    buy-price 54100
+    sell-price 13525
+}
+
+book "Flood, Grey and Sink" {
+    fact "The Flood Flats is in The Flood Flats and begins a fresh day with one hundred and ten catches."
+    fact "Flood minnow shoals in the shallows, flat catfish walks the mud between the pools and flat murrel lies in the weed, and The Old Murrel takes frog bait in the rain between hours 22 and 3."
+    fact "The Grey is in Khorsen and begins a fresh day with ninety catches."
+    fact "Post barb takes the insects the ash-fall brings, grey loach turns the black sand of the bar, and The Post Mahseer takes ash insect bait under a clear sky between hours 5 and 8."
+    fact "The Sink is in Gate Ring and begins a fresh day with sixty catches, and gate eel takes frog bait there."
+    fact "Neither The Post Mahseer nor The Old Murrel can be held on any rod but the Skin-Line Rod."
+    fact "Rise hare lies in the grass of The Flood Flats all year, and grove fowl keeps to the middle forest of The Ringed Stands in winter and spring."
+    fact "Flat deer comes onto the margins of The Flood Flats in summer and autumn, and is taken only between hours 17 and 8."
+    min-proficiency 0
+    from how="shop" id="kamthal-general"
+    price 54100
+}
+

@@ -9,6 +9,9 @@ floor-life "71" {
     weather "wind" 70
     weather-note "Half the year the wind sets in over the open rim and the rain is a warm straight drumming for weeks together; the other half it sets out and what falls is a shower of a quarter of an hour on a hot afternoon. Either way the ground steams where a bar of light lies on it after rain, and on the days the wind blows out over the edge the forest wears a grey bloom of ash that the first shower washes off."
     scarce "hide"
+    tempering-key "Troop Father's Hand-Callus"
+    tempering-key "Knot's Heart-Skin"
+    tempering-key "Teak Tiger's Dew-Claw"
 }
 
 location "Kamthal" {
@@ -91,6 +94,11 @@ vendor "kamthal-grocer" {
     smith #false
     stock "Flour" price=94
     stock "Salt" price=190
+    stock "Rise Yam Sets" price=7
+    stock "Black Pepper Cuttings" price=19
+    stock "Flood Greens Cuttings" price=6
+    stock "Cinnamon Cuttings" price=17
+    stock "Jackfruit Seedlings" price=31
     stock "Hoops and Hinges" price=180
     stock "Straight Seams" price=180
     stock "The Joiner's Rule" price=220
@@ -115,6 +123,14 @@ vendor "kamthal-general" {
     stock "Rise Bark Draught" price=101085
     stock "Wire Snare" price=30
     stock "Hunting Bow" price=140
+    stock "Frog Bait" price=3090
+    stock "Ash Insect Bait" price=3090
+    stock "Pole and Plank" price=94400
+    stock "Edge and Ring" price=134700
+    stock "Rattan and Pitch" price=94400
+    stock "The Panel Shed Board" price=80800
+    stock "Bark and Date" price=94400
+    stock "Flood, Grey and Sink" price=54100
 }
 
 vendor "kamthal-apothecary" {
@@ -135,10 +151,57 @@ vendor "khorsen-grocer" {
     smith #false
     stock "Flour" price=98
     stock "Salt" price=196
+    stock "Rise Yam Sets" price=7
+    stock "Black Pepper Cuttings" price=19
+    stock "Flood Greens Cuttings" price=6
+    stock "Cinnamon Cuttings" price=17
+    stock "Jackfruit Seedlings" price=31
     stock "Hoops and Hinges" price=180
     stock "Straight Seams" price=180
     stock "The Joiner's Rule" price=220
     stock "The Common Pot" price=150
     stock "Small Beer and Better" price=200
     stock "On Keeping House" price=60
+}
+
+vista "The Teak Rim at Noon" {
+    location "The Teak Rim"
+    describe "At noon the sun stands over the open side and lights the Grey Fall from above, so that the spray at the foot of the curtain stands in a column of gold and the great leaves hang in front of it, dark, each with a bead of water at its point. The notches of the years are cut up the trunk of the biggest teak on the side away from the fall, and from the lip of the bank the cloud lies below to the edge of the world."
+    best-at "noon"
+}
+
+vista "The White Stands by Night" {
+    location "The Causeway"
+    describe "The dead trees along both sides of the road carry a pale green foxfire in the bark at the height of a hand, and the avenue of them, white by day, is by night a double row of faint lamps. The flood on either side of the bank takes the light and gives it back broken."
+    best-at "night"
+}
+
+errand "crust-for-the-edge-shop" {
+    title "Crust for the Edge Shop"
+    giver "Kamthal"
+    summary "An axe edge at Kamthal is ground to a sliver and brought back, and the Edge Shop welds a new one of black-sand steel into the bar-iron body, fired with the charcoal of the dead limbs the burners rake from the fringe stands. When the steel is slow in coming down from the terraces the master wants the crust the boars wallow out of the black drift, worked flat as metal, and the bone of the geckos for the hilts, and pays in an edge ground right down."
+    needs "Black-Sand Crust" 8
+    needs "Gecko Toe-Bone" 3
+    reward-key "Ground Edge"
+    reward-col 66500
+}
+
+errand "hides-for-the-yard-coats" {
+    title "Hides for the Yard Coats"
+    giver "Khorsen"
+    summary "The felling camp wears coats of coiled rattan faced with tanned hide, and hide is the scarce thing on the floor, since it comes down the stair from the creeks of 73. The cook of the shed wants the grey hide of the langurs and the pelt of the tiger to face a season's coats and pays in a bag of salt, which comes up two stairs from the Sands."
+    needs "Langur Grey Hide" 6
+    needs "Teak Tiger Pelt" 2
+    reward-ingredient "Salt"
+    reward-col 63200
+}
+
+errand "poles-for-the-boom" {
+    title "Poles for the Boom"
+    giver "Khorsen"
+    summary "The boom at the Ford catches the logs of the first flood on a chain of poles, and the pole-men trim each pole and bind its grip with a strip of leech hide against the wet. They want the hides and the leeches' jaws for the binding and the pegs, and give the book of the long poles and cords in return."
+    needs "Rain Leech Hide" 6
+    needs "Rain Leech Jaw" 3
+    reward-book "Pole and Cord"
+    reward-col 70100
 }
