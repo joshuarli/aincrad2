@@ -1,0 +1,67 @@
+pack "world"
+
+// Imported from content cards.
+// The labyrinth of floor 56 as the chain of levels it is climbed by, and what the
+// ground of each of the floor's places is.
+
+labyrinth "The Maw" {
+    entrance "floor-56-labyrinth-door"
+    level "The Maw" stair="floor-56-level-1-stair" difficulty=540 barred-by="Tube Maker" {
+        describe "The hall at the foot of the core where the lava tube opens and begins to climb, wide as a barn and floored with grit. The glaze of the walls is ground bright, the floor is cut with wide fresh scars where something has eaten as it lay, and past the middle the tube divides."
+        holds "The way on is the passage where the glaze is scoured bright along both walls at the height of a shoulder."
+    }
+    level "The Benches" stair="floor-56-level-2-stair" difficulty=580 {
+        describe "A gallery with a ledge along each wall, the marks of the levels the lava stood at as it drained, running back into the dark of the tube. Some of the ledges are solid and some are crust laid over a void, and the roof above them drips."
+        holds "The way on is the ledge that rings solid when a prod is struck on it; the false ledges ring like a drum and drop a boot into the dead tube below."
+    }
+    level "The Weeping Hall" stair="floor-56-level-3-stair" difficulty=620 {
+        describe "The top of the tube, where the roof comes down in wet glaze hung with the roots of the birch grove of the skylight above it. Bats roost in every side chamber and foul the floor with their dung, and the water that runs in comes thick with wisps of hay."
+        holds "The way on is the passage that is clean, since nothing roosts near what lives at its end."
+    }
+}
+
+ground "The Hayfall" {
+    is "open"
+    is "overlooked"
+    note "Thin moss over thick crust, with willow and bramble in the lee of the rises and nothing else to stand behind; whatever lies in the moss sees the party come the whole way across the open ground."
+}
+
+ground "The Wet Roof" {
+    is "loose-footing"
+    is "deep-water"
+    note "Moss to the ankle that swells under the foot like a sponge and holds the wet, with cold basins in the hollows between the hummocks; a fighter driven back across it goes toward the water."
+}
+
+ground "The Skylights" {
+    is "wooded"
+    is "overlooked"
+    note "A crooked grove of birch in each fallen roof, with the day falling in a pillar through the hole and the dusk of the middle all round it; the fight is lit from above and shadowed at its edges."
+}
+
+ground "The Hunters' Table" {
+    is "open"
+    is "loose-footing"
+    note "Old thick moss on the cairn road, springy underfoot, with the knee-high cairns the only cover and the warm vent steaming at the roadside."
+}
+
+ground "The Core" {
+    is "dark"
+    is "narrow"
+    note "Nearly black moss and air that does not move, with the channel of the Run cutting across it, so that a fight here is fought in the dusk with the sound of water close at hand on one side."
+}
+
+ground "The Maw" {
+    is "dark"
+    is "loose-footing"
+}
+
+ground "The Benches" {
+    is "narrow"
+    is "dark"
+}
+
+ground "The Weeping Hall" {
+    is "dark"
+    is "loose-footing"
+}
+

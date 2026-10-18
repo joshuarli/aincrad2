@@ -1090,13 +1090,13 @@
     {
       "card": "boss",
       "id": "blind-weaver",
-      "title": "Blind Weaver",
+      "title": "Eyeless Weaver",
       "floor": 56,
       "room": "spring-chamber",
       "creature": {
         "id": "blind-weaver",
-        "name": "Blind Weaver",
-        "plural": "Blind Weavers",
+        "name": "Eyeless Weaver",
+        "plural": "Eyeless Weavers",
         "floor": 56,
         "zones": [
           "spring-chamber"

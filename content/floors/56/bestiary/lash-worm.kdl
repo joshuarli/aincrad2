@@ -1,0 +1,89 @@
+// Imported from content cards.
+// Lash Worm. A worm as thin as a wrist and as long as a barn, lying in a crack with the moss fallen in over it. It rears from the crack and sweeps its whole length across a rank in one stroke, then hangs with its head low.
+
+world {
+    monster "Lash Worm" {
+        level 66
+        col-min 167500
+        col-max 173000
+        drop "Lash Worm Hide" chance=600 quantity=1
+    }
+}
+
+battle {
+    cue "lash-worm-clean-lip-with-a-thread-of-wet"
+    cue "lash-worm-head-rearing-out-of-the-crack"
+
+    // The worm rears from its crack and lays its whole length across the rank in one stroke, then hangs with its head low.
+    ability "lash-worm-row-sweep" tags="melee area blunt natural" {
+        intent "damage" "single"
+        phases startup=24 resolve=3 recovery=44
+        cost stamina=12
+        selector "enemy"
+        effect "damage" scale=1400 channel="blunt" {
+            on-hit {
+                effect "apply-status" "off-balance" ticks=60
+            }
+        }
+        telegraph at=0 cue="lash-worm-clean-lip-with-a-thread-of-wet" specificity=1
+        telegraph at=12 cue="lash-worm-head-rearing-out-of-the-crack" specificity=3
+        interrupt by="stagger"
+        cooldown 260
+    }
+
+    // A quick bite from the mouth of the crack at the nearest ankle.
+    ability "lash-worm-crack-bite" tags="melee skill pointed natural" {
+        intent "damage" "single"
+        phases startup=12 resolve=2 recovery=24
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=1500 channel="pierce" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=80
+            }
+        }
+        telegraph at=0 cue="lash-worm-clean-lip-with-a-thread-of-wet" specificity=1
+        interrupt by="stagger"
+        cooldown 100
+    }
+
+    equipment "lash-worm-maw" slot="jaws" natural=#true {
+        weapon family="worm-maw" power=5 channel="pierce" penetration=100 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "lash-worm-row-sweep"
+        grants "lash-worm-crack-bite"
+    }
+
+    equipment "lash-worm-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 2
+            protection "pierce" 2
+            protection "blunt" 3
+        }
+    }
+
+    // The sweep is the whole of it: it takes a rank in one stroke and is slow to recover, hanging a count with its head low, which is the moment to strike. A crack with a clean polished lip and a thread of wet is where one lies.
+    species "lash-worm" body="serpent" doctrine="warden" bulk=450 tags="serpent bruiser" mirrors-monster="Lash Worm" {
+        attribute "might" 15
+        attribute "agility" 9
+        attribute "endurance" 12
+        attribute "perception" 10
+        attribute "experience" 20
+        attribute "will" 9
+        gauges "blood" "stamina" "shock" "poise"
+        natural "lash-worm-maw"
+        natural "lash-worm-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "lash-worm-clean-lip-with-a-thread-of-wet" "a crack with a clean polished lip and a thread of wet"
+    term "cue" "lash-worm-head-rearing-out-of-the-crack" "the head rearing out of the crack"
+    term "ability" "lash-worm-row-sweep" "row sweep"
+    term "ability" "lash-worm-crack-bite" "crack bite"
+    term "equipment" "lash-worm-maw" "head"
+    term "species" "lash-worm" "lash worm" plural="lash worms"
+}

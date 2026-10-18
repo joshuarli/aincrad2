@@ -1,0 +1,92 @@
+// Imported from content cards.
+// Glass Slug. A slug as long as a forearm that grazes the black glaze off the walls of the lava tubes and wears the chips it has eaten as a shell, brittle and black over a soft grey body. It leaves a polished track the width of its body wherever it has been, and it neither flees nor defends.
+
+world {
+    monster "Glass Slug" {
+        level 65
+        col-min 164100
+        col-max 168300
+        drop "Glass Slug Shell" chance=600 quantity=1
+        drop "Glass Slug Rasp" chance=240 quantity=1
+    }
+}
+
+battle {
+    cue "glass-slug-shell-tilting-at-its-lip"
+    cue "glass-slug-polished-trail-brightening"
+    cue "glass-slug-shell-settling-forward"
+
+    // The slug tilts the lip of its shell and drags it along whoever stands nearest, the glass cutting as a file cuts.
+    ability "glass-slug-edge-rasp" tags="melee skill edged natural" {
+        intent "damage" "single"
+        phases startup=12 resolve=2 recovery=24
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=1400 channel="slash" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=64
+            }
+        }
+        telegraph at=0 cue="glass-slug-shell-tilting-at-its-lip" specificity=2
+        interrupt by="stagger"
+        cooldown 100
+    }
+
+    // The whole shell rolled forward over the nearest foot, the weight of the chips and the slug behind them coming down together.
+    ability "glass-slug-shell-weight" tags="melee heavy blunt natural" {
+        intent "damage" "single"
+        phases startup=28 resolve=3 recovery=42
+        cost stamina=16
+        selector "enemy"
+        effect "damage" scale=2600 channel="blunt" {
+            on-hit {
+                effect "apply-status" "off-balance" ticks=60
+            }
+        }
+        telegraph at=0 cue="glass-slug-polished-trail-brightening" specificity=1
+        telegraph at=14 cue="glass-slug-shell-settling-forward" specificity=3
+        interrupt by="stagger"
+        cooldown 300
+    }
+
+    equipment "glass-slug-mouth" slot="natural" natural=#true {
+        weapon family="grit-mouth" power=4 channel="blunt" penetration=70 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "glass-slug-edge-rasp"
+        grants "glass-slug-shell-weight"
+    }
+
+    equipment "glass-slug-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 5
+            protection "pierce" 1
+            protection "blunt" 6
+        }
+    }
+
+    // The shell stops the edge and the weight and gives way to a point, so a fighter wants the knife and the spear and not the maul. The rasp opens a cut, and when the slug rolls its shell forward over the foot the footing goes with it.
+    species "glass-slug" body="ooze" doctrine="warden" bulk=120 tags="ooze guardian" mirrors-monster="Glass Slug" {
+        attribute "might" 11
+        attribute "agility" 6
+        attribute "endurance" 15
+        attribute "perception" 9
+        attribute "experience" 20
+        attribute "will" 8
+        gauges "blood" "stamina" "shock" "poise"
+        natural "glass-slug-mouth"
+        natural "glass-slug-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "glass-slug-shell-tilting-at-its-lip" "the shell tilting up at its lip"
+    term "cue" "glass-slug-polished-trail-brightening" "the polished trail brightening under it"
+    term "cue" "glass-slug-shell-settling-forward" "the shell settling forward over the foot"
+    term "ability" "glass-slug-edge-rasp" "edge rasp"
+    term "ability" "glass-slug-shell-weight" "shell weight"
+    term "equipment" "glass-slug-mouth" "rasping mouth"
+    term "species" "glass-slug" "glass slug" plural="glass slugs"
+}

@@ -1,0 +1,304 @@
+// Imported from content cards.
+// Eyeless Weaver, lord of floor 56. A spider as big as a cart, eyeless, spun into the last chamber of the Long Tube beside the warm spring, with its web across the floor and the roots of the grove above hanging into it. It reads the floor through the strands.
+
+world {
+    pattern "Web Floor" {
+    }
+
+    pattern "Still Water (Eyeless Weaver)" {
+    }
+
+    pattern "Loose Web" {
+    }
+
+    pattern "The Held Breath" {
+    }
+
+    boss "Eyeless Weaver" {
+        location "The Spring Chamber"
+        sentinel "Root Weaver"
+        reward "Strand-Wound Prod"
+        recommended-power 26400
+        xp 2549850
+        col 1086820
+        raid-min-level 66
+        raid-min-size 3
+        phase 1 below-hp=1000 pattern="Web Floor" hp=4989
+        phase 2 below-hp=650 pattern="Still Water (Eyeless Weaver)" hp=4989
+        phase 3 below-hp=300 pattern="Loose Web" hp=4276
+    }
+}
+
+battle {
+    cue "blind-weaver-strands-humming-under-a-step"
+    cue "blind-weaver-forelegs-lifting-in-the-middle"
+    cue "blind-weaver-whole-web-shivering"
+    cue "blind-weaver-legs-swinging-wide"
+    cue "blind-weaver-forelegs-still-in-the-spring"
+    cue "blind-weaver-ripples-stopping-at-a-foot"
+    cue "blind-weaver-roots-letting-go-of-the-web"
+    cue "blind-weaver-web-sagging-from-the-roof"
+    cue "blind-weaver-held-end-tightening"
+    cue "blind-weaver-legs-bracing-on-the-floor"
+
+    // The spider drives down the strand that carried a footfall to it and strikes the place where the strand ended.
+    ability "blind-weaver-footfall-strike" tags="melee heavy pointed natural web-floor" {
+        intent "damage" "single"
+        phases startup=30 resolve=3 recovery=44
+        cost stamina=18
+        selector "enemy"
+        effect "damage" scale=3300 channel="pierce" {
+            on-hit {
+                effect "apply-status" "poisoned" ticks=120
+            }
+        }
+        telegraph at=0 cue="blind-weaver-strands-humming-under-a-step" specificity=2
+        telegraph at=15 cue="blind-weaver-forelegs-lifting-in-the-middle" specificity=3
+        interrupt by="stagger"
+        cooldown 320
+    }
+
+    // A pluck of a single strand with a foreleg and a short run down it at the fighter who stepped on it.
+    ability "blind-weaver-strand-pluck" tags="melee skill pointed natural web-floor" {
+        intent "damage" "single"
+        phases startup=12 resolve=2 recovery=24
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=1500 channel="pierce" {
+            on-hit {
+                effect "apply-status" "slowed" ticks=50
+            }
+        }
+        telegraph at=0 cue="blind-weaver-strands-humming-under-a-step" specificity=2
+        interrupt by="stagger"
+        cooldown 100
+    }
+
+    // The spider swings its body across the web, and the strands whip the footing of everyone standing on them.
+    ability "blind-weaver-web-sweep" tags="melee area blunt natural web-floor" {
+        intent "damage" "single"
+        phases startup=22 resolve=3 recovery=36
+        cost stamina=12
+        selector "enemy"
+        effect "damage" scale=1400 channel="blunt" {
+            on-hit {
+                effect "apply-status" "off-balance" ticks=60
+            }
+        }
+        telegraph at=0 cue="blind-weaver-whole-web-shivering" specificity=2
+        telegraph at=11 cue="blind-weaver-legs-swinging-wide" specificity=3
+        interrupt by="stagger"
+        cooldown 280
+    }
+
+    // The spider reads the pool through its forelegs and strikes where a foot has gone into the water.
+    ability "blind-weaver-pool-strike" tags="melee heavy pointed natural still-water-eyeless-weaver" {
+        intent "damage" "control" "single"
+        phases startup=30 resolve=3 recovery=44
+        cost stamina=18
+        selector "enemy"
+        effect "damage" scale=3500 channel="pierce" {
+            on-hit {
+                effect "apply-status" "poisoned" ticks=168
+                effect "apply-status" "stunned" ticks=40
+            }
+        }
+        telegraph at=0 cue="blind-weaver-forelegs-still-in-the-spring" specificity=2
+        telegraph at=15 cue="blind-weaver-ripples-stopping-at-a-foot" specificity=3
+        interrupt by="stagger"
+        cooldown 340
+    }
+
+    // A short stab from the edge of the spring at the first foot that comes into the water.
+    ability "blind-weaver-forelegs-in-the-water" tags="melee skill pointed natural still-water-eyeless-weaver" {
+        intent "damage" "single"
+        phases startup=12 resolve=2 recovery=24
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=1600 channel="pierce" {
+            on-hit {
+                effect "apply-status" "slowed" ticks=60
+            }
+        }
+        telegraph at=0 cue="blind-weaver-forelegs-still-in-the-spring" specificity=2
+        interrupt by="stagger"
+        cooldown 100
+    }
+
+    // The strike that goes to a raid that has stood still: a body at rest on the strands is a steady weight, the easiest thing the spider can read.
+    ability "blind-weaver-steady-weight-strike" tags="melee heavy pointed natural the-held-breath" {
+        intent "damage" "control" "single"
+        phases startup=30 resolve=3 recovery=44
+        cost stamina=18
+        selector "enemy"
+        effect "damage" scale=3500 channel="pierce" {
+            on-hit {
+                effect "apply-status" "poisoned" ticks=168
+                effect "apply-status" "stunned" ticks=40
+            }
+        }
+        telegraph at=0 cue="blind-weaver-forelegs-still-in-the-spring" specificity=2
+        telegraph at=15 cue="blind-weaver-ripples-stopping-at-a-foot" specificity=3
+        cooldown 340
+    }
+
+    // The whole web is let go from the roof of the chamber and comes down across the raid like a net.
+    ability "blind-weaver-web-fall" tags="melee area blunt natural loose-web" {
+        intent "damage" "control" "single"
+        phases startup=22 resolve=3 recovery=36
+        cost stamina=12
+        selector "enemy"
+        effect "damage" scale=1500 channel="blunt" {
+            on-hit {
+                effect "apply-status" "netted" ticks=140
+            }
+        }
+        telegraph at=0 cue="blind-weaver-roots-letting-go-of-the-web" specificity=2
+        telegraph at=11 cue="blind-weaver-web-sagging-from-the-roof" specificity=3
+        interrupt by="stagger"
+        cooldown 300
+    }
+
+    // The spider hauls on the end of the fallen web it holds and drags the netted raid across the chamber toward itself.
+    ability "blind-weaver-held-end-haul" tags="melee heavy blunt natural loose-web" {
+        intent "damage" "control" "single"
+        phases startup=30 resolve=3 recovery=44
+        cost stamina=18
+        selector "enemy"
+        effect "damage" scale=3300 channel="blunt" {
+            on-hit {
+                effect "apply-status" "slowed" ticks=128
+                effect "apply-status" "stunned" ticks=40
+            }
+        }
+        telegraph at=0 cue="blind-weaver-held-end-tightening" specificity=2
+        telegraph at=15 cue="blind-weaver-legs-bracing-on-the-floor" specificity=3
+        interrupt by="stagger"
+        cooldown 340
+    }
+
+    // A bite into the netted, from the middle of the fallen web.
+    ability "blind-weaver-loose-bite" tags="melee skill pointed natural loose-web" {
+        intent "damage" "single"
+        phases startup=12 resolve=2 recovery=24
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=1700 channel="pierce" {
+            on-hit {
+                effect "apply-status" "poisoned" ticks=144
+            }
+        }
+        telegraph at=0 cue="blind-weaver-held-end-tightening" specificity=2
+        interrupt by="stagger"
+        cooldown 100
+    }
+
+    equipment "blind-weaver-fangs" slot="jaws" natural=#true {
+        weapon family="spider-fangs" power=7 channel="pierce" penetration=240 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "blind-weaver-footfall-strike"
+        grants "blind-weaver-strand-pluck"
+        grants "blind-weaver-web-sweep"
+        grants "blind-weaver-pool-strike"
+        grants "blind-weaver-forelegs-in-the-water"
+        grants "blind-weaver-steady-weight-strike"
+        grants "blind-weaver-web-fall"
+        grants "blind-weaver-held-end-haul"
+        grants "blind-weaver-loose-bite"
+    }
+
+    equipment "blind-weaver-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 5
+            protection "pierce" 5
+            protection "blunt" 4
+        }
+    }
+
+    // It finds a footfall through the web, and a body standing still on the strands is a steady weight, the easiest thing for it to read; a body that moves is a plucking that tells it a direction and not a place. Break the spinneret and a coil of tube silk comes away.
+    species "blind-weaver" body="spider" doctrine="lurk" bulk=10500 tags="spider boss fieldboss" {
+        attribute "might" 18
+        attribute "agility" 12
+        attribute "endurance" 17
+        attribute "perception" 20
+        attribute "experience" 20
+        attribute "will" 15
+        gauges "blood" "stamina" "shock" "poise"
+        scale "vitality" 4500
+        scale "blood" 3375
+        scale "shock" 2250
+        scale "poise" 2250
+        natural "blind-weaver-fangs"
+        natural "blind-weaver-hide"
+        ability "advance"
+    }
+
+    // Sits motionless at the heart of the web and drives down the strand at the one whose step has reached it.
+    doctrine "blind-weaver-phase-1" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="blind-weaver-footfall-strike" target="highest(threat)"
+        rule do="blind-weaver-strand-pluck" target="highest(threat)"
+        rule do="blind-weaver-web-sweep" target="highest(threat)"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=400 mobility=300 idle=10
+        boldness 1000
+    }
+
+    // Goes silent, and so does the web, the strands slack, while the spider sits with its forelegs in the warm spring reading the pool; whoever steps into the water is found.
+    doctrine "blind-weaver-phase-2" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="blind-weaver-pool-strike" target="highest(threat)"
+        rule do="blind-weaver-forelegs-in-the-water" target="highest(threat)"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=200 mobility=300 idle=10
+        boldness 1000
+    }
+
+    // Lets the whole web fall across the chamber like a net and holds the end of it, while two weavers of the roots above come down the strands.
+    doctrine "blind-weaver-phase-3" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="blind-weaver-held-end-haul" target="highest(threat)"
+        rule do="blind-weaver-loose-bite" target="highest(threat)"
+        rule do="blind-weaver-web-fall" target="highest(threat)"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=200 mobility=300 idle=10
+        boldness 1000
+    }
+
+    boss mirrors-boss="Eyeless Weaver" species="blind-weaver" sentinel="root-weaver" {
+        phase below=1000 doctrine="blind-weaver-phase-1"
+        phase below=650 doctrine="blind-weaver-phase-2"
+        phase below=300 doctrine="blind-weaver-phase-3" adds=2
+        pattern "Web Floor" tag="web-floor"
+        pattern "Still Water (Eyeless Weaver)" tag="still-water-eyeless-weaver"
+        pattern "Loose Web" tag="loose-web"
+        pattern "The Held Breath" tag="the-held-breath"
+        drop part="spinnerets" item="Coil of Tube Silk"
+    }
+}
+
+text {
+    term "cue" "blind-weaver-strands-humming-under-a-step" "the strands humming under a step"
+    term "cue" "blind-weaver-forelegs-lifting-in-the-middle" "the forelegs lifting in the middle of the web"
+    term "cue" "blind-weaver-whole-web-shivering" "the whole web shivering at once"
+    term "cue" "blind-weaver-legs-swinging-wide" "the legs swinging wide across the web"
+    term "cue" "blind-weaver-forelegs-still-in-the-spring" "the forelegs still in the spring"
+    term "cue" "blind-weaver-ripples-stopping-at-a-foot" "the ripples of the spring stopping at a foot"
+    term "cue" "blind-weaver-roots-letting-go-of-the-web" "the roots overhead letting go of the web"
+    term "cue" "blind-weaver-web-sagging-from-the-roof" "the web sagging from the roof of the chamber"
+    term "cue" "blind-weaver-held-end-tightening" "the held end of the web tightening"
+    term "cue" "blind-weaver-legs-bracing-on-the-floor" "the legs bracing on the floor of the chamber"
+    term "ability" "blind-weaver-footfall-strike" "footfall strike"
+    term "ability" "blind-weaver-strand-pluck" "strand pluck"
+    term "ability" "blind-weaver-web-sweep" "web sweep"
+    term "ability" "blind-weaver-pool-strike" "pool strike"
+    term "ability" "blind-weaver-forelegs-in-the-water" "forelegs in the water"
+    term "ability" "blind-weaver-steady-weight-strike" "steady weight strike"
+    term "ability" "blind-weaver-web-fall" "web fall"
+    term "ability" "blind-weaver-held-end-haul" "held end haul"
+    term "ability" "blind-weaver-loose-bite" "loose bite"
+    term "equipment" "blind-weaver-fangs" "fangs"
+    term "species" "blind-weaver" "eyeless weaver" plural="eyeless weavers"
+}
