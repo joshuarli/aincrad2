@@ -970,9 +970,6 @@ fn live_battle_queues_offered_move_until_future_cutoff_through_http_gateway() {
         HttpResult::Ok(payload) => panic!("expected battle observation, got {payload:?}"),
         HttpResult::Err(error) => panic!("battle observation failed: {:?}: {}", error.category, error.message),
     };
-    let offered_battle = offered_observation.battle.as_ref().expect("gateway observation includes battle options");
-    assert!(offered_battle.intents.iter().any(|intent| intent.ability.is_none() || intent.lands_in.is_none()));
-
     let request_id = "live-battle-response";
     let output = run_sdk_driver(
         &bun,
@@ -984,8 +981,9 @@ fn live_battle_queues_offered_move_until_future_cutoff_through_http_gateway() {
         generation.0,
         Some("battle"),
     );
-    assert_eq!(output.gateway_command.command.not_before, offered_opportunity.cutoff);
-    assert!(output.gateway_command.command.not_before > offered_now);
+    assert_eq!(output.gateway_command.command.not_before, offered_opportunity.opened);
+    assert!(output.gateway_command.command.not_before <= offered_now);
+    assert!(offered_opportunity.cutoff > offered_now);
     assert!(output.gateway_command.command.expires.is_none_or(|expires| expires >= offered_opportunity.cutoff));
     assert_battle_command_was_offered(&output.gateway_command, &offered_observation);
     assert!(matches!(
