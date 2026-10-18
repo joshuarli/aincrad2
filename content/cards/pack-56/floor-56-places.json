@@ -38,7 +38,9 @@
         }
       ],
       "encounters_per_hour": 2,
-      "chests": [],
+      "chests": [
+        "the-maw-plumb-lead-box"
+      ],
       "holds": "The way on is the passage where the glaze is scoured bright along both walls at the height of a shoulder."
     },
     {
@@ -84,7 +86,9 @@
         }
       ],
       "encounters_per_hour": 2,
-      "chests": [],
+      "chests": [
+        "the-benches-tally-box"
+      ],
       "holds": "The way on is the ledge that rings solid when a prod is struck on it; the false ledges ring like a drum and drop a boot into the dead tube below."
     },
     {
@@ -130,7 +134,9 @@
         }
       ],
       "encounters_per_hour": 2,
-      "chests": [],
+      "chests": [
+        "the-weeping-hall-clapper-cache"
+      ],
       "holds": "The way on is the passage that is clean, since nothing roosts near what lives at its end."
     },
     {
