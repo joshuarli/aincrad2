@@ -126,3 +126,9 @@ container and only `.work/tmp/sdk-server/baseline`; it is the cleanup command fo
 fixture and deletes both fixture databases. Remove a staged benchmark tree only by naming
 its printed path under `.work/tmp/sdk-server/aincradbench`. Never point the test variables at
 an existing operator database or release.
+
+After setup, build the release gateway with `make gateway-release`. The command writes
+`.work/tmp/sdk-server/release-artifacts/a2-gateway` and enforces its 30 MiB size limit.
+It removes DWARF debug information from the gateway executable and retains its symbol table.
+The command preserves the workspace release profile and causal build identity.
+Use `tools/sdk-server/build-gateway-release.sh --help` for alternate paths under `.work/`.

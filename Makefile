@@ -10,7 +10,7 @@ SEED ?= 1
 DAYS ?= 90
 RELEASE_OUT ?= dist/local.a2
 
-.PHONY: help setup aincradbench-setup check lint lint-floats lint-banned test quick \
+.PHONY: help setup aincradbench-setup gateway-release check lint lint-floats lint-banned test quick \
         content battle-content battle-check battle-dashboard determinism release run history probe exercise refs ci clean clean-runs clean-incremental \
         verification-check verification-negative verification-smoke verification-release-corpus verification-registers \
         verification-full verification-drills verification-release verification-reproduce
@@ -24,6 +24,9 @@ setup: ## Install the pinned Rust toolchain
 
 aincradbench-setup: ## Build and provision the local Harbor benchmark environment
 	@tools/sdk-server/aincradbench-setup.sh
+
+gateway-release: ## Build the release gateway within its binary size limit
+	@tools/sdk-server/build-gateway-release.sh
 
 # ── quality ───────────────────────────────────────────────────────────────────
 check: lint ## Everything static: the determinism bans
