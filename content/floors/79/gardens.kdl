@@ -1,0 +1,129 @@
+pack "world"
+
+plot "The Flax Bed House" {
+    dwelling "The Flax Bed House"
+    area 3
+    soil "loam"
+}
+
+plot "The Landing Stone Hut" {
+    dwelling "The Landing Stone Hut"
+    area 4
+    soil "loam"
+}
+
+plot "Ruhtara allotment 1" {
+    location "Ruhtara"
+    rent 6
+    area 2
+    soil "loam"
+}
+
+plot "Ruhtara allotment 2" {
+    location "Ruhtara"
+    rent 9
+    area 2
+    soil "loam"
+}
+
+plot "Ruhtara allotment 3" {
+    location "Ruhtara"
+    rent 9
+    area 3
+    soil "loam"
+}
+
+item "Bank Currant Cuttings" {
+    rarity "common"
+    kind "seed"
+    buy-price 7
+    sell-price 1
+}
+
+item "Bank Pepper Seed" {
+    rarity "common"
+    kind "seed"
+    buy-price 5
+    sell-price 1
+}
+
+item "Crook Fern Crowns" {
+    rarity "common"
+    kind "seed"
+    buy-price 6
+    sell-price 1
+}
+
+item "Bank Currant" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 7
+    sell-price 1
+}
+
+ingredient "Bank Currant" {
+    group "fruit"
+    from how="garden"
+}
+
+item "Bank Pepper" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 5
+    sell-price 1
+}
+
+ingredient "Bank Pepper" {
+    group "spice"
+    from how="garden"
+}
+
+item "Crook Fern" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 6
+    sell-price 1
+}
+
+ingredient "Crook Fern" {
+    group "greens"
+    from how="garden"
+}
+
+crop "Bank Currant" {
+    seed "Bank Currant Cuttings"
+    days 100
+    yield 4
+    season "spring" yield=700
+    season "summer" yield=1000
+    season "autumn" yield=800
+    season "winter" yield=200
+    thirst 5
+    blight 4
+}
+
+crop "Bank Pepper" {
+    seed "Bank Pepper Seed"
+    days 60
+    yield 3
+    season "spring" yield=900
+    season "summer" yield=1000
+    season "autumn" yield=800
+    season "winter" yield=400
+    hardy #true
+    thirst 4
+    blight 4
+}
+
+crop "Crook Fern" {
+    seed "Crook Fern Crowns"
+    days 80
+    yield 4
+    season "spring" yield=1000
+    season "summer" yield=800
+    season "autumn" yield=900
+    season "winter" yield=600
+    hardy #true
+    thirst 4
+    blight 3
+}

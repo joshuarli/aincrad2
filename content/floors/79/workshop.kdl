@@ -1,0 +1,249 @@
+world {
+    material "Runner Feather-Down" {
+        stock "fibre"
+        worth 168
+    }
+
+    material "Boom Bird Plume" {
+        stock "fibre"
+        worth 171
+    }
+
+    material "Strider Foot-Leather" {
+        stock "hide"
+        worth 174
+    }
+
+    material "Falcon Wing-Feather" {
+        stock "fibre"
+        worth 177
+    }
+
+    material "Bat Knuckle-Leather" {
+        stock "hide"
+        worth 180
+    }
+
+    material "Spider Thread-Hank" {
+        stock "fibre"
+        worth 183
+    }
+
+    material "Tuatara Crest-Skin" {
+        stock "hide"
+        worth 186
+    }
+
+    material "Iguana Black Hide" {
+        stock "hide"
+        worth 189
+    }
+
+    material "Runner Shin-Bone" {
+        stock "bone"
+        worth 290
+    }
+
+    material "Boom Bird Throat-Sinew" {
+        stock "fibre"
+        worth 316
+    }
+
+    material "Strider Beak-Horn" {
+        stock "bone"
+        worth 342
+    }
+
+    material "Falcon Talon-Sheath" {
+        stock "bone"
+        worth 368
+    }
+
+    material "Bat Walking-Claw" {
+        stock "bone"
+        worth 394
+    }
+
+    material "Spider Leg-Joint" {
+        stock "bone"
+        worth 420
+    }
+
+    material "Tuatara Tooth-Row" {
+        stock "bone"
+        worth 446
+    }
+
+    material "Iguana Dewlap-Sinew" {
+        stock "fibre"
+        worth 472
+    }
+    item "Fern-Trunk Staff" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "staff"
+        attack 102
+        per-plus 4
+        max-plus 6
+        durability 358
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Hen-Plucker's Knife" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "knife"
+        attack 102
+        per-plus 4
+        max-plus 6
+        durability 352
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Pine-Shaft Spear" {
+        rarity "uncommon"
+        kind "weapon"
+        weapon-type "spear"
+        attack 106
+        per-plus 4
+        max-plus 9
+        durability 372
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Stalk-Pine Mallet" {
+        rarity "uncommon"
+        kind "weapon"
+        weapon-type "hammer"
+        attack 106
+        per-plus 4
+        max-plus 9
+        durability 372
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Flax-Bound Hatchet" {
+        rarity "uncommon"
+        kind "weapon"
+        weapon-type "hand-axe"
+        attack 106
+        per-plus 4
+        max-plus 9
+        durability 372
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Fat-Greased Flax Coat" {
+        rarity "common"
+        kind "armor"
+        armor-slot "torso"
+        defense 22
+        durability 420
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Quilted Fern-Fibre Cap" {
+        rarity "common"
+        kind "armor"
+        armor-slot "head"
+        defense 12
+        durability 380
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Shank-Scale Bracers" {
+        rarity "uncommon"
+        kind "armor"
+        armor-slot "arms"
+        defense 20
+        durability 410
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Woven Stalk-Bark Round" {
+        rarity "uncommon"
+        kind "armor"
+        armor-slot "shield"
+        defense 24
+        durability 400
+        buy-price 0
+        sell-price 0
+    }
+}
+
+battle {
+    equipment "fern-trunk-staff" slot="main-hand" integrity=358 encumbrance=6 tags="able-to-parry" mirrors-item="Fern-Trunk Staff" {
+        weapon family="staff" power=31 channel="blunt" penetration=60 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=2
+    }
+    equipment "hen-plucker-s-knife" slot="main-hand" integrity=352 encumbrance=2 tags="able-to-parry" mirrors-item="Hen-Plucker's Knife" {
+        weapon family="knife" power=31 channel="pierce" penetration=170 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=4
+    }
+    equipment "pine-shaft-spear" slot="main-hand" integrity=372 encumbrance=5 tags="able-to-parry" mirrors-item="Pine-Shaft Spear" {
+        weapon family="spear" power=32 channel="pierce" penetration=150 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=1
+    }
+    equipment "stalk-pine-mallet" slot="main-hand" integrity=372 encumbrance=6 tags="able-to-parry" mirrors-item="Stalk-Pine Mallet" {
+        weapon family="hammer" power=32 channel="blunt" penetration=120 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=0
+    }
+    equipment "flax-bound-hatchet" slot="main-hand" integrity=372 encumbrance=5 tags="able-to-parry" mirrors-item="Flax-Bound Hatchet" {
+        weapon family="hand-axe" power=32 channel="slash" penetration=130 reach=0 hands=1 block=4
+        modifier stat="accuracy" kind="flat" amount=0
+    }
+    equipment "fat-greased-flax-coat" slot="torso" integrity=420 encumbrance=6 mirrors-item="Fat-Greased Flax Coat" {
+        armor layer=1 {
+            covers "torso" 640
+            covers "arm" 300
+            protection "slash" 6
+            protection "pierce" 5
+            protection "blunt" 5
+        }
+    }
+    equipment "quilted-fern-fibre-cap" slot="head" integrity=380 encumbrance=3 mirrors-item="Quilted Fern-Fibre Cap" {
+        armor layer=1 {
+            covers "head" 800
+            protection "slash" 4
+            protection "pierce" 3
+            protection "blunt" 5
+        }
+    }
+    equipment "shank-scale-bracers" slot="arms" integrity=410 encumbrance=4 mirrors-item="Shank-Scale Bracers" {
+        armor layer=1 {
+            covers "arm" 780
+            protection "slash" 6
+            protection "pierce" 5
+            protection "blunt" 6
+        }
+    }
+    equipment "woven-stalk-bark-round" slot="off-hand" integrity=400 encumbrance=5 mirrors-item="Woven Stalk-Bark Round" {
+        armor layer=2 {
+            covers "arm" 400
+            covers "torso" 300
+            protection "slash" 6
+            protection "pierce" 5
+            protection "blunt" 6
+        }
+    }
+}
+
+text {
+    term "equipment" "fern-trunk-staff" "Fern-Trunk Staff"
+    term "equipment" "hen-plucker-s-knife" "Hen-Plucker's Knife"
+    term "equipment" "pine-shaft-spear" "Pine-Shaft Spear"
+    term "equipment" "stalk-pine-mallet" "Stalk-Pine Mallet"
+    term "equipment" "flax-bound-hatchet" "Flax-Bound Hatchet"
+    term "equipment" "fat-greased-flax-coat" "Fat-Greased Flax Coat"
+    term "equipment" "quilted-fern-fibre-cap" "Quilted Fern-Fibre Cap"
+    term "equipment" "shank-scale-bracers" "Shank-Scale Bracers"
+    term "equipment" "woven-stalk-bark-round" "Woven Stalk-Bark Round"
+}
