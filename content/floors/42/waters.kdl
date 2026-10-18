@@ -1,0 +1,298 @@
+pack "world"
+
+item "Foam Perch" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 2480
+    sell-price 2480
+}
+
+fish "Foam Perch" {
+}
+
+item "Spill Whisker" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 2720
+    sell-price 2720
+}
+
+fish "Spill Whisker" {
+}
+
+item "Spill Bass" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 10750
+    sell-price 10750
+}
+
+fish "Spill Bass" {
+}
+
+item "Pool Archer" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 2420
+    sell-price 2420
+}
+
+fish "Pool Archer" {
+}
+
+item "Dun Bream" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 2600
+    sell-price 2600
+}
+
+fish "Dun Bream" {
+}
+
+item "Pool Eel" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 10420
+    sell-price 10420
+}
+
+fish "Pool Eel" {
+}
+
+item "Tank Shiner" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 2380
+    sell-price 2380
+}
+
+fish "Tank Shiner" {
+}
+
+item "Clay Perch" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 2540
+    sell-price 2540
+}
+
+fish "Clay Perch" {
+}
+
+item "Greybeard" {
+    rarity "epic"
+    kind "ingredient"
+    buy-price 296900
+    sell-price 296900
+}
+
+fish "Greybeard" {
+    named #true
+    strength 950
+    lore "Said at Dunwatch to lie in the undercut behind the fall, to have barbels like rope, and to have taken a dikdik that came down to drink."
+}
+
+item "The Tank Cod" {
+    rarity "epic"
+    kind "ingredient"
+    buy-price 296900
+    sell-price 296900
+}
+
+fish "The Tank Cod" {
+    named #true
+    strength 950
+    lore "Said at Redwash to have been in the hole before the Tank was dug, so that the Tank was dug round him, and to be as long as a door."
+}
+
+water "The Spill Pool" {
+    location "Dunwatch"
+    describe "The plunge pool under the Spill, fished from the rock shelf at the foot of the fall with a heavy line and a lump of bait on a bottom hook. It is deep, cold and dark when the fall is a rope of brown water, and clear to the bottom over a floor of tight clay when the fall is a streak on the stone; the perch work the foam, the whisker the bottom, and the bass lies under the ledge where the perch run."
+    stock-per-day 90
+    named-fish "Greybeard"
+    catch "Foam Perch" weight=450 min-proficiency=0
+    catch "Spill Whisker" weight=320 min-proficiency=300
+    catch "Spill Bass" weight=229 min-proficiency=500
+    catch "Greybeard" weight=1 min-proficiency=950 from-hour=4 to-hour=8 weather="clear" bait="Drowned Ant Bait"
+}
+
+water "The Nine Pools" {
+    location "Dunwatch"
+    describe "The waterholes strung along the swale like beads, fished from the cracked clay of the bank with a short line, warm and shallow and green at the head and brown at the foot. The archers lie at the reeds, the bream feed over the mud, and the eel keeps to the darkest hole and takes what the bream have left."
+    stock-per-day 110
+    catch "Pool Archer" weight=420 min-proficiency=0
+    catch "Dun Bream" weight=340 min-proficiency=300
+    catch "Pool Eel" weight=240 min-proficiency=500
+}
+
+water "Redwash Tank" {
+    location "Redwash"
+    describe "The dug basin at the foot of the Ridge, lined with beaten mound clay and fished from its brick rim at dusk and not before, since the town drinks from it. A skin of lily lies over the water, with shiners flicking under it; the perch hold along the clay lining, and the deep middle has never been plumbed with a line."
+    stock-per-day 70
+    named-fish "The Tank Cod"
+    catch "Tank Shiner" weight=520 min-proficiency=0 from-hour=17 to-hour=20
+    catch "Clay Perch" weight=479 min-proficiency=450 from-hour=17 to-hour=20
+    catch "The Tank Cod" weight=1 min-proficiency=950 from-hour=17 to-hour=20 weather="overcast" bait="Termite Brood Bait"
+}
+
+battle {
+    cue "greybeard-mouths-the-ant-in-the-undercut"
+    status "work-greybeard-line-fouled" tags="work-mishap" { duration 180; lasting }
+    ability "work-greybeard-phase-1" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="greybeard-mouths-the-ant-in-the-undercut" specificity=1
+        telegraph at=12 cue="greybeard-mouths-the-ant-in-the-undercut" specificity=2
+        telegraph at=24 cue="greybeard-mouths-the-ant-in-the-undercut" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-give-line-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-greybeard-line-fouled"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+    cue "greybeard-lays-his-barbels-on-the-clay"
+    status "work-greybeard-line-snagged" tags="work-mishap" { duration 180; lasting }
+    ability "work-greybeard-phase-2" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="greybeard-lays-his-barbels-on-the-clay" specificity=1
+        telegraph at=12 cue="greybeard-lays-his-barbels-on-the-clay" specificity=2
+        telegraph at=24 cue="greybeard-lays-his-barbels-on-the-clay" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-turn-the-fish-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-greybeard-line-snagged"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+    cue "greybeard-rolls-at-the-foot-of-the-fall"
+    status "work-greybeard-hook-slipped" tags="work-mishap" { duration 180; lasting }
+    ability "work-greybeard-phase-3" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="greybeard-rolls-at-the-foot-of-the-fall" specificity=1
+        telegraph at=12 cue="greybeard-rolls-at-the-foot-of-the-fall" specificity=2
+        telegraph at=24 cue="greybeard-rolls-at-the-foot-of-the-fall" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-strike-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-greybeard-hook-slipped"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+    species "work-greybeard" body="humanoid" doctrine="idle" tags="work-challenge" {
+        attribute "agility" 10
+        attribute "endurance" 10
+        attribute "will" 10
+        attribute "perception" 10
+        gauges "work-quality" "heat" "moisture" "patience" "morale"
+        ability "work-greybeard-phase-1"
+        ability "work-greybeard-phase-2"
+        ability "work-greybeard-phase-3"
+    }
+    work-bout "work-greybeard" kind="line" title="Greybeard" worker="work-worker" challenge="work-greybeard" quality="work-quality" finish-ticks=150 read-attribute="perception" read-base=8 read-skill=20 trained-at=500 fish="Greybeard" {
+        grades 30 50 70 90
+        phase "the old whisker mouthing the ant in the undercut" ability="work-greybeard-phase-1" response="work-give-line" cue="greybeard-mouths-the-ant-in-the-undercut" mishap="work-greybeard-line-fouled"
+        phase "the whisker laying his barbels along the clay bottom" ability="work-greybeard-phase-2" response="work-turn-the-fish" cue="greybeard-lays-his-barbels-on-the-clay" mishap="work-greybeard-line-snagged"
+        phase "the whisker rolling at the foot of the fall" ability="work-greybeard-phase-3" response="work-strike" cue="greybeard-rolls-at-the-foot-of-the-fall" mishap="work-greybeard-hook-slipped"
+    }
+    cue "tank-cod-noses-the-brood-in-the-lily-shade"
+    status "work-the-tank-cod-line-fouled" tags="work-mishap" { duration 180; lasting }
+    ability "work-the-tank-cod-phase-1" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="tank-cod-noses-the-brood-in-the-lily-shade" specificity=1
+        telegraph at=12 cue="tank-cod-noses-the-brood-in-the-lily-shade" specificity=2
+        telegraph at=24 cue="tank-cod-noses-the-brood-in-the-lily-shade" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-give-line-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-the-tank-cod-line-fouled"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+    cue "tank-cod-runs-the-clay-lining"
+    status "work-the-tank-cod-line-snagged" tags="work-mishap" { duration 180; lasting }
+    ability "work-the-tank-cod-phase-2" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="tank-cod-runs-the-clay-lining" specificity=1
+        telegraph at=12 cue="tank-cod-runs-the-clay-lining" specificity=2
+        telegraph at=24 cue="tank-cod-runs-the-clay-lining" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-turn-the-fish-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-the-tank-cod-line-snagged"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+    cue "tank-cod-breaks-the-lily-mat"
+    status "work-the-tank-cod-hook-slipped" tags="work-mishap" { duration 180; lasting }
+    ability "work-the-tank-cod-phase-3" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="tank-cod-breaks-the-lily-mat" specificity=1
+        telegraph at=12 cue="tank-cod-breaks-the-lily-mat" specificity=2
+        telegraph at=24 cue="tank-cod-breaks-the-lily-mat" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-strike-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-the-tank-cod-hook-slipped"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+    species "work-the-tank-cod" body="humanoid" doctrine="idle" tags="work-challenge" {
+        attribute "agility" 10
+        attribute "endurance" 10
+        attribute "will" 10
+        attribute "perception" 10
+        gauges "work-quality" "heat" "moisture" "patience" "morale"
+        ability "work-the-tank-cod-phase-1"
+        ability "work-the-tank-cod-phase-2"
+        ability "work-the-tank-cod-phase-3"
+    }
+    work-bout "work-the-tank-cod" kind="line" title="The Tank Cod" worker="work-worker" challenge="work-the-tank-cod" quality="work-quality" finish-ticks=150 read-attribute="perception" read-base=8 read-skill=20 trained-at=500 fish="The Tank Cod" {
+        grades 30 50 70 90
+        phase "the cod nosing the brood in the lily shade" ability="work-the-tank-cod-phase-1" response="work-give-line" cue="tank-cod-noses-the-brood-in-the-lily-shade" mishap="work-the-tank-cod-line-fouled"
+        phase "the cod running the clay lining" ability="work-the-tank-cod-phase-2" response="work-turn-the-fish" cue="tank-cod-runs-the-clay-lining" mishap="work-the-tank-cod-line-snagged"
+        phase "the cod breaking the lily mat" ability="work-the-tank-cod-phase-3" response="work-strike" cue="tank-cod-breaks-the-lily-mat" mishap="work-the-tank-cod-hook-slipped"
+    }
+}
