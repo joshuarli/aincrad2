@@ -38,7 +38,9 @@
         }
       ],
       "encounters_per_hour": 2,
-      "chests": [],
+      "chests": [
+        "weeping-flight-cupped-tread-box"
+      ],
       "holds": "The way on is the flight whose treads are worn into hollows that each hold a cup of black water ringed by drips; the flights with flat treads shed theirs and lead to blind recesses."
     },
     {
@@ -78,7 +80,9 @@
         }
       ],
       "encounters_per_hour": 2,
-      "chests": [],
+      "chests": [
+        "spine-flight-shaken-sack-box"
+      ],
       "holds": "The way on is the flight where the pale spines lie thick in the tread corners, as in a loft where a sack has been shaken out; the flights that are clean of them lead nowhere."
     },
     {
@@ -118,7 +122,9 @@
         }
       ],
       "encounters_per_hour": 2,
-      "chests": [],
+      "chests": [
+        "cloud-chimney-flour-tread-box"
+      ],
       "holds": "The way on is the flight the cloud comes down, white on the treads like flour; the flights that are still and clear of it lead nowhere."
     },
     {
