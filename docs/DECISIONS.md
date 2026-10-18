@@ -1228,3 +1228,15 @@ reads remain available to raw callers. A run requires a caller-selected simulati
 expiry, with optional wall-clock cancellation. Session format 3 and save format 78 are
 unchanged by the read contract. *Reversed by* an atomic decision-read contract that
 preserves subjective views and lets a controller act while the realm advances.
+
+### D136 — Asynchronous battle controllers submit advance intentions
+SDK/server campaign, 2026-10-18. The owner selected advance intentions because an
+exact-ready battle request has no positive HTTP response window. A controller chooses
+from its current subjective view before its scheduled readiness. The intention binds
+the encounter, actor and readiness clock; ordinary combat execution revalidates that
+binding and current legality after applying intervening boundaries. Only actual engine
+consumption can produce an applied receipt. Missing or invalid intentions use doctrine,
+and a rejected intention reports refusal rather than claiming the selected move ran.
+Other combat and world work retain their timing. No encounter pause or future-state
+projection is introduced. *Reversed by* an owner-selected combat timing contract with
+deterministic replay and explicit treatment of world events during encounter pauses.
