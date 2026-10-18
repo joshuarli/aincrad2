@@ -1,0 +1,318 @@
+pack "world"
+
+moment "The Crown Edge at sunset" {
+    title "The Crown Edge at sunset"
+    describe "The sun is level and the curtain stands lit from the side like a sheet of red glass a hundred metres high, falling without a sound, with the crowns beside it black against it. Below the rim the cloud lies red, and the spray on the face tastes of leaf."
+    location "The Rim Groves"
+    occasion "vista"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 17 19
+    days 0 65535
+    notice 450
+    weather "clear"
+}
+
+moment "A tear thrown off the edge" {
+    title "A tear thrown off the edge"
+    describe "On a blowing morning the wind works a hard red tear loose from the stub of a broken twig and throws it out over the Crown Edge. It turns once in the light and is gone into the cloud, and a few more follow it with a small clatter, falling toward a floor nobody here has seen."
+    location "The Rim Groves"
+    occasion "walk"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 6 10
+    days 14 65535
+    notice 450
+    weather "wind"
+    keepsake "Wind tear"
+}
+
+item "Wind tear" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+moment "The bank lit from below" {
+    title "The bank lit from below"
+    describe "For a quarter of an hour the low sun comes through the curtain and the whole bank of mist turns the red of the resin, so that the groves stand in it the colour of what they bleed. The scarred trunks go dark against it, each with its bowl on its peg."
+    location "The Old Groves"
+    occasion "vista"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 17 19
+    days 28 65535
+    notice 450
+    weather "clear"
+}
+
+moment "The flower on the basin wall" {
+    title "The flower on the basin wall"
+    describe "On the inner face of a basin, in the moss a hand above the water, a tiny flower of five blue petals with a yellow eye has opened in the mist. A leaf rubbed wet between the palms lathers, and the lather takes red resin from the skin. The tappers' children who sit by the basins know it and have no name for it."
+    location "The Old Groves"
+    occasion "forage"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 5 9
+    days 56 65535
+    notice 500
+    weather "fog"
+    keepsake "Basin flower"
+}
+
+item "Basin flower" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+moment "Resin setting at dusk" {
+    title "Resin setting at dusk"
+    describe "A cut that has bled is warm for an hour and then the surface skins and cracks, and a tear that hangs from a twig tightens as the air cools; each makes a small clear note, like a spoon tapped once on glass. A few ring, and then too many to count."
+    location "The Old Groves"
+    occasion "evening"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 17 21
+    days 0 65535
+    notice 350
+}
+
+moment "The noise of the Sink" {
+    title "The noise of the Sink"
+    describe "At the rimmed mouth below the Old Groves every runnel of the floor runs into the dark and the whole slope hums with it, the noise of water falling a long way into limestone. A tear dropped into it makes no sound at all."
+    location "The Goat Slopes"
+    occasion "walk"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 9 15
+    days 14 65535
+    notice 350
+}
+
+moment "Cold and dry at noon" {
+    title "Cold and dry at noon"
+    describe "In the long hall of the cellar the air is cold and dry together, and nothing moves in it. The stone is red to the height of a man from the baskets, and the great bronze Beam hangs from the vault without a tremor."
+    location "Mashkama"
+    occasion "walk"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 11 14
+    days 28 65535
+    notice 350
+}
+
+moment "The stool by the wall" {
+    title "The stool by the wall"
+    describe "Against the wall of the oldest tapper's house stands a low three-legged stool carved from a single block of red wood, the seat worn to a shallow dish and one leg a finger shorter than the others. The house keeps it by the door, and nobody sits on it."
+    location "Rahtala"
+    occasion "walk"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 8 17
+    days 42 65535
+    notice 350
+}
+
+moment "The second holds the rope" {
+    title "The second holds the rope"
+    describe "A pair of climbers stands at the foot of the Scarp, one with a rope of baobab bark round his waist and the other with the same rope looped twice round a peg and held in both hands. The first does not go up until the second has leaned back on it."
+    location "The Goat Slopes"
+    occasion "walk"
+    flavour "resolve"
+    condition "inspired-resolve"
+    hours 7 12
+    days 0 65535
+    notice 400
+}
+
+moment "The stranger at the basin" {
+    title "The stranger at the basin"
+    describe "A traveller kneels at a household's basin and drinks from the notch, then stands and asks at the nearest house which day's bowl-carrying he owes. He is told, and nobody has ever been refused."
+    location "The Old Groves"
+    occasion "walk"
+    flavour "resolve"
+    condition "inspired-resolve"
+    hours 8 17
+    days 14 65535
+    notice 400
+}
+
+moment "Tears carried in at dusk" {
+    title "Tears carried in at dusk"
+    describe "Along the Mist Line every household takes in its roof floor at dusk: the cloth is gathered at the corners with the tears on it, the shed is shut on the milk does and the lamp is lit. The step is swept last, and the mist comes up to it and stops."
+    location "Rahtala"
+    occasion "evening"
+    flavour "resolve"
+    condition "inspired-resolve"
+    hours 17 20
+    days 28 65535
+    notice 400
+}
+
+moment "The billhook greased" {
+    title "The billhook greased"
+    describe "A tapper sits on his step before the mist lifts and works a thumb of ghee along the slant of his billhook, both faces and the back, and wipes the thumb on his sleeve. A stranger told to buy the pot first comes out of the Cut Shop with it in his hand."
+    location "Rahtala"
+    occasion "walk"
+    flavour "resolve"
+    condition "inspired-resolve"
+    hours 5 9
+    days 42 65535
+    notice 400
+}
+
+moment "Windfalls by the basket" {
+    title "Windfalls by the basket"
+    describe "Children come in from the groves with baskets of the red berries that the curtain drops, picked up whole from the rock before they have split. They have eaten the soft ones on the way, and their hands are red to the wrist."
+    location "The Rim Groves"
+    occasion "walk"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 7 12
+    days 0 65535
+    notice 400
+}
+
+moment "Goats on the slopes" {
+    title "Goats on the slopes"
+    describe "The flock grazes the stony fans at the foot of the Scarp in the early light, the does with their kids, and a billy lifts his head at a sound and goes back to the thorn. Along the wall of the Yards the dung is laid out to dry in cakes."
+    location "The Goat Slopes"
+    occasion "walk"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 6 9
+    days 14 65535
+    notice 400
+}
+
+moment "The litter shivers" {
+    title "The litter shivers"
+    describe "Under a crown the dead leaf trembles over a patch of ground a pace across, and a hundred russet bodies, none longer than a finger, run out from it in a stream and in again. A child can sit and watch them for an hour."
+    location "The Old Groves"
+    occasion "walk"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 9 16
+    days 28 65535
+    notice 400
+}
+
+moment "Counting the cuts" {
+    title "Counting the cuts"
+    describe "Children stand at the foot of the tallest tree of the floor and count the cuts up its trunk, one to a year, each a hand above the last, the oldest scars black and healed shut and the newest still weeping. They never agree where the first one is."
+    location "The Rim Groves"
+    occasion "walk"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 6 18
+    days 42 65535
+    notice 400
+}
+
+moment "Tears sorted by clarity" {
+    title "Tears sorted by clarity"
+    describe "On the Sorting Terrace the Sorters spread the tears by colour and by clarity on cloth, the clear dark red in one row, the muddy red in the next and the pale ones by the whiteness of the bead. One of them smells a tear and says which grove it came from."
+    location "Rahtala"
+    occasion "walk"
+    flavour "craft"
+    condition "inspired-craft"
+    hours 7 14
+    days 0 65535
+    notice 400
+}
+
+moment "The Beam takes a consignment" {
+    title "The Beam takes a consignment"
+    describe "A porter sets his basket on the pan of the Beam and the three who hold it, one of the tappers, one of the porters and one buyer, read the weight together before any hand moves. The chains swing a little and are still."
+    location "Mashkama"
+    occasion "walk"
+    flavour "craft"
+    condition "inspired-craft"
+    hours 9 15
+    days 14 65535
+    notice 400
+}
+
+moment "The slant cut" {
+    title "The slant cut"
+    describe "A tapper sets the point of his billhook at the bark of a scarred trunk and draws it in a slant, the width of a palm, so that the dark red resin runs along the bark and into the bowl on its peg. Under it the bowl of the year before stands full."
+    location "The Old Groves"
+    occasion "walk"
+    flavour "craft"
+    condition "inspired-craft"
+    hours 5 9
+    days 28 65535
+    notice 400
+}
+
+moment "Dung cakes along the wall" {
+    title "Dung cakes along the wall"
+    describe "The children lay the dung of the slopes out in flat cakes along the wall of the Yards, each pressed with a palm, and turn them at noon. Later they are stacked beside the hearths, where they burn clean."
+    location "Rahtala"
+    occasion "walk"
+    flavour "craft"
+    condition "inspired-craft"
+    hours 8 15
+    days 42 65535
+    notice 400
+}
+
+moment "Cheese baked in ash" {
+    title "Cheese baked in ash"
+    describe "A round of goat's cheese is buried in the ash at the back of the hearth in the Whorl Room and raked out when its rind has gone brown. It is cut open with seeds of pomegranate pressed into the soft middle, and every guest is given a pale tear to chew with it."
+    location "Rahtala"
+    occasion "evening"
+    flavour "appetite"
+    condition "inspired-appetite"
+    hours 17 21
+    days 0 65535
+    notice 400
+}
+
+moment "Whey hot in clay cups" {
+    title "Whey hot in clay cups"
+    describe "Whey comes up from the side halls in clay cups too hot to hold and is set down at the Beam-Holders' table, steam standing off it in the cold."
+    location "Mashkama"
+    occasion "evening"
+    flavour "appetite"
+    condition "inspired-appetite"
+    hours 17 21
+    days 14 65535
+    notice 400
+}
+
+moment "Windfall stewed down" {
+    title "Windfall stewed down"
+    describe "The windfalls that the children brought in a week ago, gone soft and sweet on the rock, are stewed in a pot over a dung fire until they will hold a spoon. The cooks buy them by the basket and the stew is eaten warm with flatbread."
+    location "Rahtala"
+    occasion "evening"
+    flavour "appetite"
+    condition "inspired-appetite"
+    hours 17 21
+    days 28 65535
+    notice 400
+}
+
+moment "Pomegranates in the pits" {
+    title "Pomegranates in the pits"
+    describe "In the best of the Red Pits, behind its low wall of limestone, a pomegranate tree is hung with sour red fruit, each cracked a little at the crown. A fruit opened in the hand is full of red seed in white pith, and the juice is sharp enough to make the eyes shut."
+    location "The Old Groves"
+    occasion "forage"
+    flavour "appetite"
+    condition "inspired-appetite"
+    hours 8 16
+    days 42 65535
+    notice 400
+    weather "overcast"
+    keepsake "Pomegranate seed"
+}
+
+item "Pomegranate seed" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
