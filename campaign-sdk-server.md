@@ -629,6 +629,15 @@ restoration. Archive inspection found completed fights inserted before earlier
 expedition departures; a minimal simulation regression reproduces the ordering defect.
 The engine fix and matching artifact regeneration are pending. These oracle failures
 do not establish task success or a model result; provider calls remain zero.
+2026-10-18: integrated chronological expedition insertion and retained verified reads
+for settled encounters until their removal. The engine lane passed 11 expedition and
+9 encounter tests. Parent protocol-45 worldlab verification passed all five framed
+session tests, including decoded pre-bump observation/outcome parity and world/battle
+archive replay. Parent verification of the future-cutoff runner regression passed
+7 tests with 45 assertions and SDK typechecking. Harbor's overridden image command
+required an entrypoint supervisor for forced-disconnect startup; syntax checks passed,
+and the actual Harbor rerun remains pending. Advance intentions require protocol 46
+and session format 4; implementation and final matching artifacts remain open.
 
 ## For the owner afterwards
 
