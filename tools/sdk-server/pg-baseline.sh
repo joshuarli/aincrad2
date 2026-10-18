@@ -4,8 +4,14 @@ set -euo pipefail
 script_dir="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 git_common_dir="$(git -C "$script_dir" rev-parse --path-format=absolute --git-common-dir)"
 repo_root="$(dirname "$git_common_dir")"
-state_dir="$repo_root/.work/tmp/sdk-server/baseline"
-container_name=sdk-server-baseline
+container_name="${AINCRAD_PG_CONTAINER:-sdk-server-baseline}"
+if [[ "$container_name" =~ ^sdk-server-baseline(-[A-Za-z0-9][A-Za-z0-9_.-]*)?$ ]]; then
+  state_suffix="${container_name#sdk-server-baseline}"
+else
+  printf '%s\n' "AINCRAD_PG_CONTAINER must be sdk-server-baseline or a sdk-server-baseline-* name" >&2
+  exit 1
+fi
+state_dir="$repo_root/.work/tmp/sdk-server/baseline$state_suffix"
 ownership_label=org.aincrad.sdk-server.baseline
 action="${1:-}"
 

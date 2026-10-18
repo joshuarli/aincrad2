@@ -83,6 +83,8 @@ export DOCKER_CONFIG="$docker_config"
 export CARGO_BUILD_JOBS="${CARGO_BUILD_JOBS:-2}"
 export RUSTC_WRAPPER="$rustc_wrapper"
 export PATH="$cargo_bin:$bun_root:$harbor_root/bin:$PATH"
+pg_container="${AINCRAD_PG_CONTAINER:-sdk-server-baseline}"
+export AINCRAD_PG_CONTAINER="$pg_container"
 
 [[ "$(uname -s)" == Linux && "$(uname -m)" == x86_64 ]] || fail "AincradBench task images require Linux x86_64 binaries; run setup on a Linux x86_64 host"
 [[ -x "$RUSTC_WRAPPER" ]] || fail "install kache at $rustc_wrapper and retry"
@@ -180,12 +182,12 @@ cp -a "$repo_root/packages/sdk/src" "$repo_root/packages/sdk/tests" "$repo_root/
 )
 
 "$script_dir/pg-baseline.sh" start >&2
-pg_port="$(docker port sdk-server-baseline 5432/tcp | sed 's/.*://')"
-if [[ "$(docker exec sdk-server-baseline psql -U aincrad -d postgres -tAc "SELECT 1 FROM pg_database WHERE datname = 'aincradbench'")" != 1 ]]; then
-  docker exec sdk-server-baseline createdb -U aincrad aincradbench
+pg_port="$(docker port "$pg_container" 5432/tcp | sed 's/.*://')"
+if [[ "$(docker exec "$pg_container" psql -U aincrad -d postgres -tAc "SELECT 1 FROM pg_database WHERE datname = 'aincradbench'")" != 1 ]]; then
+  docker exec "$pg_container" createdb -U aincrad aincradbench
 fi
-if [[ "$(docker exec sdk-server-baseline psql -U aincrad -d postgres -tAc "SELECT 1 FROM pg_database WHERE datname = 'aincraddemo'")" != 1 ]]; then
-  docker exec sdk-server-baseline createdb -U aincrad aincraddemo
+if [[ "$(docker exec "$pg_container" psql -U aincrad -d postgres -tAc "SELECT 1 FROM pg_database WHERE datname = 'aincraddemo'")" != 1 ]]; then
+  docker exec "$pg_container" createdb -U aincrad aincraddemo
 fi
 database_url="postgres://aincrad@127.0.0.1:$pg_port/aincradbench"
 demo_database_url="postgres://aincrad@127.0.0.1:$pg_port/aincraddemo"

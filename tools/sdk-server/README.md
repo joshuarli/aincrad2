@@ -38,6 +38,10 @@ and demo databases are `aincradbench` and `aincraddemo` inside the owned
 an initialized realm. The test database is disposable. The demo database is separate so a
 local profile demonstration cannot alter benchmark state.
 
+For setup from a separate clean clone while the main fixture is running, set
+`AINCRAD_PG_CONTAINER=sdk-server-baseline-clean`. This uses an independent
+`.work/tmp/sdk-server/baseline-clean` data directory and avoids reusing the main fixture.
+
 Run setup in the current shell so the printed paths are available to later commands:
 
 ```sh
