@@ -678,6 +678,45 @@ cursor backlog reads, bounded queue metrics and interleaved cases; only compilat
 has passed. No final performance measurement, repeated Harbor matrix, clean-clone
 setup verification, or model evaluation has been claimed.
 
+2026-10-18: P1/P2 correctness gates passed. The final calendar fix passed its retained
+encounter regression and checkpoint restore. The full 200-character, three-day
+admission/controller scenario passed twice with identical every-batch replay and
+checkpoint digest. All 22 PostgreSQL fault/recovery tests, 27 runtime tests and 19
+server-library tests passed against matching protocol-46/session-4/save-79 artifacts.
+The paced future-cutoff battle test passed through HTTP, native consumption and the
+correlated Immediate event. Parent verification passed the three bridge saturation,
+slow-reader and shutdown tests, plus eight Rust-backed helper/reconnect tests with
+74 assertions. Knowledge proves clean Tell application and subjective reconnect
+parity; the other helper flows additionally assert visible state changes.
+2026-10-18: all 30 standard Harbor trials completed without runner exceptions:
+
+| Scenario | Oracle, twice | Wrong strategy, twice | No-op, twice |
+| --- | --- | --- | --- |
+| Unknown route | 1 / 1 | 0 / 0 | 0 / 0 |
+| False rumor | 1 / 1 | 0 / 0 | 0 / 0 |
+| Incomplete telegraph | 1 / 1 | 0 / 0 | 0 / 0 |
+| Party commitment | 1 / 1 | 0 / 0 | 0 / 0 |
+| Forced disconnect | 1 / 1 | 0 / 0 | 0 / 0 |
+
+Reference policies now retain pending defensive receipts, observe replacement
+opportunities at bounded work boundaries and drain due work before closing a
+successful archive. Grader goals and authored content were unchanged. The live
+verifier now reads postcard results through `Store::receipt`. Its broad fault-record
+error also covers the wrong strategy's deliberately changed retry key.
+2026-10-18: `make aincradbench-setup` passed in a separate clone with no initial
+`.work/`, including tool downloads, independent PostgreSQL setup and all task stages.
+The checked-in two-profile demo passed after correcting relative Unix-socket parent
+handling and BusyBox timeout options. Both profiles had clean Applied receipts;
+a fresh actor joined and retried with one identity; checkpoint/takeover digests
+matched. The SDK runner reported pending Travel at its documented expiry.
+2026-10-18: P3 is running. The normal causal runtime dependency closure matches
+baseline `2d6b25b2`, and all three Rust lockfiles exclude Tokio. A fresh adversarial
+review found no remaining P1/P2 issue. Completed engine and SDK worktrees were
+removed after integration and artifact checks. Final release binary/resource,
+clean-build CPU and warm-loop gates remain open; overlapping build timings were
+discarded. Unrelated host integration tests are still consuming CPU. Provider and
+model evaluation calls remain zero; no push has occurred.
+
 ## For the owner afterwards
 
 - Read the SDK quickstart, local operator instructions, actual contract/version changes, and final evidence.
