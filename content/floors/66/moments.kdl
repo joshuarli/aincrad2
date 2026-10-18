@@ -1,0 +1,317 @@
+pack "world"
+
+moment "The two cloths on the staff" {
+    title "The two cloths on the staff"
+    describe "From the Hall Court the window at the top of the Standard Tower shows a staff run out of it, and two cloths hung over the staff: one a long dark red-brown and one a faded green. The weather has made a pale bend across the first and a ring of red blotches on the second, and the wind that cracks every rag on the ring lifts them and does not tear them."
+    location "Hall Court"
+    occasion "vista"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 7 17
+    days 0 65535
+    notice 500
+}
+
+moment "Figs on the Walk" {
+    title "Figs on the Walk"
+    describe "In the noon gusts small red fruit come down out of the air over the rim and strike the outer lip of the Walk with a sound like a thumb pressed to a table, and burst. By the afternoon every boot that has crossed has trodden the pulp into the flag."
+    location "The Walk"
+    occasion "walk"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 11 14
+    days 14 65535
+    notice 450
+    keepsake "Burst-fig seed"
+}
+
+item "Burst-fig seed" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+moment "A green feather in the red" {
+    title "A green feather in the red"
+    describe "On a flight of the Colour Stair that is smeared red with trodden fig lies a green feather a hand long, bright against the stain. From the roof of the stair a scream like a hinge comes, again and again, and then none."
+    location "Colour Stair"
+    occasion "walk"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 6 18
+    days 28 65535
+    notice 450
+    keepsake "Green feather"
+}
+
+item "Green feather" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+moment "Green dusk at noon" {
+    title "Green dusk at noon"
+    describe "In the Hall Court under the Keep the moss stands on every north face and ferns grow in the lead gutters, and the fine rain slanting across it all day turns the light the colour of a pond. At noon it is dusk in the court."
+    location "Hall Court"
+    occasion "walk"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 11 14
+    days 42 65535
+    notice 350
+    weather "rain"
+}
+
+moment "The court gulping" {
+    title "The court gulping"
+    describe "After dark the nine tanks of the Conduit Court empty one after another, a gulp and a gap and a gulp, each siphon taking and letting go in its own time, and the sound comes down through the flags under the boots. Between the gulps the drip goes on."
+    location "Hall Court"
+    occasion "evening"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 20 23
+    days 0 65535
+    notice 350
+}
+
+moment "The rags fall to a tick" {
+    title "The rags fall to a tick"
+    describe "At dusk the wind drops with the light, and the roll of banner cloth along the reach falls to a tick that never quite stops. The poles stand over the parapet with their rags hanging, and the keepers do not move."
+    location "The Walk"
+    occasion "evening"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 18 21
+    days 14 65535
+    notice 350
+    weather "wind"
+}
+
+moment "The Rider's ring in the dark" {
+    title "The Rider's ring in the dark"
+    describe "Through the dark an iron ring comes across the courts from tower to tower, a gap, and an iron ring again, as near as the floor has to a clock. In the Yard the ponies lift their heads at it and the sacked doors do not move."
+    location "Ostler's Yard"
+    occasion "evening"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 21 23
+    days 28 65535
+    notice 350
+}
+
+moment "The rain in the lead" {
+    title "The rain in the lead"
+    describe "The fine rain gathers in the lead gutters under the eaves and runs to the spouts with a small sound like a thread being drawn, and each spout drops into its cistern with a note of its own. Nobody in the court has to listen for it."
+    location "Hall Court"
+    occasion "walk"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 14 18
+    days 42 65535
+    notice 350
+    weather "rain"
+}
+
+moment "The hornsman listens" {
+    title "The hornsman listens"
+    describe "When the bowl on the Horn Post has rung and the hornsman has blown his one note out over the cloud, he turns his head toward the staff on the Standard Tower and listens. Nothing answers, and he takes the horn from his mouth and lays it across his arm."
+    location "The Walk"
+    occasion "walk"
+    flavour "resolve"
+    condition "inspired-resolve"
+    hours 11 13
+    days 0 65535
+    notice 400
+}
+
+moment "A hand at the nape" {
+    title "A hand at the nape"
+    describe "A child of the Armoury is shown the rule with its first helm: before a hand is laid to anything that stands, it goes to the nape under the gorget and feels for a black iron stud with a flat head. The stands of the bays have none."
+    location "Armoury Court"
+    occasion "walk"
+    flavour "resolve"
+    condition "inspired-resolve"
+    hours 7 17
+    days 14 65535
+    notice 400
+}
+
+moment "A helm at seven" {
+    title "A helm at seven"
+    describe "In the Hall a child of seven is given a helm from the salvage, cut down to its head and lined with banner cloth, and put on by the child at once. A boy without one is a boy kept indoors, and this one is not."
+    location "Chamberlain's Hall"
+    occasion "walk"
+    flavour "resolve"
+    condition "inspired-resolve"
+    hours 8 16
+    days 28 65535
+    notice 400
+}
+
+moment "Figs gathered before the ponies" {
+    title "Figs gathered before the ponies"
+    describe "At dawn an ostler goes along the stalls and the foot of the ramp with a basket, picking up the figs that have come down in the night unburst, and the ponies are led out only when the ground is bare. The basket is carried to the mash."
+    location "Ostler's Yard"
+    occasion "walk"
+    flavour "resolve"
+    condition "inspired-resolve"
+    hours 5 8
+    days 42 65535
+    notice 400
+}
+
+moment "A pony at the Horse Pond" {
+    title "A pony at the Horse Pond"
+    describe "A pony comes to the kerb of the stone pool in the Yard and drops its head to the water that the slab roofs filled, and drinks for a long time. The spouts drip behind it into the pool, and the rings of each drop cross the others."
+    location "Ostler's Yard"
+    occasion "walk"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 9 17
+    days 0 65535
+    notice 400
+}
+
+moment "Hares on the Tilt-yard" {
+    title "Hares on the Tilt-yard"
+    describe "The lawn between the Armoury and the Keep is kept short by hares and by ponies led out in hours, and a hare sits upright in the middle of it with its ears against the light and does not run until a boot is a pace from it. Then it goes straight for the barrier."
+    location "Armoury Court"
+    occasion "walk"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 5 9
+    days 14 65535
+    notice 400
+}
+
+moment "Ravens at the perch-rails" {
+    title "Ravens at the perch-rails"
+    describe "The ravens come down from the tower tops to the long perch-rails of the Mews, where nobody keeps a hawk, and pull at the tow of the old jesses for their nests, one bird holding the rail while the other tugs. They talk the whole time."
+    location "Armoury Court"
+    occasion "walk"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 8 16
+    days 28 65535
+    notice 400
+}
+
+moment "Ferns in the gutter" {
+    title "Ferns in the gutter"
+    describe "Along the inner edge of the Walk, where the lead gutter runs under the parapet, ferns stand in a continuous green row with a bead of water on every frond. The wind that cracks the rags does not reach them under the merlons."
+    location "The Walk"
+    occasion "walk"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 7 18
+    days 42 65535
+    notice 400
+    weather "rain"
+}
+
+moment "Thread drawn from a banner" {
+    title "Thread drawn from a banner"
+    describe "At a table along the north wall of the Solar an unpicker sits with a faded banner across her knees and draws the thread out a stitch at a time, winding it on a card at her elbow. The heap by the window is grey and faded red and yellow, and in it there is a glint of gold."
+    location "Chamberlain's Hall"
+    occasion "walk"
+    flavour "craft"
+    condition "inspired-craft"
+    hours 8 16
+    days 0 65535
+    notice 400
+}
+
+moment "The joint raked and pointed" {
+    title "The joint raked and pointed"
+    describe "A pointer works along the Walk with a rake, scraping the old lime out of a loose joint to a hand's depth and then driving new lime in with a mallet until the joint rings. The crumbs of the old lime are thrown over the rim."
+    location "The Walk"
+    occasion "walk"
+    flavour "craft"
+    condition "inspired-craft"
+    hours 8 16
+    days 14 65535
+    notice 400
+}
+
+moment "Cloth in the fig-ash vat" {
+    title "Cloth in the fig-ash vat"
+    describe "In the Dye-Vat House a bolt of the Solar's cloth is lowered into the vat of pulped walk-fig boiled with ash and lifted out the colour of tea, and again, until it holds a dull red-brown that the wardrobe households say will not wash. The vat steams in the cold."
+    location "Chamberlain's Hall"
+    occasion "walk"
+    flavour "craft"
+    condition "inspired-craft"
+    hours 8 15
+    days 28 65535
+    notice 400
+}
+
+moment "A plate taken at the rivets" {
+    title "A plate taken at the rivets"
+    describe "A picker lays a breastplate on its back on the cobbles of the Armoury Court and sets the chisel edge of the hammer to each rivet in turn, until the plate comes apart in its pieces and the pieces go into baskets by weight. The brass goes in a basket of its own."
+    location "Armoury Court"
+    occasion "walk"
+    flavour "craft"
+    condition "inspired-craft"
+    hours 8 16
+    days 42 65535
+    notice 400
+    keepsake "Plate rivet"
+}
+
+item "Plate rivet" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+moment "Hare stewed with leek and lentil" {
+    title "Hare stewed with leek and lentil"
+    describe "The pot goes to the board in the Ewery with a hare in it from the Tilt-yard, the leek of the Solar beds and the lentils boiled soft, and is set between two benches. The steam smells of meat and of the garden together."
+    location "Chamberlain's Hall"
+    occasion "evening"
+    flavour "appetite"
+    condition "inspired-appetite"
+    hours 17 21
+    days 0 65535
+    notice 400
+}
+
+moment "Fig-water working in the cask" {
+    title "Fig-water working in the cask"
+    describe "In the Ewery a small sour red drink of walk-figs steeped in water works quietly in its cask and is drawn off by the cup, cold from the stone, the colour of a ripe fig and sharp on the sides of the tongue."
+    location "Chamberlain's Hall"
+    occasion "evening"
+    flavour "appetite"
+    condition "inspired-appetite"
+    hours 16 21
+    days 14 65535
+    notice 400
+}
+
+moment "Jam on the flat bread" {
+    title "Jam on the flat bread"
+    describe "In the Yard a pot of walk-fig jam is boiled down on the hearth under the slab roof and spread on flat bread by the spoonful, and the ponies look in over the half-door at the children eating it. The jam is dark and keeps."
+    location "Ostler's Yard"
+    occasion "evening"
+    flavour "appetite"
+    condition "inspired-appetite"
+    hours 8 12
+    days 28 65535
+    notice 400
+}
+
+moment "Oyster on the fallen beams" {
+    title "Oyster on the fallen beams"
+    describe "On the roofless end of the Marshal's Hall the grey shelves of the oyster fungus stand out from the wet black wood of the fallen beams, and a forager breaks them off at the stem, smelling each one, and leaves the yellow tufts that grow beside them in clumps."
+    location "Marshal's Hall"
+    occasion "forage"
+    flavour "appetite"
+    condition "inspired-appetite"
+    hours 8 16
+    days 42 65535
+    notice 400
+}
