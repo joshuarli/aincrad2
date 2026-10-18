@@ -13,6 +13,7 @@ import {
   type StandingPlan,
   type Turn,
   validateCommandWire,
+  validateBridgeOperationWire,
   wireLimits,
 } from "./generated";
 import { SdkError } from "./errors";
@@ -144,6 +145,9 @@ export class RawSdk {
 
   async events(options: EventPageOptions = {}): Promise<EventView> {
     const limit = options.limit ?? wireLimits.MAX_EVENT_PAGE;
+    if (!Number.isInteger(limit) || limit < 1 || limit > wireLimits.MAX_EVENT_PAGE) {
+      throw new SdkError("invalid-input", `event limit must be an integer from 1 through ${wireLimits.MAX_EVENT_PAGE}`);
+    }
     const payload = await this.#request({
       events: { profile: this.profile, cursor: options.cursor ?? null, limit },
     }, { signal: options.signal });
@@ -171,7 +175,13 @@ export class RawSdk {
   async #request(operation: BridgeOperation, options: RequestOptions): Promise<BridgePayload> {
     if (this.#closed) throw new SdkError("transport", "SDK client is closed");
     if (options.signal?.aborted) throw new SdkError("aborted", "SDK operation was aborted", { cause: options.signal.reason });
-    return await this.#transport.request(operation, options);
+    let validated: BridgeOperation;
+    try {
+      validated = validateBridgeOperationWire(operation);
+    } catch (cause) {
+      throw new SdkError("invalid-input", "operation does not match the Rust wire contract", { cause });
+    }
+    return await this.#transport.request(validated, options);
   }
 
   #trackIdentity(identity: BridgeIdentity, acceptGenerationChange: boolean): void {

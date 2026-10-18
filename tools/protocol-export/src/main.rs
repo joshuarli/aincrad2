@@ -193,6 +193,7 @@ fn generate(root: &Path) -> Result<String> {
     let mut sources = Vec::new();
     collect_rust_files(&root.join("crates/protocol/src"), &mut sources)?;
     collect_rust_files(&root.join("crates/server/src"), &mut sources)?;
+    sources.push(root.join("crates/runtime/src/lib.rs"));
     if root.join("crates/gateway/src").is_dir() {
         collect_rust_files(&root.join("crates/gateway/src"), &mut sources)?;
     }
@@ -354,8 +355,9 @@ fn select_definitions(all: &BTreeMap<String, Definition>, constants: &BTreeMap<S
     for definition in all.values() {
         let protocol = definition.source.starts_with("crates/protocol/src/");
         let server = definition.source.starts_with("crates/server/src/") && !definition.source.contains("/pg/") && !definition.source.ends_with("/pg.rs") && definition.name != "Health";
+        let runtime = definition.source == "crates/runtime/src/lib.rs" && definition.name == "AdvanceResult";
         let gateway = definition.source.starts_with("crates/gateway/src/");
-        if protocol || server || gateway || definition.name == "Signed" {
+        if protocol || server || runtime || gateway || definition.name == "Signed" {
             selected.insert(definition.name.clone());
         }
     }
