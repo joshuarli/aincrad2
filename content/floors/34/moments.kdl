@@ -1,0 +1,332 @@
+pack "world"
+
+moment "Red strings over the rim" {
+    title "Red strings over the rim"
+    describe "In the weeks of autumn long peeled strings of cedar bark, the thickness of a finger and the length of an arm, wine-red and still smelling of resin, come over the rim on the wind and lie in the litter along the trunk like laid cord. Nothing on the floor grows a cedar."
+    location "The Fallen Giant"
+    occasion "vista"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 15 19
+    days 0 65535
+    notice 450
+    keepsake "Red string"
+}
+
+item "Red string" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+moment "The bar of noon" {
+    title "The bar of noon"
+    describe "For an hour at noon the sun clears the overhang of the floor above and comes in level along the lane, and the tops of the fallen trunks are lit one after another from the rim to the clearing, grey wood turning silver, until a bar of yellow lies across the Sorting Board at the end of it."
+    location "The Noon Lane"
+    occasion "vista"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 12 13
+    days 14 65535
+    notice 450
+}
+
+moment "Foxfire as a map" {
+    title "Foxfire as a map"
+    describe "At dusk the foxfire comes up in the soft white lime, not as a light but as a map: every log that is going soft shows as a pale green length, and the floor becomes a pattern of lines in the dark, none of them the road."
+    location "The Windfall"
+    occasion "walk"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 19 23
+    days 28 65535
+    notice 450
+}
+
+moment "A white bell on the dust" {
+    title "A white bell on the dust"
+    describe "On a ring of spent dust where a log has rotted all the way away, a leafless white stalk a hand high holds one nodding bell the size of a thumbnail, and it is found by the pale dust it stands on and by a green that is no longer there. Nobody on the floor has a name for it."
+    location "The Windfall"
+    occasion "forage"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 7 17
+    days 56 65535
+    notice 500
+    keepsake "Pressed pale bell"
+}
+
+item "Pressed pale bell" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+moment "The leaners groan" {
+    title "The leaners groan"
+    describe "Hundreds of the fallen hang against the standing and settle a finger's breadth a day, and the sound of it is a low long note like a cow in a barn, somewhere always and never from the same trunk twice."
+    location "The Windfall"
+    occasion "walk"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 0 23
+    days 0 65535
+    notice 350
+}
+
+moment "One knock, then two" {
+    title "One knock, then two"
+    describe "Far down the road a knock comes once, to ask, and from further off another answers twice, to say here, and the groan of the leaners does not drown either of them, since a knock is short."
+    location "The Trunk Road"
+    occasion "walk"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 6 18
+    days 14 65535
+    notice 350
+}
+
+moment "The curtain at night" {
+    title "The curtain at night"
+    describe "The curtain of seep that falls down the shaft of the Hollow Bole all the year is the one steady sound in the clearing after dark, water falling into the Cistern under the green of the jars, and the town sleeps to it."
+    location "Sunless"
+    occasion "evening"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 21 23
+    days 28 65535
+    notice 350
+}
+
+moment "Breath out of the logs" {
+    title "Breath out of the logs"
+    describe "At first light the logs breathe out, and a white fog lies along the ground between the trunks to the height of a knee, so that the fallen giants stand out of it like islands."
+    location "The Windfall"
+    occasion "walk"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 5 8
+    days 42 65535
+    notice 350
+    weather "fog"
+}
+
+moment "The heel of the hand" {
+    title "The heel of the hand"
+    describe "Before he steps on a trunk a picker strikes it with the heel of his hand and listens. A sound trunk answers dull and short, because it is wet to the heart, and a hollow one rings; a humming one is a roost, and nobody strikes it."
+    location "The Trunk Road"
+    occasion "walk"
+    flavour "resolve"
+    condition "inspired-resolve"
+    hours 6 18
+    days 0 65535
+    notice 400
+}
+
+moment "Sounding the share" {
+    title "Sounding the share"
+    describe "After a long rain a household sounds its stretch of the road, every trunk tried by palm for a hum and then by knock, and one that rings is marked with a cross of red string and the road is moved round it."
+    location "The Trunk Road"
+    occasion "walk"
+    flavour "resolve"
+    condition "inspired-resolve"
+    hours 8 16
+    days 14 65535
+    notice 400
+    weather "rain"
+}
+
+moment "A jar carried back" {
+    title "A jar carried back"
+    describe "A jar that has dimmed is carried back along the road to its log, the punk in it spent, and a double handful of fresh punk is cut and packed wet and the jar is carried out again before it is dark, because a light at the height of a hand is the road."
+    location "The Windfall"
+    occasion "walk"
+    flavour "resolve"
+    condition "inspired-resolve"
+    hours 6 18
+    days 28 65535
+    notice 400
+}
+
+moment "Six seats, six notches" {
+    title "Six seats, six notches"
+    describe "Six seats are scooped in the top of the trunk where it passes the rim, a pace apart and facing out over the cloud, five smooth and polished and the sixth shallow and rough with the facets of a chisel still showing in it. The first, the deepest, holds a hand of rain that never dries, and each has one notch in the outer lip at the same side, six in a row, as if one cord had run through them all."
+    location "The Fallen Giant"
+    occasion "walk"
+    flavour "resolve"
+    condition "inspired-resolve"
+    hours 15 19
+    days 42 65535
+    notice 400
+}
+
+moment "The bats pour out" {
+    title "The bats pour out"
+    describe "At dusk the hum in the hollow trunks rises and stops, and the bats pour out of the far ends over the road in a black stream, so many that for a minute the light is darker for it."
+    location "The Trunk Road"
+    occasion "walk"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 18 21
+    days 0 65535
+    notice 400
+}
+
+moment "The sounder goes out to root" {
+    title "The sounder goes out to root"
+    describe "The Truffle Boars file out into the groves in threes at dusk, snouts down, and the neat cups they leave in the litter are fresh in the morning with the skins of puffballs in them."
+    location "The Cap Groves"
+    occasion "walk"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 18 22
+    days 14 65535
+    notice 400
+}
+
+moment "The roe at the gap" {
+    title "The roe at the gap"
+    describe "A roe stands at the edge of a windthrow gap in the first light with her head up and one forefoot lifted, and then goes in among the trunks without a sound and is not seen again."
+    location "The Noon Lane"
+    occasion "walk"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 4 8
+    days 28 65535
+    notice 400
+}
+
+moment "A sow on a cord" {
+    title "A sow on a cord"
+    describe "A sow on a cord of bark roots in the spoil of the sorting with a picker walking behind her, grunting, and when her snout goes deep at the foot of an oak the picker kneels and digs with a spoon of boar tusk."
+    location "Crownless"
+    occasion "walk"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 8 17
+    days 42 65535
+    notice 400
+}
+
+moment "Punk cut for a jar" {
+    title "Punk cut for a jar"
+    describe "A picker kneels at a log that Glowrot has softened and cuts a double handful of the white punk from its heart with a spoon, packs it wet into a clay jar, wets it with a spoon of seep water, and the jar begins to glow in his hands."
+    location "The Windfall"
+    occasion "walk"
+    flavour "craft"
+    condition "inspired-craft"
+    hours 8 16
+    days 0 65535
+    notice 400
+}
+
+moment "Tinder sliced from the hoof" {
+    title "Tinder sliced from the hoof"
+    describe "At the Soak Yard the hoof-shaped bracket of the standing dead lime is sliced thin with a knife, soaked in stale in the troughs, carried to Rainless to dry and beaten soft with a mallet, until it takes a spark from a flint and holds it."
+    location "Sunless"
+    occasion "walk"
+    flavour "craft"
+    condition "inspired-craft"
+    hours 8 15
+    days 14 65535
+    notice 400
+    keepsake "Tinder Hoof"
+}
+
+item "Tinder Hoof" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+moment "Strings plaited into a basket" {
+    title "Strings plaited into a basket"
+    describe "On the platform of a house of the stump a weaver lays three strands of red cedar string over three, over and over, and pulls each turn tight with a bone, and the basket grows by a hand in an hour: the only kind that does not rot wet."
+    location "Crownless"
+    occasion "walk"
+    flavour "craft"
+    condition "inspired-craft"
+    hours 9 16
+    days 28 65535
+    notice 400
+    keepsake "Plait end"
+}
+
+item "Plait end" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+moment "Bark cloth beaten" {
+    title "Bark cloth beaten"
+    describe "Bark is soaked in the Cistern, laid on a stone and beaten with a wooden mallet in long even strokes until it spreads to a cloth as thin as a sleeve, and the rope that is drawn across the head of each arm of the road at dusk is of nothing else."
+    location "Sunless"
+    occasion "walk"
+    flavour "craft"
+    condition "inspired-craft"
+    hours 9 16
+    days 42 65535
+    notice 400
+}
+
+moment "Raspberries in the gap" {
+    title "Raspberries in the gap"
+    describe "In the sun of a windthrow gap the raspberry canes hang red to the knee, and a picker with an empty basket eats his first handful where he stands, the juice to the wrists, and goes on picking."
+    location "The Noon Lane"
+    occasion "forage"
+    flavour "appetite"
+    condition "inspired-appetite"
+    hours 8 18
+    days 0 65535
+    notice 400
+    weather "clear"
+}
+
+moment "Truffle on warm bread" {
+    title "Truffle on warm bread"
+    describe "On a round of bread warm from the stone ring of the Oven a knoll truffle is shaved paper-thin, and the curls lift in the heat and the smell of the whole forest fills the hall of the Tinder Hand."
+    location "Sunless"
+    occasion "evening"
+    flavour "appetite"
+    condition "inspired-appetite"
+    hours 18 21
+    days 14 65535
+    notice 400
+}
+
+moment "Soup under the strings" {
+    title "Soup under the strings"
+    describe "Under the ceiling of drying caps in the ground room of the stump a pot of table cap soup goes round, thick enough to stand a spoon in, and the strings above it shake in the draught of every door."
+    location "Crownless"
+    occasion "evening"
+    flavour "appetite"
+    condition "inspired-appetite"
+    hours 18 22
+    days 28 65535
+    notice 400
+}
+
+moment "The third change of water" {
+    title "The third change of water"
+    describe "At the third change of water the soak of the acorns is the colour of tea, and at the fifth it is clear, and a picker tastes the last of it from his palm and says whether the acorns are fit to grind."
+    location "The Cap Groves"
+    occasion "forage"
+    flavour "appetite"
+    condition "inspired-appetite"
+    hours 8 16
+    days 42 65535
+    notice 400
+    keepsake "Oak soak-cup"
+}
+
+item "Oak soak-cup" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
