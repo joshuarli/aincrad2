@@ -1,0 +1,579 @@
+{
+  "part": "floor-36-country",
+  "cards": [
+    {
+      "card": "zone",
+      "id": "tunnels-mouth",
+      "name": "Tunnel's Mouth",
+      "floor": 36,
+      "kind": "cave",
+      "safe": false,
+      "hidden": false,
+      "level_min": 41,
+      "level_max": 42,
+      "description": "The end of the tunnel down the stream, cut through the Clip for most of its length, where the thicket has been shorn level by the wind at the height of a tall man and curled in every season, and bare stone for the last of it: a natural arch of limestone as long as a barn with no leaf on its roof, the stream loud on a ledge beside the path and six iron hooks hung in the roof. From the inner end the far end is a white disc, and beyond it the shelf at the lip has sky above, cloud in front and the crowns of the outer cedars of the floor below under the boots.",
+      "connects": [
+        {
+          "to": "blindpath",
+          "minutes": 45
+        },
+        {
+          "to": "lower-tunnels",
+          "minutes": 35
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "thicket-moth",
+          "count_min": 2,
+          "count_max": 4,
+          "weight": 30
+        },
+        {
+          "monster": "leaf-roller",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 20
+        },
+        {
+          "monster": "tunnel-bat",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 25
+        },
+        {
+          "monster": "wall-viper",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 25
+        }
+      ],
+      "encounters_per_hour": 3,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "lower-tunnels",
+      "name": "Lower Tunnels",
+      "floor": 36,
+      "kind": "forest",
+      "safe": false,
+      "hidden": false,
+      "level_min": 41,
+      "level_max": 42,
+      "description": "The tunnels that start along the head of the Scour, each an arch of bent and tied stems the height of a tall man's reach and the width of two people, with a hook in the arch at the head and a dead stem standing at every turn for the knock. The air collects here and is warmest, the cut faces of the morning are white inside and thick with moths, and the leaf closes whatever is not cut back by the dawn.",
+      "connects": [
+        {
+          "to": "blindpath",
+          "minutes": 20
+        },
+        {
+          "to": "tunnels-mouth",
+          "minutes": 35
+        },
+        {
+          "to": "sunning-slabs",
+          "minutes": 110
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "thicket-moth",
+          "count_min": 2,
+          "count_max": 3,
+          "weight": 25
+        },
+        {
+          "monster": "thicket-coil",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 25
+        },
+        {
+          "monster": "sheet-spider",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 25
+        },
+        {
+          "monster": "path-spider",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 25
+        }
+      ],
+      "encounters_per_hour": 3,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "sunning-slabs",
+      "name": "Sunning Slabs",
+      "floor": 36,
+      "kind": "mountain",
+      "safe": false,
+      "hidden": false,
+      "level_min": 41,
+      "level_max": 42,
+      "description": "Slabs of the ravine wall that slid, bare limestone laid under openings in the roof, where a patch of sun slides along the ground through the day and the stone beneath it is the only warm ground on the floor. The keepers come to dry hides and cord on them and the vipers lie there, and the tunnel that reaches them ends in a ring of bright stone with the leaf standing round it like a wall.",
+      "connects": [
+        {
+          "to": "lower-tunnels",
+          "minutes": 110
+        },
+        {
+          "to": "dark-ravines",
+          "minutes": 130
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "sunpatch-viper",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 35
+        },
+        {
+          "monster": "wall-viper",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 20
+        },
+        {
+          "monster": "path-spider",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 20
+        },
+        {
+          "monster": "thicket-moth",
+          "count_min": 2,
+          "count_max": 3,
+          "weight": 25
+        }
+      ],
+      "encounters_per_hour": 3,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "dark-ravines",
+      "name": "Dark Ravines",
+      "floor": 36,
+      "kind": "forest",
+      "safe": false,
+      "hidden": false,
+      "level_min": 41,
+      "level_max": 42,
+      "description": "The deep ravines of the middle where the tree grows tallest and its roof closes overhead, a grey-green dim in which a person sees his hand, the next hook and a few strides of floor and never the wall, which may be a hand's depth away or ten paces. The Tunnel Bats roost in the arches and the Shriek Moths come out of the wall at the dusk turn, and the dark ravine heads above are the Heat Viper's.",
+      "connects": [
+        {
+          "to": "sunning-slabs",
+          "minutes": 130
+        },
+        {
+          "to": "spring-heads",
+          "minutes": 170
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "heat-viper",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 30
+        },
+        {
+          "monster": "tunnel-bat",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 25
+        },
+        {
+          "monster": "shriek-moth",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 25
+        },
+        {
+          "monster": "sheet-spider",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 20
+        }
+      ],
+      "encounters_per_hour": 3,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "spring-heads",
+      "name": "Spring Heads",
+      "floor": 36,
+      "kind": "forest",
+      "safe": false,
+      "hidden": false,
+      "level_min": 41,
+      "level_max": 42,
+      "description": "The ravine heads round the middle of the floor, where the falls come out of the roof into basins of grey stone and the spray is too cold for the leaf, so that the thicket stands back from clearings of moss and fir. The roar of the water is in every breath, and the head fir stands straight here as it stands nowhere else on the floor; Afterturn is a short walk from the widest basin.",
+      "connects": [
+        {
+          "to": "dark-ravines",
+          "minutes": 170
+        },
+        {
+          "to": "afterturn",
+          "minutes": 15
+        },
+        {
+          "to": "door-reach",
+          "minutes": 25
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "wall-viper",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 25
+        },
+        {
+          "monster": "path-spider",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 25
+        },
+        {
+          "monster": "leaf-roller",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 25
+        },
+        {
+          "monster": "heat-viper",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 25
+        }
+      ],
+      "encounters_per_hour": 3,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "door-reach",
+      "name": "Door Reach",
+      "floor": 36,
+      "kind": "forest",
+      "safe": false,
+      "hidden": false,
+      "level_min": 41,
+      "level_max": 42,
+      "description": "The short reach of tunnel up a side gully of the heads that ends at the door of the Thicket Tower, a stone drum with the thicket grown through its joints. On one side the leaf wall bulges where something large has lain until the leaf grew round it, in front of the door a floor of bare rock is open to the noon sun, and the wrens on the stems scold the bulge all day.",
+      "connects": [
+        {
+          "to": "spring-heads",
+          "minutes": 25
+        },
+        {
+          "to": "afterturn",
+          "minutes": 40
+        },
+        {
+          "to": "turn-stair",
+          "minutes": 30
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "wall-viper",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 30
+        },
+        {
+          "monster": "path-spider",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 25
+        },
+        {
+          "monster": "sunpatch-viper",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 20
+        },
+        {
+          "monster": "leaf-roller",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 25
+        }
+      ],
+      "encounters_per_hour": 3,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "three-stretches",
+      "name": "Three Stretches",
+      "floor": 36,
+      "kind": "boss-room",
+      "safe": false,
+      "hidden": false,
+      "level_min": 41,
+      "level_max": 42,
+      "description": "The top tunnel of the Thicket Tower, as long as the drum is wide and a stone floor under the leaf, cut in three stretches each shorter than the last with a sheet hung in the arch behind whoever goes in; the stair up begins at its far end, and the far end is where the great spider waits with a thread in her legs.",
+      "connects": [],
+      "encounters": [],
+      "encounters_per_hour": 0,
+      "inn_price": null
+    },
+    {
+      "card": "weapon",
+      "id": "stem-cutting-billhook",
+      "name": "Stem-Cutting Billhook",
+      "type": "billhook",
+      "floor": 36,
+      "rarity": "common",
+      "power": 11,
+      "channel": "slash",
+      "accuracy": 0,
+      "penetration": 150,
+      "durability": 358,
+      "encumbrance": 4,
+      "upgrade_cap": 5,
+      "buy_price": 36900,
+      "sell_price": 12300,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "blindpath-smith"
+        }
+      ],
+      "flavor": "The keeper's own billhook, a curved blade of hard steel on a haft of head fir, hooked at the back to pull a stem into the arch and sharpened at the heel to take it off clean; the steel is the dearest part and came up thirteen stairs from Holdweir."
+    },
+    {
+      "card": "weapon",
+      "id": "keepers-hook-pole",
+      "name": "Keeper's Hook-Pole",
+      "type": "loop-pole",
+      "floor": 36,
+      "rarity": "common",
+      "power": 11,
+      "channel": "blunt",
+      "accuracy": 2,
+      "penetration": 90,
+      "durability": 372,
+      "encumbrance": 7,
+      "upgrade_cap": 5,
+      "buy_price": 37744,
+      "sell_price": 12581,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "blindpath-smith"
+        }
+      ],
+      "flavor": "A pole of head fir with an iron hook at the head and a leather loop behind it, used to draw a stem down to the billhook, and to take the thread off a hook set high in the arch; it is also what a keeper reaches into the leaf with before his hand."
+    },
+    {
+      "card": "weapon",
+      "id": "tunnel-blade",
+      "name": "Tunnel Blade",
+      "type": "sword",
+      "floor": 36,
+      "rarity": "common",
+      "power": 11,
+      "channel": "slash",
+      "accuracy": 1,
+      "penetration": 110,
+      "durability": 358,
+      "encumbrance": 3,
+      "upgrade_cap": 5,
+      "buy_price": 38588,
+      "sell_price": 12862,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "blindpath-smith"
+        }
+      ],
+      "flavor": "The one blade that fits a tunnel: a short broad sword with no point to catch in the wall, a back that takes a rap and a fir grip wound with bark-cloth cord, made short because a long one cannot be swung between two walls of leaf."
+    },
+    {
+      "card": "weapon",
+      "id": "fir-sounding-pole",
+      "name": "Fir Sounding Pole",
+      "type": "staff",
+      "floor": 36,
+      "rarity": "common",
+      "power": 11,
+      "channel": "blunt",
+      "accuracy": 2,
+      "penetration": 60,
+      "durability": 360,
+      "encumbrance": 6,
+      "upgrade_cap": 5,
+      "buy_price": 39432,
+      "sell_price": 13144,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "blindpath-smith"
+        }
+      ],
+      "flavor": "A straight pole of head fir shod at the foot in hard steel, with which the keepers beat the leaf wall before a hand goes near it and sound the mould before a foot does; it is the first thing the Counter hands a stranger after his shell."
+    },
+    {
+      "card": "weapon",
+      "id": "tunnel-short-spear",
+      "name": "Tunnel Short Spear",
+      "type": "spear",
+      "floor": 36,
+      "rarity": "common",
+      "power": 11,
+      "channel": "pierce",
+      "accuracy": 1,
+      "penetration": 130,
+      "durability": 346,
+      "encumbrance": 5,
+      "upgrade_cap": 5,
+      "buy_price": 40276,
+      "sell_price": 13425,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "blindpath-smith"
+        }
+      ],
+      "flavor": "A spear shortened to the width of a tunnel, with a leaf-shaped steel head on a fir shaft only as long as a tall man, made to thrust where a sword cannot swing; the shaft is cut from the stint Afterturn keeps and is counted before the head."
+    },
+    {
+      "card": "weapon",
+      "id": "burl-hilted-knife",
+      "name": "Burl-Hilted Knife",
+      "type": "knife",
+      "floor": 36,
+      "rarity": "common",
+      "power": 11,
+      "channel": "pierce",
+      "accuracy": 4,
+      "penetration": 170,
+      "durability": 350,
+      "encumbrance": 2,
+      "upgrade_cap": 5,
+      "buy_price": 41120,
+      "sell_price": 13706,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "blindpath-smith"
+        }
+      ],
+      "flavor": "A knife with a grip turned from a burl of red wood, the knot a billhook takes out of the wall where a root crown lies, and a blade of hard steel; the grain of the burl runs like flame, and a keeper cuts his meat and his cord with it."
+    },
+    {
+      "card": "weapon",
+      "id": "head-fir-hand-axe",
+      "name": "Head-Fir Hand-Axe",
+      "type": "hand-axe",
+      "floor": 36,
+      "rarity": "common",
+      "power": 11,
+      "channel": "slash",
+      "accuracy": 0,
+      "penetration": 120,
+      "durability": 364,
+      "encumbrance": 4,
+      "upgrade_cap": 5,
+      "buy_price": 41964,
+      "sell_price": 13988,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "blindpath-smith"
+        }
+      ],
+      "flavor": "A hand-axe on a haft of head fir, short enough to swing in the gap between a keeper's shoulder and the leaf, for the stems too thick for the billhook and the roots that hold a burl; the haft is the straight wood of the Heads and the head is steel from below."
+    },
+    {
+      "card": "weapon",
+      "id": "silk-wound-sounding-pole",
+      "name": "Silk-Wound Sounding Pole",
+      "type": "staff",
+      "floor": 36,
+      "rarity": "rare",
+      "power": 12,
+      "channel": "blunt",
+      "accuracy": 2,
+      "penetration": 240,
+      "durability": 372,
+      "encumbrance": 7,
+      "upgrade_cap": 5,
+      "buy_price": null,
+      "sell_price": 83000,
+      "sources": [
+        {
+          "how": "boss-reward",
+          "from": "iskel-the-tunnel-weaver"
+        }
+      ],
+      "flavor": "A pole of head fir wound from end to end with the spider's own silk, a hand thick and hard as horn, with the foot shod in the hooked leg-tip of the weaver; it sounds a wall as a keeper's pole does, and what it finds it strikes."
+    },
+    {
+      "card": "armor",
+      "id": "red-wood-slat-bracers",
+      "name": "Red-Wood Slat Bracers",
+      "floor": 36,
+      "rarity": "common",
+      "slot": "arms",
+      "class": "leather",
+      "protection": {
+        "slash": 5,
+        "pierce": 5,
+        "blunt": 4,
+        "fire": 0
+      },
+      "coverage": 780,
+      "encumbrance": 4,
+      "durability": 400,
+      "buy_price": 133200,
+      "sell_price": 44400,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "blindpath-armorer"
+        }
+      ],
+      "flavor": "Bracers of hare skin tanned in fir bark, with slats of red wood laid along both forearms and laced down the outside, which turn a bite on the arm, since the Wall Viper takes the hand and the wrist behind it."
+    },
+    {
+      "card": "armor",
+      "id": "waxed-bark-cloth-leggings",
+      "name": "Waxed Bark-Cloth Leggings",
+      "floor": 36,
+      "rarity": "common",
+      "slot": "legs",
+      "class": "cloth",
+      "protection": {
+        "slash": 4,
+        "pierce": 4,
+        "blunt": 5,
+        "fire": 0
+      },
+      "coverage": 800,
+      "encumbrance": 4,
+      "durability": 396,
+      "buy_price": 148600,
+      "sell_price": 49533,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "blindpath-armorer"
+        }
+      ],
+      "flavor": "Leggings of bark cloth in layers over a lining of moss felt, waxed on the outside against the drip and wrapped at the shin in strips of the same cloth, tied below the knee with bark cord; the cloth came up four stairs from Skyless and is waxed in Blindpath."
+    }
+  ]
+}
