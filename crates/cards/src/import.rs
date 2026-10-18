@@ -718,7 +718,7 @@ pub(crate) mod tests {
         assert_eq!(crate::cards::check(&parts, &have), Vec::<String>::new());
         let imported = import(&parts, &have, &engine);
         let paths: Vec<&str> = imported.files.iter().map(|file| file.path.as_str()).collect();
-        assert_eq!(paths, ["arsenal/estoc.kdl", "arsenal/natural/antler.kdl", "floors/2/bestiary/trembling-elk.kdl", "floors/2/boss.kdl", "floors/2/items.kdl", "floors/2/quests.kdl", "floors/2/world.kdl", "rules/battle/body-plans/elk.kdl", "rules/statuses/chilled.kdl"]);
+        assert_eq!(paths, ["arsenal/estoc.kdl", "arsenal/natural/antler.kdl", "floors/2/bestiary/trembling-elk.kdl", "floors/2/boss.kdl", "floors/2/items.kdl", "floors/2/quests.kdl", "floors/2/world.kdl", "rules/battle/body-plans/elk.kdl", "rules/statuses/example-chilled.kdl"]);
         assert!(imported.files.iter().all(|file| file.text.lines().take(4).any(|line| line == MARK)));
         // Putting it in clears what the earlier import left, and its floors, and leaves a life pack's files as they were.
         assert_eq!(apply(&dir, &imported, owns).unwrap(), Vec::<String>::new());
@@ -726,7 +726,7 @@ pub(crate) mod tests {
         assert_eq!(["rules/world/scales.kdl", "rules/world/habits.kdl"].map(|path| std::fs::read_to_string(dir.join(path)).unwrap()), lives);
         builds(&dir, "1 2");
         let battle = a2_cardinal::battle::compile_battle_unlocked(&dir).unwrap().0;
-        assert!(battle.statuses.iter().any(|status| status.name == "chilled") && battle.bodies.iter().any(|body| body.name == "elk"), "the status and the body plan the pack brings are in the tree");
+        assert!(battle.statuses.iter().any(|status| status.name == "example-chilled") && battle.bodies.iter().any(|body| body.name == "elk"), "the status and the body plan the pack brings are in the tree");
         assert!(dir.join("rules/statuses.kdl").exists() && dir.join("rules/battle/body-plans.kdl").exists(), "the statuses and body plans kept by hand are left alone");
         let star = battle.abilities.iter().find(|ability| ability.name == "star-lunge").unwrap();
         assert!(battle.tag("ultimate").is_some_and(|ultimate| star.tags.contains(&ultimate)), "an ultimate card is the weapon's ultimate technique");

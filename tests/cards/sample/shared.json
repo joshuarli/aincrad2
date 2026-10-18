@@ -16,7 +16,7 @@
       "card": "move", "id": "linear-lunge", "name": "straight lunge", "known_as": "Linear Lunge", "user": "estoc", "kind": "skill",
       "channel": "pierce", "damage": 1600, "accuracy": 12, "startup": 12, "active": 2, "recovery": 22, "stamina": 14, "cooldown": 0,
       "aimable": true, "area": false, "min_proficiency": 250, "interruptible": true,
-      "effects": [{ "effect": "drain", "gauge": "poise", "amount": 120 }, { "effect": "apply-status", "status": "chilled", "ticks": 60, "on_self": false, "chance": 1000 }],
+      "effects": [{ "effect": "drain", "gauge": "poise", "amount": 120 }, { "effect": "apply-status", "status": "example-chilled", "ticks": 60, "on_self": false, "chance": 1000 }],
       "tells": [
         { "at": 0, "cue": "point-drawn-back", "looks_like": "a point drawn back to the shoulder", "specificity": 1 },
         { "at": 7, "cue": "estoc-glow", "looks_like": "pale light gathering along a thin blade", "specificity": 3 }
@@ -37,7 +37,7 @@
       "description": "The estoc's last word: a running lunge that starts as a linear lunge and does not stop where that one does."
     },
     {
-      "card": "status", "id": "chilled", "name": "chilled", "tags": ["cold"], "duration": 200,
+      "card": "status", "id": "example-chilled", "name": "example-chilled", "tags": ["cold"], "duration": 200,
       "modifiers": [{ "stat": "rate", "kind": "permille", "amount": -150 }], "damage_over_time": 0, "control": false, "immunity": 0,
       "seen_as": "slow with cold"
     },
