@@ -1,0 +1,567 @@
+{
+  "part": "floor-41-country",
+  "cards": [
+    {
+      "card": "zone",
+      "id": "the-grass-rim",
+      "name": "The Grass Rim",
+      "floor": 41,
+      "kind": "field",
+      "safe": false,
+      "hidden": false,
+      "level_min": 47,
+      "level_max": 48,
+      "description": "The wind-bent west edge of the floor, where the tallgrass runs to the lip with no wall and no parapet and the first burrow-town of the climb stands round the Stair Mound. A quarter-mile along the lip a heap of grey clay as high as a table, the Last Mound, has one prairie dog upright on it with its back to the cloud, and its yip goes out over the grass and comes back from a dozen towns.",
+      "connects": [
+        {
+          "to": "copper-pasture",
+          "minutes": 55
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "sod-sentry",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 25
+        },
+        {
+          "monster": "burrow-biter",
+          "count_min": 3,
+          "count_max": 4,
+          "weight": 30
+        },
+        {
+          "monster": "kettle-vulture",
+          "count_min": 3,
+          "count_max": 3,
+          "weight": 25
+        },
+        {
+          "monster": "prairie-falcon",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 20
+        }
+      ],
+      "encounters_per_hour": 3,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "copper-pasture",
+      "name": "Copper Pasture",
+      "floor": 41,
+      "kind": "field",
+      "safe": false,
+      "hidden": false,
+      "level_min": 47,
+      "level_max": 48,
+      "description": "The slopes round Ashgreen, little bluestem and Indian grass to the chest, copper by the end of summer, with the bare clipped paths between the clumps where the burners walk to their rings and the jackrabbits lie up in the stems all year. The fire reaches it on the second day of the week, and the paths are the only ground that does not go.",
+      "connects": [
+        {
+          "to": "ashgreen",
+          "minutes": 25
+        },
+        {
+          "to": "the-grass-rim",
+          "minutes": 55
+        },
+        {
+          "to": "gold-pasture",
+          "minutes": 40
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "bachelor-bull",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 25
+        },
+        {
+          "monster": "flint-coyote",
+          "count_min": 2,
+          "count_max": 2,
+          "weight": 30
+        },
+        {
+          "monster": "bullsnake",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 20
+        },
+        {
+          "monster": "hognose",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 25
+        }
+      ],
+      "encounters_per_hour": 3,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "gold-pasture",
+      "name": "Gold Pasture",
+      "floor": 41,
+      "kind": "field",
+      "safe": false,
+      "hidden": false,
+      "level_min": 47,
+      "level_max": 48,
+      "description": "Open ground east of the Copper, a mile of seed-heads in every direction with nothing standing above them but the dogs on their mounds and the hawks above, gold from the end of summer to the first frost. At its head a bare rise is trampled flat every spring by the prairie hens, and the pronghorn graze the whole of it in sight of anything that approaches.",
+      "connects": [
+        {
+          "to": "copper-pasture",
+          "minutes": 40
+        },
+        {
+          "to": "the-great-wallow",
+          "minutes": 45
+        },
+        {
+          "to": "the-empty-town",
+          "minutes": 30
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "prairie-falcon",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 30
+        },
+        {
+          "monster": "flint-coyote",
+          "count_min": 2,
+          "count_max": 2,
+          "weight": 25
+        },
+        {
+          "monster": "kettle-vulture",
+          "count_min": 3,
+          "count_max": 4,
+          "weight": 20
+        },
+        {
+          "monster": "bullsnake",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 25
+        }
+      ],
+      "encounters_per_hour": 3,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "the-great-wallow",
+      "name": "The Great Wallow",
+      "floor": 41,
+      "kind": "field",
+      "safe": false,
+      "hidden": false,
+      "level_min": 47,
+      "level_max": 48,
+      "description": "The largest wallow on the floor, forty paces of grey mud lying below the dry rise of Bluestem, with the herd stretched in it at noon and the mounds of the biggest burrow-town round its rim, cropped to the bare dirt by the dogs and the cows together. A sentry on every other mound watches the water, and the grass beyond the clipped ring stands as high as a rider.",
+      "connects": [
+        {
+          "to": "gold-pasture",
+          "minutes": 45
+        },
+        {
+          "to": "bluestem",
+          "minutes": 20
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "bluestem-bull",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 30
+        },
+        {
+          "monster": "bachelor-bull",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 20
+        },
+        {
+          "monster": "burrow-biter",
+          "count_min": 3,
+          "count_max": 4,
+          "weight": 25
+        },
+        {
+          "monster": "sod-sentry",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 25
+        }
+      ],
+      "encounters_per_hour": 3,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "the-black",
+      "name": "The Black",
+      "floor": 41,
+      "kind": "field",
+      "safe": false,
+      "hidden": false,
+      "level_min": 47,
+      "level_max": 48,
+      "description": "The oldest fired ground, inside the Flint Belt below Ashgreen, where the ash lies to the shin, soft and warm, and a boot goes in as it does in flour. The five stones of Firstburn stand in a ring at the middle of it, bare for a hand's breadth round, and the road to the Great Town runs on over the burnt swell beyond with a dark animal standing alone on it.",
+      "connects": [
+        {
+          "to": "ashgreen",
+          "minutes": 35
+        },
+        {
+          "to": "the-runs",
+          "minutes": 30
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "cast-worm",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 40
+        },
+        {
+          "monster": "kettle-vulture",
+          "count_min": 3,
+          "count_max": 3,
+          "weight": 25
+        },
+        {
+          "monster": "hognose",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 15
+        },
+        {
+          "monster": "flint-coyote",
+          "count_min": 2,
+          "count_max": 2,
+          "weight": 20
+        }
+      ],
+      "encounters_per_hour": 3,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "the-empty-town",
+      "name": "The Empty Town",
+      "floor": 41,
+      "kind": "hidden",
+      "safe": false,
+      "hidden": true,
+      "level_min": 47,
+      "level_max": 48,
+      "description": "Forty mounds in a swale off the Gold, every one crowned with a pale blue-grey flower on a hollow stem, and not one bark in the whole of it: it is found by ear, as the one gap in the calling of the floor. The mouths in the clay are worn smooth and kept by snakes now, and the grass has come in over the paths.",
+      "connects": [
+        {
+          "to": "gold-pasture",
+          "minutes": 30
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "hognose",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 30
+        },
+        {
+          "monster": "bullsnake",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 30
+        },
+        {
+          "monster": "prairie-falcon",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 20
+        },
+        {
+          "monster": "flint-coyote",
+          "count_min": 2,
+          "count_max": 2,
+          "weight": 20
+        }
+      ],
+      "encounters_per_hour": 2,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "hall-of-roots",
+      "name": "Hall of Roots",
+      "floor": 41,
+      "kind": "boss-room",
+      "safe": false,
+      "hidden": false,
+      "level_min": 48,
+      "level_max": 48,
+      "description": "A round chamber under the crown of the Great Town, its roof hung with the roots of the bur oak in curtains that sway without a wind, and in the middle of the room a mound of grey clay worn smooth by one sitting animal. A last stair goes up through the roof beside the roots.",
+      "connects": [],
+      "encounters": [],
+      "encounters_per_hour": 0,
+      "inn_price": null
+    },
+    {
+      "card": "weapon",
+      "id": "brass-wired-beater",
+      "name": "Brass-Wired Beater",
+      "type": "beater",
+      "floor": 41,
+      "rarity": "common",
+      "power": 11,
+      "channel": "blunt",
+      "accuracy": 2,
+      "penetration": 60,
+      "durability": 348,
+      "encumbrance": 3,
+      "upgrade_cap": 5,
+      "buy_price": 46800,
+      "sell_price": 15600,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "ashgreen-smith"
+        }
+      ],
+      "flavor": "A hackberry pole the length of a forearm with a paddle of bison hide on the end of it, stitched with brass wire to hold the flap down and to rake the stubble, branded on the pole with the buyer's household sign; the wire is brass because an iron one throws a spark on the flint of the Belt."
+    },
+    {
+      "card": "weapon",
+      "id": "flint-headed-lance",
+      "name": "Flint-Headed Lance",
+      "type": "spear",
+      "floor": 41,
+      "rarity": "common",
+      "power": 11,
+      "channel": "pierce",
+      "accuracy": 1,
+      "penetration": 140,
+      "durability": 356,
+      "encumbrance": 5,
+      "upgrade_cap": 5,
+      "buy_price": 48300,
+      "sell_price": 16100,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "ashgreen-smith"
+        }
+      ],
+      "flavor": "A bur oak shaft as long as a man with a head of grey flint knapped from the bands in the limestone and bound on with wet sinew, which shrinks as it dries and holds the flint like a fist; the burners carry it to turn a bull in a swale and to take a hump."
+    },
+    {
+      "card": "weapon",
+      "id": "bull-horn-maul",
+      "name": "Bull-Horn Maul",
+      "type": "hammer",
+      "floor": 41,
+      "rarity": "common",
+      "power": 11,
+      "channel": "blunt",
+      "accuracy": 0,
+      "penetration": 110,
+      "durability": 362,
+      "encumbrance": 6,
+      "upgrade_cap": 5,
+      "buy_price": 49800,
+      "sell_price": 16600,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "ashgreen-smith"
+        }
+      ],
+      "flavor": "A bull's horn sawn off at the root and packed solid with a plug of bur oak and tallow and set on a bur oak handle through a hole drilled in the horn's base, so that the weight rides in a curve and comes down like a pick of bone; it is the tool for breaking a skull and for freeing a stuck flint."
+    },
+    {
+      "card": "weapon",
+      "id": "flint-edged-hand-axe",
+      "name": "Flint-Edged Hand-Axe",
+      "type": "hand-axe",
+      "floor": 41,
+      "rarity": "common",
+      "power": 11,
+      "channel": "slash",
+      "accuracy": 1,
+      "penetration": 130,
+      "durability": 360,
+      "encumbrance": 4,
+      "upgrade_cap": 5,
+      "buy_price": 51300,
+      "sell_price": 17100,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "ashgreen-smith"
+        }
+      ],
+      "flavor": "A short axe whose head is a long flake of grey flint hafted in a split of hackberry and lashed, kept for the bur oak poles of the draws and for the dried hump that needs breaking on the racks; the edge is resharpened with an antler tine and goes dull on the first stone it meets."
+    },
+    {
+      "card": "weapon",
+      "id": "scrapers-knife",
+      "name": "Scraper's Knife",
+      "type": "knife",
+      "floor": 41,
+      "rarity": "common",
+      "power": 11,
+      "channel": "pierce",
+      "accuracy": 4,
+      "penetration": 170,
+      "durability": 350,
+      "encumbrance": 2,
+      "upgrade_cap": 5,
+      "buy_price": 52800,
+      "sell_price": 17600,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "ashgreen-smith"
+        }
+      ],
+      "flavor": "A narrow blade of brass tool-stock from the mills of Lindarth, that strikes no spark, ground down to a leaf with a hilt wrapped in sinew and a hook at the heel to lift a hide from the flesh; every tanner at Bluestem carries one, and the same blade opens a hump and a throat."
+    },
+    {
+      "card": "weapon",
+      "id": "hackberry-pole-staff",
+      "name": "Hackberry Pole Staff",
+      "type": "staff",
+      "floor": 41,
+      "rarity": "common",
+      "power": 11,
+      "channel": "blunt",
+      "accuracy": 2,
+      "penetration": 70,
+      "durability": 358,
+      "encumbrance": 6,
+      "upgrade_cap": 5,
+      "buy_price": 54300,
+      "sell_price": 18100,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "ashgreen-smith"
+        }
+      ],
+      "flavor": "A hackberry pole seasoned in the smoke of the chip fires until it is the colour of a saddle, as long as the man who carries it, with a hoop of bone at the heel to sound the ground for a hole; the burners walk the dark paths of the town with one and a lamp behind them."
+    },
+    {
+      "card": "weapon",
+      "id": "flint-whetted-sword",
+      "name": "Flint-Whetted Sword",
+      "type": "sword",
+      "floor": 41,
+      "rarity": "common",
+      "power": 11,
+      "channel": "slash",
+      "accuracy": 2,
+      "penetration": 150,
+      "durability": 366,
+      "encumbrance": 5,
+      "upgrade_cap": 5,
+      "buy_price": 57900,
+      "sell_price": 19300,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "ashgreen-smith"
+        }
+      ],
+      "flavor": "A straight blade of steel that came up to the floor on a climber's back, two hands long in the blade, with the flint of the Belt worn into the edge where it has been sharpened; there are few of them on the floor and each has been carried up more than twenty stairs, which is why the smith will not take one in part-payment."
+    },
+    {
+      "card": "weapon",
+      "id": "hanging-root-pick",
+      "name": "Hanging-Root Pick",
+      "type": "war-pick",
+      "floor": 41,
+      "rarity": "rare",
+      "power": 12,
+      "channel": "pierce",
+      "accuracy": 2,
+      "penetration": 280,
+      "durability": 372,
+      "encumbrance": 6,
+      "upgrade_cap": 5,
+      "buy_price": null,
+      "sell_price": 90000,
+      "sources": [
+        {
+          "how": "boss-reward",
+          "from": "barking-elder"
+        }
+      ],
+      "flavor": "A war-pick whose haft is one of the roots that hang in the Hall of Roots, cut from the curtain and left to dry black and hard, and whose head is a point of black flint set in a collar of root that grew round it; it was first carried by whoever counted the barks aright."
+    },
+    {
+      "card": "armor",
+      "id": "brain-tanned-bracers",
+      "name": "Brain-Tanned Bracers",
+      "floor": 41,
+      "rarity": "common",
+      "slot": "arms",
+      "class": "hide",
+      "protection": {
+        "slash": 5,
+        "pierce": 4,
+        "blunt": 5,
+        "fire": 1
+      },
+      "coverage": 780,
+      "encumbrance": 4,
+      "durability": 400,
+      "buy_price": 168000,
+      "sell_price": 56000,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "ashgreen-armorer"
+        }
+      ],
+      "flavor": "Bison hide softened with the animal's own brains and smoked brown over chips, cut in two tubes laced up the outside with sinew; the burners wear them at the line, where a flung coal burns through felt, and the brown does not wash out."
+    },
+    {
+      "card": "armor",
+      "id": "smoke-brown-leggings",
+      "name": "Smoke-Brown Leggings",
+      "floor": 41,
+      "rarity": "common",
+      "slot": "legs",
+      "class": "hide",
+      "protection": {
+        "slash": 5,
+        "pierce": 5,
+        "blunt": 5,
+        "fire": 1
+      },
+      "coverage": 800,
+      "encumbrance": 5,
+      "durability": 396,
+      "buy_price": 182400,
+      "sell_price": 60800,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "ashgreen-armorer"
+        }
+      ],
+      "flavor": "Calf hide tanned the same way and hung in the chip smoke for a week, tied below the knee and above the boot with thongs, that keep the grass seeds and the ash out of the stockings; a pair is a year's wear on the burnt ground."
+    }
+  ]
+}

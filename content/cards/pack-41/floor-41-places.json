@@ -1,0 +1,754 @@
+{
+  "part": "floor-41-places",
+  "cards": [
+    {
+      "card": "level",
+      "id": "the-runs",
+      "name": "The Runs",
+      "floor": 41,
+      "labyrinth": "the-runs",
+      "order": 1,
+      "level_min": 47,
+      "level_max": 48,
+      "stair_difficulty": 540,
+      "barred_by": "ash-bull",
+      "describe": "The tunnels of the outer works of the Great Town, roofed with the root-mat of the hill and dug a dog's height, so that a climber goes bent. In some the roots over the roof are cropped to a tidy line and the floor is packed bright by feet; in others they hang across the way like a curtain of beads, and the floor under them ends against a plug of clay.",
+      "ground": [
+        "narrow",
+        "dark"
+      ],
+      "encounters": [
+        {
+          "monster": "burrow-biter",
+          "count_min": 3,
+          "count_max": 4,
+          "weight": 40
+        },
+        {
+          "monster": "sod-sentry",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 20
+        },
+        {
+          "monster": "bullsnake",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 20
+        },
+        {
+          "monster": "cast-worm",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 20
+        }
+      ],
+      "encounters_per_hour": 2,
+      "chests": [],
+      "holds": "The way on is the run whose roots are cropped to the height of a dog, since the curtains hang where nothing has walked."
+    },
+    {
+      "card": "level",
+      "id": "the-larders",
+      "name": "The Larders",
+      "floor": 41,
+      "labyrinth": "the-runs",
+      "order": 2,
+      "level_min": 47,
+      "level_max": 48,
+      "stair_difficulty": 580,
+      "barred_by": null,
+      "describe": "A string of round chambers heaped to the roof with seed-heads and dry root laid up for winter, so that the floor is a slope of chaff that gives under the boot. A voice thrown into any of them comes back off the walls in a dozen pitches, and the town's barking runs through all of them from the tunnels above.",
+      "ground": [
+        "dark",
+        "loose-footing"
+      ],
+      "encounters": [
+        {
+          "monster": "burrow-biter",
+          "count_min": 3,
+          "count_max": 4,
+          "weight": 35
+        },
+        {
+          "monster": "hognose",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 20
+        },
+        {
+          "monster": "cast-worm",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 15
+        },
+        {
+          "monster": "stair-pangolin",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 30
+        }
+      ],
+      "encounters_per_hour": 2,
+      "chests": [],
+      "holds": "The way on is the one chamber that gives back nothing: a shout dies in it, because it opens on a shaft."
+    },
+    {
+      "card": "level",
+      "id": "the-nurseries",
+      "name": "The Nurseries",
+      "floor": 41,
+      "labyrinth": "the-runs",
+      "order": 3,
+      "level_min": 47,
+      "level_max": 48,
+      "stair_difficulty": 620,
+      "barred_by": null,
+      "describe": "The pup-rooms under the crown, lined with dry grass cut fine and warm as a hen's nest, with the walls daubed in the corners with heaps of red clay bored through with holes the size of a thumb. The smell of wet earth is everywhere, as of rain on a hot road, and it is the only place on the floor that has it.",
+      "ground": [
+        "narrow",
+        "dark"
+      ],
+      "encounters": [
+        {
+          "monster": "heap-termite",
+          "count_min": 3,
+          "count_max": 4,
+          "weight": 35
+        },
+        {
+          "monster": "stair-pangolin",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 25
+        },
+        {
+          "monster": "burrow-biter",
+          "count_min": 3,
+          "count_max": 4,
+          "weight": 20
+        },
+        {
+          "monster": "sod-sentry",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 20
+        }
+      ],
+      "encounters_per_hour": 2,
+      "chests": [],
+      "holds": "The way on is the corner walled with red clay, the one place where the smell of rain is thickest; behind the clay a stair goes up into the Hall of Roots."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "the-grass-rim",
+      "ground": [
+        "open",
+        "heights"
+      ],
+      "note": "The tallgrass runs to the lip and stops without a wall or a rail, so that a fighter driven back across it goes over, and the wind comes up the face of the cloud and lays the grass flat on the edge."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "copper-pasture",
+      "ground": [
+        "open",
+        "narrow"
+      ],
+      "note": "Chest-high grass hides the stems a body's width either side of the bare clipped paths between the clumps, so that the fight is held to the path and whatever is in the grass is seen at the last stride."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "gold-pasture",
+      "ground": [
+        "open",
+        "overlooked"
+      ],
+      "note": "Seed-heads for a mile with nothing standing over them, and a clear sky above the whole of it, so that whatever hangs in the sky has the party in plain view and the party has it in view too."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "the-great-wallow",
+      "ground": [
+        "loose-footing",
+        "open"
+      ],
+      "note": "The mud of the wallow is grey to the ankle and slick on its rim, trodden into ruts by the herd, and the cropped ground round it is bare dirt that gives a boot nothing to bite."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "the-black",
+      "ground": [
+        "loose-footing",
+        "open"
+      ],
+      "note": "Warm ash lies shin-deep on the burnt ground and takes a boot as flour does, so that a fighter cannot plant his feet, and anything that moves under it leaves a ridge for a whole pasture to see."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "the-empty-town",
+      "ground": [
+        "narrow",
+        "loose-footing"
+      ],
+      "note": "The ground between the mounds is a crust over hollow burrows that has not been trodden for years, and breaks under a heel into a mouth of old clay."
+    },
+    {
+      "card": "creature-kinds",
+      "floor": 41,
+      "of": [
+        {
+          "creature": "sod-sentry",
+          "kinds": [
+            "beast"
+          ]
+        },
+        {
+          "creature": "burrow-biter",
+          "kinds": [
+            "beast"
+          ]
+        },
+        {
+          "creature": "bluestem-bull",
+          "kinds": [
+            "beast"
+          ]
+        },
+        {
+          "creature": "bachelor-bull",
+          "kinds": [
+            "beast"
+          ]
+        },
+        {
+          "creature": "cast-worm",
+          "kinds": [
+            "burrower"
+          ]
+        },
+        {
+          "creature": "flint-coyote",
+          "kinds": [
+            "beast"
+          ]
+        },
+        {
+          "creature": "prairie-falcon",
+          "kinds": [
+            "bird"
+          ]
+        },
+        {
+          "creature": "kettle-vulture",
+          "kinds": [
+            "bird"
+          ]
+        },
+        {
+          "creature": "bullsnake",
+          "kinds": [
+            "serpent"
+          ]
+        },
+        {
+          "creature": "hognose",
+          "kinds": [
+            "serpent"
+          ]
+        },
+        {
+          "creature": "heap-termite",
+          "kinds": [
+            "insect"
+          ]
+        },
+        {
+          "creature": "stair-pangolin",
+          "kinds": [
+            "beast"
+          ]
+        },
+        {
+          "creature": "ash-bull",
+          "kinds": [
+            "beast"
+          ]
+        },
+        {
+          "creature": "barking-elder",
+          "kinds": [
+            "beast"
+          ]
+        }
+      ]
+    },
+    {
+      "card": "remedy",
+      "id": "honey-silk-burn-dressing",
+      "name": "Honey-Silk Burn Dressing",
+      "floor": 41,
+      "rarity": "common",
+      "kind": "bandage",
+      "describe": "A square of silk gauze washed in the creek, spread with honey that has come down the stairs from the cliffs above and folded into a stack of its own, which the burners lay on a cut or a scorch and bind round with a strip of hide. The gauze does not stick to the wound, and the dressing stops bleeding and closes the cut; it does nothing for venom.",
+      "heals": null,
+      "over_ticks": null,
+      "treats": "bleeding",
+      "gives": null,
+      "lasts_ticks": null,
+      "price": 25800,
+      "sold_by": [
+        "ashgreen-apothecary"
+      ],
+      "making": {
+        "craft": "tailoring",
+        "station": "loom",
+        "difficulty": 420,
+        "minutes": 50,
+        "makes_qty": 2,
+        "ingredients": [
+          {
+            "id": null,
+            "group": "sweet",
+            "qty": 1
+          }
+        ],
+        "fuel": [
+          {
+            "stock": "fibre",
+            "amount": 4
+          },
+          {
+            "stock": "hide",
+            "amount": 3
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "remedy",
+      "id": "tallow-and-plum-broth",
+      "name": "Tallow and Plum Broth",
+      "floor": 41,
+      "rarity": "common",
+      "kind": "slow-draught",
+      "describe": "Bison tallow melted down in a pot with dried plum and a handful of chopped turnip into a thick sour-sweet broth, drunk hot from a horn cup by a burner come off the line. It mends a body slowly over the hours after, and does nothing for poison or an open wound.",
+      "heals": 3050,
+      "over_ticks": 2400,
+      "treats": null,
+      "gives": null,
+      "lasts_ticks": null,
+      "price": 24400,
+      "sold_by": [
+        "ashgreen-apothecary"
+      ],
+      "making": {
+        "craft": "mixing",
+        "station": "kitchen",
+        "difficulty": 460,
+        "minutes": 90,
+        "makes_qty": 2,
+        "ingredients": [
+          {
+            "id": null,
+            "group": "red-meat",
+            "qty": 1
+          },
+          {
+            "id": null,
+            "group": "fruit",
+            "qty": 1
+          }
+        ],
+        "fuel": [
+          {
+            "stock": "bone",
+            "amount": 2
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "remedy",
+      "id": "coneflower-antidote",
+      "name": "Coneflower Antidote",
+      "floor": 41,
+      "rarity": "common",
+      "kind": "antidote",
+      "describe": "The root of the purple coneflower, which numbs the tongue it touches, sliced thin and steeped with a pinch of red sumac in a closed pot until the water goes the colour of tea, that the hunters of the pastures keep for the bite of a snake they could not name. It draws a poison down, and does nothing for a wound.",
+      "heals": null,
+      "over_ticks": null,
+      "treats": "poisoned",
+      "gives": null,
+      "lasts_ticks": 600,
+      "price": 29900,
+      "sold_by": [
+        "ashgreen-apothecary"
+      ],
+      "making": {
+        "craft": "mixing",
+        "station": "still",
+        "difficulty": 480,
+        "minutes": 65,
+        "makes_qty": 2,
+        "ingredients": [
+          {
+            "id": null,
+            "group": "greens",
+            "qty": 1
+          },
+          {
+            "id": null,
+            "group": "spice",
+            "qty": 1
+          }
+        ],
+        "fuel": [
+          {
+            "stock": "bone",
+            "amount": 1
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "remedy",
+      "id": "sumac-eye-tonic",
+      "name": "Sumac Eye Tonic",
+      "floor": 41,
+      "rarity": "common",
+      "kind": "tonic",
+      "describe": "Red sumac berries steeped cold in a jar with a little plum, until the water is sharp as a lemon and the colour of rust, that the burners tip into the eyes at the end of a day in the smoke and drink a mouthful of to steady them for the next. It clears the smoke from the eyes and braces a body against what comes.",
+      "heals": null,
+      "over_ticks": null,
+      "treats": "smoke-blind",
+      "gives": "braced",
+      "lasts_ticks": 600,
+      "price": 31800,
+      "sold_by": [
+        "ashgreen-apothecary"
+      ],
+      "making": {
+        "craft": "mixing",
+        "station": "kitchen",
+        "difficulty": 500,
+        "minutes": 70,
+        "makes_qty": 2,
+        "ingredients": [
+          {
+            "id": null,
+            "group": "spice",
+            "qty": 1
+          },
+          {
+            "id": null,
+            "group": "fruit",
+            "qty": 1
+          }
+        ],
+        "fuel": [
+          {
+            "stock": "bone",
+            "amount": 1
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "field-tool",
+      "id": "wet-chip-smoke-pot",
+      "name": "Wet-Chip Smoke Pot",
+      "floor": 41,
+      "rarity": "common",
+      "kind": "smoke-pot",
+      "describe": "A clay pot packed with damp dung chips round a live coal and stopped with a plug of turf, of the sort the burners set windward of a ring to keep the first sparks down. Thrown, it breaks and smoulders, and its heavy brown smoke blinds whatever stands in it.",
+      "puts": "smoke-blind",
+      "lasts_ticks": 450,
+      "price": 18600,
+      "sold_by": [
+        "ashgreen-apothecary"
+      ],
+      "making": {
+        "craft": "mixing",
+        "station": "kitchen",
+        "difficulty": 400,
+        "minutes": 40,
+        "makes_qty": 2,
+        "ingredients": [],
+        "fuel": [
+          {
+            "stock": "fibre",
+            "amount": 6
+          }
+        ],
+        "parts": [
+          {
+            "id": "pot",
+            "qty": 1
+          }
+        ]
+      }
+    },
+    {
+      "card": "field-tool",
+      "id": "tallow-brand-flask",
+      "name": "Tallow Brand Flask",
+      "floor": 41,
+      "rarity": "common",
+      "kind": "fire-flask",
+      "describe": "A small clay flask of rendered tallow with a wick of twisted grass, which the burners light at Firstburn and carry to a pasture's ring to start the line. Thrown lit, it breaks on whatever it hits and the tallow burns on it where it lands.",
+      "puts": "burning",
+      "lasts_ticks": 120,
+      "price": 22400,
+      "sold_by": [
+        "ashgreen-apothecary"
+      ],
+      "making": {
+        "craft": "mixing",
+        "station": "kitchen",
+        "difficulty": 440,
+        "minutes": 45,
+        "makes_qty": 2,
+        "ingredients": [],
+        "fuel": [
+          {
+            "stock": "bone",
+            "amount": 3
+          }
+        ],
+        "parts": [
+          {
+            "id": "pot",
+            "qty": 1
+          }
+        ]
+      }
+    },
+    {
+      "card": "dwelling",
+      "id": "ashgreen-earth-lodge-shelf-room",
+      "name": "Earth Lodge Shelf Room",
+      "floor": 41,
+      "zone": "ashgreen",
+      "rung": "let-room",
+      "rent_weekly": 52400,
+      "price": null,
+      "beds": 2,
+      "comfort": 2,
+      "features": [],
+      "furnish_slots": 3,
+      "describe": "A bed shelf in the wall of the Earth Lodge, the oldest house in the town, sunk to its eaves, warmed through the clay by the one hearth under the smoke-hole; the plank at the bed's foot is an old face of the Warden's board, burns written in faded white on black.",
+      "drawback": "The hearth is raked out before light and the smoke from the hole finds the shelves nearest the roof first."
+    },
+    {
+      "card": "dwelling",
+      "id": "ashgreen-board-face-bench-room",
+      "name": "Board Face Bench Room",
+      "floor": 41,
+      "zone": "ashgreen",
+      "rung": "let-room",
+      "rent_weekly": 61300,
+      "price": null,
+      "beds": 2,
+      "comfort": 3,
+      "features": [
+        "bench"
+      ],
+      "furnish_slots": 3,
+      "describe": "A side room of the Earth Lodge with a bench along the wall made of two old faces of the board laid end to end, and a window on the road to the Black, where the lodger can see the Warden come out at dawn and set a new peg.",
+      "drawback": "When a weathered face of the board is replaced the old one is carried through the room to be fitted as a bench, and the lodger is moved out for the day."
+    },
+    {
+      "card": "dwelling",
+      "id": "ashgreen-wirer-loft",
+      "name": "Wirer's Loft",
+      "floor": 41,
+      "zone": "ashgreen",
+      "rung": "let-room",
+      "rent_weekly": 79800,
+      "price": null,
+      "beds": 2,
+      "comfort": 3,
+      "features": [
+        "view"
+      ],
+      "furnish_slots": 4,
+      "describe": "A loft over the bench of the man who draws brass wire and faces the beaters, with the household brands stacked in a rack at the head of the stair and a window of horn that looks along the whole length of the Rack.",
+      "drawback": "The wire is drawn at first light and the whole loft hums with it, and the shavings of brass lie on every sill."
+    },
+    {
+      "card": "dwelling",
+      "id": "ashgreen-belt-gate-room",
+      "name": "Belt Gate Room",
+      "floor": 41,
+      "zone": "ashgreen",
+      "rung": "let-room",
+      "rent_weekly": 96500,
+      "price": null,
+      "beds": 3,
+      "comfort": 3,
+      "features": [
+        "bench"
+      ],
+      "furnish_slots": 4,
+      "describe": "The room over the gate in the Belt where the road to the Black leaves the town, with a bench built into the wall under the window and three beds on the floor, and a cresset on the sill for the evening when the Black is fired and the gate is watched through the night.",
+      "drawback": "The gate is watched from this room through every burn week, and the lodger is asked to sit up in turn."
+    },
+    {
+      "card": "dwelling",
+      "id": "ashgreen-hump-roasters-house",
+      "name": "Hump Roaster's House",
+      "floor": 41,
+      "zone": "ashgreen",
+      "rung": "lease",
+      "rent_weekly": 598000,
+      "price": null,
+      "beds": 6,
+      "comfort": 4,
+      "features": [
+        "kitchen",
+        "cellar",
+        "curing-rack",
+        "bench"
+      ],
+      "furnish_slots": 7,
+      "describe": "A big flint house on the north length of the Belt with a spit-room under the eaves, a cellar cut in the ledge for the dried strips and a long bench in the yard where the hump is cut up, kept by the family who roasts at the autumn cull for the whole of Ashgreen.",
+      "drawback": "The spit-room is lit for the cull in autumn and the lease stinks of fat and chip smoke for the whole of that month."
+    },
+    {
+      "card": "dwelling",
+      "id": "ashgreen-brand-bearers-house",
+      "name": "Brand Bearers' House",
+      "floor": 41,
+      "zone": "ashgreen",
+      "rung": "lease",
+      "rent_weekly": 470000,
+      "price": null,
+      "beds": 6,
+      "comfort": 3,
+      "features": [
+        "kitchen",
+        "curing-rack",
+        "bench"
+      ],
+      "furnish_slots": 6,
+      "describe": "A house on the Belt with a rack of bur oak poles under the roof, a bench by the hearth and a niche in the wall where a crew's brand sleeps between burns, kept by the crew that lights the fires of the Pale.",
+      "drawback": "The crew's brand is taken out of its niche at the burn and brought back black, and for a week afterwards the house smells of it and of the people who carried it."
+    },
+    {
+      "card": "dwelling",
+      "id": "bluestem-wallow-cot-room",
+      "name": "Wallow Cot Room",
+      "floor": 41,
+      "zone": "bluestem",
+      "rung": "let-room",
+      "rent_weekly": 48200,
+      "price": null,
+      "beds": 2,
+      "comfort": 2,
+      "features": [],
+      "furnish_slots": 3,
+      "describe": "A cot room on the dry rise with a plank bed and a stool, a hide at the window and a view of the wallow, where the herd comes down at noon and the whole town stops to see which bull leads.",
+      "drawback": "The cows bawl at the water from first light and the calves bawl back, and sleep in the room ends with the first of them."
+    },
+    {
+      "card": "dwelling",
+      "id": "bluestem-tallow-store-loft",
+      "name": "Tallow Store Loft",
+      "floor": 41,
+      "zone": "bluestem",
+      "rung": "let-room",
+      "rent_weekly": 57500,
+      "price": null,
+      "beds": 2,
+      "comfort": 2,
+      "features": [
+        "curing-rack"
+      ],
+      "furnish_slots": 3,
+      "describe": "A loft over the tallow store, where the cakes are stacked in rows on a rack of poles under the thatch, so that the room is warm in winter and the lodger sleeps in the smell of rendering; a beam over the bed holds a bundle of strips hung to dry.",
+      "drawback": "The tallow sweats through the floor in the dry heat and the bed cloth is stiff with it by morning."
+    },
+    {
+      "card": "dwelling",
+      "id": "bluestem-robe-shed-room",
+      "name": "Robe Shed Room",
+      "floor": 41,
+      "zone": "bluestem",
+      "rung": "let-room",
+      "rent_weekly": 74900,
+      "price": null,
+      "beds": 3,
+      "comfort": 3,
+      "features": [
+        "bench"
+      ],
+      "furnish_slots": 4,
+      "describe": "A room at the end of the shed where the finished robes are hung on poles to air, three beds along a wall with the hides over the rafters, and a bench at the door where the buyers from Ashgreen turn each robe over to read its smoke.",
+      "drawback": "The robes are taken down and counted at the end of every month, and the lodger's door is opened for the count."
+    },
+    {
+      "card": "dwelling",
+      "id": "bluestem-soap-cutters-room",
+      "name": "Soap Cutters' Room",
+      "floor": 41,
+      "zone": "bluestem",
+      "rung": "let-room",
+      "rent_weekly": 91800,
+      "price": null,
+      "beds": 2,
+      "comfort": 3,
+      "features": [
+        "view"
+      ],
+      "furnish_slots": 4,
+      "describe": "A clean room over the cutting floor where the year's soap is cut on the last night of the burn and stacked to cure, with a window on the wallow and a rack of wire cutters on the wall; the cakes smell of ash and tallow for a month after.",
+      "drawback": "The cutting is done by lamp on the last night of the burn week and the floor shakes under the bed until morning."
+    },
+    {
+      "card": "dwelling",
+      "id": "bluestem-brain-tanners-house",
+      "name": "Brain Tanners' House",
+      "floor": 41,
+      "zone": "bluestem",
+      "rung": "lease",
+      "rent_weekly": 536000,
+      "price": null,
+      "beds": 6,
+      "comfort": 3,
+      "features": [
+        "kitchen",
+        "curing-rack",
+        "cellar",
+        "bench"
+      ],
+      "furnish_slots": 6,
+      "describe": "The house of a tanning family at the edge of the works, a kitchen where the brains are cooked into the dressing, a rack of poles for the robes, a cellar cut deep for the cold and a bench at the door where the hides are scraped.",
+      "drawback": "The brains are cooked on the days the hides are soaked and nothing in the house goes unsmelled for a mile."
+    },
+    {
+      "card": "dwelling",
+      "id": "bluestem-rendering-rise-house",
+      "name": "Rendering Rise House",
+      "floor": 41,
+      "zone": "bluestem",
+      "rung": "lease",
+      "rent_weekly": 422000,
+      "price": null,
+      "beds": 6,
+      "comfort": 3,
+      "features": [
+        "kitchen",
+        "bench",
+        "cellar"
+      ],
+      "furnish_slots": 6,
+      "describe": "A house on the low rise above the rendering ground with a kitchen on its north side where the fire is never lit in the grass season, a cellar dug into the clay for the tallow cakes and a bench along the front wall that looks across the town at the wallow.",
+      "drawback": "The rendering fires burn on the cropped ground below and their smoke lies on the roof all the dry weeks."
+    }
+  ]
+}
