@@ -1847,3 +1847,24 @@ Milkmouth	fish	53	safe-raw				Safe raw; no species-specific raw hazard beyond th
 Hole Perch	fish	53	dangerous-unless-prepared	food-poisoned	500	cook-through	Hole perch feed in the weed beds under the cut holes and carry gut germs that only cooking right through drives out.
 Channel Trout	fish	53	dangerous-unless-prepared	food-poisoned	500	cook-through	Channel trout feed on the perch of the weed bed and carry gut germs that only cooking right through drives out.
 Gale Perch	fish	53	dangerous-unless-prepared	food-poisoned	500	cook-through	Gale perch feed on the windward shelf where the bottom is stirred and carry gut germs that only cooking right through drives out.
+Moss Lamb	red-meat	56	dangerous-unless-prepared	food-poisoned	400	cook-through	Raw lamb from the folds holds gut germs and must be cooked through.
+Marten Cheese	dairy	56	safe-raw				Safe raw; analogue: hard cheese
+Tube Lichen	greens	56	dangerous-unless-prepared	food-poisoned		soak	Raw tube lichen is bitter with acids that upset the stomach until a long soak draws them off.
+Seep Fly Bait	bait	56	safe-raw				Safe raw; analogue: seep flies
+Birch-Root Larva Bait	bait	56	safe-raw				Safe raw; analogue: root larvae
+Boiled Birch Syrup	sweet	56	safe-raw				Safe raw; analogue: birch syrup
+Crust Bramble	fruit	56	safe-raw				Safe raw; analogue: bramble
+Rift Spindle	fruit	56	poisonous-raw	violent-sickness		none	Rift spindle is a look-alike of the bramble whose pink-red berries sicken violently whoever eats them, raw or cooked.
+Vent Beet	greens	56	safe-raw				Safe raw; analogue: beetroot
+Vent Pokeroot	greens	56	poisonous-raw	poisoning		none	Vent pokeroot is a look-alike of the beet whose red root poisons whoever eats it, raw or cooked.
+Run Mint	greens	56	safe-raw				Safe raw; analogue: mint
+Run Pennyroyal	greens	56	poisonous-raw	violent-sickness		none	Run pennyroyal is a look-alike of the mint whose strong leaf sickens violently whoever eats it, raw or cooked.
+Skylight Birch Sap	sweet	56	safe-raw				Safe raw; analogue: birch sap
+Seep Minnow	fish	56	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Seep Char	fish	56	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Run Stickleback	fish	56	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Run Eel	fish	56	dangerous-unless-prepared	violent-sickness		cook-through	Raw eel blood sickens whoever eats it, and the eel must be cooked through.
+Pool Roach	fish	56	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Pool Perch	fish	56	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+The Roof Char	fish	56	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Old Skylight	fish	56	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)

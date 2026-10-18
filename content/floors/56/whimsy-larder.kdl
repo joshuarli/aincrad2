@@ -1,0 +1,380 @@
+pack "world"
+
+item "Crust Bramble" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+item "Rift Spindle" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+item "Vent Beet" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+item "Vent Pokeroot" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+item "Run Mint" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+item "Run Pennyroyal" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+item "Skylight Birch Sap" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Crust Bramble" {
+    group "fruit"
+    from how="forage" id="The Hunters' Table"
+    season "summer"
+    season "autumn"
+}
+
+ingredient "Rift Spindle" {
+    group "fruit"
+    from how="forage" id="The Hunters' Table"
+    season "summer"
+    season "autumn"
+}
+
+ingredient "Vent Beet" {
+    group "greens"
+    from how="forage" id="Ventbake"
+}
+
+ingredient "Vent Pokeroot" {
+    group "greens"
+    from how="forage" id="Ventbake"
+}
+
+ingredient "Run Mint" {
+    group "greens"
+    from how="forage" id="The Skylights"
+    season "summer"
+}
+
+ingredient "Run Pennyroyal" {
+    group "greens"
+    from how="forage" id="The Skylights"
+    season "summer"
+}
+
+ingredient "Skylight Birch Sap" {
+    group "sweet"
+    from how="forage" id="The Skylights"
+    season "spring"
+}
+
+item "Bramble Handful" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Bramble Handful" {
+    savour "sweet"
+    price 18
+}
+
+fare-rule "Bramble Handful" {
+    rule "lifts-table" condition="in-good-spirits"
+}
+
+recipe "bramble-handful" {
+    craft "cooking"
+    station "campfire"
+    tier "common"
+    makes "Bramble Handful" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Crust Bramble" 3
+    servings 2
+}
+
+item "Roast Beet" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Roast Beet" {
+    savour "greens"
+    price 18
+}
+
+fare-rule "Roast Beet" {
+    rule "fills-more" amount=2
+}
+
+recipe "roast-beet" {
+    craft "cooking"
+    station "campfire"
+    tier "common"
+    makes "Roast Beet" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Vent Beet" 3
+    ingredient "Salt" 1
+    servings 2
+}
+
+item "Mint Steep" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Mint Steep" {
+    savour "greens"
+    price 18
+}
+
+fare-rule "Mint Steep" {
+    rule "wakes" amount=180 condition="alert"
+}
+
+recipe "mint-steep" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Mint Steep" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Run Mint" 3
+    servings 2
+}
+
+item "Sap Sip" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Sap Sip" {
+    savour "sweet"
+    price 18
+}
+
+fare-rule "Sap Sip" {
+    rule "eases-homesick"
+}
+
+recipe "sap-sip" {
+    craft "cooking"
+    station "campfire"
+    tier "common"
+    makes "Sap Sip" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Skylight Birch Sap" 3
+    servings 2
+}
+
+item "Spindle Preserve" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Spindle Preserve" {
+    savour "sweet"
+    price 18
+}
+
+recipe "spindle-preserve" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Spindle Preserve" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Rift Spindle" 3
+    servings 2
+}
+
+item "Pokeroot Mash" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Pokeroot Mash" {
+    savour "greens"
+    price 18
+}
+
+recipe "pokeroot-mash" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Pokeroot Mash" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Vent Pokeroot" 2
+    ingredient "Salt" 1
+    servings 2
+}
+
+item "Pennyroyal Steep" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Pennyroyal Steep" {
+    savour "greens"
+    price 18
+}
+
+recipe "pennyroyal-steep" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Pennyroyal Steep" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Run Pennyroyal" 2
+    servings 2
+}
+
+find "Crust Bramble" {
+    location "The Hunters' Table"
+    hours 0 23
+    rule "lifts-table" condition="in-good-spirits"
+    look-alike "Rift Spindle" cooked-as="Spindle Preserve" difficulty=560 chance=350 harm="violent-sickness" trained="Crust Bramble trails over the old moss and carries a cluster of red drupes at the end of the summer; Rift Spindle stands up from the moss as a low shrub with berries of a pinker red, which anyone who has picked brambles knows by their colour."
+}
+
+find "Vent Beet" {
+    location "Ventbake"
+    hours 0 23
+    rule "fills-more" amount=2
+    look-alike "Vent Pokeroot" cooked-as="Pokeroot Mash" difficulty=540 chance=350 harm="poisoning" trained="Vent Beet is sown in rows on the warm ground of Ventbake and gives a red root and leaf; Vent Pokeroot is a red-stemmed weed that comes up among the beet in the same rows with a root the shape and colour of a young beet."
+}
+
+find "Run Mint" {
+    location "The Skylights"
+    hours 0 23
+    rule "wakes" amount=180 condition="alert"
+    look-alike "Run Pennyroyal" cooked-as="Pennyroyal Steep" difficulty=580 chance=350 harm="violent-sickness" trained="Run Mint grows in the lit shallows of the Run and smells cool and sweet when it is crushed; Run Pennyroyal grows beside it in the same water and smells the same but stronger."
+}
+
+find "Skylight Birch Sap" {
+    location "The Skylights"
+    hours 0 23
+    rule "eases-homesick"
+}
+
+creature-taste "Glass Slug" {
+    loves "Salt" does="stops-to-eat"
+    hates "Vinegar" does="driven-off"
+    note "A slug stops grazing the glaze for a pinch of salt laid on the wall of the tube and rasps at it. Vinegar poured down the glaze sends it up the tube out of the smell."
+}
+
+creature-taste "Roof Grub" {
+    loves "Flour" does="stops-to-eat"
+    hates "Black Pepper" does="driven-off"
+    note "A grub on the roof of a tube lets the slab hang for a handful of flour thrown up on the glaze and works at it. Pepper blown along the roof sends it back up its own trail."
+}
+
+creature-taste "Rain Moss" {
+    loves "Field Hare" does="leaves-fight"
+    hates "Vinegar" does="driven-off"
+    note "A mat of moss lets go of the foot it has taken for a hare thrown down on the far edge of it. Vinegar splashed on the fringe draws it shut."
+}
+
+creature-taste "Warm Mouth" {
+    loves "Moss Lamb" does="stops-to-eat"
+    hates "Black Pepper" does="driven-off"
+    note "A mouth that breathes at whoever is nearest turns to a joint of lamb pushed in at its lip and closes on that. Pepper blown into the opening sends the breath out again."
+}
+
+creature-taste "Crust Burrower" {
+    loves "Vent Bread" does="stops-to-eat"
+    hates "Vinegar" does="driven-off"
+    note "A worm under the moss swings its ridge toward a loaf broken and crumbled on the ground and comes up under the crumbs. Vinegar poured along the ridge turns it aside."
+}
+
+creature-taste "Vent Worm" {
+    loves "Field Hare" does="leaves-fight"
+    hates "Black Pepper" does="driven-off"
+    note "A worm in its vent drops back into the steam for a hare thrown on the lip of the hole and takes it down. Pepper shaken into the steam sends it deeper."
+}
+
+creature-taste "Lash Worm" {
+    loves "Game Bird" does="stops-to-eat"
+    hates "Vinegar" does="driven-off"
+    note "A worm in a crack lays its head on a bird thrown on the moss at the lip and holds it there. Vinegar poured into the crack sends it down to the far end."
+}
+
+creature-taste "Root Weaver" {
+    loves "Marten Cheese" does="leaves-fight"
+    hates "Vinegar" does="driven-off"
+    note "A weaver comes down its strand for a wedge of cheese hung from a root and eats it hanging. Vinegar on the roots sends it up into the roof of the tube."
+}
+
+creature-taste "Tube Runner" {
+    loves "Field Hare" does="stops-to-eat"
+    hates "Black Pepper" does="driven-off"
+    note "A runner at the edge of the light stops short of the party for a hare thrown on the glaze and eats it where it lies. Pepper blown down the tube sends it back into the dark."
+}
+
+creature-taste "Lava Bat" {
+    loves "Crust Bramble" does="stops-to-eat"
+    hates "Vinegar" does="driven-off"
+    note "A roost holds in the roof for a handful of brambles thrown down the tube, and the bats come down to the fruit one at a time. Vinegar sprinkled on the floor of the tube keeps them up in the roof."
+}
+
+creature-taste "Lichen Moth" {
+    loves "Tube Lichen" does="stops-to-eat"
+    hates "Black Pepper" does="driven-off"
+    note "A moth drops out of its flutter for a tress of lichen laid on the moss and settles on it. Pepper in the draught sends it up and away."
+}
+
+gift-rule "Crust Bramble" {
+    welcome "sociability" 0
+}
+
+gift-rule "Skylight Birch Sap" {
+    welcome "longing" 0
+}
+
+gift-rule "Rift Spindle" {
+    slight "sociability" 0
+}
+
+gift-rule "Vent Pokeroot" {
+    slight "longing" 0
+}
