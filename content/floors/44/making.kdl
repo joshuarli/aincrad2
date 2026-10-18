@@ -13,6 +13,7 @@ recipe "comb-wax-dressing" {
     minutes 45
     ingredient-of "sweet" 1
     fuel "fibre" 6
+    in-book "Wax and Gauze"
 }
 
 recipe "aster-fever-broth" {
@@ -25,6 +26,7 @@ recipe "aster-fever-broth" {
     ingredient-of "greens" 1
     ingredient-of "sweet" 1
     fuel "bone" 2
+    in-book "Aster and Propolis"
 }
 
 recipe "propolis-sting-salve" {
@@ -37,6 +39,7 @@ recipe "propolis-sting-salve" {
     ingredient-of "sweet" 1
     ingredient-of "spice" 1
     fuel "bone" 1
+    in-book "Aster and Propolis"
 }
 
 recipe "red-honey-thimble" {
@@ -49,6 +52,7 @@ recipe "red-honey-thimble" {
     ingredient-of "sweet" 1
     ingredient-of "spice" 1
     fuel "fibre" 1
+    in-book "Aster and Propolis"
 }
 
 recipe "smokewort-smoke-pot" {
@@ -60,6 +64,7 @@ recipe "smokewort-smoke-pot" {
     minutes 40
     fuel "fibre" 5
     part "pot" 1
+    in-book "Aster and Propolis"
 }
 
 recipe "gauze-throw-net" {
@@ -70,5 +75,152 @@ recipe "gauze-throw-net" {
     difficulty 420
     minutes 60
     fuel "fibre" 10
+    in-book "Wax and Gauze"
+}
+
+recipe "make-iron-shod-cane-staff" {
+    craft "carpentry"
+    station "bench"
+    tier "common"
+    makes "Iron-Shod Cane Staff" qty=1
+    difficulty 460
+    minutes 110
+    fuel "wood" 649
+    fuel "hide" 107
+    part "haft" 1
+    part "grip" 1
+    in-book "Cane and Rung"
+}
+
+recipe "make-drone-fringe-knife" {
+    craft "carpentry"
+    station "bench"
+    tier "common"
+    makes "Drone-Fringe Knife" qty=1
+    difficulty 460
+    minutes 110
+    fuel "bone" 640
+    fuel "fibre" 107
+    part "grip" 1
+    in-book "Cane and Rung"
+}
+
+recipe "make-bear-fork-spear" {
+    craft "carpentry"
+    station "bench"
+    tier "common"
+    makes "Bear-Fork Spear" qty=1
+    difficulty 460
+    minutes 110
+    fuel "wood" 649
+    fuel "hide" 107
+    part "haft" 1
+    part "grip" 1
+    in-book "Cane and Rung"
+}
+
+recipe "make-ring-setting-hammer" {
+    craft "carpentry"
+    station "bench"
+    tier "common"
+    makes "Ring-Setting Hammer" qty=1
+    difficulty 460
+    minutes 110
+    fuel "wood" 649
+    fuel "hide" 107
+    part "haft" 1
+    part "grip" 1
+    in-book "Cane and Rung"
+}
+
+recipe "make-brightwax-hanger" {
+    craft "carpentry"
+    station "bench"
+    tier "common"
+    makes "Brightwax Hanger" qty=1
+    difficulty 460
+    minutes 110
+    fuel "bone" 640
+    fuel "fibre" 107
+    part "grip" 1
+    in-book "Cane and Rung"
+}
+
+recipe "make-pot-pole-mace" {
+    craft "carpentry"
+    station "bench"
+    tier "common"
+    makes "Pot-Pole Mace" qty=1
+    difficulty 460
+    minutes 110
+    fuel "wood" 649
+    fuel "hide" 107
+    part "haft" 1
+    part "grip" 1
+    in-book "Cane and Rung"
+}
+
+recipe "make-rung-cutting-hatchet" {
+    craft "carpentry"
+    station "bench"
+    tier "common"
+    makes "Rung-Cutting Hatchet" qty=1
+    difficulty 460
+    minutes 110
+    fuel "wood" 649
+    fuel "hide" 107
+    part "haft" 1
+    part "grip" 1
+    in-book "Cane and Rung"
+}
+
+recipe "make-wax-sealed-bark-sleeves" {
+    craft "tailoring"
+    station "curing-rack"
+    tier "common"
+    makes "Wax-Sealed Bark Sleeves" qty=1
+    difficulty 460
+    minutes 110
+    fuel "hide" 740
+    fuel "fibre" 120
+    part "fittings" 1
+    in-book "Wax and Gauze"
+}
+
+recipe "make-smokewort-goral-leggings" {
+    craft "tailoring"
+    station "curing-rack"
+    tier "common"
+    makes "Smokewort-Tanned Goral Leggings" qty=1
+    difficulty 460
+    minutes 110
+    fuel "hide" 740
+    fuel "fibre" 120
+    part "fittings" 1
+    in-book "Wax and Gauze"
+}
+
+pages "Aster and Propolis" {
+    teaches "aster-fever-broth"
+    teaches "propolis-sting-salve"
+    teaches "red-honey-thimble"
+    teaches "smokewort-smoke-pot"
+}
+
+pages "Cane and Rung" {
+    teaches "make-iron-shod-cane-staff"
+    teaches "make-drone-fringe-knife"
+    teaches "make-bear-fork-spear"
+    teaches "make-ring-setting-hammer"
+    teaches "make-brightwax-hanger"
+    teaches "make-pot-pole-mace"
+    teaches "make-rung-cutting-hatchet"
+}
+
+pages "Wax and Gauze" {
+    teaches "comb-wax-dressing"
+    teaches "gauze-throw-net"
+    teaches "make-wax-sealed-bark-sleeves"
+    teaches "make-smokewort-goral-leggings"
 }
 

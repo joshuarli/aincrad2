@@ -1,0 +1,441 @@
+pack "world"
+
+item "Gold Aster Flower" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+item "Slope Arnica" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+item "Slope Thistle Stem" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+item "Rim Radish" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+item "Hood Root" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+item "Rim Currant" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+item "Daphne Berry" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+item "Hill Buckwheat" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+item "Cockle Seed" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Gold Aster Flower" {
+    group "greens"
+    from how="forage" id="Gold Slopes"
+    season "autumn"
+}
+
+ingredient "Slope Arnica" {
+    group "greens"
+    from how="forage" id="Gold Slopes"
+    season "autumn"
+}
+
+ingredient "Slope Thistle Stem" {
+    group "greens"
+    from how="forage" id="Gold Slopes"
+    season "summer"
+}
+
+ingredient "Rim Radish" {
+    group "greens"
+    from how="forage" id="Redbell Thicket"
+}
+
+ingredient "Hood Root" {
+    group "greens"
+    from how="forage" id="Redbell Thicket"
+}
+
+ingredient "Rim Currant" {
+    group "fruit"
+    from how="forage" id="Redbell Thicket"
+    season "autumn"
+}
+
+ingredient "Daphne Berry" {
+    group "fruit"
+    from how="forage" id="Redbell Thicket"
+    season "autumn"
+}
+
+ingredient "Hill Buckwheat" {
+    group "grain"
+    from how="forage" id="Greypaper"
+}
+
+ingredient "Cockle Seed" {
+    group "grain"
+    from how="forage" id="Greypaper"
+}
+
+find "Gold Aster Flower" {
+    location "Gold Slopes"
+    hours 0 23
+    rule "settles-stomach"
+    look-alike "Slope Arnica" cooked-as="Arnica Petals in Honey" difficulty=560 chance=350 harm="food-poisoned" trained="Gold Aster stands to the thigh on the slopes with yellow rays round a brown eye, on a smooth stem with its leaves set singly; Slope Arnica stands among it with the same yellow rays, and its stem is furred and its leaves grow in opposite pairs."
+}
+
+find "Slope Thistle Stem" {
+    location "Gold Slopes"
+    hours 0 23
+    rule "sharpens-notice" amount=200 condition="keen-notice"
+}
+
+find "Rim Radish" {
+    location "Redbell Thicket"
+    hours 0 23
+    after "rain"
+    rule "warms" amount=240 condition="warmed-through"
+    look-alike "Hood Root" cooked-as="Salted Hood Root" difficulty=540 chance=350 harm="poisoning" trained="Rim Radish grows at the margin of the thicket with a rough toothed leaf and a root that bites the tongue when it is scraped; Hood Root stands among it under the same leaf with a white root that looks like it and has no bite at all."
+}
+
+find "Rim Currant" {
+    location "Redbell Thicket"
+    hours 0 23
+    rule "lifts-table" condition="in-good-spirits"
+    look-alike "Daphne Berry" cooked-as="Daphne Berries in Honey" difficulty=580 chance=350 harm="violent-sickness" trained="Rim Currant hangs in loose strings of red berries under a toothed leaf; Daphne Berry hangs among the currants as red and as small, but sits in twos and threes close on the stem under a narrow leaf with a smooth edge."
+}
+
+find "Hill Buckwheat" {
+    location "Greypaper"
+    hours 0 23
+    rule "fills-more" amount=3
+    look-alike "Cockle Seed" cooked-as="Cockle Groats" difficulty=560 chance=350 harm="food-poisoned" trained="Hill Buckwheat bears small three-cornered black seeds in heavy clusters on a red stem; Cockle Seed comes up among it as a round dull seed, faintly ridged, in a pod at the head of a grey-green stalk."
+}
+
+item "Aster Petals in Honey" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Aster Petals in Honey" {
+    savour "sweet"
+    price 18
+}
+
+fare-rule "Aster Petals in Honey" {
+    rule "settles-stomach"
+}
+
+recipe "aster-petals-in-honey" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Aster Petals in Honey" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Gold Aster Flower" 2
+    ingredient "Cliff Honey" 1
+    servings 2
+}
+
+item "Peeled Thistle Stem" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Peeled Thistle Stem" {
+    savour "greens"
+    price 18
+}
+
+fare-rule "Peeled Thistle Stem" {
+    rule "sharpens-notice" amount=200 condition="keen-notice"
+}
+
+recipe "peeled-thistle-stem" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Peeled Thistle Stem" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Slope Thistle Stem" 2
+    ingredient "Salt" 1
+    servings 2
+}
+
+item "Salted Rim Radish" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Salted Rim Radish" {
+    savour "greens"
+    price 18
+}
+
+fare-rule "Salted Rim Radish" {
+    rule "warms" amount=240 condition="warmed-through"
+}
+
+recipe "salted-rim-radish" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Salted Rim Radish" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Rim Radish" 2
+    ingredient "Salt" 1
+    servings 2
+}
+
+item "Currants in Honey" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Currants in Honey" {
+    savour "sweet"
+    price 18
+}
+
+fare-rule "Currants in Honey" {
+    rule "lifts-table" condition="in-good-spirits"
+}
+
+recipe "currants-in-honey" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Currants in Honey" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Rim Currant" 2
+    ingredient "Cliff Honey" 1
+    servings 2
+}
+
+item "Buckwheat Groats" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Buckwheat Groats" {
+    savour "grain"
+    price 18
+}
+
+fare-rule "Buckwheat Groats" {
+    rule "fills-more" amount=3
+}
+
+recipe "buckwheat-groats" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Buckwheat Groats" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Hill Buckwheat" 3
+    ingredient "Salt" 1
+    servings 2
+}
+
+item "Arnica Petals in Honey" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Arnica Petals in Honey" {
+    savour "sweet"
+    price 18
+}
+
+recipe "arnica-petals-in-honey" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Arnica Petals in Honey" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Slope Arnica" 2
+    ingredient "Cliff Honey" 1
+    servings 2
+}
+
+item "Salted Hood Root" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Salted Hood Root" {
+    savour "greens"
+    price 18
+}
+
+recipe "salted-hood-root" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Salted Hood Root" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Hood Root" 2
+    ingredient "Salt" 1
+    servings 2
+}
+
+item "Daphne Berries in Honey" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Daphne Berries in Honey" {
+    savour "sweet"
+    price 18
+}
+
+recipe "daphne-berries-in-honey" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Daphne Berries in Honey" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Daphne Berry" 2
+    ingredient "Cliff Honey" 1
+    servings 2
+}
+
+item "Cockle Groats" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Cockle Groats" {
+    savour "grain"
+    price 18
+}
+
+recipe "cockle-groats" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Cockle Groats" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Cockle Seed" 3
+    ingredient "Salt" 1
+    servings 2
+}
+
+creature-taste "Honey Bear" {
+    loves "Cliff Honey" does="stops-to-eat"
+    hates "Black Pepper" does="driven-off"
+    note "A honey bear on a ledge puts its tongue to a spoon of clear honey set down on the stone and stays at it, and the party goes by. Pepper blown along the ledge drives it off along the course."
+}
+
+creature-taste "Collared Bear" {
+    loves "Rim Currant" does="stops-to-eat"
+    hates "Vinegar" does="driven-off"
+    note "The bear of the thicket stops for rim currants laid on the glaze and sits to eat them, and the party goes by. Vinegar splashed on the stone drives it back into the shrub."
+}
+
+creature-taste "Hive Hornet" {
+    loves "Drone Brood" does="stops-to-eat"
+    hates "Vinegar" does="driven-off"
+    note "A hornet leaves the bank for a piece of drone brood and eats it where it hangs, and the party goes by. Vinegar on a cloth by the bank drives it back into its mouth."
+}
+
+creature-taste "Honey Buzzard" {
+    loves "Hornet Grub" does="leaves-fight"
+    hates "Black Pepper" does="driven-off"
+    note "The buzzard leaves its perch for a hornet grub laid on a flat stone and takes no part in the fight. Pepper in the air under the perch drives it off the rock."
+}
+
+creature-taste "Beewolf" {
+    loves "Cliff Honey" does="stops-to-eat"
+    hates "Vinegar" does="driven-off"
+    note "A beewolf comes out of her sand mouth for a drop of clear honey and drinks it where it lies. Vinegar on the sand steps drives her off them."
+}
+
+creature-taste "Pollen Bee" {
+    loves "Gold Aster Flower" does="stops-to-eat"
+    hates "Black Pepper" does="driven-off"
+    note "The foragers of the slope settle on a gold aster laid in the grass and work it, and the party goes by. Pepper in the air over the thistles drives them off."
+}
+
+creature-taste "Cliff Bee" {
+    loves "Redbell Honey" does="stops-to-eat"
+    hates "Black Pepper" does="enraged"
+    note "The red-fed bee leaves the comb for a spoon of red honey set on the ledge and stays over it. Pepper in the air of the course turns it on the party."
+}
+
+creature-taste "Bone Vulture" {
+    loves "Venison" does="leaves-fight"
+    hates "Vinegar" does="driven-off"
+    note "A vulture comes down off the stack for meat laid on the Bare Courses and takes no part in the fight. Vinegar on the ledge drives it off."
+}
+
+gift-rule "Cliff Honey" {
+    welcome "sociability" 0
+}
+
+gift-rule "Drone Brood" {
+    slight "curiosity" 0
+}

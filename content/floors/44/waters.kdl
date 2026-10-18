@@ -1,0 +1,296 @@
+pack "world"
+
+item "Milk Chub" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 2700
+    sell-price 2700
+}
+
+fish "Milk Chub" {
+}
+
+item "Pool Snowfish" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 11800
+    sell-price 11800
+}
+
+fish "Pool Snowfish" {
+    raw-risk "food-poisoned" chance=400
+    prepare "dress"
+}
+
+item "Run Dace" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 2850
+    sell-price 2850
+}
+
+fish "Run Dace" {
+}
+
+item "Run Loach" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 3050
+    sell-price 3050
+}
+
+fish "Run Loach" {
+}
+
+item "Cobble Clinger" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 11200
+    sell-price 11200
+}
+
+fish "Cobble Clinger" {
+}
+
+item "Slack Tench" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 2600
+    sell-price 2600
+}
+
+fish "Slack Tench" {
+}
+
+item "Slack Roach" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 3000
+    sell-price 3000
+}
+
+fish "Slack Roach" {
+}
+
+item "Old Holdfast" {
+    rarity "epic"
+    kind "ingredient"
+    buy-price 342600
+    sell-price 342600
+}
+
+fish "Old Holdfast" {
+    named #true
+    strength 950
+    lore "Said at Brightwax to be a Cobble Clinger that has held the same stone under the lip of the Gullet for as long as the Platform has stood, so that if it ever let go the Gullet would choke."
+}
+
+item "The White Wick" {
+    rarity "epic"
+    kind "ingredient"
+    buy-price 342600
+    sell-price 342600
+}
+
+fish "The White Wick" {
+    named #true
+    strength 950
+    lore "Said at Brightwax to be a loach as long as an arm and as pale as a candle, lying along the bottom of Milkpool like a wick in a lamp, and never landed by anyone."
+}
+
+water "Milkpool" {
+    location "Gold Slopes"
+    describe "The basin the Curtain has dug at the foot of the Eave, deep, cold and the colour of skimmed milk, fished from its far side where the bees are not with a line let down to the cloudy water. The chub rise to the drowned bees and the midges the spray brings, the snowfish scrape the green off the stones along the wall, and the water under the white is deeper than a line goes."
+    stock-per-day 100
+    named-fish "The White Wick"
+    catch "Milk Chub" weight=560 min-proficiency=0
+    catch "Pool Snowfish" weight=439 min-proficiency=450
+    catch "The White Wick" weight=1 min-proficiency=950 from-hour=4 to-hour=8 weather="fog" bait="Comb Worm"
+}
+
+water "The Cane Run" {
+    location "Brightwax"
+    describe "The shallow quick stream that leaves Milkpool and crosses the cliff top over cobbles, clearing as it goes, fished from the foot of the town's water stair with a short line. The dace take what drops on the surface, the loach lie in the cobbles, and under the lip of the Gullet, where the whole Run goes over, the deepest stone holds whatever has held it longest."
+    stock-per-day 90
+    named-fish "Old Holdfast"
+    catch "Run Dace" weight=520 min-proficiency=0
+    catch "Run Loach" weight=300 min-proficiency=350
+    catch "Cobble Clinger" weight=179 min-proficiency=520
+    catch "Old Holdfast" weight=1 min-proficiency=950 from-hour=17 to-hour=21 weather="rain" bait="Comb Worm"
+}
+
+water "The Cane Slack" {
+    location "Brightwax"
+    describe "The reach where the Run stills among the cane before the Gullet, warm, weedy and the colour of tea, fished from the edge of the brake with a line and a float of cane. The tench root in the weed for snails and the roach take seed and insects at the top, and something pale rises here at dusk that has not taken a hook."
+    stock-per-day 70
+    catch "Slack Tench" weight=520 min-proficiency=0
+    catch "Slack Roach" weight=480 min-proficiency=350
+}
+
+battle {
+
+    cue "old-holdfast-mouths-the-worm-at-the-foot-of-its-stone"
+    status "work-old-holdfast-line-fouled" tags="work-mishap" { duration 180; lasting }
+    ability "work-old-holdfast-phase-1" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="old-holdfast-mouths-the-worm-at-the-foot-of-its-stone" specificity=1
+        telegraph at=12 cue="old-holdfast-mouths-the-worm-at-the-foot-of-its-stone" specificity=2
+        telegraph at=24 cue="old-holdfast-mouths-the-worm-at-the-foot-of-its-stone" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-give-line-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-old-holdfast-line-fouled"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+
+    cue "old-holdfast-clamps-to-the-stone-under-the-lip"
+    status "work-old-holdfast-line-snagged" tags="work-mishap" { duration 180; lasting }
+    ability "work-old-holdfast-phase-2" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="old-holdfast-clamps-to-the-stone-under-the-lip" specificity=1
+        telegraph at=12 cue="old-holdfast-clamps-to-the-stone-under-the-lip" specificity=2
+        telegraph at=24 cue="old-holdfast-clamps-to-the-stone-under-the-lip" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-turn-the-fish-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-old-holdfast-line-snagged"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+
+    cue "old-holdfast-lets-go-at-the-lip-of-the-gullet"
+    status "work-old-holdfast-hook-slipped" tags="work-mishap" { duration 180; lasting }
+    ability "work-old-holdfast-phase-3" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="old-holdfast-lets-go-at-the-lip-of-the-gullet" specificity=1
+        telegraph at=12 cue="old-holdfast-lets-go-at-the-lip-of-the-gullet" specificity=2
+        telegraph at=24 cue="old-holdfast-lets-go-at-the-lip-of-the-gullet" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-strike-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-old-holdfast-hook-slipped"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+    species "work-old-holdfast" body="humanoid" doctrine="idle" tags="work-challenge" {
+        attribute "agility" 10
+        attribute "endurance" 10
+        attribute "will" 10
+        attribute "perception" 10
+        gauges "work-quality" "heat" "moisture" "patience" "morale"
+        ability "work-old-holdfast-phase-1"
+        ability "work-old-holdfast-phase-2"
+        ability "work-old-holdfast-phase-3"
+    }
+    work-bout "work-old-holdfast" kind="line" title="Old Holdfast" worker="work-worker" challenge="work-old-holdfast" quality="work-quality" finish-ticks=150 read-attribute="perception" read-base=8 read-skill=20 trained-at=500 fish="Old Holdfast" {
+        grades 30 50 70 90
+        phase "the clinger mouthing the worm at the foot of its stone" ability="work-old-holdfast-phase-1" response="work-give-line" cue="old-holdfast-mouths-the-worm-at-the-foot-of-its-stone" mishap="work-old-holdfast-line-fouled"
+        phase "the clinger clamping to the stone under the lip" ability="work-old-holdfast-phase-2" response="work-turn-the-fish" cue="old-holdfast-clamps-to-the-stone-under-the-lip" mishap="work-old-holdfast-line-snagged"
+        phase "the clinger letting go at the lip of the Gullet" ability="work-old-holdfast-phase-3" response="work-strike" cue="old-holdfast-lets-go-at-the-lip-of-the-gullet" mishap="work-old-holdfast-hook-slipped"
+    }
+
+    cue "white-wick-lifts-off-the-bottom-to-the-worm"
+    status "work-white-wick-line-fouled" tags="work-mishap" { duration 180; lasting }
+    ability "work-white-wick-phase-1" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="white-wick-lifts-off-the-bottom-to-the-worm" specificity=1
+        telegraph at=12 cue="white-wick-lifts-off-the-bottom-to-the-worm" specificity=2
+        telegraph at=24 cue="white-wick-lifts-off-the-bottom-to-the-worm" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-give-line-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-white-wick-line-fouled"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+
+    cue "white-wick-lies-along-the-milk-pale-bottom"
+    status "work-white-wick-line-snagged" tags="work-mishap" { duration 180; lasting }
+    ability "work-white-wick-phase-2" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="white-wick-lies-along-the-milk-pale-bottom" specificity=1
+        telegraph at=12 cue="white-wick-lies-along-the-milk-pale-bottom" specificity=2
+        telegraph at=24 cue="white-wick-lies-along-the-milk-pale-bottom" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-turn-the-fish-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-white-wick-line-snagged"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+
+    cue "white-wick-turns-in-the-cold-deep"
+    status "work-white-wick-hook-slipped" tags="work-mishap" { duration 180; lasting }
+    ability "work-white-wick-phase-3" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="white-wick-turns-in-the-cold-deep" specificity=1
+        telegraph at=12 cue="white-wick-turns-in-the-cold-deep" specificity=2
+        telegraph at=24 cue="white-wick-turns-in-the-cold-deep" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-strike-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-white-wick-hook-slipped"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+    species "work-white-wick" body="humanoid" doctrine="idle" tags="work-challenge" {
+        attribute "agility" 10
+        attribute "endurance" 10
+        attribute "will" 10
+        attribute "perception" 10
+        gauges "work-quality" "heat" "moisture" "patience" "morale"
+        ability "work-white-wick-phase-1"
+        ability "work-white-wick-phase-2"
+        ability "work-white-wick-phase-3"
+    }
+    work-bout "work-white-wick" kind="line" title="The White Wick" worker="work-worker" challenge="work-white-wick" quality="work-quality" finish-ticks=150 read-attribute="perception" read-base=8 read-skill=20 trained-at=500 fish="The White Wick" {
+        grades 30 50 70 90
+        phase "the wick lifting off the bottom to the worm" ability="work-white-wick-phase-1" response="work-give-line" cue="white-wick-lifts-off-the-bottom-to-the-worm" mishap="work-white-wick-line-fouled"
+        phase "the wick lying along the milk-pale bottom" ability="work-white-wick-phase-2" response="work-turn-the-fish" cue="white-wick-lies-along-the-milk-pale-bottom" mishap="work-white-wick-line-snagged"
+        phase "the wick turning in the cold deep" ability="work-white-wick-phase-3" response="work-strike" cue="white-wick-turns-in-the-cold-deep" mishap="work-white-wick-hook-slipped"
+    }
+
+}

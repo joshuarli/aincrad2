@@ -53,3 +53,42 @@ plot "Greenwall allotment 3" {
     area 3
     soil "loam"
 }
+
+item "Lane Gourd Seed" {
+    rarity "common"
+    kind "seed"
+    buy-price 5
+    sell-price 1
+}
+
+item "Roof Chilli Seed" {
+    rarity "common"
+    kind "seed"
+    buy-price 6
+    sell-price 1
+}
+
+crop "Lane Gourd" {
+    seed "Lane Gourd Seed"
+    days 50
+    yield 3
+    season "spring" yield=800
+    season "summer" yield=1000
+    season "autumn" yield=900
+    thirst 3
+    blight 4
+    stray "Rubble Gourd" chance=120
+}
+
+crop "Roof Chilli" {
+    seed "Roof Chilli Seed"
+    days 60
+    yield 3
+    season "spring" yield=600
+    season "summer" yield=1000
+    season "autumn" yield=800
+    hardy #true
+    thirst 2
+    blight 3
+    stray "Coral Berry" chance=120
+}

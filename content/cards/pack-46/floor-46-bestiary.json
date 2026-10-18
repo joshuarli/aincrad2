@@ -53,7 +53,7 @@
         "boldness": 500,
         "retreat_below": 0,
         "focus": "threat",
-        "notes": "Walks down the road in file with a green disc standing up on its back and goes on to its barn without fighting; struck, it halts and the discs of the file tilt together toward the blow."
+        "notes": "Walks down the road in file with a green disc standing up on its back and goes on to its barn without fighting; struck, it answers with the disc brought round edge-first into the one who struck."
       },
       "group_min": 3,
       "group_max": 4,
@@ -86,7 +86,7 @@
         "defense": 0
       },
       "lore": "A worker as long as a forearm, one of a column that comes down a road with a disc of green leaf held upright over its back and the sour ants of the column riding on the leaf. A column left alone goes on to its barn and fights nothing.",
-      "tell": "Strike one and the file halts and tilts its discs together toward the blow. The leaf turns the cut and the thrust and does little against a weight, so the hammer and the mace go in first and the light blades behind; the disc stands on the thorax, and a struck thorax is where it comes off.",
+      "tell": "Strike one and it answers with the disc, a heavy blunt blow that brings the leaf edge round into the one who struck and leaves him off balance. The leaf turns the cut and the thrust and does little against a weight, so the hammer and the mace go in first and the light blades behind; the disc stands on the thorax, and a struck thorax is where it comes off.",
       "verbs": [
         "nipped",
         "clipped",
@@ -442,8 +442,8 @@
         "attack": 0,
         "defense": 0
       },
-      "lore": "A thin, long-legged ant with no jaws to speak of that waits where a road leaves a plaza. It touches the nearest fighter once with its feelers, and every ant of the group goes for that fighter after.",
-      "tell": "The touch is a scent and the scent shows as beset, a stack of it, and it fades in a few breaths; the ants go on to bite the marked fighter before any other. The Scout is not worth chasing, since it goes to cover as soon as it has touched.",
+      "lore": "A thin, long-legged ant with no jaws to speak of that waits where a road leaves a plaza. It touches the nearest fighter once with its feelers and leaves a scent on him, then goes to cover.",
+      "tell": "The touch is a scent and the scent shows as beset, a stack of it that lowers the marked fighter's evasion and guard a little and fades in a few breaths, so the ants about him find him easier to hit. The Scout is not worth chasing, since it goes to cover as soon as it has touched.",
       "verbs": [
         "touched",
         "brushed",
@@ -628,7 +628,7 @@
         "defense": 0
       },
       "lore": "A pale, small-headed ant that stands in the rim of spent grey fungus round a garden mouth, a crumb of comb in its jaws, and never closes them. It sprays spores at the front rank.",
-      "tell": "The spray rots leather, quilting and plate alike and leaves the armour cracked, and it is thrown across a distance and not in a jaw's reach. Keep out of the spray and the Tender does little; the jaws and the spore sac are on the head.",
+      "tell": "The spray rots leather, quilting and plate alike and leaves the armour cracked, which opens a fighter to every blow that follows it. It is the heavy blow of the Tender and comes only once in a long while; between sprays it flicks crumbs of comb and does little. The jaws and the spore sac are on the head.",
       "verbs": [
         "sprayed",
         "spat on",
@@ -1674,7 +1674,7 @@
         "boldness": 800,
         "retreat_below": 0,
         "focus": "nearest",
-        "notes": "Is carried in a worker's jaws along the column as the true brood is carried, and drops and fights when its carrier is killed."
+        "notes": "Is carried in a worker's jaws along the column as the true brood is carried, and fights when something comes within its reach."
       },
       "group_min": 1,
       "group_max": 2,
@@ -1702,7 +1702,7 @@
         "defense": 0
       },
       "lore": "A beetle grub that has learned the smell of an ant's brood and is carried in a worker's jaws along the column as the real ones are. It does not know what it passes for; it has found that it works.",
-      "tell": "Kill the carrier and the grub drops and fights, small, quick and hard, until it is killed or lost in the grass. It is quick enough to be missed by a slow blow, and its jaws are on the head.",
+      "tell": "Small, quick and hard: the heavy rush leaves a fighter off balance and the bite that follows it bleeds, and both are aimed true. It waits where it is until something comes within its reach. Its jaws are on the head.",
       "verbs": [
         "bit",
         "rushed",
@@ -1851,7 +1851,7 @@
         "boldness": 600,
         "retreat_below": 0,
         "focus": "nearest",
-        "notes": "Grows in a crack of the stair wall, white with a throat of red hair, and shuts on the second touch within a short count; one blow does nothing."
+        "notes": "Grows in a crack of the stair wall, white with a throat of red hair, and shuts its throat on what comes within its reach."
       },
       "group_min": 1,
       "group_max": 2,
@@ -1884,7 +1884,7 @@
         "defense": 0
       },
       "lore": "A snap lily no bigger than a hand, white with a throat of red hair, growing in a crack of the stair wall where seep from above reaches it. It has teeth.",
-      "tell": "It shuts on the second touch within a short count, so a single blow does nothing and the second one is the one that is bitten. The bloom is the part with the teeth, and it comes off.",
+      "tell": "Its heavy blow is the shut of the throat, a pierce that leaves the fighter constricted, slowed in the feet and in the blows, and between shuts the red hairs rake and the cut bleeds. It waits where it grows and fights only what comes within its reach. The bloom is the part with the teeth, and it comes off.",
       "verbs": [
         "shut on",
         "snapped",

@@ -1,0 +1,249 @@
+pack "world"
+
+moment "A cow calling and an answer" {
+    title "A cow calling and an answer"
+    describe "At the fold wall a single cow lifts her head and gives one long low note, and from somewhere down the Alp comes an answer, and an answer to the answer, each a little lower than the last, until the call goes away down the Long Meadow like a stone down a well. When it has gone the first cow is already calling again."
+    location "The Alp"
+    occasion "evening"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 17 21
+    days 0 65535
+    notice 350
+}
+
+moment "Four stools on four pegs" {
+    title "Four stools on four pegs"
+    describe "Four three-legged stools hang on four pegs along the wall of the Top Dairy's milking room, at the height of a seated milker's reach, dark with hands and worn at the front edge. The legs are cut in flats, eight to a leg, as a stone is dressed, and one stool stands a hand taller than the other three. The milker takes them down for strangers with a bowl of milk each, and hangs them back when they are gone."
+    location "The Alp"
+    occasion "walk"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 5 10
+    days 0 65535
+    notice 450
+}
+
+moment "Rappers in the shingle" {
+    title "Rappers in the shingle"
+    describe "Along the edge of the Churn the shingle is strewn with grey heads of dried cod, each the length of a hand and hard as wood, a few of them new and drifts of them where the wind has been. Struck with a knuckle one rings, hollow and flat, like a wheel with a fault in it, and the cows of the fold wall lick at those that have rolled up the bank."
+    location "The Alp"
+    occasion "forage"
+    flavour "craft"
+    condition "inspired-craft"
+    hours 6 18
+    days 14 65535
+    notice 450
+    weather "wind"
+    keepsake "Fallen rapper"
+}
+
+moment "Hay on the wind at the lip" {
+    title "Hay on the wind at the lip"
+    describe "At the Top Dairy a mower stands on the lip with a fork and throws the last of a cut of hay out over the drop, in forkfuls, and the wind off the edge takes it up in sweet wisps and carries it out over the cloud. The air at the lip smells of the field and the dung of the wall, and nothing of it comes back."
+    location "The Alp"
+    occasion "walk"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 6 18
+    days 28 65535
+    notice 400
+    weather "wind"
+}
+
+moment "The hush over a den" {
+    title "The hush over a den"
+    describe "A patch of the slope is dead quiet, the grass at the mouth of a burrow heaped dry and the birds not using the bushes about it. A boot-fall that would carry anywhere else dies a pace from the heap, and the whole slope seems to have been told to keep its voice down."
+    location "Juniper Slopes"
+    occasion "walk"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 8 17
+    days 0 65535
+    notice 400
+}
+
+moment "Roe on the cut grass" {
+    title "Roe on the cut grass"
+    describe "At the edge of the dusk the roe come down out of the juniper to the cut grass, one and then three, and stand with their heads up to the wind until they are sure of it. They feed with a swing of the neck, always toward the dark, and when one lifts its head all of them lift theirs."
+    location "The Mowings"
+    occasion "evening"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 17 21
+    days 14 65535
+    notice 400
+    weather "clear"
+}
+
+moment "Sweet hay in the swath" {
+    title "Sweet hay in the swath"
+    describe "The cut grass lies in rows across the Mowings with the small flowers still in it, blue and white and pink, and the smell of it carries to the barns and past them. A handful lifted from the row breaks into tea-coloured dust in the palm, and the hands that have turned the rows all day smell of it for a week."
+    location "The Mowings"
+    occasion "forage"
+    flavour "appetite"
+    condition "inspired-appetite"
+    hours 8 17
+    days 0 65535
+    notice 450
+    weather "clear"
+    keepsake "Hay posy"
+}
+
+moment "Iron under the brass" {
+    title "Iron under the brass"
+    describe "A cow comes in from the Alp with a bell that rings flat, the forged iron clank of an ordinary bell, and behind her another with a bell of cast brass, clear and sweet over the clank. The two notes do not agree, and walking home behind them a stranger finds he has stopped minding."
+    location "The Mowings"
+    occasion "walk"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 15 19
+    days 42 65535
+    notice 350
+}
+
+moment "The wheel that rings flat" {
+    title "The wheel that rings flat"
+    describe "Down an aisle of the cellar the shelves are lined with black wheels, and a wheel struck with a knuckle gives a note you can feel in the teeth, deep and full. One shelf along there is a wheel whose note comes back dull and short, and it has to be struck twice to be sure of."
+    location "Old Cellar"
+    occasion "walk"
+    flavour "craft"
+    condition "inspired-craft"
+    hours 0 23
+    days 0 65535
+    notice 450
+}
+
+moment "The aisle that draws" {
+    title "The aisle that draws"
+    describe "In the one aisle of seven where the rinds are black and dry and bare, a flame held low leans and streams toward the back wall, and the air on the face is steady as the draught from a door left open. In the other aisles the rinds are furred white and the flame stands up straight and still."
+    location "Old Cellar"
+    occasion "walk"
+    flavour "resolve"
+    condition "inspired-resolve"
+    hours 0 23
+    days 14 65535
+    notice 450
+}
+
+moment "Five hooks and a bare beam" {
+    title "Five hooks and a bare beam"
+    describe "Six doors open along the Gallery on the drop to the Rap Walk, each with a beam over it, and five of the beams carry a rusted hook worn bright on the inside of the curve by ropes long gone. The sixth beam is clean wood to the end, with nothing ever hung on it, and the door below it is the one with the stair behind."
+    location "Hay Gallery"
+    occasion "walk"
+    flavour "craft"
+    condition "inspired-craft"
+    hours 0 23
+    days 28 65535
+    notice 450
+}
+
+moment "Salt on the rail" {
+    title "Salt on the rail"
+    describe "On the last flight the iron of the rail is crusted white and gritty to the thumb, and the treads are scattered with the bones of small fish, picked clean. A wet wind comes down the well of the stair from above, so cold that the breath shows, and it smells of a place with a great deal of water in it."
+    location "Wall Walk"
+    occasion "walk"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 0 23
+    days 42 65535
+    notice 500
+    weather "fog"
+}
+
+moment "Where the droppings stop" {
+    title "Where the droppings stop"
+    describe "The path along the face is cut a body wide, and at every turn a goat-track forks off it, trodden bare and hung with droppings. A little way along the true path the droppings stop, and the next turn is a stair of cut steps going up with not a mark of a hoof on it, while the tracks behind lead out to the air."
+    location "Wall Walk"
+    occasion "walk"
+    flavour "resolve"
+    condition "inspired-resolve"
+    hours 6 19
+    days 0 65535
+    notice 450
+}
+
+moment "A seal in the rock pool" {
+    title "A seal in the rock pool"
+    describe "In a rock pool at the turn of the path a thin grey seal lies with its nose just out of the water and its eyes shut, as though it has been there for a long time and meant to stay. The wind off the open face ruffles the pool and the seal does not move, and there is a smell about the place of salt and oil."
+    location "Wall Walk"
+    occasion "vista"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 11 16
+    days 14 65535
+    notice 400
+    weather "clear"
+}
+
+moment "Sweat on the face" {
+    title "Sweat on the face"
+    describe "The pale rock of the Spur is dark with wet down its whole length, beads of water standing in the pores of the sandstone and running in threads to the ledges, and the goat-paths shine. A goat stands on a slab with all four feet together and looks down, quite at ease, at a drop that a man cannot look at."
+    location "The Ledges"
+    occasion "vista"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 9 17
+    days 0 65535
+    notice 400
+    weather "fog"
+}
+
+moment "A tree on a ledge" {
+    title "A tree on a ledge"
+    describe "Wall Juniper stands as a tree on a ledge no wider than a door, dark and slow and twisted, with its roots in a crack and its trunk leaning out over the drop. It is the only wood on the floor, and a man who breaks off a twig for the smell has a spray of green that his hands smell of all the way home."
+    location "The Ledges"
+    occasion "forage"
+    flavour "resolve"
+    condition "inspired-resolve"
+    hours 7 18
+    days 28 65535
+    notice 450
+    keepsake "Juniper brash"
+}
+
+moment "Steam over the Low Meadow" {
+    title "Steam over the Low Meadow"
+    describe "At evening the Sink Pool steams in the cold, a slow white breath that lies low on the water and drifts out across the Low Meadow, where the grass is green under a skin of snow. The cattle on the drystone stand with their backs to it, chewing, and the light off the Wall goes out across the field like a lamp being carried away."
+    location "The Sorting Yard"
+    occasion "evening"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 16 20
+    days 14 65535
+    notice 450
+    weather "snow"
+}
+
+moment "The herd on the drystone" {
+    title "The herd on the drystone"
+    describe "The feral herd stands along the wall of the yard and in both gateways, brown and dun and black, each cow chewing at her own pace so that the whole line moves like a slow tide. They do not look at a stranger crossing the cobbles, and a calf at the foot of the wall licks at the stone where the salt has weathered out."
+    location "The Sorting Yard"
+    occasion "walk"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 9 17
+    days 0 65535
+    notice 400
+}
+
+item "Fallen rapper" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+item "Hay posy" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+item "Juniper brash" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}

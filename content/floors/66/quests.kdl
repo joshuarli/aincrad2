@@ -1,0 +1,8 @@
+pack "world"
+
+quest "The Press-Master's Girth Coat" {
+    location "Chamberlain's Hall"
+    needs "Wall Rider's Girth"
+    quantity 1
+    reward "Girth-Quilted Coat"
+}

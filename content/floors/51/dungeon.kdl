@@ -1,0 +1,167 @@
+pack "world"
+
+trap "slipping-shingle-edge" {
+    location "The Feed Shingle"
+    kind "pit"
+    difficulty 450
+    describe "A bank of flat grey stones above the water of the Feed Pond, sorted by the wind until the top plates lie on nothing, that slide under a boot and take the leg down to the hip between the plates."
+}
+
+trap "undercut-clay-bank" {
+    location "The Long Gill"
+    kind "pit"
+    difficulty 500
+    describe "A lip of red clay at a bend of the gill, held together by the roots of the bank and hollowed beneath by the stream, that bears a dog and falls with a walker into the water below."
+}
+
+trap "hazel-covered-pit" {
+    location "The Mine Round"
+    kind "pit"
+    difficulty 550
+    describe "A minepit left open at the edge of a round with a lattice of hazel rods and bracken laid over its mouth, green on top and ringed by the same hazel as every other pit, that bears the weight of a hare and not of a person."
+}
+
+trap "bent-hazel-noose" {
+    location "The Gill Round"
+    kind "snare"
+    difficulty 500
+    describe "A hazel pole bent down across a ride at the height of a shin with a noose of bark cord pegged flat on the grass, that springs from a trigger-stick and takes a foot."
+}
+
+trap "crust-over-the-hot-heart" {
+    location "The Cold Tip"
+    kind "gas"
+    difficulty 600
+    describe "A skin of fresh grey glass over a pocket still hot from the last pour, with a thread of blue flame standing in each crack of it, that breaks under a boot and lets out a hot sour breath which stays in the low ground for a count."
+}
+
+trap "raked-sand-over-the-channel" {
+    location "The Cast House"
+    kind "pit"
+    difficulty 650
+    describe "A stretch of soft pale sand raked smooth across a trough where the sand should be fused to glaze, that gives under a boot to the knee onto the cold iron of the old channel."
+}
+
+trap "loosened-eye-reed" {
+    location "The Bosh"
+    kind "alarm"
+    difficulty 700
+    describe "A tuyere eye whose clay plug has been left loose, with a reed of hide set in the nozzle, so that the draught of the stack draws through it and sets the reed singing when the plug is moved, and the note carries up the galleries to the floor above."
+}
+
+trap "single-rut-plank" {
+    location "The Charging Floor"
+    kind "pit"
+    difficulty 750
+    describe "A plank laid across a lane where the planking has been taken up, with a handcart's single rut worn into it, that carries a barrow and tilts under a person into the shaft below."
+}
+
+hidden-room "the-dry-furnace" {
+    location "The Long Gill"
+    difficulty 1300
+    describe "A stack standing in the middle of a wood with its pond gone: the bay burst, the pond became a meadow of rushes, and the wheel pit is full of ferns. It is found by following the straight bare line of the old bay across the wood, and the black boars hold its yard."
+    lair "Clamp Boar" count=2
+}
+
+hidden-room "the-pits" {
+    location "The Mine Round"
+    difficulty 1250
+    describe "A field of old minepits behind the town, a ring of hazel round each and a black pool in every ring. In the deepest the old drift goes in sideways under the bank and the damp lies in it, so that a lamp burns low and nothing in the water has been seen to move."
+    quiet
+}
+
+hidden-room "the-last-clamp-hut" {
+    location "The Mine Round"
+    difficulty 1200
+    describe "The burner's hut of poles and turf on the north lip, beside a bench of charred oak and a ring of black earth, floored with dry turf and warmed by the last of the coals in a pan; six can lie in it with the Shaw falling away below."
+    rest
+}
+
+hidden-room "the-reeves-stake-row" {
+    location "The Cold Tip"
+    difficulty 1350
+    describe "At the edge of the heap's growth stands a row of weathered stakes, each driven in at the foot of the last, and the oldest rows are under the clinker. Under the stake nearest the glass is a pouch of hide that somebody dropped while driving the next."
+    cache col=9000
+}
+
+chance-at "The Feed Shingle" {
+    happens "wounded-stranger" odds=40
+    happens "spring" odds=25
+}
+
+chance-at "The Long Gill" {
+    happens "spring" odds=40
+    happens "cache" odds=25
+}
+
+chance-at "The Mine Round" {
+    happens "cache" odds=40
+    happens "met-in-the-dark" odds=25
+}
+
+chance-at "The Gill Round" {
+    happens "wounded-stranger" odds=40
+    happens "met-in-the-dark" odds=25
+}
+
+chance-at "The Cold Tip" {
+    happens "met-in-the-dark" odds=40
+    happens "collapsed-passage" odds=25
+}
+
+chance-at "The Cast House" {
+    happens "met-in-the-dark" odds=60
+    happens "collapsed-passage" odds=30
+}
+
+chance-at "The Bosh" {
+    happens "met-in-the-dark" odds=60
+    happens "wounded-stranger" odds=30
+    happens "collapsed-passage" odds=40
+}
+
+chance-at "The Charging Floor" {
+    happens "met-in-the-dark" odds=60
+    happens "cache" odds=30
+    happens "spring" odds=30
+}
+
+chest "the-feed-shingle-bacon-box" {
+    location "The Feed Shingle"
+    describe "A box of hornbeam plank wedged between two flat grey stones striped with red at the foot of the old tip, strapped with a hoop of iron and weighted with a heap of the same striped chips."
+    searching-min 700
+    book "Wool and Glass"
+    col 26100
+}
+
+chest "the-long-gill-flue-cache" {
+    location "The Long Gill"
+    describe "A pouch of hide thrust into a cake of white flue scale in the bank below a furnace long dead, tied with nailer's wire, left by a filler who scraped the scale at the end of a blast and did not come back for it."
+    searching-min 820
+    book "Under the Glaze"
+    col 50100
+}
+
+chest "the-cast-house-swivel-box" {
+    location "The Cast House"
+    describe "At the end of the long channel, under a patch of fused glaze that has been chipped out and put back, an iron-bound box with a black swivel wired to its lid."
+    searching-min 900
+    key "Casting Swivel"
+    col 73600
+}
+
+chest "the-bosh-splint-box" {
+    location "The Bosh"
+    describe "In a gallery over a clayed-shut eye, a box of charred oak with a bundle of burnt splints bound to its lid with a strip of bark, the burnt ends all one way."
+    searching-min 1000
+    key "Lintel Splint Bundle"
+    col 94300
+}
+
+chest "the-gill-round-nail-cache" {
+    location "The Gill Round"
+    describe "A keg of nail heads sunk in the hollow of an old stool among the standards, its head fastened down with a clinker plate, and a cap of nail heads on a quilt lying on top."
+    searching-min 1100
+    gear "Nail-Head Cap"
+    col 115000
+}

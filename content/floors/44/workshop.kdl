@@ -194,6 +194,574 @@ world {
         sell-price 0
     }
 
+    item "Notched Sill Chip" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Bear-Worn Wax Chip" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Honey-Glass Pane" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Holdfast Gullet-Stone" {
+        rarity "epic"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    item "White Wick Tallow" {
+        rarity "epic"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Hornet Marshal's Head" {
+        from how="boss-part" id="Hornet Marshal"
+        harvest part="head" state="broken"
+        chance 1000
+    }
+
+    key "Redmouth's Left Paw" {
+        from how="boss-part" id="Redmouth"
+        harvest part="left-foreleg" state="broken"
+        chance 1000
+    }
+
+    key "Hive Hornet's Wing" {
+        from how="drop" id="Hive Hornet"
+        harvest part="left-wing" state="broken"
+        chance 300
+    }
+
+    key "Cliff Bee's Barbed Sting" {
+        from how="drop" id="Cliff Bee"
+        harvest part="abdomen" state="broken"
+        chance 300
+    }
+
+    key "Honey Buzzard's Scaled Feather" {
+        from how="drop" id="Honey Buzzard"
+        harvest part="left-wing" state="broken"
+        chance 300
+    }
+
+    key "Collared Bear's Pale Crescent" {
+        from how="drop" id="Collared Bear"
+        harvest part="body" state="broken"
+        chance 300
+    }
+
+    key "Holdfast Gullet-Stone" {
+        from how="fish" id="The Cane Run"
+        chance 1000
+    }
+
+    key "White Wick Tallow" {
+        from how="fish" id="Milkpool"
+        chance 1000
+    }
+
+    key "Bear-Worn Wax Chip" {
+        from how="chest" id="cold-comb-bright-passage-box"
+        chance 1000
+    }
+
+    key "Honey-Glass Pane" {
+        from how="chest" id="amber-hall-cocoon-shaft-box"
+        chance 1000
+    }
+
+    key "Notched Sill Chip" {
+        from how="quest" id="bounty-on-the-comb-raiders"
+        chance 1000
+    }
+
+    recipe "shape-cane-haft" {
+        craft "carpentry"
+        station "bench"
+        tier "uncommon"
+        makes-part "haft" qty=1
+        difficulty 640
+        minutes 50
+        fuel "wood" 189
+        part "fittings" 1
+        in-book "Cane and Rung"
+    }
+
+    recipe "fit-ladder-fittings" {
+        craft "smithing"
+        station "forge"
+        tier "uncommon"
+        makes-part "fittings" qty=1
+        difficulty 640
+        minutes 60
+        fuel "metal" 283
+        in-book "Fork and Hook"
+    }
+
+    recipe "make-cane-stave" {
+        craft "carpentry"
+        station "bench"
+        tier "common"
+        makes "Cane Stave" qty=1
+        difficulty 460
+        minutes 110
+        fuel "wood" 649
+        fuel "hide" 107
+        part "haft" 1
+        part "grip" 1
+        in-book "Cane and Rung"
+    }
+
+    recipe "make-comb-knife" {
+        craft "carpentry"
+        station "bench"
+        tier "common"
+        makes "Comb Knife" qty=1
+        difficulty 460
+        minutes 110
+        fuel "bone" 640
+        fuel "fibre" 107
+        part "grip" 1
+        in-book "Cane and Rung"
+    }
+
+    recipe "make-hooked-cutting-knife" {
+        craft "smithing"
+        station "forge"
+        tier "uncommon"
+        makes "Hooked Cutting Knife" qty=1
+        difficulty 640
+        minutes 160
+        fuel "metal" 760
+        fuel "bone" 214
+        part "grip" 1
+        in-book "Fork and Hook"
+    }
+
+    recipe "make-iron-forked-bear-pole" {
+        craft "smithing"
+        station "forge"
+        tier "uncommon"
+        makes "Iron-Forked Bear Pole" qty=1
+        difficulty 640
+        minutes 160
+        fuel "metal" 760
+        fuel "bone" 214
+        part "grip" 1
+        in-book "Fork and Hook"
+    }
+
+    recipe "make-ladder-maul" {
+        craft "smithing"
+        station "forge"
+        tier "uncommon"
+        makes "Ladder Maul" qty=1
+        difficulty 640
+        minutes 160
+        fuel "metal" 760
+        fuel "bone" 214
+        part "grip" 1
+        in-book "Fork and Hook"
+    }
+
+    recipe "make-waxed-goral-jerkin" {
+        craft "tailoring"
+        station "curing-rack"
+        tier "common"
+        makes "Waxed Goral Jerkin" qty=1
+        difficulty 460
+        minutes 110
+        fuel "hide" 740
+        fuel "fibre" 120
+        part "fittings" 1
+        in-book "Wax and Gauze"
+    }
+
+    recipe "make-gauze-veiled-hood" {
+        craft "tailoring"
+        station "loom"
+        tier "common"
+        makes "Gauze-Veiled Hood" qty=1
+        difficulty 460
+        minutes 110
+        fuel "hide" 440
+        fuel "fibre" 120
+        in-book "Wax and Gauze"
+    }
+
+    recipe "make-smokewort-tanned-mitts" {
+        craft "tailoring"
+        station "loom"
+        tier "uncommon"
+        makes "Smokewort-Tanned Mitts" qty=1
+        difficulty 640
+        minutes 160
+        fuel "fibre" 700
+        fuel "hide" 260
+        part "fittings" 1
+        in-book "Wax and Gauze"
+    }
+
+    recipe "make-cane-ribbed-cap" {
+        craft "tailoring"
+        station "loom"
+        tier "uncommon"
+        makes "Cane-Ribbed Cap" qty=1
+        difficulty 640
+        minutes 160
+        fuel "fibre" 700
+        fuel "bone" 260
+        part "fittings" 1
+        in-book "Wax and Gauze"
+    }
+
+    item "Cane Lattice Table" {
+        rarity "uncommon"
+        kind "furnishing"
+        buy-price 0
+        sell-price 0
+    }
+
+    furnishing "Cane Lattice Table" {
+        kind "table"
+        comfort 2
+    }
+
+    recipe "make-cane-lattice-table" {
+        craft "carpentry"
+        station "bench"
+        tier "uncommon"
+        makes "Cane Lattice Table" qty=1
+        difficulty 640
+        minutes 160
+        fuel "wood" 823
+        fuel "fibre" 118
+        part "fittings" 1
+        in-book "Cane and Rung"
+    }
+
+    item "Tea-Oil Lamp" {
+        rarity "uncommon"
+        kind "furnishing"
+        buy-price 0
+        sell-price 0
+    }
+
+    furnishing "Tea-Oil Lamp" {
+        kind "lamp"
+        comfort 1
+    }
+
+    recipe "make-tea-oil-lamp" {
+        craft "smithing"
+        station "forge"
+        tier "uncommon"
+        makes "Tea-Oil Lamp" qty=1
+        difficulty 640
+        minutes 160
+        fuel "metal" 823
+        fuel "bone" 118
+        part "fittings" 1
+        in-book "Fork and Hook"
+    }
+
+    item "Run Handline Rod" {
+        rarity "uncommon"
+        kind "tool"
+        buy-price 0
+        sell-price 0
+    }
+
+    tool "Run Handline Rod" {
+        kind "rod"
+        grade-shift 0
+    }
+
+    recipe "make-run-handline-rod" {
+        craft "carpentry"
+        station "bench"
+        tier "uncommon"
+        makes "Run Handline Rod" qty=1
+        difficulty 640
+        minutes 160
+        fuel "wood" 614
+        fuel "fibre" 142
+        part "fittings" 1
+        in-book "Cane and Rung"
+    }
+
+    item "Marshal-Capped Ladder Maul" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "hammer"
+        attack 110
+        per-plus 4
+        max-plus 26
+        durability 360
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-marshal-capped-ladder-maul" {
+        craft "smithing"
+        station "forge"
+        tier "rare"
+        makes "Marshal-Capped Ladder Maul" qty=1
+        difficulty 840
+        minutes 270
+        fuel "metal" 919
+        fuel "bone" 215
+        part "grip" 1
+        key "Hornet Marshal's Head" 1
+        in-book "Under the Marshal's Cowl"
+    }
+
+    item "Barb-Tipped Bear Spear" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "spear"
+        attack 110
+        per-plus 4
+        max-plus 26
+        durability 360
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-barb-tipped-bear-spear" {
+        craft "smithing"
+        station "forge"
+        tier "rare"
+        makes "Barb-Tipped Bear Spear" qty=1
+        difficulty 840
+        minutes 270
+        fuel "metal" 919
+        fuel "bone" 215
+        part "grip" 1
+        key "Cliff Bee's Barbed Sting" 1
+        in-book "Under the Marshal's Cowl"
+    }
+
+    item "Hornet-Wing Veil Hood" {
+        rarity "rare"
+        kind "armor"
+        armor-slot "head"
+        defense 30
+        durability 420
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-hornet-wing-veil-hood" {
+        craft "tailoring"
+        station "curing-rack"
+        tier "rare"
+        makes "Hornet-Wing Veil Hood" qty=1
+        difficulty 840
+        minutes 270
+        fuel "hide" 1411
+        fuel "fibre" 353
+        part "fittings" 1
+        key "Hive Hornet's Wing" 1
+        in-book "Veil and Crescent"
+    }
+
+    item "Pale-Crescent Climbing Jerkin" {
+        rarity "rare"
+        kind "armor"
+        armor-slot "torso"
+        defense 34
+        durability 440
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-pale-crescent-climbing-jerkin" {
+        craft "tailoring"
+        station "curing-rack"
+        tier "rare"
+        makes "Pale-Crescent Climbing Jerkin" qty=1
+        difficulty 840
+        minutes 270
+        fuel "hide" 1411
+        fuel "fibre" 353
+        part "fittings" 1
+        key "Collared Bear's Pale Crescent" 1
+        in-book "Veil and Crescent"
+    }
+
+    item "Scale-Feather Sleeves" {
+        rarity "rare"
+        kind "armor"
+        armor-slot "arms"
+        defense 30
+        durability 420
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-scale-feather-sleeves" {
+        craft "tailoring"
+        station "loom"
+        tier "rare"
+        makes "Scale-Feather Sleeves" qty=1
+        difficulty 840
+        minutes 270
+        fuel "fibre" 1411
+        fuel "hide" 353
+        part "fittings" 1
+        key "Honey Buzzard's Scaled Feather" 1
+        in-book "Veil and Crescent"
+    }
+
+    item "Deep-Line Cane Rod" {
+        rarity "rare"
+        kind "tool"
+        buy-price 0
+        sell-price 0
+    }
+
+    tool "Deep-Line Cane Rod" {
+        kind "rod"
+        grade-shift 2
+        opens "Old Holdfast"
+        opens "The White Wick"
+    }
+
+    recipe "make-deep-line-cane-rod" {
+        craft "carpentry"
+        station "bench"
+        tier "rare"
+        makes "Deep-Line Cane Rod" qty=1
+        difficulty 840
+        minutes 270
+        fuel "wood" 992
+        fuel "fibre" 142
+        part "fittings" 1
+        key "Bear-Worn Wax Chip" 1
+        in-book "The Silk Line"
+    }
+
+    item "Honey-Glass Window Panel" {
+        rarity "rare"
+        kind "furnishing"
+        buy-price 0
+        sell-price 0
+    }
+
+    furnishing "Honey-Glass Window Panel" {
+        kind "mantel-piece"
+        comfort 2
+    }
+
+    recipe "make-honey-glass-window-panel" {
+        craft "carpentry"
+        station "bench"
+        tier "rare"
+        makes "Honey-Glass Window Panel" qty=1
+        difficulty 840
+        minutes 270
+        fuel "wood" 972
+        fuel "fibre" 162
+        part "fittings" 1
+        key "Honey-Glass Pane" 1
+        in-book "The Silk Line"
+    }
+
+    item "Tally-Notch Shelf" {
+        rarity "rare"
+        kind "furnishing"
+        buy-price 0
+        sell-price 0
+    }
+
+    furnishing "Tally-Notch Shelf" {
+        kind "shelf"
+        comfort 2
+    }
+
+    recipe "make-tally-notch-shelf" {
+        craft "carpentry"
+        station "bench"
+        tier "rare"
+        makes "Tally-Notch Shelf" qty=1
+        difficulty 840
+        minutes 270
+        fuel "wood" 972
+        fuel "fibre" 162
+        part "fittings" 1
+        key "Notched Sill Chip" 1
+        in-book "The Silk Line"
+    }
+
+    item "Wick-Tallow Salve" {
+        rarity "rare"
+        kind "consumable"
+        buy-price 0
+        sell-price 0
+    }
+
+    remedy "Wick-Tallow Salve" {
+        kind "salve"
+        condition "salved"
+        potency 1500
+    }
+
+    recipe "make-wick-tallow-salve" {
+        craft "mixing"
+        station "kitchen"
+        tier "rare"
+        makes "Wick-Tallow Salve" qty=3
+        difficulty 840
+        minutes 90
+        key "White Wick Tallow" 1
+        ingredient "Tea-Seed Oil" 2
+        ingredient-of "sweet" 3
+        in-book "Aster and Propolis"
+    }
+
+    item "Left-Paw Ledge Halberd" {
+        rarity "epic"
+        kind "weapon"
+        weapon-type "halberd"
+        attack 118
+        per-plus 4
+        max-plus 28
+        durability 380
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-left-paw-ledge-halberd" {
+        craft "smithing"
+        station "forge"
+        tier "epic"
+        makes "Left-Paw Ledge Halberd" qty=1
+        difficulty 950
+        minutes 480
+        fuel "metal" 1296
+        fuel "bone" 215
+        part "grip" 1
+        key "Redmouth's Left Paw" 1
+        key "Holdfast Gullet-Stone" 1
+        in-book "The Left Paw"
+    }
+
 }
 
 battle {
@@ -251,6 +819,47 @@ battle {
             protection "fire" 1
         }
     }
+    equipment "marshal-capped-ladder-maul" slot="main-hand" integrity=360 encumbrance=7 tags="able-to-parry" mirrors-item="Marshal-Capped Ladder Maul" {
+        weapon family="hammer" power=34 channel="blunt" penetration=180 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=1
+    }
+    equipment "barb-tipped-bear-spear" slot="main-hand" integrity=360 encumbrance=5 tags="able-to-parry" mirrors-item="Barb-Tipped Bear Spear" {
+        weapon family="spear" power=34 channel="pierce" penetration=200 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=2
+    }
+    equipment "hornet-wing-veil-hood" slot="head" integrity=420 encumbrance=4 mirrors-item="Hornet-Wing Veil Hood" {
+        armor layer=2 {
+            covers "head" 840
+            protection "slash" 9
+            protection "pierce" 8
+            protection "blunt" 8
+            protection "fire" 1
+        }
+    }
+    equipment "pale-crescent-climbing-jerkin" slot="torso" integrity=440 encumbrance=8 mirrors-item="Pale-Crescent Climbing Jerkin" {
+        armor layer=1 {
+            covers "torso" 574
+            covers "arm" 328
+            protection "slash" 9
+            protection "pierce" 8
+            protection "blunt" 10
+            protection "fire" 1
+        }
+    }
+    equipment "scale-feather-sleeves" slot="arms" integrity=420 encumbrance=5 mirrors-item="Scale-Feather Sleeves" {
+        armor layer=2 {
+            covers "arm" 800
+            protection "slash" 9
+            protection "pierce" 8
+            protection "blunt" 8
+            protection "fire" 1
+        }
+    }
+    equipment "left-paw-ledge-halberd" slot="main-hand" integrity=380 encumbrance=8 tags="able-to-parry" mirrors-item="Left-Paw Ledge Halberd" {
+        weapon family="halberd" power=37 channel="slash" penetration=190 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=3
+    }
+
 }
 
 text {
@@ -263,4 +872,10 @@ text {
     term "equipment" "gauze-veiled-hood" "Gauze-Veiled Hood"
     term "equipment" "smokewort-tanned-mitts" "Smokewort-Tanned Mitts"
     term "equipment" "cane-ribbed-cap" "Cane-Ribbed Cap"
+    term "equipment" "marshal-capped-ladder-maul" "Marshal-Capped Ladder Maul"
+    term "equipment" "barb-tipped-bear-spear" "Barb-Tipped Bear Spear"
+    term "equipment" "hornet-wing-veil-hood" "Hornet-Wing Veil Hood"
+    term "equipment" "pale-crescent-climbing-jerkin" "Pale-Crescent Climbing Jerkin"
+    term "equipment" "scale-feather-sleeves" "Scale-Feather Sleeves"
+    term "equipment" "left-paw-ledge-halberd" "Left-Paw Ledge Halberd"
 }

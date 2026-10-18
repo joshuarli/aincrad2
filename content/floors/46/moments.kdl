@@ -1,0 +1,182 @@
+pack "world"
+
+moment "Twelve lines on the plain" {
+    title "Twelve lines on the plain"
+    describe "The level sun comes in over the open rim and runs down every road at once, so that twelve straight red lines lie on the plain like the spokes of a wheel, each with a dark thread moving down it. Far off the Hill stands on the skyline as a back and a shoulder, and the hiss of the columns comes up the slope on the wind."
+    location "The Spouts"
+    occasion "vista"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 17 21
+    days 0 65535
+    notice 500
+    weather "clear"
+}
+
+moment "Petals on the ledge" {
+    title "Petals on the ledge"
+    describe "On the bare ironstone of the lip, where no ant comes, a few petals lie where the wind has set them down, pink and white and no bigger than a thumbnail, each one whole. The floor above sends them over the rim every day, and the plain would have taken them within the hour."
+    location "The Spouts"
+    occasion "walk"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 5 9
+    days 0 65535
+    notice 450
+    keepsake "Ledge petal"
+}
+
+item "Ledge petal" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+moment "Five stones and a road that bends" {
+    title "Five stones and a road that bends"
+    describe "Five slabs of ironstone stand on the road a mile out, four set on end at the corners of an oblong and one broader across the head, burnt red within and dark where they have weathered. The ground they enclose is baked black and glassy and bare, and the road bends round them in a curve a stride wide and comes back to its line."
+    location "The First Road"
+    occasion "walk"
+    flavour "resolve"
+    condition "inspired-resolve"
+    hours 6 19
+    days 0 65535
+    notice 450
+    keepsake "Glazed clay flake"
+}
+
+item "Glazed clay flake" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+moment "The column three bodies broad" {
+    title "The column three bodies broad"
+    describe "Down the middle of the road the column runs, three bodies broad, going out empty on one side and coming back on the other with a green disc upright on every back and the pinprick sour ants riding the leaf. The kerb of cut stems on either side is straight as a ruled line, and the hiss of the feet never changes."
+    location "The First Road"
+    occasion "walk"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 8 18
+    days 0 65535
+    notice 350
+}
+
+moment "A winged queen in the dust" {
+    title "A winged queen in the dust"
+    describe "In the cleared plaza round a barn the winged queens stand about in the red dust with their wings folded flat along their backs, heavy and still, one every few paces, and the level sun comes through the wings and lights them like panes of horn. A footprint in the dust fills as soon as the foot has lifted."
+    location "The Barn Plazas"
+    occasion "evening"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 17 21
+    days 14 65535
+    notice 400
+}
+
+moment "White sand at the plaza's edge" {
+    title "White sand at the plaza's edge"
+    describe "At the edge of a plaza a pit of white sand shows through the crust, and in the sand there are funnels, round and smooth and a pace across, set in rows. Nothing moves in them. A grain at the lip slides a little and stops."
+    location "The Barn Plazas"
+    occasion "walk"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 8 18
+    days 0 65535
+    notice 450
+}
+
+moment "Gourds on the old face" {
+    title "Gourds on the old face"
+    describe "The dry flank of the heap that has weathered a year is green with sown gourds and beans, and the soil under them is black, light and sweet to smell. On the wet face beside it nothing is planted, and no ant crosses the heap from either side."
+    location "The Black Heaps"
+    occasion "forage"
+    flavour "appetite"
+    condition "inspired-appetite"
+    hours 6 18
+    days 0 65535
+    notice 450
+}
+
+moment "The fine rain that never stops" {
+    title "The fine rain that never stops"
+    describe "A mile of plain lies under a mist of fine yellow rain a quarter of a mile across, falling from a rust-stained roof, and the light comes through it gold. The clay gates of the basin shine below, and the water runs from them in a straight cut toward the Hill."
+    location "Yellowfall"
+    occasion "vista"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 9 16
+    days 0 65535
+    notice 400
+    keepsake "Basin pollen"
+}
+
+item "Basin pollen" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+moment "Pollen on the basin" {
+    title "Pollen on the basin"
+    describe "A skin of yellow dust lies on the still water of the basin and breaks into rings wherever a fish comes up to it. The water is warm and clouded, and smells of pollen and a little of petal."
+    location "Yellowfall"
+    occasion "forage"
+    flavour "craft"
+    condition "inspired-craft"
+    hours 5 10
+    days 0 65535
+    notice 450
+}
+
+moment "Ring, ring, drum" {
+    title "Ring, ring, drum"
+    describe "A pole knocks along the road ahead at every pace, and the crust rings under it, ring and ring and ring, and then once a dull note with no ring in it, and the pole stops and goes back a pace and the guide steps round the place. The note is a drum, and the road beneath it is a gallery."
+    location "The Tower Road"
+    occasion "walk"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 0 23
+    days 0 65535
+    notice 400
+}
+
+moment "Brood laid out in tiers" {
+    title "Brood laid out in tiers"
+    describe "Round chambers cut one above another in the soft stone are laid with brood in white rows, each grub the length of a thumb, and the nurses go between the rows in the half-dark and turn them. One gallery off the stair has no brood in it, and its floor is black and sweet."
+    location "The Nursery"
+    occasion "walk"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 0 23
+    days 0 65535
+    notice 400
+}
+
+moment "The hall shut with clay" {
+    title "The hall shut with clay"
+    describe "Halls hang with combs of grey-white fungus, and in the wall of one of them a plug of fresh clay shuts a mouth, still dark and wet at its edge. No ant goes near it. The air in the hall behind the plug is another air, close and green."
+    location "The Gardens"
+    occasion "walk"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 0 23
+    days 0 65535
+    notice 400
+}
+
+moment "Yellow draught on the stair" {
+    title "Yellow draught on the stair"
+    describe "The draught that comes down the shaft is yellow with pollen, and it turns the lamp amber and settles in the angles of the treads with the petals that came down on it. Out of the cracks of the wall grow pale flowers, none bigger than a thumb, and the black beam above the landing has a row of round holes bored in it that hum."
+    location "The Petal Stair"
+    occasion "walk"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 0 23
+    days 0 65535
+    notice 400
+}

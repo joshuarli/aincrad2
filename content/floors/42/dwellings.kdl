@@ -33,6 +33,7 @@ dwelling "The Tile House" {
     feature "kitchen"
     feature "bench"
     feature "curing-rack"
+    feature "garden"
     furnish-slots 6
     describe "A house of mound brick under a roof of its own fired tile, with a floor of beaten clay as smooth as stone, a kitchen with a hearth of fire-brick, and a bench along the south wall where the tile-cutters of the family trim their edges, with a rack in the yard behind for the hides that come up from Bluestem."
     drawback "The tile is cut and stacked from first light, and the yard rings with it until the bell at noon."

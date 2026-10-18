@@ -1,0 +1,497 @@
+pack "world"
+
+world {
+
+    item "Young Wheel" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 3400
+        sell-price 850
+    }
+
+    ingredient "Young Wheel" {
+        group "dairy"
+        from how="shop" id="marten-grocer"
+    }
+
+    item "Soft Curd" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 1100
+        sell-price 275
+    }
+
+    ingredient "Soft Curd" {
+        group "dairy"
+        from how="shop" id="marten-grocer"
+    }
+
+    item "Whey Brown" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 900
+        sell-price 225
+    }
+
+    ingredient "Whey Brown" {
+        group "dairy"
+        from how="shop" id="marten-grocer"
+    }
+
+    item "Cellar Wheel" {
+        rarity "uncommon"
+        kind "ingredient"
+        buy-price 7600
+        sell-price 1900
+    }
+
+    ingredient "Cellar Wheel" {
+        group "dairy"
+        from how="shop" id="cellarside-grocer"
+    }
+
+    item "Three-Year Wheel" {
+        rarity "uncommon"
+        kind "ingredient"
+        buy-price 11800
+        sell-price 2950
+    }
+
+    ingredient "Three-Year Wheel" {
+        group "dairy"
+        from how="quest" id="flakes-for-the-rapping-bench"
+    }
+
+    item "Pail Midge Bait" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 1500
+        sell-price 375
+    }
+
+    ingredient "Pail Midge Bait" {
+        group "bait"
+        from how="shop" id="marten-general"
+    }
+
+    item "Whey Curd Bait" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 1500
+        sell-price 375
+    }
+
+    ingredient "Whey Curd Bait" {
+        group "bait"
+        from how="shop" id="cellarside-grocer"
+    }
+
+    recipe "the-scrape" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "The Scrape" qty=1
+        difficulty 466
+        minutes 70
+        ingredient "Soft Curd" 2
+        ingredient "Butter" 1
+        ingredient "Salt" 1
+        servings 3
+        in-book "The Kettle Wall"
+    }
+
+    recipe "rind-soup" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Rind Soup" qty=1
+        difficulty 464
+        minutes 80
+        ingredient "Cellar Wheel" 1
+        ingredient "Cellar Beet" 2
+        ingredient "Flour" 1
+        ingredient "Salt" 1
+        servings 3
+        in-book "The Kettle Wall"
+    }
+
+    item "Hare in Butter" {
+        rarity "common"
+        kind "food"
+        buy-price 22800
+        sell-price 5700
+    }
+
+    dish "Hare in Butter" {
+        savour "red-meat"
+        price 22800
+    }
+
+    recipe "hare-in-butter" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Hare in Butter" qty=1
+        difficulty 468
+        minutes 60
+        ingredient "Field Hare" 2
+        ingredient "Butter" 1
+        ingredient "Salt" 1
+        servings 3
+        in-book "The Kettle Wall"
+    }
+
+    item "Trout in Butter" {
+        rarity "common"
+        kind "food"
+        buy-price 22200
+        sell-price 5550
+    }
+
+    dish "Trout in Butter" {
+        savour "fish"
+        price 22200
+    }
+
+    recipe "trout-in-butter" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Trout in Butter" qty=1
+        difficulty 462
+        minutes 40
+        ingredient "Run Trout" 2
+        ingredient "Butter" 1
+        ingredient "Salt" 1
+        servings 3
+        in-book "The Kettle Wall"
+    }
+
+    item "Char in Whey" {
+        rarity "common"
+        kind "food"
+        buy-price 22400
+        sell-price 5600
+    }
+
+    dish "Char in Whey" {
+        savour "fish"
+        price 22400
+    }
+
+    recipe "char-in-whey" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Char in Whey" qty=1
+        difficulty 464
+        minutes 50
+        ingredient "Churn Char" 2
+        ingredient "Whey Brown" 1
+        ingredient "Salt" 1
+        servings 3
+        in-book "The Kettle Wall"
+    }
+
+    item "Loach Fry" {
+        rarity "common"
+        kind "food"
+        buy-price 21900
+        sell-price 5475
+    }
+
+    dish "Loach Fry" {
+        savour "fish"
+        price 21900
+    }
+
+    recipe "loach-fry" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Loach Fry" qty=1
+        difficulty 462
+        minutes 40
+        ingredient "Whey Loach" 2
+        ingredient "Butter" 1
+        ingredient "Salt" 1
+        servings 3
+        in-book "The Kettle Wall"
+    }
+
+    item "Curd and Bilberries" {
+        rarity "common"
+        kind "food"
+        buy-price 21600
+        sell-price 5400
+    }
+
+    dish "Curd and Bilberries" {
+        savour "sweet"
+        price 21600
+    }
+
+    recipe "curd-and-bilberries" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Curd and Bilberries" qty=1
+        difficulty 460
+        minutes 20
+        ingredient "Soft Curd" 2
+        ingredient "Alp Bilberry" 2
+        servings 3
+        in-book "The Kettle Wall"
+    }
+
+    item "Wheel and Bread" {
+        rarity "common"
+        kind "food"
+        buy-price 21400
+        sell-price 5350
+    }
+
+    dish "Wheel and Bread" {
+        savour "dairy"
+        price 21400
+    }
+
+    recipe "wheel-and-bread" {
+        craft "cooking"
+        station "campfire"
+        tier "common"
+        makes "Wheel and Bread" qty=1
+        difficulty 460
+        minutes 15
+        ingredient "Young Wheel" 2
+        ingredient "Flour" 1
+        ingredient "Salt" 1
+        servings 3
+        in-book "The Kettle Wall"
+    }
+
+    item "Brown on Bread" {
+        rarity "common"
+        kind "food"
+        buy-price 21200
+        sell-price 5300
+    }
+
+    dish "Brown on Bread" {
+        savour "sweet"
+        price 21200
+    }
+
+    recipe "brown-on-bread" {
+        craft "cooking"
+        station "campfire"
+        tier "common"
+        makes "Brown on Bread" qty=1
+        difficulty 460
+        minutes 15
+        ingredient "Whey Brown" 2
+        ingredient "Flour" 1
+        servings 3
+        in-book "The Kettle Wall"
+    }
+
+    item "Smoked Grouse" {
+        rarity "uncommon"
+        kind "food"
+        buy-price 71500
+        sell-price 17875
+    }
+
+    dish "Smoked Grouse" {
+        savour "red-meat"
+        price 71500
+        keeps #true
+    }
+
+    recipe "smoked-grouse" {
+        craft "cooking"
+        station "campfire"
+        tier "uncommon"
+        makes "Smoked Grouse" qty=1
+        difficulty 650
+        minutes 90
+        ingredient "Game Bird" 2
+        ingredient "Salt" 1
+        servings 4
+        in-book "The Kettle Wall"
+    }
+
+    item "Juniper-Smoked Roe" {
+        rarity "uncommon"
+        kind "food"
+        buy-price 73200
+        sell-price 18300
+    }
+
+    dish "Juniper-Smoked Roe" {
+        savour "red-meat"
+        price 73200
+        keeps #true
+    }
+
+    recipe "juniper-smoked-roe" {
+        craft "cooking"
+        station "campfire"
+        tier "uncommon"
+        makes "Juniper-Smoked Roe" qty=1
+        difficulty 652
+        minutes 100
+        ingredient "Venison" 2
+        ingredient "Salt" 1
+        servings 4
+        in-book "The Kettle Wall"
+    }
+
+    item "Beet and Wheel" {
+        rarity "uncommon"
+        kind "food"
+        buy-price 69800
+        sell-price 17450
+    }
+
+    dish "Beet and Wheel" {
+        savour "greens"
+        price 69800
+    }
+
+    recipe "beet-and-wheel" {
+        craft "cooking"
+        station "kitchen"
+        tier "uncommon"
+        makes "Beet and Wheel" qty=1
+        difficulty 648
+        minutes 70
+        ingredient "Cellar Beet" 2
+        ingredient "Cellar Wheel" 1
+        ingredient "Butter" 1
+        servings 4
+        in-book "The Kettle Wall"
+    }
+
+    item "Parasol in Butter" {
+        rarity "uncommon"
+        kind "food"
+        buy-price 70400
+        sell-price 17600
+    }
+
+    dish "Parasol in Butter" {
+        savour "greens"
+        price 70400
+    }
+
+    recipe "parasol-in-butter" {
+        craft "cooking"
+        station "kitchen"
+        tier "uncommon"
+        makes "Parasol in Butter" qty=1
+        difficulty 650
+        minutes 50
+        ingredient "Meadow Parasol" 2
+        ingredient "Butter" 1
+        ingredient "Salt" 1
+        servings 4
+        in-book "The Kettle Wall"
+    }
+
+    item "Hay Flower Cake" {
+        rarity "uncommon"
+        kind "food"
+        buy-price 68600
+        sell-price 17150
+    }
+
+    dish "Hay Flower Cake" {
+        savour "sweet"
+        price 68600
+        keeps #true
+    }
+
+    recipe "hay-flower-cake" {
+        craft "cooking"
+        station "kitchen"
+        tier "uncommon"
+        makes "Hay Flower Cake" qty=1
+        difficulty 648
+        minutes 90
+        ingredient "Hay Flower" 2
+        ingredient "Soft Curd" 2
+        ingredient "Flour" 1
+        ingredient "Butter" 1
+        servings 4
+        in-book "The Kettle Wall"
+    }
+
+    item "Sink Pot" {
+        rarity "rare"
+        kind "food"
+        buy-price 121500
+        sell-price 30375
+    }
+
+    dish "Sink Pot" {
+        savour "fish"
+        price 121500
+    }
+
+    recipe "sink-pot" {
+        craft "cooking"
+        station "kitchen"
+        tier "rare"
+        makes "Sink Pot" qty=1
+        difficulty 838
+        minutes 90
+        ingredient "Sink Rudd" 2
+        ingredient "Run Grayling" 1
+        ingredient "Cellar Beet" 1
+        ingredient "Butter" 1
+        servings 4
+        in-book "The Kettle Wall"
+    }
+
+    item "The Cellarers' Table" {
+        rarity "epic"
+        kind "food"
+        buy-price 121500
+        sell-price 30375
+    }
+
+    dish "The Cellarers' Table" {
+        savour "dairy"
+        price 121500
+    }
+
+    recipe "the-cellarers-table" {
+        craft "cooking"
+        station "kitchen"
+        tier "epic"
+        makes "The Cellarers' Table" qty=1
+        difficulty 950
+        minutes 100
+        ingredient "Old Cream" 1
+        ingredient "The Steam Grayling" 1
+        ingredient "Three-Year Wheel" 2
+        ingredient "Cellar Wheel" 2
+        ingredient "Cellar Beet" 2
+        ingredient "Butter" 2
+        servings 12
+        in-book "The Kettle Wall"
+    }
+
+    recipe "hay-flower-tea" {
+        craft "mixing"
+        station "kitchen"
+        tier "common"
+        makes "Hay Flower Tea" qty=1
+        difficulty 440
+        minutes 20
+        ingredient "Hay Flower" 1
+        in-book "Whey and Hay"
+    }
+
+}
