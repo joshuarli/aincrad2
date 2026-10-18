@@ -452,7 +452,7 @@
       "floor": 32,
       "rarity": "common",
       "kind": "net",
-      "describe": "A net plaited of bark cord and weighted with stones from the gorge bed, the one a porter throws over a pack that has gone over the lip of a rill. It wraps the legs of whatever it is thrown on and holds them for a while.",
+      "describe": "A net plaited of bark cord and weighted with stones from the gorge bed, thrown over whatever has to be held. It wraps the legs of what it is thrown on and holds them for a while.",
       "puts": "netted",
       "lasts_ticks": 220,
       "price": 11980,
@@ -528,7 +528,7 @@
       "features": [],
       "furnish_slots": 4,
       "describe": "A room over the door of a house on the main street, with a cord hung beside the frame that has a knot on it for every child of the house who has been up to the ridge, and a shelf under the eave for the cane and the veil.",
-      "drawback": "The cord is counted aloud whenever a child of the street comes of age, and the count carries through the wall."
+      "drawback": "The cord swings whenever a door opens on the street, and its knots tick against the frame all night."
     },
     {
       "card": "dwelling",
@@ -546,7 +546,7 @@
       ],
       "furnish_slots": 3,
       "describe": "A loft over the cane racks at the back of the Roast House, where the iron pans stand in a row below and the smoke rises through the floor slats to a rack in the rafters.",
-      "drawback": "The pans are fired before light and the loft smells of scorched bean from the first knock to the last."
+      "drawback": "The pans are fired before light and the loft smells of scorched bean until the last pan is scraped."
     },
     {
       "card": "dwelling",
@@ -601,7 +601,7 @@
         "bench"
       ],
       "furnish_slots": 7,
-      "describe": "The house of a family who carry the bean up to the Racks, built on a double platform with a cellar cut into the spur for the sacks, a kitchen under a hood against the smoke and a long bench where the loads are made up.",
+      "describe": "The house of a family who carry the bean up to the Racks, built on a double platform with a store cut into the spur for the sacks, a kitchen at the back with a hood over the pans and a long bench where the loads are made up.",
       "drawback": "The loads are made up before dawn on every dry day, and the sacks are heaved against the cellar door."
     },
     {
@@ -639,7 +639,7 @@
       "features": [],
       "furnish_slots": 3,
       "describe": "A room in the first hut of the camp, with the board of pegs on the other side of the wall, where the canes of the waiting porters hang in the order they came.",
-      "drawback": "Every cane is hung and taken down with a knock, and the wall passes the whole queue to the lodger."
+      "drawback": "Every cane is hung and taken down with a knock, and the lodger learns the order of the queue by heart whether he wishes to or not."
     },
     {
       "card": "dwelling",
@@ -674,7 +674,7 @@
         "bench"
       ],
       "furnish_slots": 5,
-      "describe": "A loft above the open shed where the cloud cane is stood to dry for the poles of the Bridge, with a bench under the roof of laid lids where the shoots are trimmed.",
+      "describe": "A loft above the open shed where the cloud cane is stood to dry for racks and carrying poles, with a bench under the roof of laid lids where the shoots are trimmed.",
       "drawback": "The cane creaks as it dries, and every cut shoot is thrown down from the bench with a clatter."
     },
     {
@@ -732,7 +732,7 @@
         "curing-rack"
       ],
       "furnish_slots": 6,
-      "describe": "The house of the keeper of the third small bridge, set at the end of the plank where the rill is loudest, with a kitchen on the dry side, a larder dug into the bank and a rack for the smoked trout.",
+      "describe": "The house of the keeper of the third small bridge, set at the end of the plank where the rill is loudest, with a kitchen on the dry side, a larder in the bank and a rack for the dried fish.",
       "drawback": "The bridge is knocked from the far end for any hour, and the keeper's house answers it."
     }
   ]

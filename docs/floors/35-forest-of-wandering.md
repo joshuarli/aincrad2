@@ -4,8 +4,7 @@ A forest of cedars older than any road, in which every glade is the glade before
 that keeps no map and apes that keep one by voice. Feared country, where the first danger is not
 knowing where you are.
 
-Written ahead of its content: the floor has no directory in the tree yet and is not listed in
-`content/pack.kdl`. Its interfaces are in [SPINE.md](SPINE.md) and its roster in
+Built in `content/floors/35/` and `content/cards/pack-35/`, and not yet listed in `content/pack.kdl`. Its interfaces are in [SPINE.md](SPINE.md) and its roster in
 [31-40-stratum.md](31-40-stratum.md). The names of the floor and of Mishe are the source's, and the
 book claims nothing of the source's floor beyond them. Words, cards and KDL follow this book, which
 keeps the design they will not state.
@@ -232,15 +231,14 @@ and lies in the granite shoulders; the Glade Roe browses bilberry, camellia leaf
 lawns, and is the herd the wolves live on. The Glade Wolf takes roe, hare and any young ape that
 falls from a bough; the apes throw at it and it does not leave. The Tail Wolf eats what a party
 leaves and what the Glade Wolves leave. The Cedar Ape eats cone, seed, grub, bark, yam and bilberry
-and never the leaf, the Lookout Ape as the troop does, and the Elder Ape what the troop sets at the
-edge of his ground. The Glade Weaver takes the Glade Moth, a Seed Pigeon that blunders, and a young
+and never the leaf, the Lookout Ape as the troop does, and the Elder Ape what the troop sets at the edge of his ground, cones, and bilberry in the berry weeks. The Glade Weaver takes the Glade Moth, a Seed Pigeon that blunders, and a young
 ape dropped in its web. The Standing Cedar roots in the husk, dung and bone a troop leaves at the
 foot of its lookout cedar and eats nothing else, and the Nurse Log drinks through its seedlings'
 roots and takes what falls on the moss. The Crier eats what the wolves leave and what the weaver
 wraps, and the lost. The Tie Worm drinks at the weeping edge of a blaze. In the stair the Hall Mouse
 lives on seed the wind and the apes bring in, and is eaten by the Leaf Adder and the Lane Spider.
 Ouran eats whatever comes to its voice. In the water the Hall Char takes the flies off the spring,
-the Glade Eel the grubs that fall into the tarns, the Glade Bitterling the film on the pool stones,
+the Glade Eel the grubs and drowned moths that fall into the tarns, the Glade Bitterling the film on the pool stones,
 and the Rim Minnow the dropped leaf, which it carries in its gut. The two fish of legend eat as
 their kind do.
 
@@ -379,7 +377,7 @@ learn it. It has no name.
 under the lip of the basin and to have been there when the six came. **The Lost-Tarn Eel** is the
 fish of legend of the glades: a tarn seen by many parties and found again by none, with an eel in it
 as long as a man, and Mishe says a party that has seen it was three glades from where it thought.
-Nobody has landed either.
+Nobody has landed either. The Basin Char is said to rise in the grey hour to a cone grub and to nothing else.
 
 ## What people make of it
 
@@ -408,18 +406,15 @@ staff; the blaze hatchet; the carver's maul; the hooked knife that lifts a tie; 
 camellia stave bow, strung with Sledgemark sinew, for the roe; and a short gaff for the char of the
 basin. Leather is roe and hare skin tanned in cedar-bark water; nobody skins an ape. Armour is cedar
 splints lashed on roe hide and lacquered in resin, as vambraces for the shop and as a jerkin for the
-benches, and leggings of bast hung with strips of bark to shed the drip. - The cooks have slab yam
-grated and fried in whitefish oil on a granite slab, sorrel and dried table cap in a broth, a char
-grilled on a camellia splint, and pigeon baked in a wrap of slope bamboo. The drink is the roast.
-The medicine is cedar balm, oil warmed with resin, and a pad of cedar beard bound on a bleed. The
-keys that finish good gear come from fights read rightly: the Great Lookout's Call Limb, Ouran's
+benches, and leggings of bast hung with strips of bark to shed the drip. - The cooks have slab yam grated and fried in whitefish oil on a granite slab, sorrel and dried table cap in a broth, a char grilled on a camellia splint, and pigeon baked in a wrap of slope bamboo. The Hearing's board holds thirteen pots in all: roe on a splint, hare stewed with grated yam, bitterling fried whole, flat cakes of bilberry and Kemble flour, a gruel of camellia seed boiled until the foam stops, minnow with the gut cut out, eel cooked right through in sorrel, a pot of char and eel together, and the Marking Table, which asks for both fish of legend and has never been laid. A household also steeps sorrel, bilberry and boiled camellia seed in a cup, crisps grated yam on the stone and carries yam cold in a bamboo leaf; the bitter yam and the inkberry are cooked only by mistake. Sugar comes up from Kemble with the flour, and it goes into the bilberry cordial laid down in casks at Midway. The drink is the roast.
+The medicine is cedar balm, oil warmed with resin, and a pad of cedar beard bound on a bleed. What the creatures give is put to the floor's own work. The cord-twisters of Mishe ply chewed cedar bark and the hair the sentries leave in their forks into the cords that carry the ties, and the oldest household's first knot goes to whoever fills their order; the Still Yard stands its oil jars in jackets of rim-wolf pelt and binds the mouths of its pipes with shed adder skin; Midway's post-cutters set a tail wolf's dewclaw in the cutting stick and wipe the cuts with sheet spiders' silk; the carvers set an ape's canine as the pin of a comb; the rope-makers wind weavers' silk into the heart of a rope; a tie worm's thread goes into the small knots of a bundle; a carver knocks along a windfall and marks where it rings dull before he cuts. The keys that finish good gear come from fights read rightly: the Great Lookout's Call Limb, Ouran's
 throat bone, an Elder Ape's club-limb, a Glade Wolf's ring-claw, a Nurse Log's seedling root, a
 Glade Weaver's drop-line, and the two fish of legend.
 
 **What the content is committed to.** Game, three, each stalked in an unsafe field near a town or
 village: the **Moss Hare** (Field Hare), about all day and all year, on the granite shoulders and
 moss lawns round Mishe; the **Seed Pigeon** (Game Bird), in the cone cedars round Midway, autumn
-only; the **Glade Roe** (Venison, wants the Hunting Bow), at dawn and dusk in the glades by Midway,
+only; the **Glade Roe** (Venison, wants the Hunting Bow), at first light in the glades by Midway,
 all year. Wood: scarce, rim camellia only. Fish of the three waters: Hall Char; Glade Eel and Glade
 Bitterling; Rim Minnow; and the legends The Basin Char and The Lost-Tarn Eel. Ingredients for the
 judgement table: Glade Sorrel (greens, safe raw); Slab Yam (greens, safe raw, grated) and its double
@@ -483,3 +478,16 @@ cords' wear and took them for a craft, and what Mishe calls a tie was a rope.
   nerve, and the Standing Cedar's pace is what its tell looks like. Breaking the Great Lookout's
   drumming arm gives the Call Limb and nothing more; breaking Ouran's head stops its moves, because
   the beak rides the head.
+- **In the content, where the cards and the compiler cannot say what the book says.** The Glade
+  Wolf's doctrine throws only its plain bite, so its ring close and heel snap are written on the card
+  and never thrown, and the pack's menace is its count and its sudden silence; the Tail Wolf's two
+  moves are thrown. The Lookout Ape's full call and the Great Lookout's near and far calls are summon
+  moves (one cedar ape, one lookout ape, two cedar apes), and the Great Lookout's waves are one
+  reinforcement phase of four at the start, not the two calls and a third the book tells; Ouran's last
+  phase adds two Criers. The Crier's cry, the Lookout Ape's scream and Ouran's echoes are `shaken`, a
+  drain on nerve, and pull no one out of the file. A game has one range of hours, so the roe are
+  stalked at first light and not at dusk. A water has one place, so the Hall Char is fished in the
+  Hall Spring at Mishe, the bitterling and eel in the tarns of the Uncounted Glades and the minnow in
+  the Rim Pools. The tower's creatures are zoned to the Tie Hall. The Shod Guide's Staff is built from
+  the same wood and hide as the hatchet and the maul, so on this floor of scarce wood it spends the
+  camellia that the book says only its Blindpath pole replaces.

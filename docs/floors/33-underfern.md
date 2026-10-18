@@ -134,7 +134,7 @@ bolts, with the smell of cut cedar so strong that a stranger sleeps badly for tw
 not at all. The tavern is the Ear, the old sounding shed, round a frame of cedar billets hung by
 cords, each rung so long that it has a note, and the keeper plays the evening's tune on them with a
 glut, a wooden wedge. The sweeper has a stool by the frame. A splitter who goes deaf is not turned
-out; he is given the broom. The grocer sells salt by the frond-twist and pepper leaf by the bunch.
+out; he is given the broom. The grocer sells salt by the frond-twist, fern pith by the sack and lard by the crock, and cuttings of pepper and currant by the twist; the pepper leaf itself is picked wild and never sold.
 The one dresser works a hearth fed with cedar charcoal burnt from offcuts, and points worn wedges,
 draws new from bars of hard steel and cuts each owner's sign in the head, since a wedge is the
 dearest thing in a household.
@@ -210,7 +210,7 @@ mock pepper, which has the same leaf and the same berry and is poison. The gully
 the wet shelves of the Groves, and in the cleared ground of the yards and along the edge of the
 nearest Grove the yard bracken comes up among the tree ferns, whose crozier curls like theirs and is
 poison also. In the yard gardens, in raised boxes of split cedar filled with litter and ash, grow
-kale, turnips and onions. The floor grows no grain, and its flour is carried up.
+kale, turnips and onions, with a few cuttings of the grove's pepper and currant. The floor grows no grain, and its flour is carried up.
 
 The litter cricket eats the dead fronds and the litter and is the floor's most numerous animal. The
 spray midge breeds in the runs of the streams and the fern fly breeds in the moss at the gully
@@ -381,9 +381,9 @@ Design reasons the content does not state:
   steel. Leather is pigskin tanned in cedar bark; armour is bark cloth quilted with moss felt, with
   a stiff collar of cedar bark high at the neck. - The cooks have pith cake baked on a hot stone in
   a wrap of bark, pith broth, croziers boiled twice with pepper leaf, eel smoked over cedar, hare
-  and hen in bark, pig on a spit at the unrolling, and a thin sour beer of fermented pith and
+  and hen in bark, pig on a spit at the unrolling, whitebait in pith crumb, climbers fried in lard, blackfish baked in bark, a pot for the sweeper's stool that waits on the two fish nobody has landed, and a thin sour beer of fermented pith and
   currant at the Ear. The salve is pepper leaf in cedar resin, rubbed on boots and neck, and the
-  smoke-dust in a quill is the stop for a bleed. The keys that finish good gear come from fights
+  smoke-dust in a quill is the stop for a bleed. The apothecary also sells a currant gruel for the weak, a simmer of cedar bark against poison, a pot of cedar chips that smokes when thrown and a net of bark cord. The keys that finish good gear come from fights
   read rightly: Sarvan's hooked claw, the Great Fern Leech's sucker ring, a Timber Beetle's cracked
   plate, a Catch Spider's thread, a Torrent Frog's sucker pad, and the two fish of legend.
 
@@ -455,7 +455,7 @@ head, and nobody remembers an older.
   six zones and the Bore: the Fern Lip, the Groves, the Long Ridge, the Long Gully, the Stump and Old Cuttings
   (the ridges past the cutting front). The Stump zone is the core, the Pool and the Heads beside it; the Heads
   are a water fished from the Stump, the Long Water from the Long Gully and the Lip Pool from the Fern Lip,
-  since a water has one place. Gullyless is a hidden room of the Long Ridge, and the Wedge Log is no place of
+  since a water has one place, and each holds two kinds of fish, so the Heads give blackfish too and the Lip Pool climbers. Gullyless is a hidden room of the Long Ridge, and the Wedge Log is no place of
   its own: the six wedges are a moment of the Long Gully, whose crossing it is. The ridge road is 260 minutes by
   the hand road and about 250 by the zones. A game has one range of hours, so the Gully Pig is a pig of the
   dusk (17 to 21) and not of dawn and dusk. The engine has no terrain and no hold that ends on a blow, so the
@@ -468,4 +468,4 @@ head, and nobody remembers an older.
   and are never thrown. The Frond Scorpion has the scorpion body; the Beam Conk and the Beam Borer are met in
   the Borer Galleries and the Bell, the Stream Leech and the Fern Fly in the Buttress Vaults as well. Sarvan's
   loose half is a Splinter Centipede that joins the third phase, and the Great Fern Leech brings one Stream
-  Leech to the Pool. The stair into the floor starts from Top Hall, the boss room of floor 32.
+  Leech to the Pool. The stair into the floor starts from Top Hall, the boss room of floor 32. Pepper leaf is a forage find of the Groves and no shop sells it, so that mock pepper can be mistaken for it; the grocer's cuttings grow the shrub in a box, and a hen's meat stands in for her chicks as the Gully Viper's lure.

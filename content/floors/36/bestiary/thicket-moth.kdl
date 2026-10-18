@@ -1,5 +1,5 @@
 // Imported from content cards.
-// Thicket Moth. A brown and cream moth the size of a palm that lives on the sweet sap of the keepers' fresh cuts and on the flowers of the thicket, so that the tunnel is its table and a party meets it at every turn. It wants the salt of a sweating arm, and settles on the raised guard, the shield rim or the wrist, and beats there.
+// Thicket Moth. A brown and cream moth the size of a palm that lives on the sweet sap of the keepers' fresh cuts and on the flowers of the thicket, so that the tunnel is its table and a party meets it at every turn. It wants the salt of a sweating arm, and settles on the shield rim or the wrist and beats there.
 
 world {
     monster "Thicket Moth" {
@@ -15,7 +15,7 @@ battle {
     cue "thicket-moth-settling-on-the-rim"
     cue "thicket-moth-tongue-out-at-the-wrist"
 
-    // The moth drops onto the rim of a raised shield, or the wrist behind it, and beats there with its tongue working at the sweat, until the arm under it tires.
+    // The moth drops onto the rim of a shield, or the wrist behind it, and beats there with its tongue working at the sweat, until the arm under it tires.
     ability "thicket-moth-guard-rim-beat" tags="melee heavy blunt natural" {
         intent "damage" "single"
         phases startup=18 resolve=2 recovery=30
@@ -32,7 +32,7 @@ battle {
         cooldown 200
     }
 
-    // A second moth settles on the wrist of the arm that is already tiring and beats there, so that the guard held over it begins to give.
+    // A second moth settles on the wrist of the arm that is already tiring and beats there, so that the guard on it begins to give.
     ability "thicket-moth-wrist-beat" tags="melee heavy blunt natural" {
         intent "damage" "single"
         phases startup=12 resolve=2 recovery=24
@@ -55,7 +55,7 @@ battle {
         grants "thicket-moth-wrist-beat"
     }
 
-    // Moths sit in dozens on a face cut this morning with their wings shut and their tongues out, and on none cut last week; the cut face is where to expect them. The arm under a moth tires and a guard held under moths gives out sooner, so watch what stands beside them and do not hold a guard up longer than the fight needs.
+    // Moths sit in dozens on a face cut this morning with their wings shut and their tongues out, and on none cut last week; the cut face is where to expect them. The arm under a moth tires and the guard on it gives out sooner, so watch what stands beside them.
     species "thicket-moth" body="insect" doctrine="mob" bulk=20 tags="insect fodder" mirrors-monster="Thicket Moth" {
         attribute "might" 6
         attribute "agility" 15

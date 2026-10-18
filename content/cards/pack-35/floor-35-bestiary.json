@@ -1010,7 +1010,7 @@
         "attack": 0,
         "defense": 0
       },
-      "lore": "A green wall viper of the floor above that lies flat on the leaf along the wall of the stair and strikes a hand laid on the wall. It eats the mice the leaf draws in and the sheet spider's leavings.",
+      "lore": "A green wall viper of the floor above that lies flat on the leaf along the wall of the stair and strikes a hand laid on the wall. It eats the mice the leaf draws in.",
       "tell": "One leaf lies flat among the curled ones, and the strike comes at the hand that steadies on the wall, so keep the hands off the wall of the leaf stair. It strikes once with all it has and then is slow to strike again.",
       "verbs": [
         "struck",
@@ -1919,7 +1919,7 @@
       "effects": [
         {
           "effect": "apply-status",
-          "status": "armor-cracked",
+          "status": "staggered",
           "ticks": 120,
           "on_self": false,
           "chance": 400
@@ -2396,7 +2396,7 @@
       "effects": [
         {
           "effect": "apply-status",
-          "status": "poisoned",
+          "status": "slowed",
           "ticks": 100,
           "on_self": false,
           "chance": 550
@@ -2420,7 +2420,7 @@
       "verbs": [
         "bit",
         "stung",
-        "poisoned"
+        "numbed"
       ],
       "description": "From the wall of the turn the spider bites the fighter in the net once and goes back along the wall."
     },

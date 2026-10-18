@@ -1,5 +1,5 @@
 // Imported from content cards.
-// Marsh Fly. Small and grey as wet slate, it rises off the open water at dusk in a column that leans with the wind like smoke. It drinks blood and carries the swamp's fever, which the pole-men count as a shaking tiredness that comes on the second day, and the frogs are loud at dusk because it is their chief food.
+// Marsh Fly. Small and grey as wet slate, it rises off the open water at dusk in a column that leans with the wind like smoke. It drinks blood, and the frogs are loud at dusk because it is their chief food.
 
 world {
     monster "Marsh Fly" {
@@ -70,7 +70,7 @@ battle {
         }
     }
 
-    // The water dimples like rain under a clear sky a quarter of an hour before the cloud, and a blow takes little of a cloud: a boat goes through it at speed, with cedar oil on every face and a veil. Its bites swell the eyes shut and wind the breath, and it drains the stamina of whoever it settles on.
+    // The water dimples like rain under a clear sky a quarter of an hour before the cloud, and a blow takes little of a cloud: a boat goes through it at speed, with cedar oil on every face and a veil. Its bites dull the eyes and the aim and wind the breath, and it drains the stamina of whoever it settles on.
     species "marsh-fly" body="swarm" doctrine="mob" bulk=90 tags="swarm swarm" mirrors-monster="Marsh Fly" {
         attribute "might" 4
         attribute "agility" 16
