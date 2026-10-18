@@ -1519,3 +1519,26 @@ The Founder's Carp	fish	51	safe-raw				Safe raw; no species-specific raw hazard 
 Gill Trout	fish	51	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
 Gill Bullhead	fish	51	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
 Gill Minnow	fish	51	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Sun Daisy Petal	greens	47	safe-raw				Safe raw; analogue: marigold petal
+Ragged Daisy	greens	47	poisonous-raw	food-poisoned		none	Ragged daisy is a look-alike of the sun daisy whose torn yellow petals carry a gut poison that no cooking drives out, and it sickens whoever eats it, raw or cooked.
+Sandbulb	grain	47	dangerous-unless-prepared	poisoning		cook-through	A raw sandbulb carries a poison that only roasting or boiling right through drives out.
+Pied Bulb	grain	47	poisonous-raw	poisoning		none	Pied bulb is a look-alike of the sandbulb whose blotched corm holds a poison that no roasting or boiling drives out, and it poisons whoever eats it, raw or cooked.
+Glass Leaf	greens	47	safe-raw				Safe raw; analogue: ice plant
+Ground Fig	fruit	47	safe-raw				Safe raw; analogue: hottentot fig
+Orange Thistle Petal	spice	47	safe-raw				Safe raw; analogue: safflower petal
+Stock Seed	spice	47	safe-raw				Safe raw; analogue: night-scented stock seed
+Cup Syrup	sweet	47	dangerous-unless-prepared	food-poisoned		boil	Raw cup syrup from the pitcher blooms carries a taint that sickens the gut and must be boiled down.
+Pool Cane Shoot	greens	47	dangerous-unless-prepared	violent-sickness		boil	A raw pool cane shoot holds a bitter that turns the gut violently and must be boiled.
+Lindarth Cress	greens	47	dangerous-unless-prepared	food-poisoned		boil	Raw cress from Lindarth's spring heads carries the gut germs of its water and must be boiled.
+Drowned Mayfly Bait	bait	47	safe-raw				Safe raw; analogue: mayfly
+Grub Bait	bait	47	dangerous-unless-prepared	food-poisoned		cook-through	Raw blowfly grubs from the corpse blooms carry gut germs and are not eaten uncooked.
+Brightwax Honey	sweet	47	safe-raw				Safe raw; analogue: honey
+Landing Trout	fish	47	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Fall Minnow	fish	47	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Gutter Chub	fish	47	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Gutter Loach	fish	47	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Bower Barbel	fish	47	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Bower Tench	fish	47	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Bower Eel	fish	47	dangerous-unless-prepared	violent-sickness		cook-through	Raw bower eel blood carries a sickness that turns the gut violently, and only cooking right through drives it out.
+Bluescale	fish	47	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+The Bower Cat	fish	47	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)

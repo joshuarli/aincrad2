@@ -1,0 +1,496 @@
+pack "world"
+
+item "Sun Daisy Petal" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+item "Ragged Daisy" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+item "Sandbulb" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+item "Pied Bulb" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+item "Glass Leaf" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+item "Ground Fig" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+item "Orange Thistle Petal" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+item "Stock Seed" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+item "Cup Syrup" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+item "Pool Cane Shoot" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Sun Daisy Petal" {
+    group "greens"
+    from how="forage" id="Daisy Meadows"
+}
+
+ingredient "Ragged Daisy" {
+    group "greens"
+    from how="forage" id="Daisy Meadows"
+}
+
+ingredient "Sandbulb" {
+    group "grain"
+    from how="forage" id="Daisy Meadows"
+    raw-risk "poisoning"
+}
+
+ingredient "Pied Bulb" {
+    group "grain"
+    from how="forage" id="Daisy Meadows"
+}
+
+ingredient "Glass Leaf" {
+    group "greens"
+    from how="forage" id="The Meadow Lip"
+}
+
+ingredient "Ground Fig" {
+    group "fruit"
+    from how="forage" id="Daisy Meadows"
+    season "winter"
+}
+
+ingredient "Orange Thistle Petal" {
+    group "spice"
+    from how="forage" id="Copper Hill"
+}
+
+ingredient "Stock Seed" {
+    group "spice"
+    from how="forage" id="Daisy Meadows"
+}
+
+ingredient "Cup Syrup" {
+    group "sweet"
+    from how="forage" id="The Bowers"
+    raw-risk "food-poisoned"
+    prepare "boil"
+}
+
+ingredient "Pool Cane Shoot" {
+    group "greens"
+    from how="forage" id="The Bowers"
+    raw-risk "violent-sickness"
+    prepare "boil"
+    season "spring"
+}
+
+find "Sun Daisy Petal" {
+    location "Daisy Meadows"
+    hours 6 18
+    rule "lifts-table" condition="in-good-spirits"
+    look-alike "Ragged Daisy" cooked-as="Ragged Daisy Fritters" difficulty=560 chance=350 harm="food-poisoned" trained="Sun Daisy Petal is a smooth-edged orange-yellow petal from a daisy that stands open to the sun on bare ground; Ragged Daisy is a yellow petal torn at the tip like a frayed hem, from a daisy that grows in the shade of the outcrops."
+}
+
+find "Sandbulb" {
+    location "Daisy Meadows"
+    hours 0 23
+    after "rain"
+    rule "warms" amount=240 condition="warmed-through"
+    look-alike "Pied Bulb" cooked-as="Pied Bulb Roast" difficulty=580 chance=350 harm="poisoning" trained="Sandbulb is a corm of one even pale brown, firm, white right through when it is cut; Pied Bulb grows under the same narrow grey leaf but is blotched with dark spots on the skin and speckled inside."
+}
+
+find "Glass Leaf" {
+    location "The Meadow Lip"
+    hours 0 23
+    rule "wakes" amount=180 condition="alert"
+}
+
+find "Ground Fig" {
+    location "Daisy Meadows"
+    hours 6 20
+    rule "eases-homesick"
+}
+
+find "Orange Thistle Petal" {
+    location "Copper Hill"
+    hours 6 20
+    rule "sharpens-notice" amount=200 condition="keen-notice"
+}
+
+find "Stock Seed" {
+    location "Daisy Meadows"
+    hours 17 23
+    rule "sound-sleep" condition="sound-sleep"
+}
+
+find "Cup Syrup" {
+    location "The Bowers"
+    hours 0 23
+    rule "steadies-nerve" condition="steadied"
+}
+
+find "Pool Cane Shoot" {
+    location "The Bowers"
+    hours 6 20
+    rule "fills-more" amount=2
+}
+
+item "Daisy Petal Salad" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Daisy Petal Salad" {
+    savour "greens"
+    price 18
+}
+
+fare-rule "Daisy Petal Salad" {
+    rule "lifts-table" condition="in-good-spirits"
+}
+
+recipe "daisy-petal-salad" {
+    craft "cooking"
+    station "campfire"
+    tier "common"
+    makes "Daisy Petal Salad" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Sun Daisy Petal" 3
+    servings 2
+}
+
+item "Roast Sandbulb" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Roast Sandbulb" {
+    savour "grain"
+    price 18
+}
+
+fare-rule "Roast Sandbulb" {
+    rule "warms" amount=240 condition="warmed-through"
+}
+
+recipe "roast-sandbulb" {
+    craft "cooking"
+    station "campfire"
+    tier "common"
+    makes "Roast Sandbulb" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Sandbulb" 3
+    servings 2
+}
+
+item "Sour Glass Leaf" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Sour Glass Leaf" {
+    savour "greens"
+    price 18
+}
+
+fare-rule "Sour Glass Leaf" {
+    rule "wakes" amount=180 condition="alert"
+}
+
+recipe "sour-glass-leaf" {
+    craft "cooking"
+    station "campfire"
+    tier "common"
+    makes "Sour Glass Leaf" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Glass Leaf" 3
+    servings 2
+}
+
+item "Ground Fig Plate" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Ground Fig Plate" {
+    savour "sweet"
+    price 18
+}
+
+fare-rule "Ground Fig Plate" {
+    rule "eases-homesick"
+}
+
+recipe "ground-fig-plate" {
+    craft "cooking"
+    station "campfire"
+    tier "common"
+    makes "Ground Fig Plate" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Ground Fig" 3
+    servings 2
+}
+
+item "Thistle Salt" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Thistle Salt" {
+    savour "greens"
+    price 18
+}
+
+fare-rule "Thistle Salt" {
+    rule "sharpens-notice" amount=200 condition="keen-notice"
+}
+
+recipe "thistle-salt" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Thistle Salt" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Orange Thistle Petal" 2
+    ingredient "Salt" 1
+    servings 2
+}
+
+item "Parched Stock Seed" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Parched Stock Seed" {
+    savour "grain"
+    price 18
+}
+
+fare-rule "Parched Stock Seed" {
+    rule "sound-sleep" condition="sound-sleep"
+}
+
+recipe "parched-stock-seed" {
+    craft "cooking"
+    station "campfire"
+    tier "common"
+    makes "Parched Stock Seed" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Stock Seed" 3
+    servings 2
+}
+
+item "Syrup Ladle" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Syrup Ladle" {
+    savour "sweet"
+    price 18
+}
+
+fare-rule "Syrup Ladle" {
+    rule "steadies-nerve" condition="steadied"
+}
+
+recipe "syrup-ladle" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Syrup Ladle" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Cup Syrup" 2
+    step "boil"
+    servings 2
+}
+
+item "Cane Shoot Boil" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Cane Shoot Boil" {
+    savour "greens"
+    price 18
+}
+
+fare-rule "Cane Shoot Boil" {
+    rule "fills-more" amount=2
+}
+
+recipe "cane-shoot-boil" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Cane Shoot Boil" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Pool Cane Shoot" 2
+    ingredient "Salt" 1
+    step "boil"
+    servings 2
+}
+
+item "Ragged Daisy Fritters" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Ragged Daisy Fritters" {
+    savour "greens"
+    price 18
+}
+
+recipe "ragged-daisy-fritters" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Ragged Daisy Fritters" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Ragged Daisy" 3
+    ingredient "Flour" 1
+    servings 2
+}
+
+item "Pied Bulb Roast" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Pied Bulb Roast" {
+    savour "grain"
+    price 18
+}
+
+recipe "pied-bulb-roast" {
+    craft "cooking"
+    station "campfire"
+    tier "common"
+    makes "Pied Bulb Roast" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Pied Bulb" 3
+    servings 2
+}
+
+creature-taste "Sword Mantis" {
+    loves "Drowned Mayfly Bait" does="stops-to-eat"
+    hates "Vinegar" does="driven-off"
+    note "A mantis will lower its guard for a mayfly laid on a cane stalk and take it in its forelimbs standing upright. Vinegar sprinkled on the stalk sends it down the cane."
+}
+
+creature-taste "Violet Bee" {
+    loves "Brightwax Honey" does="stops-to-eat"
+    hates "Vinegar" does="driven-off"
+    note "A bee will drop from its dive for a comb of honey set on a dry stalk and hang over it feeding. Vinegar on the stalk sends it up and away."
+}
+
+creature-taste "Spider Wasp" {
+    loves "Cup Syrup" does="leaves-fight"
+    hates "Black Pepper" does="driven-off"
+    note "A wasp will leave the legs of a fighter for syrup spilled on the sand and feed from it with its wings folded. Pepper blown over the grass sends it off low and fast."
+}
+
+creature-taste "Bloom Bat" {
+    loves "Cup Syrup" does="stops-to-eat"
+    hates "Black Pepper" does="driven-off"
+    note "A bat will break off its fanning for syrup spread on a flower head and hover over it with its tongue out. Pepper in the air sends it back to the cleft in the hill."
+}
+
+creature-taste "Ring Lizard" {
+    loves "Drowned Mayfly Bait" does="leaves-fight"
+    hates "Vinegar" does="driven-off"
+    note "A lizard will uncurl from its ring for mayflies thrown on the warm scree and snap them up one by one. Vinegar on the rock turns it back into its ring and it stays there."
+}
+
+creature-taste "Seep Vole" {
+    loves "Pool Cane Shoot" does="leaves-fight"
+    hates "Black Pepper" does="driven-off"
+    note "A vole will leave the fight for a cane shoot dropped at the edge of the groove and carry it into the wet. Pepper over the groove sends it out of sight down the wall."
+}
+
+creature-taste "Stair Crayfish" {
+    loves "Fall Minnow" does="stops-to-eat"
+    hates "Vinegar" does="driven-off"
+    note "A crayfish will let go of a leg for a minnow dropped in its water and take it down tail first. Vinegar in the cistern drives it under the stone."
+}
+
+gift-rule "Ground Fig" {
+    welcome "longing" 0
+}
+
+gift-rule "Ragged Daisy" {
+    slight "sociability" 0
+}
