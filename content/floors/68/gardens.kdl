@@ -1,0 +1,35 @@
+pack "world"
+
+plot "The Ledge-Front House" {
+    dwelling "The Ledge-Front House"
+    area 3
+    soil "stony"
+}
+
+plot "Prompter's Hollow allotment 1" {
+    location "Prompter's Hollow"
+    rent 12
+    area 2
+    soil "stony"
+}
+
+plot "Prompter's Hollow allotment 2" {
+    location "Prompter's Hollow"
+    rent 18
+    area 2
+    soil "stony"
+}
+
+plot "Dresser's Row allotment 1" {
+    location "Dresser's Row"
+    rent 12
+    area 2
+    soil "stony"
+}
+
+plot "Dresser's Row allotment 2" {
+    location "Dresser's Row"
+    rent 18
+    area 3
+    soil "stony"
+}

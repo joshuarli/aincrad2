@@ -1,0 +1,95 @@
+// Imported from content cards.
+// Crag Eagles. A pair of eagles, one on the ledge of the north crag and one on the ledge of the south, that meet over the orchestra and take whatever moves on the open ground between them. They nest high, hunt quail, hare and any kid left alone on a ledge, and nothing on the floor hunts them.
+
+world {
+    monster "Crag Eagles" {
+        level 80
+        col-min 299000
+        col-max 306000
+        drop "Crag Eagle Down" chance=600 quantity=1
+        drop "Eagle Hooked Talon" chance=200 quantity=1
+    }
+}
+
+battle {
+    cue "crag-eagles-two-shadows-crossing-on-the-flags"
+    cue "crag-eagles-both-wings-folding-at-the-crest"
+    cue "crag-eagles-pinions-spreading-on-the-thermal"
+    cue "crag-eagles-feet-thrown-forward"
+
+    // The eagle on the north crag and the eagle on the south fold in the same count and fall from opposite sides, one at the front rank of the party and one at the rear.
+    ability "crag-eagles-paired-stoop" tags="melee heavy pointed natural" {
+        intent "damage" "control" "single"
+        phases startup=28 resolve=3 recovery=36
+        cost stamina=16
+        selector "enemy"
+        effect "damage" scale=2800 accuracy=3 channel="pierce" {
+            on-hit {
+                effect "apply-status" "stunned" ticks=56
+            }
+        }
+        telegraph at=0 cue="crag-eagles-two-shadows-crossing-on-the-flags" specificity=2
+        telegraph at=16 cue="crag-eagles-both-wings-folding-at-the-crest" specificity=3
+        interrupt by="stagger"
+        cooldown 320
+    }
+
+    // One eagle slides low off its ledge and rakes whoever is exposed at the party's edge with the open talons, then goes up again on the same current.
+    ability "crag-eagles-ledge-rake" tags="melee skill edged natural" {
+        intent "damage" "single"
+        phases startup=12 resolve=2 recovery=22
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=1500 accuracy=3 channel="slash" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=60
+            }
+        }
+        telegraph at=0 cue="crag-eagles-pinions-spreading-on-the-thermal" specificity=1
+        telegraph at=7 cue="crag-eagles-feet-thrown-forward" specificity=3
+        interrupt by="stagger"
+        cooldown 140
+    }
+
+    equipment "crag-eagles-talons" slot="jaws" natural=#true {
+        weapon family="gorge-eagle-talons" power=6 channel="pierce" penetration=200 hands=0
+        modifier stat="accuracy" kind="flat" amount=-48
+        grants "crag-eagles-paired-stoop"
+        grants "crag-eagles-ledge-rake"
+    }
+
+    equipment "crag-eagles-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 3
+            protection "pierce" 3
+            protection "blunt" 2
+        }
+    }
+
+    // The two shadows cross on the flags a breath before a stoop, and the Row watches the paving and not the sky for that. They stoop from opposite sides in the same count, so a party spread out is struck at both ends and a party gathered close takes both on one fighter. Between stoops they draw off up the crag, and a wing that has been broken may yield a pinion.
+    species "crag-eagles" body="bird" doctrine="harry" bulk=650 tags="bird skirmisher" mirrors-monster="Crag Eagles" {
+        attribute "might" 14
+        attribute "agility" 18
+        attribute "endurance" 12
+        attribute "perception" 20
+        attribute "experience" 20
+        attribute "will" 13
+        gauges "blood" "stamina" "shock" "poise"
+        natural "crag-eagles-talons"
+        natural "crag-eagles-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "crag-eagles-two-shadows-crossing-on-the-flags" "two shadows crossing on the paving of the orchestra"
+    term "cue" "crag-eagles-both-wings-folding-at-the-crest" "two pairs of wings folding on the crest of each crag"
+    term "cue" "crag-eagles-pinions-spreading-on-the-thermal" "the pinions spread flat on a thermal"
+    term "cue" "crag-eagles-feet-thrown-forward" "the feet thrown forward with the talons open"
+    term "ability" "crag-eagles-paired-stoop" "paired stoop"
+    term "ability" "crag-eagles-ledge-rake" "ledge rake"
+    term "equipment" "crag-eagles-talons" "talons"
+    term "species" "crag-eagles" "crag eagles" plural="crag eagle pairs"
+}

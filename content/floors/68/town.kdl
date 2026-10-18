@@ -1,0 +1,128 @@
+pack "world"
+
+floor-life "68" {
+    weather "wind" 330
+    weather "clear" 250
+    weather "overcast" 170
+    weather "fog" 150
+    weather "rain" 100
+    weather-note "The west wind brings the weather and most days it brings the spray of the Basin down over the crest with it; it blows the paint off the ledges in the dry spells and the laurel leaves off the shelves in every month. The low sun is behind the crags from midday, so that the rows lie in shadow while the terraces below are still lit, and a haze lies in the Cleft on the cool days and does not move when the wind does."
+    scarce "wood"
+}
+
+location "Prompter's Hollow" {
+    kind "town"
+    safe #true
+    level-min 79
+    level-max 79
+    inn-price 29107
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+    tavern-session 690 780
+    tavern-session 1140 1260
+    tavern-session 1260 1380
+}
+
+location "Dresser's Row" {
+    kind "village"
+    safe #true
+    level-min 79
+    level-max 79
+    inn-price 29107
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+    tavern-session 720 780
+    tavern-session 1080 1260
+}
+
+edge "floor-68-stair" {
+    from "Hall of Offices"
+    to "Prompter's Hollow"
+    minutes 10
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-68-row-road" {
+    from "Prompter's Hollow"
+    to "Dresser's Row"
+    minutes 40
+    hidden #false
+    encounter-rate 0
+}
+
+town "Prompter's Hollow" {
+    tavern "The Cue-Pipe"
+    describe "The bay where the Prompter's lead-lined pipe comes down through the vaulted roof from the box in the stage floor, so that the counter hears every cue as the stage does; a word raised above a murmur goes up the bore, and the regulars have learned to say what they have to say into their cups."
+    house-dish "Bronze-Pot Lentils"
+    house-drink "Hollow Tea"
+    kitchen-fee 8
+    market-day 3
+    grocer-lacks "Cream"
+    grocer-lacks "Butter"
+    grocer-lacks "Eggs"
+}
+
+town "Dresser's Row" {
+    tavern "The Ledge Bench"
+    describe "The twenty-second of the actors' dressing rooms, the longest on the ledge, with its ledge-front fitted with benches and the herdsmen's boots kept in a row inside the doorway; the fire is of kermes charcoal and the pot is never off it from the hour the goats go up the crag."
+    house-dish "Laurel-Spit Hare"
+    house-drink "Row Whey"
+    kitchen-fee 8
+    market-day 6
+    grocer-lacks "Cream"
+    grocer-lacks "Butter"
+    grocer-lacks "Eggs"
+}
+
+vendor "hollow-tavern" {
+    location "Prompter's Hollow"
+    smith #false
+    stock "Small Beer" price=42
+    stock "Table Wine" price=510
+    stock "Hollow Tea" price=940
+}
+
+vendor "hollow-grocer" {
+    location "Prompter's Hollow"
+    smith #false
+    stock "Flour" price=180
+    stock "Salt" price=380
+}
+
+vendor "hollow-smith" {
+    location "Prompter's Hollow"
+    smith #true
+}
+
+vendor "hollow-armorer" {
+    location "Prompter's Hollow"
+    smith #false
+}
+
+vendor "hollow-general" {
+    location "Prompter's Hollow"
+    smith #false
+}
+
+vendor "hollow-apothecary" {
+    location "Prompter's Hollow"
+    smith #false
+}
+
+vendor "row-tavern" {
+    location "Dresser's Row"
+    smith #false
+    stock "Small Beer" price=44
+    stock "Table Wine" price=530
+    stock "Row Whey" price=900
+}
+
+vendor "row-grocer" {
+    location "Dresser's Row"
+    smith #false
+    stock "Flour" price=188
+    stock "Salt" price=396
+}

@@ -1,0 +1,93 @@
+// Imported from content cards.
+// Bronze Charioteer. A bronze charioteer in a car on iron wheels, the reins in his fists and the horses gone, at the top of the first reach of the Sacred Way where the road turns out of the Stoa terrace. He eats nothing and is held together by one pin at the nape, and he keeps the whole straight reach below him.
+
+world {
+    monster "Bronze Charioteer" {
+        level 79
+        col-min 305000
+        col-max 316000
+        drop "Wheel Iron Rim" chance=600 quantity=1
+        drop "Car Axle Bronze" chance=220 quantity=1
+    }
+}
+
+battle {
+    cue "bronze-charioteer-reins-lifting-taut"
+    cue "bronze-charioteer-iron-wheels-turning-on-the-stone"
+    cue "bronze-charioteer-hub-swinging-wide"
+
+    // The reins lift taut and the car goes down the straight reach with nothing in front of it, a charge that is not turned, and it runs on to the bend before it can be got back up the slope.
+    ability "bronze-charioteer-car-charge" tags="melee heavy blunt natural" {
+        intent "damage" "single"
+        phases startup=34 resolve=3 recovery=44
+        cost stamina=18
+        selector "enemy"
+        effect "damage" scale=3200 accuracy=-2 channel="blunt" {
+            on-hit {
+                effect "apply-status" "downed" ticks=64
+            }
+        }
+        telegraph at=0 cue="bronze-charioteer-reins-lifting-taut" specificity=2
+        telegraph at=20 cue="bronze-charioteer-iron-wheels-turning-on-the-stone" specificity=3
+        interrupt by="stagger"
+        cooldown 380
+    }
+
+    // The car swings its near wheel round at a fighter too close to the rail of the Way, and the iron tyre drags him down the paving beside it.
+    ability "bronze-charioteer-wheel-rake" tags="melee heavy edged natural" {
+        intent "damage" "single"
+        phases startup=22 resolve=2 recovery=34
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=2500 channel="slash" {
+            on-hit {
+                effect "apply-status" "off-balance" ticks=50
+            }
+        }
+        telegraph at=0 cue="bronze-charioteer-reins-lifting-taut" specificity=2
+        telegraph at=10 cue="bronze-charioteer-hub-swinging-wide" specificity=3
+        interrupt by="stagger"
+        cooldown 220
+    }
+
+    equipment "bronze-charioteer-car" slot="jaws" natural=#true {
+        weapon family="carter-shove" power=6 channel="blunt" penetration=180 hands=0
+        modifier stat="accuracy" kind="flat" amount=-52
+        grants "bronze-charioteer-car-charge"
+        grants "bronze-charioteer-wheel-rake"
+    }
+
+    equipment "bronze-charioteer-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 7
+            protection "pierce" 7
+            protection "blunt" 3
+        }
+    }
+
+    // The reins lift taut before the car moves, and the charge goes straight, so the line to stand out of is the line of the reach. The long recovery after it, while the car stands at the bend, is the party's turn to strike, and the bronze dents under a hammer. A ring taken from the reins of a broken arm is kept.
+    species "bronze-charioteer" body="statue" doctrine="mob" bulk=3000 tags="statue bruiser" mirrors-monster="Bronze Charioteer" {
+        attribute "might" 18
+        attribute "agility" 9
+        attribute "endurance" 19
+        attribute "perception" 12
+        attribute "experience" 20
+        attribute "will" 14
+        gauges "blood" "stamina" "shock" "poise"
+        natural "bronze-charioteer-car"
+        natural "bronze-charioteer-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "bronze-charioteer-reins-lifting-taut" "the reins lifting taut in the bronze fists"
+    term "cue" "bronze-charioteer-iron-wheels-turning-on-the-stone" "the iron wheels beginning to turn on the paving"
+    term "cue" "bronze-charioteer-hub-swinging-wide" "the iron hub of a wheel swinging wide"
+    term "ability" "bronze-charioteer-car-charge" "car charge"
+    term "ability" "bronze-charioteer-wheel-rake" "wheel rake"
+    term "equipment" "bronze-charioteer-car" "car"
+    term "species" "bronze-charioteer" "bronze charioteer" plural="bronze charioteers"
+}

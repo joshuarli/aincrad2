@@ -1,0 +1,255 @@
+world {
+    material "Buck Musk Felt" {
+        stock "hide"
+        worth 96
+    }
+
+    material "Crag Eagle Down" {
+        stock "fibre"
+        worth 98
+    }
+
+    material "Viper Horn-Scale" {
+        stock "hide"
+        worth 100
+    }
+
+    material "Cue Bronze Flake" {
+        stock "metal"
+        worth 102
+    }
+
+    material "Mask-Stick Bronze" {
+        stock "metal"
+        worth 104
+    }
+
+    material "Wheel Iron Rim" {
+        stock "metal"
+        worth 106
+    }
+
+    material "Hand-Link Bronze" {
+        stock "metal"
+        worth 108
+    }
+
+    material "Drift Chitin" {
+        stock "bone"
+        worth 110
+    }
+
+    material "Agama Blue Skin" {
+        stock "hide"
+        worth 112
+    }
+
+    material "Fold Goat Hair" {
+        stock "fibre"
+        worth 114
+    }
+
+    material "Buck Gore-Tip" {
+        stock "bone"
+        worth 170
+    }
+
+    material "Eagle Hooked Talon" {
+        stock "bone"
+        worth 186
+    }
+
+    material "Viper Venom Tooth" {
+        stock "bone"
+        worth 202
+    }
+
+    material "Dancer Foot-Plate" {
+        stock "metal"
+        worth 218
+    }
+
+    material "Car Axle Bronze" {
+        stock "metal"
+        worth 234
+    }
+
+    material "Mask Stick Laurel" {
+        stock "wood"
+        worth 250
+    }
+
+    material "Cast Goat Bell" {
+        stock "metal"
+        worth 266
+    }
+
+    item "Laurel Herding Pole" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "staff"
+        attack 102
+        per-plus 4
+        max-plus 6
+        durability 358
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Cast-Bronze Javelin" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "spear"
+        attack 102
+        per-plus 4
+        max-plus 6
+        durability 352
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Scrub-Cutter's Billhook" {
+        rarity "uncommon"
+        kind "weapon"
+        weapon-type "billhook"
+        attack 106
+        per-plus 4
+        max-plus 9
+        durability 372
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Bell-Pit Mallet" {
+        rarity "uncommon"
+        kind "weapon"
+        weapon-type "hammer"
+        attack 106
+        per-plus 4
+        max-plus 9
+        durability 372
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Stint-Cutter's Hatchet" {
+        rarity "uncommon"
+        kind "weapon"
+        weapon-type "hand-axe"
+        attack 106
+        per-plus 4
+        max-plus 9
+        durability 372
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Whey-Glued Hide Coat" {
+        rarity "common"
+        kind "armor"
+        armor-slot "torso"
+        defense 22
+        durability 420
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Painted Hide Cap" {
+        rarity "common"
+        kind "armor"
+        armor-slot "head"
+        defense 12
+        durability 380
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Layered Hide Sleeves" {
+        rarity "uncommon"
+        kind "armor"
+        armor-slot "arms"
+        defense 20
+        durability 410
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Bronze-Capped Hide Hood" {
+        rarity "uncommon"
+        kind "armor"
+        armor-slot "head"
+        defense 20
+        durability 400
+        buy-price 0
+        sell-price 0
+    }
+}
+
+battle {
+    equipment "laurel-herding-pole" slot="main-hand" integrity=358 encumbrance=6 tags="able-to-parry" mirrors-item="Laurel Herding Pole" {
+        weapon family="staff" power=31 channel="blunt" penetration=60 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=2
+    }
+    equipment "cast-bronze-javelin" slot="main-hand" integrity=352 encumbrance=5 tags="able-to-parry" mirrors-item="Cast-Bronze Javelin" {
+        weapon family="spear" power=32 channel="pierce" penetration=150 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=2
+    }
+    equipment "scrub-cutter-s-billhook" slot="main-hand" integrity=372 encumbrance=5 tags="able-to-parry" mirrors-item="Scrub-Cutter's Billhook" {
+        weapon family="billhook" power=33 channel="slash" penetration=150 reach=0 hands=1 block=4
+        modifier stat="accuracy" kind="flat" amount=1
+    }
+    equipment "bell-pit-mallet" slot="main-hand" integrity=372 encumbrance=6 tags="able-to-parry" mirrors-item="Bell-Pit Mallet" {
+        weapon family="hammer" power=32 channel="blunt" penetration=120 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=0
+    }
+    equipment "stint-cutter-s-hatchet" slot="main-hand" integrity=372 encumbrance=5 tags="able-to-parry" mirrors-item="Stint-Cutter's Hatchet" {
+        weapon family="hand-axe" power=32 channel="slash" penetration=130 reach=0 hands=1 block=4
+        modifier stat="accuracy" kind="flat" amount=0
+    }
+    equipment "whey-glued-hide-coat" slot="torso" integrity=420 encumbrance=6 mirrors-item="Whey-Glued Hide Coat" {
+        armor layer=1 {
+            covers "torso" 640
+            covers "arm" 300
+            protection "slash" 6
+            protection "pierce" 5
+            protection "blunt" 5
+        }
+    }
+    equipment "painted-hide-cap" slot="head" integrity=380 encumbrance=3 mirrors-item="Painted Hide Cap" {
+        armor layer=1 {
+            covers "head" 800
+            protection "slash" 4
+            protection "pierce" 3
+            protection "blunt" 5
+        }
+    }
+    equipment "layered-hide-sleeves" slot="arms" integrity=410 encumbrance=4 mirrors-item="Layered Hide Sleeves" {
+        armor layer=1 {
+            covers "arm" 780
+            protection "slash" 6
+            protection "pierce" 5
+            protection "blunt" 6
+        }
+    }
+    equipment "bronze-capped-hide-hood" slot="head" integrity=400 encumbrance=4 mirrors-item="Bronze-Capped Hide Hood" {
+        armor layer=2 {
+            covers "head" 820
+            protection "slash" 8
+            protection "pierce" 6
+            protection "blunt" 6
+            protection "fire" 1
+        }
+    }
+}
+
+text {
+    term "equipment" "laurel-herding-pole" "Laurel Herding Pole"
+    term "equipment" "cast-bronze-javelin" "Cast-Bronze Javelin"
+    term "equipment" "scrub-cutter-s-billhook" "Scrub-Cutter's Billhook"
+    term "equipment" "bell-pit-mallet" "Bell-Pit Mallet"
+    term "equipment" "stint-cutter-s-hatchet" "Stint-Cutter's Hatchet"
+    term "equipment" "whey-glued-hide-coat" "Whey-Glued Hide Coat"
+    term "equipment" "painted-hide-cap" "Painted Hide Cap"
+    term "equipment" "layered-hide-sleeves" "Layered Hide Sleeves"
+    term "equipment" "bronze-capped-hide-hood" "Bronze-Capped Hide Hood"
+}
