@@ -38,7 +38,9 @@
     }
    ],
    "encounters_per_hour": 2,
-   "chests": [],
+   "chests": [
+    "gate-ring-ninth-notch-box"
+   ],
    "holds": "The way on is the stair behind the one door in the outer wall where the drift of silt is black, the black sand of the Grey's bed rolled and wallowed in by something."
   },
   {
@@ -78,7 +80,9 @@
     }
    ],
    "encounters_per_hour": 2,
-   "chests": [],
+   "chests": [
+    "warm-stair-lamp-row-box"
+   ],
    "holds": "The way on is the door at the one landing where the rows of moths break, a gap two hands wide with no moth for a stride on either side."
   },
   {
@@ -118,7 +122,9 @@
     }
    ],
    "encounters_per_hour": 2,
-   "chests": [],
+   "chests": [
+    "top-ring-skin-door-box"
+   ],
    "holds": "The way on is the door where a heap of cast snake skins has banked against the threshold, the one place the draught has not swept, and it leads to the platform at the mouth of the shaft."
   },
   {
@@ -128,7 +134,7 @@
     "wooded",
     "heights"
    ],
-   "note": "The bank is red stone under roots as thick as a man, with the crowns leaning in from the open side and the lip of the floor a few paces beyond the biggest trunks; the spray of the Grey Fall wets the stone at the south-west end, and a fighter driven the wrong way goes over the edge."
+   "note": "Roots as thick as a man run over a bank of red stone, and the crowns lean in from the open side so that the light comes in white and low; the lip of the floor lies close beyond the big trunks, spray from the Grey Fall wets the stone at the south-west end, and a fighter forced the wrong way finds only the edge."
   },
   {
    "card": "zone-ground",
@@ -230,7 +236,7 @@
    "floor": 71,
    "rarity": "common",
    "kind": "bandage",
-   "describe": "A strip of plain cloth washed in a lye of oz, the grey ash that falls on the outer ring, and dried on a teak rail, which the households of the Rise bind over a cut. It stops a bleeding, and does nothing for venom or for a break.",
+   "describe": "Plain cloth washed in a lye of oz, the grey ash that falls on the outer ring, and dried flat on a teak rail; the households of the Rise bind it over a cut and tie it off with a strip of rattan bark. It checks a bleeding and has nothing for a poison or for a bone.",
    "heals": null,
    "over_ticks": null,
    "treats": "bleeding",
@@ -267,7 +273,7 @@
    "floor": 71,
    "rarity": "common",
    "kind": "slow-draught",
-   "describe": "The seeds of the Rise Jackfruit roasted on a pan and boiled down thin with a spoon of syrup, the gruel they give a feller who has come in off the stands with a mauling. It mends a body gradually after a fall and leaves poison and open cuts to other remedies.",
+   "describe": "Roasted jackfruit seeds ground and boiled thin with a spoon of syrup, the gruel a feller is given when he has been carried in off the stands. It builds a body back slowly over a long while, and poison and open wounds are other cases.",
    "heals": 5150,
    "over_ticks": 2400,
    "treats": null,
@@ -311,7 +317,7 @@
    "floor": 71,
    "rarity": "common",
    "kind": "antidote",
-   "describe": "Peeled shoots of the Rim Cinnamon boiled long in a clay pot until the water is brown and thick, the belly medicine of the Rise, bitter and sharp on the tongue. It draws a poison out of the blood, and does nothing for a wound.",
+   "describe": "The peeled shoots of the Rim Cinnamon simmered a long while in a clay pot to a dark, thick brew, bitter and sharp, the belly physic of the Rise. It drives a poison out of the blood and does nothing for a wound.",
    "heals": null,
    "over_ticks": null,
    "treats": "poisoned",
@@ -537,7 +543,7 @@
     "bench"
    ],
    "furnish_slots": 6,
-   "describe": "A house on the Slip end-on to the street with its front room open to it and a boat in the rafters, a kitchen under a clay hood, a cellar dug into the Rise, and a long bench where the household sits to repair its rope.",
+   "describe": "A house on the Slip end-on to the street with its front room open to it and a boat in the rafters, a kitchen with a clay hood over its hearth, a cellar dug into the Rise, and a long bench where the household sits to repair its rope.",
    "drawback": "The street is the Slip and every cart goes down it to the water, so the house is walked past and shouted through at every hour."
   },
   {
@@ -557,7 +563,7 @@
     "dock"
    ],
    "furnish_slots": 7,
-   "describe": "A house at the head of the stepped quay at the Log Landing, with its own mooring on the Landing Cut, a kitchen under a hood, and a larder cut into the quay's stone where the wet cannot come.",
+   "describe": "A house at the head of the stepped quay at the Log Landing, with its own mooring on the Landing Cut, a hooded kitchen, and a larder cut into the quay's stone where the wet cannot come.",
    "drawback": "The Cut brings the Grey's logs against the quay in the first flood, and the house hears them knock for a week."
   },
   {

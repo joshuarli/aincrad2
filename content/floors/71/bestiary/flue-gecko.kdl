@@ -13,9 +13,9 @@ world {
 
 battle {
     cue "flue-gecko-pale-skin-flat-on-the-warm-wall"
-    cue "flue-gecko-forefeet-spread-toward-the-lamp"
+    cue "flue-gecko-forefeet-spread-toward-the-hand"
 
-    // The gecko leaves the wall at the one carrying the light and fastens its feet on his hand.
+    // The gecko leaves the wall at the fighter nearest it and fastens its feet on his hand.
     ability "flue-gecko-wall-strike" tags="melee heavy pointed natural" {
         intent "damage" "control" "single"
         phases startup=22 resolve=3 recovery=36
@@ -27,7 +27,7 @@ battle {
             }
         }
         telegraph at=0 cue="flue-gecko-pale-skin-flat-on-the-warm-wall" specificity=2
-        telegraph at=12 cue="flue-gecko-forefeet-spread-toward-the-lamp" specificity=3
+        telegraph at=12 cue="flue-gecko-forefeet-spread-toward-the-hand" specificity=3
         interrupt by="stagger"
         cooldown 340
     }
@@ -65,7 +65,7 @@ battle {
         }
     }
 
-    // The moths on the Warm Stair sit in rows at the height of a lamp, and where a gecko lies the row has a clean gap two hands wide. Its strike goes for whoever carries the light and pins his hand, and the snap that follows has the same pale skin in front of it. The toe-pad comes from a broken forefoot.
+    // The moths on the Warm Stair sit in rows at the height of a lamp, and where a gecko lies the row has a clean gap two hands wide. Its strike takes the nearest fighter's hand and pins it, and the snap that follows has the same pale skin in front of it. The toe-pad comes from a broken forefoot.
     species "flue-gecko" body="lizard" doctrine="lurk" bulk=90 tags="lizard ambusher" mirrors-monster="Flue Gecko" {
         attribute "might" 9
         attribute "agility" 17
@@ -82,7 +82,7 @@ battle {
 
 text {
     term "cue" "flue-gecko-pale-skin-flat-on-the-warm-wall" "a pale skin laid flat on the warm wall"
-    term "cue" "flue-gecko-forefeet-spread-toward-the-lamp" "the forefeet spread toward the lamp"
+    term "cue" "flue-gecko-forefeet-spread-toward-the-hand" "the forefeet spread toward a hand"
     term "ability" "flue-gecko-wall-strike" "wall strike"
     term "ability" "flue-gecko-toe-hold" "toe hold"
     term "equipment" "flue-gecko-jaws" "jaws"

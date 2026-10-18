@@ -60,7 +60,7 @@ dwelling "Slip-Side House" {
     feature "cellar"
     feature "bench"
     furnish-slots 6
-    describe "A house on the Slip end-on to the street with its front room open to it and a boat in the rafters, a kitchen under a clay hood, a cellar dug into the Rise, and a long bench where the household sits to repair its rope."
+    describe "A house on the Slip end-on to the street with its front room open to it and a boat in the rafters, a kitchen with a clay hood over its hearth, a cellar dug into the Rise, and a long bench where the household sits to repair its rope."
     drawback "The street is the Slip and every cart goes down it to the water, so the house is walked past and shouted through at every hour."
 }
 
@@ -74,7 +74,7 @@ dwelling "Landing Quay House" {
     feature "larder"
     feature "dock"
     furnish-slots 7
-    describe "A house at the head of the stepped quay at the Log Landing, with its own mooring on the Landing Cut, a kitchen under a hood, and a larder cut into the quay's stone where the wet cannot come."
+    describe "A house at the head of the stepped quay at the Log Landing, with its own mooring on the Landing Cut, a hooded kitchen, and a larder cut into the quay's stone where the wet cannot come."
     drawback "The Cut brings the Grey's logs against the quay in the first flood, and the house hears them knock for a week."
 }
 

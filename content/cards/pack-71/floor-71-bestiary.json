@@ -586,7 +586,7 @@
     "boldness": 450,
     "retreat_below": 300,
     "focus": "nearest",
-    "notes": "Clings to the wall and waits for the nearest light; its heavy strike takes the lamp-bearer's hand, and a quick snap follows when the heavy is cooling."
+    "notes": "Clings to the wall and waits for whoever comes nearest; its heavy strike takes his hand, and a quick snap follows when the heavy is cooling."
    },
    "group_min": 1,
    "group_max": 1,
@@ -619,7 +619,7 @@
     "defense": 0
    },
    "lore": "A pale gecko of the smoking hill's warm rock, come down the stair and settled on the one warm wall on the floor, the inside of the shaft. It clings there and goes where the wall goes.",
-   "tell": "The moths on the Warm Stair sit in rows at the height of a lamp, and where a gecko lies the row has a clean gap two hands wide. Its strike goes for whoever carries the light and pins his hand, and the snap that follows has the same pale skin in front of it. The toe-pad comes from a broken forefoot.",
+   "tell": "The moths on the Warm Stair sit in rows at the height of a lamp, and where a gecko lies the row has a clean gap two hands wide. Its strike takes the nearest fighter's hand and pins it, and the snap that follows has the same pale skin in front of it. The toe-pad comes from a broken forefoot.",
    "verbs": [
     "struck from the wall at",
     "snapped at",
@@ -763,7 +763,7 @@
      "troop-father-limb-hail",
      "troop-father-whole-tree-shake",
      "troop-father-fallen-trunk-sweep",
-     "troop-father-bare-crown-hush"
+     "troop-father-stripped-crown-hush"
     ],
     "behavior": {
      "doctrine": "thrower",
@@ -792,7 +792,7 @@
      "defense": 0
     },
     "lore": "The old male of the troop that holds the one dry mile of the Causeway, grey to the shoulder and heavy as a man in a breastplate, who lives in the white dead trees along both sides of it. The troop is the stand and he is its voice.",
-    "tell": "Before he drops a tree the crowns go quiet, as a room goes quiet, and that quiet is also what the waiting looks like, so a quiet crown is no sign that the limbs have run out. His limbs knock the front off balance and his trunk lays a fighter down; the fallen trunk is his post and each tree he drops raises him. The callus comes off a broken right hand.",
+    "tell": "Before he drops a tree the crowns go quiet, as a room goes quiet, and that quiet is also what the waiting looks like, so a quiet crown is no sign that the limbs have run out. His limbs knock the front off balance and his trunk lays a fighter down; the fallen trunk is his post, and he fights heartened once the trees begin to come down. The callus comes off a broken right hand.",
     "verbs": [
      "dropped a limb on",
      "felled a tree on",
@@ -829,9 +829,9 @@
    ],
    "rumor": {
     "phase": 2,
-    "believed": "The Bare Crown",
+    "believed": "The Stripped Crown",
     "moves": [
-     "troop-father-bare-crown-hush"
+     "troop-father-stripped-crown-hush"
     ]
    },
    "reward": "hide-faced-teak-roof",
@@ -1643,8 +1643,8 @@
     },
     {
      "at": 12,
-     "cue": "flue-gecko-forefeet-spread-toward-the-lamp",
-     "looks_like": "the forefeet spread toward the lamp",
+     "cue": "flue-gecko-forefeet-spread-toward-the-hand",
+     "looks_like": "the forefeet spread toward a hand",
      "specificity": 3
     }
    ],
@@ -1654,7 +1654,7 @@
     "snatched at",
     "clung to the hand of"
    ],
-   "description": "The gecko leaves the wall at the one carrying the light and fastens its feet on his hand."
+   "description": "The gecko leaves the wall at the fighter nearest it and fastens its feet on his hand."
   },
   {
    "card": "move",
@@ -2002,8 +2002,8 @@
   },
   {
    "card": "move",
-   "id": "troop-father-bare-crown-hush",
-   "name": "bare crown hush",
+   "id": "troop-father-stripped-crown-hush",
+   "name": "stripped crown hush",
    "known_as": null,
    "user": "natural",
    "kind": "utility",

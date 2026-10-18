@@ -1,0 +1,140 @@
+pack "world"
+
+trap "silt-hollow-under-the-rattan" {
+    location "The Flood Flats"
+    kind "pit"
+    difficulty 450
+    describe "A hollow in the mud of the flats where the rattan has grown over a void the flood scoured out of the silt, with the stems standing close round it and the water over it no darker than the water beside. A boot set on the line of the stems goes down to the chest."
+}
+
+trap "limb-drift-over-a-rotted-root" {
+    location "The Ringed Stands"
+    kind "pit"
+    difficulty 500
+    describe "A drift of dead limbs lying flat across the foot of a white trunk, over a hole where the root has rotted out under the ringed tree. The limbs hold a hand's weight at their ends and none at the middle, and the bare earth round them gives no sign of the dark below."
+}
+
+trap "slumped-shoulder-of-the-bank" {
+    location "The Causeway"
+    kind "pit"
+    difficulty 550
+    describe "A stretch of the bank where the flood has taken the laterite from under the shoulder and left a lid of turf and wet leaf over the gap. The road looks a cart wide along it and is a boot's width of sound stone."
+}
+
+trap "wet-root-lip" {
+    location "The Teak Rim"
+    kind "pit"
+    difficulty 600
+    describe "The edge of the red bank where the root of a big teak runs out over the stone, filmed grey with the spray of the Grey Fall and slick as soap. A boot set on the root slides toward the lip of the floor, and the next ledge is a very long way down."
+}
+
+trap "lowest-notch-draw" {
+    location "Gate Ring"
+    kind "snare"
+    difficulty 650
+    describe "The gap at the foot of the ring wall where the water goes in by the lowest notch, half hidden in leaf wrack and grey silt. A foot set in the wrack is drawn into the notch by the pull of the flood, and the stone lip holds the leg there."
+}
+
+trap "flint-smell-pocket" {
+    location "Warm Stair"
+    kind "gas"
+    difficulty 700
+    describe "A pocket in the thickness of the drum at the turn of a flight, where the smell of struck flint and eggs is stronger than on the flights either side. The draught up the shaft does not clear it, and a breath taken in it goes into the throat as a burn."
+}
+
+trap "sweating-roof-stone" {
+    location "Top Ring"
+    kind "pit"
+    difficulty 750
+    describe "A flag of the gallery floor under the roof stone, swept bare by the draught and filmed with the wet that runs down from the sweating ceiling. It lies over a gap where the stair of the drum was cut through, and a boot on its middle goes through to the landing below."
+}
+
+hidden-room "old-quarry-hull" {
+    location "The Flood Flats"
+    difficulty 1250
+    describe "A square pit at the far end of the Rise where the first blocks were cut, its red walls sheer and open to the sky, dry in the dry half and holding a clear pool in the wet. A boat a pace longer than any on the Slip rests in the floor on laterite blocks, black and hard, and its planks ring when they are struck. Its deck is swept clean."
+    rest
+}
+
+hidden-room "ninth-notch-recess" {
+    location "Gate Ring"
+    difficulty 1300
+    describe "The recess of the ninth notch of the ring wall, the highest, a man's height above the mud of the flats and dry to the back, which the flood has run through only once in the memory of the Rise. A ledge of laterite runs along it at the height of a seat, and the roar of the lower notches comes in faint."
+    quiet
+}
+
+chance-at "The Flood Flats" {
+    happens "cache" odds=40
+    happens "wounded-stranger" odds=25
+}
+
+chance-at "The Ringed Stands" {
+    happens "wounded-stranger" odds=40
+    happens "collapsed-passage" odds=25
+}
+
+chance-at "The Causeway" {
+    happens "spring" odds=40
+    happens "cache" odds=25
+}
+
+chance-at "The Teak Rim" {
+    happens "spring" odds=40
+    happens "wounded-stranger" odds=25
+}
+
+chance-at "Gate Ring" {
+    happens "met-in-the-dark" odds=50
+    happens "spring" odds=40
+}
+
+chance-at "Warm Stair" {
+    happens "met-in-the-dark" odds=60
+    happens "collapsed-passage" odds=30
+}
+
+chance-at "Top Ring" {
+    happens "met-in-the-dark" odds=60
+    happens "collapsed-passage" odds=30
+    happens "wounded-stranger" odds=20
+}
+
+chest "flood-flats-rattan-cache" {
+    location "The Flood Flats"
+    describe "A roll of tanned hide tied round with split cane and wedged in the fork of a rattan stem a hand above the last line of the flood, left by someone who waded the flats with it and did not come back for it."
+    searching-min 820
+    book "Claw and Tusk"
+    col 30700
+}
+
+chest "causeway-white-stand-box" {
+    location "The Causeway"
+    describe "A box of seasoned teak lashed with cane into the hollow of a dead trunk of the White Stands, on the side away from the road where the bark has peeled, with the foxfire dim on the wood round it."
+    searching-min 700
+    book "Skin and Paper"
+    col 16100
+}
+
+chest "gate-ring-ninth-notch-box" {
+    location "Gate Ring"
+    describe "In the dry recess of the ninth notch, on the ledge at the back, a small box of red laterite closed with a stopper of the same stone, set where the lower notches could not reach it."
+    searching-min 900
+    key "Notch Stopper"
+    col 47300
+}
+
+chest "warm-stair-lamp-row-box" {
+    location "Warm Stair"
+    describe "At the landing beyond the gap in the rows of moths, in the angle of the door, a box of fired clay sooted black on one side to the height of a hand, as if a lamp had been set against it a long time."
+    searching-min 1000
+    key "Warm Stair Lamp Cap"
+    col 60800
+}
+
+chest "top-ring-skin-door-box" {
+    location "Top Ring"
+    describe "Under the heap of cast snake skins banked against the threshold of the last door, a flat box of teak bound with a cord, dry as the skins and warm from the stone of the landing."
+    searching-min 1100
+    key "Banked Skin Cord"
+    col 74100
+}

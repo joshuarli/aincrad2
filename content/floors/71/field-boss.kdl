@@ -8,7 +8,7 @@ world {
     pattern "Whole Tree" {
     }
 
-    pattern "The Bare Crown (The Troop Father)" {
+    pattern "The Stripped Crown" {
     }
 
     boss "The Troop Father" {
@@ -104,7 +104,7 @@ battle {
     }
 
     // The quiet of the crowns and the grey hands opening on a bough with no tree coming down after it, the picture a raid holds of a crown stripped bare.
-    ability "troop-father-bare-crown-hush" tags="melee utility blunt natural the-bare-crown-the-troop-father" {
+    ability "troop-father-stripped-crown-hush" tags="melee utility blunt natural the-stripped-crown" {
         intent "defense"
         phases startup=24 resolve=1 recovery=20
         cost stamina=0
@@ -121,7 +121,7 @@ battle {
         grants "troop-father-limb-hail"
         grants "troop-father-whole-tree-shake"
         grants "troop-father-fallen-trunk-sweep"
-        grants "troop-father-bare-crown-hush"
+        grants "troop-father-stripped-crown-hush"
     }
 
     equipment "the-troop-father-hide" slot="hide" natural=#true {
@@ -135,7 +135,7 @@ battle {
         }
     }
 
-    // Before he drops a tree the crowns go quiet, as a room goes quiet, and that quiet is also what the waiting looks like, so a quiet crown is no sign that the limbs have run out. His limbs knock the front off balance and his trunk lays a fighter down; the fallen trunk is his post and each tree he drops raises him. The callus comes off a broken right hand.
+    // Before he drops a tree the crowns go quiet, as a room goes quiet, and that quiet is also what the waiting looks like, so a quiet crown is no sign that the limbs have run out. His limbs knock the front off balance and his trunk lays a fighter down; the fallen trunk is his post, and he fights heartened once the trees begin to come down. The callus comes off a broken right hand.
     species "the-troop-father" body="humanoid" doctrine="thrower" bulk=3200 tags="beast humanoid boss fieldboss" {
         attribute "might" 19
         attribute "agility" 11
@@ -180,7 +180,7 @@ battle {
         phase below=450 doctrine="the-troop-father-phase-2" adds=2 status="heartened"
         pattern "Dead Limb" tag="dead-limb"
         pattern "Whole Tree" tag="whole-tree"
-        pattern "The Bare Crown (The Troop Father)" tag="the-bare-crown-the-troop-father"
+        pattern "The Stripped Crown" tag="the-stripped-crown"
         drop part="right-hand" item="Troop Father's Hand-Callus"
     }
 }
@@ -198,7 +198,7 @@ text {
     term "ability" "troop-father-limb-hail" "limb hail"
     term "ability" "troop-father-whole-tree-shake" "whole tree shake"
     term "ability" "troop-father-fallen-trunk-sweep" "fallen trunk sweep"
-    term "ability" "troop-father-bare-crown-hush" "bare crown hush"
+    term "ability" "troop-father-stripped-crown-hush" "stripped crown hush"
     term "equipment" "the-troop-father-hands" "great hands"
     term "species" "the-troop-father" "the troop father" plural="troop fathers"
 }

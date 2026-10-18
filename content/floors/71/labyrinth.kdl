@@ -23,7 +23,7 @@ labyrinth "Gate Ring" {
 ground "The Teak Rim" {
     is "wooded"
     is "heights"
-    note "The bank is red stone under roots as thick as a man, with the crowns leaning in from the open side and the lip of the floor a few paces beyond the biggest trunks; the spray of the Grey Fall wets the stone at the south-west end, and a fighter driven the wrong way goes over the edge."
+    note "Roots as thick as a man run over a bank of red stone, and the crowns lean in from the open side so that the light comes in white and low; the lip of the floor lies close beyond the big trunks, spray from the Grey Fall wets the stone at the south-west end, and a fighter forced the wrong way finds only the edge."
 }
 
 ground "The Ringed Stands" {
