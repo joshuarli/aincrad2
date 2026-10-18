@@ -4,9 +4,9 @@ Keeps on rock pillars over a ravine full of cloud, joined by rope and hauled acr
 whose households has stood on the ground. The plain floor at the top of the Deep Woods, where the stratum's long
 argument about lines ends in a line hung over nothing.
 
-Written ahead of its content: the floor has no directory in the tree yet and is not listed in `content/pack.kdl`. Its
-interfaces are in [SPINE.md](SPINE.md) and its roster in [31-40-stratum.md](31-40-stratum.md). Words, cards and KDL
-follow this book, which keeps the design they will not state.
+Built in `content/floors/40/` and `content/cards/pack-40/`, and not yet listed in `content/pack.kdl`. Its interfaces
+are in [SPINE.md](SPINE.md) and its roster in [31-40-stratum.md](31-40-stratum.md). Words, cards and KDL follow this
+book, which keeps the design they will not state.
 
 ## The country
 
@@ -343,7 +343,7 @@ drops ahead of the mover's step, and a still fighter beneath the ledge is safe.
 **Ghorran The Pillar Ram.** The old ram that stands apart on the crown of the Great Pillar, in the Footless Hall,
 where the floor is the top of the pillar and the edge is all round. He needs a real raid. He fights by the edge: his
 butts go toward it, and a fall is a fall to the ring ledge below, out of the fight until the fighter has climbed back
-by the goat-steps worn in the rim. He is fought in three phases. In **The Stand** he holds the middle of the hall and
+by the goat-steps worn in the rim. He is fought in three phases. In **The Hold** he holds the middle of the hall and
 butts outward, a shove at whoever is nearest, and the raid is driven to the edge by its own ranks. In **The Run** he
 backs the length of the hall, knocks his horn on the stone twice, and runs it end to end at the raid, and everyone in
 the line goes over the opposite edge unless he is out of it. In **The Leap** he goes to the rim and leaps to the twin
@@ -416,6 +416,20 @@ with the general parasite caution, except Drumhead Dace and Drumhead Sucker (dan
 and spoil, so they are cooked the day they are taken) and Underrun Burbot (dangerous unless dressed: the liver gripes
 the gut).
 
+- **Baits**, three, each from a place of the floor: Fig Mash Bait, dried ledge fig pounded with whey, sold at the
+  general dealer's; Rope Grub Bait, the grubs of the Bast Moth from the rope ends; Cave Grub Bait, the grubs of the
+  bats' caves. The Bucket Trout is said to take fig mash in a fog and the White Burbot the cave grub under an overcast
+  sky.
+- **House drinks:** Skin Whey at the Note House; Cloud Water at the Axe Peg. **Dishes** the larder must write: cheese
+  on the hot stone and curd with fig, cooked to be eaten at once; grayling dried on the line, which keeps; and the
+  feast dishes, kid in its whey and the Plumb Water pot.
+- **Shelf:** the rope-burn salve of tallow and tar, whey and nut broth, curd for the bulb eaten for a chive, and a
+  tonic of savory for a first crossing; a jar of smoking dung and a net of goat hair. The flower of the ledges is a
+  keepsake and not a remedy.
+- **Books, ten:** five from the general dealer's (Crack Pine Work, Pin and Hook, Tarred Hide and Cord, The Note House
+  Board, Whey and Cloud), a fisher's notes, and four that are found: two in chests, one for an errand and one in the
+  Footless Hall.
+
 ## The First Company
 
 Five iron pegs driven into the face of the Great Pillar beside the stair that climbs from the Landing to the Door
@@ -464,3 +478,25 @@ Hoist, and nobody in Jaileum tells of a pillar that was climbed before there wer
   entered; the book's reason is the undercut walls and the haul. The trade table is agreed.
 - **Against the spine.** Law 2 makes the core still; here the head of the ravine, where the Great Pillar and Jaileum
   stand, is the one place the wind rises. Everything else in the spine's rows for 40 is kept.
+- **In the content, where the cards and the compiler cannot say what the book says.** The floor holds six zones
+  and the Footless Hall: the Cobbles (rim; the Cobbles round Jaileum and their sunny lip, where the hare and the
+  partridge are), the Drumhead (rim), the Goat Ledges (the faces of the file of pillars, middle), the Rope Gaps (the
+  gaps between the pillar tops, middle), the Hoist Landing and the Door Ledge (core). The Landing and the Door
+  Ledge are two zones, and the tower is entered from the Door Ledge, where the Stone Dropper is fought. Ropeless is
+  a hidden room of the Drumhead and Sourceless a hidden room of the Cobbles; the bone heap and a dead gallery of
+  the Shaft Stair are two more, the book's herds' dead and dead galleries. The ravine floor is not a place.
+  A water has one place, so the Drumhead is fished at the Drumhead, the Plumb Water from Stairless and the Underrun
+  from the Landing. A game has one range of hours, so the Ledge Partridge is a bird of the first hours (4 to 9)
+  and not of dawn and dusk, and the hare is all day. Nothing in the engine chooses a target by what he carries, so
+  the Salt Goat's tongue is the cue of a butt at the shin of whoever is nearest and does not seek the pack; no
+  flank can be denied, so the Pillar Goat's cliff is a hide that turns the cut and the thrust and has nothing
+  against a blow that comes down. A creature cannot carry a weapon away or pull a man across a gap, so the Rope
+  Crow's snatch leaves a fighter shaken and not disarmed, and the Gap Weaver's thread nets him; a shove is a push
+  of one band with a stun, and no fall to a ledge below is made. Breaking the part a weapon rides removes every move
+  of a creature, so breaking the horns of Ghorran or the talons of the Stone Dropper takes the fight from them,
+  and a part that carries no weapon (the pinion's wing, the hoof's foreleg) takes none. A boss needs one phase of
+  reinforcements: two Rope Crows come down for the marrow in the Stone Dropper's Bones, and two Ledge Rams cross
+  behind Ghorran in the Leap, and the book names neither. Ghorran's first phase is The Hold, not The Stand, because
+  floor 23's boss holds the name The Stand. The shop's
+  seventh weapon, the windlass-bar mace, is the walkers' bar; the book names no bar. The stair into the floor
+  starts from Crown Hall, the top hall of floor 39's Great Lodge.
