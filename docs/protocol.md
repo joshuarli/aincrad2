@@ -19,8 +19,9 @@ The contract is the plain Rust types of `crates/protocol` (`a2-protocol`): `Turn
 derives for JSON and postcard. The wire rules are in the crate docs
 (`crates/protocol/src/lib.rs`) and [STRUCTURE.md](STRUCTURE.md). Every observation
 carries `PROTOCOL_VERSION` as `protocol`; nothing is migrated across versions.
-Fields marked `#[serde(default)]` may be omitted when decoding; every other field
-is required and unknown fields are rejected.
+Fields marked `#[serde(default)]` and optional fields may be omitted when decoding.
+Unknown-field behavior follows each Rust type's serde contract. Authoritative command
+ingress additionally rejects fields that Rust would discard during reserialization.
 
 ## 1. Lockstep
 
@@ -431,3 +432,24 @@ current causal instant, and publication cursors keep terminal settlement from ap
 them twice. Owner bindings, pending boundaries and cursors are checkpointed, including
 callbacks while a frame is being published. Post-combat grief uses the ordinary nerve
 rules once the engine relinquishes ownership.
+
+## 10. Local controller transports
+
+The loopback HTTP gateway forwards actor-scoped reads and commands to the durable
+writer's private Unix socket. A controller profile is a local gameplay identity. It
+has no credentials, and its durable actor and generation must match the active grant.
+The gateway returns the committed writer position with each actor response. It owns
+no simulation and publishes no global world view.
+
+The [Bun SDK](../packages/sdk/README.md) exposes the generated Rust wire types and
+decoders, raw controller operations, bounded runs and subjective decision helpers.
+Observations, offered battle sources, quoted prices and held beliefs are the only
+inputs to those helpers. A receipt describes command processing; later activity
+completion requires correlated outcome evidence.
+
+`worldlab sdk-session` exposes the same `GameSession` through bounded NDJSON requests.
+It is an offline diagnostic host with explicit advancement, checkpoints and replayable
+archives. It supplies no wall-clock permission to the live writer. The
+[operator guide](OPERATIONS.md#local-gateway-and-sdk) covers startup and transport
+commands. `worldlab play --json` remains a human-oriented text client, with prompts
+and formatted output; it is not the SDK's framed transport.
