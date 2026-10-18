@@ -41,7 +41,7 @@ PY
 )
 
 realm="aincradbench-demo-$(date +%s%N)"
-socket="$realm.sock"
+socket="./$realm.sock"
 log_root="$output_root/$realm"
 sdk_root="$output_root/sdk"
 target="$AINCRADBENCH_TARGET/iteration"
