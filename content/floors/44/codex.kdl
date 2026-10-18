@@ -83,6 +83,7 @@ creature "Landing Worm" {
 creature "Stair Moth" {
     says "A silk moth that comes down the stair to a lamp a party hangs, and has no mouth to feed with. It beats its dusty wings in the face of the nearest fighter, which blinds as much as it hurts, and once it is hurt below two-fifths of its strength it flares in the flame, and the burn it leaves on the fighter lasts a count. A few dozen come down the stair, and they are the whole story of the floor above here."
     sign "Pale moths turning about a lit lamp on a landing, and a fine grey dust on the hand that holds it."
+    eats-nothing
 }
 item "Hill Buckwheat Seed" "Three-cornered black seed that the grocers of Brightwax and Smokewatch measure out by the pinch, sown on the silt of the plots and ripe at the end of summer. A plot sown with it may bring up cockle seed among the buckwheat."
 item "Rim Radish Seed" "Small round brown seed of the radish of the Redbell's margin, bought in a pinch at the grocer for the plots. It comes quickly, and hood root may come up in the same row."

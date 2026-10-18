@@ -251,7 +251,7 @@ moment "Smokewort pressed" {
 
 moment "Tar boiled out of the rope" {
     title "Tar boiled out of the rope"
-    describe "At the back of the forge a length of descent rope, laid with goat hair, is boiled in a cauldron and drawn out grey and hot, and the tar floats off it in a black skin. Bees sting at tar, and the rope has been dearer than a house."
+    describe "At the back of the forge a length of rope laid with goat hair is boiled in a cauldron and drawn out grey and hot, and the tar floats off it in a black skin. Bees sting at tar, and the rope has been dearer than a house."
     location "Brightwax"
     occasion "walk"
     flavour "craft"
