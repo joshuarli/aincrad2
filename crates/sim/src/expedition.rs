@@ -285,12 +285,11 @@ impl World {
         }
     }
 
-    /// Adds a line to an expedition's log at `at`, or at its end, if it has a log and there is room.
     fn log(&mut self,id:ExpeditionId,at:Option<usize>,what:Logged) {
         let (limit,time)=(usize::from(self.content.expeditions.log_entries),self.time);
         let Some(detail)=&mut self.out(id).detail else {return;};
         if detail.log.len()>=limit {detail.unlogged=detail.unlogged.saturating_add(1);return;}
-        let at=at.unwrap_or(detail.log.len()).min(detail.log.len());
+        let at=at.unwrap_or(detail.log.len()).min(detail.log.len()).max(detail.log.partition_point(|entry|entry.time<time));
         detail.log.insert(at,LogEntry {time,what});
     }
 

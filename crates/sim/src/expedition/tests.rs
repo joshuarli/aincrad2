@@ -267,3 +267,19 @@ fn the_first_outings_of_a_shipped_world_carry_the_method_that_started_them_and_t
     assert!(!content.methods[method.index()].says.is_empty(),"the method that started it has words");
     assert_eq!(run().0,hash);
 }
+
+#[test]
+fn a_live_fight_result_follows_earlier_entries_since_its_admission() {
+    let content=outing_content(1);let mut world=world_of(&content);world.queue.clear();
+    world.begin_expedition(P,&[P],TOWN);let outings=world.outings_entering(&[P]);
+    world.fight_count=3;
+    let fought=|fight|Fought {fight:FightId(fight),place:FIELD,monster:BOAR,count:1,boss:None,result:FightResult::Won,harm:0,remedies:0,xp:0,col:0,kept:false};
+    world.time=SimTime(1);world.expedition_fought(&[(ExpeditionId(0),0)],fought(0));
+    world.time=SimTime(2);world.expedition_fought(&[(ExpeditionId(0),1)],fought(2));world.expedition_fought(&outings,fought(1));
+    let detail=world.expeditions[0].detail.as_ref().unwrap();
+    assert_eq!(detail.log.iter().map(|entry|entry.time).collect::<Vec<_>>(),vec![SimTime(1),SimTime(2),SimTime(2)]);
+    assert_eq!(world.expeditions[0].fights().collect::<Vec<_>>(),vec![FightId(0),FightId(1),FightId(2)]);
+    world.validate_expeditions().unwrap();
+    let restored=World::restore(&content,crate::combat::tests::battle_pack(),&world.snapshot()).unwrap();
+    assert_eq!(restored.expeditions,world.expeditions);
+}
