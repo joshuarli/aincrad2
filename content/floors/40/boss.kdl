@@ -212,7 +212,7 @@ battle {
         }
     }
 
-    // The second knock is the tell: a horn knocked once on the stone is the butt, and the horn knocked twice is the run, end to end of the hall, which carries whoever is in the line to the far side unless he is out of it. His shoves push outward toward the rim, so a raid that stands with its back to the edge has nowhere left to be pushed to. Break the horn he leads with and the horn comes away whole.
+    // The second knock is the tell: a horn knocked once on the stone is the gore or the turn, and the horn knocked twice is the run, end to end of the hall, which drives its target back two bands and leaves him stunned. His shove pushes one band and leaves a fighter off balance. Break the horn he leads with and the horn comes away whole.
     species "ghorran-the-pillar-ram" body="ox" doctrine="bold" bulk=11500 tags="beast ox boss fieldboss" {
         attribute "might" 20
         attribute "agility" 13
