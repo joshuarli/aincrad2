@@ -2100,3 +2100,16 @@ The Drain Eel	fish	75	safe-raw				Safe raw; no species-specific raw hazard beyon
 The First Carp	fish	75	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
 ||||||| 86eb4489
 ||||||| fb75461c
+Lee Plum	fruit	85	safe-raw				Safe raw; analogue: plum
+Blade Plum	fruit	85	poisonous-raw	poisoning		none	The Lee Plum's double: the same pale fruit on the same leaf in the same lee, whose kernel holds a glycoside that stops the heart however cooked.
+Turf Nut	grain	85	safe-raw				Safe raw; analogue: tiger nut
+Kindler Seed	grain	85	safe-raw				Safe raw; analogue: pine nut
+Coconut Crab Meat	fish	85	dangerous-unless-prepared	food-poisoned		cook-through	The crab eats the dead as well as the cone, and its gut holds what they carried.
+Pit Milkfish	fish	85	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Pit Molly	fish	85	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Trough Lungfish	fish	85	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Brine Cusk	fish	85	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+The Black Milkfish	fish	85	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+The Crown Cusk	fish	85	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Pit Weed Bait	bait	85	safe-raw				Safe raw; analogue: pond weed
+Flat Shrimp Bait	bait	85	safe-raw				Safe raw; analogue: cave shrimp

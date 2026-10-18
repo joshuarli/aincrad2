@@ -1,0 +1,19 @@
+pack "world"
+
+game "Reef Rail" {
+    location "The Blades"
+    meat "Game Bird"
+    stock 10
+    regrow 3
+    wariness 220
+}
+
+game "Reef Noddy" {
+    location "The Blades"
+    meat "Game Bird"
+    stock 9
+    regrow 2
+    wariness 240
+    season "spring"
+    season "summer"
+}
