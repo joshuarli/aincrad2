@@ -1,0 +1,261 @@
+world {
+    material "Pikeman Rivet" {
+        stock "metal"
+        worth 96
+    }
+
+    material "Brocade Rag" {
+        stock "fibre"
+        worth 98
+    }
+
+    material "Gate Plate Scrap" {
+        stock "metal"
+        worth 100
+    }
+
+    material "Livery Net" {
+        stock "fibre"
+        worth 102
+    }
+
+    material "Apron Linen" {
+        stock "fibre"
+        worth 104
+    }
+
+    material "Drum Skin" {
+        stock "hide"
+        worth 106
+    }
+
+    material "Wall Raven Feather" {
+        stock "fibre"
+        worth 108
+    }
+
+    material "Banner Bat Wing-Skin" {
+        stock "hide"
+        worth 110
+    }
+
+    material "Stair Macaque Pelt" {
+        stock "hide"
+        worth 112
+    }
+
+    material "Root Snake Skin" {
+        stock "hide"
+        worth 114
+    }
+
+    material "Pike Socket" {
+        stock "metal"
+        worth 170
+    }
+
+    material "Harness Brass" {
+        stock "metal"
+        worth 186
+    }
+
+    material "Whetted Steel Sliver" {
+        stock "metal"
+        worth 202
+    }
+
+    material "Pipe Bone Joint" {
+        stock "bone"
+        worth 218
+    }
+
+    material "Wall Raven Bill" {
+        stock "bone"
+        worth 234
+    }
+
+    material "Banner Bat Fang" {
+        stock "bone"
+        worth 250
+    }
+
+    material "Stair Macaque Tooth" {
+        stock "bone"
+        worth 266
+    }
+
+    material "Root Snake Fang" {
+        stock "bone"
+        worth 282
+    }
+
+    item "Merlon Fig Staff" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "staff"
+        attack 102
+        per-plus 4
+        max-plus 6
+        durability 358
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Rivet Lifter's Knife" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "knife"
+        attack 102
+        per-plus 4
+        max-plus 6
+        durability 352
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Weft-Cord Sling" {
+        rarity "uncommon"
+        kind "weapon"
+        weapon-type "sling"
+        attack 106
+        per-plus 4
+        max-plus 9
+        durability 372
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Joint Raker's Maul" {
+        rarity "uncommon"
+        kind "weapon"
+        weapon-type "hammer"
+        attack 106
+        per-plus 4
+        max-plus 9
+        durability 372
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Parapet Hook" {
+        rarity "uncommon"
+        kind "weapon"
+        weapon-type "billhook"
+        attack 106
+        per-plus 4
+        max-plus 9
+        durability 372
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Quilted Brocade Jerkin" {
+        rarity "common"
+        kind "armor"
+        armor-slot "torso"
+        defense 22
+        durability 420
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Banner-Lined Helm" {
+        rarity "common"
+        kind "armor"
+        armor-slot "head"
+        defense 12
+        durability 380
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Rewoven Cloth Mitts" {
+        rarity "uncommon"
+        kind "armor"
+        armor-slot "arms"
+        defense 20
+        durability 410
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Brass-Riveted Helm" {
+        rarity "uncommon"
+        kind "armor"
+        armor-slot "head"
+        defense 20
+        durability 400
+        buy-price 0
+        sell-price 0
+    }
+
+}
+
+battle {
+    equipment "merlon-fig-staff" slot="main-hand" integrity=358 encumbrance=6 tags="able-to-parry" mirrors-item="Merlon Fig Staff" {
+        weapon family="staff" power=31 channel="blunt" penetration=60 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=2
+    }
+    equipment "rivet-lifters-knife" slot="main-hand" integrity=352 encumbrance=2 tags="able-to-parry" mirrors-item="Rivet Lifter's Knife" {
+        weapon family="knife" power=31 channel="pierce" penetration=170 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=4
+    }
+    equipment "weft-cord-sling" slot="main-hand" integrity=372 encumbrance=2 tags="able-to-parry" mirrors-item="Weft-Cord Sling" {
+        weapon family="sling" power=31 channel="blunt" penetration=110 reach=1 hands=1 block=5
+        modifier stat="accuracy" kind="flat" amount=3
+    }
+    equipment "joint-rakers-maul" slot="main-hand" integrity=372 encumbrance=6 tags="able-to-parry" mirrors-item="Joint Raker's Maul" {
+        weapon family="hammer" power=32 channel="blunt" penetration=120 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=0
+    }
+    equipment "parapet-hook" slot="main-hand" integrity=372 encumbrance=5 tags="able-to-parry" mirrors-item="Parapet Hook" {
+        weapon family="billhook" power=33 channel="slash" penetration=150 reach=0 hands=1 block=4
+        modifier stat="accuracy" kind="flat" amount=1
+    }
+    equipment "quilted-brocade-jerkin" slot="torso" integrity=420 encumbrance=6 mirrors-item="Quilted Brocade Jerkin" {
+        armor layer=1 {
+            covers "torso" 640
+            covers "arm" 300
+            protection "slash" 6
+            protection "pierce" 5
+            protection "blunt" 5
+        }
+    }
+    equipment "banner-lined-helm" slot="head" integrity=380 encumbrance=3 mirrors-item="Banner-Lined Helm" {
+        armor layer=1 {
+            covers "head" 800
+            protection "slash" 4
+            protection "pierce" 3
+            protection "blunt" 5
+        }
+    }
+    equipment "rewoven-cloth-mitts" slot="arms" integrity=410 encumbrance=4 mirrors-item="Rewoven Cloth Mitts" {
+        armor layer=1 {
+            covers "arm" 780
+            protection "slash" 6
+            protection "pierce" 5
+            protection "blunt" 6
+        }
+    }
+    equipment "brass-riveted-helm" slot="head" integrity=400 encumbrance=4 mirrors-item="Brass-Riveted Helm" {
+        armor layer=2 {
+            covers "head" 820
+            protection "slash" 8
+            protection "pierce" 6
+            protection "blunt" 6
+            protection "fire" 1
+        }
+    }
+}
+
+text {
+    term "equipment" "merlon-fig-staff" "Merlon Fig Staff"
+    term "equipment" "rivet-lifters-knife" "Rivet Lifter's Knife"
+    term "equipment" "weft-cord-sling" "Weft-Cord Sling"
+    term "equipment" "joint-rakers-maul" "Joint Raker's Maul"
+    term "equipment" "parapet-hook" "Parapet Hook"
+    term "equipment" "quilted-brocade-jerkin" "Quilted Brocade Jerkin"
+    term "equipment" "banner-lined-helm" "Banner-Lined Helm"
+    term "equipment" "rewoven-cloth-mitts" "Rewoven Cloth Mitts"
+    term "equipment" "brass-riveted-helm" "Brass-Riveted Helm"
+}

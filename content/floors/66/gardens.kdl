@@ -1,0 +1,55 @@
+pack "world"
+
+plot "The Solar Terrace House" {
+    dwelling "The Solar Terrace House"
+    area 3
+    soil "loam"
+}
+
+plot "The Wardrobe Keeper's House" {
+    dwelling "The Wardrobe Keeper's House"
+    area 3
+    soil "loam"
+}
+
+plot "Chamberlain's Hall allotment 1" {
+    location "Chamberlain's Hall"
+    rent 6
+    area 2
+    soil "loam"
+}
+
+plot "Chamberlain's Hall allotment 2" {
+    location "Chamberlain's Hall"
+    rent 9
+    area 2
+    soil "loam"
+}
+
+plot "Chamberlain's Hall allotment 3" {
+    location "Chamberlain's Hall"
+    rent 9
+    area 3
+    soil "loam"
+}
+
+plot "Ostler's Yard allotment 1" {
+    location "Ostler's Yard"
+    rent 6
+    area 2
+    soil "stony"
+}
+
+plot "Ostler's Yard allotment 2" {
+    location "Ostler's Yard"
+    rent 9
+    area 2
+    soil "stony"
+}
+
+plot "Ostler's Yard allotment 3" {
+    location "Ostler's Yard"
+    rent 9
+    area 3
+    soil "stony"
+}
