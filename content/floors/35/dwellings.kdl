@@ -33,8 +33,9 @@ dwelling "The Granite Shoe House" {
     feature "kitchen"
     feature "bench"
     feature "larder"
+    feature "garden"
     furnish-slots 6
-    describe "The house of a family of guides, one room of lapped slabs roofed in bark on four stones cut from the court, with a hearth of stacked granite in the middle, a bench along the wall under the cord where the household's door-ties from past marking days hang in bundles, and a larder cut into the rock under the floor."
+    describe "The house of a family of guides, one room of lapped slabs roofed in bark on four stones cut from the court, with a hearth of stacked granite in the middle, a bench along the wall under the cord where the household's door-ties from past marking days hang in bundles, a larder cut into the rock under the floor, and behind the house a bed of soil carried up in baskets from the pockets of the rim and held in a ring of granite."
     drawback "The house stands on its shoes and the floor gives back every footstep as a knock, so that nobody can cross it without being heard from the court."
 }
 
@@ -48,8 +49,9 @@ dwelling "The Court House" {
     feature "cellar"
     feature "bench"
     feature "view"
+    feature "garden"
     furnish-slots 8
-    describe "The largest house on the court, a long room of single slabs on eight granite shoes with its door a pace from the Hall's wall, a kitchen with a hearth of granite blocks, a cellar cut into the rock of the court, and a bench under the one window, which looks up the face of the Hall to the roof where the cedar of the Great Lookout stands."
+    describe "The largest house on the court, a long room of single slabs on eight granite shoes with its door a pace from the Hall's wall, a kitchen with a hearth of granite blocks, a cellar cut into the rock of the court, a bench under the one window, which looks up the face of the Hall to the cedar over its door, and at the gable a plot of carried soil walled with granite slabs."
     drawback "Every troop within hearing answers the Great Lookout at first light, and the house is the nearest dwelling to the cedar she calls from."
 }
 

@@ -8,6 +8,9 @@ floor-life "35" {
     weather "wind" 140
     weather-note "Rain is slow to reach the moss and slower to leave it: the crowns hold a shower for the length of a meal and let it down in single heavy drops for half an hour after the sky has cleared, so that a glade is dry in the open and wet at its edge, and the floor keeps one light, green and low, that the trunks eat within a few hundred paces of the rim and that a column of day in each glade turns round the moss like the shadow of a dial's pin."
     scarce "wood"
+    tempering-key "Great Lookout's Call Limb"
+    tempering-key "Ouran's Throat Bone"
+    tempering-key "Elder Ape's Club-Limb"
 }
 
 location "Mishe" {
@@ -89,6 +92,11 @@ vendor "mishe-grocer" {
     smith #false
     stock "Flour" price=48
     stock "Salt" price=66
+    stock "Farbank Fry Oil" price=190
+    stock "Strung Table Cap" price=1500
+    stock "Roast Grounds" price=520
+    stock "Glade Sorrel Sets" price=6
+    stock "Slab Yam Sets" price=5
     stock "Hoops and Hinges" price=180
     stock "Straight Seams" price=180
     stock "The Joiner's Rule" price=220
@@ -113,6 +121,13 @@ vendor "mishe-general" {
     stock "Resin Draught" price=17451
     stock "Wire Snare" price=30
     stock "Hunting Bow" price=140
+    stock "Cone Grub Bait" price=540
+    stock "Slab and Splint" price=16300
+    stock "The Dresser's Whetstone" price=23260
+    stock "Splint and Bast" price=16300
+    stock "The Hearing Board" price=13960
+    stock "Roast and Cordial" price=16280
+    stock "The Calls and the Pools" price=9310
 }
 
 vendor "mishe-apothecary" {
@@ -133,10 +148,55 @@ vendor "midway-grocer" {
     smith #false
     stock "Flour" price=52
     stock "Salt" price=70
+    stock "Farbank Fry Oil" price=210
+    stock "Glade Sorrel Sets" price=6
+    stock "Slab Yam Sets" price=5
     stock "Hoops and Hinges" price=180
     stock "Straight Seams" price=180
     stock "The Joiner's Rule" price=220
     stock "The Common Pot" price=150
     stock "Small Beer and Better" price=200
     stock "On Keeping House" price=60
+}
+
+vista "The Calls Going In" {
+    location "Hall Roof"
+    describe "At first light the lookout of the nearest glade gives his troop's call from the top of his cedar, and the troop beyond answers, and the one beyond that, so that the dawn goes in from the rim to the Hall as a run of calls and reaches the roof in a quarter of an hour. Every call has its own three or four notes, and the roof is the one place on the floor from which they are heard in order."
+    best-at "dawn"
+}
+
+vista "Bars Over the Cloud" {
+    location "The Last Glade"
+    describe "In the last of the afternoon the sun comes in low along the rim and the shadows of the outermost cedars lie out over the cloud in bars, each the length of a street, like the rungs of a ladder laid on a floor. At the lip, on the last cedar at the height of a hand, a blaze with a strip of bark cloth knotted under it is the one mark on the floor that a walker can be sure of."
+    best-at "sunset"
+}
+
+errand "knots-for-the-marking" {
+    title "Knots for the Marking"
+    giver "Mishe"
+    summary "Every household threads the old ties of the year on a cord under its eaves, and the cord for the new year is plied before the marking from bark chewed soft by the troops and from the hair that the sentries leave in the forks of their cedars. The cord-twisters pay for both by the bundle, and give the first knot of the oldest household cord to whoever fills it."
+    needs "Chewed Cedar Bark" 8
+    needs "Lookout Ape Hair" 3
+    reward-key "Door-Tie Knot"
+    reward-col 9300
+}
+
+errand "ties-for-the-midway-post" {
+    title "Ties for the Midway Post"
+    giver "Midway"
+    summary "The post under the north corner of the long roof is cut with the name of every call the guides sing, and the cutters need a point hard enough for red cedar heart and silk to wipe the cuts clean of resin. They pay for the dewclaws of tail wolves, which they set in the cutting stick, and for the sheet silk of the spiders of the stair, and give the book of the cord to whoever brings them."
+    needs "Tail Wolf Dewclaw" 3
+    needs "Lane Spider Silk" 2
+    reward-book "The Number on the Cord"
+    reward-col 11100
+}
+
+errand "oil-for-the-still-yard" {
+    title "Oil for the Still Yard"
+    giver "Mishe"
+    summary "The jars of cedar oil stand in the cold of the Yard's cellar in jackets of wolf pelt, and the mouths of the pipes are bound with adder skin, which does not rot in the steam. The Yard pays for pelts of the wolves that hold the glade rims and for the shed skins of the stair, in coin and in a jar of the camellia oil that a household keeps and does not sell."
+    needs "Glade Wolf Pelt" 4
+    needs "Leaf Adder Skin" 3
+    reward-ingredient "Camellia Seed Oil"
+    reward-col 10100
 }

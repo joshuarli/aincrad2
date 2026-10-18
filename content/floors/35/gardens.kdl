@@ -1,0 +1,95 @@
+pack "world"
+
+plot "The Granite Shoe House" {
+    dwelling "The Granite Shoe House"
+    area 4
+    soil "stony"
+}
+
+plot "The Court House" {
+    dwelling "The Court House"
+    area 3
+    soil "stony"
+}
+
+plot "Mishe allotment 1" {
+    location "Mishe"
+    rent 7
+    area 2
+    soil "stony"
+}
+
+plot "Mishe allotment 2" {
+    location "Mishe"
+    rent 10
+    area 2
+    soil "stony"
+}
+
+plot "Mishe allotment 3" {
+    location "Mishe"
+    rent 10
+    area 3
+    soil "stony"
+}
+
+plot "Midway allotment 1" {
+    location "Midway"
+    rent 7
+    area 2
+    soil "loam"
+}
+
+plot "Midway allotment 2" {
+    location "Midway"
+    rent 10
+    area 2
+    soil "loam"
+}
+
+plot "Midway allotment 3" {
+    location "Midway"
+    rent 10
+    area 3
+    soil "loam"
+}
+
+item "Glade Sorrel Sets" {
+    rarity "common"
+    kind "seed"
+    buy-price 6
+    sell-price 1
+}
+
+item "Slab Yam Sets" {
+    rarity "common"
+    kind "seed"
+    buy-price 5
+    sell-price 1
+}
+
+crop "Glade Sorrel" {
+    seed "Glade Sorrel Sets"
+    days 45
+    yield 3
+    season "spring" yield=900
+    season "summer" yield=1000
+    season "autumn" yield=800
+    season "winter" yield=300
+    hardy #true
+    thirst 4
+    blight 5
+}
+
+crop "Slab Yam" {
+    seed "Slab Yam Sets"
+    days 80
+    yield 3
+    season "spring" yield=700
+    season "summer" yield=1000
+    season "autumn" yield=900
+    hardy #true
+    thirst 3
+    blight 5
+    stray "Bitter Yam" chance=120
+}

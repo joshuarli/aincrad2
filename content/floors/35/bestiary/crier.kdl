@@ -34,7 +34,7 @@ battle {
         cooldown 320
     }
 
-    // From the foot of the cedar a man's voice cries Over here. Help me, and the fighter who hears it is unnerved and turned toward the bird.
+    // From the foot of the cedar a man's voice cries Over here. Help me, and the fighter who hears it is unnerved.
     ability "crier-false-cry" tags="melee skill pointed natural" {
         intent "control" "single"
         phases startup=16 resolve=1 recovery=24

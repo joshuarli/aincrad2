@@ -38,7 +38,9 @@
         }
       ],
       "encounters_per_hour": 2,
-      "chests": [],
+      "chests": [
+        "tie-hall-cord-box"
+      ],
       "holds": "The way on is the arch whose staple is worn bright on its inner face where cords were drawn through it; the other three are rusted dull."
     },
     {
@@ -78,7 +80,9 @@
         }
       ],
       "encounters_per_hour": 2,
-      "chests": [],
+      "chests": [
+        "drip-hall-cup-cache"
+      ],
       "holds": "The way on is the arch whose cup is stone and rings at every drop; the others are grown over with moss and are dumb."
     },
     {

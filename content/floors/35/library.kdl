@@ -1,0 +1,176 @@
+pack "world"
+
+item "Slab and Splint" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 16300
+    sell-price 4075
+}
+book "Slab and Splint" {
+    craft "carpentry"
+    teaches "shape-camellia-haft"
+    teaches "make-cedar-pole-spear"
+    teaches "make-windfall-heart-knife"
+    teaches "make-camellia-splint-bow"
+    teaches "make-heartwood-guide-staff"
+    teaches "make-cedar-slab-table"
+    teaches "make-camellia-hook-rod"
+    min-proficiency 0
+    from how="shop" id="mishe-general"
+    price 16300
+}
+
+item "The Dresser's Whetstone" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 23260
+    sell-price 5815
+}
+book "The Dresser's Whetstone" {
+    craft "smithing"
+    teaches "fit-dresser-steel-fittings"
+    teaches "make-blaze-cut-hand-axe"
+    teaches "make-resin-lamp"
+    min-proficiency 0
+    from how="shop" id="mishe-general"
+    price 23260
+}
+
+item "Splint and Bast" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 16300
+    sell-price 4075
+}
+book "Splint and Bast" {
+    craft "tailoring"
+    teaches "make-cedar-splint-jerkin"
+    teaches "make-roe-hide-cap"
+    teaches "make-bast-strip-gloves"
+    teaches "make-splint-plate-cap"
+    min-proficiency 0
+    from how="shop" id="mishe-general"
+    price 16300
+}
+
+item "The Hearing Board" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 13960
+    sell-price 3490
+}
+book "The Hearing Board" {
+    craft "cooking"
+    teaches "yam-on-the-granite"
+    teaches "roe-on-a-splint"
+    teaches "sorrel-and-cap-broth"
+    teaches "char-on-a-camellia-splint"
+    teaches "pigeon-in-bamboo"
+    teaches "hare-with-grated-yam"
+    teaches "fried-bitterling"
+    teaches "bilberry-flat-cakes"
+    teaches "camellia-seed-gruel"
+    teaches "dressed-minnow-in-fry-oil"
+    teaches "eel-in-sorrel"
+    teaches "pool-and-spring-pot"
+    teaches "the-marking-table"
+    min-proficiency 0
+    from how="shop" id="mishe-general"
+    price 13960
+}
+
+item "Roast and Cordial" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 16280
+    sell-price 4070
+}
+book "Roast and Cordial" {
+    craft "mixing"
+    teaches "hearing-roast"
+    teaches "bilberry-cordial"
+    teaches "make-basin-roe-salve"
+    min-proficiency 0
+    from how="shop" id="mishe-general"
+    price 16280
+}
+
+item "The Calls and the Pools" {
+    rarity "common"
+    kind "book"
+    buy-price 9310
+    sell-price 2327
+}
+book "The Calls and the Pools" {
+    fact "Hall Spring is in Mishe and begins a fresh day with seventy catches, and Hall char rises at any hour."
+    fact "The Basin Char takes cone grub bait under an overcast sky between hours 4 and 7."
+    fact "Glade Tarns is in Uncounted Glades and begins a fresh day with ninety catches, and Glade bitterling takes any bait at any hour."
+    fact "Glade eel comes to glade moth bait between hours 20 and 3, and The Lost-Tarn Eel takes the same bait in rain between hours 21 and 3."
+    fact "Rim Pools is in The Last Glade and begins a fresh day with sixty catches, and Rim minnow takes any bait at any hour."
+    fact "Neither The Basin Char nor The Lost-Tarn Eel can be held on any rod but the Weaver-Line Rod."
+    fact "Moss hare lies out in First Glade all year, and seed pigeon keeps to Cone Stand in autumn."
+    fact "Glade roe grazes Roe Rims at first light, all year, and only a hunting bow takes it."
+    min-proficiency 0
+    from how="shop" id="mishe-general"
+    price 9310
+}
+
+item "Under the Call Limb" {
+    rarity "rare"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+book "Under the Call Limb" {
+    craft "smithing"
+    teaches "make-club-limb-maul"
+    teaches "make-ring-claw-hook-knife"
+    teaches "make-staple-hung-lamp"
+    min-proficiency 760
+    from how="chest" id="uncounted-glades-counting-cairn-cache"
+    copies 2
+}
+
+item "The Root and the Weave" {
+    rarity "rare"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+book "The Root and the Weave" {
+    craft "tailoring"
+    teaches "make-root-plaited-jerkin"
+    min-proficiency 760
+    from how="chest" id="last-glade-last-tie-hollow"
+    copies 1
+}
+
+item "The Number on the Cord" {
+    rarity "rare"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+book "The Number on the Cord" {
+    craft "carpentry"
+    teaches "make-ringing-limb-staff"
+    teaches "make-weaver-line-rod"
+    teaches "make-drip-cup-shelf"
+    teaches "make-door-tie-board"
+    min-proficiency 760
+    from how="quest" id="ties-for-the-midway-post"
+}
+
+item "The Hollow Bone" {
+    rarity "epic"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+book "The Hollow Bone" {
+    craft "carpentry"
+    teaches "make-hollow-throat-bow"
+    min-proficiency 890
+    from how="find" id="Hanging Hall"
+    copies 1
+}

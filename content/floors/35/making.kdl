@@ -13,6 +13,7 @@ recipe "cedar-beard-pad" {
     minutes 50
     ingredient-of "greens" 1
     fuel "fibre" 4
+    in-book "Splint and Bast"
 }
 
 recipe "warm-cedar-balm" {
@@ -25,6 +26,7 @@ recipe "warm-cedar-balm" {
     ingredient-of "greens" 1
     ingredient-of "spice" 1
     fuel "bone" 2
+    in-book "Roast and Cordial"
 }
 
 recipe "bilberry-rim-antidote" {
@@ -37,6 +39,7 @@ recipe "bilberry-rim-antidote" {
     ingredient-of "fruit" 1
     ingredient-of "greens" 1
     fuel "bone" 1
+    in-book "Roast and Cordial"
 }
 
 recipe "count-off-cordial" {
@@ -50,6 +53,7 @@ recipe "count-off-cordial" {
     ingredient-of "fruit" 1
     ingredient-of "sweet" 1
     fuel "fibre" 1
+    in-book "Roast and Cordial"
 }
 
 recipe "still-yard-chip-smudge" {
@@ -61,6 +65,7 @@ recipe "still-yard-chip-smudge" {
     minutes 40
     fuel "fibre" 5
     part "pot" 1
+    in-book "Roast and Cordial"
 }
 
 recipe "tie-cord-net" {
@@ -71,5 +76,151 @@ recipe "tie-cord-net" {
     difficulty 400
     minutes 60
     fuel "fibre" 10
+    in-book "Splint and Bast"
+}
+
+recipe "make-shod-guides-staff" {
+    craft "carpentry"
+    station "bench"
+    tier "common"
+    makes "Shod Guide's Staff" qty=1
+    difficulty 460
+    minutes 110
+    fuel "wood" 649
+    fuel "hide" 107
+    part "haft" 1
+    part "grip" 1
+    in-book "Slab and Splint"
+}
+
+recipe "make-blaze-hatchet" {
+    craft "carpentry"
+    station "bench"
+    tier "common"
+    makes "Blaze Hatchet" qty=1
+    difficulty 460
+    minutes 110
+    fuel "wood" 649
+    fuel "hide" 107
+    part "haft" 1
+    part "grip" 1
+    in-book "Slab and Splint"
+}
+
+recipe "make-carvers-maul" {
+    craft "carpentry"
+    station "bench"
+    tier "common"
+    makes "Carver's Maul" qty=1
+    difficulty 460
+    minutes 110
+    fuel "wood" 649
+    fuel "hide" 107
+    part "haft" 1
+    part "grip" 1
+    in-book "Slab and Splint"
+}
+
+recipe "make-tie-lifting-hook-knife" {
+    craft "carpentry"
+    station "bench"
+    tier "common"
+    makes "Tie-Lifting Hook-Knife" qty=1
+    difficulty 460
+    minutes 110
+    fuel "bone" 640
+    fuel "fibre" 107
+    part "grip" 1
+    in-book "Slab and Splint"
+}
+
+recipe "make-camellia-shafted-spear" {
+    craft "carpentry"
+    station "bench"
+    tier "common"
+    makes "Camellia-Shafted Spear" qty=1
+    difficulty 460
+    minutes 110
+    fuel "wood" 649
+    fuel "hide" 107
+    part "haft" 1
+    part "grip" 1
+    in-book "Slab and Splint"
+}
+
+recipe "make-camellia-stave-bow" {
+    craft "carpentry"
+    station "bench"
+    tier "common"
+    makes "Camellia Stave Bow" qty=1
+    difficulty 460
+    minutes 110
+    fuel "bone" 640
+    fuel "fibre" 107
+    part "grip" 1
+    in-book "Slab and Splint"
+}
+
+recipe "make-hall-spring-gaff" {
+    craft "carpentry"
+    station "bench"
+    tier "common"
+    makes "Hall Spring Gaff" qty=1
+    difficulty 460
+    minutes 110
+    fuel "bone" 640
+    fuel "fibre" 107
+    part "grip" 1
+    in-book "Slab and Splint"
+}
+
+recipe "make-lacquered-splint-vambraces" {
+    craft "tailoring"
+    station "curing-rack"
+    tier "common"
+    makes "Lacquered Splint Vambraces" qty=1
+    difficulty 460
+    minutes 110
+    fuel "hide" 740
+    fuel "fibre" 120
+    part "fittings" 1
+    in-book "Splint and Bast"
+}
+
+recipe "make-bark-hung-bast-leggings" {
+    craft "tailoring"
+    station "curing-rack"
+    tier "common"
+    makes "Bark-Hung Bast Leggings" qty=1
+    difficulty 460
+    minutes 110
+    fuel "hide" 740
+    fuel "fibre" 120
+    part "fittings" 1
+    in-book "Splint and Bast"
+}
+
+pages "Roast and Cordial" {
+    teaches "warm-cedar-balm"
+    teaches "bilberry-rim-antidote"
+    teaches "count-off-cordial"
+    teaches "still-yard-chip-smudge"
+}
+
+pages "Slab and Splint" {
+    teaches "make-shod-guides-staff"
+    teaches "make-blaze-hatchet"
+    teaches "make-carvers-maul"
+    teaches "make-tie-lifting-hook-knife"
+    teaches "make-camellia-shafted-spear"
+    teaches "make-camellia-stave-bow"
+    teaches "make-hall-spring-gaff"
+}
+
+pages "Splint and Bast" {
+    teaches "cedar-beard-pad"
+    teaches "tie-cord-net"
+    teaches "make-lacquered-splint-vambraces"
+    teaches "make-bark-hung-bast-leggings"
 }
 

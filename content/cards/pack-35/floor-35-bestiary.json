@@ -219,7 +219,13 @@
       "group_max": 1,
       "resists": [],
       "weak_to": [],
-      "breakable": [],
+      "breakable": [
+        {
+          "part": "left-arm",
+          "drop": null,
+          "disables": []
+        }
+      ],
       "drops": [
         {
           "item": "elder-ape-mane",
@@ -303,7 +309,13 @@
       "group_max": 4,
       "resists": [],
       "weak_to": [],
-      "breakable": [],
+      "breakable": [
+        {
+          "part": "left-foreleg",
+          "drop": null,
+          "disables": []
+        }
+      ],
       "drops": [
         {
           "item": "glade-wolf-pelt",
@@ -471,7 +483,13 @@
       "group_max": 1,
       "resists": [],
       "weak_to": [],
-      "breakable": [],
+      "breakable": [
+        {
+          "part": "spinnerets",
+          "drop": null,
+          "disables": []
+        }
+      ],
       "drops": [
         {
           "item": "weaver-orb-silk",
@@ -560,6 +578,11 @@
           "item": "peeled-pale-bark",
           "chance": 600,
           "quantity": 1
+        },
+        {
+          "item": "standing-cedar-knot",
+          "chance": 230,
+          "quantity": 1
         }
       ],
       "col_min": 59800,
@@ -633,7 +656,13 @@
       "group_max": 1,
       "resists": [],
       "weak_to": [],
-      "breakable": [],
+      "breakable": [
+        {
+          "part": "roots",
+          "drop": null,
+          "disables": []
+        }
+      ],
       "drops": [
         {
           "item": "seedling-root-mat",
@@ -2177,7 +2206,7 @@
         "cried at",
         "unnerved"
       ],
-      "description": "From the foot of the cedar a man's voice cries Over here. Help me, and the fighter who hears it is unnerved and turned toward the bird."
+      "description": "From the foot of the cedar a man's voice cries Over here. Help me, and the fighter who hears it is unnerved."
     },
     {
       "card": "move",

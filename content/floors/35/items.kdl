@@ -125,6 +125,13 @@ world {
         sell-price 12550
     }
 
+    item "Standing Cedar Knot" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 14110
+    }
+
     item "Crier Foot Bone" {
         rarity "uncommon"
         kind "material"
