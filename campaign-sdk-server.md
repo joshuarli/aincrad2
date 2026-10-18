@@ -591,6 +591,29 @@ Full setup bring-up, real Harbor trials, current PG recovery matrix, live SDK ve
 and P3 measurements remain unexecuted gates. Shared Rust build concurrency is capped
 at two with two jobs each while available RAM and swap are monitored.
 
+2026-10-18: first complete `make aincradbench-setup` passed with export-only stdout
+and evaluated executable/task paths. Real Harbor trials exposed missing Compose, musl
+C++ runtime, strategy-module staging and string-action guards; fixes are checked in or
+in their owning lanes. No oracle reward has passed yet. Obsolete slow trials are
+recorded as incomplete, never candidate passes. The shared PG fixture now listens on
+32770; engine DDL drills use `aincrad`, service tests use isolated `aincradbench`.
+2026-10-18: real PG admission checks passed six-write rollback/quarantine, capacity,
+name exhaustion, dead lifetime profile, ended realm, concurrent duplicate enrollment
+and lost COMMIT acknowledgement recovery in the engine lane. The DB lifecycle
+checkpoint/recovery test passed in the service lane. Full 200-character three-day
+controller execution and batch replay remain pending the current native build.
+2026-10-18: profiling isolated repeated whole-pack fingerprints, then repeated encounter
+state decoding. Native immutable-pack bindings and exact-frame read caches retain
+full validation, snapshot parity and allocation accounting; 9 encounter and 26 census
+checks passed in the engine lane. No final performance gate has run.
+2026-10-18: the live SDK test reproduced starvation before any POST: the 100 ms writer
+pacing advanced between separate observation and opportunity reads. Protocol 45 now
+requires opportunities in the committed observation payload, and the runner consumes
+that list. Session 3 and save 78 are unchanged. Parent SDK verification at `24e92ad1`
+passed 54 tests (2,878 assertions) and TypeScript checking. Protocol-45 native artifacts,
+live reruns, Harbor rewards and final gates remain pending. Earlier protocol-44 offline
+world/battle archives passed Rust replay; they do not substitute for the final rerun.
+
 ## For the owner afterwards
 
 - Read the SDK quickstart, local operator instructions, actual contract/version changes, and final evidence.

@@ -1071,6 +1071,12 @@ carries everything later decisions read: the event queue, what each combatant kn
 habits it has watched and what it was told. Use `try_new`, `Setup::validate` and
 `try_restore` at untrusted boundaries; an incompatible frame fails explicitly.
 
+`BattleSnapshots` binds repeated decoding to an owned immutable pack and its verified
+fingerprint. `BattleSnapshotRead` projects timing and consumed supplies from a fully
+validated frame. Retained encounters reuse these projections only while both the exact
+frame bytes and pack identity match. Native caches are omitted from snapshots and world
+equality; their owned allocations enter the world census.
+
 `Setup` (`setup.rs`) is everything that enters: the seed, structural `Limits`, the `Arena`
 (zones, number of bands), sides (objective and orders), combatants and a `script` of
 game-layer steps. A combatant brings species, attribute overrides, a build, equipment (with

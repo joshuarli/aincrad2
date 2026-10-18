@@ -1218,3 +1218,13 @@ receipt, journal and outbox share a fenced transaction; same-key retries recover
 original receipt. Refusal changes no actor-indexed state. No credentials, invitation
 system or name editing is introduced. *Reversed by* an owner-selected population or
 lifetime policy recorded in authoritative inputs and preserving deterministic replay.
+
+### D135 — A live decision reads one committed observation and opportunity set
+SDK/server campaign, 2026-10-18. Sequential observation and opportunity requests can
+span successive paced commits and prevent a controller from finding a matching pair.
+Protocol 45 requires the observation payload to include its offered opportunities under
+one fenced writer identity. The SDK runner consumes that payload; separate opportunity
+reads remain available to raw callers. A run requires a caller-selected simulation
+expiry, with optional wall-clock cancellation. Session format 3 and save format 78 are
+unchanged by the read contract. *Reversed by* an atomic decision-read contract that
+preserves subjective views and lets a controller act while the realm advances.

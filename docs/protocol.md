@@ -439,7 +439,10 @@ The loopback HTTP gateway forwards actor-scoped reads and commands to the durabl
 writer's private Unix socket. A controller profile is a local gameplay identity. It
 has no credentials, and its durable actor and generation must match the active grant.
 The gateway returns the committed writer position with each actor response. It owns
-no simulation and publishes no global world view.
+no simulation and publishes no global world view. The observation response includes the
+actor's currently offered opportunities under the same identity and committed position.
+A controller can decide from that response while the writer continues pacing; separate
+observation and opportunity requests can span different commits.
 
 The [Bun SDK](../packages/sdk/README.md) exposes the generated Rust wire types and
 decoders, raw controller operations, bounded runs and subjective decision helpers.
@@ -447,7 +450,7 @@ Observations, offered battle sources, quoted prices and held beliefs are the onl
 inputs to those helpers. A receipt describes command processing; later activity
 completion requires correlated outcome evidence.
 
-Protocol 44 adds `LifecycleEvent`. Its `normalized_order` links it to a command
+Protocol 45 includes `LifecycleEvent`. Its `normalized_order` links it to a command
 receipt, and its outcome is `started`, `completed`, `interrupted`, `immediate` or
 `refused`. Completion carries the originating actor's resolver evidence; it reveals
 no other participant's private gains. The complete session retains a global ring of

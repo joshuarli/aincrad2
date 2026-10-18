@@ -86,7 +86,9 @@ and unique within the realm.
 The HTTP prefix is `/v1/realms/REALM/profiles/PROFILE`. `GET` reads the profile,
 `/observation`, `/opportunities`, `/events`, or `/commands/REQUEST_ID`. Submit a
 command with `POST /commands` and an `Idempotency-Key` header. Responses identify the
-protocol, realm, release, actor, generation and committed position. Event polling
+protocol, realm, release, actor, generation and committed position. Observation responses
+include the opportunities offered at that same committed position; the SDK runner chooses
+from this combined response. Separate opportunity reads remain available. Event polling
 accepts an opaque `cursor` and a `limit` from 1 to 64. HTTP failures use typed
 categories and status codes: invalid input 400, missing resources 404, conflicts 409,
 incompatible protocol 426, unavailable writer or capacity 503.
@@ -111,7 +113,7 @@ enrollment key:
 ```sh
 curl --fail-with-body -X POST \
   -H 'Content-Type: application/json' -H 'Idempotency-Key: first-entry' \
-  --data '{"protocol":44}' \
+  --data '{"protocol":45}' \
   http://127.0.0.1:8080/v1/realms/local/profiles/new-player/join
 ```
 
@@ -249,7 +251,7 @@ the archived binary.
 Back up with `pg_dump` and copy the exact release directories and executable archives
 the database names. Restore into an isolated database with `pg_restore`, start the
 archived executable, and require checkpoint and journal verification plus receipt and
-outbox inspection before trusting the backup. Protocol 44, session format 3 and world
+outbox inspection before trusting the backup. Protocol 45, session format 3 and world
 save format 78 add lifecycle state and reject older formats. Keep an initialized
 older realm's executable, release and database together until an operator selects a
 migration; the setup tool uses separate disposable databases. An application crash with PostgreSQL
