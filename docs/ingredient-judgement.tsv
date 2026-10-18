@@ -1847,3 +1847,29 @@ Milkmouth	fish	53	safe-raw				Safe raw; no species-specific raw hazard beyond th
 Hole Perch	fish	53	dangerous-unless-prepared	food-poisoned	500	cook-through	Hole perch feed in the weed beds under the cut holes and carry gut germs that only cooking right through drives out.
 Channel Trout	fish	53	dangerous-unless-prepared	food-poisoned	500	cook-through	Channel trout feed on the perch of the weed bed and carry gut germs that only cooking right through drives out.
 Gale Perch	fish	53	dangerous-unless-prepared	food-poisoned	500	cook-through	Gale perch feed on the windward shelf where the bottom is stirred and carry gut germs that only cooking right through drives out.
+Hall Fig	fruit	67	safe-raw				Safe raw; analogue: fig
+Laurel Leaf	spice	67	safe-raw				Safe raw; analogue: bay leaf
+Hall Straw	mushroom	67	safe-raw				Safe raw; analogue: paddy straw mushroom
+Pillar Cup	mushroom	67	poisonous-raw	poisoning		none	Pillar cup passes for the straw mushroom, but it is a death cup whose liver poison survives the pan, and it harms eaten raw or cooked.
+Court Galangal	spice	67	safe-raw				Safe raw; analogue: greater galangal
+Gallery Spinach	greens	67	safe-raw				Safe raw; analogue: Malabar spinach
+Court Yam	grain	67	dangerous-unless-prepared	food-poisoned		boil	Raw wild yam holds a bitter, sharp irritant in the tuber, and a yam wants a long boil.
+Wall Lily	grain	67	poisonous-raw	poisoning		none	Wall lily passes for the yam, and its tuber holds colchicine that boiling leaves, so it poisons raw or boiled alike.
+Pool Lotus Root	grain	67	dangerous-unless-prepared	food-poisoned		cook-through	Lotus root from still water carries fluke cysts that only a long cooking kills.
+Hall Bean	grain	67	safe-raw				Safe raw; analogue: winged bean
+Wall Rosary	grain	67	poisonous-raw	poisoning		none	Wall rosary passes for the bean, and its red seed holds abrin that cooking leaves: raw or cooked, it is a poison.
+Moat Greens	greens	67	safe-raw				Safe raw; analogue: water spinach
+Moat Arum	greens	67	poisonous-raw	poisoning		none	Moat arum passes for the greens, but needle crystals in its leaf stand against every kind of heat, scalded or raw.
+Pork	red-meat	67	dangerous-unless-prepared	food-poisoned	400	cook-through	Raw pork carries worm cysts and gut germs from the sty, and has to be cooked through.
+Fig Paste	fruit	67	safe-raw				Safe raw; analogue: fig paste
+Moat Snail Bait	bait	67	safe-raw				Safe raw; analogue: snail
+Pool Paste Bait	bait	67	safe-raw				Safe raw; analogue: fig paste
+Moat Snakehead	fish	67	dangerous-unless-prepared	food-poisoned	400	cook-through	Raw snakehead flesh carries parasite larvae, and the fish must be cooked through.
+Moat Catfish	fish	67	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Pool Carp	fish	67	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Pool Gourami	fish	67	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Pool Prawn	fish	67	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Well Minnow	fish	67	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Well Prawn	fish	67	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+The Bridgeward's Catfish	fish	67	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+The Steward's Carp	fish	67	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
