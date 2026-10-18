@@ -1,0 +1,876 @@
+world {
+    material "Pillar Goat Hair" {
+        stock "fibre"
+        worth 96
+    }
+
+    material "Ledge Ram Fleece" {
+        stock "hide"
+        worth 98
+    }
+
+    material "Salt Goat Hide" {
+        stock "hide"
+        worth 100
+    }
+
+    material "Edge Eagle Feather" {
+        stock "fibre"
+        worth 102
+    }
+
+    material "Keep Swift Down" {
+        stock "fibre"
+        worth 104
+    }
+
+    material "Rope Crow Quill" {
+        stock "fibre"
+        worth 106
+    }
+
+    material "Ravine Bat Wing-Skin" {
+        stock "hide"
+        worth 108
+    }
+
+    material "Bast Moth Cocoon" {
+        stock "fibre"
+        worth 110
+    }
+
+    material "Gap Weaver Silk" {
+        stock "fibre"
+        worth 112
+    }
+
+    material "Rope Spider Thread" {
+        stock "fibre"
+        worth 114
+    }
+
+    material "Wall Gnawer Pelt" {
+        stock "hide"
+        worth 116
+    }
+
+    material "Smoke Hawk Feather" {
+        stock "fibre"
+        worth 118
+    }
+
+    material "Pillar Goat Horn" {
+        stock "bone"
+        worth 170
+    }
+
+    material "Ledge Ram Horn" {
+        stock "bone"
+        worth 186
+    }
+
+    material "Edge Eagle Talon" {
+        stock "bone"
+        worth 202
+    }
+
+    material "Ravine Bat Fang" {
+        stock "bone"
+        worth 218
+    }
+
+    material "Gap Weaver Fang" {
+        stock "bone"
+        worth 234
+    }
+
+    material "Rope Spider Fang" {
+        stock "bone"
+        worth 250
+    }
+
+    material "Smoke Hawk Talon" {
+        stock "bone"
+        worth 266
+    }
+
+    item "Crack Pine Pole" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "staff"
+        attack 102
+        per-plus 4
+        max-plus 6
+        durability 358
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Bone Splicing Spike" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "knife"
+        attack 102
+        per-plus 4
+        max-plus 6
+        durability 352
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Braided Cord Sling" {
+        rarity "uncommon"
+        kind "weapon"
+        weapon-type "sling"
+        attack 106
+        per-plus 4
+        max-plus 9
+        durability 372
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Stone Peg Maul" {
+        rarity "uncommon"
+        kind "weapon"
+        weapon-type "hammer"
+        attack 106
+        per-plus 4
+        max-plus 9
+        durability 372
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Gantry Pole Hook" {
+        rarity "uncommon"
+        kind "weapon"
+        weapon-type "billhook"
+        attack 106
+        per-plus 4
+        max-plus 9
+        durability 372
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Tarred Hide Jerkin" {
+        rarity "common"
+        kind "armor"
+        armor-slot "torso"
+        defense 22
+        durability 420
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Goat-Hide Hood" {
+        rarity "common"
+        kind "armor"
+        armor-slot "head"
+        defense 12
+        durability 380
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Tarred Cord Mitts" {
+        rarity "uncommon"
+        kind "armor"
+        armor-slot "arms"
+        defense 20
+        durability 410
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Coil-Plated Hood" {
+        rarity "uncommon"
+        kind "armor"
+        armor-slot "head"
+        defense 20
+        durability 400
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Stone Dropper's Talon" {
+        from how="boss-part" id="Stone Dropper"
+        harvest part="legs" state="broken"
+        chance 1000
+    }
+
+    key "Ghorran's Horn" {
+        from how="boss-part" id="Ghorran The Pillar Ram"
+        harvest part="horns" state="broken"
+        chance 1000
+    }
+
+    key "Edge Eagle's Pinion" {
+        from how="drop" id="Edge Eagle"
+        harvest part="left-wing" state="broken"
+        chance 300
+    }
+
+    key "Ledge Ram's Horn Boss" {
+        from how="drop" id="Ledge Ram"
+        harvest part="horns" state="broken"
+        chance 300
+    }
+
+    key "Pillar Goat's Hoof Sheath" {
+        from how="drop" id="Pillar Goat"
+        harvest part="left-foreleg" state="broken"
+        chance 300
+    }
+
+    key "Gap Weaver's Spinneret" {
+        from how="drop" id="Gap Weaver"
+        harvest part="spinnerets" state="broken"
+        chance 300
+    }
+
+    item "Bucket Trout Fin-Ray" {
+        rarity "epic"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Bucket Trout Fin-Ray" {
+        from how="fish" id="Plumb Water"
+        chance 1000
+    }
+
+    item "White Burbot Lime-Scale" {
+        rarity "epic"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "White Burbot Lime-Scale" {
+        from how="fish" id="The Underrun"
+        chance 1000
+    }
+
+    item "Haul Line Eye" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Haul Line Eye" {
+        from how="chest" id="shaft-stair-haul-line-box"
+        chance 1000
+    }
+
+    item "Black Coil Tag" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Black Coil Tag" {
+        from how="chest" id="rope-lofts-black-coil-box"
+        chance 1000
+    }
+
+    item "Cordkeeper's Strand" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Cordkeeper's Strand" {
+        from how="quest" id="goat-hair-for-the-laying-walk"
+        chance 1000
+    }
+
+    recipe "shape-crack-pine-haft" {
+        craft "carpentry"
+        station "bench"
+        tier "uncommon"
+        makes-part "haft" qty=1
+        difficulty 640
+        minutes 50
+        fuel "wood" 189
+        part "fittings" 1
+        in-book "Crack Pine Work"
+    }
+
+    recipe "fit-gantry-fittings" {
+        craft "smithing"
+        station "forge"
+        tier "uncommon"
+        makes-part "fittings" qty=1
+        difficulty 640
+        minutes 60
+        fuel "metal" 283
+        in-book "Pin and Hook"
+    }
+
+    recipe "make-crack-pine-pole" {
+        craft "carpentry"
+        station "bench"
+        tier "common"
+        makes "Crack Pine Pole" qty=1
+        difficulty 460
+        minutes 110
+        fuel "wood" 649
+        fuel "hide" 107
+        part "haft" 1
+        part "grip" 1
+        in-book "Crack Pine Work"
+    }
+
+    recipe "make-bone-splicing-spike" {
+        craft "carpentry"
+        station "bench"
+        tier "common"
+        makes "Bone Splicing Spike" qty=1
+        difficulty 460
+        minutes 110
+        fuel "bone" 640
+        fuel "fibre" 107
+        part "grip" 1
+        in-book "Crack Pine Work"
+    }
+
+    recipe "make-braided-cord-sling" {
+        craft "tailoring"
+        station "loom"
+        tier "uncommon"
+        makes "Braided Cord Sling" qty=1
+        difficulty 640
+        minutes 160
+        fuel "fibre" 614
+        fuel "hide" 214
+        part "fittings" 1
+        in-book "Tarred Hide and Cord"
+    }
+
+    recipe "make-stone-peg-maul" {
+        craft "smithing"
+        station "forge"
+        tier "uncommon"
+        makes "Stone Peg Maul" qty=1
+        difficulty 640
+        minutes 160
+        fuel "metal" 760
+        fuel "bone" 214
+        part "grip" 1
+        in-book "Pin and Hook"
+    }
+
+    recipe "make-gantry-pole-hook" {
+        craft "smithing"
+        station "forge"
+        tier "uncommon"
+        makes "Gantry Pole Hook" qty=1
+        difficulty 640
+        minutes 160
+        fuel "metal" 760
+        fuel "bone" 214
+        part "grip" 1
+        in-book "Pin and Hook"
+    }
+
+    recipe "make-tarred-hide-jerkin" {
+        craft "tailoring"
+        station "curing-rack"
+        tier "common"
+        makes "Tarred Hide Jerkin" qty=1
+        difficulty 460
+        minutes 110
+        fuel "hide" 740
+        fuel "fibre" 120
+        part "fittings" 1
+        in-book "Tarred Hide and Cord"
+    }
+
+    recipe "make-goat-hide-hood" {
+        craft "tailoring"
+        station "loom"
+        tier "common"
+        makes "Goat-Hide Hood" qty=1
+        difficulty 460
+        minutes 110
+        fuel "hide" 440
+        fuel "fibre" 120
+        in-book "Tarred Hide and Cord"
+    }
+
+    recipe "make-tarred-cord-mitts" {
+        craft "tailoring"
+        station "loom"
+        tier "uncommon"
+        makes "Tarred Cord Mitts" qty=1
+        difficulty 640
+        minutes 160
+        fuel "fibre" 700
+        fuel "hide" 260
+        part "fittings" 1
+        in-book "Tarred Hide and Cord"
+    }
+
+    recipe "make-coil-plated-hood" {
+        craft "tailoring"
+        station "loom"
+        tier "uncommon"
+        makes "Coil-Plated Hood" qty=1
+        difficulty 640
+        minutes 160
+        fuel "fibre" 700
+        fuel "bone" 260
+        part "fittings" 1
+        in-book "Tarred Hide and Cord"
+    }
+
+    item "Pole-Floor Table" {
+        rarity "uncommon"
+        kind "furnishing"
+        buy-price 0
+        sell-price 0
+    }
+
+    furnishing "Pole-Floor Table" {
+        kind "table"
+        comfort 2
+    }
+
+    recipe "make-pole-floor-table" {
+        craft "carpentry"
+        station "bench"
+        tier "uncommon"
+        makes "Pole-Floor Table" qty=1
+        difficulty 640
+        minutes 160
+        fuel "wood" 823
+        fuel "fibre" 118
+        part "fittings" 1
+        in-book "Crack Pine Work"
+    }
+
+    item "Foxfire Hook Lamp" {
+        rarity "uncommon"
+        kind "furnishing"
+        buy-price 0
+        sell-price 0
+    }
+
+    furnishing "Foxfire Hook Lamp" {
+        kind "lamp"
+        comfort 1
+    }
+
+    recipe "make-foxfire-hook-lamp" {
+        craft "smithing"
+        station "forge"
+        tier "uncommon"
+        makes "Foxfire Hook Lamp" qty=1
+        difficulty 640
+        minutes 160
+        fuel "metal" 823
+        fuel "bone" 118
+        part "fittings" 1
+        in-book "Pin and Hook"
+    }
+
+    item "Plumb Reel Rod" {
+        rarity "uncommon"
+        kind "tool"
+        buy-price 0
+        sell-price 0
+    }
+
+    tool "Plumb Reel Rod" {
+        kind "rod"
+        grade-shift 0
+    }
+
+    recipe "make-plumb-reel-rod" {
+        craft "carpentry"
+        station "bench"
+        tier "uncommon"
+        makes "Plumb Reel Rod" qty=1
+        difficulty 640
+        minutes 160
+        fuel "wood" 614
+        fuel "fibre" 142
+        part "fittings" 1
+        in-book "Crack Pine Work"
+    }
+
+    item "Talon-Edged Cut-Axe" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "hand-axe"
+        attack 110
+        per-plus 4
+        max-plus 26
+        durability 360
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-talon-edged-cut-axe" {
+        craft "smithing"
+        station "forge"
+        tier "rare"
+        makes "Talon-Edged Cut-Axe" qty=1
+        difficulty 840
+        minutes 270
+        fuel "metal" 919
+        fuel "bone" 215
+        part "grip" 1
+        key "Stone Dropper's Talon" 1
+        in-book "Under the Talon"
+    }
+
+    item "Boss-Backed Peg Hammer" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "hammer"
+        attack 110
+        per-plus 4
+        max-plus 26
+        durability 360
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-boss-backed-peg-hammer" {
+        craft "smithing"
+        station "forge"
+        tier "rare"
+        makes "Boss-Backed Peg Hammer" qty=1
+        difficulty 840
+        minutes 270
+        fuel "metal" 919
+        fuel "bone" 215
+        part "grip" 1
+        key "Ledge Ram's Horn Boss" 1
+        in-book "Under the Talon"
+    }
+
+    item "Sheath-Shod Gaiters" {
+        rarity "rare"
+        kind "armor"
+        armor-slot "legs"
+        defense 30
+        durability 420
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-sheath-shod-gaiters" {
+        craft "tailoring"
+        station "curing-rack"
+        tier "rare"
+        makes "Sheath-Shod Gaiters" qty=1
+        difficulty 840
+        minutes 270
+        fuel "hide" 1411
+        fuel "fibre" 353
+        part "fittings" 1
+        key "Pillar Goat's Hoof Sheath" 1
+        in-book "Hair and Quill"
+    }
+
+    item "Pinion Mantle" {
+        rarity "rare"
+        kind "armor"
+        armor-slot "torso"
+        defense 34
+        durability 440
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-pinion-mantle" {
+        craft "tailoring"
+        station "curing-rack"
+        tier "rare"
+        makes "Pinion Mantle" qty=1
+        difficulty 840
+        minutes 270
+        fuel "hide" 1411
+        fuel "fibre" 353
+        part "fittings" 1
+        key "Edge Eagle's Pinion" 1
+        in-book "Hair and Quill"
+    }
+
+    item "Spinneret-Cord Sling" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "sling"
+        attack 110
+        per-plus 4
+        max-plus 26
+        durability 360
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-spinneret-cord-sling" {
+        craft "tailoring"
+        station "loom"
+        tier "rare"
+        makes "Spinneret-Cord Sling" qty=1
+        difficulty 840
+        minutes 270
+        fuel "fibre" 919
+        fuel "hide" 215
+        part "fittings" 1
+        key "Gap Weaver's Spinneret" 1
+        in-book "Hair and Quill"
+    }
+
+    item "Unrung Rod" {
+        rarity "rare"
+        kind "tool"
+        buy-price 0
+        sell-price 0
+    }
+
+    tool "Unrung Rod" {
+        kind "rod"
+        grade-shift 2
+        opens "The Bucket Trout"
+        opens "The White Burbot"
+    }
+
+    recipe "make-unrung-rod" {
+        craft "carpentry"
+        station "bench"
+        tier "rare"
+        makes "Unrung Rod" qty=1
+        difficulty 840
+        minutes 270
+        fuel "wood" 992
+        fuel "fibre" 142
+        part "fittings" 1
+        key "Haul Line Eye" 1
+        in-book "The Unrung Rod"
+    }
+
+    item "Cord Tally Board" {
+        rarity "rare"
+        kind "furnishing"
+        buy-price 0
+        sell-price 0
+    }
+
+    furnishing "Cord Tally Board" {
+        kind "mantel-piece"
+        comfort 2
+    }
+
+    recipe "make-cord-tally-board" {
+        craft "carpentry"
+        station "bench"
+        tier "rare"
+        makes "Cord Tally Board" qty=1
+        difficulty 840
+        minutes 270
+        fuel "wood" 972
+        fuel "fibre" 162
+        part "fittings" 1
+        key "Black Coil Tag" 1
+        in-book "The Unrung Rod"
+    }
+
+    item "Strand Frame" {
+        rarity "rare"
+        kind "furnishing"
+        buy-price 0
+        sell-price 0
+    }
+
+    furnishing "Strand Frame" {
+        kind "shelf"
+        comfort 2
+    }
+
+    recipe "make-strand-frame" {
+        craft "carpentry"
+        station "bench"
+        tier "rare"
+        makes "Strand Frame" qty=1
+        difficulty 840
+        minutes 270
+        fuel "wood" 972
+        fuel "fibre" 162
+        part "fittings" 1
+        key "Cordkeeper's Strand" 1
+        in-book "The Unrung Rod"
+    }
+
+    item "Fin-Ray Salve" {
+        rarity "rare"
+        kind "consumable"
+        buy-price 0
+        sell-price 0
+    }
+
+    remedy "Fin-Ray Salve" {
+        kind "salve"
+        condition "salved"
+        potency 1500
+    }
+
+    recipe "make-fin-ray-salve" {
+        craft "mixing"
+        station "kitchen"
+        tier "rare"
+        makes "Fin-Ray Salve" qty=3
+        difficulty 840
+        minutes 90
+        key "Bucket Trout Fin-Ray" 1
+        ingredient "Ledge Chive" 2
+        ingredient-of "greens" 3
+        in-book "Whey and Cloud"
+    }
+
+    item "Second-Knock Maul" {
+        rarity "epic"
+        kind "weapon"
+        weapon-type "hammer"
+        attack 118
+        per-plus 4
+        max-plus 28
+        durability 380
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-second-knock-maul" {
+        craft "smithing"
+        station "forge"
+        tier "epic"
+        makes "Second-Knock Maul" qty=1
+        difficulty 950
+        minutes 480
+        fuel "metal" 1296
+        fuel "bone" 215
+        part "grip" 1
+        key "Ghorran's Horn" 1
+        key "White Burbot Lime-Scale" 1
+        in-book "The Second Knock"
+    }
+}
+
+battle {
+    equipment "crack-pine-pole" slot="main-hand" integrity=358 encumbrance=6 tags="able-to-parry" mirrors-item="Crack Pine Pole" {
+        weapon family="staff" power=31 channel="blunt" penetration=60 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=2
+    }
+    equipment "bone-splicing-spike" slot="main-hand" integrity=352 encumbrance=2 tags="able-to-parry" mirrors-item="Bone Splicing Spike" {
+        weapon family="knife" power=31 channel="pierce" penetration=170 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=4
+    }
+    equipment "braided-cord-sling" slot="main-hand" integrity=372 encumbrance=2 tags="able-to-parry" mirrors-item="Braided Cord Sling" {
+        weapon family="sling" power=31 channel="blunt" penetration=110 reach=1 hands=1 block=5
+        modifier stat="accuracy" kind="flat" amount=3
+    }
+    equipment "stone-peg-maul" slot="main-hand" integrity=372 encumbrance=6 tags="able-to-parry" mirrors-item="Stone Peg Maul" {
+        weapon family="hammer" power=32 channel="blunt" penetration=120 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=0
+    }
+    equipment "gantry-pole-hook" slot="main-hand" integrity=372 encumbrance=5 tags="able-to-parry" mirrors-item="Gantry Pole Hook" {
+        weapon family="billhook" power=33 channel="slash" penetration=150 reach=0 hands=1 block=4
+        modifier stat="accuracy" kind="flat" amount=1
+    }
+    equipment "tarred-hide-jerkin" slot="torso" integrity=420 encumbrance=6 mirrors-item="Tarred Hide Jerkin" {
+        armor layer=1 {
+            covers "torso" 640
+            covers "arm" 300
+            protection "slash" 6
+            protection "pierce" 5
+            protection "blunt" 5
+        }
+    }
+    equipment "goat-hide-hood" slot="head" integrity=380 encumbrance=3 mirrors-item="Goat-Hide Hood" {
+        armor layer=1 {
+            covers "head" 800
+            protection "slash" 4
+            protection "pierce" 3
+            protection "blunt" 5
+        }
+    }
+    equipment "tarred-cord-mitts" slot="arms" integrity=410 encumbrance=4 mirrors-item="Tarred Cord Mitts" {
+        armor layer=1 {
+            covers "arm" 780
+            protection "slash" 6
+            protection "pierce" 5
+            protection "blunt" 6
+        }
+    }
+    equipment "coil-plated-hood" slot="head" integrity=400 encumbrance=4 mirrors-item="Coil-Plated Hood" {
+        armor layer=2 {
+            covers "head" 820
+            protection "slash" 8
+            protection "pierce" 6
+            protection "blunt" 6
+            protection "fire" 1
+        }
+    }
+    equipment "talon-edged-cut-axe" slot="main-hand" integrity=360 encumbrance=4 tags="able-to-parry" mirrors-item="Talon-Edged Cut-Axe" {
+        weapon family="hand-axe" power=34 channel="slash" penetration=200 reach=0 hands=1 block=4
+        modifier stat="accuracy" kind="flat" amount=2
+    }
+    equipment "boss-backed-peg-hammer" slot="main-hand" integrity=360 encumbrance=6 tags="able-to-parry" mirrors-item="Boss-Backed Peg Hammer" {
+        weapon family="hammer" power=34 channel="blunt" penetration=180 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=1
+    }
+    equipment "sheath-shod-gaiters" slot="legs" integrity=420 encumbrance=6 mirrors-item="Sheath-Shod Gaiters" {
+        armor layer=2 {
+            covers "leg" 840
+            protection "slash" 8
+            protection "pierce" 8
+            protection "blunt" 9
+            protection "fire" 1
+        }
+    }
+    equipment "pinion-mantle" slot="torso" integrity=440 encumbrance=8 mirrors-item="Pinion Mantle" {
+        armor layer=1 {
+            covers "torso" 574
+            covers "arm" 328
+            protection "slash" 9
+            protection "pierce" 8
+            protection "blunt" 10
+            protection "fire" 1
+        }
+    }
+    equipment "spinneret-cord-sling" slot="main-hand" integrity=360 encumbrance=2 tags="able-to-parry" mirrors-item="Spinneret-Cord Sling" {
+        weapon family="sling" power=34 channel="blunt" penetration=150 reach=1 hands=1 block=5
+        modifier stat="accuracy" kind="flat" amount=4
+    }
+    equipment "second-knock-maul" slot="main-hand" integrity=380 encumbrance=7 tags="able-to-parry" mirrors-item="Second-Knock Maul" {
+        weapon family="hammer" power=37 channel="blunt" penetration=180 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=3
+    }
+}
+
+text {
+    term "equipment" "crack-pine-pole" "Crack Pine Pole"
+    term "equipment" "bone-splicing-spike" "Bone Splicing Spike"
+    term "equipment" "braided-cord-sling" "Braided Cord Sling"
+    term "equipment" "stone-peg-maul" "Stone Peg Maul"
+    term "equipment" "gantry-pole-hook" "Gantry Pole Hook"
+    term "equipment" "tarred-hide-jerkin" "Tarred Hide Jerkin"
+    term "equipment" "goat-hide-hood" "Goat-Hide Hood"
+    term "equipment" "tarred-cord-mitts" "Tarred Cord Mitts"
+    term "equipment" "coil-plated-hood" "Coil-Plated Hood"
+    term "equipment" "talon-edged-cut-axe" "Talon-Edged Cut-Axe"
+    term "equipment" "boss-backed-peg-hammer" "Boss-Backed Peg Hammer"
+    term "equipment" "sheath-shod-gaiters" "Sheath-Shod Gaiters"
+    term "equipment" "pinion-mantle" "Pinion Mantle"
+    term "equipment" "spinneret-cord-sling" "Spinneret-Cord Sling"
+    term "equipment" "second-knock-maul" "Second-Knock Maul"
+}

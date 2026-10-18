@@ -1,0 +1,84 @@
+// Imported from content cards.
+// Wall Gnawer. A prairie gnawer of the floor above, the size of a loaf and tawny, that came down the stair and burrows in the mortar of the Grass Flights, where its holes run at the height of a knee. It comes out of a hole at a fighter's side in a family of three.
+
+world {
+    monster "Wall Gnawer" {
+        level 46
+        col-min 74900
+        col-max 75500
+        drop "Wall Gnawer Pelt" chance=600 quantity=1
+    }
+}
+
+battle {
+    cue "wall-gnawer-fresh-mortar-under-a-hole"
+    cue "wall-gnawer-one-high-yip"
+
+    // A nip at the ankle out of a hole at the height of a knee, and the gnawer back into the wall before the foot has moved.
+    ability "wall-gnawer-mortar-nip" tags="melee skill pointed natural" {
+        intent "damage" "single"
+        phases startup=10 resolve=1 recovery=18
+        cost stamina=7
+        selector "enemy"
+        effect "damage" scale=1300 accuracy=4 channel="pierce"
+        telegraph at=0 cue="wall-gnawer-fresh-mortar-under-a-hole" specificity=1
+        telegraph at=5 cue="wall-gnawer-one-high-yip" specificity=3
+        interrupt by="stagger"
+        cooldown 80
+    }
+
+    // The gnawer comes out of the wall at a fighter's side with its whole body, and the fighter turns to it and has a leg out from under him.
+    ability "wall-gnawer-side-pop" tags="melee heavy pointed natural" {
+        intent "damage" "single"
+        phases startup=18 resolve=2 recovery=32
+        cost stamina=12
+        selector "enemy"
+        effect "damage" scale=2400 accuracy=2 channel="pierce" {
+            on-hit {
+                effect "apply-status" "off-balance" ticks=32
+            }
+        }
+        telegraph at=0 cue="wall-gnawer-fresh-mortar-under-a-hole" specificity=1
+        interrupt by="stagger"
+        cooldown 260
+    }
+
+    equipment "wall-gnawer-teeth" slot="jaws" natural=#true {
+        weapon family="gnawer-teeth" power=2 channel="pierce" penetration=60 hands=0
+        modifier stat="accuracy" kind="flat" amount=-46
+        grants "wall-gnawer-mortar-nip"
+        grants "wall-gnawer-side-pop"
+    }
+
+    equipment "wall-gnawer-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 1
+            protection "pierce" 1
+        }
+    }
+
+    // One high yip in the wall and a lip of fresh mortar under a hole: it is in that hole, and so are the other two. Each comes out where the party has just passed, bites and goes in, and each is weak, so they are killed as they come rather than followed back into the wall.
+    species "wall-gnawer" body="tailed-quadruped" doctrine="harry" bulk=250 tags="beast tailed-quadruped fodder" mirrors-monster="Wall Gnawer" {
+        attribute "might" 6
+        attribute "agility" 14
+        attribute "endurance" 8
+        attribute "perception" 13
+        attribute "experience" 20
+        attribute "will" 6
+        gauges "blood" "stamina" "shock" "poise"
+        natural "wall-gnawer-teeth"
+        natural "wall-gnawer-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "wall-gnawer-fresh-mortar-under-a-hole" "a lip of fresh mortar under a hole in the wall"
+    term "cue" "wall-gnawer-one-high-yip" "one high bark in the wall"
+    term "ability" "wall-gnawer-mortar-nip" "mortar nip"
+    term "ability" "wall-gnawer-side-pop" "side pop"
+    term "equipment" "wall-gnawer-teeth" "teeth"
+    term "species" "wall-gnawer" "wall gnawer" plural="wall gnawers"
+}

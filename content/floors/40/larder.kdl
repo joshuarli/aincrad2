@@ -1,0 +1,439 @@
+world {
+
+    item "Goat Curd" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 620
+        sell-price 155
+    }
+
+    ingredient "Goat Curd" {
+        group "dairy"
+        from how="shop" id="jaileum-grocer"
+    }
+
+    item "Hard Goat Cheese" {
+        rarity "uncommon"
+        kind "ingredient"
+        buy-price 1970
+        sell-price 492
+    }
+
+    ingredient "Hard Goat Cheese" {
+        group "dairy"
+        from how="shop" id="jaileum-grocer"
+    }
+
+    item "Goat Whey" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 260
+        sell-price 65
+    }
+
+    ingredient "Goat Whey" {
+        group "dairy"
+        from how="shop" id="jaileum-grocer"
+    }
+
+    item "Kid Meat" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 1520
+        sell-price 380
+    }
+
+    ingredient "Kid Meat" {
+        group "red-meat"
+        from how="shop" id="jaileum-grocer"
+        raw-risk "food-poisoned" chance=400
+    }
+
+    item "Goat Tallow" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 230
+        sell-price 57
+    }
+
+    ingredient "Goat Tallow" {
+        group "spice"
+        from how="shop" id="jaileum-grocer"
+    }
+
+    item "Kid Cheese" {
+        rarity "uncommon"
+        kind "ingredient"
+        buy-price 620
+        sell-price 155
+    }
+
+    ingredient "Kid Cheese" {
+        group "dairy"
+        from how="quest" id="kid-hides-for-the-baskets"
+    }
+
+    item "Fig Mash Bait" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 680
+        sell-price 170
+    }
+
+    ingredient "Fig Mash Bait" {
+        group "bait"
+        from how="shop" id="jaileum-general"
+    }
+
+    item "Rope Grub Bait" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 680
+        sell-price 170
+    }
+
+    ingredient "Rope Grub Bait" {
+        group "bait"
+        from how="drop" id="Bast Moth"
+        raw-risk "food-poisoned"
+    }
+
+    item "Cave Grub Bait" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 680
+        sell-price 170
+    }
+
+    ingredient "Cave Grub Bait" {
+        group "bait"
+        from how="drop" id="Ravine Bat"
+        raw-risk "food-poisoned"
+    }
+
+    recipe "cheese-on-the-hot-stone" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Cheese on the Hot Stone" qty=1
+        difficulty 468
+        minutes 70
+        ingredient "Hard Goat Cheese" 2
+        ingredient "Flour" 2
+        ingredient "Salt" 1
+        servings 4
+        in-book "The Note House Board"
+    }
+
+    recipe "wind-dried-grayling" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Wind-Dried Grayling" qty=1
+        difficulty 466
+        minutes 60
+        ingredient "Plumb Grayling" 2
+        ingredient "Goat Tallow" 1
+        ingredient "Salt" 1
+        servings 3
+        in-book "The Note House Board"
+    }
+
+    item "Curd and Fig" {
+        rarity "common"
+        kind "food"
+        buy-price 9460
+        sell-price 2365
+    }
+
+    dish "Curd and Fig" {
+        savour "dairy"
+        price 9460
+    }
+
+    recipe "curd-and-fig" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Curd and Fig" qty=1
+        difficulty 462
+        minutes 40
+        ingredient "Goat Curd" 2
+        ingredient "Ledge Fig" 2
+        servings 3
+        in-book "The Note House Board"
+    }
+
+    item "Bullhead in Whey" {
+        rarity "common"
+        kind "food"
+        buy-price 9780
+        sell-price 2445
+    }
+
+    dish "Bullhead in Whey" {
+        savour "fish"
+        price 9780
+    }
+
+    recipe "bullhead-in-whey" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Bullhead in Whey" qty=1
+        difficulty 466
+        minutes 60
+        ingredient "Plumb Bullhead" 2
+        ingredient "Goat Whey" 1
+        ingredient "Ledge Chive" 1
+        ingredient "Salt" 1
+        servings 3
+        in-book "The Note House Board"
+    }
+
+    item "Dace and Sucker in Tallow" {
+        rarity "common"
+        kind "food"
+        buy-price 9540
+        sell-price 2385
+    }
+
+    dish "Dace and Sucker in Tallow" {
+        savour "fish"
+        price 9540
+    }
+
+    recipe "dace-and-sucker-in-tallow" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Dace and Sucker in Tallow" qty=1
+        difficulty 462
+        minutes 40
+        ingredient "Drumhead Dace" 1
+        ingredient "Drumhead Sucker" 1
+        ingredient "Goat Tallow" 1
+        ingredient "Salt" 1
+        servings 3
+        in-book "The Note House Board"
+    }
+
+    item "Burbot with Curd" {
+        rarity "common"
+        kind "food"
+        buy-price 9940
+        sell-price 2485
+    }
+
+    dish "Burbot with Curd" {
+        savour "fish"
+        price 9940
+    }
+
+    recipe "burbot-with-curd" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Burbot with Curd" qty=1
+        difficulty 468
+        minutes 70
+        ingredient "Underrun Burbot" 2
+        ingredient "Goat Curd" 1
+        ingredient "Salt" 1
+        step "dress"
+        servings 3
+        in-book "The Note House Board"
+    }
+
+    item "Hare with Savory" {
+        rarity "common"
+        kind "food"
+        buy-price 9810
+        sell-price 2452
+    }
+
+    dish "Hare with Savory" {
+        savour "red-meat"
+        price 9810
+    }
+
+    recipe "hare-with-savory" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Hare with Savory" qty=1
+        difficulty 470
+        minutes 80
+        ingredient "Field Hare" 2
+        ingredient "Cliff Savory" 1
+        ingredient "Goat Tallow" 1
+        ingredient "Salt" 1
+        servings 3
+        in-book "The Note House Board"
+    }
+
+    item "Partridge with Caper" {
+        rarity "uncommon"
+        kind "food"
+        buy-price 31200
+        sell-price 7800
+    }
+
+    dish "Partridge with Caper" {
+        savour "red-meat"
+        price 31200
+    }
+
+    recipe "partridge-with-caper" {
+        craft "cooking"
+        station "campfire"
+        tier "uncommon"
+        makes "Partridge with Caper" qty=1
+        difficulty 650
+        minutes 50
+        ingredient "Game Bird" 2
+        ingredient "Ledge Caper" 1
+        ingredient "Goat Tallow" 1
+        ingredient "Salt" 1
+        servings 3
+        in-book "The Note House Board"
+    }
+
+    item "Kid in Whey" {
+        rarity "uncommon"
+        kind "food"
+        buy-price 29300
+        sell-price 7325
+    }
+
+    dish "Kid in Whey" {
+        savour "red-meat"
+        price 29300
+    }
+
+    recipe "kid-in-whey" {
+        craft "cooking"
+        station "kitchen"
+        tier "uncommon"
+        makes "Kid in Whey" qty=1
+        difficulty 655
+        minutes 100
+        ingredient "Kid Meat" 2
+        ingredient "Goat Whey" 1
+        ingredient "Cliff Savory" 1
+        ingredient "Salt" 1
+        servings 4
+        in-book "The Note House Board"
+    }
+
+    item "Pine Nut and Haw Cake" {
+        rarity "uncommon"
+        kind "food"
+        buy-price 28200
+        sell-price 7050
+    }
+
+    dish "Pine Nut and Haw Cake" {
+        savour "sweet"
+        price 28200
+        keeps #true
+    }
+
+    recipe "pine-nut-and-haw-cake" {
+        craft "cooking"
+        station "kitchen"
+        tier "uncommon"
+        makes "Pine Nut and Haw Cake" qty=1
+        difficulty 650
+        minutes 90
+        ingredient "Crack Nut" 2
+        ingredient "Cobble Haw" 2
+        ingredient "Flour" 1
+        ingredient "Goat Tallow" 1
+        servings 4
+        in-book "The Note House Board"
+    }
+
+    item "Plumb Water Pot" {
+        rarity "rare"
+        kind "food"
+        buy-price 49600
+        sell-price 12400
+    }
+
+    dish "Plumb Water Pot" {
+        savour "fish"
+        price 49600
+    }
+
+    recipe "plumb-water-pot" {
+        craft "cooking"
+        station "kitchen"
+        tier "rare"
+        makes "Plumb Water Pot" qty=1
+        difficulty 838
+        minutes 90
+        ingredient "Plumb Grayling" 2
+        ingredient "Plumb Bullhead" 1
+        ingredient "Goat Whey" 1
+        ingredient "Ledge Chive" 1
+        servings 4
+        in-book "The Note House Board"
+    }
+
+    item "The Long Hoist Table" {
+        rarity "epic"
+        kind "food"
+        buy-price 49600
+        sell-price 12400
+    }
+
+    dish "The Long Hoist Table" {
+        savour "fish"
+        price 49600
+    }
+
+    recipe "the-long-hoist-table" {
+        craft "cooking"
+        station "kitchen"
+        tier "epic"
+        makes "The Long Hoist Table" qty=1
+        difficulty 950
+        minutes 100
+        ingredient "The Bucket Trout" 1
+        ingredient "The White Burbot" 1
+        ingredient "Kid Meat" 3
+        ingredient "Ledge Chive" 2
+        ingredient "Ledge Fig" 2
+        ingredient "Hard Goat Cheese" 2
+        servings 12
+        in-book "The Note House Board"
+    }
+
+    recipe "skin-whey" {
+        craft "mixing"
+        station "cellar"
+        tier "uncommon"
+        makes "Skin Whey" qty=1
+        difficulty 640
+        minutes 40
+        ingredient "Goat Whey" 4
+        ingredient "Goat Curd" 1
+        batch-days 6
+        ages #true
+        needs-cask #true
+        in-book "Whey and Cloud"
+    }
+
+    recipe "cloud-water" {
+        craft "mixing"
+        station "kitchen"
+        tier "common"
+        makes "Cloud Water" qty=1
+        difficulty 440
+        minutes 20
+        ingredient "Cliff Savory" 1
+        in-book "Whey and Cloud"
+    }
+
+}
