@@ -1,0 +1,92 @@
+// Imported from content cards.
+// Arena Lion. A tawny cat bred in the cell ring from the pits' own stock, with a ruff of scar where a mane should be, thick as leather, and a walk that has nowhere to hurry to. A chain run through a grate and then silence is the sound of it coming up its ramp.
+
+world {
+    monster "Arena Lion" {
+        level 89
+        col-min 600000
+        col-max 640000
+        drop "Ruff Scar-Hide" chance=600 quantity=1
+        drop "Lion Dewclaw" chance=220 quantity=1
+    }
+}
+
+battle {
+    cue "arena-lion-ruff-swelling"
+    cue "arena-lion-jaws-opening-wide"
+    cue "arena-lion-haunches-gathering-low"
+    cue "arena-lion-forepaws-leaving-the-ground"
+
+    // The ruffed head goes back and the mouth opens, and the roar fills the oval and runs up the tiers; whoever stands before it is shaken.
+    ability "arena-lion-opening-roar" tags="melee skill edged natural" {
+        intent "control" "single"
+        phases startup=16 resolve=2 recovery=28
+        cost stamina=8
+        selector "enemy"
+        effect "apply-status" "shaken" ticks=120
+        telegraph at=0 cue="arena-lion-ruff-swelling" specificity=1
+        telegraph at=8 cue="arena-lion-jaws-opening-wide" specificity=3
+        interrupt by="stagger"
+        cooldown 600
+    }
+
+    // The cat gathers on its haunches and goes, and the claws are drawn through the first thing they reach as it lands on top of it.
+    ability "arena-lion-ruff-spring" tags="melee skill edged natural" {
+        intent "damage" "single"
+        phases startup=14 resolve=2 recovery=28
+        cost stamina=12
+        selector "enemy"
+        effect "damage" scale=1600 accuracy=3 channel="slash" {
+            on-hit {
+                effect "apply-status" "off-balance" ticks=40
+            }
+        }
+        telegraph at=0 cue="arena-lion-haunches-gathering-low" specificity=1
+        telegraph at=8 cue="arena-lion-forepaws-leaving-the-ground" specificity=2
+        interrupt by="stagger"
+        cooldown 120
+    }
+
+    equipment "arena-lion-claws" slot="jaws" natural=#true {
+        weapon family="great-cat-claws" power=6 channel="slash" penetration=200 hands=0
+        modifier stat="accuracy" kind="flat" amount=-47
+        grants "arena-lion-opening-roar"
+        grants "arena-lion-ruff-spring"
+    }
+
+    equipment "arena-lion-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 5
+            protection "pierce" 4
+            protection "blunt" 3
+            protection "fire" 1
+        }
+    }
+
+    // The roar that opens the fight shakes whoever stands before it, and the spring that follows comes after the haunches gather low: a fighter who sees them go down has a breath. Break the ruffed head and the lion has neither roar nor claws.
+    species "arena-lion" body="quadruped" doctrine="duelist" bulk=1300 tags="beast quadruped elite" mirrors-monster="Arena Lion" {
+        attribute "might" 19
+        attribute "agility" 15
+        attribute "endurance" 14
+        attribute "perception" 12
+        attribute "experience" 20
+        attribute "will" 14
+        gauges "blood" "stamina" "shock" "poise"
+        natural "arena-lion-claws"
+        natural "arena-lion-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "arena-lion-ruff-swelling" "the scarred ruff swelling at the throat"
+    term "cue" "arena-lion-jaws-opening-wide" "the jaws opening wide under the ruff"
+    term "cue" "arena-lion-haunches-gathering-low" "the haunches gathering low on the sand"
+    term "cue" "arena-lion-forepaws-leaving-the-ground" "the forepaws leaving the ground together"
+    term "ability" "arena-lion-opening-roar" "opening roar"
+    term "ability" "arena-lion-ruff-spring" "ruffed spring"
+    term "equipment" "arena-lion-claws" "claws"
+    term "species" "arena-lion" "arena lion" plural="arena lions"
+}

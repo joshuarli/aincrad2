@@ -1,0 +1,95 @@
+// Imported from content cards.
+// Reaching Hawk. A long-tailed grey harrier-hawk with a bare yellow face and legs that bend both ways at the knee, which lives by putting a leg into a hole it cannot get its body into and drawing out what is in it. It comes in low along the Bed beneath the pillar tops.
+
+world {
+    monster "Reaching Hawk" {
+        level 89
+        col-min 486000
+        col-max 496000
+        drop "Grey Hawk Feather" chance=600 quantity=1
+        drop "Hawk Shin-Bone" chance=240 quantity=1
+    }
+}
+
+battle {
+    cue "reaching-hawk-shadow-running-along-the-cobbles"
+    cue "reaching-hawk-bank-of-spines-going-quiet"
+    cue "reaching-hawk-long-leg-bending-both-ways"
+    cue "reaching-hawk-yellow-face-dipping-low"
+
+    // The hawk comes in low beneath the pillar tops and puts one long leg out, bent both ways at the knee, to open the fighter in the gap of his guard.
+    ability "reaching-hawk-leg-reach" tags="melee heavy pointed natural" {
+        intent "damage" "single"
+        phases startup=22 resolve=2 recovery=36
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=2700 accuracy=3 channel="pierce" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=112
+            }
+        }
+        telegraph at=0 cue="reaching-hawk-shadow-running-along-the-cobbles" specificity=1
+        telegraph at=12 cue="reaching-hawk-bank-of-spines-going-quiet" specificity=2
+        telegraph at=20 cue="reaching-hawk-long-leg-bending-both-ways" specificity=3
+        interrupt by="stagger"
+        cooldown 300
+    }
+
+    // It drops to the ground and picks at the fighter's legs with the talons of the other foot.
+    ability "reaching-hawk-hollow-pick" tags="melee skill pointed natural" {
+        intent "damage" "single"
+        phases startup=12 resolve=2 recovery=24
+        cost stamina=9
+        selector "enemy"
+        effect "damage" scale=1400 accuracy=3 channel="pierce" {
+            on-hit {
+                effect "apply-status" "hamstrung" ticks=50
+            }
+        }
+        telegraph at=0 cue="reaching-hawk-yellow-face-dipping-low" specificity=2
+        interrupt by="stagger"
+        cooldown 90
+    }
+
+    equipment "reaching-hawk-talons" slot="jaws" natural=#true {
+        weapon family="harrier-talons" power=5 channel="pierce" penetration=220 hands=0
+        modifier stat="accuracy" kind="flat" amount=-47
+        grants "reaching-hawk-leg-reach"
+        grants "reaching-hawk-hollow-pick"
+    }
+
+    equipment "reaching-hawk-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 2
+            protection "pierce" 2
+            protection "blunt" 2
+        }
+    }
+
+    // A shadow running along the cobbles below the thorn tops, and the clicking of the bank going quiet where the bird flies, are a Reaching Hawk's. Its long leg hits hard and bleeds the fighter, and it breaks off between passes. A broken knee gives up the knee whole.
+    species "reaching-hawk" body="bird" doctrine="harry" bulk=500 tags="bird skirmisher" mirrors-monster="Reaching Hawk" {
+        attribute "might" 12
+        attribute "agility" 18
+        attribute "endurance" 11
+        attribute "perception" 17
+        attribute "experience" 20
+        attribute "will" 10
+        gauges "blood" "stamina" "shock" "poise"
+        natural "reaching-hawk-talons"
+        natural "reaching-hawk-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "reaching-hawk-shadow-running-along-the-cobbles" "a shadow running along the cobbles below the thorn tops"
+    term "cue" "reaching-hawk-bank-of-spines-going-quiet" "the clicking of the bank going quiet where the bird flies"
+    term "cue" "reaching-hawk-long-leg-bending-both-ways" "a long leg bending both ways at the knee"
+    term "cue" "reaching-hawk-yellow-face-dipping-low" "the bare yellow face dipping low to the ground"
+    term "ability" "reaching-hawk-leg-reach" "leg reach"
+    term "ability" "reaching-hawk-hollow-pick" "hollow pick"
+    term "equipment" "reaching-hawk-talons" "talons"
+    term "species" "reaching-hawk" "reaching hawk" plural="reaching hawks"
+}

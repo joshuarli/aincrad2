@@ -1,0 +1,27 @@
+pack "world"
+
+// Imported from content cards.
+// What the shops of floor 80 sell of the weapons, armor, remedies and field tools the cards bring.
+
+shelf "kamapar-apothecary" {
+    stock "Mullet Oil Stock" price=168000
+    stock "Lagoon Salt Eyewash" price=196000
+    stock "Pad Gel Dressing" price=142000
+    stock "Saltbush Purge" price=224000
+    stock "Rib-Ash Smoke Pot" price=156000
+    stock "Killifish Dip Net" price=174000
+}
+
+shelf "kamapar-armorer" {
+    stock "Iguana-Hide Sleeves" price=1050000
+    stock "Boot-Leather Gaiters" price=1140000
+}
+
+shelf "kamapar-smith" {
+    stock "Glass-Flake Scraper" price=330000
+    stock "Steel-Hooked Gaff" price=352500
+    stock "Hide Cradle Sling" price=321000
+    stock "Steel-Headed Rib Spear" price=345000
+    stock "Cinder-Head Mallet" price=372000
+}
+

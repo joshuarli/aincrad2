@@ -1,0 +1,188 @@
+world {
+    item "Wet Apron Hide" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 46800
+    }
+
+    item "Seat Warden Scale" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 48435
+    }
+
+    item "Beech Spear-Shaft" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 50070
+    }
+
+    item "Seat Hound Ruff" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 51705
+    }
+
+    item "Resin-Matted Bear Fur" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 53340
+    }
+
+    item "Pitch-Daubed Bristle" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 54975
+    }
+
+    item "Seat Eagle Pinion" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 56610
+    }
+
+    item "Sand-Pitted Stone Flake" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 58245
+    }
+
+    item "Cracked Sling Plate" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 74162
+    }
+
+    item "Halberd Rivet" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 76884
+    }
+
+    item "Spear-Head Flake" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 79606
+    }
+
+    item "Hound Collar Stud" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 82328
+    }
+
+    item "Bear Claw Tip" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 85050
+    }
+
+    item "Boar Tusk Chip" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 87772
+    }
+
+    item "Eagle Talon Sheath" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 90494
+    }
+
+    item "Stone Sword Shard" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 93216
+    }
+
+    item "The Old Mast Bear's Claw" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 313549
+    }
+
+    item "The Seat Lord's Bed-Stone Chip" {
+        rarity "epic"
+        kind "key"
+        buy-price 0
+        sell-price 585090
+    }
+
+
+    item "Cold Mouth Draught" {
+        rarity "common"
+        kind "consumable"
+        buy-price 117020
+        sell-price 39006
+    }
+    remedy "Cold Mouth Draught" {
+        kind "quick-draught"
+        heals 2780
+    }
+
+    item "Ham with Beech Nuts" {
+        rarity "common"
+        kind "food"
+        buy-price 53100
+        sell-price 13275
+    }
+    dish "Ham with Beech Nuts" {
+        savour "red-meat"
+        price 53100
+    }
+
+    item "Roe in Its Own Fat" {
+        rarity "common"
+        kind "food"
+        buy-price 49000
+        sell-price 12250
+    }
+    dish "Roe in Its Own Fat" {
+        savour "red-meat"
+        price 49000
+    }
+
+    item "Fir-Tip Ale" {
+        rarity "common"
+        kind "drink"
+        buy-price 6930
+        sell-price 1732
+    }
+    drink "Fir-Tip Ale" {
+        kind "ale"
+        strength 80
+    }
+
+    item "Beech-Leaf Cordial" {
+        rarity "common"
+        kind "drink"
+        buy-price 1220
+        sell-price 305
+    }
+    drink "Beech-Leaf Cordial" {
+        kind "soft"
+        strength 0
+    }
+
+}
+
+battle {
+    item "cold-mouth-draught" ability="drink-draught" mirrors-item="Cold Mouth Draught"
+}

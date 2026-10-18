@@ -1,0 +1,27 @@
+pack "world"
+
+// Imported from content cards.
+// What the shops of floor 79 sell of the weapons, armor, remedies and field tools the cards bring.
+
+shelf "ruhtara-apothecary" {
+    stock "Flax Gel Pad" price=106000
+    stock "Rendered Fat Broth" price=124000
+    stock "Pepper Leaf Steep" price=164000
+    stock "Pine-Tip Tonic" price=140000
+    stock "Fat-Lamp Smoke Pot" price=113500
+    stock "Run Flax Throw Net" price=123500
+}
+
+shelf "ruhtara-armorer" {
+    stock "Smoked Shank Sleeves" price=1062000
+    stock "Fat-Dressed Shank Gaiters" price=1134000
+}
+
+shelf "ruhtara-smith" {
+    stock "Crossbar Stop-Spear" price=306000
+    stock "Noose Bird-Pole" price=313500
+    stock "Plucking-Shed Skinning Knife" price=321000
+    stock "Stalk-Pine Hand-Axe" price=330000
+    stock "Stalk-Pine Club" price=342000
+}
+

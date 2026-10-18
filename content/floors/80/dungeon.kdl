@@ -1,0 +1,140 @@
+pack "world"
+
+trap "thin-tube-roof" {
+    location "Grey Flats"
+    kind "pit"
+    difficulty 450
+    describe "A stretch of the Grey Flats over a lava tube whose roof is a hand thick, furred with the same lichen as the plates beside it, that gives under a foot and drops the walker into the dark of the tube. The sound of a boot on the plates either side is a hard click, and over the tube it is a hollow knock."
+}
+
+trap "black-lip-overhang" {
+    location "Lichen Reach"
+    kind "pit"
+    difficulty 500
+    describe "A black lip of the last flow standing out over the edge of the Brink on the flow before it, undercut by the years and cracked across a stride from the edge, that breaks away under a boot and takes the walker down onto the lip below. The crack is warm to a hand, and the sound of the wind in it is different."
+}
+
+trap "rolling-clinker" {
+    location "Black Rock"
+    kind "pit"
+    difficulty 550
+    describe "A ridge of clinker heaped where a flow has broken, black cinder-glass that rolls under a boot and lets a leg through to the thigh between the pieces, cut at every edge. The ridges that hold are lower and dull with age, and the heap that rolls is bright where it has been newly broken."
+}
+
+trap "salt-crust-lip" {
+    location "Lagoon"
+    kind "pit"
+    difficulty 600
+    describe "A crust of grey salt at the edge of the Lagoon that holds a boot until it does not, laid over a hollow where the lava below is a honeycomb and drinks the water, so that the crust gives in one piece and drops the walker to the waist. The firm salt is rough and white, and the thin crust is smooth and grey."
+}
+
+trap "cinder-drift-bore" {
+    location "Cinder Foot"
+    kind "pit"
+    difficulty 650
+    describe "One of the bores off the round hall, its floor drifted with fine grey cinder that nothing has walked, laid over a drop where the glaze of the floor has broken. The cinder is smooth as flour, and a boot that goes into it goes through it."
+}
+
+trap "oiled-ledge" {
+    location "Whitewash"
+    kind "pit"
+    difficulty 700
+    describe "A ledge of the gallery wall at the height of a hand, glazed with old fish oil and droppings, that a climber takes for a hold and finds slick as soap, so that the hand goes and the climber goes with it down the curve of the gallery. The ledges that are safe are dull and dry, and the oiled one shines yellow in a lamp."
+}
+
+trap "crusted-step" {
+    location "Crater Stair"
+    kind "pit"
+    difficulty 750
+    describe "A step of the straight flight crusted pale where the oil from the bowl has dried on it, a skin that breaks like ice under a heel and drops the climber to the step below with the crust scattered. The steps either side are clean red cinder under their feathers."
+}
+
+hidden-room "glass-cave" {
+    location "Grey Flats"
+    difficulty 1250
+    describe "A lava tube near the Split with a glazed floor and walls that ring when struck, and a roof that drips. The gold hair lies on its floor in drifts like floss, and the camp's dead are laid in it, wrapped in flax, each with a feather."
+    quiet
+}
+
+hidden-room "cleft-tree" {
+    location "Black Rock"
+    difficulty 1300
+    describe "A Tree Pad in a cleft of the Black Rock that no tortoise can reach, older than the Pad Wood and the camp, with a trunk as thick as a barrel and plated bark. Nobody has cut a rib from it, and its shade at noon is the only shade on the glass."
+    rest
+}
+
+chance-at "Grey Flats" {
+    happens "wounded-stranger" odds=40
+    happens "cache" odds=25
+}
+
+chance-at "Lichen Reach" {
+    happens "cache" odds=40
+    happens "wounded-stranger" odds=25
+}
+
+chance-at "Black Rock" {
+    happens "wounded-stranger" odds=40
+    happens "collapsed-passage" odds=25
+}
+
+chance-at "Lagoon" {
+    happens "wounded-stranger" odds=40
+    happens "cache" odds=25
+}
+
+chance-at "Cinder Foot" {
+    happens "met-in-the-dark" odds=50
+    happens "spring" odds=40
+}
+
+chance-at "Whitewash" {
+    happens "met-in-the-dark" odds=60
+    happens "collapsed-passage" odds=30
+}
+
+chance-at "Crater Stair" {
+    happens "met-in-the-dark" odds=60
+    happens "collapsed-passage" odds=30
+    happens "wounded-stranger" odds=20
+}
+
+chest "lichen-reach-quill-pouch" {
+    location "Lichen Reach"
+    describe "A pouch of reptile hide stuffed into a crack in the old lips of the Brink and closed with a cord knotted in a way the sweepers use, put where a hand reaching into the crack for a fallen quill would find it."
+    searching-min 820
+    book "Tooth and Pinion"
+    col 49700
+}
+
+chest "grey-flats-bend-box" {
+    location "Grey Flats"
+    describe "A box of Tree Pad rib lashed with pad fibre in the lee of a rock where the Shell Road bends round a place nobody remembers the reason for, sealed at the lid with a daub of grey salt."
+    searching-min 700
+    book "Hide and Crown"
+    col 26000
+}
+
+chest "cinder-foot-bore-box" {
+    location "Cinder Foot"
+    describe "In the bore beside the thread of water, under the drift of grey cinder along its wall, a flat box of fused cinder with a lid that slides, left where the water has kept the cinder wet and packed."
+    searching-min 900
+    key "Glazed Cinder Block"
+    col 73200
+}
+
+chest "whitewash-ledge-box" {
+    location "Whitewash"
+    describe "Behind the whitewashed bore, on a ledge above the height of a hand, a box of pale rib wedged between the ledge and the wall, white with droppings on every face but the one against the stone."
+    searching-min 1000
+    key "Whitewash Peg"
+    col 93800
+}
+
+chest "crater-stair-feather-box" {
+    location "Crater Stair"
+    describe "Under a drift of feathers at the turn of the last flight, a box of red cinder cut hollow, with a lid held by a peg of rib, set where the draught from the bowl would clear the feathers off it."
+    searching-min 1100
+    key "Standing Quill"
+    col 114200
+}

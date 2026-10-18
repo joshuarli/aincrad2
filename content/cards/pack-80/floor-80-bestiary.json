@@ -1,0 +1,2600 @@
+{
+  "part": "floor-80-bestiary",
+  "cards": [
+    {
+      "card": "monster",
+      "id": "dome-tortoise",
+      "name": "Dome Tortoise",
+      "plural": "Dome Tortoises",
+      "floor": 80,
+      "zones": [
+        "grey-flats",
+        "lichen-reach",
+        "cinder-foot"
+      ],
+      "level": 91,
+      "role": "guardian",
+      "body": "turtle",
+      "bulk": 2800,
+      "attributes": {
+        "might": 14,
+        "agility": 3,
+        "endurance": 20,
+        "perception": 8,
+        "will": 12,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "dome-tortoise-neck",
+          "name": "long neck",
+          "type": "turtle-neck",
+          "power": 5,
+          "channel": "pierce",
+          "accuracy": 0,
+          "penetration": 120
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 8,
+        "pierce": 8,
+        "blunt": 3,
+        "fire": 2
+      },
+      "moves": [
+        "dome-tortoise-shoulder-over",
+        "dome-tortoise-tread-through"
+      ],
+      "behavior": {
+        "doctrine": "unafraid",
+        "boldness": 200,
+        "retreat_below": 0,
+        "focus": "threat",
+        "notes": "Walks the Shell Road at the pace of a man with a load and stops when its nose meets a boot. It does nothing to a party that walks round it and does not follow one; struck or crossed, it draws in behind the dome and then walks on over whoever is in its way."
+      },
+      "group_min": 1,
+      "group_max": 1,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "shell",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "tortoise-dome-plate",
+          "chance": 580,
+          "quantity": 1
+        },
+        {
+          "item": "lichen-furred-ring",
+          "chance": 200,
+          "quantity": 1
+        }
+      ],
+      "col_min": 548000,
+      "col_max": 556000,
+      "world": {
+        "hp": 4368,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A tortoise as long as a table, with a dome of shell higher than a man's waist furred with a century of lichen. It walks the Shell Road, grazes the lichen in the dawn fog and has never been taken by anything.",
+      "tell": "It does nothing to a party that walks round it, and does not follow one that walks off. Edges and points turn on the dome and a blunt blow is the one that gets through; the hiss of the neck going in is the only warning of the walk that shoulders down whoever stands in front of it. A broken shell gives up a plate of the crown.",
+      "verbs": [
+        "shouldered",
+        "bowled down",
+        "snapped"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "bachelor-sea-lion",
+      "name": "Bachelor Sea Lion",
+      "plural": "Bachelor Sea Lions",
+      "floor": 80,
+      "zones": [
+        "lagoon"
+      ],
+      "level": 90,
+      "role": "bruiser",
+      "body": "seal",
+      "bulk": 2200,
+      "attributes": {
+        "might": 16,
+        "agility": 9,
+        "endurance": 16,
+        "perception": 10,
+        "will": 10,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "bachelor-sea-lion-chest",
+          "name": "chest",
+          "type": "ox-tread",
+          "power": 7,
+          "channel": "blunt",
+          "accuracy": 0,
+          "penetration": 90
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 3,
+        "pierce": 3,
+        "blunt": 4,
+        "fire": 0
+      },
+      "moves": [
+        "bachelor-sea-lion-sand-charge",
+        "bachelor-sea-lion-water-bite"
+      ],
+      "behavior": {
+        "doctrine": "unafraid",
+        "boldness": 400,
+        "retreat_below": 0,
+        "focus": "threat",
+        "notes": "Lies on the sand in threes, sleeping and sparring. Nothing is begun; a fighter between a bachelor and the water, or on the sand where they lie, is charged by each in turn, and one who goes into the water is bitten."
+      },
+      "group_min": 3,
+      "group_max": 3,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "head",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "sea-lion-pelt",
+          "chance": 560,
+          "quantity": 1
+        },
+        {
+          "item": "sea-lion-whisker-bundle",
+          "chance": 210,
+          "quantity": 1
+        }
+      ],
+      "col_min": 530000,
+      "col_max": 538000,
+      "world": {
+        "hp": 4320,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A young bull with no cows and no beach, put off the Long Sand by the Lagoon Bull and lying with two others on the Bachelor Sand. Nothing here has ever hunted him, and he has no fear of anything.",
+      "tell": "They are met three at a time on the sand and begin nothing. Each charges the front fighter with the whole chest and hits once, and the bite from the water is quicker than the charge. A broken head gives up a tooth.",
+      "verbs": [
+        "charged",
+        "barged",
+        "bit"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "lava-iguana",
+      "name": "Lava Iguana",
+      "plural": "Lava Iguanas",
+      "floor": 80,
+      "zones": [
+        "lagoon",
+        "cinder-foot"
+      ],
+      "level": 90,
+      "role": "skirmisher",
+      "body": "lizard",
+      "bulk": 500,
+      "attributes": {
+        "might": 12,
+        "agility": 10,
+        "endurance": 14,
+        "perception": 9,
+        "will": 8,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "lava-iguana-jaws",
+          "name": "jaws",
+          "type": "bite",
+          "power": 5,
+          "channel": "pierce",
+          "accuracy": 0,
+          "penetration": 100
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 4,
+        "pierce": 3,
+        "blunt": 3,
+        "fire": 0
+      },
+      "moves": [
+        "lava-iguana-salt-sneeze",
+        "lava-iguana-head-ram"
+      ],
+      "behavior": {
+        "doctrine": "unafraid",
+        "boldness": 400,
+        "retreat_below": 0,
+        "focus": "threat",
+        "notes": "Grazes the weed off the Weed Ledges and lies on the warm rock after. It does not leave the ledge, and a party that goes round the ledge is left alone; what stands near it is sprayed with salt and rammed."
+      },
+      "group_min": 1,
+      "group_max": 2,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "head",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "iguana-back-hide",
+          "chance": 570,
+          "quantity": 1
+        },
+        {
+          "item": "iguana-spine-comb",
+          "chance": 200,
+          "quantity": 1
+        }
+      ],
+      "col_min": 534000,
+      "col_max": 542000,
+      "world": {
+        "hp": 4320,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A black, spined lizard as long as a man's leg that wades into the Lagoon to graze weed off the ledges and lies belly-down on the warm rock afterwards. It does not move for a person and does not leave its ledge.",
+      "tell": "It will not leave the ledge, and a party that goes round the ledge is not troubled; what stands near it is sprayed in the face with the Lagoon's salt first, and then rammed low. The crust at the nostril is white and dry when it has fed and rested and wet when it has just come out. A broken head gives up a nape spine.",
+      "verbs": [
+        "rammed",
+        "sneezed at",
+        "bit"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "lava-crab",
+      "name": "Lava Crab",
+      "plural": "Lava Crabs",
+      "floor": 80,
+      "zones": [
+        "grey-flats",
+        "black-rock",
+        "cinder-foot"
+      ],
+      "level": 90,
+      "role": "skirmisher",
+      "body": "turtle",
+      "bulk": 250,
+      "attributes": {
+        "might": 10,
+        "agility": 15,
+        "endurance": 10,
+        "perception": 10,
+        "will": 8,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "lava-crab-claws",
+          "name": "claws",
+          "type": "crab-pincer",
+          "power": 5,
+          "channel": "slash",
+          "accuracy": 3,
+          "penetration": 130
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 6,
+        "pierce": 6,
+        "blunt": 3,
+        "fire": 1
+      },
+      "moves": [
+        "lava-crab-spring-pinch",
+        "lava-crab-glass-snip"
+      ],
+      "behavior": {
+        "doctrine": "unafraid",
+        "boldness": 500,
+        "retreat_below": 0,
+        "focus": "threat",
+        "notes": "Grazes the film and the dead on the Black Rock and does not follow a party off it. Crossed, it springs onto the nearest foot and pinches, and a crab on the tips of its legs is about to spring."
+      },
+      "group_min": 1,
+      "group_max": 3,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "forelegs",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "lava-crab-shell",
+          "chance": 580,
+          "quantity": 1
+        },
+        {
+          "item": "coal-red-claw-tip",
+          "chance": 190,
+          "quantity": 1
+        }
+      ],
+      "col_min": 536000,
+      "col_max": 544000,
+      "world": {
+        "hp": 4320,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A flat red crab a hand-span across and light on its toes, the only bright thing on the Black Rock. It comes out of the glass in thousands at dusk to graze the film and the dead.",
+      "tell": "A crab rising on the tips of its legs is about to spring onto the nearest foot and pinch, and it does not follow a party off its ground. The shell turns edges and points, and a blunt blow gets through. A broken foreleg gives up a claw whole.",
+      "verbs": [
+        "pinched",
+        "caught",
+        "snipped"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "brink-hawk",
+      "name": "Brink Hawk",
+      "plural": "Brink Hawks",
+      "floor": 80,
+      "zones": [
+        "grey-flats",
+        "lichen-reach",
+        "black-rock",
+        "cinder-foot"
+      ],
+      "level": 91,
+      "role": "ambusher",
+      "body": "bird",
+      "bulk": 400,
+      "attributes": {
+        "might": 13,
+        "agility": 16,
+        "endurance": 10,
+        "perception": 18,
+        "will": 12,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "brink-hawk-feet",
+          "name": "feet",
+          "type": "raptor-talon",
+          "power": 6,
+          "channel": "pierce",
+          "accuracy": 2,
+          "penetration": 150
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 2,
+        "pierce": 2,
+        "blunt": 1,
+        "fire": 0
+      },
+      "moves": [
+        "brink-hawk-both-feet",
+        "brink-hawk-hooked-grip"
+      ],
+      "behavior": {
+        "doctrine": "unafraid",
+        "boldness": 700,
+        "retreat_below": 0,
+        "focus": "threat",
+        "notes": "Walks the Brink Path and the Shell Road on foot, and sits down within a pace of a party to look at it. It fights to the death and does not follow a party off the Path; a hawk crouched on the path has not decided, and one that has stood up has."
+      },
+      "group_min": 1,
+      "group_max": 1,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "right-wing",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "hawk-flight-feather",
+          "chance": 560,
+          "quantity": 1
+        },
+        {
+          "item": "yellow-legged-talon",
+          "chance": 200,
+          "quantity": 1
+        }
+      ],
+      "col_min": 562000,
+      "col_max": 570000,
+      "world": {
+        "hp": 4368,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A brown hawk with yellow legs, the one hunter of the floor, that hunts on foot for hatchlings, doves and crabs. It walks up to a party and sits down within a pace and looks.",
+      "tell": "A hawk that rises from its crouch on the path strikes the nearest leg with both feet and then hooks its grip into a wrist or thigh. It fights to the death and does not follow a party past the end of the Path. A broken wing gives up a flight feather.",
+      "verbs": [
+        "clamped onto",
+        "struck",
+        "raked"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "blood-finch",
+      "name": "Blood Finch",
+      "plural": "Blood Finches",
+      "floor": 80,
+      "zones": [
+        "grey-flats",
+        "lichen-reach",
+        "black-rock",
+        "lagoon",
+        "cinder-foot"
+      ],
+      "level": 91,
+      "role": "swarm",
+      "body": "swarm",
+      "bulk": 300,
+      "attributes": {
+        "might": 8,
+        "agility": 16,
+        "endurance": 7,
+        "perception": 14,
+        "will": 9,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "blood-finch-beaks",
+          "name": "beaks",
+          "type": "pecking-beak",
+          "power": 3,
+          "channel": "pierce",
+          "accuracy": 4,
+          "penetration": 180
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 1,
+        "pierce": 1,
+        "blunt": 1,
+        "fire": 0
+      },
+      "moves": [
+        "blood-finch-awl-drink",
+        "blood-finch-flock-settling"
+      ],
+      "behavior": {
+        "doctrine": "unafraid",
+        "boldness": 600,
+        "retreat_below": 0,
+        "focus": "weakest",
+        "notes": "Sits on the Roost Rocks and the Black Rock in a flock and drinks from anything that bleeds. Crossed, it settles on the line of fighters with every beak at a different cut, and each cut is wider for it."
+      },
+      "group_min": 1,
+      "group_max": 2,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "front",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "finch-breast-down",
+          "chance": 570,
+          "quantity": 1
+        },
+        {
+          "item": "awl-beak-tip",
+          "chance": 200,
+          "quantity": 1
+        }
+      ],
+      "col_min": 568000,
+      "col_max": 576000,
+      "world": {
+        "hp": 4368,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A small grey-brown finch with a beak like an awl, that lives on the Roost Rocks and drinks the blood of the gannets that tear themselves on the cinder. It has found that anything that bleeds will do.",
+      "tell": "A row of finches silent on a rock, all with their heads turned the same way, has seen blood. Every peck, alone or in the flock's settling, puts bleeding on the fighter it lands on, and none is large. A broken front gives up a beak.",
+      "verbs": [
+        "pecked",
+        "drank from",
+        "widened"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "stair-fulmar",
+      "name": "Stair Fulmar",
+      "plural": "Stair Fulmars",
+      "floor": 80,
+      "zones": [
+        "cinder-foot"
+      ],
+      "level": 91,
+      "role": "guardian",
+      "body": "bird",
+      "bulk": 350,
+      "attributes": {
+        "might": 12,
+        "agility": 10,
+        "endurance": 13,
+        "perception": 12,
+        "will": 10,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "stair-fulmar-spit",
+          "name": "spit",
+          "type": "spit",
+          "power": 5,
+          "channel": "blunt",
+          "accuracy": 1,
+          "penetration": 100
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 2,
+        "pierce": 2,
+        "blunt": 3,
+        "fire": 0
+      },
+      "moves": [
+        "stair-fulmar-oil-spit",
+        "stair-fulmar-hooked-bill"
+      ],
+      "behavior": {
+        "doctrine": "warden",
+        "boldness": 400,
+        "retreat_below": 0,
+        "focus": "threat",
+        "notes": "Sits on a ledge of the Whitewash and does not fly in the gallery. It holds the ledge and does not follow a party; what comes in reach is spat at with oil first and bitten after."
+      },
+      "group_min": 1,
+      "group_max": 1,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "head",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "oiled-fulmar-down",
+          "chance": 570,
+          "quantity": 1
+        },
+        {
+          "item": "tube-nose-horn",
+          "chance": 190,
+          "quantity": 1
+        }
+      ],
+      "col_min": 556000,
+      "col_max": 564000,
+      "world": {
+        "hp": 4368,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A grey-white tube-nosed bird the size of a gull and twice as heavy, strayed down the stair from the cliffs above and unable to find the way back. It sits over a whitewashed bore with its feathers fouled yellow.",
+      "tell": "The smell of fish oil in the gallery below the Whitewash is the warning. It holds its ledge and does not follow; it spits oil at the front fighter first, and the oil costs him his footing, and close in it fights with a hooked bill. A broken head gives up the oil gland.",
+      "verbs": [
+        "spat at",
+        "hooked",
+        "tore at"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "roost-gannet",
+      "name": "Roost Gannet",
+      "plural": "Roost Gannets",
+      "floor": 80,
+      "zones": [
+        "lagoon",
+        "cinder-foot"
+      ],
+      "level": 90,
+      "role": "skirmisher",
+      "body": "bird",
+      "bulk": 350,
+      "attributes": {
+        "might": 11,
+        "agility": 14,
+        "endurance": 11,
+        "perception": 13,
+        "will": 9,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "roost-gannet-bill",
+          "name": "bill",
+          "type": "pecking-beak",
+          "power": 6,
+          "channel": "pierce",
+          "accuracy": 3,
+          "penetration": 160
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 2,
+        "pierce": 2,
+        "blunt": 2,
+        "fire": 0
+      },
+      "moves": [
+        "roost-gannet-plunge",
+        "roost-gannet-wing-beat"
+      ],
+      "behavior": {
+        "doctrine": "unafraid",
+        "boldness": 500,
+        "retreat_below": 0,
+        "focus": "threat",
+        "notes": "Sits on the Roost Rocks between dives and fights what comes near the rocks. Crossed, it folds its wings and drops on the nearest fighter, then beats at him with the long wings."
+      },
+      "group_min": 1,
+      "group_max": 2,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "head",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "gannet-quill",
+          "chance": 560,
+          "quantity": 1
+        },
+        {
+          "item": "dagger-bill-sheath",
+          "chance": 190,
+          "quantity": 1
+        }
+      ],
+      "col_min": 540000,
+      "col_max": 548000,
+      "world": {
+        "hp": 4320,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A white seabird of the cliffs above, with a long dagger of a bill, that dives into the Lagoon all day from over the rim and sits on the Roost Rocks between dives. It tears itself on the cinder and the finches follow.",
+      "tell": "It sits on the rocks and does not follow a party off them. It drops bill first on the nearest fighter, and the cut it makes bleeds, which is what the finches of the rocks come for. A broken head gives up the bill.",
+      "verbs": [
+        "plunged onto",
+        "buffeted",
+        "speared"
+      ]
+    },
+    {
+      "card": "boss",
+      "id": "the-lagoon-bull",
+      "title": "The Lagoon Bull",
+      "floor": 80,
+      "room": "lagoon",
+      "recommended_level": 91,
+      "phases": [
+        {
+          "below": 1000,
+          "pattern": "On the Sand",
+          "moves": [
+            "the-lagoon-bull-sand-line-charge",
+            "the-lagoon-bull-beach-end-slew"
+          ],
+          "adds": null,
+          "status": null,
+          "behavior": "Lies on the Long Sand and charges the length of the beach at the front fighter, with a long wind-up and a long recovery before he can turn again."
+        },
+        {
+          "below": 450,
+          "pattern": "In the Water",
+          "moves": [
+            "the-lagoon-bull-surf-charge",
+            "the-lagoon-bull-water-bite"
+          ],
+          "adds": {
+            "monster": "bachelor-sea-lion",
+            "count": 2,
+            "per_raiders": 0
+          },
+          "status": null,
+          "behavior": "Drawn into the Lagoon he is quicker, and two bachelors slip off the Bachelor Sand into the water beside him."
+        }
+      ],
+      "rumor": {
+        "phase": 1,
+        "believed": "The Wet Line",
+        "moves": [
+          "the-lagoon-bull-wet-line-stand"
+        ]
+      },
+      "reward": "bull-neck-hide-mantle",
+      "recommended_party": 8,
+      "creature": {
+        "id": "the-lagoon-bull",
+        "name": "The Lagoon Bull",
+        "plural": "Lagoon Bulls",
+        "floor": 80,
+        "zones": [
+          "lagoon"
+        ],
+        "level": 90,
+        "role": "field-boss",
+        "body": "seal",
+        "bulk": 5500,
+        "attributes": {
+          "might": 20,
+          "agility": 9,
+          "endurance": 20,
+          "perception": 12,
+          "will": 14,
+          "experience": 20
+        },
+        "natural_weapons": [
+          {
+            "id": "the-lagoon-bull-chest",
+            "name": "chest",
+            "type": "ox-tread",
+            "power": 9,
+            "channel": "blunt",
+            "accuracy": 0,
+            "penetration": 140
+          }
+        ],
+        "wears": [],
+        "hide": {
+          "slash": 4,
+          "pierce": 4,
+          "blunt": 5,
+          "fire": 0
+        },
+        "moves": [
+          "the-lagoon-bull-sand-line-charge",
+          "the-lagoon-bull-beach-end-slew",
+          "the-lagoon-bull-surf-charge",
+          "the-lagoon-bull-water-bite",
+          "the-lagoon-bull-wet-line-stand"
+        ],
+        "behavior": {
+          "doctrine": "unafraid",
+          "boldness": 600,
+          "retreat_below": 0,
+          "focus": "threat",
+          "notes": "Lies across the way to the Cone's north door on the Long Sand, where the cows lie. On the sand he charges with a long wind-up and a long recovery; drawn into the Lagoon he is quicker and the bachelors come into the water with him."
+        },
+        "group_min": 1,
+        "group_max": 1,
+        "resists": [],
+        "weak_to": [],
+        "breakable": [
+          {
+            "part": "head",
+            "drop": "the-lagoon-bull-s-neck-hide",
+            "disables": []
+          }
+        ],
+        "drops": [],
+        "col_min": 0,
+        "col_max": 0,
+        "world": {
+          "hp": 15120,
+          "attack": 0,
+          "defense": 0
+        },
+        "lore": "The harem master of the Long Sand, big as a cart, with a neck like a barrel and a domed skull, who lies across the way to the Cone's north door and has never met anything that hunts him. The camp tells that he holds only the wet sand.",
+        "tell": "He rises on his foreflippers to look before he goes. On the sand he charges with a long wind-up and a long recovery, and between charges slews round on the nearest fighter; drawn into the Lagoon he is quicker, and two bachelors come into the water beside him. A broken head gives up the neck hide.",
+        "verbs": [
+          "charged",
+          "bowled over",
+          "bit"
+        ]
+      }
+    },
+    {
+      "card": "boss",
+      "id": "the-elder-tortoise",
+      "title": "The Elder Tortoise",
+      "floor": 80,
+      "room": "nesting-bowl",
+      "recommended_level": 91,
+      "phases": [
+        {
+          "below": 1000,
+          "pattern": "Drawn In",
+          "moves": [
+            "the-elder-tortoise-lean",
+            "the-elder-tortoise-dome-press"
+          ],
+          "adds": null,
+          "status": null,
+          "behavior": "Draws in against the nearest fighter and is a wall that leans, and the foreleg that leans is out before the head is in."
+        },
+        {
+          "below": 650,
+          "pattern": "Walking",
+          "moves": [
+            "the-elder-tortoise-crushing-step",
+            "the-elder-tortoise-bowl-tread",
+            "the-elder-tortoise-foreleg-sweep"
+          ],
+          "adds": null,
+          "status": null,
+          "behavior": "Walks the bowl, and each step crushes whoever is under it."
+        },
+        {
+          "below": 300,
+          "pattern": "On the Nests",
+          "moves": [
+            "the-elder-tortoise-rear-and-strike",
+            "the-elder-tortoise-nest-ring-slam",
+            "the-elder-tortoise-neck-lash"
+          ],
+          "adds": {
+            "monster": "blood-finch",
+            "count": 2,
+            "per_raiders": 0
+          },
+          "status": null,
+          "behavior": "Rears and strikes down when anything comes near the pits of the nests along the rim, while two flocks of finches settle on the raid's cuts."
+        }
+      ],
+      "rumor": {
+        "phase": 1,
+        "believed": "The Drawn Head",
+        "moves": [
+          "the-elder-tortoise-flank-settle"
+        ]
+      },
+      "reward": "nest-pit-maul",
+      "recommended_party": 20,
+      "creature": {
+        "id": "the-elder-tortoise",
+        "name": "The Elder Tortoise",
+        "plural": "Elder Tortoises",
+        "floor": 80,
+        "zones": [
+          "nesting-bowl"
+        ],
+        "level": 91,
+        "role": "field-boss",
+        "body": "turtle",
+        "bulk": 14000,
+        "attributes": {
+          "might": 20,
+          "agility": 4,
+          "endurance": 20,
+          "perception": 14,
+          "will": 16,
+          "experience": 20
+        },
+        "natural_weapons": [
+          {
+            "id": "the-elder-tortoise-neck",
+            "name": "neck",
+            "type": "turtle-neck",
+            "power": 9,
+            "channel": "pierce",
+            "accuracy": 0,
+            "penetration": 200
+          }
+        ],
+        "wears": [],
+        "hide": {
+          "slash": 9,
+          "pierce": 9,
+          "blunt": 5,
+          "fire": 2
+        },
+        "moves": [
+          "the-elder-tortoise-lean",
+          "the-elder-tortoise-dome-press",
+          "the-elder-tortoise-crushing-step",
+          "the-elder-tortoise-bowl-tread",
+          "the-elder-tortoise-foreleg-sweep",
+          "the-elder-tortoise-rear-and-strike",
+          "the-elder-tortoise-nest-ring-slam",
+          "the-elder-tortoise-neck-lash",
+          "the-elder-tortoise-flank-settle"
+        ],
+        "behavior": {
+          "doctrine": "unafraid",
+          "boldness": 300,
+          "retreat_below": 0,
+          "focus": "threat",
+          "notes": "Lies in the Nesting Bowl on warm sand and fights only what comes to her. Drawn in she leans on the nearest fighter; walking, each step crushes; when anything comes near the nests along the bowl's rim she rears and strikes down, and the finches come to the bleeding."
+        },
+        "group_min": 1,
+        "group_max": 1,
+        "resists": [],
+        "weak_to": [],
+        "breakable": [
+          {
+            "part": "forelegs",
+            "drop": "the-elder-tortoise-s-foreleg-plate",
+            "disables": []
+          }
+        ],
+        "drops": [],
+        "col_min": 0,
+        "col_max": 0,
+        "world": {
+          "hp": 39312,
+          "attack": 0,
+          "defense": 0
+        },
+        "lore": "A tortoise as long as a boat in the Nesting Bowl at the head of the Cone, the oldest thing on the floor, her dome gone smooth as a stone in a stream and the sand of the bowl warm under her where the lava cooled round her. Nothing on the floor is fast, and she is slowest.",
+        "tell": "A foreleg planting in the sand is the first sign of a lean or a rear, and the hiss of the head going in follows it. Drawn in she leans on the nearest fighter, walking she crushes, and at the nests she rears while two flocks of finches settle on the cuts. A broken foreleg gives up its plate.",
+        "verbs": [
+          "crushed",
+          "leaned on",
+          "reared and struck"
+        ]
+      }
+    },
+    {
+      "card": "move",
+      "id": "dome-tortoise-shoulder-over",
+      "name": "shoulder over",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 2800,
+      "accuracy": 0,
+      "startup": 28,
+      "active": 3,
+      "recovery": 42,
+      "stamina": 16,
+      "cooldown": 300,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "downed",
+          "ticks": 50,
+          "on_self": false,
+          "chance": 900
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "dome-tortoise-neck-drawing-in",
+          "looks_like": "the long neck drawing back into the shell",
+          "specificity": 1
+        },
+        {
+          "at": 12,
+          "cue": "dome-tortoise-bellows-hiss",
+          "looks_like": "a hiss like a bellows let go",
+          "specificity": 2
+        },
+        {
+          "at": 20,
+          "cue": "dome-tortoise-dome-tipping-forward",
+          "looks_like": "the dome tipping forward over the front legs",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "shouldered over",
+        "bowled down",
+        "walked into"
+      ],
+      "description": "The shell comes out and the tortoise walks on, and whoever stands where its nose is pointed is shouldered over, because it does not know he is there."
+    },
+    {
+      "card": "move",
+      "id": "dome-tortoise-tread-through",
+      "name": "tread through",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "blunt",
+      "damage": 1100,
+      "accuracy": 0,
+      "startup": 20,
+      "active": 3,
+      "recovery": 36,
+      "stamina": 14,
+      "cooldown": 240,
+      "aimable": false,
+      "area": true,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "downed",
+          "ticks": 40,
+          "on_self": false,
+          "chance": 350
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "dome-tortoise-rasp-stopping",
+          "looks_like": "the rasp of shell on stone stopping",
+          "specificity": 1
+        },
+        {
+          "at": 10,
+          "cue": "dome-tortoise-feet-planting-wide",
+          "looks_like": "the four feet planting wide on the rock",
+          "specificity": 2
+        },
+        {
+          "at": 16,
+          "cue": "dome-tortoise-dome-swinging-level",
+          "looks_like": "the dome swinging level across the path",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "trampled",
+        "bore down on",
+        "pushed aside"
+      ],
+      "description": "It walks on through the line of fighters in its way and pushes the whole line ahead of the shell."
+    },
+    {
+      "card": "move",
+      "id": "bachelor-sea-lion-sand-charge",
+      "name": "sand charge",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 2700,
+      "accuracy": 0,
+      "startup": 24,
+      "active": 3,
+      "recovery": 40,
+      "stamina": 16,
+      "cooldown": 260,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 80,
+          "on_self": false,
+          "chance": 900
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "bachelor-sea-lion-head-thrown-back",
+          "looks_like": "the head thrown back for a bark",
+          "specificity": 1
+        },
+        {
+          "at": 10,
+          "cue": "bachelor-sea-lion-chest-rising",
+          "looks_like": "the chest rising on the foreflippers",
+          "specificity": 2
+        },
+        {
+          "at": 18,
+          "cue": "bachelor-sea-lion-hump-up-the-sand",
+          "looks_like": "a heavy body humping up the sand",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "charged",
+        "barged into",
+        "hit with the whole chest"
+      ],
+      "description": "A bull throws his whole chest at the front fighter, hits once and rolls clear toward the water to leave room for the next."
+    },
+    {
+      "card": "move",
+      "id": "bachelor-sea-lion-water-bite",
+      "name": "water bite",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1600,
+      "accuracy": 2,
+      "startup": 14,
+      "active": 3,
+      "recovery": 28,
+      "stamina": 12,
+      "cooldown": 120,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 120,
+          "on_self": false,
+          "chance": 600
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "bachelor-sea-lion-slipping-off-the-sand",
+          "looks_like": "the bull slipping off the sand into the shallows",
+          "specificity": 1
+        },
+        {
+          "at": 8,
+          "cue": "bachelor-sea-lion-whiskers-turning-in",
+          "looks_like": "the whiskers turning toward the nearest fighter",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "bit",
+        "snapped at",
+        "tore at"
+      ],
+      "description": "In the water the bull turns on his side and takes a leg in his teeth."
+    },
+    {
+      "card": "move",
+      "id": "lava-iguana-salt-sneeze",
+      "name": "salt sneeze",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 2400,
+      "accuracy": 1,
+      "startup": 24,
+      "active": 3,
+      "recovery": 38,
+      "stamina": 15,
+      "cooldown": 280,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "dazed",
+          "ticks": 80,
+          "on_self": false,
+          "chance": 900
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "lava-iguana-nose-crust-wet",
+          "looks_like": "the crust at the nostril wet and bright",
+          "specificity": 1
+        },
+        {
+          "at": 12,
+          "cue": "lava-iguana-chest-swelling",
+          "looks_like": "the chest swelling with a breath",
+          "specificity": 2
+        },
+        {
+          "at": 20,
+          "cue": "lava-iguana-head-snapping-up",
+          "looks_like": "the head snapping up with the nostrils flared",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "sneezed at",
+        "sprayed",
+        "spat brine at"
+      ],
+      "description": "A spray of the Lagoon's salt, taken in with the weed and given out from the glands over the nose, into the face of whoever stands near."
+    },
+    {
+      "card": "move",
+      "id": "lava-iguana-head-ram",
+      "name": "head ram",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1500,
+      "accuracy": 0,
+      "startup": 12,
+      "active": 3,
+      "recovery": 26,
+      "stamina": 12,
+      "cooldown": 140,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 60,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "lava-iguana-belly-lifting",
+          "looks_like": "the belly lifting off the ledge",
+          "specificity": 1
+        },
+        {
+          "at": 8,
+          "cue": "lava-iguana-head-lowered-at-the-shin",
+          "looks_like": "the head lowered at the shin",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "rammed",
+        "butted",
+        "drove its head into"
+      ],
+      "description": "Warm, it comes off the ledge head first and rams the front fighter low."
+    },
+    {
+      "card": "move",
+      "id": "lava-crab-spring-pinch",
+      "name": "spring pinch",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "slash",
+      "damage": 2400,
+      "accuracy": 3,
+      "startup": 20,
+      "active": 3,
+      "recovery": 32,
+      "stamina": 14,
+      "cooldown": 240,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "pinned",
+          "ticks": 140,
+          "on_self": false,
+          "chance": 900
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "lava-crab-rising-on-its-leg-tips",
+          "looks_like": "the crab rising on the tips of its legs",
+          "specificity": 2
+        },
+        {
+          "at": 10,
+          "cue": "lava-crab-claws-opening",
+          "looks_like": "both claws opening wide",
+          "specificity": 2
+        },
+        {
+          "at": 16,
+          "cue": "lava-crab-red-shape-leaving-the-rock",
+          "looks_like": "a red shape leaving the rock",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "sprang onto",
+        "pinched",
+        "caught"
+      ],
+      "description": "It springs the length of its own body onto the nearest fighter's foot and closes a claw on the boot."
+    },
+    {
+      "card": "move",
+      "id": "lava-crab-glass-snip",
+      "name": "glass snip",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "slash",
+      "damage": 1400,
+      "accuracy": 4,
+      "startup": 10,
+      "active": 3,
+      "recovery": 22,
+      "stamina": 10,
+      "cooldown": 100,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "lava-crab-claws-flicking",
+          "looks_like": "the claws flicking open and shut",
+          "specificity": 2
+        },
+        {
+          "at": 6,
+          "cue": "lava-crab-claw-at-the-bootlace",
+          "looks_like": "a claw at the bootlace",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "snipped",
+        "cut at",
+        "nipped"
+      ],
+      "description": "A quick snip at a bootlace or the edge of a cut."
+    },
+    {
+      "card": "move",
+      "id": "brink-hawk-both-feet",
+      "name": "both feet",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 3000,
+      "accuracy": 2,
+      "startup": 24,
+      "active": 3,
+      "recovery": 40,
+      "stamina": 16,
+      "cooldown": 320,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "hamstrung",
+          "ticks": 120,
+          "on_self": false,
+          "chance": 800
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "brink-hawk-rising-from-its-crouch",
+          "looks_like": "the hawk rising from its crouch on the path",
+          "specificity": 1
+        },
+        {
+          "at": 12,
+          "cue": "brink-hawk-yellow-legs-straightening",
+          "looks_like": "the yellow legs straightening",
+          "specificity": 2
+        },
+        {
+          "at": 20,
+          "cue": "brink-hawk-both-feet-coming-forward",
+          "looks_like": "both feet coming forward together",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "struck with both feet",
+        "clamped onto",
+        "raked"
+      ],
+      "description": "The hawk is up and onto the leg that passes it, with both feet."
+    },
+    {
+      "card": "move",
+      "id": "brink-hawk-hooked-grip",
+      "name": "hooked grip",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1500,
+      "accuracy": 3,
+      "startup": 12,
+      "active": 3,
+      "recovery": 26,
+      "stamina": 12,
+      "cooldown": 140,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 140,
+          "on_self": false,
+          "chance": 700
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "brink-hawk-head-turning-sidelong",
+          "looks_like": "the head turning to look sidelong",
+          "specificity": 1
+        },
+        {
+          "at": 8,
+          "cue": "brink-hawk-talons-opening",
+          "looks_like": "the talons opening",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "gripped",
+        "hooked",
+        "hung from"
+      ],
+      "description": "It closes a foot on the fighter's wrist or thigh and hangs there."
+    },
+    {
+      "card": "move",
+      "id": "blood-finch-awl-drink",
+      "name": "awl drink",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1300,
+      "accuracy": 4,
+      "startup": 8,
+      "active": 3,
+      "recovery": 20,
+      "stamina": 8,
+      "cooldown": 60,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 200,
+          "on_self": false,
+          "chance": 900
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "blood-finch-heads-turning-together",
+          "looks_like": "every head on the rock turning the same way",
+          "specificity": 1
+        },
+        {
+          "at": 4,
+          "cue": "blood-finch-beaks-lowering",
+          "looks_like": "the beaks lowering to the wound",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "pecked at",
+        "drank from",
+        "widened"
+      ],
+      "description": "A beak like an awl goes in at the edge of a wound and drinks, and the wound is a little wider for it."
+    },
+    {
+      "card": "move",
+      "id": "blood-finch-flock-settling",
+      "name": "flock settling",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "pierce",
+      "damage": 1000,
+      "accuracy": 3,
+      "startup": 14,
+      "active": 3,
+      "recovery": 24,
+      "stamina": 10,
+      "cooldown": 200,
+      "aimable": false,
+      "area": true,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 160,
+          "on_self": false,
+          "chance": 700
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "blood-finch-flock-lifting",
+          "looks_like": "the flock lifting off the rock",
+          "specificity": 1
+        },
+        {
+          "at": 8,
+          "cue": "blood-finch-flock-dropping",
+          "looks_like": "the flock dropping on the line",
+          "specificity": 2
+        },
+        {
+          "at": 12,
+          "cue": "blood-finch-grey-wings-closing",
+          "looks_like": "the small grey wings closing all at once",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "settled on",
+        "swarmed",
+        "pecked at"
+      ],
+      "description": "The flock comes down on the fighters in the line, each bird at the edge of a different cut."
+    },
+    {
+      "card": "move",
+      "id": "stair-fulmar-oil-spit",
+      "name": "oil spit",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 2400,
+      "accuracy": 1,
+      "startup": 22,
+      "active": 3,
+      "recovery": 36,
+      "stamina": 14,
+      "cooldown": 280,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 900
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "stair-fulmar-tube-nose-lifting",
+          "looks_like": "the tube nose lifting at the front fighter",
+          "specificity": 1
+        },
+        {
+          "at": 10,
+          "cue": "stair-fulmar-throat-swelling",
+          "looks_like": "the throat swelling",
+          "specificity": 2
+        },
+        {
+          "at": 16,
+          "cue": "stair-fulmar-fish-oil-reek",
+          "looks_like": "a reek of fish oil filling the gallery",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "spat at",
+        "slicked",
+        "soaked in oil"
+      ],
+      "description": "It spits its stomach oil at the front fighter, yellow and foul, and the footing under him goes slick."
+    },
+    {
+      "card": "move",
+      "id": "stair-fulmar-hooked-bill",
+      "name": "hooked bill",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1500,
+      "accuracy": 2,
+      "startup": 12,
+      "active": 3,
+      "recovery": 26,
+      "stamina": 12,
+      "cooldown": 120,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 120,
+          "on_self": false,
+          "chance": 600
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "stair-fulmar-neck-drawing-back",
+          "looks_like": "the neck drawing back",
+          "specificity": 1
+        },
+        {
+          "at": 8,
+          "cue": "stair-fulmar-hooked-bill-opening",
+          "looks_like": "the hooked bill opening",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "hooked",
+        "tore at",
+        "bit"
+      ],
+      "description": "Close in, it fights with the hook of its bill."
+    },
+    {
+      "card": "move",
+      "id": "roost-gannet-plunge",
+      "name": "plunge",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 2800,
+      "accuracy": 3,
+      "startup": 26,
+      "active": 3,
+      "recovery": 40,
+      "stamina": 16,
+      "cooldown": 300,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 140,
+          "on_self": false,
+          "chance": 700
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "roost-gannet-wings-folding",
+          "looks_like": "the wings folding back",
+          "specificity": 1
+        },
+        {
+          "at": 12,
+          "cue": "roost-gannet-bill-pointing-down",
+          "looks_like": "the bill pointing straight down",
+          "specificity": 2
+        },
+        {
+          "at": 20,
+          "cue": "roost-gannet-white-dart-falling",
+          "looks_like": "a white dart falling",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "plunged onto",
+        "speared",
+        "dived on"
+      ],
+      "description": "It folds its wings and drops on the nearest fighter bill first, as it drops on fish in the Lagoon."
+    },
+    {
+      "card": "move",
+      "id": "roost-gannet-wing-beat",
+      "name": "wing beat",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1400,
+      "accuracy": 1,
+      "startup": 12,
+      "active": 3,
+      "recovery": 26,
+      "stamina": 10,
+      "cooldown": 120,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "winded",
+          "ticks": 90,
+          "on_self": false,
+          "chance": 700
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "roost-gannet-wings-half-opening",
+          "looks_like": "the wings half opening",
+          "specificity": 1
+        },
+        {
+          "at": 8,
+          "cue": "roost-gannet-long-wings-sweeping",
+          "looks_like": "the long wings sweeping round",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "buffeted",
+        "beat",
+        "slapped"
+      ],
+      "description": "It beats the fighter about the head and chest with its long wings."
+    },
+    {
+      "card": "move",
+      "id": "the-lagoon-bull-sand-line-charge",
+      "name": "sand-line charge",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 3200,
+      "accuracy": 0,
+      "startup": 30,
+      "active": 3,
+      "recovery": 44,
+      "stamina": 18,
+      "cooldown": 320,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "downed",
+          "ticks": 60,
+          "on_self": false,
+          "chance": 700
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "lagoon-bull-rising-on-the-foreflippers",
+          "looks_like": "the bull rising on his foreflippers to look",
+          "specificity": 1
+        },
+        {
+          "at": 14,
+          "cue": "lagoon-bull-head-thrown-back",
+          "looks_like": "the great head thrown back",
+          "specificity": 2
+        },
+        {
+          "at": 24,
+          "cue": "lagoon-bull-chest-coming-up-the-wet-line",
+          "looks_like": "a chest like a barrel coming up the wet line",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "charged",
+        "ran down",
+        "bowled over"
+      ],
+      "description": "The whole chest of the bull comes up the beach at the front fighter, and a long breath of recovery follows before he can turn."
+    },
+    {
+      "card": "move",
+      "id": "the-lagoon-bull-beach-end-slew",
+      "name": "beach-end slew",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1700,
+      "accuracy": 0,
+      "startup": 16,
+      "active": 3,
+      "recovery": 30,
+      "stamina": 14,
+      "cooldown": 140,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 80,
+          "on_self": false,
+          "chance": 700
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "lagoon-bull-slowing-at-the-beachs-end",
+          "looks_like": "the bull slowing at the end of the beach",
+          "specificity": 2
+        },
+        {
+          "at": 10,
+          "cue": "lagoon-bull-flippers-dragging",
+          "looks_like": "the foreflippers dragging in the sand",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "slewed into",
+        "swung against",
+        "shouldered"
+      ],
+      "description": "Slow to turn at the end of the beach, he swings his whole bulk round on the nearest fighter."
+    },
+    {
+      "card": "move",
+      "id": "the-lagoon-bull-surf-charge",
+      "name": "surf charge",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 3000,
+      "accuracy": 0,
+      "startup": 20,
+      "active": 3,
+      "recovery": 34,
+      "stamina": 18,
+      "cooldown": 260,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "downed",
+          "ticks": 60,
+          "on_self": false,
+          "chance": 800
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "lagoon-bull-water-humping",
+          "looks_like": "the water humping at the shallows",
+          "specificity": 1
+        },
+        {
+          "at": 10,
+          "cue": "lagoon-bull-wake-running-at-the-fighter",
+          "looks_like": "a wake running at the fighter",
+          "specificity": 2
+        },
+        {
+          "at": 16,
+          "cue": "lagoon-bull-head-breaking-the-surface",
+          "looks_like": "the great head breaking the surface",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "surged into",
+        "bowled over",
+        "rode down"
+      ],
+      "description": "Drawn into the Lagoon he is quicker, and comes out of the water at the fighter nearest the edge."
+    },
+    {
+      "card": "move",
+      "id": "the-lagoon-bull-water-bite",
+      "name": "water bite",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1800,
+      "accuracy": 2,
+      "startup": 10,
+      "active": 3,
+      "recovery": 22,
+      "stamina": 14,
+      "cooldown": 100,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 160,
+          "on_self": false,
+          "chance": 800
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "lagoon-bull-rolling-in-the-water",
+          "looks_like": "the bull rolling on his side in the water",
+          "specificity": 1
+        },
+        {
+          "at": 6,
+          "cue": "lagoon-bull-teeth-at-the-surface",
+          "looks_like": "the teeth at the surface",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "bit",
+        "tore at",
+        "seized"
+      ],
+      "description": "Rolling in the Lagoon he closes his jaws on whatever leg is nearest the surface and shakes it."
+    },
+    {
+      "card": "move",
+      "id": "the-lagoon-bull-wet-line-stand",
+      "name": "wet-line stand",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 2400,
+      "accuracy": 0,
+      "startup": 30,
+      "active": 3,
+      "recovery": 44,
+      "stamina": 16,
+      "cooldown": 320,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "lagoon-bull-rising-on-the-foreflippers",
+          "looks_like": "the bull rising on his foreflippers to look",
+          "specificity": 1
+        },
+        {
+          "at": 14,
+          "cue": "lagoon-bull-head-thrown-back",
+          "looks_like": "the great head thrown back",
+          "specificity": 2
+        },
+        {
+          "at": 24,
+          "cue": "lagoon-bull-falling-short-of-the-dry-sand",
+          "looks_like": "the bull dropping back on the wet sand",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": "the-lagoon-bull-sand-line-charge",
+      "verbs": [
+        "fell on",
+        "rolled onto",
+        "pressed"
+      ],
+      "description": "A heavy that is not what the camp thinks it is: he rears up at the wet line and comes down on it."
+    },
+    {
+      "card": "move",
+      "id": "the-elder-tortoise-lean",
+      "name": "lean",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 3300,
+      "accuracy": 0,
+      "startup": 34,
+      "active": 3,
+      "recovery": 44,
+      "stamina": 18,
+      "cooldown": 340,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "pinned",
+          "ticks": 160,
+          "on_self": false,
+          "chance": 800
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "elder-tortoise-foreleg-planting",
+          "looks_like": "a foreleg planting in the sand",
+          "specificity": 1
+        },
+        {
+          "at": 14,
+          "cue": "elder-tortoise-hiss-of-the-head-going-in",
+          "looks_like": "a hiss as the head goes in",
+          "specificity": 2
+        },
+        {
+          "at": 26,
+          "cue": "elder-tortoise-dome-tilting",
+          "looks_like": "the smooth dome tilting toward the nearest fighter",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "leaned on",
+        "pressed",
+        "pinned"
+      ],
+      "description": "Drawn in, she leans her whole weight on whoever is nearest and does not move off him."
+    },
+    {
+      "card": "move",
+      "id": "the-elder-tortoise-dome-press",
+      "name": "dome press",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1700,
+      "accuracy": 0,
+      "startup": 18,
+      "active": 3,
+      "recovery": 32,
+      "stamina": 14,
+      "cooldown": 160,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 80,
+          "on_self": false,
+          "chance": 700
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "elder-tortoise-forelegs-shifting",
+          "looks_like": "the forelegs shifting in the sand",
+          "specificity": 1
+        },
+        {
+          "at": 10,
+          "cue": "elder-tortoise-dome-rocking-forward",
+          "looks_like": "the dome rocking forward",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "pressed",
+        "shoved",
+        "rocked into"
+      ],
+      "description": "The dome rocks forward against the front of the raid and shoves it back a step."
+    },
+    {
+      "card": "move",
+      "id": "the-elder-tortoise-crushing-step",
+      "name": "crushing step",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 3500,
+      "accuracy": 0,
+      "startup": 34,
+      "active": 3,
+      "recovery": 44,
+      "stamina": 18,
+      "cooldown": 300,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "downed",
+          "ticks": 60,
+          "on_self": false,
+          "chance": 900
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "elder-tortoise-head-coming-out",
+          "looks_like": "the head coming out of the shell",
+          "specificity": 1
+        },
+        {
+          "at": 16,
+          "cue": "elder-tortoise-foreleg-lifting",
+          "looks_like": "a foreleg lifting out of the sand",
+          "specificity": 2
+        },
+        {
+          "at": 26,
+          "cue": "elder-tortoise-foot-over-the-raid",
+          "looks_like": "the great foot hanging over the raid",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "crushed",
+        "trod on",
+        "stamped on"
+      ],
+      "description": "A foreleg comes down out of the walk onto the fighter beneath it, and the weight follows."
+    },
+    {
+      "card": "move",
+      "id": "the-elder-tortoise-bowl-tread",
+      "name": "bowl tread",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "blunt",
+      "damage": 1300,
+      "accuracy": 0,
+      "startup": 22,
+      "active": 3,
+      "recovery": 38,
+      "stamina": 16,
+      "cooldown": 220,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 80,
+          "on_self": false,
+          "chance": 700
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "elder-tortoise-sand-trembling",
+          "looks_like": "the warm sand trembling",
+          "specificity": 1
+        },
+        {
+          "at": 12,
+          "cue": "elder-tortoise-hindfoot-planting",
+          "looks_like": "a hindfoot planting wide",
+          "specificity": 2
+        },
+        {
+          "at": 18,
+          "cue": "elder-tortoise-sand-heaving",
+          "looks_like": "the sand heaving out from under her",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "trampled",
+        "heaved the sand under",
+        "tramped over"
+      ],
+      "description": "Every step of the walk heaves the sand of the bowl out across the raid."
+    },
+    {
+      "card": "move",
+      "id": "the-elder-tortoise-foreleg-sweep",
+      "name": "foreleg sweep",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1700,
+      "accuracy": 0,
+      "startup": 18,
+      "active": 3,
+      "recovery": 32,
+      "stamina": 14,
+      "cooldown": 160,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "downed",
+          "ticks": 50,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "elder-tortoise-neck-stretching",
+          "looks_like": "the neck stretching along the sand",
+          "specificity": 1
+        },
+        {
+          "at": 10,
+          "cue": "elder-tortoise-foreleg-swinging-low",
+          "looks_like": "a foreleg swinging low across the bowl",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "swept",
+        "knocked down",
+        "swung into"
+      ],
+      "description": "A foreleg comes round low across the bowl and takes the legs of whoever is in line."
+    },
+    {
+      "card": "move",
+      "id": "the-elder-tortoise-rear-and-strike",
+      "name": "rear and strike",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 3600,
+      "accuracy": 0,
+      "startup": 36,
+      "active": 3,
+      "recovery": 44,
+      "stamina": 18,
+      "cooldown": 360,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "downed",
+          "ticks": 60,
+          "on_self": false,
+          "chance": 900
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "elder-tortoise-head-turning-to-the-pits",
+          "looks_like": "the head turning toward the pits of the nests",
+          "specificity": 1
+        },
+        {
+          "at": 18,
+          "cue": "elder-tortoise-forebody-lifting",
+          "looks_like": "the forebody lifting off the sand",
+          "specificity": 2
+        },
+        {
+          "at": 30,
+          "cue": "elder-tortoise-dome-hanging-over",
+          "looks_like": "the dome hanging over the nearest fighter",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "reared and struck",
+        "came down on",
+        "crushed"
+      ],
+      "description": "She rears when anything comes near the pits of the nests along the bowl's rim and comes down on it with both forelegs."
+    },
+    {
+      "card": "move",
+      "id": "the-elder-tortoise-nest-ring-slam",
+      "name": "nest-ring slam",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "blunt",
+      "damage": 1500,
+      "accuracy": 0,
+      "startup": 26,
+      "active": 3,
+      "recovery": 40,
+      "stamina": 16,
+      "cooldown": 260,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 800
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "elder-tortoise-sand-lifting-at-the-rim",
+          "looks_like": "the sand lifting along the rim of the bowl",
+          "specificity": 1
+        },
+        {
+          "at": 14,
+          "cue": "elder-tortoise-forelegs-coming-together",
+          "looks_like": "both forelegs coming together",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "slammed",
+        "pounded",
+        "brought down"
+      ],
+      "description": "Both forelegs come down together and the sand of the nests leaps out across the raid."
+    },
+    {
+      "card": "move",
+      "id": "the-elder-tortoise-neck-lash",
+      "name": "neck lash",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1800,
+      "accuracy": 2,
+      "startup": 16,
+      "active": 3,
+      "recovery": 30,
+      "stamina": 14,
+      "cooldown": 140,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 140,
+          "on_self": false,
+          "chance": 600
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "elder-tortoise-neck-drawing-back",
+          "looks_like": "the long neck drawing back along the shell",
+          "specificity": 1
+        },
+        {
+          "at": 8,
+          "cue": "elder-tortoise-head-darting",
+          "looks_like": "the head darting out",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "lashed",
+        "snapped at",
+        "struck"
+      ],
+      "description": "The long neck comes out of the shell like a whip at the fighter closest to the nests."
+    },
+    {
+      "card": "move",
+      "id": "the-elder-tortoise-flank-settle",
+      "name": "flank settle",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 2800,
+      "accuracy": 0,
+      "startup": 34,
+      "active": 3,
+      "recovery": 44,
+      "stamina": 16,
+      "cooldown": 340,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "elder-tortoise-foreleg-planting",
+          "looks_like": "a foreleg planting in the sand",
+          "specificity": 1
+        },
+        {
+          "at": 14,
+          "cue": "elder-tortoise-hiss-of-the-head-going-in",
+          "looks_like": "a hiss as the head goes in",
+          "specificity": 2
+        },
+        {
+          "at": 26,
+          "cue": "elder-tortoise-flank-settling",
+          "looks_like": "the flank settling slowly on the sand",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": "the-elder-tortoise-lean",
+      "verbs": [
+        "settled on",
+        "leaned on",
+        "pressed"
+      ],
+      "description": "She settles her flank on the sand beside the nearest fighter with her head drawn in, and the weight comes down a pace short of him."
+    },
+    {
+      "card": "armor",
+      "id": "bull-neck-hide-mantle",
+      "name": "Bull-Neck Hide Mantle",
+      "floor": 80,
+      "rarity": "rare",
+      "slot": "torso",
+      "class": "hide",
+      "protection": {
+        "slash": 9,
+        "pierce": 9,
+        "blunt": 10,
+        "fire": 1
+      },
+      "coverage": 840,
+      "encumbrance": 7,
+      "durability": 420,
+      "buy_price": null,
+      "sell_price": 420000,
+      "sources": [
+        {
+          "how": "boss-reward",
+          "from": "the-lagoon-bull"
+        }
+      ],
+      "flavor": "A mantle cut from the neck hide of the Lagoon Bull, grey-brown and rough with sand, thick enough at the nape to stand a hand deep, and lined with flax quilting that is stitched on in rows. It falls to the hips and is heavy enough to sit on the shoulders without a strap."
+    }
+  ]
+}

@@ -1,0 +1,191 @@
+// Imported from content cards.
+// The weapons and armor of floor 79: the world's items, and for what is carried into a
+// fight, the piece it is there and what it is called.
+
+world {
+    // A spear with a crossbar lashed behind the head, so that a bird kicking at the shaft cannot walk up it. The head is black-sand steel that came up the stair as a bar, and the shaft is straight stalk pine, light and split from the bole.
+    item "Crossbar Stop-Spear" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "spear"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 360
+        buy-price 306000
+        sell-price 102000
+    }
+
+    // A pole of stalk pine as long as the man who carries it, with a noose of twisted flax run through a ring at the head, for dropping over the head of a bird asleep in its bowl at noon from the side. The butt is shod and the noose is greased with bird fat so that it runs.
+    item "Noose Bird-Pole" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "staff"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 358
+        buy-price 313500
+        sell-price 104500
+    }
+
+    // A short skinning knife with a blade of black-sand steel, the dearest piece of iron in most huts and handed down in a household, kept sharp on the stones of the Plucking Shed's trough. The grip is wrapped in flax cord and greased.
+    item "Plucking-Shed Skinning Knife" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "knife"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 352
+        buy-price 321000
+        sell-price 107000
+    }
+
+    // A hand-axe with a head of black-sand steel set in a haft of stalk pine, the light straight wood that is cut and split for hut and hearth, of a weight to be carried all day among the ferns. A thong through the butt hangs it from the belt.
+    item "Stalk-Pine Hand-Axe" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "hand-axe"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 360
+        buy-price 330000
+        sell-price 110000
+    }
+
+    // A club of stalk pine with the head left thick, the mace of the hamlet, for the blow that a spear cannot give to a bird already down. It is rot-proof, and the grain runs the whole length.
+    item "Stalk-Pine Club" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "mace"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 372
+        buy-price 342000
+        sell-price 114000
+    }
+
+    // A needle of black-sand steel drawn out long and fine, with a pale bead set in the pommel from the Lamp Mother's own threads that holds a faint green light in the dark. It goes in at a point and does not turn.
+    item "Lit-Bead Rapier" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "rapier"
+        attack 110
+        per-plus 4
+        max-plus 5
+        durability 372
+        buy-price 0
+        sell-price 700000
+    }
+
+    // A flax cloak with the long feathers of the Wide Bowl's old cock tied on from the hem up, row over row like thatch, glued at the quill with the paste of the floor's one flower and greased with bird fat. It sheds rain from the shoulder and a kicking bird's heel from the back.
+    item "Wide Bowl Feather Cloak" {
+        rarity "rare"
+        kind "armor"
+        armor-slot "torso"
+        defense 30
+        durability 430
+        buy-price 0
+        sell-price 420000
+    }
+
+    // Sleeves of the scaled shank of the Fern Runner, dressed with bird fat and smoked over a fire of pine chips until the scale lies flat, and laced to a quilt of flax and grey wool at the shoulder. They turn a bird's heel and rattle a little.
+    item "Smoked Shank Sleeves" {
+        rarity "common"
+        kind "armor"
+        armor-slot "arms"
+        defense 15
+        durability 400
+        buy-price 1062000
+        sell-price 354000
+    }
+
+    // Gaiters of runner shank leather, scales out, rubbed with fat from the Render House until they are supple and sealed with a coat of it against the wet. They lace up the outside of the leg to the knee and are worn under the cloak.
+    item "Fat-Dressed Shank Gaiters" {
+        rarity "common"
+        kind "armor"
+        armor-slot "legs"
+        defense 15
+        durability 395
+        buy-price 1134000
+        sell-price 378000
+    }
+
+}
+
+battle {
+    equipment "crossbar-stop-spear" slot="main-hand" integrity=360 encumbrance=5 tags="able-to-parry" mirrors-item="Crossbar Stop-Spear" {
+        weapon family="spear" power=31 channel="pierce" penetration=160 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=1
+    }
+
+    equipment "noose-bird-pole" slot="main-hand" integrity=358 encumbrance=6 tags="able-to-parry" mirrors-item="Noose Bird-Pole" {
+        weapon family="staff" power=31 channel="blunt" penetration=70 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=2
+    }
+
+    equipment "plucking-shed-skinning-knife" slot="main-hand" integrity=352 encumbrance=2 tags="able-to-parry" mirrors-item="Plucking-Shed Skinning Knife" {
+        weapon family="knife" power=31 channel="pierce" penetration=170 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=4
+    }
+
+    equipment "stalk-pine-hand-axe" slot="main-hand" integrity=360 encumbrance=4 tags="able-to-parry" mirrors-item="Stalk-Pine Hand-Axe" {
+        weapon family="hand-axe" power=31 channel="slash" penetration=130 reach=0 hands=1 block=4
+        modifier stat="accuracy" kind="flat" amount=1
+    }
+
+    equipment "stalk-pine-club" slot="main-hand" integrity=372 encumbrance=6 tags="able-to-parry" mirrors-item="Stalk-Pine Club" {
+        weapon family="mace" power=31 channel="blunt" penetration=140 reach=0 hands=1 block=4
+    }
+
+    equipment "lit-bead-rapier" slot="main-hand" integrity=372 encumbrance=3 tags="able-to-parry" mirrors-item="Lit-Bead Rapier" {
+        weapon family="rapier" power=31 channel="pierce" penetration=320 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=3
+    }
+
+    equipment "wide-bowl-feather-cloak" slot="torso" integrity=430 encumbrance=7 mirrors-item="Wide Bowl Feather Cloak" {
+        armor layer=1 {
+            covers "torso" 588
+            covers "arm" 336
+            protection "slash" 9
+            protection "pierce" 9
+            protection "blunt" 10
+            protection "fire" 1
+        }
+    }
+
+    equipment "smoked-shank-sleeves" slot="arms" integrity=400 encumbrance=4 mirrors-item="Smoked Shank Sleeves" {
+        armor layer=1 {
+            covers "arm" 800
+            protection "slash" 5
+            protection "pierce" 4
+            protection "blunt" 5
+            protection "fire" 1
+        }
+    }
+
+    equipment "fat-dressed-shank-gaiters" slot="legs" integrity=395 encumbrance=4 mirrors-item="Fat-Dressed Shank Gaiters" {
+        armor layer=1 {
+            covers "leg" 790
+            protection "slash" 5
+            protection "pierce" 5
+            protection "blunt" 5
+            protection "fire" 1
+        }
+    }
+}
+
+text {
+    term "equipment" "crossbar-stop-spear" "Crossbar Stop-Spear"
+    term "equipment" "noose-bird-pole" "Noose Bird-Pole"
+    term "equipment" "plucking-shed-skinning-knife" "Plucking-Shed Skinning Knife"
+    term "equipment" "stalk-pine-hand-axe" "Stalk-Pine Hand-Axe"
+    term "equipment" "stalk-pine-club" "Stalk-Pine Club"
+    term "equipment" "lit-bead-rapier" "Lit-Bead Rapier"
+    term "equipment" "wide-bowl-feather-cloak" "Wide Bowl Feather Cloak"
+    term "equipment" "smoked-shank-sleeves" "Smoked Shank Sleeves"
+    term "equipment" "fat-dressed-shank-gaiters" "Fat-Dressed Shank Gaiters"
+}

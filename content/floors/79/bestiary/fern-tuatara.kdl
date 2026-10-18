@@ -1,0 +1,90 @@
+// Imported from content cards.
+// Fern Tuatara. A grey-green lizard with a crest down its back, slow and long-lived, that works in the cold and the rain and the cloud where every other lizard of the castle is stiff. It lives in a burrow at the foot of a tree fern, a clean round hole with beetle wings at its mouth.
+
+world {
+    monster "Fern Tuatara" {
+        level 90
+        col-min 509000
+        col-max 517000
+        drop "Tuatara Crest-Skin" chance=560 quantity=1
+        drop "Tuatara Tooth-Row" chance=220 quantity=1
+    }
+}
+
+battle {
+    cue "fern-tuatara-breath-smoking-in-the-cold"
+    cue "fern-tuatara-two-rows-of-teeth-opening"
+
+    // The two rows of teeth come together on a fighter's leg or arm and shut, slowly and with great weight, and hold.
+    ability "fern-tuatara-closing-bite" tags="melee heavy pointed natural" {
+        intent "damage" "control" "single"
+        phases startup=36 resolve=3 recovery=44
+        cost stamina=16
+        selector "enemy"
+        effect "damage" scale=3000 channel="pierce" {
+            on-hit {
+                effect "apply-status" "pinned" ticks=54
+            }
+        }
+        telegraph at=0 cue="fern-tuatara-breath-smoking-in-the-cold" specificity=1
+        telegraph at=18 cue="fern-tuatara-two-rows-of-teeth-opening" specificity=3
+        interrupt by="stagger"
+        cooldown 340
+    }
+
+    // The jaws work on whatever they have, back and forth, and open the skin along the length of it.
+    ability "fern-tuatara-slow-gnaw" tags="melee skill pointed natural" {
+        intent "damage" "single"
+        phases startup=28 resolve=3 recovery=42
+        cost stamina=11
+        selector "enemy"
+        effect "damage" scale=1800 channel="pierce" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=60
+            }
+        }
+        telegraph at=0 cue="fern-tuatara-breath-smoking-in-the-cold" specificity=1
+        interrupt by="stagger"
+        cooldown 170
+    }
+
+    equipment "fern-tuatara-jaws" slot="jaws" natural=#true {
+        weapon family="bite" power=6 channel="pierce" penetration=180 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "fern-tuatara-closing-bite"
+        grants "fern-tuatara-slow-gnaw"
+    }
+
+    equipment "fern-tuatara-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 3
+            protection "pierce" 3
+            protection "blunt" 2
+        }
+    }
+
+    // A fighter who can see his own breath is in its hour. The first bite is slow and heavy and pins the fighter it shuts on for a short time; after it the gnawing is plain and bleeds. A clean round hole at the foot of a tree fern, with beetle wings at its mouth, is a burrow. A broken body gives up a crest whole.
+    species "fern-tuatara" body="lizard" doctrine="lurk" bulk=120 tags="lizard ambusher" mirrors-monster="Fern Tuatara" {
+        attribute "might" 17
+        attribute "agility" 7
+        attribute "endurance" 17
+        attribute "perception" 11
+        attribute "experience" 20
+        attribute "will" 11
+        gauges "blood" "stamina" "shock" "poise"
+        natural "fern-tuatara-jaws"
+        natural "fern-tuatara-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "fern-tuatara-breath-smoking-in-the-cold" "its breath smoking in the cold"
+    term "cue" "fern-tuatara-two-rows-of-teeth-opening" "the two rows of teeth opening wide"
+    term "ability" "fern-tuatara-closing-bite" "closing bite"
+    term "ability" "fern-tuatara-slow-gnaw" "slow gnaw"
+    term "equipment" "fern-tuatara-jaws" "jaws"
+    term "species" "fern-tuatara" "fern tuatara" plural="fern tuataras"
+}

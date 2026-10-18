@@ -1,0 +1,193 @@
+pack "world"
+
+item "Lowland Honey" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 2400
+    sell-price 600
+}
+
+ingredient "Lowland Honey" {
+    group "sweet"
+    from how="shop" id="kamdet-grocer"
+}
+
+item "Stone Larva Bait" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 3570
+    sell-price 892
+}
+
+ingredient "Stone Larva Bait" {
+    group "bait"
+    from how="shop" id="kamdet-general"
+}
+
+item "Pool Worm Bait" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 3500
+    sell-price 875
+}
+
+ingredient "Pool Worm Bait" {
+    group "bait"
+    from how="shop" id="kamdet-general"
+}
+
+item "Fir Tips" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 4
+}
+
+ingredient "Fir Tips" {
+    group "greens"
+    from how="forage" id="The Lords' Seat"
+    season "spring"
+}
+
+item "Fir Bilberry" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 4
+}
+
+ingredient "Fir Bilberry" {
+    group "fruit"
+    from how="forage" id="The Lords' Seat"
+    season "summer"
+    season "autumn"
+}
+
+recipe "ham-with-beech-nuts" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Ham with Beech Nuts" qty=1
+    difficulty 470
+    minutes 80
+    ingredient "Wild Pork" 2
+    ingredient "Beech Nut" 1
+    ingredient "Salt" 1
+    servings 3
+    in-book "The Slab Room Board"
+}
+
+item "Garlic Nut Dumplings" {
+    rarity "common"
+    kind "food"
+    buy-price 41500
+    sell-price 10375
+}
+
+dish "Garlic Nut Dumplings" {
+    savour "grain"
+    price 41500
+}
+
+recipe "garlic-nut-dumplings" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Garlic Nut Dumplings" qty=1
+    difficulty 462
+    minutes 60
+    ingredient "Beech Nut" 3
+    ingredient "Grove Garlic" 1
+    ingredient "Flour" 1
+    servings 4
+    in-book "The Slab Room Board"
+}
+
+recipe "roe-in-its-own-fat" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Roe in Its Own Fat" qty=1
+    difficulty 466
+    minutes 70
+    ingredient "Venison" 2
+    ingredient "Salt" 1
+    servings 3
+    in-book "The Slab Room Board"
+}
+
+item "Bilberry Honey Cakes" {
+    rarity "common"
+    kind "food"
+    buy-price 40800
+    sell-price 10200
+}
+
+dish "Bilberry Honey Cakes" {
+    savour "sweet"
+    price 40800
+}
+
+recipe "bilberry-honey-cakes" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Bilberry Honey Cakes" qty=1
+    difficulty 464
+    minutes 60
+    ingredient "Fir Bilberry" 3
+    ingredient "Lowland Honey" 1
+    ingredient "Flour" 1
+    servings 4
+    in-book "The Slab Room Board"
+}
+
+item "Barrel Turnip" {
+    rarity "common"
+    kind "food"
+    buy-price 38400
+    sell-price 9600
+}
+
+dish "Barrel Turnip" {
+    savour "greens"
+    price 38400
+    keeps #true
+}
+
+recipe "barrel-turnip" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Barrel Turnip" qty=1
+    difficulty 466
+    minutes 70
+    ingredient "Clearing Turnip" 3
+    ingredient "Salt" 1
+    servings 3
+    in-book "The Slab Room Board"
+}
+
+recipe "fir-tip-ale" {
+    craft "mixing"
+    station "cellar"
+    tier "common"
+    makes "Fir-Tip Ale" qty=1
+    difficulty 440
+    minutes 60
+    ingredient "Fir Tips" 3
+    ingredient "Flour" 1
+    in-book "Pitch and Tip"
+}
+
+recipe "beech-leaf-cordial" {
+    craft "mixing"
+    station "kitchen"
+    tier "common"
+    makes "Beech-Leaf Cordial" qty=1
+    difficulty 440
+    minutes 30
+    ingredient-of "greens" 2
+    ingredient "Lowland Honey" 1
+    in-book "Pitch and Tip"
+}

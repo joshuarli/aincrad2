@@ -1,0 +1,308 @@
+// Imported from content cards.
+// The Seat Lord, lord of floor 74. The lord of the lords, a lizard-man as big as a horse, in a seat of dark stone cut for something his size at the head of the Hall Floor. A high window throws the noon sun on his seat, and the bearers' stones keep it warm the rest of the day.
+
+world {
+    pattern "Cold Seat" {
+    }
+
+    pattern "Warm Seat" {
+    }
+
+    pattern "Held Stone" {
+    }
+
+    pattern "The Shuttered Window" {
+    }
+
+    boss "The Seat Lord" {
+        location "Hall Floor"
+        sentinel "Stone-Bearer"
+        reward "Slab-Edged Greatsword"
+        recommended-power 34800
+        xp 47992250
+        col 2615530
+        raid-min-level 87
+        raid-min-size 3
+        phase 1 below-hp=1000 pattern="Cold Seat" hp=6475
+        phase 2 below-hp=650 pattern="Warm Seat" hp=6475
+        phase 3 below-hp=300 pattern="Held Stone" hp=5550
+    }
+}
+
+battle {
+    cue "seat-lord-warm-slab-under-the-hand"
+    cue "seat-lord-long-blade-lifting-from-the-lap"
+    cue "seat-lord-blade-laid-back-across-the-seat"
+    cue "seat-lord-blade-drawn-across-the-knees"
+    cue "seat-lord-noon-light-on-the-seat-cloth"
+    cue "seat-lord-weight-coming-off-the-seat"
+    cue "seat-lord-bearer-running-up-the-dais"
+    cue "seat-lord-hot-stone-closed-in-the-fist"
+    cue "seat-lord-arm-drawn-back-with-the-stone"
+    cue "seat-lord-eyes-lifting-to-the-high-window"
+
+    // Without rising he lays the long blade out across the whole width of the seat and brings it round at the height of a chest.
+    ability "the-seat-lord-seat-reach" tags="melee heavy edged natural cold-seat" {
+        intent "damage" "single"
+        phases startup=36 resolve=3 recovery=44
+        cost stamina=18
+        selector "enemy"
+        effect "damage" scale=3500 channel="slash" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=80
+                effect "apply-status" "off-balance" ticks=40
+            }
+        }
+        telegraph at=0 cue="seat-lord-warm-slab-under-the-hand" specificity=1
+        telegraph at=20 cue="seat-lord-long-blade-lifting-from-the-lap" specificity=2
+        telegraph at=32 cue="seat-lord-blade-laid-back-across-the-seat" specificity=3
+        interrupt by="stagger"
+        cooldown 400
+    }
+
+    // The blade comes round flat at the height of the knees and takes the whole front of the raid at once.
+    ability "the-seat-lord-seat-sweep" tags="melee area edged natural cold-seat" {
+        intent "damage" "area"
+        phases startup=24 resolve=3 recovery=40
+        cost stamina=14
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=1300 channel="slash" {
+            on-hit {
+                effect "apply-status" "off-balance" ticks=32
+            }
+        }
+        telegraph at=0 cue="seat-lord-warm-slab-under-the-hand" specificity=1
+        telegraph at=14 cue="seat-lord-blade-drawn-across-the-knees" specificity=2
+        interrupt by="stagger"
+        cooldown 300
+    }
+
+    // The back of the free hand comes across and cuffs the nearest fighter's head.
+    ability "the-seat-lord-arm-swat" tags="melee skill blunt natural cold-seat" {
+        intent "damage" "single"
+        phases startup=14 resolve=2 recovery=28
+        cost stamina=12
+        selector "enemy"
+        effect "damage" scale=1500 accuracy=1 channel="blunt" {
+            on-hit {
+                effect "apply-status" "dazed" ticks=24
+            }
+        }
+        telegraph at=0 cue="seat-lord-warm-slab-under-the-hand" specificity=1
+        interrupt by="stagger"
+        cooldown 100
+    }
+
+    // He comes out of the seat in one movement with the blade already moving and cuts down the line as he rises.
+    ability "the-seat-lord-warm-rise" tags="melee heavy edged natural warm-seat" {
+        intent "damage" "single"
+        phases startup=24 resolve=3 recovery=38
+        cost stamina=16
+        selector "enemy"
+        effect "damage" scale=3000 accuracy=2 channel="slash" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=84
+            }
+        }
+        telegraph at=0 cue="seat-lord-noon-light-on-the-seat-cloth" specificity=1
+        telegraph at=14 cue="seat-lord-weight-coming-off-the-seat" specificity=3
+        interrupt by="stagger"
+        cooldown 320
+    }
+
+    // A short quick cut from a lord on his feet, the blade hardly lifted.
+    ability "the-seat-lord-quick-cut" tags="melee skill edged natural warm-seat" {
+        intent "damage" "single"
+        phases startup=10 resolve=2 recovery=22
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=1700 accuracy=3 channel="slash" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=50
+            }
+        }
+        telegraph at=0 cue="seat-lord-noon-light-on-the-seat-cloth" specificity=1
+        interrupt by="stagger"
+        cooldown 80
+    }
+
+    // A kick from a leg the size of a post, thrown off the warm slab of the dais.
+    ability "the-seat-lord-warm-kick" tags="melee skill blunt natural warm-seat" {
+        intent "damage" "single"
+        phases startup=12 resolve=2 recovery=26
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=1500 accuracy=1 channel="blunt" {
+            on-hit {
+                effect "apply-status" "off-balance" ticks=40
+            }
+        }
+        telegraph at=0 cue="seat-lord-noon-light-on-the-seat-cloth" specificity=1
+        interrupt by="stagger"
+        cooldown 100
+    }
+
+    // He takes the stone from the bearer's sling bare-handed and brings it down with the weight of his whole arm.
+    ability "the-seat-lord-held-stone-blow" tags="melee heavy blunt natural held-stone" {
+        intent "damage" "single"
+        phases startup=30 resolve=3 recovery=42
+        cost stamina=18
+        selector "enemy"
+        effect "damage" scale=3400 channel="blunt" {
+            on-hit {
+                effect "apply-status" "burning" ticks=144
+                effect "apply-status" "off-balance" ticks=32
+            }
+        }
+        telegraph at=0 cue="seat-lord-bearer-running-up-the-dais" specificity=1
+        telegraph at=16 cue="seat-lord-hot-stone-closed-in-the-fist" specificity=3
+        interrupt by="stagger"
+        cooldown 360
+    }
+
+    // The hot stone is swept round at arm's length, and the heat of it reaches further than the stone.
+    ability "the-seat-lord-stone-sweep" tags="melee area blunt natural held-stone" {
+        intent "damage" "area"
+        phases startup=22 resolve=3 recovery=38
+        cost stamina=14
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=1400 channel="blunt" {
+            on-hit {
+                effect "apply-status" "burning" ticks=60
+            }
+        }
+        telegraph at=0 cue="seat-lord-bearer-running-up-the-dais" specificity=1
+        telegraph at=12 cue="seat-lord-arm-drawn-back-with-the-stone" specificity=2
+        interrupt by="stagger"
+        cooldown 280
+    }
+
+    // He comes up out of the seat with his eyes on the window and the blade swinging wide before it.
+    ability "the-seat-lord-window-rise" tags="melee heavy edged natural the-shuttered-window" {
+        intent "damage" "single"
+        phases startup=26 resolve=3 recovery=38
+        cost stamina=16
+        selector "enemy"
+        effect "damage" scale=3100 accuracy=2 channel="slash" {
+            on-hit {
+                effect "apply-status" "off-balance" ticks=60
+            }
+        }
+        telegraph at=0 cue="seat-lord-noon-light-on-the-seat-cloth" specificity=1
+        telegraph at=16 cue="seat-lord-eyes-lifting-to-the-high-window" specificity=2
+        interrupt by="stagger"
+        cooldown 320
+    }
+
+    equipment "the-seat-lord-blade" slot="jaws" natural=#true {
+        weapon family="stone-blade" power=8 channel="slash" penetration=260 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "the-seat-lord-seat-reach"
+        grants "the-seat-lord-seat-sweep"
+        grants "the-seat-lord-arm-swat"
+        grants "the-seat-lord-warm-rise"
+        grants "the-seat-lord-quick-cut"
+        grants "the-seat-lord-warm-kick"
+        grants "the-seat-lord-held-stone-blow"
+        grants "the-seat-lord-stone-sweep"
+        grants "the-seat-lord-window-rise"
+    }
+
+    equipment "the-seat-lord-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 7
+            protection "pierce" 7
+            protection "blunt" 6
+            protection "fire" 4
+        }
+    }
+
+    // A lizard-man in the great seat reaches across its whole width with a long blade, heavy and slow; hurt, he rises and is quick; hurt badly, a Stone-Bearer brings him a hot stone to hold. The hand that grips the stone gives up a chip of the seat's bed-stone whole when it is broken.
+    species "the-seat-lord" body="humanoid" doctrine="warden" bulk=11500 tags="humanoid boss fieldboss" {
+        attribute "might" 20
+        attribute "agility" 13
+        attribute "endurance" 20
+        attribute "perception" 14
+        attribute "experience" 20
+        attribute "will" 17
+        gauges "blood" "stamina" "shock" "poise"
+        scale "vitality" 4430
+        scale "blood" 3322
+        scale "shock" 2215
+        scale "poise" 2215
+        natural "the-seat-lord-blade"
+        natural "the-seat-lord-hide"
+        natural "fists"
+        ability "advance"
+        ability "guard"
+    }
+
+    // Sits and reaches across the width of the seat with a long blade, heavy and not quick.
+    doctrine "the-seat-lord-phase-1" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="the-seat-lord-seat-reach" target="highest(threat)"
+        rule do="the-seat-lord-arm-swat" target="highest(threat)"
+        rule do="the-seat-lord-seat-sweep"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=400 mobility=300 idle=10
+        boldness 1000
+    }
+
+    // The seat's stone is hot, and he is on his feet and quick.
+    doctrine "the-seat-lord-phase-2" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="the-seat-lord-warm-rise" target="highest(threat)"
+        rule do="the-seat-lord-quick-cut" target="highest(threat)"
+        rule do="the-seat-lord-warm-kick" target="highest(threat)"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=200 mobility=300 idle=10
+        boldness 1000
+    }
+
+    // A Stone-Bearer brings him a hot stone, and he fights with it beside the bearer's own.
+    doctrine "the-seat-lord-phase-3" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="the-seat-lord-held-stone-blow" target="highest(threat)"
+        rule do="the-seat-lord-stone-sweep"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=200 mobility=300 idle=10
+        boldness 1000
+    }
+
+    boss mirrors-boss="The Seat Lord" species="the-seat-lord" sentinel="stone-bearer" {
+        phase below=1000 doctrine="the-seat-lord-phase-1"
+        phase below=650 doctrine="the-seat-lord-phase-2" status="hasted"
+        phase below=300 doctrine="the-seat-lord-phase-3" adds=1
+        pattern "Cold Seat" tag="cold-seat"
+        pattern "Warm Seat" tag="warm-seat"
+        pattern "Held Stone" tag="held-stone"
+        pattern "The Shuttered Window" tag="the-shuttered-window"
+        drop part="right-hand" item="The Seat Lord's Bed-Stone Chip"
+    }
+}
+
+text {
+    term "cue" "seat-lord-warm-slab-under-the-hand" "the lord's hand resting flat on the slab arm of the seat"
+    term "cue" "seat-lord-long-blade-lifting-from-the-lap" "the long blade lifting from his lap"
+    term "cue" "seat-lord-blade-laid-back-across-the-seat" "the blade laid back along the width of the seat"
+    term "cue" "seat-lord-blade-drawn-across-the-knees" "the blade drawn flat across his knees"
+    term "cue" "seat-lord-noon-light-on-the-seat-cloth" "the light of the high window lying on the seat cloth"
+    term "cue" "seat-lord-weight-coming-off-the-seat" "his weight coming forward off the seat"
+    term "cue" "seat-lord-bearer-running-up-the-dais" "a bearer running up the dais with a red plate in his sling"
+    term "cue" "seat-lord-hot-stone-closed-in-the-fist" "the red stone closed in the lord's fist"
+    term "cue" "seat-lord-arm-drawn-back-with-the-stone" "the arm drawn back with the stone in the fist"
+    term "cue" "seat-lord-eyes-lifting-to-the-high-window" "the lord's eyes lifting to the high window"
+    term "ability" "the-seat-lord-seat-reach" "seat reach"
+    term "ability" "the-seat-lord-seat-sweep" "seat sweep"
+    term "ability" "the-seat-lord-arm-swat" "arm swat"
+    term "ability" "the-seat-lord-warm-rise" "warm rise"
+    term "ability" "the-seat-lord-quick-cut" "quick cut"
+    term "ability" "the-seat-lord-warm-kick" "warm kick"
+    term "ability" "the-seat-lord-held-stone-blow" "held stone blow"
+    term "ability" "the-seat-lord-stone-sweep" "stone sweep"
+    term "ability" "the-seat-lord-window-rise" "window rise"
+    term "equipment" "the-seat-lord-blade" "slab blade"
+    term "species" "the-seat-lord" "the seat lord" plural="seat lords"
+}

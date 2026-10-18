@@ -1,0 +1,83 @@
+// Imported from content cards.
+// The shelf of floor 74: its remedies and its field tools, each one thing in the
+// world and one thing in a fight.
+
+world {
+    item "Boar Pit Broth" {
+        rarity "common"
+        kind "consumable"
+        buy-price 94100
+        sell-price 23525
+    }
+
+    remedy "Boar Pit Broth" {
+        kind "slow-draught"
+        heals 5360
+    }
+
+    item "Fir-Tip Tea" {
+        rarity "common"
+        kind "consumable"
+        buy-price 117000
+        sell-price 29250
+    }
+
+    remedy "Fir-Tip Tea" {
+        kind "tonic"
+    }
+
+    item "Fir Pitch Dressing" {
+        rarity "common"
+        kind "consumable"
+        buy-price 82000
+        sell-price 20500
+    }
+
+    remedy "Fir Pitch Dressing" {
+        kind "bandage"
+        condition "dressed"
+    }
+
+    item "Ground Charcoal Draught" {
+        rarity "common"
+        kind "consumable"
+        buy-price 138700
+        sell-price 34675
+    }
+
+    remedy "Ground Charcoal Draught" {
+        kind "antidote"
+    }
+
+    item "Pitch Fire-Flask" {
+        rarity "common"
+        kind "consumable"
+        buy-price 91500
+        sell-price 22875
+    }
+
+    remedy "Pitch Fire-Flask" {
+        kind "fire-flask"
+    }
+
+    item "Charcoal-Smoke Pot" {
+        rarity "common"
+        kind "consumable"
+        buy-price 88700
+        sell-price 22175
+    }
+
+    remedy "Charcoal-Smoke Pot" {
+        kind "smoke-pot"
+    }
+
+}
+
+battle {
+    item "boar-pit-broth" ability="drink-slow-draught" mirrors-item="Boar Pit Broth"
+    item "fir-tip-tea" ability="drink-tonic" mirrors-item="Fir-Tip Tea"
+    item "fir-pitch-dressing" ability="bind-wound" mirrors-item="Fir Pitch Dressing"
+    item "ground-charcoal-draught" ability="drink-antidote" mirrors-item="Ground Charcoal Draught"
+    item "pitch-fire-flask" ability="throw-flask" mirrors-item="Pitch Fire-Flask"
+    item "charcoal-smoke-pot" ability="throw-smoke" mirrors-item="Charcoal-Smoke Pot"
+}

@@ -1,0 +1,18 @@
+pack "world"
+
+game "Moss Hen" {
+    location "The Fern Flats"
+    meat "Game Bird"
+    stock 10
+    regrow 2
+    wariness 300
+}
+
+game "Bush Pigeon" {
+    location "The Fern Flats"
+    meat "Game Bird"
+    stock 7
+    regrow 1
+    wariness 260
+    season "autumn"
+}

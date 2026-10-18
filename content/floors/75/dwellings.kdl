@@ -1,0 +1,82 @@
+pack "world"
+
+dwelling "The Ledger Wall Loft" {
+    location "Collinia"
+    rung "let-room"
+    rent-weekly 318800
+    beds 2
+    comfort 2
+    feature "bench"
+    furnish-slots 3
+    describe "A loft over the arch nearest the Ledger Wall, floored in split juniper, with a bench under the window from which the oldest columns of notches can be read, running down the white stone like rain, and a hook for the sash of the ward."
+    drawback "The Keepers go along the wall with chisels on the evening of the games, and the lodger sleeps to the tapping of every column being cut for the year."
+}
+
+dwelling "The Standpost Room" {
+    location "Collinia"
+    rung "let-room"
+    rent-weekly 430400
+    beds 2
+    comfort 3
+    feature "view"
+    furnish-slots 4
+    describe "A room beside the standpost of a ward, with a window onto the stone fountain fed from the wall cisterns and closed with its stone plug, so that the lodger sees the Keeper come with the key at the hour set and the ward draw its jars."
+    drawback "The sound of the city at the hour of the ward's drawing is jars knocking on stone, and it begins under the window."
+}
+
+dwelling "The Cistern Arch House" {
+    location "Collinia"
+    rung "lease"
+    rent-weekly 2167000
+    beds 5
+    comfort 3
+    feature "kitchen"
+    feature "larder"
+    feature "bench"
+    feature "garden"
+    furnish-slots 6
+    describe "A house in the thickness of the wall beside the lid of a wall cistern, with a kitchen under a stone hood, a larder cut into the cold of the cistern's flank and a bench along the arch; a pocket of red earth walled in white stone at its back is its own, watered by jar from the standpost."
+    drawback "The cistern's lid is lifted for the Keepers at night, when cold water loses least in the carrying, and the house is woken by the treadwheel."
+}
+
+dwelling "The Oldest Arch House" {
+    location "Collinia"
+    rung "deed"
+    price 193200000
+    beds 5
+    comfort 5
+    feature "kitchen"
+    feature "cellar"
+    feature "bench"
+    feature "view"
+    feature "garden"
+    furnish-slots 8
+    describe "The house in the oldest arch of the first storey, whose lintel is cut with the earliest years of the ledger, with a cellar going down below the wall to the cold, a kitchen under a stone hood, a bench in a window that looks across the whole oval, and a pocket of red earth behind it that is the only garden within the walls."
+    drawback "The wind comes in by the Great Gate and the tiers pitch it, and in this arch it is pitched so that it can be heard at every hour in every room."
+}
+
+dwelling "The Wedge Shed Room" {
+    location "Barkam"
+    rung "let-room"
+    rent-weekly 280000
+    beds 1
+    comfort 2
+    furnish-slots 3
+    describe "A bed in the end of the shed where the wedges are kept in sets, with a plank on offcut blocks and a peg for the lime-stiff coat, and the iron smell of the wedges in the air."
+    drawback "The sets are counted out at dawn and counted back at dusk, and the lodger is woken by the count."
+}
+
+dwelling "The Lime Yard House" {
+    location "Barkam"
+    rung "lease"
+    rent-weekly 1780000
+    beds 4
+    comfort 3
+    feature "kitchen"
+    feature "bench"
+    feature "cellar"
+    feature "garden"
+    furnish-slots 6
+    describe "A cut-stone house at the edge of the lime yard with a kitchen cooking on kiln charcoal, a cellar sunk in the white stone, a bench by the door where the slaked lime is shovelled, and a walled hollow of red earth at the back in which something is grown."
+    drawback "The kilns draw from before dawn and the lime dust lies on everything the house keeps."
+}

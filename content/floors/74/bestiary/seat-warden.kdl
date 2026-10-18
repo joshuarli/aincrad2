@@ -1,0 +1,97 @@
+// Imported from content cards.
+// Seat Warden. The largest of the retainers, the size of a bull and grey-green, who stands at the foot of a seat's steps with a board shield on his left arm and a halberd in his right. A body that size loses little heat by morning, and nobody has marked an hour when one was slow.
+
+world {
+    monster "Seat Warden" {
+        level 87
+        col-min 420000
+        col-max 428000
+        drop "Seat Warden Scale" chance=540 quantity=1
+        drop "Halberd Rivet" chance=180 quantity=1
+    }
+}
+
+battle {
+    cue "seat-warden-bare-grey-shoulders-at-dawn"
+    cue "seat-warden-board-brought-forward"
+    cue "seat-warden-halberd-head-turning"
+
+    // The board is driven forward with the whole weight of the body behind it and the fighter in front of it is put back a pace.
+    ability "seat-warden-board-shove" tags="melee heavy blunt natural" {
+        intent "damage" "single"
+        phases startup=28 resolve=3 recovery=42
+        cost stamina=16
+        selector "enemy"
+        effect "damage" scale=2700 channel="blunt" {
+            on-hit {
+                effect "push" bands=1
+                effect "apply-status" "off-balance" ticks=40
+            }
+        }
+        telegraph at=0 cue="seat-warden-bare-grey-shoulders-at-dawn" specificity=1
+        telegraph at=16 cue="seat-warden-board-brought-forward" specificity=3
+        interrupt by="stagger"
+        cooldown 340
+    }
+
+    // The hooked edge of the halberd is drawn back across a fighter's arm as the shaft comes in.
+    ability "seat-warden-halberd-hook" tags="melee skill edged natural" {
+        intent "damage" "single"
+        phases startup=14 resolve=2 recovery=28
+        cost stamina=12
+        selector "enemy"
+        effect "damage" scale=1500 accuracy=1 channel="slash" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=50
+            }
+        }
+        telegraph at=0 cue="seat-warden-bare-grey-shoulders-at-dawn" specificity=1
+        telegraph at=8 cue="seat-warden-halberd-head-turning" specificity=2
+        interrupt by="stagger"
+        cooldown 100
+    }
+
+    equipment "seat-warden-halberd" slot="jaws" natural=#true {
+        weapon family="scarecrow-pole" power=6 channel="pierce" penetration=220 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "seat-warden-board-shove"
+        grants "seat-warden-halberd-hook"
+    }
+
+    equipment "seat-warden-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 6
+            protection "pierce" 5
+            protection "blunt" 5
+            protection "fire" 1
+        }
+    }
+
+    // A lizard-man with no frost on his shoulders at dawn, when everything else is white, is the warden. He thrusts with the halberd at the nearest fighter and gives no ground, and there is no slow hour to take him in. The arm that carries the shield gives up its rim whole when it is broken.
+    species "seat-warden" body="humanoid" doctrine="vanguard" bulk=3000 tags="humanoid guardian" mirrors-monster="Seat Warden" {
+        attribute "might" 19
+        attribute "agility" 11
+        attribute "endurance" 19
+        attribute "perception" 12
+        attribute "experience" 20
+        attribute "will" 15
+        gauges "blood" "stamina" "shock" "poise"
+        natural "seat-warden-halberd"
+        natural "seat-warden-hide"
+        natural "fists"
+        ability "advance"
+        ability "guard"
+    }
+}
+
+text {
+    term "cue" "seat-warden-bare-grey-shoulders-at-dawn" "bare grey shoulders with no frost on them"
+    term "cue" "seat-warden-board-brought-forward" "the tall board brought forward on the left arm"
+    term "cue" "seat-warden-halberd-head-turning" "the halberd's hooked head turning in the right hand"
+    term "ability" "seat-warden-board-shove" "board shove"
+    term "ability" "seat-warden-halberd-hook" "halberd hook"
+    term "equipment" "seat-warden-halberd" "halberd"
+    term "species" "seat-warden" "seat warden" plural="seat wardens"
+}

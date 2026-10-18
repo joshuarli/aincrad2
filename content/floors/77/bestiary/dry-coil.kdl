@@ -1,0 +1,95 @@
+// Imported from content cards.
+// Dry Coil. A red-brown centipede thick as an arm and two paces long, that lies through the dry months in the paths as a dead twisted root with a row of paired feet folded in grooves down its flanks. Water wakes it: rain, a cup poured, a skin that leaks.
+
+world {
+    monster "Dry Coil" {
+        level 88
+        col-min 470000
+        col-max 480000
+        drop "Coil Root-Skin" chance=600 quantity=1
+        drop "Coil Leg-Spur" chance=240 quantity=1
+    }
+}
+
+battle {
+    cue "dry-coil-root-with-no-rootlets-or-cut-ends"
+    cue "dry-coil-skin-of-dust-cracking-along-its-length"
+    cue "dry-coil-paired-feet-unfolding-from-the-grooves"
+    cue "dry-coil-rows-of-feet-lifting-along-the-flank"
+
+    // The twisted root lengthens in one quick heavy move and the whole body goes through the nearest fighter's footing.
+    ability "dry-coil-uncoil" tags="melee heavy blunt natural" {
+        intent "damage" "single"
+        phases startup=22 resolve=3 recovery=38
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=2900 channel="blunt" {
+            on-hit {
+                effect "apply-status" "off-balance" ticks=70
+            }
+        }
+        telegraph at=0 cue="dry-coil-root-with-no-rootlets-or-cut-ends" specificity=1
+        telegraph at=12 cue="dry-coil-skin-of-dust-cracking-along-its-length" specificity=2
+        telegraph at=20 cue="dry-coil-paired-feet-unfolding-from-the-grooves" specificity=3
+        interrupt by="stagger"
+        cooldown 300
+    }
+
+    // Once it is up it runs its paired feet along the fighter and opens him.
+    ability "dry-coil-foot-rake" tags="melee skill pointed natural" {
+        intent "damage" "single"
+        phases startup=12 resolve=2 recovery=26
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=1400 channel="pierce" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=72
+            }
+        }
+        telegraph at=0 cue="dry-coil-rows-of-feet-lifting-along-the-flank" specificity=2
+        interrupt by="stagger"
+        cooldown 90
+    }
+
+    equipment "dry-coil-jaws" slot="jaws" natural=#true {
+        weapon family="centipede-jaws" power=6 channel="pierce" penetration=100 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "dry-coil-uncoil"
+        grants "dry-coil-foot-rake"
+    }
+
+    equipment "dry-coil-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 4
+            protection "pierce" 3
+            protection "blunt" 3
+        }
+    }
+
+    // A root on a path that has no rootlets and no cut ends is a Dry Coil. It comes up in one quick heavy move and then rakes with its feet. A broken head gives up the head-plate whole.
+    species "dry-coil" body="crawler" doctrine="lurk" bulk=900 tags="crawler ambusher" mirrors-monster="Dry Coil" {
+        attribute "might" 16
+        attribute "agility" 14
+        attribute "endurance" 15
+        attribute "perception" 9
+        attribute "experience" 20
+        attribute "will" 10
+        gauges "blood" "stamina" "shock" "poise"
+        natural "dry-coil-jaws"
+        natural "dry-coil-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "dry-coil-root-with-no-rootlets-or-cut-ends" "a dead root on the path with no rootlets and no cut ends"
+    term "cue" "dry-coil-skin-of-dust-cracking-along-its-length" "the skin of dust cracking along the whole length of the root"
+    term "cue" "dry-coil-paired-feet-unfolding-from-the-grooves" "a row of paired feet unfolding from the grooves of the flanks"
+    term "cue" "dry-coil-rows-of-feet-lifting-along-the-flank" "the rows of paired feet lifting along its flank"
+    term "ability" "dry-coil-uncoil" "uncoil"
+    term "ability" "dry-coil-foot-rake" "foot rake"
+    term "equipment" "dry-coil-jaws" "jaws"
+    term "species" "dry-coil" "dry coil" plural="dry coils"
+}

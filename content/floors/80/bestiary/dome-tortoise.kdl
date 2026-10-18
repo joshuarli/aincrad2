@@ -1,0 +1,102 @@
+// Imported from content cards.
+// Dome Tortoise. A tortoise as long as a table, with a dome of shell higher than a man's waist furred with a century of lichen. It walks the Shell Road, grazes the lichen in the dawn fog and has never been taken by anything.
+
+world {
+    monster "Dome Tortoise" {
+        level 91
+        col-min 548000
+        col-max 556000
+        drop "Tortoise Dome Plate" chance=580 quantity=1
+        drop "Lichen-Furred Ring" chance=200 quantity=1
+    }
+}
+
+battle {
+    cue "dome-tortoise-neck-drawing-in"
+    cue "dome-tortoise-bellows-hiss"
+    cue "dome-tortoise-dome-tipping-forward"
+    cue "dome-tortoise-rasp-stopping"
+    cue "dome-tortoise-feet-planting-wide"
+    cue "dome-tortoise-dome-swinging-level"
+
+    // The shell comes out and the tortoise walks on, and whoever stands where its nose is pointed is shouldered over, because it does not know he is there.
+    ability "dome-tortoise-shoulder-over" tags="melee heavy blunt natural" {
+        intent "damage" "single"
+        phases startup=28 resolve=3 recovery=42
+        cost stamina=16
+        selector "enemy"
+        effect "damage" scale=2800 channel="blunt" {
+            on-hit {
+                effect "apply-status" "downed" ticks=45
+            }
+        }
+        telegraph at=0 cue="dome-tortoise-neck-drawing-in" specificity=1
+        telegraph at=12 cue="dome-tortoise-bellows-hiss" specificity=2
+        telegraph at=20 cue="dome-tortoise-dome-tipping-forward" specificity=3
+        interrupt by="stagger"
+        cooldown 300
+    }
+
+    // It walks on through the line of fighters in its way and pushes the whole line ahead of the shell.
+    ability "dome-tortoise-tread-through" tags="melee area blunt natural" {
+        intent "damage" "area"
+        phases startup=20 resolve=3 recovery=36
+        cost stamina=14
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=1100 channel="blunt" {
+            on-hit {
+                effect "apply-status" "downed" ticks=14
+            }
+        }
+        telegraph at=0 cue="dome-tortoise-rasp-stopping" specificity=1
+        telegraph at=10 cue="dome-tortoise-feet-planting-wide" specificity=2
+        telegraph at=16 cue="dome-tortoise-dome-swinging-level" specificity=3
+        interrupt by="stagger"
+        cooldown 240
+    }
+
+    equipment "dome-tortoise-neck" slot="jaws" natural=#true {
+        weapon family="turtle-neck" power=4 channel="pierce" penetration=120 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "dome-tortoise-shoulder-over"
+        grants "dome-tortoise-tread-through"
+    }
+
+    equipment "dome-tortoise-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 8
+            protection "pierce" 8
+            protection "blunt" 3
+            protection "fire" 2
+        }
+    }
+
+    // It does nothing to a party that walks round it, and does not follow one that walks off. Edges and points turn on the dome and a blunt blow is the one that gets through; the hiss of the neck going in is the only warning of the walk that shoulders down whoever stands in front of it. A broken shell gives up a plate of the crown.
+    species "dome-tortoise" body="turtle" doctrine="unafraid" bulk=2800 tags="turtle guardian" mirrors-monster="Dome Tortoise" {
+        attribute "might" 14
+        attribute "agility" 3
+        attribute "endurance" 20
+        attribute "perception" 8
+        attribute "experience" 20
+        attribute "will" 12
+        gauges "blood" "stamina" "shock" "poise"
+        natural "dome-tortoise-neck"
+        natural "dome-tortoise-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "dome-tortoise-neck-drawing-in" "the long neck drawing back into the shell"
+    term "cue" "dome-tortoise-bellows-hiss" "a hiss like a bellows let go"
+    term "cue" "dome-tortoise-dome-tipping-forward" "the dome tipping forward over the front legs"
+    term "cue" "dome-tortoise-rasp-stopping" "the rasp of shell on stone stopping"
+    term "cue" "dome-tortoise-feet-planting-wide" "the four feet planting wide on the rock"
+    term "cue" "dome-tortoise-dome-swinging-level" "the dome swinging level across the path"
+    term "ability" "dome-tortoise-shoulder-over" "shoulder over"
+    term "ability" "dome-tortoise-tread-through" "tread through"
+    term "equipment" "dome-tortoise-neck" "long neck"
+    term "species" "dome-tortoise" "dome tortoise" plural="dome tortoises"
+}
