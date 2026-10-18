@@ -1188,3 +1188,19 @@ trusted kernel proc mount; helpers launch the executing inode through
 No unsafe code, new
 dependency or production contract changes. *Reversed by* an independently reviewed
 reservation mechanism or target audit, not a numeric-ID fallback or implicit retry.
+
+### D133 — Local SDK commands and episode outcomes share the authoritative session
+SDK/server campaign, 2026-10-18. A loopback gateway forwards bounded requests to the
+durable writer over a private Unix socket. Caller-selected profiles have no
+authentication; durable profile ownership, authority generations and subjective
+observations retain the game's existing rules. Rust serde types generate the Bun
+SDK's declarations and runtime validators. Offline controllers use an explicit-
+advance framed `GameSession` host and replay its full archive rather than parsing the
+text client. Applied receipts expose the normalized input order. Typed lifecycle
+events link that order to exact simulation transitions and actor-visible completion
+evidence; receipt application alone cannot establish activity completion. Lifecycle
+state changes protocol 43 to 44, session format 2 to 3 and save format 77 to 78.
+Existing initialized realms retain their original executable and release; no
+automatic migration is provided. *Reversed by* an owner-selected transport or
+migration contract that preserves authority, subjective knowledge and deterministic
+replay.

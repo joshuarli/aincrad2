@@ -130,6 +130,14 @@ conflicting request identities fail. Payload hashing ignores whitespace and fiel
 order. Dedupe is scoped to realm, principal and request identity, persists across
 restarts, and returns the original receipt on a retry even while paused.
 
+Receipts expose `normalized_order` once the writer assigns the causal input order.
+Actor-visible lifecycle events carry that order, actor, generation and opportunity.
+`started` identifies the episode and its participants; `completed` carries the
+originating actor's resolver evidence. `interrupted` distinguishes activity replacement
+from death. `immediate` and `refused` retain the turn report or typed refusal. Match
+these events to the receipt order rather than inferring completion from a later
+observation or a missing activity.
+
 | State | Meaning |
 |---|---|
 | `received` | Durable ingress (nonterminal). |
@@ -168,7 +176,7 @@ session stays paused after recovery until an operator runs `resume`.
 
 ## Publication
 
-Outbox payloads are typed receipts or actor projection references. After each causal
+Outbox payloads are typed receipts, lifecycle events or actor projection references. After each causal
 batch or control change, a changed subjective observation publishes a reference
 (actor, authority generation, committed position, release) to the locked active
 grant. It exposes no world digest or truth; the recipient reads a normal current
@@ -210,7 +218,10 @@ the archived binary.
 Back up with `pg_dump` and copy the exact release directories and executable archives
 the database names. Restore into an isolated database with `pg_restore`, start the
 archived executable, and require checkpoint and journal verification plus receipt and
-outbox inspection before trusting the backup. An application crash with PostgreSQL
+outbox inspection before trusting the backup. Protocol 44, session format 3 and world
+save format 78 add lifecycle state and reject older formats. Keep an initialized
+older realm's executable, release and database together until an operator selects a
+migration; the setup tool uses separate disposable databases. An application crash with PostgreSQL
 intact keeps every committed effect; database loss follows the backup or replication
 window, and no zero-loss guarantee is made.
 

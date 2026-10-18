@@ -447,6 +447,14 @@ Observations, offered battle sources, quoted prices and held beliefs are the onl
 inputs to those helpers. A receipt describes command processing; later activity
 completion requires correlated outcome evidence.
 
+Protocol 44 adds `LifecycleEvent`. Its `normalized_order` links it to a command
+receipt, and its outcome is `started`, `completed`, `interrupted`, `immediate` or
+`refused`. Completion carries the originating actor's resolver evidence; it reveals
+no other participant's private gains. The complete session retains a global ring of
+4,096 lifecycle events. Offline actor-scoped history queries return at most 64 events
+and distinguish an unavailable history from a future cursor. Live clients read the
+durable recipient-scoped outbox through the existing event cursor.
+
 `worldlab sdk-session` exposes the same `GameSession` through bounded NDJSON requests.
 It is an offline diagnostic host with explicit advancement, checkpoints and replayable
 archives. It supplies no wall-clock permission to the live writer. The
