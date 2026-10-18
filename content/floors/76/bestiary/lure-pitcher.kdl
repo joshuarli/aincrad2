@@ -1,0 +1,86 @@
+// Imported from content cards.
+// Lure Pitcher. A red-veined pitcher no bigger than a boot, with its lip wet with nectar and a scent of ripe plum with a cellar under it. It stands at the mouth of a Corkscrew Weed's crack and has no blow worth the name.
+
+world {
+    monster "Lure Pitcher" {
+        level 88
+        col-min 438000
+        col-max 445000
+        drop "Red Pitcher Lid" chance=600 quantity=1
+        drop "Red Vein Strip" chance=250 quantity=1
+    }
+}
+
+battle {
+    cue "lure-pitcher-nectar-wet-on-the-red-lip"
+    cue "lure-pitcher-plum-scent-coming-off-the-lid"
+
+    // The scent of the nectar pulls the nearest fighter toward the pitcher for a short count.
+    ability "lure-pitcher-plum-scent" tags="melee heavy blunt natural" {
+        intent "control" "single"
+        phases startup=24 resolve=2 recovery=30
+        cost stamina=10
+        selector "enemy"
+        effect "apply-status" "drawn" ticks=90
+        telegraph at=0 cue="lure-pitcher-nectar-wet-on-the-red-lip" specificity=2
+        telegraph at=12 cue="lure-pitcher-plum-scent-coming-off-the-lid" specificity=3
+        interrupt by="stagger"
+        cooldown 300
+    }
+
+    // The wet lip is laid against the nearest fighter, who is drawn a step toward it.
+    ability "lure-pitcher-wet-lip" tags="melee skill blunt natural" {
+        intent "damage" "single"
+        phases startup=12 resolve=2 recovery=24
+        cost stamina=8
+        selector "enemy"
+        effect "damage" scale=1300 channel="blunt" {
+            on-hit {
+                effect "apply-status" "drawn" ticks=30
+            }
+        }
+        telegraph at=0 cue="lure-pitcher-nectar-wet-on-the-red-lip" specificity=1
+        interrupt by="stagger"
+        cooldown 120
+    }
+
+    equipment "lure-pitcher-lid" slot="jaws" natural=#true {
+        weapon family="pitcher-leaves" power=2 channel="blunt" hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "lure-pitcher-plum-scent"
+        grants "lure-pitcher-wet-lip"
+    }
+
+    equipment "lure-pitcher-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 1
+            protection "pierce" 1
+            protection "blunt" 1
+        }
+    }
+
+    // The scent comes first, ripe plum over a cellar, and the fighter nearest the pitcher is drawn toward it for a short count, which is the walk to the crack beside it. It does nothing else to him; put it down first and no one is drawn to the crack.
+    species "lure-pitcher" body="plant" doctrine="lurk" bulk=80 tags="plant ambusher" mirrors-monster="Lure Pitcher" {
+        attribute "might" 6
+        attribute "agility" 5
+        attribute "endurance" 12
+        attribute "perception" 13
+        attribute "experience" 20
+        attribute "will" 9
+        gauges "blood" "stamina" "shock" "poise"
+        natural "lure-pitcher-lid"
+        natural "lure-pitcher-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "lure-pitcher-nectar-wet-on-the-red-lip" "nectar wet on the pitcher's red lip"
+    term "cue" "lure-pitcher-plum-scent-coming-off-the-lid" "the lid lifting on its stem and the plum scent coming off it"
+    term "ability" "lure-pitcher-plum-scent" "plum scent"
+    term "ability" "lure-pitcher-wet-lip" "wet lip"
+    term "equipment" "lure-pitcher-lid" "lid"
+    term "species" "lure-pitcher" "lure pitcher" plural="lure pitchers"
+}

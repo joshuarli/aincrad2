@@ -1,0 +1,95 @@
+// Imported from content cards.
+// Thorn Boa. A smooth grey boa on which the thorns turn as rain does, that hangs by its tail from a branch in the crown of a stand and does not bite. It lifts a man by the arm into the thorns, and the thorns do the cutting.
+
+world {
+    monster "Thorn Boa" {
+        level 89
+        col-min 474000
+        col-max 484000
+        drop "Boa Slough" chance=600 quantity=1
+        drop "Boa Rib" chance=240 quantity=1
+    }
+}
+
+battle {
+    cue "thorn-boa-branch-rubbed-bare-of-spine"
+    cue "thorn-boa-hole-in-the-clicking-that-does-not-move"
+    cue "thorn-boa-tail-turning-round-the-branch"
+    cue "thorn-boa-coil-tightening-among-the-spines"
+
+    // The boa hangs by its tail and takes the fighter below it by the arm, lifting him up among the thorns.
+    ability "thorn-boa-crown-lift" tags="melee heavy blunt natural" {
+        intent "damage" "single"
+        phases startup=26 resolve=3 recovery=40
+        cost stamina=16
+        selector "enemy"
+        effect "damage" scale=2800 channel="blunt" {
+            on-hit {
+                effect "apply-status" "constricted" ticks=126
+            }
+        }
+        telegraph at=0 cue="thorn-boa-branch-rubbed-bare-of-spine" specificity=1
+        telegraph at=14 cue="thorn-boa-hole-in-the-clicking-that-does-not-move" specificity=2
+        telegraph at=22 cue="thorn-boa-tail-turning-round-the-branch" specificity=3
+        interrupt by="stagger"
+        cooldown 320
+    }
+
+    // It draws the held man through the thorns, and the thorns do the cutting.
+    ability "thorn-boa-thorn-drag" tags="melee skill edged natural" {
+        intent "damage" "single"
+        phases startup=14 resolve=2 recovery=26
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=1500 channel="slash" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=128
+            }
+        }
+        telegraph at=0 cue="thorn-boa-coil-tightening-among-the-spines" specificity=2
+        interrupt by="stagger"
+        cooldown 100
+    }
+
+    equipment "thorn-boa-coil" slot="jaws" natural=#true {
+        weapon family="snake-coil" power=6 channel="blunt" penetration=80 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "thorn-boa-crown-lift"
+        grants "thorn-boa-thorn-drag"
+    }
+
+    equipment "thorn-boa-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 5
+            protection "pierce" 5
+            protection "blunt" 4
+        }
+    }
+
+    // A branch rubbed bare of spine for a forearm's length, with a hole in the clicking under it that does not move, is a Thorn Boa's. It lifts a fighter by the arm and holds him while the thorns cut him. A broken tail gives up the keeled scale whole.
+    species "thorn-boa" body="serpent" doctrine="lurk" bulk=1100 tags="serpent ambusher" mirrors-monster="Thorn Boa" {
+        attribute "might" 17
+        attribute "agility" 11
+        attribute "endurance" 16
+        attribute "perception" 12
+        attribute "experience" 20
+        attribute "will" 11
+        gauges "blood" "stamina" "shock" "poise"
+        natural "thorn-boa-coil"
+        natural "thorn-boa-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "thorn-boa-branch-rubbed-bare-of-spine" "a branch rubbed bare of spine for a forearm's length"
+    term "cue" "thorn-boa-hole-in-the-clicking-that-does-not-move" "a hole in the clicking of the spines that does not move"
+    term "cue" "thorn-boa-tail-turning-round-the-branch" "a tail turning round the branch above the fighter's arm"
+    term "cue" "thorn-boa-coil-tightening-among-the-spines" "the coil tightening among the spines of the crown"
+    term "ability" "thorn-boa-crown-lift" "crown lift"
+    term "ability" "thorn-boa-thorn-drag" "thorn drag"
+    term "equipment" "thorn-boa-coil" "coil"
+    term "species" "thorn-boa" "thorn boa" plural="thorn boas"
+}

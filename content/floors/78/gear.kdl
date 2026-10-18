@@ -1,0 +1,189 @@
+// Imported from content cards.
+// The weapons and armor of floor 78: the world's items, and for what is carried into a
+// fight, the piece it is there and what it is called.
+
+world {
+    // A short steel hook with a slant of edge, the steel from the Dukhmalt forges and the haft of dead umbrella wood, ground for the palm-wide slant cut that runs a tear along the bark into a bowl and kept greased with ghee so that the resin does not hold the blade.
+    item "Tapper's Slant Billhook" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "billhook"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 352
+        buy-price 291000
+        sell-price 97000
+    }
+
+    // A long haft of pale dead umbrella wood with an iron hook and a blade at its head, made for hanging a bowl on a high peg under the year's cut and carried by every tapper who works the oldest trunks.
+    item "Bowl-Peg Pole Hook" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "halberd"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 366
+        buy-price 298500
+        sell-price 99500
+    }
+
+    // A spear whose head is a length of the hard thorn-wood that comes up from Umivo, fire-hardened and wound at the socket with goat-hair cord, of the kind the households carry to the Goat Slopes at dawn and dusk.
+    item "Thorn-Wood Spear" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "spear"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 348
+        buy-price 306000
+        sell-price 102000
+    }
+
+    // A sling plaited of goat-hair cord with a pouch of resin-hardened hide, that throws a pebble of the Scarp's grey stone and is worn at the belt by the children who keep the flock off the fresh cuts.
+    item "Kid-Hide Sling" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "sling"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 354
+        buy-price 315000
+        sell-price 105000
+    }
+
+    // The flat knife that scrapes the white beads of gum off a scored incense tree on the ledges of the Scarp, honed on a flat of the pale limestone and carried by the climbers in a sheath at the shoulder where the second holds the rope.
+    item "Incense Scraper" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "knife"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 350
+        buy-price 325500
+        sell-price 108500
+    }
+
+    // A bronze pin out of the stone shutters of the Basin Tower, as long as a forearm and green with the damp, hafted at the middle on dead umbrella wood and sharpened at the one end, that rings a low note when it strikes the way the hollow of the tower returns a knock.
+    item "Shutter-Pin Pick" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "war-pick"
+        attack 110
+        per-plus 4
+        max-plus 5
+        durability 372
+        buy-price 0
+        sell-price 650000
+    }
+
+    // A cap of goat hide boiled in red resin until it rings, with a crust of Red Billy's own gum laid over the brow in a ridge and left to set, so that a blow glances off the forehead the way the long horns glanced off the trunks of the Door Grove.
+    item "Gum-Crusted Brow Cap" {
+        rarity "rare"
+        kind "armor"
+        armor-slot "head"
+        defense 30
+        durability 410
+        buy-price 0
+        sell-price 381000
+    }
+
+    // Sleeves of goat hide boiled in red resin until they ring, quilted inside with flax and laced to the shoulder, that a tapper wears to put a hand into a cut among the scorpions.
+    item "Tapper's Leather Sleeves" {
+        rarity "common"
+        kind "armor"
+        armor-slot "arms"
+        defense 15
+        durability 400
+        buy-price 1011000
+        sell-price 337000
+    }
+
+    // Gaiters of kid hide boiled in red resin and quilted with flax, stiff as a bowl and strapped under the knee, that the households wear on the Goat Slopes against the stones and the thorn.
+    item "Resin-Boiled Gaiters" {
+        rarity "common"
+        kind "armor"
+        armor-slot "legs"
+        defense 15
+        durability 396
+        buy-price 1074000
+        sell-price 358000
+    }
+
+}
+
+battle {
+    equipment "tappers-slant-billhook" slot="main-hand" integrity=352 encumbrance=4 tags="able-to-parry" mirrors-item="Tapper's Slant Billhook" {
+        weapon family="billhook" power=30 channel="slash" penetration=140 reach=0 hands=1 block=4
+        modifier stat="accuracy" kind="flat" amount=2
+    }
+
+    equipment "bowl-peg-pole-hook" slot="main-hand" integrity=366 encumbrance=8 tags="able-to-parry" mirrors-item="Bowl-Peg Pole Hook" {
+        weapon family="halberd" power=32 channel="slash" penetration=150 reach=1 hands=2 block=5
+    }
+
+    equipment "thorn-wood-spear" slot="main-hand" integrity=348 encumbrance=5 tags="able-to-parry" mirrors-item="Thorn-Wood Spear" {
+        weapon family="spear" power=31 channel="pierce" penetration=190 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=3
+    }
+
+    equipment "kid-hide-sling" slot="main-hand" integrity=354 encumbrance=2 tags="able-to-parry" mirrors-item="Kid-Hide Sling" {
+        weapon family="sling" power=30 channel="blunt" penetration=70 reach=1 hands=1 block=5
+        modifier stat="accuracy" kind="flat" amount=3
+    }
+
+    equipment "incense-scraper" slot="main-hand" integrity=350 encumbrance=2 tags="able-to-parry" mirrors-item="Incense Scraper" {
+        weapon family="knife" power=31 channel="slash" penetration=130 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=4
+    }
+
+    equipment "shutter-pin-pick" slot="main-hand" integrity=372 encumbrance=7 tags="able-to-parry" mirrors-item="Shutter-Pin Pick" {
+        weapon family="war-pick" power=33 channel="pierce" penetration=280 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=2
+    }
+
+    equipment "gum-crusted-brow-cap" slot="head" integrity=410 encumbrance=5 mirrors-item="Gum-Crusted Brow Cap" {
+        armor layer=1 {
+            covers "head" 800
+            protection "slash" 9
+            protection "pierce" 10
+            protection "blunt" 8
+        }
+    }
+
+    equipment "tappers-leather-sleeves" slot="arms" integrity=400 encumbrance=4 mirrors-item="Tapper's Leather Sleeves" {
+        armor layer=1 {
+            covers "arm" 790
+            protection "slash" 5
+            protection "pierce" 5
+            protection "blunt" 5
+            protection "fire" 1
+        }
+    }
+
+    equipment "resin-boiled-gaiters" slot="legs" integrity=396 encumbrance=5 mirrors-item="Resin-Boiled Gaiters" {
+        armor layer=1 {
+            covers "leg" 800
+            protection "slash" 5
+            protection "pierce" 5
+            protection "blunt" 5
+            protection "fire" 1
+        }
+    }
+}
+
+text {
+    term "equipment" "tappers-slant-billhook" "Tapper's Slant Billhook"
+    term "equipment" "bowl-peg-pole-hook" "Bowl-Peg Pole Hook"
+    term "equipment" "thorn-wood-spear" "Thorn-Wood Spear"
+    term "equipment" "kid-hide-sling" "Kid-Hide Sling"
+    term "equipment" "incense-scraper" "Incense Scraper"
+    term "equipment" "shutter-pin-pick" "Shutter-Pin Pick"
+    term "equipment" "gum-crusted-brow-cap" "Gum-Crusted Brow Cap"
+    term "equipment" "tappers-leather-sleeves" "Tapper's Leather Sleeves"
+    term "equipment" "resin-boiled-gaiters" "Resin-Boiled Gaiters"
+}

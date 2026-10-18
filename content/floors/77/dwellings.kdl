@@ -1,0 +1,56 @@
+pack "world"
+
+dwelling "The Sweep-Post House" {
+    location "Umivo"
+    rung "let-room"
+    rent-weekly 301500
+    beds 2
+    comfort 2
+    feature "bench"
+    furnish-slots 3
+    describe "A room under the loft of a low limestone house beside the five sweeps, floored in flags and roofed with thorn-wood poles under bed-grass and sacking. The ropes of the sweeps creak on their posts above the roof, and a bench along the wall is worn where the day's rope sits to wait for its bucket."
+    drawback "The sweeps are worked at dawn, and the lodger lies and hears the counterweights come down."
+}
+
+dwelling "The Hedge-Layers' Room" {
+    location "Umivo"
+    rung "let-room"
+    rent-weekly 389500
+    beds 2
+    comfort 3
+    feature "view"
+    furnish-slots 4
+    describe "A room in the windowless side of a house on the Hedge, with a slit in the wall that looks along the three paces of cut thorn laid man-high on the bare slab. The wind side is shut and the room is dark and cool."
+    drawback "The Hedge is relaid every dry season and the lodger sleeps to the sound of thorn being cut and carried."
+}
+
+dwelling "The Rope-Keepers' House" {
+    location "Umivo"
+    rung "lease"
+    rent-weekly 2051000
+    beds 4
+    comfort 3
+    feature "kitchen"
+    feature "bench"
+    feature "cellar"
+    feature "garden"
+    furnish-slots 6
+    describe "A house of dry limestone with a loft, the household's baobab cord hung in hanks along the back wall and a long bench worn by the combing of bast. The kitchen has a hearth of flat stones and the cellar is a crack under the slab, and a walled bed inside the Hedge is the house's by the sweeps' spill."
+    drawback "The cord is combed and laid in the Laying Ground and the bast is soaked in the house yard, and the whole house smells of wet bark."
+}
+
+dwelling "The Fat Tree Lip House" {
+    location "Umivo"
+    rung "deed"
+    price 210600000
+    beds 5
+    comfort 5
+    feature "kitchen"
+    feature "cellar"
+    feature "bench"
+    feature "view"
+    feature "garden"
+    furnish-slots 8
+    describe "The house nearest the Fat Tree, on the whole slab where nothing roots, with a loft of baobab cord hammocks and a window that looks across the Court to the covered mouth of the Great Well. The bark cloth of the shutters is stained brown where the tree's shade moves over it."
+    drawback "The house stands under the tree and the tree's shade is the only cool in the village, so that every neighbour who wants it comes by."
+}

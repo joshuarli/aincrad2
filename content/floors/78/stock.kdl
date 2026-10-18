@@ -1,0 +1,27 @@
+pack "world"
+
+// Imported from content cards.
+// What the shops of floor 78 sell of the weapons, armor, remedies and field tools the cards bring.
+
+shelf "rahtala-apothecary" {
+    stock "Red Tear Ghee Dressing" price=101250
+    stock "Whey Aloe Posset" price=118400
+    stock "Pale Tear Steep" price=156300
+    stock "Sorrel Windfall Tonic" price=133200
+    stock "Pale Tear Smoke Pot" price=107900
+    stock "Baobab-Bark Throw Net" price=117500
+}
+
+shelf "rahtala-armorer" {
+    stock "Tapper's Leather Sleeves" price=1011000
+    stock "Resin-Boiled Gaiters" price=1074000
+}
+
+shelf "rahtala-smith" {
+    stock "Tapper's Slant Billhook" price=291000
+    stock "Bowl-Peg Pole Hook" price=298500
+    stock "Thorn-Wood Spear" price=306000
+    stock "Kid-Hide Sling" price=315000
+    stock "Incense Scraper" price=325500
+}
+

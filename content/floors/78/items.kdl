@@ -1,0 +1,243 @@
+world {
+    item "Gum-Caked Goat Hide" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 56900
+    }
+
+    item "Crown Goat Fleece" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 58890
+    }
+
+    item "Fog Gecko Skin" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 60880
+    }
+
+    item "Litter Skink Scale-Sheet" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 62870
+    }
+
+    item "Cut Scorpion Husk" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 64860
+    }
+
+    item "Tear Beetle Wing-Case" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 66850
+    }
+
+    item "Gap Hawk Down" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 68840
+    }
+
+    item "Stair Boomer Down" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 70830
+    }
+
+    item "Gummed Horn-Tip" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 90170
+    }
+
+    item "Crown Goat Shin-Bone" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 93480
+    }
+
+    item "Gecko Pad-Tendon" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 96790
+    }
+
+    item "Skink Rib-Bone" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 100100
+    }
+
+    item "Scorpion Pincer-Tip" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 103410
+    }
+
+    item "Beetle Resin-Seed" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 106720
+    }
+
+    item "Gap Hawk Quill" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 110030
+    }
+
+    item "Boomer Shin-Scale" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 113340
+    }
+
+    item "Gum Goat's Horn-Gum" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Crown Goat's Rib" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Fog Gecko's Pad" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Litter Skink's Tail" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Cut Scorpion's Sting" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Tear Beetle's Red Shell" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Gap Hawk's Pinion" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Stair Boomer's Feather" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Red Billy's Horn" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 381000
+    }
+
+    item "Basin Gecko's Pad" {
+        rarity "epic"
+        kind "key"
+        buy-price 0
+        sell-price 711180
+    }
+
+    item "Aloe Gel Draught" {
+        rarity "common"
+        kind "consumable"
+        buy-price 141200
+        sell-price 47066
+    }
+    remedy "Aloe Gel Draught" {
+        kind "quick-draught"
+        heals 2820
+    }
+
+    item "Ash-Baked Goat Cheese" {
+        rarity "common"
+        kind "food"
+        buy-price 64200
+        sell-price 16050
+    }
+    dish "Ash-Baked Goat Cheese" {
+        savour "dairy"
+        price 64200
+    }
+
+    item "Whey-Stewed Kid" {
+        rarity "common"
+        kind "food"
+        buy-price 62500
+        sell-price 15625
+    }
+    dish "Whey-Stewed Kid" {
+        savour "red-meat"
+        price 62500
+    }
+
+    item "Windfall Wine" {
+        rarity "common"
+        kind "drink"
+        buy-price 5900
+        sell-price 1475
+    }
+    drink "Windfall Wine" {
+        kind "wine"
+        strength 240
+    }
+
+    item "Hot Whey" {
+        rarity "common"
+        kind "drink"
+        buy-price 2400
+        sell-price 600
+    }
+    drink "Hot Whey" {
+        kind "soft"
+        strength 0
+    }
+
+}
+
+battle {
+    item "aloe-gel-draught" ability="drink-draught" mirrors-item="Aloe Gel Draught"
+}

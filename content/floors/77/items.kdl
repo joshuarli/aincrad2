@@ -1,0 +1,175 @@
+world {
+    item "Spider Line-Silk" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 54186
+    }
+
+    item "Wet-Rock Chitin" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 56077
+    }
+
+    item "Coil Root-Skin" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 57968
+    }
+
+    item "Boa Slough" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 59859
+    }
+
+    item "Chameleon Hide Scrap" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 61750
+    }
+
+    item "Broad-Head Hide" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 63641
+    }
+
+    item "Grey Hawk Feather" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 65532
+    }
+
+    item "Rank Billy Wool" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 67423
+    }
+
+    item "Spine-Shell Chip" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 85853
+    }
+
+    item "Ledge-Claw Tip" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 89003
+    }
+
+    item "Coil Leg-Spur" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 92153
+    }
+
+    item "Boa Rib" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 95303
+    }
+
+    item "Two-Finger Foot Bone" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 98453
+    }
+
+    item "Round Crushing Tooth" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 101603
+    }
+
+    item "Hawk Shin-Bone" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 104753
+    }
+
+    item "Gum-Caked Horn Cap" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 107903
+    }
+
+    item "The Well Mother's Tail-Joint" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 362973
+    }
+
+    item "The Hollow Hawk's Knee-Bone" {
+        rarity "epic"
+        kind "key"
+        buy-price 0
+        sell-price 677325
+    }
+
+    item "Tamarind Pulp Draught" {
+        rarity "common"
+        kind "consumable"
+        buy-price 135500
+        sell-price 45170
+    }
+    remedy "Tamarind Pulp Draught" {
+        kind "quick-draught"
+        heals 2785
+    }
+
+    item "Snails in the Shell" {
+        rarity "common"
+        kind "food"
+        buy-price 59500
+        sell-price 14875
+    }
+    dish "Snails in the Shell" {
+        savour "fish"
+        price 59500
+    }
+
+    item "Tamarind Beer" {
+        rarity "common"
+        kind "drink"
+        buy-price 7700
+        sell-price 1925
+    }
+    drink "Tamarind Beer" {
+        kind "ale"
+        strength 80
+    }
+
+    item "Pulp Water" {
+        rarity "common"
+        kind "drink"
+        buy-price 1400
+        sell-price 350
+    }
+    drink "Pulp Water" {
+        kind "soft"
+        strength 0
+    }
+}
+
+battle {
+    item "tamarind-pulp-draught" ability="drink-draught" mirrors-item="Tamarind Pulp Draught"
+}

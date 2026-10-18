@@ -1,0 +1,207 @@
+pack "world"
+
+item "Ghee" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 4
+}
+
+ingredient "Ghee" {
+    group "dairy"
+    from how="shop" id="rahtala-grocer"
+}
+
+item "Whey" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 6
+    sell-price 1
+}
+
+ingredient "Whey" {
+    group "dairy"
+    from how="shop" id="mashkama-grocer"
+}
+
+item "Cellar Crumb Bait" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 4300
+    sell-price 1075
+}
+
+ingredient "Cellar Crumb Bait" {
+    group "bait"
+    from how="shop" id="rahtala-general"
+}
+
+item "Runnel Shrimp Bait" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 4300
+    sell-price 1075
+}
+
+ingredient "Runnel Shrimp Bait" {
+    group "bait"
+    from how="shop" id="rahtala-general"
+}
+
+item "Hot Stone Flatbread" {
+    rarity "common"
+    kind "food"
+    buy-price 56800
+    sell-price 14200
+}
+
+dish "Hot Stone Flatbread" {
+    savour "grain"
+    price 56800
+}
+
+item "Sorrel Lentils" {
+    rarity "common"
+    kind "food"
+    buy-price 59600
+    sell-price 14900
+}
+
+dish "Sorrel Lentils" {
+    savour "greens"
+    price 59600
+}
+
+item "Clay-Crust Partridge" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 190400
+    sell-price 47600
+}
+
+dish "Clay-Crust Partridge" {
+    savour "red-meat"
+    price 190400
+}
+
+item "Windfall Paste" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 186900
+    sell-price 46725
+}
+
+dish "Windfall Paste" {
+    savour "sweet"
+    price 186900
+    keeps #true
+}
+
+recipe "hot-stone-flatbread" {
+    craft "cooking"
+    station "campfire"
+    tier "common"
+    makes "Hot Stone Flatbread" qty=1
+    difficulty 466
+    minutes 40
+    ingredient "Flour" 2
+    ingredient "Pit Barley" 1
+    ingredient "Ghee" 1
+    servings 3
+    in-book "The Whorl Room Slate"
+}
+
+recipe "sorrel-lentils" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Sorrel Lentils" qty=1
+    difficulty 462
+    minutes 60
+    ingredient "Pit Lentil" 3
+    ingredient "Mist Sorrel" 1
+    ingredient "Salt" 1
+    step "boil"
+    servings 3
+    in-book "The Whorl Room Slate"
+}
+
+recipe "ash-baked-goat-cheese" {
+    craft "cooking"
+    station "campfire"
+    tier "common"
+    makes "Ash-Baked Goat Cheese" qty=1
+    difficulty 470
+    minutes 50
+    ingredient "Goat Cheese" 2
+    ingredient "Rock Pomegranate" 1
+    servings 3
+    in-book "The Whorl Room Slate"
+}
+
+recipe "whey-stewed-kid" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Whey-Stewed Kid" qty=1
+    difficulty 470
+    minutes 90
+    ingredient "Venison" 2
+    ingredient "Whey" 2
+    ingredient "Salt" 1
+    servings 3
+    in-book "The Whorl Room Slate"
+}
+
+recipe "clay-crust-partridge" {
+    craft "cooking"
+    station "campfire"
+    tier "uncommon"
+    makes "Clay-Crust Partridge" qty=1
+    difficulty 655
+    minutes 100
+    ingredient "Game Bird" 2
+    ingredient "Flour" 1
+    ingredient "Salt" 1
+    servings 3
+    in-book "The Whorl Room Slate"
+}
+
+recipe "windfall-paste" {
+    craft "cooking"
+    station "kitchen"
+    tier "uncommon"
+    makes "Windfall Paste" qty=1
+    difficulty 650
+    minutes 70
+    ingredient "Windfall" 4
+    ingredient "Ghee" 1
+    servings 4
+    in-book "The Whorl Room Slate"
+}
+
+recipe "hot-whey" {
+    craft "mixing"
+    station "kitchen"
+    tier "common"
+    makes "Hot Whey" qty=1
+    difficulty 440
+    minutes 20
+    ingredient "Whey" 2
+    in-book "Whey and Windfall"
+}
+
+recipe "windfall-wine" {
+    craft "mixing"
+    station "cellar"
+    tier "uncommon"
+    makes "Windfall Wine" qty=1
+    difficulty 650
+    minutes 60
+    ingredient "Windfall" 5
+    ingredient "Leaven" 1
+    batch-days 8
+    ages #true
+    needs-cask #true
+    in-book "Whey and Windfall"
+}

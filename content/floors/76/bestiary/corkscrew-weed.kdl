@@ -1,0 +1,91 @@
+// Imported from content cards.
+// Corkscrew Weed. A pale root-weed that is never seen, only its line in the sand: a dark damp slit a hand wide, with a spiral channel under the wet rock lined with hairs that all point down it. A foot that goes into the slit is gripped by the hairs, and the weed lies where it is and waits for the next.
+
+world {
+    monster "Corkscrew Weed" {
+        level 88
+        col-min 441000
+        col-max 449000
+        drop "Pale Weed Root" chance=600 quantity=1
+        drop "Spiral Hair Tuft" chance=250 quantity=1
+    }
+}
+
+battle {
+    cue "corkscrew-weed-damp-slit-in-dry-sand"
+    cue "corkscrew-weed-hairs-lying-flat-under-the-foot"
+
+    // The hairs of the channel close on the foot that has gone into the slit and hold it there a long while.
+    ability "corkscrew-weed-hair-grip" tags="melee heavy blunt natural" {
+        intent "damage" "control" "single"
+        phases startup=30 resolve=3 recovery=44
+        cost stamina=18
+        selector "enemy"
+        effect "damage" scale=2600 channel="blunt" {
+            on-hit {
+                effect "apply-status" "pinned" ticks=198
+            }
+        }
+        telegraph at=0 cue="corkscrew-weed-damp-slit-in-dry-sand" specificity=2
+        telegraph at=15 cue="corkscrew-weed-hairs-lying-flat-under-the-foot" specificity=3
+        interrupt by="stagger"
+        cooldown 360
+    }
+
+    // The hairs tighten on a leg already in the crack, and the leg is held the harder.
+    ability "corkscrew-weed-hairs-stand" tags="melee skill blunt natural" {
+        intent "damage" "control" "single"
+        phases startup=12 resolve=2 recovery=24
+        cost stamina=9
+        selector "enemy"
+        effect "damage" scale=1400 channel="blunt" {
+            on-hit {
+                effect "apply-status" "pinned" ticks=50
+                effect "apply-status" "slowed" ticks=30
+            }
+        }
+        telegraph at=0 cue="corkscrew-weed-damp-slit-in-dry-sand" specificity=1
+        interrupt by="stagger"
+        cooldown 110
+    }
+
+    equipment "corkscrew-weed-hairs" slot="jaws" natural=#true {
+        weapon family="plant-lash" power=5 channel="blunt" hands=0
+        modifier stat="accuracy" kind="flat" amount=-48
+        grants "corkscrew-weed-hair-grip"
+        grants "corkscrew-weed-hairs-stand"
+    }
+
+    equipment "corkscrew-weed-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 2
+            protection "pierce" 1
+            protection "blunt" 3
+        }
+    }
+
+    // Where the sand round a slit a hand wide is dry and the slit is dark and damp, a weed lies under it, and a red pitcher stands at its mouth. The grip is one heavy hold with a long wind-up, and a fighter it has pinned is held a good while; the hairs tighten on him between holds. It does not move, and nothing in the crack follows a party out of it.
+    species "corkscrew-weed" body="plant" doctrine="lurk" bulk=300 tags="plant ambusher" mirrors-monster="Corkscrew Weed" {
+        attribute "might" 15
+        attribute "agility" 4
+        attribute "endurance" 16
+        attribute "perception" 12
+        attribute "experience" 20
+        attribute "will" 9
+        gauges "blood" "stamina" "shock" "poise"
+        natural "corkscrew-weed-hairs"
+        natural "corkscrew-weed-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "corkscrew-weed-damp-slit-in-dry-sand" "a dark damp slit a hand wide in sand that is dry round it"
+    term "cue" "corkscrew-weed-hairs-lying-flat-under-the-foot" "the hairs of the channel lying flat down it under the foot"
+    term "ability" "corkscrew-weed-hair-grip" "hair grip"
+    term "ability" "corkscrew-weed-hairs-stand" "hairs stand"
+    term "equipment" "corkscrew-weed-hairs" "hairs"
+    term "species" "corkscrew-weed" "corkscrew weed" plural="corkscrew weeds"
+}
