@@ -1,0 +1,226 @@
+// Imported from content cards.
+// The weapons and armor of floor 36: the world's items, and for what is carried into a
+// fight, the piece it is there and what it is called.
+
+world {
+    // The keeper's own billhook, a curved blade of hard steel on a haft of head fir, hooked at the back to pull a stem into the arch and sharpened at the heel to take it off clean; the steel is the dearest part and came up thirteen stairs from Holdweir.
+    item "Stem-Cutting Billhook" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "billhook"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 358
+        buy-price 36900
+        sell-price 12300
+    }
+
+    // A pole of head fir with an iron hook at the head and a leather loop behind it, used to draw a stem down to the billhook, and to take the thread off a hook set high in the arch; it is also what a keeper reaches into the leaf with before his hand.
+    item "Keeper's Hook-Pole" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "loop-pole"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 372
+        buy-price 37744
+        sell-price 12581
+    }
+
+    // The one blade that fits a tunnel: a short broad sword with no point to catch in the wall, a back that takes a rap and a fir grip wound with bark-cloth cord, made short because a long one cannot be swung between two walls of leaf.
+    item "Tunnel Blade" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "sword"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 358
+        buy-price 38588
+        sell-price 12862
+    }
+
+    // A straight pole of head fir shod at the foot in hard steel, with which the keepers beat the leaf wall before a hand goes near it and sound the mould before a foot does; it is the first thing the Counter hands a stranger after his shell.
+    item "Fir Sounding Pole" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "staff"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 360
+        buy-price 39432
+        sell-price 13144
+    }
+
+    // A spear shortened to the width of a tunnel, with a leaf-shaped steel head on a fir shaft only as long as a tall man, made to thrust where a sword cannot swing; the shaft is cut from the stint Afterturn keeps and is counted before the head.
+    item "Tunnel Short Spear" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "spear"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 346
+        buy-price 40276
+        sell-price 13425
+    }
+
+    // A knife with a grip turned from a burl of red wood, the knot a billhook takes out of the wall where a root crown lies, and a blade of hard steel; the grain of the burl runs like flame, and a keeper cuts his meat and his cord with it.
+    item "Burl-Hilted Knife" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "knife"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 350
+        buy-price 41120
+        sell-price 13706
+    }
+
+    // A hand-axe on a haft of head fir, short enough to swing in the gap between a keeper's shoulder and the leaf, for the stems too thick for the billhook and the roots that hold a burl; the haft is the straight wood of the Heads and the head is steel from below.
+    item "Head-Fir Hand-Axe" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "hand-axe"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 364
+        buy-price 41964
+        sell-price 13988
+    }
+
+    // A pole of head fir wound from end to end with the spider's own silk, a hand thick and hard as horn, with the foot shod in the hooked leg-tip of the weaver; it sounds a wall as a keeper's pole does, and what it finds it strikes.
+    item "Silk-Wound Sounding Pole" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "staff"
+        attack 110
+        per-plus 4
+        max-plus 5
+        durability 372
+        buy-price 0
+        sell-price 83000
+    }
+
+    // The long strip of green hide that lay along the viper's back under the mantle of grown leaf, cut whole and cured in fir resin until it hangs stiff and dark as boot leather; it is laid over the shoulders, and the leaf of the thicket takes it for wall.
+    item "Green-Hide Wall Mantle" {
+        rarity "rare"
+        kind "armor"
+        armor-slot "torso"
+        defense 30
+        durability 440
+        buy-price 0
+        sell-price 53500
+    }
+
+    // Bracers of hare skin tanned in fir bark, with slats of red wood laid along both forearms and laced down the outside, which turn a bite on the arm, since the Wall Viper takes the hand and the wrist behind it.
+    item "Red-Wood Slat Bracers" {
+        rarity "common"
+        kind "armor"
+        armor-slot "arms"
+        defense 15
+        durability 400
+        buy-price 133200
+        sell-price 44400
+    }
+
+    // Leggings of bark cloth in layers over a lining of moss felt, waxed on the outside against the drip and wrapped at the shin in strips of the same cloth, tied below the knee with bark cord; the cloth came up four stairs from Skyless and is waxed in Blindpath.
+    item "Waxed Bark-Cloth Leggings" {
+        rarity "common"
+        kind "armor"
+        armor-slot "legs"
+        defense 15
+        durability 396
+        buy-price 148600
+        sell-price 49533
+    }
+
+}
+
+battle {
+    equipment "stem-cutting-billhook" slot="main-hand" integrity=358 encumbrance=4 tags="able-to-parry" mirrors-item="Stem-Cutting Billhook" {
+        weapon family="billhook" power=30 channel="slash" penetration=150 reach=0 hands=1 block=4
+    }
+
+    equipment "keepers-hook-pole" slot="main-hand" integrity=372 encumbrance=7 tags="able-to-parry" mirrors-item="Keeper's Hook-Pole" {
+        weapon family="loop-pole" power=32 channel="blunt" penetration=90 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=2
+    }
+
+    equipment "tunnel-blade" slot="main-hand" integrity=358 encumbrance=3 tags="able-to-parry" mirrors-item="Tunnel Blade" {
+        weapon family="sword" power=31 channel="slash" penetration=110 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=1
+    }
+
+    equipment "fir-sounding-pole" slot="main-hand" integrity=360 encumbrance=6 tags="able-to-parry" mirrors-item="Fir Sounding Pole" {
+        weapon family="staff" power=31 channel="blunt" penetration=60 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=2
+    }
+
+    equipment "tunnel-short-spear" slot="main-hand" integrity=346 encumbrance=5 tags="able-to-parry" mirrors-item="Tunnel Short Spear" {
+        weapon family="spear" power=31 channel="pierce" penetration=130 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=1
+    }
+
+    equipment "burl-hilted-knife" slot="main-hand" integrity=350 encumbrance=2 tags="able-to-parry" mirrors-item="Burl-Hilted Knife" {
+        weapon family="knife" power=31 channel="pierce" penetration=170 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=4
+    }
+
+    equipment "head-fir-hand-axe" slot="main-hand" integrity=364 encumbrance=4 tags="able-to-parry" mirrors-item="Head-Fir Hand-Axe" {
+        weapon family="hand-axe" power=31 channel="slash" penetration=120 reach=0 hands=1 block=4
+    }
+
+    equipment "silk-wound-sounding-pole" slot="main-hand" integrity=372 encumbrance=7 tags="able-to-parry" mirrors-item="Silk-Wound Sounding Pole" {
+        weapon family="staff" power=33 channel="blunt" penetration=240 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=2
+    }
+
+    equipment "green-hide-wall-mantle" slot="torso" integrity=440 encumbrance=7 mirrors-item="Green-Hide Wall Mantle" {
+        armor layer=1 {
+            covers "torso" 588
+            covers "arm" 336
+            protection "slash" 9
+            protection "pierce" 8
+            protection "blunt" 10
+            protection "fire" 1
+        }
+    }
+
+    equipment "red-wood-slat-bracers" slot="arms" integrity=400 encumbrance=4 mirrors-item="Red-Wood Slat Bracers" {
+        armor layer=1 {
+            covers "arm" 780
+            protection "slash" 5
+            protection "pierce" 5
+            protection "blunt" 4
+        }
+    }
+
+    equipment "waxed-bark-cloth-leggings" slot="legs" integrity=396 encumbrance=4 mirrors-item="Waxed Bark-Cloth Leggings" {
+        armor layer=1 {
+            covers "leg" 800
+            protection "slash" 4
+            protection "pierce" 4
+            protection "blunt" 5
+        }
+    }
+}
+
+text {
+    term "equipment" "stem-cutting-billhook" "Stem-Cutting Billhook"
+    term "equipment" "keepers-hook-pole" "Keeper's Hook-Pole"
+    term "equipment" "tunnel-blade" "Tunnel Blade"
+    term "equipment" "fir-sounding-pole" "Fir Sounding Pole"
+    term "equipment" "tunnel-short-spear" "Tunnel Short Spear"
+    term "equipment" "burl-hilted-knife" "Burl-Hilted Knife"
+    term "equipment" "head-fir-hand-axe" "Head-Fir Hand-Axe"
+    term "equipment" "silk-wound-sounding-pole" "Silk-Wound Sounding Pole"
+    term "equipment" "green-hide-wall-mantle" "Green-Hide Wall Mantle"
+    term "equipment" "red-wood-slat-bracers" "Red-Wood Slat Bracers"
+    term "equipment" "waxed-bark-cloth-leggings" "Waxed Bark-Cloth Leggings"
+}

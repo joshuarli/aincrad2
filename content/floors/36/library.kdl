@@ -1,0 +1,179 @@
+pack "world"
+
+item "Billhook and Haft" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 17110
+    sell-price 4277
+}
+book "Billhook and Haft" {
+    craft "carpentry"
+    teaches "shape-fir-haft"
+    teaches "make-viper-fang-spear"
+    teaches "make-spider-bone-knife"
+    teaches "make-silk-strung-fir-bow"
+    teaches "make-red-wood-slab-table"
+    teaches "make-keepers-hook-rod"
+    min-proficiency 0
+    from how="shop" id="blindpath-general"
+    price 17110
+}
+
+item "Hook and Hasp" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 24430
+    sell-price 6107
+}
+book "Hook and Hasp" {
+    craft "smithing"
+    teaches "fit-hook-iron-fittings"
+    teaches "make-hook-backed-billhook"
+    teaches "make-red-wood-hand-axe"
+    teaches "make-hook-jar-lamp"
+    min-proficiency 0
+    from how="shop" id="blindpath-general"
+    price 24430
+}
+
+item "Waxed Cloth and Felt" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 17110
+    sell-price 4277
+}
+book "Waxed Cloth and Felt" {
+    craft "tailoring"
+    teaches "make-layered-bark-cloth-vest"
+    teaches "make-felt-lined-waxed-hood"
+    teaches "make-viper-hide-gauntlets"
+    teaches "make-coil-hide-cap"
+    min-proficiency 0
+    from how="shop" id="blindpath-general"
+    price 17110
+}
+
+item "The Turned Shell Board" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 14660
+    sell-price 3665
+}
+book "The Turned Shell Board" {
+    craft "cooking"
+    teaches "trumpet-and-leek-in-oil"
+    teaches "hare-stewed-with-pith"
+    teaches "cress-soup"
+    teaches "hot-stone-loaf"
+    teaches "scraped-whitefish-on-cress"
+    teaches "rhubarb-stewed-sour"
+    teaches "roof-loach-on-the-stone"
+    teaches "minnow-fry"
+    teaches "dace-pot"
+    teaches "pheasant-with-bilberry"
+    teaches "pool-trout-in-oil"
+    teaches "barbel-with-leek"
+    teaches "trout-and-barbel-chowder"
+    teaches "the-lip-shell-table"
+    min-proficiency 0
+    from how="shop" id="blindpath-general"
+    price 14660
+}
+
+item "Cup, Cordial and Salve" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 17100
+    sell-price 4275
+}
+book "Cup, Cordial and Salve" {
+    craft "mixing"
+    teaches "turned-shell-roast"
+    teaches "clip-bilberry-cordial"
+    teaches "make-roof-scale-salve"
+    min-proficiency 0
+    from how="shop" id="blindpath-general"
+    price 17100
+}
+
+item "Tunnels and Pools" {
+    rarity "common"
+    kind "book"
+    buy-price 9780
+    sell-price 2445
+}
+book "Tunnels and Pools" {
+    fact "The Plunge Pool is in Afterturn and begins a fresh day with eighty catches."
+    fact "Roof loach takes any bait at any hour, and pool trout is taken only by an angler who knows the pool."
+    fact "The Roof Fish takes pale shrimp bait in rain between hours 8 and 16."
+    fact "The Scour is in Blindpath and begins a fresh day with one hundred catches."
+    fact "Scour minnow takes any bait at any hour, and scour barbel takes gnat larva bait between hours 19 and 4."
+    fact "The Mouth Pool is in Tunnel's Mouth and begins a fresh day with ninety catches."
+    fact "Mouth dace takes any bait at any hour, and scour minnow is taken there only by an angler who knows the pool."
+    fact "The Shell Barbel takes roller grub bait under an overcast sky between hours 6 and 14."
+    fact "Neither The Roof Fish nor The Shell Barbel can be held on any rod but the Deep-Pool Rod."
+    fact "Run hare lies up in the Lower Tunnels all year, and mould pheasant keeps to the Spring Heads in autumn."
+    min-proficiency 0
+    from how="shop" id="blindpath-general"
+    price 9780
+}
+
+item "Under the Wing-Hook" {
+    rarity "rare"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+book "Under the Wing-Hook" {
+    craft "smithing"
+    teaches "make-wing-hook-billhook"
+    teaches "make-tail-ring-hook-pole"
+    min-proficiency 760
+    from how="chest" id="dark-ravines-vole-cache"
+    copies 2
+}
+
+item "The Green Strip and the Pit Scale" {
+    rarity "rare"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+book "The Green Strip and the Pit Scale" {
+    craft "tailoring"
+    teaches "make-green-strip-hood"
+    teaches "make-pit-scale-bracers"
+    min-proficiency 760
+    from how="chest" id="mouth-arch-hook-box"
+    copies 1
+}
+
+item "The Deep Pool Rod" {
+    rarity "rare"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+book "The Deep Pool Rod" {
+    craft "carpentry"
+    teaches "make-deep-pool-rod"
+    teaches "make-counted-nail-board"
+    teaches "make-reach-cut-panel"
+    teaches "make-spinneret-fir-bow"
+    min-proficiency 760
+    from how="quest" id="hooks-for-the-heads"
+}
+
+item "The Long Tunnel" {
+    rarity "epic"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+book "The Long Tunnel" {
+    craft "smithing"
+    teaches "make-skein-hilted-tunnel-blade"
+    min-proficiency 890
+    from how="find" id="Three Stretches"
+    copies 1
+}

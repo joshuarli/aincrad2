@@ -1,0 +1,78 @@
+// Imported from content cards.
+// Draught Bat. A pit bat of the floor above that comes up out of a well of the Well Landings on the cold draught, two or three at a time, and strikes the leader and goes. It hunts the moths that stray into the wells, and does badly in a tower of leaf.
+
+world {
+    monster "Draught Bat" {
+        level 42
+        col-min 63400
+        col-max 64450
+        drop "Draught Bat Wing Skin" chance=600 quantity=1
+    }
+}
+
+battle {
+    cue "draught-bat-threads-standing-out-straight"
+    cue "draught-bat-leaves-rolling-tight"
+
+    // Out of a well on the rising draught the bat stoops at the leader of the party, strikes once and goes.
+    ability "draught-bat-leader-stoop" tags="melee heavy pointed natural" {
+        intent "damage" "single"
+        phases startup=18 resolve=3 recovery=32
+        cost stamina=12
+        selector "enemy"
+        effect "damage" scale=2400 accuracy=4 channel="pierce" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=40
+            }
+        }
+        telegraph at=0 cue="draught-bat-threads-standing-out-straight" specificity=1
+        telegraph at=10 cue="draught-bat-leaves-rolling-tight" specificity=2
+        interrupt by="stagger"
+        cooldown 240
+    }
+
+    // A second bat comes up on the same draught and bites at whoever the first has turned.
+    ability "draught-bat-well-air-bite" tags="melee skill pointed natural" {
+        intent "damage" "single"
+        phases startup=8 resolve=1 recovery=18
+        cost stamina=6
+        selector "enemy"
+        effect "damage" scale=1300 accuracy=3 channel="pierce" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=24
+            }
+        }
+        telegraph at=0 cue="draught-bat-threads-standing-out-straight" specificity=1
+        interrupt by="stagger"
+        cooldown 90
+    }
+
+    equipment "draught-bat-fangs" slot="jaws" natural=#true {
+        weapon family="bat-fangs" power=4 channel="pierce" penetration=80 hands=0
+        modifier stat="accuracy" kind="flat" amount=-47
+        grants "draught-bat-leader-stoop"
+        grants "draught-bat-well-air-bite"
+    }
+
+    // When every thread on a landing stands out straight and the leaves roll tight, bats are coming up the draught. They go for the leader first, so put the best guard in front.
+    species "draught-bat" body="bat" doctrine="harry" bulk=80 tags="bat skirmisher" mirrors-monster="Draught Bat" {
+        attribute "might" 8
+        attribute "agility" 18
+        attribute "endurance" 9
+        attribute "perception" 16
+        attribute "experience" 20
+        attribute "will" 7
+        gauges "blood" "stamina" "shock" "poise"
+        natural "draught-bat-fangs"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "draught-bat-threads-standing-out-straight" "every thread on the landing standing straight out"
+    term "cue" "draught-bat-leaves-rolling-tight" "the leaves rolling tight along their length"
+    term "ability" "draught-bat-leader-stoop" "leader stoop"
+    term "ability" "draught-bat-well-air-bite" "well-air bite"
+    term "equipment" "draught-bat-fangs" "fangs"
+    term "species" "draught-bat" "draught bat" plural="draught bats"
+}

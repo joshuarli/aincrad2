@@ -1,0 +1,73 @@
+pack "world"
+
+// Imported from content cards.
+// The labyrinth of floor 36 as the chain of levels it is climbed by, and what the
+// ground of each of the floor's places is.
+
+labyrinth "Turn Stair" {
+    entrance "floor-36-labyrinth-door"
+    level "Turn Stair" stair="floor-36-level-1-stair" difficulty=580 barred-by="Great Wall Viper" {
+        describe "A spiral of worn steps wound up inside the drum of the tower, with a leaf tunnel cut at every landing and two ways out of each, one open and one grown shut; the leaf has come through the joints of the stonework and the dim is grey-green, with the drip of the roof falling on the treads."
+        holds "The way on is the one with moths at its face, because the keepers cut it every dawn and the sap of a fresh cut draws moths where a stem left alone draws none."
+    }
+    level "Curl Rooms" stair="floor-36-level-2-stair" difficulty=620 {
+        describe "Seven round chambers in the wall of the drum, each with the leaf grown into its doorway and a sheet of silk across it; the rooms are dim and cold, and the rhododendron in the doorways lies flat in some and rolled in others."
+        holds "The way on is the doorway whose leaves are rolled tight as cigars, since the cold comes from the shaft above it, and the leaves of every other doorway lie flat."
+    }
+    level "Well Landings" stair="floor-36-level-3-stair" difficulty=660 {
+        describe "The upper flights of the tower, each landing pierced by a ring of round stone-curbed holes as wide as cartwheels, with ferns hung on their sides in the wet and white snail shells drifted round their lips; a cold air comes up out of every one of them and sets the threads leaning."
+        holds "The way on is the flight the slime trails climb, since a snail goes up toward the wet, and the other flights are dry stone."
+    }
+}
+
+ground "Tunnel's Mouth" {
+    is "narrow"
+    is "heights"
+    note "The arch is a pipe of bare stone with the stream loud on a ledge beside the path, and the shelf at its end stops at the lip with the spray of the fall hanging in the cedars below, so that a fighter driven back along it is driven toward the drop."
+}
+
+ground "Lower Tunnels" {
+    is "narrow"
+    is "wooded"
+    note "The tunnel is two people wide with a wall of leaf on either side and a roof of tied stems, so that a party fights in a file and the one at the head fights alone; the wall is leaf over whatever is behind it, and a step into it is a step off the road."
+}
+
+ground "Sunning Slabs" {
+    is "open"
+    is "overlooked"
+    note "The slab is bare stone, bright and warm under the patch of sun and wet and slick with drip at its edge, with the leaf standing round it like a wall, so that every fighter on the stone is in plain sight of anything lying in the leaf."
+}
+
+ground "Dark Ravines" {
+    is "dark"
+    is "wooded"
+    note "A fighter sees his hand, the next hook and a few strides of floor, and the wall beside him is a mass of leaf that might be a hand's depth or ten paces; what the dark hides is the side of the road, and the side is where people are lost."
+}
+
+ground "Spring Heads" {
+    is "open"
+    is "loose-footing"
+    note "The clearing is wet moss and fir needles over cold stone, loud with the fall, with the spray on everything; a fighter cannot hear the one beside him and footing is poor at the rim of the basin."
+}
+
+ground "Door Reach" {
+    is "narrow"
+    is "overlooked"
+    note "The reach is a tunnel one party wide that ends in a stretch of bare rock before the tower door, open to the noon sun, with the leaf wall on one side bulging into the road and every stem on the reach hung with wrens."
+}
+
+ground "Turn Stair" {
+    is "narrow"
+    is "dark"
+}
+
+ground "Curl Rooms" {
+    is "wooded"
+    is "dark"
+}
+
+ground "Well Landings" {
+    is "loose-footing"
+    is "heights"
+}
+

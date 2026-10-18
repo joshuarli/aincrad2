@@ -1,0 +1,3208 @@
+{
+  "part": "floor-36-bestiary",
+  "cards": [
+    {
+      "card": "monster",
+      "id": "thicket-moth",
+      "name": "Thicket Moth",
+      "plural": "Thicket Moths",
+      "floor": 36,
+      "zones": [
+        "lower-tunnels",
+        "sunning-slabs",
+        "tunnels-mouth",
+        "turn-stair"
+      ],
+      "level": 41,
+      "role": "fodder",
+      "body": "insect",
+      "bulk": 20,
+      "attributes": {
+        "might": 6,
+        "agility": 15,
+        "endurance": 8,
+        "perception": 12,
+        "will": 6,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "thicket-moth-wings",
+          "name": "wings",
+          "type": "wing-buffet",
+          "power": 2,
+          "channel": "blunt",
+          "accuracy": 2,
+          "penetration": 0
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 0,
+        "pierce": 0,
+        "blunt": 0,
+        "fire": 0
+      },
+      "moves": [
+        "thicket-moth-guard-rim-beat",
+        "thicket-moth-wrist-beat"
+      ],
+      "behavior": {
+        "doctrine": "mob",
+        "boldness": 700,
+        "retreat_below": 0,
+        "focus": "nearest",
+        "notes": "Comes in with the rest and settles on the shield arm of whoever holds a guard up; it does no harm worth the name of itself and is dangerous only beside something else."
+      },
+      "group_min": 2,
+      "group_max": 4,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "left-wing",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "thicket-moth-wing-scale",
+          "chance": 600,
+          "quantity": 1
+        }
+      ],
+      "col_min": 61559,
+      "col_max": 62500,
+      "world": {
+        "hp": 1968,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A brown and cream moth the size of a palm that lives on the sweet sap of the keepers' fresh cuts and on the flowers of the thicket, so that the tunnel is its table and a party meets it at every turn. It wants the salt of a sweating arm, and settles on the raised guard, the shield rim or the wrist, and beats there.",
+      "tell": "Moths sit in dozens on a face cut this morning with their wings shut and their tongues out, and on none cut last week; the cut face is where to expect them. The arm under a moth tires and a guard held under moths gives out sooner, so watch what stands beside them and do not hold a guard up longer than the fight needs.",
+      "verbs": [
+        "settled on",
+        "beat at",
+        "fluttered on"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "leaf-roller",
+      "name": "Leaf Roller",
+      "plural": "Leaf Rollers",
+      "floor": 36,
+      "zones": [
+        "door-reach",
+        "spring-heads",
+        "tunnels-mouth",
+        "turn-stair"
+      ],
+      "level": 41,
+      "role": "guardian",
+      "body": "insect",
+      "bulk": 120,
+      "attributes": {
+        "might": 10,
+        "agility": 6,
+        "endurance": 14,
+        "perception": 8,
+        "will": 10,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "leaf-roller-roll",
+          "name": "roll",
+          "type": "plant-lash",
+          "power": 4,
+          "channel": "blunt",
+          "accuracy": -2,
+          "penetration": 0
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 1,
+        "pierce": 1,
+        "blunt": 2,
+        "fire": 0
+      },
+      "moves": [
+        "leaf-roller-roll-lash",
+        "leaf-roller-bristle-burst"
+      ],
+      "behavior": {
+        "doctrine": "warden",
+        "boldness": 500,
+        "retreat_below": 0,
+        "focus": "nearest",
+        "notes": "Hangs in the wall and strikes only what comes within reach of its roll, lashing the nearest and throwing its bristles when more than one fighter stands close; it is slow and does not follow."
+      },
+      "group_min": 1,
+      "group_max": 2,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "head",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "leaf-roller-silk",
+          "chance": 600,
+          "quantity": 1
+        }
+      ],
+      "col_min": 61900,
+      "col_max": 62900,
+      "world": {
+        "hp": 1968,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A brown-green caterpillar the length of a forearm that rolls a leaf round itself, ties both ends with silk and eats the leaf from inside, so that the poison of the rhododendron is in all of it. It hangs in the leaf wall at hip height, slow, and it hits with the lash of its roll.",
+      "tell": "A leaf curled to a tube and tied at both ends, hanging in the wall at hip height with a fringe of crumbs below it, is a Roller. Its bristles come off at a touch and carry the poison, and the burst takes everyone close, so end it fast before a second cloud follows the first.",
+      "verbs": [
+        "lashed",
+        "swung against",
+        "showered"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "tunnel-bat",
+      "name": "Tunnel Bat",
+      "plural": "Tunnel Bats",
+      "floor": 36,
+      "zones": [
+        "dark-ravines",
+        "tunnels-mouth",
+        "turn-stair"
+      ],
+      "level": 42,
+      "role": "skirmisher",
+      "body": "bat",
+      "bulk": 70,
+      "attributes": {
+        "might": 8,
+        "agility": 18,
+        "endurance": 10,
+        "perception": 17,
+        "will": 8,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "tunnel-bat-fangs",
+          "name": "fangs",
+          "type": "bat-fangs",
+          "power": 5,
+          "channel": "pierce",
+          "accuracy": 3,
+          "penetration": 80
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 0,
+        "pierce": 0,
+        "blunt": 0,
+        "fire": 0
+      },
+      "moves": [
+        "tunnel-bat-file-pass",
+        "tunnel-bat-turn-bite"
+      ],
+      "behavior": {
+        "doctrine": "harry",
+        "boldness": 700,
+        "retreat_below": 300,
+        "focus": "weakest",
+        "notes": "Comes along the whole file in one pass, bites each fighter once and breaks off to come round again at the next turn; hurt, it leaves."
+      },
+      "group_min": 1,
+      "group_max": 2,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "left-wing",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "tunnel-bat-wing-skin",
+          "chance": 600,
+          "quantity": 1
+        }
+      ],
+      "col_min": 63100,
+      "col_max": 64150,
+      "world": {
+        "hp": 2016,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A bat of the arches that hunts the Thicket Moth along the tunnels once the moths come out of the wall at dusk, flying the length of the tunnel above the file. It bites each fighter in the file once, from front to back, and comes round at the next turn to do it again.",
+      "tell": "The thread at a hook swings against the draught a breath before the bat arrives, because it pushes the air ahead of it. Useless in the open ravine; fight it at a turn, where it can be taken from one side.",
+      "verbs": [
+        "raked along",
+        "bit",
+        "came round on"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "shriek-moth",
+      "name": "Shriek Moth",
+      "plural": "Shriek Moths",
+      "floor": 36,
+      "zones": [
+        "dark-ravines",
+        "turn-stair"
+      ],
+      "level": 41,
+      "role": "ambusher",
+      "body": "insect",
+      "bulk": 40,
+      "attributes": {
+        "might": 5,
+        "agility": 12,
+        "endurance": 8,
+        "perception": 14,
+        "will": 10,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "shriek-moth-wings",
+          "name": "wings",
+          "type": "wing-buffet",
+          "power": 2,
+          "channel": "blunt",
+          "accuracy": 0,
+          "penetration": 0
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 0,
+        "pierce": 0,
+        "blunt": 0,
+        "fire": 0
+      },
+      "moves": [
+        "shriek-moth-skull-shriek",
+        "shriek-moth-wing-whip"
+      ],
+      "behavior": {
+        "doctrine": "lurk",
+        "boldness": 300,
+        "retreat_below": 0,
+        "focus": "nearest",
+        "notes": "Sits on the wall drinking and does nothing until it is touched; then it shrieks over everyone close, whips once and settles again."
+      },
+      "group_min": 1,
+      "group_max": 2,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "head",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "shriek-moth-down",
+          "chance": 600,
+          "quantity": 1
+        }
+      ],
+      "col_min": 62300,
+      "col_max": 63300,
+      "world": {
+        "hp": 1968,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A moth as broad as a hand, fat, with a pale mark on its back like a skull, that sits on the wall at a cut face at dusk, drinking the sap. It never comes at a party and does nothing until it is touched, and then it shrieks.",
+      "tell": "Of all the moths at a cut face it is the one that does not flutter. The shriek dazes everyone close at once, so a quiet fighter who strikes it first ends it; left alone, or touched by someone who does not mean to fight, it does nothing else.",
+      "verbs": [
+        "shrieked at",
+        "whipped",
+        "beat at"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "sheet-spider",
+      "name": "Sheet Spider",
+      "plural": "Sheet Spiders",
+      "floor": 36,
+      "zones": [
+        "dark-ravines",
+        "lower-tunnels",
+        "turn-stair"
+      ],
+      "level": 42,
+      "role": "ambusher",
+      "body": "spider",
+      "bulk": 150,
+      "attributes": {
+        "might": 11,
+        "agility": 15,
+        "endurance": 12,
+        "perception": 16,
+        "will": 11,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "sheet-spider-fangs",
+          "name": "fangs",
+          "type": "spider-fangs",
+          "power": 6,
+          "channel": "pierce",
+          "accuracy": 2,
+          "penetration": 100
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 2,
+        "pierce": 1,
+        "blunt": 1,
+        "fire": 0
+      },
+      "moves": [
+        "sheet-spider-sheet-wall-bite",
+        "sheet-spider-side-leaf-bite"
+      ],
+      "behavior": {
+        "doctrine": "lurk",
+        "boldness": 600,
+        "retreat_below": 0,
+        "focus": "nearest",
+        "notes": "Strings its sheet across a tunnel and waits off to one side in the leaf; the first fighter to walk into the sheet is bitten from the wall, and it does not leave its place."
+      },
+      "group_min": 1,
+      "group_max": 1,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "spinnerets",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "sheet-spider-silk",
+          "chance": 600,
+          "quantity": 1
+        },
+        {
+          "item": "sheet-spider-fang",
+          "chance": 250,
+          "quantity": 1
+        }
+      ],
+      "col_min": 64500,
+      "col_max": 65600,
+      "world": {
+        "hp": 2016,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A spider that strings a dry sheet from wall to wall and roof to floor of a tunnel at a cut face, where the moths are, and sits off to one side in the leaf. The sheet is not sticky and holds nothing: it stops whoever walks into it.",
+      "tell": "A line of dead moths hung at head height in nothing is a sheet. Whoever walks into it is netted and bitten, so send the one who can stand it first, or cut a way round through the leaf wall and take the spider from its side.",
+      "verbs": [
+        "bit",
+        "dropped on",
+        "caught"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "path-spider",
+      "name": "Path Spider",
+      "plural": "Path Spiders",
+      "floor": 36,
+      "zones": [
+        "door-reach",
+        "lower-tunnels",
+        "spring-heads",
+        "sunning-slabs",
+        "turn-stair"
+      ],
+      "level": 41,
+      "role": "skirmisher",
+      "body": "spider",
+      "bulk": 60,
+      "attributes": {
+        "might": 8,
+        "agility": 19,
+        "endurance": 9,
+        "perception": 15,
+        "will": 8,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "path-spider-fangs",
+          "name": "fangs",
+          "type": "spider-fangs",
+          "power": 5,
+          "channel": "pierce",
+          "accuracy": 4,
+          "penetration": 90
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 1,
+        "pierce": 0,
+        "blunt": 0,
+        "fire": 0
+      },
+      "moves": [
+        "path-spider-length-run",
+        "path-spider-run-back-snap"
+      ],
+      "behavior": {
+        "doctrine": "warden",
+        "boldness": 600,
+        "retreat_below": 0,
+        "focus": "nearest",
+        "notes": "Holds one length of the floor and runs out only at what passes along it, bites and goes back to its place; it does not follow a party that has crossed."
+      },
+      "group_min": 1,
+      "group_max": 1,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "left-legs",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "path-spider-leg",
+          "chance": 600,
+          "quantity": 1
+        },
+        {
+          "item": "path-spider-fang",
+          "chance": 250,
+          "quantity": 1
+        }
+      ],
+      "col_min": 63700,
+      "col_max": 64700,
+      "world": {
+        "hp": 1968,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A running spider the size of a hand that keeps one length of tunnel floor and hunts nothing outside it, after the Mould Beetles that eat the fungus there. The road runs through the length and there is no keeping off it.",
+      "tell": "A length of floor swept bare of leaf and shining with silk, with the Mould Beetles gone from it, is a Path Spider's. It does not follow a party that has crossed, so the answer is to cross the length together and fast.",
+      "verbs": [
+        "ran across",
+        "bit",
+        "snapped at"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "sunpatch-viper",
+      "name": "Sunpatch Viper",
+      "plural": "Sunpatch Vipers",
+      "floor": 36,
+      "zones": [
+        "door-reach",
+        "sunning-slabs",
+        "turn-stair"
+      ],
+      "level": 41,
+      "role": "ambusher",
+      "body": "serpent",
+      "bulk": 300,
+      "attributes": {
+        "might": 12,
+        "agility": 13,
+        "endurance": 11,
+        "perception": 14,
+        "will": 8,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "sunpatch-viper-jaws",
+          "name": "jaws",
+          "type": "bite",
+          "power": 6,
+          "channel": "pierce",
+          "accuracy": 3,
+          "penetration": 120
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 2,
+        "pierce": 1,
+        "blunt": 1,
+        "fire": 0
+      },
+      "moves": [
+        "sunpatch-viper-light-strike",
+        "sunpatch-viper-hold-on"
+      ],
+      "behavior": {
+        "doctrine": "lurk",
+        "boldness": 450,
+        "retreat_below": 0,
+        "focus": "nearest",
+        "notes": "Lies still on its warm slab and strikes the first fighter to step into the light; it holds on rather than striking again, and it does not leave the patch."
+      },
+      "group_min": 1,
+      "group_max": 1,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "head",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "sunpatch-viper-skin",
+          "chance": 600,
+          "quantity": 1
+        },
+        {
+          "item": "sunpatch-viper-fang",
+          "chance": 250,
+          "quantity": 1
+        }
+      ],
+      "col_min": 65000,
+      "col_max": 66100,
+      "world": {
+        "hp": 1968,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A viper as thick as an arm and brown-barred, that lies on the warm slab under an opening in the roof, the only warm ground on the floor, and eats the Slab Skink that sits on the stone beside it. It strikes the first fighter to step into the light and holds on, so that the venom has time.",
+      "tell": "The slab is bright and bare with a cast skin at its edge, and a Slab Skink sits on it only if no viper does. It is one strike and the fight is getting it off, so do not send the weakest into the light first.",
+      "verbs": [
+        "struck",
+        "bit",
+        "held on to"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "wall-viper",
+      "name": "Wall Viper",
+      "plural": "Wall Vipers",
+      "floor": 36,
+      "zones": [
+        "door-reach",
+        "spring-heads",
+        "sunning-slabs",
+        "tunnels-mouth",
+        "turn-stair"
+      ],
+      "level": 42,
+      "role": "ambusher",
+      "body": "serpent",
+      "bulk": 280,
+      "attributes": {
+        "might": 11,
+        "agility": 16,
+        "endurance": 10,
+        "perception": 15,
+        "will": 9,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "wall-viper-jaws",
+          "name": "jaws",
+          "type": "bite",
+          "power": 6,
+          "channel": "pierce",
+          "accuracy": 5,
+          "penetration": 110
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 1,
+        "pierce": 1,
+        "blunt": 0,
+        "fire": 0
+      },
+      "moves": [
+        "wall-viper-leaf-head-strike",
+        "wall-viper-wrist-strike"
+      ],
+      "behavior": {
+        "doctrine": "lurk",
+        "boldness": 450,
+        "retreat_below": 0,
+        "focus": "nearest",
+        "notes": "Strikes from the leaf wall at a fighter's head or hand and falls back into the leaf; it does not step out onto the road."
+      },
+      "group_min": 1,
+      "group_max": 1,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "head",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "wall-viper-hide",
+          "chance": 600,
+          "quantity": 1
+        },
+        {
+          "item": "wall-viper-fang",
+          "chance": 250,
+          "quantity": 1
+        }
+      ],
+      "col_min": 65500,
+      "col_max": 66600,
+      "world": {
+        "hp": 2016,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A green viper that lies in the leaf wall of a tunnel at head height and strikes at a fighter's head or hand, then is drawn back into the leaf. It is seen only after the bite, and the keepers beat the wall with the sounding pole before a hand goes near it.",
+      "tell": "A Tunnel Wren scolds at the wall where the viper lies and will not leave it; a keeper who hears one steps to the far side of the road. Sound the wall with a pole before putting a hand to it.",
+      "verbs": [
+        "struck from the leaf at",
+        "bit",
+        "stabbed at"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "heat-viper",
+      "name": "Heat Viper",
+      "plural": "Heat Vipers",
+      "floor": 36,
+      "zones": [
+        "dark-ravines",
+        "spring-heads"
+      ],
+      "level": 42,
+      "role": "skirmisher",
+      "body": "serpent",
+      "bulk": 250,
+      "attributes": {
+        "might": 12,
+        "agility": 16,
+        "endurance": 10,
+        "perception": 18,
+        "will": 10,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "heat-viper-jaws",
+          "name": "jaws",
+          "type": "bite",
+          "power": 6,
+          "channel": "pierce",
+          "accuracy": 4,
+          "penetration": 130
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 2,
+        "pierce": 1,
+        "blunt": 1,
+        "fire": 0
+      },
+      "moves": [
+        "heat-viper-warmest-strike",
+        "heat-viper-pit-tracked-bite"
+      ],
+      "behavior": {
+        "doctrine": "skilled",
+        "boldness": 600,
+        "retreat_below": 0,
+        "focus": "threat",
+        "notes": "Hunts the dark by the warmth of its prey and picks the fighter who has just fought; smoke, dark and a hidden fighter do not turn it."
+      },
+      "group_min": 1,
+      "group_max": 1,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "head",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "heat-viper-skin",
+          "chance": 600,
+          "quantity": 1
+        },
+        {
+          "item": "heat-viper-fang",
+          "chance": 250,
+          "quantity": 1
+        }
+      ],
+      "col_min": 66200,
+      "col_max": 67300,
+      "world": {
+        "hp": 2016,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A short thick pit viper of the dark ravine heads that sees the warmth of a body, and hunts the dark from dusk until the first grey, on voles, on hares in the tunnels and on the bats of the roosts. Smoke does not help, dark does not help and a hidden fighter is no better hidden.",
+      "tell": "A flat stone above the path with a coil's worth of bare mould round it, and bat dung under it with no bat in the roof, is a Heat Viper's. It picks the warmest, the fighter who has just fought, so let the one it picks be the one who can stand it.",
+      "verbs": [
+        "struck",
+        "bit",
+        "tracked"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "thicket-coil",
+      "name": "Thicket Coil",
+      "plural": "Thicket Coils",
+      "floor": 36,
+      "zones": [
+        "lower-tunnels",
+        "turn-stair"
+      ],
+      "level": 42,
+      "role": "guardian",
+      "body": "serpent",
+      "bulk": 900,
+      "attributes": {
+        "might": 16,
+        "agility": 7,
+        "endurance": 16,
+        "perception": 9,
+        "will": 11,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "thicket-coil-coils",
+          "name": "coils",
+          "type": "snake-coil",
+          "power": 6,
+          "channel": "blunt",
+          "accuracy": 0,
+          "penetration": 0
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 3,
+        "pierce": 3,
+        "blunt": 2,
+        "fire": 0
+      },
+      "moves": [
+        "thicket-coil-first-fighter-wrap",
+        "thicket-coil-plug-sweep"
+      ],
+      "behavior": {
+        "doctrine": "warden",
+        "boldness": 500,
+        "retreat_below": 0,
+        "focus": "nearest",
+        "notes": "Lies across the tunnel as a plug and wraps the first fighter to reach it, which blocks the file behind him; it does not leave the tunnel."
+      },
+      "group_min": 1,
+      "group_max": 1,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "tail",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "thicket-coil-hide",
+          "chance": 600,
+          "quantity": 1
+        },
+        {
+          "item": "thicket-coil-rib",
+          "chance": 250,
+          "quantity": 1
+        }
+      ],
+      "col_min": 66900,
+      "col_max": 67941,
+      "world": {
+        "hp": 2016,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A brown coiler thick as a leg that lies across a tunnel as a plug in the lower tunnels, where the air is warmest, and eats what walks along it, the Run Hare and the Mould Pheasant most. Its anchor is the tunnel itself, the wall on both sides, and it does not leave it.",
+      "tell": "In the mould, the tracks of a hare running in and none running out. Head on, the first fighter is wrapped and held slow; a keeper cuts a way round through the wall and strikes it from two sides at once.",
+      "verbs": [
+        "wrapped",
+        "crushed",
+        "swept"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "landing-snail",
+      "name": "Landing Snail",
+      "plural": "Landing Snails",
+      "floor": 36,
+      "zones": [
+        "turn-stair"
+      ],
+      "level": 41,
+      "role": "guardian",
+      "body": "turtle",
+      "bulk": 700,
+      "attributes": {
+        "might": 12,
+        "agility": 3,
+        "endurance": 18,
+        "perception": 6,
+        "will": 8,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "landing-snail-foot",
+          "name": "foot",
+          "type": "snail-foot",
+          "power": 4,
+          "channel": "blunt",
+          "accuracy": -2,
+          "penetration": 0
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 6,
+        "pierce": 5,
+        "blunt": 5,
+        "fire": 1
+      },
+      "moves": [
+        "landing-snail-shell-press",
+        "landing-snail-slime-drag"
+      ],
+      "behavior": {
+        "doctrine": "warden",
+        "boldness": 300,
+        "retreat_below": 0,
+        "focus": "threat",
+        "notes": "Sits on its landing and answers the fighter within its reach, slowly, and does not leave the landing."
+      },
+      "group_min": 1,
+      "group_max": 1,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "shell",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "landing-snail-shell-chip",
+          "chance": 600,
+          "quantity": 1
+        },
+        {
+          "item": "landing-snail-shell-plate",
+          "chance": 250,
+          "quantity": 1
+        }
+      ],
+      "col_min": 64000,
+      "col_max": 65100,
+      "world": {
+        "hp": 1968,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A pavement snail of the floor above, the size of a barrel, on a landing of the Well Landings where the wet is, grazing the lichen. Its shell turns most blows, and it answers what comes within its reach, slowly.",
+      "tell": "Its trail, a bright line across the landing, shows where it sits. It is slow in all it does and its shell turns most blows, so strike at the head and not at the shell.",
+      "verbs": [
+        "shoved",
+        "leaned on",
+        "dragged"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "draught-bat",
+      "name": "Draught Bat",
+      "plural": "Draught Bats",
+      "floor": 36,
+      "zones": [
+        "turn-stair"
+      ],
+      "level": 42,
+      "role": "skirmisher",
+      "body": "bat",
+      "bulk": 80,
+      "attributes": {
+        "might": 8,
+        "agility": 18,
+        "endurance": 9,
+        "perception": 16,
+        "will": 7,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "draught-bat-fangs",
+          "name": "fangs",
+          "type": "bat-fangs",
+          "power": 5,
+          "channel": "pierce",
+          "accuracy": 3,
+          "penetration": 80
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 0,
+        "pierce": 0,
+        "blunt": 0,
+        "fire": 0
+      },
+      "moves": [
+        "draught-bat-leader-stoop",
+        "draught-bat-well-air-bite"
+      ],
+      "behavior": {
+        "doctrine": "harry",
+        "boldness": 600,
+        "retreat_below": 300,
+        "focus": "threat",
+        "notes": "Comes up out of a well two or three at a time, strikes the leader and breaks off; it fares badly in the thicket tower and leaves when hurt."
+      },
+      "group_min": 2,
+      "group_max": 3,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "right-wing",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "draught-bat-wing-skin",
+          "chance": 600,
+          "quantity": 1
+        }
+      ],
+      "col_min": 63400,
+      "col_max": 64450,
+      "world": {
+        "hp": 2016,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A pit bat of the floor above that comes up out of a well of the Well Landings on the cold draught, two or three at a time, and strikes the leader and goes. It hunts the moths that stray into the wells, and does badly in a tower of leaf.",
+      "tell": "When every thread on a landing stands out straight and the leaves roll tight, bats are coming up the draught. They go for the leader first, so put the best guard in front.",
+      "verbs": [
+        "stooped on",
+        "bit",
+        "darted at"
+      ]
+    },
+    {
+      "card": "boss",
+      "id": "great-wall-viper",
+      "title": "Great Wall Viper",
+      "floor": 36,
+      "room": "door-reach",
+      "creature": {
+        "id": "great-wall-viper",
+        "name": "Great Wall Viper",
+        "plural": "Great Wall Vipers",
+        "floor": 36,
+        "zones": [
+          "door-reach"
+        ],
+        "level": 41,
+        "role": "field-boss",
+        "body": "serpent",
+        "bulk": 4200,
+        "attributes": {
+          "might": 18,
+          "agility": 15,
+          "endurance": 18,
+          "perception": 14,
+          "will": 13,
+          "experience": 20
+        },
+        "natural_weapons": [
+          {
+            "id": "great-wall-viper-jaws",
+            "name": "jaws",
+            "type": "bite",
+            "power": 8,
+            "channel": "pierce",
+            "accuracy": 0,
+            "penetration": 200
+          }
+        ],
+        "wears": [],
+        "hide": {
+          "slash": 5,
+          "pierce": 5,
+          "blunt": 4,
+          "fire": 0
+        },
+        "moves": [
+          "great-wall-viper-passed-place-strike",
+          "great-wall-viper-leaf-wall-snap",
+          "great-wall-viper-slab-strike",
+          "great-wall-viper-warm-snap",
+          "great-wall-viper-sunning-lie"
+        ],
+        "behavior": {
+          "doctrine": "lurk",
+          "boldness": 800,
+          "retreat_below": 0,
+          "focus": "threat",
+          "notes": "Moves along the leaf wall of the Door Reach and strikes from a place the party has passed; hurt past a third he comes out onto the bare rock before the door and fights from it, warm and quick."
+        },
+        "group_min": 1,
+        "group_max": 1,
+        "resists": [],
+        "weak_to": [],
+        "breakable": [
+          {
+            "part": "tail",
+            "drop": "great-wall-viper-s-mantle-strip",
+            "disables": []
+          }
+        ],
+        "drops": [],
+        "col_min": 0,
+        "col_max": 0,
+        "world": {
+          "hp": 6888,
+          "attack": 0,
+          "defense": 0
+        },
+        "lore": "A viper as thick as a thigh that has lain in the leaf wall of the Door Reach, beside the door of the Thicket Tower, until the leaf grew round him, so that the wall bulges. The mantle of leaf that grew into his back is his armour on the wall, and every wren on the reach scolds the bulge.",
+        "tell": "The scolding of the wrens stops where he has moved, and every strike on the wall comes from a place the party has already passed. On the rock before the door he is warm and fast, never slow, so do not wait for him to tire there; break the tail, where the mantle is grown deepest, and a strip of green hide comes away whole.",
+        "verbs": [
+          "struck",
+          "bit",
+          "lunged at"
+        ]
+      },
+      "phases": [
+        {
+          "below": 1000,
+          "pattern": "The Wall",
+          "moves": [
+            "great-wall-viper-passed-place-strike",
+            "great-wall-viper-leaf-wall-snap"
+          ],
+          "adds": {
+            "monster": "thicket-moth",
+            "count": 2,
+            "per_raiders": 0
+          },
+          "status": null,
+          "behavior": "Moves along the leaf wall of the reach and strikes from it at the fighters, each strike from a place the party has already passed, while two moths from the cut faces beat at the raised guards."
+        },
+        {
+          "below": 450,
+          "pattern": "The Slab",
+          "moves": [
+            "great-wall-viper-slab-strike",
+            "great-wall-viper-warm-snap"
+          ],
+          "adds": null,
+          "status": null,
+          "behavior": "Comes out of the wall onto the bare rock before the door, which the sun reaches at noon, and fights from it warmed through, fast, with the coil never leaving the stone."
+        }
+      ],
+      "rumor": {
+        "phase": 2,
+        "believed": "The Sunning",
+        "moves": [
+          "great-wall-viper-sunning-lie"
+        ]
+      },
+      "reward": "green-hide-wall-mantle",
+      "recommended_party": 8,
+      "recommended_level": 42
+    },
+    {
+      "card": "boss",
+      "id": "iskel-the-tunnel-weaver",
+      "title": "Iskel The Tunnel Weaver",
+      "floor": 36,
+      "room": "three-stretches",
+      "creature": {
+        "id": "iskel-the-tunnel-weaver",
+        "name": "Iskel The Tunnel Weaver",
+        "plural": "Tunnel Weavers",
+        "floor": 36,
+        "zones": [
+          "three-stretches"
+        ],
+        "level": 42,
+        "role": "field-boss",
+        "body": "spider",
+        "bulk": 12000,
+        "attributes": {
+          "might": 19,
+          "agility": 14,
+          "endurance": 19,
+          "perception": 15,
+          "will": 18,
+          "experience": 20
+        },
+        "natural_weapons": [
+          {
+            "id": "iskel-the-tunnel-weaver-jaws",
+            "name": "jaws",
+            "type": "mandible",
+            "power": 8,
+            "channel": "pierce",
+            "accuracy": 0,
+            "penetration": 220
+          }
+        ],
+        "wears": [],
+        "hide": {
+          "slash": 6,
+          "pierce": 6,
+          "blunt": 6,
+          "fire": 1
+        },
+        "moves": [
+          "iskel-sheet-let-go",
+          "iskel-far-thread-lash",
+          "iskel-wall-drop-bite",
+          "iskel-both-walls-bite",
+          "iskel-side-bite",
+          "iskel-floor-rush",
+          "iskel-among-them-bite",
+          "iskel-silk-sweep",
+          "iskel-thread-back"
+        ],
+        "behavior": {
+          "doctrine": "lurk",
+          "boldness": 800,
+          "retreat_below": 0,
+          "focus": "threat",
+          "notes": "Waits at the far end of the top tunnel holding the thread of the sheet, and lets it go when the raid is deep in; hurt, she comes down the walls and then onto the floor among them, and she is not driven from the tunnel."
+        },
+        "group_min": 1,
+        "group_max": 1,
+        "resists": [],
+        "weak_to": [],
+        "breakable": [
+          {
+            "part": "spinnerets",
+            "drop": "iskel-s-silk-skein",
+            "disables": []
+          }
+        ],
+        "drops": [],
+        "col_min": 0,
+        "col_max": 0,
+        "world": {
+          "hp": 18144,
+          "attack": 0,
+          "defense": 0
+        },
+        "lore": "A sheet spider the size of a cart in the Three Stretches, the top tunnel of the Thicket Tower, which is as long as the drum is wide. She lets a sheet down behind a raid as it goes in and fights it in three stretches, each shorter than the last.",
+        "tell": "A high hum in the thread along the roof comes a breath before the sheet is let go. The thread holds the sheet up; cut, the sheet falls shut across the way with the raid on the wrong side of it. Break the spinnerets and the sheets stop, and a skein of her silk comes away whole.",
+        "verbs": [
+          "rushed",
+          "bit",
+          "dropped on"
+        ]
+      },
+      "phases": [
+        {
+          "below": 1000,
+          "pattern": "The Long Stretch",
+          "moves": [
+            "iskel-sheet-let-go",
+            "iskel-far-thread-lash"
+          ],
+          "adds": null,
+          "status": null,
+          "behavior": "Waits at the far end of the tunnel holding the thread that holds the sheet up in the arch behind the raid, and lets it go when the raid is deep in; between times she lashes silk down the length at the nearest."
+        },
+        {
+          "below": 650,
+          "pattern": "The Middle Stretch",
+          "moves": [
+            "iskel-wall-drop-bite",
+            "iskel-both-walls-bite",
+            "iskel-side-bite"
+          ],
+          "adds": {
+            "monster": "sheet-spider",
+            "count": 2,
+            "per_raiders": 0
+          },
+          "status": null,
+          "behavior": "Comes down the walls and bites from either side of the tunnel with the sheet at the raid's back, while two sheet spiders of her tunnels string the leaf wall beside her."
+        },
+        {
+          "below": 300,
+          "pattern": "The Short Stretch",
+          "moves": [
+            "iskel-floor-rush",
+            "iskel-among-them-bite",
+            "iskel-silk-sweep"
+          ],
+          "adds": null,
+          "status": null,
+          "behavior": "Is on the floor among the raid in the last few strides, where the sheet has nowhere further to fall, and rushes, bites and sweeps at whoever is nearest."
+        }
+      ],
+      "rumor": {
+        "phase": 1,
+        "believed": "The Thread Back",
+        "moves": [
+          "iskel-thread-back"
+        ]
+      },
+      "reward": "silk-wound-sounding-pole",
+      "recommended_party": 20,
+      "recommended_level": 42
+    },
+    {
+      "card": "move",
+      "id": "thicket-moth-guard-rim-beat",
+      "name": "guard-rim beat",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 2400,
+      "accuracy": 2,
+      "startup": 18,
+      "active": 2,
+      "recovery": 30,
+      "stamina": 10,
+      "cooldown": 200,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "winded",
+          "ticks": 120,
+          "on_self": false,
+          "chance": 800
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "thicket-moth-wings-shut-at-the-cut",
+          "looks_like": "the wings shut flat and the tongue out at a cut face",
+          "specificity": 1
+        },
+        {
+          "at": 10,
+          "cue": "thicket-moth-settling-on-the-rim",
+          "looks_like": "the body settling on the rim of the raised shield",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "settled on",
+        "beat at",
+        "pressed"
+      ],
+      "description": "The moth drops onto the rim of a raised shield, or the wrist behind it, and beats there with its tongue working at the sweat, until the arm under it tires."
+    },
+    {
+      "card": "move",
+      "id": "thicket-moth-wrist-beat",
+      "name": "wrist beat",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 2400,
+      "accuracy": 2,
+      "startup": 12,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 8,
+      "cooldown": 200,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "reeling",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 600
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "thicket-moth-tongue-out-at-the-wrist",
+          "looks_like": "the tongue unrolling toward the wrist",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "beat at",
+        "fluttered on",
+        "pressed"
+      ],
+      "description": "A second moth settles on the wrist of the arm that is already tiring and beats there, so that the guard held over it begins to give."
+    },
+    {
+      "card": "move",
+      "id": "leaf-roller-roll-lash",
+      "name": "roll lash",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 2500,
+      "accuracy": 0,
+      "startup": 28,
+      "active": 3,
+      "recovery": 40,
+      "stamina": 14,
+      "cooldown": 260,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "poisoned",
+          "ticks": 150,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "leaf-roller-tube-swaying-on-its-silk",
+          "looks_like": "the leaf tube swaying on its silk at both ends",
+          "specificity": 1
+        },
+        {
+          "at": 16,
+          "cue": "leaf-roller-roll-drawing-back",
+          "looks_like": "the whole roll drawing back on itself",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "lashed",
+        "whipped",
+        "swung against"
+      ],
+      "description": "The caterpillar draws the whole tube of leaf back on its silk and brings it round across the legs of the nearest fighter, slow and heavy."
+    },
+    {
+      "card": "move",
+      "id": "leaf-roller-bristle-burst",
+      "name": "bristle burst",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "pierce",
+      "damage": 1300,
+      "accuracy": 0,
+      "startup": 16,
+      "active": 3,
+      "recovery": 30,
+      "stamina": 10,
+      "cooldown": 220,
+      "aimable": false,
+      "area": true,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "poisoned",
+          "ticks": 120,
+          "on_self": false,
+          "chance": 700
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "leaf-roller-bristles-standing",
+          "looks_like": "the bristles along the back standing up",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "showered",
+        "pricked",
+        "scattered over"
+      ],
+      "description": "The bristles along its back break off at a touch, and in one shiver of the roll the caterpillar throws a cloud of them over everyone close, the poison it keeps from the leaf going in with each."
+    },
+    {
+      "card": "move",
+      "id": "tunnel-bat-file-pass",
+      "name": "file pass",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1400,
+      "accuracy": 3,
+      "startup": 20,
+      "active": 3,
+      "recovery": 30,
+      "stamina": 14,
+      "cooldown": 200,
+      "aimable": false,
+      "area": true,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 80,
+          "on_self": false,
+          "chance": 400
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "tunnel-bat-thread-swinging-against-the-draught",
+          "looks_like": "the thread at the hook swinging against the draught",
+          "specificity": 1
+        },
+        {
+          "at": 10,
+          "cue": "tunnel-bat-wings-folding-to-the-roof",
+          "looks_like": "the wings pulled in against the roof and the head dropping",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "raked along",
+        "bit",
+        "passed over"
+      ],
+      "description": "The bat flies the length of the tunnel above the file in one long pass and bites each fighter once from front to back."
+    },
+    {
+      "card": "move",
+      "id": "tunnel-bat-turn-bite",
+      "name": "turn bite",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1300,
+      "accuracy": 4,
+      "startup": 10,
+      "active": 1,
+      "recovery": 20,
+      "stamina": 8,
+      "cooldown": 100,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 70,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "tunnel-bat-coming-round-at-the-turn",
+          "looks_like": "the bat coming round at the next turn of the tunnel",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "bit",
+        "snapped at",
+        "came round on"
+      ],
+      "description": "At the next turn the bat is back, and takes whoever the first pass left at the rear of the file."
+    },
+    {
+      "card": "move",
+      "id": "shriek-moth-skull-shriek",
+      "name": "skull shriek",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "blunt",
+      "damage": 900,
+      "accuracy": 6,
+      "startup": 14,
+      "active": 3,
+      "recovery": 30,
+      "stamina": 10,
+      "cooldown": 280,
+      "aimable": false,
+      "area": true,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "dazed",
+          "ticks": 80,
+          "on_self": false,
+          "chance": 900
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "shriek-moth-wings-lifting-off-the-wall",
+          "looks_like": "the wings lifting off the wall and the pale mark on the back showing",
+          "specificity": 2
+        },
+        {
+          "at": 8,
+          "cue": "shriek-moth-throat-swelling",
+          "looks_like": "the fat body swelling at the throat",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "shrieked at",
+        "split the air over",
+        "rang in"
+      ],
+      "description": "Touched, the moth throws up its wings and shrieks, and the sound fills the length of the tunnel until everyone in it is dazed at once."
+    },
+    {
+      "card": "move",
+      "id": "shriek-moth-wing-whip",
+      "name": "wing whip",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1300,
+      "accuracy": 2,
+      "startup": 10,
+      "active": 1,
+      "recovery": 20,
+      "stamina": 6,
+      "cooldown": 120,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "reeling",
+          "ticks": 80,
+          "on_self": false,
+          "chance": 400
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "shriek-moth-wings-lifting-off-the-wall",
+          "looks_like": "the wings lifting off the wall and the pale mark on the back showing",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "whipped",
+        "beat at",
+        "flicked"
+      ],
+      "description": "When the shriek is spent the moth beats once at the face of whoever touched it, and settles again on the wall."
+    },
+    {
+      "card": "move",
+      "id": "sheet-spider-sheet-wall-bite",
+      "name": "sheet-wall bite",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 2700,
+      "accuracy": 2,
+      "startup": 24,
+      "active": 3,
+      "recovery": 38,
+      "stamina": 16,
+      "cooldown": 280,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "netted",
+          "ticks": 60,
+          "on_self": false,
+          "chance": 800
+        },
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 80,
+          "on_self": false,
+          "chance": 400
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "sheet-spider-dead-moths-hung-in-nothing",
+          "looks_like": "a line of dead moths hung at head height in nothing",
+          "specificity": 1
+        },
+        {
+          "at": 14,
+          "cue": "sheet-spider-leaf-stirring-by-the-sheet",
+          "looks_like": "the leaf of the wall stirring beside the sheet",
+          "specificity": 2
+        },
+        {
+          "at": 22,
+          "cue": "sheet-spider-spider-clear-of-the-leaf",
+          "looks_like": "the spider clear of the leaf with its fangs up",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "bit",
+        "dropped on",
+        "caught"
+      ],
+      "description": "The first fighter has walked into the dry sheet or cut it, and the spider comes out of the leaf beside him and bites; the rest of the file is behind him in a tunnel and cannot pass."
+    },
+    {
+      "card": "move",
+      "id": "sheet-spider-side-leaf-bite",
+      "name": "side-leaf bite",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1400,
+      "accuracy": 3,
+      "startup": 10,
+      "active": 1,
+      "recovery": 22,
+      "stamina": 8,
+      "cooldown": 100,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "slowed",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "sheet-spider-dead-moths-hung-in-nothing",
+          "looks_like": "a line of dead moths hung at head height in nothing",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "bit",
+        "snapped at",
+        "darted at"
+      ],
+      "description": "Keeping to the side of the road in the leaf, the spider bites once more at whoever stands nearest the wall and backs into it."
+    },
+    {
+      "card": "move",
+      "id": "path-spider-length-run",
+      "name": "length run",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 2500,
+      "accuracy": 4,
+      "startup": 14,
+      "active": 3,
+      "recovery": 36,
+      "stamina": 14,
+      "cooldown": 240,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "poisoned",
+          "ticks": 120,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "path-spider-floor-swept-bare-and-shining",
+          "looks_like": "a length of floor swept bare of leaf and shining with silk",
+          "specificity": 1
+        },
+        {
+          "at": 8,
+          "cue": "path-spider-legs-gathering-in-the-wall",
+          "looks_like": "the long legs gathering in the foot of the wall",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "ran across",
+        "bit",
+        "darted at"
+      ],
+      "description": "From the leaf at the foot of the wall it runs out across the floor at speed at whoever passes along its length, bites, and goes back."
+    },
+    {
+      "card": "move",
+      "id": "path-spider-run-back-snap",
+      "name": "run-back snap",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1300,
+      "accuracy": 4,
+      "startup": 8,
+      "active": 1,
+      "recovery": 18,
+      "stamina": 8,
+      "cooldown": 90,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "hamstrung",
+          "ticks": 120,
+          "on_self": false,
+          "chance": 400
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "path-spider-floor-swept-bare-and-shining",
+          "looks_like": "a length of floor swept bare of leaf and shining with silk",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "snapped at",
+        "nipped",
+        "ran past"
+      ],
+      "description": "On its way back to its place it snaps once at the heel of the last fighter it passed."
+    },
+    {
+      "card": "move",
+      "id": "sunpatch-viper-light-strike",
+      "name": "light strike",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 2800,
+      "accuracy": 4,
+      "startup": 20,
+      "active": 3,
+      "recovery": 40,
+      "stamina": 16,
+      "cooldown": 300,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "poisoned",
+          "ticks": 200,
+          "on_self": false,
+          "chance": 900
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "sunpatch-viper-bright-bare-slab",
+          "looks_like": "a bright slab, bare, with a cast skin at its edge",
+          "specificity": 1
+        },
+        {
+          "at": 12,
+          "cue": "sunpatch-viper-coil-tightening-in-the-light",
+          "looks_like": "the brown bars of the coil tightening in the light",
+          "specificity": 2
+        },
+        {
+          "at": 18,
+          "cue": "sunpatch-viper-head-drawn-back",
+          "looks_like": "the head drawn back along the body",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "struck",
+        "bit",
+        "held on to"
+      ],
+      "description": "The first fighter to step into the light is struck and held on to, and the jaws stay shut so that the venom has time."
+    },
+    {
+      "card": "move",
+      "id": "sunpatch-viper-hold-on",
+      "name": "hold on",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1400,
+      "accuracy": 3,
+      "startup": 8,
+      "active": 1,
+      "recovery": 20,
+      "stamina": 8,
+      "cooldown": 90,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "poisoned",
+          "ticks": 150,
+          "on_self": false,
+          "chance": 800
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "sunpatch-viper-bright-bare-slab",
+          "looks_like": "a bright slab, bare, with a cast skin at its edge",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "worked on",
+        "bit again",
+        "held"
+      ],
+      "description": "It does not let go: the jaws work on the same place and the venom goes in again, until the fighter is cut free of it."
+    },
+    {
+      "card": "move",
+      "id": "wall-viper-leaf-head-strike",
+      "name": "leaf head-strike",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 2700,
+      "accuracy": 6,
+      "startup": 12,
+      "active": 3,
+      "recovery": 40,
+      "stamina": 14,
+      "cooldown": 280,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "dazed",
+          "ticks": 80,
+          "on_self": false,
+          "chance": 600
+        },
+        {
+          "effect": "apply-status",
+          "status": "poisoned",
+          "ticks": 120,
+          "on_self": false,
+          "chance": 600
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "wall-viper-wren-scolding-at-the-wall",
+          "looks_like": "a wren scolding at one place in the wall and not leaving it",
+          "specificity": 1
+        },
+        {
+          "at": 6,
+          "cue": "wall-viper-green-shape-in-the-leaf",
+          "looks_like": "a green shape no thicker than a stem at head height in the leaf",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "struck from the leaf at",
+        "bit",
+        "snatched at"
+      ],
+      "description": "Out of the leaf wall at head height it strikes at a fighter's head and is drawn back into the leaf, seen only after the bite."
+    },
+    {
+      "card": "move",
+      "id": "wall-viper-wrist-strike",
+      "name": "wrist strike",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1400,
+      "accuracy": 6,
+      "startup": 8,
+      "active": 1,
+      "recovery": 18,
+      "stamina": 8,
+      "cooldown": 100,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 90,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "wall-viper-wren-scolding-at-the-wall",
+          "looks_like": "a wren scolding at one place in the wall and not leaving it",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "bit",
+        "struck at",
+        "stabbed at"
+      ],
+      "description": "A hand laid on the wall, or held out to cut a stem, is struck at from the leaf beside it, and the viper is gone again before the hand is drawn back."
+    },
+    {
+      "card": "move",
+      "id": "heat-viper-warmest-strike",
+      "name": "warmest strike",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1600,
+      "accuracy": 6,
+      "startup": 12,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 10,
+      "cooldown": 80,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "poisoned",
+          "ticks": 150,
+          "on_self": false,
+          "chance": 700
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "heat-viper-flat-stone-with-bare-mould",
+          "looks_like": "a flat stone above the path with a coil's worth of bare mould round it",
+          "specificity": 1
+        },
+        {
+          "at": 8,
+          "cue": "heat-viper-pits-turning-to-the-warmest",
+          "looks_like": "the pits at the snout turning toward the one who has just fought",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "struck",
+        "bit",
+        "found"
+      ],
+      "description": "Out of the dark it strikes at the fighter who has just fought, the warmest in the file, and smoke or dark or a hidden step makes no difference to where it strikes."
+    },
+    {
+      "card": "move",
+      "id": "heat-viper-pit-tracked-bite",
+      "name": "pit-tracked bite",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1400,
+      "accuracy": 8,
+      "startup": 10,
+      "active": 1,
+      "recovery": 20,
+      "stamina": 8,
+      "cooldown": 110,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 600
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "heat-viper-flat-stone-with-bare-mould",
+          "looks_like": "a flat stone above the path with a coil's worth of bare mould round it",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "bit",
+        "tracked",
+        "struck at"
+      ],
+      "description": "It follows the heat of a wound a pace to the side and bites again at the same place."
+    },
+    {
+      "card": "move",
+      "id": "thicket-coil-first-fighter-wrap",
+      "name": "first-fighter wrap",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 2700,
+      "accuracy": 2,
+      "startup": 26,
+      "active": 3,
+      "recovery": 40,
+      "stamina": 16,
+      "cooldown": 300,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "constricted",
+          "ticks": 120,
+          "on_self": false,
+          "chance": 900
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "thicket-coil-hare-tracks-running-in",
+          "looks_like": "the tracks of a hare running in and none running out",
+          "specificity": 1
+        },
+        {
+          "at": 14,
+          "cue": "thicket-coil-plug-shifting-across-the-road",
+          "looks_like": "the brown plug across the tunnel shifting from wall to wall",
+          "specificity": 2
+        },
+        {
+          "at": 22,
+          "cue": "thicket-coil-neck-drawing-back",
+          "looks_like": "the neck drawing back over the coils",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "wrapped",
+        "crushed",
+        "bound"
+      ],
+      "description": "The coil that lies across the tunnel from wall to wall closes on the first fighter in the file and wraps him; in a tunnel the file behind cannot pass the coil to reach him."
+    },
+    {
+      "card": "move",
+      "id": "thicket-coil-plug-sweep",
+      "name": "plug sweep",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "blunt",
+      "damage": 1300,
+      "accuracy": 0,
+      "startup": 20,
+      "active": 3,
+      "recovery": 34,
+      "stamina": 12,
+      "cooldown": 240,
+      "aimable": false,
+      "area": true,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "drain",
+          "gauge": "poise",
+          "amount": 140
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "thicket-coil-plug-shifting-across-the-road",
+          "looks_like": "the brown plug across the tunnel shifting from wall to wall",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "swept",
+        "slapped",
+        "thrashed against"
+      ],
+      "description": "With the file crowded against the plug, the whole length of the coil swings along the road and takes everyone in reach."
+    },
+    {
+      "card": "move",
+      "id": "landing-snail-shell-press",
+      "name": "shell press",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 2400,
+      "accuracy": -2,
+      "startup": 30,
+      "active": 3,
+      "recovery": 44,
+      "stamina": 14,
+      "cooldown": 300,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 90,
+          "on_self": false,
+          "chance": 700
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "landing-snail-bright-trail-across-the-landing",
+          "looks_like": "a bright line of slime across the landing",
+          "specificity": 1
+        },
+        {
+          "at": 18,
+          "cue": "landing-snail-horns-drawing-in",
+          "looks_like": "the horns drawing in and the shell tilting toward the fighter",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "shoved",
+        "leaned on",
+        "ground against"
+      ],
+      "description": "The snail presses its whole shell against the fighter within its reach, slowly, and the weight carries him back across the landing."
+    },
+    {
+      "card": "move",
+      "id": "landing-snail-slime-drag",
+      "name": "slime drag",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1300,
+      "accuracy": -2,
+      "startup": 14,
+      "active": 2,
+      "recovery": 28,
+      "stamina": 8,
+      "cooldown": 120,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "slowed",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 600
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "landing-snail-bright-trail-across-the-landing",
+          "looks_like": "a bright line of slime across the landing",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "dragged",
+        "smeared",
+        "rasped"
+      ],
+      "description": "The foot comes out from under the shell and drags a smear of slime across the boots."
+    },
+    {
+      "card": "move",
+      "id": "draught-bat-leader-stoop",
+      "name": "leader stoop",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 2400,
+      "accuracy": 4,
+      "startup": 18,
+      "active": 3,
+      "recovery": 32,
+      "stamina": 12,
+      "cooldown": 240,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 80,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "draught-bat-threads-standing-out-straight",
+          "looks_like": "every thread on the landing standing straight out",
+          "specificity": 1
+        },
+        {
+          "at": 10,
+          "cue": "draught-bat-leaves-rolling-tight",
+          "looks_like": "the leaves rolling tight along their length",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "stooped on",
+        "bit",
+        "struck"
+      ],
+      "description": "Out of a well on the rising draught the bat stoops at the leader of the party, strikes once and goes."
+    },
+    {
+      "card": "move",
+      "id": "draught-bat-well-air-bite",
+      "name": "well-air bite",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1300,
+      "accuracy": 3,
+      "startup": 8,
+      "active": 1,
+      "recovery": 18,
+      "stamina": 6,
+      "cooldown": 90,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 60,
+          "on_self": false,
+          "chance": 400
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "draught-bat-threads-standing-out-straight",
+          "looks_like": "every thread on the landing standing straight out",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "bit",
+        "snapped at",
+        "darted at"
+      ],
+      "description": "A second bat comes up on the same draught and bites at whoever the first has turned."
+    },
+    {
+      "card": "move",
+      "id": "great-wall-viper-passed-place-strike",
+      "name": "strike from a passed place",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 3000,
+      "accuracy": 4,
+      "startup": 22,
+      "active": 3,
+      "recovery": 40,
+      "stamina": 16,
+      "cooldown": 300,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "poisoned",
+          "ticks": 200,
+          "on_self": false,
+          "chance": 800
+        },
+        {
+          "effect": "apply-status",
+          "status": "dazed",
+          "ticks": 80,
+          "on_self": false,
+          "chance": 400
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "great-wall-viper-wall-bulging",
+          "looks_like": "the leaf of the wall bulging and shifting behind the party",
+          "specificity": 1
+        },
+        {
+          "at": 14,
+          "cue": "great-wall-viper-wrens-gone-quiet",
+          "looks_like": "the scolding of the wrens stopping where he has moved",
+          "specificity": 2
+        },
+        {
+          "at": 20,
+          "cue": "great-wall-viper-head-clear-of-the-leaf",
+          "looks_like": "the great head clear of the leaf at the height of a man's chest",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "struck from behind",
+        "bit",
+        "bore down on"
+      ],
+      "description": "The strike comes out of the leaf wall from a place the party has already passed, so that the lead fighter learns where he was only by the bite."
+    },
+    {
+      "card": "move",
+      "id": "great-wall-viper-leaf-wall-snap",
+      "name": "leaf-wall snap",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1500,
+      "accuracy": 4,
+      "startup": 10,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 10,
+      "cooldown": 0,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 80,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "great-wall-viper-wall-bulging",
+          "looks_like": "the leaf of the wall bulging and shifting behind the party",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "snapped at",
+        "bit",
+        "snatched at"
+      ],
+      "description": "A snap from the moving bulge at whoever is nearest the wall, short and then gone again into the leaf."
+    },
+    {
+      "card": "move",
+      "id": "great-wall-viper-slab-strike",
+      "name": "slab strike",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 3300,
+      "accuracy": 6,
+      "startup": 18,
+      "active": 3,
+      "recovery": 36,
+      "stamina": 18,
+      "cooldown": 280,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "poisoned",
+          "ticks": 200,
+          "on_self": false,
+          "chance": 900
+        },
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 90,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "great-wall-viper-body-warm-on-the-slab",
+          "looks_like": "the body lying warm and bright on the bare rock before the door",
+          "specificity": 1
+        },
+        {
+          "at": 10,
+          "cue": "great-wall-viper-coil-gathered-in-the-sun",
+          "looks_like": "the coil gathered tight in the noon sun",
+          "specificity": 2
+        },
+        {
+          "at": 16,
+          "cue": "great-wall-viper-head-rising-in-the-light",
+          "looks_like": "the head rising off the rock in the light",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "struck",
+        "bit",
+        "lunged at"
+      ],
+      "description": "Warmed through on the bare rock before the door, he is quick, and the strike is across the slab before the fighter in front has seen the head rise."
+    },
+    {
+      "card": "move",
+      "id": "great-wall-viper-warm-snap",
+      "name": "warm snap",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1700,
+      "accuracy": 6,
+      "startup": 8,
+      "active": 2,
+      "recovery": 20,
+      "stamina": 10,
+      "cooldown": 100,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 600
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "great-wall-viper-body-warm-on-the-slab",
+          "looks_like": "the body lying warm and bright on the bare rock before the door",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "snapped at",
+        "bit",
+        "whipped at"
+      ],
+      "description": "A quick snap at whoever is nearest, with the coil never leaving the rock."
+    },
+    {
+      "card": "move",
+      "id": "great-wall-viper-sunning-lie",
+      "name": "sunning lie",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 3000,
+      "accuracy": 0,
+      "startup": 30,
+      "active": 3,
+      "recovery": 44,
+      "stamina": 16,
+      "cooldown": 300,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": false,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "great-wall-viper-body-warm-on-the-slab",
+          "looks_like": "the body lying warm and bright on the bare rock before the door",
+          "specificity": 1
+        },
+        {
+          "at": 14,
+          "cue": "great-wall-viper-coil-gathered-in-the-sun",
+          "looks_like": "the coil gathered tight in the noon sun",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": "great-wall-viper-slab-strike",
+      "verbs": [
+        "struck",
+        "bit",
+        "lay on"
+      ],
+      "description": "The strike a party hopes for from a viper lying in the sun: slow to rise, with the whole noon in it. He does not throw it."
+    },
+    {
+      "card": "move",
+      "id": "iskel-sheet-let-go",
+      "name": "sheet let go",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 2400,
+      "accuracy": 2,
+      "startup": 26,
+      "active": 3,
+      "recovery": 40,
+      "stamina": 16,
+      "cooldown": 320,
+      "aimable": false,
+      "area": true,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "netted",
+          "ticks": 60,
+          "on_self": false,
+          "chance": 900
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "iskel-far-end-still",
+          "looks_like": "the great shape at the far end of the tunnel holding still",
+          "specificity": 1
+        },
+        {
+          "at": 14,
+          "cue": "iskel-thread-humming-along-the-roof",
+          "looks_like": "a high hum in the thread along the roof",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "dropped the sheet on",
+        "shut the way on",
+        "fell across"
+      ],
+      "description": "The thread that holds the sheet up in the arch behind the raid is let go when the raid is deep in, and the sheet falls shut across the way with the raid on the wrong side of it."
+    },
+    {
+      "card": "move",
+      "id": "iskel-far-thread-lash",
+      "name": "far-thread lash",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1500,
+      "accuracy": 4,
+      "startup": 12,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 10,
+      "cooldown": 0,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "slowed",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "iskel-far-end-still",
+          "looks_like": "the great shape at the far end of the tunnel holding still",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "lashed",
+        "snapped at",
+        "caught"
+      ],
+      "description": "A line of silk thrown down the length of the tunnel catches the nearest fighter by the leg and drags at him."
+    },
+    {
+      "card": "move",
+      "id": "iskel-wall-drop-bite",
+      "name": "wall-drop bite",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 3200,
+      "accuracy": 4,
+      "startup": 26,
+      "active": 3,
+      "recovery": 40,
+      "stamina": 18,
+      "cooldown": 320,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 600
+        },
+        {
+          "effect": "apply-status",
+          "status": "poisoned",
+          "ticks": 150,
+          "on_self": false,
+          "chance": 600
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "iskel-legs-on-both-walls",
+          "looks_like": "long legs reaching down the walls on both sides",
+          "specificity": 1
+        },
+        {
+          "at": 14,
+          "cue": "iskel-body-sliding-down-the-wall",
+          "looks_like": "the great body sliding down the wall toward the lead fighter",
+          "specificity": 2
+        },
+        {
+          "at": 22,
+          "cue": "iskel-fangs-lifting",
+          "looks_like": "the fangs lifting clear of the head",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "dropped on",
+        "bit",
+        "bore down on"
+      ],
+      "description": "She comes down the wall at the side of the tunnel on to the lead fighter and bites, with the sheet at the raid's back."
+    },
+    {
+      "card": "move",
+      "id": "iskel-both-walls-bite",
+      "name": "both-walls bite",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "pierce",
+      "damage": 1500,
+      "accuracy": 2,
+      "startup": 20,
+      "active": 3,
+      "recovery": 34,
+      "stamina": 12,
+      "cooldown": 260,
+      "aimable": false,
+      "area": true,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "drain",
+          "gauge": "poise",
+          "amount": 140
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "iskel-legs-on-both-walls",
+          "looks_like": "long legs reaching down the walls on both sides",
+          "specificity": 1
+        },
+        {
+          "at": 12,
+          "cue": "iskel-body-spanning-the-tunnel",
+          "looks_like": "the body spanning the tunnel from wall to wall",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "bit from both sides",
+        "raked",
+        "closed on"
+      ],
+      "description": "Spread across the tunnel from wall to wall she bites from either side at once, and nobody is out of reach of one of her legs."
+    },
+    {
+      "card": "move",
+      "id": "iskel-side-bite",
+      "name": "side bite",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1700,
+      "accuracy": 4,
+      "startup": 12,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 10,
+      "cooldown": 120,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 80,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "iskel-legs-on-both-walls",
+          "looks_like": "long legs reaching down the walls on both sides",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "bit",
+        "snapped at",
+        "caught"
+      ],
+      "description": "A short bite at whoever is nearest the wall, between the longer reaches."
+    },
+    {
+      "card": "move",
+      "id": "iskel-floor-rush",
+      "name": "floor rush",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 3600,
+      "accuracy": 4,
+      "startup": 26,
+      "active": 3,
+      "recovery": 44,
+      "stamina": 18,
+      "cooldown": 340,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 1
+        },
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 90,
+          "on_self": false,
+          "chance": 700
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "iskel-body-low-on-the-floor",
+          "looks_like": "the body low on the floor among the raid",
+          "specificity": 1
+        },
+        {
+          "at": 18,
+          "cue": "iskel-legs-gathering-under",
+          "looks_like": "the legs gathering under the body",
+          "specificity": 2
+        },
+        {
+          "at": 24,
+          "cue": "iskel-fangs-opening-at-floor-height",
+          "looks_like": "the fangs opening at the height of a knee",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "rushed",
+        "bore down on",
+        "crashed into"
+      ],
+      "description": "In the last strides of the tunnel she is on the floor among them, and the rush goes through whoever is in front of her, with nowhere further for the sheet to fall."
+    },
+    {
+      "card": "move",
+      "id": "iskel-among-them-bite",
+      "name": "among-them bite",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1800,
+      "accuracy": 4,
+      "startup": 12,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 10,
+      "cooldown": 100,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 600
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "iskel-body-low-on-the-floor",
+          "looks_like": "the body low on the floor among the raid",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "bit",
+        "snapped at",
+        "tore at"
+      ],
+      "description": "She bites at whoever is nearest, and there is always someone near."
+    },
+    {
+      "card": "move",
+      "id": "iskel-silk-sweep",
+      "name": "silk sweep",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "blunt",
+      "damage": 1500,
+      "accuracy": 0,
+      "startup": 22,
+      "active": 3,
+      "recovery": 36,
+      "stamina": 12,
+      "cooldown": 280,
+      "aimable": false,
+      "area": true,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "drain",
+          "gauge": "poise",
+          "amount": 160
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "iskel-body-low-on-the-floor",
+          "looks_like": "the body low on the floor among the raid",
+          "specificity": 1
+        },
+        {
+          "at": 12,
+          "cue": "iskel-spinnerets-lifting",
+          "looks_like": "the spinnerets lifting behind her",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "swept",
+        "wrapped",
+        "dragged"
+      ],
+      "description": "A length of silk trailed behind her is swung through the raid at the height of the ankle."
+    },
+    {
+      "card": "move",
+      "id": "iskel-thread-back",
+      "name": "thread back",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 2400,
+      "accuracy": 0,
+      "startup": 30,
+      "active": 3,
+      "recovery": 44,
+      "stamina": 16,
+      "cooldown": 320,
+      "aimable": false,
+      "area": true,
+      "min_proficiency": 0,
+      "interruptible": false,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "iskel-far-end-still",
+          "looks_like": "the great shape at the far end of the tunnel holding still",
+          "specificity": 1
+        },
+        {
+          "at": 14,
+          "cue": "iskel-thread-humming-along-the-roof",
+          "looks_like": "a high hum in the thread along the roof",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": "iskel-sheet-let-go",
+      "verbs": [
+        "lifted",
+        "held",
+        "drew back"
+      ],
+      "description": "The move the raid believes in: a thread cut and the sheet drawn open again. She never throws it, and a cut thread lets the sheet fall shut across the way."
+    },
+    {
+      "card": "armor",
+      "id": "green-hide-wall-mantle",
+      "name": "Green-Hide Wall Mantle",
+      "floor": 36,
+      "rarity": "rare",
+      "slot": "cloak",
+      "class": "hide",
+      "protection": {
+        "slash": 9,
+        "pierce": 8,
+        "blunt": 10,
+        "fire": 1
+      },
+      "coverage": 840,
+      "encumbrance": 7,
+      "durability": 440,
+      "buy_price": null,
+      "sell_price": 53500,
+      "sources": [
+        {
+          "how": "boss-reward",
+          "from": "great-wall-viper"
+        }
+      ],
+      "flavor": "The long strip of green hide that lay along the viper's back under the mantle of grown leaf, cut whole and cured in fir resin until it hangs stiff and dark as boot leather; it is laid over the shoulders, and the leaf of the thicket takes it for wall."
+    }
+  ]
+}
