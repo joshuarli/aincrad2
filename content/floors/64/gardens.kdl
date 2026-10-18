@@ -1,0 +1,151 @@
+pack "world"
+
+plot "The Lodge Range House" {
+    dwelling "The Lodge Range House"
+    area 3
+    soil "loam"
+}
+
+plot "The Fruiterer's Brick House" {
+    dwelling "The Fruiterer's Brick House"
+    area 3
+    soil "loam"
+}
+
+plot "Lodge allotment 1" {
+    location "Under-Gardener's Lodge"
+    rent 6
+    area 2
+    soil "loam"
+}
+
+plot "Lodge allotment 2" {
+    location "Under-Gardener's Lodge"
+    rent 9
+    area 2
+    soil "loam"
+}
+
+plot "Lodge allotment 3" {
+    location "Under-Gardener's Lodge"
+    rent 9
+    area 3
+    soil "loam"
+}
+
+plot "Yard allotment 1" {
+    location "Fountainier's Yard"
+    rent 6
+    area 2
+    soil "loam"
+}
+
+plot "Yard allotment 2" {
+    location "Fountainier's Yard"
+    rent 9
+    area 2
+    soil "loam"
+}
+
+plot "Yard allotment 3" {
+    location "Fountainier's Yard"
+    rent 9
+    area 3
+    soil "loam"
+}
+
+item "Parterre Asparagus Crowns" {
+    rarity "common"
+    kind "seed"
+    buy-price 6
+    sell-price 1
+}
+
+item "Wall Pea Seed" {
+    rarity "common"
+    kind "seed"
+    buy-price 4
+    sell-price 1
+}
+
+item "Wall Shallot Sets" {
+    rarity "common"
+    kind "seed"
+    buy-price 5
+    sell-price 1
+}
+
+item "Parterre Sorrel Seed" {
+    rarity "common"
+    kind "seed"
+    buy-price 4
+    sell-price 1
+}
+
+item "Knot Hyssop Seed" {
+    rarity "common"
+    kind "seed"
+    buy-price 4
+    sell-price 1
+}
+
+crop "Parterre Asparagus" {
+    seed "Parterre Asparagus Crowns"
+    days 90
+    yield 2
+    season "spring" yield=1000
+    season "summer" yield=500
+    thirst 4
+    blight 6
+}
+
+crop "Wall Pea" {
+    seed "Wall Pea Seed"
+    days 55
+    yield 3
+    season "spring" yield=700
+    season "summer" yield=1000
+    season "autumn" yield=500
+    thirst 4
+    blight 6
+    stray "Chain Pod" chance=120
+}
+
+crop "Wall Shallot" {
+    seed "Wall Shallot Sets"
+    days 60
+    yield 3
+    season "spring" yield=900
+    season "summer" yield=1000
+    season "autumn" yield=900
+    season "winter" yield=300
+    hardy #true
+    thirst 3
+    blight 5
+    stray "Border Bulb" chance=120
+}
+
+crop "Parterre Sorrel" {
+    seed "Parterre Sorrel Seed"
+    days 40
+    yield 3
+    season "spring" yield=1000
+    season "summer" yield=800
+    season "autumn" yield=900
+    season "winter" yield=400
+    hardy #true
+    thirst 3
+    blight 4
+}
+
+crop "Knot Hyssop" {
+    seed "Knot Hyssop Seed"
+    days 70
+    yield 2
+    season "spring" yield=800
+    season "summer" yield=1000
+    season "autumn" yield=900
+    hardy #true
+    thirst 2
+    blight 3
+}

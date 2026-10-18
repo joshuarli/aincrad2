@@ -1,0 +1,88 @@
+// Imported from content cards.
+// Lamp Fishman. A fish-man of the deep who fishes as the deep people do, with a Lantern Fish on a pole, and brings its green light ashore on the nights of the Lift. On the Shelf in a fog it is the first thing seen.
+
+world {
+    monster "Lamp Fishman" {
+        level 67
+        col-min 181800
+        col-max 184400
+        drop "Lamp Fishman Skin" chance=600 quantity=1
+        drop "Lamp Fishman Pole-Bone" chance=230 quantity=1
+    }
+}
+
+battle {
+    cue "lamp-fishman-lantern-lifted-on-its-pole"
+    cue "lamp-fishman-green-light-swelling"
+
+    // The lantern fish is swung up on its pole and the green light of it fills the Shelf; every fighter in reach is dazzled by it for a while.
+    ability "lamp-fishman-lantern-glare" tags="melee area blunt natural" {
+        intent "control" "single"
+        phases startup=14 resolve=3 recovery=30
+        cost stamina=10
+        selector "enemy"
+        effect "apply-status" "dazed" ticks=120
+        telegraph at=0 cue="lamp-fishman-lantern-lifted-on-its-pole" specificity=1
+        telegraph at=7 cue="lamp-fishman-green-light-swelling" specificity=2
+        interrupt by="stagger"
+        cooldown 240
+    }
+
+    // The butt of the pole driven at the fighter who is looking at the light, short and blunt, from behind the lantern.
+    ability "lamp-fishman-pole-prod" tags="melee skill blunt natural" {
+        intent "damage" "single"
+        phases startup=12 resolve=2 recovery=24
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=1500 accuracy=2 channel="blunt" {
+            on-hit {
+                effect "apply-status" "dazed" ticks=32
+            }
+        }
+        telegraph at=0 cue="lamp-fishman-lantern-lifted-on-its-pole" specificity=1
+        interrupt by="stagger"
+        cooldown 140
+    }
+
+    equipment "lamp-fishman-pole" slot="jaws" natural=#true {
+        weapon family="scarecrow-pole" power=4 channel="blunt" penetration=80 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "lamp-fishman-lantern-glare"
+        grants "lamp-fishman-pole-prod"
+    }
+
+    equipment "lamp-fishman-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 2
+            protection "pierce" 2
+            protection "blunt" 2
+        }
+    }
+
+    // Its light draws every eye. The glare dazes everyone in reach, so it is the move to be ready for, and the pole that follows it is short and weak. It has little hide, so it dies quickly once the glare is spent. A broken left hand may yield the lantern.
+    species "lamp-fishman" body="humanoid" doctrine="warden" bulk=800 tags="humanoid guardian" mirrors-monster="Lamp Fishman" {
+        attribute "might" 11
+        attribute "agility" 13
+        attribute "endurance" 12
+        attribute "perception" 16
+        attribute "experience" 20
+        attribute "will" 15
+        gauges "blood" "stamina" "shock" "poise"
+        natural "lamp-fishman-pole"
+        natural "lamp-fishman-hide"
+        natural "fists"
+        ability "advance"
+        ability "guard"
+    }
+}
+
+text {
+    term "cue" "lamp-fishman-lantern-lifted-on-its-pole" "the lantern fish lifted on its pole"
+    term "cue" "lamp-fishman-green-light-swelling" "the green light swelling on the pole"
+    term "ability" "lamp-fishman-lantern-glare" "lantern glare"
+    term "ability" "lamp-fishman-pole-prod" "pole prod"
+    term "equipment" "lamp-fishman-pole" "pole"
+    term "species" "lamp-fishman" "lamp fishman" plural="lamp fishmen"
+}

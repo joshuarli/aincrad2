@@ -1,0 +1,143 @@
+pack "world"
+
+floor-life "58" {
+    weather "wind" 380
+    weather "fog" 260
+    weather "clear" 160
+    weather "overcast" 120
+    weather "rain" 80
+    weather-note "The Draw comes up the sound from the Mouth at a walking pace by day and runs out again at night, and when it is damp the Lift fills the sound from wall to wall with cloud so that a man cannot see his hand on the oar: the weeks of wind are the weeks the cod dry, and the nights of fog are the nights the fish-men come ashore, and the bell is rung every quarter hour until the cloud lifts."
+    scarce "wood"
+}
+
+location "Stockfish" {
+    kind "town"
+    safe #true
+    level-min 67
+    level-max 67
+    inn-price 17869
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+    tavern-session 690 780
+    tavern-session 1140 1260
+    tavern-session 1260 1380
+}
+
+location "Salters' Strand" {
+    kind "village"
+    safe #true
+    level-min 67
+    level-max 67
+    inn-price 17869
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+    tavern-session 720 780
+    tavern-session 1080 1260
+}
+
+edge "floor-58-stair" {
+    from "The Horn"
+    to "Stockfish"
+    minutes 10
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-58-shelf-road" {
+    from "Stockfish"
+    to "Salters' Strand"
+    minutes 120
+    hidden #false
+    encounter-rate 0
+}
+
+town "Stockfish" {
+    tavern "The Bell Shed"
+    describe "A low stone shed where the fog bell hangs from a beam, cast at Marten and carried up one stair, and hung low so that the Ringer can reach the rope from the counter, which is a hull plank worn pale. It serves skin ale, brewed from sweet water and the malt that comes up with the flour, and the Head's dish of stockfish beaten and boiled in cod liver with barley, which the cooks say is the only way to eat it."
+    house-dish "Stockfish in Cod Liver"
+    house-drink "Skin Ale"
+    kitchen-fee 8
+    market-day 3
+    grocer-lacks "Cream"
+    grocer-lacks "Milk"
+}
+
+town "Salters' Strand" {
+    tavern "The Boil House Bench"
+    describe "A long bench room against the wall of the Boil, warm all night from the iron pans over the seal-oil fires, where the salters and the sealers sit with their oilskins steaming on the hooks. It serves salt cod boiled with kale, and sweethead tea in a mug that has been scalded in the Boil's own water."
+    house-dish "Salt Cod and Kale"
+    house-drink "Sweethead Tea"
+    kitchen-fee 8
+    market-day 6
+    grocer-lacks "Cream"
+    grocer-lacks "Milk"
+}
+
+vendor "stockfish-tavern" {
+    location "Stockfish"
+    smith #false
+    stock "Small Beer" price=14
+    stock "Table Wine" price=190
+    stock "Skin Ale" price=2150
+}
+
+vendor "stockfish-grocer" {
+    location "Stockfish"
+    smith #false
+    stock "Flour" price=70
+    stock "Salt" price=58
+    stock "Barley" price=88
+    stock "Hoops and Hinges" price=180
+    stock "Straight Seams" price=180
+    stock "The Joiner's Rule" price=220
+    stock "The Common Pot" price=150
+    stock "Small Beer and Better" price=200
+    stock "On Keeping House" price=60
+}
+
+vendor "stockfish-smith" {
+    location "Stockfish"
+    smith #true
+}
+
+vendor "stockfish-armorer" {
+    location "Stockfish"
+    smith #false
+}
+
+vendor "stockfish-general" {
+    location "Stockfish"
+    smith #false
+    stock "Cowberry Draught" price=33000
+    stock "Wire Snare" price=36
+    stock "Hunting Bow" price=170
+}
+
+vendor "stockfish-apothecary" {
+    location "Stockfish"
+    smith #false
+}
+
+vendor "salters-strand-tavern" {
+    location "Salters' Strand"
+    smith #false
+    stock "Small Beer" price=15
+    stock "Table Wine" price=198
+    stock "Sweethead Tea" price=350
+}
+
+vendor "salters-strand-grocer" {
+    location "Salters' Strand"
+    smith #false
+    stock "Flour" price=72
+    stock "Salt" price=48
+    stock "Barley" price=90
+    stock "Hoops and Hinges" price=180
+    stock "Straight Seams" price=180
+    stock "The Joiner's Rule" price=220
+    stock "The Common Pot" price=150
+    stock "Small Beer and Better" price=200
+    stock "On Keeping House" price=60
+}

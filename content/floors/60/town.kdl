@@ -1,0 +1,125 @@
+pack "world"
+
+floor-life "60" {
+    weather "fog" 330
+    weather "clear" 280
+    weather "overcast" 170
+    weather "snow" 130
+    weather "rain" 90
+    weather-note "The weather is the steam's: the Sinter Hill sends a white fog up off every pool at dusk and the Plain is lost in it before the light has gone, a bright dry day at noon is one in which the vents stand straight up, and a warm drip falls over the core out of the white underside of the roof, so that the Boiler has rain and nowhere else on the floor has any to speak of; snow lies on the Cold Ring from the first frost to the thaw and on nothing nearer the town."
+    scarce "wood"
+}
+
+location "Bathers' Basin" {
+    kind "town"
+    safe #true
+    level-min 70
+    level-max 70
+    inn-price 19700
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+    tavern-session 720 810
+    tavern-session 1020 1140
+    tavern-session 1140 1320
+}
+
+location "Dyers' Steps" {
+    kind "village"
+    safe #true
+    level-min 70
+    level-max 70
+    inn-price 19700
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+    tavern-session 780 840
+    tavern-session 1080 1260
+}
+
+edge "floor-60-stair" {
+    from "Top Loft"
+    to "Dyers' Steps"
+    minutes 12
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-60-steps-way" {
+    from "Dyers' Steps"
+    to "Bathers' Basin"
+    minutes 220
+    hidden #false
+    encounter-rate 0
+}
+
+town "Bathers' Basin" {
+    tavern "The Cooling Room"
+    describe "A stone room cut into the course of the Tempering Cut, with a trough of cold water running down the middle of the floor and a bench along each wall, where bathers who have had their turn sit with their feet in the cold and the jars of bilberry wine standing in the trough to keep; the floor of the room is the one cold floor in the town, and the pudding of the day comes up from the Boiling Row in a cloth."
+    house-dish "Turn Pudding"
+    house-drink "Bilberry Wine"
+    kitchen-fee 9
+    market-day 2
+    grocer-lacks "Cream"
+    grocer-lacks "Milk"
+}
+
+town "Dyers' Steps" {
+    tavern "The Wool House"
+    describe "The bale end of the long shed at the head of the Steps, where the carriers who came up the stair sleep on the bales they opened and eat what the dyers' children bring up from the pan walls in a basket, with the vat water running warm in a channel under the plank floor."
+    house-dish "Soaked Tench"
+    house-drink "Cut Water"
+    kitchen-fee 9
+    market-day 5
+    grocer-lacks "Cream"
+    grocer-lacks "Milk"
+}
+
+vendor "bathers-basin-tavern" {
+    location "Bathers' Basin"
+    smith #false
+    stock "Bilberry Wine" price=4960
+}
+
+vendor "bathers-basin-grocer" {
+    location "Bathers' Basin"
+    smith #false
+    stock "Flour" price=130
+    stock "Salt" price=62
+}
+
+vendor "bathers-basin-smith" {
+    location "Bathers' Basin"
+    smith #true
+}
+
+vendor "bathers-basin-armorer" {
+    location "Bathers' Basin"
+    smith #false
+}
+
+vendor "bathers-basin-general" {
+    location "Bathers' Basin"
+    smith #false
+    stock "Lime Spring Draught" price=59100
+    stock "Wire Snare" price=30
+    stock "Hunting Bow" price=140
+}
+
+vendor "bathers-basin-apothecary" {
+    location "Bathers' Basin"
+    smith #false
+}
+
+vendor "dyers-steps-tavern" {
+    location "Dyers' Steps"
+    smith #false
+    stock "Cut Water" price=240
+}
+
+vendor "dyers-steps-grocer" {
+    location "Dyers' Steps"
+    smith #false
+    stock "Flour" price=136
+    stock "Salt" price=66
+}

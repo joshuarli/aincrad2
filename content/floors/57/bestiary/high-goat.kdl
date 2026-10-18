@@ -1,0 +1,90 @@
+// Imported from content cards.
+// High Goat. A big-horned goat of the Ledges, grey and heavy in the neck, that wants a shield: it rubs its horns on the rock first, then drops to the nearest fighter and hangs on. The cliffs belong to it and the Alp Wolves are its enemies.
+
+world {
+    monster "High Goat" {
+        level 66
+        col-min 172000
+        col-max 177000
+        drop "High Goat Hair" chance=600 quantity=1
+        drop "High Goat Horn" chance=220 quantity=1
+    }
+}
+
+battle {
+    cue "high-goat-horns-rubbed-on-the-rock"
+    cue "high-goat-head-dropped-over-the-nearest"
+
+    // It drops down to the nearest, locks its horns over whatever he holds in front of him and hangs there, and the man is held until the goat lets go or is hurt.
+    ability "high-goat-boss-lock" tags="melee heavy pointed natural" {
+        intent "damage" "control" "single"
+        phases startup=28 resolve=3 recovery=42
+        cost stamina=16
+        selector "enemy"
+        effect "damage" scale=2700 accuracy=1 channel="pierce" {
+            on-hit {
+                effect "apply-status" "pinned" ticks=98
+            }
+        }
+        telegraph at=0 cue="high-goat-horns-rubbed-on-the-rock" specificity=1
+        telegraph at=14 cue="high-goat-head-dropped-over-the-nearest" specificity=3
+        interrupt by="stagger"
+        cooldown 300
+    }
+
+    // While it hangs it kicks backward and down at the legs of the man it holds.
+    ability "high-goat-hanging-kick" tags="melee skill blunt natural" {
+        intent "damage" "single"
+        phases startup=12 resolve=2 recovery=24
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=1500 accuracy=2 channel="blunt" {
+            on-hit {
+                effect "apply-status" "hamstrung" ticks=60
+            }
+        }
+        telegraph at=0 cue="high-goat-horns-rubbed-on-the-rock" specificity=1
+        interrupt by="stagger"
+        cooldown 140
+    }
+
+    equipment "high-goat-horns" slot="jaws" natural=#true {
+        weapon family="ibex-horns" power=5 channel="pierce" penetration=140 hands=0
+        modifier stat="accuracy" kind="flat" amount=-49
+        grants "high-goat-boss-lock"
+        grants "high-goat-hanging-kick"
+    }
+
+    equipment "high-goat-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 4
+            protection "pierce" 4
+            protection "blunt" 2
+        }
+    }
+
+    // A goat rubbing its horns on the rock has chosen, and the next thing is its drop onto the nearest fighter, which pins him for a while, with kicks at his legs while it hangs. Its hide turns the cut and the thrust and does little against weight, so a hammer is better than a blade, and a broken horn may come away whole.
+    species "high-goat" body="ox" doctrine="warden" bulk=800 tags="beast ox guardian" mirrors-monster="High Goat" {
+        attribute "might" 14
+        attribute "agility" 13
+        attribute "endurance" 15
+        attribute "perception" 13
+        attribute "experience" 20
+        attribute "will" 11
+        gauges "blood" "stamina" "shock" "poise"
+        natural "high-goat-horns"
+        natural "high-goat-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "high-goat-horns-rubbed-on-the-rock" "the horns rubbed on the rock"
+    term "cue" "high-goat-head-dropped-over-the-nearest" "the head dropped hard in front of the nearest fighter"
+    term "ability" "high-goat-boss-lock" "boss lock"
+    term "ability" "high-goat-hanging-kick" "hanging kick"
+    term "equipment" "high-goat-horns" "horns"
+    term "species" "high-goat" "high goat" plural="high goats"
+}

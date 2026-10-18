@@ -1,0 +1,81 @@
+pack "world"
+
+dwelling "The Gourd Row Loft" {
+    location "Yellowbark"
+    rung "let-room"
+    rent-weekly 61800
+    beds 2
+    comfort 2
+    feature "bench"
+    furnish-slots 3
+    describe "A loft under the rawhide roof of a dome at the end of the row of the Smoked Gourd, floored with split pole and reached by a ladder of lashed thorn, where the lodger sleeps beneath the black gourds of the regulars and the drip of the roof's waxfall proofing comes down the poles in the wet."
+    drawback "The regulars come for their gourds at dusk and go on coming until the smoke fires are banked, and every one knocks the ladder."
+}
+
+dwelling "The Knot Board Room" {
+    location "Yellowbark"
+    rung "let-room"
+    rent-weekly 84400
+    beds 2
+    comfort 3
+    feature "view"
+    furnish-slots 4
+    describe "A room built into the wall of thorn beside the gate of the Old Boma, with a slit that looks along the Knot Board and out at the five black posts, a bed of red-sheep fleece and a wall daubed with floor-below ochre."
+    drawback "The gate-bar is tied at dusk and untied at light under the window, and the Knotter's count of the stalls is made aloud."
+}
+
+dwelling "The Fever Smoke House" {
+    location "Yellowbark"
+    rung "lease"
+    rent-weekly 441600
+    beds 5
+    comfort 3
+    feature "kitchen"
+    feature "curing-rack"
+    feature "bench"
+    feature "garden"
+    furnish-slots 6
+    describe "A household's domes joined by a roofed passage on the windward side of the grove, walls red with dung and ochre, a hearth of three stones under a hide hood, a rack of whistling-thorn pole for the dikdik smoked on the thorn, and a bench in the passage where the gate-knot is tied each dusk."
+    drawback "The dung smoke is burned under the fever trees all night, and it gets into the blankets, the meat and the lodger."
+}
+
+dwelling "The Windward House" {
+    location "Yellowbark"
+    rung "deed"
+    price 40560000
+    beds 5
+    comfort 5
+    feature "kitchen"
+    feature "cellar"
+    feature "bench"
+    feature "view"
+    feature "garden"
+    furnish-slots 8
+    describe "The longest household in Yellowbark, a ring of domes round a yard with a boma wall of whistling thorn and its own gate-bar, red walls daubed with ochre, a cellar sunk into the lime of the pan below the hearth, a kitchen under a hide hood and a bench in the lee wall that looks across the pool to the fever trees."
+    drawback "Its gate-knot is cut off and tied new at the new thorn, the whole household is up before light to burn the fence, and a lodger is expected to hold a brand."
+}
+
+dwelling "The Bark Strippers' Loft" {
+    location "Saffron Well"
+    rung "let-room"
+    rent-weekly 55300
+    beds 1
+    comfort 2
+    furnish-slots 3
+    describe "A platform of hookthorn pole above the strippers' drying frames, where the long strips of bark are hung to cure, with a fleece for a bed and a rawhide curtain; the lodger sleeps over the tan and wakes with it in his hair."
+    drawback "The bark comes off the hurdles before light on stripping days, and the smell of tan sours everything he owns."
+}
+
+dwelling "The Hurdle House" {
+    location "Saffron Well"
+    rung "lease"
+    rent-weekly 372900
+    beds 4
+    comfort 3
+    feature "kitchen"
+    feature "bench"
+    feature "cellar"
+    furnish-slots 6
+    describe "The house of a cutter's household, hurdles of hookthorn lashed to two poles for walls and a roof of hide proofed with waxfall, with a kitchen on a flat stone that cooks the guineafowl in its jacket of clay, a cellar sunk in the pan beside the well for the milk, and a bench where the gum tears are picked from the bark."
+    drawback "The gum is picked by hand in the days after the cut, and the bench is crowded with the household's picking from first light."
+}

@@ -1,0 +1,91 @@
+// Imported from content cards.
+// Haul-Out Bull. A bull seal as long as a rowing boat, scarred on the neck by rivals' teeth, who lies on the skerries and the shingle at the mouth of the Arm with his cows about him. He is clumsy ashore, and he does not give up a beach.
+
+world {
+    monster "Haul-Out Bull" {
+        level 67
+        col-min 182400
+        col-max 185000
+        drop "Haul-Out Bull Hide" chance=600 quantity=1
+        drop "Haul-Out Bull Tooth" chance=220 quantity=1
+    }
+}
+
+battle {
+    cue "haul-out-bull-head-thrown-back"
+    cue "haul-out-bull-foreflippers-planted"
+
+    // The whole body thrown forward on the planted flippers, slow to start, that throws the fighter in front of it back along the shingle.
+    ability "haul-out-bull-shore-slam" tags="melee heavy blunt natural" {
+        intent "damage" "single"
+        phases startup=34 resolve=3 recovery=44
+        cost stamina=18
+        selector "enemy"
+        effect "damage" scale=3100 channel="blunt" {
+            on-hit {
+                effect "push" bands=1
+                effect "apply-status" "off-balance" ticks=70
+            }
+        }
+        telegraph at=0 cue="haul-out-bull-head-thrown-back" specificity=1
+        telegraph at=18 cue="haul-out-bull-foreflippers-planted" specificity=3
+        interrupt by="stagger"
+        cooldown 320
+    }
+
+    // A short quick shoulder from the same stance as the slam, thrown in the wet of the beach where the bull is quicker, and cheap enough to be thrown between slams.
+    ability "haul-out-bull-wet-rush" tags="melee skill blunt natural" {
+        intent "damage" "single"
+        phases startup=10 resolve=2 recovery=24
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=1600 channel="blunt" {
+            on-hit {
+                effect "apply-status" "off-balance" ticks=32
+            }
+        }
+        telegraph at=0 cue="haul-out-bull-head-thrown-back" specificity=1
+        interrupt by="stagger"
+        cooldown 140
+    }
+
+    equipment "haul-out-bull-shoulder" slot="jaws" natural=#true {
+        weapon family="ox-tread" power=6 channel="blunt" penetration=140 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "haul-out-bull-shore-slam"
+        grants "haul-out-bull-wet-rush"
+    }
+
+    equipment "haul-out-bull-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 7
+            protection "pierce" 6
+            protection "blunt" 2
+        }
+    }
+
+    // The head goes back on the thick neck before the slam, and the slam is slow enough to be stepped out of; between slams he throws a quicker shoulder from the same stance. His hide is thick against the cut and the thrust and thin against a weight, so the maul and the mace answer him. A broken foreflipper slows him on the shingle.
+    species "haul-out-bull" body="seal" doctrine="warden" bulk=3000 tags="beast seal bruiser" mirrors-monster="Haul-Out Bull" {
+        attribute "might" 19
+        attribute "agility" 10
+        attribute "endurance" 18
+        attribute "perception" 11
+        attribute "experience" 20
+        attribute "will" 12
+        gauges "blood" "stamina" "shock" "poise"
+        natural "haul-out-bull-shoulder"
+        natural "haul-out-bull-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "haul-out-bull-head-thrown-back" "the head thrown back on the thick neck"
+    term "cue" "haul-out-bull-foreflippers-planted" "the foreflippers planted wide on the stones"
+    term "ability" "haul-out-bull-shore-slam" "shore slam"
+    term "ability" "haul-out-bull-wet-rush" "wet rush"
+    term "equipment" "haul-out-bull-shoulder" "shoulder"
+    term "species" "haul-out-bull" "haul-out bull" plural="haul-out bulls"
+}

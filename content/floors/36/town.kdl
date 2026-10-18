@@ -166,17 +166,17 @@ vista "The Air Turning at the Heads" {
 errand "silk-for-the-first-board" {
     title "Silk for the First Board"
     giver "Blindpath"
-    summary "The Counter hangs the shells of the keepers the leaf has had on a cord of bark-cloth fibre, and the cord that carries them is bought by the length and wears through at the nails in a season. He pays for the dry silk of the Sheet Spiders to twist into it, and for the legs of the Path Spiders to peg the cord at the turns of the boards, and he cuts a mark of his own on the wood for whoever brings them."
+    summary "The Counter will not pay a keeper for a reach with a sheet across it or a length of floor held by a spider, since a stride that cannot be passed is not cut. He pays for the dry silk of the sheets taken down and for the legs of the Path Spiders that held the floor, counted at the Tally House, and he cuts his mark in white wood for whoever brings them."
     needs "Sheet Spider Silk" 6
     needs "Path Spider Leg" 3
     reward-key "Reach Cut Mark"
     reward-col 9800
 }
 
-errand "hooks-for-the-heads" {
-    title "Hooks for the Heads"
+errand "fangs-for-the-door-reach" {
+    title "Fangs for the Door Reach"
     giver "Afterturn"
-    summary "Iron is the dearest thing a household has in Afterturn, and a hook lost in the leaf is looked for by the whole household for a season. The keeper who forges the hooks of the upper tunnels wants the fangs of the vipers that lie in the Door Reach wall to draw the iron out through, and the fangs of the sunpatch vipers for the eyes of the hooks, and he pays in coin and in the book he shapes them by."
+    summary "Afterturn's households keep the upper tunnels and the tower's at twice the wage, and cannot cut a reach with a viper in the wall. The hamlet pays for the fangs of the vipers that lie in the Door Reach wall and of the sunpatch vipers on the slabs below it, counted at the board where the Door Reach starts, in coin and in a book of the heavy water that it keeps for whoever clears the wall."
     needs "Wall Viper Fang" 3
     needs "Sunpatch Viper Fang" 2
     reward-book "The Deep Pool Rod"
@@ -186,7 +186,7 @@ errand "hooks-for-the-heads" {
 errand "wax-for-the-hood-house" {
     title "Wax for the Hood House"
     giver "Blindpath"
-    summary "The waxers of the Hood House go through bark cloth faster than the stair brings it, and a hood that has had a season of drip is more wax than cloth. They want the silk of the Leaf Rollers to stitch the seams with and the skin of the Tunnel Bat's wing to line the hoods of the keepers who work the dark ravines, and they pay in coin and in a lump of the fir resin that they warm into the wax."
+    summary "The waxers of the Hood House go through bark cloth faster than the stair brings it, and a hood that has had a season of drip is more wax than cloth. They patch with the silk the Leaf Rollers tie their rolls with and with the wing skin of the Tunnel Bat, which sheds the drip, and they pay in coin and in a lump of the fir resin that they warm into the wax."
     needs "Leaf Roller Silk" 4
     needs "Tunnel Bat Wing Skin" 4
     reward-ingredient "Fir Resin Lump"

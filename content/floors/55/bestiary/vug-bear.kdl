@@ -1,0 +1,95 @@
+// Imported from content cards.
+// Vug Bear. A brown bear with claws like picks, that digs the hermits and the anglers out of their vugs with them and strips plate and mail the same way. It leaves clean-cut chips of quartz round every vug it has dug.
+
+world {
+    monster "Vug Bear" {
+        level 65
+        col-min 159800
+        col-max 166400
+        drop "Vug Bear Pelt" chance=550 quantity=1
+        drop "Vug Bear Fang" chance=220 quantity=1
+    }
+}
+
+battle {
+    cue "vug-bear-claw-raised-to-the-hook"
+    cue "vug-bear-claw-point-turning-in"
+    cue "vug-bear-other-paw-swinging-low"
+    cue "vug-bear-other-claw-crooking"
+
+    // The bear hooks a pick-claw into the plate or mail of one fighter and drags a piece of it off, and the claw sticks for a count in what it took.
+    ability "vug-bear-plate-hook" tags="melee heavy pointed natural" {
+        intent "damage" "single"
+        phases startup=28 resolve=3 recovery=44
+        cost stamina=17
+        selector "enemy"
+        effect "damage" scale=3000 channel="pierce" {
+            on-hit {
+                effect "apply-status" "armor-cracked" ticks=180
+            }
+        }
+        telegraph at=0 cue="vug-bear-claw-raised-to-the-hook" specificity=2
+        telegraph at=14 cue="vug-bear-claw-point-turning-in" specificity=3
+        interrupt by="stagger"
+        cooldown 340
+    }
+
+    // While one claw is caught in what it took, the bear has only the other paw, and it swings that low at the belt of the nearest fighter.
+    ability "vug-bear-pick-swipe" tags="melee heavy pointed natural" {
+        intent "damage" "single"
+        phases startup=22 resolve=2 recovery=34
+        cost stamina=13
+        selector "enemy"
+        effect "damage" scale=2500 channel="pierce" {
+            on-hit {
+                effect "apply-status" "armor-cracked" ticks=60
+            }
+        }
+        telegraph at=0 cue="vug-bear-other-paw-swinging-low" specificity=2
+        telegraph at=12 cue="vug-bear-other-claw-crooking" specificity=3
+        interrupt by="stagger"
+        cooldown 220
+    }
+
+    equipment "vug-bear-claws" slot="jaws" natural=#true {
+        weapon family="bear-paws" power=6 channel="pierce" penetration=280 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "vug-bear-plate-hook"
+        grants "vug-bear-pick-swipe"
+    }
+
+    equipment "vug-bear-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 5
+            protection "pierce" 4
+            protection "blunt" 3
+        }
+    }
+
+    // Each heavy swipe hooks a piece of armour off, so the plate is worth taking off before the bear is met and the best-armoured fighter is the one it chooses. The hooked claw is stuck for a count, and the other paw is the one to watch.
+    species "vug-bear" body="quadruped" doctrine="mob" bulk=3100 tags="quadruped bruiser" mirrors-monster="Vug Bear" {
+        attribute "might" 19
+        attribute "agility" 9
+        attribute "endurance" 16
+        attribute "perception" 11
+        attribute "experience" 20
+        attribute "will" 11
+        gauges "blood" "stamina" "shock" "poise"
+        natural "vug-bear-claws"
+        natural "vug-bear-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "vug-bear-claw-raised-to-the-hook" "one claw raised and crooked like a pick"
+    term "cue" "vug-bear-claw-point-turning-in" "the point of the claw turning in toward the plate"
+    term "cue" "vug-bear-other-paw-swinging-low" "the free paw swinging low"
+    term "cue" "vug-bear-other-claw-crooking" "the other claw crooking toward the belt"
+    term "ability" "vug-bear-plate-hook" "hook at the plate"
+    term "ability" "vug-bear-pick-swipe" "swipe with the other paw"
+    term "equipment" "vug-bear-claws" "claws"
+    term "species" "vug-bear" "vug bear" plural="vug bears"
+}

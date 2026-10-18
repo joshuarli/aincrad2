@@ -1,0 +1,90 @@
+// Imported from content cards.
+// Drift Log. A log that lies in the shallows by the haul-outs, grey and sound, and floats still until a boot touches it. Then it rolls, shows a mouth and takes the leg.
+
+world {
+    monster "Drift Log" {
+        level 67
+        col-min 182400
+        col-max 185000
+        drop "Drift Log Bark" chance=600 quantity=1
+        drop "Drift Log Timber" chance=220 quantity=1
+    }
+}
+
+battle {
+    cue "drift-log-lying-across-the-draw"
+    cue "drift-log-rolling-over"
+
+    // The log rolls and shows a mouth and takes the leg of whoever touched it, and does not let go.
+    ability "drift-log-roll-and-take" tags="melee heavy pointed natural" {
+        intent "damage" "control" "single"
+        phases startup=28 resolve=3 recovery=42
+        cost stamina=16
+        selector "enemy"
+        effect "damage" scale=3000 accuracy=2 channel="pierce" {
+            on-hit {
+                effect "apply-status" "pinned" ticks=112
+            }
+        }
+        telegraph at=0 cue="drift-log-lying-across-the-draw" specificity=1
+        telegraph at=14 cue="drift-log-rolling-over" specificity=3
+        interrupt by="stagger"
+        cooldown 320
+    }
+
+    // The mouth working at the leg it holds, short and steady, between rolls.
+    ability "drift-log-held-grip" tags="melee skill pointed natural" {
+        intent "damage" "single"
+        phases startup=10 resolve=2 recovery=22
+        cost stamina=8
+        selector "enemy"
+        effect "damage" scale=1500 channel="pierce" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=70
+            }
+        }
+        telegraph at=0 cue="drift-log-lying-across-the-draw" specificity=1
+        interrupt by="stagger"
+        cooldown 120
+    }
+
+    equipment "drift-log-mouth" slot="jaws" natural=#true {
+        weapon family="lure-maw" power=6 channel="pierce" penetration=150 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "drift-log-roll-and-take"
+        grants "drift-log-held-grip"
+    }
+
+    equipment "drift-log-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 5
+            protection "pierce" 4
+            protection "blunt" 3
+        }
+    }
+
+    // A log that lies across the Draw and not with it is the tell. It floats still until it is touched, then rolls, and the roll takes the leg and pins it; the mouth then works at what it holds. It is a lurker and never comes after a party, so a log drawn out with a line first never rolls. Its hide is thick against the cut and thin against a weight.
+    species "drift-log" body="crawler" doctrine="lurk" bulk=1400 tags="plant crawler ambusher" mirrors-monster="Drift Log" {
+        attribute "might" 16
+        attribute "agility" 6
+        attribute "endurance" 17
+        attribute "perception" 12
+        attribute "experience" 20
+        attribute "will" 10
+        gauges "blood" "stamina" "shock" "poise"
+        natural "drift-log-mouth"
+        natural "drift-log-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "drift-log-lying-across-the-draw" "a log lying across the Draw and not with it"
+    term "cue" "drift-log-rolling-over" "the log rolling over in the shallows"
+    term "ability" "drift-log-roll-and-take" "roll and take"
+    term "ability" "drift-log-held-grip" "held grip"
+    term "equipment" "drift-log-mouth" "mouth"
+    term "species" "drift-log" "drift log" plural="drift logs"
+}

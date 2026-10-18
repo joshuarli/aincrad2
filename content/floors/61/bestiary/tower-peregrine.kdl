@@ -1,0 +1,92 @@
+// Imported from content cards.
+// Tower Peregrine. A peregrine of the castle tower that lives on the pigeons of the quays and takes the coot over the lake. It stoops as it would on a pigeon, with the foot closed.
+
+world {
+    monster "Tower Peregrine" {
+        level 72
+        col-min 222300
+        col-max 227500
+        drop "Tower Peregrine Feather" chance=600 quantity=1
+        drop "Tower Peregrine Talon" chance=220 quantity=1
+    }
+}
+
+battle {
+    cue "tower-peregrine-pointed-shadow-folding-in-the-sky"
+    cue "tower-peregrine-foot-balled-shut"
+    cue "tower-peregrine-wings-half-folded"
+
+    // The stoop it makes on a pigeon, with the foot closed into a fist, that knocks its prey out of the air and does not cut it.
+    ability "tower-peregrine-closed-foot-stoop" tags="melee heavy blunt natural" {
+        intent "damage" "control" "single"
+        phases startup=26 resolve=2 recovery=36
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=2800 channel="blunt" {
+            on-hit {
+                effect "apply-status" "stunned" ticks=64
+            }
+        }
+        telegraph at=0 cue="tower-peregrine-pointed-shadow-folding-in-the-sky" specificity=2
+        telegraph at=14 cue="tower-peregrine-foot-balled-shut" specificity=3
+        interrupt by="stagger"
+        cooldown 360
+    }
+
+    // A low pass along the roof line with the foot half closed, that clips a fighter and is gone before it can be answered.
+    ability "tower-peregrine-roof-pass" tags="melee skill blunt natural" {
+        intent "damage" "single"
+        phases startup=10 resolve=2 recovery=20
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=1400 channel="blunt" {
+            on-hit {
+                effect "apply-status" "off-balance" ticks=30
+            }
+        }
+        telegraph at=0 cue="tower-peregrine-wings-half-folded" specificity=2
+        interrupt by="stagger"
+        cooldown 120
+    }
+
+    equipment "tower-peregrine-talons" slot="jaws" natural=#true {
+        weapon family="saker-talons" power=6 channel="blunt" penetration=100 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "tower-peregrine-closed-foot-stoop"
+        grants "tower-peregrine-roof-pass"
+    }
+
+    equipment "tower-peregrine-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 2
+            protection "pierce" 2
+            protection "blunt" 1
+        }
+    }
+
+    // The stoop is a closed fist and not a claw: it knocks and stuns and does not cut. A pointed shadow folding in the sky is the tell, and the stoop is followed by a long cooldown, which is the time to strike. It has almost no hide, so any blow that lands tells on it. A broken wing may yield the flight feather whole.
+    species "tower-peregrine" body="bird" doctrine="harry" bulk=70 tags="bird skirmisher" mirrors-monster="Tower Peregrine" {
+        attribute "might" 12
+        attribute "agility" 19
+        attribute "endurance" 9
+        attribute "perception" 20
+        attribute "experience" 20
+        attribute "will" 11
+        gauges "blood" "stamina" "shock" "poise"
+        natural "tower-peregrine-talons"
+        natural "tower-peregrine-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "tower-peregrine-pointed-shadow-folding-in-the-sky" "a pointed shadow folding in the sky above the roofs"
+    term "cue" "tower-peregrine-foot-balled-shut" "the foot balled shut as the wings fold"
+    term "cue" "tower-peregrine-wings-half-folded" "the wings half folded in a low glide"
+    term "ability" "tower-peregrine-closed-foot-stoop" "closed-foot stoop"
+    term "ability" "tower-peregrine-roof-pass" "roof pass"
+    term "equipment" "tower-peregrine-talons" "talons"
+    term "species" "tower-peregrine" "tower peregrine" plural="tower peregrines"
+}

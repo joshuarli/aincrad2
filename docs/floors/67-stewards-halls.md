@@ -480,3 +480,18 @@ guard; the week was long, and the roots took both faces after they went on.
   the stair from its Standard Tower comes up in the Hall's north-east stair-house, and that it buys teak and bast rope
   and no figs. Teak goes up to 69 and 70 as their books have it, and teak and bast rope down to 66, 63 and 61.
 - **Against the spine.** None.
+- **Against the ladder and the card check.** `a2-cards check-cards` asks for ten ordinary creatures and thirty-four moves on
+  every floor of 61 to 70; the book and the stratum page give nine creatures on 67. The pack holds the nine with two moves each
+  (thirty-two moves with the bosses'), and the check reports only those two counts.
+- **Zones.** Five open zones: the Open Hall (with the Harbinger's Range as its road in), the Bridgeward's Causeway (with the
+  Doorward's Gate, the stele and the Moat), the Store Courts (with the Fishwarden's Pool), the Remembrancer's Gallery (with
+  Wardrober's Hall) and the Cornice Heap, the north end of Pantler's Court where the Troop King sits. The Roof Walk and the
+  Library are hidden rooms of the Gallery. The Hall of Offices is the boss room, and the Root Stair, the Muniment Rooms and the
+  Waiting Stair are the three levels. Doorward's Court is part of Bailiff's Hall.
+- **What a card cannot say.** `disarmed` is not a status a card can put on a target, so the Hall Cobra's hand bite puts
+  `shaken` (aim and guard fall); which bite comes first is the doctrine's, not the book's three in order. The cobra's key comes
+  from its head, which carries both bites. The Rail Naga's key comes from its neck, which carries no bite. The Troop King's heap
+  is the first phase and his chain disc comes from the torso; the Fig Steward's pillar-root is a breakable part that gives
+  nothing, and the chair knot comes from the bulb.
+- **Medicine.** The book teaches three medicines; the four of the card check are the ash of bast on a cut (bandage), galangal
+  for the belly (antidote), the laurel steam for the chest (tonic) and steeped dried figs (slow draught).

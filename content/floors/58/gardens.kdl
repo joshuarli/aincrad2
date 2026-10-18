@@ -1,0 +1,55 @@
+pack "world"
+
+plot "The Kale Pit House" {
+    dwelling "The Kale Pit House"
+    area 3
+    soil "stony"
+}
+
+plot "The Poleholder's Hall" {
+    dwelling "The Poleholder's Hall"
+    area 3
+    soil "stony"
+}
+
+plot "Stockfish allotment 1" {
+    location "Stockfish"
+    rent 6
+    area 2
+    soil "stony"
+}
+
+plot "Stockfish allotment 2" {
+    location "Stockfish"
+    rent 9
+    area 2
+    soil "stony"
+}
+
+plot "Stockfish allotment 3" {
+    location "Stockfish"
+    rent 9
+    area 3
+    soil "stony"
+}
+
+plot "Salters' Strand allotment 1" {
+    location "Salters' Strand"
+    rent 6
+    area 2
+    soil "stony"
+}
+
+plot "Salters' Strand allotment 2" {
+    location "Salters' Strand"
+    rent 9
+    area 2
+    soil "stony"
+}
+
+plot "Salters' Strand allotment 3" {
+    location "Salters' Strand"
+    rent 9
+    area 3
+    soil "stony"
+}

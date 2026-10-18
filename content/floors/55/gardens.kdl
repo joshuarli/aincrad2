@@ -1,0 +1,13 @@
+pack "world"
+
+plot "The Slitter's House" {
+    dwelling "The Slitter's House"
+    area 3
+    soil "stony"
+}
+
+plot "The Old Gate House" {
+    dwelling "The Old Gate House"
+    area 3
+    soil "stony"
+}

@@ -1,0 +1,119 @@
+pack "world"
+
+floor-life "63" {
+    weather "clear" 340
+    weather "wind" 260
+    weather "fog" 150
+    weather "overcast" 140
+    weather "rain" 110
+    weather-note "Mist stands over the east rim from the Fall until the middle of the morning, and the lagoon lies silver and still until the sun has been up an hour, when the first ripple crosses it and the wind comes with the ripple. The Reach tells wind from rise by the slap of the water in the lanes, and in the wet weeks a swell can be heard under a span a street before it arrives."
+    scarce "wood"
+}
+
+location "Tidewaiter's Stair" {
+    kind "town"
+    safe #true
+    level-min 73
+    level-max 73
+    inn-price 22806
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+    tavern-session 690 780
+    tavern-session 1140 1260
+    tavern-session 1260 1380
+}
+
+location "Pilot's Roost" {
+    kind "village"
+    safe #true
+    level-min 73
+    level-max 73
+    inn-price 22806
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+    tavern-session 720 780
+    tavern-session 1080 1260
+}
+
+edge "floor-63-stair" {
+    from "Dividing Room"
+    to "Tidewaiter's Stair"
+    minutes 10
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-63-reach-road" {
+    from "Tidewaiter's Stair"
+    to "Pilot's Roost"
+    minutes 40
+    hidden #false
+    encounter-rate 0
+}
+
+town "Tidewaiter's Stair" {
+    tavern "The Lumpers' Hatch"
+    describe "A long room built across the old loading hatch of the Bonded Shed, with the bar a plank laid over the open hatch, so that a guest may fish through the floor and have what comes up cooked for the price of the fire. The water under the bar slaps at the underside of the plank all evening, and the regulars lean on it to feel the rise."
+    house-dish "Smoked Eel"
+    house-drink "Row Ale"
+    kitchen-fee 8
+    market-day 4
+    grocer-lacks "Cream"
+    grocer-lacks "Butter"
+    grocer-lacks "Milk"
+}
+
+town "Pilot's Roost" {
+    tavern "The Bell Rope"
+    describe "The ringers' room at the foot of the bell tower, where the rope hangs down the wall into the middle of the floor and the pilots drink under it. The household whose turn it is to ring sits nearest the rope with its cup full, and the room goes quiet at the bell's hour."
+    house-dish "Mullet in Grey Salt"
+    house-drink "Sweet Water"
+    kitchen-fee 8
+    market-day 1
+    grocer-lacks "Cream"
+    grocer-lacks "Butter"
+    grocer-lacks "Milk"
+}
+
+vendor "tidewaiter-s-tavern" {
+    location "Tidewaiter's Stair"
+    smith #false
+}
+
+vendor "tidewaiter-s-grocer" {
+    location "Tidewaiter's Stair"
+    smith #false
+}
+
+vendor "tidewaiter-s-smith" {
+    location "Tidewaiter's Stair"
+    smith #true
+}
+
+vendor "tidewaiter-s-armorer" {
+    location "Tidewaiter's Stair"
+    smith #false
+}
+
+vendor "tidewaiter-s-general" {
+    location "Tidewaiter's Stair"
+    smith #false
+}
+
+vendor "tidewaiter-s-apothecary" {
+    location "Tidewaiter's Stair"
+    smith #false
+}
+
+vendor "pilot-s-roost-tavern" {
+    location "Pilot's Roost"
+    smith #false
+}
+
+vendor "pilot-s-roost-grocer" {
+    location "Pilot's Roost"
+    smith #false
+}
+

@@ -1,0 +1,93 @@
+// Imported from content cards.
+// Cast Worm. A pale worm as thick as a man's leg and as long as a wagon-pole, that lives in the ash-fed humus under burnt ground and follows the warmth across a pasture. It passes under a party leaving coils of ash-wet earth a foot across at the surface, and it never comes up to look at anything.
+
+world {
+    monster "Cast Worm" {
+        level 47
+        col-min 79200
+        col-max 83600
+        drop "Cast Worm Skin" chance=550 quantity=1
+        drop "Cast Worm Bristle" chance=200 quantity=1
+    }
+}
+
+battle {
+    cue "cast-worm-ground-swelling-in-a-ridge"
+    cue "cast-worm-ring-mouth-opening-in-the-ash"
+    cue "cast-worm-wet-coil-rising-through-the-ash"
+
+    // The ringed mouth comes up through the ash behind the last fighter and closes on a heel, and the worm is under the ground again before the party has turned.
+    ability "cast-worm-rear-bite" tags="melee heavy blunt natural" {
+        intent "damage" "single"
+        phases startup=22 resolve=2 recovery=34
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=2500 accuracy=2 channel="blunt" {
+            on-hit {
+                effect "apply-status" "slowed" ticks=50
+            }
+        }
+        telegraph at=0 cue="cast-worm-ground-swelling-in-a-ridge" specificity=1
+        telegraph at=12 cue="cast-worm-ring-mouth-opening-in-the-ash" specificity=3
+        interrupt by="stagger"
+        cooldown 300
+    }
+
+    // The worm pushes a coil of ash-wet earth up through the surface across the whole width of the party, and every boot on it slides.
+    ability "cast-worm-ash-wet-cast" tags="melee area blunt natural" {
+        intent "damage" "area"
+        phases startup=16 resolve=2 recovery=28
+        cost stamina=10
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=1200 channel="blunt" {
+            on-hit {
+                effect "apply-status" "off-balance" ticks=108
+            }
+        }
+        telegraph at=0 cue="cast-worm-ground-swelling-in-a-ridge" specificity=1
+        telegraph at=8 cue="cast-worm-wet-coil-rising-through-the-ash" specificity=2
+        interrupt by="stagger"
+        cooldown 260
+    }
+
+    equipment "cast-worm-maw" slot="jaws" natural=#true {
+        weapon family="worm-maw" power=4 channel="blunt" penetration=60 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "cast-worm-rear-bite"
+        grants "cast-worm-ash-wet-cast"
+    }
+
+    equipment "cast-worm-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 2
+            protection "pierce" 3
+            protection "blunt" 5
+        }
+    }
+
+    // The casts are the fight: a ridge swelling in the ash is the worm travelling under it, and a fighter standing on a fresh cast has lost his footing. Move off the ridge's line and keep moving, because the bite comes up behind whoever is nearest its ridge, and a party standing still on the black is on the worm's table. A broken snout takes away the bite.
+    species "cast-worm" body="burrower" doctrine="lurk" bulk=700 tags="burrower skirmisher" mirrors-monster="Cast Worm" {
+        attribute "might" 13
+        attribute "agility" 9
+        attribute "endurance" 14
+        attribute "perception" 8
+        attribute "experience" 20
+        attribute "will" 8
+        gauges "blood" "stamina" "shock" "poise"
+        natural "cast-worm-maw"
+        natural "cast-worm-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "cast-worm-ground-swelling-in-a-ridge" "the ground swelling in a long ridge"
+    term "cue" "cast-worm-ring-mouth-opening-in-the-ash" "a ringed mouth opening in the ash behind the rank"
+    term "cue" "cast-worm-wet-coil-rising-through-the-ash" "a wet coil of earth rising through the ash"
+    term "ability" "cast-worm-rear-bite" "rear bite"
+    term "ability" "cast-worm-ash-wet-cast" "ash-wet cast"
+    term "equipment" "cast-worm-maw" "maw"
+    term "species" "cast-worm" "cast worm" plural="cast worms"
+}

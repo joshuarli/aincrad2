@@ -1,0 +1,264 @@
+world {
+    item "Wick Cord Stub" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 24822
+    }
+
+    item "Bell Rope Strand" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 25689
+    }
+
+    item "Tabard Brocade Scrap" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 26556
+    }
+
+    item "Pole Whipping Cord" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 27423
+    }
+
+    item "Tollman's Oilskin" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 28290
+    }
+
+    item "Quay Otter Fur" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 29157
+    }
+
+    item "Quay Egret Plume" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 30024
+    }
+
+    item "Tower Peregrine Feather" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 30891
+    }
+
+    item "Channel Bat Wing-Skin" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 31758
+    }
+
+    item "Landing Lizard Skin" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 32625
+    }
+
+    item "Lamp Brass Burner" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 39330
+    }
+
+    item "Bell-Metal Flake" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 40773
+    }
+
+    item "Trumpet Brass Rim" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 42216
+    }
+
+    item "Boat-Hook Iron" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 43659
+    }
+
+    item "Pile Alder Peg" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 45102
+    }
+
+    item "Quay Otter Tooth" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 46545
+    }
+
+    item "Quay Egret Bill Tip" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 47988
+    }
+
+    item "Tower Peregrine Talon" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 49431
+    }
+
+    item "Channel Bat Fang" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 50874
+    }
+
+    item "Landing Lizard Fang" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 52317
+    }
+
+    item "Chancery Lion's Mane Tuft" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 166280
+    }
+
+    item "Chancellor's Seal Matrix" {
+        rarity "epic"
+        kind "key"
+        buy-price 0
+        sell-price 310260
+    }
+
+    item "Lamplighter's Snuffing Cap" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Bellman's Rope-Hand" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Herald's Horn" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Ferryman's Pole-Shoe" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Tollman's Measuring Stick" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Quay Otter's Pelt" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Peregrine's Flight Feather" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Cardoon Draught" {
+        rarity "common"
+        kind "consumable"
+        buy-price 62058
+        sell-price 20686
+    }
+    remedy "Cardoon Draught" {
+        kind "quick-draught"
+        heals 2225
+    }
+
+    item "Char Baked in Butter and Walnut Oil" {
+        rarity "common"
+        kind "food"
+        buy-price 28140
+        sell-price 7035
+    }
+    dish "Char Baked in Butter and Walnut Oil" {
+        savour "fish"
+        price 28140
+    }
+
+    item "Char-Head Stew" {
+        rarity "common"
+        kind "food"
+        buy-price 27440
+        sell-price 6860
+    }
+    dish "Char-Head Stew" {
+        savour "fish"
+        price 27440
+    }
+
+    item "Lime-Flower Tea" {
+        rarity "common"
+        kind "drink"
+        buy-price 4120
+        sell-price 1030
+    }
+    drink "Lime-Flower Tea" {
+        kind "soft"
+        strength 0
+    }
+
+    item "Clear Lake Water" {
+        rarity "common"
+        kind "drink"
+        buy-price 670
+        sell-price 167
+    }
+    drink "Clear Lake Water" {
+        kind "soft"
+        strength 0
+    }
+
+}
+
+battle {
+    item "cardoon-draught" ability="drink-draught" mirrors-item="Cardoon Draught"
+}

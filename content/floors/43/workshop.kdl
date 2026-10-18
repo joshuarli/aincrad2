@@ -1,0 +1,868 @@
+world {
+    material "Longneck Hide" {
+        stock "hide"
+        worth 100
+    }
+
+    material "Spiral Kudu Mane" {
+        stock "fibre"
+        worth 102
+    }
+
+    material "Hooklip Hide" {
+        stock "hide"
+        worth 104
+    }
+
+    material "Gerenuk Pelt" {
+        stock "hide"
+        worth 106
+    }
+
+    material "Bush Serval Pelt" {
+        stock "hide"
+        worth 108
+    }
+
+    material "Tree Leopard Pelt" {
+        stock "hide"
+        worth 110
+    }
+
+    material "Whistle Wasp Paper" {
+        stock "fibre"
+        worth 112
+    }
+
+    material "Stride Hawk Quill" {
+        stock "fibre"
+        worth 114
+    }
+
+    material "Spit Cobra Skin" {
+        stock "hide"
+        worth 116
+    }
+
+    material "Path Adder Skin" {
+        stock "hide"
+        worth 118
+    }
+
+    material "Window Bee Wax" {
+        stock "fibre"
+        worth 120
+    }
+
+    material "Comb Thief Feather" {
+        stock "fibre"
+        worth 122
+    }
+
+    material "Spiral Kudu Horn" {
+        stock "bone"
+        worth 180
+    }
+
+    material "Hooklip Horn" {
+        stock "bone"
+        worth 196
+    }
+
+    material "Bush Serval Claw" {
+        stock "bone"
+        worth 212
+    }
+
+    material "Tree Leopard Claw" {
+        stock "bone"
+        worth 228
+    }
+
+    material "Stride Hawk Talon" {
+        stock "bone"
+        worth 244
+    }
+
+    material "Spit Cobra Fang" {
+        stock "bone"
+        worth 260
+    }
+
+    material "Path Adder Fang" {
+        stock "bone"
+        worth 276
+    }
+
+    item "Whistle Thorn Pole" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "staff"
+        attack 102
+        per-plus 4
+        max-plus 6
+        durability 358
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Thorn-Point Knife" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "knife"
+        attack 102
+        per-plus 4
+        max-plus 6
+        durability 352
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Gourd-Vine Sling" {
+        rarity "uncommon"
+        kind "weapon"
+        weapon-type "sling"
+        attack 106
+        per-plus 4
+        max-plus 9
+        durability 372
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Gate-Post Maul" {
+        rarity "uncommon"
+        kind "weapon"
+        weapon-type "hammer"
+        attack 106
+        per-plus 4
+        max-plus 9
+        durability 372
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Lac-Hafted Hook" {
+        rarity "uncommon"
+        kind "weapon"
+        weapon-type "billhook"
+        attack 106
+        per-plus 4
+        max-plus 9
+        durability 372
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Bark-Tanned Jerkin" {
+        rarity "common"
+        kind "armor"
+        armor-slot "torso"
+        defense 22
+        durability 420
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Rawhide Boma Cap" {
+        rarity "common"
+        kind "armor"
+        armor-slot "head"
+        defense 12
+        durability 380
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Hookthorn Hide Mitts" {
+        rarity "uncommon"
+        kind "armor"
+        armor-slot "arms"
+        defense 20
+        durability 410
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Lac-Lacquered Cap" {
+        rarity "uncommon"
+        kind "armor"
+        armor-slot "head"
+        defense 20
+        durability 400
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Thorn Tusker's Long Tusk" {
+        from how="boss-part" id="Thorn Tusker"
+        harvest part="head" state="broken"
+        chance 1000
+    }
+
+    key "Fever Leopard's Hauling Claws" {
+        from how="boss-part" id="Fever Leopard"
+        harvest part="right-foreleg" state="broken"
+        chance 1000
+    }
+
+    key "Longneck's Hock Sinew" {
+        from how="drop" id="Longneck"
+        harvest part="left-hindleg" state="broken"
+        chance 300
+    }
+
+    key "Hooklip's Front Horn" {
+        from how="drop" id="Hooklip"
+        harvest part="horns" state="broken"
+        chance 300
+    }
+
+    key "Whistle Wasp's Sealed Gall" {
+        from how="drop" id="Whistle Wasp"
+        harvest part="rear" state="broken"
+        chance 300
+    }
+
+    key "Stride Hawk's Flight Quill" {
+        from how="drop" id="Stride Hawk"
+        harvest part="left-wing" state="broken"
+        chance 300
+    }
+
+    item "Dusk Tilapia Gold Scale" {
+        rarity "epic"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Dusk Tilapia Gold Scale" {
+        from how="fish" id="Yellowbark Pool"
+        chance 1000
+    }
+
+    item "Lamp Barb Pale Eye" {
+        rarity "epic"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Lamp Barb Pale Eye" {
+        from how="fish" id="Saffron Well Water"
+        chance 1000
+    }
+
+    item "Gall Door Splint" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Gall Door Splint" {
+        from how="chest" id="gall-rooms-whistling-door-box"
+        chance 1000
+    }
+
+    item "Amber Glaze Chip" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Amber Glaze Chip" {
+        from how="chest" id="gum-stair-cloudy-glaze-box"
+        chance 1000
+    }
+
+    item "Knotter's Gate Knot" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Knotter's Gate Knot" {
+        from how="quest" id="thongs-for-the-knot-board"
+        chance 1000
+    }
+
+    recipe "shape-foot-olive-haft" {
+        craft "carpentry"
+        station "bench"
+        tier "uncommon"
+        makes-part "haft" qty=1
+        difficulty 640
+        minutes 50
+        fuel "wood" 189
+        part "fittings" 1
+        in-book "Thorn and Olive"
+    }
+
+    recipe "fit-hurdle-fittings" {
+        craft "smithing"
+        station "forge"
+        tier "uncommon"
+        makes-part "fittings" qty=1
+        difficulty 640
+        minutes 60
+        fuel "metal" 283
+        in-book "Spearhead and Hook"
+    }
+
+    recipe "make-whistle-thorn-pole" {
+        craft "carpentry"
+        station "bench"
+        tier "common"
+        makes "Whistle Thorn Pole" qty=1
+        difficulty 460
+        minutes 110
+        fuel "wood" 649
+        fuel "hide" 107
+        part "haft" 1
+        part "grip" 1
+        in-book "Thorn and Olive"
+    }
+
+    recipe "make-thorn-point-knife" {
+        craft "carpentry"
+        station "bench"
+        tier "common"
+        makes "Thorn-Point Knife" qty=1
+        difficulty 460
+        minutes 110
+        fuel "bone" 640
+        fuel "fibre" 107
+        part "grip" 1
+        in-book "Thorn and Olive"
+    }
+
+    recipe "make-gourd-vine-sling" {
+        craft "tailoring"
+        station "loom"
+        tier "uncommon"
+        makes "Gourd-Vine Sling" qty=1
+        difficulty 640
+        minutes 160
+        fuel "fibre" 614
+        fuel "hide" 214
+        part "fittings" 1
+        in-book "Bark and Rawhide"
+    }
+
+    recipe "make-gate-post-maul" {
+        craft "smithing"
+        station "forge"
+        tier "uncommon"
+        makes "Gate-Post Maul" qty=1
+        difficulty 640
+        minutes 160
+        fuel "metal" 760
+        fuel "bone" 214
+        part "grip" 1
+        in-book "Spearhead and Hook"
+    }
+
+    recipe "make-lac-hafted-hook" {
+        craft "smithing"
+        station "forge"
+        tier "uncommon"
+        makes "Lac-Hafted Hook" qty=1
+        difficulty 640
+        minutes 160
+        fuel "metal" 760
+        fuel "bone" 214
+        part "grip" 1
+        in-book "Spearhead and Hook"
+    }
+
+    recipe "make-bark-tanned-jerkin" {
+        craft "tailoring"
+        station "curing-rack"
+        tier "common"
+        makes "Bark-Tanned Jerkin" qty=1
+        difficulty 460
+        minutes 110
+        fuel "hide" 740
+        fuel "fibre" 120
+        part "fittings" 1
+        in-book "Bark and Rawhide"
+    }
+
+    recipe "make-rawhide-boma-cap" {
+        craft "tailoring"
+        station "loom"
+        tier "common"
+        makes "Rawhide Boma Cap" qty=1
+        difficulty 460
+        minutes 110
+        fuel "hide" 440
+        fuel "fibre" 120
+        in-book "Bark and Rawhide"
+    }
+
+    recipe "make-hookthorn-hide-mitts" {
+        craft "tailoring"
+        station "loom"
+        tier "uncommon"
+        makes "Hookthorn Hide Mitts" qty=1
+        difficulty 640
+        minutes 160
+        fuel "fibre" 700
+        fuel "hide" 260
+        part "fittings" 1
+        in-book "Bark and Rawhide"
+    }
+
+    recipe "make-lac-lacquered-cap" {
+        craft "tailoring"
+        station "loom"
+        tier "uncommon"
+        makes "Lac-Lacquered Cap" qty=1
+        difficulty 640
+        minutes 160
+        fuel "fibre" 700
+        fuel "bone" 260
+        part "fittings" 1
+        in-book "Bark and Rawhide"
+    }
+
+    item "Hurdle-Top Table" {
+        rarity "uncommon"
+        kind "furnishing"
+        buy-price 0
+        sell-price 0
+    }
+
+    furnishing "Hurdle-Top Table" {
+        kind "table"
+        comfort 2
+    }
+
+    recipe "make-hurdle-top-table" {
+        craft "carpentry"
+        station "bench"
+        tier "uncommon"
+        makes "Hurdle-Top Table" qty=1
+        difficulty 640
+        minutes 160
+        fuel "wood" 823
+        fuel "fibre" 118
+        part "fittings" 1
+        in-book "Thorn and Olive"
+    }
+
+    item "Gum-Oil Lamp" {
+        rarity "uncommon"
+        kind "furnishing"
+        buy-price 0
+        sell-price 0
+    }
+
+    furnishing "Gum-Oil Lamp" {
+        kind "lamp"
+        comfort 1
+    }
+
+    recipe "make-gum-oil-lamp" {
+        craft "smithing"
+        station "forge"
+        tier "uncommon"
+        makes "Gum-Oil Lamp" qty=1
+        difficulty 640
+        minutes 160
+        fuel "metal" 823
+        fuel "bone" 118
+        part "fittings" 1
+        in-book "Spearhead and Hook"
+    }
+
+    item "Grove Handline Rod" {
+        rarity "uncommon"
+        kind "tool"
+        buy-price 0
+        sell-price 0
+    }
+
+    tool "Grove Handline Rod" {
+        kind "rod"
+        grade-shift 0
+    }
+
+    recipe "make-grove-handline-rod" {
+        craft "carpentry"
+        station "bench"
+        tier "uncommon"
+        makes "Grove Handline Rod" qty=1
+        difficulty 640
+        minutes 160
+        fuel "wood" 614
+        fuel "fibre" 142
+        part "fittings" 1
+        in-book "Thorn and Olive"
+    }
+
+    item "Tusk-Knobbed Boma Club" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "mace"
+        attack 110
+        per-plus 4
+        max-plus 26
+        durability 360
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-tusk-knobbed-boma-club" {
+        craft "smithing"
+        station "forge"
+        tier "rare"
+        makes "Tusk-Knobbed Boma Club" qty=1
+        difficulty 840
+        minutes 270
+        fuel "metal" 919
+        fuel "bone" 215
+        part "grip" 1
+        key "Thorn Tusker's Long Tusk" 1
+        in-book "Under the Long Tusk"
+    }
+
+    item "Horn-Pointed Spear" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "spear"
+        attack 110
+        per-plus 4
+        max-plus 26
+        durability 360
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-horn-pointed-spear" {
+        craft "smithing"
+        station "forge"
+        tier "rare"
+        makes "Horn-Pointed Spear" qty=1
+        difficulty 840
+        minutes 270
+        fuel "metal" 919
+        fuel "bone" 215
+        part "grip" 1
+        key "Hooklip's Front Horn" 1
+        in-book "Under the Long Tusk"
+    }
+
+    item "Hock-Sinew Bow" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "bow"
+        attack 110
+        per-plus 4
+        max-plus 26
+        durability 360
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-hock-sinew-bow" {
+        craft "tailoring"
+        station "loom"
+        tier "rare"
+        makes "Hock-Sinew Bow" qty=1
+        difficulty 840
+        minutes 270
+        fuel "fibre" 919
+        fuel "hide" 215
+        part "fittings" 1
+        key "Longneck's Hock Sinew" 1
+        in-book "Sinew and Quill"
+    }
+
+    item "Quill Crest Cap" {
+        rarity "rare"
+        kind "armor"
+        armor-slot "head"
+        defense 30
+        durability 420
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-quill-crest-cap" {
+        craft "tailoring"
+        station "curing-rack"
+        tier "rare"
+        makes "Quill Crest Cap" qty=1
+        difficulty 840
+        minutes 270
+        fuel "hide" 1411
+        fuel "fibre" 353
+        part "fittings" 1
+        key "Stride Hawk's Flight Quill" 1
+        in-book "Sinew and Quill"
+    }
+
+    item "Lamplit Reed Rod" {
+        rarity "rare"
+        kind "tool"
+        buy-price 0
+        sell-price 0
+    }
+
+    tool "Lamplit Reed Rod" {
+        kind "rod"
+        grade-shift 2
+        opens "The Dusk Tilapia"
+        opens "The Lamp Barb"
+    }
+
+    recipe "make-lamplit-reed-rod" {
+        craft "carpentry"
+        station "bench"
+        tier "rare"
+        makes "Lamplit Reed Rod" qty=1
+        difficulty 840
+        minutes 270
+        fuel "wood" 992
+        fuel "fibre" 142
+        part "fittings" 1
+        key "Gall Door Splint" 1
+        in-book "The Dusk Rod"
+    }
+
+    item "Whistling Gall Lamp" {
+        rarity "rare"
+        kind "furnishing"
+        buy-price 0
+        sell-price 0
+    }
+
+    furnishing "Whistling Gall Lamp" {
+        kind "lamp"
+        comfort 2
+    }
+
+    recipe "make-whistling-gall-lamp" {
+        craft "carpentry"
+        station "bench"
+        tier "rare"
+        makes "Whistling Gall Lamp" qty=1
+        difficulty 840
+        minutes 270
+        fuel "wood" 972
+        fuel "fibre" 162
+        part "fittings" 1
+        key "Whistle Wasp's Sealed Gall" 1
+        in-book "The Dusk Rod"
+    }
+
+    item "Amber Glaze Panel" {
+        rarity "rare"
+        kind "furnishing"
+        buy-price 0
+        sell-price 0
+    }
+
+    furnishing "Amber Glaze Panel" {
+        kind "mantel-piece"
+        comfort 2
+    }
+
+    recipe "make-amber-glaze-panel" {
+        craft "carpentry"
+        station "bench"
+        tier "rare"
+        makes "Amber Glaze Panel" qty=1
+        difficulty 840
+        minutes 270
+        fuel "wood" 972
+        fuel "fibre" 162
+        part "fittings" 1
+        key "Amber Glaze Chip" 1
+        in-book "The Dusk Rod"
+    }
+
+    item "Knot Board Shelf" {
+        rarity "rare"
+        kind "furnishing"
+        buy-price 0
+        sell-price 0
+    }
+
+    furnishing "Knot Board Shelf" {
+        kind "shelf"
+        comfort 2
+    }
+
+    recipe "make-knot-board-shelf" {
+        craft "carpentry"
+        station "bench"
+        tier "rare"
+        makes "Knot Board Shelf" qty=1
+        difficulty 840
+        minutes 270
+        fuel "wood" 972
+        fuel "fibre" 162
+        part "fittings" 1
+        key "Knotter's Gate Knot" 1
+        in-book "The Dusk Rod"
+    }
+
+    item "Lamp-Eye Salve" {
+        rarity "rare"
+        kind "consumable"
+        buy-price 0
+        sell-price 0
+    }
+
+    remedy "Lamp-Eye Salve" {
+        kind "salve"
+        condition "salved"
+        potency 1500
+    }
+
+    recipe "make-lamp-eye-salve" {
+        craft "mixing"
+        station "kitchen"
+        tier "rare"
+        makes "Lamp-Eye Salve" qty=3
+        difficulty 840
+        minutes 90
+        key "Lamp Barb Pale Eye" 1
+        ingredient "Soured Milk" 2
+        ingredient-of "sweet" 3
+        in-book "Gum and Gourd"
+    }
+
+    item "Hauling-Claw Halberd" {
+        rarity "epic"
+        kind "weapon"
+        weapon-type "halberd"
+        attack 118
+        per-plus 4
+        max-plus 28
+        durability 380
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-hauling-claw-halberd" {
+        craft "smithing"
+        station "forge"
+        tier "epic"
+        makes "Hauling-Claw Halberd" qty=1
+        difficulty 950
+        minutes 480
+        fuel "metal" 1296
+        fuel "bone" 215
+        part "grip" 1
+        key "Fever Leopard's Hauling Claws" 1
+        key "Dusk Tilapia Gold Scale" 1
+        in-book "The Hauling Claws"
+    }
+
+}
+
+battle {
+    equipment "whistle-thorn-pole" slot="main-hand" integrity=358 encumbrance=6 tags="able-to-parry" mirrors-item="Whistle Thorn Pole" {
+        weapon family="staff" power=31 channel="blunt" penetration=60 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=2
+    }
+    equipment "thorn-point-knife" slot="main-hand" integrity=352 encumbrance=2 tags="able-to-parry" mirrors-item="Thorn-Point Knife" {
+        weapon family="knife" power=31 channel="pierce" penetration=170 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=4
+    }
+    equipment "gourd-vine-sling" slot="main-hand" integrity=372 encumbrance=2 tags="able-to-parry" mirrors-item="Gourd-Vine Sling" {
+        weapon family="sling" power=31 channel="blunt" penetration=110 reach=1 hands=1 block=5
+        modifier stat="accuracy" kind="flat" amount=3
+    }
+    equipment "gate-post-maul" slot="main-hand" integrity=372 encumbrance=6 tags="able-to-parry" mirrors-item="Gate-Post Maul" {
+        weapon family="hammer" power=32 channel="blunt" penetration=120 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=0
+    }
+    equipment "lac-hafted-hook" slot="main-hand" integrity=372 encumbrance=5 tags="able-to-parry" mirrors-item="Lac-Hafted Hook" {
+        weapon family="billhook" power=33 channel="slash" penetration=150 reach=0 hands=1 block=4
+        modifier stat="accuracy" kind="flat" amount=1
+    }
+    equipment "bark-tanned-jerkin" slot="torso" integrity=420 encumbrance=6 mirrors-item="Bark-Tanned Jerkin" {
+        armor layer=1 {
+            covers "torso" 640
+            covers "arm" 300
+            protection "slash" 6
+            protection "pierce" 5
+            protection "blunt" 5
+        }
+    }
+    equipment "rawhide-boma-cap" slot="head" integrity=380 encumbrance=3 mirrors-item="Rawhide Boma Cap" {
+        armor layer=1 {
+            covers "head" 800
+            protection "slash" 4
+            protection "pierce" 3
+            protection "blunt" 5
+        }
+    }
+    equipment "hookthorn-hide-mitts" slot="arms" integrity=410 encumbrance=4 mirrors-item="Hookthorn Hide Mitts" {
+        armor layer=1 {
+            covers "arm" 780
+            protection "slash" 6
+            protection "pierce" 5
+            protection "blunt" 6
+        }
+    }
+    equipment "lac-lacquered-cap" slot="head" integrity=400 encumbrance=4 mirrors-item="Lac-Lacquered Cap" {
+        armor layer=2 {
+            covers "head" 820
+            protection "slash" 8
+            protection "pierce" 6
+            protection "blunt" 6
+            protection "fire" 1
+        }
+    }
+    equipment "tusk-knobbed-boma-club" slot="main-hand" integrity=360 encumbrance=7 tags="able-to-parry" mirrors-item="Tusk-Knobbed Boma Club" {
+        weapon family="mace" power=34 channel="blunt" penetration=180 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=1
+    }
+    equipment "horn-pointed-spear" slot="main-hand" integrity=360 encumbrance=5 tags="able-to-parry" mirrors-item="Horn-Pointed Spear" {
+        weapon family="spear" power=34 channel="pierce" penetration=200 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=2
+    }
+    equipment "hock-sinew-bow" slot="main-hand" integrity=360 encumbrance=4 mirrors-item="Hock-Sinew Bow" {
+        weapon family="bow" power=34 channel="pierce" penetration=220 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=3
+    }
+    equipment "quill-crest-cap" slot="head" integrity=420 encumbrance=4 mirrors-item="Quill Crest Cap" {
+        armor layer=2 {
+            covers "head" 840
+            protection "slash" 9
+            protection "pierce" 8
+            protection "blunt" 8
+            protection "fire" 1
+        }
+    }
+    equipment "hauling-claw-halberd" slot="main-hand" integrity=380 encumbrance=8 tags="able-to-parry" mirrors-item="Hauling-Claw Halberd" {
+        weapon family="halberd" power=37 channel="slash" penetration=190 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=3
+    }
+}
+
+text {
+    term "equipment" "whistle-thorn-pole" "Whistle Thorn Pole"
+    term "equipment" "thorn-point-knife" "Thorn-Point Knife"
+    term "equipment" "gourd-vine-sling" "Gourd-Vine Sling"
+    term "equipment" "gate-post-maul" "Gate-Post Maul"
+    term "equipment" "lac-hafted-hook" "Lac-Hafted Hook"
+    term "equipment" "bark-tanned-jerkin" "Bark-Tanned Jerkin"
+    term "equipment" "rawhide-boma-cap" "Rawhide Boma Cap"
+    term "equipment" "hookthorn-hide-mitts" "Hookthorn Hide Mitts"
+    term "equipment" "lac-lacquered-cap" "Lac-Lacquered Cap"
+    term "equipment" "tusk-knobbed-boma-club" "Tusk-Knobbed Boma Club"
+    term "equipment" "horn-pointed-spear" "Horn-Pointed Spear"
+    term "equipment" "hock-sinew-bow" "Hock-Sinew Bow"
+    term "equipment" "quill-crest-cap" "Quill Crest Cap"
+    term "equipment" "hauling-claw-halberd" "Hauling-Claw Halberd"
+}

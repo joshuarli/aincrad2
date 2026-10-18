@@ -1,0 +1,89 @@
+// Imported from content cards.
+// Sound Gull. A grey-backed gull of the sound that screams over a ration or a catch, so that every gull in the sound answers it, late, from the walls. Each time it screams another comes.
+
+world {
+    monster "Sound Gull" {
+        level 67
+        col-min 181200
+        col-max 183800
+        drop "Sound Gull Feather" chance=600 quantity=1
+        drop "Sound Gull Bill-Horn" chance=220 quantity=1
+    }
+}
+
+battle {
+    cue "sound-gull-bill-thrown-up-at-a-ration"
+    cue "sound-gull-scream-going-up-the-sound"
+    cue "sound-gull-wings-beating-at-the-hand"
+
+    // The gull screams over the ration or the catch and stoops, and every gull that hears it comes down the sound to see; one more comes with each scream.
+    ability "sound-gull-third-scream" tags="melee heavy pointed natural" {
+        intent "damage" "single"
+        phases startup=22 resolve=2 recovery=34
+        cost stamina=12
+        selector "enemy"
+        effect "damage" scale=2400 channel="pierce"
+        effect "summon" species="sound-gull" count=1
+        telegraph at=0 cue="sound-gull-bill-thrown-up-at-a-ration" specificity=1
+        telegraph at=12 cue="sound-gull-scream-going-up-the-sound" specificity=3
+        interrupt by="stagger"
+        cooldown 400
+    }
+
+    // A beating of wings and a hooked bill at the hand that holds the food, hard enough to throw the fighter's footing.
+    ability "sound-gull-ration-snatch" tags="melee heavy edged natural" {
+        intent "damage" "single"
+        phases startup=20 resolve=2 recovery=32
+        cost stamina=12
+        selector "enemy"
+        effect "damage" scale=2400 channel="slash" {
+            on-hit {
+                effect "apply-status" "off-balance" ticks=32
+            }
+        }
+        telegraph at=0 cue="sound-gull-bill-thrown-up-at-a-ration" specificity=1
+        telegraph at=10 cue="sound-gull-wings-beating-at-the-hand" specificity=2
+        interrupt by="stagger"
+        cooldown 260
+    }
+
+    equipment "sound-gull-bill" slot="jaws" natural=#true {
+        weapon family="gull-bills" power=3 channel="pierce" penetration=100 hands=0
+        modifier stat="accuracy" kind="flat" amount=-48
+        grants "sound-gull-third-scream"
+        grants "sound-gull-ration-snatch"
+    }
+
+    equipment "sound-gull-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 1
+            protection "pierce" 1
+        }
+    }
+
+    // Its scream brings one more gull into the fight each time it is thrown, so the first gull is the one to kill before the flock gathers. The gulls themselves are thin-hided and die quickly, and a blow that catches several pays. A broken wing may yield a feather.
+    species "sound-gull" body="bird" doctrine="mob" bulk=120 tags="bird packhunter" mirrors-monster="Sound Gull" {
+        attribute "might" 9
+        attribute "agility" 15
+        attribute "endurance" 8
+        attribute "perception" 14
+        attribute "experience" 20
+        attribute "will" 7
+        gauges "blood" "stamina" "shock" "poise"
+        natural "sound-gull-bill"
+        natural "sound-gull-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "sound-gull-bill-thrown-up-at-a-ration" "the bill thrown up and open over a ration"
+    term "cue" "sound-gull-scream-going-up-the-sound" "the scream going up the sound"
+    term "cue" "sound-gull-wings-beating-at-the-hand" "the wings beating at the hand that holds it"
+    term "ability" "sound-gull-third-scream" "third scream"
+    term "ability" "sound-gull-ration-snatch" "ration snatch"
+    term "equipment" "sound-gull-bill" "bill"
+    term "species" "sound-gull" "sound gull" plural="sound gulls"
+}

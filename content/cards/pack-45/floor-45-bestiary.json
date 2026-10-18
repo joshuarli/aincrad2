@@ -1,0 +1,3173 @@
+{
+  "part": "floor-45-bestiary",
+  "cards": [
+    {
+      "card": "monster",
+      "id": "silkworm",
+      "name": "Silkworm",
+      "plural": "Silkworms",
+      "floor": 45,
+      "zones": [
+        "stifling-floor",
+        "the-rustwater",
+        "the-south-rows"
+      ],
+      "level": 52,
+      "role": "fodder",
+      "body": "grub",
+      "bulk": 350,
+      "attributes": {
+        "might": 9,
+        "agility": 12,
+        "endurance": 10,
+        "perception": 12,
+        "will": 8,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "silkworm-spit",
+          "name": "spit",
+          "type": "spit",
+          "power": 3,
+          "channel": "blunt",
+          "accuracy": 2,
+          "penetration": 40
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 2,
+        "pierce": 1,
+        "blunt": 3,
+        "fire": 0
+      },
+      "moves": [
+        "silkworm-dozen-threads",
+        "silkworm-thread-cast"
+      ],
+      "behavior": {
+        "doctrine": "thrower",
+        "boldness": 400,
+        "retreat_below": 250,
+        "focus": "nearest",
+        "notes": "Lies on its leaf in a tray of its fellows and does nothing to a person who leaves the leaf alone; a fighter who touches the leaf is the one every worm of the tray throws at."
+      },
+      "group_min": 3,
+      "group_max": 4,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "head",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "silkworm-floss",
+          "chance": 620,
+          "quantity": 1
+        }
+      ],
+      "col_min": 95900,
+      "col_max": 98800,
+      "world": {
+        "hp": 2496,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A pale, finger-thick caterpillar gone feral from the town's own trays, ringed at the neck and blind to everything but the leaf under it. A tray of them feeds on a mulberry bough with a sound like rain, and the sound goes on until the leaf is gone.",
+      "tell": "A worm with its head lifted off the leaf is about to throw, and the thread lands where the leaf was touched. A dozen threads bind a fighter for a good while, and a knife cuts one thread as readily as a dozen, so a blade ready before the touch is worth more than any guard.",
+      "verbs": [
+        "bound",
+        "tangled",
+        "spat at"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "horn-worm",
+      "name": "Horn Worm",
+      "plural": "Horn Worms",
+      "floor": 45,
+      "zones": [
+        "hoarbank",
+        "the-long-dyke"
+      ],
+      "level": 53,
+      "role": "bruiser",
+      "body": "grub",
+      "bulk": 1500,
+      "attributes": {
+        "might": 16,
+        "agility": 6,
+        "endurance": 16,
+        "perception": 10,
+        "will": 10,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "horn-worm-body",
+          "name": "soft body",
+          "type": "grub-bodies",
+          "power": 7,
+          "channel": "blunt",
+          "accuracy": 0,
+          "penetration": 60
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 4,
+        "pierce": 3,
+        "blunt": 6,
+        "fire": 0
+      },
+      "moves": [
+        "horn-worm-bough-drop",
+        "horn-worm-back-flail"
+      ],
+      "behavior": {
+        "doctrine": "lurk",
+        "boldness": 700,
+        "retreat_below": 0,
+        "focus": "nearest",
+        "notes": "Hangs from a stripped bough in the core by its hind claspers and waits; it lets go on whoever passes beneath, and once it has dropped it fights where it lies."
+      },
+      "group_min": 1,
+      "group_max": 2,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "tail-horn",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "horn-worm-hide",
+          "chance": 600,
+          "quantity": 1
+        },
+        {
+          "item": "horn-worm-horn",
+          "chance": 250,
+          "quantity": 1
+        }
+      ],
+      "col_min": 98600,
+      "col_max": 103400,
+      "world": {
+        "hp": 2544,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A green caterpillar as heavy as a calf with a curved horn on its tail, which eats a bough bare in the core where the trees are tall enough. A bare bough in a green grove, with no sound of rain on it, is its sign.",
+      "tell": "A bough stripped to the wood over the dyke has a worm on it, and the drop comes after the hind claspers loosen, a breath before the whole length swings out. A fighter a pace to either side of the line is not under it. Afterwards the worm lies and flails at what is near, so the time to strike is while it lies.",
+      "verbs": [
+        "dropped on",
+        "thrashed at",
+        "crushed"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "week-moth",
+      "name": "Week Moth",
+      "plural": "Week Moths",
+      "floor": 45,
+      "zones": [
+        "stifling-floor",
+        "the-dyke-end",
+        "the-long-dyke"
+      ],
+      "level": 53,
+      "role": "skirmisher",
+      "body": "insect",
+      "bulk": 150,
+      "attributes": {
+        "might": 13,
+        "agility": 16,
+        "endurance": 6,
+        "perception": 10,
+        "will": 8,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "week-moth-wings",
+          "name": "wings",
+          "type": "wing-buffet",
+          "power": 5,
+          "channel": "blunt",
+          "accuracy": 3,
+          "penetration": 40
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 1,
+        "pierce": 1,
+        "blunt": 2,
+        "fire": 0
+      },
+      "moves": [
+        "week-moth-all-it-has",
+        "week-moth-wing-flurry"
+      ],
+      "behavior": {
+        "doctrine": "mob",
+        "boldness": 900,
+        "retreat_below": 0,
+        "focus": "nearest",
+        "notes": "Comes at whoever is near and does not stop or turn; it has no mouth and spends the stamina it has in the first beats, so the later ones are weaker."
+      },
+      "group_min": 1,
+      "group_max": 2,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "left-wing",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "week-moth-scale",
+          "chance": 600,
+          "quantity": 1
+        },
+        {
+          "item": "week-moth-wing",
+          "chance": 220,
+          "quantity": 1
+        }
+      ],
+      "col_min": 98200,
+      "col_max": 102600,
+      "world": {
+        "hp": 2544,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "The male of the wild strain in the one week it has: creamy white, with a dark comma on each wing and no mouth to eat with. It beats at whatever is near with everything it has, and the dust it sheds is a cousin of the mist moth's and of the leaf moth's of floor 19.",
+      "tell": "The wings open wide and the dark commas show before the rush, and the rush is dust as much as blow: a veteran of the mist moth or the leaf moth shuts his eyes. It spends itself on the first beats and the beats after are lighter, so the first is the one to give ground to.",
+      "verbs": [
+        "beat at",
+        "buffeted",
+        "flurried at"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "egg-moth",
+      "name": "Egg Moth",
+      "plural": "Egg Moths",
+      "floor": 45,
+      "zones": [
+        "hoarbank",
+        "stifling-floor",
+        "the-dyke-end",
+        "the-rustwater"
+      ],
+      "level": 52,
+      "role": "guardian",
+      "body": "insect",
+      "bulk": 600,
+      "attributes": {
+        "might": 10,
+        "agility": 5,
+        "endurance": 16,
+        "perception": 14,
+        "will": 14,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "egg-moth-wings",
+          "name": "wings",
+          "type": "moth-wing-dust",
+          "power": 5,
+          "channel": "blunt",
+          "accuracy": 2,
+          "penetration": 30
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 3,
+        "pierce": 2,
+        "blunt": 3,
+        "fire": 0
+      },
+      "moves": [
+        "egg-moth-scale-burst",
+        "egg-moth-wing-buffet"
+      ],
+      "behavior": {
+        "doctrine": "warden",
+        "boldness": 600,
+        "retreat_below": 0,
+        "focus": "nearest",
+        "notes": "Sits on the underside of a leaf over her eggs and never leaves it; she strikes only what comes within arm's length and ignores a party that stays beyond it."
+      },
+      "group_min": 1,
+      "group_max": 1,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "abdomen",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "egg-moth-down",
+          "chance": 580,
+          "quantity": 1
+        }
+      ],
+      "col_min": 97300,
+      "col_max": 100600,
+      "world": {
+        "hp": 2496,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "The female of the wild strain, too heavy with eggs to fly, who sits on a leaf's underside and does not leave it. Pickers mark her leaf with a rag and go round, because the cards that seed the town's trays come off leaves like it.",
+      "tell": "A leaf with a rag on its stem has her under it. She lifts her wings off the eggs before every blow, and the blows reach only an arm's length, so a party that gives the leaf a wide berth is not touched. The scale she shakes loose chokes, and it is worse for two or three fighters together than for one.",
+      "verbs": [
+        "buffeted",
+        "beat back",
+        "dusted"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "chain-worm",
+      "name": "Chain Worm",
+      "plural": "Chain Worms",
+      "floor": 45,
+      "zones": [
+        "hoarbank",
+        "stifling-floor",
+        "the-rustwater",
+        "the-south-rows"
+      ],
+      "level": 52,
+      "role": "fodder",
+      "body": "grub",
+      "bulk": 400,
+      "attributes": {
+        "might": 10,
+        "agility": 9,
+        "endurance": 11,
+        "perception": 11,
+        "will": 9,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "chain-worm-bodies",
+          "name": "soft bodies",
+          "type": "grub-bodies",
+          "power": 4,
+          "channel": "blunt",
+          "accuracy": 0,
+          "penetration": 30
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 2,
+        "pierce": 3,
+        "blunt": 4,
+        "fire": 0
+      },
+      "moves": [
+        "chain-worm-hair-shed",
+        "chain-worm-nose-to-tail-shove"
+      ],
+      "behavior": {
+        "doctrine": "herd",
+        "boldness": 500,
+        "retreat_below": 350,
+        "focus": "nearest",
+        "notes": "A brood of six moves nose to tail along a bough and fights as one, each following the one before it; with its mates fallen a worm gives way."
+      },
+      "group_min": 2,
+      "group_max": 4,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "middle-segment",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "chain-worm-hair",
+          "chance": 560,
+          "quantity": 1
+        }
+      ],
+      "col_min": 95700,
+      "col_max": 98200,
+      "world": {
+        "hp": 2496,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "The wild brood the town bred its silkworm from: six caterpillars nose to tail along a bough, each following the one in front. They still follow their leader where the silkworm no longer does, and their hairs come off at every touch.",
+      "tell": "The bristles stand along the back before the hairs come off, and the hairs go to the fighter nearest, whoever struck. The worm in front steers the chain, so it is the one to bring down first; a cut through the middle of a chain leaves two chains. The shove at the end of a chain comes from the front worm alone.",
+      "verbs": [
+        "shed hairs over",
+        "shouldered",
+        "rolled into"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "bolas-spider",
+      "name": "Bolas Spider",
+      "plural": "Bolas Spiders",
+      "floor": 45,
+      "zones": [
+        "the-dyke-end",
+        "the-south-rows"
+      ],
+      "level": 53,
+      "role": "skirmisher",
+      "body": "spider",
+      "bulk": 220,
+      "attributes": {
+        "might": 9,
+        "agility": 14,
+        "endurance": 9,
+        "perception": 17,
+        "will": 12,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "bolas-spider-cord",
+          "name": "bolas cord",
+          "type": "weighted-cord",
+          "power": 5,
+          "channel": "blunt",
+          "accuracy": 3,
+          "penetration": 30
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 3,
+        "pierce": 3,
+        "blunt": 2,
+        "fire": 0
+      },
+      "moves": [
+        "bolas-spider-scented-bead",
+        "bolas-spider-bead-yank"
+      ],
+      "behavior": {
+        "doctrine": "thrower",
+        "boldness": 400,
+        "retreat_below": 250,
+        "focus": "nearest",
+        "notes": "Holds a reed clump at the rim and throws its bead from the clump; it smells of a female moth and will not leave the reed to follow a party."
+      },
+      "group_min": 1,
+      "group_max": 2,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "spinnerets",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "bolas-spider-thread",
+          "chance": 600,
+          "quantity": 1
+        },
+        {
+          "item": "bolas-spider-fang",
+          "chance": 240,
+          "quantity": 1
+        }
+      ],
+      "col_min": 98300,
+      "col_max": 102800,
+      "world": {
+        "hp": 2544,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A brown spider of the rim reeds that smells of a female moth, so that male moths come to it and so does anyone who follows the smell. It swings a sticky bead on a thread and keeps to its clump.",
+      "tell": "The thread pays out from the reed before the bead flies, and the bead whirls at the end of it a breath before it is let go. The hit does little harm and takes the fighter's footing, which is the danger to a fighter at the edge of a pond. It will not leave its reed, so the way is to close on it or pass out of its throw.",
+      "verbs": [
+        "flung a bead at",
+        "yanked",
+        "snatched at"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "dyke-orb",
+      "name": "Dyke Orb",
+      "plural": "Dyke Orbs",
+      "floor": 45,
+      "zones": [
+        "the-long-dyke",
+        "the-south-rows"
+      ],
+      "level": 52,
+      "role": "guardian",
+      "body": "spider",
+      "bulk": 350,
+      "attributes": {
+        "might": 11,
+        "agility": 10,
+        "endurance": 12,
+        "perception": 15,
+        "will": 12,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "dyke-orb-fangs",
+          "name": "fangs",
+          "type": "bite",
+          "power": 5,
+          "channel": "pierce",
+          "accuracy": 0,
+          "penetration": 90
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 4,
+        "pierce": 3,
+        "blunt": 2,
+        "fire": 0
+      },
+      "moves": [
+        "dyke-orb-caught-fighter-bite",
+        "dyke-orb-web-wrap"
+      ],
+      "behavior": {
+        "doctrine": "lurk",
+        "boldness": 600,
+        "retreat_below": 0,
+        "focus": "nearest",
+        "notes": "Strings its web across the dyke path at the height of a face and waits at the web's edge; it bites what is caught in the web and does not come out along the dyke."
+      },
+      "group_min": 1,
+      "group_max": 1,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "spinnerets",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "dyke-orb-thread",
+          "chance": 600,
+          "quantity": 1
+        },
+        {
+          "item": "dyke-orb-fang",
+          "chance": 230,
+          "quantity": 1
+        }
+      ],
+      "col_min": 96800,
+      "col_max": 100200,
+      "world": {
+        "hp": 2496,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A round-webbed spider of the dyke paths that strings its orb across the dyke at the height of a face, and the dyke is one body wide so that the web is the way. The dyke-sweeps take its webs down before the pickers come.",
+      "tell": "The web shakes at the height of the face before the spider drops in. There is no way round on the dyke, so the web is met with a blade or a flame; the spider comes in from the web's edge on whoever is caught. Its spinnerets, if cut off whole, give the web as it was spun.",
+      "verbs": [
+        "bit",
+        "wrapped",
+        "bore down on"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "silver-spider",
+      "name": "Silver Spider",
+      "plural": "Silver Spiders",
+      "floor": 45,
+      "zones": [
+        "the-milk-ponds",
+        "the-rustwater"
+      ],
+      "level": 53,
+      "role": "ambusher",
+      "body": "spider",
+      "bulk": 120,
+      "attributes": {
+        "might": 10,
+        "agility": 17,
+        "endurance": 8,
+        "perception": 16,
+        "will": 11,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "silver-spider-fangs",
+          "name": "fangs",
+          "type": "bite",
+          "power": 5,
+          "channel": "pierce",
+          "accuracy": 2,
+          "penetration": 120
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 2,
+        "pierce": 2,
+        "blunt": 1,
+        "fire": 0
+      },
+      "moves": [
+        "silver-spider-ankle-reach",
+        "silver-spider-bell-retreat"
+      ],
+      "behavior": {
+        "doctrine": "lurk",
+        "boldness": 700,
+        "retreat_below": 0,
+        "focus": "nearest",
+        "notes": "Lives in a bell of silk and air under the skin of the pond at a dyke's foot and strikes only what stands at the water's edge; it goes back down into the bell after each bite."
+      },
+      "group_min": 1,
+      "group_max": 2,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "abdomen",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "silver-spider-silk",
+          "chance": 600,
+          "quantity": 1
+        },
+        {
+          "item": "silver-spider-fang",
+          "chance": 240,
+          "quantity": 1
+        }
+      ],
+      "col_min": 99100,
+      "col_max": 104100,
+      "world": {
+        "hp": 2544,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A water spider that carries a silvered bell of air down under the pond's skin and lives in it, a coin of light seen from above. It reaches up for the ankle of anyone at the edge, and a veteran of floor 15's funnel spider has it half right.",
+      "tell": "The coin of light under the skin is the bell, and a fighter who sees it keeps off the water's edge. The bite is at the ankle and hobbles; the spider bites and drops back into its bell, where only a weapon that reaches the water goes after it. Its silvered abdomen holds the air of the bell.",
+      "verbs": [
+        "reached up and bit",
+        "took by the ankle",
+        "nipped"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "chorus-frog",
+      "name": "Chorus Frog",
+      "plural": "Chorus Frogs",
+      "floor": 45,
+      "zones": [
+        "the-milk-ponds"
+      ],
+      "level": 52,
+      "role": "swarm",
+      "body": "amphibian",
+      "bulk": 300,
+      "attributes": {
+        "might": 7,
+        "agility": 13,
+        "endurance": 9,
+        "perception": 12,
+        "will": 10,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "chorus-frog-leap",
+          "name": "leap",
+          "type": "peeper-body",
+          "power": 3,
+          "channel": "blunt",
+          "accuracy": 0,
+          "penetration": 20
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 1,
+        "pierce": 1,
+        "blunt": 3,
+        "fire": 0
+      },
+      "moves": [
+        "chorus-frog-round-end-croak",
+        "chorus-frog-answering-round"
+      ],
+      "behavior": {
+        "doctrine": "thrower",
+        "boldness": 400,
+        "retreat_below": 250,
+        "focus": "nearest",
+        "notes": "Sings from the water in rounds and bites nothing while it sings; the long croak that ends a round is the blow, and the frogs keep to the pond."
+      },
+      "group_min": 2,
+      "group_max": 3,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "hindlegs",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "chorus-frog-skin",
+          "chance": 600,
+          "quantity": 1
+        }
+      ],
+      "col_min": 95800,
+      "col_max": 98400,
+      "world": {
+        "hp": 2496,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A whole pond of small green frogs singing in rounds from dusk, pond by pond. The town does not break their rhythm with a louder noise, because noise carries to the trays.",
+      "tell": "Throats fill all round the pond before the croak that ends a round, and the croak dazes everyone near the water. It is slow to come and heavy when it does, so a party spread along the dyke takes it a fighter at a time. Between rounds the nearest frogs only knock at the shins.",
+      "verbs": [
+        "croaked at",
+        "leapt at",
+        "bumped"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "dyke-toad",
+      "name": "Dyke Toad",
+      "plural": "Dyke Toads",
+      "floor": 45,
+      "zones": [
+        "the-dyke-end",
+        "the-long-dyke",
+        "the-milk-ponds"
+      ],
+      "level": 53,
+      "role": "guardian",
+      "body": "amphibian",
+      "bulk": 800,
+      "attributes": {
+        "might": 11,
+        "agility": 6,
+        "endurance": 16,
+        "perception": 11,
+        "will": 13,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "dyke-toad-body",
+          "name": "body",
+          "type": "toad-bodies",
+          "power": 5,
+          "channel": "blunt",
+          "accuracy": 0,
+          "penetration": 30
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 2,
+        "pierce": 2,
+        "blunt": 5,
+        "fire": 0
+      },
+      "moves": [
+        "dyke-toad-gland-spray",
+        "dyke-toad-swell"
+      ],
+      "behavior": {
+        "doctrine": "warden",
+        "boldness": 500,
+        "retreat_below": 0,
+        "focus": "nearest",
+        "notes": "Sits in the dyke path and holds it; it swells when approached and sprays whoever closes, and a toad left alone shrinks and lets the party by."
+      },
+      "group_min": 1,
+      "group_max": 2,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "head",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "dyke-toad-hide",
+          "chance": 580,
+          "quantity": 1
+        }
+      ],
+      "col_min": 99600,
+      "col_max": 104800,
+      "world": {
+        "hp": 2544,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A broad brown toad that sits in the dyke paths by day, swells when approached and sprays from the glands behind its eyes. Nobody hurries a toad on the dykes, and the dykers widen the path where one sits.",
+      "tell": "The flanks fill out across the path before the spray, and the spray is for the fighter who closes. Swollen it blocks the dyke and braces against what it meets; left alone it shrinks and lets the party by. It will not follow a party off its ground.",
+      "verbs": [
+        "sprayed",
+        "shouldered",
+        "pressed against"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "stair-bearer",
+      "name": "Stair Bearer",
+      "plural": "Stair Bearers",
+      "floor": 45,
+      "zones": [
+        "stifling-floor"
+      ],
+      "level": 52,
+      "role": "fodder",
+      "body": "crawler",
+      "bulk": 150,
+      "attributes": {
+        "might": 8,
+        "agility": 11,
+        "endurance": 9,
+        "perception": 10,
+        "will": 9,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "stair-bearer-jaws",
+          "name": "jaws",
+          "type": "mandible-grind",
+          "power": 4,
+          "channel": "slash",
+          "accuracy": -1,
+          "penetration": 30
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 5,
+        "pierce": 4,
+        "blunt": 3,
+        "fire": 0
+      },
+      "moves": [
+        "stair-bearer-disc-shove",
+        "stair-bearer-column-turn"
+      ],
+      "behavior": {
+        "doctrine": "warden",
+        "boldness": 500,
+        "retreat_below": 0,
+        "focus": "nearest",
+        "notes": "A column crossing the stair with leaf discs held over their backs; they ignore a party that keeps clear of the line and fight, disc up, only when the line is broken."
+      },
+      "group_min": 3,
+      "group_max": 4,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "thorax",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "bearer-leaf-disc",
+          "chance": 560,
+          "quantity": 1
+        },
+        {
+          "item": "stair-bearer-jaw",
+          "chance": 220,
+          "quantity": 1
+        }
+      ],
+      "col_min": 96100,
+      "col_max": 98700,
+      "world": {
+        "hp": 2496,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A leaf-cutter ant's worker out of its country, crossing the tower stair in file with a round green disc held over its back. They are a stray of the floor above, where the road they follow is the country.",
+      "tell": "They fight only if the line is broken, and the disc goes up in front of the ant that fights. A blow that knocks the disc off the back of a bearer makes it drop the rest and run. A party that waits until the file has passed is not touched.",
+      "verbs": [
+        "shoved with the disc",
+        "wheeled on",
+        "nipped"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "column-spider",
+      "name": "Column Spider",
+      "plural": "Column Spiders",
+      "floor": 45,
+      "zones": [
+        "stifling-floor"
+      ],
+      "level": 53,
+      "role": "ambusher",
+      "body": "spider",
+      "bulk": 260,
+      "attributes": {
+        "might": 12,
+        "agility": 15,
+        "endurance": 10,
+        "perception": 15,
+        "will": 10,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "column-spider-fangs",
+          "name": "fangs",
+          "type": "bite",
+          "power": 5,
+          "channel": "pierce",
+          "accuracy": 2,
+          "penetration": 100
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 3,
+        "pierce": 3,
+        "blunt": 2,
+        "fire": 0
+      },
+      "moves": [
+        "column-spider-among-the-ants-strike",
+        "column-spider-ant-step-bite"
+      ],
+      "behavior": {
+        "doctrine": "lurk",
+        "boldness": 700,
+        "retreat_below": 0,
+        "focus": "nearest",
+        "notes": "Walks in a column of bearers as if it were one of them and strikes once from among them at whoever broke the line."
+      },
+      "group_min": 1,
+      "group_max": 1,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "left-legs",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "column-spider-silk",
+          "chance": 600,
+          "quantity": 1
+        },
+        {
+          "item": "column-spider-fang",
+          "chance": 230,
+          "quantity": 1
+        }
+      ],
+      "col_min": 100500,
+      "col_max": 105100,
+      "world": {
+        "hp": 2544,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "An ant-mimic spider of the floor above that walks in the bearers' column on six legs, with the front pair held up like feelers. The party cannot tell it from an ant until it strikes.",
+      "tell": "A spider in the file steps out of the file's gait a breath before it strikes, and shows a leg too many as it lunges. It strikes once, at the fighter who broke the line, and goes back in among the bearers. Poison follows the bite.",
+      "verbs": [
+        "struck from the file",
+        "bit out of the column",
+        "nipped"
+      ]
+    },
+    {
+      "card": "boss",
+      "id": "grove-eater",
+      "title": "Grove Eater",
+      "floor": 45,
+      "room": "hoarbank",
+      "creature": {
+        "id": "grove-eater",
+        "name": "Grove Eater",
+        "plural": "Grove Eaters",
+        "floor": 45,
+        "zones": [
+          "hoarbank"
+        ],
+        "level": 52,
+        "role": "field-boss",
+        "body": "grub",
+        "bulk": 3600,
+        "attributes": {
+          "might": 17,
+          "agility": 8,
+          "endurance": 18,
+          "perception": 12,
+          "will": 13,
+          "experience": 20
+        },
+        "natural_weapons": [
+          {
+            "id": "grove-eater-jaws",
+            "name": "jaws",
+            "type": "bite",
+            "power": 8,
+            "channel": "slash",
+            "accuracy": 0,
+            "penetration": 200
+          },
+          {
+            "id": "grove-eater-body",
+            "name": "great body",
+            "type": "slam",
+            "power": 8,
+            "channel": "blunt",
+            "accuracy": 0,
+            "penetration": 150
+          }
+        ],
+        "wears": [],
+        "hide": {
+          "slash": 6,
+          "pierce": 5,
+          "blunt": 8,
+          "fire": 0
+        },
+        "moves": [
+          "grove-eater-bough-fall",
+          "grove-eater-thread-spit",
+          "grove-eater-room-thread",
+          "grove-eater-cocoon-roll",
+          "grove-eater-sleeper-rising"
+        ],
+        "behavior": {
+          "doctrine": "warden",
+          "boldness": 700,
+          "retreat_below": 0,
+          "focus": "threat",
+          "notes": "Holds the oldest bank at Hoarbank and does not leave it; it strips the boughs over the party, spits thread at whoever is near, and later winds itself in its own silk and fights from inside it."
+        },
+        "group_min": 1,
+        "group_max": 1,
+        "resists": [],
+        "weak_to": [],
+        "breakable": [
+          {
+            "part": "head",
+            "drop": "grove-eater-s-silk-glands",
+            "disables": []
+          }
+        ],
+        "drops": [],
+        "col_min": 0,
+        "col_max": 0,
+        "world": {
+          "hp": 8736,
+          "attack": 0,
+          "defense": 0
+        },
+        "lore": "A silkworm grown to the size of an ox in the oldest mulberry bank at the end of the Long Dyke, where the sound of rain is its feeding and can be heard from the foot of the dyke. It is the town's own animal, grown beyond any tray.",
+        "tell": "The jaws work along a bough before it falls, and the fighters under it have a breath to leave. When it begins to wind itself in silk it fights on, and a cocoon that is hewn at thickens with every blow and has something awake in it. The head carries its jaws and its silk glands; take the head and the spinning stops.",
+        "verbs": [
+          "dropped a bough on",
+          "spat a thread at",
+          "rolled over"
+        ]
+      },
+      "phases": [
+        {
+          "below": 1000,
+          "pattern": "Feeding",
+          "moves": [
+            "grove-eater-bough-fall",
+            "grove-eater-thread-spit"
+          ],
+          "adds": {
+            "monster": "silkworm",
+            "count": 3,
+            "per_raiders": 0
+          },
+          "status": null,
+          "behavior": "Strips the boughs of the oldest trees and lets them fall on the dyke, spits thread at whoever stands near, and sheds silkworms from the fallen boughs that spit at the raid from the edge."
+        },
+        {
+          "below": 450,
+          "pattern": "Spinning",
+          "moves": [
+            "grove-eater-room-thread",
+            "grove-eater-cocoon-roll"
+          ],
+          "adds": null,
+          "status": null,
+          "behavior": "Winds itself in its own silk so that a cocoon grows round it, throws the thread of the whole bank at the raid, and rolls the cocoon over the ground."
+        }
+      ],
+      "rumor": {
+        "phase": 2,
+        "believed": "The Cocoon Sleep",
+        "moves": [
+          "grove-eater-sleeper-rising"
+        ]
+      },
+      "reward": "grove-eater-cocoon-cloak",
+      "recommended_party": 8,
+      "recommended_level": 53
+    },
+    {
+      "card": "boss",
+      "id": "moon-moth",
+      "title": "Moon Moth",
+      "floor": 45,
+      "room": "beam-hall",
+      "creature": {
+        "id": "moon-moth",
+        "name": "Moon Moth",
+        "plural": "Moon Moths",
+        "floor": 45,
+        "zones": [
+          "beam-hall"
+        ],
+        "level": 53,
+        "role": "field-boss",
+        "body": "insect",
+        "bulk": 9000,
+        "attributes": {
+          "might": 18,
+          "agility": 13,
+          "endurance": 17,
+          "perception": 15,
+          "will": 15,
+          "experience": 20
+        },
+        "natural_weapons": [
+          {
+            "id": "moon-moth-wings",
+            "name": "great wings",
+            "type": "wing",
+            "power": 9,
+            "channel": "blunt",
+            "accuracy": 0,
+            "penetration": 150
+          }
+        ],
+        "wears": [],
+        "hide": {
+          "slash": 3,
+          "pierce": 3,
+          "blunt": 5,
+          "fire": 0
+        },
+        "moves": [
+          "moon-moth-wing-beat",
+          "moon-moth-scale-shed",
+          "moon-moth-crescent-sweep",
+          "moon-moth-torn-edge-sweep",
+          "moon-moth-slow-wheel",
+          "moon-moth-dim-beat",
+          "moon-moth-faint-scatter",
+          "moon-moth-last-beat",
+          "moon-moth-spent-wing-flare"
+        ],
+        "behavior": {
+          "doctrine": "warden",
+          "boldness": 800,
+          "retreat_below": 0,
+          "focus": "threat",
+          "notes": "Hangs from the tie-beam above the boiling room and works the whole hall from the air; it does not leave the Beam Hall, and its beats lighten with each phase as the scale comes off it."
+        },
+        "group_min": 1,
+        "group_max": 1,
+        "resists": [],
+        "weak_to": [],
+        "breakable": [
+          {
+            "part": "left-wing",
+            "drop": "moon-moth-s-wing-scale",
+            "disables": []
+          }
+        ],
+        "drops": [],
+        "col_min": 0,
+        "col_max": 0,
+        "world": {
+          "hp": 22896,
+          "attack": 0,
+          "defense": 0
+        },
+        "lore": "A moth whose span is as wide as the reeling floor below it, pale green with a crescent on each wing and no mouth, hung from the tie-beam above the boiling room. Six cocoons as long as a cart hang split down one side in the roof beams behind it, and it is of the Grove Eater's kind.",
+        "tell": "The wings lift over the head of the shaft before every beat of the first phase, and the beat fills the hall with scale that chokes. In the second its wing edges are torn and cut, and its flight is slow. In the third it is dim, and its blows are the lightest it throws; a fighter who strikes it then is the one it turns on. The scale of its left wing, if the wing is broken, is kept whole.",
+        "verbs": [
+          "beat down on",
+          "shed scale over",
+          "cut with the torn edge of a wing"
+        ]
+      },
+      "phases": [
+        {
+          "below": 1000,
+          "pattern": "Full Wing",
+          "moves": [
+            "moon-moth-wing-beat",
+            "moon-moth-scale-shed",
+            "moon-moth-crescent-sweep"
+          ],
+          "adds": null,
+          "status": null,
+          "behavior": "Beats and sheds its scale across the whole hall from the tie-beam, every wing beat a heavy blow, and the scale on the flags like flour."
+        },
+        {
+          "below": 650,
+          "pattern": "Frayed",
+          "moves": [
+            "moon-moth-torn-edge-sweep",
+            "moon-moth-slow-wheel"
+          ],
+          "adds": {
+            "monster": "week-moth",
+            "count": 2,
+            "per_raiders": 0
+          },
+          "status": null,
+          "behavior": "Its wing edges are torn and its flight is slow; it cuts with the ragged edges, and two moths come out of the split cocoons in the roof to beat at the raid."
+        },
+        {
+          "below": 300,
+          "pattern": "Last Light",
+          "moves": [
+            "moon-moth-dim-beat",
+            "moon-moth-faint-scatter",
+            "moon-moth-last-beat"
+          ],
+          "adds": null,
+          "status": null,
+          "behavior": "Dim and weak at the end of its week, its blows the lightest it throws and its scale nearly gone; it spends a beat only now and then."
+        }
+      ],
+      "rumor": {
+        "phase": 3,
+        "believed": "The Spent Wings",
+        "moves": [
+          "moon-moth-spent-wing-flare"
+        ]
+      },
+      "reward": "card-pin-rapier",
+      "recommended_party": 20,
+      "recommended_level": 53
+    },
+    {
+      "card": "armor",
+      "id": "grove-eater-cocoon-cloak",
+      "name": "Grove Eater Cocoon Cloak",
+      "floor": 45,
+      "rarity": "rare",
+      "slot": "cloak",
+      "class": "cloth",
+      "protection": {
+        "slash": 8,
+        "pierce": 8,
+        "blunt": 10,
+        "fire": 0
+      },
+      "coverage": 800,
+      "encumbrance": 5,
+      "durability": 410,
+      "buy_price": null,
+      "sell_price": 76170,
+      "sources": [
+        {
+          "how": "boss-reward",
+          "from": "grove-eater"
+        }
+      ],
+      "flavor": "A cloak of the Grove Eater's own thread, spun and felted in the cocoon it began and cut from the outside of it, a hand thick and close as felt, that a thrown blade slides off and a weight comes down on without going through."
+    },
+    {
+      "card": "move",
+      "id": "silkworm-dozen-threads",
+      "name": "dozen threads",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 2500,
+      "accuracy": 2,
+      "startup": 24,
+      "active": 2,
+      "recovery": 38,
+      "stamina": 14,
+      "cooldown": 280,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "netted",
+          "ticks": 160,
+          "on_self": false,
+          "chance": 800
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "silkworm-head-lifting-off-the-leaf",
+          "looks_like": "the head lifted off the leaf and swaying",
+          "specificity": 2
+        },
+        {
+          "at": 12,
+          "cue": "silkworm-whole-tray-turning-to-face",
+          "looks_like": "every worm of the tray turning toward the touched leaf",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "bound",
+        "wound in thread",
+        "strung up"
+      ],
+      "description": "The worms of a tray throw their threads together at one fighter until a dozen of them cross him, and he is tied where he stands."
+    },
+    {
+      "card": "move",
+      "id": "silkworm-thread-cast",
+      "name": "thread cast",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1400,
+      "accuracy": 2,
+      "startup": 12,
+      "active": 1,
+      "recovery": 22,
+      "stamina": 10,
+      "cooldown": 0,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "netted",
+          "ticks": 80,
+          "on_self": false,
+          "chance": 600
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "silkworm-head-lifting-off-the-leaf",
+          "looks_like": "the head lifted off the leaf and swaying",
+          "specificity": 1
+        },
+        {
+          "at": 7,
+          "cue": "silkworm-thread-drawn-from-the-lip",
+          "looks_like": "a bright thread drawn from the lip",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "cast a thread over",
+        "tangled",
+        "snared"
+      ],
+      "description": "One worm throws one thread across a fighter's arm or legs, short and quick, and a knife cuts it in a breath."
+    },
+    {
+      "card": "move",
+      "id": "horn-worm-bough-drop",
+      "name": "bough drop",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 3200,
+      "accuracy": 0,
+      "startup": 30,
+      "active": 3,
+      "recovery": 44,
+      "stamina": 18,
+      "cooldown": 360,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 120,
+          "on_self": false,
+          "chance": 700
+        },
+        {
+          "effect": "apply-status",
+          "status": "stunned",
+          "ticks": 60,
+          "on_self": false,
+          "chance": 400
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "horn-worm-hind-claspers-loosing",
+          "looks_like": "the hind claspers loosing their hold on the bough",
+          "specificity": 2
+        },
+        {
+          "at": 15,
+          "cue": "horn-worm-whole-length-swinging-out",
+          "looks_like": "the whole length swinging out from the bough",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "dropped on",
+        "fell across",
+        "crushed under its weight"
+      ],
+      "description": "The worm lets go of the bough as the party passes under it, and the drop is the blow: a body as heavy as a calf comes down on whoever is beneath."
+    },
+    {
+      "card": "move",
+      "id": "horn-worm-back-flail",
+      "name": "flail on its back",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1400,
+      "accuracy": 0,
+      "startup": 14,
+      "active": 2,
+      "recovery": 30,
+      "stamina": 10,
+      "cooldown": 0,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "dazed",
+          "ticks": 60,
+          "on_self": false,
+          "chance": 300
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "horn-worm-segments-heaving-over",
+          "looks_like": "the segments heaving over one after another",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "thrashed at",
+        "flailed against",
+        "rolled into"
+      ],
+      "description": "With the drop spent the worm lies over and beats its soft length about, striking whatever is within reach of the swing and going nowhere."
+    },
+    {
+      "card": "move",
+      "id": "week-moth-all-it-has",
+      "name": "everything it has",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 2800,
+      "accuracy": 2,
+      "startup": 26,
+      "active": 3,
+      "recovery": 40,
+      "stamina": 20,
+      "cooldown": 240,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "dust-choked",
+          "ticks": 120,
+          "on_self": false,
+          "chance": 700
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "week-moth-wings-opening-wide",
+          "looks_like": "the cream wings opening wide",
+          "specificity": 2
+        },
+        {
+          "at": 13,
+          "cue": "week-moth-dark-commas-showing",
+          "looks_like": "the dark comma on each wing turned square to the fighter",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "beat at",
+        "buffeted with all its wings",
+        "dusted and struck"
+      ],
+      "description": "The moth throws every beat it has at one fighter in a rush, wings and legs and the dust shaken off them."
+    },
+    {
+      "card": "move",
+      "id": "week-moth-wing-flurry",
+      "name": "wing flurry",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 2500,
+      "accuracy": 3,
+      "startup": 22,
+      "active": 3,
+      "recovery": 36,
+      "stamina": 16,
+      "cooldown": 200,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "dust-choked",
+          "ticks": 80,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "week-moth-wings-opening-wide",
+          "looks_like": "the cream wings opening wide",
+          "specificity": 1
+        },
+        {
+          "at": 10,
+          "cue": "week-moth-body-rising-off-the-leaf",
+          "looks_like": "the body rising off the leaf on a hum",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "flurried at",
+        "beat about",
+        "battered"
+      ],
+      "description": "A shorter flurry than the first, from a moth already spending itself, with the scale coming off the wings in a cloud."
+    },
+    {
+      "card": "move",
+      "id": "egg-moth-scale-burst",
+      "name": "scale burst",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "blunt",
+      "damage": 1300,
+      "accuracy": 0,
+      "startup": 18,
+      "active": 3,
+      "recovery": 30,
+      "stamina": 12,
+      "cooldown": 280,
+      "aimable": false,
+      "area": true,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "dust-choked",
+          "ticks": 120,
+          "on_self": false,
+          "chance": 800
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "egg-moth-wings-lifting-off-the-eggs",
+          "looks_like": "the wings lifting off the clutch of eggs",
+          "specificity": 2
+        },
+        {
+          "at": 9,
+          "cue": "egg-moth-scales-shaking-loose",
+          "looks_like": "a pale haze of scale shaking loose from the wings",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "shook scale over",
+        "hazed",
+        "dusted"
+      ],
+      "description": "She shakes her wings over the eggs and the scale comes off them in a cloud that fills the arm's length about the leaf."
+    },
+    {
+      "card": "move",
+      "id": "egg-moth-wing-buffet",
+      "name": "wing buffet",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1500,
+      "accuracy": 0,
+      "startup": 12,
+      "active": 2,
+      "recovery": 26,
+      "stamina": 10,
+      "cooldown": 0,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 60,
+          "on_self": false,
+          "chance": 400
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "egg-moth-wings-lifting-off-the-eggs",
+          "looks_like": "the wings lifting off the clutch of eggs",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "buffeted",
+        "beat back",
+        "swept aside"
+      ],
+      "description": "A broad beat of one wing across whoever has come within arm's length, not to drive him off but to clear the leaf."
+    },
+    {
+      "card": "move",
+      "id": "chain-worm-hair-shed",
+      "name": "hair shed",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1400,
+      "accuracy": 0,
+      "startup": 12,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 9,
+      "cooldown": 180,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "dust-choked",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 900
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "chain-worm-bristles-lifting-along-the-back",
+          "looks_like": "the bristles lifting along the length of the back",
+          "specificity": 2
+        },
+        {
+          "at": 7,
+          "cue": "chain-worm-hairs-starting-from-the-skin",
+          "looks_like": "a drift of fine hairs starting from the skin",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "shed hairs over",
+        "pricked",
+        "dusted"
+      ],
+      "description": "The chain bristles and the hairs break off in the air, so that whoever stands nearest the worm is full of them."
+    },
+    {
+      "card": "move",
+      "id": "chain-worm-nose-to-tail-shove",
+      "name": "nose-to-tail shove",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1500,
+      "accuracy": 0,
+      "startup": 14,
+      "active": 2,
+      "recovery": 26,
+      "stamina": 10,
+      "cooldown": 0,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 60,
+          "on_self": false,
+          "chance": 400
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "chain-worm-front-body-rearing",
+          "looks_like": "the front of the body rearing up off the bough",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "shouldered",
+        "rolled into",
+        "pushed"
+      ],
+      "description": "The worm at the front heaves its length against a fighter and the worms behind it push, so that the shove has the whole chain in it."
+    },
+    {
+      "card": "move",
+      "id": "bolas-spider-scented-bead",
+      "name": "scented bead",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 2600,
+      "accuracy": 0,
+      "startup": 28,
+      "active": 2,
+      "recovery": 40,
+      "stamina": 16,
+      "cooldown": 300,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 140,
+          "on_self": false,
+          "chance": 900
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "bolas-spider-thread-paying-out",
+          "looks_like": "a thread paying out from the reed clump",
+          "specificity": 1
+        },
+        {
+          "at": 15,
+          "cue": "bolas-spider-bead-whirling",
+          "looks_like": "a bead whirling at the end of the thread",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "flung a bead at",
+        "swung a bead into",
+        "hauled off his feet"
+      ],
+      "description": "The spider whirls a sticky bead on a long thread and lets it fly at a fighter from well beyond reach, and the pull on the thread yanks him off his feet."
+    },
+    {
+      "card": "move",
+      "id": "bolas-spider-bead-yank",
+      "name": "bead yank",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1400,
+      "accuracy": 2,
+      "startup": 14,
+      "active": 1,
+      "recovery": 26,
+      "stamina": 10,
+      "cooldown": 0,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 80,
+          "on_self": false,
+          "chance": 700
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "bolas-spider-thread-paying-out",
+          "looks_like": "a thread paying out from the reed clump",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "yanked",
+        "tugged off balance",
+        "snatched at"
+      ],
+      "description": "A quick short throw of the bead at a fighter's feet and a pull, which does little harm and takes his footing."
+    },
+    {
+      "card": "move",
+      "id": "dyke-orb-caught-fighter-bite",
+      "name": "bite of the caught",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 2700,
+      "accuracy": 0,
+      "startup": 26,
+      "active": 2,
+      "recovery": 40,
+      "stamina": 16,
+      "cooldown": 300,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "poisoned",
+          "ticks": 160,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "dyke-orb-web-trembling-at-the-face",
+          "looks_like": "the web trembling across the dyke at the height of the face",
+          "specificity": 2
+        },
+        {
+          "at": 14,
+          "cue": "dyke-orb-spider-dropping-from-the-edge",
+          "looks_like": "the spider dropping in from the edge of the web",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "bit",
+        "sank its fangs into",
+        "bore down on"
+      ],
+      "description": "The spider waits at the edge of its web until the web shakes, and then comes in on the fighter it has caught and bites."
+    },
+    {
+      "card": "move",
+      "id": "dyke-orb-web-wrap",
+      "name": "web wrap",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1500,
+      "accuracy": 0,
+      "startup": 14,
+      "active": 2,
+      "recovery": 26,
+      "stamina": 10,
+      "cooldown": 0,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "netted",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 700
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "dyke-orb-web-trembling-at-the-face",
+          "looks_like": "the web trembling across the dyke at the height of the face",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "wrapped",
+        "wound in web",
+        "drew tight"
+      ],
+      "description": "The strands of the web close on whoever has gone into them and cling to the face and arms, and the spider pulls them tight."
+    },
+    {
+      "card": "move",
+      "id": "silver-spider-ankle-reach",
+      "name": "reach for the ankle",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 2800,
+      "accuracy": 2,
+      "startup": 24,
+      "active": 2,
+      "recovery": 40,
+      "stamina": 15,
+      "cooldown": 300,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "hamstrung",
+          "ticks": 160,
+          "on_self": false,
+          "chance": 600
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "silver-spider-coin-of-light-under-the-skin",
+          "looks_like": "a coin of light under the skin of the pond",
+          "specificity": 2
+        },
+        {
+          "at": 12,
+          "cue": "silver-spider-legs-rising-through-the-skin",
+          "looks_like": "pale legs rising through the skin of the pond",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "reached up and bit",
+        "took by the ankle",
+        "bit from below"
+      ],
+      "description": "The spider comes up through the skin of the pond at the dyke's foot and takes a fighter at the edge by the ankle."
+    },
+    {
+      "card": "move",
+      "id": "silver-spider-bell-retreat",
+      "name": "bite and drop back",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1300,
+      "accuracy": 2,
+      "startup": 10,
+      "active": 1,
+      "recovery": 24,
+      "stamina": 8,
+      "cooldown": 0,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "dodging",
+          "ticks": 60,
+          "on_self": true,
+          "chance": 1000
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "silver-spider-coin-of-light-under-the-skin",
+          "looks_like": "a coin of light under the skin of the pond",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "nipped",
+        "snapped from below",
+        "bit and dropped back"
+      ],
+      "description": "A short bite at whatever is at the water's edge, and the spider is back in its bell before the fighter has looked down."
+    },
+    {
+      "card": "move",
+      "id": "chorus-frog-round-end-croak",
+      "name": "croak at the round's end",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 2400,
+      "accuracy": 0,
+      "startup": 24,
+      "active": 3,
+      "recovery": 38,
+      "stamina": 14,
+      "cooldown": 320,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "dazed",
+          "ticks": 140,
+          "on_self": false,
+          "chance": 900
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "chorus-frog-throats-filling-all-round",
+          "looks_like": "throats filling all round the pond",
+          "specificity": 1
+        },
+        {
+          "at": 12,
+          "cue": "chorus-frog-one-long-note-held",
+          "looks_like": "one long note held by every throat at once",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "croaked at",
+        "stunned with a note",
+        "deafened"
+      ],
+      "description": "Each round of the song ends in one long croak from the whole pond, and the noise of it lands on the fighters at the water's edge."
+    },
+    {
+      "card": "move",
+      "id": "chorus-frog-answering-round",
+      "name": "answering round",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1300,
+      "accuracy": 0,
+      "startup": 10,
+      "active": 1,
+      "recovery": 22,
+      "stamina": 8,
+      "cooldown": 0,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "chorus-frog-throats-filling-all-round",
+          "looks_like": "throats filling all round the pond",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "leapt at",
+        "knocked against",
+        "bumped"
+      ],
+      "description": "A frog nearest the edge leaps in the gap between two rounds, a small hard knock and no more."
+    },
+    {
+      "card": "move",
+      "id": "dyke-toad-gland-spray",
+      "name": "gland spray",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 2600,
+      "accuracy": 0,
+      "startup": 22,
+      "active": 3,
+      "recovery": 36,
+      "stamina": 14,
+      "cooldown": 320,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "dazed",
+          "ticks": 120,
+          "on_self": false,
+          "chance": 900
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "dyke-toad-flanks-filling-in-the-path",
+          "looks_like": "the flanks filling out across the path",
+          "specificity": 1
+        },
+        {
+          "at": 11,
+          "cue": "dyke-toad-glands-behind-the-eyes-bulging",
+          "looks_like": "the glands behind the eyes bulging",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "sprayed",
+        "squirted in the face",
+        "soaked"
+      ],
+      "description": "The toad squirts from the glands behind its eyes at the fighter who has come close, and what it sprays stings the eyes and dulls the head."
+    },
+    {
+      "card": "move",
+      "id": "dyke-toad-swell",
+      "name": "swell",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1300,
+      "accuracy": 0,
+      "startup": 10,
+      "active": 1,
+      "recovery": 20,
+      "stamina": 8,
+      "cooldown": 240,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "braced",
+          "ticks": 140,
+          "on_self": true,
+          "chance": 1000
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "dyke-toad-flanks-filling-in-the-path",
+          "looks_like": "the flanks filling out across the path",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "shouldered",
+        "bumped with its swollen flank",
+        "pressed against"
+      ],
+      "description": "The toad swells to fill the path and presses at whoever has stopped in front of it, braced on its four legs."
+    },
+    {
+      "card": "move",
+      "id": "stair-bearer-disc-shove",
+      "name": "disc shove",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1300,
+      "accuracy": 0,
+      "startup": 10,
+      "active": 1,
+      "recovery": 22,
+      "stamina": 8,
+      "cooldown": 0,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 60,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "stair-bearer-leaf-disc-tilting-forward",
+          "looks_like": "the green leaf disc tilting forward over the back",
+          "specificity": 1
+        },
+        {
+          "at": 6,
+          "cue": "stair-bearer-disc-edge-coming-round",
+          "looks_like": "the cut edge of the disc coming round",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "shoved with the disc",
+        "bore back",
+        "pushed aside"
+      ],
+      "description": "The ant swings the disc it carries up in front of itself and drives it into the fighter who broke the line."
+    },
+    {
+      "card": "move",
+      "id": "stair-bearer-column-turn",
+      "name": "column turn",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "blunt",
+      "damage": 1000,
+      "accuracy": 0,
+      "startup": 16,
+      "active": 2,
+      "recovery": 28,
+      "stamina": 10,
+      "cooldown": 240,
+      "aimable": false,
+      "area": true,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "braced",
+          "ticks": 100,
+          "on_self": true,
+          "chance": 1000
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "stair-bearer-leaf-disc-tilting-forward",
+          "looks_like": "the green leaf disc tilting forward over the back",
+          "specificity": 1
+        },
+        {
+          "at": 9,
+          "cue": "stair-bearer-whole-file-wheeling",
+          "looks_like": "the whole file wheeling to face the break",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "wheeled on",
+        "swept with their discs",
+        "bore down on"
+      ],
+      "description": "The file turns together on the place where the line was broken, every disc up in front, and sweeps whoever stands in it."
+    },
+    {
+      "card": "move",
+      "id": "column-spider-among-the-ants-strike",
+      "name": "strike from among the ants",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 3000,
+      "accuracy": 2,
+      "startup": 22,
+      "active": 2,
+      "recovery": 40,
+      "stamina": 16,
+      "cooldown": 320,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "poisoned",
+          "ticks": 180,
+          "on_self": false,
+          "chance": 600
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "column-spider-ant-gait-faltering",
+          "looks_like": "one of the ants of the file stepping out of the file's gait",
+          "specificity": 2
+        },
+        {
+          "at": 11,
+          "cue": "column-spider-eighth-leg-lifting",
+          "looks_like": "a leg too many lifting from among the ants",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "struck from the file",
+        "bit out of the column",
+        "ran in on"
+      ],
+      "description": "The spider that has walked with the column lunges out of it at the fighter who broke the line and bites once."
+    },
+    {
+      "card": "move",
+      "id": "column-spider-ant-step-bite",
+      "name": "ant-step bite",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1400,
+      "accuracy": 2,
+      "startup": 12,
+      "active": 1,
+      "recovery": 24,
+      "stamina": 9,
+      "cooldown": 0,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 120,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "column-spider-ant-gait-faltering",
+          "looks_like": "one of the ants of the file stepping out of the file's gait",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "nipped",
+        "bit",
+        "ran in and bit"
+      ],
+      "description": "A quick bite taken in passing by the spider as it goes back into the file."
+    },
+    {
+      "card": "move",
+      "id": "grove-eater-bough-fall",
+      "name": "bough fall",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 3100,
+      "accuracy": 0,
+      "startup": 30,
+      "active": 3,
+      "recovery": 44,
+      "stamina": 18,
+      "cooldown": 320,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 120,
+          "on_self": false,
+          "chance": 700
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "grove-eater-jaws-working-along-a-bough",
+          "looks_like": "the jaws working along a bough",
+          "specificity": 2
+        },
+        {
+          "at": 15,
+          "cue": "grove-eater-bough-sagging-over-the-party",
+          "looks_like": "a stripped bough sagging out over the party",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "dropped a bough on",
+        "brought a bough down on",
+        "buried under leaf and wood"
+      ],
+      "description": "The worm strips a bough and lets the whole of it fall on the dyke, the weight of the wood coming down on whoever is under it."
+    },
+    {
+      "card": "move",
+      "id": "grove-eater-thread-spit",
+      "name": "thread spit",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1500,
+      "accuracy": 2,
+      "startup": 14,
+      "active": 2,
+      "recovery": 26,
+      "stamina": 10,
+      "cooldown": 160,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "netted",
+          "ticks": 120,
+          "on_self": false,
+          "chance": 700
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "grove-eater-head-turning-to-the-nearest",
+          "looks_like": "the great head turning to the nearest fighter",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "spat a thread at",
+        "bound",
+        "snared"
+      ],
+      "description": "A thread spat from the head across the nearest fighter and drawn tight, so that the dyke under him is no longer his own."
+    },
+    {
+      "card": "move",
+      "id": "grove-eater-room-thread",
+      "name": "room thread",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "blunt",
+      "damage": 1300,
+      "accuracy": 2,
+      "startup": 22,
+      "active": 3,
+      "recovery": 34,
+      "stamina": 14,
+      "cooldown": 280,
+      "aimable": false,
+      "area": true,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "netted",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 800
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "grove-eater-silk-drawn-in-long-strands",
+          "looks_like": "silk drawn out of the head in long strands",
+          "specificity": 2
+        },
+        {
+          "at": 11,
+          "cue": "grove-eater-head-swinging-round-the-ring",
+          "looks_like": "the head swinging round the whole ring of the bank",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "flung thread over",
+        "wound in silk",
+        "caught in the thread of"
+      ],
+      "description": "The worm swings its head round the bank spinning, and the silk goes out across every fighter on it."
+    },
+    {
+      "card": "move",
+      "id": "grove-eater-cocoon-roll",
+      "name": "cocoon roll",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 3300,
+      "accuracy": 0,
+      "startup": 32,
+      "active": 3,
+      "recovery": 44,
+      "stamina": 18,
+      "cooldown": 360,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "stunned",
+          "ticks": 80,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "grove-eater-silk-thickening-round-the-body",
+          "looks_like": "silk thickening round the body",
+          "specificity": 2
+        },
+        {
+          "at": 16,
+          "cue": "grove-eater-wound-body-heaving-over",
+          "looks_like": "the wound body heaving over onto the dyke",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "rolled over",
+        "crushed under the cocoon",
+        "ground flat"
+      ],
+      "description": "The worm rolls its half-spun cocoon over the ground, a body as big as an ox wound in its own silk, and whoever is in the way goes under it."
+    },
+    {
+      "card": "move",
+      "id": "grove-eater-sleeper-rising",
+      "name": "sleeper rising",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 3300,
+      "accuracy": 0,
+      "startup": 32,
+      "active": 3,
+      "recovery": 44,
+      "stamina": 18,
+      "cooldown": 360,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": false,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "stunned",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 700
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "grove-eater-silk-thickening-round-the-body",
+          "looks_like": "silk thickening round the body",
+          "specificity": 2
+        },
+        {
+          "at": 16,
+          "cue": "grove-eater-hewn-silk-splitting-from-within",
+          "looks_like": "hewn silk splitting open from inside",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": "grove-eater-cocoon-roll",
+      "verbs": [
+        "burst out on",
+        "tore up through the silk at",
+        "came up under"
+      ],
+      "description": "The thing the cocoon was thought to hold asleep rises through the silk the raid has hewn, and what it comes up under is the fighter hewing."
+    },
+    {
+      "card": "move",
+      "id": "moon-moth-wing-beat",
+      "name": "wing beat",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 3400,
+      "accuracy": 0,
+      "startup": 32,
+      "active": 3,
+      "recovery": 44,
+      "stamina": 18,
+      "cooldown": 300,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "dust-choked",
+          "ticks": 140,
+          "on_self": false,
+          "chance": 900
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "moon-moth-wings-lifting-over-the-shaft",
+          "looks_like": "the great wings lifting over the head of the shaft",
+          "specificity": 2
+        },
+        {
+          "at": 16,
+          "cue": "moon-moth-wings-coming-down-together",
+          "looks_like": "both wings coming down together across the hall",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "beat down on",
+        "swept the hall with its wings",
+        "struck with the weight of a wing"
+      ],
+      "description": "Both wings beat down across the reeling hall at once, a span as wide as the floor behind them, and every fighter on the flags is in it."
+    },
+    {
+      "card": "move",
+      "id": "moon-moth-scale-shed",
+      "name": "scale shed",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "blunt",
+      "damage": 1400,
+      "accuracy": 0,
+      "startup": 20,
+      "active": 3,
+      "recovery": 32,
+      "stamina": 12,
+      "cooldown": 260,
+      "aimable": false,
+      "area": true,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "dust-choked",
+          "ticks": 160,
+          "on_self": false,
+          "chance": 1000
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "moon-moth-wings-lifting-over-the-shaft",
+          "looks_like": "the great wings lifting over the head of the shaft",
+          "specificity": 1
+        },
+        {
+          "at": 10,
+          "cue": "moon-moth-scale-falling-like-flour",
+          "looks_like": "scale falling off the wings like flour",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "shed scale over",
+        "powdered",
+        "hazed the hall"
+      ],
+      "description": "The moth shakes its wings out over the hall and the scale comes down on every fighter in it, the same flour that lies on the flags."
+    },
+    {
+      "card": "move",
+      "id": "moon-moth-crescent-sweep",
+      "name": "crescent sweep",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1500,
+      "accuracy": 0,
+      "startup": 16,
+      "active": 2,
+      "recovery": 30,
+      "stamina": 10,
+      "cooldown": 0,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 80,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "moon-moth-wings-lifting-over-the-shaft",
+          "looks_like": "the great wings lifting over the head of the shaft",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "swept",
+        "caught with the crescent of its wing",
+        "beat aside"
+      ],
+      "description": "One wing swung low across the flags, the pale crescent on it drawn through the nearest fighters."
+    },
+    {
+      "card": "move",
+      "id": "moon-moth-torn-edge-sweep",
+      "name": "torn-edge sweep",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "slash",
+      "damage": 3000,
+      "accuracy": 0,
+      "startup": 34,
+      "active": 3,
+      "recovery": 44,
+      "stamina": 16,
+      "cooldown": 340,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 120,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "moon-moth-torn-wing-edge-trailing",
+          "looks_like": "the torn edge of a wing trailing slow behind the beat",
+          "specificity": 2
+        },
+        {
+          "at": 17,
+          "cue": "moon-moth-ragged-edge-coming-round",
+          "looks_like": "the ragged edge coming round at the height of a man",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "cut with the torn edge of a wing",
+        "raked across",
+        "dragged its ragged wing over"
+      ],
+      "description": "The wing edges are torn to points and the flight is slow, and the edge that comes round at the height of a man cuts as a blade does."
+    },
+    {
+      "card": "move",
+      "id": "moon-moth-slow-wheel",
+      "name": "slow wheel",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1500,
+      "accuracy": 0,
+      "startup": 16,
+      "active": 2,
+      "recovery": 30,
+      "stamina": 10,
+      "cooldown": 0,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 80,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "moon-moth-torn-wing-edge-trailing",
+          "looks_like": "the torn edge of a wing trailing slow behind the beat",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "wheeled over",
+        "dragged a wing across",
+        "swept past"
+      ],
+      "description": "The moth wheels slowly over the hall on its torn wings and drags one across whoever is below."
+    },
+    {
+      "card": "move",
+      "id": "moon-moth-dim-beat",
+      "name": "dim beat",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1300,
+      "accuracy": 0,
+      "startup": 14,
+      "active": 2,
+      "recovery": 28,
+      "stamina": 9,
+      "cooldown": 0,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "moon-moth-pale-wing-dipping",
+          "looks_like": "the pale wing dipping to the flags",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "brushed",
+        "beat feebly at",
+        "touched"
+      ],
+      "description": "A beat from a moth that is dim and weak, which brushes the fighter it reaches and does not trouble him much."
+    },
+    {
+      "card": "move",
+      "id": "moon-moth-faint-scatter",
+      "name": "faint scatter",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "blunt",
+      "damage": 1000,
+      "accuracy": 0,
+      "startup": 18,
+      "active": 2,
+      "recovery": 30,
+      "stamina": 10,
+      "cooldown": 240,
+      "aimable": false,
+      "area": true,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "dust-choked",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 600
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "moon-moth-pale-wing-dipping",
+          "looks_like": "the pale wing dipping to the flags",
+          "specificity": 1
+        },
+        {
+          "at": 9,
+          "cue": "moon-moth-last-scale-lifting",
+          "looks_like": "the last of the scale lifting off the wings in a thin drift",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "scattered scale over",
+        "sifted over",
+        "dusted"
+      ],
+      "description": "The last of the scale lifts off the wings in a thin drift and settles on the fighters below."
+    },
+    {
+      "card": "move",
+      "id": "moon-moth-last-beat",
+      "name": "last beat",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 2500,
+      "accuracy": 0,
+      "startup": 30,
+      "active": 3,
+      "recovery": 40,
+      "stamina": 14,
+      "cooldown": 400,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "dazed",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "moon-moth-pale-wing-dipping",
+          "looks_like": "the pale wing dipping to the flags",
+          "specificity": 1
+        },
+        {
+          "at": 14,
+          "cue": "moon-moth-whole-wing-gathering",
+          "looks_like": "the whole wing gathering for one beat",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "beat once at",
+        "brought a wing down on",
+        "struck the flags beside"
+      ],
+      "description": "A single beat of the whole wing gathered up from a moth near the end of its week, slower and lighter than the beats of its prime."
+    },
+    {
+      "card": "move",
+      "id": "moon-moth-spent-wing-flare",
+      "name": "spent-wing flare",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 3500,
+      "accuracy": 0,
+      "startup": 30,
+      "active": 3,
+      "recovery": 40,
+      "stamina": 18,
+      "cooldown": 400,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": false,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "berserk",
+          "ticks": 200,
+          "on_self": true,
+          "chance": 1000
+        },
+        {
+          "effect": "apply-status",
+          "status": "dazed",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 600
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "moon-moth-pale-wing-dipping",
+          "looks_like": "the pale wing dipping to the flags",
+          "specificity": 1
+        },
+        {
+          "at": 14,
+          "cue": "moon-moth-wing-edge-blazing-white",
+          "looks_like": "the wing edges flaring white as one blow is taken",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": "moon-moth-last-beat",
+      "verbs": [
+        "flared at",
+        "spent itself on",
+        "beat down on the striker"
+      ],
+      "description": "The moth that was thought to be spent turns on the fighter who has struck it and throws what it has left at him, and it fights the harder for it."
+    }
+  ]
+}

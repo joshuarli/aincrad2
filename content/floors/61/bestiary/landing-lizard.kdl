@@ -1,0 +1,82 @@
+// Imported from content cards.
+// Landing Lizard. A lizard of the sunward faces above, basking in the one window of a landing. Its cousin slows in a fighter's shadow, and this one slows in the hour.
+
+world {
+    monster "Landing Lizard" {
+        level 71
+        col-min 208900
+        col-max 213100
+        drop "Landing Lizard Skin" chance=600 quantity=1
+        drop "Landing Lizard Fang" chance=220 quantity=1
+    }
+}
+
+battle {
+    cue "landing-lizard-flanks-flat-in-the-light"
+    cue "landing-lizard-body-drawn-off-the-sill"
+
+    // A dart out of the light on the sill, quick with the sun in its blood, and the quickness stays on it for a little after.
+    ability "landing-lizard-sunlit-dart" tags="melee skill pointed natural" {
+        intent "damage" "single"
+        phases startup=8 resolve=2 recovery=18
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=1500 accuracy=2 channel="pierce"
+        effect "apply-status" "hasted" ticks=160 who="actor"
+        telegraph at=0 cue="landing-lizard-flanks-flat-in-the-light" specificity=2
+        interrupt by="stagger"
+        cooldown 300
+    }
+
+    // A bite from the shadow beside the window, when the light has moved off the sill and the lizard has gone slow with it.
+    ability "landing-lizard-cooled-bite" tags="melee skill pointed natural" {
+        intent "damage" "single"
+        phases startup=18 resolve=2 recovery=36
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=1300 channel="pierce"
+        telegraph at=0 cue="landing-lizard-body-drawn-off-the-sill" specificity=2
+        interrupt by="stagger"
+        cooldown 200
+    }
+
+    equipment "landing-lizard-jaws" slot="jaws" natural=#true {
+        weapon family="basking-jaws" power=4 channel="pierce" penetration=100 hands=0
+        modifier stat="accuracy" kind="flat" amount=-48
+        grants "landing-lizard-sunlit-dart"
+        grants "landing-lizard-cooled-bite"
+    }
+
+    equipment "landing-lizard-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 4
+            protection "pierce" 3
+            protection "blunt" 2
+        }
+    }
+
+    // Its sunlit dart leaves it quick for a short spell, and its cooled bite is a slow stroke with a long recovery, which is the time to press. It has a little hide on its back and none underneath.
+    species "landing-lizard" body="lizard" doctrine="skilled" bulk=90 tags="lizard skirmisher" mirrors-monster="Landing Lizard" {
+        attribute "might" 10
+        attribute "agility" 17
+        attribute "endurance" 10
+        attribute "perception" 15
+        attribute "experience" 20
+        attribute "will" 9
+        gauges "blood" "stamina" "shock" "poise"
+        natural "landing-lizard-jaws"
+        natural "landing-lizard-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "landing-lizard-flanks-flat-in-the-light" "the flanks pressed flat in the bar of light"
+    term "cue" "landing-lizard-body-drawn-off-the-sill" "the body drawn off the bright sill"
+    term "ability" "landing-lizard-sunlit-dart" "sunlit dart"
+    term "ability" "landing-lizard-cooled-bite" "cooled bite"
+    term "equipment" "landing-lizard-jaws" "jaws"
+    term "species" "landing-lizard" "landing lizard" plural="landing lizards"
+}

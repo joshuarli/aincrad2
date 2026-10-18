@@ -1,0 +1,248 @@
+pack "world"
+
+// Imported from content cards.
+
+// The west quay of the Canal Head, bare marble polished to a skin by feet and slick with lake wash, running from the Water-Stairs past the Bell-House and the Fish Landing to the foot of the Lake Gate. Twelve marble figures in gowns stand on plinths along the wall, a ferry pole stands wet beside a dry stair, and the otters' holts open at the water line behind the gutting tables.
+location "Lake Gate Quay" {
+    kind "field"
+    safe #false
+    level-min 71
+    level-max 72
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "Lake Gate Quay"
+}
+
+// The straight stone channel from the Race, through the canal quarter, to the lip, with the quay running on beside it past the Gate wing to a rail set at the lip for whoever wants to look. The Herald's plinth stands over the arch of the Gate; the Sheet goes over the lip a hundred paces wide and a hand deep and makes no sound, and the roar comes up late.
+location "Cut Quay" {
+    kind "field"
+    safe #false
+    level-min 71
+    level-max 72
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "Cut Quay"
+}
+
+// A mile of limes climbing from the quay to the castle gate, one tree to every lamp-post and a house's width between the rows, with the paving deep in pale flowers and spinning bracts in the blossom weeks of early summer. The lamps are lit at the hour the lamps were lit, and a lit lamp beside a dark one is where something has passed.
+location "Provost's Walk" {
+    kind "field"
+    safe #false
+    level-min 71
+    level-max 72
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "Provost's Walk"
+}
+
+// The east shore of the lake, where the walnut terraces climb to a quarry and the spoil of the quarry is heaped above the Landing, with reed beds in the shallows and the barges lying low at the Hard. The road is the water; the stone is white with a grey vein, and the flakes of the Fall crunch on the north shore.
+location "Landing Shore" {
+    kind "field"
+    safe #false
+    level-min 71
+    level-max 72
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "Landing Shore"
+}
+
+// The crown of the city, a scarp of white rock with terraces of walnut and pear on its flank and the castle roofs along its top, low marble slabs gone gold, where the roof of the floor comes within forty metres and the air under it is still. The Chancery stands on the crown, reached by the Petitioners' Stair, broad white steps on which the Chancery Lion lies on the third.
+location "Castle Hill" {
+    kind "field"
+    safe #false
+    level-min 71
+    level-max 72
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "Castle Hill"
+}
+
+// The hall at the top of the Chancery, with a dais, a chair of state on it, and a hundred pigeonholes in the wall behind the chair. The stamps of the great seal are printed in the dust of the floor, bright where the marble shows through, and the stair to the floor above begins behind the chair.
+location "Sealing Room" {
+    kind "boss"
+    safe #false
+    level-min 72
+    level-max 72
+    inn-price 0
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+}
+
+// A hall as tall as the tower, its walls pigeonholes to the roof, each stuffed with a petition rolled and tied in tape gone brown, and ladders on rails along the walls. In a wind the whole wall sings, and one bay sings alone, a note higher than the rest.
+location "The Petitions" {
+    kind "labyrinth"
+    safe #false
+    level-min 71
+    level-max 72
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "The Petitions"
+}
+
+// Ledgers stacked in towers to the roof, leaning and fallen, every spine lettered with its year, in lanes too narrow for two. The room is dark but for a slit in the north wall above the stair landing, which throws one bar of light along the floor to the stair door.
+location "The Ledgers" {
+    kind "labyrinth"
+    safe #false
+    level-min 71
+    level-max 72
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "The Ledgers"
+}
+
+// A stair that climbs through a row of round arches, one flight to an arch, like a viaduct stood on end, with a dry channel cut along the wall at hip height that was the tower's roof drain, white with dust. Red sealing wax has dripped on some of the steps and the rail.
+location "The Writs" {
+    kind "labyrinth"
+    safe #false
+    level-min 71
+    level-max 72
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "The Writs"
+}
+
+edge "floor-61-route-0" {
+    from "Lake Gate Quay"
+    to "Selmburg"
+    minutes 5
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-61-route-1" {
+    from "Cut Quay"
+    to "Lake Gate Quay"
+    minutes 20
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-61-route-2" {
+    from "Lake Gate Quay"
+    to "Provost's Walk"
+    minutes 25
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-61-route-3" {
+    from "Castle Hill"
+    to "Provost's Walk"
+    minutes 30
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-61-route-4" {
+    from "Almoner's Landing"
+    to "Landing Shore"
+    minutes 10
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-61-labyrinth-door" {
+    from "Castle Hill"
+    to "The Petitions"
+    minutes 20
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-61-level-1-stair" {
+    from "The Ledgers"
+    to "The Petitions"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+edge "floor-61-level-2-stair" {
+    from "The Ledgers"
+    to "The Writs"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+edge "floor-61-level-3-stair" {
+    from "Sealing Room"
+    to "The Writs"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+encounter-table "Lake Gate Quay" {
+    group "Quay Bellman" count=1 weight=30
+    group "Quay Ferryman" count=1 weight=25
+    group "Lake Tollman" count=1 weight=25
+    group "Quay Otter" count=1 weight=13
+    group "Quay Otter" count=2 weight=6
+}
+
+encounter-table "Cut Quay" {
+    group "Gate Herald" count=1 weight=30
+    group "Quay Egret" count=1 weight=25
+    group "Quay Otter" count=1 weight=16
+    group "Quay Otter" count=2 weight=8
+    group "Tower Peregrine" count=1 weight=20
+}
+
+encounter-table "Provost's Walk" {
+    group "Avenue Lamplighter" count=1 weight=45
+    group "Tower Peregrine" count=1 weight=30
+    group "Quay Egret" count=1 weight=25
+}
+
+encounter-table "Landing Shore" {
+    group "Quay Egret" count=1 weight=30
+    group "Quay Otter" count=1 weight=20
+    group "Quay Otter" count=2 weight=10
+    group "Tower Peregrine" count=1 weight=20
+    group "Lake Tollman" count=1 weight=20
+}
+
+encounter-table "Castle Hill" {
+    group "Avenue Lamplighter" count=1 weight=55
+    group "Tower Peregrine" count=1 weight=45
+}
+
+encounter-table "The Petitions" {
+    group "Tower Peregrine" count=1 weight=45
+    group "Channel Bat" count=1 weight=20
+    group "Channel Bat" count=2 weight=10
+    group "Landing Lizard" count=1 weight=25
+}
+
+encounter-table "The Ledgers" {
+    group "Landing Lizard" count=1 weight=60
+    group "Channel Bat" count=1 weight=26
+    group "Channel Bat" count=2 weight=13
+}
+
+encounter-table "The Writs" {
+    group "Channel Bat" count=1 weight=27
+    group "Channel Bat" count=2 weight=18
+    group "Channel Bat" count=3 weight=9
+    group "Tower Peregrine" count=1 weight=25
+    group "Landing Lizard" count=1 weight=20
+}
+

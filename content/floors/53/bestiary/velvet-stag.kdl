@@ -1,0 +1,93 @@
+// Imported from content cards.
+// Velvet Stag. A summer stag who keeps apart from the hinds high on the ridges and comes down to the lee in the cold, whose new antlers are still in velvet, soft, warm and full of blood. He wants nothing of anyone, and fights when he is cornered.
+
+world {
+    monster "Velvet Stag" {
+        level 62
+        col-min 145200
+        col-max 155700
+        drop "Velvet Stag Hair" chance=500 quantity=1
+        drop "Shed Stag Antler" chance=180 quantity=1
+    }
+}
+
+battle {
+    cue "velvet-stag-head-swinging-low-side-to-side"
+    cue "velvet-stag-antlers-coming-round-level"
+    cue "velvet-stag-chin-tucking-to-the-chest"
+
+    // The antlers swung round low and level as a club is swung, with the whole neck behind them.
+    ability "velvet-stag-low-head-swing" tags="melee heavy blunt natural" {
+        intent "damage" "single"
+        phases startup=26 resolve=3 recovery=40
+        cost stamina=16
+        selector "enemy"
+        effect "damage" scale=2800 channel="blunt" {
+            on-hit {
+                effect "apply-status" "off-balance" ticks=60
+            }
+        }
+        telegraph at=0 cue="velvet-stag-head-swinging-low-side-to-side" specificity=2
+        telegraph at=14 cue="velvet-stag-antlers-coming-round-level" specificity=3
+        interrupt by="stagger"
+        cooldown 300
+    }
+
+    // The head put down and brought up under the target, to toss it on the tines of the new antlers.
+    ability "velvet-stag-cornered-toss" tags="melee heavy pointed natural" {
+        intent "damage" "single"
+        phases startup=28 resolve=3 recovery=42
+        cost stamina=16
+        selector "enemy"
+        effect "damage" scale=3100 channel="pierce" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=108
+            }
+        }
+        telegraph at=0 cue="velvet-stag-head-swinging-low-side-to-side" specificity=2
+        telegraph at=15 cue="velvet-stag-chin-tucking-to-the-chest" specificity=3
+        interrupt by="stagger"
+        cooldown 360
+    }
+
+    equipment "velvet-stag-antlers" slot="jaws" natural=#true {
+        weapon family="elk-rack" power=6 channel="pierce" penetration=120 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "velvet-stag-low-head-swing"
+        grants "velvet-stag-cornered-toss"
+    }
+
+    equipment "velvet-stag-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 4
+            protection "pierce" 4
+            protection "blunt" 3
+        }
+    }
+
+    // He swings his head from side to side, low, before each blow, and the antlers come round like clubs. A blow that breaks the antlers lets the velvet bleed, and the antler, broken whole, may yield the velvet entire; struck anywhere else he keeps his feet and comes on.
+    species "velvet-stag" body="ox" doctrine="mob" bulk=1900 tags="beast ox bruiser" mirrors-monster="Velvet Stag" {
+        attribute "might" 18
+        attribute "agility" 12
+        attribute "endurance" 16
+        attribute "perception" 12
+        attribute "experience" 20
+        attribute "will" 11
+        gauges "blood" "stamina" "shock" "poise"
+        natural "velvet-stag-antlers"
+        natural "velvet-stag-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "velvet-stag-head-swinging-low-side-to-side" "the head swinging low from side to side"
+    term "cue" "velvet-stag-antlers-coming-round-level" "the antlers coming round level with the knee"
+    term "cue" "velvet-stag-chin-tucking-to-the-chest" "the chin tucking to the chest"
+    term "ability" "velvet-stag-low-head-swing" "low head swing"
+    term "ability" "velvet-stag-cornered-toss" "cornered toss"
+    term "equipment" "velvet-stag-antlers" "antlers"
+    term "species" "velvet-stag" "velvet stag" plural="velvet stags"
+}

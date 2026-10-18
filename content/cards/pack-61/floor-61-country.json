@@ -1,0 +1,471 @@
+{
+  "part": "floor-61-country",
+  "cards": [
+    {
+      "card": "zone",
+      "id": "lake-gate-quay",
+      "name": "Lake Gate Quay",
+      "floor": 61,
+      "kind": "field",
+      "safe": false,
+      "hidden": false,
+      "level_min": 71,
+      "level_max": 72,
+      "description": "The west quay of the Canal Head, bare marble polished to a skin by feet and slick with lake wash, running from the Water-Stairs past the Bell-House and the Fish Landing to the foot of the Lake Gate. Twelve marble figures in gowns stand on plinths along the wall, a ferry pole stands wet beside a dry stair, and the otters' holts open at the water line behind the gutting tables.",
+      "connects": [
+        {
+          "to": "selmburg",
+          "minutes": 5
+        },
+        {
+          "to": "cut-quay",
+          "minutes": 20
+        },
+        {
+          "to": "provosts-walk",
+          "minutes": 25
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "quay-bellman",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 30
+        },
+        {
+          "monster": "quay-ferryman",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 25
+        },
+        {
+          "monster": "lake-tollman",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 25
+        },
+        {
+          "monster": "quay-otter",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 20
+        }
+      ],
+      "encounters_per_hour": 3,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "cut-quay",
+      "name": "Cut Quay",
+      "floor": 61,
+      "kind": "water",
+      "safe": false,
+      "hidden": false,
+      "level_min": 71,
+      "level_max": 72,
+      "description": "The straight stone channel from the Race, through the canal quarter, to the lip, with the quay running on beside it past the Gate wing to a rail set at the lip for whoever wants to look. The Herald's plinth stands over the arch of the Gate; the Sheet goes over the lip a hundred paces wide and a hand deep and makes no sound, and the roar comes up late.",
+      "connects": [
+        {
+          "to": "lake-gate-quay",
+          "minutes": 20
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "gate-herald",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 30
+        },
+        {
+          "monster": "quay-egret",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 25
+        },
+        {
+          "monster": "quay-otter",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 25
+        },
+        {
+          "monster": "tower-peregrine",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 20
+        }
+      ],
+      "encounters_per_hour": 3,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "provosts-walk",
+      "name": "Provost's Walk",
+      "floor": 61,
+      "kind": "forest",
+      "safe": false,
+      "hidden": false,
+      "level_min": 71,
+      "level_max": 72,
+      "description": "A mile of limes climbing from the quay to the castle gate, one tree to every lamp-post and a house's width between the rows, with the paving deep in pale flowers and spinning bracts in the blossom weeks of early summer. The lamps are lit at the hour the lamps were lit, and a lit lamp beside a dark one is where something has passed.",
+      "connects": [
+        {
+          "to": "lake-gate-quay",
+          "minutes": 25
+        },
+        {
+          "to": "castle-hill",
+          "minutes": 30
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "avenue-lamplighter",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 45
+        },
+        {
+          "monster": "tower-peregrine",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 30
+        },
+        {
+          "monster": "quay-egret",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 25
+        }
+      ],
+      "encounters_per_hour": 3,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "landing-shore",
+      "name": "Landing Shore",
+      "floor": 61,
+      "kind": "field",
+      "safe": false,
+      "hidden": false,
+      "level_min": 71,
+      "level_max": 72,
+      "description": "The east shore of the lake, where the walnut terraces climb to a quarry and the spoil of the quarry is heaped above the Landing, with reed beds in the shallows and the barges lying low at the Hard. The road is the water; the stone is white with a grey vein, and the flakes of the Fall crunch on the north shore.",
+      "connects": [
+        {
+          "to": "almoner-s-landing",
+          "minutes": 10
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "quay-egret",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 30
+        },
+        {
+          "monster": "quay-otter",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 30
+        },
+        {
+          "monster": "tower-peregrine",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 20
+        },
+        {
+          "monster": "lake-tollman",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 20
+        }
+      ],
+      "encounters_per_hour": 3,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "castle-hill",
+      "name": "Castle Hill",
+      "floor": 61,
+      "kind": "mountain",
+      "safe": false,
+      "hidden": false,
+      "level_min": 71,
+      "level_max": 72,
+      "description": "The crown of the city, a scarp of white rock with terraces of walnut and pear on its flank and the castle roofs along its top, low marble slabs gone gold, where the roof of the floor comes within forty metres and the air under it is still. The Chancery stands on the crown, reached by the Petitioners' Stair, broad white steps on which the Chancery Lion lies on the third.",
+      "connects": [
+        {
+          "to": "provosts-walk",
+          "minutes": 30
+        },
+        {
+          "to": "the-petitions",
+          "minutes": 20
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "avenue-lamplighter",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 55
+        },
+        {
+          "monster": "tower-peregrine",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 45
+        }
+      ],
+      "encounters_per_hour": 3,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "sealing-room",
+      "name": "Sealing Room",
+      "floor": 61,
+      "kind": "boss-room",
+      "safe": false,
+      "hidden": false,
+      "level_min": 72,
+      "level_max": 72,
+      "description": "The hall at the top of the Chancery, with a dais, a chair of state on it, and a hundred pigeonholes in the wall behind the chair. The stamps of the great seal are printed in the dust of the floor, bright where the marble shows through, and the stair to the floor above begins behind the chair.",
+      "connects": [],
+      "encounters": [],
+      "encounters_per_hour": 0,
+      "inn_price": null
+    },
+    {
+      "card": "weapon",
+      "id": "alder-partisan",
+      "name": "Alder Partisan",
+      "type": "spear",
+      "floor": 61,
+      "rarity": "common",
+      "power": 11,
+      "channel": "pierce",
+      "accuracy": 1,
+      "penetration": 140,
+      "durability": 358,
+      "encumbrance": 5,
+      "upgrade_cap": 5,
+      "buy_price": 126000,
+      "sell_price": 42000,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "selmburg-smith"
+        }
+      ],
+      "flavor": "A leaf-bladed pike of salvage steel on a shaft of Lake Alder, with a short cross-bar under the blade and a brass ferrule at the foot; the alder is the only timber the shore grows, and every shaft is cut from the belt a tree at a time."
+    },
+    {
+      "card": "weapon",
+      "id": "gate-wing-halberd",
+      "name": "Gate-Wing Halberd",
+      "type": "halberd",
+      "floor": 61,
+      "rarity": "common",
+      "power": 11,
+      "channel": "slash",
+      "accuracy": 0,
+      "penetration": 160,
+      "durability": 366,
+      "encumbrance": 8,
+      "upgrade_cap": 5,
+      "buy_price": 148000,
+      "sell_price": 49333,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "selmburg-smith"
+        }
+      ],
+      "flavor": "A halberd with an axe-blade of salvage steel and a hooked spike behind it, on a long alder shaft shod in iron; the steel was melted at the Assay Yard, and it is the dearest of the shop's pole arms because of the length of straight alder it takes."
+    },
+    {
+      "card": "weapon",
+      "id": "iron-shod-lamp-pole",
+      "name": "Iron-Shod Lamp-Pole",
+      "type": "staff",
+      "floor": 61,
+      "rarity": "common",
+      "power": 11,
+      "channel": "blunt",
+      "accuracy": 2,
+      "penetration": 80,
+      "durability": 346,
+      "encumbrance": 6,
+      "upgrade_cap": 5,
+      "buy_price": 128500,
+      "sell_price": 42833,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "selmburg-smith"
+        }
+      ],
+      "flavor": "An alder staff shod in iron at the foot and ringed in iron at the head, of the length a lamplighter's pole is carried, swung two-handed so that the ring at the head comes round on the shin."
+    },
+    {
+      "card": "weapon",
+      "id": "hooked-ferry-pole",
+      "name": "Hooked Ferry Pole",
+      "type": "loop-pole",
+      "floor": 61,
+      "rarity": "common",
+      "power": 11,
+      "channel": "blunt",
+      "accuracy": 1,
+      "penetration": 90,
+      "durability": 352,
+      "encumbrance": 6,
+      "upgrade_cap": 5,
+      "buy_price": 131800,
+      "sell_price": 43933,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "selmburg-smith"
+        }
+      ],
+      "flavor": "A boatman's pole of Lake Alder, shod with iron at the foot and hooked at the head, that fends a boat off a stair and draws it in again, and gives a fighter a reach and a hook to put to other uses."
+    },
+    {
+      "card": "weapon",
+      "id": "three-pronged-char-spear",
+      "name": "Three-Pronged Char Spear",
+      "type": "harpoon",
+      "floor": 61,
+      "rarity": "common",
+      "power": 11,
+      "channel": "pierce",
+      "accuracy": 2,
+      "penetration": 190,
+      "durability": 350,
+      "encumbrance": 6,
+      "upgrade_cap": 5,
+      "buy_price": 136200,
+      "sell_price": 45400,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "selmburg-smith"
+        }
+      ],
+      "flavor": "The three-pronged fish spear of the char boats, barbed iron tines wired to a shaft of alder, that lifts a char from deep water and drives with a fisherman's weight behind it."
+    },
+    {
+      "card": "weapon",
+      "id": "assayers-hammer",
+      "name": "Assayer's Hammer",
+      "type": "hammer",
+      "floor": 61,
+      "rarity": "common",
+      "power": 11,
+      "channel": "blunt",
+      "accuracy": 0,
+      "penetration": 130,
+      "durability": 364,
+      "encumbrance": 7,
+      "upgrade_cap": 5,
+      "buy_price": 140700,
+      "sell_price": 46900,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "selmburg-smith"
+        }
+      ],
+      "flavor": "A hammer with a head of salvage iron on a short alder haft, of the kind the Assay Yard keeps for breaking up salvage before the melt; the haft is blackened by the Assayers' charcoal."
+    },
+    {
+      "card": "weapon",
+      "id": "sealed-short-sword",
+      "name": "Sealed Short Sword",
+      "type": "sword",
+      "floor": 61,
+      "rarity": "rare",
+      "power": 12,
+      "channel": "slash",
+      "accuracy": 3,
+      "penetration": 240,
+      "durability": 372,
+      "encumbrance": 3,
+      "upgrade_cap": 5,
+      "buy_price": null,
+      "sell_price": 164000,
+      "sources": [
+        {
+          "how": "boss-reward",
+          "from": "the-chancellor"
+        }
+      ],
+      "flavor": "A short sword of salvage steel, the dear kind that Selmburg makes, with a bright stamp of the great seal beaten into the flat of the blade just below the hilt, so that every cut is a signed document and the print of the seal shows in the wound; it is light enough for a clerk to carry and quick enough to turn a stamp aside."
+    },
+    {
+      "card": "armor",
+      "id": "gilded-kid-bracers",
+      "name": "Gilded Kid Bracers",
+      "floor": 61,
+      "rarity": "common",
+      "slot": "arms",
+      "class": "leather",
+      "protection": {
+        "slash": 4,
+        "pierce": 4,
+        "blunt": 5,
+        "fire": 0
+      },
+      "coverage": 780,
+      "encumbrance": 4,
+      "durability": 396,
+      "buy_price": 428000,
+      "sell_price": 142666,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "selmburg-armorer"
+        }
+      ],
+      "flavor": "Bracers of kid leather gilded on the outer face by the stamping lane behind the Assay Yard, lined in brocade offcuts from the Row and laced up the forearm with a gilt cord; the gilt takes a scrape without showing it."
+    },
+    {
+      "card": "armor",
+      "id": "brocade-gaiters",
+      "name": "Brocade Gaiters",
+      "floor": 61,
+      "rarity": "common",
+      "slot": "legs",
+      "class": "cloth",
+      "protection": {
+        "slash": 4,
+        "pierce": 4,
+        "blunt": 4,
+        "fire": 0
+      },
+      "coverage": 800,
+      "encumbrance": 5,
+      "durability": 392,
+      "buy_price": 462000,
+      "sell_price": 154000,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "selmburg-armorer"
+        }
+      ],
+      "flavor": "Gaiters of the Row's plain brocade, a seconds cloth with the pattern slightly out, quilted over a backing of felt and tied at the knee with a silk cord, that a boatman or a clerk wears up and down the marble."
+    }
+  ]
+}

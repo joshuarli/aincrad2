@@ -1,0 +1,89 @@
+// Imported from content cards.
+// Lip Caller. A pale wide-mouthed animal of the slots that has one voice, and the words are the last words of the people who fell: I am down here, I cannot move my legs, bring a rope. It has found that they bring people to the lip.
+
+world {
+    monster "Lip Caller" {
+        level 63
+        col-min 155200
+        col-max 158400
+        drop "Lip Caller Skin" chance=600 quantity=1
+        drop "Lip Caller Tooth" chance=220 quantity=1
+    }
+}
+
+battle {
+    cue "lip-caller-voice-from-the-slot"
+    cue "lip-caller-mouth-rising-to-the-lip"
+    cue "lip-caller-same-words-again"
+
+    // The mouth comes up to the lip behind the voice and takes the one who leaned over it.
+    ability "lip-caller-taken-at-the-lip" tags="melee heavy pointed natural" {
+        intent "damage" "control" "single"
+        phases startup=28 resolve=2 recovery=40
+        cost stamina=15
+        selector "enemy"
+        effect "damage" scale=2800 accuracy=2 channel="pierce" {
+            on-hit {
+                effect "apply-status" "pinned" ticks=144
+            }
+        }
+        telegraph at=0 cue="lip-caller-voice-from-the-slot" specificity=1
+        telegraph at=13 cue="lip-caller-mouth-rising-to-the-lip" specificity=3
+        interrupt by="stagger"
+        cooldown 340
+    }
+
+    // The words of someone who fell, called up out of the slot in a voice that is a person's and is not, and a fighter who hears it shakes.
+    ability "lip-caller-last-words" tags="melee skill pointed natural" {
+        intent "control" "single"
+        phases startup=10 resolve=1 recovery=20
+        cost stamina=6
+        selector "enemy"
+        effect "apply-status" "shaken" ticks=200
+        telegraph at=0 cue="lip-caller-voice-from-the-slot" specificity=1
+        telegraph at=5 cue="lip-caller-same-words-again" specificity=2
+        interrupt by="stagger"
+        cooldown 100
+    }
+
+    equipment "lip-caller-jaw" slot="jaws" natural=#true {
+        weapon family="lure-maw" power=5 channel="pierce" penetration=90 hands=0
+        modifier stat="accuracy" kind="flat" amount=-48
+        grants "lip-caller-taken-at-the-lip"
+        grants "lip-caller-last-words"
+    }
+
+    equipment "lip-caller-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 2
+            protection "pierce" 2
+            protection "blunt" 2
+        }
+    }
+
+    // A voice from a slot is asked twice, in different words, and the Caller says the same thing both times while a person in a slot does not. Nobody answers a call and nobody goes to one, and the one who leans over is taken.
+    species "lip-caller" body="amphibian" doctrine="lurk" bulk=500 tags="amphibian ambusher" mirrors-monster="Lip Caller" {
+        attribute "might" 12
+        attribute "agility" 12
+        attribute "endurance" 13
+        attribute "perception" 16
+        attribute "experience" 20
+        attribute "will" 15
+        gauges "blood" "stamina" "shock" "poise"
+        natural "lip-caller-jaw"
+        natural "lip-caller-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "lip-caller-voice-from-the-slot" "a voice calling up out of the slot"
+    term "cue" "lip-caller-mouth-rising-to-the-lip" "a wide mouth rising to the lip of the slot"
+    term "cue" "lip-caller-same-words-again" "the same words again"
+    term "ability" "lip-caller-taken-at-the-lip" "taken at the lip"
+    term "ability" "lip-caller-last-words" "last words"
+    term "equipment" "lip-caller-jaw" "jaw"
+    term "species" "lip-caller" "lip caller" plural="lip callers"
+}

@@ -1,0 +1,128 @@
+pack "world"
+
+floor-life "46" {
+    weather "clear" 400
+    weather "overcast" 200
+    weather "wind" 150
+    weather "rain" 160
+    weather "fog" 90
+    weather-note "The air over the roads shakes from the middle of the morning and the red dust stands in it, so that the Hill at the core swims on the skyline and the twelve straight roads seem to run into water; the hiss of the columns is loudest in the cool after dark, thins at noon when the crust burns the feet, and in the rains the clay glazes and the sound goes wet. A fine yellow mist hangs over Yellowfall in every weather."
+    scarce "wood"
+}
+
+location "Redwalk" {
+    kind "town"
+    safe #true
+    level-min 53
+    level-max 53
+    inn-price 9950
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+    tavern-session 690 780
+    tavern-session 1140 1260
+    tavern-session 1260 1380
+}
+
+location "Sourpost" {
+    kind "village"
+    safe #true
+    level-min 53
+    level-max 53
+    inn-price 9950
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+    tavern-session 720 780
+    tavern-session 1080 1260
+}
+
+edge "floor-46-stair" {
+    from "Beam Hall"
+    to "Redwalk"
+    minutes 10
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-46-guides-road" {
+    from "Redwalk"
+    to "Sourpost"
+    minutes 190
+    hidden #false
+    encounter-rate 0
+}
+
+town "Redwalk" {
+    tavern "The Sour Cup"
+    describe "The Pole House's old porch roofed over in ironstone slab and open along the side that looks at the Peg Stone and the Road Gate, so that the first guide out at dawn and the last home at dusk go past the counter; the ditch-palm wine is drawn from a cask under the bar, a bowl of crushed sour ants stands at every elbow, and the hiss of the road comes in at the open side all evening."
+    house-dish "Fried Queens"
+    house-drink "Ditch Palm Wine"
+    kitchen-fee 10
+    market-day 3
+    grocer-lacks "Cream"
+    grocer-lacks "Butter"
+    grocer-lacks "Eggs"
+}
+
+town "Sourpost" {
+    tavern "The Jar Store"
+    describe "The long cool room of the post-house where the stoppered jars of tank water stand shoulder to shoulder on racks of ironstone slab, a year of them to the rack; the Post Keeper draws a cup from the oldest jar of the day and the bench along the yard wall is full of carriers waiting for the loads hall to open."
+    house-dish "Hen with Sour Ant"
+    house-drink "Tank Water"
+    kitchen-fee 10
+    market-day 6
+    grocer-lacks "Cream"
+    grocer-lacks "Butter"
+    grocer-lacks "Eggs"
+}
+
+vendor "redwalk-tavern" {
+    location "Redwalk"
+    smith #false
+    stock "Small Beer" price=15
+    stock "Table Wine" price=174
+    stock "Ditch Palm Wine" price=1980
+}
+
+vendor "redwalk-grocer" {
+    location "Redwalk"
+    smith #false
+    stock "Flour" price=64
+    stock "Salt" price=132
+}
+
+vendor "redwalk-smith" {
+    location "Redwalk"
+    smith #true
+}
+
+vendor "redwalk-armorer" {
+    location "Redwalk"
+    smith #false
+}
+
+vendor "redwalk-general" {
+    location "Redwalk"
+    smith #false
+}
+
+vendor "redwalk-apothecary" {
+    location "Redwalk"
+    smith #false
+}
+
+vendor "sourpost-tavern" {
+    location "Sourpost"
+    smith #false
+    stock "Small Beer" price=16
+    stock "Table Wine" price=182
+    stock "Tank Water" price=320
+}
+
+vendor "sourpost-grocer" {
+    location "Sourpost"
+    smith #false
+    stock "Flour" price=66
+    stock "Salt" price=136
+}

@@ -1,0 +1,118 @@
+pack "world"
+
+floor-life "61" {
+    weather "clear" 380
+    weather "overcast" 240
+    weather "wind" 160
+    weather "rain" 130
+    weather "fog" 90
+    weather-note "The weather is the light on the water and the Fall's mood. A clear day sets the lake's ripples dancing on the underside of the floor above, quick in a wind and slow in a calm, and the white fronts of the city throw them back; in the wet months the cloud at the north end spreads down the lake by noon and the Landing is gone from the quay, though the small bell on the far shore can still be heard six heartbeats after the long third stroke; in the dry months the sky is bare and the lake stands a fathom down."
+    scarce "wood"
+}
+
+location "Selmburg" {
+    kind "town"
+    safe #true
+    level-min 71
+    level-max 71
+    inn-price 20686
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+    tavern-session 660 780
+    tavern-session 1140 1260
+    tavern-session 1260 1380
+}
+
+location "Almoner's Landing" {
+    kind "village"
+    safe #true
+    level-min 71
+    level-max 71
+    inn-price 20686
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+    tavern-session 600 720
+    tavern-session 1080 1260
+}
+
+edge "floor-61-stair" {
+    from "The Throat Court"
+    to "Selmburg"
+    minutes 10
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-61-ferry" {
+    from "Selmburg"
+    to "Almoner's Landing"
+    minutes 40
+    hidden #false
+    encounter-rate 0
+}
+
+town "Selmburg" {
+    tavern "Cofferer's Table"
+    describe "A long marble slab down the middle of a vault, the counting-table of an office nobody holds, with its edge worn into pans where coin was counted and a bench along either side; the cooks bake the lake's char in butter and walnut oil at the vault's end and carry it down the slab on boards, and a pot of lime-flower tea follows it hot."
+    house-dish "Char Baked in Butter and Walnut Oil"
+    house-drink "Lime-Flower Tea"
+    kitchen-fee 10
+    market-day 4
+}
+
+town "Almoner's Landing" {
+    tavern "The Almonry"
+    describe "A long hall on the far shore with a hearth at one end and a pot as big as a cask on it, which whoever is up first fills from the quarrymen's bin; whoever crosses the water from the Laver is given a bowl of the stew and a cot for three nights, and the quarrymen eat at the same board."
+    house-dish "Char-Head Stew"
+    house-drink "Clear Lake Water"
+    kitchen-fee 10
+    market-day 1
+}
+
+vendor "selmburg-tavern" {
+    location "Selmburg"
+    smith #false
+    stock "Small Beer" price=31
+    stock "Table Wine" price=362
+    stock "Lime-Flower Tea" price=4120
+}
+
+vendor "selmburg-grocer" {
+    location "Selmburg"
+    smith #false
+}
+
+vendor "selmburg-smith" {
+    location "Selmburg"
+    smith #true
+}
+
+vendor "selmburg-armorer" {
+    location "Selmburg"
+    smith #false
+}
+
+vendor "selmburg-general" {
+    location "Selmburg"
+    smith #false
+}
+
+vendor "selmburg-apothecary" {
+    location "Selmburg"
+    smith #false
+}
+
+vendor "almoners-landing-tavern" {
+    location "Almoner's Landing"
+    smith #false
+    stock "Small Beer" price=33
+    stock "Table Wine" price=378
+    stock "Clear Lake Water" price=670
+}
+
+vendor "almoners-landing-grocer" {
+    location "Almoner's Landing"
+    smith #false
+}

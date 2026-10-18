@@ -1,0 +1,93 @@
+// Imported from content cards.
+// Bachelor Bull. A young bull of three or four years, put out of the herd by an older one, that grazes with others of his age at the edge of a pasture and spends the day trying them. He is lighter than a herd bull and quicker, and he fights as he sparred, with his head down and his eye on one man.
+
+world {
+    monster "Bachelor Bull" {
+        level 47
+        col-min 79000
+        col-max 83000
+        drop "Bachelor Bull Hair" chance=600 quantity=1
+        drop "Bachelor Bull Hoof" chance=200 quantity=1
+    }
+}
+
+battle {
+    cue "bachelor-bull-head-lowering-to-one-face"
+    cue "bachelor-bull-forelegs-planting-in-the-sod"
+    cue "bachelor-bull-shoulder-turning-in-to-lean"
+
+    // A young bull's rush at the one fighter who faced him, the head down and the eyes on that man and no other, the whole of a bull's weight in a single step.
+    ability "bachelor-bull-head-lowered-rush" tags="melee skill blunt natural" {
+        intent "damage" "single"
+        phases startup=16 resolve=2 recovery=26
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=1700 accuracy=2 channel="blunt" {
+            on-hit {
+                effect "apply-status" "off-balance" ticks=50
+            }
+        }
+        telegraph at=0 cue="bachelor-bull-head-lowering-to-one-face" specificity=1
+        telegraph at=8 cue="bachelor-bull-forelegs-planting-in-the-sod" specificity=2
+        interrupt by="stagger"
+        cooldown 120
+    }
+
+    // Shoulder to shoulder, the way young bulls try each other: a long push that moves a fighter back a band and is meant to move him, not to hurt him.
+    ability "bachelor-bull-sparring-shove" tags="melee skill blunt natural" {
+        intent "damage" "single"
+        phases startup=12 resolve=2 recovery=22
+        cost stamina=8
+        selector "enemy"
+        effect "damage" scale=1400 accuracy=2 channel="blunt" {
+            on-hit {
+                effect "push" bands=1
+            }
+        }
+        telegraph at=0 cue="bachelor-bull-head-lowering-to-one-face" specificity=1
+        telegraph at=6 cue="bachelor-bull-shoulder-turning-in-to-lean" specificity=2
+        interrupt by="stagger"
+        cooldown 80
+    }
+
+    equipment "bachelor-bull-horns" slot="jaws" natural=#true {
+        weapon family="butting-horn" power=5 channel="blunt" penetration=90 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "bachelor-bull-head-lowered-rush"
+        grants "bachelor-bull-sparring-shove"
+    }
+
+    equipment "bachelor-bull-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 3
+            protection "pierce" 3
+            protection "blunt" 3
+        }
+    }
+
+    // He picks the fighter nearest him and puts everything into that one: the head lowers toward the face first, and the rush or the shove follows. A fight with him is a duel, won by the man he chose, and a fighter who wants to be left alone should not be the nearest. Hurt past a third he breaks off and goes back to the herd instead of fighting to the end.
+    species "bachelor-bull" body="ox" doctrine="honorable" bulk=1100 tags="beast ox skirmisher" mirrors-monster="Bachelor Bull" {
+        attribute "might" 15
+        attribute "agility" 13
+        attribute "endurance" 14
+        attribute "perception" 10
+        attribute "experience" 20
+        attribute "will" 12
+        gauges "blood" "stamina" "shock" "poise"
+        natural "bachelor-bull-horns"
+        natural "bachelor-bull-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "bachelor-bull-head-lowering-to-one-face" "the head lowering toward one face"
+    term "cue" "bachelor-bull-forelegs-planting-in-the-sod" "the forelegs planting in the sod"
+    term "cue" "bachelor-bull-shoulder-turning-in-to-lean" "the shoulder turning in to lean"
+    term "ability" "bachelor-bull-head-lowered-rush" "head-lowered rush"
+    term "ability" "bachelor-bull-sparring-shove" "sparring shove"
+    term "equipment" "bachelor-bull-horns" "horns"
+    term "species" "bachelor-bull" "bachelor bull" plural="bachelor bulls"
+}

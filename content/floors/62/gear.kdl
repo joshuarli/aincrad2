@@ -1,0 +1,208 @@
+// Imported from content cards.
+// The weapons and armor of floor 62: the world's items, and for what is carried into a
+// fight, the piece it is there and what it is called.
+
+world {
+    // A square-faced hammer of hard steel on a haft of Lentisk, the shop's copy of the one the Line Walker carries in lead, kept for tapping a joint to hear whether it rings and for driving a wedge when it does not.
+    item "Sounding Hammer" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "hammer"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 360
+        buy-price 145800
+        sell-price 48600
+    }
+
+    // A pick with a point of soft iron and a chisel on its back, hafted in Lentisk and bound with lead wire, of the kind that cuts tufa out of a cut face and goes into the grit of the plateau like a spade.
+    item "Mason's Pick" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "war-pick"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 366
+        buy-price 150000
+        sell-price 50000
+    }
+
+    // A cast-lead bob on a short cord from a Lentisk handle, made after the Leveller's plumb and shortened to the length of an arm, that swings out on the cord and comes back to the hand.
+    item "Plumb Flail" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "flail"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 352
+        buy-price 138000
+        sell-price 46000
+    }
+
+    // The staff a levelling crew sets up on a mark, a Lentisk pole notched off in hands and shod at the foot with iron, that a person leans on across the dry valleys and swings when something comes along the lane.
+    item "Shod Levelling Staff" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "staff"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 346
+        buy-price 131100
+        sell-price 43700
+    }
+
+    // A straight iron sword that came up the stair from the forge at Selmburg, rehilted in Lentisk and ground on a sinter stone; swords are scarce on this floor, and this one has been through more than one scabbard.
+    item "Salvage Sword" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "sword"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 372
+        buy-price 162000
+        sell-price 54000
+    }
+
+    // A broad knife with a hooked back, ground thin on sinter, for opening the seam of a lead pipe that carries no water; the gleaners of the dead lanes keep it on the hip, and the live pipes are left alone.
+    item "Pipe-Cutter's Knife" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "knife"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 350
+        buy-price 140400
+        sell-price 46800
+    }
+
+    // A rod of nine joints folded to the length of an arm, hinged in lead and cut after the one in the Curator's hand, that opens a joint with a click each time the wrist turns and rings when it is shut on the stone.
+    item "Curator's Nine-Joint Rod" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "staff"
+        attack 110
+        per-plus 4
+        max-plus 5
+        durability 372
+        buy-price 0
+        sell-price 300000
+    }
+
+    // A breastplate of the cast wing-cases of a great scarab, overlapped in rows on a backing of quilted wool and bound with lead wire, each plate rubbed dull by sinter and silt and the whole sounding like a struck jar when it is hit. The arch-menders say it turns a falling stone as the beetle turned the road.
+    item "Roller Wing-Case Plate" {
+        rarity "rare"
+        kind "armor"
+        armor-slot "torso"
+        defense 30
+        durability 430
+        buy-price 0
+        sell-price 174000
+    }
+
+    // Sleeves of dyed wool from the Dyers' Steps, quilted in rows over a lining of lead sheet beaten thin and laced at the wrist, heavy enough that the arms ache by noon and soft enough that nothing rings.
+    item "Dyed Wool Sleeves" {
+        rarity "common"
+        kind "armor"
+        armor-slot "arms"
+        defense 15
+        durability 400
+        buy-price 480000
+        sell-price 160000
+    }
+
+    // Leggings of plain Selmburg cloth quilted over sheet lead and tied below the knee, worn by the sinter-knockers on the channels and the gleaners in the dead lanes, and washed in the Spill's water until the colour is gone.
+    item "Quilted Wool Leggings" {
+        rarity "common"
+        kind "armor"
+        armor-slot "legs"
+        defense 15
+        durability 396
+        buy-price 522000
+        sell-price 174000
+    }
+
+}
+
+battle {
+    equipment "sounding-hammer" slot="main-hand" integrity=360 encumbrance=6 tags="able-to-parry" mirrors-item="Sounding Hammer" {
+        weapon family="hammer" power=31 channel="blunt" penetration=110 reach=0 hands=1 block=7
+    }
+
+    equipment "masons-pick" slot="main-hand" integrity=366 encumbrance=6 tags="able-to-parry" mirrors-item="Mason's Pick" {
+        weapon family="war-pick" power=31 channel="pierce" penetration=230 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=1
+    }
+
+    equipment "plumb-flail" slot="main-hand" integrity=352 encumbrance=5 tags="able-to-parry" mirrors-item="Plumb Flail" {
+        weapon family="flail" power=33 channel="blunt" penetration=100 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=1
+    }
+
+    equipment "shod-levelling-staff" slot="main-hand" integrity=346 encumbrance=6 tags="able-to-parry" mirrors-item="Shod Levelling Staff" {
+        weapon family="staff" power=31 channel="blunt" penetration=60 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=2
+    }
+
+    equipment "salvage-sword" slot="main-hand" integrity=372 encumbrance=5 tags="able-to-parry" mirrors-item="Salvage Sword" {
+        weapon family="sword" power=31 channel="slash" penetration=130 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=2
+    }
+
+    equipment "pipe-cutters-knife" slot="main-hand" integrity=350 encumbrance=2 tags="able-to-parry" mirrors-item="Pipe-Cutter's Knife" {
+        weapon family="knife" power=31 channel="pierce" penetration=170 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=4
+    }
+
+    equipment "curators-nine-joint-rod" slot="main-hand" integrity=372 encumbrance=7 tags="able-to-parry" mirrors-item="Curator's Nine-Joint Rod" {
+        weapon family="staff" power=33 channel="pierce" penetration=120 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=2
+    }
+
+    equipment "roller-wing-case-plate" slot="torso" integrity=430 encumbrance=7 mirrors-item="Roller Wing-Case Plate" {
+        armor layer=2 {
+            covers "torso" 820
+            protection "slash" 8
+            protection "pierce" 9
+            protection "blunt" 10
+            protection "fire" 1
+        }
+    }
+
+    equipment "dyed-wool-sleeves" slot="arms" integrity=400 encumbrance=4 mirrors-item="Dyed Wool Sleeves" {
+        armor layer=1 {
+            covers "arm" 780
+            protection "slash" 5
+            protection "pierce" 4
+            protection "blunt" 5
+        }
+    }
+
+    equipment "quilted-wool-leggings" slot="legs" integrity=396 encumbrance=5 mirrors-item="Quilted Wool Leggings" {
+        armor layer=1 {
+            covers "leg" 800
+            protection "slash" 5
+            protection "pierce" 5
+            protection "blunt" 5
+            protection "fire" 1
+        }
+    }
+}
+
+text {
+    term "equipment" "sounding-hammer" "Sounding Hammer"
+    term "equipment" "masons-pick" "Mason's Pick"
+    term "equipment" "plumb-flail" "Plumb Flail"
+    term "equipment" "shod-levelling-staff" "Shod Levelling Staff"
+    term "equipment" "salvage-sword" "Salvage Sword"
+    term "equipment" "pipe-cutters-knife" "Pipe-Cutter's Knife"
+    term "equipment" "curators-nine-joint-rod" "Curator's Nine-Joint Rod"
+    term "equipment" "roller-wing-case-plate" "Roller Wing-Case Plate"
+    term "equipment" "dyed-wool-sleeves" "Dyed Wool Sleeves"
+    term "equipment" "quilted-wool-leggings" "Quilted Wool Leggings"
+}

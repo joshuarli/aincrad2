@@ -1,0 +1,29 @@
+pack "world"
+
+// Imported from content cards.
+// What the shops of floor 44 sell of the weapons, armor, remedies and field tools the cards bring.
+
+shelf "brightwax-apothecary" {
+    stock "Comb Wax Dressing" price=19000
+    stock "Aster Fever Broth" price=22800
+    stock "Propolis Sting Salve" price=33400
+    stock "Red Honey Thimble" price=38700
+    stock "Smokewort Smoke Pot" price=19400
+    stock "Gauze Throw Net" price=22200
+}
+
+shelf "brightwax-armorer" {
+    stock "Wax-Sealed Bark Sleeves" price=178330
+    stock "Smokewort-Tanned Goral Leggings" price=213240
+}
+
+shelf "brightwax-smith" {
+    stock "Iron-Shod Cane Staff" price=54150
+    stock "Drone-Fringe Knife" price=55530
+    stock "Bear-Fork Spear" price=57000
+    stock "Ring-Setting Hammer" price=58650
+    stock "Brightwax Hanger" price=60450
+    stock "Pot-Pole Mace" price=63000
+    stock "Rung-Cutting Hatchet" price=67650
+}
+

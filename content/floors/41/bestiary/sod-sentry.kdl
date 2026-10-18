@@ -1,0 +1,89 @@
+// Imported from content cards.
+// Sod Sentry. A buff prairie dog the size of a house cat, black at the tail-tip, that stands upright on the crown of a mound at the edge of its town with its forepaws drawn to its chest and sees a party before anything else on the pasture does. It has a different bark for each thing a stranger does, and the town answers whichever it hears.
+
+world {
+    monster "Sod Sentry" {
+        level 47
+        col-min 78600
+        col-max 81500
+        drop "Sod Sentry Pelt" chance=600 quantity=1
+    }
+}
+
+battle {
+    status "warned" tags="call warned" {
+        duration 200
+        modifier stat="evasion" kind="permille" amount=300 category="call"
+        modifier stat="fleet" kind="permille" amount=250 category="call"
+    }
+
+    cue "sod-sentry-forepaws-drawn-to-the-chest"
+    cue "sod-sentry-chest-swelling-for-a-bark"
+    cue "sod-sentry-head-turning-to-the-nearest-mouth"
+
+    // One short bark with the chest filled, the call for a thrust coming, and the sentry goes up on its toes and braces to be elsewhere when the town has answered it.
+    ability "sod-sentry-thrust-call" tags="melee utility pointed natural" {
+        intent "defense"
+        phases startup=14 resolve=1 recovery=18
+        cost stamina=4
+        effect "apply-status" "warned" ticks=200 who="actor"
+        telegraph at=0 cue="sod-sentry-forepaws-drawn-to-the-chest" specificity=1
+        telegraph at=8 cue="sod-sentry-chest-swelling-for-a-bark" specificity=3
+        interrupt by="stagger"
+        cooldown 360
+    }
+
+    // A rising double bark pitched for the next mound along; a mouth in the clay beside the sentry opens at it and a biter comes up out of it.
+    ability "sod-sentry-swing-call" tags="melee utility pointed natural" {
+        intent "defense"
+        phases startup=18 resolve=1 recovery=20
+        cost stamina=4
+        effect "summon" species="burrow-biter" count=1
+        telegraph at=0 cue="sod-sentry-forepaws-drawn-to-the-chest" specificity=1
+        telegraph at=10 cue="sod-sentry-head-turning-to-the-nearest-mouth" specificity=2
+        interrupt by="stagger"
+        cooldown 600
+    }
+
+    equipment "sod-sentry-teeth" slot="jaws" natural=#true {
+        weapon family="bite" power=2 channel="pierce" penetration=60 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "sod-sentry-thrust-call"
+        grants "sod-sentry-swing-call"
+    }
+
+    equipment "sod-sentry-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 1
+            protection "pierce" 1
+            protection "blunt" 1
+        }
+    }
+
+    // Two calls, and each does one thing: the thrust call, a chest filling with the forepaws drawn in, makes the sentry quick and hard to hit for a few breaths, and the swing call, a head turning toward the nearest mouth, brings a Burrow Biter up out of the clay. It will not fight; it goes down its hole the moment a fighter closes or it is hurt at all, so strike it from a distance before the second call is out. A head broken in the strike may yield the tooth that barked.
+    species "sod-sentry" body="quadruped" doctrine="sentinel" bulk=300 tags="beast quadruped guardian" mirrors-monster="Sod Sentry" {
+        attribute "might" 7
+        attribute "agility" 13
+        attribute "endurance" 10
+        attribute "perception" 19
+        attribute "experience" 20
+        attribute "will" 9
+        gauges "blood" "stamina" "shock" "poise"
+        natural "sod-sentry-teeth"
+        natural "sod-sentry-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "status" "warned" "answering a call before the blow lands"
+    term "cue" "sod-sentry-forepaws-drawn-to-the-chest" "the forepaws drawn up to the chest"
+    term "cue" "sod-sentry-chest-swelling-for-a-bark" "the chest swelling for a bark"
+    term "cue" "sod-sentry-head-turning-to-the-nearest-mouth" "the head turning to the nearest hole in the town"
+    term "ability" "sod-sentry-thrust-call" "thrust call"
+    term "ability" "sod-sentry-swing-call" "swing call"
+    term "equipment" "sod-sentry-teeth" "teeth"
+    term "species" "sod-sentry" "sod sentry" plural="sod sentries"
+}
