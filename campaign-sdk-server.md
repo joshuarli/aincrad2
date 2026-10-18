@@ -537,6 +537,9 @@ The HTTP deadline fix passed nine focused tests and SDK typechecking on the inte
 The writer stayed healthy while the test waited in real time. Move disposable laboratory setup
 close to that cutoff before starting normal paced serving; preserve the live deadline and 1:1 clock.
 Bridge dispatch fairness and response writes blocking the writer remain open R1 findings.
+2026-10-18: the detached `.work/wt/sdk-server-engine-baseline` captures protocol 43, session 2,
+save 77 fixtures at `f583899a` before lifecycle format changes. The parent owns its integration
+and removal alongside the other campaign worktrees.
 
 ## For the owner afterwards
 
