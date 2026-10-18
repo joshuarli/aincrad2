@@ -1,5 +1,5 @@
 world {
-    material "Bearer Leaf Disc" {
+    material "Cutter Leaf Disc" {
         stock "fibre"
         worth 128
     }

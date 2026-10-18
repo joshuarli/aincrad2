@@ -6,7 +6,7 @@ world {
         level 53
         col-min 100400
         col-max 102200
-        drop "Bearer Leaf Disc" chance=640 quantity=1
+        drop "Cutter Leaf Disc" chance=640 quantity=1
         drop "Bearer Mandible" chance=200 quantity=1
     }
 }

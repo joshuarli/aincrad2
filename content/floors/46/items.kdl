@@ -1,5 +1,5 @@
 world {
-    item "Bearer Leaf Disc" {
+    item "Cutter Leaf Disc" {
         rarity "common"
         kind "material"
         buy-price 0
