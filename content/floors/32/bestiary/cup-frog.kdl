@@ -65,7 +65,7 @@ battle {
         }
     }
 
-    // The rim of a rain cup stained black marks where the frogs sit thick. A fighter who takes hold of the limb above it, or brushes the cup, is poisoned, and a second touch stacks on the first; keep the hands on the hand-line, which hangs below the limbs, and fight from the root.
+    // The rim of a rain cup stained black marks where the frogs sit thick. A fighter who takes hold of the limb above it, or brushes the cup, is poisoned, and each further smear stacks on the last, to three; keep the hands on the hand-line, which hangs below the limbs, and fight from the root.
     species "cup-frog" body="amphibian" doctrine="warden" bulk=15 tags="amphibian guardian" mirrors-monster="Cup Frog" {
         attribute "might" 5
         attribute "agility" 13

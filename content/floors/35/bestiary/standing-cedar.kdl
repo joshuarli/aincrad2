@@ -25,7 +25,7 @@ battle {
         selector "enemy"
         effect "damage" scale=3100 channel="blunt" {
             on-hit {
-                effect "apply-status" "armor-cracked" ticks=48
+                effect "apply-status" "staggered" ticks=48
             }
         }
         telegraph at=0 cue="standing-cedar-trunk-a-pace-nearer" specificity=2
